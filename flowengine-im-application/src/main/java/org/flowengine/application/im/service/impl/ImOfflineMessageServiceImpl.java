@@ -35,6 +35,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class ImOfflineMessageServiceImpl implements ImOfflineMessageService {
 
+    /** 离线消息盐 */
+    private static final long OFFLINE_SALT = 0x85F3EFD5CCA5L;
+
     private final ImMessageStateService stateService;
     /**
      * 【2026-08-07 修复】注入 Stream 生产者，用于将离线消息持久化到 Redis Stream 离线队列。

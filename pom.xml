@@ -721,26 +721,6 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-sms</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-excel</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-translation</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-common-websocket</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common</artifactId>
                 <version>6.0.0</version>
             </dependency>

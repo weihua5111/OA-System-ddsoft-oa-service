@@ -16,7 +16,4 @@ public interface ImOfflineMessageService {
 
     void remove(String userId, String msgId);
 
-    /** 离线消息盐 */
-    private static final long OFFLINE_SALT = 0x85F3EFD5CCA5L;
-
 }

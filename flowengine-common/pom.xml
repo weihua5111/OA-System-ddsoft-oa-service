@@ -152,10 +152,6 @@
         <module>flowengine-common-sse</module>
         <module>flowengine-common-encrypt</module>
         <module>flowengine-common-social</module>
-        <module>flowengine-common-sms</module>
-        <module>flowengine-common-excel</module>
-        <module>flowengine-common-translation</module>
-        <module>flowengine-common-websocket</module>
         <!-- 聚合包（从根目录迁移过来的 standalone 模块） -->
         <module>flowengine-common-exception</module>
         <module>flowengine-common-idempotent</module>

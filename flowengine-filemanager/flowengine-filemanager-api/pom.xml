@@ -152,7 +152,6 @@
                     <compilerArgs>
                         <arg>-parameters</arg>
                     </compilerArgs>
-                    <fork>true</fork>
                     <jvmArgs>
                         <jvmArg>-XX:+IgnoreUnrecognizedVMOptions</jvmArg>
                         <jvmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</jvmArg>

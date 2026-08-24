@@ -166,7 +166,6 @@
                         <arg>-parameters</arg>
                     </compilerArgs>
                     <proc>full</proc>
-                    <fork>true</fork>
                 </configuration>
             </plugin>
         </plugins>
