@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper">
+
+    <resultMap id="InstStepResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO">
+        <id property="id" column="id"/>
+        <result property="stepInstanceId" column="step_instance_id"/>
+        <result property="instId" column="inst_id"/>
+        <result property="procId" column="proc_id"/>
+        <result property="stepId" column="step_id"/>
+        <result property="stepName" column="step_name"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="formData" column="form_data"/>
+        <result property="receiveTime" column="receive_time"/>
+        <result property="dealTime" column="deal_time"/>
+        <result property="dealUser" column="deal_user"/>
+        <result property="curhandler" column="curhandler"/>
+        <result property="deleteStatus" column="delete_status"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <!-- 
+        20260522-对齐旧系统：批量查询当前步骤的办理人
+        旧系统SQL：SELECT inst_id, curhandler FROM oa_inst_step WHERE inst_id IN (...) AND is_current=1
+        
+        对齐说明：
+        1. 查询条件：inst_id IN (instIds列表) AND is_current=1（当前步骤标识）
+        2. 返回字段：inst_id（流程实例ID）、curhandler（当前办理人，多人用逗号分隔）
+        3. curhandler口径：从步骤表的curhandler字段直接获取，对齐旧系统oa_inst_step.curhandler
+        4. 性能优化：使用IN查询批量获取，避免N+1查询问题
+        5. 兼容性：如果curhandler字段不存在，使用deal_user字段作为fallback
+    -->
+    <select id="selectCurrentStepsByInstIds" resultMap="InstStepResultMap">
+        <!--
+          20260718-修复：原 SQL 没有按 inst_id 分组取最早一条 + LIMIT，导致一个实例若有多个未完成步骤会返回多行，
+          上层用 Map.put 时被后写覆盖，导致 curhandler 错位。本 SQL 改为：
+          1) 用 row_number() 选取每个 inst_id 内 sort_no 最小的那一条（最早的待办步骤）
+          2) 只取 deal_time IS NULL（尚未办理完成）
+          3) 排除软删除记录
+          4) 与 LEFT JOIN fe_wf_inst_info 协同过滤掉已结束/已终止/已删除的实例，避免列表展示"僵尸步骤"。
+        -->
+        SELECT *
+        FROM (
+            SELECT s.inst_id,
+                   s.step_id,
+                   s.step_name,
+                   COALESCE(s.deal_user, '') AS curhandler,
+                   ROW_NUMBER() OVER (PARTITION BY s.inst_id ORDER BY s.sort_no ASC, s.receive_time ASC) AS rn
+            FROM fe_wf_inst_step s
+            JOIN fe_wf_inst_info i ON i.inst_id = s.inst_id
+            WHERE s.inst_id IN
+            <foreach collection="instIds" item="instId" open="(" separator="," close=")">
+                #{instId}
+            </foreach>
+              AND (s.del_flag = 0 OR s.del_flag IS NULL)
+              AND s.deal_time IS NULL
+              AND (i.del_flag = 0 OR i.del_flag IS NULL)
+              AND i.delete_status = 0
+              AND i.status NOT IN (3, 9)
+        ) t
+        WHERE rn = 1
+    </select>
+
+</mapper>

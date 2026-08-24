@@ -1,0 +1,25 @@
+package org.flowengine.community.infrastructure.community.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.flowengine.community.infrastructure.community.persistence.PointsAccountPO;
+
+@Mapper
+public interface PointsAccountMapper extends BaseMapper<PointsAccountPO> {
+
+    /** 冻结积分：frozen + amount, available - amount；要求 available >= amount（条件保证） */
+    int freezePoints(@Param("userId") Long userId, @Param("amount") int amount);
+
+    /** 把已冻结积分转可用（答主收货） */
+    int settleFrozen(@Param("userId") Long userId, @Param("amount") int amount);
+
+    /** 退还冻结：frozen - amount, total - amount（提问者放弃悬赏） */
+    int debitFromFrozen(@Param("userId") Long userId, @Param("amount") int amount);
+
+    /** 直接加可用积分（答主奖励） */
+    int creditToTotal(@Param("userId") Long userId, @Param("amount") int amount);
+
+    /** 管理员手工调整（正加负减） */
+    int adminAdjust(@Param("userId") Long userId, @Param("delta") int delta);
+}

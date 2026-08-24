@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityWeiboMapper">
+
+    <!-- 分页查询公开微博列表（全部可见） -->
+    <select id="selectWeiboPublicPage" resultType="org.flowengine.community.infrastructure.community.persistence.CommunityWeiboPO">
+        SELECT w.*,
+               u.nick_name AS user_name,
+               u.avatar AS user_photo
+        FROM community_weibo w
+        LEFT JOIN sys_user u ON w.user_id = u.user_id
+        WHERE w.del_flag = '0'
+          AND w.status = 'published'
+        <if test="keyword != null and keyword != ''">
+            AND w.content LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="topicId != null and topicId != ''">
+            AND w.topic_ids LIKE CONCAT('%', #{topicId}, '%')
+        </if>
+        <if test="userId != null and userId != ''">
+            AND w.user_id = #{userId}
+        </if>
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        ORDER BY w.is_top DESC, w.create_time DESC
+    </select>
+
+    <!-- 分页查询我的微博（只看自己） -->
+    <select id="selectWeiboMyPage" resultType="org.flowengine.community.infrastructure.community.persistence.CommunityWeiboPO">
+        SELECT w.*
+        FROM community_weibo w
+        WHERE w.del_flag = '0'
+          AND w.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND w.content LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        ORDER BY w.create_time DESC
+    </select>
+
+    <!-- 查询微博详情 -->
+    <select id="selectWeiboDetailById" resultType="org.flowengine.community.infrastructure.community.persistence.CommunityWeiboPO">
+        SELECT w.*,
+               u.nick_name AS user_name,
+               u.avatar AS user_photo
+        FROM community_weibo w
+        LEFT JOIN sys_user u ON w.user_id = u.user_id
+        WHERE w.id = #{id}
+          AND w.del_flag = '0'
+    </select>
+
+    <!-- 查询用户微博数量 -->
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM community_weibo
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND status = 'published'
+    </select>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikeCount">
+        UPDATE community_weibo
+        SET like_count = like_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 减少点赞数 -->
+    <update id="decrementLikeCount">
+        UPDATE community_weibo
+        SET like_count = GREATEST(0, like_count - 1)
+        WHERE id = #{id}
+          AND del_flag = '0'
+          AND like_count > 0
+    </update>
+
+    <!-- 增加评论数 -->
+    <update id="incrementCommentCount">
+        UPDATE community_weibo
+        SET comment_count = comment_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 增加转发数 -->
+    <update id="incrementForwardCount">
+        UPDATE community_weibo
+        SET forward_count = forward_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 增加阅读数 -->
+    <update id="incrementReadCount">
+        UPDATE community_weibo
+        SET read_count = read_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 逻辑删除微博 -->
+    <update id="deleteWeibo">
+        UPDATE community_weibo
+        SET del_flag = '1',
+            update_by = #{userId},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </update>
+
+</mapper>

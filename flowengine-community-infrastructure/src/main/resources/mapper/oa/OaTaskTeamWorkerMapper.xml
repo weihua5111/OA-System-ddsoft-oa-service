@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskTeamWorkerMapper">
+
+    <!-- 查询任务协作人列表 -->
+    <select id="selectTaskWorkers" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskTeamWorkerPO">
+        SELECT w.* FROM oa_task_team_worker w
+        WHERE w.del_flag = 0 AND w.task_id = #{taskId}
+        ORDER BY w.create_time ASC
+    </select>
+
+    <!-- 查询用户参与的任务列表 -->
+    <select id="selectUserTasks" resultType="java.lang.String">
+        SELECT task_id FROM oa_task_team_worker
+        WHERE del_flag = 0 AND user_id = #{userId}
+        <if test="workerType != null and workerType != ''">
+            AND worker_type = #{workerType}
+        </if>
+    </select>
+
+    <!-- 检查是否已是协作人 -->
+    <select id="countByTaskAndUser" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task_team_worker
+        WHERE del_flag = 0 AND task_id = #{taskId} AND user_id = #{userId}
+    </select>
+
+    <!-- 批量添加协作人 -->
+    <insert id="batchInsertWorkers">
+        INSERT INTO oa_task_team_worker (id, task_id, user_id, user_name, user_photo, dept_id, dept_name, worker_type, create_by, create_dept, create_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (nextval('oa_task_team_worker_seq')::VARCHAR, #{item.taskId}, #{item.userId}, #{item.userName}, #{item.userPhoto},
+             #{item.deptId}, #{item.deptName}, #{item.workerType}, #{item.createBy}, #{item.createDept}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <!-- 删除所有协作人 -->
+    <delete id="deleteAllWorkers">
+        UPDATE oa_task_team_worker SET del_flag = 1 WHERE task_id = #{taskId}
+    </delete>
+
+    <!-- 根据用户ID删除协作人 -->
+    <delete id="deleteByTaskAndUser">
+        UPDATE oa_task_team_worker SET del_flag = 1 WHERE task_id = #{taskId} AND user_id = #{userId}
+    </delete>
+
+</mapper>

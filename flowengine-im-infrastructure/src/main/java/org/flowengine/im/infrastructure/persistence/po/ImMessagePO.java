@@ -1,0 +1,78 @@
+package org.flowengine.im.infrastructure.persistence.po;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+/**
+ * 即时通讯消息持久化对象
+ * <p>
+ * 对应数据库表 im_message。
+ *
+ * @author 陈伟华
+ * @date 2026-04-09
+ */
+@Getter
+@Setter
+@TableName("im_message")
+public class ImMessagePO {
+
+    @TableId(type = IdType.ASSIGN_ID)
+    private String id;
+
+    private String sessionId;
+
+    /** 数据库当前为 bigint，仅保存系统内部数字用户 ID；外部字符串 ID 通过 session_id 保留会话归属。 */
+    @TableField("from_user_id")
+    private Long fromUserId;
+
+    @TableField("from_user_name")
+    private String fromUserName;
+
+    /** 数据库当前为 bigint，仅保存系统内部数字用户 ID；外部字符串 ID 通过 session_id 保留会话归属。 */
+    @TableField("to_user_id")
+    private Long toUserId;
+
+    @TableField("to_user_name")
+    private String toUserName;
+
+    @TableField("chat_type")
+    private String chatType;
+
+    @TableField("message_type")
+    private String messageType;
+
+    private String content;
+
+    @TableField("content_type")
+    private String contentType;
+
+    @TableField("ext_data")
+    private String extData;
+
+    @TableField("send_time")
+    private LocalDateTime sendTime;
+
+    @TableField("is_read")
+    private String readStatus;
+
+    @TableField("recall_days")
+    private Integer recallDays;
+
+    @TableField(fill = FieldFill.INSERT)
+    private String createBy;
+
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private String updateBy;
+
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+
+    @TableLogic
+    private String delFlag;
+}

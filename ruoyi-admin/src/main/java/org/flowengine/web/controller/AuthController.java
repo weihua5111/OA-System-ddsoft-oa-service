@@ -1,0 +1,236 @@
+package org.flowengine.web.controller;
+
+import cn.dev33.satoken.annotation.SaIgnore;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.codec.Base64;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import me.zhyd.oauth.model.AuthResponse;
+import me.zhyd.oauth.model.AuthUser;
+import me.zhyd.oauth.request.AuthRequest;
+import me.zhyd.oauth.utils.AuthStateUtils;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.domain.model.LoginBody;
+import org.flowengine.common.core.domain.model.RegisterBody;
+import org.flowengine.common.core.domain.model.SocialLoginBody;
+import org.flowengine.common.core.utils.*;
+import org.dromara.common.encrypt.annotation.ApiEncrypt;
+import org.dromara.common.json.utils.JsonUtils;
+import org.dromara.common.ratelimiter.annotation.RateLimiter;
+import org.dromara.common.ratelimiter.enums.LimitType;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.dromara.common.social.config.properties.SocialLoginConfigProperties;
+import org.dromara.common.social.config.properties.SocialProperties;
+import org.dromara.common.social.utils.SocialUtils;
+import org.dromara.common.sse.dto.SseMessageDto;
+import org.dromara.common.sse.utils.SseMessageUtils;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.system.domain.vo.SysClientVo;
+import org.dromara.system.service.ISysClientService;
+import org.dromara.system.service.ISysConfigService;
+import org.dromara.system.service.ISysSocialService;
+import org.dromara.system.service.ISysTenantService;
+import org.flowengine.web.domain.vo.LoginTenantVo;
+import org.flowengine.web.domain.vo.LoginVo;
+import org.flowengine.web.domain.vo.TenantListVo;
+import org.flowengine.web.service.IAuthStrategy;
+import org.flowengine.web.service.SysLoginService;
+import org.flowengine.web.service.SysRegisterService;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Authentication controller
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@SaIgnore
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+
+    private final SocialProperties socialProperties;
+    private final SysLoginService loginService;
+    private final SysRegisterService registerService;
+    private final ISysConfigService configService;
+    private final ISysTenantService tenantService;
+    private final ISysSocialService socialUserService;
+    private final ISysClientService clientService;
+    private final ScheduledExecutorService scheduledExecutorService;
+
+
+    /**
+     * Login
+     *
+     * @param body login info
+     * @return result
+     */
+    @PostMapping("/login")
+    public R<LoginVo> login(@RequestBody String body) {
+        LoginBody loginBody = JsonUtils.parseObject(body, LoginBody.class);
+        ValidatorUtils.validate(loginBody);
+        String clientId = loginBody.getClientId();
+        String grantType = loginBody.getGrantType();
+        SysClientVo client = clientService.queryByClientId(clientId);
+        if (ObjectUtil.isNull(client) || !StringUtils.contains(client.getGrantType(), grantType)) {
+            log.info("clientId: {} grantType: {} is invalid", clientId, grantType);
+            return R.fail(MessageUtils.message("auth.grant.type.error"));
+        } else if (!SystemConstants.NORMAL.equals(client.getStatus())) {
+            return R.fail(MessageUtils.message("auth.grant.type.blocked"));
+        }
+        loginService.checkTenant(loginBody.getTenantId());
+        LoginVo loginVo = IAuthStrategy.login(body, client, grantType);
+
+        // 发送欢迎消息（仅在登录成功且获取到 userId 时）
+        Long userId = LoginHelper.getUserId();
+        if (userId != null) {
+            scheduledExecutorService.schedule(() -> {
+                try {
+                    SseMessageDto dto = new SseMessageDto();
+                    dto.setMessage(DateUtils.getTodayHour(new Date()) + "Hello, Welcome to FlowEngine");
+                    dto.setUserIds(List.of(userId));
+                    SseMessageUtils.publishMessage(dto);
+                } catch (Exception e) {
+                    log.warn("发送SSE欢迎消息失败: {}", e.getMessage());
+                }
+            }, 5, TimeUnit.SECONDS);
+        }
+        return R.ok(loginVo);
+    }
+
+    /**
+     * Get auth binding URL
+     *
+     * @param source login source
+     * @return result
+     */
+    @GetMapping("/binding/{source}")
+    public R<String> authBinding(@PathVariable("source") String source,
+                                 @RequestParam String tenantId, @RequestParam String domain) {
+        SocialLoginConfigProperties obj = socialProperties.getType().get(source);
+        if (ObjectUtil.isNull(obj)) {
+            return R.fail(source + " platform account not supported");
+        }
+        AuthRequest authRequest = SocialUtils.getAuthRequest(source, socialProperties);
+        Map<String, String> map = new HashMap<>();
+        map.put("tenantId", tenantId);
+        map.put("domain", domain);
+        map.put("state", AuthStateUtils.createState());
+        String authorizeUrl = authRequest.authorize(Base64.encode(JsonUtils.toJsonString(map), StandardCharsets.UTF_8));
+        return R.ok("Success", authorizeUrl);
+    }
+
+    /**
+     * Social callback binding authorization (requires token)
+     *
+     * @param loginBody request body
+     * @return result
+     */
+    @PostMapping("/social/callback")
+    public R<Void> socialCallback(@RequestBody SocialLoginBody loginBody) {
+        StpUtil.checkLogin();
+        AuthResponse<AuthUser> response = SocialUtils.loginAuth(
+            loginBody.getSource(), loginBody.getSocialCode(),
+            loginBody.getSocialState(), socialProperties);
+        AuthUser authUserData = response.getData();
+        if (!response.ok()) {
+            return R.fail(response.getMsg());
+        }
+        loginService.socialRegister(authUserData);
+        return R.ok();
+    }
+
+
+    /**
+     * Cancel authorization (requires token)
+     *
+     * @param socialId socialId
+     */
+    @DeleteMapping(value = "/unlock/{socialId}")
+    public R<Void> unlockSocial(@PathVariable Long socialId) {
+        StpUtil.checkLogin();
+        Boolean rows = socialUserService.deleteWithValidById(socialId);
+        return rows ? R.ok() : R.fail("Cancel authorization failed");
+    }
+
+
+    /**
+     * Logout
+     */
+    @PostMapping("/logout")
+    public R<Void> logout() {
+        loginService.logout();
+        return R.ok();
+    }
+
+    /**
+     * User registration
+     */
+    @ApiEncrypt
+    @PostMapping("/register")
+    public R<Void> register(@Validated @RequestBody RegisterBody user) {
+        if (!configService.selectRegisterEnabled(user.getTenantId())) {
+            return R.fail("Registration is not enabled for current system");
+        }
+        registerService.register(user);
+        return R.ok();
+    }
+
+    /**
+     * Tenant dropdown for login page
+     *
+     * @return tenant list
+     */
+    // 20260630-flowengine-reborn-陈伟华：登录页 tenant/list 是页面前置调用，每开一次登录页/每点重试
+    // 都会发，原阈值 60s/100 次容易在前端 dev HMR 反复触发登录页时被锁。
+    // 临时放宽到 60s/10000 次（实测几乎不会触发），不要关。
+    @RateLimiter(time = 60, count = 10000, limitType = LimitType.IP)
+    @GetMapping("/tenant/list")
+    public R<LoginTenantVo> tenantList(HttpServletRequest request) throws Exception {
+        LoginTenantVo result = new LoginTenantVo();
+        boolean enable = TenantHelper.isEnable();
+        result.setTenantEnabled(enable);
+        if (!enable) {
+            return R.ok(result);
+        }
+
+        List<org.dromara.system.domain.vo.SysTenantVo> tenantList = tenantService.queryList(new org.dromara.system.domain.bo.SysTenantBo());
+        List<TenantListVo> voList = MapstructUtils.convert(tenantList, TenantListVo.class);
+        try {
+            if (org.dromara.common.satoken.utils.LoginHelper.isSuperAdmin()) {
+                result.setVoList(voList);
+                return R.ok(result);
+            }
+        } catch (NotLoginException ignored) {
+        }
+
+        String host;
+        String referer = request.getHeader("referer");
+        if (StringUtils.isNotBlank(referer)) {
+            host = referer.split("//")[1].split("/")[0];
+        } else {
+            host = new URL(request.getRequestURL().toString()).getHost();
+        }
+        List<TenantListVo> list = StreamUtils.filter(voList, vo ->
+            StringUtils.equalsIgnoreCase(vo.getDomain(), host));
+        result.setVoList(CollUtil.isNotEmpty(list) ? list : voList);
+        return R.ok(result);
+    }
+
+}

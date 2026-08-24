@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaServiceReviewMapper">
+
+    <!-- 分页查询评价列表 -->
+    <select id="selectReviewPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServiceReviewPO">
+        SELECT * FROM oa_service_review
+        WHERE del_flag = 0
+        <if test="serviceId != null and serviceId != ''">
+            AND service_id = #{serviceId}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND user_id = #{userId}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="rating != null">
+            AND rating = #{rating}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据服务ID查询评价列表 -->
+    <select id="selectByServiceId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServiceReviewPO">
+        SELECT * FROM oa_service_review
+        WHERE del_flag = 0 AND service_id = #{serviceId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计服务评分 -->
+    <select id="selectServiceRatingStat" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS reviewCount,
+            COALESCE(AVG(rating::numeric), 0) AS avgRating,
+            SUM(CASE WHEN rating = 5 THEN 1 ELSE 0 END) AS rating5Count,
+            SUM(CASE WHEN rating = 4 THEN 1 ELSE 0 END) AS rating4Count,
+            SUM(CASE WHEN rating = 3 THEN 1 ELSE 0 END) AS rating3Count,
+            SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END) AS rating2Count,
+            SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END) AS rating1Count
+        FROM oa_service_review
+        WHERE del_flag = 0 AND service_id = #{serviceId} AND status = 'approved'
+    </select>
+
+    <!-- 统计用户评价数量 -->
+    <select id="countByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_service_review
+        WHERE del_flag = 0 AND user_id = #{userId}
+    </select>
+
+    <!-- 更新评价状态 -->
+    <update id="updateReviewStatus">
+        UPDATE oa_service_review SET status = #{status}, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikeCount">
+        UPDATE oa_service_review SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 查询服务的平均评分 -->
+    <select id="selectAvgRating" resultType="java.lang.Double">
+        SELECT COALESCE(AVG(rating::numeric), 0)
+        FROM oa_service_review
+        WHERE del_flag = 0 AND service_id = #{serviceId} AND status = 'approved'
+    </select>
+
+    <!-- 查询评价数量统计 -->
+    <select id="selectReviewCountStat" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pendingCount,
+            SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approvedCount,
+            SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejectedCount
+        FROM oa_service_review
+        WHERE del_flag = 0 AND service_id = #{serviceId}
+    </select>
+
+</mapper>

@@ -1,0 +1,6 @@
+org.flowengine.infrastructure.config.InfrastructureAutoConfiguration
+org.flowengine.infrastructure.config.InfrastructureCaffeineConfig
+org.flowengine.infrastructure.config.InfrastructureRateLimiterConfig
+org.flowengine.infrastructure.config.InfrastructureVirtualThreadConfig
+org.flowengine.infrastructure.config.ReadModelSyncConfig
+org.flowengine.infrastructure.config.oa.FlowEngineOaAutoConfiguration

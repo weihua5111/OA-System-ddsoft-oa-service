@@ -1,0 +1,11 @@
+# FlowEngine OA项目模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  oaproject:
+    enabled: true  # 是否启用OA项目模块
+    projectEnabled: true  # 项目模块是否启用
+    taskEnabled: true  # 任务模块是否启用
+    ganttEnabled: true  # 甘特图模块是否启用
+    meetingEnabled: true  # 会议模块是否启用
+    diningEnabled: true  # 餐饮模块是否启用
+    statisticsEnabled: true  # 项目统计是否启用

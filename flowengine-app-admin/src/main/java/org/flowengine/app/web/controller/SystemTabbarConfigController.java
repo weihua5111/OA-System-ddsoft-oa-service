@@ -1,0 +1,98 @@
+package org.flowengine.app.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.app.web.domain.bo.SystemTabbarConfigBo;
+import org.flowengine.app.web.domain.vo.SystemTabbarConfigVo;
+import org.flowengine.app.web.service.ISystemTabbarConfigService;
+import org.flowengine.common.result.PageResult;
+import org.flowengine.common.result.R;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 标签栏配置管理
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Tag(name = "标签栏配置管理", description = "标签栏配置CRUD接口")
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/system/tabbar-config")
+public class SystemTabbarConfigController {
+
+    private final ISystemTabbarConfigService tabbarConfigService;
+
+    @SaCheckLogin
+    @PostMapping("/create")
+    @Operation(summary = "创建标签栏配置")
+    public R<Long> create(@RequestBody SystemTabbarConfigBo bo) {
+        return R.ok("创建成功", tabbarConfigService.create(bo));
+    }
+
+    @SaCheckLogin
+    @PutMapping("/update")
+    @Operation(summary = "更新标签栏配置")
+    public R<Void> update(@RequestBody SystemTabbarConfigBo bo) {
+        return tabbarConfigService.update(bo) ? R.ok() : R.fail("更新失败");
+    }
+
+    @SaCheckLogin
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除标签栏配置")
+    public R<Void> delete(@RequestParam Long id) {
+        return tabbarConfigService.delete(id) ? R.ok() : R.fail("删除失败");
+    }
+
+    @SaCheckLogin
+    @GetMapping("/get")
+    @Operation(summary = "获取标签栏配置详情")
+    public R<SystemTabbarConfigVo> get(@RequestParam Long id) {
+        SystemTabbarConfigVo vo = tabbarConfigService.get(id);
+        return vo != null ? R.ok(vo) : R.fail("配置不存在");
+    }
+
+    @SaCheckLogin
+    @GetMapping("/page")
+    @Operation(summary = "分页查询标签栏配置")
+    public R<PageResult<SystemTabbarConfigVo>> page(SystemTabbarConfigBo bo) {
+        if (bo.getPageNum() == null) bo.setPageNum(1);
+        if (bo.getPageSize() == null) bo.setPageSize(20);
+        List<SystemTabbarConfigVo> list = tabbarConfigService.queryPage(bo);
+        PageResult<SystemTabbarConfigVo> pageResult = new PageResult<>();
+        pageResult.setList(list);
+        pageResult.setTotal((long) list.size());
+        pageResult.setPageNo(bo.getPageNum());
+        pageResult.setPageSize(bo.getPageSize());
+        return R.ok(pageResult);
+    }
+
+    @SaCheckLogin
+    @GetMapping("/get-matched")
+    @Operation(summary = "获取匹配的标签栏配置")
+    public R<SystemTabbarConfigVo> getMatched(
+            @RequestParam(required = false) String currentUser,
+            @RequestParam(required = false) String currentDepartment,
+            @RequestParam(required = false) String currentRole) {
+        return R.ok(tabbarConfigService.getMatched(currentUser, currentDepartment, currentRole));
+    }
+
+    @SaCheckLogin
+    @PostMapping("/save-or-update")
+    @Operation(summary = "保存或更新当前用户标签栏配置")
+    public R<Void> saveOrUpdate(@RequestBody SystemTabbarConfigBo bo) {
+        return tabbarConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+    }
+
+    @SaCheckLogin
+    @GetMapping("/get-current")
+    @Operation(summary = "获取当前用户标签栏配置")
+    public R<SystemTabbarConfigVo> getCurrent() {
+        return R.ok(tabbarConfigService.getCurrent());
+    }
+}

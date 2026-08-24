@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.FormDesignMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.FormDesignPO">
+        <id column="form_id" property="formId"/>
+        <result column="form_name" property="formName"/>
+        <result column="form_group" property="formGroup"/>
+        <result column="form_group_name" property="formGroupName"/>
+        <result column="shelves_market" property="shelvesMarket"/>
+        <result column="market_group" property="marketGroup"/>
+        <result column="pricing" property="pricing"/>
+        <result column="pricing_time" property="pricingTime"/>
+        <result column="can_try" property="canTry"/>
+        <result column="form_version" property="formVersion"/>
+        <result column="industry" property="industry"/>
+        <result column="type" property="type"/>
+        <result column="preview" property="preview"/>
+        <result column="cover" property="cover"/>
+        <result column="introduce" property="introduce"/>
+        <result column="recommend" property="recommend"/>
+        <result column="boutique" property="boutique"/>
+        <result column="selected" property="selected"/>
+        <result column="use_most" property="useMost"/>
+        <result column="just_in" property="justIn"/>
+        <result column="installnum" property="installnum"/>
+        <result column="description" property="description"/>
+        <result column="market_id" property="marketId"/>
+        <result column="menu_type_id" property="menuTypeId"/>
+        <result column="menu_id" property="menuId"/>
+        <result column="create_user_name" property="createUserName"/>
+        <result column="photo" property="photo"/>
+        <result column="data_period" property="dataPeriod"/>
+        <result column="value_type" property="valueType"/>
+        <result column="straight" property="straight"/>
+        <result column="one_field" property="oneField"/>
+        <result column="one_unit" property="oneUnit"/>
+        <result column="warning_field" property="warningField"/>
+        <result column="warning" property="warning"/>
+        <result column="trend" property="trend"/>
+        <result column="stat_period" property="statPeriod"/>
+        <result column="compose" property="compose"/>
+        <result column="start_switch" property="startSwitch"/>
+        <result column="compose_type" property="composeType"/>
+        <result column="specify_data" property="specifyData"/>
+        <result column="relevance" property="relevance"/>
+        <result column="personal_analysis" property="personalAnalysis"/>
+        <result column="dept_analysis" property="deptAnalysis"/>
+        <result column="compose_unit" property="composeUnit"/>
+        <result column="label" property="label"/>
+        <result column="light_warning_setting" property="lightWarningSetting"/>
+        <result column="detailed_data_fields" property="detailedDataFields"/>
+        <result column="export_detailed_data" property="exportDetailedData"/>
+        <result column="related_process" property="relatedProcess"/>
+        <result column="user_efficiency_analysis" property="userEfficiencyAnalysis"/>
+        <result column="documents_analysis" property="documentsAnalysis"/>
+        <result column="one_field_name" property="oneFieldName"/>
+        <result column="dashboard_data_max" property="dashboardDataMax"/>
+        <result column="risk_warning" property="riskWarning"/>
+        <result column="warning_cycle" property="warningCycle"/>
+        <result column="monthly_cumulative" property="monthlyCumulative"/>
+        <result column="annual_cumulative" property="annualCumulative"/>
+        <result column="select_dept_list" property="selectDeptList"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="user_list" property="userList"/>
+        <result column="dept_list" property="deptList"/>
+        <result column="role_list" property="roleList"/>
+        <result column="first_prompt" property="firstPrompt"/>
+        <result column="warning_prompt" property="warningPrompt"/>
+        <result column="related_prompt" property="relatedPrompt"/>
+        <result column="person_prompt" property="personPrompt"/>
+        <result column="unit_prompt" property="unitPrompt"/>
+        <result column="trend_prompt" property="trendPrompt"/>
+        <result column="documents_prompt" property="documentsPrompt"/>
+        <result column="export_user_list" property="exportUserList"/>
+        <result column="export_user_name" property="exportUserName"/>
+        <result column="if_follow_with_interest" property="ifFollowWithInterest"/>
+        <result column="person_responsible" property="personResponsible"/>
+        <result column="person_responsible_name" property="personResponsibleName"/>
+        <result column="responsible_department" property="responsibleDepartment"/>
+        <result column="responsible_department_name" property="responsibleDepartmentName"/>
+        <result column="compliance_value" property="complianceValue"/>
+        <result column="percentage_compliance_value" property="percentageComplianceValue"/>
+        <result column="lei_ji" property="leiJi"/>
+        <result column="dang_qi" property="dangQI"/>
+        <result column="tong_bi" property="tongBi"/>
+        <result column="huan_bi" property="huanBi"/>
+        <result column="has_child" property="hasChild"/>
+        <result column="onlin_from_display_area" property="onlinFromDisplayArea"/>
+        <result column="onlin_from_update_area" property="onlinFromUpdateArea"/>
+        <result column="onlin_from_fixed_column_width" property="onlinFromFixedColumnWidth"/>
+        <result column="switch_all" property="switchAll"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        form_id, form_name, form_group, form_group_name, shelves_market, market_group, pricing,
+        pricing_time, can_try, form_version, industry, type, preview, cover, introduce, recommend,
+        boutique, selected, use_most, just_in, installnum, description, market_id, menu_type_id,
+        menu_id, create_user_name, photo, data_period, value_type, straight, one_field, one_unit,
+        warning_field, warning, trend, stat_period, compose, start_switch, compose_type, specify_data,
+        relevance, personal_analysis, dept_analysis, compose_unit, label, light_warning_setting,
+        detailed_data_fields, export_detailed_data, related_process, user_efficiency_analysis,
+        documents_analysis, one_field_name, dashboard_data_max, risk_warning, warning_cycle,
+        monthly_cumulative, annual_cumulative, select_dept_list, dept_name, user_list, dept_list,
+        role_list, first_prompt, warning_prompt, related_prompt, person_prompt, unit_prompt,
+        trend_prompt, documents_prompt, export_user_list, export_user_name, if_follow_with_interest,
+        person_responsible, person_responsible_name, responsible_department, responsible_department_name,
+        compliance_value, percentage_compliance_value, lei_ji, dang_qi, tong_bi, huan_bi, has_child,
+        onlin_from_display_area, onlin_from_update_area, onlin_from_fixed_column_width, switch_all,
+        create_by, create_time, update_by, update_time, del_flag, remark
+    </sql>
+
+    <!-- 20260328-陈伟华-根据ID查询表单 -->
+    <select id="selectByFormId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_design
+        WHERE form_id = #{formId} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-查看历史版本 -->
+    <select id="selectVersionHistory" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_design
+        WHERE form_id = #{formId} AND del_flag = 0
+        ORDER BY form_version DESC
+    </select>
+
+    <!-- 20260328-陈伟华-获取表单的所有版本号 -->
+    <!-- 20260629-陈伟华-修复：真正的多版本数据在 form_design_content 表里（每行一个版本）。
+         原 SQL 查 form_design 表（一个 formId 只有一行），不论用户保存多少个版本，
+         都只会返回 1 个 DISTINCT 版本号。改为查 content 表。
+         PostgreSQL 兼容：saveContent 内部有 delete-then-insert，
+         同一 (form_id, form_version) 不会重复存在，所以无需 DISTINCT。
+         ORDER BY 使用了与 SELECT 中相同形式的表达式。 -->
+    <select id="selectFormVersionList" resultType="java.lang.String">
+        SELECT CAST(form_version AS VARCHAR) AS version
+        FROM form_design_content
+        WHERE form_id = #{formId} AND del_flag = 0
+        ORDER BY CAST(form_version AS INTEGER) DESC
+    </select>
+
+    <!-- 20260328-陈伟华-统计某分类下的表单数量 -->
+    <select id="countByFormGroup" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM form_design
+        WHERE form_group = #{formGroup} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-统计某用户关注的某分类下的表单数量 -->
+    <select id="countByFormGroupForUser" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM form_design fd
+        INNER JOIN form_follow_with_interest ffwi ON fd.form_id = ffwi.form_id::INTEGER
+        WHERE fd.form_group = #{formGroup} AND ffwi.user_id = #{userId} AND fd.del_flag = 0 AND ffwi.del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-查询表单列表（分页，支持关注筛选） -->
+    <select id="selectFormListWithFollow" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        <if test="userId != null and userId != ''">
+            , CASE WHEN ffwi.form_id IS NOT NULL THEN true ELSE false END AS if_follow_with_interest
+        </if>
+        FROM form_design fd
+        <if test="userId != null and userId != ''">
+            LEFT JOIN form_follow_with_interest ffwi ON fd.form_id = ffwi.form_id::INTEGER AND ffwi.user_id = #{userId} AND ffwi.del_flag = 0
+        </if>
+        WHERE fd.del_flag = 0
+        <if test="formName != null and formName != ''">
+            AND fd.form_name LIKE CONCAT('%', #{formName}, '%')
+        </if>
+        <if test="formGroup != null and formGroup != ''">
+            AND fd.form_group = #{formGroup}
+        </if>
+        <if test="description != null and description != ''">
+            AND fd.description LIKE CONCAT('%', #{description}, '%')
+        </if>
+        <if test="type != null">
+            AND fd.type = #{type}
+        </if>
+        <if test="riskWarning != null and riskWarning != ''">
+            AND fd.risk_warning = #{riskWarning}
+        </if>
+        <if test="personResponsible != null and personResponsible != ''">
+            AND fd.person_responsible = #{personResponsible}
+        </if>
+        <if test="responsibleDepartment != null and responsibleDepartment != ''">
+            AND fd.responsible_department = #{responsibleDepartment}
+        </if>
+        <if test="orderBy != null and orderBy != ''">
+            ORDER BY ${orderBy}
+        </if>
+        <if test="offset != null and limit != null">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <!-- 20260328-陈伟华-统计表单列表数量（分页，支持关注筛选） -->
+    <select id="countFormListWithFollow" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM form_design fd
+        <if test="userId != null and userId != ''">
+            LEFT JOIN form_follow_with_interest ffwi ON fd.form_id = ffwi.form_id::INTEGER AND ffwi.user_id = #{userId} AND ffwi.del_flag = 0
+        </if>
+        WHERE fd.del_flag = 0
+        <if test="formName != null and formName != ''">
+            AND fd.form_name LIKE CONCAT('%', #{formName}, '%')
+        </if>
+        <if test="formGroup != null and formGroup != ''">
+            AND fd.form_group = #{formGroup}
+        </if>
+        <if test="description != null and description != ''">
+            AND fd.description LIKE CONCAT('%', #{description}, '%')
+        </if>
+        <if test="type != null">
+            AND fd.type = #{type}
+        </if>
+        <if test="riskWarning != null and riskWarning != ''">
+            AND fd.risk_warning = #{riskWarning}
+        </if>
+        <if test="personResponsible != null and personResponsible != ''">
+            AND fd.person_responsible = #{personResponsible}
+        </if>
+        <if test="responsibleDepartment != null and responsibleDepartment != ''">
+            AND fd.responsible_department = #{responsibleDepartment}
+        </if>
+    </select>
+
+    <!-- 20260605-陈伟华-查询数据库中符合表单数据表名模式的所有表 -->
+    <select id="selectFormDataTables" resultType="java.lang.String">
+        SELECT TABLE_NAME FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME LIKE #{tableNamePattern}
+    </select>
+
+    <!-- 20260605-陈伟华-查询指定表中的列是否存在 -->
+    <select id="selectTableColumns" resultType="java.lang.String">
+        SELECT TABLE_NAME FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = #{tableName}
+        AND COLUMN_NAME = #{columnName}
+    </select>
+
+    <!-- 20260605-陈伟华-执行原生SQL查询(用于组成分析) -->
+    <select id="selectFormDataTablesBySql" resultType="java.util.Map">
+        ${sql}
+    </select>
+
+</mapper>

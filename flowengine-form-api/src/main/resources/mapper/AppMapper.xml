@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.form.infrastructure.mapper.AppMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.AppPO">
+        <id column="id" property="id"/>
+        <result column="uuid" property="uuid"/>
+        <result column="app_name" property="appName"/>
+        <result column="app_noun" property="appNoun"/>
+        <result column="source" property="source"/>
+        <result column="link_type" property="linkType"/>
+        <result column="link_url" property="linkUrl"/>
+        <result column="open_mode" property="openMode"/>
+        <result column="table_form_id" property="tableFormId"/>
+        <result column="data_selector_id" property="dataSelectorId"/>
+        <result column="bus_flow_id" property="busFlowId"/>
+        <result column="bus_flow_step_id" property="busFlowStepId"/>
+        <result column="web_icon" property="webIcon"/>
+        <result column="app_icon" property="appIcon"/>
+        <result column="app_group" property="appGroup"/>
+        <result column="subscript_url" property="subscriptUrl"/>
+        <result column="app_show_status" property="appShowStatus"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="menu_id" property="menuId"/>
+        <result column="model_id" property="modelId"/>
+        <result column="oa_open_type" property="oaOpenType"/>
+        <result column="app_description" property="appDescription"/>
+        <result column="price" property="price"/>
+        <result column="is_trial" property="isTrial"/>
+        <result column="trial_day" property="trialDay"/>
+        <result column="trial_vesion" property="trialVesion"/>
+        <result column="computer_icon" property="computerIcon"/>
+        <result column="phone_icon" property="phoneIcon"/>
+        <result column="table_icon" property="tableIcon"/>
+        <result column="pop_up_height" property="popUpHeight"/>
+        <result column="pop_up_width" property="popUpWidth"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, uuid, app_name, app_noun, source, link_type, link_url, open_mode, table_form_id,
+        data_selector_id, bus_flow_id, bus_flow_step_id, web_icon, app_icon, app_group, subscript_url,
+        app_show_status, sort_no, menu_id, model_id, oa_open_type, app_description, price, is_trial,
+        trial_day, trial_vesion, computer_icon, phone_icon, table_icon, pop_up_height, pop_up_width,
+        create_by, create_time, update_by, update_time, del_flag, remark
+    </sql>
+
+    <!-- 根据ID查询应用 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE id = #{id}::bigint
+    </select>
+
+    <!-- 根据UUID查询应用 -->
+    <select id="selectByUuid" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE uuid = #{uuid}
+    </select>
+
+    <!-- 根据ID列表查询应用 -->
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}::bigint
+        </foreach>
+        AND del_flag = '0'
+    </select>
+
+    <!-- 根据分类ID查询应用列表 -->
+    <select id="selectByGroupId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE app_group = #{groupId}
+          AND del_flag = '0'
+        ORDER BY sort_no ASC
+    </select>
+
+    <!-- 根据分类ID列表查询应用列表 -->
+    <select id="selectByGroupIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE app_group IN
+        <foreach item="groupId" collection="groupIds" open="(" separator="," close=")">
+            #{groupId}
+        </foreach>
+        AND del_flag = '0'
+        ORDER BY sort_no ASC
+    </select>
+
+    <!-- 查询所有应用（带排序） -->
+    <select id="selectAllOrderBy" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE del_flag = '0'
+        <if test="order != null and order != ''">
+            ORDER BY ${order}
+        </if>
+    </select>
+
+    <!-- 根据条件查询应用 -->
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE del_flag = '0'
+        <if test="appName != null and appName != ''">
+            AND app_name LIKE CONCAT('%', #{appName}, '%')
+        </if>
+        <if test="appGroup != null and appGroup != ''">
+            AND app_group = #{appGroup}
+        </if>
+        <if test="appShowStatus != null">
+            AND app_show_status = #{appShowStatus}
+        </if>
+        <if test="order != null and order != ''">
+            ORDER BY ${order}
+        </if>
+    </select>
+
+    <!-- 分页查询应用 -->
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app
+        WHERE del_flag = '0'
+        <if test="appName != null and appName != ''">
+            AND app_name LIKE CONCAT('%', #{appName}, '%')
+        </if>
+        <if test="appGroup != null and appGroup != ''">
+            AND app_group = #{appGroup}
+        </if>
+        <if test="appShowStatus != null">
+            AND app_show_status = #{appShowStatus}
+        </if>
+        <if test="appType != null and appType != ''">
+            AND link_type = #{appType}
+        </if>
+        <if test="appIndustry != null and appIndustry != ''">
+            AND app_description LIKE CONCAT('%', #{appIndustry}, '%')
+        </if>
+        <if test="option != null and option != ''">
+            AND link_type = #{option}
+        </if>
+        <if test="ranking != null and ranking != ''">
+            AND ranking = #{ranking}
+        </if>
+        <if test="boutique != null and boutique != ''">
+            AND boutique = #{boutique}
+        </if>
+        <if test="recommend != null and recommend != ''">
+            AND recommend = #{recommend}
+        </if>
+        <if test="order != null and order != ''">
+            ORDER BY ${order}
+        </if>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计符合条件的应用数量 -->
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM fe_app
+        WHERE del_flag = '0'
+        <if test="appName != null and appName != ''">
+            AND app_name LIKE CONCAT('%', #{appName}, '%')
+        </if>
+        <if test="appGroup != null and appGroup != ''">
+            AND app_group = #{appGroup}
+        </if>
+        <if test="appShowStatus != null">
+            AND app_show_status = #{appShowStatus}
+        </if>
+        <if test="appType != null and appType != ''">
+            AND link_type = #{appType}
+        </if>
+        <if test="appIndustry != null and appIndustry != ''">
+            AND app_description LIKE CONCAT('%', #{appIndustry}, '%')
+        </if>
+        <if test="option != null and option != ''">
+            AND link_type = #{option}
+        </if>
+        <if test="ranking != null and ranking != ''">
+            AND ranking = #{ranking}
+        </if>
+        <if test="boutique != null and boutique != ''">
+            AND boutique = #{boutique}
+        </if>
+        <if test="recommend != null and recommend != ''">
+            AND recommend = #{recommend}
+        </if>
+    </select>
+
+    <!-- 根据分类ID统计应用数量 -->
+    <select id="countByGroupId" resultType="long">
+        SELECT COUNT(*)
+        FROM fe_app
+        WHERE app_group = #{groupId}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

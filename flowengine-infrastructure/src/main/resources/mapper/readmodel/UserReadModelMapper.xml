@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.persistence.readmodel.mapper.UserReadModelMapper">
+
+    <!-- ==================== 结果映射 ==================== -->
+    <resultMap id="UserReadModelResult" type="org.flowengine.domain.readmodel.user.UserReadModel">
+        <!-- 主键 & 索引字段 -->
+        <id column="user_id" property="userId"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="user_name" property="userName"/>
+        <result column="phonenumber" property="phonenumber"/>
+        <result column="email" property="email"/>
+
+        <!-- 基础业务字段 -->
+        <result column="nick_name" property="nickName"/>
+        <result column="user_type" property="userType"/>
+        <result column="sex" property="sex"/>
+        <result column="sex_name" property="sexName"/>
+        <result column="avatar" property="avatar"/>
+        <result column="status" property="status"/>
+        <result column="status_name" property="statusName"/>
+        <result column="is_admin" property="isAdmin"/>
+        <result column="is_dimission" property="isDimission"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="remark" property="remark"/>
+
+        <!-- 关联数据冗余 -->
+        <result column="dept_name" property="deptName"/>
+        <result column="dept_path" property="deptPath"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="role_ids" property="roleIds"/>
+        <result column="role_names" property="roleNames"/>
+        <result column="role_keys" property="roleKeys"/>
+        <result column="data_scope" property="dataScope"/>
+        <result column="data_scope_name" property="dataScopeName"/>
+
+        <!-- 审计字段 -->
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+
+        <!-- 登录信息 -->
+        <result column="login_ip" property="loginIp"/>
+        <result column="login_date" property="loginDate"/>
+    </resultMap>
+
+    <!-- ==================== 基础查询（关联部门 + 角色）==================== -->
+    <sql id="selectUserReadModelVo">
+        SELECT DISTINCT
+            u.user_id,
+            u.dept_id,
+            u.user_name,
+            u.phonenumber,
+            u.email,
+            u.nick_name,
+            u.user_type,
+            u.sex,
+            CASE u.sex WHEN '0' THEN '未知' WHEN '1' THEN '男' WHEN '2' THEN '女' ELSE '未知' END AS sex_name,
+            u.avatar,
+            u.status,
+            CASE u.status WHEN '0' THEN '正常' WHEN '1' THEN '停用' ELSE '删除' END AS status_name,
+            u.is_admin,
+            u.is_dimission,
+            u.tenant_id,
+            u.remark,
+            d.dept_name,
+            d.dept_path,
+            d.parent_id,
+            d.ancestors,
+            u.create_by,
+            u.create_time,
+            u.update_by,
+            u.update_time,
+            u.login_ip,
+            u.login_date,
+            -- 角色信息：使用 GROUP_CONCAT 聚合（PostgreSQL兼容）
+            -- 注意：PostgreSQL需使用 string_agg()，如有需要可配置多数据库适配
+            (SELECT string_agg(CAST(rr.role_id AS TEXT), ',') FROM sys_user_role ur
+             LEFT JOIN sys_role rr ON ur.role_id = rr.role_id AND rr.del_flag = '0'
+             WHERE ur.user_id = u.user_id) AS role_ids,
+            (SELECT string_agg(rr.role_name, ',') FROM sys_user_role ur
+             LEFT JOIN sys_role rr ON ur.role_id = rr.role_id AND rr.del_flag = '0'
+             WHERE ur.user_id = u.user_id) AS role_names,
+            (SELECT string_agg(rr.role_key, ',') FROM sys_user_role ur
+             LEFT JOIN sys_role rr ON ur.role_id = rr.role_id AND rr.del_flag = '0'
+             WHERE ur.user_id = u.user_id) AS role_keys
+        FROM sys_user u
+        LEFT JOIN sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        WHERE u.del_flag = '0'
+    </sql>
+
+    <!-- ==================== 按 ID 查询 ==================== -->
+    <select id="selectById" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.user_id = #{userId}
+    </select>
+
+    <select id="selectByIds" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.user_id IN
+        <foreach collection="userIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- ==================== 按唯一索引查询 ==================== -->
+    <select id="selectByUserName" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.user_name = #{userName}
+    </select>
+
+    <select id="selectByPhone" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.phonenumber = #{phonenumber}
+    </select>
+
+    <select id="selectByEmail" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.email = #{email}
+    </select>
+
+    <!-- ==================== 按业务字段查询 ==================== -->
+    <select id="selectByDeptId" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.dept_id = #{deptId}
+        ORDER BY u.create_time DESC
+    </select>
+
+    <select id="selectByDeptIds" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.dept_id IN
+        <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY u.dept_id, u.create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.status = #{status}
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 按角色ID查询用户（通过 sys_user_role 关联） -->
+    <select id="selectByRoleId" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.user_id IN (SELECT user_id FROM sys_user_role WHERE role_id = #{roleId})
+        ORDER BY u.create_time DESC
+    </select>
+
+    <select id="selectByRoleIds" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.user_id IN (SELECT user_id FROM sys_user_role WHERE role_id IN
+        <foreach collection="roleIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>)
+        ORDER BY u.create_time DESC
+    </select>
+
+    <select id="selectByTenantId" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND u.tenant_id = #{tenantId}
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- ==================== 树形查询（ancestors 路径匹配）==================== -->
+    <select id="selectByDeptIdAndDescendants" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+          AND d.ancestors LIKE CONCAT('%,', #{deptId}, ',%')
+             OR d.dept_id = #{deptId}
+        ORDER BY d.dept_id, u.create_time DESC
+    </select>
+
+    <!-- ==================== 条件分页查询（动态SQL）==================== -->
+    <select id="selectPage" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+        <where>
+            <if test="condition.userId != null">
+                AND u.user_id = #{condition.userId}
+            </if>
+            <if test="condition.userName != null and condition.userName != ''">
+                AND u.user_name LIKE CONCAT('%', #{condition.userName}, '%')
+            </if>
+            <if test="condition.nickName != null and condition.nickName != ''">
+                AND u.nick_name LIKE CONCAT('%', #{condition.nickName}, '%')
+            </if>
+            <if test="condition.phonenumber != null and condition.phonenumber != ''">
+                AND u.phonenumber = #{condition.phonenumber}
+            </if>
+            <if test="condition.email != null and condition.email != ''">
+                AND u.email LIKE CONCAT('%', #{condition.email}, '%')
+            </if>
+            <if test="condition.deptId != null">
+                AND u.dept_id = #{condition.deptId}
+            </if>
+            <if test="condition.deptIds != null and condition.deptIds.size() > 0">
+                AND u.dept_id IN
+                <foreach collection="condition.deptIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="condition.roleId != null">
+                AND u.user_id IN (SELECT user_id FROM sys_user_role WHERE role_id = #{condition.roleId})
+            </if>
+            <if test="condition.roleIds != null and condition.roleIds.size() > 0">
+                AND u.user_id IN (SELECT user_id FROM sys_user_role WHERE role_id IN
+                <foreach collection="condition.roleIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>)
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                AND u.status = #{condition.status}
+            </if>
+            <if test="condition.statuses != null and condition.statuses.size() > 0">
+                AND u.status IN
+                <foreach collection="condition.statuses" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+            <if test="condition.userType != null and condition.userType != ''">
+                AND u.user_type = #{condition.userType}
+            </if>
+            <if test="condition.tenantId != null and condition.tenantId != ''">
+                AND u.tenant_id = #{condition.tenantId}
+            </if>
+            <if test="condition.isAdmin != null">
+                AND u.is_admin = #{condition.isAdmin}
+            </if>
+            <if test="condition.isDimission != null">
+                AND u.is_dimission = #{condition.isDimission}
+            </if>
+            <if test="condition.sex != null and condition.sex != ''">
+                AND u.sex = #{condition.sex}
+            </if>
+            <if test="condition.createTimeStart != null and condition.createTimeStart != ''">
+                AND u.create_time &gt;= #{condition.createTimeStart}
+            </if>
+            <if test="condition.createTimeEnd != null and condition.createTimeEnd != ''">
+                AND u.create_time &lt;= #{condition.createTimeEnd}
+            </if>
+            <if test="condition.updateBy != null and condition.updateBy != ''">
+                AND u.update_by = #{condition.updateBy}
+            </if>
+            <if test="condition.keyword != null and condition.keyword != ''">
+                AND (
+                    u.user_name LIKE CONCAT('%', #{condition.keyword}, '%')
+                    OR u.nick_name LIKE CONCAT('%', #{condition.keyword}, '%')
+                    OR u.phonenumber LIKE CONCAT('%', #{condition.keyword}, '%')
+                    OR u.email LIKE CONCAT('%', #{condition.keyword}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY
+        <choose>
+            <when test="condition.orderBy == 'userName'">u.user_name</when>
+            <when test="condition.orderBy == 'nickName'">u.nick_name</when>
+            <when test="condition.orderBy == 'deptId'">u.dept_id</when>
+            <when test="condition.orderBy == 'status'">u.status</when>
+            <when test="condition.orderBy == 'createTime'">u.create_time</when>
+            <when test="condition.orderBy == 'loginDate'">u.login_date</when>
+            <otherwise>u.create_time</otherwise>
+        </choose>
+        <choose>
+            <when test="condition.sortDirection == 'asc'">ASC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+    </select>
+
+    <!-- ==================== 条件列表查询 ==================== -->
+    <select id="selectList" resultMap="UserReadModelResult">
+        <include refid="selectUserReadModelVo"/>
+    </select>
+
+    <!-- ==================== 统计聚合 ==================== -->
+    <select id="countByDeptId" resultType="long">
+        SELECT COUNT(1) FROM sys_user
+        WHERE del_flag = '0' AND dept_id = #{deptId}
+    </select>
+
+    <select id="countGroupByDeptIds" resultType="org.flowengine.domain.readmodel.user.DeptUserCount">
+        SELECT dept_id AS deptId, COUNT(1) AS userCount
+        FROM sys_user
+        WHERE del_flag = '0' AND dept_id IN
+        <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY dept_id
+    </select>
+
+    <select id="countGroupByStatus" resultType="org.flowengine.domain.readmodel.user.StatusCount">
+        SELECT status, COUNT(1) AS count
+        FROM sys_user
+        WHERE del_flag = '0'
+        <if test="tenantId != null and tenantId != ''">
+            AND tenant_id = #{tenantId}
+        </if>
+        GROUP BY status
+    </select>
+
+</mapper>

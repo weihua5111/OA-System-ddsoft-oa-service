@@ -1,0 +1,4 @@
+# FlowEngine Community Infrastructure Auto Configuration
+# 用于 Spring Boot 3.x 自动装配
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+org.flowengine.community.config.CommunityAutoConfiguration

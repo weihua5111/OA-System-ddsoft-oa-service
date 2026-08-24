@@ -1,0 +1,300 @@
+package org.flowengine.filemanager.application.filemanager.service;
+
+import lombok.extern.slf4j.Slf4j;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.flowengine.filemanager.application.filemanager.dto.FePdfCoverResultDTO;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.common.core.utils.FileStorageUtils;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageOutputStream;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * 20260408-PDF封面生成服务
+ * 使用Apache PDFBox渲染PDF第一页为封面图
+ *
+ * @author weihua
+ */
+@Slf4j
+@Service
+public class FePdfCoverService {
+
+    private final FeFileManagerMapper fileManagerMapper;
+
+    private static final int DEFAULT_COVER_WIDTH = 190;
+    private static final int DEFAULT_COVER_HEIGHT = 229;
+    private static final int MAX_COVER_SIZE = 15 * 1024;
+
+    public FePdfCoverService(FeFileManagerMapper fileManagerMapper) {
+        this.fileManagerMapper = fileManagerMapper;
+    }
+
+    /**
+     * 生成单个PDF封面
+     *
+     * @param fileId 文件ID
+     * @param coverWidth 封面宽度
+     * @param coverHeight 封面高度
+     * @param quality 封面质量
+     * @param dpi DPI分辨率
+     * @return 封面生成结果
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public FePdfCoverResultDTO generateCover(Long fileId, Integer coverWidth, Integer coverHeight,
+                                            Float quality, Integer dpi) {
+        int width = coverWidth != null ? coverWidth : DEFAULT_COVER_WIDTH;
+        int height = coverHeight != null ? coverHeight : DEFAULT_COVER_HEIGHT;
+        float q = quality != null ? quality : 0.85f;
+        int d = dpi != null ? dpi : 72;
+
+        FeFileManagerPO fileRecord = fileManagerMapper.selectById(fileId);
+        if (fileRecord == null) {
+            return FePdfCoverResultDTO.failure(fileId, null, "文件不存在");
+        }
+
+        String fileName = fileRecord.getFileName();
+        String fileHref = fileRecord.getFileHref();
+        String filePath = fileRecord.getFilePath();
+
+        if (fileHref == null && filePath == null) {
+            return FePdfCoverResultDTO.failure(fileId, fileName, "文件路径为空");
+        }
+
+        if (!fileName.toLowerCase().endsWith(".pdf")) {
+            return FePdfCoverResultDTO.failure(fileId, fileName, "不是PDF文件");
+        }
+
+        try {
+            String pdfPath = resolveFilePath(fileHref, filePath);
+            if (pdfPath == null) {
+                return FePdfCoverResultDTO.failure(fileId, fileName, "文件不存在");
+            }
+
+            File pdfFile = new File(pdfPath);
+            String coverPath = renderPdfToImage(pdfFile, width, height, q, d);
+
+            String coverUrl = convertPathToUrl(coverPath);
+            updateFileCoverUrl(fileId, coverUrl, coverPath);
+
+            log.info("PDF封面生成成功: fileId={}, coverUrl={}", fileId, coverUrl);
+            return FePdfCoverResultDTO.success(fileId, fileName, coverUrl, coverPath);
+
+        } catch (Exception e) {
+            log.error("PDF封面生成失败: fileId={}", fileId, e);
+            return FePdfCoverResultDTO.failure(fileId, fileName, "生成失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 批量生成PDF封面
+     *
+     * @param fileIds 文件ID列表
+     * @param coverWidth 封面宽度
+     * @param coverHeight 封面高度
+     * @param quality 封面质量
+     * @param dpi DPI分辨率
+     * @return 封面生成结果列表
+     */
+    public List<FePdfCoverResultDTO> batchGenerateCovers(List<Long> fileIds, Integer coverWidth,
+                                                          Integer coverHeight, Float quality, Integer dpi) {
+        if (fileIds == null || fileIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<FePdfCoverResultDTO> results = new ArrayList<>();
+        for (Long fileId : fileIds) {
+            FePdfCoverResultDTO result = generateCover(fileId, coverWidth, coverHeight, quality, dpi);
+            results.add(result);
+        }
+        return results;
+    }
+
+    /**
+     * 异步生成封面
+     */
+    @Async
+    public CompletableFuture<FePdfCoverResultDTO> generateCoverAsync(Long fileId, Integer coverWidth,
+                                                                     Integer coverHeight, Float quality, Integer dpi) {
+        return CompletableFuture.completedFuture(generateCover(fileId, coverWidth, coverHeight, quality, dpi));
+    }
+
+    /**
+     * 渲染PDF第一页为图片
+     */
+    private String renderPdfToImage(File pdfFile, int targetWidth, int targetHeight,
+                                   float quality, int dpi) throws Exception {
+        try (PDDocument document = Loader.loadPDF(pdfFile)) {
+            if (document.getNumberOfPages() == 0) {
+                throw new RuntimeException("PDF文件页数为0");
+            }
+
+            PDFRenderer renderer = new PDFRenderer(document);
+            BufferedImage originalImage = renderer.renderImageWithDPI(0, dpi);
+
+            BufferedImage thumbnail = resizeImage(originalImage, targetWidth, targetHeight);
+
+            // 使用统一的文件存储工具类，按PDF模块+年月分类
+            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_PDF);
+            String coverFileName = pdfFile.getName().replace(".pdf", "_cover.jpg")
+                    .replace(".PDF", "_cover.jpg");
+            File outputFile = new File(saveDir + coverFileName);
+
+            saveWithSizeLimit(thumbnail, outputFile, MAX_COVER_SIZE, quality);
+
+            return outputFile.getAbsolutePath();
+        }
+    }
+
+    /**
+     * 压缩保存图片，确保文件大小不超过限制
+     */
+    private void saveWithSizeLimit(BufferedImage image, File outputFile, int maxSize, float initialQuality) throws Exception {
+        float q = initialQuality;
+        byte[] imageBytes;
+
+        do {
+            imageBytes = compressImage(image, q);
+            q -= 0.1f;
+        } while (imageBytes.length > maxSize && q > 0.1f);
+
+        if (imageBytes.length > maxSize) {
+            BufferedImage smaller = resizeImage(image, DEFAULT_COVER_WIDTH * 2 / 3, DEFAULT_COVER_HEIGHT * 2 / 3);
+            imageBytes = compressImage(smaller, 0.7f);
+        }
+
+        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
+            fos.write(imageBytes);
+        }
+
+        log.info("封面图大小: {} KB", imageBytes.length / 1024);
+    }
+
+    /**
+     * 压缩图片
+     */
+    private byte[] compressImage(BufferedImage image, float quality) throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
+        if (!writers.hasNext()) {
+            throw new RuntimeException("不支持JPEG格式");
+        }
+
+        ImageWriter writer = writers.next();
+        try (ImageOutputStream ios = ImageIO.createImageOutputStream(baos)) {
+            writer.setOutput(ios);
+
+            ImageWriteParam param = writer.getDefaultWriteParam();
+            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            param.setCompressionQuality(quality);
+
+            writer.write(null, new IIOImage(image, null, null), param);
+        } finally {
+            writer.dispose();
+        }
+
+        return baos.toByteArray();
+    }
+
+    /**
+     * 缩放图片，保持比例并居中裁剪
+     */
+    private BufferedImage resizeImage(BufferedImage original, int targetWidth, int targetHeight) {
+        double scaleX = (double) targetWidth / original.getWidth();
+        double scaleY = (double) targetHeight / original.getHeight();
+        double scale = Math.max(scaleX, scaleY);
+
+        int scaledWidth = (int) Math.ceil(original.getWidth() * scale);
+        int scaledHeight = (int) Math.ceil(original.getHeight() * scale);
+
+        BufferedImage output = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = output.createGraphics();
+
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, targetWidth, targetHeight);
+
+        int x = (targetWidth - scaledWidth) / 2;
+        int y = 0;
+
+        g.drawImage(original, x, y, scaledWidth, scaledHeight, null);
+        g.dispose();
+
+        return output;
+    }
+
+    /**
+     * 解析文件路径
+     */
+    private String resolveFilePath(String fileHref, String filePath) {
+        if (filePath != null && !filePath.isEmpty()) {
+            File file = new File(filePath);
+            if (file.exists()) {
+                return filePath;
+            }
+        }
+
+        if (fileHref != null && !fileHref.isEmpty()) {
+            // 尝试作为绝对路径
+            File directFile = new File(fileHref);
+            if (directFile.exists()) {
+                return fileHref;
+            }
+
+            // 尝试拼接基础路径
+            String fullPath = FileStorageUtils.getBasePath() + fileHref;
+            File file = new File(fullPath);
+            if (file.exists()) {
+                return fullPath;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 将文件路径转换为URL
+     */
+    private String convertPathToUrl(String absolutePath) {
+        if (absolutePath == null) return null;
+        String basePath = FileStorageUtils.getBasePath();
+        if (absolutePath.startsWith(basePath)) {
+            String relativePath = absolutePath.substring(basePath.length());
+            return "/" + relativePath.replace("\\", "/");
+        }
+        return "/pdf/" + new File(absolutePath).getName();
+    }
+
+    /**
+     * 更新文件的封面URL
+     */
+    private void updateFileCoverUrl(Long fileId, String coverUrl, String coverPath) {
+        FeFileManagerPO fileRecord = new FeFileManagerPO();
+        fileRecord.setId(fileId);
+        fileRecord.setCoverUrl(coverUrl);
+        fileRecord.setUpdateTime(LocalDateTime.now());
+        fileManagerMapper.updateById(fileRecord);
+    }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper">
+
+    <update id="updateProcInstConfig">
+        UPDATE fe_wf_proc_info
+        <set>
+            <if test="startFlowAppButton != null">
+                start_flow_app_button = #{startFlowAppButton},
+            </if>
+            <if test="isDisplay != null">
+                is_display = #{isDisplay},
+            </if>
+            <if test="flowAppButton != null and flowAppButton != ''">
+                flow_app_button = #{flowAppButton},
+            </if>
+            <if test="customButton != null and customButton != ''">
+                custom_button = #{customButton},
+            </if>
+            <if test="headPosition != null and headPosition != ''">
+                head_position = #{headPosition},
+            </if>
+            <if test="upAndDownSpacing != null and upAndDownSpacing != ''">
+                up_and_down_spacing = #{upAndDownSpacing},
+            </if>
+            <if test="originalAngle != null and originalAngle != ''">
+                original_angle = #{originalAngle},
+            </if>
+        </set>
+        WHERE proc_id = #{procId}
+    </update>
+
+    <update id="saveWorkNameExpression">
+        UPDATE fe_wf_workflow_model
+        SET auto_begin_number = #{autoBeginNumber},
+            auto_number_length = #{autoNumberLength},
+            work_name_expression = #{workNameExpression},
+            max_number = #{maxNumber}
+        WHERE id = #{modelId}
+    </update>
+
+</mapper>

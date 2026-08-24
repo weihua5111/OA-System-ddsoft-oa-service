@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.meeting.entity.OaMeetingEntity">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="begin_date" property="beginDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="deadline" property="deadline"/>
+        <result column="content" property="content"/>
+        <result column="room_id" property="roomId"/>
+        <result column="host_user_id" property="hostUserId"/>
+        <result column="log_user_id" property="logUserId"/>
+        <result column="convenor" property="convenor"/>
+        <result column="notice_text" property="noticeText"/>
+        <result column="notice_type" property="noticeType"/>
+        <result column="notice_before_minutes" property="noticeBeforeMinutes"/>
+        <result column="notice_times" property="noticeTimes"/>
+        <result column="notice_time_interval" property="noticeTimeInterval"/>
+        <result column="user_count" property="userCount"/>
+        <result column="notice_text1" property="noticeText1"/>
+        <result column="notice_type1" property="noticeType1"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <resultMap id="MeetingVOResultMap" type="org.flowengine.admin.application.meeting.vo.MeetingVO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="type" property="type"/>
+        <result column="type_name" property="typeName"/>
+        <result column="status" property="status"/>
+        <result column="begin_date" property="beginDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="deadline" property="deadline"/>
+        <result column="content" property="content"/>
+        <result column="room_id" property="roomId"/>
+        <result column="room_name" property="roomName"/>
+        <result column="host_user_id" property="hostUserId"/>
+        <result column="host_user_name" property="hostUserName"/>
+        <result column="host_user_avatar" property="hostUserAvatar"/>
+        <result column="log_user_id" property="logUserId"/>
+        <result column="log_user_name" property="logUserName"/>
+        <result column="convenor" property="convenor"/>
+        <result column="convenor_name" property="convenorName"/>
+        <result column="user_count" property="userCount"/>
+        <result column="join_flag" property="joinFlag"/>
+        <result column="sign_flag" property="signFlag"/>
+        <result column="create_time" property="createTime"/>
+        <result column="create_by_id" property="createById"/>
+        <result column="create_by_name" property="createByName"/>
+    </resultMap>
+
+    <resultMap id="StatusCountResultMap" type="org.flowengine.admin.application.meeting.vo.MeetingStatisticsVO$StatusCount">
+        <result column="status" property="status"/>
+        <result column="status_name" property="statusName"/>
+        <result column="count" property="count"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, type, status, begin_date, end_date, deadline, content, room_id,
+        host_user_id, log_user_id, convenor, notice_text, notice_type, notice_before_minutes,
+        notice_times, notice_time_interval, user_count, notice_text1, notice_type1,
+        create_by, create_time, update_by, update_time, del_flag, remark
+    </sql>
+
+    <select id="selectMeetingPage" resultMap="MeetingVOResultMap">
+        SELECT m.id, m.title, m.type, m.status, m.begin_date, m.end_date, m.deadline,
+               m.content, m.room_id, r.name as room_name,
+               m.host_user_id, su1.user_name as host_user_name, su1.avatar as host_user_avatar,
+               m.log_user_id, su2.user_name as log_user_name,
+               m.convenor, su3.user_name as convenor_name,
+               m.user_count, m.create_time, m.create_by,
+               su4.user_id as create_by_id, su4.user_name as create_by_name
+        FROM oa_meeting m
+        LEFT JOIN oa_meeting_room r ON m.room_id = r.id AND r.del_flag = '0'
+        LEFT JOIN sys_user su1 ON m.host_user_id = su1.user_id
+        LEFT JOIN sys_user su2 ON m.log_user_id = su2.user_id
+        LEFT JOIN sys_user su3 ON m.convenor = su3.user_id
+        LEFT JOIN sys_user su4 ON m.create_by = CONCAT('admin_', su4.user_id)
+        WHERE m.del_flag = '0'
+        <if test="dto.title != null and dto.title != ''">
+            AND m.title LIKE CONCAT('%', #{dto.title}, '%')
+        </if>
+        <if test="dto.status != null and dto.status != ''">
+            AND m.status = #{dto.status}
+        </if>
+        <if test="dto.roomId != null and dto.roomId != ''">
+            AND m.room_id = #{dto.roomId}
+        </if>
+        <if test="dto.beginBeginDate != null and dto.beginBeginDate != ''">
+            AND DATE(m.begin_date) &gt;= #{dto.beginBeginDate}
+        </if>
+        <if test="dto.endBeginDate != null and dto.endBeginDate != ''">
+            AND DATE(m.begin_date) &lt;= #{dto.endBeginDate}
+        </if>
+        <if test="dto.searchUserId != null and dto.searchUserId != ''">
+            AND EXISTS (
+                SELECT 1 FROM oa_meeting_person p
+                WHERE p.meeting_id = m.id AND p.user_id = #{dto.searchUserId}
+            )
+        </if>
+        <if test="dto.searchDeptId != null and dto.searchDeptId != ''">
+            AND EXISTS (
+                SELECT 1 FROM oa_meeting_dept d
+                WHERE d.meeting_id = m.id AND d.dept_id = #{dto.searchDeptId}
+            )
+        </if>
+        <if test="dto.type != null and dto.type != ''">
+            AND m.type = #{dto.type}
+        </if>
+        <if test="dto.convenor != null">
+            AND m.convenor = #{dto.convenor}
+        </if>
+        ORDER BY m.create_time DESC
+    </select>
+
+    <select id="selectMeetingStatistics" resultMap="StatusCountResultMap">
+        SELECT
+            CASE
+                WHEN m.status = 'not_started' THEN 'not_started'
+                WHEN m.status = 'starting' THEN 'starting'
+                WHEN m.status = 'ongoing' THEN 'ongoing'
+                WHEN m.status = 'completed' THEN 'completed'
+                ELSE 'not_started'
+            END as status,
+            CASE
+                WHEN m.status = 'not_started' THEN '未开始'
+                WHEN m.status = 'starting' THEN '即将开始'
+                WHEN m.status = 'ongoing' THEN '进行中'
+                WHEN m.status = 'completed' THEN '已完成'
+                ELSE '未开始'
+            END as status_name,
+            COUNT(*) as count
+        FROM oa_meeting m
+        WHERE m.del_flag = '0'
+        GROUP BY m.status
+        ORDER BY m.status
+    </select>
+
+</mapper>

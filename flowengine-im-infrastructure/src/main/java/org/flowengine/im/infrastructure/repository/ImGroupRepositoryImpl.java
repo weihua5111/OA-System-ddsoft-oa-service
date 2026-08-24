@@ -1,0 +1,166 @@
+package org.flowengine.im.infrastructure.repository;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.model.aggregate.ImGroup;
+import org.flowengine.im.domain.model.aggregate.ImGroupMember;
+import org.flowengine.im.domain.repository.GroupRepository;
+import org.flowengine.im.infrastructure.mapper.ImGroupMapper;
+import org.flowengine.im.infrastructure.mapper.ImGroupMemberMapper;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * IM群组仓储实现
+ */
+@Slf4j
+@Repository
+@RequiredArgsConstructor
+public class ImGroupRepositoryImpl implements GroupRepository {
+
+    private final ImGroupMapper groupMapper;
+    private final ImGroupMemberMapper groupMemberMapper;
+
+    @Override
+    public Optional<ImGroup> findById(String groupId) {
+        return Optional.ofNullable(groupMapper.selectById(groupId));
+    }
+
+    @Override
+    public List<ImGroup> findByOwnerId(Long ownerId) {
+        if (ownerId == null) {
+            return List.of();
+        }
+        QueryWrapper<ImGroup> wrapper = new QueryWrapper<>();
+        wrapper.eq("create_user", String.valueOf(ownerId));
+        wrapper.eq("del_flag", 0);
+        wrapper.orderByDesc("create_time");
+        return groupMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<ImGroup> findByIds(List<String> groupIds) {
+        if (groupIds == null || groupIds.isEmpty()) {
+            return List.of();
+        }
+        QueryWrapper<ImGroup> wrapper = new QueryWrapper<>();
+        wrapper.in("group_id", groupIds);
+        wrapper.eq("del_flag", 0);
+        return groupMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<ImGroup> findByCreateUser(String userId) {
+        Long ownerId = parseLong(userId);
+        if (ownerId == null) {
+            return List.of();
+        }
+        QueryWrapper<ImGroup> wrapper = new QueryWrapper<>();
+        wrapper.eq("create_user", String.valueOf(ownerId));
+        wrapper.eq("del_flag", 0);
+        wrapper.orderByDesc("create_time");
+        return groupMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<ImGroup> findByMember(String userId) {
+        Long memberId = parseLong(userId);
+        if (memberId == null) {
+            return List.of();
+        }
+        // 使用 @Select 注解方法而非 XML（XML 可能未被正确加载）
+        return groupMapper.selectGroupsByUserId(memberId);
+    }
+
+    @Override
+    public ImGroup save(ImGroup group) {
+        groupMapper.insert(group);
+        log.debug("群组已保存: groupId={}", group.getGroupId());
+        return group;
+    }
+
+    @Override
+    public void deleteById(String groupId) {
+        groupMapper.deleteById(groupId);
+        log.debug("群组已删除: groupId={}", groupId);
+    }
+
+    @Override
+    public void disband(String groupId) {
+        findById(groupId).ifPresent(group -> {
+            group.disband();
+            groupMapper.updateById(group);
+        });
+    }
+
+    @Override
+    public List<ImGroupMember> findMembers(String groupId) {
+        return findMembersByGroupId(groupId);
+    }
+
+    @Override
+    public List<ImGroupMember> findMembersByGroupId(String groupId) {
+        QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+        wrapper.eq("group_id", groupId);
+        wrapper.eq("del_flag", "0");
+        return groupMemberMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<ImGroupMember> findMemberByUserId(String userId) {
+        Long memberId = parseLong(userId);
+        if (memberId == null) {
+            return List.of();
+        }
+        QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+        wrapper.eq("user_id", memberId);
+        wrapper.eq("del_flag", "0");
+        return groupMemberMapper.selectList(wrapper);
+    }
+
+    @Override
+    public void addMember(String groupId, ImGroupMember member) {
+        member.setGroupId(groupId);
+        groupMemberMapper.insert(member);
+    }
+
+    @Override
+    public void removeMember(String groupId, String userId) {
+        Long memberId = parseLong(userId);
+        if (memberId != null) {
+            QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+            wrapper.eq("group_id", groupId);
+            wrapper.eq("user_id", memberId);
+            wrapper.eq("del_flag", "0");
+            groupMemberMapper.delete(wrapper);
+        }
+    }
+
+    @Override
+    public boolean isMember(String groupId, String userId) {
+        Long memberId = parseLong(userId);
+        if (memberId == null) {
+            return false;
+        }
+        QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
+        wrapper.eq("group_id", groupId);
+        wrapper.eq("user_id", memberId);
+        wrapper.eq("is_in_group", "1");
+        wrapper.eq("del_flag", "0");
+        return groupMemberMapper.selectCount(wrapper) > 0;
+    }
+
+    private Long parseLong(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(value);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+}

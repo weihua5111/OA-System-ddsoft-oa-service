@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!-- 新增：flowengine-domain 模块，DDD 领域层核心 -->
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-domain</artifactId>
+    <!-- 描述：DDD 领域层，包含聚合根、实体、值对象、仓储接口、领域服务 -->
+    <description></description>
+<dependencies>
+        <!-- 依赖：核心模块（提供工具类、常量、异常等） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+        </dependency>
+
+        <!-- 修复：flowengine-common 是聚合 POM，需改为 flowengine-common-core（包含 PageResult） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
+        <!-- 修复：flowengine-common-result 提供 PageResult（flowengine-domain/readmodel/menu 需要） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- 修复 P0 架构违规：ruoyi-system 包含 Mapper/Service 实现，属于基础设施层，Domain 层禁止依赖。替换为 ruoyi-common-mybatis（提供 IPage 等工具类）。修复：ruoyi-system-domain 已删除，改用 ruoyi-system（编译成功） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-mybatis</artifactId>
+        </dependency>
+
+        <!-- 新增：ruoyi-system（ISysUserService 接口返回 SysUserVo 等类型） 修复：ruoyi-system-domain 已删除，使用 ruoyi-system 代替 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-system</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- 依赖：JSON 序列化支持 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-json</artifactId>
+        </dependency>
+
+        <!-- 新增：mybatis-plus-annotation（仅注解，编译期元数据，不影响领域层纯洁性） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-annotation</artifactId>
+        </dependency>
+
+        <!-- 新增：Lombok（简化代码，自动生成 getter/setter/builder） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- 新增：Jakarta Validation（Bean Validation 断言校验） -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!-- SLF4J API -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- 新增：Spring Boot Starter Test（单元测试） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 新增：ArchUnit 架构测试依赖 -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- 修复：启用注解处理以支持 Lombok @Data/@Builder 与 MapStruct -->
+    <!-- JDK 25 + Lombok 1.18.44 -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

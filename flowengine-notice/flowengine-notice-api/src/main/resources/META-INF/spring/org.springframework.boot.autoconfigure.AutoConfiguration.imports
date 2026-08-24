@@ -1,0 +1,6 @@
+# FlowEngine Notice Module Auto Configuration
+
+org.flowengine.notice.config.NoticeAutoConfiguration
+org.flowengine.notice.config.NoticeVirtualThreadConfig
+org.flowengine.notice.config.NoticeCaffeineConfig
+org.flowengine.notice.config.NoticeRateLimiterConfig

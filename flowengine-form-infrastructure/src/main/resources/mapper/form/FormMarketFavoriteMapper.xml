@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.form.infrastructure.mapper.FormMarketFavoriteMapper">
+
+    <resultMap id="FormMarketFavoriteResult" type="org.flowengine.form.domain.model.aggregate.FormMarketFavorite">
+        <id property="id" column="id"/>
+        <result property="marketId" column="market_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="selectByMarketIdAndUserId" resultMap="FormMarketFavoriteResult">
+        SELECT id, market_id, user_id, create_by, create_time, del_flag
+        FROM fe_form_market_favorite
+        WHERE market_id = #{marketId} AND user_id = #{userId} AND del_flag = 0
+        LIMIT 1
+    </select>
+
+    <select id="existsByMarketIdAndUserId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM fe_form_market_favorite
+            WHERE market_id = #{marketId} AND user_id = #{userId} AND del_flag = 0
+        )
+    </select>
+
+    <select id="selectByUserId" resultMap="FormMarketFavoriteResult">
+        SELECT id, market_id, user_id, create_by, create_time, del_flag
+        FROM fe_form_market_favorite
+        WHERE user_id = #{userId} AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

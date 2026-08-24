@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.community.mapper.QuestionnaireAnswerMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.community.entity.QuestionnaireAnswerEntity">
+        <id column="id" property="id"/>
+        <result column="questionnaire_id" property="questionnaireId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="submit_time" property="submitTime"/>
+        <result column="answers" property="answers"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <resultMap id="AnswerVOResultMap" type="org.flowengine.admin.application.community.vo.AnswerVO">
+        <id column="id" property="id"/>
+        <result column="questionnaire_id" property="questionnaireId"/>
+        <result column="questionnaire_title" property="questionnaireTitle"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="submit_time" property="submitTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, questionnaire_id, user_id, user_name, user_avatar, ip_address,
+        submit_time, answers, create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectAnswerPage" resultMap="AnswerVOResultMap">
+        SELECT a.id, a.questionnaire_id, q.title AS questionnaire_title,
+               a.user_id, a.user_name, a.user_avatar, a.ip_address, a.submit_time, a.create_time
+        FROM community_questionnaire_answer a
+        LEFT JOIN community_questionnaire q ON a.questionnaire_id = q.id
+        WHERE a.del_flag = '0' AND a.questionnaire_id = #{questionnaireId}
+        ORDER BY a.submit_time DESC
+    </select>
+
+    <select id="selectMyAnswerPage" resultMap="AnswerVOResultMap">
+        SELECT a.id, a.questionnaire_id, q.title AS questionnaire_title,
+               a.user_id, a.user_name, a.user_avatar, a.ip_address, a.submit_time, a.create_time
+        FROM community_questionnaire_answer a
+        LEFT JOIN community_questionnaire q ON a.questionnaire_id = q.id
+        WHERE a.del_flag = '0' AND a.user_id = #{userId}
+        ORDER BY a.submit_time DESC
+    </select>
+
+</mapper>

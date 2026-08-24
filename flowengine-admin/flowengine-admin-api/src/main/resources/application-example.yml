@@ -1,0 +1,16 @@
+# FlowEngine 管理模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  admin:
+    enabled: true  # 是否启用管理模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    dashboardEnabled: true  # 看板管理是否启用
+    appMarketEnabled: true  # 应用市场设置是否启用
+    scheduledMessageEnabled: true  # 定时消息是否启用
+    areaEnabled: true  # 区域管理是否启用
+  backup:
+    directory: ./data/database-backups  # PostgreSQL 全量备份文件目录
+    pg-dump: pg_dump                    # pg_dump 可执行文件；未加入 PATH 时配置绝对路径
+    psql: psql                          # psql 可执行文件；用于恢复备份
+    dictEnabled: true  # 字典管理是否启用
+    configEnabled: true  # 配置管理是否启用

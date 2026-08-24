@@ -1,0 +1,26 @@
+-- =============================================================================
+-- 20260802-陈伟华-DROP：废弃并删除 fe_wf_step_config 表。
+--
+-- 背景：
+--   该表设计上是为了存"步骤配置 + 步骤人员"，但实际从未被新接口正确写入：
+--     - StepConfigService / StepConfigController / StepConfigMapper / StepConfigPO 全部已删除；
+--     - 前端"用户设置"Tab 实际写入的是 fe_wf_step_setting.user_config（JSON），不是这张表；
+--     - /flow/step/config/* 一组 HTTP 接口仅前端未调用的空实现；
+--     - selectTimeoutSteps / selectNoticeEnabledSteps / selectAllowBackSteps 等"特殊查询"
+--       也是定义后从未被调用。
+--
+--   因此 fe_wf_step_config 自始至终是一张**无写入、无有效读取**的冗余表。
+--
+-- 替代方案：
+--   - 步骤人员（主办人/经办人/抄送人）唯一数据源 = fe_wf_step_setting.user_config JSON
+--     （由前端 UserConfigPanel.vue / fetchSaveStepSetting 写入）。
+--   - 步骤 boolean 配置（showSponsor/allowSelectUser/noDialog/autoNextStep/noParticipantStrategy）
+--     也读 fe_wf_step_setting.user_config JSON 字段，缺省值由 TaskApplicationService
+--     兜底，详见 docs/20260802-步骤选择器用户配置脱钩问题修复.md。
+--
+-- 兼容性：
+--   - 使用 DROP TABLE IF EXISTS 幂等可重入；
+--   - 如果生产环境真有遗留数据需保留，请先 SELECT * INTO 备份再执行。
+-- =============================================================================
+
+DROP TABLE IF EXISTS fe_wf_step_config;

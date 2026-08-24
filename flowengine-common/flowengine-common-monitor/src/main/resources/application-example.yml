@@ -1,0 +1,61 @@
+# FlowEngine 监控模块配置示例
+# 将此文件内容复制到业务模块的 application.yml 中使用
+# 注意：Prometheus 端点需要业务启动模块（如 flowengine-app-admin）引入 micrometer-registry-prometheus 依赖
+
+# ========== Spring Boot Actuator 配置 ==========
+management:
+  # Actuator 端点配置
+  endpoints:
+    web:
+      exposure:
+        # 暴露健康检查、Prometheus 指标、info 等端点
+        # 生产环境建议仅在内网暴露，并配置鉴权
+        include: health,info,prometheus,metrics
+      # Actuator 根路径（可选，默认 /actuator）
+      # base-path: /actuator
+  endpoint:
+    # 健康检查端点配置
+    health:
+      # 显示详情：always（全部）、never（无）、when_authorized（仅授权）
+      show-details: always
+      # 健康检查分组
+      probes:
+        enabled: true
+  # Prometheus 指标导出配置
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+        # Prometheus 抓取间隔（默认 1 分钟）
+        # pushgateway:
+        #   base-url: http://localhost:9091
+  # 指标收集配置
+  metrics:
+    # 启用 HTTP 请求指标自动采集
+    web:
+      server:
+        request:
+          autotime:
+            enabled: true
+    # 启用 JVM 指标
+    tags:
+      application: ${spring.application.name:flowengine}
+    distribution:
+      # 延迟分位数统计
+      percentiles-histogram:
+        http.server.requests: true
+        # 自定义指标分位数（已在 ApiMetricsAspect 中内置）
+      # SLO 延迟目标（低于阈值的请求计入成功率）
+      slo:
+        http.server.requests: 10ms, 50ms, 100ms, 200ms, 500ms, 1s
+
+# ========== FlowEngine 慢查询监控配置（已存在，来自 SlowQueryProperties） ==========
+flowengine:
+  slow-query:
+    enabled: true
+    notice-threshold: 100       # 注意阈值: 100ms (规范要求)
+    warning-threshold: 500      # 警告阈值: 500ms (规范要求)
+    critical-threshold: 1000   # 严重阈值: 1s (规范要求)
+    extreme-threshold: 5000     # 极严重阈值: 5s (规范要求)
+    alert-enabled: true
+    alert-cooldown-seconds: 60  # 告警冷却时间: 60秒

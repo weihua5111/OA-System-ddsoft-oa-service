@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.persistence.readmodel.mapper.RoleReadModelMapper">
+
+    <resultMap id="RoleReadModelResult" type="org.flowengine.domain.readmodel.role.RoleReadModel">
+        <id column="role_id" property="roleId"/>
+        <result column="role_name" property="roleName"/>
+        <result column="role_key" property="roleKey"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="role_sort" property="roleSort"/>
+        <result column="data_scope" property="dataScope"/>
+        <result column="data_scope_name" property="dataScopeName"/>
+        <result column="menu_check_strictly" property="menuCheckStrictly"/>
+        <result column="dept_check_strictly" property="deptCheckStrictly"/>
+        <result column="status" property="status"/>
+        <result column="status_name" property="statusName"/>
+        <result column="remark" property="remark"/>
+        <result column="menu_ids" property="menuIds"/>
+        <result column="menu_names" property="menuNames"/>
+        <result column="dept_ids" property="deptIds"/>
+        <result column="dept_names" property="deptNames"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by_name" property="createByName"/>
+        <result column="update_by_name" property="updateByName"/>
+        <result column="user_count" property="userCount"/>
+        <result column="is_system" property="isSystem"/>
+    </resultMap>
+
+    <sql id="selectRoleReadModelVo">
+        SELECT
+            r.role_id,
+            r.role_name,
+            r.role_key,
+            r.tenant_id,
+            r.role_sort,
+            r.data_scope,
+            CASE r.data_scope
+                WHEN '1' THEN '全部数据权限'
+                WHEN '2' THEN '本部门及以下数据权限'
+                WHEN '3' THEN '本部门数据权限'
+                WHEN '4' THEN '仅本人数据权限'
+                WHEN '5' THEN '自定义数据权限'
+                ELSE '未知' END AS data_scope_name,
+            r.menu_check_strictly,
+            r.dept_check_strictly,
+            r.status,
+            CASE r.status WHEN '0' THEN '正常' WHEN '1' THEN '停用' ELSE '未知' END AS status_name,
+            r.remark,
+            r.create_by,
+            r.create_time,
+            r.update_by,
+            r.update_time,
+            r.is_system,
+            -- 菜单ID列表
+            (SELECT string_agg(CAST(rm.menu_id AS TEXT), ',') FROM sys_role_menu rm WHERE rm.role_id = r.role_id) AS menu_ids,
+            -- 部门ID列表
+            (SELECT string_agg(CAST(rd.dept_id AS TEXT), ',') FROM sys_role_dept rd WHERE rd.role_id = r.role_id) AS dept_ids,
+            -- 创建者名称（避免JOIN）
+            (SELECT u.nick_name FROM sys_user u WHERE u.user_id = CAST(r.create_by AS BIGINT) AND u.del_flag = '0' LIMIT 1) AS create_by_name
+        FROM sys_role r
+        WHERE r.del_flag = '0'
+    </sql>
+
+    <select id="selectById" resultMap="RoleReadModelResult">
+        <include refid="selectRoleReadModelVo"/>
+          AND r.role_id = #{roleId}
+    </select>
+
+    <select id="selectByIds" resultMap="RoleReadModelResult">
+        <include refid="selectRoleReadModelVo"/>
+          AND r.role_id IN
+        <foreach collection="roleIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByRoleKey" resultMap="RoleReadModelResult">
+        <include refid="selectRoleReadModelVo"/>
+          AND r.role_key = #{roleKey}
+    </select>
+
+    <select id="selectByTenantId" resultMap="RoleReadModelResult">
+        <include refid="selectRoleReadModelVo"/>
+          AND r.tenant_id = #{tenantId}
+        ORDER BY r.role_sort ASC
+    </select>
+
+    <select id="selectByStatus" resultMap="RoleReadModelResult">
+        <include refid="selectRoleReadModelVo"/>
+          AND r.status = #{status}
+        ORDER BY r.role_sort ASC
+    </select>
+
+    <select id="selectAllWithUserCount" resultMap="RoleReadModelResult">
+        SELECT
+            r.*,
+            (SELECT COUNT(1) FROM sys_user_role ur WHERE ur.role_id = r.role_id) AS user_count
+        FROM sys_role r
+        WHERE r.del_flag = '0'
+          AND r.tenant_id = #{tenantId}
+        ORDER BY r.role_sort ASC
+    </select>
+
+    <select id="countGroupByStatus" resultType="org.flowengine.domain.readmodel.role.StatusCount">
+        SELECT status, COUNT(1) AS count
+        FROM sys_role
+        WHERE del_flag = '0'
+          AND tenant_id = #{tenantId}
+        GROUP BY status
+    </select>
+
+    <select id="selectList" resultMap="RoleReadModelResult">
+        <include refid="selectRoleReadModelVo"/>
+        <where>
+            <if test="condition.roleId != null">
+                AND r.role_id = #{condition.roleId}
+            </if>
+            <if test="condition.roleName != null and condition.roleName != ''">
+                AND r.role_name LIKE CONCAT('%', #{condition.roleName}, '%')
+            </if>
+            <if test="condition.roleKey != null and condition.roleKey != ''">
+                AND r.role_key = #{condition.roleKey}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                AND r.status = #{condition.status}
+            </if>
+            <if test="condition.statuses != null and condition.statuses.size() > 0">
+                AND r.status IN
+                <foreach collection="condition.statuses" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+            <if test="condition.tenantId != null and condition.tenantId != ''">
+                AND r.tenant_id = #{condition.tenantId}
+            </if>
+            <if test="condition.dataScope != null and condition.dataScope != ''">
+                AND r.data_scope = #{condition.dataScope}
+            </if>
+            <if test="condition.createTimeStart != null and condition.createTimeStart != ''">
+                AND r.create_time &gt;= #{condition.createTimeStart}
+            </if>
+            <if test="condition.createTimeEnd != null and condition.createTimeEnd != ''">
+                AND r.create_time &lt;= #{condition.createTimeEnd}
+            </if>
+            <if test="condition.keyword != null and condition.keyword != ''">
+                AND (r.role_name LIKE CONCAT('%', #{condition.keyword}, '%')
+                     OR r.role_key LIKE CONCAT('%', #{condition.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY
+        <choose>
+            <when test="condition.orderBy == 'roleSort'">r.role_sort</when>
+            <when test="condition.orderBy == 'roleName'">r.role_name</when>
+            <when test="condition.orderBy == 'createTime'">r.create_time</when>
+            <otherwise>r.role_sort</otherwise>
+        </choose>
+        <choose>
+            <when test="condition.sortDirection == 'desc'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM sys_role r
+        WHERE r.del_flag = '0'
+        <if test="condition.tenantId != null and condition.tenantId != ''">
+            AND r.tenant_id = #{condition.tenantId}
+        </if>
+        <if test="condition.status != null and condition.status != ''">
+            AND r.status = #{condition.status}
+        </if>
+        <if test="condition.keyword != null and condition.keyword != ''">
+            AND (r.role_name LIKE CONCAT('%', #{condition.keyword}, '%')
+                 OR r.role_key LIKE CONCAT('%', #{condition.keyword}, '%'))
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.monitor.infrastructure.persistence.mapper.FeOaDocSumQuarterMapper">
+
+    <select id="selectList" resultType="org.flowengine.monitor.infrastructure.persistence.po.FeOaDocSumQuarterPO">
+        SELECT id, user_id, user_name, dept_id, dept_name, year, quarter, quarter_start_date, quarter_end_date,
+               completed_work, next_quarter_plan, problems, remarks, status, submit_time,
+               create_by, create_time, update_by, update_time
+        FROM fe_oa_doc_sum_quarter
+        WHERE del_flag = '0'
+        <if test="userName != null and userName != ''">
+            AND user_name LIKE CONCAT('%', #{userName}, '%')
+        </if>
+        <if test="deptName != null and deptName != ''">
+            AND dept_name LIKE CONCAT('%', #{deptName}, '%')
+        </if>
+        <if test="year != null">
+            AND year = #{year}
+        </if>
+        <if test="quarter != null">
+            AND quarter = #{quarter}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="currentUserId != null">
+            AND user_id = #{currentUserId}
+        </if>
+        ORDER BY year DESC, quarter DESC
+    </select>
+
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(1)
+        FROM fe_oa_doc_sum_quarter
+        WHERE del_flag = '0'
+        <if test="userName != null and userName != ''">
+            AND user_name LIKE CONCAT('%', #{userName}, '%')
+        </if>
+        <if test="deptName != null and deptName != ''">
+            AND dept_name LIKE CONCAT('%', #{deptName}, '%')
+        </if>
+        <if test="year != null">
+            AND year = #{year}
+        </if>
+        <if test="quarter != null">
+            AND quarter = #{quarter}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="currentUserId != null">
+            AND user_id = #{currentUserId}
+        </if>
+    </select>
+
+</mapper>

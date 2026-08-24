@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.ModelPO">
+        <id     column="id"                       property="id" />
+        <result column="model_key"                property="modelKey" />
+        <result column="model_name"               property="name" />
+        <result column="version"                  property="version" />
+        <result column="category_id"              property="categoryId" />
+        <result column="description"              property="description" />
+        <result column="auto_begin_number"        property="autoBeginNumber" />
+        <result column="auto_number_length"       property="autoNumberLength" />
+        <result column="work_name_expression"     property="workNameExpression" />
+        <result column="max_number"               property="maxNumber" />
+        <result column="create_by"                property="creator" />
+        <result column="create_time"              property="creatime" />
+        <result column="model_editor_json"        property="modelEditorJson" />
+        <result column="bpmn_xml"                 property="bpmnXml" />
+        <result column="model_svg_xml"            property="svgXml" />
+        <result column="form_json"                property="formJson" />
+        <result column="status"                   property="status" />
+        <result column="del_flag"                 property="delFlag" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, model_key, model_name, version, category_id, description,
+        auto_begin_number, auto_number_length, work_name_expression, max_number,
+        create_by, create_time, model_editor_json, bpmn_xml, model_svg_xml, form_json,
+        status, del_flag
+    </sql>
+
+    <!--
+        按主键 id 查询。
+        旧版叫 selectByModelId，方法名沿用，但实际是按主键查（调用方传进来的是主键字符串，
+        改成 Long 是调用方责任）。
+    -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM fe_wf_model
+        WHERE id = #{id}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        LIMIT 1
+    </select>
+
+    <!--
+        兼容老接口：selectByModelId(Object modelId)
+        接受 Long（按主键查）或 String（解析 Long 后按主键查，失败回退按 model_key 查）
+    -->
+    <select id="selectByModelId" resultMap="BaseResultMap">
+        <choose>
+            <when test="_parameter instanceof java.lang.Number">
+                SELECT
+                <include refid="Base_Column_List" />
+                FROM fe_wf_model
+                WHERE id = #{modelId}
+                  AND (del_flag = 0 OR del_flag IS NULL)
+                LIMIT 1
+            </when>
+            <otherwise>
+                SELECT
+                <include refid="Base_Column_List" />
+                FROM fe_wf_model
+                <where>
+                    (del_flag = 0 OR del_flag IS NULL)
+                    <choose>
+                        <when test="modelId != null and modelId.toString().matches('^[0-9]+$')">
+                            AND id = CAST(#{modelId} AS bigint)
+                        </when>
+                        <otherwise>
+                            AND model_key = CAST(#{modelId} AS text)
+                        </otherwise>
+                    </choose>
+                </where>
+                LIMIT 1
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectByModelKey" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM fe_wf_model
+        WHERE model_key = #{modelKey}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        LIMIT 1
+    </select>
+
+    <!--
+        category_id 在 DB 里是 varchar(64)，但调用方可能传 Long。
+        用 CAST ::text 兼容两种类型。
+    -->
+    <select id="selectByCateid" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM fe_wf_model
+        WHERE category_id = CAST(#{categoryId} AS text)
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

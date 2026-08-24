@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.database.mapper.DatabaseConnMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.database.domain.entity.DatabaseConnection">
+        <id column="id" property="id"/>
+        <result column="connection_name" property="connectionName"/>
+        <result column="connection_type" property="connectionType"/>
+        <result column="host" property="host"/>
+        <result column="port" property="port"/>
+        <result column="database_name" property="databaseName"/>
+        <result column="schema" property="schema"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="jdbc_url" property="jdbcUrl"/>
+        <result column="max_pool_size" property="maxPoolSize"/>
+        <result column="connection_timeout" property="connectionTimeout"/>
+        <result column="query_timeout" property="queryTimeout"/>
+        <result column="status" property="status"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="description" property="description"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <!-- 前端VO映射 -->
+    <resultMap id="VoResultMap" type="org.flowengine.database.domain.vo.DatabaseConnectionVo">
+        <id column="id" property="id"/>
+        <result column="connection_name" property="name"/>
+        <result column="connection_type" property="type"/>
+        <result column="host" property="host"/>
+        <result column="port" property="port"/>
+        <result column="database_name" property="database"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="jdbc_url" property="url"/>
+        <result column="connection_timeout" property="connectTimeout"/>
+        <result column="socket_timeout" property="socketTimeout"/>
+        <result column="status" property="status"/>
+        <result column="description" property="remark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, connection_name, connection_type, host, port, database_name, schema,
+        username, password, jdbc_url, max_pool_size, connection_timeout, query_timeout,
+        status, is_default, description, del_flag, create_by, create_time,
+        update_by, update_time, tenant_id, remark
+    </sql>
+
+    <!-- 查询默认连接 -->
+    <select id="selectDefault" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_database_connection
+        WHERE del_flag = 0 AND is_default = 1 AND status = 1
+        LIMIT 1
+    </select>
+
+    <!-- 查询启用的连接列表 -->
+    <select id="selectEnabledList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_database_connection
+        WHERE del_flag = 0 AND status = 1
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <!-- 根据连接类型查询 -->
+    <select id="selectByType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_database_connection
+        WHERE del_flag = 0 AND connection_type = #{connectionType}
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <!-- 更新默认连接状态 -->
+    <update id="updateDefaultStatus">
+        UPDATE sys_database_connection
+        SET is_default = 1, update_time = NOW()
+        WHERE id = #{id} AND del_flag = 0
+    </update>
+
+    <!-- 清除所有默认状态 -->
+    <update id="clearAllDefaultStatus">
+        UPDATE sys_database_connection
+        SET is_default = 0, update_time = NOW()
+        WHERE del_flag = 0 AND is_default = 1
+    </update>
+
+    <!-- 更新连接状态 -->
+    <update id="updateStatus">
+        UPDATE sys_database_connection
+        SET status = #{status}, update_time = NOW()
+        WHERE id = #{id} AND del_flag = 0
+    </update>
+
+    <!-- 分页查询连接列表 -->
+    <select id="selectPage" resultMap="VoResultMap">
+        SELECT id, connection_name, connection_type, host, port, database_name, username,
+               password, jdbc_url, connection_timeout, status, description, create_by,
+               create_time, update_by, update_time
+        FROM sys_database_connection
+        WHERE del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                connection_name LIKE CONCAT('%', #{keyword}, '%')
+                OR host LIKE CONCAT('%', #{keyword}, '%')
+                OR database_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="type != null and type != ''">
+            AND connection_type = #{type}
+        </if>
+        ORDER BY is_default DESC, create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*)
+        FROM sys_database_connection
+        WHERE del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                connection_name LIKE CONCAT('%', #{keyword}, '%')
+                OR host LIKE CONCAT('%', #{keyword}, '%')
+                OR database_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="type != null and type != ''">
+            AND connection_type = #{type}
+        </if>
+    </select>
+
+</mapper>

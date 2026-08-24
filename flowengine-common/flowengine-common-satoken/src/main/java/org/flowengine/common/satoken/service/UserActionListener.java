@@ -1,0 +1,160 @@
+package org.flowengine.common.satoken.service;
+
+import cn.dev33.satoken.listener.SaTokenListener;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.http.useragent.UserAgent;
+import cn.hutool.http.useragent.UserAgentUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.dromara.common.core.utils.ServletUtils;
+import org.flowengine.common.core.constant.CacheConstants;
+import org.flowengine.common.core.constant.Constants;
+import org.flowengine.common.core.domain.dto.UserOnlineDTO;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.SpringUtils;
+import org.flowengine.common.core.utils.ip.AddressUtils;
+import org.flowengine.common.log.event.LogininforEvent;
+import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.tenant.helper.TenantHelper;
+
+/**
+ * Sa-Token 用户行为监听器
+ * <p>
+ * 监听用户登录、退出等事件，记录在线用户信息到 Redis
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+public class UserActionListener implements SaTokenListener {
+
+    /**
+     * 登录成功后触发
+     */
+    @Override
+    public void doLogin(String loginType, Object loginId, String tokenValue, SaLoginParameter loginModel) {
+        try {
+            UserAgent userAgent = UserAgentUtil.parse(ServletUtils.getRequest().getHeader("User-Agent"));
+            String ip = ServletUtils.getClientIP();
+            UserOnlineDTO dto = new UserOnlineDTO();
+            dto.setUserId(Convert.toLong(loginModel.getExtra(LoginHelper.USER_KEY)));
+            dto.setIpaddr(ip);
+            dto.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
+            dto.setBrowser(userAgent.getBrowser().getName());
+            dto.setOs(userAgent.getOs().getName());
+            dto.setLoginTime(System.currentTimeMillis());
+            dto.setTokenId(tokenValue);
+            String username = Convert.toStr(loginModel.getExtra(LoginHelper.USER_NAME_KEY));
+            String tenantId = Convert.toStr(loginModel.getExtra(LoginHelper.TENANT_KEY));
+            dto.setUserName(username);
+            dto.setClientKey(Convert.toStr(loginModel.getExtra(LoginHelper.CLIENT_KEY)));
+            dto.setDeviceType(loginModel.getDeviceType());
+            dto.setDeptName(Convert.toStr(loginModel.getExtra(LoginHelper.DEPT_NAME_KEY)));
+
+            TenantHelper.dynamic(tenantId, () -> {
+                if (loginModel.getTimeout() == -1) {
+                    RedisUtils.setCacheObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue, dto);
+                } else {
+                    RedisUtils.setCacheObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue, dto,
+                        java.time.Duration.ofSeconds(loginModel.getTimeout()));
+                }
+            });
+
+            // 发布登录日志事件
+            LogininforEvent logininforEvent = new LogininforEvent();
+            logininforEvent.setTenantId(tenantId);
+            logininforEvent.setUsername(username);
+            logininforEvent.setStatus(Constants.LOGIN_SUCCESS);
+            logininforEvent.setMessage(MessageUtils.message("user.login.success"));
+            logininforEvent.setRequest(ServletUtils.getRequest());
+            SpringUtils.context().publishEvent(logininforEvent);
+
+            log.debug("user doLogin, userId:{}, username:{}", loginId, username);
+        } catch (Exception e) {
+            // 20260802-修复：应用关闭时 Redisson 已被销毁，但 Tomcat 还在重用线程处理
+            //   残留请求（如刷页时登录过期触发的"重新登录"），此时会抛 RedissonShutdownException。
+            //   这是正常的关停时序冲突，不是真正的 bug —— 降级为 debug 并抑制 stack trace。
+            String errName = e.getClass().getName();
+            if (errName.contains("RedissonShutdownException") || errName.contains("RedissonException")) {
+                log.debug("[UserActionListener] Redisson 已关闭，跳过在线用户信息记录: userId={}, err={}",
+                        loginId, e.getMessage());
+            } else {
+                log.error("记录在线用户信息失败", e);
+            }
+        }
+    }
+
+    /**
+     * 退出登录时触发
+     */
+    @Override
+    public void doLogout(String loginType, Object loginId, String tokenValue) {
+        log.debug("user doLogout, userId:{}", loginId);
+    }
+
+    /**
+     * 被踢出时触发
+     */
+    @Override
+    public void doKickout(String loginType, Object loginId, String tokenValue) {
+        log.debug("user doKickout, userId:{}", loginId);
+    }
+
+    /**
+     * 被顶替时触发
+     */
+    @Override
+    public void doReplaced(String loginType, Object loginId, String tokenValue) {
+        log.debug("user doReplaced, userId:{}", loginId);
+    }
+
+    /**
+     * 账号被禁用时触发
+     */
+    @Override
+    public void doDisable(String loginType, Object loginId, String service, int level, long disableTime) {
+    }
+
+    /**
+     * 账号被解禁时触发
+     */
+    @Override
+    public void doUntieDisable(String loginType, Object loginId, String service) {
+    }
+
+    /**
+     * 开启二级认证时触发
+     */
+    @Override
+    public void doOpenSafe(String loginType, String tokenValue, String service, long safeTime) {
+    }
+
+    /**
+     * 关闭二级认证时触发
+     */
+    @Override
+    public void doCloseSafe(String loginType, String tokenValue, String service) {
+    }
+
+    /**
+     * Session创建时触发
+     */
+    @Override
+    public void doCreateSession(String id) {
+    }
+
+    /**
+     * Session注销时触发
+     */
+    @Override
+    public void doLogoutSession(String id) {
+    }
+
+    /**
+     * Token续期时触发
+     */
+    @Override
+    public void doRenewTimeout(String loginType, Object loginId, String tokenValue, long timeout) {
+    }
+}

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.recruit.mapper.ResumeMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.recruit.entity.ResumeEntity">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="sex" property="sex"/>
+        <result column="age" property="age"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="education" property="education"/>
+        <result column="school" property="school"/>
+        <result column="major" property="major"/>
+        <result column="work_years" property="workYears"/>
+        <result column="current_company" property="currentCompany"/>
+        <result column="current_position" property="currentPosition"/>
+        <result column="expected_salary_min" property="expectedSalaryMin"/>
+        <result column="expected_salary_max" property="expectedSalaryMax"/>
+        <result column="expected_position" property="expectedPosition"/>
+        <result column="expected_location" property="expectedLocation"/>
+        <result column="resume_file" property="resumeFile"/>
+        <result column="resume_file_name" property="resumeFileName"/>
+        <result column="target_post_id" property="targetPostId"/>
+        <result column="target_post_name" property="targetPostName"/>
+        <result column="self_evaluation" property="selfEvaluation"/>
+        <result column="work_experience" property="workExperience"/>
+        <result column="project_experience" property="projectExperience"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="audit_opinion" property="auditOpinion"/>
+        <result column="apply_time" property="applyTime"/>
+        <result column="interview_time" property="interviewTime"/>
+        <result column="remark" property="remark"/>
+        <result column="user_id" property="userId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, sex, age, phone, email, education, school, major, work_years, current_company,
+        current_position, expected_salary_min, expected_salary_max, expected_position, expected_location,
+        resume_file, resume_file_name, target_post_id, target_post_name, self_evaluation, work_experience,
+        project_experience, audit_status, audit_opinion, apply_time, interview_time, remark, user_id,
+        tenant_id, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_resume
+        WHERE del_flag = '0'
+        <if test="query.name != null and query.name != ''">
+            AND name LIKE CONCAT('%', #{query.name}, '%')
+        </if>
+        <if test="query.phone != null and query.phone != ''">
+            AND phone LIKE CONCAT('%', #{query.phone}, '%')
+        </if>
+        <if test="query.targetPostId != null">
+            AND target_post_id = #{query.targetPostId}
+        </if>
+        <if test="query.auditStatus != null and query.auditStatus != ''">
+            AND audit_status = #{query.auditStatus}
+        </if>
+        <if test="query.applyTimeStart != null and query.applyTimeStart != ''">
+            AND apply_time &gt;= #{query.applyTimeStart}
+        </if>
+        <if test="query.applyTimeEnd != null and query.applyTimeEnd != ''">
+            AND apply_time &lt;= #{query.applyTimeEnd}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (name LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR phone LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR self_evaluation LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectMyPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_resume
+        WHERE del_flag = '0' AND user_id = #{userId}
+        <if test="query.auditStatus != null and query.auditStatus != ''">
+            AND audit_status = #{query.auditStatus}
+        </if>
+        <if test="query.applyTimeStart != null and query.applyTimeStart != ''">
+            AND apply_time &gt;= #{query.applyTimeStart}
+        </if>
+        <if test="query.applyTimeEnd != null and query.applyTimeEnd != ''">
+            AND apply_time &lt;= #{query.applyTimeEnd}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByPostId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_resume
+        WHERE del_flag = '0' AND target_post_id = #{postId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_resume
+        WHERE del_flag = '0' AND user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countStatistics" resultType="map">
+        SELECT COUNT(*) as total
+        FROM fe_resume
+        WHERE del_flag = '0'
+    </select>
+
+    <select id="countTodayApply" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_resume
+        WHERE del_flag = '0'
+        AND DATE(create_time) = CURRENT_DATE
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_resume
+        WHERE del_flag = '0' AND audit_status = #{status}
+    </select>
+
+</mapper>

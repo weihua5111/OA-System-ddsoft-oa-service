@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.persistence.readmodel.mapper.DeptReadModelMapper">
+
+    <resultMap id="DeptReadModelResult" type="org.flowengine.domain.readmodel.dept.DeptReadModel">
+        <id column="dept_id" property="deptId"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="ancestors" property="ancestors"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="dept_category" property="deptCategory"/>
+        <result column="dept_category_name" property="deptCategoryName"/>
+        <result column="order_num" property="orderNum"/>
+        <result column="leader" property="leader"/>
+        <result column="leader_name" property="leaderName"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="status" property="status"/>
+        <result column="status_name" property="statusName"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="dept_path" property="deptPath"/>
+        <result column="level" property="level"/>
+        <result column="child_count" property="childCount"/>
+        <result column="full_name" property="fullName"/>
+        <result column="user_count" property="userCount"/>
+    </resultMap>
+
+    <sql id="selectDeptReadModelVo">
+        SELECT
+            d.dept_id,
+            d.parent_id,
+            d.ancestors,
+            d.dept_name,
+            d.tenant_id,
+            d.dept_category,
+            CASE d.dept_category
+                WHEN 'company' THEN '公司'
+                WHEN 'department' THEN '部门'
+                WHEN 'team' THEN '小组'
+                ELSE '部门' END AS dept_category_name,
+            d.order_num,
+            d.leader,
+            d.phone,
+            d.email,
+            d.status,
+            CASE d.status WHEN '0' THEN '正常' WHEN '1' THEN '停用' ELSE '未知' END AS status_name,
+            d.create_by,
+            d.create_time,
+            d.update_by,
+            d.update_time,
+            -- 负责人名称（冗余，避免JOIN）
+            (SELECT u.nick_name FROM sys_user u WHERE u.user_id = d.leader AND u.del_flag = '0' LIMIT 1) AS leader_name
+        FROM sys_dept d
+        WHERE d.del_flag = '0'
+    </sql>
+
+    <select id="selectById" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.dept_id = #{deptId}
+    </select>
+
+    <select id="selectByIds" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.dept_id IN
+        <foreach collection="deptIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY d.order_num ASC
+    </select>
+
+    <select id="selectByParentId" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.parent_id = #{parentId}
+        ORDER BY d.order_num ASC
+    </select>
+
+    <select id="selectByName" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.dept_name = #{deptName}
+    </select>
+
+    <select id="selectByNameLike" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.dept_name LIKE CONCAT('%', #{deptName}, '%')
+        ORDER BY d.order_num ASC
+    </select>
+
+    <select id="selectByStatus" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.status = #{status}
+        ORDER BY d.order_num ASC
+    </select>
+
+    <select id="selectByTenantId" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.tenant_id = #{tenantId}
+        ORDER BY d.order_num ASC
+    </select>
+
+    <!-- 祖先路径查询：查某部门及其所有子部门 -->
+    <select id="selectByAncestorsContaining" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND (
+              d.ancestors LIKE CONCAT('%,', #{deptId}, ',%')
+              OR d.ancestors = #{deptId}
+              OR d.dept_id = #{deptId}
+          )
+        ORDER BY d.order_num ASC
+    </select>
+
+    <!-- 完整树查询（带层级深度计算） -->
+    <select id="selectFullTree" resultMap="DeptReadModelResult">
+        SELECT
+            d.dept_id,
+            d.parent_id,
+            d.ancestors,
+            d.dept_name,
+            d.tenant_id,
+            d.dept_category,
+            CASE d.dept_category
+                WHEN 'company' THEN '公司'
+                WHEN 'department' THEN '部门'
+                WHEN 'team' THEN '小组'
+                ELSE '部门' END AS dept_category_name,
+            d.order_num,
+            d.leader,
+            d.phone,
+            d.email,
+            d.status,
+            CASE d.status WHEN '0' THEN '正常' WHEN '1' THEN '停用' ELSE '未知' END AS status_name,
+            d.create_by,
+            d.create_time,
+            d.update_by,
+            d.update_time,
+            (SELECT u.nick_name FROM sys_user u WHERE u.user_id = d.leader AND u.del_flag = '0' LIMIT 1) AS leader_name,
+            -- 计算层级深度
+            (SELECT COUNT(1) FROM sys_dept WHERE ancestors LIKE CONCAT('%,', d.dept_id, ',%') OR dept_id = d.dept_id) AS level,
+            -- 子部门数量
+            (SELECT COUNT(1) FROM sys_dept WHERE parent_id = d.dept_id AND del_flag = '0') AS child_count,
+            -- 用户数量
+            (SELECT COUNT(1) FROM sys_user WHERE dept_id = d.dept_id AND del_flag = '0') AS user_count
+        FROM sys_dept d
+        WHERE d.del_flag = '0'
+          AND d.tenant_id = #{tenantId}
+        ORDER BY d.order_num ASC
+    </select>
+
+    <!-- 叶子节点查询 -->
+    <select id="selectLeafDepts" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.tenant_id = #{tenantId}
+          AND d.dept_id NOT IN (
+              SELECT parent_id FROM sys_dept WHERE del_flag = '0' AND parent_id != dept_id
+          )
+        ORDER BY d.order_num ASC
+    </select>
+
+    <select id="selectAllWithUserCount" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+          AND d.tenant_id = #{tenantId}
+          LEFT JOIN (
+              SELECT dept_id, COUNT(1) AS user_count
+              FROM sys_user WHERE del_flag = '0' GROUP BY dept_id
+          ) uc ON d.dept_id = uc.dept_id
+        ORDER BY d.order_num ASC
+    </select>
+
+    <select id="selectList" resultMap="DeptReadModelResult">
+        <include refid="selectDeptReadModelVo"/>
+        <where>
+            <if test="condition.deptId != null">
+                AND d.dept_id = #{condition.deptId}
+            </if>
+            <if test="condition.parentId != null">
+                AND d.parent_id = #{condition.parentId}
+            </if>
+            <if test="condition.deptName != null and condition.deptName != ''">
+                AND d.dept_name LIKE CONCAT('%', #{condition.deptName}, '%')
+            </if>
+            <if test="condition.deptCategory != null and condition.deptCategory != ''">
+                AND d.dept_category = #{condition.deptCategory}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                AND d.status = #{condition.status}
+            </if>
+            <if test="condition.statuses != null and condition.statuses.size() > 0">
+                AND d.status IN
+                <foreach collection="condition.statuses" item="s" open="(" separator="," close=")">
+                    #{s}
+                </foreach>
+            </if>
+            <if test="condition.tenantId != null and condition.tenantId != ''">
+                AND d.tenant_id = #{condition.tenantId}
+            </if>
+            <if test="condition.leader != null">
+                AND d.leader = #{condition.leader}
+            </if>
+            <if test="condition.leaderName != null and condition.leaderName != ''">
+                AND d.leader_name LIKE CONCAT('%', #{condition.leaderName}, '%')
+            </if>
+            <if test="condition.keyword != null and condition.keyword != ''">
+                AND (d.dept_name LIKE CONCAT('%', #{condition.keyword}, '%')
+                     OR d.leader_name LIKE CONCAT('%', #{condition.keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY
+        <choose>
+            <when test="condition.orderBy == 'orderNum' or condition.orderBy == 'order_num'">d.order_num</when>
+            <when test="condition.orderBy == 'deptName'">d.dept_name</when>
+            <when test="condition.orderBy == 'status'">d.status</when>
+            <when test="condition.orderBy == 'createTime'">d.create_time</when>
+            <otherwise>d.order_num</otherwise>
+        </choose>
+        <choose>
+            <when test="condition.sortDirection == 'desc'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM sys_dept d
+        WHERE d.del_flag = '0'
+        <if test="condition.tenantId != null and condition.tenantId != ''">
+            AND d.tenant_id = #{condition.tenantId}
+        </if>
+        <if test="condition.status != null and condition.status != ''">
+            AND d.status = #{condition.status}
+        </if>
+    </select>
+
+    <select id="countGroupByStatus" resultType="org.flowengine.domain.readmodel.dept.StatusCount">
+        SELECT status, COUNT(1) AS count
+        FROM sys_dept
+        WHERE del_flag = '0'
+          AND tenant_id = #{tenantId}
+        GROUP BY status
+    </select>
+
+</mapper>

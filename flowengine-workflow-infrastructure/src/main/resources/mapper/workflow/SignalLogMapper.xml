@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.SignalLogMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.SignalLogPO">
+        <id column="id" property="id"/>
+        <result column="signal_name" property="signalName"/>
+        <result column="signal_type" property="signalType"/>
+        <result column="source" property="source"/>
+        <result column="process_instance_id" property="processInstanceId"/>
+        <result column="execution_id" property="executionId"/>
+        <result column="task_id" property="taskId"/>
+        <result column="proc_def_key" property="procDefKey"/>
+        <result column="proc_def_id" property="procDefId"/>
+        <result column="element_id" property="elementId"/>
+        <result column="element_name" property="elementName"/>
+        <result column="trigger_time" property="triggerTime"/>
+        <result column="result" property="result"/>
+        <result column="variables_json" property="variablesJson"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="trigger_user_id" property="triggerUserId"/>
+        <result column="trigger_login_name" property="triggerLoginName"/>
+        <result column="trigger_nick_name" property="triggerNickName"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, signal_name, signal_type, source, process_instance_id, execution_id,
+        task_id, proc_def_key, proc_def_id, element_id, element_name, trigger_time,
+        result, variables_json, error_message, trigger_user_id, trigger_login_name,
+        trigger_nick_name, remark, tenant_id, create_time, update_time, del_flag
+    </sql>
+
+    <!-- 条件查询：按信号名称模糊匹配 -->
+    <select id="selectBySignalNameLike" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_signal_log
+        WHERE signal_name LIKE CONCAT('%', #{signalName}, '%')
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY trigger_time DESC
+    </select>
+
+    <!-- 条件查询：按信号类型和流程实例ID查询 -->
+    <select id="selectByTypeAndInstance" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_signal_log
+        WHERE signal_type = #{signalType}
+          AND process_instance_id = #{processInstanceId}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY trigger_time DESC
+    </select>
+
+    <!-- 条件查询：统计各信号触发次数 -->
+    <select id="countBySignalName" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM fe_wf_signal_log
+        WHERE signal_name = #{signalName}
+          AND (del_flag = 0 OR del_flag IS NULL)
+    </select>
+
+    <!-- 条件查询：分页查询信号日志（支持动态排序） -->
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_signal_log
+        <where>
+            <if test="signalName != null and signalName != ''">
+                AND signal_name = #{signalName}
+            </if>
+            <if test="signalType != null and signalType != ''">
+                AND signal_type = #{signalType}
+            </if>
+            <if test="source != null and source != ''">
+                AND source = #{source}
+            </if>
+            <if test="processInstanceId != null and processInstanceId != ''">
+                AND process_instance_id = #{processInstanceId}
+            </if>
+            <if test="result != null and result != ''">
+                AND result = #{result}
+            </if>
+            <if test="beginTime != null">
+                AND trigger_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND trigger_time &lt;= #{endTime}
+            </if>
+            AND (del_flag = 0 OR del_flag IS NULL)
+        </where>
+        ORDER BY
+            <choose>
+                <when test="sortField == 'triggerTime'">
+                    trigger_time ${sortOrder}
+                </when>
+                <when test="sortField == 'signalName'">
+                    signal_name ${sortOrder}
+                </when>
+                <otherwise>
+                    trigger_time DESC
+                </otherwise>
+            </choose>
+    </select>
+
+    <!-- 逻辑删除（软删） -->
+    <update id="softDeleteById">
+        UPDATE fe_wf_signal_log
+        SET del_flag = 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 批量逻辑删除 -->
+    <update id="softDeleteByIds">
+        UPDATE fe_wf_signal_log
+        SET del_flag = 1, update_time = CURRENT_TIMESTAMP
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

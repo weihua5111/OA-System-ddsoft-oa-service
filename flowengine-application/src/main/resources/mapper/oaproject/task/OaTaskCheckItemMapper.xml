@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.oaproject.task.infrastructure.mapper.OaTaskCheckItemMapper">
+
+    <!-- 根据任务ID查询检查清单 -->
+    <select id="selectByTaskId" resultType="org.flowengine.oaproject.task.infrastructure.persistence.OaTaskCheckItemPO">
+        SELECT id, task_id, content, is_checked, sort, check_date, check_user_id,
+               check_user_name, tenant_id, create_by, create_time, update_by, update_time
+        FROM oa_task_check_list
+        WHERE del_flag = '0' AND task_id = #{taskId}
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 根据任务ID统计检查项数量 -->
+    <select id="countByTaskId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM oa_task_check_list
+        WHERE del_flag = '0' AND task_id = #{taskId}
+    </select>
+
+    <!-- 统计已完成数量 -->
+    <select id="countCheckedByTaskId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM oa_task_check_list
+        WHERE del_flag = '0' AND task_id = #{taskId} AND is_checked = 1
+    </select>
+
+    <!-- 切换检查项状态 -->
+    <update id="toggleCheckStatus">
+        UPDATE oa_task_check_list
+        SET is_checked = #{isChecked},
+            check_date = CASE WHEN #{isChecked} = 1 THEN NOW() ELSE NULL END,
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 批量更新排序 -->
+    <update id="batchUpdateSort">
+        <foreach collection="items" item="item" separator=";">
+            UPDATE oa_task_check_list
+            SET sort = #{item.sort}, update_time = NOW()
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+    <!-- 批量删除检查项 -->
+    <update id="batchDeleteByTaskId">
+        UPDATE oa_task_check_list
+        SET del_flag = '1', update_time = NOW()
+        WHERE task_id = #{taskId}
+    </update>
+
+</mapper>

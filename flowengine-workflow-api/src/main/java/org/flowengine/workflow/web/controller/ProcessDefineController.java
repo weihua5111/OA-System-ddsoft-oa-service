@@ -1,0 +1,103 @@
+package org.flowengine.workflow.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.dto.ProcessDefineCreateDTO;
+import org.flowengine.workflow.application.workflow.dto.ProcessDefineQueryDTO;
+import org.flowengine.workflow.application.workflow.dto.ProcessDefineUpdateDTO;
+import org.flowengine.workflow.application.workflow.service.ProcessDefineApplicationService;
+import org.flowengine.workflow.application.workflow.vo.ProcDefVO;
+import org.flowengine.common.result.R;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 流程定义控制器
+ *
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/workflow/process/define")
+@Tag(name = "流程定义管理", description = "流程定义相关接口")
+public class ProcessDefineController {
+
+    private final ProcessDefineApplicationService processDefineApplicationService;
+
+    @PostMapping("/create")
+    @Operation(summary = "创建流程定义", description = "创建一个新的流程定义")
+    public R<Long> create(@Validated @RequestBody ProcessDefineCreateDTO dto,
+                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        log.info("创建流程定义请求: procDefKey={}, userId={}", dto.getProcDefKey(), userId);
+        Long id = processDefineApplicationService.create(dto, userId);
+        return R.ok(id);
+    }
+
+    @PutMapping("/update")
+    @Operation(summary = "更新流程定义", description = "流程定义相关接口")
+    public R<Void> update(@Validated @RequestBody ProcessDefineUpdateDTO dto,
+                         @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        log.info("更新流程定义请求: id={}, userId={}", dto.getId(), userId);
+        processDefineApplicationService.update(dto, userId);
+        return R.ok();
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "根据ID获取流程定义详情", description = "根据ID获取流程定义详情")
+    public R<ProcDefVO> getById(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        return R.ok(processDefineApplicationService.getById(id));
+    }
+
+    @GetMapping("/key/{procDefKey}")
+    @Operation(summary = "根据Key获取流程定义", description = "根据Key获取流程定义")
+    public R<ProcDefVO> getByProcDefKey(
+            @Parameter(description = "流程定义Key") @PathVariable String procDefKey) {
+        return R.ok(processDefineApplicationService.getByProcDefKey(procDefKey));
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "分页查询流程定义列表", description = "分页查询流程定义列表")
+    public R<List<ProcDefVO>> queryPage(@Validated ProcessDefineQueryDTO query) {
+        return R.ok(processDefineApplicationService.queryPage(query));
+    }
+
+    @GetMapping("/published")
+    @Operation(summary = "获取所有已发布的流程定义", description = "获取所有已发布的流程定义")
+    public R<List<ProcDefVO>> listPublished() {
+        return R.ok(processDefineApplicationService.listPublished());
+    }
+
+    @PutMapping("/{id}/publish")
+    @Operation(summary = "发布流程定义", description = "发布流程定义到Flowable引擎")
+    public R<Void> publish(@Parameter(description = "流程定义ID") @PathVariable Long id,
+                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        log.info("发布流程定义请求: id={}, userId={}", id, userId);
+        processDefineApplicationService.publish(id, userId);
+        return R.ok();
+    }
+
+    @PutMapping("/{id}/disable")
+    @Operation(summary = "禁用流程定义", description = "禁用流程定义")
+    public R<Void> disable(@Parameter(description = "流程定义ID") @PathVariable Long id,
+                           @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        log.info("禁用流程定义请求: id={}, userId={}", id, userId);
+        processDefineApplicationService.disable(id, userId);
+        return R.ok();
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "删除流程定义", description = "删除流程定义")
+    public R<Void> delete(@Parameter(description = "流程定义ID") @PathVariable Long id,
+                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        log.info("删除流程定义请求: id={}, userId={}", id, userId);
+        processDefineApplicationService.delete(id, userId);
+        return R.ok();
+    }
+}

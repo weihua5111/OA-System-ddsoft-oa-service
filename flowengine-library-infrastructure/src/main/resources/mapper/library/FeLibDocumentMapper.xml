@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.library.infrastructure.persistence.library.mapper.FeLibDocumentMapper">
+
+    <sql id="baseColumn">
+        id, title, code, library_id, category_id, parent_id, doc_type,
+        content, summary, cover_image, sort, status,
+        visit_count, like_count, comment_count, version,
+        source, author, keywords, tags, attachments, remarks,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectDocumentPage" resultType="org.flowengine.library.infrastructure.persistence.library.po.FeLibDocumentPO">
+        SELECT <include refid="baseColumn"/>
+        FROM fe_lib_document
+        WHERE del_flag = 0
+        <if test="title != null and title != ''">
+            AND title LIKE '%' || #{title} || '%'
+        </if>
+        <if test="libraryId != null">
+            AND library_id = #{libraryId}
+        </if>
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        <if test="docType != null">
+            AND doc_type = #{docType}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
+
+    <select id="countDocument" resultType="long">
+        SELECT COUNT(*)
+        FROM fe_lib_document
+        WHERE del_flag = 0
+        <if test="libraryId != null">
+            AND library_id = #{libraryId}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <select id="selectDocumentById" resultType="org.flowengine.library.infrastructure.persistence.library.po.FeLibDocumentPO">
+        SELECT <include refid="baseColumn"/>
+        FROM fe_lib_document
+        WHERE id = #{id} AND del_flag = 0
+    </select>
+
+    <insert id="insertDocument">
+        INSERT INTO fe_lib_document (
+            id, title, code, library_id, category_id, parent_id, doc_type,
+            content, summary, cover_image, sort, status,
+            visit_count, like_count, comment_count, version,
+            source, author, keywords, tags, attachments, remarks,
+            create_by, create_time
+        ) VALUES (
+            #{po.id}, #{po.title}, #{po.code}, #{po.libraryId}, #{po.categoryId}, #{po.parentId}, #{po.docType},
+            #{po.content}, #{po.summary}, #{po.coverImage}, #{po.sort}, #{po.status},
+            #{po.visitCount}, #{po.likeCount}, #{po.commentCount}, #{po.version},
+            #{po.source}, #{po.author}, #{po.keywords}, #{po.tags}, #{po.attachments}, #{po.remarks},
+            #{po.createBy}, #{po.createTime}
+        )
+    </insert>
+
+    <update id="updateDocument">
+        UPDATE fe_lib_document
+        SET title = #{po.title},
+            code = #{po.code},
+            library_id = #{po.libraryId},
+            category_id = #{po.categoryId},
+            parent_id = #{po.parentId},
+            doc_type = #{po.docType},
+            content = #{po.content},
+            summary = #{po.summary},
+            cover_image = #{po.coverImage},
+            sort = #{po.sort},
+            status = #{po.status},
+            version = #{po.version},
+            source = #{po.source},
+            author = #{po.author},
+            keywords = #{po.keywords},
+            tags = #{po.tags},
+            attachments = #{po.attachments},
+            remarks = #{po.remarks},
+            update_by = #{po.updateBy},
+            update_time = #{po.updateTime}
+        WHERE id = #{po.id} AND del_flag = 0
+    </update>
+
+    <update id="deleteDocument">
+        UPDATE fe_lib_document
+        SET del_flag = 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementVisitCount">
+        UPDATE fe_lib_document
+        SET visit_count = visit_count + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="publishDocument">
+        UPDATE fe_lib_document
+        SET status = 1,
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,61 @@
+package org.flowengine.app.web.domain.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.flowengine.common.mybatis.core.domain.BaseEntity;
+
+import java.io.Serializable;
+
+/**
+ * 我的应用收藏表 newtab_my_app
+ * 20260515-陈伟华-用户收藏的应用列表
+ *
+ * @author 陈伟华
+ * @date 2026-05-15
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("newtab_my_app")
+public class NewtabMyApp extends BaseEntity implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键ID
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /**
+     * 应用ID
+     */
+    private Long appId;
+
+    /**
+     * 用户ID
+     */
+    private Long userId;
+
+    /**
+     * 排序号
+     */
+    private Integer sortNo;
+
+    /**
+     * 是否置顶:0-否 1-是
+     * 20260515-陈伟华-支持应用置顶功能
+     */
+    private Integer isTop;
+
+    /**
+     * 删除标志:0-正常 1-已删除
+     */
+    @TableLogic
+    private Integer delFlag;
+
+    /**
+     * 备注
+     */
+    private String remark;
+}

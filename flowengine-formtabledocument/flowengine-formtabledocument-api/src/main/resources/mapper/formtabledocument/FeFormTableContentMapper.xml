@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.formtabledocument.infrastructure.formtabledocument.mapper.FeFormTableContentMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.formtabledocument.infrastructure.formtabledocument.persistence.FeFormTableContentPO">
+        <id column="id" property="id"/>
+        <result column="doc_id" property="docId"/>
+        <result column="content" property="content"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, doc_id, content, create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <!-- 根据文档ID查询内容 -->
+    <select id="selectByDocId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_form_table_content
+        WHERE doc_id = #{docId} AND del_flag = '0'
+    </select>
+
+    <!-- 新增文档内容 -->
+    <insert id="insertContent" parameterType="org.flowengine.formtabledocument.infrastructure.formtabledocument.persistence.FeFormTableContentPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_form_table_content (
+            doc_id, content, create_by, create_time, update_by, update_time, del_flag, tenant_code
+        ) VALUES (
+            #{docId}, #{content}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 更新文档内容 -->
+    <update id="updateContent" parameterType="org.flowengine.formtabledocument.infrastructure.formtabledocument.persistence.FeFormTableContentPO">
+        UPDATE fe_form_table_content
+        SET content = #{content},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE doc_id = #{docId}
+    </update>
+
+    <!-- 删除文档内容 -->
+    <delete id="deleteContent">
+        UPDATE fe_form_table_content
+        SET del_flag = '1'
+        WHERE doc_id = #{docId}
+    </delete>
+
+</mapper>

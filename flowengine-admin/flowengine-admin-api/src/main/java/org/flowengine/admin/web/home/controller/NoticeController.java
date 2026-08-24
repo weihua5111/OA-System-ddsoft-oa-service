@@ -1,0 +1,39 @@
+package org.flowengine.admin.web.home.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.admin.application.home.dto.NoticeDTO;
+import org.flowengine.admin.application.home.service.HomeDashboardAppService;
+import org.flowengine.common.result.R;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 公告REST API
+ *
+ * @author 陈伟华
+ * @since JDK 25
+ */
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/fe/notice")
+@Tag(name = "公告管理", description = "公告相关接口")
+public class NoticeController {
+
+    private final HomeDashboardAppService homeDashboardAppService;
+
+    /**
+     * 获取公告列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取公告列表", description = "获取公告列表")
+    public R<List<NoticeDTO>> getNoticeList() {
+        log.info("获取公告列表");
+        List<NoticeDTO> notices = homeDashboardAppService.getNoticeList();
+        return R.ok(notices);
+    }
+}

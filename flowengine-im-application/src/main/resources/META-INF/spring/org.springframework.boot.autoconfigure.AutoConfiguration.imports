@@ -1,0 +1,5 @@
+# FlowEngine IM Application Auto Configuration
+# 自动注册 ImWebSocketServerConfig 到 Spring 容器
+# 使 /ws-im-native/websocket/{userId} 端点生效
+
+org.flowengine.application.im.config.ImWebSocketServerConfig

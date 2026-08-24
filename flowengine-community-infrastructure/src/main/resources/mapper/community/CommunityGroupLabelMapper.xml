@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityGroupLabelMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityGroupLabelPO">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="label_name" property="labelName"/>
+        <result column="label_color" property="labelColor"/>
+        <result column="sort" property="sort"/>
+        <result column="article_count" property="articleCount"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, group_id, label_name, label_color, sort, article_count,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectByGroupId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_label
+        WHERE group_id = #{groupId} AND del_flag = '0'
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO community_group_label
+        (id, group_id, label_name, label_color, sort, article_count,
+         create_by, create_time, update_by, update_time, del_flag, tenant_code)
+        VALUES
+        <foreach collection="labels" item="label" separator=",">
+            (#{label.id}, #{label.groupId}, #{label.labelName}, #{label.labelColor},
+             #{label.sort}, #{label.articleCount}, #{label.createBy}, #{label.createTime},
+             #{label.updateBy}, #{label.updateTime}, #{label.delFlag}, #{label.tenantCode})
+        </foreach>
+    </insert>
+
+    <update id="updateArticleCount">
+        UPDATE community_group_label
+        SET article_count = (
+            SELECT COUNT(*) FROM community_group_label_rel
+            WHERE label_id = #{labelId} AND del_flag = '0'
+        )
+        WHERE id = #{labelId}
+    </update>
+
+</mapper>

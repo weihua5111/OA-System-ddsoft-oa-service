@@ -1,0 +1,139 @@
+package org.flowengine.application.oa.docsum.dto;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * 季度工作纪实查询DTO
+ *
+ * @author 陈伟华
+ */
+public class DocSumQuarterQueryDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 页码 */
+    private Integer pageNo = 1;
+
+    /** 每页条数 */
+    private Integer pageSize = 20;
+
+    /** 用户名 */
+    private String userName;
+
+    /** 部门名称 */
+    private String deptName;
+
+    /** 年份 */
+    private Integer year;
+
+    /** 季度 */
+    private Integer quarter;
+
+    /** 状态(0-草稿 1-已提交) */
+    private Integer status;
+
+    /** 当前用户ID(自动填充) */
+    private Long currentUserId;
+
+    public DocSumQuarterQueryDTO() {
+    }
+
+    public Integer getPageNo() {
+        return pageNo;
+    }
+
+    public void setPageNo(Integer pageNo) {
+        this.pageNo = pageNo;
+    }
+
+    public Integer getPageSize() {
+        return pageSize;
+    }
+
+    public void setPageSize(Integer pageSize) {
+        this.pageSize = pageSize;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getDeptName() {
+        return deptName;
+    }
+
+    public void setDeptName(String deptName) {
+        this.deptName = deptName;
+    }
+
+    public Integer getYear() {
+        return year;
+    }
+
+    public void setYear(Integer year) {
+        this.year = year;
+    }
+
+    public Integer getQuarter() {
+        return quarter;
+    }
+
+    public void setQuarter(Integer quarter) {
+        this.quarter = quarter;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Long getCurrentUserId() {
+        return currentUserId;
+    }
+
+    public void setCurrentUserId(Long currentUserId) {
+        this.currentUserId = currentUserId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DocSumQuarterQueryDTO that = (DocSumQuarterQueryDTO) o;
+        return Objects.equals(pageNo, that.pageNo) &&
+                Objects.equals(pageSize, that.pageSize) &&
+                Objects.equals(userName, that.userName) &&
+                Objects.equals(deptName, that.deptName) &&
+                Objects.equals(year, that.year) &&
+                Objects.equals(quarter, that.quarter) &&
+                Objects.equals(status, that.status) &&
+                Objects.equals(currentUserId, that.currentUserId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pageNo, pageSize, userName, deptName, year, quarter, status, currentUserId);
+    }
+
+    @Override
+    public String toString() {
+        return "DocSumQuarterQueryDTO{" +
+                "pageNo=" + pageNo +
+                ", pageSize=" + pageSize +
+                ", userName='" + userName + '\'' +
+                ", deptName='" + deptName + '\'' +
+                ", year=" + year +
+                ", quarter=" + quarter +
+                ", status=" + status +
+                ", currentUserId=" + currentUserId +
+                '}';
+    }
+}

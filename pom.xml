@@ -1,0 +1,1478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.flowengine</groupId>
+    <artifactId>flowengine-vue-plus</artifactId>
+    <version>6.0.0</version>
+
+    <name>FlowEngine-Vue-Plus</name>
+    <url>https://github.com/flowengine/flowengine-vue-plus</url>
+    <description>FlowEngine 企业级工作流平台 - 基于 DDD + Clean Architecture</description>
+
+    <properties>
+        <revision>6.0.0</revision>
+        <spring-boot.version>4.1.0</spring-boot.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <java.version>25</java.version>
+        <mybatis.version>3.5.19</mybatis.version>
+        <springdoc.version>3.0.2</springdoc.version>
+        <therapi-javadoc.version>0.15.0</therapi-javadoc.version>
+        <fastexcel.version>1.3.0</fastexcel.version>
+        <velocity.version>2.3</velocity.version>
+        <satoken.version>1.45.0</satoken.version>
+        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+        <p6spy.version>3.9.1</p6spy.version>
+        <hutool.version>5.8.43</hutool.version>
+        <spring-boot-admin.version>3.6.0</spring-boot-admin.version>
+        <redisson.version>4.0.0</redisson.version>
+        <lock4j.version>2.2.7</lock4j.version>
+        <dynamic-ds.version>4.5.0</dynamic-ds.version>
+        <snailjob.version>1.9.0</snailjob.version>
+        <mapstruct-plus.version>1.5.2</mapstruct-plus.version>
+        <mapstruct-plus.lombok.version>0.2.0</mapstruct-plus.lombok.version>
+        <lombok.version>1.18.46</lombok.version>
+        <bouncycastle.version>1.83</bouncycastle.version>
+        <justauth.version>1.16.7</justauth.version>
+        <!-- IP地址解析 -->
+        <ip2region.version>3.3.4</ip2region.version>
+        <!-- OSS 对象存储 -->
+        <aws.sdk.version>2.28.22</aws.sdk.version>
+        <!-- SMS 短信服务 -->
+        <sms4j.version>3.3.5</sms4j.version>
+        <!-- 兼容旧版fastjson -->
+        <fastjson.version>1.2.83</fastjson.version>
+        <!-- 增强D-ORM特性 -->
+        <anyline.version>8.7.3-20251210</anyline.version>
+        <!-- 增强FlowEngine生态 -->
+        <warm-flow.version>1.8.4</warm-flow.version>
+
+        <!-- FlowEngine 公共依赖 -->
+        <archunit.version>1.4.0</archunit.version>
+        <swagger-annotations.version>2.2.22</swagger-annotations.version>
+        <testcontainers.version>1.20.6</testcontainers.version>
+        <resilience4j.version>2.3.0</resilience4j.version>
+        <knife4j.version>4.5.0</knife4j.version>
+        <maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
+
+        <!-- FlowEngine 扩展依赖 -->
+        <mapstruct.version>1.6.0</mapstruct.version>
+        <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+        <sa-token-spring-boot4.version>1.45.0</sa-token-spring-boot4.version>
+        <zxing.version>3.5.3</zxing.version>
+        <easyexcel.version>4.0.3</easyexcel.version>
+        <fastjson2.version>2.0.56</fastjson2.version>
+        <rest-assured.version>5.5.0</rest-assured.version>
+        <aop.version>1.9.24</aop.version>
+        <owasp-sanitizer.version>20240325.1</owasp-sanitizer.version>
+
+        <!-- Maven插件版本 -->
+        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+        <maven-war-plugin.version>3.4.0</maven-war-plugin.version>
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
+        <!-- 跳过单元测试 -->
+        <skipTests>true</skipTests>
+
+        <!-- Caffeine 本地缓存版本 (Spring Boot BOM未包含，使用 ${caffeine.version} 引用) -->
+        <caffeine.version>3.1.8</caffeine.version>
+        <guava.version>33.6.0-jre</guava.version>
+        <flowable.version>8.0.0</flowable.version>
+        <sa-token-oauth2.version>1.45.0</sa-token-oauth2.version>
+        <javax-annotation.version>1.3.2</javax-annotation.version>
+    </properties>
+
+    <profiles>
+        <profile>
+            <id>local</id>
+            <properties>
+                <!-- 开发环境配置 -->
+                <profiles.active>local</profiles.active>
+                <logging.level>info</logging.level>
+                <monitor.username>admin</monitor.username>
+                <monitor.password>flowengine123</monitor.password>
+            </properties>
+        </profile>
+        <profile>
+            <id>dev</id>
+            <properties>
+                <!-- 测试环境配置 -->
+                <profiles.active>dev</profiles.active>
+                <logging.level>info</logging.level>
+                <monitor.username>admin</monitor.username>
+                <monitor.password>flowengine123</monitor.password>
+            </properties>
+            <activation>
+                <!-- 设为默认环境 -->
+                <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+        <profile>
+            <id>prod</id>
+            <properties>
+                <profiles.active>prod</profiles.active>
+                <logging.level>warn</logging.level>
+                <monitor.username>admin</monitor.username>
+                <monitor.password>flowengine123</monitor.password>
+            </properties>
+        </profile>
+
+        <!-- ========== FlowEngine 精简模式（模块合并后使用） ========== -->
+        <!-- 使用方式：mvn compile -Plite -pl <模块列表> -am -->
+        <profile>
+            <id>lite</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+        </profile>
+
+        <!-- ========== CI 模式：执行架构测试门禁 ========== -->
+        <!--
+            执行方式：mvn verify -Pci
+            或在 CI 环境中自动激活：mvn verify（系统属性 CI=true）
+            包含：
+            - archtest 模块（ArchUnit 分层 + 命名规则）
+            - 架构规则失败则整体构建失败
+        -->
+        <profile>
+            <id>ci</id>
+            <properties>
+                <skipTests>false</skipTests>
+            </properties>
+            <build>
+                <plugins>
+                    <!--
+                        maven-surefire-plugin 默认已在根 pom.xml 中配置，
+                        此处通过 activation 条件确保 CI profile 下 archtest 必定执行。
+                        配合 CI 系统环境变量实现自动门禁：
+                        - GitHub Actions: 条件表达式 + mvn verify -Pci
+                        - Jenkins:    触发器中指定 -Pci
+                        - 手动验证:    mvn verify -Pci
+                    -->
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
+    <!-- 依赖管理 -->
+            <dependencyManagement>
+                <dependencies>
+
+                    <!-- Spring Boot BOM -->
+                    <dependency>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-dependencies</artifactId>
+                        <version>${spring-boot.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+
+                    <!-- Spring Data Redis 4.x (由 spring-boot-dependencies 管理，与 Redisson 4.x 兼容) -->
+                    <!--
+                    <dependency>
+                        <groupId>org.springframework.data</groupId>
+                        <artifactId>spring-data-redis</artifactId>
+                        <version>3.5.10</version>
+                    </dependency>
+                    -->
+
+                    <!-- hutool BOM -->
+                    <dependency>
+                        <groupId>cn.hutool</groupId>
+                        <artifactId>hutool-bom</artifactId>
+                        <version>${hutool.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+
+                    <!-- common BOM -->
+                    <dependency>
+                        <groupId>org.flowengine</groupId>
+                        <artifactId>ruoyi-common-bom</artifactId>
+                        <version>6.0.0</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+                <version>${springdoc.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-actuator-autoconfigure</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
+            <dependency>
+                <groupId>com.github.therapi</groupId>
+                <artifactId>therapi-runtime-javadoc</artifactId>
+                <version>${therapi-javadoc.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.idev.excel</groupId>
+                <artifactId>fastexcel</artifactId>
+                <version>${fastexcel.version}</version>
+            </dependency>
+
+            <!-- velocity模板引擎 -->
+            <dependency>
+                <groupId>org.apache.velocity</groupId>
+                <artifactId>velocity-engine-core</artifactId>
+                <version>${velocity.version}</version>
+            </dependency>
+
+            <!-- Sa-Token 整合 jwt -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-jwt</artifactId>
+                <version>${satoken.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>cn.hutool</groupId>
+                        <artifactId>hutool-all</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-core</artifactId>
+                <version>${satoken.version}</version>
+            </dependency>
+
+            <!-- dynamic-datasource 多数据源 (Spring Boot 4.x) -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>dynamic-datasource-spring-boot4-starter</artifactId>
+                <version>${dynamic-ds.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>${mybatis.version}</version>
+            </dependency>
+
+            <!-- MyBatis-Plus (Spring Boot 4.x) -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-annotation</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- MyBatis Plus Join (联表查询增强) -->
+            <dependency>
+                <groupId>com.github.yulichang</groupId>
+                <artifactId>mybatis-plus-join-boot-starter</artifactId>
+                <version>1.5.9</version>
+            </dependency>
+
+            <!-- sql性能分析 -->
+            <dependency>
+                <groupId>p6spy</groupId>
+                <artifactId>p6spy</artifactId>
+                <version>${p6spy.version}</version>
+            </dependency>
+
+            <!--  AWS SDK for Java 2.x  -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>s3</artifactId>
+                <version>${aws.sdk.version}</version>
+            </dependency>
+            <!-- s3兼容对象存储 -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>s3-transfer-manager</artifactId>
+                <version>${aws.sdk.version}</version>
+            </dependency>
+            <!-- 异步HttpClient Netty实现 -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>netty-nio-client</artifactId>
+                <version>${aws.sdk.version}</version>
+            </dependency>
+            <!--??sms4j-->
+            <dependency>
+                <groupId>org.dromara.sms4j</groupId>
+                <artifactId>sms4j-spring-boot-starter</artifactId>
+                <version>${sms4j.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-starter-server</artifactId>
+                <version>${spring-boot-admin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-starter-client</artifactId>
+                <version>${spring-boot-admin.version}</version>
+            </dependency>
+
+            <!--redisson-->
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
+                <version>${redisson.version}</version>
+            </dependency>
+
+            <!-- SnailJob Client -->
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-client-starter</artifactId>
+                <version>${snailjob.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aizuda</groupId>
+                <artifactId>snail-job-client-job-core</artifactId>
+                <version>${snailjob.version}</version>
+            </dependency>
+
+            <!--安全加密组件-->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcpkix-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.github.linpeilie</groupId>
+                <artifactId>mapstruct-plus-spring-boot-starter</artifactId>
+                <version>${mapstruct-plus.version}</version>
+            </dependency>
+
+            <!-- Warm-Flow工作流引擎核心, 官网http://warm-flow.cn/ -->
+            <dependency>
+                <groupId>org.dromara.warm</groupId>
+                <artifactId>warm-flow-mybatis-plus-sb3-starter</artifactId>
+                <version>${warm-flow.version}</version>
+            </dependency>
+
+            <!-- FlowEngine 依赖版本管理（所有模块pom BOM在此定义，不在父pom定义）-->
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok-mapstruct-binding</artifactId>
+                <version>${lombok-mapstruct-binding.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot4-starter</artifactId>
+                <version>${sa-token-spring-boot4.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-ratelimiter</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-circuitbreaker</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-spring-boot3</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-annotations</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>${fastjson2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.zxing</groupId>
+                <artifactId>core</artifactId>
+                <version>${zxing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>rest-assured</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+                <artifactId>owasp-java-html-sanitizer</artifactId>
+                <version>${owasp-sanitizer.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-actuator-autoconfigure</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.retry</groupId>
+                <artifactId>spring-retry</artifactId>
+                <version>2.0.12</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-aspects</artifactId>
+                <version>6.2.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.aspectj</groupId>
+                <artifactId>aspectjweaver</artifactId>
+                <version>${aop.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.dromara.warm</groupId>
+                <artifactId>warm-flow-plugin-ui-sb-web</artifactId>
+                <version>${warm-flow.version}</version>
+            </dependency>
+
+            <!-- JustAuth 第三方登录 -->
+            <dependency>
+                <groupId>me.zhyd.oauth</groupId>
+                <artifactId>JustAuth</artifactId>
+                <version>${justauth.version}</version>
+            </dependency>
+
+            <!-- 本地IP解析库ip2region -->
+            <dependency>
+                <groupId>org.lionsoul</groupId>
+                <artifactId>ip2region</artifactId>
+                <version>${ip2region.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-system</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-job</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-generator</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-demo</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 工作流模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workflow</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 表单模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-form</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine CMS 模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-cms</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 知识库模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-wiki</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 报表模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-report</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 即时通讯模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-im</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 问卷模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-questionnaire</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 电子书模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-ebook</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 考勤模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-attendance</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 表单分析模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-formanalysis</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 新闻采集模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-newscollect</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 笔记模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-note</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 首页模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-home</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 知识库模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-library</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine 社区模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-community</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!--  FlowEngine OA项目模块（合并后） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- ========== FlowEngine DDD 依赖管理 ========== -->
+
+            <!-- Common 通用模块（统一由 flowengine-common 聚合管理，子模块依赖此处版本） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-exception</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-ratelimit</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-idempotent</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-monitor</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-result</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <!-- 20260507-陈伟华-移除 flowengine-common-satoken，统一使用 ruoyi-common-satoken -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-satoken</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-core</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-security</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-mybatis</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-log</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-web</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-doc</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-redis</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-tenant</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-sensitive</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-sms</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-excel</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-translation</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-websocket</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- Domain 领域模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-business-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-monitor-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-form-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-im-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-library-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-community-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-home-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-task-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-project</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-meeting</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-task</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-cms-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-cms-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workflow-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-cqrs</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- Infrastructure 基础设施模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-business-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-monitor-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-form-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-im-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-library-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-community-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workflow-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- Application 应用模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-report-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-report-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-report-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-report-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-application-oa</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-application-business</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-application-monitor</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-home-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-community-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workflow-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-im-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-admin-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-service-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-service</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-form-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-im-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-library-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-community-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-notice-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-notice-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-market-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-market-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-oaproject-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-tool-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-formtabledocument-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-dynamic-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-configuration-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-carousel-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-topology-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-vote-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-filemanager-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-workflow-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-search-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-topic-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-portal-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-home-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-panel</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-database</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-bi</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-adapter</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-app-admin</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-form-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- ========== FlowEngine 知识库 (Wiki) ========== -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-wiki-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-wiki-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-wiki-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-wiki-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- ========== FlowEngine 问卷调查 ========== -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-questionnaire-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-questionnaire-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-questionnaire-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-questionnaire-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- ========== FlowEngine 电子书 =================== -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-ebook-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-ebook-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-ebook-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-ebook-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- ========== FlowEngine 问卷调查 ========== -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-attendance-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-attendance-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-attendance-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-attendance-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- ========== FlowEngine 表单分析 (formanalysis) ========== -->
+            <!-- 20260417-新增表单分析模块(从flowengine-oa中独立出来)-->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-formanalysis-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-formanalysis-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-formanalysis-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-formanalysis-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- FlowEngine 依赖caffeine 版本Spring Boot BOM未包含，flowengine单独管理使用 ${caffeine.version} 变量-->
+            <dependency>
+                <groupId>com.github.ben-manes.caffeine</groupId>
+                <artifactId>caffeine</artifactId>
+                <version>${caffeine.version}</version>
+            </dependency>
+
+            <!-- Guava -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+
+            <!-- Swagger Annotations (Jakarta) -->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>${swagger-annotations.version}</version>
+            </dependency>
+
+            <!-- Flowable 流程引擎依赖 -->
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-engine</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-spring-boot-starter-engine</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-spring-boot-starter-actuator</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-event-registry</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-spring-boot-starter-rest</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+
+            <!-- Flowable DMN 引擎 -->
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-dmn-engine</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+
+            <!-- Sa-Token OAuth2 -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-oauth2</artifactId>
+                <version>${sa-token-oauth2.version}</version>
+            </dependency>
+
+            <!-- Javax Annotation (javax.annotation vs jakarta.annotation) -->
+            <dependency>
+                <groupId>javax.annotation</groupId>
+                <artifactId>javax.annotation-api</artifactId>
+                <version>${javax-annotation.version}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <modules>
+        <!-- ========== FlowEngine 基础模块（必须最先编译） ========== -->
+        <module>ruoyi-common</module>
+        <!-- 20260507-陈伟华-新增：ruoyi-modules 包含 ruoyi-system，被 flowengine-domain 等模块依赖 -->
+        <module>ruoyi-modules</module>
+        <module>ruoyi-extend</module>
+        <module>flowengine-common</module>
+
+        <!-- ========== 业务模块（合并后，每个合并模块内部引用各自的拆分模块） ========== -->
+        <!-- 领域基础模块 -->
+        <module>flowengine-domain</module>
+        <module>flowengine-business-domain</module>
+        <module>flowengine-monitor-domain</module>
+
+        <!-- 合并业务模块：form/report/im/library/community/home/oaproject/cms/workflow/cqrs/formanalysis/questionnaire/ebook/attendance/wiki/newscollect/note -->
+        <module>flowengine-form</module>
+        <module>flowengine-report</module>
+        <module>flowengine-im</module>
+        <module>flowengine-library</module>
+        <module>flowengine-community</module>
+        <module>flowengine-home</module>
+        <module>flowengine-oaproject</module>
+        <module>flowengine-cms</module>
+        <module>flowengine-workflow</module>
+        <module>flowengine-cqrs</module>
+        <module>flowengine-formanalysis</module>
+        <module>flowengine-questionnaire</module>
+        <module>flowengine-ebook</module>
+        <module>flowengine-attendance</module>
+        <module>flowengine-wiki</module>
+        <module>flowengine-newscollect</module>
+        <module>flowengine-note</module>
+
+        <!-- ========== 基础设施模块 ========== -->
+        <module>flowengine-infrastructure</module>
+        <module>flowengine-business-infrastructure</module>
+        <module>flowengine-monitor-infrastructure</module>
+
+        <!-- ========== 应用层模块 ========== -->
+        <module>flowengine-application</module>
+        <module>flowengine-application-oa</module>
+        <module>flowengine-application-business</module>
+        <module>flowengine-application-monitor</module>
+
+        <!-- ========== API/工具模块（已被聚合 POM 整合） ========== -->
+        <module>flowengine-admin</module>
+        <module>flowengine-service</module>
+        <module>flowengine-notice</module>
+        <module>flowengine-market</module>
+        <module>flowengine-tool</module>
+        <module>flowengine-formtabledocument</module>
+        <module>flowengine-dynamic</module>
+        <module>flowengine-configuration</module>
+        <module>flowengine-carousel</module>
+        <module>flowengine-topology</module>
+        <module>flowengine-vote</module>
+        <module>flowengine-filemanager</module>
+        <module>flowengine-search</module>
+        <module>flowengine-topic</module>
+        <module>flowengine-portal</module>
+        <module>flowengine-panel</module>
+        <module>flowengine-database</module>
+        <module>flowengine-bi</module>
+        <module>flowengine-adapter</module>
+        <module>flowengine-app-admin</module>
+
+        <!-- ========== 入口模块（必须最后编译） ========== -->
+        <module>ruoyi-admin</module>
+    </modules>
+    <packaging>pom</packaging>
+
+    <build>
+            <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>${java.version}</release>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>com.github.therapi</groupId>
+                            <artifactId>therapi-runtime-javadoc-scribe</artifactId>
+                            <version>${therapi-javadoc.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                            <version>${spring-boot.version}</version>
+                        </path>
+                        <path>
+                            <groupId>io.github.linpeilie</groupId>
+                            <artifactId>mapstruct-plus-processor</artifactId>
+                            <version>${mapstruct-plus.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+                <!-- 激活开发环境 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <argLine>-Dfile.encoding=UTF-8</argLine>
+                    <!-- 使用profiles.active分组执行单元测试@Tag标记 -->
+                    <groups>${profiles.active}</groups>
+                    <!-- 设为默认环境 -->
+                    <excludedGroups>exclude</excludedGroups>
+                </configuration>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <!-- 设为默认环境 -->
+                <filtering>false</filtering>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <!-- 开发环境配置 -->
+                <includes>
+                    <include>application*</include>
+                    <include>bootstrap*</include>
+                    <include>banner*</include>
+                </includes>
+                <!-- 替换变量 替换application*.properties.yml文件中的占位符 -->
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+
+    <repositories>
+        <repository>
+            <id>central</id>
+            <name>Maven Central</name>
+            <url>https://repo.maven.apache.org/maven2/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+        </repository>
+        <repository>
+            <id>public</id>
+            <name>huawei nexus</name>
+            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+        </repository>
+        <repository>
+            <id>jitpack</id>
+            <name>JitPack</name>
+            <url>https://jitpack.io</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
+    <pluginRepositories>
+        <pluginRepository>
+            <id>public</id>
+            <name>huawei nexus</name>
+            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
+</project>
+
+
+

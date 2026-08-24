@@ -1,0 +1,82 @@
+package org.flowengine.workflow.web.advice;
+
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.common.result.R;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * v3.0 工作流全局异常映射
+ *
+ * <p>把 {@link WorkflowBusinessException} 映射到合适的 HTTP 状态码：
+ * <ul>
+ *   <li>ETAG_MISMATCH              → 412 Precondition Failed</li>
+ *   <li>PROC_VERSION_NOT_FOUND     → 404 Not Found</li>
+ *   <li>STEP_SETTING_NOT_FOUND     → 404 Not Found（PR #1）</li>
+ *   <li>PROC_VERSION_NOT_DRAFT     → 409 Conflict</li>
+ *   <li>PATCH_PATH_CONFLICT        → 409 Conflict</li>
+ *   <li>STEP_LOCKED_BY_OTHER       → 409 Conflict</li>
+ *   <li>PROC_CONTENT_UNCHANGED     → 409 Conflict</li>
+ *   <li>PROC_VERSION_FROZEN        → 409 Conflict（PR #2）</li>
+ *   <li>STEP_HAS_NO_APPROVER       → 400 Bad Request（PR #3）</li>
+ *   <li>BPMN_STEP_NOT_FOUND        → 400 Bad Request</li>
+ *   <li>PROC_NO_STEPS              → 400 Bad Request</li>
+ *   <li>INTERNAL_ERROR             → 500 Internal Server Error</li>
+ * </ul>
+ *
+ * <p>响应体统一格式：
+ * <pre>
+ * {
+ *   "code": 412,
+ *   "msg": "If-Match etag 已过期，请刷新后再试",
+ *   "data": { "errorCode": "ETAG_MISMATCH", "expected": "...", "actual": "..." }
+ * }
+ * </pre>
+ *
+ * @author weihua
+ * @since 2026-08-05
+ */
+@RestControllerAdvice
+public class WorkflowExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(WorkflowExceptionHandler.class);
+
+    @ExceptionHandler(WorkflowBusinessException.class)
+    public ResponseEntity<R<Map<String, Object>>> handleBusiness(WorkflowBusinessException e) {
+        HttpStatus status = mapStatus(e.getErrorCode());
+        log.warn("WorkflowBusinessException: code={}, msg={}", e.getErrorCode(), e.getMessage());
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("errorCode", e.getErrorCode());
+        if (e.getData() != null) {
+            data.put("detail", e.getData());
+        }
+        return ResponseEntity.status(status).body(new R<>(status.value(), e.getMessage(), data));
+    }
+
+    private HttpStatus mapStatus(String code) {
+        if (code == null) return HttpStatus.INTERNAL_SERVER_ERROR;
+        return switch (code) {
+            case "ETAG_MISMATCH"          -> HttpStatus.PRECONDITION_FAILED;       // 412
+            case "PROC_VERSION_NOT_FOUND",
+                 "STEP_SETTING_NOT_FOUND" -> HttpStatus.NOT_FOUND;                  // 404
+            case "PROC_VERSION_NOT_DRAFT",
+                 "PATCH_PATH_CONFLICT",
+                 "STEP_LOCKED_BY_OTHER",
+                 "PROC_CONTENT_UNCHANGED",
+                 "PROC_NOT_ALL_DRAFT",
+                 "PROC_VERSION_FROZEN"    -> HttpStatus.CONFLICT;                   // 409
+            case "PROC_NO_STEPS",
+                 "STEP_HAS_NO_APPROVER",
+                 "BPMN_STEP_NOT_FOUND"    -> HttpStatus.BAD_REQUEST;                // 400
+            default                       -> HttpStatus.INTERNAL_SERVER_ERROR;     // 500
+        };
+    }
+}

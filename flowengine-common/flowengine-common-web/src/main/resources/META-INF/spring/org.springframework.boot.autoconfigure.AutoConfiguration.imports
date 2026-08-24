@@ -1,0 +1,4 @@
+# FlowEngine Common Web Auto Configuration
+
+org.flowengine.common.web.config.HttpClientConfig
+org.flowengine.common.web.config.FlowEngineXssFilterConfig

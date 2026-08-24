@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.ProjectTaskConfigMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.ProjectTaskConfig">
+        <id column="id" property="id"/>
+        <result column="config_type" property="configType"/>
+        <result column="config_name" property="configName"/>
+        <result column="priority" property="priority"/>
+        <result column="related_projects_enabled" property="relatedProjectsEnabled"/>
+        <result column="target_enabled" property="targetEnabled"/>
+        <result column="stage_enabled" property="stageEnabled"/>
+        <result column="subtask_enabled" property="subtaskEnabled"/>
+        <result column="parent_task_enabled" property="parentTaskEnabled"/>
+        <result column="comment_enabled" property="commentEnabled"/>
+        <result column="data_enabled" property="dataEnabled"/>
+        <result column="task_type_enabled" property="taskTypeEnabled"/>
+        <result column="degree_enabled" property="degreeEnabled"/>
+        <result column="open_target_enabled" property="openTargetEnabled"/>
+        <result column="operator_enabled" property="operatorEnabled"/>
+        <result column="man_hour_enabled" property="manHourEnabled"/>
+        <result column="ork_target_enabled" property="orkTargetEnabled"/>
+        <result column="cc_enabled" property="ccEnabled"/>
+        <result column="inventory_enabled" property="inventoryEnabled"/>
+        <result column="handwrite_enabled" property="handwriteEnabled"/>
+        <result column="remarks_enabled" property="remarksEnabled"/>
+        <result column="term_task_enabled" property="termTaskEnabled"/>
+        <result column="tag_enabled" property="tagEnabled"/>
+        <result column="project_priority" property="projectPriority"/>
+        <result column="project_related_enabled" property="projectRelatedEnabled"/>
+        <result column="project_target_enabled" property="projectTargetEnabled"/>
+        <result column="project_stage_enabled" property="projectStageEnabled"/>
+        <result column="sub_project_enabled" property="subProjectEnabled"/>
+        <result column="parent_project_enabled" property="parentProjectEnabled"/>
+        <result column="project_comment_enabled" property="projectCommentEnabled"/>
+        <result column="project_data_enabled" property="projectDataEnabled"/>
+        <result column="project_type_enabled" property="projectTypeEnabled"/>
+        <result column="project_degree_enabled" property="projectDegreeEnabled"/>
+        <result column="project_open_target_enabled" property="projectOpenTargetEnabled"/>
+        <result column="supervisor_enabled" property="supervisorEnabled"/>
+        <result column="project_man_hour_enabled" property="projectManHourEnabled"/>
+        <result column="client_enabled" property="clientEnabled"/>
+        <result column="client_type_enabled" property="clientTypeEnabled"/>
+        <result column="project_tag_enabled" property="projectTagEnabled"/>
+        <result column="project_ork_target_enabled" property="projectOrkTargetEnabled"/>
+        <result column="dept_ids" property="deptIds"/>
+        <result column="user_ids" property="userIds"/>
+        <result column="role_ids" property="roleIds"/>
+        <result column="sort" property="sort"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, config_type, config_name, priority, related_projects_enabled, target_enabled,
+        stage_enabled, subtask_enabled, parent_task_enabled, comment_enabled, data_enabled,
+        task_type_enabled, degree_enabled, open_target_enabled, operator_enabled, man_hour_enabled,
+        ork_target_enabled, cc_enabled, inventory_enabled, handwrite_enabled, remarks_enabled,
+        term_task_enabled, tag_enabled, project_priority, project_related_enabled, project_target_enabled,
+        project_stage_enabled, sub_project_enabled, parent_project_enabled, project_comment_enabled,
+        project_data_enabled, project_type_enabled, project_degree_enabled, project_open_target_enabled,
+        supervisor_enabled, project_man_hour_enabled, client_enabled, client_type_enabled,
+        project_tag_enabled, project_ork_target_enabled, dept_ids, user_ids, role_ids,
+        sort, remark, tenant_id, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectByConfigType" resultMap="BaseResultMap">
+        SELECT * FROM sys_project_task_config
+        WHERE del_flag = '0'
+        <if test="configType != null and configType != ''">
+            AND config_type = #{configType}
+        </if>
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT * FROM sys_project_task_config
+        WHERE del_flag = '0'
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM sys_project_task_config
+        WHERE del_flag = '0'
+        AND (user_ids IS NULL OR user_ids = '' OR user_ids LIKE '%' || #{userId} || '%')
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectByDeptId" resultMap="BaseResultMap">
+        SELECT * FROM sys_project_task_config
+        WHERE del_flag = '0'
+        AND (dept_ids IS NULL OR dept_ids = '' OR dept_ids LIKE '%' || #{deptId} || '%')
+        ORDER BY sort ASC
+    </select>
+
+</mapper>

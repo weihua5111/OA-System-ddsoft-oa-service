@@ -1,0 +1,5 @@
+org.flowengine.adapter.config.AdapterAutoConfiguration
+org.flowengine.adapter.config.AdapterConfiguration
+org.flowengine.adapter.config.CaffeineCacheConfig
+org.flowengine.adapter.config.AdapterDependencyConfig
+org.flowengine.adapter.config.WebMvcConfig

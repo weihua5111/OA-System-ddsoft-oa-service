@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.QuestionnaireMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.QuestionnairePO">
+        <id column="id" property="id"/>
+        <result column="tenant_code" property="tenantCode"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="state" property="state"/>
+        <result column="anonymous" property="anonymous"/>
+        <result column="submitted_count" property="submittedCount"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, title, description, start_time, end_time, state,
+        anonymous, submitted_count, user_id, user_name, create_by, create_time,
+        update_by, update_time, del_flag
+    </sql>
+
+    <!-- ==================== 问卷分页查询（高性能，禁止内存分页） ==================== -->
+    <select id="selectQuestionnaireList" resultType="java.util.Map">
+        SELECT q.*, u.name AS "createByName"
+        FROM qs_questionnaire q
+        LEFT JOIN sys_user u ON u.user_id::bigint = q.user_id::bigint AND u.del_flag = '0'
+        WHERE q.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND q.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="state != null">
+            AND q.state = #{state}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND q.user_id = #{userId}
+        </if>
+        ORDER BY q.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- ==================== 问卷数量统计 ==================== -->
+    <select id="selectQuestionnaireCount" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_questionnaire q
+        WHERE q.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND q.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="state != null">
+            AND q.state = #{state}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND q.user_id = #{userId}
+        </if>
+    </select>
+
+    <!-- ==================== 问卷详情（含题目） ==================== -->
+    <select id="selectQuestionnaireDetail" resultType="java.util.Map">
+        SELECT
+            q.id,
+            q.title,
+            q.description,
+            q.start_time AS "startTime",
+            q.end_time AS "endTime",
+            q.state,
+            q.anonymous,
+            q.submitted_count AS "submittedCount",
+            q.user_id AS "userId",
+            q.user_name AS "userName",
+            q.create_time AS "createTime"
+        FROM qs_questionnaire q
+        WHERE q.id = #{id} AND q.del_flag = '0'
+    </select>
+
+    <!-- ==================== 问卷题目列表 ==================== -->
+    <select id="selectQuestionnaireQuestions" resultType="java.util.Map">
+        SELECT
+            qq.id,
+            qq.questionnaire_id AS "questionnaireId",
+            qq.question_content AS "questionContent",
+            qq.question_type AS "questionType",
+            qq.required,
+            qq.sort
+        FROM qs_questionnaire_question qq
+        WHERE qq.questionnaire_id = #{questionnaireId}
+          AND qq.del_flag = '0'
+        ORDER BY qq.sort ASC
+    </select>
+
+    <!-- ==================== 题目选项列表 ==================== -->
+    <select id="selectQuestionOptions" resultType="java.util.Map">
+        SELECT
+            qo.id,
+            qo.question_id AS "questionId",
+            qo.option_content AS "optionContent",
+            qo.select_count AS "selectCount",
+            qo.sort
+        FROM qs_questionnaire_option qo
+        WHERE qo.del_flag = '0'
+          AND qo.question_id IN (
+              SELECT id FROM qs_questionnaire_question
+              WHERE questionnaire_id = #{questionnaireId} AND del_flag = '0'
+          )
+        ORDER BY qo.sort ASC
+    </select>
+
+    <!-- ==================== 原子操作（高并发优化） ==================== -->
+    <update id="updateQuestionnaireState">
+        UPDATE qs_questionnaire
+        SET state = #{state},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <update id="incrementSubmittedCount">
+        UPDATE qs_questionnaire
+        SET submitted_count = COALESCE(submitted_count, 0) + 1,
+            update_time = #{now}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- ==================== 删除操作 ==================== -->
+    <update id="deleteQuestionnaire">
+        UPDATE qs_questionnaire
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <update id="batchDeleteQuestionnaires">
+        UPDATE qs_questionnaire
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- ==================== 新增问卷题目 ==================== -->
+    <insert id="insertQuestion" parameterType="org.flowengine.community.infrastructure.community.persistence.QuestionnaireQuestionPO">
+        INSERT INTO qs_questionnaire_question
+        (tenant_code, questionnaire_id, question_content, question_type, required, sort, create_by, create_time, del_flag)
+        VALUES
+        (#{question.tenantCode}, #{question.questionnaireId}, #{question.questionContent}, #{question.questionType},
+         #{question.required}, #{question.sort}, #{question.createBy}, #{question.createTime}, '0')
+    </insert>
+
+    <!-- ==================== 删除问卷所有题目 ==================== -->
+    <update id="deleteQuestionsByQuestionnaireId">
+        UPDATE qs_questionnaire_question
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE questionnaire_id = #{questionnaireId} AND del_flag = '0'
+    </update>
+
+    <!-- ==================== 删除问卷所有选项 ==================== -->
+    <update id="deleteOptionsByQuestionnaireId">
+        UPDATE qs_questionnaire_option
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE question_id IN (
+            SELECT id FROM qs_questionnaire_question WHERE questionnaire_id = #{questionnaireId} AND del_flag = '0'
+        )
+        AND del_flag = '0'
+    </update>
+
+    <!-- ==================== 新增问卷选项 ==================== -->
+    <insert id="insertOption" parameterType="org.flowengine.community.infrastructure.community.persistence.QuestionnaireOptionPO">
+        INSERT INTO qs_questionnaire_option
+        (tenant_code, question_id, option_content, select_count, sort, create_by, create_time, del_flag)
+        VALUES
+        (#{option.tenantCode}, #{option.questionId}, #{option.optionContent}, #{option.selectCount},
+         #{option.sort}, #{option.createBy}, #{option.createTime}, '0')
+    </insert>
+
+</mapper>

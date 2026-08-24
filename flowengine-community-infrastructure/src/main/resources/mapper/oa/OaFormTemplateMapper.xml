@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaFormTemplateMapper">
+
+    <select id="selectTemplatePage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO">
+        SELECT t.* FROM fe_oa_form_template t
+        WHERE t.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (t.template_name LIKE CONCAT('%', #{keyword}, '%')
+            OR t.template_code LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND t.category_id = #{categoryId}
+        </if>
+        <if test="templateType != null and templateType != ''">
+            AND t.template_type = #{templateType}
+        </if>
+        <if test="publishStatus != null and publishStatus != ''">
+            AND t.publish_status = #{publishStatus}
+        </if>
+        <if test="createBy != null and createBy != ''">
+            AND t.create_by = #{createBy}
+        </if>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <select id="selectTemplateDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO">
+        SELECT t.* FROM fe_oa_form_template t
+        WHERE t.id = #{id} AND t.del_flag = '0'
+    </select>
+
+    <select id="selectTemplateByCategoryId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO">
+        SELECT t.* FROM fe_oa_form_template t
+        WHERE t.category_id = #{categoryId} AND t.del_flag = '0'
+        AND t.publish_status = '1'
+        ORDER BY t.use_count DESC, t.create_time DESC
+    </select>
+
+    <select id="selectRecommendTemplates" resultType="org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO">
+        SELECT t.* FROM fe_oa_form_template t
+        WHERE t.del_flag = '0'
+        AND t.is_recommend = '1'
+        AND t.publish_status = '1'
+        ORDER BY t.use_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPublicTemplates" resultType="org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO">
+        SELECT t.* FROM fe_oa_form_template t
+        WHERE t.del_flag = '0'
+        AND t.is_public = '1'
+        AND t.publish_status = '1'
+        ORDER BY t.use_count DESC
+    </select>
+
+    <select id="selectMyTemplates" resultType="org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO">
+        SELECT t.* FROM fe_oa_form_template t
+        WHERE t.create_by = #{userId} AND t.del_flag = '0'
+        ORDER BY t.create_time DESC
+    </select>
+
+    <update id="incrementUseCount">
+        UPDATE fe_oa_form_template
+        SET use_count = use_count + 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePublishStatus">
+        UPDATE fe_oa_form_template
+        SET publish_status = #{publishStatus}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteTemplateByLogic">
+        UPDATE fe_oa_form_template
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

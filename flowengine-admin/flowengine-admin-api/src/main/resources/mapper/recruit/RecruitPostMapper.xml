@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.recruit.mapper.RecruitPostMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.recruit.entity.RecruitPostEntity">
+        <id column="id" property="id"/>
+        <result column="post_name" property="postName"/>
+        <result column="post_code" property="postCode"/>
+        <result column="recruit_num" property="recruitNum"/>
+        <result column="apply_num" property="applyNum"/>
+        <result column="salary_min" property="salaryMin"/>
+        <result column="salary_max" property="salaryMax"/>
+        <result column="salary_unit" property="salaryUnit"/>
+        <result column="work_address" property="workAddress"/>
+        <result column="post_type" property="postType"/>
+        <result column="education" property="education"/>
+        <result column="work_experience" property="workExperience"/>
+        <result column="age_requirement" property="ageRequirement"/>
+        <result column="post_description" property="postDescription"/>
+        <result column="requirements" property="requirements"/>
+        <result column="benefits" property="benefits"/>
+        <result column="contact" property="contact"/>
+        <result column="contact_email" property="contactEmail"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="status" property="status"/>
+        <result column="is_top" property="isTop"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="publish_start_time" property="publishStartTime"/>
+        <result column="publish_end_time" property="publishEndTime"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, post_name, post_code, recruit_num, apply_num, salary_min, salary_max, salary_unit,
+        work_address, post_type, education, work_experience, age_requirement, post_description,
+        requirements, benefits, contact, contact_email, contact_phone, status, is_top, view_count,
+        publish_start_time, publish_end_time, remark, tenant_id, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_recruit_post
+        WHERE del_flag = '0'
+        <if test="query.postName != null and query.postName != ''">
+            AND post_name LIKE CONCAT('%', #{query.postName}, '%')
+        </if>
+        <if test="query.postType != null and query.postType != ''">
+            AND post_type = #{query.postType}
+        </if>
+        <if test="query.workAddress != null and query.workAddress != ''">
+            AND work_address LIKE CONCAT('%', #{query.workAddress}, '%')
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (post_name LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR post_description LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR requirements LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        ORDER BY is_top DESC, create_time DESC
+    </select>
+
+    <select id="selectHotList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_recruit_post
+        WHERE del_flag = '0' AND status = '1'
+        ORDER BY is_top DESC, view_count DESC, apply_num DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_recruit_post
+        WHERE del_flag = '0' AND status = #{status}
+        ORDER BY is_top DESC, create_time DESC
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE fe_recruit_post
+        SET view_count = COALESCE(view_count, 0) + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementApplyNum">
+        UPDATE fe_recruit_post
+        SET apply_num = COALESCE(apply_num, 0) + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="decrementApplyNum">
+        UPDATE fe_recruit_post
+        SET apply_num = GREATEST(COALESCE(apply_num, 0) - 1, 0)
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,139 @@
+package org.flowengine.application.oa.docsum.dto;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * 月工作纪实查询DTO
+ *
+ * @author 陈伟华
+ */
+public class DocSumMonthQueryDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 页码 */
+    private Integer pageNo = 1;
+
+    /** 每页条数 */
+    private Integer pageSize = 20;
+
+    /** 用户名 */
+    private String userName;
+
+    /** 部门名称 */
+    private String deptName;
+
+    /** 年份 */
+    private Integer year;
+
+    /** 月份 */
+    private Integer month;
+
+    /** 状态(0-草稿 1-已提交) */
+    private Integer status;
+
+    /** 当前用户ID(自动填充) */
+    private Long currentUserId;
+
+    public DocSumMonthQueryDTO() {
+    }
+
+    public Integer getPageNo() {
+        return pageNo;
+    }
+
+    public void setPageNo(Integer pageNo) {
+        this.pageNo = pageNo;
+    }
+
+    public Integer getPageSize() {
+        return pageSize;
+    }
+
+    public void setPageSize(Integer pageSize) {
+        this.pageSize = pageSize;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getDeptName() {
+        return deptName;
+    }
+
+    public void setDeptName(String deptName) {
+        this.deptName = deptName;
+    }
+
+    public Integer getYear() {
+        return year;
+    }
+
+    public void setYear(Integer year) {
+        this.year = year;
+    }
+
+    public Integer getMonth() {
+        return month;
+    }
+
+    public void setMonth(Integer month) {
+        this.month = month;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Long getCurrentUserId() {
+        return currentUserId;
+    }
+
+    public void setCurrentUserId(Long currentUserId) {
+        this.currentUserId = currentUserId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        DocSumMonthQueryDTO that = (DocSumMonthQueryDTO) o;
+        return Objects.equals(pageNo, that.pageNo) &&
+                Objects.equals(pageSize, that.pageSize) &&
+                Objects.equals(userName, that.userName) &&
+                Objects.equals(deptName, that.deptName) &&
+                Objects.equals(year, that.year) &&
+                Objects.equals(month, that.month) &&
+                Objects.equals(status, that.status) &&
+                Objects.equals(currentUserId, that.currentUserId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pageNo, pageSize, userName, deptName, year, month, status, currentUserId);
+    }
+
+    @Override
+    public String toString() {
+        return "DocSumMonthQueryDTO{" +
+                "pageNo=" + pageNo +
+                ", pageSize=" + pageSize +
+                ", userName='" + userName + '\'' +
+                ", deptName='" + deptName + '\'' +
+                ", year=" + year +
+                ", month=" + month +
+                ", status=" + status +
+                ", currentUserId=" + currentUserId +
+                '}';
+    }
+}

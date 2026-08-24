@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.oaproject.task.infrastructure.mapper.OaTaskCommentMapper">
+
+    <!-- 分页查询任务评论 -->
+    <select id="selectCommentPage" resultType="org.flowengine.oaproject.task.infrastructure.persistence.OaTaskCommentPO">
+        SELECT id, task_id, task_title, comment_type, comment, memo, user_id, user_name,
+               user_photo, parent_id, replyer_id, replyer_name, like_num, tenant_id,
+               create_by, create_time, update_by, update_time
+        FROM oa_task_comment
+        WHERE del_flag = '0' AND task_id = #{taskId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询任务的所有评论(树形结构) -->
+    <select id="selectCommentTree" resultType="org.flowengine.oaproject.task.infrastructure.persistence.OaTaskCommentPO">
+        SELECT id, task_id, task_title, comment_type, comment, memo, user_id, user_name,
+               user_photo, parent_id, replyer_id, replyer_name, like_num, tenant_id,
+               create_by, create_time, update_by, update_time
+        FROM oa_task_comment
+        WHERE del_flag = '0' AND task_id = #{taskId}
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 查询顶级评论(无父评论) -->
+    <select id="selectRootComments" resultType="org.flowengine.oaproject.task.infrastructure.persistence.OaTaskCommentPO">
+        SELECT id, task_id, task_title, comment_type, comment, memo, user_id, user_name,
+               user_photo, parent_id, replyer_id, replyer_name, like_num, tenant_id,
+               create_by, create_time, update_by, update_time
+        FROM oa_task_comment
+        WHERE del_flag = '0' AND task_id = #{taskId} AND (parent_id IS NULL OR parent_id = 0)
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据父评论ID查询回复 -->
+    <select id="selectReplies" resultType="org.flowengine.oaproject.task.infrastructure.persistence.OaTaskCommentPO">
+        SELECT id, task_id, task_title, comment_type, comment, memo, user_id, user_name,
+               user_photo, parent_id, replyer_id, replyer_name, like_num, tenant_id,
+               create_by, create_time, update_by, update_time
+        FROM oa_task_comment
+        WHERE del_flag = '0' AND parent_id = #{parentId}
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 查询用户的评论 -->
+    <select id="selectCommentsByUserId" resultType="org.flowengine.oaproject.task.infrastructure.persistence.OaTaskCommentPO">
+        SELECT id, task_id, task_title, comment_type, comment, memo, user_id, user_name,
+               user_photo, parent_id, replyer_id, replyer_name, like_num, tenant_id,
+               create_by, create_time, update_by, update_time
+        FROM oa_task_comment
+        WHERE del_flag = '0' AND user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计任务的评论数 -->
+    <select id="countByTaskId" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM oa_task_comment
+        WHERE del_flag = '0' AND task_id = #{taskId}
+    </select>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikeNum">
+        UPDATE oa_task_comment
+        SET like_num = COALESCE(like_num, 0) + 1
+        WHERE id = #{id}
+    </update>
+
+    <!-- 减少点赞数 -->
+    <update id="decrementLikeNum">
+        UPDATE oa_task_comment
+        SET like_num = GREATEST(COALESCE(like_num, 0) - 1, 0)
+        WHERE id = #{id}
+    </update>
+
+    <!-- 批量删除评论(逻辑删除) -->
+    <update id="batchDelete">
+        UPDATE oa_task_comment
+        SET del_flag = '1', update_time = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

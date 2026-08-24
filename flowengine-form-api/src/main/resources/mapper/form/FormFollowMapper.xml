@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.FormFollowMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.FormFollowPO">
+        <id column="id" property="id"/>
+        <result column="form_id" property="formId"/>
+        <result column="user_id" property="userId"/>
+        <result column="form_group" property="formGroup"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, form_id, user_id, form_group, create_by, create_time, del_flag
+    </sql>
+
+    <!-- 20260605-陈伟华-根据用户ID查询关注的表单ID列表 (String类型) -->
+    <select id="selectFormIdsByUserId" resultType="java.lang.String">
+        SELECT form_id FROM form_follow_with_interest
+        WHERE user_id = #{userId} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-检查用户是否关注某表单 -->
+    <select id="existsByFormIdAndUserId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM form_follow_with_interest
+        WHERE form_id = #{formId} AND user_id = #{userId} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-取消关注 -->
+    <delete id="deleteByFormIdAndUserId">
+        UPDATE form_follow_with_interest SET del_flag = 1
+        WHERE form_id = #{formId} AND user_id = #{userId}
+    </delete>
+
+</mapper>

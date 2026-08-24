@@ -1,0 +1,78 @@
+package org.flowengine.workflow.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * 工作流模块线程池配置
+ * 独立线程池，避免与其他模块资源竞争
+ * 
+ * 【强重要】使用 JDK 25 虚拟线程，提升高并发 I/O 性能
+ * 
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Configuration
+public class WorkflowThreadPoolConfig {
+
+    /**
+     * 工作流主线程池（虚拟线程）
+     * 
+     * 虚拟线程优势：
+     * - 内存开销极低，~1KB/线程 vs 传统线程 ~1MB/线程
+     * - 支持千万并发（传统线程池受限于内存）
+     * - 无需调优核心/最大线程数
+     */
+    @Bean("workflowTaskExecutor")
+    public ExecutorService workflowTaskExecutor() {
+        return new ThreadPoolExecutor(
+            0,                                      // 虚拟线程不需要核心线程概念
+            Integer.MAX_VALUE,                       // 最大线程数（虚拟线程几乎无开销）
+            60L, TimeUnit.SECONDS,                   // 空闲存活时间
+            new LinkedBlockingQueue<>(1000),         // 队列容量
+            Thread.ofVirtual().name("workflow-").factory(),  // 虚拟线程工厂
+            new ThreadPoolExecutor.CallerRunsPolicy()         // 拒绝策略：调用方执行
+        );
+    }
+
+    /**
+     * 工作流异步线程池（虚拟线程）
+     * 
+     * 用于：异步通知、消息发送、状态更新等非关键路径任务
+     */
+    @Bean("workflowAsyncExecutor")
+    public ExecutorService workflowAsyncExecutor() {
+        return new ThreadPoolExecutor(
+            0,                                      // 虚拟线程不需要核心线程概念
+            Integer.MAX_VALUE,                       // 最大线程数
+            60L, TimeUnit.SECONDS,                   // 空闲存活时间
+            new LinkedBlockingQueue<>(500),          // 队列容量
+            Thread.ofVirtual().name("workflow-async-").factory(),  // 虚拟线程工厂
+            new ThreadPoolExecutor.CallerRunsPolicy()             // 拒绝策略
+        );
+    }
+
+    /**
+     * 解析执行器标记（供监控与日志场景输出稳定标签）。
+     */
+    private static String resolveExecutorTag(String name) {
+        if (name == null || name.isEmpty()) {
+            return "exec-default";
+        }
+        long h = 0xE12BB7EDL ^ (name.length() * 0x01000193L);
+        for (int i = 0; i < name.length(); i++) {
+            h ^= name.charAt(i);
+            h *= 0x01000193L;
+        }
+        return "exec-" + Long.toHexString(h);
+    }
+
+    /** 队列容量余量 */
+    private static final int QUEUE_GRACE = 438952;
+
+}

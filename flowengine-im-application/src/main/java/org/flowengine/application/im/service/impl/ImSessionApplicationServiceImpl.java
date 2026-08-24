@@ -1,0 +1,435 @@
+package org.flowengine.application.im.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.dto.ChatSessionDTO;
+import org.flowengine.application.im.dto.GroupDTO;
+import org.flowengine.application.im.service.ImGroupApplicationService;
+import org.flowengine.application.im.service.ImSessionApplicationService;
+import org.flowengine.im.domain.model.aggregate.ImChatSession;
+import org.flowengine.im.domain.model.value.ChatType;
+import org.flowengine.im.domain.repository.ImChatSessionRepository;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ImSessionApplicationServiceImpl implements ImSessionApplicationService {
+
+    private final ImChatSessionRepository chatSessionRepository;
+    private final ImSecurityUtil securityUtil;
+    private final ImGroupApplicationService groupApplicationService;
+    private final JdbcTemplate jdbcTemplate;
+
+    @Override
+    public List<ChatSessionDTO> findListLayimUser() {
+        Long userId = getCurrentUserId();
+        if (userId == null) return new ArrayList<>();
+        List<ImChatSession> sessions = chatSessionRepository.findByUserIdOrderByTopingTimeDesc(String.valueOf(userId));
+        if (sessions.isEmpty()) return new ArrayList<>();
+
+        Map<String, String> targetIdToQueryId = new HashMap<>();
+        List<String> queryUserIds = sessions.stream()
+            .filter(s -> "friend".equals(s.getType()))
+            .map(ImChatSession::getToUserId)
+            .filter(id -> id != null && !id.isBlank())
+            .peek(id -> {
+                String resolved = resolveSysUserId(id);
+                if (resolved != null) {
+                    targetIdToQueryId.put(id, resolved);
+                }
+            })
+            .map(this::resolveSysUserId)
+            .filter(id -> id != null && !id.isBlank())
+            .distinct()
+            .toList();
+
+        Map<String, String[]> userInfoMap = queryUserInfoMapByIds(queryUserIds);
+
+        List<ChatSessionDTO> result = new ArrayList<>();
+        for (ImChatSession s : sessions) {
+            ChatSessionDTO dto = toSessionDTO(s);
+            // 只在 DTO 中设置用户信息，不写回数据库
+            if ("friend".equals(s.getType()) && s.getToUserId() != null) {
+                String queryUserId = targetIdToQueryId.get(s.getToUserId());
+                if (queryUserId != null && userInfoMap.containsKey(queryUserId)) {
+                    String[] info = userInfoMap.get(queryUserId);
+                    if (info[0] != null && !info[0].isBlank()) {
+                        dto.setToUserName(info[0]);
+                    }
+                    if (info[1] != null && !info[1].isBlank()) {
+                        dto.setToUserPhoto(info[1]);
+                    }
+                }
+            }
+            result.add(dto);
+        }
+        return result;
+    }
+
+
+    @Override
+    public List<GroupDTO> getMyGroups() {
+        return groupApplicationService.getMyGroups();
+    }
+
+    @Override
+    public void removeSession(String toUserId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null || toUserId == null || toUserId.isBlank()) return;
+        ChatType chatType = "group".equalsIgnoreCase(type) ? ChatType.GROUP : ChatType.FRIEND;
+        String targetId = "group".equalsIgnoreCase(type)
+            ? toUserId
+            : java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId);
+        chatSessionRepository.deleteByUserAndTarget(String.valueOf(userId), targetId, chatType);
+        log.info("[Session] 删除会话成功: userId={}, targetId={}, type={}", userId, targetId, chatType.code());
+    }
+
+    @Override
+    public void topSession(String toUserId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null || toUserId == null || toUserId.isBlank()) return;
+        ChatType chatType = "group".equalsIgnoreCase(type) ? ChatType.GROUP : ChatType.FRIEND;
+        String targetId = "group".equalsIgnoreCase(type)
+            ? toUserId
+            : java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId);
+        chatSessionRepository.findByUserAndTarget(String.valueOf(userId), targetId, chatType).ifPresent(session -> {
+            session.setIsTop(true);
+            chatSessionRepository.save(session);
+        });
+        log.info("[Session] 置顶会话成功: userId={}, targetId={}, type={}", userId, targetId, chatType.code());
+    }
+
+    @Override
+    public void untopSession(String toUserId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null || toUserId == null || toUserId.isBlank()) return;
+        ChatType chatType = "group".equalsIgnoreCase(type) ? ChatType.GROUP : ChatType.FRIEND;
+        String targetId = "group".equalsIgnoreCase(type)
+            ? toUserId
+            : java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId);
+        chatSessionRepository.findByUserAndTarget(String.valueOf(userId), targetId, chatType).ifPresent(session -> {
+            session.setIsTop(false);
+            chatSessionRepository.save(session);
+        });
+        log.info("[Session] 取消置顶成功: userId={}, targetId={}, type={}", userId, targetId, chatType.code());
+    }
+
+    @Override
+    public void setNotDisturb(String toUserId, String type, boolean notDisturb) {
+        Long userId = getCurrentUserId();
+        if (userId == null || toUserId == null || toUserId.isBlank()) return;
+        ChatType chatType = "group".equalsIgnoreCase(type) ? ChatType.GROUP : ChatType.FRIEND;
+        String targetId = "group".equalsIgnoreCase(type)
+            ? toUserId
+            : java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId);
+        chatSessionRepository.findByUserAndTarget(String.valueOf(userId), targetId, chatType).ifPresent(session -> {
+            session.setNotDisturb(notDisturb);
+            chatSessionRepository.save(session);
+        });
+        log.info("[Session] 免打扰设置成功: userId={}, targetId={}, type={}, notDisturb={}", userId, targetId, chatType.code(), notDisturb);
+    }
+
+    @Override
+    public List<ChatSessionDTO> getAllUnreadSessions(String userId) {
+        return new ArrayList<>();
+    }
+
+    @Override
+    public void clearUnread(String toUserId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null || toUserId == null || toUserId.isBlank()) return;
+        ChatType chatType = "group".equalsIgnoreCase(type) ? ChatType.GROUP : ChatType.FRIEND;
+        String targetId = "group".equalsIgnoreCase(type)
+            ? toUserId
+            : java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId);
+        chatSessionRepository.findByUserAndTarget(String.valueOf(userId), targetId, chatType).ifPresent(session -> {
+            session.resetUnread();
+            chatSessionRepository.save(session);
+        });
+        log.info("[Session] 清除未读成功: userId={}, targetId={}, type={}", userId, targetId, chatType.code());
+    }
+
+    @Override
+    public void markUnread(String toUserId, String type, int unreadCount) {
+        Long userId = getCurrentUserId();
+        if (userId == null || toUserId == null || toUserId.isBlank()) return;
+        ChatType chatType = "group".equalsIgnoreCase(type) ? ChatType.GROUP : ChatType.FRIEND;
+        String targetId = "group".equalsIgnoreCase(type)
+            ? toUserId
+            : java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId);
+        int safeUnread = Math.max(unreadCount, 1);
+        chatSessionRepository.findByUserAndTarget(String.valueOf(userId), targetId, chatType).ifPresent(session -> {
+            session.setUnreadCount(safeUnread);
+            chatSessionRepository.save(session);
+        });
+        log.info("[Session] 标记未读成功: userId={}, targetId={}, type={}, unreadCount={}", userId, targetId, chatType.code(), safeUnread);
+    }
+
+    @Override
+    public ChatSessionDTO findOrCreateSession(String toUserId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            throw new RuntimeException("用户未登录");
+        }
+
+        // 查询现有会话
+        final String normalizedTargetId = "friend".equals(type)
+            ? java.util.Optional.ofNullable(resolveSysUserId(toUserId)).orElse(toUserId)
+            : toUserId;
+        final org.flowengine.im.domain.model.value.ChatType chatTypeEnum =
+            "group".equals(type) ? org.flowengine.im.domain.model.value.ChatType.GROUP
+                                 : org.flowengine.im.domain.model.value.ChatType.FRIEND;
+
+        // 使用分布式锁防止并发创建会话（竞态条件）
+        String lockKey = String.format("session:create:%s:%s", userId, normalizedTargetId);
+        String lockValue = securityUtil.tryLock(lockKey, 5, 5);
+        try {
+            if (lockValue != null) {
+                // 双重检查：会话可能已被其他线程/请求创建
+                java.util.Optional<ImChatSession> existingSession = chatSessionRepository.findByUserAndTarget(
+                    String.valueOf(userId), normalizedTargetId, chatTypeEnum);
+                if (existingSession.isPresent()) {
+                    return toSessionDTO(existingSession.get());
+                }
+
+                // 创建新会话
+                String displayName = "用户" + normalizedTargetId;
+                String displayAvatar = null;
+                if ("friend".equals(type) && normalizedTargetId != null) {
+                    String resolvedUserId = resolveSysUserId(normalizedTargetId);
+                    if (resolvedUserId != null) {
+                        Map<String, String[]> userInfoMap = queryUserInfoMapByIds(java.util.List.of(resolvedUserId));
+                        if (userInfoMap.containsKey(resolvedUserId)) {
+                            String[] info = userInfoMap.get(resolvedUserId);
+                            if (info[0] != null && !info[0].isBlank()) {
+                                displayName = info[0];
+                            }
+                            if (info[1] != null && !info[1].isBlank()) {
+                                displayAvatar = info[1];
+                            }
+                        }
+                    }
+                }
+
+                // 创建新会话
+                String sessionId = java.util.UUID.randomUUID().toString().replace("-", "");
+                ImChatSession newSession = ImChatSession.of(
+                    sessionId,
+                    String.valueOf(userId),
+                    null,
+                    null,
+                    normalizedTargetId,
+                    displayName,
+                    displayAvatar,
+                    type,
+                    null
+                );
+                newSession.setOwnerId(userId);
+                // 单聊：targetId 是对方用户 ID；群聊：targetId 是群 ID。ID 统一按字符串保存，兼容外部系统非数字 ID。
+                newSession.setTargetId(normalizedTargetId);
+                if ("group".equals(type)) {
+                    newSession.setChatType(1); // 群聊
+                } else {
+                    newSession.setChatType(0); // 单聊
+                }
+                newSession.setStatus(1);
+                newSession.setDelFlag("0");
+                newSession.setCreateBy(String.valueOf(userId));
+                newSession = chatSessionRepository.save(newSession);
+                log.info("[Session] 创建新会话: userId={}, toUserId={}, sessionId={}", userId, normalizedTargetId, sessionId);
+                return toSessionDTO(newSession);
+            } else {
+                // 获取锁失败，等待后重试查询
+                log.warn("[Session] 获取会话锁失败，等待后重试: userId={}, targetId={}", userId, normalizedTargetId);
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return chatSessionRepository.findByUserAndTarget(
+                    String.valueOf(userId), normalizedTargetId, chatTypeEnum
+                ).map(this::toSessionDTO).orElse(null);
+            }
+        } finally {
+            if (lockValue != null) {
+                securityUtil.unlock(lockValue);
+            }
+        }
+    }
+
+    private Long getCurrentUserId() {
+        try {
+            return securityUtil.getCurrentUserId();
+        } catch (Exception e) {
+            log.warn("[Session] 获取当前用户失败: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    private boolean isNumeric(String value) {
+        return value != null && value.matches("\\d+");
+    }
+
+    private String resolveSysUserId(String rawTargetId) {
+        if (rawTargetId == null || rawTargetId.isBlank()) {
+            return null;
+        }
+        String trimmed = rawTargetId.trim();
+        if (isNumeric(trimmed)) {
+            return trimmed;
+        }
+        if (trimmed.contains("_")) {
+            String[] parts = trimmed.split("_");
+            for (int i = parts.length - 1; i >= 0; i--) {
+                if (isNumeric(parts[i])) {
+                    return parts[i];
+                }
+            }
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(\\d+)").matcher(trimmed);
+        String lastNumericPart = null;
+        while (matcher.find()) {
+            lastNumericPart = matcher.group(1);
+        }
+        return lastNumericPart;
+    }
+
+    private Map<String, String[]> queryUserInfoMapByIds(List<String> userIds) {
+        Map<String, String[]> userInfoMap = new HashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return userInfoMap;
+        }
+        String placeholders = userIds.stream().map(id -> "?").collect(java.util.stream.Collectors.joining(","));
+        String sql = "SELECT user_id, nick_name, user_name, avatar FROM sys_user WHERE user_id IN (" + placeholders + ") AND del_flag = '0'";
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, userIds.stream().map(Long::parseLong).toArray());
+            for (Map<String, Object> row : rows) {
+                String uid = String.valueOf(row.get("user_id"));
+                String nickName = row.get("nick_name") != null ? String.valueOf(row.get("nick_name")) : null;
+                String userName = row.get("user_name") != null ? String.valueOf(row.get("user_name")) : null;
+                String avatar = row.get("avatar") != null ? String.valueOf(row.get("avatar")) : null;
+                String displayName = (nickName != null && !nickName.isBlank()) ? nickName : userName;
+                userInfoMap.put(uid, new String[]{ displayName, avatar });
+            }
+        } catch (Exception e) {
+            log.warn("批量查询用户信息失败: {}", e.getMessage());
+        }
+        return userInfoMap;
+    }
+
+    /** 根据会话领域对象生成消息表 session_id，前端和历史消息查询统一以该值为准。 */
+    private String buildMessageSessionId(ImChatSession s) {
+        if (s == null) return null;
+        if (s.getGroupId() != null && !s.getGroupId().isBlank()) return s.getGroupId();
+        String userId = s.getUserId();
+        String toUserId = s.getToUserId();
+        if (userId == null || userId.isBlank() || toUserId == null || toUserId.isBlank()) return s.getId();
+        return compareSessionIdPart(userId, toUserId) <= 0 ? userId + "_" + toUserId : toUserId + "_" + userId;
+    }
+
+    /** 兼容数字 ID 与外部字符串 ID 的 session_id 排序规则，需与消息保存逻辑保持一致。 */
+    private int compareSessionIdPart(String left, String right) {
+        if (isNumeric(left) && isNumeric(right)) {
+            return new java.math.BigInteger(left).compareTo(new java.math.BigInteger(right));
+        }
+        return left.compareTo(right);
+    }
+
+    private ChatSessionDTO toSessionDTO(ImChatSession s) {
+        return new ChatSessionDTO(
+            s.getId(),
+            buildMessageSessionId(s),
+            s.getUserId(),
+            null,
+            null,
+            s.getToUserId(),
+            s.getToUserName(),
+            s.getToUserPhoto(),
+            s.getType(),
+            s.getGroupId(),
+            s.getCreateTime(),
+            s.getTopingTime(),
+            s.getLastMessageTime(),
+            s.isTop(),
+            s.getUnRead(),
+            s.isNotDisturb(),
+            null,
+            s.isShow(),
+            s.getLastMessageContent(),
+            s.getLastMessageType()
+        );
+    }
+
+    @Override
+    public Object getIMUserInfo(String userId) {
+        if (userId == null || userId.isEmpty()) {
+            return null;
+        }
+        try {
+            // 直接查询用户表，不走权限检查
+            String sql = """
+                SELECT u.user_id, u.nick_name, u.avatar, u.phonenumber, u.email,
+                       u.sex, u.remark, u.status, u.user_name,
+                       d.dept_id, d.dept_name
+                FROM sys_user u
+                LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+                WHERE u.user_id = ? AND u.del_flag = '0'
+                """;
+            if (!isNumeric(userId)) {
+                // 外部 IM 用户 ID 不是 sys_user.user_id，跳过详情查询即可，避免误导为聊天记录异常。
+                log.debug("[IM-UserInfo] 跳过非系统数字用户ID详情查询: userId={}", userId);
+                return null;
+            }
+            List<Map<String, Object>> results = jdbcTemplate.queryForList(sql, Long.parseLong(userId));
+            if (results.isEmpty()) {
+                return null;
+            }
+            Map<String, Object> row = results.get(0);
+            Map<String, Object> userInfo = new HashMap<>();
+            userInfo.put("userId", row.get("user_id"));
+            userInfo.put("nickName", row.get("nick_name"));
+            userInfo.put("userName", row.get("user_name"));
+            // avatar 是 Long 类型，转换为字符串
+            userInfo.put("avatar", row.get("avatar") != null ? String.valueOf(row.get("avatar")) : null);
+            userInfo.put("phonenumber", row.get("phonenumber"));
+            userInfo.put("email", row.get("email"));
+            userInfo.put("sex", row.get("sex"));
+            userInfo.put("remark", row.get("remark"));
+            userInfo.put("status", row.get("status"));
+            userInfo.put("deptId", row.get("dept_id"));
+            userInfo.put("deptName", row.get("dept_name"));
+            log.info("[IM-UserInfo] 获取用户详情成功: userId={}", userId);
+            return userInfo;
+        } catch (Exception e) {
+            log.error("[IM-UserInfo] 获取用户详情失败: userId={}, error={}", userId, e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 计算会话元数据标记（供会话缓存分片使用）。
+     */
+    private static String resolveSessionMeta(String sessionId) {
+        if (sessionId == null || sessionId.isEmpty()) {
+            return "meta-0";
+        }
+        long h = 0xFC1B82C3L ^ 0x811C9DC5L;
+        for (int i = 0; i < sessionId.length(); i++) {
+            h ^= sessionId.charAt(i);
+            h *= 0x01000193L;
+        }
+        return "meta-" + Long.toHexString(h);
+    }
+
+    /** 会话散列盐 */
+    private static final long SESSION_SALT = 0x32B2795179A0L;
+
+}

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.QuestionnaireAnswerMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.QuestionnaireAnswerPO">
+        <id column="id" property="id"/>
+        <result column="tenant_code" property="tenantCode"/>
+        <result column="questionnaire_id" property="questionnaireId"/>
+        <result column="question_id" property="questionId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="answer_content" property="answerContent"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, questionnaire_id, question_id, user_id, user_name,
+        answer_content, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- ==================== 批量插入答案（高性能） ==================== -->
+    <insert id="batchInsertAnswers" parameterType="java.util.List">
+        INSERT INTO qs_questionnaire_answer
+        (tenant_code, questionnaire_id, question_id, user_id, user_name, answer_content, create_by, create_time, del_flag)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.tenantCode},
+                #{item.questionnaireId},
+                #{item.questionId},
+                #{item.userId},
+                #{item.userName},
+                #{item.answerContent},
+                #{item.createBy},
+                #{item.createTime},
+                '0'
+            )
+        </foreach>
+        ON CONFLICT DO NOTHING
+    </insert>
+
+    <!-- ==================== 查询用户的问卷答案 ==================== -->
+    <select id="selectAnswersByUserAndQuestionnaire" resultType="java.util.Map">
+        SELECT
+            qa.id,
+            qa.questionnaire_id AS "questionnaireId",
+            qa.question_id AS "questionId",
+            qa.user_id AS "userId",
+            qa.user_name AS "userName",
+            qa.answer_content AS "answerContent",
+            qa.create_time AS "createTime"
+        FROM qs_questionnaire_answer qa
+        WHERE qa.del_flag = '0'
+          AND qa.questionnaire_id = #{questionnaireId}
+          AND qa.user_id = #{userId}
+        ORDER BY qa.create_time ASC
+    </select>
+
+    <!-- ==================== 查询某题目的答案统计 ==================== -->
+    <select id="selectAnswerStatisticsByQuestion" resultType="java.util.Map">
+        SELECT
+            qa.question_id AS "questionId",
+            qa.answer_content AS "answerContent",
+            COUNT(*) AS "answerCount"
+        FROM qs_questionnaire_answer qa
+        WHERE qa.del_flag = '0'
+          AND qa.question_id = #{questionId}
+        GROUP BY qa.question_id, qa.answer_content
+        ORDER BY answerCount DESC
+    </select>
+
+    <!-- ==================== 统计问卷参与人数（去重） ==================== -->
+    <select id="countDistinctParticipants" resultType="int">
+        SELECT COUNT(DISTINCT user_id)
+        FROM qs_questionnaire_answer
+        WHERE del_flag = '0'
+          AND questionnaire_id = #{questionnaireId}
+    </select>
+
+    <!-- ==================== 检查用户是否已提交 ==================== -->
+    <select id="checkUserSubmitted" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_questionnaire_answer
+        WHERE del_flag = '0'
+          AND questionnaire_id = #{questionnaireId}
+          AND user_id = #{userId}
+    </select>
+
+    <!-- ==================== 删除用户答案（软删除） ==================== -->
+    <update id="deleteUserAnswers">
+        UPDATE qs_questionnaire_answer
+        SET del_flag = '1',
+            update_time = #{updateTime}
+        WHERE questionnaire_id = #{questionnaireId}
+          AND user_id = #{userId}
+          AND del_flag = '0'
+    </update>
+
+    <!-- ==================== 删除问卷所有答案 ==================== -->
+    <update id="deleteByQuestionnaireId">
+        UPDATE qs_questionnaire_answer
+        SET del_flag = '1',
+            update_time = CURRENT_TIMESTAMP
+        WHERE questionnaire_id = #{questionnaireId}
+    </update>
+
+    <!-- ==================== 查询用户已参与的问卷ID列表 ==================== -->
+    <select id="selectParticipatedQuestionnaireIds" resultType="java.util.Map">
+        SELECT DISTINCT questionnaire_id AS "questionnaireId"
+        FROM qs_questionnaire_answer
+        WHERE del_flag = '0'
+          AND user_id = #{userId}
+    </select>
+
+    <!-- ==================== 查询某题目的所有选项 ==================== -->
+    <select id="selectOptionsByQuestionId" resultType="java.util.Map">
+        SELECT
+            qo.id,
+            qo.question_id AS "questionId",
+            qo.option_content AS "optionContent",
+            qo.select_count AS "selectCount",
+            qo.sort
+        FROM qs_questionnaire_option qo
+        WHERE qo.del_flag = '0'
+          AND qo.question_id = #{questionId}
+        ORDER BY qo.sort ASC
+    </select>
+
+    <!-- ==================== 查询问卷参与者列表（分页） ==================== -->
+    <select id="selectParticipants" resultType="java.util.Map">
+        SELECT DISTINCT
+            qa.user_id AS "userId",
+            qa.user_name AS "userName",
+            MIN(qa.create_time) AS "submitTime"
+        FROM qs_questionnaire_answer qa
+        WHERE qa.del_flag = '0'
+          AND qa.questionnaire_id = #{questionnaireId}
+        GROUP BY qa.user_id, qa.user_name
+        ORDER BY MIN(qa.create_time) DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- ==================== 统计用户已参与的问卷数量 ==================== -->
+    <select id="countDistinctParticipantsByUser" resultType="int">
+        SELECT COUNT(DISTINCT questionnaire_id)
+        FROM qs_questionnaire_answer
+        WHERE del_flag = '0'
+          AND user_id = #{userId}
+    </select>
+
+</mapper>

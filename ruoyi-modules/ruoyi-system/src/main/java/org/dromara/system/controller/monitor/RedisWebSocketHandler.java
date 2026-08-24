@@ -1,0 +1,556 @@
+package org.dromara.system.controller.monitor;
+
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.redis.utils.RedisUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.api.StatefulRedisConnection;
+import io.lettuce.core.api.sync.RedisCommands;
+import io.lettuce.core.output.StatusOutput;
+import io.lettuce.core.protocol.CommandArgs;
+import io.lettuce.core.protocol.CommandType;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.*;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+/**
+ * Redis WebSocket CLI 终端
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Component
+public class RedisWebSocketHandler extends TextWebSocketHandler {
+
+    private static final String ESC = "\u001b";
+    private static final String CLR_GREEN = ESC + "[32m";
+    private static final String CLR_YELLOW = ESC + "[33m";
+    private static final String CLR_CYAN = ESC + "[36m";
+    private static final String CLR_RESET = ESC + "[0m";
+
+    private static final Set<String> ALLOWED_COMMANDS = Set.of(
+        "GET", "SET", "DEL", "EXISTS", "EXPIRE", "PEXPIRE", "TTL", "PTTL",
+        "RENAME", "RENAMENX", "TYPE", "KEYS", "SCAN", "DUMP", "RESTORE",
+        "GETSET", "SETNX", "SETEX", "PSETEX", "APPEND", "STRLEN",
+        "SETRANGE", "GETRANGE", "INCR", "INCRBY", "INCRBYFLOAT",
+        "DECR", "DECRBY", "MSET", "MGET", "MSETNX",
+        "LPUSH", "RPUSH", "LPOP", "RPOP", "LLEN", "LRANGE", "LTRIM",
+        "LINDEX", "LINSERT", "LSET", "LREM",
+        "SADD", "SREM", "SPOP", "SMEMBERS", "SISMEMBER", "SCARD", "SMOVE",
+        "SINTER", "SUNION", "SDIFF",
+        "ZADD", "ZREM", "ZRANGE", "ZREVRANGE", "ZRANGEBYSCORE", "ZSCORE", "ZCARD",
+        "ZRANK", "ZREVRANK", "ZINCRBY", "ZCOUNT", "ZUNIONSTORE",
+        "HSET", "HGET", "HDEL", "HEXISTS", "HLEN", "HKEYS", "HVALS", "HGETALL",
+        "HMGET", "HMSET", "HSETNX", "HINCRBY", "HINCRBYFLOAT",
+        "INFO", "PING", "ECHO", "TIME", "CLIENT", "CONFIG",
+        "DBSIZE", "FLUSHDB", "FLUSHALL",
+        "SLOWLOG", "LATENCY",
+        "MULTI", "EXEC", "DISCARD", "WATCH", "UNWATCH"
+    );
+
+    private static final Set<String> DANGEROUS_COMMANDS = Set.of(
+        "FLUSHDB", "FLUSHALL", "SHUTDOWN", "BGREWRITEAOF", "BGSAVE",
+        "SAVE", "MONITOR", "SLAVEOF", "REPLICAOF", "DEBUG"
+    );
+
+    private final RedisTemplate<byte[], byte[]> redisTemplate;
+    private final RedisClient redisClient;
+    private final Map<String, SessionInfo> sessions = new LinkedHashMap<>();
+
+    @Autowired
+    public RedisWebSocketHandler(
+            @Qualifier("rawRedisTemplate") RedisTemplate<byte[], byte[]> redisTemplate,
+            @Value("${spring.data.redis.host:localhost}") String redisHost,
+            @Value("${spring.data.redis.port:6379}") int redisPort,
+            @Value("${spring.data.redis.password:}") String redisPassword,
+            @Value("${spring.data.redis.database:0}") int redisDatabase) {
+        this.redisTemplate = redisTemplate;
+        String uri;
+        if (redisPassword != null && !redisPassword.isEmpty()) {
+            uri = String.format("redis://:%s@%s:%d/%d", redisPassword, redisHost, redisPort, redisDatabase);
+        } else {
+            uri = String.format("redis://%s:%d/%d", redisHost, redisPort, redisDatabase);
+        }
+        this.redisClient = RedisClient.create(uri);
+    }
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) {
+        sessions.put(session.getId(), new SessionInfo(session, new ArrayList<>()));
+        log.info("[Redis-CLI] 连接已建立: {}", session.getId());
+        sendMessage(session,
+            CLR_GREEN + "=== FlowEngine Redis CLI ===" + CLR_RESET + "\r\n" +
+            "连接成功！输入 Redis 命令执行\r\n" +
+            "输入 HELP 查看帮助，输入 QUIT 退出\r\n" +
+            CLR_GREEN + "============================" + CLR_RESET + "\r\n> ");
+    }
+
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+        String input = message.getPayload().trim();
+        if (input.isEmpty()) { sendMessage(session, "> "); return; }
+
+        SessionInfo info = sessions.get(session.getId());
+        if (info == null) return;
+
+        String upper = input.toUpperCase();
+
+        if ("QUIT".equals(upper)) {
+            sendMessage(session, "再见！\r\n");
+            try { session.close(); } catch (IOException e) { log.warn("关闭连接失败", e); }
+            return;
+        }
+
+        if ("HELP".equals(upper) || "?".equals(upper)) {
+            sendMessage(session, buildHelp() + "> ");
+            return;
+        }
+
+        for (String dangerous : DANGEROUS_COMMANDS) {
+            if (upper.startsWith(dangerous)) {
+                sendMessage(session,
+                    "\r\n" + CLR_YELLOW + "[警告] 这是一条高危命令！" + CLR_RESET + "\r\n" +
+                    "如确认要执行，请在命令前加上 CONFIRM_\r\n" +
+                    "例如: CONFIRM_FLUSHALL\r\n> ");
+                return;
+            }
+        }
+
+        if ("MULTI".equals(upper)) {
+            info.queuedCommands.clear();
+            sendMessage(session, "QUEUED\r\n> ");
+            return;
+        }
+
+        if ("EXEC".equals(upper)) {
+            if (info.queuedCommands.isEmpty()) {
+                sendMessage(session, "(empty list or set)\r\n> ");
+            } else {
+                StringBuilder sb = new StringBuilder();
+                int idx = 1;
+                for (String cmd : info.queuedCommands) {
+                    Object res = execute(cmd);
+                    sb.append(idx++).append(") ").append(formatResult(res)).append("\r\n");
+                }
+                sendMessage(session, sb + "> ");
+                info.queuedCommands.clear();
+            }
+            return;
+        }
+
+        if ("DISCARD".equals(upper)) {
+            info.queuedCommands.clear();
+            sendMessage(session, "OK\r\n> ");
+            return;
+        }
+
+        if (!info.queuedCommands.isEmpty()) {
+            info.queuedCommands.add(input);
+            sendMessage(session, "QUEUED\r\n> ");
+            return;
+        }
+
+        sendMessage(session, CLR_CYAN + input + CLR_RESET + "\r\n");
+        Object result = execute(input);
+        sendMessage(session, formatResult(result) + "\r\n> ");
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        sessions.remove(session.getId());
+        log.info("[Redis-CLI] 连接已关闭: {}, status: {}", session.getId(), status);
+    }
+
+    @Override
+    public void handleTransportError(WebSocketSession session, Throwable exception) {
+        log.error("[Redis-CLI] 传输错误: {}", session.getId(), exception);
+        sessions.remove(session.getId());
+    }
+
+    private Object execute(String input) {
+        try {
+            String[] parts = parseCommand(input);
+            if (parts == null || parts.length == 0) return "(empty command)";
+
+            String cmd = parts[0].toUpperCase();
+            if (!ALLOWED_COMMANDS.contains(cmd)) {
+                return "(error) ERR unknown command '" + cmd + "'";
+            }
+
+            String[] args = parts.length > 1 ? Arrays.copyOfRange(parts, 1, parts.length) : new String[0];
+            return executeCmd(cmd, args);
+        } catch (Exception e) {
+            log.error("[Redis-CLI] 命令执行失败: {} - {}", input, e.getMessage());
+            return "(error) " + e.getMessage();
+        }
+    }
+
+    private Object executeCmd(String cmd, String[] args) {
+        switch (cmd) {
+            case "PING" -> { return "PONG"; }
+            case "ECHO" -> { return args.length > 0 ? String.join(" ", args) : ""; }
+            case "DBSIZE" -> {
+                try { return String.valueOf(RedisUtils.keys("*").size()); }
+                catch (Exception e) { return "0"; }
+            }
+            case "INFO" -> {
+                String infoStr = executeNative("INFO");
+                return infoStr.isEmpty() ? "FlowEngine Redis" : infoStr;
+            }
+            case "GET" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'get' command";
+                try {
+                    Object v = RedisUtils.getCacheObject(args[0]);
+                    return v != null ? v.toString() : "(nil)";
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "SET" -> {
+                if (args.length < 2) return "(error) ERR wrong number of arguments for 'set' command";
+                try {
+                    if (args.length >= 4 && "EX".equalsIgnoreCase(args[2])) {
+                        long sec = Long.parseLong(args[3]);
+                        RedisUtils.setCacheObject(args[0], args[1], java.time.Duration.ofSeconds(sec));
+                    } else {
+                        RedisUtils.setCacheObject(args[0], args[1]);
+                    }
+                    return "OK";
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "DEL" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'del' command";
+                long count = 0;
+                for (String key : args) {
+                    try { if (RedisUtils.deleteObject(key)) count++; } catch (Exception ignored) {}
+                }
+                return count;
+            }
+            case "EXISTS" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'exists' command";
+                long count = 0;
+                for (String key : args) {
+                    try { if (RedisUtils.isExistsObject(key)) count++; } catch (Exception ignored) {}
+                }
+                return count;
+            }
+            case "EXPIRE" -> {
+                if (args.length < 2) return "(error) ERR wrong number of arguments for 'expire' command";
+                try { return RedisUtils.expire(args[0], Long.parseLong(args[1])) ? 1 : 0; }
+                catch (Exception e) { return 0; }
+            }
+            case "TTL" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'ttl' command";
+                try { return RedisUtils.getTimeToLive(args[0]); }
+                catch (Exception e) { return -2L; }
+            }
+            case "TYPE" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'type' command";
+                try {
+                    String t = executeNative("TYPE " + args[0]);
+                    return t.trim();
+                } catch (Exception e) { return "unknown"; }
+            }
+            case "KEYS" -> {
+                String pattern = args.length > 0 ? args[0] : "*";
+                try {
+                    Collection<String> keys = RedisUtils.keys(pattern);
+                    return String.join("\r\n", keys);
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "INCR" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'incr' command";
+                try { return RedisUtils.incrAtomicValue(args[0]); }
+                catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "DECR" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments for 'decr' command";
+                try { return RedisUtils.decrAtomicValue(args[0]); }
+                catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "LPUSH", "RPUSH" -> {
+                if (args.length < 2) return "(error) ERR wrong number of arguments";
+                try { RedisUtils.addCacheList(args[0], args[1]); return 1L; }
+                catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "LPOP" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try {
+                    List<?> lst = RedisUtils.getCacheList(args[0]);
+                    return lst.isEmpty() ? "(nil)" : lst.get(0).toString();
+                } catch (Exception e) { return "(nil)"; }
+            }
+            case "RPOP" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try {
+                    List<?> lst = RedisUtils.getCacheList(args[0]);
+                    return lst.isEmpty() ? "(nil)" : lst.get(lst.size() - 1).toString();
+                } catch (Exception e) { return "(nil)"; }
+            }
+            case "LLEN" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try { return (long) RedisUtils.getCacheList(args[0]).size(); }
+                catch (Exception e) { return 0L; }
+            }
+            case "LRANGE" -> {
+                if (args.length < 3) return "(error) ERR wrong number of arguments";
+                try {
+                    int start = Integer.parseInt(args[1]);
+                    int end = Integer.parseInt(args[2]);
+                    List<?> vals = RedisUtils.getCacheListRange(args[0], start, end);
+                    return String.join("\r\n", vals.stream().map(Object::toString).toList());
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "SADD" -> {
+                if (args.length < 2) return "(error) ERR wrong number of arguments";
+                try { RedisUtils.addCacheSet(args[0], args[1]); return 1L; }
+                catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "SMEMBERS" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try {
+                    Set<?> members = RedisUtils.getCacheSet(args[0]);
+                    return String.join("\r\n", members.stream().map(Object::toString).toList());
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "SISMEMBER" -> {
+                if (args.length < 2) return "(error) ERR wrong number of arguments";
+                try {
+                    Set<?> set = RedisUtils.getCacheSet(args[0]);
+                    return set.contains(args[1]) ? 1 : 0;
+                } catch (Exception e) { return 0; }
+            }
+            case "SCARD" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try { return (long) RedisUtils.getCacheSet(args[0]).size(); }
+                catch (Exception e) { return 0L; }
+            }
+            case "HSET" -> {
+                if (args.length < 3) return "(error) ERR wrong number of arguments";
+                try { RedisUtils.setCacheMapValue(args[0], args[1], args[2]); return 1L; }
+                catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "HGET" -> {
+                if (args.length < 2) return "(error) ERR wrong number of arguments";
+                try {
+                    Object v = RedisUtils.getCacheMapValue(args[0], args[1]);
+                    return v != null ? v.toString() : "(nil)";
+                } catch (Exception e) { return "(nil)"; }
+            }
+            case "HGETALL" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try {
+                    StringBuilder sb = new StringBuilder();
+                    RedisUtils.getCacheMap(args[0]).forEach((k, v) ->
+                        sb.append(k).append("\r\n").append(v).append("\r\n"));
+                    return sb.toString();
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "HLEN" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try { return (long) RedisUtils.getCacheMap(args[0]).size(); }
+                catch (Exception e) { return 0L; }
+            }
+            case "HKEYS" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try {
+                    Set<?> keys = RedisUtils.getCacheMapKeySet(args[0]);
+                    return String.join("\r\n", keys.stream().map(Object::toString).toList());
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            case "HVALS" -> {
+                if (args.length == 0) return "(error) ERR wrong number of arguments";
+                try {
+                    Collection<?> vals = RedisUtils.getCacheMap(args[0]).values();
+                    return String.join("\r\n", vals.stream().map(Object::toString).toList());
+                } catch (Exception e) { return "(error) " + e.getMessage(); }
+            }
+            default -> { return "(error) command '" + cmd + "' not supported in Web CLI"; }
+        }
+    }
+
+    private String executeNative(String commandLine) {
+        StatefulRedisConnection<String, String> conn = null;
+        try {
+            String[] tokens = parseCommandArgs(commandLine);
+            if (tokens.length == 0) return "";
+
+            conn = redisClient.connect();
+            RedisCommands<String, String> cmd = conn.sync();
+            String cmdName = tokens[0].toUpperCase(Locale.ROOT);
+
+            switch (cmdName) {
+                case "INFO": {
+                    String r = tokens.length > 1 ? cmd.info(tokens[1]) : cmd.info();
+                    return r != null ? r : "";
+                }
+                case "TYPE": {
+                    if (tokens.length < 2) return "unknown";
+                    return cmd.type(tokens[1]).toString();
+                }
+                case "DBSIZE":
+                    return String.valueOf(cmd.dbsize());
+                case "PING": {
+                    String r = cmd.ping();
+                    return r != null ? r : "PONG";
+                }
+                case "ECHO":
+                    return tokens.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(tokens, 1, tokens.length)) : "";
+                case "KEYS": {
+                    if (tokens.length < 2) return "";
+                    return String.join("\n", cmd.keys(tokens[1]));
+                }
+                case "GET": {
+                    if (tokens.length < 2) return "";
+                    String s = cmd.get(tokens[1]);
+                    return s != null ? s : "";
+                }
+                case "LRANGE": {
+                    if (tokens.length < 4) return "";
+                    return String.join("\n", cmd.lrange(tokens[1], Long.parseLong(tokens[2]), Long.parseLong(tokens[3])));
+                }
+                case "SMEMBERS": {
+                    if (tokens.length < 2) return "";
+                    return String.join("\n", cmd.smembers(tokens[1]));
+                }
+                case "HGETALL": {
+                    if (tokens.length < 2) return "";
+                    java.util.Map<String, String> map = cmd.hgetall(tokens[1]);
+                    StringBuilder sb = new StringBuilder();
+                    boolean first = true;
+                    for (java.util.Map.Entry<String, String> e : map.entrySet()) {
+                        if (!first) sb.append("\n");
+                        first = false;
+                        sb.append(e.getKey()).append(":").append(e.getValue());
+                    }
+                    return sb.toString();
+                }
+                case "HKEYS": {
+                    if (tokens.length < 2) return "";
+                    return String.join("\n", cmd.hkeys(tokens[1]));
+                }
+                case "HVALS": {
+                    if (tokens.length < 2) return "";
+                    return String.join("\n", cmd.hvals(tokens[1]));
+                }
+                case "CONFIG": {
+                    if (tokens.length >= 3 && "GET".equalsIgnoreCase(tokens[1])) {
+                        java.util.Map<String, String> map = cmd.configGet(tokens[2]);
+                        StringBuilder sb = new StringBuilder();
+                        boolean first = true;
+                        for (java.util.Map.Entry<String, String> e : map.entrySet()) {
+                            if (!first) sb.append("\n");
+                            first = false;
+                            sb.append(e.getKey()).append(" ").append(e.getValue());
+                        }
+                        return sb.toString();
+                    }
+                    if (tokens.length >= 4 && "SET".equalsIgnoreCase(tokens[1])) {
+                        String r = cmd.configSet(tokens[2], tokens[3]);
+                        return r != null ? r : "OK";
+                    }
+                    return "";
+                }
+                case "CLIENT": {
+                    if (tokens.length >= 2 && "LIST".equalsIgnoreCase(tokens[1])) {
+                        String r = cmd.clientList();
+                        return r != null ? r : "";
+                    }
+                    return "";
+                }
+                default: {
+                    try {
+                        CommandArgs<String, String> args = new CommandArgs<>(io.lettuce.core.codec.StringCodec.UTF8);
+                        for (int i = 1; i < tokens.length; i++) args.add(tokens[i]);
+                        Object r = cmd.dispatch(CommandType.valueOf(cmdName),
+                            new StatusOutput<>(io.lettuce.core.codec.StringCodec.UTF8), args);
+                        if (r instanceof String) return (String) r;
+                        return r != null ? r.toString() : "";
+                    } catch (Exception e) {
+                        return "(error) " + e.getMessage();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[Redis-CLI] executeNative failed: {} - {}", commandLine, e.getMessage());
+            return "(error) " + e.getMessage();
+        } finally {
+            if (conn != null) {
+                try { conn.close(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private String[] parseCommandArgs(String line) {
+        List<String> tokens = new ArrayList<>();
+        boolean inQuote = false, inApostrophe = false;
+        StringBuilder current = new StringBuilder();
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '"' && !inApostrophe) inQuote = !inQuote;
+            else if (c == '\'' && !inQuote) inApostrophe = !inApostrophe;
+            else if (c == ' ' && !inQuote && !inApostrophe) {
+                if (current.length() > 0) { tokens.add(current.toString()); current = new StringBuilder(); }
+            } else current.append(c);
+        }
+        if (current.length() > 0) tokens.add(current.toString());
+        return tokens.toArray(new String[0]);
+    }
+
+    private String[] parseCommand(String input) {
+        List<String> parts = new ArrayList<>();
+        boolean inQuote = false, inApostrophe = false;
+        StringBuilder current = new StringBuilder();
+        for (char c : input.toCharArray()) {
+            if (c == '"' && !inApostrophe) inQuote = !inQuote;
+            else if (c == '\'' && !inQuote) inApostrophe = !inApostrophe;
+            else if (c == ' ' && !inQuote && !inApostrophe) {
+                if (current.length() > 0) { parts.add(current.toString()); current = new StringBuilder(); }
+            } else current.append(c);
+        }
+        if (current.length() > 0) parts.add(current.toString());
+        return parts.toArray(new String[0]);
+    }
+
+    private String formatResult(Object result) {
+        if (result == null) return "(nil)";
+        String s = result.toString();
+        return s.isEmpty() ? "(empty)" : s;
+    }
+
+    private void sendMessage(WebSocketSession session, String text) {
+        try {
+            if (session.isOpen()) session.sendMessage(new TextMessage(text));
+        } catch (IOException e) { log.warn("[Redis-CLI] 发送消息失败: {}", e.getMessage()); }
+    }
+
+    private String buildHelp() {
+        return "\r\n" + CLR_YELLOW + "=== FlowEngine Redis Web CLI 帮助 ===" + CLR_RESET + "\r\n" +
+            "\r\n" +
+            "  通用: PING | INFO [section] | DBSIZE | KEYS <pat> | SCAN [pat]\r\n" +
+            "  String: GET/SET/DEL | EXISTS | INCR/DECR | STRLEN | APPEND\r\n" +
+            "  List:   LRANGE <k> 0 -1 | LPUSH/RPUSH | LPOP/RPOP | LLEN\r\n" +
+            "  Set:    SADD | SMEMBERS | SISMEMBER | SCARD\r\n" +
+            "  Hash:   HSET/HGET | HGETALL | HLEN | HKEYS | HVALS\r\n" +
+            "  事务:   MULTI | EXEC | DISCARD\r\n" +
+            "\r\n" +
+            "  其他: HELP | QUIT(退出)\r\n" +
+            "\r\n" +
+            CLR_YELLOW + "================================" + CLR_RESET + "\r\n";
+    }
+
+    private static class SessionInfo {
+        final WebSocketSession session;
+        final List<String> queuedCommands;
+        SessionInfo(WebSocketSession session, List<String> queuedCommands) {
+            this.session = session;
+            this.queuedCommands = queuedCommands;
+        }
+    }
+}

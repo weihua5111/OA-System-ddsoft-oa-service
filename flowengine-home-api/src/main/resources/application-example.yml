@@ -1,0 +1,9 @@
+# FlowEngine 首页模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  home:
+    enabled: true  # 是否启用首页模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    statisticsEnabled: true  # 首页统计是否启用
+    shortcutEnabled: true  # 快捷入口是否启用
+    todoEnabled: true  # 今日待办是否启用

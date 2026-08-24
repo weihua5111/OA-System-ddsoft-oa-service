@@ -1,0 +1,8 @@
+# FlowEngine Application Module Auto Configuration
+# This file is managed by FlowEngine architecture remediation team
+# Auto-configuration entry point for common Application layer
+
+org.flowengine.application.config.ApplicationGlobalExceptionHandler
+org.flowengine.application.config.ApplicationRateLimiterConfig
+org.flowengine.application.config.ApplicationCaffeineConfig
+org.flowengine.application.config.ApplicationVirtualThreadConfig

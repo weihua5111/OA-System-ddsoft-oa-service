@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CollectedWorkChapterMapper">
+
+    <!-- 分页查询章节列表 -->
+    <select id="selectChapterList" resultType="org.flowengine.community.infrastructure.community.persistence.CollectedWorkChapterPO">
+        SELECT c.*
+        FROM oa_collected_work_chapter c
+        WHERE c.work_id = #{workId}
+          AND c.del_flag = '0'
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+        ORDER BY c.sort_order ASC, c.create_time ASC
+    </select>
+
+    <!-- 查询章节详情 -->
+    <select id="selectChapterById" resultType="org.flowengine.community.infrastructure.community.persistence.CollectedWorkChapterPO">
+        SELECT c.*
+        FROM oa_collected_work_chapter c
+        WHERE c.id = #{id}
+          AND c.del_flag = '0'
+    </select>
+
+    <!-- 查询章节数量 -->
+    <select id="countByWorkId" resultType="int">
+        SELECT COUNT(*)
+        FROM oa_collected_work_chapter
+        WHERE work_id = #{workId}
+          AND del_flag = '0'
+          AND status = 'published'
+    </select>
+
+    <!-- 查询作品总字数 -->
+    <select id="sumWordCountByWorkId" resultType="int">
+        SELECT COALESCE(SUM(word_count), 0)
+        FROM oa_collected_work_chapter
+        WHERE work_id = #{workId}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 增加阅读数 -->
+    <update id="incrementReadCount">
+        UPDATE oa_collected_work_chapter
+        SET read_count = read_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 增加点赞数 -->
+    <update id="incrementLikeCount">
+        UPDATE oa_collected_work_chapter
+        SET like_count = like_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 逻辑删除章节 -->
+    <update id="deleteChapter">
+        UPDATE oa_collected_work_chapter
+        SET del_flag = '1',
+            update_by = #{userId},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND work_id IN (SELECT id FROM oa_collected_work WHERE user_id = #{userId} AND del_flag = '0')
+    </update>
+
+    <!-- 获取作品最大排序号 -->
+    <select id="getMaxSortOrder" resultType="int">
+        SELECT COALESCE(MAX(sort_order), 0)
+        FROM oa_collected_work_chapter
+        WHERE work_id = #{workId}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

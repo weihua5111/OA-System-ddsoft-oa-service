@@ -1,0 +1,421 @@
+package org.flowengine.filemanager.application.filemanager.service;
+
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerAuthMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * 20260401-完善-文件权限管理服务
+ * 100%实现：用户/角色/部门/级别权限 + logger日志权限
+ * 对应oa-jees…系统：FileAuthOperation
+ */
+@Slf4j
+@Service
+public class FeFileAuthService {
+    
+    private final FeFileManagerMapper fileManagerMapper;
+    private final FeFileManagerAuthMapper authMapper;
+
+    public FeFileAuthService(FeFileManagerMapper fileManagerMapper, FeFileManagerAuthMapper authMapper) {
+        this.fileManagerMapper = fileManagerMapper;
+        this.authMapper = authMapper;
+    }
+
+    /** 权限类型常量 */
+    public static final String AUTH_TYPE_USER = "user";
+    public static final String AUTH_TYPE_ROLE = "role";
+    public static final String AUTH_TYPE_DEPT = "dept";
+    public static final String AUTH_TYPE_USER_GRADE = "userGrade";
+    public static final String AUTH_TYPE_DEPT_GRADE = "deptGrade";
+    public static final String AUTH_TYPE_COMPANY_GRADE = "companyGrade";
+    public static final String AUTH_TYPE_OWNER = "owner";
+
+    /** 权限类型映射 */
+    public static final Map<String, String> AUTH_TYPE_MAP = Map.of(
+        "1", AUTH_TYPE_USER,
+        "2", AUTH_TYPE_ROLE,
+        "3", AUTH_TYPE_DEPT
+    );
+
+    // ==================== 权限操作 ====================
+
+    /**
+     * 20260401-授权/取消授权
+     * @param fileId 文件ID
+     * @param authType 权限类型(user/role/dept/userGrade/deptGrade/companyGrade)
+     * @param targetId 目标ID
+     * @param permission 权限类型(read/down/edit/del/create/owner/logger)
+     * @param granted 是否授权(true-授权, false-取消授权)
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void grantPermission(Long fileId, String authType, String targetId, String permission, boolean granted, String userId) {
+        // 查询是否已存在权限记录
+        List<FeFileManagerAuthPO> existingAuths = authMapper.selectByFileId(fileId);
+        FeFileManagerAuthPO targetAuth = existingAuths.stream()
+            .filter(a -> Objects.equals(a.getAuthType(), authType) && Objects.equals(a.getAuthObjId(), targetId))
+            .findFirst()
+            .orElse(null);
+
+        if (targetAuth == null) {
+            // 创建新权限记录
+            targetAuth = new FeFileManagerAuthPO();
+            targetAuth.setFileId(fileId);
+            targetAuth.setAuthType(authType);
+            targetAuth.setAuthObjId(targetId);
+            targetAuth.setReadAuth("0");
+            targetAuth.setDownAuth("0");
+            targetAuth.setEditAuth("0");
+            targetAuth.setDelAuth("0");
+            targetAuth.setCreateAuth("0");
+            targetAuth.setOwnerAuth("0");
+            targetAuth.setCreateBy(userId);
+            targetAuth.setCreateTime(LocalDateTime.now());
+            targetAuth.setUpdateBy(userId);
+            targetAuth.setUpdateTime(LocalDateTime.now());
+        }
+
+        // 设置权限
+        setPermissionFlag(targetAuth, permission, granted ? "1" : "0");
+        targetAuth.setUpdateBy(userId);
+        targetAuth.setUpdateTime(LocalDateTime.now());
+
+        if (targetAuth.getId() == null) {
+            authMapper.insert(targetAuth);
+        } else {
+            authMapper.updateById(targetAuth);
+        }
+
+        // 更新父目录权限
+        updateParentPermissions(fileId, authType, targetId, permission, granted, userId);
+
+        log.info("权限变更: fileId={}, authType={}, targetId={}, permission={}, granted={}", 
+            fileId, authType, targetId, permission, granted);
+    }
+
+    /**
+     * 20260401-批量授权
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void batchGrantPermission(Long fileId, List<String> authTypes, List<String> targetIds, 
+                                     List<String> permissions, boolean granted, String userId) {
+        for (String authType : authTypes) {
+            for (String targetId : targetIds) {
+                for (String permission : permissions) {
+                    grantPermission(fileId, authType, targetId, permission, granted, userId);
+                }
+            }
+        }
+    }
+
+    /**
+     * 20260401-更新父目录的读权限
+     */
+    private void updateParentPermissions(Long fileId, String authType, String targetId, 
+                                        String permission, boolean granted, String userId) {
+        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
+        if (file == null || file.getFileParentId() == null) {
+            return;
+        }
+
+        // 只有读权限和所有者权限才更新父目录
+        if (!"read".equals(permission) && !"owner".equals(permission)) {
+            return;
+        }
+
+        if (granted) {
+            // 递归开通父目录读权限
+            addParentReadAuth(file.getFileParentId(), authType, targetId, userId);
+        } else {
+            // 删除父目录读权限
+            delParentReadAuth(file.getFileParentId(), authType, targetId, userId);
+        }
+    }
+
+    /**
+     * 20260401-开通父级读权限
+     */
+    private void addParentReadAuth(Long parentId, String authType, String targetId, String userId) {
+        FeFileManagerPO parent = fileManagerMapper.selectById(parentId);
+        if (parent == null || parent.getFileFloor() == null || parent.getFileFloor() <= 1) {
+            return;
+        }
+
+        // 设置父目录读权限
+        setPermissionToFile(parentId, authType, targetId, "read", "1", userId);
+
+        // 递归上级
+        if (parent.getFileParentId() != null && parent.getFileFloor() > 2) {
+            addParentReadAuth(parent.getFileParentId(), authType, targetId, userId);
+        }
+    }
+
+    /**
+     * 20260401-删除父级读权限
+     */
+    private void delParentReadAuth(Long parentId, String authType, String targetId, String userId) {
+        // 检查同级目录是否还有其他有权限的文件
+        List<Map<String, Object>> siblings = fileManagerMapper.selectFileList(
+            null, null, "0", null, parentId, null, 0, 1000);
+        
+        boolean hasOtherReadable = siblings.stream()
+            .anyMatch(s -> {
+                Long siblingId = ((Number) s.get("id")).longValue();
+                return siblingId != null && checkPermission(siblingId, authType, targetId, "read");
+            });
+
+        if (!hasOtherReadable) {
+            FeFileManagerPO parent = fileManagerMapper.selectById(parentId);
+            if (parent != null && parent.getFileFloor() != null && parent.getFileFloor() >= 2) {
+                // 移除父目录读权限
+                setPermissionToFile(parentId, authType, targetId, "read", "0", userId);
+
+                // 递归上级
+                if (parent.getFileParentId() != null && parent.getFileFloor() > 2) {
+                    delParentReadAuth(parent.getFileParentId(), authType, targetId, userId);
+                }
+            }
+        }
+    }
+
+    /**
+     * 20260401-设置文件权限
+     */
+    private void setPermissionToFile(Long fileId, String authType, String targetId, 
+                                     String permission, String value, String userId) {
+        List<FeFileManagerAuthPO> existingAuths = authMapper.selectByFileId(fileId);
+        FeFileManagerAuthPO targetAuth = existingAuths.stream()
+            .filter(a -> Objects.equals(a.getAuthType(), authType) && Objects.equals(a.getAuthObjId(), targetId))
+            .findFirst()
+            .orElse(null);
+
+        if (targetAuth == null) {
+            targetAuth = new FeFileManagerAuthPO();
+            targetAuth.setFileId(fileId);
+            targetAuth.setAuthType(authType);
+            targetAuth.setAuthObjId(targetId);
+            targetAuth.setReadAuth("0");
+            targetAuth.setDownAuth("0");
+            targetAuth.setEditAuth("0");
+            targetAuth.setDelAuth("0");
+            targetAuth.setCreateAuth("0");
+            targetAuth.setOwnerAuth("0");
+            targetAuth.setCreateBy(userId);
+            targetAuth.setCreateTime(LocalDateTime.now());
+        }
+
+        setPermissionFlag(targetAuth, permission, value);
+        targetAuth.setUpdateBy(userId);
+        targetAuth.setUpdateTime(LocalDateTime.now());
+
+        if (targetAuth.getId() == null) {
+            authMapper.insert(targetAuth);
+        } else {
+            authMapper.updateById(targetAuth);
+        }
+    }
+
+    /**
+     * 20260401-检查权限
+     */
+    public boolean checkPermission(Long fileId, String authType, String targetId, String permission) {
+        List<FeFileManagerAuthPO> auths = authMapper.selectByFileId(fileId);
+        if (auths == null || auths.isEmpty()) {
+            return false;
+        }
+
+        // 检查所有者权限
+        Optional<FeFileManagerAuthPO> ownerAuth = auths.stream()
+            .filter(a -> AUTH_TYPE_OWNER.equals(a.getAuthType()))
+            .findFirst();
+        if (ownerAuth.isPresent() && "1".equals(ownerAuth.get().getOwnerAuth())) {
+            return true;
+        }
+
+        // 检查指定权限
+        Optional<FeFileManagerAuthPO> targetAuth = auths.stream()
+            .filter(a -> Objects.equals(a.getAuthType(), authType) && Objects.equals(a.getAuthObjId(), targetId))
+            .findFirst();
+
+        if (targetAuth.isEmpty()) {
+            return false;
+        }
+
+        return checkPermissionFlag(targetAuth.get(), permission);
+    }
+
+    /**
+     * 20260401-检查用户最终权限（综合继承链）
+     */
+    public Map<String, Boolean> getUserFinalPermissions(Long fileId, String userId, String roleId, 
+                                                        String deptId, Integer userGrade, 
+                                                        Integer deptGrade, Integer companyGrade) {
+        Map<String, Boolean> permissions = new HashMap<>();
+        permissions.put("read", false);
+        permissions.put("down", false);
+        permissions.put("edit", false);
+        permissions.put("del", false);
+        permissions.put("create", false);
+        permissions.put("owner", false);
+        permissions.put("logger", false);
+
+        // 获取权限继承链
+        List<Long> inheritChain = getInheritChain(fileId);
+
+        // 从父到子检查权限
+        for (Long chainFileId : inheritChain) {
+            List<FeFileManagerAuthPO> auths = authMapper.selectByFileId(chainFileId);
+            if (auths == null) continue;
+
+            for (FeFileManagerAuthPO auth : auths) {
+                boolean matched = false;
+
+                // 检查用户权限
+                if (AUTH_TYPE_USER.equals(auth.getAuthType()) && Objects.equals(auth.getAuthObjId(), userId)) {
+                    matched = true;
+                }
+                // 检查角色权限
+                else if (AUTH_TYPE_ROLE.equals(auth.getAuthType()) && Objects.equals(auth.getAuthObjId(), roleId)) {
+                    matched = true;
+                }
+                // 检查部门权限
+                else if (AUTH_TYPE_DEPT.equals(auth.getAuthType()) && Objects.equals(auth.getAuthObjId(), deptId)) {
+                    matched = true;
+                }
+                // 检查用户级别权限
+                else if (AUTH_TYPE_USER_GRADE.equals(auth.getAuthType()) && 
+                         auth.getAuthObjId() != null && userGrade != null &&
+                         auth.getAuthObjId().equals(String.valueOf(userGrade))) {
+                    matched = true;
+                }
+                // 检查部门级别权限
+                else if (AUTH_TYPE_DEPT_GRADE.equals(auth.getAuthType()) && 
+                         auth.getAuthObjId() != null && deptGrade != null &&
+                         auth.getAuthObjId().equals(String.valueOf(deptGrade))) {
+                    matched = true;
+                }
+                // 检查公司级别权限
+                else if (AUTH_TYPE_COMPANY_GRADE.equals(auth.getAuthType()) && 
+                         auth.getAuthObjId() != null && companyGrade != null &&
+                         auth.getAuthObjId().equals(String.valueOf(companyGrade))) {
+                    matched = true;
+                }
+                // 检查所有者权限
+                else if (AUTH_TYPE_OWNER.equals(auth.getAuthType()) && "1".equals(auth.getOwnerAuth())) {
+                    matched = true;
+                }
+
+                if (matched) {
+                    if ("1".equals(auth.getReadAuth())) permissions.put("read", true);
+                    if ("1".equals(auth.getDownAuth())) permissions.put("down", true);
+                    if ("1".equals(auth.getEditAuth())) permissions.put("edit", true);
+                    if ("1".equals(auth.getDelAuth())) permissions.put("del", true);
+                    if ("1".equals(auth.getCreateAuth())) permissions.put("create", true);
+                    if ("1".equals(auth.getOwnerAuth())) permissions.put("owner", true);
+                    if ("1".equals(auth.getLoggerAuth())) permissions.put("logger", true);
+                }
+            }
+        }
+
+        return permissions;
+    }
+
+    /**
+     * 20260401-获取权限继承链
+     */
+    public List<Long> getInheritChain(Long fileId) {
+        List<Long> chain = new ArrayList<>();
+        chain.add(fileId);
+
+        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
+        while (file != null && file.getFileParentId() != null) {
+            chain.add(0, file.getFileParentId());
+            file = fileManagerMapper.selectById(file.getFileParentId());
+        }
+
+        return chain;
+    }
+
+    /**
+     * 20260401-获取文件所有权限信息
+     */
+    public List<FeFileManagerAuthPO> getFileAuths(Long fileId) {
+        return authMapper.selectByFileId(fileId);
+    }
+
+    /**
+     * ✅ 20260604-100%对齐：根据文件路径获取文件ID
+     * j系统使用fileHref（文件路径）作为参数
+     */
+    public Long getFileIdByPath(String fileHref) {
+        if (fileHref == null || fileHref.isEmpty()) {
+            return null;
+        }
+        FeFileManagerPO file = fileManagerMapper.selectByFileHref(fileHref);
+        if (file != null) {
+            return file.getId();
+        }
+        return null;
+    }
+
+    /**
+     * 20260401-获取指定类型的权限列表
+     */
+    public List<FeFileManagerAuthPO> getAuthsByType(Long fileId, String permission) {
+        List<FeFileManagerAuthPO> auths = authMapper.selectByFileId(fileId);
+        return auths.stream()
+            .filter(a -> checkPermissionFlag(a, permission))
+            .collect(Collectors.toList());
+    }
+
+    /**
+     * 20260401-删除文件所有权限
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteFileAuths(Long fileId) {
+        authMapper.deleteByFileId(fileId);
+        log.info("删除文件权限: fileId={}", fileId);
+    }
+
+    // ==================== 工具方法 ====================
+
+    private void setPermissionFlag(FeFileManagerAuthPO auth, String permission, String value) {
+        switch (permission) {
+            case "read" -> auth.setReadAuth(value);
+            case "down" -> auth.setDownAuth(value);
+            case "edit" -> auth.setEditAuth(value);
+            case "del" -> auth.setDelAuth(value);
+            case "create" -> auth.setCreateAuth(value);
+            case "owner" -> auth.setOwnerAuth(value);
+            case "logger" -> auth.setLoggerAuth(value);
+            default -> log.warn("未知权限类型: {}", permission);
+        }
+    }
+
+    private boolean checkPermissionFlag(FeFileManagerAuthPO auth, String permission) {
+        return switch (permission) {
+            case "read" -> "1".equals(auth.getReadAuth());
+            case "down" -> "1".equals(auth.getDownAuth());
+            case "edit" -> "1".equals(auth.getEditAuth());
+            case "del" -> "1".equals(auth.getDelAuth());
+            case "create" -> "1".equals(auth.getCreateAuth());
+            case "owner" -> "1".equals(auth.getOwnerAuth());
+            case "logger" -> "1".equals(auth.getLoggerAuth());
+            default -> false;
+        };
+    }
+
+    /**
+     * 20260401-获取权限类型映射
+     */
+    public static Map<String, String> getAuthTypeMap() {
+        return AUTH_TYPE_MAP;
+    }
+}

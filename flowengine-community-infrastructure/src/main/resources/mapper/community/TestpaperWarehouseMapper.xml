@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.TestpaperWarehouseMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.TestpaperWarehousePO">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="auth_all_user" property="authAllUser"/>
+        <result column="auth_user_ids" property="authUserIds"/>
+        <result column="question_count" property="questionCount"/>
+        <result column="single_choice" property="singleChoice"/>
+        <result column="multiple_choice" property="multipleChoice"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, description, auth_all_user, auth_user_ids, question_count, single_choice,
+        multiple_choice, create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <!-- 分页查询题库列表 -->
+    <select id="selectWarehouseList" resultType="java.util.Map">
+        SELECT w.id, w.name, w.description, w.question_count AS "questionCount",
+               w.single_choice AS "singleChoice", w.multiple_choice AS "multipleChoice",
+               w.auth_all_user AS "authAllUser", w.create_by AS "createBy",
+               w.create_time AS "createTime", u.name AS "createByName"
+        FROM testpaper_warehouse w
+        LEFT JOIN sys_user u ON u.user_id::bigint = w.create_by::bigint AND u.del_flag = '0'
+        WHERE w.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND w.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY w.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计题库数量 -->
+    <select id="selectWarehouseCount" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper_warehouse w
+        WHERE w.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND w.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+    <!-- 查询题库详情 -->
+    <select id="selectWarehouseDetail" resultType="java.util.Map">
+        SELECT w.id, w.name, w.description, w.auth_all_user AS "authAllUser",
+               w.auth_user_ids AS "authUserIds", w.question_count AS "questionCount",
+               w.single_choice AS "singleChoice", w.multiple_choice AS "multipleChoice",
+               w.create_by AS "createBy", w.create_time AS "createTime",
+               w.update_by AS "updateBy", w.update_time AS "updateTime",
+               u.name AS "createByName"
+        FROM testpaper_warehouse w
+        LEFT JOIN sys_user u ON u.user_id::bigint = w.create_by::bigint AND u.del_flag = '0'
+        WHERE w.id = #{id} AND w.del_flag = '0'
+    </select>
+
+    <!-- 逻辑删除题库 -->
+    <update id="deleteWarehouse">
+        UPDATE testpaper_warehouse
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 检查用户是否有权限管理题库 -->
+    <select id="checkUserAccess" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper_warehouse w
+        WHERE w.id = #{warehouseId}::bigint AND w.del_flag = '0'
+          AND (w.auth_all_user = 1 OR w.auth_user_ids LIKE CONCAT('%', #{userId}, '%'))
+    </select>
+
+    <!-- 更新题库题目数量 -->
+    <update id="updateQuestionCount">
+        UPDATE testpaper_warehouse
+        SET question_count = #{questionCount},
+            single_choice = #{singleChoice},
+            multiple_choice = #{multipleChoice},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{warehouseId}::bigint AND del_flag = '0'
+    </update>
+
+</mapper>

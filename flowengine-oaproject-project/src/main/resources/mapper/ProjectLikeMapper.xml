@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.oaproject.project.mapper.ProjectLikeMapper">
+
+    <select id="selectByProjectId" resultType="org.flowengine.oaproject.project.infrastructure.persistence.ProjectLikePO">
+        SELECT id, create_dept, create_by, create_time, update_by, update_time, del_flag,
+               project_id, user_id, like_time
+        FROM fe_oa_project_like
+        WHERE project_id = #{projectId} AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" resultType="org.flowengine.oaproject.project.infrastructure.persistence.ProjectLikePO">
+        SELECT id, create_dept, create_by, create_time, update_by, update_time, del_flag,
+               project_id, user_id, like_time
+        FROM fe_oa_project_like
+        WHERE user_id = #{userId} AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="existsByUserAndProject" resultType="int">
+        SELECT COUNT(*) FROM fe_oa_project_like
+        WHERE user_id = #{userId} AND project_id = #{projectId}
+        AND (del_flag = '0' OR del_flag IS NULL)
+    </select>
+
+    <select id="countByProjectId" resultType="int">
+        SELECT COUNT(*) FROM fe_oa_project_like
+        WHERE project_id = #{projectId}
+        AND (del_flag = '0' OR del_flag IS NULL)
+    </select>
+
+</mapper>

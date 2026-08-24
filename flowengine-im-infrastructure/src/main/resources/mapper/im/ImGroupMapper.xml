@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.im.infrastructure.mapper.ImGroupMapper">
+
+    <resultMap id="ImGroupResult" type="org.flowengine.im.domain.model.aggregate.ImGroup">
+        <id property="groupId" column="group_id"/>
+        <result property="groupName" column="group_name"/>
+        <result property="groupAvatar" column="group_avatar"/>
+        <result property="groupNum" column="group_num"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="groupStatus" column="group_status"/>
+        <result property="appListJson" column="app_list_json"/>
+        <result property="apps" column="apps"/>
+        <result property="start" column="start"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <!-- 查询用户作为成员加入的群 -->
+    <select id="selectByMemberUserId" resultMap="ImGroupResult">
+        SELECT g.group_id, g.group_name, g.group_avatar, g.group_num, g.create_user,
+               g.create_time, g.group_status, g.app_list_json, g.apps, g.start, g.tenant_id, g.del_flag
+        FROM im_group g
+        INNER JOIN im_group_member gm ON g.group_id = gm.group_id
+        WHERE gm.user_id = #{userId}
+          AND g.del_flag = 0
+          AND gm.del_flag = '0'
+        ORDER BY g.create_time DESC
+    </select>
+
+</mapper>

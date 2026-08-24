@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-cqrs</artifactId>
+    <packaging>jar</packaging>
+    <name>flowengine-cqrs</name>
+    <description>
+        FlowEngine CQRS 模块 - 命令查询职责分离（CQRS）实现。
+        从 flowengine-application 中迁移 cqrs/ 包。
+        包含内容：
+        ============ 核心组件 ============
+        - CqrsDispatcher: 命令/查询统一调度器（含拦截器链）
+        - DispatchContext: 链路追踪上下文
+        - CqrsInterceptor: 拦截器接口
+        - CommandResultCode: 标准化错误码
+        - CqrsProperties: 配置属性
+        - CqrsMetrics: 指标收集器
+        - CqrsAuditLogger: 审计日志器
+        - CommandHandlerInvoker: 异常翻译 + 重试
+        - CqrsEndpoint: Actuator 监控端点
+        - AsyncCommandExecutor: 异步执行器
+        - BatchCommandExecutor: 批量执行器
+        - ScheduledCommandExecutor: 调度执行器
+        - CqrsAutoConfiguration: 自动装配
+
+        ============ 拦截器（按 Order） ============
+        - ContextInitInterceptor (MIN_VALUE)         上下文初始化
+        - LoggingInterceptor (MIN_VALUE+100)         MDC 日志
+        - MetricsInterceptor (MIN_VALUE+200)         指标埋点
+        - CircuitBreakerInterceptor (20)             熔断器
+        - RateLimiterInterceptor (30)                令牌桶限流
+        - IdempotencyInterceptor (0)                 幂等检查
+        - AuditInterceptor (MAX_VALUE-100)           审计记录
+
+        ============ 命令处理器 ============
+        - UserCommandHandler / RoleCommandHandler / DeptCommandHandler
+        - UserQueryHandler / RoleQueryHandler / DeptQueryHandler
+
+        迁移记录：
+        - 20260412-AI: 从 flowengine-application 迁移
+        - 20260725-全面重构（拦截器链 + 重试 + 审计 + 指标 + 熔断 + 限流 + 上下文 + 异步/批量/调度）
+    </description>
+
+    <dependencies>
+        <!-- 依赖领域层（核心 CQRS 接口定义） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+
+        <!-- 依赖核心模块 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+        </dependency>
+
+        <!-- 依赖通用结果 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Spring Context -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Spring TX -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Boot Actuator (CqrsEndpoint 监控端点) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

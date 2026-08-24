@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityGroupApplyMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityGroupApplyPO">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="invited_user_id" property="invitedUserId"/>
+        <result column="invited_user_name" property="invitedUserName"/>
+        <result column="apply_status" property="applyStatus"/>
+        <result column="apply_type" property="applyType"/>
+        <result column="apply_reason" property="applyReason"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="handler_name" property="handlerName"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="handle_remark" property="handleRemark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, group_id, user_id, user_name, invited_user_id, invited_user_name,
+        apply_status, apply_type, apply_reason, handler_id, handler_name,
+        handle_time, handle_remark, create_by, create_time, update_by, update_time,
+        del_flag, tenant_code
+    </sql>
+
+    <select id="selectApplyPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_apply
+        WHERE del_flag = '0' AND group_id = #{groupId}
+        <if test="applyStatus != null and applyStatus != ''">
+            AND apply_status = #{applyStatus}
+        </if>
+        <if test="applyType != null and applyType != ''">
+            AND apply_type = #{applyType}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectUserAppliesPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_apply
+        WHERE del_flag = '0'
+        AND (user_id = #{userId} OR invited_user_id = #{userId})
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByGroupAndUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_apply
+        WHERE group_id = #{groupId}
+        AND (user_id = #{userId} OR invited_user_id = #{userId})
+        AND del_flag = '0'
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectPendingCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM community_group_apply
+        WHERE group_id = #{groupId} AND del_flag = '0'
+        AND apply_status IN ('1', '4', '5', '7')
+    </select>
+
+</mapper>

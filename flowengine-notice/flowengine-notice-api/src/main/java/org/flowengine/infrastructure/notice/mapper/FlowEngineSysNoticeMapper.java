@@ -1,0 +1,70 @@
+package org.flowengine.infrastructure.notice.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 20260328-陈伟华
+ */
+@Mapper
+public interface FlowEngineSysNoticeMapper extends BaseMapper<FlowEngineSysNotice> {
+
+    /** 按用户+已读状态统计未读数 */
+    int countUnread(@Param("toUserId") String toUserId);
+
+    /** 首页未读数统计（按模块） */
+    List<Map<String, Object>> findUnreadCountList(
+        @Param("userId") String userId,
+        @Param("optionType") String optionType);
+
+    /** 系统消息列表（status='0' 的模块下的消息） */
+    List<Map<String, Object>> findSystemNoticeList(
+        @Param("userId") String userId,
+        @Param("optionType") String optionType);
+
+    /** 按模块/功能查消息（已读/未读过滤） */
+    List<Map<String, Object>> findNoticeList(
+        @Param("userId") String userId,
+        @Param("toUserId") String toUserId,
+        @Param("moduleCode") String moduleCode,
+        @Param("functionCode") String functionCode,
+        @Param("readFlag") String readFlag,
+        @Param("content") String content,
+        @Param("optionType") String optionType);
+
+    /** App 首页消息（group by tagName，返回最新一条+统计） */
+    List<Map<String, Object>> findTotalNoticeList(
+        @Param("userId") String userId,
+        @Param("optionType") String optionType);
+
+    /** PC 首页消息列表（readFlag 过滤） */
+    List<Map<String, Object>> findPcTotalNoticeList(
+        @Param("userId") String userId,
+        @Param("optionType") String optionType,
+        @Param("readFlag") String readFlag);
+
+    /** 组合查询消息 */
+    List<Map<String, Object>> findNoticeAssemblyList(
+        @Param("userId") String userId,
+        @Param("toUserId") String toUserId,
+        @Param("moduleCode") String moduleCode,
+        @Param("functionCode") String functionCode,
+        @Param("readFlag") String readFlag,
+        @Param("content") String content);
+
+    /** 按 contentUrl 查未读消息 */
+    List<Map<String, Object>> selectByInstId(
+        @Param("contentUrl") String contentUrl,
+        @Param("userId") String userId);
+
+    /** 全部标记已读 */
+    void markAllAsRead(@Param("userId") String userId);
+
+    /** 查询用户所有未读消息ID列表 */
+    List<Long> findUnReadIdList(@Param("userId") String userId);
+}

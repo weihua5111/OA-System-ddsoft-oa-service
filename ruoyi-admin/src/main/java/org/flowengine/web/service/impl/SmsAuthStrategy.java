@@ -1,0 +1,112 @@
+package org.flowengine.web.service.impl;
+
+import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.constant.Constants;
+import org.flowengine.common.core.constant.GlobalConstants;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.dromara.common.core.domain.model.LoginUser;
+import org.flowengine.common.core.domain.model.SmsLoginBody;
+import org.flowengine.common.core.enums.LoginType;
+import org.flowengine.common.core.exception.user.CaptchaExpireException;
+import org.flowengine.common.core.exception.user.UserException;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.MapstructUtils;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.core.utils.ValidatorUtils;
+import org.dromara.common.json.utils.JsonUtils;
+import org.dromara.common.redis.utils.RedisUtils;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.system.domain.SysUser;
+import org.dromara.system.domain.vo.SysClientVo;
+import org.dromara.system.domain.vo.SysUserVo;
+import org.dromara.system.mapper.SysUserMapper;
+import org.flowengine.web.domain.vo.LoginVo;
+import org.flowengine.web.service.IAuthStrategy;
+import org.flowengine.web.service.SysLoginService;
+import org.springframework.stereotype.Service;
+
+/**
+ * SMS authentication strategy
+ *
+ * @author Michelle.Chung
+ */
+@Slf4j
+@Service("sms" + IAuthStrategy.BASE_NAME)
+@RequiredArgsConstructor
+public class SmsAuthStrategy implements IAuthStrategy {
+
+    private final SysLoginService loginService;
+    private final SysUserMapper userMapper;
+
+    @Override
+    public LoginVo login(String body, SysClientVo client) {
+        SmsLoginBody loginBody = JsonUtils.parseObject(body, SmsLoginBody.class);
+        ValidatorUtils.validate(loginBody);
+        String tenantId = loginBody.getTenantId();
+        String phonenumber = loginBody.getPhonenumber();
+        String smsCode = loginBody.getSmsCode();
+        LoginUser loginUser = TenantHelper.dynamic(tenantId, () -> {
+            SysUserVo user = loadUserByPhonenumber(phonenumber);
+            loginService.checkLogin(LoginType.SMS, tenantId, user.getUserName(), () -> !validateSmsCode(tenantId, phonenumber, smsCode));
+            return loginService.buildLoginUser(user);
+        });
+        loginUser.setClientKey(client.getClientKey());
+        loginUser.setDeviceType(client.getDeviceType());
+        SaLoginParameter model = new SaLoginParameter();
+        model.setDeviceType(client.getDeviceType());
+        model.setTimeout(client.getTimeout());
+        model.setActiveTimeout(client.getActiveTimeout());
+        model.setExtra(LoginHelper.TENANT_KEY, tenantId);
+        model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
+        StpUtil.login(loginUser.getLoginId(), model);
+        String token = StpUtil.getTokenValue();
+        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+
+        LoginVo loginVo = new LoginVo();
+        loginVo.setAccessToken(StpUtil.getTokenValue());
+        loginVo.setExpireIn(StpUtil.getTokenTimeout());
+        loginVo.setClientId(client.getClientId());
+        return loginVo;
+    }
+
+    /**
+     * Validate SMS captcha code
+     */
+    private boolean validateSmsCode(String tenantId, String phonenumber, String smsCode) {
+        String code = RedisUtils.getCacheObject(GlobalConstants.CAPTCHA_CODE_KEY + phonenumber);
+        if (StringUtils.isBlank(code)) {
+            loginService.recordLogininfor(tenantId, phonenumber, Constants.LOGIN_FAIL, MessageUtils.message("user.jcaptcha.expire"));
+            throw new CaptchaExpireException();
+        }
+        return code.equals(smsCode);
+    }
+
+    /**
+     * Mask phone number: 138****1234
+     */
+    private String maskPhoneNumber(String phone) {
+        if (StringUtils.isBlank(phone) || phone.length() < 7) {
+            return "***";
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
+    }
+
+    private SysUserVo loadUserByPhonenumber(String phonenumber) {
+        SysUserVo user = userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhonenumber, phonenumber));
+        if (ObjectUtil.isNull(user)) {
+            log.info("Login user: {} not found", maskPhoneNumber(phonenumber));
+            throw new UserException("user.not.exists", phonenumber);
+        } else if (SystemConstants.DISABLE.equals(user.getStatus())) {
+            log.info("Login user: {} is disabled", maskPhoneNumber(phonenumber));
+            throw new UserException("user.blocked", phonenumber);
+        }
+        return user;
+    }
+
+}

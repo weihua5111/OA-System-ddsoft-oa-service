@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMemberMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectMemberPO">
+        <id column="id" property="id"/>
+        <result column="project_id" property="projectId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_image" property="userImage"/>
+        <result column="user_photo" property="userPhoto"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="role" property="role"/>
+        <result column="type" property="type"/>
+        <result column="stage_id" property="stageId"/>
+        <result column="role_name" property="roleName"/>
+        <result column="join_time" property="joinTime"/>
+        <result column="sort" property="sort"/>
+        <result column="is_leave" property="isLeave"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <select id="selectByProjectId" resultMap="BaseResultMap">
+        SELECT * FROM fe_oa_project_member
+        WHERE project_id = #{projectId}
+          AND del_flag = '0'
+          AND is_leave = '0'
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*) FROM fe_oa_project_member
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND is_leave = '0'
+    </select>
+
+    <select id="selectByProjectAndUser" resultMap="BaseResultMap">
+        SELECT * FROM fe_oa_project_member
+        WHERE project_id = #{projectId}
+          AND user_id = #{userId}
+          AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <update id="deleteByProjectId">
+        UPDATE fe_oa_project_member
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE project_id = #{projectId}
+    </update>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO fe_oa_project_member
+        (id, project_id, user_id, user_name, user_image, dept_id, dept_name, role, role_name,
+         join_time, sort, is_leave, create_by, create_time, del_flag, remark)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.projectId}, #{item.userId}, #{item.userName}, #{item.userImage},
+             #{item.deptId}, #{item.deptName}, #{item.role}, #{item.roleName},
+             #{item.joinTime}, #{item.sort}, #{item.isLeave}, #{item.createBy},
+             #{item.createTime}, #{item.delFlag}, #{item.remark})
+        </foreach>
+    </insert>
+
+    <select id="selectByStageId" resultMap="BaseResultMap">
+        SELECT * FROM fe_oa_project_member
+        WHERE stage_id = #{stageId}
+          AND del_flag = '0'
+          AND is_leave = '0'
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <select id="countByProjectIdAndUserId" resultType="long">
+        SELECT COUNT(*) FROM fe_oa_project_member
+        WHERE project_id = #{projectId}
+          AND user_id = #{userId}
+          AND del_flag = '0'
+          AND is_leave = '0'
+    </select>
+
+</mapper>

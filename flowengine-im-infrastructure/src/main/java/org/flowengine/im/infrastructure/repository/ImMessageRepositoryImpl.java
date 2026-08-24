@@ -1,0 +1,288 @@
+package org.flowengine.im.infrastructure.repository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
+import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
+import org.springframework.stereotype.Repository;
+import com.alibaba.fastjson2.JSONObject;
+
+import java.time.LocalDateTime;
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 即时通讯消息仓储实现（DDD Infrastructure 层）
+ */
+@Slf4j
+@Repository
+@RequiredArgsConstructor
+public class ImMessageRepositoryImpl implements ImMessageRepository {
+
+    private final ImMessageMapper mapper;
+
+    @Override
+    public Optional<ImMessage> findById(String msgId) {
+        ImMessagePO po = mapper.selectByMsgId(msgId);
+        return Optional.ofNullable(convertToDomain(po));
+    }
+
+    private ImMessage convertToDomain(ImMessagePO po) {
+        if (po == null) return null;
+        ImMessage msg = new ImMessage();
+        msg.setId(po.getId());
+        msg.setSessionId(po.getSessionId());
+        // 数据库保存的是系统内部数字用户 ID，领域层统一使用字符串 ID。
+        msg.setFromUserId(po.getFromUserId() != null ? String.valueOf(po.getFromUserId()) : null);
+        msg.setFromUsername(po.getFromUserName());
+        msg.setToUserId(po.getToUserId() != null ? String.valueOf(po.getToUserId()) : null);
+        msg.setToUsername(po.getToUserName());
+        // chat_type from DB is String ("friend" or "group"), convert to Integer for domain
+        if (po.getChatType() != null) {
+            msg.setChatType("group".equals(po.getChatType()) ? 1 : 0);
+        }
+        msg.setMsgType(po.getMessageType());
+        msg.setContent(po.getContent());
+        msg.setFileName(extractFileName(po));
+        msg.setFileUrl(extractFileUrl(po));
+        msg.setFileSize(extractFileSize(po));
+        // content_type from DB is String, convert to Integer for domain
+        if (po.getContentType() != null) {
+            try {
+                msg.setContentType(Integer.parseInt(po.getContentType()));
+            } catch (NumberFormatException e) {
+                msg.setContentType(0); // default to text
+            }
+        }
+        msg.setExtendData(po.getExtData());
+        msg.setRecallDays(po.getRecallDays());
+        msg.setCreateTime(po.getSendTime());
+        return msg;
+    }
+
+    @Override
+    public List<ImMessage> findHistory(String userId, String toUserId, String chatType, String beforeMsgId, int limit) {
+        String sessionId = resolveSessionId(userId, toUserId, chatType);
+        List<ImMessagePO> list;
+        if (beforeMsgId != null && !beforeMsgId.isEmpty()) {
+            list = mapper.selectHistory(sessionId, beforeMsgId, limit);
+        } else {
+            list = mapper.selectBySessionId(sessionId, limit);
+        }
+        // 旧数据可能没有按新 session_id 规则落库；双方都是系统数字 ID 时，按 from/to 参与人再兜底查一次。
+        if (list.isEmpty() && !isGroupChat(chatType) && isNumeric(userId) && isNumeric(toUserId)) {
+            list = mapper.selectByParticipants(Long.parseLong(userId), Long.parseLong(toUserId), limit);
+        }
+        log.info("[IM-Trace] 按sessionId查询历史消息: userId={}, requestId={}, chatType={}, sessionId={}, beforeMsgId={}, limit={}, count={}",
+            userId, toUserId, chatType, sessionId, beforeMsgId, limit, list.size());
+        return list.stream().map(this::convertToDomain).toList();
+    }
+
+    /**
+     * 解析历史消息查询使用的 session_id。
+     * 前端已统一传 sessionId；兼容旧调用，当 requestId 不是 sessionId 时再按双方 ID 计算。
+     */
+    private String resolveSessionId(String userId, String requestId, String chatType) {
+        if (requestId == null || requestId.isBlank()) return null;
+        if (isGroupChat(chatType) || requestId.contains("_")) return requestId;
+        if (userId == null || userId.isEmpty()) return requestId;
+        return compareUserId(userId, requestId) <= 0 ? userId + "_" + requestId : requestId + "_" + userId;
+    }
+
+    /**
+     * 兼容数字 ID 与 UUID/字符串 ID 的会话排序。
+     * <p>
+     * 历史消息查询的 sessionId 必须与保存消息时的生成规则一致，不能直接 Long.parseLong，
+     * 否则企业微信/旧 IM 迁移过来的 32 位字符串用户 ID 会触发 NumberFormatException。
+     */
+    private int compareUserId(String userId, String toUserId) {
+        if (isNumeric(userId) && isNumeric(toUserId)) {
+            return new BigInteger(userId).compareTo(new BigInteger(toUserId));
+        }
+        return userId.compareTo(toUserId);
+    }
+
+    private boolean isNumeric(String value) {
+        return value != null && value.matches("\\d+");
+    }
+
+    /** 统一识别群聊类型，避免 groupchat 与 group 分支不一致导致 session_id 计算错误。 */
+    private boolean isGroupChat(String chatType) {
+        return "group".equals(chatType) || "groupchat".equals(chatType);
+    }
+
+    /** 将系统内部数字 ID 转为 Long，外部字符串 ID 返回 null，由 session_id 承载会话关系。 */
+    private Long toLongOrNull(String value) {
+        return isNumeric(value) ? Long.parseLong(value) : null;
+    }
+
+    @Override
+    public List<ImMessage> findUnreadByUserId(String userId) {
+        return mapper.selectUnreadByUserId(userId, 100).stream()
+            .map(this::convertToDomain)
+            .toList();
+    }
+
+    @Override
+    public ImMessage save(ImMessage message) {
+        ImMessagePO po = new ImMessagePO();
+        po.setId(message.getId());
+        po.setSessionId(message.getSessionId());
+        // 数据库 from_user_id/to_user_id 当前仍是 bigint，非数字外部 ID 不写入这两个列，避免 PostgreSQL 类型错误。
+        po.setFromUserId(toLongOrNull(message.getFromUserId()));
+        po.setFromUserName(message.getFromUsername());
+        po.setToUserId(toLongOrNull(message.getToUserId()));
+        po.setToUserName(message.getToUsername());
+        // chatType is Integer in domain, convert to String for DB
+        po.setChatType(message.getChatType() != null && message.getChatType() == 1 ? "group" : "friend");
+        po.setMessageType(message.getMsgType());
+        po.setContent(message.getContent());
+        // contentType is Integer in domain, convert to String for DB
+        po.setContentType(message.getContentType() != null ? String.valueOf(message.getContentType()) : "0");
+        po.setExtData(mergeExtData(message));
+        po.setRecallDays(message.getRecallDays());
+        po.setSendTime(message.getCreateTime());
+        po.setCreateBy(message.getCreateBy());
+        po.setCreateTime(message.getCreateTime() != null ? message.getCreateTime() : LocalDateTime.now());
+        mapper.insert(po);
+        return message;
+    }
+
+    @Override
+    public org.flowengine.domain.model.im.aggregate.Message save(org.flowengine.domain.model.im.aggregate.Message message) {
+        ImMessagePO po = new ImMessagePO();
+        po.setId(message.getId());
+        po.setSessionId(message.getSessionId());
+        // 数据库 from_user_id/to_user_id 当前仍是 bigint，非数字外部 ID 不写入这两个列，避免 PostgreSQL 类型错误。
+        po.setFromUserId(toLongOrNull(message.getFromUserId()));
+        po.setToUserId(toLongOrNull(message.getToId()));
+        po.setMessageType(message.getMessageType());
+        po.setContent(message.getContent());
+        if (message.getContentFormat() != null) {
+            po.setContentType("1");
+        }
+        po.setSendTime(message.getSendTime());
+        po.setCreateTime(message.getSendTime() != null ? message.getSendTime() : LocalDateTime.now());
+        po.setCreateBy(message.getCreateBy());
+        mapper.insert(po);
+        return message;
+    }
+
+    @Override
+    public Optional<org.flowengine.domain.model.im.aggregate.Message> findByClientMsgId(String clientMsgId) {
+        return Optional.empty();
+    }
+
+    @Override
+    public void updateReadState(String toUserId, String fromId) {
+        mapper.updateReadState(toUserId, fromId);
+    }
+
+    @Override
+    public void withdraw(String msgId) {
+        mapper.withdraw(msgId);
+    }
+
+    @Override
+    public int softDeleteBySessionIdForUser(String sessionId, Long userId, String chatType) {
+        return mapper.softDeleteBySessionIdForUser(sessionId, userId, chatType);
+    }
+
+    @Override
+    public long countUnread(String userId) {
+        return mapper.countUnread(userId);
+    }
+
+    @Override
+    public List<ImMessage> findUnreadMessages(String userId) {
+        return findUnreadByUserId(userId);
+    }
+
+    @Override
+    public List<ImMessage> findBySessionId(String sessionId, String chatType) {
+        return mapper.selectBySessionId(sessionId, 50).stream()
+            .map(this::convertToDomain)
+            .toList();
+    }
+
+    @Override
+    public Optional<org.flowengine.domain.model.im.aggregate.Message> findByMsgId(String msgId) {
+        return Optional.empty();
+    }
+
+    @Override
+    public List<org.flowengine.domain.model.im.aggregate.Message> findBySessionId(String sessionId, int pageNum, int pageSize) {
+        return List.of();
+    }
+
+    @Override
+    public List<org.flowengine.domain.model.im.aggregate.Message> findBySessionIdBefore(String sessionId, String beforeMessageId, int limit) {
+        return List.of();
+    }
+
+    @Override
+    public void deleteById(String msgId) {
+        mapper.deleteById(msgId);
+    }
+
+    @Override
+    public void markAsRead(String messageId) {
+        mapper.markAsRead(messageId);
+    }
+
+    @Override
+    public void markSessionAsRead(String sessionId, Long userId) {
+        mapper.markSessionAsRead(sessionId, userId);
+    }
+
+    /** 20260518-陈伟华-解析消息扩展字段JSON，兼容空值与脏数据 */
+    private JSONObject parseExtData(String extData) {
+        if (extData == null || extData.isBlank()) {
+            return new JSONObject();
+        }
+        try {
+            return JSONObject.parseObject(extData);
+        } catch (Exception ignored) {
+            return new JSONObject();
+        }
+    }
+
+    /** 20260518-陈伟华-从扩展字段提取文件名 */
+    private String extractFileName(ImMessagePO po) {
+        JSONObject extDataJson = parseExtData(po.getExtData());
+        String fileName = extDataJson.getString("fileName");
+        return (fileName == null || fileName.isBlank()) ? null : fileName;
+    }
+
+    /** 20260518-陈伟华-从扩展字段提取文件URL */
+    private String extractFileUrl(ImMessagePO po) {
+        JSONObject extDataJson = parseExtData(po.getExtData());
+        String fileUrl = extDataJson.getString("fileUrl");
+        return (fileUrl == null || fileUrl.isBlank()) ? null : fileUrl;
+    }
+
+    /** 20260518-陈伟华-从扩展字段提取文件大小（字节） */
+    private Long extractFileSize(ImMessagePO po) {
+        JSONObject extDataJson = parseExtData(po.getExtData());
+        Long fileSize = extDataJson.getLong("fileSize");
+        return fileSize != null && fileSize >= 0 ? fileSize : null;
+    }
+
+    /** 20260518-陈伟华-合并文件元数据到扩展字段，避免改表前丢失文件大小 */
+    private String mergeExtData(ImMessage message) {
+        JSONObject extDataJson = parseExtData(message.getExtendData());
+        if (message.getFileName() != null && !message.getFileName().isBlank()) {
+            extDataJson.put("fileName", message.getFileName());
+        }
+        if (message.getFileUrl() != null && !message.getFileUrl().isBlank()) {
+            extDataJson.put("fileUrl", message.getFileUrl());
+        }
+        if (message.getFileSize() != null && message.getFileSize() >= 0) {
+            extDataJson.put("fileSize", message.getFileSize());
+        }
+        return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
+    }
+}

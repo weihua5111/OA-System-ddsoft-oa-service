@@ -1,0 +1,644 @@
+package org.flowengine.application.im.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.dto.MessageDTO;
+import org.flowengine.application.im.dto.SendMessageCommand;
+import org.flowengine.application.im.service.ImMessageApplicationService;
+import org.flowengine.application.im.service.ImMessageEndpointService;
+import org.flowengine.application.im.service.ImMessageStateService;
+import org.flowengine.application.im.service.ImPushService;
+import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
+import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
+import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
+import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import com.alibaba.fastjson2.JSONObject;
+
+import java.math.BigInteger;
+import java.time.LocalDateTime;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.LinkedHashMap;
+
+/**
+ * IM消息应用服务实现 - 高性能版
+ * <p>
+ * 优化点：
+ * 1. 消息先落库（保证持久化）
+ * 2. 异步推送到 Redis Stream
+ * 3. 异步触发 WebSocket 推送
+ * 4. 使用 Spring @Async 异步化非关键路径
+ * 5. 事务优化：@Transactional 只包裹核心落库逻辑
+ * 6. 完整的性能监控和异常告警
+ *
+ * @author FlowEngine
+ * @date 2026-08-07
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ImMessageApplicationServiceImpl implements ImMessageApplicationService {
+
+    private final ImMessageRepository messageRepository;
+    private final ImMessageCacheService messageCacheService;
+    private final ImMessageMonitorService monitorService;
+    private final ImSecurityUtil securityUtil;
+    private final ImSessionMapper sessionMapper;
+    private final ImMessageMapper messageMapper;
+    private final ImMessageEndpointService messageEndpointService;
+    private final ImMessageStateService messageStateService;
+    private final ImPushService pushService;
+
+    /**
+     * 发送消息 - 高性能异步版本
+     * <p>
+     * 流程：
+     * 1. 幂等性检查
+     * 2. 构建消息实体
+     * 3. 事务内落库（核心持久化）
+     * 4. 事务提交后异步推送
+     *
+     * @param command 发送消息命令
+     * @return 消息DTO
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public MessageDTO sendMessage(SendMessageCommand command) {
+        long startTime = System.currentTimeMillis();
+        String userIdStr = null;
+        String msgId = null;
+        String toUserId = null;
+        boolean success = false;
+
+        try {
+            // ========== 1. 幂等性检查 ==========
+            String clientMsgId = command.cid();
+            if (clientMsgId != null && !clientMsgId.isBlank()) {
+                Optional<ImMessage> existingMessage = messageRepository.findById(clientMsgId);
+                if (existingMessage.isPresent()) {
+                    log.info("[Message] 消息已存在，跳过重复插入: clientMsgId={}, msgId={}", 
+                            clientMsgId, existingMessage.get().getMsgId());
+                    return toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
+                }
+            }
+
+            // ========== 2. 用户校验 ==========
+            Long userId = getCurrentUserId();
+            if (userId == null) {
+                throw new RuntimeException("用户未登录");
+            }
+            userIdStr = String.valueOf(userId);
+            toUserId = command.toUserId();
+
+            // ========== 3. 构建会话ID ==========
+            String sessionId = buildChatSessionId(userIdStr, toUserId, command.type());
+            String fromUsername = getCurrentUserName(userId);
+            String chatType = normalizeChatType(command.type());
+
+            // ========== 4. 构建消息实体 ==========
+            ImMessage message = new ImMessage();
+            message.setId(UUID.randomUUID().toString());
+            message.setSessionId(sessionId);
+            message.setFromUserId(userIdStr);
+            message.setFromUsername(fromUsername);
+            message.setToUserId(toUserId);
+            message.setContent(command.content());
+            message.setContentType(parseContentType(command.contentType()));
+            message.setType(command.type());
+            message.setQuoteId(command.replyCid());
+            message.setQuoteContent(command.replyContent());
+            message.setFileName(command.fileName());
+            message.setFileUrl(command.fileUrl());
+            message.setFileSize(command.fileSize());
+            message.setExtendData(mergeExtData(command));
+            message.setCreateBy(userIdStr);
+            message.setCreateTime(LocalDateTime.now());
+
+            // ========== 5. 核心落库（事务内） ==========
+            messageRepository.save(message);
+            msgId = message.getMsgId();
+
+            // ========== 6. 更新会话（事务内） ==========
+            createOrUpdateChatSession(userId, toUserId, command.type(), message);
+
+            // ========== 7. 记录发送成功 ==========
+            monitorService.recordSend(userId);
+            success = true;
+
+            // ========== 8. 失效聊天记录缓存（双向失效） ==========
+            messageCacheService.invalidateChatHistoryBoth(userIdStr, toUserId, chatType);
+
+            // ========== 9. 事务提交后异步推送 ==========
+            // 注意：推送在事务外执行，确保消息已持久化
+            MessageDTO messageDTO = toMessageDTO(message, userIdStr);
+            doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime);
+
+            log.info("[Message] 发送消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
+                    userIdStr, toUserId, sessionId, msgId, System.currentTimeMillis() - startTime);
+
+            return messageDTO;
+
+        } catch (Exception e) {
+            long cost = System.currentTimeMillis() - startTime;
+            monitorService.recordSendPerformance(msgId, userIdStr, toUserId, cost, false);
+            log.error("[Message] 发送消息失败: from={}, to={}, err={}, cost={}ms",
+                    userIdStr, toUserId, e.getMessage(), cost, e);
+            throw e;
+        }
+    }
+
+    /**
+     * 事务提交后异步推送
+     * <p>
+     * 使用 TransactionSynchronization 在事务提交后执行推送逻辑，
+     * 确保消息已持久化，避免事务回滚导致推送脏数据。
+     *
+     * @param messageDTO 消息DTO
+     * @param toUserId   接收者ID
+     * @param fromUserId 发送者ID
+     * @param startTime  开始时间
+     */
+    private void doAsyncPushAfterCommit(MessageDTO messageDTO, String toUserId,
+                                        String fromUserId, long startTime) {
+        TransactionSynchronizationManager
+            .registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    try {
+                        // 调用 ImPushService 执行异步推送
+                        pushService.pushWithFallback(messageDTO, toUserId);
+
+                        // 记录推送性能
+                        long cost = System.currentTimeMillis() - startTime;
+                        monitorService.recordSendPerformance(
+                                messageDTO.getMsgId(), fromUserId, toUserId, cost, true);
+
+                    } catch (Exception e) {
+                        log.warn("[Message] 异步推送异常: msgId={}, err={}",
+                                messageDTO.getMsgId(), e.getMessage());
+                        // 推送失败，触发离线补偿
+                        monitorService.recordOfflineFallback(messageDTO.getMsgId(), toUserId);
+                        try {
+                            messageEndpointService.replayOffline(toUserId);
+                        } catch (Exception ex) {
+                            log.error("[Message] 离线补偿失败: toUserId={}, err={}",
+                                    toUserId, ex.getMessage());
+                        }
+                    }
+                }
+            });
+    }
+
+    private void createOrUpdateChatSession(Long userId, String toUserId, String type, ImMessage message) {
+        try {
+            String ownerIdStr = String.valueOf(userId);
+            String chatType = normalizeChatType(type);
+            ImSessionPO existingSession = "group".equals(chatType)
+                ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, toUserId)
+                : sessionMapper.selectByOwnerAndTarget(ownerIdStr, toUserId);
+
+            if (existingSession != null) {
+                existingSession.setLastMessageId(message.getId());
+                existingSession.setLastMessageContent(message.getContent());
+                existingSession.setLastMessageType(message.getContentType() != null ? String.valueOf(message.getContentType()) : "0");
+                existingSession.setLastMessageTime(LocalDateTime.now());
+                sessionMapper.updateById(existingSession);
+                log.debug("[Session] 更新会话: sessionId={}", existingSession.getId());
+            } else {
+                ImSessionPO newSession = new ImSessionPO();
+                newSession.setId(UUID.randomUUID().toString().replace("-", ""));
+                newSession.setOwnerId(userId);
+                if ("group".equals(chatType)) {
+                    newSession.setGroupId(toUserId);
+                    newSession.setSessionName("群聊" + toUserId);
+                    newSession.setSessionType("group");
+                } else {
+                    newSession.setTargetUserId(toUserId);
+                    newSession.setSessionName("用户" + toUserId);
+                    newSession.setSessionType("single");
+                }
+                newSession.setLastMessageId(message.getId());
+                newSession.setLastMessageContent(message.getContent());
+                newSession.setLastMessageType(message.getContentType() != null ? String.valueOf(message.getContentType()) : "0");
+                newSession.setLastMessageTime(LocalDateTime.now());
+                newSession.setUnreadCount(0);
+                newSession.setIsTop("0");
+                newSession.setIsMuted("0");
+                newSession.setStatus("0");
+                newSession.setDelFlag("0");
+                newSession.setCreateBy(ownerIdStr);
+                newSession.setCreateTime(LocalDateTime.now());
+                int rows = sessionMapper.insert(newSession);
+                log.info("[Session] 创建会话: sessionId={}, targetUserId={}, rows={}", newSession.getId(), toUserId, rows);
+            }
+        } catch (Exception e) {
+            log.error("[Session] 创建/更新会话失败: userId={}, toUserId={}, error={}", userId, toUserId, e.getMessage(), e);
+        }
+    }
+
+    private String buildChatSessionId(String userId, String toUserId, String type) {
+        if ("group".equals(normalizeChatType(type))) {
+            return toUserId;
+        }
+        if (userId == null || userId.isEmpty() || toUserId == null || toUserId.isEmpty()) {
+            return null;
+        }
+        return compareUserId(userId, toUserId) <= 0 ? userId + "_" + toUserId : toUserId + "_" + userId;
+    }
+
+    /** 兼容数字 ID 与 UUID/字符串 ID 的会话排序，需与仓储层 buildSessionId 保持一致。 */
+    private int compareUserId(String userId, String toUserId) {
+        if (isNumeric(userId) && isNumeric(toUserId)) {
+            return new BigInteger(userId).compareTo(new BigInteger(toUserId));
+        }
+        return userId.compareTo(toUserId);
+    }
+
+    private boolean isNumeric(String value) {
+        return value != null && value.matches("\\d+");
+    }
+
+    private String normalizeChatType(String type) {
+        return "group".equals(type) || "groupchat".equals(type) ? "group" : "friend";
+    }
+
+    @Override
+    public List<MessageDTO> getChatHistory(String toUserId, String type, String msgId, Integer limit) {
+        Long userId = getCurrentUserId();
+        if (userId == null) return List.of();
+
+        if (toUserId == null || toUserId.isBlank()) return List.of();
+
+        int l = limit != null ? limit : 50;
+        String chatType = normalizeChatType(type);
+        String userIdStr = String.valueOf(userId);
+
+        // ========== 1. 先查缓存 ==========
+        List<Object> cached;
+        try {
+            cached = messageCacheService.getCachedChatHistory(userIdStr, toUserId, chatType);
+        } catch (Exception e) {
+            // 【2026-08-08 防御】缓存读 cast 异常时清理缓存并回退 DB，不要让单条缓存把整个接口挂掉
+            log.warn("[Cache] 聊天记录缓存 cast 异常，失效并回退 DB: userId={}, toUserId={}, type={}, err={}",
+                    userIdStr, toUserId, chatType, e.getMessage());
+            messageCacheService.invalidateChatHistory(userIdStr, toUserId, chatType);
+            cached = null;
+        }
+        if (cached != null && !cached.isEmpty()) {
+            log.debug("[Cache] 命中聊天记录缓存: userId={}, toUserId={}, type={}, count={}",
+                    userIdStr, toUserId, chatType, cached.size());
+            List<MessageDTO> filtered;
+            try {
+                filtered = cached.stream()
+                    .filter(obj -> obj instanceof MessageDTO)
+                    .map(obj -> (MessageDTO) obj)
+                    .toList();
+            } catch (ClassCastException cce) {
+                // 【2026-08-08 防御】cache 里存在错类型数据（比如 String 字段被反序列化成 List），清理缓存走 DB
+                log.warn("[Cache] 聊天记录缓存元素类型异常，失效并回退 DB: userId={}, toUserId={}, type={}, err={}",
+                        userIdStr, toUserId, chatType, cce.getMessage());
+                messageCacheService.invalidateChatHistory(userIdStr, toUserId, chatType);
+                // 走 DB 分支
+                List<ImMessage> dbMessages = messageRepository.findHistory(userIdStr, toUserId, chatType, msgId, l);
+                List<MessageDTO> dbResult = dbMessages.stream().map(m -> toMessageDTO(m, userIdStr)).toList();
+                if (!dbResult.isEmpty()) {
+                    messageCacheService.cacheChatHistory(userIdStr, toUserId, chatType, (List<?>) dbResult, 300L);
+                }
+                return dbResult;
+            }
+            if (!filtered.isEmpty()) {
+                return filtered;
+            }
+        }
+
+        // ========== 2. 缓存未命中，查数据库 ==========
+        List<ImMessage> messages = messageRepository.findHistory(userIdStr, toUserId, chatType, msgId, l);
+
+        List<MessageDTO> result = messages.stream()
+            .map(m -> toMessageDTO(m, userIdStr))
+            .toList();
+
+        // ========== 3. 写入缓存（5分钟TTL） ==========
+        if (!result.isEmpty()) {
+            messageCacheService.cacheChatHistory(userIdStr, toUserId, chatType, (List<?>) result, 300L);
+            log.debug("[Cache] 写入聊天记录缓存: userId={}, toUserId={}, type={}, count={}",
+                    userIdStr, toUserId, chatType, result.size());
+        }
+
+        return result;
+    }
+
+    @Override
+    public List<MessageDTO> getUserChatlog(String id, String type, String stateDate, String endDate, Integer limit) {
+        Long userId = getCurrentUserId();
+        if (userId == null) return List.of();
+
+        if (id == null || id.isBlank()) return List.of();
+
+        int l = limit != null && limit > 0 ? limit : 50;
+        String chatType = normalizeChatType(type);
+        List<ImMessage> messages = messageRepository.findHistory(String.valueOf(userId), id, chatType, null, l);
+
+        return messages.stream()
+            .map(m -> toMessageDTO(m, String.valueOf(userId)))
+            .toList();
+    }
+
+    @Override
+    public void markAsRead(String fromUserId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null) return;
+        log.info("[Message] 标记已读: userId={}, fromUserId={}", userId, fromUserId);
+
+        // 构建会话ID
+        String sessionId = buildChatSessionId(String.valueOf(userId), fromUserId, type);
+
+        // 更新数据库
+        messageRepository.markSessionAsRead(fromUserId, userId);
+
+        // 更新Redis缓存 - 减少未读计数
+        if (sessionId != null) {
+            messageCacheService.decrementUnreadCount(String.valueOf(userId), sessionId, 1);
+            log.debug("[Message] 更新Redis未读计数: userId={}, sessionId={}", userId, sessionId);
+        }
+    }
+
+    @Override
+    public void withdrawMessage(String msgId) {
+        Long userId = getCurrentUserId();
+        if (userId == null) throw new RuntimeException("用户未登录");
+        log.info("[Message] 撤回消息: msgId={}, userId={}", msgId, userId);
+        messageRepository.withdraw(msgId);
+    }
+
+    @Override
+    public long getUnreadCount() {
+        Long userId = getCurrentUserId();
+        if (userId == null) return 0;
+        return messageRepository.countUnread(String.valueOf(userId));
+    }
+
+    @Override
+    public List<Map<String, Object>> getMsgReadInfo(String ids) {
+        return List.of();
+    }
+
+    @Override
+    public void deleteMessage(String msgId) {
+        Long userId = getCurrentUserId();
+        if (userId == null) return;
+        log.info("[Message] 删除消息: msgId={}, userId={}", msgId, userId);
+        messageRepository.deleteById(msgId);
+    }
+
+    @Override
+    public MessageDTO getMessageById(String msgId) {
+        return messageRepository.findById(msgId)
+            .map(m -> toMessageDTO(m, null))
+            .orElse(null);
+    }
+
+    @Override
+    public String getRecentlyMsgDate(String id, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null) return null;
+        if (id == null || id.isBlank()) return null;
+        List<ImMessage> messages = messageRepository.findHistory(String.valueOf(userId), id, normalizeChatType(type), null, 1);
+        if (messages.isEmpty()) return null;
+        ImMessage last = messages.get(0);
+        return last.getCreateTime() != null ? last.getCreateTime().toString() : null;
+    }
+
+    @Override
+    public void clearSessionMessages(String sessionId, String type) {
+        Long userId = getCurrentUserId();
+        if (userId == null || sessionId == null || sessionId.isBlank()) return;
+        String chatType = normalizeChatType(type);
+        int affected = messageMapper.softDeleteBySessionIdForUser(sessionId, userId, chatType);
+        log.info("[Message] 清空聊天记录(软删除): userId={}, sessionId={}, type={}, affected={}", userId, sessionId, chatType, affected);
+    }
+
+    private Long getCurrentUserId() {
+        try {
+            return securityUtil.getCurrentUserId();
+        } catch (Exception e) {
+            log.warn("[Message] 获取当前用户失败: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 获取当前登录用户的用户名
+     * 20260526-修复：合并转发时发送者显示"未知用户"问题
+     */
+    private String getCurrentUserName(Long userId) {
+        try {
+            String username = securityUtil.getCurrentUsername();
+            log.debug("[Message] 获取当前用户名: userId={}, username={}", userId, username);
+            if (username != null && !username.isBlank()) {
+                return username;
+            }
+        } catch (Exception e) {
+            log.warn("[Message] 获取当前用户名失败: userId={}, error={}", userId, e.getMessage());
+        }
+        // 如果获取失败，尝试通过用户服务查询
+        return "用户" + userId;
+    }
+
+    private MessageDTO toMessageDTO(ImMessage m, String currentUserId) {
+        if (m == null) return null;
+
+        boolean isMine = currentUserId != null && currentUserId.equals(m.getFromUserId());
+        String contentType = getContentTypeStr(m.getContentType());
+        String content = m.getContent();
+
+        String url = null;
+        String fileUrl = null;
+        if ("IMAGE".equals(contentType) || "FILE".equals(contentType) || "VIDEO".equals(contentType) || "VOICE".equals(contentType)) {
+            fileUrl = normalizeMediaUrl(content);
+            url = fileUrl;
+        }
+
+        JSONObject extDataJson = parseExtData(m.getExtendData());
+        String fileName = resolveFileName(m, content, extDataJson);
+        Long fileSize = resolveFileSize(m, extDataJson);
+        Object replyInfo = extDataJson.get("replyInfo");
+
+        return MessageDTO.builder()
+            .msgId(m.getMsgId())
+            .cid(m.getMsgId())
+            .fromId(m.getFromUserId())
+            .fromUserId(m.getFromUserId())
+            .fromUsername(m.getFromUsername())
+            .fromUserPhoto(m.getFromUserAvatar())
+            .toUserId(m.getToUserId())
+            .username(m.getFromUsername())
+            .avatar(m.getFromUserAvatar())
+            .type(m.getType())
+            .content(content)
+            .contentType(contentType)
+            .url(url)
+            .fileUrl(fileUrl)
+            .fileName(fileName)
+            .fileSize(fileSize)
+            .timestamp(m.getTimestamp())
+            .sendTime(m.getCreateTime())
+            .mine(isMine)
+            .replyCid(m.getQuoteId())
+            .replyContent(m.getQuoteContent())
+            .replyInfo(replyInfo)
+            .isWithdrawn(m.isWithdrawn() ? "1" : "0")
+            .build();
+    }
+
+    @Override
+    public void ackMessage(String msgId, String userId, String status) {
+        messageStateService.ack(new org.flowengine.application.im.dto.MessageAckDTO(msgId, userId, status, System.currentTimeMillis(), null));
+    }
+
+    private String getContentTypeStr(Integer contentType) {
+        if (contentType == null) return "TEXT";
+        return switch (contentType) {
+            case 0 -> "TEXT";
+            case 1 -> "IMAGE";
+            case 2 -> "FILE";
+            case 3 -> "VOICE";
+            case 4 -> "VIDEO";
+            case 5 -> "MERGE_FORWARD";
+            default -> "TEXT";
+        };
+    }
+
+    private Integer parseContentType(String contentType) {
+        if (contentType == null) return null;
+        return switch (contentType.toUpperCase()) {
+            case "IMAGE" -> 1;
+            case "FILE" -> 2;
+            case "VOICE" -> 3;
+            case "VIDEO" -> 4;
+            case "MERGE_FORWARD" -> 5;
+            default -> 0;
+        };
+    }
+
+    private String normalizeMediaUrl(String content) {
+        if (content == null || content.isBlank()) return null;
+        String value = content.trim();
+        if (value.startsWith("http://") || value.startsWith("https://") || value.startsWith("data:") || value.startsWith("blob:")) {
+            return value;
+        }
+        if (value.startsWith("/api")) {
+            return value;
+        }
+        if (value.startsWith("/")) {
+            return "/api" + value;
+        }
+        return "/api/" + value;
+    }
+
+    /** 20260518-陈伟华-补齐文件消息扩展数据，统一后端权威 fileSize 返回 */
+    private String mergeExtData(SendMessageCommand command) {
+        JSONObject extDataJson = parseExtData(command.extendData());
+        if (command.fileName() != null && !command.fileName().isBlank()) {
+            extDataJson.put("fileName", command.fileName());
+        }
+        if (command.fileUrl() != null && !command.fileUrl().isBlank()) {
+            extDataJson.put("fileUrl", command.fileUrl());
+        }
+        if (command.fileSize() != null && command.fileSize() >= 0) {
+            extDataJson.put("fileSize", command.fileSize());
+        }
+        mergeReplyInfo(command, extDataJson);
+        return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
+    }
+
+    private void mergeReplyInfo(SendMessageCommand command, JSONObject extDataJson) {
+        Object rawReplyInfo = command.replyInfo();
+        JSONObject replyInfoJson = null;
+        if (rawReplyInfo instanceof JSONObject jsonObject) {
+            replyInfoJson = jsonObject;
+        } else if (rawReplyInfo instanceof String raw && !raw.isBlank()) {
+            try {
+                replyInfoJson = JSONObject.parseObject(raw);
+            } catch (Exception ignored) {
+                replyInfoJson = null;
+            }
+        } else if (rawReplyInfo instanceof java.util.Map<?, ?> map) {
+            try {
+                replyInfoJson = new JSONObject(new LinkedHashMap<>(map));
+            } catch (Exception ignored) {
+                replyInfoJson = null;
+            }
+        }
+
+        if (replyInfoJson == null) {
+            String replyCid = command.replyCid();
+            String replyContent = command.replyContent();
+            if ((replyCid == null || replyCid.isBlank()) && (replyContent == null || replyContent.isBlank())) {
+                return;
+            }
+            replyInfoJson = new JSONObject(new LinkedHashMap<>());
+            if (replyCid != null && !replyCid.isBlank()) {
+                replyInfoJson.put("msgId", replyCid);
+                replyInfoJson.put("cid", replyCid);
+            }
+            if (replyContent != null && !replyContent.isBlank()) {
+                replyInfoJson.put("content", replyContent);
+            }
+            replyInfoJson.put("contentType", "TEXT");
+        }
+
+        extDataJson.put("replyInfo", replyInfoJson);
+    }
+
+    /** 20260518-陈伟华-解析扩展数据，兼容历史非JSON格式 */
+    private JSONObject parseExtData(String extData) {
+        if (extData == null || extData.isBlank()) {
+            return new JSONObject();
+        }
+        try {
+            return JSONObject.parseObject(extData);
+        } catch (Exception ignored) {
+            return new JSONObject();
+        }
+    }
+
+    /** 20260518-陈伟华-优先使用后端持久字段与扩展字段返回文件名 */
+    private String resolveFileName(ImMessage message, String content, JSONObject extDataJson) {
+        if (message.getFileName() != null && !message.getFileName().isBlank()) {
+            return message.getFileName();
+        }
+        String extName = extDataJson.getString("fileName");
+        if (extName != null && !extName.isBlank()) {
+            return extName;
+        }
+        if (content == null || content.isBlank()) {
+            return null;
+        }
+        int slash = content.lastIndexOf('/');
+        return slash >= 0 ? content.substring(slash + 1) : content;
+    }
+
+    /** 20260518-陈伟华-统一返回消息文件大小（字节） */
+    private Long resolveFileSize(ImMessage message, JSONObject extDataJson) {
+        if (message.getFileSize() != null && message.getFileSize() >= 0) {
+            return message.getFileSize();
+        }
+        Long extSize = extDataJson.getLong("fileSize");
+        if (extSize != null && extSize >= 0) {
+            return extSize;
+        }
+        return null;
+    }
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.community.mapper.QuestionnaireMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.community.entity.QuestionnaireEntity">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="status" property="status"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="is_anonymous" property="isAnonymous"/>
+        <result column="allow_multiple" property="allowMultiple"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="answer_count" property="answerCount"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="close_time" property="closeTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <resultMap id="QuestionnaireVOResultMap" type="org.flowengine.admin.application.community.vo.QuestionnaireVO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="status" property="status"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="is_anonymous" property="isAnonymous"/>
+        <result column="allow_multiple" property="allowMultiple"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="answer_count" property="answerCount"/>
+        <result column="question_count" property="questionCount"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="close_time" property="closeTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, description, cover_image, user_id, user_name, user_avatar, status,
+        start_time, end_time, is_anonymous, allow_multiple, view_count, answer_count,
+        publish_time, close_time, create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectQuestionnairePage" resultMap="QuestionnaireVOResultMap">
+        SELECT q.id, q.title, q.description, q.cover_image, q.user_id, q.user_name, q.user_avatar,
+               q.status, q.start_time, q.end_time, q.is_anonymous, q.allow_multiple,
+               q.view_count, q.answer_count, q.publish_time, q.close_time, q.create_time, q.update_time,
+               (SELECT COUNT(*) FROM community_questionnaire_question qq
+                WHERE qq.questionnaire_id = q.id AND qq.del_flag = '0') AS question_count
+        FROM community_questionnaire q
+        WHERE q.del_flag = '0'
+        <if test="dto.title != null and dto.title != ''">
+            AND q.title LIKE CONCAT('%', #{dto.title}, '%')
+        </if>
+        <if test="dto.status != null and dto.status != ''">
+            AND q.status = #{dto.status}
+        </if>
+        <if test="dto.userId != null">
+            AND q.user_id = #{dto.userId}
+        </if>
+        <if test="dto.startDate != null and dto.startDate != ''">
+            AND DATE(q.create_time) &gt;= #{dto.startDate}
+        </if>
+        <if test="dto.endDate != null and dto.endDate != ''">
+            AND DATE(q.create_time) &lt;= #{dto.endDate}
+        </if>
+        ORDER BY q.create_time DESC
+    </select>
+
+    <select id="selectMyQuestionnairePage" resultMap="QuestionnaireVOResultMap">
+        SELECT q.id, q.title, q.description, q.cover_image, q.user_id, q.user_name, q.user_avatar,
+               q.status, q.start_time, q.end_time, q.is_anonymous, q.allow_multiple,
+               q.view_count, q.answer_count, q.publish_time, q.close_time, q.create_time, q.update_time,
+               (SELECT COUNT(*) FROM community_questionnaire_question qq
+                WHERE qq.questionnaire_id = q.id AND qq.del_flag = '0') AS question_count
+        FROM community_questionnaire q
+        WHERE q.del_flag = '0' AND q.user_id = #{userId}
+        <if test="dto.title != null and dto.title != ''">
+            AND q.title LIKE CONCAT('%', #{dto.title}, '%')
+        </if>
+        <if test="dto.status != null and dto.status != ''">
+            AND q.status = #{dto.status}
+        </if>
+        <if test="dto.startDate != null and dto.startDate != ''">
+            AND DATE(q.create_time) &gt;= #{dto.startDate}
+        </if>
+        <if test="dto.endDate != null and dto.endDate != ''">
+            AND DATE(q.create_time) &lt;= #{dto.endDate}
+        </if>
+        ORDER BY q.create_time DESC
+    </select>
+
+</mapper>

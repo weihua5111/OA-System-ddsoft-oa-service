@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.service.mapper.ServiceConsultMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.service.entity.ServiceConsultPO">
+        <id column="id" property="id"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="service_name" property="serviceName"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="question" property="question"/>
+        <result column="answer" property="answer"/>
+        <result column="answer_time" property="answerTime"/>
+        <result column="answer_by" property="answerBy"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, service_id, service_name, user_id, user_name, user_avatar,
+        question, answer, answer_time, answer_by, status,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectServiceConsultPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_service_consult
+        WHERE del_flag = '0'
+        <if test="serviceId != null and serviceId != ''">
+            AND service_id = #{serviceId}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectServiceConsultById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_service_consult
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <select id="selectServiceConsultCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM oa_service_consult
+        WHERE del_flag = '0'
+        <if test="serviceId != null and serviceId != ''">
+            AND service_id = #{serviceId}
+        </if>
+    </select>
+
+    <insert id="insertServiceConsult">
+        INSERT INTO oa_service_consult (
+            id, service_id, service_name, user_id, user_name, user_avatar,
+            question, status, create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{id}, #{serviceId}, #{serviceName}, #{userId}, #{userName}, #{userAvatar},
+            #{question}, #{status}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <update id="updateServiceConsult">
+        UPDATE oa_service_consult SET
+            answer = #{answer},
+            answer_time = #{answerTime},
+            answer_by = #{answerBy},
+            status = #{status},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteServiceConsult">
+        UPDATE oa_service_consult SET
+            del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

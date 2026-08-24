@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CollectedWorkMapper">
+
+    <!-- 分页查询公开作品列表 -->
+    <select id="selectWorkPublicPage" resultType="org.flowengine.community.infrastructure.community.persistence.CollectedWorkPO">
+        SELECT w.*,
+               u.nick_name AS user_name,
+               u.avatar AS user_photo
+        FROM oa_collected_work w
+        LEFT JOIN sys_user u ON w.user_id = u.user_id
+        WHERE w.del_flag = '0'
+          AND w.status = 'published'
+          AND w.is_public = '1'
+          AND w.audit_status = '1'
+        <if test="keyword != null and keyword != ''">
+            AND (w.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR w.description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="category != null and category != ''">
+            AND w.category = #{category}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND w.user_id = #{userId}
+        </if>
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        ORDER BY w.top_flag DESC, w.is_recommend DESC, w.create_time DESC
+    </select>
+
+    <!-- 分页查询我的作品 -->
+    <select id="selectWorkMyPage" resultType="org.flowengine.community.infrastructure.community.persistence.CollectedWorkPO">
+        SELECT w.*
+        FROM oa_collected_work w
+        WHERE w.del_flag = '0'
+          AND w.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND (w.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR w.description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        ORDER BY w.create_time DESC
+    </select>
+
+    <!-- 查询作品详情 -->
+    <select id="selectWorkDetailById" resultType="org.flowengine.community.infrastructure.community.persistence.CollectedWorkPO">
+        SELECT w.*,
+               u.nick_name AS user_name,
+               u.avatar AS user_photo
+        FROM oa_collected_work w
+        LEFT JOIN sys_user u ON w.user_id = u.user_id
+        WHERE w.id = #{id}
+          AND w.del_flag = '0'
+    </select>
+
+    <!-- 查询用户作品数量 -->
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM oa_collected_work
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND status = 'published'
+    </select>
+
+    <!-- 增加阅读数 -->
+    <update id="incrementViewCount">
+        UPDATE oa_collected_work
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 增加收藏数 -->
+    <update id="incrementCollectCount">
+        UPDATE oa_collected_work
+        SET collect_count = collect_count + 1
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 减少收藏数 -->
+    <update id="decrementCollectCount">
+        UPDATE oa_collected_work
+        SET collect_count = GREATEST(0, collect_count - 1)
+        WHERE id = #{id}
+          AND del_flag = '0'
+          AND collect_count > 0
+    </update>
+
+    <!-- 逻辑删除作品 -->
+    <update id="deleteWork">
+        UPDATE oa_collected_work
+        SET del_flag = '1',
+            update_by = #{userId},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </update>
+
+    <!-- 更新评分 -->
+    <update id="updateScoreAvg">
+        UPDATE oa_collected_work
+        SET score_avg = #{scoreAvg},
+            score_count = #{scoreCount},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 更新章节数 -->
+    <update id="updateChapterCount">
+        UPDATE oa_collected_work
+        SET chapter_count = #{chapterCount},
+            word_count = COALESCE(
+                (SELECT SUM(word_count) FROM oa_collected_work_chapter WHERE work_id = #{id} AND del_flag = '0'),
+                0
+            ),
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND del_flag = '0'
+    </update>
+
+</mapper>

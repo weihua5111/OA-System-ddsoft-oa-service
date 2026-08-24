@@ -1,0 +1,156 @@
+package org.flowengine.workflow.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.result.R;
+import org.flowengine.workflow.application.workflow.dto.StepSettingBatchGetRequest;
+import org.flowengine.workflow.application.workflow.dto.StepSettingBatchGetResponse;
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingQueryApplicationService;
+import org.flowengine.workflow.application.workflow.vo.StepSettingVO;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 步骤配置查询控制器 —— PR #1（只读端点，零风险）。
+ *
+ * <p>路径统一前缀：{@code /workflow/step/setting}，对齐前端
+ * {@code service/api/workflow/index.ts} 已有的 URL。
+ *
+ * <p>端点清单：
+ * <ul>
+ *   <li>{@code GET  /get}            —— 单 step 配置（缺失 → 404）</li>
+ *   <li>{@code POST /batch-get}      —— 批量加载（缺失 → 列入 emptyStepIds）</li>
+ *   <li>{@code GET  /last-updated}   —— 轮询变更检测（毫秒时间戳）</li>
+ *   <li>{@code GET  /active-step-ids} —— 列出已配置的 stepId（前端 diff 用）</li>
+ * </ul>
+ *
+ * <p>写入端点（save / diff）见 PR #2。
+ *
+ * @author weihua
+ * @since 2026-08-05
+ */
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/workflow/step/setting")
+@Tag(name = "步骤配置查询（前端）", description = "GET / batch-get / last-updated / active-step-ids；写入见 save 控制器")
+public class StepSettingQueryController {
+
+    private final StepSettingQueryApplicationService queryService;
+
+    /**
+     * 单 step 配置查询。
+     *
+     * <p>URL 与前端 {@code fetchGetStepSetting} 完全一致：
+     * <pre>GET /workflow/step/setting/get?modelId=42&stepId=Activity_0abc&procVersion=8&tab=basic</pre>
+     *
+     * <p>20260805-P0-fix：必须传 procVersion，按 (modelId, procVersion, stepId) 三元组精确读取。
+     * 历史代码缺 procVersion 走 findLatest(modelId, stepId) 会跨版本"读错"——同一 stepId 在不同版本
+     * 配置不一样时（如 v3 还没配置、v4 已配置），前端打开 v3 看到的是 v4 的数据，误覆盖丢失。
+     *
+     * <p>未命中 → HTTP 404（{@code STEP_SETTING_NOT_FOUND}）；前端按"未配置"提示。
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取单个 step 配置",
+               description = "按 (modelId, procVersion, stepId) 三元组查询。未命中返回 404 STEP_SETTING_NOT_FOUND。")
+    public R<StepSettingVO> getOne(
+            @Parameter(description = "流程模型 ID", required = true)
+            @RequestParam String modelId,
+            @Parameter(description = "业务版本号", required = true)
+            @RequestParam Integer procVersion,
+            @Parameter(description = "BPMN 节点 ID", required = true)
+            @RequestParam String stepId,
+            @Parameter(description = "Tab 名称（懒加载用，暂未做服务端拆分，全量返回）")
+            @RequestParam(required = false) String tab) {
+        requireParam(modelId, "modelId");
+        requireParam(stepId, "stepId");
+        if (procVersion == null || procVersion < 1) {
+            throw WorkflowBusinessException.bpmnStepNotFound("参数 procVersion 不能为空且必须 >= 1");
+        }
+        log.info("[StepSetting/get] modelId={}, procVersion={}, stepId={}, tab={}",
+                modelId, procVersion, stepId, tab);
+        return R.ok(queryService.getOne(modelId, procVersion, stepId));
+    }
+
+    /**
+     * 批量加载 step 配置。
+     *
+     * <p>URL 与前端 {@code fetchBatchGetStepSettings} 完全一致：
+     * <pre>POST /workflow/step/setting/batch-get</pre>
+     *
+     * <p>请求体：{@code { "modelId": "42", "stepIds": [...], "procVersion": 8 }}
+     * <p>响应：
+     * <ul>
+     *   <li>{@code items}：已配置的 step 配置列表</li>
+     *   <li>{@code emptyStepIds}：BPMN 节点存在但未配置的 stepId（前端按需提示）</li>
+     *   <li>{@code latestUpdatedAt}：本批数据中最大 updateTime（毫秒）</li>
+     * </ul>
+     *
+     * <p>HTTP 永远 200；"未配置"语义由 {@code emptyStepIds} 表达，不是错误。
+     */
+    @PostMapping("/batch-get")
+    @Operation(summary = "批量加载 step 配置",
+               description = "modelId 必填；stepIds 空 = 加载该 model 全部。procVersion 指定版本号获取配置。")
+    public R<StepSettingBatchGetResponse> batchGet(@Valid @RequestBody StepSettingBatchGetRequest request) {
+        log.info("[StepSetting/batch-get] modelId={}, stepIdCount={}, procVersion={}",
+                request.getModelId(),
+                request.getStepIds() == null ? 0 : request.getStepIds().size(),
+                request.getProcVersion());
+        return R.ok(queryService.getBatch(request.getModelId(), request.getStepIds(), request.getProcVersion()));
+    }
+
+    /**
+     * 轮询接口：返回 model 维度最近更新时间（毫秒）。
+     *
+     * <p>URL 与前端 {@code fetchStepSettingLastUpdated} 完全一致：
+     * <pre>GET /workflow/step/setting/last-updated?modelId=42</pre>
+     *
+     * <p>前端用此值做缓存失效检测：发现变化 → 重新拉 batch-get。
+     * 替代旧的 long-polling 方案（详见 docs/step-setting-remediation.md §3.4）。
+     */
+    @GetMapping("/last-updated")
+    @Operation(summary = "最近更新时间（毫秒时间戳）",
+               description = "跨 step 取 MAX(update_time)，用于前端轮询变更检测。modelId 空/无数据 → 返回 0。")
+    public R<Map<String, Object>> lastUpdated(
+            @Parameter(description = "流程模型 ID")
+            @RequestParam(required = false) String modelId) {
+        long ts = queryService.lastUpdated(modelId);
+        Map<String, Object> data = new HashMap<>(2);
+        data.put("modelId", modelId == null ? "" : modelId);
+        data.put("lastUpdated", ts);
+        return R.ok(data);
+    }
+
+    /**
+     * 列出 model 下所有已配置的 stepId（去重，按 stepId 升序）。
+     *
+     * <p>用途：前端把 BPMN 节点 ID 集合与本接口结果做 diff，得到"已配置 / 未配置"分类，
+     * 用于编辑器左侧树渲染。{@code GET /workflow/step/setting/active-step-ids?modelId=42}
+     */
+    @GetMapping("/active-step-ids")
+    @Operation(summary = "列出已配置的 stepId（用于前端 diff）",
+               description = "modelId 必填。返回该 model 下所有未删除 step 配置的 stepId 集合（去重）。")
+    public R<List<String>> activeStepIds(
+            @Parameter(description = "流程模型 ID", required = true)
+            @RequestParam String modelId) {
+        requireParam(modelId, "modelId");
+        return R.ok(queryService.listActiveStepIds(modelId));
+    }
+
+    // ================ 参数校验辅助 ================
+
+    private static void requireParam(String value, String name) {
+        if (!StringUtils.hasText(value)) {
+            throw WorkflowBusinessException.bpmnStepNotFound("参数 " + name + " 不能为空");
+        }
+    }
+}

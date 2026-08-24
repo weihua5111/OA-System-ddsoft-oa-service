@@ -1,0 +1,14 @@
+package org.flowengine.system.domain.bo;
+
+import lombok.Data;
+import java.io.Serializable;
+
+@Data
+public class SysDesignPageVersionBo implements Serializable {
+    private Long versionId;
+    private Long pageId;
+    private Integer version;
+    private String pageData;
+    private String comment;
+    private String status;
+}

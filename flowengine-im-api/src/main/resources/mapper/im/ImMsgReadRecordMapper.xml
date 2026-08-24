@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImMsgReadRecordMapper">
+
+    <select id="selectByMsgId" resultType="org.flowengine.infrastructure.im.po.ImMsgReadRecordPO">
+        SELECT id,
+               msg_id,
+               user_id,
+               user_name,
+               user_avatar,
+               read_time
+        FROM im_msg_read_record
+        WHERE msg_id = #{msgId}
+    </select>
+
+    <select id="countByMsgIdAndUserId" resultType="long">
+        SELECT COUNT(1)
+        FROM im_msg_read_record
+        WHERE msg_id = #{msgId}
+          AND user_id = #{userId}
+    </select>
+
+    <delete id="deleteByMsgId">
+        DELETE
+        FROM im_msg_read_record
+        WHERE msg_id = #{msgId}
+    </delete>
+</mapper>

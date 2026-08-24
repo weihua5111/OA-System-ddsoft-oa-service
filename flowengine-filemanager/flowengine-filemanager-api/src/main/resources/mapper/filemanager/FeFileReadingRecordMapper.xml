@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileReadingRecordMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO">
+        <id column="id" property="id"/>
+        <result column="file_id" property="fileId"/>
+        <result column="file_name" property="fileName"/>
+        <result column="file_type" property="fileType"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="read_start_time" property="readStartTime"/>
+        <result column="read_end_time" property="readEndTime"/>
+        <result column="read_duration" property="readDuration"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="device_type" property="deviceType"/>
+        <result column="read_status" property="readStatus"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <!-- 20260603-分页查询用户的阅读历史 -->
+    <select id="selectReadingHistory" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO">
+        SELECT * FROM fe_file_reading_record
+        WHERE del_flag = '0'
+        <if test="userId != null and userId != ''">
+            AND user_id = #{userId}
+        </if>
+        <if test="fileId != null">
+            AND file_id = #{fileId}
+        </if>
+        <if test="fileName != null and fileName != ''">
+            AND file_name LIKE '%' || #{fileName} || '%'
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND read_start_time &gt;= TO_TIMESTAMP(#{startDate}, 'YYYY-MM-DD')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND read_start_time &lt;= TO_TIMESTAMP(#{endDate} || ' 23:59:59', 'YYYY-MM-DD HH24:MI:SS')
+        </if>
+        ORDER BY read_start_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-查询用户的阅读历史总数 -->
+    <select id="selectReadingHistoryCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_reading_record
+        WHERE del_flag = '0'
+        <if test="userId != null and userId != ''">
+            AND user_id = #{userId}
+        </if>
+        <if test="fileId != null">
+            AND file_id = #{fileId}
+        </if>
+        <if test="fileName != null and fileName != ''">
+            AND file_name LIKE '%' || #{fileName} || '%'
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND read_start_time &gt;= TO_TIMESTAMP(#{startDate}, 'YYYY-MM-DD')
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND read_start_time &lt;= TO_TIMESTAMP(#{endDate} || ' 23:59:59', 'YYYY-MM-DD HH24:MI:SS')
+        </if>
+    </select>
+
+    <!-- 20260603-查询文件的所有阅读记录（管理端用） -->
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO">
+        SELECT * FROM fe_file_reading_record
+        WHERE file_id = #{fileId} AND del_flag = '0'
+        ORDER BY read_start_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-查询文件的所有阅读记录总数 -->
+    <select id="countByFileId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_file_reading_record
+        WHERE file_id = #{fileId} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-插入阅读记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_file_reading_record (
+            file_id, file_name, file_type, user_id, user_name,
+            read_start_time, read_status,
+            ip_address, device_type,
+            create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{fileId}, #{fileName}, #{fileType}, #{userId}, #{userName},
+            #{readStartTime}, #{readStatus},
+            #{ipAddress}, #{deviceType},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-更新阅读记录（结束阅读） -->
+    <update id="updateById">
+        UPDATE fe_file_reading_record SET
+            read_end_time = #{readEndTime},
+            read_duration = #{readDuration},
+            read_status = #{readStatus},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260603-查询用户最近阅读记录 -->
+    <select id="selectRecentByUserId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO">
+        SELECT * FROM fe_file_reading_record
+        WHERE user_id = #{userId} AND del_flag = '0'
+        ORDER BY read_start_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 20260603-按日期统计阅读数量（最近N天） -->
+    <select id="selectDailyReadingStats" resultType="java.util.Map">
+        SELECT
+            TO_CHAR(read_start_time, 'YYYY-MM-DD') AS date,
+            COUNT(*) AS readCount,
+            COALESCE(SUM(read_duration), 0) AS totalDuration
+        FROM fe_file_reading_record
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND read_start_time &gt;= CURRENT_TIMESTAMP - INTERVAL '${days} days'
+        GROUP BY TO_CHAR(read_start_time, 'YYYY-MM-DD')
+        ORDER BY date DESC
+    </select>
+
+    <!-- 20260603-按文件类型统计阅读数量 -->
+    <select id="selectReadingStatsByFileType" resultType="java.util.Map">
+        SELECT
+            COALESCE(file_type, 'unknown') AS fileType,
+            COUNT(*) AS readCount,
+            COALESCE(SUM(read_duration), 0) AS totalDuration
+        FROM fe_file_reading_record
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+        GROUP BY file_type
+        ORDER BY readCount DESC
+    </select>
+
+</mapper>

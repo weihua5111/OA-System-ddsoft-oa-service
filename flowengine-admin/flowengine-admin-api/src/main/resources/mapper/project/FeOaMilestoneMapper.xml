@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.oa.mapper.FeOaMilestoneMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.oa.entity.FeOaMilestoneEntity">
+        <id column="id" property="id"/>
+        <result column="project_id" property="projectId"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="deadline" property="deadline"/>
+        <result column="finish_date" property="finishDate"/>
+        <result column="status" property="status"/>
+        <result column="leader_id" property="leaderId"/>
+        <result column="leader_name" property="leaderName"/>
+        <result column="leader_photo" property="leaderPhoto"/>
+        <result column="task_count" property="taskCount"/>
+        <result column="completed_task_count" property="completedTaskCount"/>
+        <result column="progress" property="progress"/>
+        <result column="sort" property="sort"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, project_id, name, description, deadline, finish_date, status,
+        leader_id, leader_name, leader_photo, task_count, completed_task_count,
+        progress, sort, create_by, create_time, update_by, update_time, del_flag, remark
+    </sql>
+
+    <select id="selectByProjectId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_oa_project_milestone
+        WHERE project_id = #{projectId} AND del_flag = '0'
+        ORDER BY sort ASC, deadline ASC
+    </select>
+
+</mapper>

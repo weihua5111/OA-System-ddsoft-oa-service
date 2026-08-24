@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.ArticleInfoMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.ArticleInfoPO">
+        <id column="id" property="id"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="article_content" property="articleContent"/>
+        <result column="module_id" property="moduleId"/>
+        <result column="column_id" property="columnId"/>
+        <result column="class_id" property="classId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_photo" property="userPhoto"/>
+        <result column="read_count" property="readCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="comment_count" property="commentCount"/>
+        <result column="share_count" property="shareCount"/>
+        <result column="top_flag" property="topFlag"/>
+        <result column="top_date" property="topDate"/>
+        <result column="elite_flag" property="eliteFlag"/>
+        <result column="elite_date" property="eliteDate"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="audit_date" property="auditDate"/>
+        <result column="audit_user_id" property="auditUserId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, article_title, article_content, module_id, column_id, class_id,
+        user_id, user_name, user_photo, read_count, like_count, comment_count,
+        share_count, top_flag, top_date, elite_flag, elite_date, audit_status,
+        audit_date, audit_user_id, create_by, create_time, update_by, update_time,
+        del_flag, tenant_code
+    </sql>
+
+    <!-- ==================== 文章分页查询（高性能，禁止内存分页） ==================== -->
+    <select id="selectArticleList" resultType="java.util.Map">
+        SELECT a.*, u.name AS "createByName"
+        FROM article_info a
+        LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
+        WHERE a.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND a.article_title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="columnId != null and columnId != ''">
+            AND a.column_id = #{columnId}
+        </if>
+        <if test="classId != null and classId != ''">
+            AND a.class_id = #{classId}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND a.user_id = #{userId}
+        </if>
+        <if test="auditStatus != null and auditStatus != ''">
+            AND a.audit_status = #{auditStatus}
+        </if>
+        <if test="topFlag != null and topFlag != ''">
+            AND a.top_flag = #{topFlag}
+        </if>
+        <if test="eliteFlag != null and eliteFlag != ''">
+            AND a.elite_flag = #{eliteFlag}
+        </if>
+        ORDER BY a.top_flag DESC, a.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectArticleListCount" resultType="int">
+        SELECT COUNT(*)
+        FROM article_info a
+        WHERE a.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND a.article_title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="columnId != null and columnId != ''">
+            AND a.column_id = #{columnId}
+        </if>
+        <if test="classId != null and classId != ''">
+            AND a.class_id = #{classId}
+        </if>
+        <if test="userId != null and userId != ''">
+            AND a.user_id = #{userId}
+        </if>
+        <if test="auditStatus != null and auditStatus != ''">
+            AND a.audit_status = #{auditStatus}
+        </if>
+        <if test="topFlag != null and topFlag != ''">
+            AND a.top_flag = #{topFlag}
+        </if>
+        <if test="eliteFlag != null and eliteFlag != ''">
+            AND a.elite_flag = #{eliteFlag}
+        </if>
+    </select>
+
+    <!-- ==================== 用户文章列表 ==================== -->
+    <select id="selectByUserId" resultType="java.util.Map">
+        SELECT a.*, u.name AS "createByName"
+        FROM article_info a
+        LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
+        WHERE a.del_flag = '0'
+        AND a.user_id = #{userId}
+        ORDER BY a.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectCountByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM article_info a
+        WHERE a.del_flag = '0'
+        AND a.user_id = #{userId}
+    </select>
+
+    <!-- ==================== 原子操作（高并发优化） ==================== -->
+    <update id="incrementReadCount">
+        UPDATE article_info
+        SET read_count = read_count + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementLikeCount">
+        UPDATE article_info
+        SET like_count = like_count + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="decrementLikeCount">
+        UPDATE article_info
+        SET like_count = GREATEST(0, like_count - 1),
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementCommentCount">
+        UPDATE article_info
+        SET comment_count = comment_count + #{delta},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementShareCount">
+        UPDATE article_info
+        SET share_count = share_count + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- ==================== 批量操作（高性能，禁止循环单条） ==================== -->
+    <update id="batchDeleteArticles">
+        UPDATE article_info
+        SET del_flag = '1',
+            update_by = #{userId},
+            update_time = #{updateTime}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="batchUpdateAuditStatus">
+        UPDATE article_info
+        SET audit_status = #{auditStatus},
+            audit_user_id = #{auditUserId},
+            audit_date = #{auditDate},
+            update_time = #{auditDate}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

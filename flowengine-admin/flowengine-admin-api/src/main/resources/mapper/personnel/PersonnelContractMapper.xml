@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.personnel.mapper.PersonnelContractMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.personnel.entity.PersonnelContractPO">
+        <id column="id" property="id"/>
+        <result column="employee_id" property="employeeId"/>
+        <result column="employee_name" property="employeeName"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="department_name" property="departmentName"/>
+        <result column="employee_no" property="employeeNo"/>
+        <result column="phone" property="phone"/>
+        <result column="contract_no" property="contractNo"/>
+        <result column="contract_type" property="contractType"/>
+        <result column="contract_name" property="contractName"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="contract_years" property="contractYears"/>
+        <result column="probation_months" property="probationMonths"/>
+        <result column="probation_salary" property="probationSalary"/>
+        <result column="formal_salary" property="formalSalary"/>
+        <result column="contract_amount" property="contractAmount"/>
+        <result column="sign_date" property="signDate"/>
+        <result column="sign_place" property="signPlace"/>
+        <result column="attachment_url" property="attachmentUrl"/>
+        <result column="attachment_name" property="attachmentName"/>
+        <result column="status" property="status"/>
+        <result column="sign_time" property="signTime"/>
+        <result column="sign_by" property="signBy"/>
+        <result column="sign_by_name" property="signByName"/>
+        <result column="terminate_date" property="terminateDate"/>
+        <result column="terminate_reason" property="terminateReason"/>
+        <result column="terminate_by" property="terminateBy"/>
+        <result column="terminate_by_name" property="terminateByName"/>
+        <result column="remark" property="remark"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, employee_id, employee_name, department_id, department_name, employee_no, phone,
+        contract_no, contract_type, contract_name, start_date, end_date, contract_years,
+        probation_months, probation_salary, formal_salary, contract_amount, sign_date, sign_place,
+        attachment_url, attachment_name, status, sign_time, sign_by, sign_by_name,
+        terminate_date, terminate_reason, terminate_by, terminate_by_name, remark, sort_order,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE del_flag = '0'
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (contract_name LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR employee_name LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR employee_no LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR contract_no LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        <if test="query.name != null and query.name != ''">
+            AND contract_name LIKE CONCAT('%', #{query.name}, '%')
+        </if>
+        <if test="query.employeeId != null and query.employeeId != ''">
+            AND employee_id = #{query.employeeId}
+        </if>
+        <if test="query.departmentId != null">
+            AND department_id = #{query.departmentId}
+        </if>
+        <if test="query.type != null and query.type != ''">
+            AND contract_type = #{query.type}
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        <if test="query.startDateStart != null and query.startDateStart != ''">
+            AND start_date &gt;= #{query.startDateStart}
+        </if>
+        <if test="query.startDateEnd != null and query.startDateEnd != ''">
+            AND start_date &lt;= #{query.startDateEnd}
+        </if>
+        <if test="query.endDateStart != null and query.endDateStart != ''">
+            AND end_date &gt;= #{query.endDateStart}
+        </if>
+        <if test="query.endDateEnd != null and query.endDateEnd != ''">
+            AND end_date &lt;= #{query.endDateEnd}
+        </if>
+        <if test="query.YM != null and query.YM != ''">
+            AND DATE_FORMAT(start_date, '%Y-%m') = #{query.YM}
+        </if>
+        ORDER BY 
+            <choose>
+                <when test="query.orderBy != null and query.orderBy != ''">
+                    ${query.orderBy}
+                </when>
+                <otherwise>
+                    create_time
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="query.sortDirection != null and query.sortDirection == 'asc'">
+                    ASC
+                </when>
+                <otherwise>
+                    DESC
+                </otherwise>
+            </choose>
+        LIMIT #{query.pageSize} OFFSET ${(query.pageNum - 1) * query.pageSize}
+    </select>
+
+    <select id="countByQuery" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM oa_personnel_contract
+        WHERE del_flag = '0'
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (contract_name LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR employee_name LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR employee_no LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR contract_no LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        <if test="query.name != null and query.name != ''">
+            AND contract_name LIKE CONCAT('%', #{query.name}, '%')
+        </if>
+        <if test="query.employeeId != null and query.employeeId != ''">
+            AND employee_id = #{query.employeeId}
+        </if>
+        <if test="query.departmentId != null">
+            AND department_id = #{query.departmentId}
+        </if>
+        <if test="query.type != null and query.type != ''">
+            AND contract_type = #{query.type}
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        <if test="query.startDateStart != null and query.startDateStart != ''">
+            AND start_date &gt;= #{query.startDateStart}
+        </if>
+        <if test="query.startDateEnd != null and query.startDateEnd != ''">
+            AND start_date &lt;= #{query.startDateEnd}
+        </if>
+        <if test="query.endDateStart != null and query.endDateStart != ''">
+            AND end_date &gt;= #{query.endDateStart}
+        </if>
+        <if test="query.endDateEnd != null and query.endDateEnd != ''">
+            AND end_date &lt;= #{query.endDateEnd}
+        </if>
+        <if test="query.YM != null and query.YM != ''">
+            AND DATE_FORMAT(start_date, '%Y-%m') = #{query.YM}
+        </if>
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE del_flag = '0'
+        ORDER BY sort_order, create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <select id="selectByEmployeeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE employee_id = #{employeeId} AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByKeyword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE del_flag = '0'
+        AND (contract_name LIKE CONCAT('%', #{keyword}, '%') 
+             OR employee_name LIKE CONCAT('%', #{keyword}, '%')
+             OR employee_no LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByDepartmentId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE department_id = #{departmentId} AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_personnel_contract
+        WHERE status = #{status} AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectMaxContractNo" resultType="java.lang.String">
+        SELECT MAX(contract_no) FROM oa_personnel_contract WHERE del_flag = '0'
+    </select>
+
+    <insert id="insert" parameterType="org.flowengine.admin.domain.model.personnel.entity.PersonnelContractPO">
+        INSERT INTO oa_personnel_contract (
+            id, employee_id, employee_name, department_id, department_name, employee_no, phone,
+            contract_no, contract_type, contract_name, start_date, end_date, contract_years,
+            probation_months, probation_salary, formal_salary, contract_amount, sign_date, sign_place,
+            attachment_url, attachment_name, status, remark, sort_order,
+            create_by, create_time, update_by, update_time, del_flag, tenant_code
+        ) VALUES (
+            #{id}, #{employeeId}, #{employeeName}, #{departmentId}, #{departmentName}, #{employeeNo}, #{phone},
+            #{contractNo}, #{contractType}, #{contractName}, #{startDate}, #{endDate}, #{contractYears},
+            #{probationMonths}, #{probationSalary}, #{formalSalary}, #{contractAmount}, #{signDate}, #{signPlace},
+            #{attachmentUrl}, #{attachmentName}, #{status}, #{remark}, #{sortOrder},
+            #{createBy}, NOW(), #{updateBy}, NOW(), '0', #{tenantCode}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="org.flowengine.admin.domain.model.personnel.entity.PersonnelContractPO">
+        UPDATE oa_personnel_contract SET
+            employee_name = #{employeeName},
+            department_id = #{departmentId},
+            department_name = #{departmentName},
+            phone = #{phone},
+            contract_type = #{contractType},
+            contract_name = #{contractName},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            contract_years = #{contractYears},
+            probation_months = #{probationMonths},
+            probation_salary = #{probationSalary},
+            formal_salary = #{formalSalary},
+            contract_amount = #{contractAmount},
+            sign_date = #{signDate},
+            sign_place = #{signPlace},
+            attachment_url = #{attachmentUrl},
+            attachment_name = #{attachmentName},
+            status = #{status},
+            remark = #{remark},
+            sort_order = #{sortOrder},
+            update_by = #{updateBy},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE oa_personnel_contract SET del_flag = '1' WHERE id = #{id}
+    </update>
+
+</mapper>

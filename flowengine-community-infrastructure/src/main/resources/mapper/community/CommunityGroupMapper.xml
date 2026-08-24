@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityGroupMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityGroupPO">
+        <id column="id" property="id"/>
+        <result column="group_name" property="groupName"/>
+        <result column="group_icon" property="groupIcon"/>
+        <result column="group_type" property="groupType"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="announcement" property="announcement"/>
+        <result column="member_count" property="memberCount"/>
+        <result column="max_member_count" property="maxMemberCount"/>
+        <result column="follow_count" property="followCount"/>
+        <result column="article_count" property="articleCount"/>
+        <result column="group_level" property="groupLevel"/>
+        <result column="create_user_id" property="createUserId"/>
+        <result column="create_user_name" property="createUserName"/>
+        <result column="status" property="status"/>
+        <result column="top_sort" property="topSort"/>
+        <result column="heat_value" property="heatValue"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, group_name, group_icon, group_type, category_id, announcement,
+        member_count, max_member_count, follow_count, article_count, group_level,
+        create_user_id, create_user_name, status, top_sort, heat_value,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectGroupPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group
+        WHERE del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (group_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR announcement LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="groupType != null and groupType != ''">
+            AND group_type = #{groupType}
+        </if>
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY top_sort DESC, heat_value DESC, create_time DESC
+    </select>
+
+    <select id="searchGroupPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group
+        WHERE del_flag = '0' AND status = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (group_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR announcement LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY heat_value DESC, member_count DESC, follow_count DESC
+    </select>
+
+    <select id="selectMyGroupsPage" resultMap="BaseResultMap">
+        SELECT g.<include refid="Base_Column_List"/>
+        FROM community_group g
+        INNER JOIN community_group_member m ON g.id = m.group_id
+        WHERE g.del_flag = '0' AND m.del_flag = '0' AND m.user_id = #{userId}
+        ORDER BY m.join_time DESC
+    </select>
+
+    <select id="selectHotGroupsPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group
+        WHERE del_flag = '0' AND status = '0'
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        ORDER BY heat_value DESC, member_count DESC, follow_count DESC
+    </select>
+
+    <select id="selectGroupDetailById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <update id="batchUpdateMemberCount">
+        UPDATE community_group g
+        SET g.member_count = (
+            SELECT COUNT(*) FROM community_group_member
+            WHERE group_id = g.id AND del_flag = '0'
+        )
+        WHERE id IN
+        <foreach collection="groupIds" item="groupId" open="(" separator="," close=")">
+            #{groupId}
+        </foreach>
+    </update>
+
+    <update id="batchUpdateArticleCount">
+        UPDATE community_group g
+        SET g.article_count = (
+            SELECT COUNT(*) FROM community_group_article
+            WHERE group_id = g.id AND del_flag = '0' AND audit_status = '1'
+        )
+        WHERE id IN
+        <foreach collection="groupIds" item="groupId" open="(" separator="," close=")">
+            #{groupId}
+        </foreach>
+    </update>
+
+    <update id="batchUpdateFollowCount">
+        UPDATE community_group g
+        SET g.follow_count = (
+            SELECT COUNT(*) FROM community_group_follow
+            WHERE group_id = g.id AND del_flag = '0'
+        )
+        WHERE id IN
+        <foreach collection="groupIds" item="groupId" open="(" separator="," close=")">
+            #{groupId}
+        </foreach>
+    </update>
+
+</mapper>

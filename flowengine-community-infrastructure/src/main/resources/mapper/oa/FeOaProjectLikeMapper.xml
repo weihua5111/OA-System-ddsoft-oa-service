@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.FeOaProjectLikeMapper">
+
+    <!-- 检查用户是否已点赞 -->
+    <select id="countByProjectIdAndUserId" resultType="int">
+        SELECT COUNT(*) FROM fe_oa_project_like 
+        WHERE project_id = #{projectId} AND user_id = #{userId}
+    </select>
+
+    <!-- 删除点赞记录 -->
+    <delete id="deleteByProjectIdAndUserId">
+        DELETE FROM fe_oa_project_like 
+        WHERE project_id = #{projectId} AND user_id = #{userId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,81 @@
+package org.flowengine.workflow.web.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.dto.ProcessTaskActionDTO;
+import org.flowengine.workflow.application.workflow.dto.ProcessTaskQueryDTO;
+import org.flowengine.workflow.application.workflow.service.ProcessTaskApplicationService;
+import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
+import org.flowengine.workflow.application.workflow.vo.ProcOpinionVO;
+import org.flowengine.workflow.application.workflow.vo.ProcTaskVO;
+import org.flowengine.common.result.R;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 流程任务控制器
+ *
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/workflow/process/task")
+@Tag(name = "流程任务管理", description = "流程任务相关接口")
+public class ProcessTaskController {
+
+    private final ProcessTaskApplicationService processTaskApplicationService;
+    private final TaskApplicationService taskApplicationService;
+
+    @GetMapping("/todo")
+    @Operation(summary = "获取待办任务", description = "获取当前用户的待办任务列表")
+    public R<List<ProcTaskVO>> getTodoTasks(
+            @Parameter(description = "用户ID") @RequestParam(required = false) String assignee) {
+        log.info("获取待办任务: assignee={}", assignee);
+        return R.ok(processTaskApplicationService.getTodoTasks(assignee));
+    }
+
+    @GetMapping("/{taskId}")
+    @Operation(summary = "获取任务详情", description = "根据任务ID获取任务详情")
+    public R<ProcTaskVO> getByTaskId(@Parameter(description = "任务ID") @PathVariable String taskId) {
+        return R.ok(processTaskApplicationService.getByTaskId(taskId));
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "分页查询任务", description = "分页查询流程任务列表")
+    public R<List<ProcTaskVO>> queryPage(@Validated ProcessTaskQueryDTO query) {
+        return R.ok(processTaskApplicationService.queryPage(query));
+    }
+
+    @PostMapping("/claim")
+    @Operation(summary = "签收任务", description = "签收指定的待办任务")
+    public R<Void> claim(@Parameter(description = "任务ID") @RequestParam String taskId,
+                          @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
+        log.info("签收任务请求: taskId={}, userId={}", taskId, userId);
+        processTaskApplicationService.claim(taskId, userId);
+        return R.ok();
+    }
+
+    @PostMapping("/complete")
+    @Operation(summary = "完成任务", description = "完成任务并提交审批意见")
+    public R<Void> complete(@Validated @RequestBody ProcessTaskActionDTO dto,
+                              @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        log.info("完成任务请求: taskId={}, action={}, userId={}", dto.getTaskId(), dto.getActionType(), userId);
+        processTaskApplicationService.complete(dto, userId);
+        return R.ok();
+    }
+
+    @GetMapping("/instance/{instId}/opinions")
+    @Operation(summary = "获取意见列表", description = "获取流程实例的意见列表")
+    public R<List<ProcOpinionVO>> getOpinionList(
+            @Parameter(description = "流程实例ID") @PathVariable String instId,
+            @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId) {
+        return R.ok(processTaskApplicationService.getOpinions(instId, stepId));
+    }
+}

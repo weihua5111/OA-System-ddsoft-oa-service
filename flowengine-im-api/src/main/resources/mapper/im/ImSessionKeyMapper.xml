@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImSessionKeyMapper">
+
+    <select id="selectBySessionId" resultType="org.flowengine.infrastructure.im.po.ImSessionKeyPO">
+        SELECT id, session_id, session_type, user_id, peer_user_id, encrypted_shared_key, key_version, is_valid, expire_time, create_by, create_time, update_by, update_time
+        FROM im_session_key
+        WHERE session_id = #{sessionId} AND is_valid = TRUE
+        ORDER BY key_version DESC
+    </select>
+
+    <select id="selectByUserIdAndPeerId" resultType="org.flowengine.infrastructure.im.po.ImSessionKeyPO">
+        SELECT id, session_id, session_type, user_id, peer_user_id, encrypted_shared_key, key_version, is_valid, expire_time, create_by, create_time, update_by, update_time
+        FROM im_session_key
+        WHERE user_id = #{userId} AND peer_user_id = #{peerUserId}
+        AND is_valid = TRUE
+        ORDER BY key_version DESC
+        LIMIT 1
+    </select>
+
+    <update id="invalidateBySessionId">
+        UPDATE im_session_key
+        SET is_valid = FALSE
+        WHERE session_id = #{sessionId}
+    </update>
+
+    <update id="invalidateByUserIdAndPeerId">
+        UPDATE im_session_key
+        SET is_valid = FALSE
+        WHERE user_id = #{userId} AND peer_user_id = #{peerUserId}
+    </update>
+
+</mapper>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityActivityMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityActivityPO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="location" property="location"/>
+        <result column="max_participants" property="maxParticipants"/>
+        <result column="current_participants" property="currentParticipants"/>
+        <result column="activity_type" property="activityType"/>
+        <result column="status" property="status"/>
+        <result column="is_award" property="isAward"/>
+        <result column="award_content" property="awardContent"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, content, cover_url, start_time, end_time, location,
+        max_participants, current_participants, activity_type, status,
+        is_award, award_content, create_by, create_time, update_by,
+        update_time, del_flag, tenant_code
+    </sql>
+
+    <!-- ==================== 活动分页查询 ==================== -->
+    <select id="selectActivityList" resultType="java.util.Map">
+        SELECT a.*
+        FROM community_activity a
+        WHERE a.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND a.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND a.status = #{status}
+        </if>
+        ORDER BY a.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectActivityListCount" resultType="int">
+        SELECT COUNT(*)
+        FROM community_activity a
+        WHERE a.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND a.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND a.status = #{status}
+        </if>
+    </select>
+
+    <select id="selectByUserId" resultType="java.util.Map">
+        SELECT a.*
+        FROM community_activity a
+        WHERE a.del_flag = '0'
+        AND a.create_by = #{userId}
+        ORDER BY a.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectCountByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM community_activity a
+        WHERE a.del_flag = '0'
+        AND a.create_by = #{userId}
+    </select>
+
+</mapper>

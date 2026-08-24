@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaProductPriceMapper">
+
+    <select id="selectPricePage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPricePO">
+        SELECT p.* FROM fe_oa_product_price p
+        WHERE p.del_flag = '0'
+        <if test="productId != null and productId != ''">
+            AND p.product_id = #{productId}
+        </if>
+        <if test="priceType != null and priceType != ''">
+            AND p.price_type = #{priceType}
+        </if>
+        <if test="status != null and status != ''">
+            AND p.status = #{status}
+        </if>
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="selectPriceByProductId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPricePO">
+        SELECT p.* FROM fe_oa_product_price p
+        WHERE p.product_id = #{productId} AND p.del_flag = '0'
+        AND p.status = '1'
+        AND (p.effective_date IS NULL OR p.effective_date &lt;= CURRENT_TIMESTAMP)
+        AND (p.expire_date IS NULL OR p.expire_date &gt;= CURRENT_TIMESTAMP)
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="selectPriceById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPricePO">
+        SELECT p.* FROM fe_oa_product_price p
+        WHERE p.id = #{id} AND p.del_flag = '0'
+    </select>
+
+    <select id="selectEffectivePrice" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPricePO">
+        SELECT p.* FROM fe_oa_product_price p
+        WHERE p.product_id = #{productId}
+        AND p.price_type = #{priceType}
+        AND p.del_flag = '0'
+        AND p.status = '1'
+        AND (p.effective_date IS NULL OR p.effective_date &lt;= CURRENT_TIMESTAMP)
+        AND (p.expire_date IS NULL OR p.expire_date &gt;= CURRENT_TIMESTAMP)
+        LIMIT 1
+    </select>
+
+    <update id="updatePriceStatus">
+        UPDATE fe_oa_product_price
+        SET status = #{status}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="deletePriceByLogic">
+        UPDATE fe_oa_product_price
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

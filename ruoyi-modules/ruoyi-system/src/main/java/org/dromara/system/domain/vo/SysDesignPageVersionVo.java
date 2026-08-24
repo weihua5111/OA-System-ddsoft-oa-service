@@ -1,0 +1,41 @@
+package org.dromara.system.domain.vo;
+
+import lombok.Data;
+import org.dromara.system.domain.SysDesignPageVersion;
+
+import java.io.Serial;
+import java.util.Date;
+
+/**
+ * 设计页面版本 VO
+ *
+ * @author 陈伟华
+ */
+@Data
+public class SysDesignPageVersionVo extends SysDesignPageVersion {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private String id;
+
+    private String pageId;
+
+    private String pageName;
+
+    private String label;
+
+    private String version;
+
+    private String payload;
+
+    private String source;
+
+    private String data;
+
+    private String snapshot;
+
+    private Long createdAt;
+
+    private Date createTime;
+}

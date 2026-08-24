@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-application-monitor</artifactId>
+    <packaging>jar</packaging>
+    <name>flowengine-application-monitor</name>
+    <description>
+        FlowEngine 监控应用服务模块。
+        从 flowengine-application 中迁移 monitor/ 包。
+        包含内容：
+        - monitor/service/: 应用服务（Dashboard/Alert/Log/ConnectionPool/WebSocket）
+        - monitor/web/: Web 层（控制器）
+        - (monitor/domain/ 与 monitor/infrastructure/ 已清理并迁移到独立模块)
+
+        迁移记录：
+        - 20260412-AI: 从 flowengine-application 迁移
+        - 20260412-AI: 清理 monitor/domain/ 并迁移至 flowengine-monitor-domain（已存在）
+        - 20260412-AI: 清理 monitor/infrastructure/ 并迁移至 flowengine-monitor-infrastructure（已存在）
+    </description>
+
+    <dependencies>
+        <!-- 依赖监控领域层 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-monitor-domain</artifactId>
+        </dependency>
+
+        <!-- 依赖监控基础设施层 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-monitor-infrastructure</artifactId>
+        </dependency>
+
+        <!-- 依赖核心通用模块 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+        </dependency>
+
+        <!-- 依赖通用结果 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- MapStruct -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+
+        <!-- Swagger Annotations -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

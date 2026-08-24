@@ -1,0 +1,22 @@
+{
+  "*.{js,ts,vue}": [
+    "eslint --fix",
+    "prettier --write"
+  ],
+  "*.{js,ts}": [
+    "vitest run --reporter=verbose --coverage.enabled=true --coverage.reporter=text"
+  ],
+  "*.vue": [
+    "eslint --fix",
+    "prettier --write"
+  ],
+  "*.md": [
+    "prettier --write"
+  ],
+  "*.json": [
+    "prettier --write"
+  ],
+  "*.yaml,*.yml": [
+    "prettier --write"
+  ]
+}

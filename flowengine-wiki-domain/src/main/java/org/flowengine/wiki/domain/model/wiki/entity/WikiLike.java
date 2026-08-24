@@ -1,0 +1,42 @@
+package org.flowengine.wiki.domain.model.wiki.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.dromara.common.mybatis.core.domain.BaseEntity;
+
+import java.time.LocalDateTime;
+
+/**
+ * 词条点赞实体
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class WikiLike extends BaseEntity {
+
+    private static final long serialVersionUID = 1L;
+
+    public WikiLike() {
+    }
+
+    public WikiLike(Long id) {
+        this.setId(id);
+    }
+
+    /** 主键ID */
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    /** 词条ID */
+    private Long articleId;
+
+    /** 用户ID */
+    private Long userId;
+
+    /** 用户名称 */
+    private String userName;
+
+    /** 创建时间 */
+    private LocalDateTime createTime;
+}

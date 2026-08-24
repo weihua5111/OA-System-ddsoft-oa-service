@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareMapper">
+
+    <!-- 20260328-陈伟华-根据分享码查询 -->
+    <select id="selectByShareCode" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO">
+        SELECT * FROM fe_file_manager_share
+        WHERE share_code = #{shareCode} AND del_flag = '0'
+          AND (expire_time IS NULL OR expire_time > CURRENT_TIMESTAMP)
+        LIMIT 1
+    </select>
+
+    <!-- 20260328-陈伟华-查询用户的分享列表 -->
+    <select id="selectMyShareList" resultType="java.util.Map">
+        SELECT
+            s.id,
+            s.share_code,
+            s.share_type,
+            s.share_range,
+            s.password,
+            s.effective_time,
+            s.expire_time,
+            s.btn_down,
+            s.btn_edit,
+            s.btn_saveas,
+            s.view_count,
+            s.create_by,
+            s.create_time,
+            f.file_name AS share_name,
+            f.file_type AS share_type_icon
+        FROM fe_file_manager_share s
+        LEFT JOIN fe_file_manager f ON s.file_id = f.id
+        WHERE s.create_by = #{createBy} AND s.del_flag = '0'
+        ORDER BY s.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260328-陈伟华-查询发给我的分享列表 -->
+    <select id="selectToMeShareList" resultType="java.util.Map">
+        SELECT DISTINCT
+            s.id,
+            s.share_code,
+            s.share_type,
+            s.share_range,
+            s.password,
+            s.effective_time,
+            s.expire_time,
+            s.btn_down,
+            s.btn_edit,
+            s.btn_saveas,
+            s.view_count,
+            s.create_by,
+            s.create_time,
+            fu.user_name AS from_user_name,
+            f.file_name AS share_name,
+            f.file_type AS share_type_icon,
+            r.read_flag
+        FROM fe_file_manager_share s
+        INNER JOIN fe_file_manager_share_user r ON s.id = r.share_id
+        LEFT JOIN fe_file_manager f ON s.file_id = f.id
+        LEFT JOIN sys_user fu ON fu.user_id::VARCHAR = s.create_by
+        WHERE r.user_id = #{userId} AND s.del_flag = '0'
+        ORDER BY s.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260328-陈伟华-查询分享的文件 -->
+    <select id="selectShareFiles" resultType="java.util.Map">
+        SELECT
+            f.id,
+            f.file_name,
+            f.file_size,
+            f.file_type,
+            f.file_suffix,
+            f.file_href,
+            f.file_path,
+            f.file_floor
+        FROM fe_file_manager f
+        WHERE f.del_flag = '0' AND f.recycle_flag = '0'
+          AND (
+              -- 单文件分享
+              f.id = (SELECT file_id FROM fe_file_manager_share WHERE share_code = #{shareCode} AND del_flag = '0' LIMIT 1)
+              OR
+              -- 批量文件分享：file_ids 格式为 "1,2,3"
+              f.id = ANY(
+                  SELECT CAST(unnest(string_to_array(s.file_ids, ',')) AS BIGINT)
+                  FROM fe_file_manager_share s
+                  WHERE s.share_code = #{shareCode} AND s.del_flag = '0' AND s.file_ids IS NOT NULL
+              )
+          )
+    </select>
+
+    <!-- 20260328-陈伟华-更新分享浏览次数 -->
+    <update id="incrementViewCount">
+        UPDATE fe_file_manager_share
+        SET view_count = view_count + 1
+        WHERE share_code = #{shareCode}
+    </update>
+
+    <!-- 20260328-陈伟华-插入分享 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_file_manager_share (
+            share_code, file_id, file_ids, share_type, share_range,
+            password, effective_time, expire_time,
+            btn_down, btn_edit, btn_saveas, view_count,
+            create_by, create_time, del_flag, tenant_code
+        ) VALUES (
+            #{shareCode}, #{fileId}, #{fileIds}, #{shareType}, #{shareRange},
+            #{password}, #{effectiveTime}, #{expireTime},
+            #{btnDown}, #{btnEdit}, #{btnSaveas}, #{viewCount},
+            #{createBy}, #{createTime}, #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260328-陈伟华-更新分享 -->
+    <update id="updateById">
+        UPDATE fe_file_manager_share SET
+            share_type = #{shareType},
+            share_range = #{shareRange},
+            password = #{password},
+            effective_time = #{effectiveTime},
+            expire_time = #{expireTime},
+            btn_down = #{btnDown},
+            btn_edit = #{btnEdit},
+            btn_saveas = #{btnSaveas}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260328-陈伟华-删除分享 -->
+    <update id="deleteByShareCode">
+        UPDATE fe_file_manager_share SET del_flag = '1'
+        WHERE share_code = #{shareCode}
+    </update>
+
+    <!-- 20260328-陈伟华-删除过期分享 -->
+    <update id="deleteExpired">
+        UPDATE fe_file_manager_share SET del_flag = '1'
+        WHERE expire_time IS NOT NULL AND expire_time &lt; CURRENT_TIMESTAMP
+    </update>
+
+    <!-- 20260603-删除文件已删除的分享关联 -->
+    <delete id="deleteByFileNotExists">
+        DELETE FROM fe_file_manager_share
+        WHERE del_flag = '0'
+          AND (
+              -- 单文件分享但文件不存在
+              (file_id IS NOT NULL AND file_id NOT IN (SELECT id FROM fe_file_manager WHERE del_flag = '0'))
+              OR
+              -- 批量文件分享但所有文件都已删除
+              (file_ids IS NOT NULL AND file_ids != ''
+               AND NOT EXISTS (
+                   SELECT 1 FROM fe_file_manager f
+                   WHERE f.id = ANY(string_to_array(fe_file_manager_share.file_ids, ',')::BIGINT[])
+                     AND f.del_flag = '0'
+               ))
+          )
+    </delete>
+
+    <!-- 20260603-统计过期分享数量 -->
+    <select id="countExpired" resultType="int">
+        SELECT COUNT(*) FROM fe_file_manager_share
+        WHERE del_flag = '0'
+          AND expire_time IS NOT NULL
+          AND expire_time &lt; CURRENT_TIMESTAMP
+    </select>
+
+    <!-- 20260603-统计文件已删除的分享数量 -->
+    <select id="countByFileNotExists" resultType="int">
+        SELECT COUNT(*) FROM fe_file_manager_share s
+        WHERE s.del_flag = '0'
+          AND (
+              (s.file_id IS NOT NULL AND s.file_id NOT IN (SELECT id FROM fe_file_manager WHERE del_flag = '0'))
+              OR
+              (s.file_ids IS NOT NULL AND s.file_ids != ''
+               AND NOT EXISTS (
+                   SELECT 1 FROM fe_file_manager f
+                   WHERE f.id = ANY(string_to_array(s.file_ids, ',')::BIGINT[])
+                     AND f.del_flag = '0'
+               ))
+          )
+    </select>
+
+</mapper>

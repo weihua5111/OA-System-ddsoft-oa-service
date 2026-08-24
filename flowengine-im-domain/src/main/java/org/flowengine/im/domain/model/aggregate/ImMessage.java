@@ -1,0 +1,154 @@
+package org.flowengine.im.domain.model.aggregate;
+
+import org.flowengine.im.domain.model.value.ChatType;
+import org.flowengine.im.domain.model.value.MessageContentType;
+import org.flowengine.im.domain.model.value.MsgSourceType;
+import org.flowengine.im.domain.model.value.ReadState;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * IM消息聚合根
+ *
+ * @author 陈伟华
+ */
+public class ImMessage implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private String id;
+    private String sessionId;
+    private String fromUserId;
+    private String fromUsername;
+    private String fromUserAvatar;
+    private String toUserId;
+    private String toUsername;
+    private String toGroupId;
+    private Integer chatType;
+    private String content;
+    private Integer contentType;
+    private String msgType;
+    private String quoteId;
+    private String quoteContent;
+    private String extendData;
+    private String fileUrl;
+    private String fileName;
+    private Long fileSize;
+    private String thumbnailUrl;
+    private String locationName;
+    private String locationX;
+    private String locationY;
+    private Integer status;
+    /** 撤回时限（秒），默认3天 */
+    private Integer recallDays;
+    private LocalDateTime createTime;
+    private String createBy;
+    private LocalDateTime updateTime;
+    private String updateBy;
+
+    public ImMessage() {}
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
+    public String getFromUserId() { return fromUserId; }
+    public void setFromUserId(String fromUserId) { this.fromUserId = fromUserId; }
+    public String getFromUsername() { return fromUsername; }
+    public void setFromUsername(String fromUsername) { this.fromUsername = fromUsername; }
+    public String getFromUserAvatar() { return fromUserAvatar; }
+    public void setFromUserAvatar(String fromUserAvatar) { this.fromUserAvatar = fromUserAvatar; }
+    public String getToUserId() { return toUserId; }
+    public void setToUserId(String toUserId) { this.toUserId = toUserId; }
+    public String getToUsername() { return toUsername; }
+    public void setToUsername(String toUsername) { this.toUsername = toUsername; }
+    public String getToGroupId() { return toGroupId; }
+    public void setToGroupId(String toGroupId) { this.toGroupId = toGroupId; }
+    public Integer getChatType() { return chatType; }
+    public void setChatType(Integer chatType) { this.chatType = chatType; }
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
+    public Integer getContentType() { return contentType; }
+    public void setContentType(Integer contentType) { this.contentType = contentType; }
+    public String getMsgType() { return msgType; }
+    public void setMsgType(String msgType) { this.msgType = msgType; }
+    public String getQuoteId() { return quoteId; }
+    public void setQuoteId(String quoteId) { this.quoteId = quoteId; }
+    public String getQuoteContent() { return quoteContent; }
+    public void setQuoteContent(String quoteContent) { this.quoteContent = quoteContent; }
+    public String getExtendData() { return extendData; }
+    public void setExtendData(String extendData) { this.extendData = extendData; }
+    public String getFileUrl() { return fileUrl; }
+    public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
+    public String getFileName() { return fileName; }
+    public void setFileName(String fileName) { this.fileName = fileName; }
+    public Long getFileSize() { return fileSize; }
+    public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
+    public String getThumbnailUrl() { return thumbnailUrl; }
+    public void setThumbnailUrl(String thumbnailUrl) { this.thumbnailUrl = thumbnailUrl; }
+    public String getLocationName() { return locationName; }
+    public void setLocationName(String locationName) { this.locationName = locationName; }
+    public String getLocationX() { return locationX; }
+    public void setLocationX(String locationX) { this.locationX = locationX; }
+    public String getLocationY() { return locationY; }
+    public void setLocationY(String locationY) { this.locationY = locationY; }
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+    public Integer getRecallDays() { return recallDays != null ? recallDays : 259200; }
+    public void setRecallDays(Integer recallDays) { this.recallDays = recallDays; }
+    public LocalDateTime getCreateTime() { return createTime; }
+    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
+    public String getCreateBy() { return createBy; }
+    public void setCreateBy(String createBy) { this.createBy = createBy; }
+    public LocalDateTime getUpdateTime() { return updateTime; }
+    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
+    public String getUpdateBy() { return updateBy; }
+    public void setUpdateBy(String updateBy) { this.updateBy = updateBy; }
+
+    public String getMsgId() { return id; }
+    public void setMsgId(String msgId) { this.id = msgId; }
+    public String getMsgSourceId() { return sessionId; }
+    public String getFromId() { return fromUserId; }
+    public String getType() {
+        return chatType != null && chatType == 1 ? "group" : "friend";
+    }
+    public void setType(String type) {
+        this.chatType = "group".equals(type) ? 1 : 0;
+    }
+    public String getMsgReceiveType() { return null; }
+    public Integer getMsgSourceType() { return null; }
+    public boolean isWithdrawn() { return status != null && status == 1; }
+    public Long getTimestamp() { return createTime != null ? createTime.toEpochSecond(java.time.ZoneOffset.ofHours(8)) * 1000 : null; }
+    public void setTimestamp(Long timestamp) {
+        if (timestamp != null) {
+            this.createTime = java.time.LocalDateTime.ofEpochSecond(timestamp / 1000, 0, java.time.ZoneOffset.ofHours(8));
+        }
+    }
+    public Integer getReadState() { return null; }
+    public boolean isMine(String userId) {
+        return fromUserId != null && fromUserId.equals(userId);
+    }
+    public void markAsRead() {}
+    public void withdraw() { this.status = 1; }
+    public void delete() { this.status = 1; }
+
+    /**
+     * 判断消息是否在撤回时限内
+     * @param userId 当前用户ID（用于检查是否是发送者）
+     * @return true=可撤回，false=已超过时限或无权限
+     */
+    public boolean canRecall(String userId) {
+        if (fromUserId == null || !fromUserId.equals(userId)) {
+            return false;
+        }
+        if (status != null && status == 1) {
+            return false;
+        }
+        if (createTime == null) {
+            return false;
+        }
+        long elapsedSeconds = java.time.Duration.between(createTime, java.time.LocalDateTime.now()).getSeconds();
+        return elapsedSeconds <= getRecallDays();
+    }
+}

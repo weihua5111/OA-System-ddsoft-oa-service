@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeDataSelectorUserMapper">
+
+    <!-- 20260603-根据ID查询 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorUserPO">
+        SELECT * FROM fe_data_selector_user
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-根据选择器ID查询授权用户列表 -->
+    <select id="selectBySelectorId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorUserPO">
+        SELECT * FROM fe_data_selector_user
+        WHERE selector_id = #{selectorId} AND del_flag = '0'
+        ORDER BY id ASC
+    </select>
+
+    <!-- 20260603-根据选择器ID和用户ID查询 -->
+    <select id="selectBySelectorAndUser" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorUserPO">
+        SELECT * FROM fe_data_selector_user
+        WHERE selector_id = #{selectorId} AND user_id = #{userId} AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <!-- 20260603-查询用户有权限的选择器ID列表 -->
+    <select id="selectSelectorsByUserId" resultType="java.lang.Long">
+        SELECT DISTINCT selector_id FROM fe_data_selector_user
+        WHERE user_id = #{userId} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-插入用户授权 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_data_selector_user (
+            selector_id, user_id, user_name, dept_id, dept_name,
+            auto_assign, remark, create_by, create_time,
+            update_by, update_time, del_flag, tenant_code
+        ) VALUES (
+            #{selectorId}, #{userId}, #{userName}, #{deptId}, #{deptName},
+            #{autoAssign}, #{remark}, #{createBy}, #{createTime},
+            #{updateBy}, #{updateTime}, #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-批量插入用户授权 -->
+    <insert id="batchInsert">
+        INSERT INTO fe_data_selector_user (
+            selector_id, user_id, user_name, dept_id, dept_name,
+            auto_assign, remark, create_by, create_time,
+            update_by, update_time, del_flag, tenant_code
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.selectorId}, #{item.userId}, #{item.userName}, #{item.deptId}, #{item.deptName},
+                #{item.autoAssign}, #{item.remark}, #{item.createBy}, #{item.createTime},
+                #{item.updateBy}, #{item.updateTime}, #{item.delFlag}, #{item.tenantCode}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 20260603-更新用户授权 -->
+    <update id="updateById">
+        UPDATE fe_data_selector_user SET
+            user_name = #{userName},
+            dept_id = #{deptId},
+            dept_name = #{deptName},
+            auto_assign = #{autoAssign},
+            remark = #{remark},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 20260603-删除用户授权 -->
+    <delete id="deleteById">
+        UPDATE fe_data_selector_user SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 20260603-根据选择器ID删除所有用户授权 -->
+    <delete id="deleteBySelectorId">
+        UPDATE fe_data_selector_user SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE selector_id = #{selectorId}
+    </delete>
+
+    <!-- 20260603-根据选择器ID和用户ID删除 -->
+    <delete id="deleteBySelectorAndUser">
+        UPDATE fe_data_selector_user SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE selector_id = #{selectorId} AND user_id = #{userId}
+    </delete>
+
+</mapper>

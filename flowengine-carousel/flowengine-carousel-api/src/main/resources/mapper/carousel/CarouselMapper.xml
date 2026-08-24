@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.carousel.mapper.CarouselMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.domain.model.carousel.entity.Carousel">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="style_id" property="styleId"/>
+        <result column="grid_columns" property="gridColumns"/>
+        <result column="auto_play" property="autoPlay"/>
+        <result column="display_time" property="displayTime"/>
+        <result column="transition_speed" property="transitionSpeed"/>
+        <result column="status" property="status"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="image_count" property="imageCount"/>
+        <result column="remark" property="remark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <select id="findListWithImageCount" resultMap="BaseResultMap">
+        SELECT c.*,
+               (SELECT COUNT(*) FROM sys_carousel_image ci WHERE ci.carousel_id = c.id AND ci.del_flag = '0') AS image_count
+        FROM sys_carousel c
+        WHERE c.del_flag = '0'
+        <if test="carousel.name != null and carousel.name != ''">
+            AND c.name LIKE CONCAT('%', #{carousel.name}, '%')
+        </if>
+        <if test="carousel.status != null">
+            AND c.status = #{carousel.status}
+        </if>
+        ORDER BY c.sort_order ASC, c.create_time DESC
+    </select>
+
+</mapper>

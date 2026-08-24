@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.SysNoticeMapper">
+
+    <!--
+        通知公告表 sys_notice
+        通用 CRUD 由 com.baomidou.mybatisplus.core.mapper.BaseMapper 提供，
+        这里只放自定义 SQL（按租户过滤、关联查询等扩展位）。
+    -->
+
+    <resultMap id="sysNoticeResult" type="org.dromara.system.domain.SysNotice">
+        <id     property="noticeId"      column="notice_id"/>
+        <result property="noticeTitle"   column="notice_title"/>
+        <result property="noticeType"    column="notice_type"/>
+        <result property="noticeContent" column="notice_content"/>
+        <result property="status"        column="status"/>
+        <result property="remark"        column="remark"/>
+        <result property="createDept"    column="create_dept"/>
+        <result property="createBy"      column="create_by"/>
+        <result property="createTime"    column="create_time"/>
+        <result property="updateBy"      column="update_by"/>
+        <result property="updateTime"    column="update_time"/>
+        <result property="tenantId"      column="tenant_id"/>
+    </resultMap>
+
+    <resultMap id="sysNoticeVoResult" type="org.dromara.system.domain.vo.SysNoticeVo" extends="sysNoticeResult">
+        <result property="createByName" column="create_by_name"/>
+    </resultMap>
+
+    <!--
+        关联 sys_user，按公告标题/类型/创建人名称过滤的分页查询。
+        若启用租户插件，tenant_id 会被自动追加，无须在此处手写。
+    -->
+    <select id="selectVoPageJoin" resultMap="sysNoticeVoResult">
+        SELECT n.notice_id,
+               n.notice_title,
+               n.notice_type,
+               n.notice_content,
+               n.status,
+               n.remark,
+               n.create_dept,
+               n.create_by,
+               n.create_time,
+               n.update_by,
+               n.update_time,
+               n.tenant_id,
+               u.user_name AS create_by_name
+        FROM sys_notice n
+        LEFT JOIN sys_user u ON u.user_id = n.create_by AND u.del_flag = '0'
+        <where>
+            <if test="bo.noticeTitle != null and bo.noticeTitle != ''">
+                AND n.notice_title LIKE CONCAT('%', #{bo.noticeTitle}, '%')
+            </if>
+            <if test="bo.noticeType != null and bo.noticeType != ''">
+                AND n.notice_type = #{bo.noticeType}
+            </if>
+            <if test="bo.createByName != null and bo.createByName != ''">
+                AND u.user_name = #{bo.createByName}
+            </if>
+            <if test="bo.status != null and bo.status != ''">
+                AND n.status = #{bo.status}
+            </if>
+        </where>
+        ORDER BY n.notice_id ASC
+    </select>
+
+</mapper>

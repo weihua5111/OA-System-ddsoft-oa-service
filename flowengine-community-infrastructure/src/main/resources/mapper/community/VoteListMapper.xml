@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.VoteListMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.VoteListPO">
+        <id column="id" property="id"/>
+        <result column="vote_id" property="voteId"/>
+        <result column="item_name" property="itemName"/>
+        <result column="item_content" property="itemContent"/>
+        <result column="vote_count" property="voteCount"/>
+        <result column="sort" property="sort"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, vote_id, item_name, item_content, vote_count, sort,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- 通过投票ID查询投票选项列表 -->
+    <select id="selectByVoteId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM vote_list
+        WHERE vote_id = #{voteId}
+          AND del_flag = '0'
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 通过投票ID删除投票选项 -->
+    <delete id="deleteByVoteId">
+        UPDATE vote_list
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE vote_id = #{voteId}
+    </delete>
+
+</mapper>

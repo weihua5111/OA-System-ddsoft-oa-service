@@ -1,0 +1,54 @@
+package org.flowengine.app.web.domain.bo;
+
+import lombok.Data;
+
+/**
+ * 基础配置BO
+ */
+@Data
+public class SystemBasicConfigBo {
+    private Long id;
+    private String name;
+    private String configKey;
+    private String effectiveUser;
+    private String effectiveDepartment;
+    private String effectiveRole;
+    private Integer enabled;
+    private Integer isDefault;
+    private Integer pageNum;
+    private Integer pageSize;
+
+    // ========== 数据字段 ==========
+    private Integer showAddressBar;
+    private Integer addressBarEditable;
+    private String urlOpenMethod;
+    private String tabPosition;
+    private Integer showTitleBar;
+    private Integer showTabBar;
+    private Integer mergeTitleBarTabBar;
+    private String mergeBarOrder;
+    private Integer verticalTabMenu;
+    private String newTabDefaultName;
+    private Integer titleBarHeight;
+    private Integer tabBarHeight;
+    private Integer buttonHeight;
+    private Integer userAvatarHeight;
+    private Integer tabTabHeight;
+    private Integer windowControlButtonSize;
+    private Integer windowControlIconSize;
+    private String titleBarBgColor;
+    private String tabBarBgColor;
+    private String tabDefaultBg;
+    private String tabDefaultTextColor;
+    private Integer tabDefaultFontSize;
+    private String tabActiveBg;
+    private String tabActiveTextColor;
+    private Integer tabActiveFontSize;
+    private String tabActiveBorderColor;
+    private String tabDefaultCloseColor;
+    private String tabActiveCloseColor;
+    private String tabBorderRadius;
+    private Integer showBookmarks;
+    private String lockScreenBackground;
+    private String selectedTabStyle;
+}

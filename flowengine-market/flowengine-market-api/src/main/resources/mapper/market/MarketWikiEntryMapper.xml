@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.market.infrastructure.mapper.MarketWikiEntryMapper">
+
+    <select id="selectWikiEntryPage" resultType="org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO">
+        SELECT w.* FROM market_wiki_entry w
+        WHERE w.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (w.entry_title LIKE CONCAT('%', #{keyword}, '%') OR w.entry_content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND w.category_id = #{categoryId}
+        </if>
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        ORDER BY w.read_count DESC, w.create_time DESC
+    </select>
+
+    <select id="selectWikiEntryDetailById" resultType="org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO">
+        SELECT w.* FROM market_wiki_entry w
+        WHERE w.id = #{id} AND w.del_flag = 0
+    </select>
+
+    <select id="selectWikiEntryByCategoryId" resultType="org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO">
+        SELECT w.* FROM market_wiki_entry w
+        WHERE w.category_id = #{categoryId} AND w.del_flag = 0 AND w.status = '1'
+        ORDER BY w.read_count DESC
+    </select>
+
+    <select id="selectWikiEntryByUserId" resultType="org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO">
+        SELECT w.* FROM market_wiki_entry w
+        WHERE w.user_id = #{userId} AND w.del_flag = 0
+        ORDER BY w.create_time DESC
+    </select>
+
+    <select id="selectTopWikiEntries" resultType="org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO">
+        SELECT w.* FROM market_wiki_entry w
+        WHERE w.del_flag = 0 AND w.status = '1'
+        ORDER BY w.read_count DESC, w.like_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="updateWikiEntryStatus">
+        UPDATE market_wiki_entry
+        SET status = #{status}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

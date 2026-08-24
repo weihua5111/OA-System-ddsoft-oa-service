@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImMessageSearchHistoryMapper">
+
+    <!-- 获取用户搜索历史 -->
+    <select id="selectUserSearchHistory" resultType="org.flowengine.infrastructure.im.po.ImMessageSearchHistoryPO">
+        SELECT search_id, user_id, search_keyword, search_type, session_id, session_type,
+               result_count, search_duration, create_time, del_flag
+        FROM im_message_search_history
+        WHERE user_id = #{userId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取热门搜索关键词 -->
+    <select id="selectHotSearchKeywords" resultType="java.lang.String">
+        SELECT search_keyword
+        FROM im_message_search_history
+        WHERE del_flag = 0
+          AND create_time > CURRENT_TIMESTAMP - INTERVAL '7' days
+        GROUP BY search_keyword
+        ORDER BY COUNT(*) DESC, MAX(create_time) DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取会话内搜索历史 -->
+    <select id="selectSessionSearchHistory" resultType="org.flowengine.infrastructure.im.po.ImMessageSearchHistoryPO">
+        SELECT search_id, user_id, search_keyword, search_type, session_id, session_type,
+               result_count, search_duration, create_time, del_flag
+        FROM im_message_search_history
+        WHERE user_id = #{userId}
+          AND session_id = #{sessionId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImSysMsgContentMapper">
+
+    <select id="selectByToUserId" resultType="org.flowengine.infrastructure.im.po.ImSysMsgContentPO">
+        SELECT msg_id,
+               user_id,
+               to_user_id,
+               title_id,
+               title,
+               content,
+               content_url,
+               content_type,
+               timestamp,
+               read_state,
+               msg_receive_type,
+               log_id
+        FROM im_sys_msg_content
+        WHERE to_user_id = #{toUserId}
+        ORDER BY timestamp DESC
+    </select>
+
+    <select id="countUnreadByToUserId" resultType="long">
+        SELECT COUNT(1)
+        FROM im_sys_msg_content
+        WHERE to_user_id = #{toUserId}
+          AND (read_state IS NULL OR read_state = 0)
+    </select>
+
+    <update id="markAsRead">
+        UPDATE im_sys_msg_content
+        SET read_state = 1
+        WHERE msg_id = #{msgId}
+    </update>
+
+    <update id="markAllAsRead">
+        UPDATE im_sys_msg_content
+        SET read_state = 1
+        WHERE to_user_id = #{toUserId}
+          AND (read_state IS NULL OR read_state = 0)
+    </update>
+</mapper>

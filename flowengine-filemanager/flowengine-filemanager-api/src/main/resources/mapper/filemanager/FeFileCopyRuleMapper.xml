@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileCopyRuleMapper">
+
+    <!-- 20260603-分页查询规则列表 -->
+    <select id="selectRuleList" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO">
+        SELECT
+            id, rule_name AS ruleName, rule_type AS ruleType, copy_mode AS copyMode,
+            target_library_id AS targetLibraryId, target_folder_id AS targetFolderId,
+            retain_days AS retainDays, auto_delete_old_version AS autoDeleteOldVersion,
+            status, priority, description,
+            create_by AS createBy, create_time AS createTime,
+            update_by AS updateBy, update_time AS updateTime,
+            del_flag AS delFlag, tenant_code AS tenantCode
+        FROM fe_file_copy_rule
+        WHERE del_flag = '0'
+        ORDER BY priority DESC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-查询规则列表总数 -->
+    <select id="selectRuleListCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_copy_rule
+        WHERE del_flag = '0'
+    </select>
+
+    <!-- 20260603-根据ID查询规则 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO">
+        SELECT
+            id, rule_name AS ruleName, rule_type AS ruleType, copy_mode AS copyMode,
+            target_library_id AS targetLibraryId, target_folder_id AS targetFolderId,
+            retain_days AS retainDays, auto_delete_old_version AS autoDeleteOldVersion,
+            status, priority, description,
+            create_by AS createBy, create_time AS createTime,
+            update_by AS updateBy, update_time AS updateTime,
+            del_flag AS delFlag, tenant_code AS tenantCode
+        FROM fe_file_copy_rule
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询所有启用的规则（按优先级排序） -->
+    <select id="selectActiveRules" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO">
+        SELECT
+            id, rule_name AS ruleName, rule_type AS ruleType, copy_mode AS copyMode,
+            target_library_id AS targetLibraryId, target_folder_id AS targetFolderId,
+            retain_days AS retainDays, auto_delete_old_version AS autoDeleteOldVersion,
+            status, priority, description,
+            create_by AS createBy, create_time AS createTime,
+            update_by AS updateBy, update_time AS updateTime,
+            del_flag AS delFlag, tenant_code AS tenantCode
+        FROM fe_file_copy_rule
+        WHERE del_flag = '0' AND status = '1'
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+    <!-- 20260603-查询当前生效的规则（优先级最高的启用规则） -->
+    <select id="selectEffectiveRule" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO">
+        SELECT
+            id, rule_name AS ruleName, rule_type AS ruleType, copy_mode AS copyMode,
+            target_library_id AS targetLibraryId, target_folder_id AS targetFolderId,
+            retain_days AS retainDays, auto_delete_old_version AS autoDeleteOldVersion,
+            status, priority, description,
+            create_by AS createBy, create_time AS createTime,
+            update_by AS updateBy, update_time AS updateTime,
+            del_flag AS delFlag, tenant_code AS tenantCode
+        FROM fe_file_copy_rule
+        WHERE del_flag = '0' AND status = '1'
+        ORDER BY priority DESC
+        LIMIT 1
+    </select>
+
+    <!-- 20260603-插入规则 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_file_copy_rule (
+            rule_name, rule_type, copy_mode, target_library_id, target_folder_id,
+            retain_days, auto_delete_old_version, status, priority, description,
+            create_by, create_time, update_by, update_time, del_flag, tenant_code
+        ) VALUES (
+            #{ruleName}, #{ruleType}, #{copyMode}, #{targetLibraryId}, #{targetFolderId},
+            #{retainDays}, #{autoDeleteOldVersion}, #{status}, #{priority}, #{description},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-更新规则 -->
+    <update id="updateById">
+        UPDATE fe_file_copy_rule SET
+            rule_name = #{ruleName},
+            rule_type = #{ruleType},
+            copy_mode = #{copyMode},
+            target_library_id = #{targetLibraryId},
+            target_folder_id = #{targetFolderId},
+            retain_days = #{retainDays},
+            auto_delete_old_version = #{autoDeleteOldVersion},
+            status = #{status},
+            priority = #{priority},
+            description = #{description},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260603-删除规则（逻辑删除） -->
+    <update id="deleteById">
+        UPDATE fe_file_copy_rule
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260603-根据规则类型查询规则列表 -->
+    <select id="selectByRuleType" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO">
+        SELECT
+            id, rule_name AS ruleName, rule_type AS ruleType, copy_mode AS copyMode,
+            target_library_id AS targetLibraryId, target_folder_id AS targetFolderId,
+            retain_days AS retainDays, auto_delete_old_version AS autoDeleteOldVersion,
+            status, priority, description,
+            create_by AS createBy, create_time AS createTime,
+            update_by AS updateBy, update_time AS updateTime,
+            del_flag AS delFlag, tenant_code AS tenantCode
+        FROM fe_file_copy_rule
+        WHERE del_flag = '0' AND rule_type = #{ruleType}
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+    <!-- 20260603-更新规则状态 -->
+    <update id="updateStatus">
+        UPDATE fe_file_copy_rule
+        SET status = #{status}, update_by = #{updateBy}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

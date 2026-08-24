@@ -1,0 +1,86 @@
+package org.flowengine.portal.web.portal;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.portal.application.portal.service.PortalSystemConfigApplicationService;
+import org.flowengine.portal.domain.model.entity.PortalSystemConfig;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/portal/systemConfig")
+public class PortalSystemConfigController {
+
+    private final PortalSystemConfigApplicationService configService;
+
+    @GetMapping("/list")
+    public R<List<PortalSystemConfig>> list() {
+        try {
+            return R.ok(configService.list());
+        } catch (Exception e) {
+            log.error("Query system config list failed", e);
+            return R.fail("Query failed: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/detail/{id}")
+    public R<PortalSystemConfig> detail(@PathVariable String id) {
+        try {
+            PortalSystemConfig config = configService.getById(id);
+            if (config == null) {
+                return R.fail("Record not found");
+            }
+            return R.ok(config);
+        } catch (Exception e) {
+            log.error("Query system config detail failed", e);
+            return R.fail("Query failed: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/byType/{configType}")
+    public R<List<PortalSystemConfig>> byType(@PathVariable String configType) {
+        try {
+            return R.ok(configService.findByType(configType));
+        } catch (Exception e) {
+            log.error("Query system config by type failed", e);
+            return R.fail("Query failed: " + e.getMessage());
+        }
+    }
+
+    @PostMapping
+    public R<Void> save(@RequestBody PortalSystemConfig config) {
+        try {
+            configService.save(config);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("Save system config failed", e);
+            return R.fail("Save failed: " + e.getMessage());
+        }
+    }
+
+    @PutMapping
+    public R<Void> update(@RequestBody PortalSystemConfig config) {
+        try {
+            configService.update(config);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("Update system config failed", e);
+            return R.fail("Update failed: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public R<Void> delete(@PathVariable String id) {
+        try {
+            configService.delete(id);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("Delete system config failed", e);
+            return R.fail("Delete failed: " + e.getMessage());
+        }
+    }
+}

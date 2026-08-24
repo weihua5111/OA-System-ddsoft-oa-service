@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+    </parent>
+    <artifactId>flowengine-panel</artifactId>
+    <packaging>jar</packaging>
+    <description></description>
+<dependencies>
+        <!-- 修复 20260411：flowengine-common 是聚合 pom 不产出 jar，直接依赖具体子模块 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+        <!-- MyBatis 桥接（含 mybatis-plus 注解、BaseMapperPlus） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
+        <!-- 日志桥接（含 @Log、BusinessType） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-log</artifactId>
+        </dependency>
+        <!-- 安全桥接（含 LoginHelper） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-security</artifactId>
+        </dependency>
+        <!-- Redis 缓存 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

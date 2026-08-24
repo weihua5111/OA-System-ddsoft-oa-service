@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImUserPublicKeyMapper">
+
+    <select id="selectActiveByUserId" resultType="org.flowengine.infrastructure.im.po.ImUserPublicKeyPO">
+        SELECT id, user_id, public_key, key_type, status, is_active, create_time, update_time
+        FROM fe_im_user_public_key
+        WHERE user_id = #{userId} AND is_active = TRUE AND status = 1
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <update id="deactivateOldKeys">
+        UPDATE fe_im_user_public_key
+        SET is_active = FALSE, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.OrderSettingMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.OrderSettingEntity">
+        <id column="id" property="id"/>
+        <result column="carousel_upper" property="carouselUpper"/>
+        <result column="carousel_below" property="carouselBelow"/>
+        <result column="application_list" property="applicationList"/>
+        <result column="application_name" property="applicationName"/>
+        <result column="dynamic_data" property="dynamicData"/>
+        <result column="order_tips" property="orderTips"/>
+        <result column="service_phone" property="servicePhone"/>
+        <result column="show_service" property="showService"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+</mapper>

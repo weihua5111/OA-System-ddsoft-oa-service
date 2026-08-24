@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.FormFieldVersionMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.FormFieldVersionPO">
+        <id column="id" property="id"/>
+        <result column="form_id" property="formId"/>
+        <result column="field_prop" property="fieldProp"/>
+        <result column="version_no" property="versionNo"/>
+        <result column="version_name" property="versionName"/>
+        <result column="version_desc" property="versionDesc"/>
+        <result column="field_content" property="fieldContent"/>
+        <result column="content_length" property="contentLength"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_by_name" property="createByName"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, form_id, field_prop, version_no, version_name, version_desc, field_content,
+        content_length, create_by, create_by_name, create_time, update_by, update_time,
+        del_flag, remark
+    </sql>
+
+    <!-- 20260328-陈伟华-根据表单ID查询字段版本列表 -->
+    <select id="selectByFormId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_field_version
+        WHERE form_id = #{formId} AND del_flag = 0
+        ORDER BY version_no DESC
+    </select>
+
+    <!-- 20260328-陈伟华-根据表单ID和版本号查询 -->
+    <select id="selectByFormIdAndVersionNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_field_version
+        WHERE form_id = #{formId} AND version_no = #{versionNo} AND del_flag = 0
+        LIMIT 1
+    </select>
+
+</mapper>

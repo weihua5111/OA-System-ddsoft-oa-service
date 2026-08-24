@@ -1,0 +1,156 @@
+package org.flowengine.workflow.infrastructure.workflow.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.*;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import java.util.List;
+
+/**
+ * 流程实例步骤Mapper - 对应 oa_inststep 表
+ */
+@Mapper
+public interface InstStepMapper extends BaseMapper<InstStepPO> {
+
+    /**
+     * 根据流程实例ID查询所有步骤
+     */
+    @Select("SELECT id, step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
+            "receive_time, deal_time, deal_user, del_flag " +
+            "FROM fe_wf_inst_step WHERE inst_id = #{instId} ORDER BY sort_no ASC")
+    List<InstStepPO> selectByInstId(@Param("instId") String instId);
+
+    /**
+     * 根据步骤ID查询
+     */
+    @Select("SELECT id, step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
+            "receive_time, deal_time, deal_user, del_flag " +
+            "FROM fe_wf_inst_step WHERE step_id = #{stepId} ORDER BY sort_no ASC")
+    List<InstStepPO> selectByStepId(@Param("stepId") String stepId);
+
+    /**
+     * 查询用户待办步骤
+     */
+    @Select("SELECT id, step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
+            "receive_time, deal_time, deal_user, del_flag " +
+            "FROM fe_wf_inst_step WHERE deal_user = #{userId} AND del_flag = 0 ORDER BY receive_time DESC")
+    List<InstStepPO> selectTodoByUserId(@Param("userId") String userId);
+
+    /**
+     * 查询用户已办步骤
+     */
+    @Select("SELECT id, step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
+            "receive_time, deal_time, deal_user, del_flag " +
+            "FROM fe_wf_inst_step WHERE deal_user = #{userId} AND del_flag = 0 ORDER BY deal_time DESC")
+    List<InstStepPO> selectDoneByUserId(@Param("userId") String userId);
+
+    /**
+     * 根据实例ID和步骤ID查询步骤
+     * 用于 FormDataApplicationService
+     */
+    @Select("SELECT id, step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
+            "form_data, receive_time, deal_time, deal_user, del_flag " +
+            "FROM fe_wf_inst_step WHERE inst_id = #{instId} AND step_id = #{stepId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY sort_no ASC")
+    InstStepPO selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
+
+    /**
+     * 按状态统计步骤数量
+     *
+     * @param status 状态 (0-待处理, 1-已处理)
+     * @return 统计数量
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_step WHERE del_flag = 0 AND " +
+            "(CASE WHEN deal_time IS NULL THEN 0 ELSE 1 END) = #{status}")
+    long countByStatus(@Param("status") Integer status);
+
+    /**
+     * 按办理人统计步骤数量
+     *
+     * @param dealUser 办理人ID
+     * @return 统计数量
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_step WHERE del_flag = 0 AND deal_user = #{dealUser}")
+    long countByDealUser(@Param("dealUser") String dealUser);
+
+    /**
+     * 根据流程ID和时间范围统计步骤数量
+     *
+     * @param procId 流程定义ID
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return 统计数量
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_step WHERE del_flag = 0 AND proc_id = #{procId} " +
+            "AND receive_time >= #{startTime} AND receive_time <= #{endTime}")
+    long countByProcIdAndDateRange(@Param("procId") String procId,
+                                    @Param("startTime") java.time.LocalDateTime startTime,
+                                    @Param("endTime") java.time.LocalDateTime endTime);
+
+    /**
+     * 统计用户的待处理步骤数量
+     *
+     * @param dealUser 办理人ID
+     * @return 待处理数量
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_step WHERE del_flag = 0 AND deal_user = #{dealUser} AND deal_time IS NULL")
+    long countTodoByDealUser(@Param("dealUser") String dealUser);
+
+    /**
+     * 统计用户的已处理步骤数量
+     *
+     * @param dealUser 办理人ID
+     * @return 已处理数量
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_step WHERE del_flag = 0 AND deal_user = #{dealUser} AND deal_time IS NOT NULL")
+    long countDoneByDealUser(@Param("dealUser") String dealUser);
+
+    /**
+     * 20260522-对齐jiusys：批量查询当前步骤的办理人
+     * jiusysSQL：SELECT inst_id, curhandler FROM oa_inst_step WHERE inst_id IN (...) AND is_current=1
+     * 
+     * 对齐说明：
+     * 1. 查询条件：inst_id IN (instIds列表) AND is_current=1（当前步骤标识）
+     * 2. 返回字段：inst_id（流程实例ID）、curhandler（当前办理人，多人用逗号分隔）
+     * 3. curhandler口径：从步骤表的curhandler字段直接获取，对齐jiusysoa_inst_step.curhandler
+     * 4. 性能优化：使用IN查询批量获取，避免N+1查询问题
+     * 
+     * @param instIds 流程实例ID列表
+     * @return 当前步骤列表（包含inst_id和curhandler字段）
+     */
+    List<InstStepPO> selectCurrentStepsByInstIds(@Param("instIds") List<String> instIds);
+
+    @Update("UPDATE fe_wf_inst_step SET deal_time = CURRENT_TIMESTAMP, deal_user = #{dealUser} " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND deal_time IS NULL")
+    int updateDealTime(@Param("instId") String instId,
+                       @Param("stepId") String stepId,
+                       @Param("dealUser") String dealUser);
+
+    /**
+     * 20260731-新增：批量同步 Flowable 历史任务到 inst_step（按实例）
+     * 用于 detail 加载时回填"走过哪些步骤"——fe_wf_inst_step 表历史可能漏写。
+     */
+    @Select("SELECT step_instance_id, step_id, step_name, sort_no, receive_time, deal_time, deal_user " +
+            "FROM fe_wf_inst_step WHERE inst_id = #{instId} AND del_flag = 0 ORDER BY sort_no ASC")
+    List<InstStepPO> selectByInstIdActive(@Param("instId") String instId);
+
+    /**
+     * 20260731-新增：插入步骤流转记录（如 initNextStepSignUser 内部已用，不重复）
+     */
+    @Insert("INSERT INTO fe_wf_inst_step(step_instance_id, inst_id, proc_id, step_id, step_name, sort_no, " +
+            "receive_time, deal_time, deal_user, del_flag) VALUES(#{stepInstanceId}, #{instId}, #{procId}, " +
+            "#{stepId}, #{stepName}, #{sortNo}, #{receiveTime}, #{dealTime}, #{dealUser}, 0) " +
+            "ON CONFLICT (step_instance_id) DO NOTHING")
+    int insertIfAbsent(InstStepPO po);
+
+    /**
+     * 物理删除：根据 instId 删除该实例所有步骤记录（用于彻底删除级联清理）
+     */
+    @Delete("DELETE FROM fe_wf_inst_step WHERE inst_id = #{instId}")
+    int deleteByInstId(@Param("instId") String instId);
+
+    /**
+     * 物理删除：根据 proc_key 删除该流程所有步骤记录（用于彻底删除级联清理）
+     */
+    @Delete("DELETE FROM fe_wf_inst_step WHERE inst_id IN (SELECT inst_id FROM fe_wf_inst_info WHERE proc_key = #{procKey})")
+    int deleteByProcKey(@Param("procKey") String procKey);
+}

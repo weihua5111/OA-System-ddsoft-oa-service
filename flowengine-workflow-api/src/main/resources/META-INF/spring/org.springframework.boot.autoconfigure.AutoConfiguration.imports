@@ -1,0 +1,2 @@
+# FlowEngine Workflow API 自动配置
+org.flowengine.workflow.config.WorkflowAutoConfiguration

@@ -1,0 +1,7 @@
+# FlowEngine Common Monitor Auto Configuration
+# Auto-configuration for module health monitoring and observability
+
+org.flowengine.common.monitor.ModuleHealthIndicator
+org.flowengine.common.monitor.ModuleStartupListener
+org.flowengine.common.monitor.endpoint.ModuleHealthEndpoint
+org.flowengine.common.monitor.logging.ObservabilityAutoConfiguration

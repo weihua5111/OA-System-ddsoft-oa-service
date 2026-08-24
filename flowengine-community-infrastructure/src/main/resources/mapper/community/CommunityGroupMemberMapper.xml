@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityGroupMemberMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityGroupMemberPO">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="identity" property="identity"/>
+        <result column="discuss_count" property="discussCount"/>
+        <result column="reply_count" property="replyCount"/>
+        <result column="mute_status" property="muteStatus"/>
+        <result column="mute_end_time" property="muteEndTime"/>
+        <result column="join_type" property="joinType"/>
+        <result column="join_time" property="joinTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, group_id, user_id, user_name, user_avatar, identity,
+        discuss_count, reply_count, mute_status, mute_end_time,
+        join_type, join_time, create_by, create_time, update_by, update_time,
+        del_flag, tenant_code
+    </sql>
+
+    <select id="selectMemberPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_member
+        WHERE del_flag = '0' AND group_id = #{groupId}
+        <if test="identity != null and identity != ''">
+            AND identity = #{identity}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND user_name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY
+        CASE identity
+            WHEN '1' THEN 1
+            WHEN '2' THEN 2
+            ELSE 3
+        END,
+        join_time DESC
+    </select>
+
+    <select id="selectByGroupAndUser" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_member
+        WHERE group_id = #{groupId} AND user_id = #{userId} AND del_flag = '0'
+    </select>
+
+    <select id="selectMemberCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM community_group_member
+        WHERE group_id = #{groupId} AND del_flag = '0'
+    </select>
+
+    <select id="selectAdminCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM community_group_member
+        WHERE group_id = #{groupId} AND del_flag = '0'
+        AND identity IN ('1', '2')
+    </select>
+
+    <select id="selectByUserAndGroups" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_member
+        WHERE user_id = #{userId} AND del_flag = '0'
+        AND group_id IN
+        <foreach collection="groupIds" item="groupId" open="(" separator="," close=")">
+            #{groupId}
+        </foreach>
+    </select>
+
+</mapper>

@@ -1,0 +1,108 @@
+package org.flowengine.notice.domain.repository.sys.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.infrastructure.notice.mapper.FlowEngineSysNoticeMapper;
+import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
+import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 系统通知仓储实现（DDD Infrastructure 层）
+ * <p>
+ * 实现 SysNoticeRepository 接口，委托 FlowEngineSysNoticeMapper 操作数据库。
+ *
+ * @author 陈伟华
+ * @date 2026-04-13
+ */
+@Repository
+@RequiredArgsConstructor
+public class SysNoticeRepositoryImpl implements SysNoticeRepository {
+
+    private static final Logger log = LoggerFactory.getLogger(SysNoticeRepositoryImpl.class);
+
+    private final FlowEngineSysNoticeMapper noticeMapper;
+
+    @Override
+    public FlowEngineSysNotice findById(Long id) {
+        return noticeMapper.selectById(id);
+    }
+
+    @Override
+    public int countUnread(String toUserId) {
+        return noticeMapper.countUnread(toUserId);
+    }
+
+    @Override
+    public List<Map<String, Object>> findUnreadCountList(String userId, String optionType) {
+        return noticeMapper.findUnreadCountList(userId, optionType);
+    }
+
+    @Override
+    public List<Map<String, Object>> findSystemNoticeList(String userId, String optionType) {
+        return noticeMapper.findSystemNoticeList(userId, optionType);
+    }
+
+    @Override
+    public List<Map<String, Object>> findNoticeList(String userId, String toUserId,
+            String moduleCode, String functionCode, String readFlag,
+            String content, String optionType) {
+        return noticeMapper.findNoticeList(userId, toUserId, moduleCode, functionCode,
+                readFlag, content, optionType);
+    }
+
+    @Override
+    public List<Map<String, Object>> findTotalNoticeList(String userId, String optionType) {
+        return noticeMapper.findTotalNoticeList(userId, optionType);
+    }
+
+    @Override
+    public List<Map<String, Object>> findPcTotalNoticeList(String userId, String optionType, String readFlag) {
+        return noticeMapper.findPcTotalNoticeList(userId, optionType, readFlag);
+    }
+
+    @Override
+    public List<Map<String, Object>> findNoticeAssemblyList(String userId, String toUserId,
+            String moduleCode, String functionCode, String readFlag, String content) {
+        return noticeMapper.findNoticeAssemblyList(userId, toUserId, moduleCode,
+                functionCode, readFlag, content);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectByInstId(String contentUrl, String userId) {
+        return noticeMapper.selectByInstId(contentUrl, userId);
+    }
+
+    @Override
+    public void markAllAsRead(String userId) {
+        noticeMapper.markAllAsRead(userId);
+        log.debug("用户消息全部标记已读: userId={}", userId);
+    }
+
+    @Override
+    public List<Long> findUnReadIdList(String userId) {
+        return noticeMapper.findUnReadIdList(userId);
+    }
+
+    @Override
+    public void insert(FlowEngineSysNotice notice) {
+        noticeMapper.insert(notice);
+        log.debug("系统通知已保存: id={}", notice.getId());
+    }
+
+    @Override
+    public void updateById(FlowEngineSysNotice notice) {
+        noticeMapper.updateById(notice);
+        log.debug("系统通知已更新: id={}", notice.getId());
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        noticeMapper.deleteById(id);
+        log.debug("系统通知已删除: id={}", id);
+    }
+}

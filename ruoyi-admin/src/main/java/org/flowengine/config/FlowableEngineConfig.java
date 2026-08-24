@@ -1,0 +1,237 @@
+package org.flowengine.config;
+
+import org.flowable.common.engine.api.delegate.event.FlowableEventListener;
+import org.flowable.dmn.engine.DmnEngine;
+import org.flowable.engine.ProcessEngine;
+import org.flowable.engine.ProcessEngineConfiguration;
+import org.flowable.engine.RepositoryService;
+import org.flowable.engine.RuntimeService;
+import org.flowable.engine.TaskService;
+import org.flowable.engine.HistoryService;
+import org.flowable.engine.ManagementService;
+import org.flowable.engine.DynamicBpmnService;
+import org.flowable.engine.IdentityService;
+import org.flowengine.workflow.application.workflow.config.ChineseFontRegistrar;
+import org.flowengine.workflow.infrastructure.workflow.listener.FlowableTaskEventListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Flowable ProcessEngine 手动配置类。
+ *
+ * <p>由于 flowable-spring-boot-starter-engine 在阿里云仓库不可用，
+ * 使用原生 API 手动构建 ProcessEngine 及其核心服务。
+ *
+ * <p>配置开关：flowengine.flowable.config.enabled（默认true）
+ *
+ * @author 陈伟华
+ */
+@Configuration
+public class FlowableEngineConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(FlowableEngineConfig.class);
+
+    /**
+     * 创建 Flowable ProcessEngine。
+     *
+     * <p>使用 ProcessEngineConfiguration.createStandaloneProcessEngineConfiguration() 创建配置，
+     * 然后使用 setDataSource() 方法注入 Spring 的 DataSource。
+     *
+     * @param dataSource Spring 数据源
+     * @param flowableTaskEventListener Flowable任务事件监听器
+     * @return ProcessEngine 实例
+     */
+    @Bean
+    public ProcessEngine processEngine(DataSource dataSource, FlowableTaskEventListener flowableTaskEventListener) {
+        ProcessEngineConfiguration configuration = ProcessEngineConfiguration
+                .createStandaloneProcessEngineConfiguration();
+
+        configuration.setDataSource(dataSource);
+        // 20260730-FIX：再次升级失败，问题不在 schemaCheckVersion 而是：
+        //   现象：act_ru_task 等表里 SCOPE_ID_ 等列已存在（你之前的 sql 一次性建好），
+        //         Flowable 8.0 自带 upgrade 不带 IF NOT EXISTS，跑 ALTER TABLE ADD COLUMN 就 abort。
+        //   而且 stack trace 显示走的是 schemaUpdate 路径，说明可能是子引擎(cmmn/dmn/form/content/app)
+        //         仍在跑 schema upgrade。本配置无法直接干预子引擎。
+        //
+        //   解决：
+        //   1) 用字符串 "none"（OSS 兼容值）跳过所有 schema 操作 —— SchemaOperationsEngineBuild
+        //      的 if/else 链都不匹配 "none"，什么也不做。
+        //   2) act_ge_property 已 seed 7 行 schema.version = '8.0.0.0'，
+        //      数据库结构已对齐 Flowable 8.0.0.0，因此可以安全跳过。
+        configuration.setDatabaseSchemaUpdate("none");
+        // Flowable 7+/8+ 已合并 JobExecutor 与 AsyncExecutor，
+        // 只需要一个开关：setAsyncExecutorActivate(boolean)
+        // （旧的 setAsyncExecutorEnabled / setJobExecutorActivate 已删除/重命名）
+        configuration.setAsyncExecutorActivate(false);
+
+        // 注册 Flowable 事件监听器
+        List<FlowableEventListener> eventListeners = new ArrayList<>();
+        eventListeners.add(flowableTaskEventListener);
+        configuration.setEventListeners(eventListeners);
+
+        // 20260719-陈伟华-中文字体：让 Flowable 部署时自动画的 PNG 也用 SimHei（中文友好）。
+        // 配合 ChineseFontRegistrar（@PostConstruct 已 registerFont 到 GraphicsEnvironment），
+        // 部署 deployment 时 Flowable 画的 PNG、repositoryService.getProcessDiagram 内部画图 都将使用 SimHei。
+        configuration.setActivityFontName(ChineseFontRegistrar.ACTIVITY_FONT_NAME);
+        configuration.setLabelFontName(ChineseFontRegistrar.LABEL_FONT_NAME);
+        configuration.setAnnotationFontName(ChineseFontRegistrar.ANNOTATION_FONT_NAME);
+        log.info("Flowable 引擎已设置中文字体: activity/label/annotation = {}", ChineseFontRegistrar.LABEL_FONT_NAME);
+
+        log.info("Flowable ProcessEngine 配置完成，已注册任务事件监听器: {}",
+                flowableTaskEventListener.getClass().getSimpleName());
+
+        return configuration.buildProcessEngine();
+    }
+
+    /**
+     * 获取 RepositoryService。
+     * <p>用于管理流程定义和部署。
+     */
+    @Bean
+    public RepositoryService repositoryService(ProcessEngine processEngine) {
+        return processEngine.getRepositoryService();
+    }
+
+    /**
+     * 获取 RuntimeService。
+     * <p>用于管理流程实例。
+     */
+    @Bean
+    public RuntimeService runtimeService(ProcessEngine processEngine) {
+        return processEngine.getRuntimeService();
+    }
+
+    /**
+     * 获取 TaskService。
+     * <p>用于管理任务。
+     */
+    @Bean
+    public TaskService taskService(ProcessEngine processEngine) {
+        return processEngine.getTaskService();
+    }
+
+    /**
+     * 获取 HistoryService。
+     * <p>用于查询历史数据。
+     */
+    @Bean
+    public HistoryService historyService(ProcessEngine processEngine) {
+        return processEngine.getHistoryService();
+    }
+
+    /**
+     * 获取 ManagementService。
+     * <p>用于管理操作。
+     */
+    @Bean
+    public ManagementService managementService(ProcessEngine processEngine) {
+        return processEngine.getManagementService();
+    }
+
+    /**
+     * 获取 DynamicBpmnService。
+     * <p>用于动态修改流程。
+     */
+    @Bean
+    public DynamicBpmnService dynamicBpmnService(ProcessEngine processEngine) {
+        return processEngine.getDynamicBpmnService();
+    }
+
+    /**
+     * 获取 IdentityService。
+     * <p>用于用户和组管理。
+     */
+    @Bean
+    public IdentityService identityService(ProcessEngine processEngine) {
+        return processEngine.getIdentityService();
+    }
+
+    /**
+     * 创建 Flowable DMN Engine。
+     * <p>使用 StandaloneDmnEngineConfiguration，共享同一个 DataSource。
+     * 自动创建 ACT_DMN_* 表（17张）。
+     * BPMN 流程中的 BusinessRuleTask 通过 flowable:decisionKey 属性引用决策表自动执行。
+     */
+    @Bean
+    public DmnEngine dmnEngine(DataSource dataSource) {
+        org.flowable.dmn.engine.impl.cfg.StandaloneDmnEngineConfiguration dmnConfig =
+                new org.flowable.dmn.engine.impl.cfg.StandaloneDmnEngineConfiguration();
+        dmnConfig.setDataSource(dataSource);
+        // 20260730-FIX：与 processEngine 保持 "none"，跳过所有 schema 操作（依赖 dmn.schema.version 已 seed）。
+        dmnConfig.setDatabaseSchemaUpdate("none");
+        log.info("Flowable DMN Engine 配置完成");
+        return dmnConfig.buildDmnEngine();
+    }
+
+    /**
+     * 20260730-FIX：Flowable 8.0 在 database-schema-update=none 下不会自动 seed
+     * ACT_GE_PROPERTY.next.dbid，导致首次部署时 DbIdGenerator.getNewBlock() 抛 NPE
+     * （Cannot invoke "PropertyEntity.getValue()" because "property" is null）。
+     *
+     * <p>本 Runner 在 processEngine bean 初始化之后立刻检查并补种 next.dbid，
+     * 覆盖以下三种运维场景：
+     * <ul>
+     *   <li>全新空库（运维跳过了 SQL 里的 INSERT）</li>
+     *   <li>truncate act_ge_property 后恢复</li>
+     *   <li>从备份还原但备份里恰好缺这条记录</li>
+     * </ul>
+     *
+     * <p>已存在则跳过（ON CONFLICT DO NOTHING + value_ > 1 不覆盖，避免回退 ID block）。
+     * 表本身不存在时静默退出（让上层报错更明确）。
+     *
+     * <p>必须在 processEngine 之后跑，所以加了 @Order 排在 ApplicationRunner 链末尾。
+     */
+    @Bean
+    @Order(Integer.MIN_VALUE)
+    public ApplicationRunner seedFlowableNextDbid(DataSource dataSource) {
+        return (ApplicationArguments args) -> {
+            try (Connection conn = dataSource.getConnection()) {
+                Integer current = readNextDbid(conn);
+                if (current != null && current > 1) {
+                    log.info("[Flowable] next.dbid 已存在 (value={}), 跳过 seed", current);
+                    return;
+                }
+                int affected = upsertNextDbid(conn, current == null ? 1 : Math.max(current, 1));
+                log.info("[Flowable] 自动 seed next.dbid 成功, affected={}, previous={}",
+                        affected, current);
+            } catch (Exception ex) {
+                // 表还不存在（首次启动且 SQL 未执行）——让 Flyway / 业务层报错更明确，不要吞掉。
+                log.warn("[Flowable] 自动 seed next.dbid 失败（可能 act_ge_property 表不存在），"
+                        + "首次部署时仍会 NPE。请检查 SQL 是否已执行: {}", ex.getMessage());
+            }
+        };
+    }
+
+    private Integer readNextDbid(Connection conn) throws Exception {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT value_ FROM act_ge_property WHERE name_ = 'next.dbid'");
+             ResultSet rs = ps.executeQuery()) {
+            if (!rs.next()) {
+                return null;
+            }
+            return Integer.parseInt(rs.getString(1));
+        }
+    }
+
+    private int upsertNextDbid(Connection conn, int seedValue) throws Exception {
+        // ON CONFLICT (name_) 保证幂等；DO NOTHING 避免覆盖现有递增 ID。
+        try (PreparedStatement ps = conn.prepareStatement(
+                "INSERT INTO act_ge_property (name_, value_, rev_) VALUES ('next.dbid', ?, 1) "
+                        + "ON CONFLICT (name_) DO NOTHING")) {
+            ps.setInt(1, seedValue);
+            return ps.executeUpdate();
+        }
+    }
+}

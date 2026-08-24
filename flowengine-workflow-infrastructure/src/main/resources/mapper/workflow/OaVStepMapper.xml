@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.OaVStepMapper">
+
+    <resultMap id="OaVStepResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.OaVStepPO">
+        <id property="id" column="id"/>
+        <result property="modelid" column="modelid"/>
+        <result property="stepid" column="stepid"/>
+        <result property="vstepid" column="vstepid"/>
+        <result property="vstepname" column="vstepname"/>
+        <result property="type" column="type"/>
+        <result property="conditionExpr" column="condition_expr"/>
+        <result property="assignType" column="assign_type"/>
+        <result property="assignValue" column="assign_value"/>
+        <result property="stepConfig" column="step_config"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectByModelId" resultMap="OaVStepResultMap">
+        SELECT id, modelid, stepid, vstepid, vstepname, type, condition_expr, assign_type, assign_value, step_config, del_flag, create_time, update_time
+        FROM fe_wf_oa_vstep
+        WHERE modelid = #{modelid}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY vstepid ASC, id ASC
+    </select>
+
+    <insert id="insertOaVStep">
+        INSERT INTO fe_wf_oa_vstep (modelid, stepid, vstepid, vstepname, type, condition_expr, assign_type, assign_value, step_config, del_flag, create_time, update_time)
+        VALUES (#{modelid}, #{stepid}, #{vstepid}, #{vstepname}, #{type}, #{conditionExpr}, #{assignType}, #{assignValue}, #{stepConfig}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="updateOaVStep">
+        UPDATE fe_wf_oa_vstep
+        SET vstepname = #{vstepname},
+            type = #{type},
+            condition_expr = #{conditionExpr},
+            assign_type = #{assignType},
+            assign_value = #{assignValue},
+            step_config = #{stepConfig},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE fe_wf_oa_vstep
+        SET del_flag = 1, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteByVStepId">
+        UPDATE fe_wf_oa_vstep
+        SET del_flag = 1, update_time = NOW()
+        WHERE vstepid = #{vstepid}
+          AND (del_flag = 0 OR del_flag IS NULL)
+    </update>
+
+    <!-- 物理删除：根据模型ID删除所有虚拟步骤（用于彻底删除级联清理） -->
+    <delete id="deleteByModelId">
+        DELETE FROM fe_wf_oa_vstep WHERE modelid = #{modelid}
+    </delete>
+
+</mapper>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.AppClassifyMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.AppClassifyEntity">
+        <id column="id" property="id"/>
+        <result column="name" property="classifyName"/>
+        <result column="code" property="classifyCode"/>
+        <result column="type" property="type"/>
+        <result column="business_type" property="businessType"/>
+        <result column="icon" property="icon"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="path" property="path"/>
+        <result column="level" property="level"/>
+        <result column="is_show" property="showFlag"/>
+        <result column="sort" property="sort"/>
+        <result column="background_color" property="backgroundColor"/>
+        <result column="text_color" property="textColor"/>
+        <result column="border_color" property="borderColor"/>
+        <result column="border_radius" property="borderRadius"/>
+        <result column="head" property="head"/>
+        <result column="select_app" property="selectApp"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="user_ids" property="userIds"/>
+        <result column="dept_ids" property="deptIds"/>
+        <result column="role_ids" property="roleIds"/>
+        <result column="extend1" property="extend1"/>
+        <result column="extend2" property="extend2"/>
+        <result column="extend3" property="extend3"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, code, type, business_type, icon, parent_id, path, level,
+        is_show, sort, background_color, text_color, border_color, border_radius,
+        head, select_app, cover_image,
+        user_ids, dept_ids, role_ids,
+        extend1, extend2, extend3, remark, tenant_id, status,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectShowList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0' AND is_show = '1'
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <select id="selectByParentId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0' AND parent_id = #{parentId}
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <select id="selectTreeList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0'
+        ORDER BY parent_id ASC, sort ASC, create_time DESC
+    </select>
+
+    <select id="selectByCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0' AND code = #{classifyCode}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0' AND id = #{id}
+    </select>
+
+    <select id="selectByIdStr" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0' AND id::text = #{idStr}
+    </select>
+
+    <select id="selectByName" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0' AND name = #{classifyName}
+    </select>
+
+    <select id="selectPageList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_app_classify
+        WHERE del_flag = '0'
+        <if test="classifyName != null and classifyName != ''">
+            AND name LIKE CONCAT('%', #{classifyName}, '%')
+        </if>
+        <if test="classifyCode != null and classifyCode != ''">
+            AND code LIKE CONCAT('%', #{classifyCode}, '%')
+        </if>
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        <if test="isShow != null and isShow != ''">
+            AND is_show = #{isShow}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+        <if test="limit != null">
+            OFFSET #{offset} LIMIT #{limit}
+        </if>
+    </select>
+
+    <select id="countPageList" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM sys_app_classify
+        WHERE del_flag = '0'
+        <if test="classifyName != null and classifyName != ''">
+            AND name LIKE CONCAT('%', #{classifyName}, '%')
+        </if>
+        <if test="classifyCode != null and classifyCode != ''">
+            AND code LIKE CONCAT('%', #{classifyCode}, '%')
+        </if>
+        <if test="parentId != null">
+            AND parent_id = #{parentId}
+        </if>
+        <if test="isShow != null and isShow != ''">
+            AND is_show = #{isShow}
+        </if>
+    </select>
+
+    <select id="countChildren" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM sys_app_classify
+        WHERE del_flag = '0' AND parent_id = #{parentId}
+    </select>
+
+    <select id="countAppsByClassifyId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM sys_app
+        WHERE del_flag = '0' AND category_id = #{classifyId}
+    </select>
+
+</mapper>

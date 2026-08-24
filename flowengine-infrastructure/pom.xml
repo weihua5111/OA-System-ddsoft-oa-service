@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!-- 新增：flowengine-infrastructure 模块，DDD 基础设施核心 -->
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-infrastructure</artifactId>
+    <!-- 描述：DDD 基础设施层，包含仓储实现、MyBatis Mapper、数据转换 -->
+    <description></description>
+<dependencies>
+        <!-- 依赖：领域层（依赖 Domain 层定义仓储接口） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+
+        <!-- 依赖：RuoYi System 模块（提供 SysUser/SysRole/SysDept 等实体） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-system</artifactId>
+        </dependency>
+
+        <!-- 依赖：核心模块（排除 mapstruct-plus 避免与原有 MapStruct 冲突） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.github.linpeilie</groupId>
+                    <artifactId>mapstruct-plus-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 新增：flowengine-common（提供 R、ServiceException 等基础类） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
+        <!-- 修改：flowengine-infrastructure 直接依赖 ruoyi-system 获取 ISysUserService 等服务 -->
+        <!-- 新增：flowengine-common-result（提供 PageResult 等结果类） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- 修复：flowengine-infrastructure 源码中使用了 RedisTemplate/StringRedisTemplate。原 ruoyi-system（原本通过传递依赖带来 Redis）已被移除 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-redis</artifactId>
+        </dependency>
+
+        <!-- 修复：源码中使用了 cn.hutool.json.*（JSONObject/JSONUtil）进行事件反序列化。原 ruoyi-system 传递依赖已移除。改为显式依赖 hutool-all（版本由父 pom 统一管理） -->
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+        </dependency>
+
+        <!-- 修复：flowengine-infrastructure/facade/system/dto/SysDeptDTO.java 使用了 Swagger @Schema 注释。原 ruoyi-system 传递依赖已移除。改为显式依赖 springdoc-openapi-starter-webmvc-ui -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-doc</artifactId>
+        </dependency>
+
+        <!-- 修复：flowengine-infrastructure 使用了 Swagger @Schema 注释（io.swagger.v3.oas.annotations.media.Schema），而 ruoyi-common-doc 为空占位模块。显式依赖 swagger-annotations-jakarta（版本由父 pom 管理） -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <!-- 依赖：MyBatis Plus ORM（Spring Boot 4.x 使用 spring-boot4-starter） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+
+        <!-- 依赖：MapStruct 高性能对象拷贝 -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct-processor</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 新增：Lombok（编译期生成代码） -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- Resilience4j 熔断限流（版本由父 pom 统一管理） -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-ratelimiter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+        </dependency>
+
+        <!-- 新增：Caffeine 本地缓存（L1缓存，用于 Domain 层迁移的缓存 Bean） -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- 新增：Spring Retry（事件同步重试机制，版本由父 pom 统一管理） -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aspects</artifactId>
+        </dependency>
+
+        <!-- 新增：Spring Boot Starter Test（单元测试） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+            <!--
+                【2026-08-08 新增】专门给 MapStruct processor 传参：
+                  - A unmappedTargetPolicy=ERROR: @Mapping(target=xxx, ignore=true) 缺失时直接报错
+                  - A failOnError=true: 跨模块引用 unresolved 时（如 UserReadModel 还没编译好），
+                    processor 直接抛异常、不再生成占位 .class，避免运行时 BeanCreationException
+                与上面 maven-compiler-plugin 的 annotationProcessorPaths 一起生效。
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>default-compile</id>
+                        <configuration>
+                            <compilerArgs combine.children="append">
+                                <arg>-Amapstruct.unmappedTargetPolicy=ERROR</arg>
+                                <arg>-Amapstruct.failOnError=true</arg>
+                                <arg>-Amapstruct.verbose=true</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

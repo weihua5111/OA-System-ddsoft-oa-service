@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.QsQuestionMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.QsQuestionPO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="title" property="title"/>
+        <result column="comment" property="comment"/>
+        <result column="tag" property="tag"/>
+        <result column="access_flag" property="accessFlag"/>
+        <result column="column_id" property="columnId"/>
+        <result column="class_id" property="classId"/>
+        <result column="top_flag" property="topFlag"/>
+        <result column="top_date" property="topDate"/>
+        <result column="top_by" property="topBy"/>
+        <result column="elite_flag" property="eliteFlag"/>
+        <result column="elite_date" property="eliteDate"/>
+        <result column="elite_by" property="eliteBy"/>
+        <result column="reward_points" property="rewardPoints"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="answer_count" property="answerCount"/>
+        <result column="accepted_answer_id" property="acceptedAnswerId"/>
+        <result column="status" property="status"/>
+        <result column="audit_flag" property="auditFlag"/>
+        <result column="audit_by" property="auditBy"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="audit_remark" property="auditRemark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, user_name, title, comment, tag, access_flag, column_id, class_id,
+        top_flag, top_date, top_by, elite_flag, elite_date, elite_by, reward_points,
+        like_count, view_count, answer_count, accepted_answer_id,
+        status, audit_flag, audit_by, audit_time, audit_remark,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <!-- ==================== 问答分页查询 ==================== -->
+    <select id="selectQuestionList" resultType="java.util.Map">
+        SELECT q.*
+        FROM qs_question q
+        WHERE q.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (q.title LIKE CONCAT('%', #{keyword}, '%') OR q.comment LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="columnId != null and columnId != ''">
+            AND q.column_id = #{columnId}
+        </if>
+        <if test="classId != null and classId != ''">
+            AND q.class_id = #{classId}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND q.tag = #{tag}
+        </if>
+        <if test="topFlag != null and topFlag != ''">
+            AND q.top_flag = #{topFlag}
+        </if>
+        <if test="eliteFlag != null and eliteFlag != ''">
+            AND q.elite_flag = #{eliteFlag}
+        </if>
+        ORDER BY q.top_flag DESC, q.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectQuestionListCount" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_question q
+        WHERE q.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (q.title LIKE CONCAT('%', #{keyword}, '%') OR q.comment LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="columnId != null and columnId != ''">
+            AND q.column_id = #{columnId}
+        </if>
+        <if test="classId != null and classId != ''">
+            AND q.class_id = #{classId}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND q.tag = #{tag}
+        </if>
+        <if test="topFlag != null and topFlag != ''">
+            AND q.top_flag = #{topFlag}
+        </if>
+        <if test="eliteFlag != null and eliteFlag != ''">
+            AND q.elite_flag = #{eliteFlag}
+        </if>
+    </select>
+
+    <select id="selectByUserId" resultType="java.util.Map">
+        SELECT q.*
+        FROM qs_question q
+        WHERE q.del_flag = '0'
+        AND q.user_id::varchar = #{userId}
+        ORDER BY q.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectCountByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_question q
+        WHERE q.del_flag = '0'
+        AND q.user_id::varchar = #{userId}
+    </select>
+
+    <select id="selectQuestionCount" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_question q
+        WHERE q.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (q.title LIKE CONCAT('%', #{keyword}, '%') OR q.comment LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="columnId != null and columnId != ''">
+            AND q.column_id = #{columnId}
+        </if>
+        <if test="classId != null and classId != ''">
+            AND q.class_id = #{classId}
+        </if>
+        <if test="tag != null and tag != ''">
+            AND q.tag = #{tag}
+        </if>
+        <if test="topFlag != null and topFlag != ''">
+            AND q.top_flag = #{topFlag}
+        </if>
+        <if test="eliteFlag != null and eliteFlag != ''">
+            AND q.elite_flag = #{eliteFlag}
+        </if>
+    </select>
+
+    <update id="incrementAnswerCount">
+        UPDATE qs_question
+        SET answer_count = COALESCE(answer_count, 0) + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="decrementAnswerCount">
+        UPDATE qs_question
+        SET answer_count = GREATEST(0, COALESCE(answer_count, 0) - 1),
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementLikeCount">
+        UPDATE qs_question
+        SET like_count = COALESCE(like_count, 0) + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="decrementLikeCount">
+        UPDATE qs_question
+        SET like_count = GREATEST(0, COALESCE(like_count, 0) - 1),
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementViewCount">
+        UPDATE qs_question
+        SET view_count = COALESCE(view_count, 0) + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="acceptAnswer">
+        UPDATE qs_question
+        SET accepted_answer_id = #{answerId},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{questionId}
+    </update>
+
+</mapper>

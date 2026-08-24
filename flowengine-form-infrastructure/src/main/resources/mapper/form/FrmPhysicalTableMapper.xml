@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.form.infrastructure.mapper.FrmPhysicalTableMapper">
+
+    <!--
+      20260724-新增：PG JSONB 字段显式 ::jsonb cast
+      - 背景：MyBatis-Plus 自动 insert 走 JdbcType.CHAR/VARCHAR，
+        PG 协议层无法表达 jsonb，会报：
+          "column schema_json is of type jsonb but expression is of type character varying"
+      - 解法：手写 SQL，用 #{field, typeHandler=JacksonTypeHandler}::jsonb
+        让 PG 收到字符串后自己做类型转换
+      - 同时加 ON CONFLICT DO NOTHING 兜底并发（MP 原生 insert 会抛 DuplicateKeyException）
+    -->
+
+    <insert id="insertWithJsonb" parameterType="org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO">
+        INSERT INTO fe_frm_physical_table (
+            form_key, form_version, table_name, table_comment,
+            schema_json, proc_keys, status, activated,
+            record_count, created_by, created_time, updated_time
+        ) VALUES (
+            #{formKey}, #{formVersion}, #{tableName}, #{tableComment},
+            #{schemaJson, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}::jsonb,
+            #{procKeys,  typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}::jsonb,
+            #{status}, #{activated}, #{recordCount},
+            #{createdBy}, #{createdTime}, #{updatedTime}
+        )
+        ON CONFLICT (form_key, form_version) DO NOTHING
+    </insert>
+
+    <update id="updateByPrimaryKeyWithJsonb" parameterType="org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO">
+        UPDATE fe_frm_physical_table SET
+            table_name    = #{tableName},
+            table_comment = #{tableComment},
+            schema_json   = #{schemaJson, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}::jsonb,
+            proc_keys     = #{procKeys,  typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}::jsonb,
+            status        = #{status},
+            activated     = #{activated},
+            record_count  = #{recordCount},
+            updated_time  = #{updatedTime}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByFormKeyVersion" resultType="org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO">
+        SELECT id, form_key, form_version, table_name, table_comment,
+               schema_json, proc_keys, status, activated, record_count,
+               created_by, created_time, updated_time
+          FROM fe_frm_physical_table
+         WHERE form_key = #{formKey}
+           AND form_version = #{formVersion}
+    </select>
+</mapper>

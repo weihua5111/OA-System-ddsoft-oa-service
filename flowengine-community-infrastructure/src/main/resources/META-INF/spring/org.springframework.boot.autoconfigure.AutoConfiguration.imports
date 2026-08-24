@@ -1,0 +1,9 @@
+org.flowengine.community.config.CommunityAutoConfiguration
+org.flowengine.community.config.CommunityVirtualThreadConfig
+org.flowengine.community.config.CommunityCaffeineConfig
+org.flowengine.community.config.CommunityRateLimiterConfig
+org.flowengine.community.config.CommunityRedisConfig
+org.flowengine.community.config.CommunityThreadPoolConfig
+org.flowengine.community.config.CommunityBloomFilterConfig
+org.flowengine.community.config.CommunityDistributedLockService
+org.flowengine.community.config.CommunityIdempotentService

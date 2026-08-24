@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.panel.mapper.PanelConfigMapper">
+
+    <resultMap type="org.flowengine.panel.domain.vo.PanelConfigVo" id="PanelConfigVoResult">
+        <id property="id" column="id"/>
+        <result property="configName" column="config_name"/>
+        <result property="configCode" column="config_code"/>
+        <result property="configType" column="config_type"/>
+        <result property="configTypeName" column="config_type_name"/>
+        <result property="layoutType" column="layout_type"/>
+        <result property="configJson" column="config_json"/>
+        <result property="columns" column="columns"/>
+        <result property="defaultFlag" column="default_flag"/>
+        <result property="userId" column="user_id"/>
+        <result property="status" column="status"/>
+        <result property="statusName" column="status_name"/>
+        <result property="description" column="description"/>
+        <result property="sort" column="sort"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectPanelConfigVo">
+        SELECT pc.id, pc.config_name, pc.config_code, pc.config_type,
+               CASE pc.config_type
+                   WHEN 1 THEN '工作台'
+                   WHEN 2 THEN '首页'
+                   WHEN 3 THEN '仪表盘'
+               END AS config_type_name,
+               pc.layout_type, pc.config_json, pc.columns, pc.default_flag,
+               pc.user_id, pc.status,
+               CASE pc.status WHEN 1 THEN '启用' WHEN 2 THEN '禁用' END AS status_name,
+               pc.description, pc.sort,
+               pc.create_by, pc.create_time, pc.update_by, pc.update_time
+        FROM panel_config pc
+    </sql>
+
+    <select id="selectPagePanelConfigList" resultMap="PanelConfigVoResult">
+        <include refid="selectPanelConfigVo"/>
+        <where>
+            <if test="configName != null and configName != ''">
+                AND pc.config_name LIKE CONCAT('%', #{configName}, '%')
+            </if>
+            <if test="configCode != null and configCode != ''">
+                AND pc.config_code = #{configCode}
+            </if>
+            <if test="configType != null">
+                AND pc.config_type = #{configType}
+            </if>
+            <if test="status != null">
+                AND pc.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND pc.user_id = #{userId}
+            </if>
+            <if test="createTimeStart != null and createTimeStart != ''">
+                AND pc.create_time &gt;= #{createTimeStart}
+            </if>
+            <if test="createTimeEnd != null and createTimeEnd != ''">
+                AND pc.create_time &lt;= #{createTimeEnd}
+            </if>
+        </where>
+        ORDER BY pc.sort ASC, pc.create_time DESC
+    </select>
+
+    <select id="selectPanelConfigById" resultMap="PanelConfigVoResult">
+        <include refid="selectPanelConfigVo"/>
+        WHERE pc.id = #{id}
+    </select>
+
+    <select id="selectEffectivePanel" resultType="org.flowengine.panel.domain.entity.PanelConfig">
+        SELECT * FROM panel_config
+        WHERE del_flag = 0 AND status = 1
+        AND ((user_id = #{userId}) OR (user_id IS NULL AND default_flag = 1))
+        AND config_type = #{configType}
+        ORDER BY
+            CASE WHEN user_id = #{userId} THEN 0 ELSE 1 END,
+            sort ASC
+        LIMIT 1
+    </select>
+
+    <select id="selectUserDefaultPanel" resultType="org.flowengine.panel.domain.entity.PanelConfig">
+        SELECT * FROM panel_config
+        WHERE del_flag = 0 AND user_id = #{userId} AND default_flag = 1
+        LIMIT 1
+    </select>
+
+    <select id="selectPublicDefaultPanel" resultType="org.flowengine.panel.domain.entity.PanelConfig">
+        SELECT * FROM panel_config
+        WHERE del_flag = 0 AND user_id IS NULL AND default_flag = 1 AND config_type = #{configType}
+        LIMIT 1
+    </select>
+
+    <select id="selectByConfigCode" resultType="org.flowengine.panel.domain.entity.PanelConfig">
+        SELECT * FROM panel_config
+        WHERE del_flag = 0 AND config_code = #{configCode}
+    </select>
+
+</mapper>

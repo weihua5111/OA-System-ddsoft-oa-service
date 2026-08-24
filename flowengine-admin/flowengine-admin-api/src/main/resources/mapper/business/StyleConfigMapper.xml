@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.StyleConfigMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.StyleConfig">
+        <id column="id" property="id"/>
+        <result column="config_type" property="configType"/>
+        <result column="config_name" property="configName"/>
+        <result column="enabled" property="enabled"/>
+        <result column="menu_css" property="menuCss"/>
+        <result column="application_styltte_pc" property="applicationStytlePc"/>
+        <result column="application_styltte_mobile" property="applicationStytleMobile"/>
+        <result column="flow_with" property="flowWith"/>
+        <result column="index_with" property="indexWith"/>
+        <result column="head_with" property="headWith"/>
+        <result column="form_with" property="formWith"/>
+        <result column="public_file_with" property="publicFileWith"/>
+        <result column="opinion_with" property="opinionWith"/>
+        <result column="work_css" property="workCss"/>
+        <result column="work_icon_size" property="workIconSize"/>
+        <result column="work_column_count" property="workColumnCount"/>
+        <result column="menu_collapse_css" property="menuCollapseCss"/>
+        <result column="menu_collapse_width" property="menuCollapseWidth"/>
+        <result column="menu_expand_width" property="menuExpandWidth"/>
+        <result column="menu_animation_duration" property="menuAnimationDuration"/>
+        <result column="skin_id" property="skinId"/>
+        <result column="skin_name" property="skinName"/>
+        <result column="header_bg_color1" property="headerBgColor1"/>
+        <result column="header_bg_color2" property="headerBgColor2"/>
+        <result column="header_menu_one_bg_color" property="headerMenuOneBgColor"/>
+        <result column="sider_bg_color" property="siderBgColor"/>
+        <result column="sider_menu_one_bg_color" property="siderMenuOneBgColor"/>
+        <result column="logo_bg_color" property="logoBgColor"/>
+        <result column="logo_text_color" property="logoTextColor"/>
+        <result column="primary_color" property="primaryColor"/>
+        <result column="user_ids" property="userIds"/>
+        <result column="dept_ids" property="deptIds"/>
+        <result column="role_ids" property="roleIds"/>
+        <result column="sort" property="sort"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, config_type, config_name, enabled, menu_css, application_styltte_pc, application_styltte_mobile,
+        flow_with, index_with, head_with, form_with, public_file_with, opinion_with,
+        work_css, work_icon_size, work_column_count, menu_collapse_css, menu_collapse_width,
+        menu_expand_width, menu_animation_duration, skin_id, skin_name, header_bg_color1,
+        header_bg_color2, header_menu_one_bg_color, sider_bg_color, sider_menu_one_bg_color,
+        logo_bg_color, logo_text_color, primary_color, user_ids, dept_ids, role_ids,
+        sort, remark, tenant_id, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectByConfigType" resultMap="BaseResultMap">
+        SELECT * FROM sys_style_config
+        WHERE del_flag = '0'
+        <if test="configType != null and configType != ''">
+            AND config_type = #{configType}
+        </if>
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT * FROM sys_style_config
+        WHERE del_flag = '0' AND enabled = '1'
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM sys_style_config
+        WHERE del_flag = '0' AND enabled = '1'
+        AND (user_ids IS NULL OR user_ids = '' OR user_ids LIKE '%' || #{userId} || '%')
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectByDeptId" resultMap="BaseResultMap">
+        SELECT * FROM sys_style_config
+        WHERE del_flag = '0' AND enabled = '1'
+        AND (dept_ids IS NULL OR dept_ids = '' OR dept_ids LIKE '%' || #{deptId} || '%')
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectByRoleId" resultMap="BaseResultMap">
+        SELECT * FROM sys_style_config
+        WHERE del_flag = '0' AND enabled = '1'
+        AND (role_ids IS NULL OR role_ids = '' OR role_ids LIKE '%' || #{roleId} || '%')
+        ORDER BY sort ASC
+    </select>
+
+</mapper>

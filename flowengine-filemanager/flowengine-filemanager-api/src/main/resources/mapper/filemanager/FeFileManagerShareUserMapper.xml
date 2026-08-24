@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareUserMapper">
+
+    <!-- 20260328-陈伟华-查询分享用户列表 -->
+    <select id="selectByShareId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerShareUserPO">
+        SELECT * FROM fe_file_manager_share_user
+        WHERE share_id = #{shareId}
+    </select>
+
+    <!-- 20260328-陈伟华-查询用户在分享中的记录 -->
+    <select id="selectByUserAndShare" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerShareUserPO">
+        SELECT * FROM fe_file_manager_share_user
+        WHERE share_id = #{shareId} AND user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <!-- 20260328-陈伟华-批量插入分享用户 -->
+    <insert id="insertBatch">
+        INSERT INTO fe_file_manager_share_user (
+            share_id, share_code, user_id, user_name, user_type,
+            read_flag, read_time, tenant_code
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.shareId}, #{item.shareCode}, #{item.userId}, #{item.userName}, #{item.userType},
+                #{item.readFlag}, #{item.readTime}, #{item.tenantCode}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 20260428-插入分享用户 -->
+    <insert id="insert" parameterType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerShareUserPO">
+        INSERT INTO fe_file_manager_share_user (
+            share_id, share_code, user_id, user_name, user_type,
+            read_flag, read_time, tenant_code
+        ) VALUES (
+            #{shareId}, #{shareCode}, #{userId}, #{userName}, #{userType},
+            #{readFlag}, #{readTime}, #{tenantCode}
+        )
+        <selectKey keyProperty="id" resultType="java.lang.Long" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+    </insert>
+
+    <!-- 20260328-陈伟华-标记为已读 -->
+    <update id="markRead">
+        UPDATE fe_file_manager_share_user
+        SET read_flag = '1', read_time = CURRENT_TIMESTAMP
+        WHERE share_id = #{shareId} AND user_id = #{userId}
+    </update>
+
+    <!-- 20260328-陈伟华-删除分享用户关联 -->
+    <delete id="deleteByShareId">
+        DELETE FROM fe_file_manager_share_user WHERE share_id = #{shareId}
+    </delete>
+
+    <!-- 20260603-删除过期分享的用户关联记录 -->
+    <delete id="deleteByExpiredShares">
+        DELETE FROM fe_file_manager_share_user
+        WHERE share_id IN (
+            SELECT id FROM fe_file_manager_share
+            WHERE expire_time IS NOT NULL AND expire_time &lt; CURRENT_TIMESTAMP
+        )
+    </delete>
+
+    <!-- 20260603-删除文件已删除分享的用户关联记录 -->
+    <delete id="deleteByFileNotExistsShares">
+        DELETE FROM fe_file_manager_share_user
+        WHERE share_id IN (
+            SELECT s.id FROM fe_file_manager_share s
+            WHERE s.del_flag = '0'
+              AND (
+                  (s.file_id IS NOT NULL AND s.file_id NOT IN (SELECT id FROM fe_file_manager WHERE del_flag = '0'))
+                  OR
+                  (s.file_ids IS NOT NULL AND s.file_ids != ''
+                   AND NOT EXISTS (
+                       SELECT 1 FROM fe_file_manager f
+                       WHERE f.id = ANY(string_to_array(s.file_ids, ',')::BIGINT[])
+                         AND f.del_flag = '0'
+                   ))
+              )
+        )
+    </delete>
+
+    <!-- 20260603-统计删除的过期分享用户记录数 -->
+    <select id="countDeletedByExpiredShares" resultType="int">
+        SELECT COUNT(*) FROM fe_file_manager_share_user
+        WHERE share_id IN (
+            SELECT id FROM fe_file_manager_share
+            WHERE expire_time IS NOT NULL AND expire_time &lt; CURRENT_TIMESTAMP
+        )
+    </select>
+
+    <!-- 20260603-统计删除的文件已删除分享用户记录数 -->
+    <select id="countDeletedByFileNotExistsShares" resultType="int">
+        SELECT COUNT(*) FROM fe_file_manager_share_user
+        WHERE share_id IN (
+            SELECT s.id FROM fe_file_manager_share s
+            WHERE s.del_flag = '0'
+              AND (
+                  (s.file_id IS NOT NULL AND s.file_id NOT IN (SELECT id FROM fe_file_manager WHERE del_flag = '0'))
+                  OR
+                  (s.file_ids IS NOT NULL AND s.file_ids != ''
+                   AND NOT EXISTS (
+                       SELECT 1 FROM fe_file_manager f
+                       WHERE f.id = ANY(string_to_array(s.file_ids, ',')::BIGINT[])
+                         AND f.del_flag = '0'
+                   ))
+              )
+        )
+    </select>
+
+</mapper>

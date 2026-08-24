@@ -1,0 +1,420 @@
+package org.flowengine.web.controller;
+
+import cn.dev33.satoken.annotation.SaIgnore;
+import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.digest.BCrypt;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.constant.TenantConstants;
+import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.model.LoginUser;
+import org.flowengine.common.core.domain.model.PasswordLoginBody;
+import org.flowengine.common.core.exception.user.UserException;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.json.utils.JsonUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.common.web.config.properties.CaptchaProperties;
+import org.dromara.system.domain.SysUser;
+import org.dromara.system.domain.vo.SysUserVo;
+import org.dromara.system.mapper.SysUserMapper;
+import org.dromara.system.service.ISysMenuService;
+import org.dromara.system.service.ISysPermissionService;
+import org.flowengine.web.service.SysLoginService;
+import org.redisson.api.RSet;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * 20260324-陈伟华-SSO 统一认证控制器
+ * 功能：提供跨系统的统一登录、验证、登出接口
+ * 说明：为所有前端项目提供 SSO 认证服务，兼容 Sa-Token
+ * 20260325+陈伟华-参照 PasswordAuthStrategy + AuthController 修正所有 API
+ */
+@Tag(description = "SsoAuthController", name = "SSO统一认证管理")
+@Slf4j
+@SaIgnore
+@RequiredArgsConstructor
+@RestController("ssoAuthControllerV2")
+@RequestMapping("/sso")
+public class SsoAuthController {
+
+    /**
+     * 20260324-陈伟华-Redis Key 前缀，用于存储 SSO Token
+     */
+    private static final String SSO_TOKEN_PREFIX = "sso:token:";
+
+    /**
+     * 20260324-陈伟华-Token 有效期（秒），默认 2 小时
+     */
+    private static final long SSO_TOKEN_EXPIRE = 2 * 60 * 60L;
+
+    private final SysLoginService loginService;
+    private final SysUserMapper userMapper;
+    private final ISysPermissionService permissionService;
+    private final ISysMenuService menuService;
+    private final CaptchaProperties captchaProperties;
+
+    @Value("${user.password.maxRetryCount:5}")
+    private Integer maxRetryCount;
+
+    /**
+     * 20260324-陈伟华-SSO 统一登录接口
+     * 接收用户名密码，返回 SSO Token
+     */
+    @Operation(summary = "SSO统一登录", description = "接收用户名密码，返回SSO Token")
+    @PostMapping("/api/login")
+    public R<Map<String, Object>> login(@RequestBody String body) {
+        log.info("[SSO /api/login] 收到原始请求体: {}", body);
+
+        // 20260325+陈伟华-修正：参照 PasswordAuthStrategy + AuthController
+        // 解析登录体
+        PasswordLoginBody loginBody = JsonUtils.parseObject(body, PasswordLoginBody.class);
+        log.info("[SSO /api/login] 解析后 - username: {}, tenantId: {}", loginBody.getUsername(), loginBody.getTenantId());
+
+        // 20260325+陈伟华-修正：跳过 ValidatorUtils.validate()（会触发父类 LoginBody 的 @NotBlank 校验，
+        // clientId/grantType 对 SSO 无意义），改为手动校验 SSO 必填字段
+        if (StringUtils.isBlank(loginBody.getUsername())) {
+            log.warn("[SSO /api/login] 用户名为空");
+            throw new UserException("user.not.exists", "");
+        }
+        if (StringUtils.isBlank(loginBody.getPassword())) {
+            log.warn("[SSO /api/login] 密码为空");
+            throw new UserException("user.password.not.match", 0);
+        }
+
+        String tenantId = loginBody.getTenantId();
+        String username = loginBody.getUsername();
+        String password = loginBody.getPassword();
+
+        // 20260325+陈伟华-修正：默认租户不校验（非默认租户才校验）
+        if (!TenantConstants.DEFAULT_TENANT_ID.equals(tenantId)) {
+            loginService.checkTenant(tenantId);
+        }
+
+        // 20260325+陈伟华-在指定租户下查询用户并校验密码
+        LoginUser loginUser = TenantHelper.dynamic(tenantId, () -> {
+            org.dromara.system.domain.vo.SysUserVo user = userMapper.selectVoOne(
+                new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
+
+            if (ObjectUtil.isNull(user)) {
+                log.info("SSO登录用户：{} 不存在.", username);
+                throw new UserException("user.not.exists", username);
+            }
+            if (SystemConstants.DISABLE.equals(user.getStatus())) {
+                log.info("SSO登录用户：{} 已被停用.", username);
+                throw new UserException("user.blocked", username);
+            }
+
+            // 20260325+陈伟华-密码校验
+            if (BCrypt.checkpw(password, user.getPassword())) {
+                // 登录成功，清错误次数
+                RedisUtils.deleteObject("login_fail_cnt:" + username);
+            } else {
+                // 登录失败，记录错误次数
+                int failCnt = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject("login_fail_cnt:" + username), 0) + 1;
+                RedisUtils.setCacheObject("login_fail_cnt:" + username, failCnt);
+                if (failCnt >= maxRetryCount) {
+                    throw new UserException("user.password.retry.limit.exceed", maxRetryCount, 30);
+                }
+                throw new UserException("user.password.not.match", failCnt);
+            }
+
+            // 20260325+陈伟华-构建登录用户（包含权限信息）
+            return loginService.buildLoginUser(user);
+        });
+
+        // 20260325+陈伟华-注册 Sa-Token 会话（SSO 专用过期时间，非 getTokenTimeout 剩余时间）
+        SaLoginParameter model = new SaLoginParameter();
+        model.setTimeout(SSO_TOKEN_EXPIRE);
+        StpUtil.login(loginUser.getLoginId(), model);
+        String satoken = StpUtil.getTokenValue();
+        RedisUtils.setCacheObject("satoken:session:" + satoken, loginUser);
+        // 20260329-安全优化：删除 Token 日志，避免敏感信息泄露
+        log.info("[SSO /api/login] Sa-Token 生成成功");
+
+        // 20260325+陈伟华-生成 SSO 通用 Token 并写入 Redis
+        String ssoToken = generateSsoToken(loginUser.getUserId(), loginUser.getUsername());
+        String redisKey = SSO_TOKEN_PREFIX + ssoToken;
+        Map<String, Object> tokenData = new HashMap<>();
+        tokenData.put("userId", loginUser.getUserId());
+        tokenData.put("username", loginUser.getUsername());
+        tokenData.put("tenantId", loginUser.getTenantId());
+        tokenData.put("saToken", satoken);
+        RedisUtils.setCacheObject(redisKey, tokenData, Duration.ofSeconds(SSO_TOKEN_EXPIRE));
+
+        // 20260329-安全优化：删除 Token 日志，避免敏感信息泄露
+        log.info("[SSO] 登录成功 - 用户: {}", loginUser.getUsername());
+
+        // 20260324-陈伟华-构建返回结果
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("token", ssoToken);      // Redis 票据（Base64）
+        result.put("saToken", satoken);      // Sa-Token（JWT）
+        result.put("expire", SSO_TOKEN_EXPIRE * 1000);
+        result.put("user", buildUserInfo(loginUser));
+
+        log.info("[SSO /api/login] 返回结果 keys: {}", result.keySet());
+        return R.ok(result);
+    }
+
+    /**
+     * 20260324-陈伟华-验证 SSO Token 接口
+     */
+    @Operation(summary = "验证SSO Token", description = "验证Token有效性，返回用户信息")
+    @PostMapping("/api/verify")
+    public R<Map<String, Object>> verify(
+            @Parameter(description = "Token") @RequestParam String token,
+            @Parameter(description = "应用ID") @RequestParam(required = false) String appId) {
+
+        // 20260329-安全优化：仅记录日志，不打印 token 内容
+        log.debug("[SSO] 验证 Token");
+
+        if (StringUtils.isBlank(token)) {
+            return R.fail("Token不能为空");
+        }
+
+        try {
+            String redisKey = SSO_TOKEN_PREFIX + token;
+            Object tokenData = RedisUtils.getCacheObject(redisKey);
+
+            if (tokenData == null) {
+                log.warn("[SSO] Token 验证失败 - 无效或已过期");
+                return R.fail("Token无效或已过期");
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> data = (Map<String, Object>) tokenData;
+            Long userId = Long.valueOf(data.get("userId").toString());
+            String username = (String) data.get("username");
+            String tenantId = (String) data.get("tenantId");
+
+            // 20260325+陈伟华-修正：SysUserVo 无 getPermissions()，通过 permissionService 获取
+            SysUserVo user = TenantHelper.dynamic(tenantId,
+                () -> userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserId, userId)));
+
+            if (user == null) {
+                return R.fail("用户不存在");
+            }
+
+            // 20260325+陈伟华-刷新 Redis TTL
+            RedisUtils.expire(redisKey, SSO_TOKEN_EXPIRE);
+
+            log.debug("[SSO] Token 验证成功 - 用户: {}", username);
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("user", buildUserInfo(user));
+
+            return R.ok(result);
+
+        } catch (Exception e) {
+            log.error("[SSO] Token 验证异常", e);
+            return R.fail("验证失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260326-陈伟华-解冻 Sa-Token 接口
+     * 用于处理 "token 已被冻结" 错误，将指定 token 从冻结列表中移除
+     */
+    @Operation(summary = "解冻Sa-Token", description = "将冻结的Token从冻结列表中移除")
+    @PostMapping("/api/token/unfreeze")
+    public R<Map<String, Object>> unfreezeToken(
+            @Parameter(description = "Sa-Token值") @RequestParam String token,
+            @Parameter(description = "安全密钥(简化校验)") @RequestParam(required = false) String secret) {
+
+        // 20260329-安全优化：仅记录日志，不打印 token 内容
+        log.info("[SSO /api/token/unfreeze] 收到解冻请求");
+
+        try {
+            // Sa-Token 冻结机制使用 satoken:token_frozen_list (Set) 存储被冻结的token
+            // 解冻方法：使用 Redisson RSet 从冻结列表中移除该token即可
+            // 注意：多租户模式下 key 前缀为 global:
+            String frozenKey = "global:satoken:token_frozen_list";
+            RSet<Object> frozenSet = RedisUtils.getClient().getSet(frozenKey);
+            boolean removed = frozenSet.remove(token);
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("tokenPrefix", StrUtil.sub(token, 0, Math.min(30, token.length())));
+            result.put("unfrozen", removed);
+
+            if (removed) {
+                log.info("[SSO] Token 解冻成功");
+                result.put("message", "Token解冻成功，请重新登录获取新Token");
+            } else {
+                log.warn("[SSO] Token 未在冻结列表中找到（可能已过期或非冻结状态）");
+                result.put("message", "Token未在冻结列表中，可能已过期");
+            }
+
+            return R.ok(result);
+
+        } catch (Exception e) {
+            log.error("[SSO] Token 解冻异常", e);
+            return R.fail("解冻失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260326-陈伟华-SSO 统一登出接口
+     */
+    @Operation(summary = "SSO统一登出", description = "清除Token，销毁会话")
+    @PostMapping("/api/logout")
+    public R<Void> logout(
+            @Parameter(description = "Token") @RequestParam String token,
+            @Parameter(description = "应用ID") @RequestParam(required = false) String appId) {
+
+        log.info("[SSO] 登出请求 - Token: {}, App: {}", StringUtils.substring(token, 0, 20), appId);
+
+        try {
+            String redisKey = SSO_TOKEN_PREFIX + token;
+
+            // 20260325+陈伟华-先取 saToken 再删 Redis
+            Object tokenData = RedisUtils.getCacheObject(redisKey);
+            if (tokenData != null) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> data = (Map<String, Object>) tokenData;
+                String saToken = (String) data.get("saToken");
+                if (StringUtils.isNotBlank(saToken)) {
+                    try {
+                        StpUtil.logoutByTokenValue(saToken);
+                    } catch (Exception e) {
+                        log.debug("[SSO] Sa-Token 登出失败，可能已过期", e);
+                    }
+                }
+            } else {
+                // 子应用仅保存 saToken 时，传参为 Sa-Token 值而非 Redis 票据，直接按令牌登出
+                try {
+                    StpUtil.logoutByTokenValue(token);
+                } catch (Exception e) {
+                    log.debug("[SSO] 按 saToken 登出失败，可能已过期或非会话令牌", e);
+                }
+            }
+
+            RedisUtils.deleteObject(redisKey);
+            log.info("[SSO] 登出成功");
+            return R.ok();
+
+        } catch (Exception e) {
+            log.error("[SSO] 登出异常", e);
+            return R.ok(); // 登出接口总是返回成功
+        }
+    }
+
+    /**
+     * 20260324-陈伟华-获取当前登录用户信息
+     */
+    @Operation(summary = "获取当前用户信息", description = "通过Token获取用户信息")
+    @GetMapping("/api/user/info")
+    public R<Map<String, Object>> getUserInfo(
+            @Parameter(description = "Token") @RequestParam String token) {
+
+        try {
+            if (StringUtils.isBlank(token)) {
+                return R.fail("Token不能为空");
+            }
+
+            String redisKey = SSO_TOKEN_PREFIX + token;
+            Object tokenData = RedisUtils.getCacheObject(redisKey);
+
+            if (tokenData == null) {
+                return R.fail("Token无效或已过期");
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> data = (Map<String, Object>) tokenData;
+            Long userId = Long.valueOf(data.get("userId").toString());
+            String tenantId = (String) data.get("tenantId");
+
+            SysUserVo user = TenantHelper.dynamic(tenantId,
+                () -> userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserId, userId)));
+
+            if (user == null) {
+                return R.fail("用户不存在");
+            }
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("user", buildUserInfo(user));
+
+            return R.ok(result);
+
+        } catch (Exception e) {
+            log.error("[SSO] 获取用户信息异常", e);
+            return R.fail("获取用户信息失败");
+        }
+    }
+
+    // ==================== 私有方法 ====================
+
+    /**
+     * 20260324-陈伟华-生成 SSO Token
+     */
+    private String generateSsoToken(Long userId, String username) {
+        String tokenData = userId + ":" + username + ":" + System.currentTimeMillis()
+            + ":" + java.util.UUID.randomUUID().toString().replace("-", "");
+        return java.util.Base64.getEncoder().encodeToString(tokenData.getBytes());
+    }
+
+    /**
+     * 20260325+陈伟华-构建用户信息（统一版本）
+     * SysUserVo 字段：userId, userName, nickName, email, phonenumber, avatar, roles
+     * SysUserVo 无 getPermissions()，通过 ISysMenuService 获取
+     */
+    private Map<String, Object> buildUserInfo(SysUserVo user) {
+        Map<String, Object> userInfo = new HashMap<>();
+        userInfo.put("userId", user.getUserId());
+        userInfo.put("username", user.getUserName());
+        userInfo.put("name", user.getNickName());
+        userInfo.put("avatar", user.getAvatar());
+        userInfo.put("email", user.getEmail());
+        userInfo.put("mobile", user.getPhonenumber());
+        userInfo.put("roles", user.getRoles());
+        // 20260325+陈伟华-修正：SysUserVo 无 getPermissions()，通过 ISysMenuService 获取
+        userInfo.put("perms", menuService.selectMenuPermsByUserId(user.getUserId()));
+        return userInfo;
+    }
+
+    /**
+     * 20260325+陈伟华-构建 LoginUser 的用户信息
+     * LoginUser 字段：userId, username, nickname, menuPermission, rolePermission, roles
+     */
+    private Map<String, Object> buildUserInfo(LoginUser loginUser) {
+        Map<String, Object> userInfo = new HashMap<>();
+        userInfo.put("userId", loginUser.getUserId());
+        userInfo.put("username", loginUser.getUsername());
+        userInfo.put("name", loginUser.getNickname());
+        // 20260325+陈伟华-LoginUser 无 avatar 字段
+        userInfo.put("avatar", null);
+        userInfo.put("roles", loginUser.getRoles());
+        // 20260325+陈伟华-合并 menuPermission + rolePermission
+        userInfo.put("perms", buildPermissions(loginUser));
+        return userInfo;
+    }
+
+    private java.util.Set<String> buildPermissions(LoginUser loginUser) {
+        java.util.Set<String> perms = new java.util.HashSet<>();
+        if (loginUser.getMenuPermission() != null) {
+            perms.addAll(loginUser.getMenuPermission());
+        }
+        if (loginUser.getRolePermission() != null) {
+            perms.addAll(loginUser.getRolePermission());
+        }
+        return perms;
+    }
+}

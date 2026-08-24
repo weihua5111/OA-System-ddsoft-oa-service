@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaPlatformMapper">
+
+    <!-- 分页查询平台列表 -->
+    <select id="selectPlatformPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaPlatformPO">
+        SELECT * FROM oa_platform
+        WHERE del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%')
+                 OR short_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR platform_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR provider LIKE CONCAT('%', #{keyword}, '%')
+                 OR domain LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="level != null and level != ''">
+            AND level = #{level}
+        </if>
+        <if test="deployMode != null and deployMode != ''">
+            AND deploy_mode = #{deployMode}
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="ownerDeptId != null and ownerDeptId != ''">
+            AND owner_dept_id = #{ownerDeptId}
+        </if>
+        <if test="isRecommend != null">
+            AND is_recommend = #{isRecommend}
+        </if>
+        <if test="isHot != null">
+            AND is_hot = #{isHot}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 根据ID查询平台详情 -->
+    <select id="selectPlatformDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaPlatformPO">
+        SELECT * FROM oa_platform WHERE id = #{id} AND del_flag = 0
+    </select>
+
+    <!-- 生成平台流水号 -->
+    <select id="selectPlatformSerialNo" resultType="java.lang.String">
+        SELECT 'PLT' || TO_CHAR(NOW(), 'YYYYMMDD') || LPAD(COALESCE(MAX(RIGHT(platform_no, 6)), 0) + 1, 6, '0')
+        FROM oa_platform
+        WHERE create_time &gt;= CURRENT_DATE AND create_time &lt; CURRENT_DATE + INTERVAL '1 day'
+    </select>
+
+    <!-- 更新平台状态 -->
+    <update id="updatePlatformStatus">
+        UPDATE oa_platform SET status = #{status}, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 逻辑删除平台 -->
+    <update id="deletePlatformByLogic">
+        UPDATE oa_platform SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 增加浏览次数 -->
+    <update id="incrementViewCount">
+        UPDATE oa_platform SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 增加使用次数 -->
+    <update id="incrementUseCount">
+        UPDATE oa_platform SET use_count = use_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 更新在线人数 -->
+    <update id="updateOnlineCount">
+        UPDATE oa_platform SET online_count = #{onlineCount} WHERE id = #{id}
+    </update>
+
+    <!-- 查询推荐平台列表 -->
+    <select id="selectRecommendPlatforms" resultType="org.flowengine.community.infrastructure.oa.persistence.OaPlatformPO">
+        SELECT * FROM oa_platform
+        WHERE del_flag = 0 AND status = 1 AND is_recommend = 1
+        ORDER BY sort ASC, create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询热门平台列表 -->
+    <select id="selectHotPlatforms" resultType="org.flowengine.community.infrastructure.oa.persistence.OaPlatformPO">
+        SELECT * FROM oa_platform
+        WHERE del_flag = 0 AND status = 1 AND is_hot = 1
+        ORDER BY use_count DESC, view_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 统计平台数量 -->
+    <select id="selectPlatformCountStat" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS enabledCount,
+            SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS disabledCount,
+            SUM(CASE WHEN is_recommend = 1 THEN 1 ELSE 0 END) AS recommendCount,
+            SUM(CASE WHEN is_hot = 1 THEN 1 ELSE 0 END) AS hotCount,
+            SUM(CASE WHEN type = 'internal' THEN 1 ELSE 0 END) AS internalCount,
+            SUM(CASE WHEN type = 'external' THEN 1 ELSE 0 END) AS externalCount
+        FROM oa_platform
+        WHERE del_flag = 0
+        <if test="categoryId != null and categoryId != ''">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="ownerDeptId != null and ownerDeptId != ''">
+            AND owner_dept_id = #{ownerDeptId}
+        </if>
+    </select>
+
+    <!-- 更新宕机时间 -->
+    <update id="updateDowntime">
+        UPDATE oa_platform SET last_downtime = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 记录宕机时间 -->
+    <update id="recordDowntime">
+        UPDATE oa_platform SET last_downtime = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+</mapper>

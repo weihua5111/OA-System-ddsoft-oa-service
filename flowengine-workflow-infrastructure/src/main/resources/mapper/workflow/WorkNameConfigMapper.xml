@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    fe_wf_work_name_config —— 工作名称表达式配置表
+    字段对应 WorkNameConfigPO，前端 WorkNameExpressionDTO.definitionId ↔ proc_id。
+    表结构在 sql/20260527-public.sql 与 sql/migration/V20260619__sync_fe_wf_model.sql 中维护。
+-->
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.WorkNameConfigMapper">
+
+    <!-- 字段 ↔ 属性映射：proc_id / auto_begin_number / auto_number_length / work_name_expression / max_number -->
+    <resultMap id="BaseResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.WorkNameConfigPO">
+        <id     column="id"                       property="id"/>
+        <result column="proc_id"                  property="procId"/>
+        <result column="auto_begin_number"        property="autoBeginNumber"/>
+        <result column="auto_number_length"       property="autoNumberLength"/>
+        <result column="work_name_expression"     property="workNameExpression"/>
+        <result column="max_number"               property="maxNumber"/>
+        <result column="create_time"              property="createTime"/>
+        <result column="update_time"              property="updateTime"/>
+    </resultMap>
+
+    <!--
+        根据 proc_id 查询配置记录。
+        proc_id 上有唯一索引 idx_work_name_proc_id，正常只会返回一行；为防御性，LIMIT 1 兜底。
+    -->
+    <select id="selectByProcId" resultMap="BaseResultMap">
+        SELECT
+            id, proc_id, auto_begin_number, auto_number_length, work_name_expression,
+            max_number, create_time, update_time
+        FROM fe_wf_work_name_config
+        WHERE proc_id = #{procId}
+        LIMIT 1
+    </select>
+
+</mapper>

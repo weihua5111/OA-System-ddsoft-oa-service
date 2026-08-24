@@ -1,0 +1,106 @@
+package org.flowengine.app.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.app.web.domain.bo.SystemThemeConfigBo;
+import org.flowengine.app.web.domain.vo.SystemThemeConfigVo;
+import org.flowengine.app.web.service.ISystemThemeConfigService;
+import org.flowengine.common.result.PageResult;
+import org.flowengine.common.result.R;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 主题配置管理
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Tag(name = "主题配置管理", description = "主题配置CRUD接口")
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/system/theme-config")
+public class SystemThemeConfigController {
+
+    private final ISystemThemeConfigService themeConfigService;
+
+    @SaCheckLogin
+    @PostMapping("/create")
+    @Operation(summary = "创建主题配置")
+    public R<Long> create(@RequestBody SystemThemeConfigBo bo) {
+        return R.ok("创建成功", themeConfigService.create(bo));
+    }
+
+    @SaCheckLogin
+    @PutMapping("/update")
+    @Operation(summary = "更新主题配置")
+    public R<Void> update(@RequestBody SystemThemeConfigBo bo) {
+        return themeConfigService.update(bo) ? R.ok() : R.fail("更新失败");
+    }
+
+    @SaCheckLogin
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除主题配置")
+    public R<Void> delete(@RequestParam Long id) {
+        return themeConfigService.delete(id) ? R.ok() : R.fail("删除失败");
+    }
+
+    @SaCheckLogin
+    @GetMapping("/get")
+    @Operation(summary = "获取主题配置详情")
+    public R<SystemThemeConfigVo> get(@RequestParam Long id) {
+        SystemThemeConfigVo vo = themeConfigService.get(id);
+        return vo != null ? R.ok(vo) : R.fail("配置不存在");
+    }
+
+    @SaCheckLogin
+    @GetMapping("/page")
+    @Operation(summary = "分页查询主题配置")
+    public R<PageResult<SystemThemeConfigVo>> page(SystemThemeConfigBo bo) {
+        if (bo.getPageNum() == null) bo.setPageNum(1);
+        if (bo.getPageSize() == null) bo.setPageSize(20);
+        List<SystemThemeConfigVo> list = themeConfigService.queryPage(bo);
+        PageResult<SystemThemeConfigVo> pageResult = new PageResult<>();
+        pageResult.setList(list);
+        pageResult.setTotal((long) list.size());
+        pageResult.setPageNo(bo.getPageNum());
+        pageResult.setPageSize(bo.getPageSize());
+        return R.ok(pageResult);
+    }
+
+    @SaCheckLogin
+    @GetMapping("/get-matched")
+    @Operation(summary = "获取匹配的主题配置")
+    public R<SystemThemeConfigVo> getMatched(
+            @RequestParam(required = false) String currentUser,
+            @RequestParam(required = false) String currentDepartment,
+            @RequestParam(required = false) String currentRole) {
+        return R.ok(themeConfigService.getMatched(currentUser, currentDepartment, currentRole));
+    }
+
+    @SaCheckLogin
+    @PostMapping("/save-or-update")
+    @Operation(summary = "保存或更新当前用户主题配置")
+    public R<Void> saveOrUpdate(@RequestBody SystemThemeConfigBo bo) {
+        return themeConfigService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+    }
+
+    @SaCheckLogin
+    @GetMapping("/get-current")
+    @Operation(summary = "获取当前用户主题配置")
+    public R<SystemThemeConfigVo> getCurrent() {
+        return R.ok(themeConfigService.getCurrent());
+    }
+
+    @SaCheckLogin
+    @DeleteMapping("/delete-current")
+    @Operation(summary = "删除当前用户主题配置")
+    public R<Void> deleteCurrent() {
+        return themeConfigService.deleteCurrent() ? R.ok() : R.fail("删除失败");
+    }
+}

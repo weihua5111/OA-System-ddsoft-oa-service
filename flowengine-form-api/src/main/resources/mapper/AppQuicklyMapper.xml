@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.AppQuicklyMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.AppQuicklyPO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="app_list" property="appList"/>
+        <result column="img" property="img"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="status" property="status"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, app_list, img, sort_no, status, del_flag, create_by, create_time, update_by, update_time, remark
+    </sql>
+
+    <!-- 查询所有快捷应用 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app_quickly
+        WHERE del_flag = '0'
+        ORDER BY sort_no ASC
+    </select>
+
+    <!-- 根据用户ID查询快捷应用 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app_quickly
+        WHERE user_id = #{userId}
+        AND del_flag = '0'
+        ORDER BY sort_no ASC
+    </select>
+
+    <!-- 根据用户ID删除快捷应用 -->
+    <delete id="deleteByUserId">
+        DELETE FROM fe_app_quickly
+        WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 根据用户ID删除所有快捷应用 -->
+    <delete id="deleteAllByUserId">
+        DELETE FROM fe_app_quickly
+        WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 根据用户ID和应用ID删除 -->
+    <delete id="deleteByUserIdAndAppId">
+        DELETE FROM fe_app_quickly
+        WHERE user_id = #{userId}
+          AND app_id = #{appId}
+    </delete>
+
+    <!-- 检查是否存在 -->
+    <select id="countByUserIdAndAppId" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_app_quickly
+        WHERE user_id = #{userId}
+          AND app_id = #{appId}
+    </select>
+
+</mapper>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.im.infrastructure.mapper.ImSessionMapper">
+
+    <resultMap id="ImSessionResult" type="org.flowengine.im.domain.model.aggregate.ImChatSession">
+        <id property="id" column="id"/>
+        <result property="sessionType" column="session_type"/>
+        <result property="sessionName" column="session_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="ownerId" column="owner_id"/>
+        <result property="targetUserId" column="target_user_id"/>
+        <result property="groupId" column="group_id"/>
+        <result property="lastMessageId" column="last_message_id"/>
+        <result property="lastMessageContent" column="last_message_content"/>
+        <result property="lastMessageType" column="last_message_type"/>
+        <result property="lastMessageTime" column="last_message_time"/>
+        <result property="unreadCount" column="unread_count"/>
+        <result property="isTop" column="is_top"/>
+        <result property="isMuted" column="is_muted"/>
+        <result property="status" column="status"/>
+        <result property="extData" column="ext_data"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectById" resultType="org.flowengine.im.infrastructure.persistence.po.ImSessionPO">
+        SELECT * FROM im_session WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <select id="selectByOwnerId" resultType="org.flowengine.im.infrastructure.persistence.po.ImSessionPO">
+        SELECT id, session_type, session_name, avatar,
+               owner_id, target_user_id, group_id,
+               last_message_id, last_message_content,
+               last_message_type, last_message_time,
+               unread_count, is_top, is_muted,
+               status, ext_data, create_by, create_time,
+               update_by, update_time, del_flag, remark
+        FROM im_session
+        WHERE owner_id = #{ownerId}::varchar AND del_flag = '0'
+        ORDER BY is_top DESC, last_message_time DESC
+    </select>
+
+    <select id="selectSingleSession" resultType="org.flowengine.im.infrastructure.persistence.po.ImSessionPO">
+        SELECT * FROM im_session
+        WHERE owner_id = #{ownerId}::varchar
+          AND target_user_id = #{targetUserId}::varchar
+          AND session_type = 'single'
+          AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <select id="selectGroupSession" resultType="org.flowengine.im.infrastructure.persistence.po.ImSessionPO">
+        SELECT * FROM im_session
+        WHERE owner_id = #{ownerId}::varchar
+          AND group_id = #{groupId}::varchar
+          AND session_type = 'group'
+          AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <insert id="insert">
+        INSERT INTO im_session (id, session_type, session_name, avatar, owner_id, target_user_id,
+            group_id, last_message_id, last_message_content, last_message_type,
+            unread_count, is_top, is_muted, status, ext_data, del_flag,
+            create_by, create_time, update_by, update_time, remark)
+        VALUES (#{id}, #{sessionType}, #{sessionName}, #{avatar}, #{ownerId}, #{targetUserId},
+            #{groupId}, #{lastMessageId}, #{lastMessageContent}, #{lastMessageType},
+            #{unreadCount}, #{isTop}, #{isMuted}, #{status}, #{extData}, #{delFlag},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE im_session SET
+            session_type = #{sessionType},
+            session_name = #{sessionName},
+            avatar = #{avatar},
+            owner_id = #{ownerId},
+            target_user_id = #{targetUserId},
+            group_id = #{groupId},
+            last_message_id = #{lastMessageId},
+            last_message_content = #{lastMessageContent},
+            last_message_type = #{lastMessageType},
+            unread_count = #{unreadCount},
+            is_top = #{isTop},
+            is_muted = #{isMuted},
+            status = #{status},
+            ext_data = #{extData},
+            update_by = #{updateBy},
+            update_time = #{updateTime},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM im_session WHERE id = #{id}
+    </delete>
+
+    <update id="updateLastMessage">
+        UPDATE im_session
+        SET last_message_id = #{lastMessageId},
+            last_message_content = #{lastMessageContent},
+            last_message_type = #{lastMessageType},
+            last_message_time = NOW()
+        WHERE id = #{sessionId}
+    </update>
+
+    <update id="resetUnreadCount">
+        UPDATE im_session SET unread_count = 0 WHERE id = #{sessionId}
+    </update>
+
+    <update id="incrementUnreadCount">
+        UPDATE im_session SET unread_count = unread_count + 1 WHERE id = #{sessionId}
+    </update>
+
+</mapper>

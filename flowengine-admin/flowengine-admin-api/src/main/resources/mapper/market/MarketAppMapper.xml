@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.market.mapper.MarketAppMapper">
+
+    <!-- 应用实体映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.market.entity.MarketAppEntity">
+        <id column="id" property="id"/>
+        <result column="app_name" property="appName"/>
+        <result column="app_group" property="appGroup"/>
+        <result column="app_group_name" property="appGroupName"/>
+        <result column="app_noun" property="appNoun"/>
+        <result column="web_icon" property="webIcon"/>
+        <result column="price" property="price"/>
+        <result column="trial_version" property="trialVersion"/>
+        <result column="two_level_app" property="twoLevelApp"/>
+        <result column="recommend" property="recommend"/>
+        <result column="boutique" property="boutique"/>
+        <result column="selected" property="selected"/>
+        <result column="description" property="description"/>
+        <result column="detail_description" property="detailDescription"/>
+        <result column="screenshots" property="screenshots"/>
+        <result column="version" property="version"/>
+        <result column="min_version" property="minVersion"/>
+        <result column="developer" property="developer"/>
+        <result column="contact" property="contact"/>
+        <result column="website" property="website"/>
+        <result column="install_count" property="installCount"/>
+        <result column="sort" property="sort"/>
+        <result column="status" property="status"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, app_name, app_group, app_group_name, app_noun, web_icon, price,
+        trial_version, two_level_app, recommend, boutique, selected, description,
+        detail_description, screenshots, version, min_version, developer, contact,
+        website, install_count, sort, status, tenant_id, create_by, create_time,
+        update_by, update_time, del_flag
+    </sql>
+
+</mapper>

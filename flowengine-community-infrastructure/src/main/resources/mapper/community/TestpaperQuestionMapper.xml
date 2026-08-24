@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.TestpaperQuestionMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.TestpaperQuestionPO">
+        <id column="id" property="id"/>
+        <result column="testpaper_id" property="testpaperId"/>
+        <result column="question_name" property="questionName"/>
+        <result column="question_type" property="questionType"/>
+        <result column="score" property="score"/>
+        <result column="right_answer" property="rightAnswer"/>
+        <result column="option_content" property="optionContent"/>
+        <result column="sort" property="sort"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, testpaper_id, question_name, question_type, score, right_answer, option_content, sort,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- 根据试卷ID查询题目列表 -->
+    <select id="selectQuestionsByTestpaperId" resultType="java.util.Map">
+        SELECT tq.id, tq.testpaper_id AS "testpaperId", tq.question_name AS "questionName",
+               tq.question_type AS "questionType", tq.score, tq.right_answer AS "rightAnswer",
+               tq.option_content AS "optionContent", tq.sort, tq.create_by AS "createBy",
+               tq.create_time AS "createTime"
+        FROM testpaper_question tq
+        WHERE tq.testpaper_id = #{testpaperId} AND tq.del_flag = '0'
+        ORDER BY tq.sort ASC
+    </select>
+
+    <!-- 批量插入题目 -->
+    <insert id="batchInsertQuestions" parameterType="java.util.List">
+        INSERT INTO testpaper_question (id, testpaper_id, question_name, question_type, score,
+                                        right_answer, option_content, sort, create_by, create_time, del_flag)
+        VALUES
+        <foreach collection="questions" item="q" separator=",">
+            (nextval('testpaper_question_id_seq'), #{q.testpaperId}, #{q.questionName}, #{q.questionType},
+             #{q.score}, #{q.rightAnswer}, #{q.optionContent}, #{q.sort}, #{q.createBy}, #{q.createTime}, '0')
+        </foreach>
+    </insert>
+
+    <!-- 根据试卷ID删除所有题目（逻辑删除） -->
+    <update id="deleteQuestionsByTestpaperId">
+        UPDATE testpaper_question
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE testpaper_id = #{testpaperId} AND del_flag = '0'
+    </update>
+
+    <!-- 批量删除题目（逻辑删除） -->
+    <update id="batchDeleteQuestions">
+        UPDATE testpaper_question
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 更新题目 -->
+    <update id="updateQuestion">
+        UPDATE testpaper_question
+        SET question_name = #{question.questionName},
+            question_type = #{question.questionType},
+            score = #{question.score},
+            right_answer = #{question.rightAnswer},
+            option_content = #{question.optionContent},
+            sort = #{question.sort},
+            update_by = #{question.updateBy},
+            update_time = #{question.updateTime}
+        WHERE id = #{question.id} AND del_flag = '0'
+    </update>
+
+    <!-- 统计试卷某类型题目数量 -->
+    <select id="countQuestionsByType" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper_question
+        WHERE testpaper_id = #{testpaperId} AND question_type = #{questionType} AND del_flag = '0'
+    </select>
+
+</mapper>

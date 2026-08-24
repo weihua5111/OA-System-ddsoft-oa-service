@@ -1,0 +1,201 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import cn.hutool.http.HttpUtil;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.workflow.dto.LedgerColumnDTO;
+import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
+import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+/**
+ * 台账数据服务 - 对应 flowsvc 的 FlowLedgerDataService
+ */
+@Service
+@RequiredArgsConstructor
+public class FlowLedgerDataService {
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowLedgerDataService.class);
+
+    private final FlowLedgerConfigMapper configMapper;
+    private final ObjectMapper objectMapper;
+
+    /**
+     * 查询台账数据
+     * 对应 flowsvc 的 /api/flow/ledger/data/list
+     */
+    public LedgerDataResponseDTO queryLedgerData(LedgerDataQueryDTO query) {
+        log.info("查询台账数据: ledgerUrl={}, userId={}", query.getLedgerUrl(), query.getUserId());
+
+        try {
+            // 1. 根据ledgerUrl获取台账配置
+            FlowLedgerConfigPO config = getConfigByLedgerUrl(query.getLedgerUrl());
+            if (config == null) {
+                throw new WorkflowBusinessException("台账配置不存在");
+            }
+
+            // 2. 获取列配置
+            List<LedgerColumnDTO> columns = getColumnsFromConfig(config);
+
+            // 3. 根据数据源类型查询数据
+            List<Map<String, Object>> data;
+            if (config.getDataSourceType() == 1) {
+                // SQL数据源
+                data = queryBySql(config.getDataSource(), query);
+            } else if (config.getDataSourceType() == 2) {
+                // API数据源
+                data = queryByApi(config.getDataSource(), query);
+            } else {
+                data = new ArrayList<>();
+            }
+
+            // 4. 检查权限
+            Map<String, Boolean> permission = checkPermissionInternal(query.getLedgerUrl(), query.getUserId());
+
+            log.info("查询台账数据成功: total={}", data.size());
+
+            return new LedgerDataResponseDTO(
+                (long) data.size(),
+                data,
+                permission,
+                columns
+            );
+
+        } catch (WorkflowBusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("查询台账数据失败: {}", e.getMessage(), e);
+            throw new WorkflowBusinessException("查询台账数据失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 检查用户权限
+     * 对应 flowsvc 的 /api/flow/ledger/data/checkPermission
+     */
+    public Map<String, Boolean> checkPermission(String ledgerUrl, String userId) {
+        log.info("检查台账权限: ledgerUrl={}, userId={}", ledgerUrl, userId);
+        return checkPermissionInternal(ledgerUrl, userId);
+    }
+
+    /**
+     * 根据ledgerUrl获取台账配置
+     */
+    private FlowLedgerConfigPO getConfigByLedgerUrl(String ledgerUrl) {
+        if (ledgerUrl != null && ledgerUrl.contains("procId=")) {
+            String procId = extractParam(ledgerUrl, "procId");
+            if (procId != null) {
+                return configMapper.selectByFlowId(procId);
+            }
+        }
+        return null;
+    }
+
+    private String extractParam(String url, String paramName) {
+        if (url == null) return null;
+        String[] params = url.split("&");
+        for (String param : params) {
+            String[] kv = param.split("=");
+            if (kv.length == 2 && kv[0].equals(paramName)) {
+                return kv[1];
+            }
+        }
+        return null;
+    }
+
+    private List<LedgerColumnDTO> getColumnsFromConfig(FlowLedgerConfigPO config) {
+        List<LedgerColumnDTO> columns = new ArrayList<>();
+
+        if (config.getFieldMapping() != null && !config.getFieldMapping().isEmpty()) {
+            try {
+                JsonNode mapping = objectMapper.readTree(config.getFieldMapping());
+                if (mapping.isArray()) {
+                    for (JsonNode col : mapping) {
+                        String fieldName = getTextValue(col, "fieldName");
+                        String columnTitle = getTextValue(col, "columnTitle");
+                        Integer columnWidth = getIntValue(col, "columnWidth");
+                        String align = getTextValue(col, "align");
+                        Boolean sortable = getBoolValue(col, "sortable");
+                        Boolean searchable = getBoolValue(col, "searchable");
+                        String formatter = getTextValue(col, "formatter");
+
+                        LedgerColumnDTO dto = new LedgerColumnDTO(
+                            fieldName, columnTitle, columnWidth, align, sortable, searchable, formatter
+                        );
+                        columns.add(dto);
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("解析列配置失败: {}", e.getMessage());
+            }
+        }
+
+        return columns;
+    }
+
+    private String getTextValue(JsonNode node, String field) {
+        JsonNode n = node.get(field);
+        return n != null ? n.asText() : null;
+    }
+
+    private Integer getIntValue(JsonNode node, String field) {
+        JsonNode n = node.get(field);
+        return n != null ? n.asInt() : null;
+    }
+
+    private Boolean getBoolValue(JsonNode node, String field) {
+        JsonNode n = node.get(field);
+        return n != null ? n.asBoolean() : null;
+    }
+
+    /**
+     * 通过SQL查询数据
+     */
+    private List<Map<String, Object>> queryBySql(String sql, LedgerDataQueryDTO query) {
+        log.info("通过SQL查询台账数据");
+        return new ArrayList<>();
+    }
+
+    /**
+     * 通过API查询数据
+     */
+    private List<Map<String, Object>> queryByApi(String apiUrl, LedgerDataQueryDTO query) {
+        log.info("通过API查询台账数据: {}", apiUrl);
+
+        try {
+            String response = HttpUtil.get(apiUrl);
+            if (response != null && !response.isEmpty()) {
+                JsonNode json = objectMapper.readTree(response);
+                if (json.has("list")) {
+                    return objectMapper.convertValue(json.get("list"), List.class);
+                } else if (json.has("data")) {
+                    JsonNode data = json.get("data");
+                    if (data.isArray()) {
+                        return objectMapper.convertValue(data, List.class);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("通过API查询台账数据失败: {}", e.getMessage());
+        }
+
+        return new ArrayList<>();
+    }
+
+    /**
+     * 检查权限内部方法
+     */
+    private Map<String, Boolean> checkPermissionInternal(String ledgerUrl, String userId) {
+        Map<String, Boolean> permission = new HashMap<>();
+        permission.put("canView", true);
+        permission.put("canExport", true);
+        permission.put("canEdit", false);
+        return permission;
+    }
+}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeAsyncTaskMapper">
+
+    <!-- 20260328-陈伟华-根据任务ID查询 -->
+    <select id="selectByTaskId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO">
+        SELECT * FROM fe_async_task
+        WHERE task_id = #{taskId}
+        LIMIT 1
+    </select>
+
+    <!-- 20260328-陈伟华-插入任务 -->
+    <insert id="insert">
+        INSERT INTO fe_async_task (
+            task_id, task_type, task_name, status, total_count, processed_count, failed_count,
+            params, result, error_msg, create_by, create_time, start_time, end_time, tenant_code
+        ) VALUES (
+            #{taskId}, #{taskType}, #{taskName}, #{status}, #{totalCount}, #{processedCount}, #{failedCount},
+            #{params}, #{result}, #{errorMsg}, #{createBy}, #{createTime}, #{startTime}, #{endTime}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260328-陈伟华-更新状态 -->
+    <update id="updateStatus">
+        UPDATE fe_async_task SET status = #{status}
+        WHERE task_id = #{taskId}
+    </update>
+
+    <!-- 20260328-陈伟华-更新进度 -->
+    <update id="updateProgress">
+        UPDATE fe_async_task
+        SET processed_count = #{processedCount}, failed_count = #{failedCount}
+        WHERE task_id = #{taskId}
+    </update>
+
+    <!-- 20260328-陈伟华-更新错误信息 -->
+    <update id="updateErrorMsg">
+        UPDATE fe_async_task
+        SET error_msg = #{errorMsg}
+        WHERE task_id = #{taskId}
+    </update>
+
+    <!-- 20260328-陈伟华-删除过期任务 -->
+    <delete id="deleteExpired">
+        DELETE FROM fe_async_task
+        WHERE end_time IS NOT NULL AND end_time &lt; CURRENT_TIMESTAMP - INTERVAL '30 days'
+    </delete>
+
+    <!-- 20260603-根据任务ID删除任务 -->
+    <delete id="deleteByTaskId">
+        DELETE FROM fe_async_task WHERE task_id = #{taskId}
+    </delete>
+
+</mapper>

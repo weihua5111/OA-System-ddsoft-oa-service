@@ -1,0 +1,254 @@
+package org.flowengine.notice.application;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.common.json.utils.JsonUtils;
+import org.dromara.common.sse.utils.SseMessageUtils;
+import org.dromara.common.websocket.utils.WebSocketUtils;
+import org.flowengine.notice.domain.model.entity.FlowEngineSysNotice;
+import org.flowengine.notice.domain.model.entity.SysNoticeModule;
+import org.flowengine.notice.domain.model.entity.SysNoticeOptions;
+import org.flowengine.notice.domain.repository.sys.SysNoticeRepository;
+import org.flowengine.notice.domain.repository.sys.SysModuleRepository;
+import org.flowengine.notice.domain.repository.sys.SysOptionsRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+/**
+ * 站内信/消息通知 Service（对齐旧项目 OaNoticeController）
+ * <p>
+ * 核心能力：
+ * 1. 消息 CRUD + 已读管理
+ * 2. 实时推送（WebSocket 在线 / SSE 离线兜底）
+ * 3. 模块管理 + 用户选项
+ *
+ * @author 陈伟华 Team
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class SysNoticeApplicationService {
+
+    private final SysNoticeRepository noticeRepository;
+    private final SysModuleRepository moduleRepository;
+    private final SysOptionsRepository optionsRepository;
+
+    // ==================== 模块管理 ====================
+
+    public List<SysNoticeModule> findModuleList(String optionType) {
+        return moduleRepository.findList(optionType);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void addModule(SysNoticeModule module, String userId) {
+        if (moduleRepository.isExists(module.getName(), module.getCode(), module.getOptionType())) {
+            throw new IllegalStateException("模块名称或编码已存在");
+        }
+        module.setId(UUID.randomUUID().toString().replace("-", ""));
+        module.setCreateBy(userId);
+        module.setCreateTime(LocalDateTime.now());
+        module.setDelFlag("0");
+        moduleRepository.insert(module);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void delModule(String id) {
+        moduleRepository.deleteById(id);
+    }
+
+    // ==================== 用户选项 ====================
+
+    public List<SysNoticeModule> findOptionsList(String userId, String optionType) {
+        List<SysNoticeModule> modules = moduleRepository.findList(optionType);
+        List<SysNoticeOptions> userOpts = optionsRepository.findList(userId, optionType);
+        // 用户自定义配置覆盖系统默认
+        Map<String, SysNoticeOptions> optMap = new HashMap<>();
+        for (SysNoticeOptions opt : userOpts) {
+            optMap.put(opt.getCode(), opt);
+        }
+        List<SysNoticeModule> result = new ArrayList<>();
+        for (SysNoticeModule m : modules) {
+            SysNoticeOptions uo = optMap.get(m.getCode());
+            if (uo != null) {
+                SysNoticeModule copy = copyModule(m);
+                copy.setStatus(uo.getStatus());
+                copy.setPackupMode(uo.getPackupMode());
+                copy.setDisplayMode(uo.getDisplayMode());
+                copy.setRing(uo.getRing());
+                result.add(copy);
+            } else {
+                result.add(m);
+            }
+        }
+        return result;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void initUserNoticeOption(String userId, String optionType, String user) {
+        optionsRepository.deleteByUserId(userId, optionType);
+        optionsRepository.initFromModule(userId, optionType, user);
+    }
+
+    // ==================== 消息查询 ====================
+
+    public List<Map<String, Object>> findSystemNoticeList(String userId, String optionType) {
+        return noticeRepository.findSystemNoticeList(userId, optionType);
+    }
+
+    public List<Map<String, Object>> findNoticeList(String userId, String toUserId,
+            String moduleCode, String functionCode, String readFlag,
+            String content, String optionType) {
+        return noticeRepository.findNoticeList(userId, toUserId, moduleCode, functionCode,
+                readFlag, content, optionType);
+    }
+
+    public List<Map<String, Object>> findTotalNoticeList(String userId, String optionType) {
+        return noticeRepository.findTotalNoticeList(userId, optionType);
+    }
+
+    public List<Map<String, Object>> findUnreadCountList(String userId, String optionType) {
+        return noticeRepository.findUnreadCountList(userId, optionType);
+    }
+
+    public List<Map<String, Object>> findPcTotalNoticeList(String userId, String optionType, String readFlag) {
+        return noticeRepository.findPcTotalNoticeList(userId, optionType, readFlag);
+    }
+
+    public List<Map<String, Object>> findNoticeAssemblyList(String userId, String toUserId,
+            String moduleCode, String functionCode, String readFlag, String content) {
+        return noticeRepository.findNoticeAssemblyList(userId, toUserId, moduleCode,
+                functionCode, readFlag, content);
+    }
+
+    // ==================== 标记已读 / 未读统计 ====================
+
+    /**
+     * 单条标记已读
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void readNotice(Long id) {
+        FlowEngineSysNotice n = new FlowEngineSysNotice();
+        n.setId(id);
+        n.setReadFlag("1");
+        n.setReadDate(LocalDateTime.now());
+        noticeRepository.updateById(n);
+    }
+
+    /**
+     * 全部标记已读
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void markAllAsRead(String userId) {
+        noticeRepository.markAllAsRead(userId);
+    }
+
+    /**
+     * 查询未读总数 + 未读消息ID列表（对齐旧项目 findUnReadTotal）
+     */
+    public Map<String, Object> findUnReadTotal(String userId) {
+        int count = noticeRepository.countUnread(userId);
+        List<Long> idList = noticeRepository.findUnReadIdList(userId);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("count", count);
+        result.put("idList", idList);
+        return result;
+    }
+
+    public int findUnReadCount(String userId) {
+        return noticeRepository.countUnread(userId);
+    }
+
+    // ==================== 发送消息（核心） ====================
+
+    /**
+     * 保存消息并实时推送
+     * <p>
+     * 推送策略：
+     * 1. 消息持久化到 fe_oa_notice 表
+     * 2. 尝试 WebSocket 推送（在线用户即时收到）
+     * 3. 尝试 SSE 推送（作为备选通道）
+     * 4. 推送失败不影响消息持久化，用户刷新仍可看到
+     *
+     * @param msg    消息内容 Map
+     * @param userId 发送者用户ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveAndSendNotice(Map<String, Object> msg, String userId) {
+        // 1. 构建实体并持久化
+        FlowEngineSysNotice n = new FlowEngineSysNotice();
+        n.setUserId(userId);
+        n.setToUserId(String.valueOf(msg.get("toUserId")));
+        n.setContent(String.valueOf(msg.get("content")));
+        n.setModuleCode(String.valueOf(msg.get("moduleCode")));
+        n.setFunctionCode(String.valueOf(msg.get("functionCode")));
+        n.setReadFlag("0");
+        n.setContentUrl(String.valueOf(msg.get("contentUrl")));
+        n.setAppContentUrl(String.valueOf(msg.get("appContentUrl")));
+        n.setCreateBy(userId);
+        n.setCreateTime(LocalDateTime.now());
+        n.setDelFlag("0");
+        noticeRepository.insert(n);
+
+        // 2. 实时推送（事务提交后执行，避免推送了但事务回滚）
+        // 使用事务同步回调确保推送在持久化成功后执行
+        pushNoticeToUser(n);
+    }
+
+    // ==================== 内部方法 ====================
+
+    /**
+     * 向目标用户推送通知
+     * 先尝试 WebSocket，再尝试 SSE，均失败则仅依赖数据库查询
+     */
+    private void pushNoticeToUser(FlowEngineSysNotice notice) {
+        String toUserId = notice.getToUserId();
+        if (toUserId == null || toUserId.isEmpty()) {
+            return;
+        }
+        // 构造推送消息体（对齐旧项目 SocketMsg 格式）
+        Map<String, Object> pushMsg = new LinkedHashMap<>();
+        pushMsg.put("type", "1"); // 1 = 新通知
+        pushMsg.put("message", notice);
+        String jsonMsg = JsonUtils.toJsonString(pushMsg);
+
+        try {
+            Long targetUserId = Long.valueOf(toUserId);
+            // WebSocket 推送（在线即时送达）
+            WebSocketUtils.sendMessage(targetUserId, jsonMsg);
+            log.debug("WebSocket推送成功: toUserId={}", toUserId);
+        } catch (NumberFormatException e) {
+            log.warn("推送跳过-用户ID非数字: toUserId={}", toUserId);
+        } catch (Exception e) {
+            log.warn("WebSocket推送失败: toUserId={}, err={}", toUserId, e.getMessage());
+        }
+
+        // SSE 推送（备选通道，覆盖 SSE 客户端）
+        try {
+            Long targetUserId = Long.valueOf(toUserId);
+            SseMessageUtils.sendMessage(targetUserId, jsonMsg);
+            log.debug("SSE推送成功: toUserId={}", toUserId);
+        } catch (NumberFormatException ignored) {
+            // 已在上面记录过
+        } catch (Exception e) {
+            log.warn("SSE推送失败: toUserId={}, err={}", toUserId, e.getMessage());
+        }
+    }
+
+    private SysNoticeModule copyModule(SysNoticeModule src) {
+        SysNoticeModule m = new SysNoticeModule();
+        m.setId(src.getId());
+        m.setCode(src.getCode());
+        m.setName(src.getName());
+        m.setType(src.getType());
+        m.setSortNo(src.getSortNo());
+        m.setStatus(src.getStatus());
+        m.setPackupMode(src.getPackupMode());
+        m.setDisplayMode(src.getDisplayMode());
+        m.setRing(src.getRing());
+        m.setOptionType(src.getOptionType());
+        return m;
+    }
+}

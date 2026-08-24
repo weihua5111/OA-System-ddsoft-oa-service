@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImReplyRatingMapper">
+
+    <!-- 检查用户是否已评价 -->
+    <select id="checkUserRated" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM im_reply_rating
+        WHERE user_id = #{userId}
+          AND target_type = #{targetType}
+          AND target_id = #{targetId}
+          AND del_flag = 0
+    </select>
+
+    <!-- 获取目标的总点赞数 -->
+    <select id="countLikes" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM im_reply_rating
+        WHERE target_type = #{targetType}
+          AND target_id = #{targetId}
+          AND rating_type = 1
+          AND del_flag = 0
+    </select>
+
+    <!-- 获取目标的总反对数 -->
+    <select id="countDislikes" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM im_reply_rating
+        WHERE target_type = #{targetType}
+          AND target_id = #{targetId}
+          AND rating_type = 2
+          AND del_flag = 0
+    </select>
+
+    <!-- 获取目标的总评分 -->
+    <select id="sumScore" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(rating_score), 0)
+        FROM im_reply_rating
+        WHERE target_type = #{targetType}
+          AND target_id = #{targetId}
+          AND rating_score IS NOT NULL
+          AND del_flag = 0
+    </select>
+
+    <!-- 获取目标的总评分次数 -->
+    <select id="countRatings" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM im_reply_rating
+        WHERE target_type = #{targetType}
+          AND target_id = #{targetId}
+          AND rating_score IS NOT NULL
+          AND del_flag = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImSyncRecordMapper">
+
+    <select id="selectByUserId" resultType="org.flowengine.infrastructure.im.po.ImSyncRecordPO">
+        SELECT sync_id AS syncId,
+               user_id AS userId,
+               device_id AS deviceId,
+               session_type AS sessionType,
+               last_sync_msg_id AS lastSyncMsgId,
+               last_sync_time AS lastSyncTime,
+               sync_status AS syncStatus,
+               sync_type AS syncType,
+               sync_data AS syncData,
+               error_message AS errorMessage,
+               create_time AS createTime
+        FROM im_sync_record
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserIdAndDeviceId" resultType="org.flowengine.infrastructure.im.po.ImSyncRecordPO">
+        SELECT sync_id AS syncId,
+               user_id AS userId,
+               device_id AS deviceId,
+               session_type AS sessionType,
+               last_sync_msg_id AS lastSyncMsgId,
+               last_sync_time AS lastSyncTime,
+               sync_status AS syncStatus,
+               sync_type AS syncType,
+               sync_data AS syncData,
+               error_message AS errorMessage,
+               create_time AS createTime
+        FROM im_sync_record
+        WHERE user_id = #{userId}
+          AND device_id = #{deviceId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserIdAndSyncType" resultType="org.flowengine.infrastructure.im.po.ImSyncRecordPO">
+        SELECT sync_id AS syncId,
+               user_id AS userId,
+               device_id AS deviceId,
+               session_type AS sessionType,
+               last_sync_msg_id AS lastSyncMsgId,
+               last_sync_time AS lastSyncTime,
+               sync_status AS syncStatus,
+               sync_type AS syncType,
+               sync_data AS syncData,
+               error_message AS errorMessage,
+               create_time AS createTime
+        FROM im_sync_record
+        WHERE user_id = #{userId}
+          AND sync_type = #{syncType}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectLatestByUserIdAndDeviceId" resultType="org.flowengine.infrastructure.im.po.ImSyncRecordPO">
+        SELECT sync_id AS syncId,
+               user_id AS userId,
+               device_id AS deviceId,
+               session_type AS sessionType,
+               last_sync_msg_id AS lastSyncMsgId,
+               last_sync_time AS lastSyncTime,
+               sync_status AS syncStatus,
+               sync_type AS syncType,
+               sync_data AS syncData,
+               error_message AS errorMessage,
+               create_time AS createTime
+        FROM im_sync_record
+        WHERE user_id = #{userId}
+          AND device_id = #{deviceId}
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <delete id="deleteOldRecords">
+        DELETE FROM im_sync_record
+        WHERE create_time &lt; CURRENT_TIMESTAMP - INTERVAL '1 day' * #{retentionDays}
+    </delete>
+</mapper>

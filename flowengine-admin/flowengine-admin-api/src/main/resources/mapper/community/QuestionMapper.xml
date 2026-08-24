@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.community.mapper.QuestionMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.community.entity.QuestionEntity">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="category" property="category"/>
+        <result column="tags" property="tags"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="status" property="status"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="answer_count" property="answerCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="collect_count" property="collectCount"/>
+        <result column="reward_points" property="rewardPoints"/>
+        <result column="has_accepted" property="hasAccepted"/>
+        <result column="top_flag" property="topFlag"/>
+        <result column="elite_flag" property="eliteFlag"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <resultMap id="QuestionVOResultMap" type="org.flowengine.admin.application.community.vo.QuestionVO">
+        <id column="id" property="id"/>
+        <result column="title" property="questionTitle"/>
+        <result column="content" property="content"/>
+        <result column="category" property="category"/>
+        <result column="tags" property="tagList"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_avatar" property="userAvatar"/>
+        <result column="status" property="status"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="answer_count" property="answerCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="collect_count" property="collectCount"/>
+        <result column="reward_points" property="rewardPoints"/>
+        <result column="has_accepted" property="hasAccepted"/>
+        <result column="top_flag" property="topFlag"/>
+        <result column="elite_flag" property="eliteFlag"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, content, category, tags, user_id, user_name, user_avatar, status,
+        view_count, answer_count, like_count, collect_count, reward_points,
+        has_accepted, top_flag, elite_flag, audit_status,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectQuestionPage" resultMap="QuestionVOResultMap">
+        SELECT id, title, content, category, tags, user_id, user_name, user_avatar, status,
+               view_count, answer_count, like_count, collect_count, reward_points,
+               has_accepted, top_flag, elite_flag, audit_status,
+               create_time, update_time
+        FROM community_question
+        WHERE del_flag = '0'
+        <if test="dto.keyword != null and dto.keyword != ''">
+            AND (title ILIKE CONCAT('%', #{dto.keyword}, '%')
+                 OR content ILIKE CONCAT('%', #{dto.keyword}, '%'))
+        </if>
+        <if test="dto.category != null and dto.category != ''">
+            AND category = #{dto.category}
+        </if>
+        <if test="dto.tag != null and dto.tag != ''">
+            AND tags ILIKE CONCAT('%', #{dto.tag}, '%')
+        </if>
+        <if test="dto.status != null and dto.status != ''">
+            AND status = #{dto.status}
+        </if>
+        <if test="dto.hasAccepted != null and dto.hasAccepted != ''">
+            AND has_accepted = #{dto.hasAccepted}
+        </if>
+        <if test="dto.topFlag != null and dto.topFlag != ''">
+            AND top_flag = #{dto.topFlag}
+        </if>
+        <if test="dto.eliteFlag != null and dto.eliteFlag != ''">
+            AND elite_flag = #{dto.eliteFlag}
+        </if>
+        <if test="dto.auditStatus != null and dto.auditStatus != ''">
+            AND audit_status = #{dto.auditStatus}
+        </if>
+        ORDER BY top_flag DESC, create_time DESC
+    </select>
+
+    <select id="selectMyQuestionPage" resultMap="QuestionVOResultMap">
+        SELECT id, title, content, category, tags, user_id, user_name, user_avatar, status,
+               view_count, answer_count, like_count, collect_count, reward_points,
+               has_accepted, top_flag, elite_flag, audit_status,
+               create_time, update_time
+        FROM community_question
+        WHERE del_flag = '0' AND user_id = #{userId}
+        <if test="dto.keyword != null and dto.keyword != ''">
+            AND (title LIKE CONCAT('%', #{dto.keyword}, '%')
+                 OR content LIKE CONCAT('%', #{dto.keyword}, '%'))
+        </if>
+        <if test="dto.category != null and dto.category != ''">
+            AND category = #{dto.category}
+        </if>
+        <if test="dto.tag != null and dto.tag != ''">
+            AND tags LIKE CONCAT('%', #{dto.tag}, '%')
+        </if>
+        <if test="dto.status != null and dto.status != ''">
+            AND status = #{dto.status}
+        </if>
+        <if test="dto.hasAccepted != null and dto.hasAccepted != ''">
+            AND has_accepted = #{dto.hasAccepted}
+        </if>
+        <if test="dto.auditStatus != null and dto.auditStatus != ''">
+            AND audit_status = #{dto.auditStatus}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

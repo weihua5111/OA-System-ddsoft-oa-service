@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaWorkSpecialMapper">
+
+    <!-- 分页查询办事专题列表 -->
+    <select id="selectWorkSpecialPage" resultType="org.flowengine.community.domain.vo.WorkSpecialVO">
+        SELECT CAST(id AS CHAR) AS id, name, column_id, column_name, type, type_name, logo, image,
+               default_app, application_id, classification, background_type, gradient,
+               show_right, menu_id, style, role_button, user_list, dept_list, role_list,
+               create_by, create_name, create_time, update_by, update_time, router
+        FROM fe_oa_work_special
+        WHERE del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="columnId != null and columnId != ''">
+            AND column_id = #{columnId}
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询所有办事专题 -->
+    <select id="selectAllWorkSpecialPage" resultType="org.flowengine.community.domain.vo.WorkSpecialVO">
+        SELECT CAST(id AS CHAR) AS id, name, column_id, column_name, type, type_name, logo, image,
+               default_app, application_id, classification, background_type, gradient,
+               show_right, menu_id, style, role_button, user_list, dept_list, role_list,
+               create_by, create_name, create_time, update_by, update_time, router
+        FROM fe_oa_work_special
+        WHERE del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

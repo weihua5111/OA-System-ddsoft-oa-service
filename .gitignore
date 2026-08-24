@@ -1,0 +1,114 @@
+######################################################################
+# Build Tools / 编译产物（打包编译的不要进仓库）
+
+.gradle
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+**/target/
+**/target/**
+
+# Spring Boot 解包产物 / 编译中间目录（根目录）
+/BOOT-INF/
+/META-INF/
+/org/
+/nullcommon/
+/src/
+/temp_extract/
+/test/
+
+# Maven 构建中间产物
+**/target/classes/**
+**/target/generated-sources/**
+**/target/generated-test-sources/**
+**/target/test-classes/**
+
+######################################################################
+# IDE
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### JRebel ###
+rebel.xml
+
+### NetBeans ###
+nbproject/private/
+build/*
+nbbuild/
+nbdist/
+.nb-gradle/
+
+######################################################################
+# 日志 / 运行产物
+
+*.log
+*.log.gz
+*.out
+*.pid
+logs/
+*.flattened-pom.xml
+effective-*.xml
+/_effective.xml
+
+######################################################################
+# 敏感配置（含数据库密码/密钥，公开前必须排除）
+
+**/application-dev.yml
+**/application-prod.yml
+**/application-test.yml
+**/application-local.yml
+
+# Maven 本地 settings（含私服/凭据风险，不随仓库发布）
+/settings.xml
+
+# 本机启动脚本（含本机绝对路径，无发布价值）
+/start-app.bat
+/start-spring-boot.bat
+
+######################################################################
+# 项目内文档/数据/工具目录（按要求不提交）
+
+/doc/
+/docs/
+/sql/
+/script/
+/toos/
+/_check_cms.sql
+
+######################################################################
+# Backup & Temp Files
+
+**/src/backup/**
+**/src/test/backup/**
+**/src/main/backup/**
+**/*.draft
+**/*.tmp
+**/*.temp
+**/__Javadoc.json
+**/*.javadoc
+
+######################################################################
+# OS / 杂项
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.xml.versionsBackup
+.idea/
+.vscode/

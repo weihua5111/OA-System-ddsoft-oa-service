@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.FormDesignContentMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.FormDesignContentPO">
+        <id column="content_id" property="contentId"/>
+        <result column="form_id" property="formId"/>
+        <result column="form_version" property="formVersion"/>
+        <result column="form_content" property="formContent"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        content_id, form_id, form_version, form_content, create_by, create_time,
+        update_by, update_time, del_flag, remark
+    </sql>
+
+    <!-- 20260328-陈伟华-根据表单ID查询最新版本内容 -->
+    <select id="selectLatestByFormId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_design_content
+        WHERE form_id = #{formId} AND del_flag = 0
+        ORDER BY form_version DESC
+        LIMIT 1
+    </select>
+
+    <!-- 20260328-陈伟华-根据表单ID和版本号查询内容 -->
+    <select id="selectByFormIdAndVersion" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_design_content
+        WHERE form_id = #{formId} AND form_version = #{formVersion} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-统计某表单某版本的数量 -->
+    <select id="countByFormIdAndVersion" resultType="int">
+        SELECT COUNT(*) FROM form_design_content
+        WHERE form_id = #{formId} AND form_version = #{formVersion} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-统计某表单的所有版本数量 -->
+    <select id="countByFormId" resultType="int">
+        SELECT COUNT(*) FROM form_design_content
+        WHERE form_id = #{formId} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-根据表单ID删除所有版本 -->
+    <delete id="deleteByFormId">
+        DELETE FROM form_design_content WHERE form_id = #{formId}
+    </delete>
+
+    <!-- 20260328-陈伟华-分页查询历史版本 -->
+    <select id="selectByFormIdWithPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM form_design_content
+        WHERE form_id = #{formId} AND del_flag = 0
+        ORDER BY form_version DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+</mapper>

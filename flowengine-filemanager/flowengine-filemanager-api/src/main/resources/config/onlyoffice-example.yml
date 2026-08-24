@@ -1,0 +1,84 @@
+# ==========================================
+# FlowEngine OnlyOffice 配置
+# 20260405
+# ==========================================
+
+flowengine:
+  onlyoffice:
+    # 是否启用 OnlyOffice
+    enabled: true
+
+    # OnlyOffice Document Server API 地址
+    api-url: http://192.168.1.100:8080
+
+    # JWT 密钥，用于 OnlyOffice 安全认证
+    jwt-secret: your-secret-key-here-change-in-production
+
+    # OnlyOffice 版本: community(社区版) / enterprise(企业版)
+    edition: community
+
+    # 回调地址
+    callback-url: http://192.168.1.100:8080/fe/file/office/callback
+
+    # 文件下载地址基础URL
+    file-download-url: http://192.168.1.100:8080/fe/file/office/download
+
+    # 支持编辑的文件扩展名
+    edited-docs: docx|xlsx|pptx|doc|xls|ppt|rtf|txt|csv
+
+    # 支持查看的文件扩展名
+    viewed-docs: pdf|djvu|xps|oxps
+
+    # 支持转换的文件扩展名
+    convert-docs: doc|docm|dot|dotm|dotx|docx|xls|xlsm|xlsx|xlt|xltm|xltx|csv|ods|fods|fodp|fodt|odp|ods|odt|ppt|pptm|pptx|vsd|vsdx|wv
+
+    # 文件最大上传大小(字节), 默认50MB
+    max-file-size: 52428800
+
+    # JWT Token有效期(秒), 默认1小时
+    token-expire-seconds: 3600
+
+    # 编辑锁有效期(秒), 默认10分钟
+    edit-lock-expire-seconds: 600
+
+    # 文件基础路径(可选)
+    file-base-path: /data/flowengine/files
+
+    # ==================== 预览服务配置 ====================
+    # 20260405-新增预览服务配置
+
+    # 是否启用预览服务
+    preview-enabled: true
+
+    # 预览模式: conversion(转换预览) / embed(嵌入预览) / pdf(PDF预览)
+    preview-mode: conversion
+
+    # 转换API超时时间(毫秒), 默认60秒
+    conversion-timeout-ms: 60000
+
+    # PDF预览缓存目录
+    pdf-cache-path: /tmp/office-preview/pdf
+
+    # PDF预览缓存有效期(秒), 默认24小时
+    pdf-cache-expire-seconds: 86400
+
+    # 缩略图宽度(px), 默认200
+    thumbnail-width: 200
+
+    # 缩略图高度(px), 默认280
+    thumbnail-height: 280
+
+    # 是否启用PDF水印
+    pdf-watermark-enabled: false
+
+    # PDF水印文字
+    pdf-watermark-text: CONFIDENTIAL
+
+    # 转换队列最大长度, 默认100
+    conversion-queue-max-size: 100
+
+    # 异步转换线程池大小, 默认4
+    conversion-thread-pool-size: 4
+
+    # 支持转换的输出格式
+    supported-output-formats: pdf|html|png|jpg

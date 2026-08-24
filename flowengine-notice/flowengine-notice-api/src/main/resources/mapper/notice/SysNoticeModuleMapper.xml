@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.notice.mapper.SysNoticeModuleMapper">
+
+    <select id="findList" resultType="org.flowengine.notice.domain.model.entity.SysNoticeModule">
+        SELECT
+            id,
+            code,
+            name,
+            type,
+            sort_no,
+            status,
+            packup_mode,
+            display_mode,
+            ring,
+            option_type,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            del_flag,
+            tenant_code
+        FROM fe_oa_notice_module
+        WHERE del_flag = '0'
+          AND option_type = #{optionType}
+        ORDER BY sort_no ASC
+    </select>
+
+    <select id="isExists" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM fe_oa_notice_module
+            WHERE del_flag = '0'
+              AND option_type = #{optionType}
+              AND (name = #{name} OR code = #{code})
+            LIMIT 1
+        )
+    </select>
+
+</mapper>

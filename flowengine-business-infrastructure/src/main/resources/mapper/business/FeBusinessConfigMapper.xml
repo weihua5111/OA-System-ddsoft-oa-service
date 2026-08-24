@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.appbusiness.persistence.mapper.FeBusinessConfigMapper">
+
+    <sql id="baseColumn">
+        id, category_id, config_code, config_name, config_key, config_value,
+        config_type, config_group, is_system, enabled, sort, remark, ext_config,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- 分页查询业务配置列表 -->
+    <select id="selectConfigPage" resultType="org.flowengine.appbusiness.persistence.po.FeBusinessConfigPO">
+        SELECT <include refid="baseColumn"/>
+        FROM fe_business_config
+        WHERE del_flag = '0'
+        <if test="dto.configCode != null and dto.configCode != ''">
+            AND config_code LIKE '%' || #{dto.configCode} || '%'
+        </if>
+        <if test="dto.configName != null and dto.configName != ''">
+            AND config_name LIKE '%' || #{dto.configName} || '%'
+        </if>
+        <if test="dto.categoryId != null">
+            AND category_id = #{dto.categoryId}
+        </if>
+        <if test="dto.configType != null and dto.configType != ''">
+            AND config_type = #{dto.configType}
+        </if>
+        <if test="dto.enabled != null">
+            AND enabled = #{dto.enabled}
+        </if>
+        <if test="dto.configGroup != null and dto.configGroup != ''">
+            AND config_group = #{dto.configGroup}
+        </if>
+        ORDER BY sort ASC, id DESC
+    </select>
+
+    <!-- 根据ID查询业务配置详情 -->
+    <select id="selectConfigById" resultType="org.flowengine.appbusiness.persistence.po.FeBusinessConfigPO">
+        SELECT <include refid="baseColumn"/>
+        FROM fe_business_config
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 根据配置编码查询 -->
+    <select id="selectConfigByCode" resultType="org.flowengine.appbusiness.persistence.po.FeBusinessConfigPO">
+        SELECT <include refid="baseColumn"/>
+        FROM fe_business_config
+        WHERE config_code = #{configCode} AND del_flag = '0'
+    </select>
+
+    <!-- 查询配置分类下的配置数量 -->
+    <select id="selectConfigCountByCategoryId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_business_config
+        WHERE category_id = #{categoryId} AND del_flag = '0'
+    </select>
+
+</mapper>

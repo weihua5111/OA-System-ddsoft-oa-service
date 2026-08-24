@@ -1,0 +1,155 @@
+package org.flowengine.web.service.impl;
+
+import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.crypto.digest.BCrypt;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.constant.Constants;
+import org.flowengine.common.core.constant.GlobalConstants;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.dromara.common.core.domain.model.LoginUser;
+import org.flowengine.common.core.domain.model.PasswordLoginBody;
+import org.flowengine.common.core.enums.LoginType;
+import org.flowengine.common.core.exception.user.CaptchaException;
+import org.flowengine.common.core.exception.user.CaptchaExpireException;
+import org.flowengine.common.core.exception.user.UserException;
+import org.flowengine.common.core.utils.AddressUtils;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.MapstructUtils;
+import org.flowengine.common.core.utils.ServletUtils;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.core.utils.ValidatorUtils;
+import org.dromara.common.json.utils.JsonUtils;
+import org.dromara.common.redis.utils.RedisUtils;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.common.web.config.properties.CaptchaProperties;
+import org.dromara.system.domain.SysUser;
+import org.dromara.system.domain.vo.SysClientVo;
+import org.dromara.system.domain.vo.SysUserVo;
+import org.dromara.system.mapper.SysUserMapper;
+import org.flowengine.web.domain.vo.LoginVo;
+import org.flowengine.web.service.IAuthStrategy;
+import org.flowengine.web.service.SysLoginService;
+import org.springframework.stereotype.Service;
+
+/**
+ * Password authentication strategy
+ *
+ * @author Michelle.Chung
+ */
+@Slf4j
+@Service("password" + IAuthStrategy.BASE_NAME)
+@RequiredArgsConstructor
+public class PasswordAuthStrategy implements IAuthStrategy {
+
+    private final CaptchaProperties captchaProperties;
+    private final SysLoginService loginService;
+    private final SysUserMapper userMapper;
+
+    @Override
+    public LoginVo login(String body, SysClientVo client) {
+        PasswordLoginBody loginBody = JsonUtils.parseObject(body, PasswordLoginBody.class);
+        ValidatorUtils.validate(loginBody);
+        String tenantId = loginBody.getTenantId();
+        String username = loginBody.getUsername();
+        String password = loginBody.getPassword();
+        String code = loginBody.getCode();
+        String uuid = loginBody.getUuid();
+
+        boolean captchaEnabled = captchaProperties.getEnable();
+        if (captchaEnabled) {
+            validateCaptcha(tenantId, username, code, uuid);
+        }
+        LoginUser loginUser = TenantHelper.dynamic(tenantId, () -> {
+            SysUserVo user = loadUserByUsername(username);
+            loginService.checkLogin(LoginType.PASSWORD, tenantId, username, () -> !BCrypt.checkpw(password, user.getPassword()));
+            return loginService.buildLoginUser(user);
+        });
+
+        // 获取客户端信息
+        String clientKey = client.getClientKey();
+        String deviceType = client.getDeviceType();
+        String ipaddr = ServletUtils.getClientIP();
+        String loginLocation = AddressUtils.getRealAddressByIP(ipaddr);
+
+        // 设置登录用户信息
+        loginUser.setClientKey(clientKey);
+        loginUser.setDeviceType(deviceType);
+        loginUser.setIpaddr(ipaddr);
+        loginUser.setLoginLocation(loginLocation);
+
+        // 设置浏览器和操作系统信息
+        String browser = loginBody.getBrowser();
+        String os = loginBody.getOs();
+        if (browser != null && !browser.isEmpty()) {
+            loginUser.setBrowser(browser);
+        } else {
+            loginUser.setBrowser("Chrome"); // 默认值
+        }
+        if (os != null && !os.isEmpty()) {
+            loginUser.setOs(os);
+        } else {
+            loginUser.setOs("Windows"); // 默认值
+        }
+
+        SaLoginParameter model = new SaLoginParameter();
+        model.setDeviceType(deviceType);
+        model.setTimeout(client.getTimeout());
+        model.setActiveTimeout(client.getActiveTimeout());
+        model.setExtra(LoginHelper.TENANT_KEY, tenantId);
+        model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
+        model.setExtra(LoginHelper.BROWSER_KEY, loginUser.getBrowser());
+        model.setExtra(LoginHelper.OS_KEY, loginUser.getOs());
+        model.setExtra(LoginHelper.IPADDR_KEY, ipaddr);
+        model.setExtra(LoginHelper.LOGIN_LOCATION_KEY, loginLocation);
+        model.setExtra(LoginHelper.DEVICE_TYPE_KEY, deviceType);
+        StpUtil.login(loginUser.getLoginId(), model);
+        String token = StpUtil.getTokenValue();
+        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+
+        LoginVo loginVo = new LoginVo();
+        loginVo.setAccessToken(StpUtil.getTokenValue());
+        loginVo.setExpireIn(StpUtil.getTokenTimeout());
+        loginVo.setClientId(client.getClientId());
+        return loginVo;
+    }
+
+    /**
+     * Validate captcha
+     *
+     * @param username username
+     * @param code     captcha code
+     * @param uuid     unique identifier
+     */
+    private void validateCaptcha(String tenantId, String username, String code, String uuid) {
+        String verifyKey = GlobalConstants.CAPTCHA_CODE_KEY + StringUtils.blankToDefault(uuid, "");
+        String captcha = RedisUtils.getCacheObject(verifyKey);
+        RedisUtils.deleteObject(verifyKey);
+        if (captcha == null) {
+            loginService.recordLogininfor(tenantId, username, Constants.LOGIN_FAIL, MessageUtils.message("user.jcaptcha.expire"));
+            throw new CaptchaExpireException();
+        }
+        if (!StringUtils.equalsIgnoreCase(code, captcha)) {
+            loginService.recordLogininfor(tenantId, username, Constants.LOGIN_FAIL, MessageUtils.message("user.jcaptcha.error"));
+            throw new CaptchaException();
+        }
+    }
+
+    private SysUserVo loadUserByUsername(String username) {
+        SysUserVo user = userMapper
+            .selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
+        if (ObjectUtil.isNull(user)) {
+            log.info("Login user: {} not found", username);
+            throw new UserException("user.not.exists", username);
+        } else if (SystemConstants.DISABLE.equals(user.getStatus())) {
+            log.info("Login user: {} is disabled", username);
+            throw new UserException("user.blocked", username);
+        }
+        return user;
+    }
+
+}

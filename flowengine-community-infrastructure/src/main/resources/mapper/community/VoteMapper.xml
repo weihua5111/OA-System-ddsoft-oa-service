@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.VoteMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.VotePO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="explain_text" property="explainText"/>
+        <result column="state" property="state"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="auth_all_user" property="authAllUser"/>
+        <result column="everyday_max_num" property="everydayMaxNum"/>
+        <result column="submit_state" property="submitState"/>
+        <result column="show_content" property="showContent"/>
+        <result column="create_user" property="createUser"/>
+        <result column="create_user_name" property="createUserName"/>
+        <result column="create_user_photo" property="createUserPhoto"/>
+        <result column="background_photo" property="backgroundPhoto"/>
+        <result column="activity_id" property="activityId"/>
+        <result column="current_participants" property="currentParticipants"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        v.id, v.title, v.explain_text, v.state, v.start_time, v.end_time, v.auth_all_user,
+        v.everyday_max_num, v.submit_state, v.show_content, v.create_user, v.create_user_name,
+        v.create_user_photo, v.background_photo, v.activity_id, v.current_participants,
+        v.create_by, v.create_time, v.update_by, v.update_time, v.del_flag, v.tenant_code
+    </sql>
+
+    <!-- ==================== 投票分页查询（管理端） ==================== -->
+    <select id="selectVoteList" resultType="java.util.Map">
+        SELECT <include refid="Base_Column_List"/>
+        FROM vote v
+        WHERE v.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="state != null">
+            AND v.state = #{state}
+        </if>
+        ORDER BY v.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectVoteListCount" resultType="int">
+        SELECT COUNT(*)
+        FROM vote v
+        WHERE v.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="state != null">
+            AND v.state = #{state}
+        </if>
+    </select>
+
+    <!-- ==================== 我参与的投票（待投票） ==================== -->
+    <select id="selectMyParticipateVote" resultType="java.util.Map">
+        SELECT DISTINCT <include refid="Base_Column_List"/>
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND v.state = 3
+        AND rua.user_id = #{userId}
+        AND (
+            (v.end_time IS NULL OR v.end_time &gt;= CURRENT_TIMESTAMP)
+        )
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY v.start_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countMyParticipateVote" resultType="int">
+        SELECT COUNT(DISTINCT v.id)
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND v.state = 3
+        AND rua.user_id = #{userId}
+        AND (v.end_time IS NULL OR v.end_time &gt;= CURRENT_TIMESTAMP)
+    </select>
+
+    <select id="countMyParticipateVoteByKeyword" resultType="int">
+        SELECT COUNT(DISTINCT v.id)
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND v.state = 3
+        AND rua.user_id = #{userId}
+        AND (v.end_time IS NULL OR v.end_time &gt;= CURRENT_TIMESTAMP)
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+    <!-- ==================== 我已参与的投票 ==================== -->
+    <select id="selectMyAlreadyParticipateVote" resultType="java.util.Map">
+        SELECT DISTINCT <include refid="Base_Column_List"/>
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND rua.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY v.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countMyAlreadyParticipateVote" resultType="int">
+        SELECT COUNT(DISTINCT v.id)
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND rua.user_id = #{userId}
+    </select>
+
+    <select id="countMyAlreadyParticipateVoteByKeyword" resultType="int">
+        SELECT COUNT(DISTINCT v.id)
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND rua.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+    <!-- ==================== 我发起的投票 ==================== -->
+    <select id="selectMyCreateVote" resultType="java.util.Map">
+        SELECT <include refid="Base_Column_List"/>
+        FROM vote v
+        WHERE v.del_flag = '0'
+        AND v.create_user = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY v.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countMyCreateVote" resultType="int">
+        SELECT COUNT(*)
+        FROM vote v
+        WHERE v.del_flag = '0'
+        AND v.create_user = #{userId}
+    </select>
+
+    <select id="countMyCreateVoteByKeyword" resultType="int">
+        SELECT COUNT(*)
+        FROM vote v
+        WHERE v.del_flag = '0'
+        AND v.create_user = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND v.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+    <!-- ==================== 首页我参与的投票 ==================== -->
+    <select id="selectHomeMyParticipate" resultType="java.util.Map">
+        SELECT DISTINCT <include refid="Base_Column_List"/>
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND v.state = 3
+        AND rua.user_id = #{userId}
+        AND (v.end_time IS NULL OR v.end_time &gt;= CURRENT_TIMESTAMP)
+        ORDER BY v.start_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countHomeMyParticipate" resultType="int">
+        SELECT COUNT(DISTINCT v.id)
+        FROM vote v
+        INNER JOIN vote_user_answer rua ON v.id = rua.vote_id
+        WHERE v.del_flag = '0'
+        AND v.state = 3
+        AND rua.user_id = #{userId}
+        AND (v.end_time IS NULL OR v.end_time &gt;= CURRENT_TIMESTAMP)
+    </select>
+
+    <!-- ==================== 首页我发起的投票 ==================== -->
+    <select id="selectHomeMyCreate" resultType="java.util.Map">
+        SELECT <include refid="Base_Column_List"/>
+        FROM vote v
+        WHERE v.del_flag = '0'
+        AND v.create_user = #{userId}
+        ORDER BY v.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countHomeMyCreate" resultType="int">
+        SELECT COUNT(*)
+        FROM vote v
+        WHERE v.del_flag = '0'
+        AND v.create_user = #{userId}
+    </select>
+
+    <!-- ==================== 正在进行的投票 ==================== -->
+    <select id="selectActiveVotes" resultType="java.util.Map">
+        SELECT <include refid="Base_Column_List"/>
+        FROM vote v
+        WHERE v.del_flag = '0'
+        AND v.state IN (2, 3)
+        AND (v.start_time IS NULL OR v.start_time &lt;= #{now})
+        AND (v.end_time IS NULL OR v.end_time >= #{now})
+        ORDER BY v.create_time DESC
+    </select>
+
+    <!-- ==================== 原子操作 ==================== -->
+    <!-- 原子递增投票参与人数 -->
+    <update id="incrementParticipants">
+        UPDATE vote
+        SET current_participants = COALESCE(current_participants, 0) + 1,
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="decrementParticipants">
+        UPDATE vote
+        SET current_participants = GREATEST(0, COALESCE(current_participants, 0) - 1),
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateVoteState">
+        UPDATE vote
+        SET state = #{state}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- ==================== 统计查询 ==================== -->
+    <select id="selectVoteCount" resultType="int">
+        SELECT COUNT(*)
+        FROM vote v
+        WHERE v.del_flag = '0'
+        <if test="state != null">
+            AND v.state = #{state}
+        </if>
+    </select>
+
+</mapper>

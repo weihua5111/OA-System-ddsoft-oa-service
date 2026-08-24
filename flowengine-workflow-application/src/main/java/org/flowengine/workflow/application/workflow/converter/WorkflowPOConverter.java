@@ -1,0 +1,411 @@
+package org.flowengine.workflow.application.workflow.converter;
+
+import org.flowengine.workflow.application.workflow.vo.*;
+import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
+import org.mapstruct.factory.Mappers;
+
+import java.util.List;
+
+/**
+ * PO到VO的转换器接口 - 使用MapStruct高性能转换
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Mapper(componentModel = "spring")
+public interface WorkflowPOConverter {
+
+    WorkflowPOConverter INSTANCE = Mappers.getMapper(WorkflowPOConverter.class);
+
+    // ========== MonitorStat PO/VO ==========
+    MonitorStatVO toMonitorStatVO(MonitorStatPO po);
+    List<MonitorStatVO> toMonitorStatVOList(List<MonitorStatPO> poList);
+
+    // ========== InstTimingSubmit PO/VO ==========
+    @Mappings({
+        @Mapping(target = "procKey", ignore = true),
+        @Mapping(target = "stepName", ignore = true),
+        @Mapping(target = "targetUserId", ignore = true),
+        @Mapping(target = "targetUserName", ignore = true),
+        @Mapping(target = "submitType", ignore = true),
+        @Mapping(target = "reason", source = "remark")
+    })
+    InstTimingSubmitVO toInstTimingSubmitVO(InstTimingSubmitPO po);
+    List<InstTimingSubmitVO> toInstTimingSubmitVOList(List<InstTimingSubmitPO> poList);
+
+    // ========== ShareStepConfig PO/VO ==========
+    @Mappings({
+        @Mapping(target = "configData", source = "stepConfig"),
+        @Mapping(target = "configName", ignore = true),
+        @Mapping(target = "status", ignore = true),
+        @Mapping(target = "shareType", ignore = true)
+    })
+    ShareStepConfigVO toShareStepConfigVO(ShareStepConfigPO po);
+    List<ShareStepConfigVO> toShareStepConfigVOList(List<ShareStepConfigPO> poList);
+
+    // ========== Bookmark PO/VO ==========
+    @Mappings({
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "procName", ignore = true)
+    })
+    BookmarkVO toBookmarkVO(WorkflowBookmarkPO po);
+    List<BookmarkVO> toBookmarkVOList(List<WorkflowBookmarkPO> poList);
+
+    // ========== Attachment PO/VO ==========
+    @Mappings({
+        @Mapping(target = "attachmentId", source = "fileId"),
+        @Mapping(target = "fileType", ignore = true)
+    })
+    AttachmentVO toAttachmentVO(AttachmentPO po);
+    List<AttachmentVO> toAttachmentVOList(List<AttachmentPO> poList);
+
+    // ========== Opinion PO/VO ==========
+    @Mappings({
+        @Mapping(target = "department", ignore = true),
+        @Mapping(target = "startTime", ignore = true),
+        @Mapping(target = "postTime", source = "createTime"),
+        @Mapping(target = "progress", ignore = true),
+        @Mapping(target = "efficiency", ignore = true),
+        @Mapping(target = "delFlag", ignore = true),
+        @Mapping(target = "score", ignore = true)
+    })
+    OpinionVO toOpinionVO(OpinionPO po);
+    List<OpinionVO> toOpinionVOList(List<OpinionPO> poList);
+
+    // ========== ProcOpinion PO/VO ==========
+    ProcOpinionVO toProcOpinionVO(ProcOpinionPO po);
+    List<ProcOpinionVO> toProcOpinionVOList(List<ProcOpinionPO> poList);
+
+    // ========== RelatedData PO/VO ==========
+    @Mappings({
+        @Mapping(target = "dataId", ignore = true),
+        @Mapping(target = "updateTime", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    RelatedDataVO toRelatedDataVO(WorkflowRelatedDataPO po);
+    List<RelatedDataVO> toRelatedDataVOList(List<WorkflowRelatedDataPO> poList);
+
+    // ========== InstRelatedData PO/VO (兼容oa-jees…系统) ==========
+    @Mappings({
+        @Mapping(target = "id", ignore = true),
+        @Mapping(target = "dataId", ignore = true),
+        @Mapping(target = "dataType", ignore = true),
+        @Mapping(target = "dataKey", ignore = true),
+        @Mapping(target = "dataValue", source = "dataContent"),
+        @Mapping(target = "createUser", ignore = true),
+        @Mapping(target = "updateTime", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    RelatedDataVO toRelatedDataVOFromInst(InstRelatedDataPO po);
+    List<RelatedDataVO> toRelatedDataVOListFromInst(List<InstRelatedDataPO> poList);
+
+    // ========== Stamp PO/VO ==========
+    @Mappings({
+        @Mapping(target = "isDefault", expression = "java(booleanToInteger(po.getIsDefault()))"),
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "status", ignore = true)
+    })
+    StampVO toStampVO(WorkflowStampPO po);
+    List<StampVO> toStampVOList(List<WorkflowStampPO> poList);
+
+    // ========== Subscribe PO/VO ==========
+    @Mappings({
+        @Mapping(target = "subscribeUserId", source = "userId"),
+        @Mapping(target = "subscribeUserName", source = "userName")
+    })
+    SubscribeVO toSubscribeVO(WfSubscribePO po);
+    List<SubscribeVO> toSubscribeVOList(List<WfSubscribePO> poList);
+
+    // ========== Favorite PO/VO ==========
+    @Mappings({
+        @Mapping(target = "favoriteUserId", source = "userId"),
+        @Mapping(target = "favoriteUserName", source = "userName"),
+        @Mapping(target = "sortOrder", ignore = true),
+        @Mapping(target = "updateTime", source = "removeTime")
+    })
+    FavoriteVO toFavoriteVO(WfFavoritePO po);
+    List<FavoriteVO> toFavoriteVOList(List<WfFavoritePO> poList);
+
+    // ========== UrgeRecord PO/VO ==========
+    @Mappings({
+        @Mapping(target = "urgeId", ignore = true),
+        @Mapping(target = "message", ignore = true),
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    UrgeRecordVO toUrgeRecordVO(WfUrgeRecordPO po);
+    List<UrgeRecordVO> toUrgeRecordVOList(List<WfUrgeRecordPO> poList);
+
+    // ========== UrgencyChangeLog PO/VO ==========
+    @Mappings({
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    UrgencyChangeLogVO toUrgencyChangeLogVO(WfUrgencyChangeLogPO po);
+    List<UrgencyChangeLogVO> toUrgencyChangeLogVOList(List<WfUrgencyChangeLogPO> poList);
+
+    // ========== ProcTask PO/VO ==========
+    @Mappings({
+        @Mapping(target = "instId", ignore = true),
+        @Mapping(target = "procId", ignore = true),
+        @Mapping(target = "procKey", ignore = true),
+        @Mapping(target = "stepId", ignore = true),
+        @Mapping(target = "stepName", ignore = true),
+        @Mapping(target = "assigneeName", ignore = true),
+        @Mapping(target = "startTime", ignore = true),
+        @Mapping(target = "taskStatus", ignore = true),
+        @Mapping(target = "delegationStatus", ignore = true),
+        @Mapping(target = "description", ignore = true)
+    })
+    ProcTaskVO toProcTaskVO(ProcTaskPO po);
+    List<ProcTaskVO> toProcTaskVOList(List<ProcTaskPO> poList);
+
+    // ========== ProcSetting PO/VO ==========
+    @Mappings({
+        @Mapping(target = "description", ignore = true),
+        // 【修复20260724】createBy 字段为 SaToken 风格字符串（如 "sys_user:1"），
+        // 直接 Long.parseLong 抛 NumberFormatException；用 expression 走 default 方法解析。
+        // 注：ProcSettingVO 没有 updateBy 字段，故不需要 ignore。
+        @Mapping(target = "createBy", expression = "java(parseSaTokenUserId(po.getCreateBy()))")
+    })
+    ProcSettingVO toProcSettingVO(ProcSettingPO po);
+    List<ProcSettingVO> toProcSettingVOList(List<ProcSettingPO> poList);
+
+    // ========== ProcDef PO/VO ==========
+    @Mappings({
+        @Mapping(target = "procDefId", ignore = true),
+        @Mapping(target = "category", ignore = true),
+        @Mapping(target = "diagramResource", ignore = true),
+        @Mapping(target = "xmlResource", ignore = true),
+        @Mapping(target = "deploymentId", ignore = true),
+        @Mapping(target = "deploymentTime", ignore = true),
+        @Mapping(target = "isLatest", ignore = true),
+        @Mapping(target = "isSuspended", ignore = true)
+    })
+    ProcDefVO toProcDefVO(ProcDefPO po);
+    List<ProcDefVO> toProcDefVOList(List<ProcDefPO> poList);
+
+    // ========== InstBack PO/VO ==========
+    @Mappings({
+        @Mapping(target = "backId", ignore = true),
+        @Mapping(target = "procId", ignore = true),
+        @Mapping(target = "stepId", ignore = true),
+        @Mapping(target = "backUserId", ignore = true),
+        @Mapping(target = "backUserName", ignore = true),
+        @Mapping(target = "createTime", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    InstBackVO toInstBackVO(InstBackPO po);
+    List<InstBackVO> toInstBackVOList(List<InstBackPO> poList);
+
+    // ========== InstCC PO/VO ==========
+    @Mappings({
+        @Mapping(target = "ccId", ignore = true),
+        @Mapping(target = "procId", ignore = true),
+        @Mapping(target = "ccUserName", ignore = true),
+        @Mapping(target = "isRead", ignore = true)
+    })
+    InstCCVO toInstCCVO(InstCCPO po);
+    List<InstCCVO> toInstCCVOList(List<InstCCPO> poList);
+
+    // ========== InstUrge PO/VO ==========
+    @Mappings({
+        @Mapping(target = "urgeId", ignore = true),
+        @Mapping(target = "procId", ignore = true),
+        @Mapping(target = "urgeUserId", ignore = true),
+        @Mapping(target = "urgeUserName", ignore = true),
+        @Mapping(target = "targetUserId", ignore = true),
+        @Mapping(target = "targetUserName", ignore = true)
+    })
+    InstUrgeVO toInstUrgeVO(InstUrgePO po);
+    List<InstUrgeVO> toInstUrgeVOList(List<InstUrgePO> poList);
+
+    // ========== Category PO/VO ==========
+    @Mappings({
+        @Mapping(target = "children", ignore = true)
+    })
+    CategoryVO toCategoryVO(CategoryPO po);
+    List<CategoryVO> toCategoryVOList(List<CategoryPO> poList);
+    CategoryPO toCategoryPO(CategoryVO vo);
+    List<CategoryPO> toCategoryPOList(List<CategoryVO> voList);
+
+    // ========== Comment PO/VO ==========
+    CommentVO toCommentVO(CommentPO po);
+    List<CommentVO> toCommentVOList(List<CommentPO> poList);
+
+    // ========== WorkflowBadge PO/VO ==========
+    @Mappings({
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "procKey", ignore = true),
+        @Mapping(target = "procName", ignore = true),
+        @Mapping(target = "totalBadge", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    WorkflowBadgeVO toWorkflowBadgeVO(WorkflowBadgePO po);
+    List<WorkflowBadgeVO> toWorkflowBadgeVOList(List<WorkflowBadgePO> poList);
+
+    // ========== ProcessDefinition (ProcInfo) PO/VO ==========
+    @Mappings({
+        @Mapping(target = "procName", ignore = true),
+        @Mapping(target = "category", ignore = true),
+        @Mapping(target = "formId", ignore = true),
+        @Mapping(target = "formName", ignore = true),
+        @Mapping(target = "tableName", ignore = true),
+        @Mapping(target = "createTime", ignore = true),
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    ProcessDefinitionVO toProcessDefinitionVO(ProcInfoPO po);
+    List<ProcessDefinitionVO> toProcessDefinitionVOList(List<ProcInfoPO> poList);
+
+    // ========== ProcessDefinition (ProcInfo) PO/DTO ==========
+    @Mappings({
+        @Mapping(target = "instanceCount", ignore = true),
+        @Mapping(target = "categoryName", ignore = true)
+    })
+    ProcessDefinitionDTO toProcessDefinitionDTO(ProcInfoPO po);
+    List<ProcessDefinitionDTO> toProcessDefinitionDTOList(List<ProcInfoPO> poList);
+
+    // ========== WorkflowModel PO/VO ==========
+    @Mappings({
+        @Mapping(target = "modelId", ignore = true),
+        @Mapping(target = "name", source = "modelName"),
+        @Mapping(target = "category", source = "categoryId"),
+        @Mapping(target = "modelType", ignore = true),
+        @Mapping(target = "modelContent", ignore = true),
+        @Mapping(target = "diagramData", ignore = true),
+        // 【修复20250622】将 id 转为字符串，避免 JavaScript 精度丢失
+        @Mapping(target = "id", expression = "java(String.valueOf(po.getId()))"),
+        // 【修复20260724】createBy 字段为 SaToken 风格字符串（如 "sys_user:1"），
+        // 直接 Long.parseLong 抛 NumberFormatException；用 expression 走 default 方法解析。
+        // 注：WorkflowModelVO 没有 updateBy 字段，故不需要 ignore。
+        @Mapping(target = "createBy", expression = "java(parseSaTokenUserId(po.getCreateBy()))")
+    })
+    WorkflowModelVO toWorkflowModelVO(WorkflowModelPO po);
+    List<WorkflowModelVO> toWorkflowModelVOList(List<WorkflowModelPO> poList);
+
+    // ========== ExternalConfig PO/VO ==========
+    @Mappings({
+        @Mapping(target = "id", ignore = true),
+        @Mapping(target = "secretKey", ignore = true),
+        @Mapping(target = "status", ignore = true),
+        @Mapping(target = "description", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    ExternalConfigVO toExternalConfigVO(ExternalConfigPO po);
+    List<ExternalConfigVO> toExternalConfigVOList(List<ExternalConfigPO> poList);
+
+    // ========== FlowLedgerColumn PO/VO ==========
+    @Mappings({
+        @Mapping(target = "visible", ignore = true),
+        @Mapping(target = "sortOrder", ignore = true),
+        @Mapping(target = "createTime", ignore = true),
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    FlowLedgerColumnVO toFlowLedgerColumnVO(FlowLedgerColumnPO po);
+    List<FlowLedgerColumnVO> toFlowLedgerColumnVOList(List<FlowLedgerColumnPO> poList);
+
+    // ========== InstinfoUeditor PO/VO ==========
+    @Mappings({
+        @Mapping(target = "editorId", ignore = true),
+        @Mapping(target = "stepId", ignore = true),
+        @Mapping(target = "userId", ignore = true),
+        @Mapping(target = "userName", ignore = true)
+    })
+    InstinfoUeditorVO toInstinfoUeditorVO(InstinfoUeditorPO po);
+    List<InstinfoUeditorVO> toInstinfoUeditorVOList(List<InstinfoUeditorPO> poList);
+
+    // ========== InstinfoUeditorStamp PO/VO ==========
+    @Mappings({
+        @Mapping(target = "stampId", ignore = true),
+        @Mapping(target = "editorId", ignore = true),
+        @Mapping(target = "stampName", ignore = true),
+        @Mapping(target = "stampPath", ignore = true),
+        @Mapping(target = "userId", ignore = true),
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "stampTime", ignore = true)
+    })
+    InstinfoUeditorStampVO toInstinfoUeditorStampVO(InstinfoUeditorStampPO po);
+    List<InstinfoUeditorStampVO> toInstinfoUeditorStampVOList(List<InstinfoUeditorStampPO> poList);
+
+    // ========== InstinfoUeditorLog PO/VO ==========
+    @Mappings({
+        @Mapping(target = "logId", ignore = true),
+        @Mapping(target = "editorId", ignore = true),
+        @Mapping(target = "userId", ignore = true),
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "actionType", ignore = true),
+        @Mapping(target = "description", ignore = true),
+        @Mapping(target = "actionTime", ignore = true),
+        @Mapping(target = "createTime", ignore = true)
+    })
+    InstinfoUeditorLogVO toInstinfoUeditorLogVO(InstinfoUeditorLogPO po);
+    List<InstinfoUeditorLogVO> toInstinfoUeditorLogVOList(List<InstinfoUeditorLogPO> poList);
+
+    // ========== StepsettingUeditor PO/VO ==========
+    @Mappings({
+        @Mapping(target = "settingId", ignore = true),
+        @Mapping(target = "editorConfig", ignore = true),
+        @Mapping(target = "conditions", ignore = true),
+        @Mapping(target = "description", ignore = true),
+        @Mapping(target = "status", ignore = true),
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    StepsettingUeditorVO toStepsettingUeditorVO(StepsettingUeditorPO po);
+    List<StepsettingUeditorVO> toStepsettingUeditorVOList(List<StepsettingUeditorPO> poList);
+
+    // ========== UserStampPng PO/VO ==========
+    @Mappings({
+        @Mapping(target = "stampId", ignore = true),
+        @Mapping(target = "stampPath", ignore = true),
+        @Mapping(target = "stampType", ignore = true),
+        @Mapping(target = "width", ignore = true),
+        @Mapping(target = "height", ignore = true),
+        @Mapping(target = "status", ignore = true),
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    UserStampPngVO toUserStampPngVO(UserStampPngPO po);
+    List<UserStampPngVO> toUserStampPngVOList(List<UserStampPngPO> poList);
+
+    // ========== InstInfo PO/VO ==========
+    @Mappings({
+            @Mapping(target = "userId", ignore = true),
+            @Mapping(target = "userName", ignore = true),
+            @Mapping(target = "deptName", ignore = true),
+            @Mapping(target = "curhandler", ignore = true)
+    })
+    InstInfoVO toInstInfoVO(InstInfoPO po);
+    List<InstInfoVO> toInstInfoVOList(List<InstInfoPO> poList);
+
+    default Integer booleanToInteger(Boolean value) {
+        if (value == null) {
+            return null;
+        }
+        return value ? 1 : 0;
+    }
+
+    /**
+     * 20260724-新增：把 SaToken 风格的 userId 字符串解析为 Long。
+     * <p>
+     * 历史背景：flowengine-workflow 表的 create_by/update_by 字段被存成 "sys_user:1" / "1" 两种形态
+     * （前者是 RuoYi/SaToken 的 LoginHelper 写入，后者是早期任务手动写入）。直接
+     * {@code Long.parseLong(value)} 在 "sys_user:1" 上会抛 NumberFormatException。
+     * 这里统一剥前缀后转 Long；解析失败（含 null/空串/无法识别的格式）返回 null，
+     * 保证 VO 永远不为 null 异常炸掉。
+     */
+    default Long parseSaTokenUserId(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String v = value.trim();
+        int colonIdx = v.indexOf(':');
+        if (colonIdx >= 0 && colonIdx < v.length() - 1) {
+            v = v.substring(colonIdx + 1);
+        }
+        try {
+            return Long.parseLong(v);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityWeiboCommentMapper">
+
+    <!-- 分页查询微博评论（微博评论存储在 community_weibo，parent_id > 0 表示评论） -->
+    <select id="selectCommentPage" resultType="org.flowengine.community.infrastructure.community.persistence.CommunityWeiboPO">
+        SELECT w.*,
+               u.nick_name AS user_name,
+               u.avatar AS user_photo
+        FROM community_weibo w
+        LEFT JOIN sys_user u ON w.user_id = u.user_id
+        WHERE w.del_flag = '0'
+          AND w.forward_id = #{weiboId}
+        <if test="userId != null and userId != ''">
+            AND w.user_id = #{userId}
+        </if>
+        ORDER BY w.create_time ASC
+    </select>
+
+    <!-- 查询评论总数 -->
+    <select id="countByWeiboId" resultType="int">
+        SELECT COUNT(*)
+        FROM community_weibo
+        WHERE forward_id = #{weiboId}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileVersionMapper">
+
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileVersionPO">
+        SELECT id, file_id, version_num, file_name, file_size, file_suffix, file_path, file_href, version_type, change_desc, create_by, create_time, is_current
+        FROM fe_file_version
+        WHERE file_id = #{fileId}
+        ORDER BY version_num DESC, create_time DESC
+    </select>
+
+    <select id="selectByFileIdAndVersionNum" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileVersionPO">
+        SELECT id, file_id, version_num, file_name, file_size, file_suffix, file_path, file_href, version_type, change_desc, create_by, create_time, is_current
+        FROM fe_file_version
+        WHERE file_id = #{fileId} AND version_num = #{versionNum}
+    </select>
+
+    <select id="selectCurrentVersion" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileVersionPO">
+        SELECT id, file_id, version_num, file_name, file_size, file_suffix, file_path, file_href, version_type, change_desc, create_by, create_time, is_current
+        FROM fe_file_version
+        WHERE file_id = #{fileId} AND is_current = 1
+        LIMIT 1
+    </select>
+
+    <select id="selectLatestVersion" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileVersionPO">
+        SELECT id, file_id, version_num, file_name, file_size, file_suffix, file_path, file_href, version_type, change_desc, create_by, create_time, is_current
+        FROM fe_file_version
+        WHERE file_id = #{fileId}
+        ORDER BY version_num DESC
+        LIMIT 1
+    </select>
+
+    <update id="clearCurrentVersion">
+        UPDATE fe_file_version
+        SET is_current = 0
+        WHERE file_id = #{fileId}
+    </update>
+
+</mapper>

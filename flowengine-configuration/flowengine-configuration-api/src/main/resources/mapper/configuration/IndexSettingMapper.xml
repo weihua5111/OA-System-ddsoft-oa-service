@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.configuration.infrastructure.configuration.mapper.IndexSettingMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.configuration.domain.model.configuration.entity.IndexSetting">
+        <id column="id" property="id"/>
+        <result column="layout_type" property="layoutType"/>
+        <result column="type_value" property="typeValue"/>
+        <result column="content" property="content"/>
+        <result column="thematic_type" property="thematicType"/>
+        <result column="thematic_column" property="thematicColumn"/>
+        <result column="thematic" property="thematic"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM sys_index_setting
+        WHERE del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

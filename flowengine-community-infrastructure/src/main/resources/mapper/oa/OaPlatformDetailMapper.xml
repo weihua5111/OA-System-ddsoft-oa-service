@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaPlatformDetailMapper">
+
+    <!-- 根据平台ID查询详情列表 -->
+    <select id="selectByPlatformId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaPlatformDetailPO">
+        SELECT * FROM oa_platform_detail
+        WHERE del_flag = 0 AND platform_id = #{platformId}
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 根据平台ID和类型查询详情 -->
+    <select id="selectByPlatformIdAndType" resultType="org.flowengine.community.infrastructure.oa.persistence.OaPlatformDetailPO">
+        SELECT * FROM oa_platform_detail
+        WHERE del_flag = 0 AND platform_id = #{platformId} AND detail_type = #{detailType}
+        ORDER BY sort ASC LIMIT 1
+    </select>
+
+    <!-- 根据平台ID删除详情(逻辑删除) -->
+    <update id="deleteByPlatformId">
+        UPDATE oa_platform_detail SET del_flag = 1, update_time = CURRENT_TIMESTAMP
+        WHERE platform_id = #{platformId}
+    </update>
+
+</mapper>

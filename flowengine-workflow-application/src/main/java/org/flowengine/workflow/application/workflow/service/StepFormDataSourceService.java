@@ -1,0 +1,283 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import cn.hutool.http.HttpUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.workflow.dto.StepFormDataSourceDTO;
+import org.flowengine.workflow.infrastructure.workflow.mapper.StepFormDataSourceMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.StepFormDataSourcePO;
+import org.flowengine.workflow.infrastructure.workflow.mapper.SysDictDataMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.SysDictDataPO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class StepFormDataSourceService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StepFormDataSourceService.class);
+
+    private final StepFormDataSourceMapper dataSourceMapper;
+    private final ObjectMapper objectMapper;
+
+    @Autowired(required = false)
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired(required = false)
+    private SysDictDataMapper sysDictDataMapper;
+
+    public List<StepFormDataSourceDTO> getDataSourcesByStepId(String stepId) {
+        log.info("查询步骤数据源: stepId={}", stepId);
+        List<StepFormDataSourcePO> list = dataSourceMapper.selectByStepId(stepId);
+        return list.stream().map(this::convertToDTO).toList();
+    }
+
+    public List<StepFormDataSourceDTO> getDataSourcesByProcId(String procId) {
+        log.info("查询流程数据源: procId={}", procId);
+        List<StepFormDataSourcePO> list = dataSourceMapper.selectByProcId(procId);
+        return list.stream().map(this::convertToDTO).toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void saveDataSource(StepFormDataSourceDTO dto) {
+        log.info("保存数据源: stepId={}, name={}", dto.getStepId(), dto.getName());
+
+        StepFormDataSourcePO po = convertToPO(dto);
+
+        if (dto.getDataSourceId() == null || dto.getDataSourceId().isEmpty()) {
+            po.setDataSourceId(UUID.randomUUID().toString());
+            po.setCreateTime(LocalDateTime.now());
+            dataSourceMapper.insertDataSource(po);
+        } else {
+            dataSourceMapper.updateDataSource(po);
+        }
+
+        log.info("数据源保存成功: dataSourceId={}", po.getDataSourceId());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void batchSaveDataSource(String stepId, List<StepFormDataSourceDTO> dataSources) {
+        log.info("批量保存数据源: stepId={}, count={}", stepId, dataSources.size());
+
+        List<StepFormDataSourcePO> oldList = dataSourceMapper.selectByStepId(stepId);
+        for (StepFormDataSourcePO old : oldList) {
+            dataSourceMapper.deleteByDataSourceId(old.getDataSourceId());
+        }
+
+        for (StepFormDataSourceDTO dto : dataSources) {
+            dto.setStepId(stepId);
+            saveDataSource(dto);
+        }
+
+        log.info("批量保存数据源完成: stepId={}", stepId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteDataSource(String dataSourceId) {
+        log.info("删除数据源: dataSourceId={}", dataSourceId);
+        dataSourceMapper.deleteByDataSourceId(dataSourceId);
+    }
+
+    private StepFormDataSourceDTO convertToDTO(StepFormDataSourcePO po) {
+        if (po == null) return null;
+        StepFormDataSourceDTO dto = new StepFormDataSourceDTO();
+        dto.setDataSourceId(po.getDataSourceId());
+        dto.setStepId(po.getStepId());
+        dto.setProcId(po.getProcId());
+        dto.setName(po.getName());
+        dto.setSourceType(po.getSourceType());
+        dto.setSourceValue(po.getSourceValue());
+        dto.setSourceConfig(po.getSourceConfig());
+        dto.setMultiple(po.getMultiple());
+        dto.setRequired(po.getRequired());
+        return dto;
+    }
+
+    private StepFormDataSourcePO convertToPO(StepFormDataSourceDTO dto) {
+        StepFormDataSourcePO po = new StepFormDataSourcePO();
+        po.setDataSourceId(dto.getDataSourceId());
+        po.setStepId(dto.getStepId());
+        po.setProcId(dto.getProcId());
+        po.setName(dto.getName());
+        po.setSourceType(dto.getSourceType());
+        po.setSourceValue(dto.getSourceValue());
+        po.setSourceConfig(dto.getSourceConfig());
+        po.setMultiple(dto.getMultiple() != null ? dto.getMultiple() : 0);
+        po.setRequired(dto.getRequired() != null ? dto.getRequired() : 0);
+        return po;
+    }
+
+    public List<Map<String, Object>> queryDataSource(String dataSourceId, Map<String, Object> params) {
+        log.info("查询数据源: dataSourceId={}", dataSourceId);
+
+        List<StepFormDataSourcePO> list = dataSourceMapper.selectByDataSourceId(dataSourceId);
+        if (list == null || list.isEmpty()) {
+            log.warn("数据源不存在: dataSourceId={}", dataSourceId);
+            return new ArrayList<>();
+        }
+
+        StepFormDataSourcePO dataSource = list.get(0);
+        return queryDataByType(dataSource, params);
+    }
+
+    private List<Map<String, Object>> queryDataByType(StepFormDataSourcePO dataSource, Map<String, Object> params) {
+        String sourceType = dataSource.getSourceType() != null ? String.valueOf(dataSource.getSourceType()) : "1";
+        String sourceValue = dataSource.getSourceValue();
+
+        return switch (sourceType) {
+            case "2" -> queryApiData(sourceValue, params);
+            case "3" -> queryDictData(sourceValue, params);
+            case "4" -> querySqlDictData(sourceValue, params);
+            default -> querySqlData(sourceValue, params);
+        };
+    }
+
+    private List<Map<String, Object>> querySqlData(String sql, Map<String, Object> params) {
+        log.info("SQL数据源查询: sql={}", sql);
+
+        if (jdbcTemplate == null) {
+            log.warn("JdbcTemplate 未注入");
+            return new ArrayList<>();
+        }
+
+        try {
+            String execSql = replaceSqlParams(sql, params);
+            return jdbcTemplate.queryForList(execSql);
+        } catch (Exception e) {
+            log.error("SQL数据源查询失败: sql={}, error={}", sql, e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    private List<Map<String, Object>> queryApiData(String apiUrl, Map<String, Object> params) {
+        log.info("API数据源查询: apiUrl={}", apiUrl);
+
+        try {
+            String response = HttpUtil.get(apiUrl, params, 5000);
+            JsonNode arrayNode = objectMapper.readTree(response);
+            List<Map<String, Object>> result = new ArrayList<>();
+            if (arrayNode.isArray()) {
+                for (JsonNode node : arrayNode) {
+                    result.add(objectMapper.convertValue(node, new TypeReference<Map<String, Object>>() {}));
+                }
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("API数据源查询失败: apiUrl={}, error={}", apiUrl, e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    private List<Map<String, Object>> queryDictData(String dictType, Map<String, Object> params) {
+        log.info("字典数据源查询: dictType={}", dictType);
+
+        try {
+            if (sysDictDataMapper != null) {
+                // 从系统字典表查询
+                List<SysDictDataPO> dictDataList = sysDictDataMapper.selectByDictType(dictType);
+
+                List<Map<String, Object>> result = new ArrayList<>();
+                for (SysDictDataPO dictData : dictDataList) {
+                    Map<String, Object> item = new HashMap<>();
+                    item.put("value", dictData.getDictValue());
+                    item.put("label", dictData.getDictLabel());
+                    item.put("cssClass", dictData.getCssClass());
+                    item.put("listClass", dictData.getListClass());
+                    item.put("dictSort", dictData.getDictSort());
+                    result.add(item);
+                }
+                return result;
+            } else {
+                // 如果没有系统字典Mapper，使用本地查询
+                log.warn("SysDictDataMapper未注入，尝试使用JDBC查询");
+                return queryLocalDictData(dictType);
+            }
+        } catch (Exception e) {
+            log.error("字典数据源查询失败: dictType={}, error={}", dictType, e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 本地查询字典数据（备用方案）
+     */
+    private List<Map<String, Object>> queryLocalDictData(String dictType) {
+        if (jdbcTemplate == null) {
+            return new ArrayList<>();
+        }
+
+        try {
+            String sql = "SELECT dict_value AS value, dict_label AS label, css_class, list_class, dict_sort " +
+                    "FROM sys_dict_data WHERE dict_type = ? AND status = '0' ORDER BY dict_sort";
+            List<Map<String, Object>> result = jdbcTemplate.queryForList(sql, dictType);
+            return result != null ? result : new ArrayList<>();
+        } catch (Exception e) {
+            log.warn("本地字典查询失败: dictType={}, error={}", dictType, e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 获取字典项标签
+     */
+    public String getDictLabel(String dictType, String dictValue) {
+        try {
+            if (sysDictDataMapper != null) {
+                List<SysDictDataPO> dictDataList = sysDictDataMapper.selectByDictType(dictType);
+                for (SysDictDataPO dictData : dictDataList) {
+                    if (dictValue != null && dictValue.equals(dictData.getDictValue())) {
+                        return dictData.getDictLabel();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("获取字典项标签失败: dictType={}, dictValue={}", dictType, dictValue);
+        }
+        return dictValue;
+    }
+
+    private List<Map<String, Object>> querySqlDictData(String config, Map<String, Object> params) {
+        log.info("SQL-字典混合数据源查询: config={}", config);
+
+        try {
+            JsonNode configObj = objectMapper.readTree(config);
+            String sql = configObj.get("sql").asText();
+            String valueField = configObj.get("valueField").asText();
+            String labelField = configObj.get("labelField").asText();
+
+            List<Map<String, Object>> rawList = querySqlData(sql, params);
+
+            List<Map<String, Object>> result = new ArrayList<>();
+            for (Map<String, Object> row : rawList) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("value", row.get(valueField));
+                item.put("label", row.get(labelField));
+                result.add(item);
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("SQL-字典混合数据源查询失败: config={}, error={}", config, e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    private String replaceSqlParams(String sql, Map<String, Object> params) {
+        if (params == null || params.isEmpty()) {
+            return sql;
+        }
+
+        String result = sql;
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            String placeholder = "${" + entry.getKey() + "}";
+            String value = entry.getValue() != null ? entry.getValue().toString() : "";
+            result = result.replace(placeholder, value);
+        }
+        return result;
+    }
+}

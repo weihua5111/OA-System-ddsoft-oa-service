@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.market.infrastructure.mapper.MarketBookMapper">
+
+    <select id="selectBookPage" resultType="org.flowengine.market.infrastructure.persistence.MarketBookPO">
+        SELECT b.* FROM market_book b
+        WHERE b.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (b.book_name LIKE CONCAT('%', #{keyword}, '%') OR b.author LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND b.category_id = #{categoryId}
+        </if>
+        ORDER BY b.read_count DESC, b.create_time DESC
+    </select>
+
+    <select id="selectBookDetailById" resultType="org.flowengine.market.infrastructure.persistence.MarketBookPO">
+        SELECT b.* FROM market_book b
+        WHERE b.id = #{id} AND b.del_flag = 0
+    </select>
+
+    <select id="selectBookByCategoryId" resultType="org.flowengine.market.infrastructure.persistence.MarketBookPO">
+        SELECT b.* FROM market_book b
+        WHERE b.category_id = #{categoryId} AND b.del_flag = 0
+        ORDER BY b.read_count DESC
+    </select>
+
+    <select id="selectTopBooks" resultType="org.flowengine.market.infrastructure.persistence.MarketBookPO">
+        SELECT b.* FROM market_book b
+        WHERE b.del_flag = 0
+        ORDER BY b.read_count DESC, b.rating DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectBookByAuthor" resultType="org.flowengine.market.infrastructure.persistence.MarketBookPO">
+        SELECT b.* FROM market_book b
+        WHERE b.author = #{author} AND b.del_flag = 0
+        ORDER BY b.create_time DESC
+    </select>
+
+    <update id="updateBookStatus">
+        UPDATE market_book
+        SET status = #{status}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

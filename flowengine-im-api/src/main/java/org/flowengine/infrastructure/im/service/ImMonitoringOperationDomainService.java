@@ -1,0 +1,114 @@
+package org.flowengine.infrastructure.im.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.infrastructure.im.mapper.ImMonitoringOperationMapper;
+import org.flowengine.infrastructure.im.po.ImMonitoringOperationPO;
+import org.flowengine.im.application.dto.MonitoringOperationDTO;
+import org.flowengine.im.application.dto.MonitoringSessionDTO;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * IM监控操作领域服务
+ * <p>
+ * 处理监控会话的业务逻辑
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ImMonitoringOperationDomainService {
+
+    private static final String STATUS_ACTIVE = "1";
+    private static final String STATUS_INACTIVE = "0";
+
+    private final ImMonitoringOperationMapper monitoringOperationMapper;
+
+    /**
+     * 获取监控列表
+     */
+    public List<MonitoringSessionDTO> getMonitoringList(String userId) {
+        List<ImMonitoringOperationPO> list = monitoringOperationMapper.selectByUserId(userId);
+        return list.stream().map(this::toSessionDTO).collect(Collectors.toList());
+    }
+
+    /**
+     * 添加监控
+     */
+    public MonitoringOperationDTO addMonitoring(String userId, String targetUserId) {
+        int count = monitoringOperationMapper.countByUserIdAndTargetUserId(userId, targetUserId);
+        if (count > 0) {
+            log.warn("监控关系已存在: userId={}, targetUserId={}", userId, targetUserId);
+            return MonitoringOperationDTO.fail("监控关系已存在");
+        }
+
+        ImMonitoringOperationPO po = new ImMonitoringOperationPO();
+        po.setId(UUID.randomUUID().toString());
+        po.setUserId(userId);
+        po.setTargetUserId(targetUserId);
+        po.setStatus(STATUS_ACTIVE);
+        po.setCreateTime(LocalDateTime.now());
+
+        monitoringOperationMapper.insert(po);
+        log.info("添加监控成功: userId={}, targetUserId={}", userId, targetUserId);
+
+        return MonitoringOperationDTO.success(userId, targetUserId, null, null);
+    }
+
+    /**
+     * 移除监控
+     */
+    public MonitoringOperationDTO removeMonitoring(String userId, String targetUserId) {
+        int count = monitoringOperationMapper.deleteByUserIdAndTargetUserId(userId, targetUserId);
+        if (count > 0) {
+            log.info("移除监控成功: userId={}, targetUserId={}", userId, targetUserId);
+            return MonitoringOperationDTO.success(userId, targetUserId, null, null);
+        }
+        return MonitoringOperationDTO.fail("监控关系不存在");
+    }
+
+    /**
+     * 检查是否监控
+     */
+    public boolean isMonitoring(String userId, String targetUserId) {
+        int count = monitoringOperationMapper.countByUserIdAndTargetUserId(userId, targetUserId);
+        return count > 0;
+    }
+
+    /**
+     * 获取监控统计
+     */
+    public int getMonitoringCount(String userId) {
+        List<ImMonitoringOperationPO> list = monitoringOperationMapper.selectByUserId(userId);
+        return list != null ? list.size() : 0;
+    }
+
+    /**
+     * 清理过期监控记录
+     */
+    public void cleanupExpiredMonitors() {
+        LocalDateTime expireTime = LocalDateTime.now();
+        int deleted = monitoringOperationMapper.deleteExpiredMonitors(expireTime);
+        log.info("清理过期监控记录: deleted={}", deleted);
+    }
+
+    private MonitoringSessionDTO toSessionDTO(ImMonitoringOperationPO po) {
+        MonitoringSessionDTO dto = new MonitoringSessionDTO();
+        dto.setId(po.getId());
+        dto.setUserId(po.getUserId());
+        dto.setTargetUserId(po.getTargetUserId());
+        dto.setTargetUserName(po.getTargetUserName());
+        dto.setTargetUserAvatar(po.getTargetUserAvatar());
+        dto.setStatus(po.getStatus());
+        dto.setCreateTime(po.getCreateTime());
+        dto.setExpireTime(po.getExpireTime());
+        dto.setRemark(po.getRemark());
+        return dto;
+    }
+}

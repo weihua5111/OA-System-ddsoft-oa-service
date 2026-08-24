@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImHotspotCacheMapper">
+
+    <!-- 获取热点缓存（按访问次数排序） -->
+    <select id="selectHotspotsByType" resultType="org.flowengine.infrastructure.im.po.ImHotspotCachePO">
+        SELECT hotspot_id, cache_key, cache_value, cache_type, hit_count,
+               last_access_time, access_history, expire_time, create_time,
+               update_time, del_flag
+        FROM im_hotspot_cache
+        WHERE cache_type = #{cacheType}
+          AND del_flag = 0
+          AND (expire_time IS NULL OR expire_time > CURRENT_TIMESTAMP)
+        ORDER BY hit_count DESC, last_access_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取即将过期的热点 -->
+    <select id="selectExpiringSoon" resultType="org.flowengine.infrastructure.im.po.ImHotspotCachePO">
+        SELECT hotspot_id, cache_key, cache_value, cache_type, hit_count,
+               last_access_time, access_history, expire_time, create_time,
+               update_time, del_flag
+        FROM im_hotspot_cache
+        WHERE del_flag = 0
+          AND expire_time IS NOT NULL
+          AND expire_time BETWEEN CURRENT_TIMESTAMP AND CURRENT_TIMESTAMP + make_interval(mins => #{minutes})
+        ORDER BY expire_time ASC
+    </select>
+
+</mapper>

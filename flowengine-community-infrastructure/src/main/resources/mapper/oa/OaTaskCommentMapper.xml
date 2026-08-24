@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskCommentMapper">
+
+    <!-- 分页查询任务评论列表 -->
+    <select id="selectTaskCommentPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCommentPO">
+        SELECT c.* FROM oa_task_comment c
+        WHERE c.del_flag = 0 AND c.task_id = #{taskId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 查询任务评论列表(不分页) -->
+    <select id="selectTaskCommentList" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCommentPO">
+        SELECT c.* FROM oa_task_comment c
+        WHERE c.del_flag = 0 AND c.task_id = #{taskId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 查询评论详情 -->
+    <select id="selectCommentDetail" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCommentPO">
+        SELECT c.* FROM oa_task_comment c
+        WHERE c.id = #{id} AND c.del_flag = 0
+    </select>
+
+    <!-- 查询顶级评论 -->
+    <select id="selectTopLevelComments" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCommentPO">
+        SELECT c.* FROM oa_task_comment c
+        WHERE c.del_flag = 0 AND c.task_id = #{taskId}
+        AND (c.parent_id IS NULL OR c.parent_id = '')
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 根据父ID查询回复 -->
+    <select id="selectRepliesByParentId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCommentPO">
+        SELECT c.* FROM oa_task_comment c
+        WHERE c.del_flag = 0 AND c.parent_id = #{parentId}
+        ORDER BY c.create_time ASC
+    </select>
+
+    <!-- 统计评论点赞数 -->
+    <select id="countLikes" resultType="java.lang.Integer">
+        SELECT COALESCE(like_num, 0) FROM oa_task_comment WHERE id = #{commentId}
+    </select>
+
+    <!-- 更新点赞数 -->
+    <update id="updateLikeNum">
+        UPDATE oa_task_comment SET like_num = #{likeNum} WHERE id = #{id}
+    </update>
+
+</mapper>

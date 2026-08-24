@@ -1,0 +1,125 @@
+package org.flowengine.workflow.web.portal;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.portal.dto.SearchHistoryDTO;
+import org.flowengine.workflow.application.portal.dto.SearchFavoriteDTO;
+import org.flowengine.workflow.application.portal.dto.SearchResultDTO;
+import org.flowengine.workflow.application.portal.service.GlobalSearchApplicationService;
+import org.flowengine.common.result.R;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 工作流全局搜索控制器
+ */
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/portal/search")
+@Tag(name = "全局搜索管理", description = "全局搜索、历史记录和收藏管理")
+public class WorkflowSearchController {
+
+    private final GlobalSearchApplicationService searchService;
+
+    /**
+     * 全局搜索接口
+     */
+    @GetMapping
+    @Operation(summary = "全局搜索", description = "在所有模块中搜索关键词")
+    public R<SearchResultDTO> globalSearch(
+            @Parameter(description = "搜索关键词") @RequestParam String keyword,
+            @Parameter(description = "搜索类型：workflow=工作流，document=文档，all=全部") @RequestParam(required = false, defaultValue = "all") String searchType,
+            @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
+        SearchResultDTO result = searchService.globalSearch(keyword, searchType, userId);
+        return R.ok(result);
+    }
+
+    /**
+     * 获取搜索历史
+     */
+    @GetMapping("/history")
+    @Operation(summary = "获取搜索历史", description = "获取当前用户的搜索历史记录（去重）")
+    public R<List<SearchHistoryDTO>> getSearchHistory(
+            @Parameter(description = "当前用户ID") @RequestParam String userId,
+            @Parameter(description = "返回数量限制") @RequestParam(required = false, defaultValue = "20") int limit) {
+        List<SearchHistoryDTO> history = searchService.getSearchHistory(userId, limit);
+        return R.ok(history);
+    }
+
+    /**
+     * 获取搜索收藏
+     */
+    @GetMapping("/favorite")
+    @Operation(summary = "获取搜索收藏", description = "获取当前用户的搜索收藏列表")
+    public R<List<SearchFavoriteDTO>> getSearchFavorites(
+            @Parameter(description = "当前用户ID") @RequestParam String userId) {
+        List<SearchFavoriteDTO> favorites = searchService.getSearchFavorites(userId);
+        return R.ok(favorites);
+    }
+
+    /**
+     * 收藏搜索关键词
+     */
+    @PostMapping("/favorite")
+    @Operation(summary = "收藏关键词", description = "将搜索关键词添加到收藏列表")
+    public R<Long> favoriteKeyword(
+            @Parameter(description = "当前用户ID") @RequestParam String userId,
+            @Parameter(description = "关键词") @RequestParam String keyword,
+            @Parameter(description = "收藏名称") @RequestParam(required = false) String name,
+            @Parameter(description = "搜索类型") @RequestParam(required = false, defaultValue = "all") String searchType,
+            @Parameter(description = "备注") @RequestParam(required = false) String remark) {
+        Long id = searchService.favoriteKeyword(userId, keyword, name, searchType, remark);
+        return R.ok(id);
+    }
+
+    /**
+     * 取消收藏
+     */
+    @DeleteMapping("/favorite/{id}")
+    @Operation(summary = "取消收藏", description = "从收藏列表中移除指定记录")
+    public R<Void> unfavoriteKeyword(
+            @Parameter(description = "收藏记录ID") @PathVariable Long id,
+            @Parameter(description = "当前用户ID") @RequestParam String userId) {
+        searchService.unfavoriteKeyword(id, userId);
+        return R.ok();
+    }
+
+    /**
+     * 删除单条搜索历史
+     */
+    @DeleteMapping("/history")
+    @Operation(summary = "删除搜索历史", description = "删除指定的搜索历史记录")
+    public R<Void> deleteSearchHistory(
+            @Parameter(description = "当前用户ID") @RequestParam String userId,
+            @Parameter(description = "关键词") @RequestParam String keyword) {
+        searchService.deleteSearchHistory(userId, keyword);
+        return R.ok();
+    }
+
+    /**
+     * 清空搜索历史
+     */
+    @DeleteMapping("/history/all")
+    @Operation(summary = "清空搜索历史", description = "清空当前用户的所有搜索历史")
+    public R<Void> clearSearchHistory(
+            @Parameter(description = "当前用户ID") @RequestParam String userId) {
+        searchService.clearSearchHistory(userId);
+        return R.ok();
+    }
+
+    /**
+     * 清空搜索收藏
+     */
+    @DeleteMapping("/favorite/all")
+    @Operation(summary = "清空搜索收藏", description = "清空当前用户的所有搜索收藏")
+    public R<Void> clearSearchFavorites(
+            @Parameter(description = "当前用户ID") @RequestParam String userId) {
+        searchService.clearSearchFavorites(userId);
+        return R.ok();
+    }
+}

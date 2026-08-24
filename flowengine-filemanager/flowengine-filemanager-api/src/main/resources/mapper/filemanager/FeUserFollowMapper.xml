@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeUserFollowMapper">
+
+    <!-- 20260603-根据ID查询 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeUserFollowPO">
+        SELECT * FROM fe_user_follow
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询关注记录（用户对某个目标的关注） -->
+    <select id="selectByUserAndTarget" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeUserFollowPO">
+        SELECT * FROM fe_user_follow
+        WHERE user_id = #{userId}
+          AND follow_type = #{followType}
+          AND follow_id = #{followId}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询用户的关注列表 -->
+    <select id="selectFollowingList" resultType="java.util.Map">
+        SELECT
+            uf.id,
+            uf.user_id AS "userId",
+            uf.follow_type AS "followType",
+            uf.follow_id AS "followId",
+            uf.create_time AS "createTime",
+            fm.file_name AS "fileName",
+            fm.file_type AS "fileType",
+            fm.file_href AS "fileHref",
+            fm.cover_url AS "coverUrl",
+            fm.icon,
+            fm.color,
+            fm.description,
+            fm.create_by AS "createBy"
+        FROM fe_user_follow uf
+        LEFT JOIN fe_file_manager fm ON uf.follow_id = CAST(fm.id AS VARCHAR) AND fm.del_flag = '0'
+        WHERE uf.user_id = #{userId}
+          AND uf.follow_type = #{followType}
+          AND uf.del_flag = '0'
+        ORDER BY uf.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-查询用户的关注列表总数 -->
+    <select id="selectFollowingListCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_user_follow
+        WHERE user_id = #{userId}
+          AND follow_type = #{followType}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询目标的所有粉丝列表 -->
+    <select id="selectFollowersList" resultType="java.util.Map">
+        SELECT
+            uf.id,
+            uf.user_id AS "userId",
+            uf.follow_type AS "followType",
+            uf.follow_id AS "followId",
+            uf.create_time AS "createTime",
+            su.nick_name AS "userName",
+            su.avatar AS "avatar"
+        FROM fe_user_follow uf
+        LEFT JOIN sys_user su ON uf.user_id = CAST(su.user_id AS VARCHAR)
+        WHERE uf.follow_id = #{followId}
+          AND uf.follow_type = #{followType}
+          AND uf.del_flag = '0'
+        ORDER BY uf.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-查询目标的所有粉丝总数 -->
+    <select id="selectFollowersListCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_user_follow
+        WHERE follow_id = #{followId}
+          AND follow_type = #{followType}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询用户关注的数量 -->
+    <select id="selectFollowingCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_user_follow
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询目标的粉丝数量 -->
+    <select id="selectFollowersCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_user_follow
+        WHERE follow_id = #{followId}
+          AND follow_type = #{followType}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-插入关注记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_user_follow (
+            user_id, follow_type, follow_id, follow_count,
+            create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{userId}, #{followType}, #{followId}, #{followCount},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-删除关注记录（逻辑删除） -->
+    <update id="deleteById">
+        UPDATE fe_user_follow SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260603-删除关注记录（根据用户和目标） -->
+    <update id="deleteByUserAndTarget">
+        UPDATE fe_user_follow SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+          AND follow_type = #{followType}
+          AND follow_id = #{followId}
+          AND del_flag = '0'
+    </update>
+
+    <!-- 20260603-检查是否已关注 -->
+    <select id="checkIsFollowing" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_user_follow
+        WHERE user_id = #{userId}
+          AND follow_type = #{followType}
+          AND follow_id = #{followId}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

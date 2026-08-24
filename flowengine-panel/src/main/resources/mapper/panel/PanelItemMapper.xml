@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.panel.mapper.PanelItemMapper">
+
+    <resultMap type="org.flowengine.panel.domain.vo.PanelItemVo" id="PanelItemVoResult">
+        <id property="id" column="id"/>
+        <result property="configId" column="config_id"/>
+        <result property="itemName" column="item_name"/>
+        <result property="itemCode" column="item_code"/>
+        <result property="itemType" column="item_type"/>
+        <result property="itemTypeName" column="item_type_name"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="dataUrl" column="data_url"/>
+        <result property="refreshInterval" column="refresh_interval"/>
+        <result property="sizeType" column="size_type"/>
+        <result property="width" column="width"/>
+        <result property="height" column="height"/>
+        <result property="positionX" column="position_x"/>
+        <result property="positionY" column="position_y"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="styleJson" column="style_json"/>
+        <result property="visible" column="visible"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectPanelItemVo">
+        SELECT pi.id, pi.config_id, pi.item_name, pi.item_code, pi.item_type,
+               CASE pi.item_type
+                   WHEN 1 THEN '统计卡片'
+                   WHEN 2 THEN '图表'
+                   WHEN 3 THEN '列表'
+                   WHEN 4 THEN '快捷入口'
+                   WHEN 5 THEN '待办事项'
+                   WHEN 6 THEN '日历'
+                   WHEN 7 THEN '公告'
+                   WHEN 8 THEN '自定义'
+               END AS item_type_name,
+               pi.data_source, pi.data_url, pi.refresh_interval, pi.size_type,
+               pi.width, pi.height, pi.position_x, pi.position_y, pi.sort_order,
+               pi.style_json, pi.visible,
+               pi.create_by, pi.create_time, pi.update_by, pi.update_time
+        FROM panel_item pi
+    </sql>
+
+    <select id="selectPanelItemListByConfigId" resultMap="PanelItemVoResult">
+        <include refid="selectPanelItemVo"/>
+        WHERE pi.config_id = #{configId}
+        ORDER BY pi.sort_order ASC, pi.create_time ASC
+    </select>
+
+    <select id="selectPanelItemById" resultMap="PanelItemVoResult">
+        <include refid="selectPanelItemVo"/>
+        WHERE pi.id = #{id}
+    </select>
+
+    <select id="selectPanelItemListByConfigIds" resultType="org.flowengine.panel.domain.entity.PanelItem">
+        SELECT * FROM panel_item
+        WHERE del_flag = 0 AND config_id IN
+        <foreach collection="configIds" item="configId" open="(" separator="," close=")">
+            #{configId}
+        </foreach>
+        ORDER BY sort_order ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,13 @@
+# FlowEngine 即时通讯模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  im:
+    enabled: true  # 是否启用即时通讯模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    websocketEnabled: true  # WebSocket是否启用
+    sseEnabled: true  # SSE是否启用
+    sseTimeoutMinutes: 30  # SSE超时时间（分钟）
+    sseHeartbeatSeconds: 30  # SSE心跳间隔（秒）
+    sessionEnabled: true  # 会话管理是否启用
+    messageEnabled: true  # 消息管理是否启用
+    groupEnabled: true  # 群组管理是否启用

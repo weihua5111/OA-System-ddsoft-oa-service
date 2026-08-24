@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaProductMapper">
+
+    <select id="selectProductPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPO">
+        SELECT p.* FROM fe_oa_product p
+        WHERE p.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (p.product_name LIKE CONCAT('%', #{keyword}, '%') OR p.product_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND p.category_id = #{categoryId}
+        </if>
+        <if test="status != null and status != ''">
+            AND p.status = #{status}
+        </if>
+        ORDER BY p.sort ASC, p.create_time DESC
+    </select>
+
+    <select id="selectProductDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPO">
+        SELECT p.* FROM fe_oa_product p
+        WHERE p.id = #{id} AND p.del_flag = '0'
+    </select>
+
+    <select id="selectProductByCategoryId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPO">
+        SELECT p.* FROM fe_oa_product p
+        WHERE p.category_id = #{categoryId} AND p.del_flag = '0'
+        AND p.status = '1'
+        ORDER BY p.sort ASC
+    </select>
+
+    <select id="selectProductListByIds" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPO">
+        SELECT p.* FROM fe_oa_product p
+        WHERE p.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND p.del_flag = '0'
+    </select>
+
+    <select id="selectProductOnShelf" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductPO">
+        SELECT p.* FROM fe_oa_product p
+        WHERE p.del_flag = '0' AND p.status = '1'
+        ORDER BY p.sort ASC
+    </select>
+
+    <select id="selectProductCountByStatus" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN p.status = '1' THEN 1 ELSE 0 END) AS onShelf,
+            SUM(CASE WHEN p.status = '0' THEN 1 ELSE 0 END) AS offShelf
+        FROM fe_oa_product p
+        WHERE p.del_flag = '0'
+    </select>
+
+    <update id="updateProductStatus">
+        UPDATE fe_oa_product
+        SET status = #{status}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProductStock">
+        UPDATE fe_oa_product
+        SET stock = stock + #{delta}
+        WHERE id = #{id} AND stock + #{delta} &gt;= 0
+    </update>
+
+    <update id="deleteProductByLogic">
+        UPDATE fe_oa_product
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

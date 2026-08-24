@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskMapper">
+
+    <!-- 分页查询任务列表 -->
+    <select id="selectTaskPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT t.* FROM oa_task t
+        WHERE t.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (t.title LIKE CONCAT('%', #{keyword}, '%') OR t.task_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND t.status = #{status}
+        </if>
+        <if test="priority != null">
+            AND t.priority = #{priority}
+        </if>
+        <if test="joinType != null and joinType != ''">
+            <choose>
+                <when test="joinType == '1'">
+                    AND t.executor_id = #{userId}
+                </when>
+                <when test="joinType == '2'">
+                    AND t.create_by = #{userId}
+                </when>
+            </choose>
+        </if>
+        <if test="nodeId != null and nodeId != ''">
+            AND t.node_id = #{nodeId}
+        </if>
+        <if test="projectId != null and projectId != ''">
+            AND t.project_id = #{projectId}
+        </if>
+        <if test="searchUsers != null and searchUsers.size > 0">
+            AND (t.executor_id IN
+            <foreach collection="searchUsers" item="userId" open="(" separator="," close=")">
+                #{userId}
+            </foreach>
+            OR t.create_by = #{userId})
+        </if>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <!-- 统计任务数量 -->
+    <select id="selectTaskCountStat" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS countAll,
+            SUM(CASE WHEN t.status = 1 THEN 1 ELSE 0 END) AS countUnAssign,
+            SUM(CASE WHEN t.status = 2 THEN 1 ELSE 0 END) AS countUnstarted,
+            SUM(CASE WHEN t.status = 3 THEN 1 ELSE 0 END) AS countOngoing,
+            SUM(CASE WHEN t.status = 4 THEN 1 ELSE 0 END) AS countTimeOut,
+            SUM(CASE WHEN t.status = 9 THEN 1 ELSE 0 END) AS countPause,
+            SUM(CASE WHEN t.status = 5 THEN 1 ELSE 0 END) AS countFinished
+        FROM oa_task t
+        WHERE t.del_flag = 0
+        <if test="priority != null">
+            AND t.priority = #{priority}
+        </if>
+        <if test="joinType != null and joinType != ''">
+            <choose>
+                <when test="joinType == '1'">
+                    AND t.executor_id = #{userId}
+                </when>
+                <when test="joinType == '2'">
+                    AND t.create_by = #{userId}
+                </when>
+            </choose>
+        </if>
+        <if test="title != null and title != ''">
+            AND t.title LIKE CONCAT('%', #{title}, '%')
+        </if>
+    </select>
+
+    <!--
+        查询任务详情 - 20260706-陈伟华-修复
+        oa_task.id 是 bigint，但 OaTaskMapper 接口的 @Param 是 String，MyBatis 把 #{id} 渲染成
+        "?" 然后传字符串给 PG，PG 拒绝 bigint = varchar 报错 operator does not exist: bigint = character varying
+        这里用 CAST 把 #{id} 转成 bigint 让两种调用方式都通。
+    -->
+    <select id="selectTaskDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT * FROM oa_task WHERE id = CAST(#{id} AS bigint) AND del_flag = 0
+    </select>
+
+    <!-- 生成任务流水号 -->
+    <select id="selectTaskSerialNo" resultType="java.lang.String">
+        SELECT 'TASK' || TO_CHAR(NOW(), 'YYYYMMDD') || LPAD(COALESCE(MAX(RIGHT(task_no, 6)), 0) + 1, 6, '0')
+        FROM oa_task
+        WHERE create_time &gt;= CURRENT_DATE AND create_time &lt; CURRENT_DATE + INTERVAL '1 day'
+    </select>
+
+    <!--
+        更新任务状态 - 20260706-陈伟华-修复 bigint = varchar 类型问题
+    -->
+    <update id="updateTaskStatus">
+        UPDATE oa_task SET status = #{status}, update_time = CURRENT_TIMESTAMP WHERE id = CAST(#{id} AS bigint)
+    </update>
+
+    <!--
+        逻辑删除任务 - 20260706-陈伟华-修复 bigint = varchar 类型问题
+    -->
+    <update id="deleteTaskByLogic">
+        UPDATE oa_task SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = CAST(#{id} AS bigint)
+    </update>
+
+</mapper>

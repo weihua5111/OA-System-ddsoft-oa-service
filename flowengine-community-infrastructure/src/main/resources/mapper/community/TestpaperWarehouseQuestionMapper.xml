@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.TestpaperWarehouseQuestionMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.TestpaperWarehouseQuestionPO">
+        <id column="id" property="id"/>
+        <result column="warehouse_id" property="warehouseId"/>
+        <result column="question_name" property="questionName"/>
+        <result column="question_type" property="questionType"/>
+        <result column="right_answer" property="rightAnswer"/>
+        <result column="option_content" property="optionContent"/>
+        <result column="score" property="score"/>
+        <result column="sort" property="sort"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, warehouse_id, question_name, question_type, right_answer, option_content, score, sort,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- 根据题库ID查询题目列表 -->
+    <select id="selectQuestionsByWarehouseId" resultType="java.util.Map">
+        SELECT wq.id, wq.warehouse_id AS "warehouseId", wq.question_name AS "questionName",
+               wq.question_type AS "questionType", wq.right_answer AS "rightAnswer",
+               wq.option_content AS "optionContent", wq.score, wq.sort,
+               wq.create_by AS "createBy", wq.create_time AS "createTime"
+        FROM testpaper_warehouse_question wq
+        WHERE wq.warehouse_id = #{warehouseId} AND wq.del_flag = '0'
+        ORDER BY wq.sort ASC
+    </select>
+
+    <!-- 批量插入题目 -->
+    <insert id="batchInsertQuestions" parameterType="java.util.List">
+        INSERT INTO testpaper_warehouse_question (id, warehouse_id, question_name, question_type,
+                                                  right_answer, option_content, score, sort,
+                                                  create_by, create_time, del_flag)
+        VALUES
+        <foreach collection="questions" item="q" separator=",">
+            (nextval('testpaper_warehouse_question_id_seq'), #{q.warehouseId}, #{q.questionName},
+             #{q.questionType}, #{q.rightAnswer}, #{q.optionContent}, #{q.score}, #{q.sort},
+             #{q.createBy}, #{q.createTime}, '0')
+        </foreach>
+    </insert>
+
+    <!-- 根据题库ID删除所有题目（逻辑删除） -->
+    <update id="deleteQuestionsByWarehouseId">
+        UPDATE testpaper_warehouse_question
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE warehouse_id = #{warehouseId} AND del_flag = '0'
+    </update>
+
+    <!-- 批量删除题目（逻辑删除） -->
+    <update id="batchDeleteQuestions">
+        UPDATE testpaper_warehouse_question
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 更新题目 -->
+    <update id="updateQuestion">
+        UPDATE testpaper_warehouse_question
+        SET question_name = #{question.questionName},
+            question_type = #{question.questionType},
+            right_answer = #{question.rightAnswer},
+            option_content = #{question.optionContent},
+            score = #{question.score},
+            sort = #{question.sort},
+            update_by = #{question.updateBy},
+            update_time = #{question.updateTime}
+        WHERE id = #{question.id} AND del_flag = '0'
+    </update>
+
+    <!-- 统计题库某类型题目数量 -->
+    <select id="countQuestionsByType" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper_warehouse_question
+        WHERE warehouse_id = #{warehouseId} AND question_type = #{questionType} AND del_flag = '0'
+    </select>
+
+</mapper>

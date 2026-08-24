@@ -1,0 +1,10 @@
+# FlowEngine 门户模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  portal:
+    enabled: true  # 是否启用门户模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    noticeEnabled: true  # 通知公告是否启用
+    loginConfigEnabled: true  # 登录页配置是否启用
+    iconSelectorEnabled: true  # 图标选择器是否启用
+    themeEnabled: true  # 主题管理是否启用

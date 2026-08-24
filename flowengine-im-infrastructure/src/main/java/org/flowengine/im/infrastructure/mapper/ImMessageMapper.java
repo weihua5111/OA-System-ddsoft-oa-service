@@ -1,0 +1,91 @@
+package org.flowengine.im.infrastructure.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
+
+import java.util.List;
+
+/**
+ * 即时通讯消息 Mapper
+ * 
+ * 注意：XML 中已定义 selectById, selectHistory, selectUnreadByUserId, selectBySourceId, countUnread, updateReadState, withdraw, insert, updateById, deleteById, markAsRead, markSessionAsRead
+ */
+public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
+
+    @Select("SELECT * FROM im_message WHERE id = #{msgId}")
+    ImMessagePO selectByMsgId(@Param("msgId") String msgId);
+
+    /**
+     * 按 session_id 查询最近消息（使用 XML 定义）
+     */
+    List<ImMessagePO> selectBySessionId(@Param("sessionId") String sessionId, @Param("limit") int limit);
+
+    /**
+     * 查询历史消息（使用 XML 定义）
+     */
+    List<ImMessagePO> selectHistory(@Param("sessionId") String sessionId,
+                                   @Param("beforeMsgId") String beforeMsgId,
+                                   @Param("limit") int limit);
+
+    /** session_id 查不到时，使用系统数字用户 ID 按双方参与人兜底查询历史消息。 */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE del_flag = '0'
+          AND ((from_user_id = #{userId} AND to_user_id = #{toUserId})
+            OR (from_user_id = #{toUserId} AND to_user_id = #{userId}))
+        ORDER BY send_time ASC, create_time ASC
+        LIMIT #{limit}
+        """)
+    List<ImMessagePO> selectByParticipants(@Param("userId") Long userId,
+                                           @Param("toUserId") Long toUserId,
+                                           @Param("limit") int limit);
+
+    /**
+     * 查询用户未读消息（使用 XML 定义）
+     */
+    List<ImMessagePO> selectUnreadByUserId(@Param("userId") String userId, @Param("limit") int limit);
+
+    /**
+     * 统计未读消息数量（使用 XML 定义）
+     */
+    long countUnread(@Param("userId") String userId);
+
+    /**
+     * 更新已读状态（使用 XML 定义）
+     */
+    void updateReadState(@Param("toUserId") String toUserId, @Param("fromId") String fromId);
+
+    /**
+     * 撤回消息（使用 XML 定义）
+     */
+    void withdraw(@Param("msgId") String msgId);
+
+    /**
+     * 标记消息为已读（使用 XML 定义）
+     */
+    int markAsRead(@Param("messageId") String messageId);
+
+    /**
+     * 标记会话为已读（使用 XML 定义）
+     */
+    int markSessionAsRead(@Param("sessionId") String sessionId, @Param("userId") Long userId);
+
+    /** 软删除某会话下当前用户可见的聊天记录（del_flag=2），不物理删除 */
+    @Update("""
+        UPDATE im_message
+        SET del_flag = '2', update_time = NOW()
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND (
+            from_user_id = #{userId}
+            OR to_user_id = #{userId}
+            OR (#{chatType} = 'group' AND to_user_id IS NULL)
+          )
+        """)
+    int softDeleteBySessionIdForUser(@Param("sessionId") String sessionId,
+                                     @Param("userId") Long userId,
+                                     @Param("chatType") String chatType);
+}

@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.ProcessAuthorityPO">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="authority_id" property="authorityId" jdbcType="VARCHAR"/>
+        <result column="flow_id" property="flowId" jdbcType="VARCHAR"/>
+        <result column="step_id" property="stepId" jdbcType="VARCHAR"/>
+        <result column="authority_type" property="authorityType" jdbcType="INTEGER"/>
+        <result column="user_id" property="userId" jdbcType="VARCHAR"/>
+        <result column="user_name" property="userName" jdbcType="VARCHAR"/>
+        <result column="user_login_name" property="userLoginName" jdbcType="VARCHAR"/>
+        <result column="dept_id" property="deptId" jdbcType="VARCHAR"/>
+        <result column="dept_name" property="deptName" jdbcType="VARCHAR"/>
+        <result column="post_id" property="postId" jdbcType="VARCHAR"/>
+        <result column="post_name" property="postName" jdbcType="VARCHAR"/>
+        <result column="role_id" property="roleId" jdbcType="VARCHAR"/>
+        <result column="role_name" property="roleName" jdbcType="VARCHAR"/>
+        <result column="expression" property="expression" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="del_flag" property="delFlag" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <select id="selectByAuthorityId" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE authority_id = #{authorityId}
+          AND del_flag = 0
+    </select>
+
+    <select id="selectByFlowId" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByFlowIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectUserByFlowIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND user_id IS NOT NULL
+          AND user_id != ''
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectDeptByFlowIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND dept_id IS NOT NULL
+          AND dept_id != ''
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectPostByFlowIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND post_id IS NOT NULL
+          AND post_id != ''
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectRoleByFlowIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND role_id IS NOT NULL
+          AND role_id != ''
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStepId" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE step_id = #{stepId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStepIdAndType" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE step_id = #{stepId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM fe_wf_process_authority
+        WHERE user_id = #{userId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <delete id="deleteByAuthorityId">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE authority_id = #{authorityId}
+    </delete>
+
+    <delete id="deleteByFlowIdAndUserNotNull">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND user_id IS NOT NULL
+          AND user_id != ''
+    </delete>
+
+    <delete id="deleteByFlowIdAndDeptNotNull">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND dept_id IS NOT NULL
+          AND dept_id != ''
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO fe_wf_process_authority (
+            authority_id, flow_id, step_id, authority_type,
+            user_id, user_name, user_login_name,
+            dept_id, dept_name,
+            post_id, post_name,
+            role_id, role_name,
+            expression, create_time, del_flag
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.authorityId}, #{item.flowId}, #{item.stepId}, #{item.authorityType},
+                #{item.userId}, #{item.userName}, #{item.userLoginName},
+                #{item.deptId}, #{item.deptName},
+                #{item.postId}, #{item.postName},
+                #{item.roleId}, #{item.roleName},
+                #{item.expression}, #{item.createTime}, #{item.delFlag}
+            )
+        </foreach>
+    </insert>
+
+    <select id="countByFlowIdAndUserId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND user_id = #{userId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+    </select>
+
+    <select id="countByFlowIdAndDeptId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND dept_id = #{deptId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+    </select>
+
+    <select id="countByFlowIdAndPostId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND post_id = #{postId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+    </select>
+
+    <select id="countByFlowIdAndRoleId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND role_id = #{roleId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+    </select>
+
+    <delete id="deleteByFlowIdAndUserIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND user_id = #{userId}
+          AND authority_type = #{authorityType}
+    </delete>
+
+    <delete id="deleteByFlowIdAndDeptIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND dept_id = #{deptId}
+          AND authority_type = #{authorityType}
+    </delete>
+
+    <delete id="deleteByFlowIdAndPostIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND post_id = #{postId}
+          AND authority_type = #{authorityType}
+    </delete>
+
+    <delete id="deleteByFlowIdAndRoleIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND role_id = #{roleId}
+          AND authority_type = #{authorityType}
+    </delete>
+
+    <delete id="deleteByFlowIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+    </delete>
+
+    <!-- 按类型删除：只删 user 类（user_id IS NOT NULL） -->
+    <delete id="deleteUserByFlowIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND user_id IS NOT NULL
+          AND user_id != ''
+    </delete>
+
+    <!-- 按类型删除：只删 dept 类（dept_id IS NOT NULL） -->
+    <delete id="deleteDeptByFlowIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND dept_id IS NOT NULL
+          AND dept_id != ''
+    </delete>
+
+    <!-- 按类型删除：只删 post 类（post_id IS NOT NULL） -->
+    <delete id="deletePostByFlowIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND post_id IS NOT NULL
+          AND post_id != ''
+    </delete>
+
+    <!-- 按类型删除：只删 role 类（role_id IS NOT NULL） -->
+    <delete id="deleteRoleByFlowIdAndType">
+        UPDATE fe_wf_process_authority
+        SET del_flag = 1
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND role_id IS NOT NULL
+          AND role_id != ''
+    </delete>
+
+    <select id="getProcessAuthority" resultType="java.util.Map">
+        SELECT COUNT(1) AS num FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND user_login_name = #{loginName}
+          AND authority_type IN (4, #{authorityType})
+          AND del_flag = 0
+        UNION ALL
+        SELECT COUNT(1) AS num FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND dept_id = #{deptId}
+          AND authority_type IN (4, #{authorityType})
+          AND del_flag = 0
+    </select>
+
+    <select id="getProcessAdminAuthority" resultType="java.util.Map">
+        SELECT COUNT(1) AS num FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND user_login_name = #{loginName}
+          AND authority_type = 4
+          AND del_flag = 0
+        UNION ALL
+        SELECT COUNT(1) AS num FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND dept_id = #{deptId}
+          AND authority_type = 4
+          AND del_flag = 0
+    </select>
+
+    <!-- 物理删除：根据 flowId 删除所有权限记录（用于彻底删除级联清理） -->
+    <delete id="deletePhysicallyByFlowId">
+        DELETE FROM fe_wf_process_authority WHERE flow_id = #{flowId}
+    </delete>
+
+</mapper>

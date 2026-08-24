@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <!-- 依赖版本管理（子模块相互引用时需要声明版本） -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- ruoyi-common 桥接依赖 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-mybatis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-log</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-redis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-tenant</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-sensitive</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- flowengine 内部模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-redis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-mybatis</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- 20260507-移除 flowengine-common-satoken，统一使用 ruoyi-common-satoken -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-satoken</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- 从根目录迁移的功能模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-exception</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-idempotent</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-monitor</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-result</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-ratelimit</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <artifactId>flowengine-common</artifactId>
+    <packaging>pom</packaging>
+
+    <description>
+        FlowEngine 通用模块 - 统一导入入口。
+        职责：提供 org.flowengine.common.* 命名空间的桥接类，汇总所有 ruoyi-common-* 的功能。
+        子模块说明：
+        - flowengine-common-core:      org.flowengine.common.core.* 桥接
+        - flowengine-common-web:       org.flowengine.common.web.* 桥接
+        - flowengine-common-mybatis:   org.flowengine.common.mybatis.* 桥接
+        - flowengine-common-log:       org.flowengine.common.log.* 桥接
+        - flowengine-common-redis:     org.flowengine.common.redis.* 桥接
+        - flowengine-common-security:  org.flowengine.common.security.* 桥接
+        - flowengine-common-tenant:    org.flowengine.common.tenant.* 桥接
+        - flowengine-common-sensitive: org.flowengine.common.sensitive.* 桥接
+        - flowengine-common-doc:       org.flowengine.common.doc.* 桥接（OpenAPI 配置）
+        - flowengine-common-exception: org.flowengine.common.exception.* 全局异常处理
+        - flowengine-common-idempotent: org.flowengine.common.idempotent.* 幂等性保护
+        - flowengine-common-monitor:   org.flowengine.common.monitor.* 监控指标
+        - flowengine-common-result:    org.flowengine.common.result.* 统一响应结果
+    </description>
+
+    <modules>
+        <!-- 核心包 -->
+        <module>flowengine-common-core</module>
+        <module>flowengine-common-satoken</module>
+        <module>flowengine-common-mybatis</module>
+        <module>flowengine-common-result</module>
+        <module>flowengine-common-security</module>
+        <module>flowengine-common-web</module>
+        <module>flowengine-common-log</module>
+        <module>flowengine-common-redis</module>
+        <module>flowengine-common-tenant</module>
+        <module>flowengine-common-sensitive</module>
+        <module>flowengine-common-doc</module>
+        <!-- 扩展功能包（从根目录迁移） -->
+        <module>flowengine-common-ratelimit</module>
+        <module>flowengine-common-mail</module>
+        <module>flowengine-common-oss</module>
+        <module>flowengine-common-sse</module>
+        <module>flowengine-common-encrypt</module>
+        <module>flowengine-common-social</module>
+        <module>flowengine-common-sms</module>
+        <module>flowengine-common-excel</module>
+        <module>flowengine-common-translation</module>
+        <module>flowengine-common-websocket</module>
+        <!-- 聚合包（从根目录迁移过来的 standalone 模块） -->
+        <module>flowengine-common-exception</module>
+        <module>flowengine-common-idempotent</module>
+        <module>flowengine-common-monitor</module>
+    </modules>
+
+</project>

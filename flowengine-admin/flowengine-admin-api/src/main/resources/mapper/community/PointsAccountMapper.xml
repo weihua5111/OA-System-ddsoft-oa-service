@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.community.mapper.PointsAccountMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.community.entity.PointsAccountEntity">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="total_points" property="totalPoints"/>
+        <result column="frozen_points" property="frozenPoints"/>
+        <result column="available_points" property="availablePoints"/>
+        <result column="version" property="version"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT id, user_id, user_name, total_points, frozen_points, available_points,
+               version, create_by, create_time, update_by, update_time, del_flag, tenant_code
+        FROM community_points_account
+        WHERE user_id = #{userId} AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <!--
+        幂等初始化账户：页面通常会并行请求问题列表和积分账户，唯一索引冲突时忽略插入，
+        再由服务层重新查询最终账户。user_id 显式列出，避免实体字段策略导致非空列漏写。
+    -->
+    <insert id="insertIfAbsent">
+        INSERT INTO community_points_account
+            (id, user_id, user_name, total_points, frozen_points, available_points,
+             version, create_time, update_time, del_flag, tenant_code)
+        VALUES
+            (#{id}, #{userId}, #{userName}, 0, 0, 0,
+             0, NOW(), NOW(), '0', #{tenantCode})
+        ON CONFLICT DO NOTHING
+    </insert>
+
+    <!-- 冻结积分：可用积分减少，冻结积分增加。要求 available_points >= delta -->
+    <update id="freezePoints">
+        UPDATE community_points_account
+        SET available_points = available_points - #{delta},
+            frozen_points    = frozen_points + #{delta},
+            version          = version + 1,
+            update_time      = NOW()
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND available_points >= #{delta}
+          AND version = #{version}
+    </update>
+
+    <!-- 解冻并扣除积分：冻结积分减少，总积分减少（不退回 total）。用于删除问题退款 -->
+    <update id="unfreezeAndDeduct">
+        UPDATE community_points_account
+        SET frozen_points = frozen_points - #{delta},
+            total_points  = total_points - #{delta},
+            version       = version + 1,
+            update_time   = NOW()
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND frozen_points >= #{delta}
+          AND version = #{version}
+    </update>
+
+    <!-- 直接增加积分：总积分 +delta，可用积分 +delta（无冻结场景，新发奖励） -->
+    <update id="incrementPoints">
+        UPDATE community_points_account
+        SET total_points     = total_points + #{delta},
+            available_points = available_points + #{delta},
+            version          = version + 1,
+            update_time      = NOW()
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND version = #{version}
+    </update>
+
+    <!-- 答主结算：可用积分 +delta，总积分 +delta -->
+    <update id="settleToAnswerer">
+        UPDATE community_points_account
+        SET total_points     = total_points + #{delta},
+            available_points = available_points + #{delta},
+            version          = version + 1,
+            update_time      = NOW()
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+          AND version = #{version}
+    </update>
+
+</mapper>

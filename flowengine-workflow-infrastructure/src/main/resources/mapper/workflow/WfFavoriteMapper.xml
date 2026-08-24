@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.WfFavoriteMapper">
+
+    <!-- 通用字段映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.WfFavoritePO">
+        <id property="id" column="id"/>
+        <result property="favoriteId" column="favorite_id"/>
+        <result property="favoriteType" column="favorite_type"/>
+        <result property="procKey" column="proc_key"/>
+        <result property="procId" column="proc_id"/>
+        <result property="procName" column="proc_name"/>
+        <result property="instId" column="inst_id"/>
+        <result property="instName" column="inst_name"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="folderName" column="folder_name"/>
+        <result property="status" column="status"/>
+        <result property="favoriteTime" column="favorite_time"/>
+        <result property="removeTime" column="remove_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <!-- 通用列 -->
+    <sql id="Base_Column_List">
+        id, favorite_id, favorite_type, proc_key, proc_id, proc_name,
+        inst_id, inst_name, user_id, user_name, folder_name, status,
+        favorite_time, remove_time, create_time, tenant_id, del_flag
+    </sql>
+
+    <!-- 根据用户ID查询收藏列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_favorite
+        WHERE user_id = #{userId}
+          AND del_flag = 0
+        ORDER BY favorite_time DESC
+    </select>
+
+    <!-- 根据用户ID和状态查询收藏列表 -->
+    <select id="selectByUserIdAndStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_favorite
+        WHERE user_id = #{userId}
+          AND status = #{status}
+          AND del_flag = 0
+        ORDER BY favorite_time DESC
+    </select>
+
+    <!-- 根据用户ID和文件夹查询收藏列表 -->
+    <select id="selectByUserIdAndFolder" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_favorite
+        WHERE user_id = #{userId}
+          AND folder_name = #{folderName}
+          AND status = #{status}
+          AND del_flag = 0
+        ORDER BY favorite_time DESC
+    </select>
+
+    <!-- 查询用户收藏的特定目标（status 可选：null 表示任意状态） -->
+    <!-- 注意：PostgreSQL 无法推断 IS NULL 里 ? 的类型，procKey/instId 必须分别绑定 -->
+    <select id="selectByUserAndTarget" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_favorite
+        WHERE user_id = #{userId,jdbcType=VARCHAR}
+          AND favorite_type = #{favoriteType,jdbcType=VARCHAR}
+          <choose>
+              <when test="procKey != null">
+                  AND proc_key = #{procKey,jdbcType=VARCHAR}
+              </when>
+              <otherwise>
+                  AND proc_key IS NULL
+              </otherwise>
+          </choose>
+          <choose>
+              <when test="instId != null">
+                  AND inst_id = #{instId,jdbcType=VARCHAR}
+              </when>
+              <otherwise>
+                  AND inst_id IS NULL
+              </otherwise>
+          </choose>
+          <if test="status != null and status != ''">
+              AND status = #{status,jdbcType=VARCHAR}
+          </if>
+          AND del_flag = 0
+        LIMIT 1
+    </select>
+
+    <!-- 根据收藏ID查询 -->
+    <select id="selectByFavoriteId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_favorite
+        WHERE favorite_id = #{favoriteId}
+          AND del_flag = 0
+        LIMIT 1
+    </select>
+
+    <!-- 查询用户收藏夹名称列表 -->
+    <select id="selectFolderNamesByUserId" resultType="java.lang.String">
+        SELECT DISTINCT folder_name
+        FROM fe_wf_favorite
+        WHERE user_id = #{userId}
+          AND del_flag = 0
+          AND folder_name IS NOT NULL
+        ORDER BY folder_name
+    </select>
+
+    <!-- 按文件夹分组查询收藏列表 -->
+    <select id="selectFolderGroupByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_favorite
+        WHERE user_id = #{userId}
+          AND del_flag = 0
+        ORDER BY folder_name, favorite_time DESC
+    </select>
+
+</mapper>

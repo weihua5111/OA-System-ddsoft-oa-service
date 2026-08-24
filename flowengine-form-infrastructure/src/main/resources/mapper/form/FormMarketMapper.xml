@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.form.infrastructure.mapper.FormMarketMapper">
+
+    <!-- 通用 ResultMap -->
+    <resultMap id="FormMarketResult" type="org.flowengine.form.domain.model.aggregate.FormMarket">
+        <id property="id" column="id"/>
+        <result property="formId" column="form_id"/>
+        <result property="formName" column="form_name"/>
+        <result property="description" column="description"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="preview" column="preview"/>
+        <result property="introduce" column="introduce"/>
+        <result property="formGroup" column="form_group"/>
+        <result property="marketGroup" column="market_group"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="marketStatus" column="market_status"/>
+        <result property="reviewStatus" column="review_status"/>
+        <result property="reviewComment" column="review_comment"/>
+        <result property="reviewBy" column="review_by"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="shelvesMarket" column="shelves_market"/>
+        <result property="recommend" column="recommend"/>
+        <result property="boutique" column="boutique"/>
+        <result property="selected" column="selected"/>
+        <result property="useMost" column="use_most"/>
+        <result property="justIn" column="just_in"/>
+        <result property="price" column="price"/>
+        <result property="pricingTime" column="pricing_time"/>
+        <result property="canTry" column="can_try"/>
+        <result property="industry" column="industry"/>
+        <result property="type" column="type"/>
+        <result property="formVersion" column="form_version"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="useCount" column="use_count"/>
+        <result property="score" column="score"/>
+        <result property="favoriteCount" column="favorite_count"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <!-- 通用查询片段 -->
+    <sql id="baseColumns">
+        id, form_id, form_name, description, cover_image, preview, introduce, form_group, market_group, category_id,
+        market_status, review_status, review_comment, review_by, review_time, shelves_market,
+        recommend, boutique, selected, use_most, just_in, price, pricing_time, can_try,
+        industry, type, form_version, view_count, use_count, score, favorite_count,
+        create_by, create_time, update_by, update_time, tenant_id, dept_id, del_flag
+    </sql>
+
+    <!-- 单条：按 formId -->
+    <select id="selectByFormId" resultMap="FormMarketResult">
+        SELECT <include refid="baseColumns"/>
+        FROM fe_form_market
+        WHERE form_id = #{formId} AND del_flag = 0
+        LIMIT 1
+    </select>
+
+    <!-- 按 categoryId（市场分类内码 id） -->
+    <select id="selectByCategoryId" resultMap="FormMarketResult">
+        SELECT <include refid="baseColumns"/>
+        FROM fe_form_market
+        WHERE category_id = #{categoryId}
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 全部已发布 + 已审核（用于推荐/热门兜底） -->
+    <select id="selectPublished" resultMap="FormMarketResult">
+        SELECT <include refid="baseColumns"/>
+        FROM fe_form_market
+        WHERE market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 推荐（recommend='1'） -->
+    <select id="selectRecommend" resultMap="FormMarketResult">
+        SELECT <include refid="baseColumns"/>
+        FROM fe_form_market
+        WHERE recommend = '1'
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 热门（按 use_count desc） -->
+    <select id="selectHot" resultMap="FormMarketResult">
+        SELECT <include refid="baseColumns"/>
+        FROM fe_form_market
+        WHERE market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        ORDER BY use_count DESC, view_count DESC, create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 浏览数 +1 -->
+    <update id="incrementViewCount">
+        UPDATE fe_form_market
+        SET view_count = COALESCE(view_count, 0) + #{delta},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{marketId} AND del_flag = 0
+    </update>
+
+    <!-- 使用数 +1 -->
+    <update id="incrementUseCount">
+        UPDATE fe_form_market
+        SET use_count = COALESCE(use_count, 0) + #{delta},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{marketId} AND del_flag = 0
+    </update>
+
+    <!-- 收藏数 +1 / -1（delta 可负） -->
+    <update id="incrementFavoriteCount">
+        UPDATE fe_form_market
+        SET favorite_count = GREATEST(COALESCE(favorite_count, 0) + #{delta}, 0),
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{marketId} AND del_flag = 0
+    </update>
+
+    <!-- 同步分类下的表单数量 -->
+    <update id="updateCategoryFormCount">
+        UPDATE fe_form_category
+        SET form_count = GREATEST(COALESCE(form_count, 0) + #{delta}, 0),
+            update_time = CURRENT_TIMESTAMP
+        WHERE code = #{marketGroup} AND del_flag = 0
+    </update>
+
+</mapper>

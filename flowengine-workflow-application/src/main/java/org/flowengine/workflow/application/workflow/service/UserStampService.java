@@ -1,0 +1,191 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.infrastructure.workflow.mapper.UserStampPngMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.UserStampUsageMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.UserStampPngPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.UserStampUsagePO;
+import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * User stamp service
+ *
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Service
+@RequiredArgsConstructor
+public class UserStampService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UserStampService.class);
+
+    private final UserStampPngMapper userStampPngMapper;
+    private final UserStampUsageMapper userStampUsageMapper;
+    private final IOssUploadService ossUploadService;
+
+    public List<UserStampPngPO> getStampListByUserId(String userId) {
+        log.info("Get user stamp list: userId={}", userId);
+        if (userId == null || userId.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return userStampPngMapper.selectListByUserId(userId);
+    }
+
+    public UserStampPngPO getStampById(Long id) {
+        return userStampPngMapper.selectById(id);
+    }
+
+    public UserStampPngPO getUserStamp(String userId) {
+        log.info("Get user stamp: userId={}", userId);
+        if (userId == null || userId.isEmpty()) {
+            return null;
+        }
+        return userStampPngMapper.selectDefaultByUserId(userId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Long uploadStamp(MultipartFile file, String stampName, String type,
+                           Integer isDefault, String userId, String validFrom, String validTo) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || (!originalFilename.toLowerCase().endsWith(".png")
+                && !originalFilename.toLowerCase().endsWith(".jpg")
+                && !originalFilename.toLowerCase().endsWith(".jpeg")
+                && !originalFilename.toLowerCase().endsWith(".gif"))) {
+            throw new IllegalArgumentException("Only PNG/JPG/GIF format stamp images are supported");
+        }
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("Stamp image size cannot exceed 5MB");
+        }
+
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        String fileName = "stamp/" + userId + "/" + System.currentTimeMillis() + ext;
+        byte[] bytes = file.getBytes();
+        // 使用统一OSS上传服务落地文件，确保印章URL可真实访问，避免“上传成功但仅存占位路径”。
+        String stampUrl = ossUploadService.upload(bytes, fileName, originalFilename);
+
+        if (isDefault != null && isDefault == 1) {
+            userStampPngMapper.clearDefaultByUserId(userId);
+        }
+
+        UserStampPngPO stamp = new UserStampPngPO();
+        stamp.setUserId(userId);
+        stamp.setStampName(stampName);
+        stamp.setStampUrl(stampUrl);
+        stamp.setIsDefault(isDefault != null ? isDefault : 0);
+        stamp.setCreateTime(LocalDateTime.now());
+        stamp.setDelFlag(0);
+
+        userStampPngMapper.insert(stamp);
+        log.info("Stamp uploaded successfully: id={}, userId={}, url={}", stamp.getId(), userId, stampUrl);
+
+        return stamp.getId();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void saveUserStamp(Map<String, Object> params, String userId) {
+        String stampUserId = (String) params.get("userId");
+        String stampName = (String) params.get("stampName");
+        String stampUrl = (String) params.get("stampUrl");
+        Integer isDefault = params.get("isDefault") != null ? Integer.parseInt(params.get("isDefault").toString()) : 0;
+
+        if (isDefault == 1) {
+            userStampPngMapper.clearDefaultByUserId(stampUserId);
+        }
+
+        UserStampPngPO stamp = new UserStampPngPO();
+        stamp.setUserId(stampUserId);
+        stamp.setStampName(stampName);
+        stamp.setStampUrl(stampUrl);
+        stamp.setIsDefault(isDefault);
+        stamp.setCreateTime(LocalDateTime.now());
+        stamp.setDelFlag(0);
+
+        userStampPngMapper.insert(stamp);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStamp(Long id, Map<String, Object> data) {
+        UserStampPngPO stamp = userStampPngMapper.selectById(id);
+        if (stamp == null) {
+            throw new WorkflowBusinessException("Stamp not found");
+        }
+        if (data.containsKey("name")) {
+            stamp.setStampName((String) data.get("name"));
+        }
+        if (data.containsKey("isDefault")) {
+            Object v = data.get("isDefault");
+            Integer isDefault;
+            if (v instanceof Boolean) {
+                isDefault = ((Boolean) v) ? 1 : 0;
+            } else {
+                isDefault = Integer.parseInt(String.valueOf(v));
+            }
+            if (isDefault == 1) {
+                userStampPngMapper.clearDefaultByUserId(stamp.getUserId());
+            }
+            stamp.setIsDefault(isDefault);
+        }
+        userStampPngMapper.updateById(stamp);
+        log.info("Stamp updated successfully: id={}", id);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void setDefaultStamp(Long id, String userId) {
+        userStampPngMapper.clearDefaultByUserId(userId);
+        userStampPngMapper.setDefaultById(id);
+        log.info("Set default stamp: id={}, userId={}", id, userId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteStamp(Long id, String userId) {
+        log.info("Delete user stamp: id={}, userId={}", id, userId);
+        userStampPngMapper.deleteByIdAndUserId(id, userId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void recordStampUsage(String stampId, String businessType, String businessId, String userId) {
+        UserStampUsagePO usage = new UserStampUsagePO();
+        usage.setStampId(Long.parseLong(stampId));
+        usage.setBusinessType(businessType);
+        usage.setBusinessId(businessId);
+        usage.setUserId(userId);
+        usage.setUseTime(LocalDateTime.now());
+        usage.setCreateTime(LocalDateTime.now());
+        usage.setDelFlag(0);
+        userStampUsageMapper.insert(usage);
+        log.info("Stamp usage recorded: stampId={}, businessType={}, businessId={}", stampId, businessType, businessId);
+    }
+
+    public List<Map<String, Object>> getStampUsageListByUserId(String userId, String businessType, int pageNo, int pageSize) {
+        int offset = (pageNo - 1) * pageSize;
+        return userStampUsageMapper.selectUsageListByUserId(userId, businessType, offset, pageSize);
+    }
+
+    public List<Map<String, Object>> getStampUsageListByInstance(String instanceId, String stepId) {
+        return userStampUsageMapper.selectByInstance(instanceId, stepId);
+    }
+
+    public List<Map<String, Object>> getStampListByBusiness(String businessType, String businessId) {
+        return userStampUsageMapper.selectByBusiness(businessType, businessId);
+    }
+
+    public List<Map<String, Object>> getStampUsageListByInstanceAndStep(String instanceId, String stepId) {
+        return userStampUsageMapper.selectByInstanceAndStep(instanceId, stepId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteStampUsage(Long id) {
+        userStampUsageMapper.deleteById(id);
+    }
+}

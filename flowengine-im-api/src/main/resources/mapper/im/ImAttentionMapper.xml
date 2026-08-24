@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImAttentionMapper">
+
+    <select id="selectByFromId" resultType="org.flowengine.infrastructure.im.po.ImAttentionUserPO">
+        SELECT id,
+               from_id,
+               to_user_id,
+               is_attention,
+               create_date,
+               is_show
+        FROM im_attention_user
+        WHERE from_id = #{fromId}
+          AND is_show = 1
+    </select>
+
+    <select id="selectByToUserId" resultType="org.flowengine.infrastructure.im.po.ImAttentionUserPO">
+        SELECT id,
+               from_id,
+               to_user_id,
+               is_attention,
+               create_date,
+               is_show
+        FROM im_attention_user
+        WHERE to_user_id = #{toUserId}
+          AND is_show = 1
+    </select>
+
+    <select id="selectMutualAttentionUserIds" resultType="java.lang.String">
+        SELECT DISTINCT a.to_user_id
+        FROM im_attention_user a
+                 INNER JOIN im_attention_user b
+                            ON a.to_user_id = b.from_id AND b.to_user_id = a.from_id
+        WHERE a.from_id = #{userId}
+          AND a.is_show = 1
+          AND b.is_show = 1
+    </select>
+
+    <select id="countByAttention" resultType="long">
+        SELECT COUNT(1)
+        FROM im_attention_user
+        WHERE from_id = #{fromId}
+          AND to_user_id = #{toUserId}
+          AND is_show = 1
+          AND is_attention = '1'
+    </select>
+</mapper>

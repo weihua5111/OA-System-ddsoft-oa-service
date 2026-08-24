@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.VoteUserAnswerMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.VoteUserAnswerPO">
+        <id column="id" property="id"/>
+        <result column="vote_id" property="voteId"/>
+        <result column="vote_list_id" property="voteListId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="answer_date" property="answerDate"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, vote_id, vote_list_id, user_id, user_name, answer_date, tenant_code
+    </sql>
+
+    <!-- 通过投票ID和用户ID查询投票答案 -->
+    <select id="selectByVoteIdAndUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM vote_user_answer
+        WHERE vote_id = #{voteId}
+          AND user_id = #{userId}
+          AND del_flag = '0'
+        ORDER BY answer_date DESC
+    </select>
+
+    <!-- 通过投票ID和用户ID统计投票次数 -->
+    <select id="countByVoteIdAndUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM vote_user_answer
+        WHERE vote_id = #{voteId}
+          AND user_id = #{userId}
+          AND del_flag = '0'
+    </select>
+
+    <!-- 通过投票ID删除用户答案 -->
+    <delete id="deleteByVoteId">
+        UPDATE vote_user_answer
+        SET del_flag = '1'
+        WHERE vote_id = #{voteId}
+    </delete>
+
+    <!-- 查询投票参与人员列表 -->
+    <select id="selectParticipantsByVoteId" resultType="java.util.Map">
+        SELECT DISTINCT
+            rua.user_id AS userId,
+            rua.user_name AS userName,
+            rua.answer_date AS answerDate,
+            v.vote_id AS voteListId
+        FROM vote_user_answer rua
+        INNER JOIN (
+            SELECT vote_id, MIN(answer_date) AS first_answer
+            FROM vote_user_answer
+            WHERE vote_id = #{voteId} AND del_flag = '0'
+            GROUP BY user_id
+        ) first ON rua.vote_id = first.vote_id AND rua.answer_date = first.first_answer
+        WHERE rua.vote_id = #{voteId} AND rua.del_flag = '0'
+        ORDER BY rua.answer_date DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计投票参与人员数 -->
+    <select id="countParticipantsByVoteId" resultType="int">
+        SELECT COUNT(DISTINCT user_id)
+        FROM vote_user_answer
+        WHERE vote_id = #{voteId}
+          AND del_flag = '0'
+    </select>
+
+</mapper>

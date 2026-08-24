@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-common</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-common-tenant</artifactId>
+
+    <description>FlowEngine - org.flowengine.common.tenant 命名空间桥接模块，桥接 org.dromara.common.tenant</description>
+    <dependencies>
+        <!-- flowengine-common-mybatis（提供 BaseEntity 和 MyBatis 插件） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
+        <!-- flowengine-common-core（提供 core/constant/utils 等核心类） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+        <!-- flowengine-common-redis（提供 Redis 工具类） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
+        </dependency>
+        <!-- flowengine-common-security（提供 LoginHelper 等） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-security</artifactId>
+        </dependency>
+        <!-- ruoyi-common-satoken（提供 Sa-Token 上下文） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-satoken</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

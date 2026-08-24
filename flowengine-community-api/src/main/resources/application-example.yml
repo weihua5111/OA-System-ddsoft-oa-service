@@ -1,0 +1,9 @@
+# FlowEngine 社区模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  community:
+    enabled: true  # 是否启用社区模块
+    questionnaireEnabled: true  # 问卷模块是否启用
+    voteEnabled: true  # 投票模块是否启用
+    meetingEnabled: true  # 会议室模块是否启用
+    taskUrgeEnabled: true  # 任务催办模块是否启用

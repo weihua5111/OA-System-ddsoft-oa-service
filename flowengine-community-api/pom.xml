@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-community-api</artifactId>
+
+    <description></description>
+<dependencies>
+        <!-- Redis -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-redis</artifactId>
+        </dependency>
+
+        <!-- Sa-Token -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-satoken</artifactId>
+        </dependency>
+
+        <!-- Spring Boot Web -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- 参数校验 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- Jackson Java8 Time -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+
+        <!-- Knife4j API文档 -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Guava (布隆过滤器需要) -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
+
+        <!-- FlowEngine 通用核心（提供 PageResult 等） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
+        <!-- FlowEngine 通用结果包装 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- FlowEngine 通用安全 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-security</artifactId>
+        </dependency>
+
+        <!-- RuoYi 通用核心 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+        </dependency>
+
+        <!-- RuoYi 通用Web（提供 SpringUtils 等） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-web</artifactId>
+        </dependency>
+
+        <!-- RuoYi 通用限流 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-ratelimiter</artifactId>
+        </dependency>
+
+        <!-- EasyExcel（Excel导出） -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+        </dependency>
+
+        <!-- 新增：Resilience4j 限流注释（community模块需要） -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-ratelimiter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+        </dependency>
+
+        <!-- javax.annotation.Resource -->
+        <dependency>
+            <groupId>javax.annotation</groupId>
+            <artifactId>javax.annotation-api</artifactId>
+        </dependency>
+
+        <!-- FlowEngine 通用日志（提供 Log 注解等） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-log</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+    <!--
+        【架构原则】API 层仅依赖 Domain 层，Infra/App 实现通过 @Import 自动注入。
+        依赖层次（严格单向）：
+            API -> Domain <- Application <- Infrastructure
+        API 层禁止直接依赖 Application / Infrastructure 层。
+        20260706-重大修复 IncompatibleClassChangeError：
+        本 POM 在此声明 flowengine-community-application 依赖（scope=compile）
+        避免 admin 直接依赖 application 时被传递拉进 classpath。
+        两个模块存在同名同包不同实现的 service 类型：
+          - flowengine-community-api 提供 *Service 接口（@Service 标注的实现类（stub）
+          - flowengine-community-application 提供 *ServiceImpl 实现类
+        JVM 类加载器扫描 classpath 时（顺序未定义），先找到 @Service 版本的 stub class
+        加载 application 的 Impl 时会得到 IncompatibleClassChangeError：
+          "class XxxService has interface XxxService as super class"
+        解决方式：
+          1) 依赖保留为 compile（编译期需要它，否则 controller 找不到 service 类型）
+          2) 加上 <optional>true</optional>，运行时不下游消费者传递依赖它
+             并确保 community-application 在 classpath 上排在 community-api 之前
+             这样类加载器先加载到 application 的 interface 版本（而非 api 的 class stub）
+    -->
+
+    <!-- FlowEngine 社区领域层（唯一业务依赖） -->
+    <dependency>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-community-domain</artifactId>
+    </dependency>
+
+    <!-- FlowEngine 社区应用层（Controller 需要注入 CommunityService 等） -->
+    <dependency>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-community-application</artifactId>
+        <version>6.0.0</version>
+        <optional>true</optional>
+    </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

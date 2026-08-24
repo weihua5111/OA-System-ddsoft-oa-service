@@ -1,0 +1,336 @@
+package org.flowengine.filemanager.application.filemanager.service;
+
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileReadingRecordMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+/**
+ * 20260603-文件阅读记录服务
+ * 实现：开始阅读、结束阅读、阅读历史、阅读统计
+ */
+@Slf4j
+@Service
+public class FeFileReadingRecordService {
+
+    private final FeFileReadingRecordMapper readingRecordMapper;
+    private final FeFileManagerMapper fileManagerMapper;
+
+    public FeFileReadingRecordService(FeFileReadingRecordMapper readingRecordMapper,
+                                       FeFileManagerMapper fileManagerMapper) {
+        this.readingRecordMapper = readingRecordMapper;
+        this.fileManagerMapper = fileManagerMapper;
+    }
+
+    // ==================== 开始阅读 ====================
+
+    /**
+     * 20260603-开始阅读记录
+     * 如果存在未完成的阅读记录，则返回该记录；否则创建新记录
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> startReading(String userId, String userName, Long fileId,
+                                            String ipAddress, String deviceType) {
+        // 获取文件信息
+        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
+        if (file == null) {
+            return Map.of("success", false, "message", "文件不存在");
+        }
+
+        // 检查是否存在未完成的阅读记录
+        FeFileReadingRecordPO unfinishedRecord = readingRecordMapper.selectUnfinishedRecord(userId, fileId);
+        if (unfinishedRecord != null) {
+            // 更新状态为进行中
+            unfinishedRecord.setReadStatus(FeFileReadingRecordPO.STATUS_START);
+            unfinishedRecord.setUpdateTime(LocalDateTime.now());
+            readingRecordMapper.updateReadStatus(unfinishedRecord.getId(), FeFileReadingRecordPO.STATUS_START);
+
+            return Map.of(
+                    "success", true,
+                    "message", "继续阅读",
+                    "recordId", unfinishedRecord.getId(),
+                    "continueReading", true
+            );
+        }
+
+        // 创建新的阅读记录
+        FeFileReadingRecordPO record = new FeFileReadingRecordPO();
+        record.setFileId(fileId);
+        record.setFileName(file.getFileName());
+        record.setFileType(file.getFileType());
+        record.setUserId(userId);
+        record.setUserName(userName);
+        record.setReadStartTime(LocalDateTime.now());
+        record.setReadStatus(FeFileReadingRecordPO.STATUS_START);
+        record.setIpAddress(ipAddress);
+        record.setDeviceType(deviceType);
+        record.setReadDuration(0);
+        record.setCreateBy(userId);
+        record.setCreateTime(LocalDateTime.now());
+        record.setUpdateBy(userId);
+        record.setUpdateTime(LocalDateTime.now());
+        record.setDelFlag("0");
+
+        readingRecordMapper.insert(record);
+
+        log.info("[开始阅读] userId={}, fileId={}, recordId={}", userId, fileId, record.getId());
+
+        return Map.of(
+                "success", true,
+                "message", "开始阅读",
+                "recordId", record.getId(),
+                "continueReading", false
+        );
+    }
+
+    /**
+     * 20260603-开始阅读（异步）
+     */
+    @Async
+    public void startReadingAsync(String userId, String userName, Long fileId,
+                                  String ipAddress, String deviceType) {
+        try {
+            startReading(userId, userName, fileId, ipAddress, deviceType);
+        } catch (Exception e) {
+            log.error("[开始阅读-异步] 失败: userId={}, fileId={}", userId, fileId, e);
+        }
+    }
+
+    // ==================== 结束阅读 ====================
+
+    /**
+     * 20260603-结束阅读记录
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> endReading(Long recordId, String userId) {
+        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
+        if (record == null) {
+            return Map.of("success", false, "message", "阅读记录不存在");
+        }
+
+        // 验证是否是本人的记录
+        if (!userId.equals(record.getUserId())) {
+            return Map.of("success", false, "message", "无权操作该阅读记录");
+        }
+
+        // 如果已经结束，不重复处理
+        if (FeFileReadingRecordPO.STATUS_COMPLETE.equals(record.getReadStatus())) {
+            return Map.of(
+                    "success", true,
+                    "message", "阅读已结束",
+                    "readDuration", record.getReadDuration()
+            );
+        }
+
+        // 计算阅读时长
+        LocalDateTime endTime = LocalDateTime.now();
+        long seconds = Duration.between(record.getReadStartTime(), endTime).getSeconds();
+
+        record.setReadEndTime(endTime);
+        record.setReadDuration((int) seconds);
+        record.setReadStatus(FeFileReadingRecordPO.STATUS_COMPLETE);
+        record.setUpdateBy(userId);
+        record.setUpdateTime(endTime);
+
+        readingRecordMapper.updateById(record);
+
+        log.info("[结束阅读] recordId={}, userId={}, duration={}秒", recordId, userId, seconds);
+
+        return Map.of(
+                "success", true,
+                "message", "阅读结束",
+                "recordId", recordId,
+                "readDuration", seconds
+        );
+    }
+
+    /**
+     * 20260603-暂停阅读
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> pauseReading(Long recordId, String userId) {
+        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
+        if (record == null) {
+            return Map.of("success", false, "message", "阅读记录不存在");
+        }
+
+        if (!userId.equals(record.getUserId())) {
+            return Map.of("success", false, "message", "无权操作该阅读记录");
+        }
+
+        record.setReadStatus(FeFileReadingRecordPO.STATUS_PAUSE);
+        record.setUpdateBy(userId);
+        record.setUpdateTime(LocalDateTime.now());
+
+        readingRecordMapper.updateById(record);
+
+        log.info("[暂停阅读] recordId={}, userId={}", recordId, userId);
+
+        return Map.of("success", true, "message", "已暂停");
+    }
+
+    /**
+     * 20260603-继续阅读
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> resumeReading(Long recordId, String userId) {
+        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
+        if (record == null) {
+            return Map.of("success", false, "message", "阅读记录不存在");
+        }
+
+        if (!userId.equals(record.getUserId())) {
+            return Map.of("success", false, "message", "无权操作该阅读记录");
+        }
+
+        record.setReadStatus(FeFileReadingRecordPO.STATUS_START);
+        record.setUpdateBy(userId);
+        record.setUpdateTime(LocalDateTime.now());
+
+        readingRecordMapper.updateById(record);
+
+        log.info("[继续阅读] recordId={}, userId={}", recordId, userId);
+
+        return Map.of("success", true, "message", "继续阅读");
+    }
+
+    // ==================== 阅读历史 ====================
+
+    /**
+     * 20260603-查询阅读历史
+     */
+    public Map<String, Object> getReadingHistory(String userId, Long fileId, String fileName,
+                                                  String startDate, String endDate,
+                                                  int pageNo, int pageSize) {
+        int offset = (pageNo - 1) * pageSize;
+
+        List<FeFileReadingRecordPO> list = readingRecordMapper.selectReadingHistory(
+                userId, fileId, fileName, startDate, endDate, offset, pageSize);
+        int total = readingRecordMapper.selectReadingHistoryCount(
+                userId, fileId, fileName, startDate, endDate);
+        int totalPages = (int) Math.ceil((double) total / pageSize);
+
+        return Map.of(
+                "list", list,
+                "total", total,
+                "pageNo", pageNo,
+                "pageSize", pageSize,
+                "totalPages", totalPages
+        );
+    }
+
+    /**
+     * 20260603-查询文件的阅读记录
+     */
+    public Map<String, Object> getFileReadingRecords(Long fileId, int pageNo, int pageSize) {
+        int offset = (pageNo - 1) * pageSize;
+
+        List<FeFileReadingRecordPO> list = readingRecordMapper.selectByFileId(fileId, offset, pageSize);
+        int total = readingRecordMapper.countByFileId(fileId);
+        int totalPages = (int) Math.ceil((double) total / pageSize);
+
+        return Map.of(
+                "list", list,
+                "total", total,
+                "pageNo", pageNo,
+                "pageSize", pageSize,
+                "totalPages", totalPages
+        );
+    }
+
+    /**
+     * 20260603-查询用户最近阅读
+     */
+    public List<FeFileReadingRecordPO> getRecentReading(String userId, int limit) {
+        return readingRecordMapper.selectRecentByUserId(userId, limit);
+    }
+
+    // ==================== 阅读统计 ====================
+
+    /**
+     * 20260603-获取用户阅读统计
+     */
+    public Map<String, Object> getUserReadingStatistics(String userId) {
+        Integer totalDuration = readingRecordMapper.sumReadDurationByUserId(userId);
+        Integer readFilesCount = readingRecordMapper.countReadFilesByUserId(userId);
+
+        // 按日期统计（最近30天）
+        List<Map<String, Object>> dailyStats = readingRecordMapper.selectDailyReadingStats(userId, 30);
+
+        // 按文件类型统计
+        List<Map<String, Object>> typeStats = readingRecordMapper.selectReadingStatsByFileType(userId);
+
+        return Map.of(
+                "totalDuration", totalDuration != null ? totalDuration : 0,
+                "readFilesCount", readFilesCount != null ? readFilesCount : 0,
+                "dailyStats", dailyStats,
+                "typeStats", typeStats
+        );
+    }
+
+    /**
+     * 20260603-获取文件阅读统计
+     */
+    public Map<String, Object> getFileReadingStatistics(Long fileId) {
+        Integer readTimes = readingRecordMapper.countReadTimesByFileId(fileId);
+
+        return Map.of(
+                "fileId", fileId,
+                "readTimes", readTimes != null ? readTimes : 0
+        );
+    }
+
+    /**
+     * 20260603-删除阅读记录
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteReadingRecord(Long recordId, String userId) {
+        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
+        if (record == null) {
+            return false;
+        }
+
+        // 只能删除自己的记录
+        if (!userId.equals(record.getUserId())) {
+            return false;
+        }
+
+        readingRecordMapper.deleteById(recordId);
+        return true;
+    }
+
+    // ==================== 工具方法 ====================
+
+    /**
+     * 20260603-格式化时长（秒转为可读格式）
+     */
+    public static String formatDuration(Integer seconds) {
+        if (seconds == null || seconds <= 0) {
+            return "0秒";
+        }
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        long secs = seconds % 60;
+
+        StringBuilder sb = new StringBuilder();
+        if (hours > 0) {
+            sb.append(hours).append("小时");
+        }
+        if (minutes > 0) {
+            sb.append(minutes).append("分钟");
+        }
+        if (secs > 0 || sb.length() == 0) {
+            sb.append(secs).append("秒");
+        }
+        return sb.toString();
+    }
+}

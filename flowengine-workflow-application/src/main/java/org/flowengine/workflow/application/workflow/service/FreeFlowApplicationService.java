@@ -1,0 +1,292 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * 自由流程应用服务
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class FreeFlowApplicationService {
+
+    private final FlowableEngineService flowableEngineService;
+    private final InstInfoMapper instInfoMapper;
+
+    public List<Map<String, Object>> getFreeFlowList(String status) {
+        log.info("获取自由流程列表: status={}", status);
+        List<InstInfoPO> list = instInfoMapper.selectAll(0, 200);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (InstInfoPO po : list) {
+            if (!"freeflow".equalsIgnoreCase(po.getBusinessType())) {
+                continue;
+            }
+            String mappedStatus = mapStatus(po.getStatus());
+            if (status != null && !status.isBlank() && !status.equalsIgnoreCase(mappedStatus)) {
+                continue;
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", po.getProcId());
+            item.put("definitionId", po.getProcKey());
+            item.put("name", po.getProcessName() != null ? po.getProcessName() : po.getName());
+            item.put("status", mappedStatus);
+            item.put("createTime", po.getCreateTime());
+            result.add(item);
+        }
+        return result;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String applyFreeFlow(Map<String, Object> params) {
+        String definitionId = toStr(params.get("definitionId"));
+        String title = toStr(params.get("title"));
+        String urgency = defaultStr(toStr(params.get("urgency")), "general");
+        String reason = toStr(params.get("reason"));
+        String targetUserId = toStr(params.get("targetUserId"));
+        String targetUserName = toStr(params.get("targetUserName"));
+        String userId = toStr(params.get("userId"));
+
+        // 兼容旧前端：部分页面仅传 targetUserName 未传 targetUserId，
+        // 此处回退为 name 值，保证流程仍可发起，后续再由用户中心做强约束。
+        if ((targetUserId == null || targetUserId.isBlank()) && targetUserName != null && !targetUserName.isBlank()) {
+            targetUserId = targetUserName;
+        }
+
+        // 兼容旧前端：userId 常由后端会话推导，前端不显式传递。
+        // 在迁移阶段先给出稳定兜底，避免因入参差异导致“完全不可发起”。
+        if (userId == null || userId.isBlank()) {
+            userId = "system";
+        }
+
+        if (definitionId == null) {
+            throw new WorkflowBusinessException("流程定义ID不能为空");
+        }
+        if (title == null) {
+            throw new WorkflowBusinessException("申请标题不能为空");
+        }
+        if (targetUserId == null) {
+            throw new WorkflowBusinessException("目标处理人不能为空");
+        }
+        if (userId == null) {
+            throw new WorkflowBusinessException("发起人不能为空");
+        }
+
+        String instId = "INST_" + System.currentTimeMillis();
+        InstInfoPO instInfo = new InstInfoPO();
+        instInfo.setInstId(instId);
+        instInfo.setName(title);
+        instInfo.setProcessName(title);
+        instInfo.setUrgency(urgency);
+        instInfo.setStarter(userId);
+        instInfo.setStatus(1);
+        instInfo.setDeleteStatus(0);
+        instInfo.setStartime(LocalDateTime.now());
+        instInfo.setCreateTime(LocalDateTime.now());
+        instInfo.setUpdateTime(LocalDateTime.now());
+        instInfo.setProcId(definitionId);
+        instInfo.setProcKey(definitionId);
+        instInfo.setBusinessType("freeflow");
+        // 20260801-修复：fe_wf_inst_info.num 是 NOT NULL，必须赋值
+        instInfo.setNum("NUM" + System.currentTimeMillis());
+        // 约束说明：当前库表没有独立自由流程扩展字段，这里把补充信息落到 businessKey，
+        // 保证不改表结构也能还原“申请原因+目标办理人”。
+        instInfo.setBusinessKey(buildBusinessKey(reason, targetUserId, targetUserName));
+
+        instInfoMapper.insert(instInfo);
+
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("title", title);
+        variables.put("reason", reason);
+        variables.put("targetUserId", targetUserId);
+        variables.put("targetUserName", targetUserName);
+        variables.put("starter", userId);
+        variables.put("urgency", urgency);
+
+        flowableEngineService.startProcessInstance(definitionId, instId, variables);
+        log.info("申请自由流程成功: instId={}", instId);
+        return instId;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void approveFreeFlow(Map<String, Object> params) {
+        String instId = toStr(params.get("instId"));
+        String taskId = toStr(params.get("taskId"));
+        String opinion = toStr(params.get("opinion"));
+        String approvalResult = defaultStr(toStr(params.get("approvalResult")), "pass");
+
+        if (instId == null) {
+            throw new WorkflowBusinessException("流程实例ID不能为空");
+        }
+        if (taskId == null) {
+            throw new WorkflowBusinessException("任务ID不能为空");
+        }
+
+        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        if (instInfo == null) {
+            throw new WorkflowBusinessException("流程实例不存在");
+        }
+        if (!"freeflow".equalsIgnoreCase(instInfo.getBusinessType())) {
+            throw new WorkflowBusinessException("当前实例不是自由流程");
+        }
+        if (!Objects.equals(instInfo.getDeleteStatus(), 0) || !Objects.equals(instInfo.getStatus(), 1)) {
+            throw new WorkflowBusinessException("当前流程状态不允许审批");
+        }
+
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("opinion", opinion);
+        variables.put("approvalResult", approvalResult);
+        flowableEngineService.completeTask(taskId, variables);
+
+        if ("pass".equalsIgnoreCase(approvalResult) || "agree".equalsIgnoreCase(approvalResult)) {
+            instInfoMapper.updateStatus(instId, 3);
+        } else if ("reject".equalsIgnoreCase(approvalResult) || "disagree".equalsIgnoreCase(approvalResult)) {
+            instInfoMapper.updateStatus(instId, 9);
+        }
+
+        log.info("审批自由流程成功: instId={}, taskId={}", instId, taskId);
+    }
+
+    public List<Map<String, Object>> getFreeFlowApplyList(String userId, int page, int size) {
+        if (userId == null || userId.isBlank()) {
+            throw new WorkflowBusinessException("用户ID不能为空");
+        }
+        int safePage = Math.max(1, page);
+        int safeSize = Math.max(1, size);
+        int offset = (safePage - 1) * safeSize;
+
+        List<InstInfoPO> list = instInfoMapper.selectByStarter(userId, offset, safeSize);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (InstInfoPO po : list) {
+            if (!"freeflow".equalsIgnoreCase(po.getBusinessType())) {
+                continue;
+            }
+            result.add(toApplyItem(po));
+        }
+        return result;
+    }
+
+    public Map<String, Object> getFreeFlowDetail(String instId) {
+        if (instId == null || instId.isBlank()) {
+            throw new WorkflowBusinessException("流程实例ID不能为空");
+        }
+        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        if (po == null) {
+            throw new WorkflowBusinessException("流程实例不存在");
+        }
+        if (!"freeflow".equalsIgnoreCase(po.getBusinessType())) {
+            throw new WorkflowBusinessException("当前实例不是自由流程");
+        }
+
+        Map<String, Object> detail = new LinkedHashMap<>();
+        detail.put("instId", po.getInstId());
+        detail.put("definitionId", po.getProcId());
+        detail.put("definitionName", po.getProcessName());
+        detail.put("title", po.getName());
+        detail.put("urgency", po.getUrgency());
+        detail.put("status", mapStatus(po.getStatus()));
+        detail.put("currentStepName", po.getCurrentStepName());
+        detail.put("createTime", po.getCreateTime());
+        detail.put("businessMeta", parseBusinessMeta(po.getBusinessKey()));
+        detail.put("historyTimeline", flowableEngineService.getHistoricTaskTimeline(instId));
+        detail.put("runningTimeline", flowableEngineService.getRunningTaskTimeline(instId));
+        return detail;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelFreeFlow(String instId, String reason) {
+        if (instId == null || instId.isBlank()) {
+            throw new WorkflowBusinessException("流程实例ID不能为空");
+        }
+        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        if (po == null) {
+            throw new WorkflowBusinessException("流程实例不存在");
+        }
+        if (!"freeflow".equalsIgnoreCase(po.getBusinessType())) {
+            throw new WorkflowBusinessException("当前实例不是自由流程");
+        }
+        if (!Objects.equals(po.getDeleteStatus(), 0) || (!Objects.equals(po.getStatus(), 1) && !Objects.equals(po.getStatus(), 2))) {
+            throw new WorkflowBusinessException("当前流程状态不允许取消");
+        }
+
+        instInfoMapper.updateStatus(instId, 4);
+        po.setBusinessKey(buildBusinessKey(reason, null, null));
+        po.setUpdateTime(LocalDateTime.now());
+        instInfoMapper.updateByInstId(po);
+        flowableEngineService.deleteProcessInstance(instId, reason == null ? "cancel freeflow" : reason);
+    }
+
+    private Map<String, Object> toApplyItem(InstInfoPO po) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("id", po.getId());
+        item.put("instId", po.getInstId());
+        item.put("definitionId", po.getProcId());
+        item.put("definitionName", po.getProcessName());
+        item.put("title", po.getName());
+        item.put("urgency", po.getUrgency());
+        item.put("status", mapStatus(po.getStatus()));
+        item.put("currentStepName", po.getCurrentStepName());
+        item.put("createTime", po.getCreateTime());
+        return item;
+    }
+
+    private Map<String, Object> parseBusinessMeta(String businessKey) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (businessKey == null || businessKey.isBlank()) {
+            return result;
+        }
+        String[] pairs = businessKey.split(";");
+        for (String pair : pairs) {
+            int index = pair.indexOf('=');
+            if (index <= 0 || index >= pair.length() - 1) {
+                continue;
+            }
+            result.put(pair.substring(0, index), pair.substring(index + 1));
+        }
+        return result;
+    }
+
+    private String buildBusinessKey(String reason, String targetUserId, String targetUserName) {
+        return String.format("reason=%s;targetUserId=%s;targetUserName=%s",
+                defaultStr(reason, ""), defaultStr(targetUserId, ""), defaultStr(targetUserName, ""));
+    }
+
+    private String mapStatus(Integer status) {
+        if (status == null) {
+            return "unknown";
+        }
+        return switch (status) {
+            case 1, 2 -> "running";
+            case 3 -> "finished";
+            case 4 -> "cancelled";
+            case 9 -> "rejected";
+            default -> "unknown";
+        };
+    }
+
+    private String toStr(Object value) {
+        if (value == null) {
+            return null;
+        }
+        String s = String.valueOf(value).trim();
+        return s.isEmpty() ? null : s;
+    }
+
+    private String defaultStr(String value, String defaultValue) {
+        return value == null ? defaultValue : value;
+    }
+}

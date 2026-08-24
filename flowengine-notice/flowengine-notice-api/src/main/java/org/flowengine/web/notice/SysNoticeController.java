@@ -1,0 +1,460 @@
+package org.flowengine.web.notice;
+
+import org.dromara.common.core.domain.R;
+import org.dromara.common.core.exception.ServiceException;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.notice.application.SysNoticeApplicationService;
+import org.flowengine.notice.domain.model.entity.SysNoticeModule;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 20260328-陈伟华-站内信/消息通知 REST
+ * 路径对齐oa-jees…系统/admin/oanotice，支持/oa/api/admin/oanotice
+ */
+@RestController("flowengineNoticeController")
+@RequestMapping({"/admin/oanotice", "/oa/api/admin/oanotice"})
+public class SysNoticeController {
+
+    private static final Logger log = LoggerFactory.getLogger(SysNoticeController.class);
+
+    private final SysNoticeApplicationService noticeService;
+
+    public SysNoticeController(SysNoticeApplicationService noticeService) {
+        this.noticeService = noticeService;
+    }
+
+    // ==================== 模块管理 ====================
+
+    @PostMapping("/addModule")
+    public R<Void> addModule(@RequestBody ModuleRequest req) {
+        try {
+            SysNoticeModule m = new SysNoticeModule();
+            m.setCode(req.getCode());
+            m.setName(req.getName());
+            m.setType(req.getType());
+            m.setSortNo(req.getSort());
+            m.setStatus(req.getStatus());
+            m.setPackupMode(req.getPackupMode());
+            m.setDisplayMode(req.getDisplayMode());
+            m.setRing(req.getRing());
+            m.setOptionType(req.getOptionType());
+            noticeService.addModule(m, String.valueOf(LoginHelper.getUserId()));
+            return R.ok();
+        } catch (IllegalStateException e) {
+            log.error("[SysNotice] 新增模块失败(业务异常): {}", e.getMessage());
+            return R.fail(e.getMessage());
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 新增模块失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 新增模块失败(系统异常)", e);
+            return R.fail("新增失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/delModule")
+    public R<Void> delModule(@RequestBody ModuleRequest req) {
+        try {
+            if (req.getId() == null || req.getId().isBlank()) {
+                return R.fail("id不能为空");
+            }
+            noticeService.delModule(req.getId());
+            return R.ok();
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 删除模块失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("删除失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 删除模块失败(系统异常)", e);
+            return R.fail("删除失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findModuleList")
+    public R<List<SysNoticeModule>> findModuleList(@RequestBody ModuleRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            return R.ok(noticeService.findModuleList(req.getOptionType()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询模块列表失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询模块列表失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 用户选项 ====================
+
+    @PostMapping("/initUserNoticeOption")
+    public R<Void> initUserNoticeOption(@RequestBody List<ModuleRequest> list) {
+        try {
+            String uid = String.valueOf(LoginHelper.getUserId());
+            for (ModuleRequest req : list) {
+                if (req.getOptionType() != null) {
+                    noticeService.initUserNoticeOption(uid, req.getOptionType(), uid);
+                    break;
+                }
+            }
+            return R.ok();
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 初始化用户选项失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("初始化失败：" + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 初始化用户选项失败(系统异常)", e);
+            return R.fail("初始化失败：" + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findOptionsList")
+    public R<List<SysNoticeModule>> findOptionsList(@RequestBody ModuleRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findOptionsList(uid, req.getOptionType()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询用户选项失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询用户选项失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 消息查询 ====================
+
+    @PostMapping("/readNotice")
+    public R<Void> readNotice(@RequestParam String id) {
+        try {
+            noticeService.readNotice(Long.parseLong(id));
+            return R.ok();
+        } catch (NumberFormatException e) {
+            log.error("[SysNotice] 标记已读失败(参数格式错误): id={}", id, e);
+            return R.fail("ID格式错误: " + id);
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 标记已读失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("操作失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 标记已读失败(系统异常)", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 全部标记已读
+     */
+    @PostMapping("/markAllAsRead")
+    public R<Void> markAllAsRead() {
+        try {
+            String uid = String.valueOf(LoginHelper.getUserId());
+            noticeService.markAllAsRead(uid);
+            return R.ok();
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 全部已读失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("操作失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 全部已读失败(系统异常)", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findSystemNoticeList")
+    public R<List<Map<String, Object>>> findSystemNoticeList(@RequestBody NoticeRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findSystemNoticeList(uid, req.getOptionType()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询系统消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询系统消息失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findNoticeList")
+    public R<List<Map<String, Object>>> findNoticeList(@RequestBody NoticeRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findNoticeList(
+                    uid, uid, req.getModuleCode(), req.getFunctionCode(),
+                    req.getReadFlag(), req.getContent(), req.getOptionType()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询消息列表失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询消息列表失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findTotalNoticeList")
+    public R<List<Map<String, Object>>> findTotalNoticeList(@RequestBody NoticeRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findTotalNoticeList(uid, req.getOptionType()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询首页消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询首页消息失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findUnreadCountList")
+    public R<List<Map<String, Object>>> findUnreadCountList(@RequestBody NoticeRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findUnreadCountList(uid, req.getOptionType()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询未读数失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询未读数失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findPcTotalNoticeList")
+    public R<List<Map<String, Object>>> findPcTotalNoticeList(@RequestBody NoticeRequest req) {
+        try {
+            if (req.getOptionType() == null || req.getOptionType().isBlank()) {
+                return R.fail("optionType不能为空");
+            }
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findPcTotalNoticeList(uid, req.getOptionType(), req.getReadFlag()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询PC消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询PC消息失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/findUnReadTotal")
+    public R<Map<String, Object>> findUnReadTotal() {
+        try {
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findUnReadTotal(uid));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询总未读数失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询总未读数失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/findUnReadCount")
+    public R<Integer> findUnReadCount() {
+        try {
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findUnReadCount(uid));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 查询总未读数失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 查询总未读数失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/findNoticeAssemblyList")
+    public R<List<Map<String, Object>>> findNoticeAssemblyList(@RequestBody NoticeRequest req) {
+        try {
+            String uid = String.valueOf(LoginHelper.getUserId());
+            return R.ok(noticeService.findNoticeAssemblyList(
+                    uid, uid, req.getModuleCode(), req.getFunctionCode(),
+                    req.getReadFlag(), req.getContent()));
+        } catch (ServiceException e) {
+            log.error("[SysNotice] 组合查询消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("查询失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] 组合查询消息失败(系统异常)", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== DTO ====================
+
+    public static class ModuleRequest {
+        private String id;
+        private String code;
+        private String name;
+        private String type;
+        private Integer sort;
+        private String status;
+        private String packupMode;
+        private String displayMode;
+        private String ring;
+        private String optionType;
+
+        public String getId() {
+            return id;
+        }
+
+        public void setId(String id) {
+            this.id = id;
+        }
+
+        public String getCode() {
+            return code;
+        }
+
+        public void setCode(String code) {
+            this.code = code;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public void setType(String type) {
+            this.type = type;
+        }
+
+        public Integer getSort() {
+            return sort;
+        }
+
+        public void setSort(Integer sort) {
+            this.sort = sort;
+        }
+
+        public String getStatus() {
+            return status;
+        }
+
+        public void setStatus(String status) {
+            this.status = status;
+        }
+
+        public String getPackupMode() {
+            return packupMode;
+        }
+
+        public void setPackupMode(String packupMode) {
+            this.packupMode = packupMode;
+        }
+
+        public String getDisplayMode() {
+            return displayMode;
+        }
+
+        public void setDisplayMode(String displayMode) {
+            this.displayMode = displayMode;
+        }
+
+        public String getRing() {
+            return ring;
+        }
+
+        public void setRing(String ring) {
+            this.ring = ring;
+        }
+
+        public String getOptionType() {
+            return optionType;
+        }
+
+        public void setOptionType(String optionType) {
+            this.optionType = optionType;
+        }
+    }
+
+    public static class NoticeRequest {
+        private String moduleCode;
+        private String functionCode;
+        private String readFlag;
+        private String content;
+        private String optionType;
+        private Integer pageNo;
+        private Integer pageSize;
+
+        public String getModuleCode() {
+            return moduleCode;
+        }
+
+        public void setModuleCode(String moduleCode) {
+            this.moduleCode = moduleCode;
+        }
+
+        public String getFunctionCode() {
+            return functionCode;
+        }
+
+        public void setFunctionCode(String functionCode) {
+            this.functionCode = functionCode;
+        }
+
+        public String getReadFlag() {
+            return readFlag;
+        }
+
+        public void setReadFlag(String readFlag) {
+            this.readFlag = readFlag;
+        }
+
+        public String getContent() {
+            return content;
+        }
+
+        public void setContent(String content) {
+            this.content = content;
+        }
+
+        public String getOptionType() {
+            return optionType;
+        }
+
+        public void setOptionType(String optionType) {
+            this.optionType = optionType;
+        }
+
+        public Integer getPageNo() {
+            return pageNo;
+        }
+
+        public void setPageNo(Integer pageNo) {
+            this.pageNo = pageNo;
+        }
+
+        public Integer getPageSize() {
+            return pageSize;
+        }
+
+        public void setPageSize(Integer pageSize) {
+            this.pageSize = pageSize;
+        }
+    }
+}

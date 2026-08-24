@@ -1,0 +1,280 @@
+package org.flowengine.database.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.result.R;
+import org.flowengine.database.domain.bo.SqlExecuteBo;
+import org.flowengine.database.domain.entity.SqlExecuteLog;
+import org.flowengine.database.domain.vo.ColumnInfoVo;
+import org.flowengine.database.domain.vo.SqlResultVo;
+import org.flowengine.database.domain.vo.TableInfoVo;
+import org.flowengine.database.service.ISqlEditorService;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * SQL编辑器控制器
+ *
+ * <p>提供SQL编辑器的核心功能，包括SQL执行、表结构查询等。
+ * 仅超级管理员可用。
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Validated
+@RestController
+@RequestMapping("/database/sql")
+@RequiredArgsConstructor
+public class SqlEditorController {
+
+    private final ISqlEditorService sqlEditorService;
+
+    // ==================== 元数据查询 ====================
+
+    /**
+     * 获取所有数据库
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/databases")
+    public R<List<String>> getDatabases(@RequestParam Long connectionId) {
+        try {
+            return R.ok(sqlEditorService.getDatabases(connectionId));
+        } catch (Exception e) {
+            log.error("获取数据库列表失败: {}", e.getMessage());
+            return R.fail("获取数据库列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取所有Schema
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/schemas")
+    public R<List<String>> getSchemas(@RequestParam Long connectionId) {
+        try {
+            return R.ok(sqlEditorService.getSchemas(connectionId));
+        } catch (Exception e) {
+            log.error("获取Schema列表失败: {}", e.getMessage());
+            return R.fail("获取Schema列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取所有表
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/tables")
+    public R<List<TableInfoVo>> getTables(@RequestParam Long connectionId,
+                                          @RequestParam(required = false) String schema) {
+        try {
+            return R.ok(sqlEditorService.getTables(connectionId, schema));
+        } catch (Exception e) {
+            log.error("获取表列表失败: {}", e.getMessage());
+            return R.fail("获取表列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取表字段信息
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/tables/{tableName}/columns")
+    public R<List<ColumnInfoVo>> getColumns(@PathVariable String tableName,
+                                            @RequestParam Long connectionId,
+                                            @RequestParam(required = false) String schema) {
+        try {
+            return R.ok(sqlEditorService.getColumns(connectionId, schema, tableName));
+        } catch (Exception e) {
+            log.error("获取字段信息失败: {}", e.getMessage());
+            return R.fail("获取字段信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取表索引
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/tables/{tableName}/indexes")
+    public R<List<Object>> getIndexes(@PathVariable String tableName,
+                                      @RequestParam Long connectionId,
+                                      @RequestParam(required = false) String schema) {
+        try {
+            return R.ok(sqlEditorService.getIndexes(connectionId, schema, tableName));
+        } catch (Exception e) {
+            log.error("获取索引信息失败: {}", e.getMessage());
+            return R.fail("获取索引信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取建表DDL
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/tables/{tableName}/DDL")
+    public R<String> getTableDDL(@PathVariable String tableName,
+                                  @RequestParam Long connectionId,
+                                  @RequestParam(required = false) String schema) {
+        try {
+            String ddl = sqlEditorService.getTableDDL(connectionId, schema, tableName);
+            return R.ok("获取DDL成功", ddl);
+        } catch (Exception e) {
+            log.error("获取DDL失败: {}", e.getMessage());
+            return R.fail("获取DDL失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== SQL执行 ====================
+
+    /**
+     * 执行SQL
+     */
+    @SaCheckPermission("database:sql:execute")
+    @PostMapping("/execute")
+    public R<SqlResultVo> executeSql(@Validated @RequestBody SqlExecuteBo bo) {
+        Long userId = getCurrentUserId();
+        String userName = getCurrentUsername();
+        String ipAddress = getClientIp();
+
+        try {
+            SqlResultVo result = sqlEditorService.executeSql(bo, userId, userName, ipAddress);
+            if (result.getSuccess()) {
+                return R.ok(result);
+            } else {
+                return R.fail(result.getMessage());
+            }
+        } catch (Exception e) {
+            log.error("SQL执行失败: {}", e.getMessage(), e);
+            return R.fail("SQL执行失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 执行查询(只读模式)
+     */
+    @SaCheckPermission("database:sql:query")
+    @PostMapping("/query")
+    public R<SqlResultVo> executeQuery(@RequestParam Long connectionId,
+                                       @RequestParam String sql,
+                                       @RequestParam(defaultValue = "1000") Integer maxRows) {
+        Long userId = getCurrentUserId();
+        String userName = getCurrentUsername();
+        String ipAddress = getClientIp();
+
+        try {
+            return R.ok(sqlEditorService.executeQuery(connectionId, sql, maxRows, userId, userName, ipAddress));
+        } catch (Exception e) {
+            log.error("查询执行失败: {}", e.getMessage());
+            return R.fail("查询执行失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 执行EXPLAIN
+     */
+    @SaCheckPermission("database:sql:execute")
+    @PostMapping("/explain")
+    public R<SqlResultVo> executeExplain(@RequestParam Long connectionId,
+                                         @RequestParam String sql) {
+        try {
+            return R.ok(sqlEditorService.executeExplain(connectionId, sql));
+        } catch (Exception e) {
+            log.error("EXPLAIN执行失败: {}", e.getMessage());
+            return R.fail("EXPLAIN执行失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 格式化SQL
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/format")
+    public R<String> formatSql(@RequestParam String sql) {
+        try {
+            String formatted = sqlEditorService.formatSql(sql);
+            return R.ok("格式化成功", formatted);
+        } catch (Exception e) {
+            log.error("SQL格式化失败: {}", e.getMessage());
+            return R.fail("SQL格式化失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 历史记录 ====================
+
+    /**
+     * 获取SQL执行历史
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/history")
+    public R<List<SqlExecuteLog>> getHistory(@RequestParam(required = false) Long connectionId,
+                                              @RequestParam(required = false) Integer limit) {
+        try {
+            List<SqlExecuteLog> history;
+            if (connectionId != null) {
+                history = sqlEditorService.getHistory(connectionId, limit);
+            } else {
+                history = sqlEditorService.getRecentHistory(limit);
+            }
+            return R.ok(history);
+        } catch (Exception e) {
+            log.error("获取历史记录失败: {}", e.getMessage());
+            return R.fail("获取历史记录失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取用户执行历史
+     */
+    @SaCheckPermission("database:sql:query")
+    @GetMapping("/history/user")
+    public R<List<SqlExecuteLog>> getUserHistory(@RequestParam(required = false) Integer limit) {
+        try {
+            return R.ok(sqlEditorService.getHistoryByUser(getCurrentUserId(), limit));
+        } catch (Exception e) {
+            log.error("获取用户历史记录失败: {}", e.getMessage());
+            return R.fail("获取用户历史记录失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 私有方法 ====================
+
+    private Long getCurrentUserId() {
+        try {
+            Object loginId = cn.dev33.satoken.stp.StpUtil.getLoginId();
+            if (loginId instanceof Long) {
+                return (Long) loginId;
+            }
+            if (loginId instanceof Integer) {
+                return ((Integer) loginId).longValue();
+            }
+            if (loginId instanceof String) {
+                try {
+                    return Long.parseLong((String) loginId);
+                } catch (NumberFormatException e) {
+                    return 0L;
+                }
+            }
+            return 0L;
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
+    private String getCurrentUsername() {
+        try {
+            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+        } catch (Exception e) {
+            return "system";
+        }
+    }
+
+    private String getClientIp() {
+        try {
+            return cn.dev33.satoken.stp.StpUtil.getTokenValue();
+        } catch (Exception e) {
+            return "127.0.0.1";
+        }
+    }
+}

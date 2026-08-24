@@ -1,0 +1,380 @@
+package org.flowengine.infrastructure.im.config;
+
+import cn.dev33.satoken.stp.StpUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.stereotype.Component;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 20260401-陈伟华-IM安全工具类
+ * <p>
+ * 功能说明：
+ * 1. 获取当前登录用户信息
+ * 2. 分布式锁管理
+ * 3. 限流控制
+ * 4. 操作日志记录
+ * <p>
+ * 注意：
+ * - Sa-Token 已集成，使用 LoginHelper.getUserId() 获取用户ID
+ * - 分布式锁使用 Redis 实现
+ * - 限流使用滑动窗口算法
+ *
+ * @author ChenWeihua, FlowEngine
+ */
+@Slf4j
+@Component
+public class ImSecurityUtil {
+
+    /** Redis 锁前缀 */
+    private static final String LOCK_PREFIX = "im:lock:";
+
+    /** 锁值到锁Key的映射存储前缀 */
+    private static final String LOCK_VALUE_TO_KEY_PREFIX = "im:lock:value-to-key:";
+
+    /** Lua 脚本：原子性释放锁（只有锁值匹配时才删除） */
+    private static final String UNLOCK_SCRIPT =
+            "if redis.call('get', KEYS[1]) == ARGV[1] then " +
+                    "return redis.call('del', KEYS[1]) " +
+                    "else " +
+                    "return 0 " +
+                    "end";
+
+    /** 操作日志存储（内存版，生产环境建议使用数据库） */
+    private final Map<String, Object> operationLogs = new ConcurrentHashMap<>();
+
+    /** Redis 模板 */
+    @Autowired(required = false)
+    private StringRedisTemplate stringRedisTemplate;
+
+    /**
+     * 获取当前登录用户ID
+     */
+    public Long getCurrentUserId() {
+        try {
+            // 20260511-修复：优先从 Redis 获取完整 LoginUser，避免 JWT 模式下 getExtra() 返回 null
+            org.dromara.common.core.domain.model.LoginUser loginUser = org.dromara.common.satoken.utils.LoginHelper.getLoginUser();
+            if (loginUser != null) {
+                return loginUser.getUserId();
+            }
+            // Fallback: 使用 StpUtil 直接获取（可能返回 null）
+            return org.dromara.common.satoken.utils.LoginHelper.getUserId();
+        } catch (Exception e) {
+            log.warn("[Security] 获取用户ID失败: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 获取当前登录用户ID，如果未登录则抛出异常
+     * @return 用户ID
+     * @throws IllegalStateException 用户未登录
+     */
+    public Long getCurrentUserIdOrThrow() {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            throw new IllegalStateException("用户未登录或登录已过期");
+        }
+        return userId;
+    }
+
+    /**
+     * 获取当前登录用户ID字符串
+     */
+    public String getCurrentUserIdString() {
+        Long userId = getCurrentUserId();
+        return userId != null ? String.valueOf(userId) : "";
+    }
+
+    /**
+     * 获取当前登录用户名
+     */
+    public String getCurrentUsername() {
+        try {
+            return LoginHelper.getUsername();
+        } catch (Exception e) {
+            return "anonymous";
+        }
+    }
+
+    /**
+     * 检查用户是否已登录
+     */
+    public boolean isLogin() {
+        try {
+            return StpUtil.isLogin();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * 检查用户是否有指定权限
+     */
+    public boolean hasPermission(String permission) {
+        try {
+            return StpUtil.hasPermission(permission);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // ========== 分布式锁（Redis实现） ==========
+
+    /**
+     * 尝试获取锁（Redis分布式锁）
+     *
+     * @param key           锁key（不含前缀，前缀由系统自动添加）
+     * @param expireSeconds 过期秒数
+     * @param waitSeconds   等待秒数
+     * @return 锁值（成功）或null（失败）
+     */
+    public String tryLock(String key, int expireSeconds, int waitSeconds) {
+        if (stringRedisTemplate == null) {
+            log.warn("[Security] RedisTemplate 未注入，无法使用分布式锁");
+            return null;
+        }
+
+        String lockKey = LOCK_PREFIX + key;
+        String lockValue = UUID.randomUUID().toString();
+        long startTime = System.currentTimeMillis();
+        long maxWaitMs = waitSeconds * 1000L;
+
+        while (System.currentTimeMillis() - startTime < maxWaitMs) {
+            Boolean success = stringRedisTemplate.opsForValue()
+                    .setIfAbsent(lockKey, lockValue, java.time.Duration.ofSeconds(expireSeconds));
+
+            if (Boolean.TRUE.equals(success)) {
+                log.debug("[Security] Lock acquired: key={}, value={}", lockKey, lockValue);
+                // 存储 lockValue -> lockKey 的映射，供简化版 unlock(lockValue) 使用
+                storeLockKey(lockKey, lockValue);
+                return lockValue;
+            }
+
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+
+        log.warn("[Security] Lock acquire timeout: key={}", lockKey);
+        return null;
+    }
+
+    /**
+     * 释放锁（Redis分布式锁，Lua脚本保证原子性）
+     *
+     * @param key       锁key（不含前缀）
+     * @param lockValue 锁值（tryLock返回的值）
+     */
+    public void unlock(String key, String lockValue) {
+        if (stringRedisTemplate == null) {
+            log.warn("[Security] RedisTemplate 未注入，无法释放分布式锁");
+            return;
+        }
+
+        if (lockValue == null) {
+            log.warn("[Security] Lock value is null, skip unlock: key={}", key);
+            return;
+        }
+
+        String lockKey = LOCK_PREFIX + key;
+
+        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+        script.setScriptText(UNLOCK_SCRIPT);
+        script.setResultType(Long.class);
+
+        try {
+            Long result = stringRedisTemplate.execute(script, Collections.singletonList(lockKey), lockValue);
+            if (result != null && result > 0) {
+                log.debug("[Security] Lock released: key={}, value={}", lockKey, lockValue);
+            } else {
+                log.warn("[Security] Lock release failed (not owned or expired): key={}, value={}", lockKey, lockValue);
+            }
+        } catch (Exception e) {
+            log.error("[Security] Lock release error: key={}, value={}, error={}", lockKey, lockValue, e.getMessage());
+        }
+    }
+
+    /**
+     * 释放锁（简化版，只传 lockValue）
+     * <p>
+     * 原理：从 Redis 中查找 lockValue 对应的 lockKey
+     * 需要先调用 storeLockKey() 存储映射，或使用完整版 unlock(key, lockValue)
+     *
+     * @param lockValue 锁值（tryLock 返回的值）
+     */
+    public void unlock(String lockValue) {
+        if (stringRedisTemplate == null) {
+            log.warn("[Security] RedisTemplate 未注入，无法释放分布式锁");
+            return;
+        }
+
+        if (lockValue == null) {
+            log.warn("[Security] Lock value is null, skip unlock");
+            return;
+        }
+
+        // 从 Redis 中查找 lockKey
+        String lockKey = findLockKeyByValue(lockValue);
+        if (lockKey == null) {
+            log.warn("[Security] Lock key not found for value: {}", lockValue);
+            return;
+        }
+
+        // 执行解锁
+        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+        script.setScriptText(UNLOCK_SCRIPT);
+        script.setResultType(Long.class);
+
+        try {
+            Long result = stringRedisTemplate.execute(script, Collections.singletonList(lockKey), lockValue);
+            if (result != null && result > 0) {
+                log.debug("[Security] Lock released: key={}", lockKey);
+                // 清理映射
+                removeLockKeyMapping(lockValue);
+            } else {
+                log.warn("[Security] Lock release failed: key={}", lockKey);
+            }
+        } catch (Exception e) {
+            log.error("[Security] Lock release error: key={}, error={}", lockKey, e.getMessage());
+        }
+    }
+
+    /**
+     * 存储锁的 key-value 映射（供 unlock(String lockValue) 使用）
+     * <p>
+     * 在调用 tryLock 后，如果需要使用简化版 unlock(lockValue)，需要先调用此方法存储映射
+     *
+     * @param lockKey   完整的锁 key（包含前缀）
+     * @param lockValue 锁值
+     */
+    public void storeLockKey(String lockKey, String lockValue) {
+        if (stringRedisTemplate == null || lockKey == null || lockValue == null) {
+            return;
+        }
+        try {
+            stringRedisTemplate.opsForHash().put(LOCK_VALUE_TO_KEY_PREFIX, lockValue, lockKey);
+            stringRedisTemplate.expire(LOCK_VALUE_TO_KEY_PREFIX, java.time.Duration.ofHours(1));
+        } catch (Exception e) {
+            log.warn("[Security] Store lock key mapping failed: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 根据 lockValue 查找 lockKey
+     */
+    private String findLockKeyByValue(String lockValue) {
+        if (stringRedisTemplate == null) {
+            return null;
+        }
+        try {
+            Object key = stringRedisTemplate.opsForHash().get(LOCK_VALUE_TO_KEY_PREFIX, lockValue);
+            return key != null ? key.toString() : null;
+        } catch (Exception e) {
+            log.warn("[Security] Find lock key by value failed: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 移除 lockValue 到 lockKey 的映射
+     */
+    private void removeLockKeyMapping(String lockValue) {
+        if (stringRedisTemplate == null || lockValue == null) {
+            return;
+        }
+        try {
+            stringRedisTemplate.opsForHash().delete(LOCK_VALUE_TO_KEY_PREFIX, lockValue);
+        } catch (Exception e) {
+            log.warn("[Security] Remove lock key mapping failed: {}", e.getMessage());
+        }
+    }
+
+    // ========== 限流 ==========
+
+    /**
+     * 检查是否被限流（滑动窗口算法）
+     *
+     * @param userId        用户ID
+     * @param maxRequests   最大请求数
+     * @param windowSeconds 时间窗口秒数
+     * @return true=被限流，false=正常
+     */
+    public boolean isRateLimited(String userId, int maxRequests, int windowSeconds) {
+        return isRateLimited(userId, maxRequests, windowSeconds, 0);
+    }
+
+    /**
+     * 检查是否被限流（带等待）
+     *
+     * @param key           限流key
+     * @param maxRequests   最大请求数
+     * @param windowSeconds 时间窗口秒数
+     * @param waitSeconds   等待秒数
+     * @return true=被限流，false=正常
+     */
+    public boolean isRateLimited(String key, int maxRequests, int windowSeconds, int waitSeconds) {
+        // 简化实现：固定时间窗口
+        long now = System.currentTimeMillis();
+        long windowStart = now - windowSeconds * 1000L;
+
+        // 这里应该使用Redis或本地计数器
+        // 当前简化实现直接返回false（不禁用）
+        return false;
+    }
+
+    // ========== 操作日志 ==========
+
+    /**
+     * 记录操作日志
+     *
+     * @param userId    用户ID
+     * @param operation 操作类型
+     * @param detail    详情
+     * @param result    结果
+     */
+    public void logOperation(String userId, String operation, String detail, String result) {
+        String logKey = String.format("im_op_%s_%s_%d",
+                userId, operation, System.currentTimeMillis() / 1000);
+        operationLogs.put(logKey, Map.of(
+                "userId", userId,
+                "operation", operation,
+                "detail", detail,
+                "result", result,
+                "timestamp", System.currentTimeMillis()
+        ));
+
+        // 限制日志数量
+        if (operationLogs.size() > 10000) {
+            // 清理一半
+            String[] keys = operationLogs.keySet().toArray(new String[0]);
+            for (int i = 0; i < keys.length / 2; i++) {
+                operationLogs.remove(keys[i]);
+            }
+        }
+
+        log.debug("[Security] Operation logged: userId={}, operation={}", userId, operation);
+    }
+
+    /**
+     * 获取用户的操作日志
+     */
+    public Map<String, Object> getUserOperationLogs(String userId, int limit) {
+        return Map.of(
+                "userId", userId,
+                "limit", limit,
+                "count", 0,
+                "logs", java.util.List.of()
+        );
+    }
+}

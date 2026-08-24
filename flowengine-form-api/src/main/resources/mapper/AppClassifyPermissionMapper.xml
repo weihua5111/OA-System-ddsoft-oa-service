@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.AppClassifyPermissionMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.infrastructure.form.persistence.AppClassifyPermissionPO">
+        <id column="id" property="id"/>
+        <result column="classify_id" property="classifyId"/>
+        <result column="permission_type" property="permissionType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="target_name" property="targetName"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, classify_id, permission_type, target_id, target_name, create_time
+    </sql>
+
+    <!-- 根据分类ID查询权限 -->
+    <select id="selectByClassifyId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_app_classify_permission
+        WHERE classify_id = #{classifyId}
+    </select>
+
+    <!-- 根据分类ID删除权限 -->
+    <delete id="deleteByClassifyId">
+        DELETE FROM fe_app_classify_permission
+        WHERE classify_id = #{classifyId}
+    </delete>
+
+    <!-- 批量插入权限 -->
+    <insert id="insertBatch">
+        INSERT INTO fe_app_classify_permission (id, classify_id, permission_type, target_id, target_name, create_time)
+        VALUES
+        <foreach item="item" collection="list" separator=",">
+            (#{item.id}, #{item.classifyId}, #{item.permissionType}, #{item.targetId}, #{item.targetName}, CURRENT_TIMESTAMP)
+        </foreach>
+    </insert>
+
+</mapper>

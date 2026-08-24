@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskAttachmentMapper">
+
+    <!-- 分页查询任务附件列表 -->
+    <select id="selectTaskAttachmentPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskAttachmentPO">
+        SELECT a.* FROM oa_task_attachment a
+        WHERE a.del_flag = 0 AND a.task_id = #{taskId}
+        ORDER BY a.sort ASC, a.create_time DESC
+    </select>
+
+    <!-- 查询任务附件列表 -->
+    <select id="selectTaskAttachmentList" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskAttachmentPO">
+        SELECT a.* FROM oa_task_attachment a
+        WHERE a.del_flag = 0 AND a.task_id = #{taskId}
+        ORDER BY a.sort ASC, a.create_time DESC
+    </select>
+
+    <!-- 根据ID查询附件详情 -->
+    <select id="selectAttachmentDetail" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskAttachmentPO">
+        SELECT a.* FROM oa_task_attachment a
+        WHERE a.id = #{id} AND a.del_flag = 0
+    </select>
+
+    <!-- 批量删除附件 -->
+    <update id="batchDeleteAttachments">
+        UPDATE oa_task_attachment SET del_flag = 1
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 统计附件数量 -->
+    <select id="countAttachments" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task_attachment
+        WHERE del_flag = 0 AND task_id = #{taskId}
+    </select>
+
+</mapper>

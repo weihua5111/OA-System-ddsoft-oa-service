@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeUserBrowseMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeUserBrowsePO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="browse_type" property="browseType"/>
+        <result column="browse_id" property="browseId"/>
+        <result column="browse_time" property="browseTime"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="device_type" property="deviceType"/>
+        <result column="user_agent" property="userAgent"/>
+        <result column="browse_duration" property="browseDuration"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <!-- 插入浏览记录 -->
+    <insert id="insert" parameterType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeUserBrowsePO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_user_browse (
+            user_id, browse_type, browse_id, browse_time, ip_address, device_type,
+            user_agent, browse_duration, create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{userId}, #{browseType}, #{browseId}, #{browseTime}, #{ipAddress}, #{deviceType},
+            #{userAgent}, #{browseDuration}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            '0', #{tenantCode}
+        )
+    </insert>
+
+    <!-- 更新浏览记录 -->
+    <update id="updateById" parameterType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeUserBrowsePO">
+        UPDATE fe_user_browse
+        SET browse_time = #{browseTime},
+            ip_address = #{ipAddress},
+            device_type = #{deviceType},
+            user_agent = #{userAgent},
+            browse_duration = #{browseDuration},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 删除浏览记录 -->
+    <delete id="deleteById">
+        UPDATE fe_user_browse SET del_flag = '1' WHERE id = #{id}
+    </delete>
+
+    <!-- 查询用户的浏览历史（分页） -->
+    <select id="selectBrowseHistory" resultType="map">
+        SELECT
+            b.id,
+            b.user_id AS "userId",
+            b.browse_type AS "browseType",
+            b.browse_id AS "browseId",
+            b.browse_time AS "browseTime",
+            b.ip_address AS "ipAddress",
+            b.device_type AS "deviceType",
+            b.user_agent AS "userAgent",
+            b.browse_duration AS "browseDuration",
+            b.create_time AS "createTime",
+            f.file_name AS "fileName",
+            f.file_type AS "fileType",
+            f.file_suffix AS "fileSuffix",
+            f.file_size AS "fileSize",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_user_browse b
+        LEFT JOIN fe_file_manager f ON b.browse_id = f.id AND b.browse_type = 'file'
+        WHERE b.user_id = #{userId}
+          AND b.del_flag = '0'
+          <if test="browseType != null and browseType != ''">
+              AND b.browse_type = #{browseType}
+          </if>
+        ORDER BY b.browse_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 清除用户的浏览历史 -->
+    <update id="deleteByUserId">
+        UPDATE fe_user_browse SET del_flag = '1' WHERE user_id = #{userId} AND del_flag = '0'
+    </update>
+
+    <!-- 清除用户指定类型的浏览历史 -->
+    <update id="deleteByUserIdAndType">
+        UPDATE fe_user_browse SET del_flag = '1'
+        WHERE user_id = #{userId} AND browse_type = #{browseType} AND del_flag = '0'
+    </update>
+
+    <!-- 清除用户指定时间之前的浏览历史 -->
+    <update id="deleteByUserIdAndBeforeTime">
+        UPDATE fe_user_browse SET del_flag = '1'
+        WHERE user_id = #{userId} AND browse_time &lt; #{beforeTime} AND del_flag = '0'
+    </update>
+
+    <!-- 查询用户最近浏览记录（去重，按browse_id分组取最新） -->
+    <select id="selectRecentBrowseDistinct" resultType="map">
+        SELECT DISTINCT ON (b.browse_id)
+            b.id,
+            b.user_id AS "userId",
+            b.browse_type AS "browseType",
+            b.browse_id AS "browseId",
+            b.browse_time AS "browseTime",
+            b.ip_address AS "ipAddress",
+            b.device_type AS "deviceType",
+            b.browse_duration AS "browseDuration",
+            f.file_name AS "fileName",
+            f.file_type AS "fileType",
+            f.file_suffix AS "fileSuffix",
+            f.file_size AS "fileSize",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_user_browse b
+        LEFT JOIN fe_file_manager f ON b.browse_id = f.id AND b.browse_type = 'file'
+        WHERE b.user_id = #{userId}
+          AND b.del_flag = '0'
+        ORDER BY b.browse_id, b.browse_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询用户浏览统计（按类型分组） -->
+    <select id="selectBrowseStatsByType" resultType="map">
+        SELECT
+            browse_type AS "browseType",
+            COUNT(*) AS "count"
+        FROM fe_user_browse
+        WHERE user_id = #{userId} AND del_flag = '0'
+        GROUP BY browse_type
+    </select>
+
+    <!-- 批量插入浏览记录 -->
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO fe_user_browse (
+            user_id, browse_type, browse_id, browse_time, ip_address, device_type,
+            user_agent, browse_duration, create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.userId}, #{item.browseType}, #{item.browseId}, #{item.browseTime},
+                #{item.ipAddress}, #{item.deviceType}, #{item.userAgent}, #{item.browseDuration},
+                #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime},
+                '0', #{item.tenantCode}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

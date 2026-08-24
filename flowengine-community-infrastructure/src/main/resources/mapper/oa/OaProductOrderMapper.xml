@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaProductOrderMapper">
+
+    <select id="selectOrderPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductOrderPO">
+        SELECT o.* FROM fe_oa_product_order o
+        WHERE o.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (o.order_no LIKE CONCAT('%', #{keyword}, '%')
+            OR o.customer_name LIKE CONCAT('%', #{keyword}, '%')
+            OR o.customer_phone LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND o.status = #{status}
+        </if>
+        <if test="payMethod != null and payMethod != ''">
+            AND o.pay_method = #{payMethod}
+        </if>
+        <if test="productId != null and productId != ''">
+            AND o.product_id = #{productId}
+        </if>
+        <if test="createBy != null and createBy != ''">
+            AND o.create_by = #{createBy}
+        </if>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="selectOrderDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductOrderPO">
+        SELECT o.* FROM fe_oa_product_order o
+        WHERE o.id = #{id} AND o.del_flag = '0'
+    </select>
+
+    <select id="selectOrderByOrderNo" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductOrderPO">
+        SELECT o.* FROM fe_oa_product_order o
+        WHERE o.order_no = #{orderNo} AND o.del_flag = '0'
+    </select>
+
+    <select id="selectOrderByCustomerPhone" resultType="org.flowengine.community.infrastructure.oa.persistence.OaProductOrderPO">
+        SELECT o.* FROM fe_oa_product_order o
+        WHERE o.customer_phone = #{customerPhone} AND o.del_flag = '0'
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="generateOrderNo" resultType="java.lang.String">
+        SELECT 'ORD' || TO_CHAR(NOW(), 'YYYYMMDDHH24MISS') || LPAD(COALESCE(MAX(RIGHT(order_no, 6)), 0) + 1, 6, '0')
+        FROM fe_oa_product_order
+        WHERE create_time &gt;= CURRENT_DATE AND create_time &lt; CURRENT_DATE + INTERVAL '1 day'
+    </select>
+
+    <select id="selectOrderCountByStatus" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN o.status = '0' THEN 1 ELSE 0 END) AS pendingPay,
+            SUM(CASE WHEN o.status = '1' THEN 1 ELSE 0 END) AS paid,
+            SUM(CASE WHEN o.status = '2' THEN 1 ELSE 0 END) AS shipped,
+            SUM(CASE WHEN o.status = '3' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN o.status = '4' THEN 1 ELSE 0 END) AS cancelled
+        FROM fe_oa_product_order o
+        WHERE o.del_flag = '0'
+    </select>
+
+    <update id="updateOrderStatus">
+        UPDATE fe_oa_product_order
+        SET status = #{status}, update_time = CURRENT_TIMESTAMP
+        <if test="payMethod != null">
+            , pay_method = #{payMethod}
+        </if>
+        <if test="payTime != null">
+            , pay_time = #{payTime}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteOrderByLogic">
+        UPDATE fe_oa_product_order
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

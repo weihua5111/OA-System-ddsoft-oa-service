@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.FeOaProjectStageMapper">
+
+    <!-- 根据项目ID查询阶段列表 -->
+    <select id="selectByProjectId" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectStagePO">
+        SELECT * FROM fe_oa_project_stage 
+        WHERE del_flag = '0' AND project_id = #{projectId}
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 根据父阶段ID查询子阶段列表 -->
+    <select id="selectByParentStageId" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectStagePO">
+        SELECT * FROM fe_oa_project_stage 
+        WHERE del_flag = '0' AND parent_stage_id = #{parentStageId}
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 查询项目树形结构阶段(顶级阶段) -->
+    <select id="selectStageTree" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectStagePO">
+        SELECT * FROM fe_oa_project_stage 
+        WHERE del_flag = '0' 
+        AND project_id = #{projectId}
+        AND (parent_stage_id IS NULL OR parent_stage_id = '')
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 更新阶段进度 -->
+    <update id="updateStageProgress">
+        UPDATE fe_oa_project_stage 
+        SET progress = #{progress}, update_time = CURRENT_TIMESTAMP 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除项目所有阶段 -->
+    <update id="deleteByProjectId">
+        UPDATE fe_oa_project_stage 
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP 
+        WHERE project_id = #{projectId} AND del_flag = '0'
+    </update>
+
+</mapper>

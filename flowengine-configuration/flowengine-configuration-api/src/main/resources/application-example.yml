@@ -1,0 +1,8 @@
+# FlowEngine 系统配置模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  configuration:
+    enabled: true  # 是否启用系统配置模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    paramEnabled: true  # 参数配置是否启用
+    dictEnabled: true  # 字典配置是否启用

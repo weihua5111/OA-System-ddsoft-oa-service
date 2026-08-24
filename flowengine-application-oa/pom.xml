@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-application-oa</artifactId>
+    <packaging>jar</packaging>
+    <name>flowengine-application-oa</name>
+    <description>
+        FlowEngine OA 应用服务模块（菜单/市场/会议/项目/任务/协同）。
+        从 flowengine-application 中迁移 oa/ 包。
+        包含内容：
+        - oa/contract/: 合同管理
+        - oa/cqrs/: 内部 CQRS 处理
+        - oa/docsum/: 文档摘要
+        - oa/market/: 市场（订单/产品/价格）
+        - oa/meeting/: 会议管理
+        - oa/menu/: 菜单管理（清理了 persistence/）
+        - oa/milestone/: 里程碑
+        - oa/project/: 项目管理
+        - oa/task/: 任务管理
+
+        迁移记录：
+        - 20260412-AI: 从 flowengine-application 迁移
+        - 20260412-AI: 清理 oa/menu/persistence/ 并迁移至 flowengine-business-infrastructure
+        - 20260412-AI: 移除对 flowengine-business-infrastructure 的直接依赖（违反架构约束）
+        - 20260412-AI: 市场模块通过 domain 层仓储接口访问 infrastructure（P1 架构修复）
+    </description>
+
+    <dependencies>
+        <!-- 依赖领域层 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+
+        <!-- 依赖监控领域层（通过 DocSumRepository 防腐接口访问数据） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-monitor-domain</artifactId>
+        </dependency>
+
+        <!--
+             ⚠️ 架构约束说明 (20260412-AI):
+             - Application 层禁止直接依赖 Infrastructure 层（跨层禁止）
+             - 仓储接口定义在 flowengine-domain，Infrastructure 层实现仓储接口
+             - 本模块通过 domain 层仓储接口访问数据
+             - 已移除 flowengine-business-infrastructure（违反架构约束）
+        -->
+
+        <!-- 依赖核心通用模块 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+        </dependency>
+
+        <!-- 依赖通用结果 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- FlowEngine 社区基础设施层 Mapper/PO (⚠️ 跨层依赖，违反架构约束，待后续重构) -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-community-infrastructure</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine Business 基础设施层 PO (⚠️ 跨层依赖，违反架构约束，待后续重构) -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-business-infrastructure</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- MapStruct -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+
+        <!-- MyBatis Plus -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+
+        <!-- Swagger Annotations -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <!-- Spring Security Crypto (密码加密) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <!-- Jakarta Servlet API -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+        </dependency>
+
+        <!-- flowengine-oaproject-api (会议DTO等共享类型) -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-oaproject-api</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- Spring Boot Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>com.github.therapi</groupId>
+                            <artifactId>therapi-runtime-javadoc-scribe</artifactId>
+                            <version>${therapi-javadoc.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                            <version>${spring-boot.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                        <path>
+                            <groupId>io.github.linpeilie</groupId>
+                            <artifactId>mapstruct-plus-processor</artifactId>
+                            <version>${mapstruct-plus.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

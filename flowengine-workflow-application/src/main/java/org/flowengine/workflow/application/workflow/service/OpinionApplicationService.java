@@ -1,0 +1,387 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Approval opinion service
+ * Compatible with frontend /step/addopinion, /step/updateeOpinion, /step/deleteOpinion interfaces
+ */
+@Service
+@RequiredArgsConstructor
+public class OpinionApplicationService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OpinionApplicationService.class);
+
+    private final OpinionMapper opinionMapper;
+
+    /**
+     * 20260729-新增：用于根据 userId 兜底查 sys_user 表的 nick_name/user_name。
+     * 用于 LoginHelper 拿不到 username 时（典型场景：token 没存 username）补救。
+     */
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ProcessOperateLogService processOperateLogService;
+
+    /**
+     * Add approval opinion
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public OpinionPO addOpinion(String instId, String stepId, String content, String userId,
+                               String userName, String opinionType) {
+        return addOpinion(instId, stepId, content, userId, userName, opinionType, null);
+    }
+
+    /**
+     * Add approval opinion (with attachments, 20260720 扩展)
+     * <p>
+     * 旧前端意见附件走 attachchgs('opi') + /opiattch/saveopiattch 单独保存；
+     * 新前端为了减少前端复杂度，把意见附件 JSON 数组直接挂在意见记录的 attachments 列。
+     * </p>
+     * <p>
+     * attachments 取 JSON 数组字符串（每个元素至少含 url/name 字段），例：
+     * [{"url":"/files/xxx.pdf","name":"扫描件.pdf"}]
+     * </p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public OpinionPO addOpinion(String instId, String stepId, String content, String userId,
+                               String userName, String opinionType, String attachments) {
+        log.info("Add approval opinion: instId={}, stepId={}, userId={}, hasAttachment={}",
+                instId, stepId, userId, attachments != null && !attachments.isBlank());
+
+        // 20260729-修复：双层兜底。即便 controller 已尝试 LoginHelper，
+        // 在异步线程/SaToken context 失效场景下 userId/userName 仍可能为 null。
+        // 这里再次尝试一次。
+        // 20260729-根因：getUserId()/getUsername() 走 token extra（可能为空），
+        // 必须从 getLoginUser() 反射读 LoginUser 字段（Redis 缓存路径，一定有数据）。
+        try {
+            Object lu = org.dromara.common.satoken.utils.LoginHelper.getLoginUser();
+            if (lu != null) {
+                try {
+                    java.lang.reflect.Method mGetUserId = lu.getClass().getMethod("getUserId");
+                    java.lang.reflect.Method mGetUsername = lu.getClass().getMethod("getUsername");
+                    java.lang.reflect.Method mGetNickname = lu.getClass().getMethod("getNickname");
+                    if (userId == null || userId.isBlank()) {
+                        Object v = mGetUserId.invoke(lu);
+                        if (v != null) {
+                            userId = String.valueOf(v);
+                        }
+                    }
+                    if (userName == null || userName.isBlank()) {
+                        Object v = mGetNickname.invoke(lu);
+                        if (v != null && !String.valueOf(v).isBlank() && !"null".equals(String.valueOf(v))) {
+                            userName = String.valueOf(v);
+                        } else {
+                            v = mGetUsername.invoke(lu);
+                            if (v != null && !String.valueOf(v).isBlank() && !"null".equals(String.valueOf(v))) {
+                                userName = String.valueOf(v);
+                            }
+                        }
+                    }
+                } catch (Exception ignore) {
+                }
+            }
+        } catch (Exception ignore) {
+        }
+        if (userId == null || userId.isBlank()) {
+            try {
+                Object v = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+                if (v != null) {
+                    userId = String.valueOf(v);
+                }
+            } catch (Exception ignore) {
+            }
+        }
+        if (userName == null || userName.isBlank()) {
+            try {
+                String v = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                if (v != null && !v.isBlank()) {
+                    userName = v;
+                } else {
+                    v = org.dromara.common.satoken.utils.LoginHelper.getNickName();
+                    if (v != null && !v.isBlank()) {
+                        userName = v;
+                    }
+                }
+            } catch (Exception ignore) {
+            }
+        }
+
+        // 20260729-修复：彻底拿到 userName。
+        // 业务要求：意见必须显示真实提交人，不允许"未知用户"等占位。
+        // LoginHelper 拿不到 username 时（典型场景：token 只存了 userId 没存 username），
+        // 1) 尝试从 getNickName() 拿
+        // 2) 还拿不到 → 根据 userId 查 sys_user 表的 nick_name/user_name
+        // 3) 还拿不到 → 抛业务异常,前端必须让用户重新登录
+        if (userName == null || userName.isBlank()) {
+            try {
+                String nick = org.dromara.common.satoken.utils.LoginHelper.getNickName();
+                if (nick != null && !nick.isBlank()) {
+                    userName = nick;
+                    log.info("[addOpinion] userName 从 LoginHelper.getNickName() 兜底: userId={}", userId);
+                }
+            } catch (Exception ignore) {
+            }
+        }
+        if ((userName == null || userName.isBlank()) && userId != null && !userId.isBlank()) {
+            try {
+                userName = lookupUserNameById(userId);
+                if (userName != null && !userName.isBlank()) {
+                    log.info("[addOpinion] userName 从 sys_user 兜底: userId={}, userName={}", userId, userName);
+                }
+            } catch (Exception e) {
+                log.warn("[addOpinion] sys_user 查询失败: userId={}, err={}", userId, e.getMessage());
+            }
+        }
+        if (userName == null || userName.isBlank()) {
+            // 20260729-修复：业务要求强制真实用户，禁止占位。抛业务异常让前端提示重新登录。
+            throw new WorkflowBusinessException(
+                "无法获取当前登录用户信息,请重新登录后再提交意见(userId=" + userId + ")");
+        }
+        if (userId == null || userId.isBlank()) {
+            // login_name NOT NULL,这里直接用 userName 兜底(业务上 userName 一定能拿到时,userId 至少能记下个标识)
+            userId = userName;
+            log.warn("[addOpinion] userId 缺失,使用 userName 兜底: userName={}", userName);
+        }
+
+        // 20260729-诊断：记录最终落库的 userId/userName，便于排查前端没传 + LoginHelper 也拿不到的情况。
+        log.info("[addOpinion-diag] final userId={}, userName={}, opinionType={}", userId, userName, opinionType);
+
+        OpinionPO opinion = new OpinionPO();
+        opinion.setOpinionId(UUID.randomUUID().toString());
+        opinion.setInstId(instId);
+        opinion.setStepId(stepId);
+        opinion.setContent(content);
+        opinion.setLoginName(userId);  // user_id 列不存在，存到 login_name 列
+        opinion.setUserName(userName);
+        opinion.setOpinionTypeStr(opinionType);
+        opinion.setApprovalResultStr(opinionType);
+        if (attachments != null && !attachments.isBlank()) {
+            opinion.setAttachments(attachments);
+        }
+        // 20260729-修复：fe_wf_opinion 表的多列 NOT NULL 约束，PO 必须显式赋值（不能用数据库 default）。
+        // 之前漏设 department/startTime/progress/efficiency/forceStatus 导致 DataIntegrityViolationException。
+        LocalDateTime now = LocalDateTime.now();
+        opinion.setDepartment("");  // 业务上暂未维护部门
+        opinion.setStartTime(now);
+        opinion.setPostTime(now);
+        opinion.setCreateTime(now);
+        opinion.setProgress("");
+        opinion.setEfficiency(0);
+        opinion.setForceStatus(0);
+        opinion.setDelFlag(0);
+        opinion.setType("host");  // 数据库 type 列 default 'host'，保持一致
+
+        opinionMapper.insertOpinion(opinion);
+        log.info("Approval opinion added successfully: opinionId={}", opinion.getOpinionId());
+        return opinion;
+    }
+
+    /**
+     * Update approval opinion
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateOpinion(String opinionId, String content, String userId) {
+        log.info("Update approval opinion: opinionId={}, userId={}", opinionId, userId);
+        
+        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        if (opinion == null) {
+            log.warn("Approval opinion not found: opinionId={}", opinionId);
+            return false;
+        }
+
+        // Check if user is the opinion owner (use loginName since userId is non-persistent)
+        // 20260720-修复：userId 可能为 null（异步任务或前端未传），用 Objects.equals 兜底
+        if (!java.util.Objects.equals(userId, opinion.getLoginName())) {
+            log.warn("No permission to modify others opinion: opinionId={}, userId={}, ownerLoginName={}",
+                     opinionId, userId, opinion.getLoginName());
+            return false;
+        }
+
+        opinion.setContent(content);
+        opinion.setPostTime(LocalDateTime.now());
+        opinionMapper.updateOpinionByOpinionId(opinion);
+
+        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        try {
+            processOperateLogService.addInstOperateLog(
+                    opinion.getInstId(), opinion.getStepId(), null,
+                    "UPDATE_OPINION",
+                    userId, opinion.getUserName(),
+                    "修改意见：" + (content != null && content.length() > 20 ? content.substring(0, 20) + "..." : content),
+                    content, null, null, null);
+        } catch (Exception logErr) {
+            log.warn("[意见] 操作日志写入失败（不影响更新）: opinionId={}, err={}", opinionId, logErr.getMessage());
+        }
+
+        log.info("Approval opinion updated successfully: opinionId={}", opinionId);
+        return true;
+    }
+
+    /**
+     * 20260720-新增：更新意见审批结果（1=同意 / 2=不同意）。
+     * 用于 addOpinion 接口把前端勾选的 checkbox 状态持久化。
+     * 返回更新后的 OpinionPO（重新从库读出），供 controller 直接转 VO 返回，避免
+     * VO 还带旧 approvalResult 的脏数据。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public OpinionPO updateOpinionApprovalResult(String opinionId, Integer approvalResult) {
+        if (opinionId == null || opinionId.isBlank()) return null;
+        if (approvalResult == null || (approvalResult != 1 && approvalResult != 2)) return null;
+        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        if (opinion == null) return null;
+        opinion.setApprovalResult(approvalResult);
+        opinionMapper.updateOpinionByOpinionId(opinion);
+        log.info("Opinion approvalResult updated: opinionId={}, approvalResult={}", opinionId, approvalResult);
+        // 20260721-重新从库读出，保证返回最新 PO（含可能的数据库默认值/触发器修改）。
+        return opinionMapper.selectByOpinionId(opinionId);
+    }
+
+    /**
+     * Delete approval opinion (soft delete)
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteOpinion(String opinionId, String userId) {
+        log.info("Delete approval opinion: opinionId={}, userId={}", opinionId, userId);
+        
+        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        if (opinion == null) {
+            log.warn("Approval opinion not found: opinionId={}", opinionId);
+            return false;
+        }
+
+        // Check if user is the opinion owner (use loginName since userId is non-persistent)
+        // 20260720-修复：userId 可能为 null（异步任务或前端未传），用 Objects.equals 兜底
+        if (!java.util.Objects.equals(userId, opinion.getLoginName())) {
+            log.warn("No permission to delete others opinion: opinionId={}, userId={}, ownerLoginName={}",
+                     opinionId, userId, opinion.getLoginName());
+            return false;
+        }
+
+        opinion.setDelFlag(1);
+        opinionMapper.updateOpinionByOpinionId(opinion);
+
+        // 20260729-新增：写操作日志到 fe_wf_operate_log。
+        try {
+            processOperateLogService.addInstOperateLog(
+                    opinion.getInstId(), opinion.getStepId(), null,
+                    "DELETE_OPINION",
+                    userId, opinion.getUserName(),
+                    "删除意见：" + (opinion.getContent() != null && opinion.getContent().length() > 20
+                            ? opinion.getContent().substring(0, 20) + "..." : opinion.getContent()),
+                    opinion.getContent(), null, null, null);
+        } catch (Exception logErr) {
+            log.warn("[意见] 操作日志写入失败（不影响删除）: opinionId={}, err={}", opinionId, logErr.getMessage());
+        }
+
+        log.info("Approval opinion deleted successfully: opinionId={}", opinionId);
+        return true;
+    }
+
+    /**
+     * Get all opinions of an instance
+     */
+    public List<OpinionPO> getOpinionsByInstId(String instId) {
+        return opinionMapper.selectByInstId(instId);
+    }
+
+    /**
+     * 20260729-新增：根据 userId 兜底查 sys_user 表的真实姓名。
+     * 用于 LoginHelper.getUsername() 返回 null 时补救（业务要求意见必须显示真实用户）。
+     * 用户ID 形态可能是 "345345345"（纯数字）或 "sys_user:1"（SaToken loginId）。
+     * 优先查 user_id 列（数字），也尝试 user_name 列（loginName 形态）。
+     */
+    private String lookupUserNameById(String userId) {
+        if (userId == null || userId.isBlank() || jdbcTemplate == null) {
+            return null;
+        }
+        // 1) 解析纯数字 userId
+        Long numericId = null;
+        try {
+            // 剥掉 "sys_user:" 前缀
+            String raw = userId;
+            int colon = raw.indexOf(':');
+            if (colon > 0 && colon < raw.length() - 1) {
+                raw = raw.substring(colon + 1);
+            }
+            numericId = Long.parseLong(raw);
+        } catch (NumberFormatException ignore) {
+            // userId 不是数字形态，跳过 user_id 匹配
+        }
+
+        try {
+            // 优先用 user_id 查
+            if (numericId != null) {
+                List<String> names = jdbcTemplate.queryForList(
+                    "SELECT nick_name FROM sys_user WHERE user_id = ? AND del_flag = 0",
+                    String.class, numericId);
+                if (names != null && !names.isEmpty() && names.get(0) != null) {
+                    return names.get(0);
+                }
+            }
+            // 再用 user_name 查（兼容 userId 实际是 loginName 的场景）
+            List<String> names = jdbcTemplate.queryForList(
+                "SELECT nick_name FROM sys_user WHERE user_name = ? AND del_flag = 0",
+                String.class, userId);
+            if (names != null && !names.isEmpty() && names.get(0) != null) {
+                return names.get(0);
+            }
+        } catch (Exception e) {
+            log.warn("[lookupUserNameById] sys_user 查询失败: userId={}, err={}", userId, e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * Get opinions of a step
+     */
+    public List<OpinionPO> getOpinionsByStepId(String stepId) {
+        return opinionMapper.selectByStepId(stepId);
+    }
+
+    /**
+     * Get opinion detail
+     */
+    public OpinionPO getOpinionById(Long id) {
+        return opinionMapper.selectById(id);
+    }
+
+    /**
+     * Update opinion score
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOpinionScore(String opinionId, Integer score, String scoreUserId) {
+        log.info("Update opinion score: opinionId={}, score={}, scoreUserId={}", opinionId, score, scoreUserId);
+
+        // Check score range
+        if (score == null || score < 1 || score > 5) {
+            throw new IllegalArgumentException("Score must be between 1 and 5");
+        }
+
+        // Check if opinion exists
+        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        if (opinion == null) {
+            throw new IllegalArgumentException("Opinion not found: " + opinionId);
+        }
+
+        // Update score
+        int updated = opinionMapper.updateScore(opinionId, score, scoreUserId);
+        if (updated == 0) {
+            throw new WorkflowBusinessException("Failed to update score");
+        }
+
+        log.info("Opinion score updated successfully: opinionId={}, score={}", opinionId, score);
+    }
+}

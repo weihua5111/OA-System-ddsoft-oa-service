@@ -1,0 +1,171 @@
+package org.flowengine.im.domain.model.aggregate;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * IM会话聚合根
+ *
+ * @author 陈伟华
+ */
+public class ImChatSession implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private String id;
+    private String sessionId;
+    private Long ownerId;
+    private String targetType;
+    /** 目标 ID，兼容数字用户 ID 与企业微信/外部系统字符串 ID */
+    private String targetId;
+    private String targetName;
+    private String targetAvatar;
+    private Integer chatType;
+    private String sessionType;
+    private String sessionName;
+    private String avatar;
+    private Integer unreadCount;
+    private String lastMessageId;
+    private String lastMessageContent;
+    private String lastMessageType;
+    private LocalDateTime lastMessageTime;
+    private Integer topStatus;
+    private Integer muteStatus;
+    private Integer showStatus;
+    private String remark;
+    private Integer status;
+    private String delFlag;
+    private String createBy;
+    private LocalDateTime createTime;
+    private String updateBy;
+    private LocalDateTime updateTime;
+    private LocalDateTime topingTime;
+    private String isTop;
+    private String isMuted;
+
+    public ImChatSession() {}
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
+    public String getTargetType() { return targetType; }
+    public void setTargetType(String targetType) { this.targetType = targetType; }
+    public String getTargetId() { return targetId; }
+    public void setTargetId(String targetId) { this.targetId = targetId; }
+    public String getTargetName() { return targetName; }
+    public void setTargetName(String targetName) { this.targetName = targetName; }
+    public String getTargetAvatar() { return targetAvatar; }
+    public void setTargetAvatar(String targetAvatar) { this.targetAvatar = targetAvatar; }
+    public Integer getChatType() { return chatType; }
+    public void setChatType(Integer chatType) { this.chatType = chatType; }
+    public Integer getUnreadCount() { return unreadCount; }
+    public void setUnreadCount(Integer unreadCount) { this.unreadCount = unreadCount; }
+    public String getLastMessageId() { return lastMessageId; }
+    public void setLastMessageId(String lastMessageId) { this.lastMessageId = lastMessageId; }
+    public String getLastMessageContent() { return lastMessageContent; }
+    public void setLastMessageContent(String lastMessageContent) { this.lastMessageContent = lastMessageContent; }
+    public String getLastMessageType() { return lastMessageType; }
+    public void setLastMessageType(String lastMessageType) { this.lastMessageType = lastMessageType; }
+    public LocalDateTime getLastMessageTime() { return lastMessageTime; }
+    public void setLastMessageTime(LocalDateTime lastMessageTime) { this.lastMessageTime = lastMessageTime; }
+    public Integer getTopStatus() { return topStatus; }
+    public void setTopStatus(Integer topStatus) { this.topStatus = topStatus; }
+    public Integer getMuteStatus() { return muteStatus; }
+    public void setMuteStatus(Integer muteStatus) { this.muteStatus = muteStatus; }
+    public Integer getShowStatus() { return showStatus; }
+    public void setShowStatus(Integer showStatus) { this.showStatus = showStatus; }
+    public String getRemark() { return remark; }
+    public void setRemark(String remark) { this.remark = remark; }
+    public Integer getStatus() { return status; }
+    public void setStatus(Integer status) { this.status = status; }
+    public LocalDateTime getCreateTime() { return createTime; }
+    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
+    public String getCreateBy() { return createBy; }
+    public void setCreateBy(String createBy) { this.createBy = createBy; }
+    public LocalDateTime getUpdateTime() { return updateTime; }
+    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
+    public String getUpdateBy() { return updateBy; }
+    public void setUpdateBy(String updateBy) { this.updateBy = updateBy; }
+    public LocalDateTime getTopingTime() { return topingTime; }
+    public void setTopingTime(LocalDateTime topingTime) { this.topingTime = topingTime; }
+    public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
+    public String getSessionType() { return sessionType; }
+    public void setSessionType(String sessionType) { this.sessionType = sessionType; }
+    public String getSessionName() { return sessionName; }
+    public void setSessionName(String sessionName) { this.sessionName = sessionName; }
+    public String getAvatar() { return avatar; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
+    public String getDelFlag() { return delFlag; }
+    public void setDelFlag(String delFlag) { this.delFlag = delFlag; }
+    public String getIsTop() { return isTop; }
+    public void setIsTop(String isTop) { this.isTop = isTop; }
+    public String getIsMuted() { return isMuted; }
+    public void setIsMuted(String isMuted) { this.isMuted = isMuted; }
+
+    public String getUserId() { return ownerId != null ? String.valueOf(ownerId) : null; }
+    public String getToUserId() { return chatType != null && chatType == 1 ? null : sessionId; }
+    public String getToUserName() { return targetName; }
+    public String getToUserPhoto() { return targetAvatar; }
+    public String getGroupId() { return chatType != null && chatType == 1 ? sessionId : null; }
+    public int getUnRead() { return unreadCount != null ? unreadCount : 0; }
+    public boolean isTop() { return topStatus != null && topStatus == 1; }
+    public boolean isNotDisturb() { return muteStatus != null && muteStatus == 1; }
+    public boolean isShow() { return showStatus == null || showStatus == 1; }
+    public String getType() { return chatType != null && chatType == 1 ? "group" : "friend"; }
+
+    public void updateLastChatTime() {
+        this.lastMessageTime = LocalDateTime.now();
+    }
+
+    public static ImChatSession of(String id, String userId, String userName, String userPhoto,
+                                  String toUserId, String toUserName, String toUserPhoto,
+                                  String chatType, String groupId) {
+        ImChatSession s = new ImChatSession();
+        s.id = id;
+        s.ownerId = Long.parseLong(userId);
+        s.targetName = toUserName;
+        s.targetAvatar = toUserPhoto;
+        s.chatType = "group".equals(chatType) ? 1 : 0;
+        s.targetId = groupId != null ? groupId : toUserId;
+        s.sessionId = s.targetId;
+        s.unreadCount = 0;
+        s.topStatus = 0;
+        s.muteStatus = 0;
+        s.showStatus = 1;
+        s.status = 1;
+        s.createTime = LocalDateTime.now();
+        return s;
+    }
+
+    public void resetUnread() {
+        this.unreadCount = 0;
+    }
+
+    public void incrementUnread() {
+        this.unreadCount = (this.unreadCount == null ? 0 : this.unreadCount) + 1;
+    }
+
+    public void incrementUnRead() {
+        incrementUnread();
+    }
+
+    public void hide() {
+        this.showStatus = 0;
+    }
+
+    public void setNotDisturb(boolean enabled) {
+        this.muteStatus = enabled ? 1 : 0;
+    }
+
+    public void setIsTop(boolean top) {
+        this.topStatus = top ? 1 : 0;
+        this.isTop = top ? "1" : "0";
+        if (top) {
+            this.topingTime = LocalDateTime.now();
+        } else {
+            this.topingTime = null;
+        }
+    }
+}

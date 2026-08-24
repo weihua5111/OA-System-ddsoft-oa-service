@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerRecycleMapper">
+
+    <!-- 20260328-陈伟华-查询回收站列表 -->
+    <select id="selectRecycleList" resultType="java.util.Map">
+        SELECT
+            r.id,
+            r.file_id,
+            r.file_name,
+            r.file_size,
+            r.file_type,
+            r.file_href,
+            r.file_floor,
+            r.file_path,
+            r.recycle_time,
+            r.expire_time,
+            r.delete_by
+        FROM fe_file_manager_recycle r
+        WHERE r.delete_by = #{deleteBy}
+        ORDER BY r.recycle_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260328-陈伟华-查询回收站总数 -->
+    <select id="selectRecycleCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_file_manager_recycle
+        WHERE delete_by = #{deleteBy}
+    </select>
+
+    <!-- 20260328-陈伟华-插入回收站记录 -->
+    <insert id="insert">
+        INSERT INTO fe_file_manager_recycle (
+            file_id, file_name, file_size, file_type, file_href,
+            file_floor, file_path, recycle_time, expire_time, delete_by, tenant_code
+        ) VALUES (
+            #{fileId}, #{fileName}, #{fileSize}, #{fileType}, #{fileHref},
+            #{fileFloor}, #{filePath}, #{recycleTime}, #{expireTime}, #{deleteBy}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260328-陈伟华-批量插入回收站记录 -->
+    <insert id="insertBatch">
+        INSERT INTO fe_file_manager_recycle (
+            file_id, file_name, file_size, file_type, file_href,
+            file_floor, file_path, recycle_time, expire_time, delete_by, tenant_code
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.fileId}, #{item.fileName}, #{item.fileSize}, #{item.fileType}, #{item.fileHref},
+                #{item.fileFloor}, #{item.filePath}, #{item.recycleTime}, #{item.expireTime}, #{item.deleteBy}, #{item.tenantCode}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 20260328-陈伟华-根据文件ID删除 -->
+    <delete id="deleteByFileId">
+        DELETE FROM fe_file_manager_recycle WHERE file_id = #{fileId}
+    </delete>
+
+    <!-- 20260328-陈伟华-根据ID删除 -->
+    <delete id="deleteById">
+        DELETE FROM fe_file_manager_recycle WHERE id = #{id}
+    </delete>
+
+    <!-- 20260328-陈伟华-删除过期记录 -->
+    <delete id="deleteExpired">
+        DELETE FROM fe_file_manager_recycle WHERE expire_time &lt; CURRENT_TIMESTAMP
+    </delete>
+
+    <!-- 20260603-清空回收站-查询指定用户的所有回收站记录 -->
+    <select id="selectRecycleListByUser" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerRecyclePO">
+        SELECT * FROM fe_file_manager_recycle
+        WHERE delete_by = #{deleteBy}
+        ORDER BY recycle_time DESC
+        <if test="limit > 0 and limit &lt; 100000">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <!-- 20260603-清空回收站-查询所有用户的回收站记录（管理员用） -->
+    <select id="selectAllRecycleRecords" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerRecyclePO">
+        SELECT * FROM fe_file_manager_recycle
+        ORDER BY recycle_time DESC
+    </select>
+
+    <!-- 20260603-清空回收站-删除指定用户的所有回收站记录 -->
+    <delete id="deleteAllByUserId">
+        DELETE FROM fe_file_manager_recycle WHERE delete_by = #{deleteBy}
+    </delete>
+
+    <!-- 20260603-清空回收站-删除所有用户的回收站记录（管理员用） -->
+    <delete id="deleteAllRecycleRecords">
+        DELETE FROM fe_file_manager_recycle
+    </delete>
+
+    <!-- 20260603-根据文件ID查询回收站记录 -->
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerRecyclePO">
+        SELECT * FROM fe_file_manager_recycle
+        WHERE file_id = #{fileId}
+    </select>
+
+</mapper>

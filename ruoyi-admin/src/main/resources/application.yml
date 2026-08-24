@@ -1,0 +1,509 @@
+# 开发环境配置
+server:
+  # 20260324-陈伟华-SSO集成：修改端口为 8083，避免与 trunk (8080) 冲突
+  port: 8083
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  # Tomcat 配置
+  tomcat:
+    # HTTP post内容的最大大小。当值为-1时，默认值为大小是无限的
+    max-http-form-post-size: -1
+
+# 工作流服务配置（单体架构内部调用）
+workflow:
+  service:
+    url: http://localhost:8083
+
+# Flowable 8.0.0 REST API 配置
+# 2026-06-17：原 flowable.rest.* 是 Flowable 6.x 语法，8.0.0 已废弃。
+# 各子引擎 servlet path 默认就是 /process-api /cmmn-api /dmn-api /event-registry-api /idm-api，
+# 启动后访问 http://localhost:8083/process-api/repository/deployments 等即可。
+#
+# 注意：不要设置 *.servlet.load-on-startup=1 —— Flowable 8.0.0 的 DispatcherServletConfiguration
+# 编译期依赖 spring-web 6.1+ 的 HttpMessageConverters$ServerBuilder，加载会抛 ClassNotFoundException
+# 导致 Tomcat 启动失败。保持 lazy init（默认行为）即可，应用启动正常。
+# 2026-07-30-FIX：flowable-spring-boot-starter-rest 间接拉入了 flowable-spring-boot-starter
+# ，自动配置会创建 AppEngine / CmmnEngine / IdmEngine 等。这些子引擎在 Spring Security
+# 初始化阶段（InitializeUserDetailsBeanManagerConfigurer）走 schema upgrade 路径，
+# 但 Flowable 8.0 自带 upgrade SQL 不带 IF NOT EXISTS，与我们已存在的列冲突。
+#
+# 把 flowable.database-schema-update 设为 "none" 后，OSS SchemaOperationsEngineBuild
+# 的 if/else 链全部不匹配“什么也不做”，所有子引擎启动时都不会执行 DDL。
+# 我们的 flowengine-workflow-application 模块自己手动构建的 ProcessEngine
+# (FlowableEngineConfig.processEngine) 也同步设为 "none"，行为一致。
+#
+# 注意：database-schema-update 不是 flowable.* 顶级字段，必须写在 flowable: 下面；
+# Flowable Spring Boot starter 内部会把它复制给所有子引擎。
+flowable:
+  database-schema-update: none
+  idm:
+    # 禁用 Flowable IDM REST 自带的安全认证（由 Sa-Token 统一接管）
+    rest:
+      auth-enabled: false
+
+# 验证码配置
+captcha:
+  # 是否启用验证码校验
+  enable: true
+  # 验证码类型 math 数组计算 char 字符验证
+  type: math
+  # 数字验证码位数
+  numberLength: 1
+  # 字符验证码长度
+  charLength: 4
+
+# 日志配置
+logging:
+  level:
+    # 默认日志级别 (支持通过环境变量 SPRING_LOGGING_LEVEL_OVERRIDE 覆盖)
+    root: ${SPRING_LOGGING_LEVEL_OVERRIDE:info}
+    org.dromara: ${SPRING_LOGGING_LEVEL_OVERRIDE:info}
+    org.springframework: warn
+    org.mybatis.spring.mapper: error
+    org.apache.fury: warn
+    # 临时排障日志（确认 MyBatis XML 资源扫描与 Mapper 注册）
+    org.apache.ibatis.builder.xml.XMLMapperBuilder: DEBUG
+    org.springframework.core.io.support.PathMatchingResourcePatternResolver: DEBUG
+    # 【临时-权限链路排障】打印 process_authority 相关 mapper 的实际 SQL 参数和结果
+    org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper: DEBUG
+    org.flowengine.workflow.application.workflow.service.ProcessAuthorityService: DEBUG
+    org.flowengine.workflow.web.controller.ProcessAuthorityController: DEBUG
+    # 【临时-发起流程链路排障】打印流程定义列表 SQL 和 service
+    org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService: INFO
+    org.flowengine.workflow.web.controller.ProcessDefinitionController: INFO
+    org.flowengine.workflow.application.model.FlowModelApplicationService: INFO
+    # MyBatis 打印 SQL 语句和参数
+    com.baomidou.mybatisplus: DEBUG
+    org.apache.ibatis: DEBUG
+  config: classpath:logback-plus.xml
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+
+# Spring配置
+spring:
+  application:
+    name: FlowEngine
+  # AOP 代理配置
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+    proxy-target-class: true
+    expose-proxy: true
+  # Web 配置：禁用 NoHandlerFoundException 抛出，避免前端调用不存在接口时后端报错
+  web:
+    resources:
+      add-mappings: true
+      # 静态资源映射统一由 WebMvcConfig 按 FileStorageUtils.getBasePath() 动态注册，
+      # 这里只保留 classpath:/static/，不再硬编码 /tmp/flowengine/file/，避免和统一存储根目录不一致
+      static-locations:
+        - classpath:/static/
+    throw-exception-if-no-handler-found: false
+  # 排除 Redisson 的自动配置（其内部引用了已被 Spring Boot 4 移除的类）
+  # 排除 resilience4j 的限流自动配置（与 RuoYi 框架的 RateLimiterAspect 冲突）
+  # 排除 lock4j 的 Redisson 自动配置（Redisson 与 Spring Boot 4 暂不兼容）
+  autoconfigure:
+    exclude:
+      - io.github.resilience4j.springboot.autoconfigure.ratelimiter.RateLimiterAutoConfiguration
+      - com.baomidou.lock.spring.boot.autoconfigure.RedissonLockAutoConfiguration
+      - com.baomidou.lock.spring.boot.autoconfigure.LockAutoConfiguration
+  # Flyway 数据库迁移（2026-07-28 接入）
+  # 详见 docs/adr/0013-DDL迁移流程化与Flyway接入.md
+  # 注意：项目使用 baomidou dynamic-datasource, Flyway 必须显式绑定 master 数据源 URL/账号,
+  #       否则会去 spring.datasource.url 找，但那里只有 dynamic-datasource 配置, Flyway 解析不了。
+  flyway:
+    enabled: true
+    locations:
+      - filesystem:script/ddl/postgresql/migrations
+    baseline-on-migrate: true
+    baseline-version: 0
+    baseline-description: "FlowEngine Reborn baseline - flyway_schema_history 初始化"
+    validate-on-migrate: true
+    clean-disabled: true  # 禁止 flyway clean, 防止误删库
+    out-of-order: false   # 严格按版本顺序执行, 防止跳过版本
+    placeholder-replacement: false  # PG 原生 SQL 里的 ${} 是 PG 变量, 不让 Flyway 替换
+  threads:
+    # 20260323-陈伟华-优化：开启虚拟线程（JDK 21+ 支持），大幅提升 IO 密集型任务吞吐量
+    # 虚拟线程相比平台线程：创建成本低（微秒级 vs 毫秒级）、内存占用少（数百字节 vs 1MB）
+    # 适用场景：高并发 HTTP 调用、数据库查询、文件 IO 等 IO 密集型任务
+    virtual:
+      enabled: true
+  task:
+    execution:
+      # 从 springboot 3.5 开始 spring自带线程池
+      # 不再需要 AsyncConfig与ThreadPoolConfig 可直接注入线程池使用
+      thread-name-prefix: async-
+      # 强制使用平台线程池（而非虚拟线程）：虚拟线程适用于长时间阻塞 IO，@Async 短生命周期任务用平台线程更稳定
+      mode: force
+      pool:
+        # 核心线程数（默认 8，建议 = CPU核心数 + 1）
+        core-size: 16
+        # 最大线程数（高并发下可扩容到此值）
+        max-size: 64
+        # 队列容量（超过的请求由 CallerRunsPolicy 处理，防止任务丢失）
+        queue-capacity: 500
+        # 空闲线程存活时间（秒）
+        keep-alive: 60s
+  # Spring Boot 优雅停机配置
+  lifecycle:
+    # 优雅停机超时时间（默认30秒）
+    # 在此期间内，所有正在执行的请求将继续处理，但不再接受新请求
+    timeout-per-shutdown-phase: 30s
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小（参考 srjeeping 项目，设置为 500MB）
+      max-file-size: 500MB
+      # 设置总上传的文件大小
+      max-request-size: 500MB
+
+# 文件管理配置
+# 2026-08-16 统一改造：文件存储根目录必须固定，禁止使用 ${user.dir}。
+# 解析优先级：file.upload.path > 环境变量 FLOWENGINE_FILE_ROOT > 按 OS 选固定根目录。
+#   - Windows: D:/flowengine/uploads/
+#   - Linux/Mac: /opt/flowengine/uploads/
+# 生产环境强烈建议用环境变量 FLOWENGINE_FILE_ROOT 注入，不要写死在 yml 里。
+file:
+  upload:
+    # 留空走 OS 默认根目录；如需自定义请用环境变量 FLOWENGINE_FILE_ROOT 覆盖
+    path: ${FLOWENGINE_FILE_ROOT:}
+  # 允许访问的文件路径前缀（用于静态资源映射）
+  static-prefix: /uploads/
+  mvc:
+    # 设置静态资源路径 防止所有请求都去查静态资源
+    static-path-pattern: /static/**
+    format:
+      date-time: yyyy-MM-dd HH:mm:ss
+  jackson:
+    # 日期格式化
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      # 格式化输出
+      indent_output: false
+      # 忽略无法转换的对象
+      fail_on_empty_beans: false
+      # 【修复20250622】将所有数字序列化为字符串，避免JavaScript精度丢失
+      write-numbers-as-strings: true
+    deserialization:
+      # 允许对象忽略json中不存在的属性
+      fail_on_unknown_properties: false
+
+# Sa-Token配置
+sa-token:
+  # token名称 (同时也是header名称)
+  token-name: Authorization
+  # token前缀（前端发送 Authorization: Bearer xxx，需要去掉 Bearer 前缀）
+  token-prefix: Bearer
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  is-share: false
+  # jwt秘钥 (至少32字符，建议使用随机字符串)
+  # ⚠️ 安全警告：生产环境必须通过环境变量注入，禁止使用默认值
+  # 20260507-修复：设置默认值避免空值导致 token 验证失败
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET:flowengine-dev-secret-key-2026-at-least-32-chars-long}
+  # Token 超时时间（秒），默认2小时
+  timeout: 7200
+  # Token 活跃超时时间（秒），无操作后过期，-1 表示禁用（避免旧 token 被冻结导致登录失败）
+  active-timeout: -1
+  # 全局排除路径（所有过滤器和拦截器都会忽略这些路径）
+  # 20260427-修复：登录页面的 /auth/* 接口不需要认证
+  # 20260505-陈伟华-修复：/api/login 和 /api/tenant/list 也需要排除
+  excludes:
+    - /auth/*
+    - /auth/**
+    - /api/login
+    - /api/tenant/list
+    - /*.html
+    - /**/*.html
+    - /**/*.css
+    - /**/*.js
+    - /favicon.ico
+    - /error
+    - /*/api-docs
+    - /*/api-docs/**
+    - /api/performance
+    - /ws-redis/**
+    - /flowable-api/**
+    - /flowable-api/*
+    - /workflow/model/image/**
+    # 登录页面设置（无需鉴权，登录页渲染时调用）
+    - /system/loginSettings
+    - /system/loginSettings/template/**
+
+# security配置
+security:
+  # 排除路径（无需登录即可访问）
+  excludes:
+    - /*.html
+    - /**/*.html
+    - /**/*.css
+    - /**/*.js
+    - /favicon.ico
+    - /error
+    - /*/api-docs
+    - /*/api-docs/**
+    - /api/performance
+    - /ws-redis/**
+    - /auth/code
+    - /auth/login
+    - /api/login
+    - /api/tenant/list
+    # IM 传输层接口（token 通过 query 参数传入，手动验证）
+    - /fe/im/transport/**
+    # Redis WebSocket CLI（无需 Sa-Token 认证）
+    - /ws-redis/**
+    # 20260727-陈伟华-统一文件上传：静态资源文件无需登录认证
+    - /common/**
+    - /workflow/**
+    - /filemanager/**
+    - /avatar/**
+    - /pdf/**
+    - /carousel/**
+    - /im/**
+    - /form/**
+    - /onlineform/**
+    - /community/**
+    - /personnel/**
+    - /app/**
+    - /wiki/**
+    - /meeting/**
+    - /oaproject/**
+    - /ebook/**
+    - /news/**
+    - /questionnaire/**
+    - /vote/**
+    - /home/**
+    - /panel/**
+    - /report/**
+    - /library/**
+    - /attendance/**
+    - /cms/**
+    - /note/**
+    # Flowable REST API（Sa-Token 统一认证，Flowable REST 无需单独认证）
+    - /flowable-api/**
+    - /flowable-api/*
+    # 20260706-陈伟华-阶段 3.3 验证：临时放行 community / OA 业务接口，便于联调验证 delegate 真实数据通路
+    - /fe/oa-c/**
+    # 20260719-陈伟华-修复：流程图接口（/workflow/model/image/modelImage）无需登录认证，
+    #   <img> 标签发起请求无法携带 Authorization 头，后端无需强制登录即可返回 PNG 图片。
+    - /workflow/model/image/**
+    # 登录页面设置（无需鉴权，登录页渲染时调用）
+    - /system/loginSettings
+    - /system/loginSettings/template/**
+
+# 多租户配置
+tenant:
+  # 是否开启
+  enable: true
+  # 排除表
+  excludes:
+    - sys_menu
+    - sys_tenant
+    - sys_tenant_package
+    - sys_role_dept
+    - sys_role_menu
+    - sys_user_post
+    - sys_user_role
+    - sys_client
+    - sys_oss_config
+    # 图标库为全局共享（不按租户隔离，与 sys_icon_collection 表无 tenant_id 列保持一致）
+    - sys_icon
+    - sys_icon_collection
+
+# FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
+flowengine:
+  oa:
+    enabled: true
+  market:
+    enabled: true
+  im:
+    # 【Redis Stream 总开关】
+    # Redis 3.2.10 不支持 XREADGROUP/XADD/XACK，开启后会持续抛 "ERR unknown command 'XREADGROUP'"。
+    # 等 Redis 升 5.0+ 后把这个 stream-enabled 改成 true 即可同时启用 Stream 消费者。
+    # 关闭期间：在线消息走 Pub/Sub（RedisTemplate.convertAndSend）+ 离线消息走 ImPushService 降级路径，
+    # 仅丢失"用户离线期间入队但未推"的离线消息兜底（不影响实时消息）。
+    stream-enabled: false
+
+# v3.0 步骤配置已物理删除旧端点（StepSettingController/WorkflowStepSettingCompatController），
+# v3.0 (单 JSONB + JSON Patch) 是唯一切流方案，无需再配置 useV3 切流开关。
+# 文件上传配置（已统一到顶层 file.upload.path，这里不再单独配置路径，避免出现两套不一致路径）
+# flowengine.file.upload.base-path 已废弃，统一由 FileStorageUtils.getBasePath() 解析
+
+# MyBatisPlus配置
+# https://baomidou.com/config/
+mybatis-plus:
+  # 自定义配置 是否全局开启逻辑删除 关闭后 所有逻辑删除功能将失效
+  enableLogicDelete: true
+  # 多包名使用 例如 org.dromara.**.mapper,org.xxx.**.mapper
+  mapperPackage: org.dromara.**.mapper,org.flowengine.**.mapper
+  # 对应的 XML 文件位置（支持通配符扫描所有模块的mapper目录）
+  # 使用 Spring Boot 推荐写法（kebab-case），避免属性绑定兼容问题
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+  # 实体扫描，多个package用逗号或者分号分隔（排除DDD Domain层，避免MyBatis-Plus误处理Domain聚合根）
+  typeAliasesPackage: org.dromara.**.domain;org.flowengine.**.po;org.flowengine.**.entity;org.flowengine.**.model.entity;org.flowengine.im.domain
+  global-config:
+    dbConfig:
+      # 主键类型
+      # AUTO 自增 NONE 空 INPUT 用户输入 ASSIGN_ID 雪花 ASSIGN_UUID 唯一 UUID
+      # 如需改为自增 需要将数据库表全部设置为自增
+      idType: ASSIGN_ID
+
+# 数据加密
+mybatis-encryptor:
+  # 是否开启加密
+  enable: false
+  # 默认加密算法
+  algorithm: BASE64
+  # 编码方式 BASE64/HEX。默认BASE64
+  encode: BASE64
+  # 安全秘钥 对称算法的秘钥 如：AES，SM4
+  password:
+  # 公私钥 非对称算法的公私钥 如：SM2，RSA
+  publicKey:
+  privateKey:
+
+# api接口加密
+# ⚠️ 安全警告：生产环境必须通过环境变量注入，禁止使用默认值
+api-decrypt:
+  # 是否开启全局接口加密
+  enabled: true
+  # AES 加密头标识
+  headerFlag: encrypt-key
+  # 响应加密公钥 非对称算法的公私钥 如：SM2，RSA 使用者请自行更换
+  # ⚠️ 必须更换为随机生成的密钥对
+  publicKey: ${API_PUBLIC_KEY:}
+  # 请求解密私钥 非对称算法的公私钥 如：SM2，RSA 使用者请自行更换
+  privateKey: ${API_PRIVATE_KEY:}
+
+springdoc:
+  api-docs:
+    # 是否开启接口文档
+    enabled: true
+  info:
+    # 标题
+    title: 'FlowEngine企业级工作流平台_接口文档'
+    # 描述
+    description: '描述：用于管理集团旗下公司的人员信息,具体包括XXX,XXX模块...'
+    # 版本
+    version: '版本号: ${project.version}'
+    # 作者信息
+    contact:
+      name: Lion Li
+      email: crazylionli@163.com
+      url: https://flowengine.com
+  #这里定义了两个分组，可定义多个，也可以不定义
+  group-configs:
+    - group: 1.演示模块
+      packages-to-scan: org.dromara.demo
+    - group: 2.通用模块
+      packages-to-scan: org.dromara.web
+    - group: 3.系统模块
+      packages-to-scan: org.dromara.system
+    - group: 4.代码生成模块
+      packages-to-scan: org.dromara.generator
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（不需要 XSS 过滤的接口）
+  excludeUrls:
+    - /system/notice
+    - /auth/**
+    - /dev-api/auth/**
+    - /formdesign/save
+    # 20260619-陈伟华-流程模型保存：body 是 BPMN XML，含大量 <bpmn:*> 标签，
+    # 走 XssHttpServletRequestWrapper 会被 HtmlUtil.cleanHtmlTag 全部剥掉，xmlLen 2001 → 282。
+    - /flow/model/**
+    - /flowable/rest/models/**
+    # 20260629-陈伟华-表单设计器：formContent 是 JSON 字符串（含 ", {, } 等），
+    # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer 实体化成 &#34; {&#34;rule&#34;:[]}，
+    # 刷新时 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
+    - /admin/formDesign/formContentSave
+    - /admin/formDesign/formContentDelete
+    - /admin/formDesign/formSave
+    - /admin/formDesign/formUpdate
+    - /admin/formDesign/**
+    - /dev-api/admin/formDesign/**
+    # 20260729-陈伟华-审批意见：opinionTxt 是用户纯文本意见（含中文全角字符 ， 。 等），
+    # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer entity 化成 &#xff0c; &#xff1f;，
+    # 数据库存的是 &#xff0c; 字面量而非原字符，整组接口跳过 XSS 过滤。
+    - /workflow/step/addopinion
+    - /workflow/step/addopinion/json
+    - /workflow/step/updateeOpinion
+    - /workflow/step/opinions
+    - /workflow/step/opinionsList
+    - /workflow/inststep/opinions
+    - /workflow/inststep/opinionsList
+    # 20260729-陈伟华-草稿保存：draftData 是已 JSON.stringify 的字符串（含 \u003c、\u003e、\u0026 等被 Jackson escape 过的字符），
+    # 走 XssHttpServletRequestWrapper.sanitizeJsonValues 解析 → sanitize → 重新序列化，会把里面的字符 HTML entity 化成 &lt; &gt; &amp;，
+    # 后端再次 Jackson.readTree(draftData) 报 "Unexpected character '&' (code 38): was expecting double-quote to start field name"。
+    - /workflow/saveDraftCallback
+    # 20260729-陈伟华-操作日志：extraData 是 JSON 字符串（存表单/附件/人员变化详情），
+    # 走 XssHttpServletRequestWrapper.sanitizeJsonValues 会把里面的 " HTML entity 化成 &#34;，
+    # 数据库存的是 &#34; 字面量而非原 "，前端日志面板渲染 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
+    - /workflow/process/addInstOperateLog
+    - /workflow/inststep/addInstOperateLog
+    - /workflow/step/addInstOperateLog
+    # 20260814-陈伟华-服务页配置：configJson 是 JSON 字符串（含 ", {, } 等），
+    # 走 XssHttpServletRequestWrapper 会被 OWASP HTML Sanitizer entity 化成 &#34;，
+    # 数据库存的是 &#34; 字面量而非原 "，编辑回显 JSON.parse 直接报错。整组接口跳过 XSS 过滤。
+    - /system/servicePageConfig/**
+
+--- # 分布式锁 lock4j 全局配置
+lock4j:
+  # 获取分布式锁超时时间，默认为 3000 毫秒
+  acquire-timeout: 3000
+  # 分布式锁的超时时间，默认为 30 秒
+  expire: 30000
+
+--- # Actuator 监控端点的配置项
+# ⚠️ 安全警告：生产环境禁止暴露所有端点，仅暴露健康检查和基本信息
+management:
+  endpoints:
+    web:
+      exposure:
+        # 建议仅暴露 health 和 info，避免敏感信息泄露
+        # 生产环境可通过环境变量控制
+        include: ${ACTUATOR_ENDPOINTS:health,info}
+  endpoint:
+    health:
+      # 仅授权用户可查看详细信息
+      show-details: when_authorized
+    logfile:
+      external-file: ./logs/sys-console.log
+
+--- # 默认/推荐使用sse推送
+sse:
+  enabled: true
+  path: /resource/sse
+
+--- # websocket
+websocket:
+  # 如果关闭 需要和前端开关一起关闭
+  enabled: true
+  # 路径
+  path: /resource/websocket
+  # 设置访问源地址
+  allowedOrigins: '*'
+  # 心跳检测间隔（秒），默认 60 秒（服务端主动发送 Ping）
+  heartbeatInterval: 60
+  # 连接超时阈值（秒），超过此时间未收到心跳则清理，默认 180 秒
+  connectionTimeout: 180
+  # 是否强制要求客户端传入 instanceId，默认 false（服务端自动生成）
+  # 设为 true 时，客户端未传 instanceId 会拒绝握手
+  requireInstanceId: false

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.wiki.infrastructure.wiki.mapper.WikiArticleMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.wiki.infrastructure.wiki.persistence.WikiArticlePO">
+        <id column="id" property="id"/>
+        <result column="entry_title" property="entryTitle"/>
+        <result column="entry_content" property="entryContent"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="tags" property="tags"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_photo" property="userPhoto"/>
+        <result column="version" property="version"/>
+        <result column="read_count" property="readCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="favorite_count" property="favoriteCount"/>
+        <result column="status" property="status"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="top_status" property="topStatus"/>
+        <result column="essence_status" property="essenceStatus"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, entry_title, entry_content, category_id, category_name, tags, user_id, user_name,
+        user_photo, version, read_count, like_count, favorite_count, status, audit_status,
+        top_status, essence_status, del_flag, create_by, create_time, update_by, update_time
+    </sql>
+
+    <select id="selectPageByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wiki_article
+        WHERE del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (entry_title LIKE CONCAT('%', #{keyword}, '%')
+                 OR entry_content LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY update_time DESC
+    </select>
+
+    <select id="searchByKeyword" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wiki_article
+        WHERE del_flag = '0' AND status = 'published'
+          AND (entry_title LIKE CONCAT('%', #{keyword}, '%')
+               OR entry_content LIKE CONCAT('%', #{keyword}, '%')
+               OR tags LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY read_count DESC, like_count DESC
+    </select>
+
+    <select id="selectPageByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wiki_article
+        WHERE del_flag = '0' AND user_id = #{userId}
+        ORDER BY update_time DESC
+    </select>
+
+</mapper>

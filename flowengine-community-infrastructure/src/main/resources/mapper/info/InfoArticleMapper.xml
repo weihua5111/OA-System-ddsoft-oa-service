@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper">
+
+    <!--
+      文章分页查询：join 发布人姓名，支持栏目/分类/标题/审核/置顶/加精/轮播/视频/专题多条件过滤，
+      并做"发布可见范围"过滤（show_company_user 白名单为空表示全员可见）。
+      所有动态条件均使用 #{params.xxx} 参数化绑定，杜绝 SQL 注入。
+        排序规则：置顶优先 -> 创建时间倒序（与旧系统保持一致）。
+    -->
+    <select id="selectArticlePage" resultType="java.util.Map">
+        SELECT a.id, a.article_title, a.article_content, a.module_id, a.column_id, a.class_id,
+               a.user_id, a.user_name, a.user_photo,
+               a.read_count, a.like_count, a.comment_count, a.share_count,
+               a.top_flag, a.top_date, a.elite_flag, a.elite_date,
+               a.audit_status, a.audit_date, a.audit_user_id, a.audit_remark,
+               a.banner_flag, a.video_type, a.online_video, a.video_url,
+               a.special, a.class_if_cation, a.catalogue,
+               a.show_company_user, a.need_audit, a.create_by,
+               a.create_time, a.update_time, a.del_flag, a.tenant_code,
+               u.name AS "createByName"
+        FROM info_article a
+        LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
+        WHERE a.del_flag = '0'
+        <if test="params.keyword != null and params.keyword != ''">
+            AND a.article_title LIKE CONCAT('%', #{params.keyword}, '%')
+        </if>
+        <if test="params.columnId != null and params.columnId != ''">
+            AND a.column_id = #{params.columnId}
+        </if>
+        <if test="params.classId != null and params.classId != ''">
+            AND a.class_id = #{params.classId}
+        </if>
+        <if test="params.userId != null and params.userId != ''">
+            AND a.user_id = #{params.userId}
+        </if>
+        <if test="params.queryType == null or params.queryType == '' or params.queryType == 'portal'">
+            AND (a.audit_status = '1' OR a.need_audit = '0')
+        </if>
+        <if test="params.queryType == 'manage'">
+            <if test="params.auditStatus != null and params.auditStatus != ''">
+                AND a.audit_status = #{params.auditStatus}
+            </if>
+        </if>
+        <if test="params.topFlag != null and params.topFlag != ''">
+            AND a.top_flag = #{params.topFlag}
+        </if>
+        <if test="params.eliteFlag != null and params.eliteFlag != ''">
+            AND a.elite_flag = #{params.eliteFlag}
+        </if>
+        <if test="params.bannerFlag != null and params.bannerFlag != ''">
+            AND a.banner_flag = #{params.bannerFlag}
+        </if>
+        <if test="params.videoFlag == '1'">
+            AND a.video_type IS NOT NULL AND a.video_type != ''
+        </if>
+        <if test="params.videoFlag == '0'">
+            AND (a.video_type IS NULL OR a.video_type = '')
+        </if>
+        <if test="params.special != null and params.special != ''">
+            AND a.special = #{params.special}
+        </if>
+        <!-- 文章发布可见范围：白名单为空表示全员可见；否则发布用户本人或白名单内用户可见 -->
+        <if test="params.portalQuery != null and params.portalQuery">
+            AND (a.show_company_user IS NULL OR a.show_company_user = ''
+                 OR a.user_id = #{params.currentUserId}
+                 OR a.show_company_user LIKE CONCAT('%', #{params.currentUserId}, '%'))
+        </if>
+        ORDER BY a.top_flag DESC, a.create_time DESC
+        OFFSET #{params.offset} LIMIT #{params.limit}
+    </select>
+
+    <!-- 文章分页总数（条件与 selectArticlePage 保持一致） -->
+    <select id="selectArticlePageCount" resultType="long">
+        SELECT COUNT(1)
+        FROM info_article a
+        WHERE a.del_flag = '0'
+        <if test="params.keyword != null and params.keyword != ''">
+            AND a.article_title LIKE CONCAT('%', #{params.keyword}, '%')
+        </if>
+        <if test="params.columnId != null and params.columnId != ''">
+            AND a.column_id = #{params.columnId}
+        </if>
+        <if test="params.classId != null and params.classId != ''">
+            AND a.class_id = #{params.classId}
+        </if>
+        <if test="params.userId != null and params.userId != ''">
+            AND a.user_id = #{params.userId}
+        </if>
+        <if test="params.queryType == null or params.queryType == '' or params.queryType == 'portal'">
+            AND (a.audit_status = '1' OR a.need_audit = '0')
+        </if>
+        <if test="params.queryType == 'manage'">
+            <if test="params.auditStatus != null and params.auditStatus != ''">
+                AND a.audit_status = #{params.auditStatus}
+            </if>
+        </if>
+        <if test="params.topFlag != null and params.topFlag != ''">
+            AND a.top_flag = #{params.topFlag}
+        </if>
+        <if test="params.eliteFlag != null and params.eliteFlag != ''">
+            AND a.elite_flag = #{params.eliteFlag}
+        </if>
+        <if test="params.bannerFlag != null and params.bannerFlag != ''">
+            AND a.banner_flag = #{params.bannerFlag}
+        </if>
+        <if test="params.videoFlag == '1'">
+            AND a.video_type IS NOT NULL AND a.video_type != ''
+        </if>
+        <if test="params.videoFlag == '0'">
+            AND (a.video_type IS NULL OR a.video_type = '')
+        </if>
+        <if test="params.special != null and params.special != ''">
+            AND a.special = #{params.special}
+        </if>
+        <if test="params.portalQuery != null and params.portalQuery">
+            AND (a.show_company_user IS NULL OR a.show_company_user = ''
+                 OR a.user_id = #{params.currentUserId}
+                 OR a.show_company_user LIKE CONCAT('%', #{params.currentUserId}, '%'))
+        </if>
+    </select>
+
+    <!-- 原子递增阅读数（防并发丢失更新） -->
+    <update id="incrementReadCount">
+        UPDATE info_article
+        SET read_count = read_count + 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 原子递增点赞数 -->
+    <update id="incrementLikeCount">
+        UPDATE info_article
+        SET like_count = like_count + 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 原子递减点赞数（下限 0，防止负数） -->
+    <update id="decrementLikeCount">
+        UPDATE info_article
+        SET like_count = GREATEST(like_count - 1, 0), update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 原子增减评论数（delta 可正可负，下限 0） -->
+    <update id="incrementCommentCount">
+        UPDATE info_article
+        SET comment_count = GREATEST(comment_count + #{delta}, 0), update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 原子递增分享数 -->
+    <update id="incrementShareCount">
+        UPDATE info_article
+        SET share_count = share_count + 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+</mapper>

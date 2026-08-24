@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.mapper.PriceMapper">
+
+    <!-- 价格实体映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.market.entity.PriceEntity">
+        <id column="price_id" property="priceId"/>
+        <result column="name" property="name"/>
+        <result column="product_id" property="productId"/>
+        <result column="selected_product_id" property="selectedProductId"/>
+        <result column="selected_version_id" property="selectedVersionId"/>
+        <result column="selected_version_name" property="selectedVersionName"/>
+        <result column="product_name" property="productName"/>
+        <result column="version_name" property="versionName"/>
+        <result column="version_id" property="versionId"/>
+        <result column="specifications" property="specifications"/>
+        <result column="specifications_content" property="specificationsContent"/>
+        <result column="selected_version_price" property="selectedVersionPrice"/>
+        <result column="state" property="state"/>
+        <result column="shopping_cart" property="shoppingCart"/>
+        <result column="buy_now" property="buyNow"/>
+        <result column="independent_image" property="independentImage"/>
+        <result column="user_coefficient" property="userCoefficient"/>
+        <result column="refund_days" property="refundDays"/>
+        <result column="payment_notification_email" property="paymentNotificationEmail"/>
+        <result column="params" property="params"/>
+        <result column="copywriting" property="copywriting"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="preview_images" property="previewImages"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_date" property="createDate"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        price_id, name, product_id, selected_product_id, selected_version_id, selected_version_name,
+        product_name, version_name, version_id, specifications, specifications_content,
+        selected_version_price, state, shopping_cart, buy_now, independent_image,
+        user_coefficient, refund_days, payment_notification_email, params, copywriting,
+        cover_image, preview_images, tenant_id, create_by, create_date,
+        update_by, update_time, del_flag
+    </sql>
+
+</mapper>

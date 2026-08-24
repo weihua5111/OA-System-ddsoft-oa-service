@@ -1,0 +1,11 @@
+# FlowEngine 文件管理模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  filemanager:
+    enabled: true  # 是否启用文件管理模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    uploadEnabled: true  # 文件上传是否启用
+    downloadEnabled: true  # 文件下载是否启用
+    previewEnabled: true  # 文件预览是否启用
+    attachmentEnabled: true  # 附件管理是否启用
+    minioEnabled: true  # MinIO存储是否启用

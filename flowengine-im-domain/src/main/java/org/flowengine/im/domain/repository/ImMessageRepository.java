@@ -1,0 +1,113 @@
+package org.flowengine.im.domain.repository;
+
+import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.domain.model.im.aggregate.Message;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * IM 消息仓储接口（flowengine-im-domain）
+ * 定义消息持久化操作，供领域服务使用
+ *
+ * @author 陈伟华
+ */
+public interface ImMessageRepository {
+
+    /**
+     * 根据消息ID查询
+     */
+    Optional<ImMessage> findById(String msgId);
+
+    /**
+     * 根据消息ID查询（返回 Message 类型，用于 application 层）
+     */
+    Optional<Message> findByMsgId(String msgId);
+
+    /**
+     * 查询聊天历史记录
+     *
+     * @param userId      当前用户ID
+     * @param toUserId    对方用户ID或群组ID
+     * @param chatType    聊天类型 (friend/group)
+     * @param beforeMsgId 分页基准消息ID（查询此消息之前的记录）
+     * @param limit       查询数量限制
+     * @return 消息列表（按时间倒序）
+     */
+    List<ImMessage> findHistory(String userId, String toUserId, String chatType, String beforeMsgId, int limit);
+
+    /**
+     * 根据会话ID查询消息列表（分页，返回 Message 类型）
+     */
+    List<Message> findBySessionId(String sessionId, int pageNum, int pageSize);
+
+    /**
+     * 根据会话ID查询消息（获取基准消息之前的消息，返回 Message 类型）
+     */
+    List<Message> findBySessionIdBefore(String sessionId, String beforeMessageId, int limit);
+
+    /**
+     * 根据客户端消息ID查询（用于去重，返回 Message 类型）
+     */
+    Optional<Message> findByClientMsgId(String clientMsgId);
+
+    /**
+     * 查询用户未读消息列表
+     */
+    List<ImMessage> findUnreadByUserId(String userId);
+
+    /**
+     * 保存消息
+     */
+    ImMessage save(ImMessage message);
+
+    /**
+     * 保存消息（返回 Message 类型，用于 application 层）
+     */
+    Message save(Message message);
+
+    /**
+     * 标记消息为已读
+     */
+    void updateReadState(String toUserId, String fromId);
+
+    /**
+     * 标记指定消息已读
+     */
+    void markAsRead(String messageId);
+
+    /**
+     * 标记会话所有消息已读
+     */
+    void markSessionAsRead(String sessionId, Long userId);
+
+    /**
+     * 撤回消息
+     */
+    void withdraw(String msgId);
+
+    /**
+     * 删除消息
+     */
+    void deleteById(String msgId);
+
+    /**
+     * 按会话软删除当前用户可见消息（不物理删除）
+     */
+    int softDeleteBySessionIdForUser(String sessionId, Long userId, String chatType);
+
+    /**
+     * 统计用户未读消息数量
+     */
+    long countUnread(String userId);
+
+    /**
+     * 查询用户所有未读消息
+     */
+    List<ImMessage> findUnreadMessages(String userId);
+
+    /**
+     * 根据会话ID查询消息
+     */
+    List<ImMessage> findBySessionId(String sessionId, String chatType);
+}

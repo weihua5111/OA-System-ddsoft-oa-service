@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.CompanyConfigMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.CompanyConfigEntity">
+        <id column="id" property="id"/>
+        <result column="company_name" property="companyName"/>
+        <result column="short_name" property="shortName"/>
+        <result column="credit_code" property="creditCode"/>
+        <result column="legal_person" property="legalPerson"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="address" property="address"/>
+        <result column="logo" property="logo"/>
+        <result column="description" property="description"/>
+        <result column="sync_enabled" property="syncEnabled"/>
+        <result column="third_party_id" property="thirdPartyId"/>
+        <result column="third_party_key" property="thirdPartyKey"/>
+        <result column="third_party_secret" property="thirdPartySecret"/>
+        <result column="third_party_url" property="thirdPartyUrl"/>
+        <result column="remark" property="remark"/>
+        <result column="sort" property="sort"/>
+        <result column="status" property="status"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <select id="selectEnabled" resultMap="BaseResultMap">
+        SELECT * FROM sys_company_config
+        WHERE del_flag = '0' AND status = '1'
+        ORDER BY sort ASC
+    </select>
+
+    <select id="selectByName" resultMap="BaseResultMap">
+        SELECT * FROM sys_company_config
+        WHERE del_flag = '0'
+        <if test="companyName != null and companyName != ''">
+            AND company_name LIKE '%' || #{companyName} || '%'
+        </if>
+        ORDER BY sort ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityGroupLabelRelMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityGroupLabelRelPO">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="label_id" property="labelId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, group_id, label_id, article_id,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectByArticleId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_label_rel
+        WHERE article_id = #{articleId} AND del_flag = '0'
+    </select>
+
+    <select id="selectByGroupId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_label_rel
+        WHERE group_id = #{groupId} AND del_flag = '0'
+    </select>
+
+    <delete id="deleteByArticleId">
+        DELETE FROM community_group_label_rel
+        WHERE article_id = #{articleId}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO community_group_label_rel
+        (id, group_id, label_id, article_id, create_by, create_time,
+         update_by, update_time, del_flag, tenant_code)
+        VALUES
+        <foreach collection="rels" item="rel" separator=",">
+            (#{rel.id}, #{rel.groupId}, #{rel.labelId}, #{rel.articleId},
+             #{rel.createBy}, #{rel.createTime}, #{rel.updateBy}, #{rel.updateTime},
+             #{rel.delFlag}, #{rel.tenantCode})
+        </foreach>
+    </insert>
+
+</mapper>

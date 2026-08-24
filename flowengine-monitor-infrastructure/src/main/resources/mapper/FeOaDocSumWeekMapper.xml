@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.monitor.infrastructure.persistence.mapper.FeOaDocSumWeekMapper">
+
+    <select id="selectList" resultType="org.flowengine.monitor.infrastructure.persistence.po.FeOaDocSumWeekPO">
+        SELECT id, user_id, user_name, dept_id, dept_name, year, week, week_start_date, week_end_date,
+               completed_work, next_week_plan, problems, remarks, status, submit_time,
+               create_by, create_time, update_by, update_time
+        FROM fe_oa_doc_sum_week
+        WHERE del_flag = '0'
+        <if test="userName != null and userName != ''">
+            AND user_name LIKE CONCAT('%', #{userName}, '%')
+        </if>
+        <if test="deptName != null and deptName != ''">
+            AND dept_name LIKE CONCAT('%', #{deptName}, '%')
+        </if>
+        <if test="year != null">
+            AND year = #{year}
+        </if>
+        <if test="week != null">
+            AND week = #{week}
+        </if>
+        <if test="startDate != null">
+            AND week_start_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND week_end_date &lt;= #{endDate}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="currentUserId != null">
+            AND user_id = #{currentUserId}
+        </if>
+        ORDER BY year DESC, week DESC
+    </select>
+
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(1)
+        FROM fe_oa_doc_sum_week
+        WHERE del_flag = '0'
+        <if test="userName != null and userName != ''">
+            AND user_name LIKE CONCAT('%', #{userName}, '%')
+        </if>
+        <if test="deptName != null and deptName != ''">
+            AND dept_name LIKE CONCAT('%', #{deptName}, '%')
+        </if>
+        <if test="year != null">
+            AND year = #{year}
+        </if>
+        <if test="week != null">
+            AND week = #{week}
+        </if>
+        <if test="startDate != null">
+            AND week_start_date &gt;= #{startDate}
+        </if>
+        <if test="endDate != null">
+            AND week_end_date &lt;= #{endDate}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="currentUserId != null">
+            AND user_id = #{currentUserId}
+        </if>
+    </select>
+
+</mapper>

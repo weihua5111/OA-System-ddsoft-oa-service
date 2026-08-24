@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTopicMapper">
+
+    <!-- 分页查询专题列表 -->
+    <select id="selectTopicPage" resultType="org.flowengine.community.domain.vo.TopicVO">
+        SELECT CAST(t.id AS CHAR) AS id, t.title, t.summary, t.content, t.type, t.cover_image, t.status,
+               t.view_count, t.publish_time, t.sort, t.create_by, t.create_time,
+               t.update_by, t.update_time
+        FROM oa_topic t
+        WHERE t.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (t.title LIKE CONCAT('%', #{keyword}, '%') OR t.summary LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="type != null and type != ''">
+            AND t.type = #{type}
+        </if>
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        ORDER BY t.sort ASC, t.create_time DESC
+    </select>
+
+    <!-- 查询专题详情 -->
+    <select id="selectTopicDetailById" resultType="org.flowengine.community.domain.vo.TopicVO">
+        SELECT CAST(t.id AS CHAR) AS id, t.title, t.summary, t.content, t.type, t.cover_image, t.status,
+               t.view_count, t.publish_time, t.sort, t.create_by, t.create_time,
+               t.update_by, t.update_time
+        FROM oa_topic t
+        WHERE t.id = #{id} AND t.del_flag = 0
+    </select>
+
+    <!-- 增加浏览量 -->
+    <update id="incrementViewCount">
+        UPDATE oa_topic SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerAuthMapper">
+
+    <!-- 20260328-陈伟华-查询文件权限列表 -->
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO">
+        SELECT * FROM fe_file_manager_auth
+        WHERE file_id = #{fileId}
+        ORDER BY auth_type ASC
+    </select>
+
+    <!-- 20260328-陈伟华-查询用户在指定文件上的权限 -->
+    <select id="selectUserAuth" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO">
+        SELECT * FROM fe_file_manager_auth
+        WHERE file_id = #{fileId}
+          AND auth_obj_id = #{authObjId}
+          AND auth_obj_type = #{authObjType}
+        LIMIT 1
+    </select>
+
+    <!-- 20260328-陈伟华-插入权限 -->
+    <insert id="insert">
+        INSERT INTO fe_file_manager_auth (
+            file_id, auth_type, auth_obj_id, auth_obj_name, auth_obj_type,
+            read_auth, down_auth, edit_auth, del_auth, create_auth, owner_auth,
+            tenant_code, create_time, update_time
+        ) VALUES (
+            #{fileId}, #{authType}, #{authObjId}, #{authObjName}, #{authObjType},
+            #{readAuth}, #{downAuth}, #{editAuth}, #{delAuth}, #{createAuth}, #{ownerAuth},
+            #{tenantCode}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <!-- 20260328-陈伟华-批量插入权限 -->
+    <insert id="insertBatch">
+        INSERT INTO fe_file_manager_auth (
+            file_id, auth_type, auth_obj_id, auth_obj_name, auth_obj_type,
+            read_auth, down_auth, edit_auth, del_auth, create_auth, owner_auth,
+            tenant_code, create_time, update_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.fileId}, #{item.authType}, #{item.authObjId}, #{item.authObjName}, #{item.authObjType},
+                #{item.readAuth}, #{item.downAuth}, #{item.editAuth}, #{item.delAuth}, #{item.createAuth}, #{item.ownerAuth},
+                #{item.tenantCode}, #{item.createTime}, #{item.updateTime}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 20260328-陈伟华-删除文件权限 -->
+    <delete id="deleteByFileId">
+        DELETE FROM fe_file_manager_auth WHERE file_id = #{fileId}
+    </delete>
+
+    <!-- 20260328-陈伟华-删除无效权限 -->
+    <delete id="deleteNullAuthType">
+        DELETE FROM fe_file_manager_auth WHERE auth_type IS NULL
+    </delete>
+
+</mapper>

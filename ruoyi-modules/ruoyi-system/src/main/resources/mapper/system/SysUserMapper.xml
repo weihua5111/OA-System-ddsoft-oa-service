@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.system.mapper.SysUserMapper">
+
+    <resultMap type="org.dromara.system.domain.vo.SysUserVo" id="SysUserResult">
+        <id property="userId" column="user_id"/>
+    </resultMap>
+    <resultMap type="org.dromara.system.domain.vo.SysUserExportVo" id="SysUserExportResult">
+        <id property="userId" column="user_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="userLevel" column="user_level"/>
+        <result property="education" column="education"/>
+        <result property="address" column="address"/>
+        <result property="idCard" column="id_card"/>
+        <result property="wechat" column="wechat"/>
+        <result property="entryDate" column="entry_date"/>
+        <result property="formalDate" column="formal_date"/>
+        <result property="extUserType" column="ext_user_type"/>
+        <result property="mainPostDeptName" column="main_post_dept_name"/>
+    </resultMap>
+
+    <select id="selectUserExportList" resultMap="SysUserExportResult">
+        select u.user_id, u.dept_id, u.nick_name, u.user_name, u.email, u.avatar, u.phonenumber, u.sex,
+            u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark,
+            d.dept_name, d.leader, u1.user_name as leaderName,
+            u.employee_no, u.user_level, u.education, u.address, u.id_card, u.wechat,
+            u.entry_date, u.formal_date, u.ext_user_type,
+            u.main_post_dept_id, u.other_post_dept_ids,
+            d2.dept_name as main_post_dept_name
+        from sys_user u
+            left join sys_dept d on u.dept_id = d.dept_id
+            left join sys_user u1 on u1.user_id = d.leader
+            left join sys_dept d2 on u.main_post_dept_id = d2.dept_id
+        ${ew.getCustomSqlSegment}
+    </select>
+
+    <select id="selectAllocatedList" resultMap="SysUserResult">
+        select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+        from sys_user u
+             left join sys_dept d on u.dept_id = d.dept_id
+             left join sys_user_role sur on u.user_id = sur.user_id
+             left join sys_role r on r.role_id = sur.role_id
+        ${ew.getCustomSqlSegment}
+    </select>
+
+    <select id="selectUnallocatedList" resultMap="SysUserResult">
+        select distinct u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+        from sys_user u
+             left join sys_dept d on u.dept_id = d.dept_id
+             left join sys_user_role sur on u.user_id = sur.user_id
+             left join sys_role r on r.role_id = sur.role_id
+        ${ew.getCustomSqlSegment}
+    </select>
+
+</mapper>

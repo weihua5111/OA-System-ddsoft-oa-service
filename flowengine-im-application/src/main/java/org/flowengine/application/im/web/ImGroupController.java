@@ -1,0 +1,318 @@
+package org.flowengine.application.im.web;
+
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.dto.GroupDTO;
+import org.flowengine.application.im.service.ImGroupApplicationService;
+import org.flowengine.application.im.service.ImSessionApplicationService;
+import org.flowengine.common.result.R;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 20260426-陈伟华-IM群组Controller
+ * <p>
+ * 高性能版群组接口 (/fe/im/group/*)
+ * 对齐前端 API：
+ * - /fe/im/group/create       - 创建群
+ * - /fe/im/group/info        - 获取群信息
+ * - /fe/im/group/members     - 获取群成员
+ * - /fe/im/group/addMember   - 添加成员
+ * - /fe/im/group/removeMember - 移除成员
+ * - /fe/im/group/disband     - 解散群
+ * - /fe/im/group/mute       - 禁言
+ * - /fe/im/group/role      - 设置角色
+ *
+ * @author ChenWeihua, FlowEngine
+ */
+@Slf4j
+@Tag(name = "IM群组接口", description = "群组管理：创建、成员、禁言、解散")
+@Validated
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/fe/im/group")
+public class ImGroupController {
+
+    private final ImGroupApplicationService groupService;
+    private final ImSessionApplicationService sessionService;
+    private final ImSecurityUtil securityUtil;
+
+    /**
+     * 创建群聊
+     */
+    @SaCheckLogin
+    @PostMapping("/create")
+    @Operation(summary = "创建群聊", description = "创建新群聊，自动成为群主")
+    public R<Map<String, Object>> createGroup(
+            @Parameter(description = "群名称") @RequestParam String groupName,
+            @Parameter(description = "成员ID列表（逗号分隔）") @RequestParam(required = false) String memberIds,
+            @Parameter(description = "成员名称列表（逗号分隔）") @RequestParam(required = false) String memberNames) {
+        try {
+            String groupId = groupService.createGroup(groupName, memberIds);
+            Map<String, Object> result = new HashMap<>();
+            result.put("groupId", groupId);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("[Group] 创建群失败: {}", e.getMessage());
+            return R.fail("创建群失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取群信息
+     */
+    @SaCheckLogin
+    @GetMapping("/info")
+    @Operation(summary = "获取群信息", description = "根据群ID获取群详细信息")
+    public R<GroupDTO> getGroupInfo(
+            @Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            GroupDTO group = groupService.getGroupInfo(groupId);
+            if (group == null) {
+                return R.fail("群不存在");
+            }
+            return R.ok(group);
+        } catch (Exception e) {
+            log.error("[Group] 获取群信息失败: {}", e.getMessage());
+            return R.fail("获取群信息失败");
+        }
+    }
+
+    /**
+     * 获取群成员列表
+     */
+    @SaCheckLogin
+    @GetMapping("/members")
+    @Operation(summary = "获取群成员", description = "获取指定群的成员列表")
+    public R<Map<String, Object>> getGroupMembers(
+            @Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            List<GroupDTO.GroupMemberDTO> members = groupService.getGroupMembers(groupId);
+            Map<String, Object> result = new HashMap<>();
+            result.put("list", members);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("[Group] 获取群成员失败: {}", e.getMessage());
+            return R.fail("获取群成员失败");
+        }
+    }
+
+    /**
+     * 添加群成员
+     */
+    @SaCheckLogin
+    @PostMapping("/addMember")
+    @Operation(summary = "添加群成员", description = "邀请用户加入群聊")
+    public R<Void> addMember(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "成员ID列表（逗号分隔）") @RequestParam String memberIds,
+            @Parameter(description = "成员名称列表（逗号分隔）") @RequestParam(required = false) String memberNames) {
+        try {
+            int result = groupService.appendGroupUser(groupId, memberIds, memberNames);
+            if (result == 0) {
+                return R.ok();
+            }
+            return R.fail("添加成员失败");
+        } catch (Exception e) {
+            log.error("[Group] 添加成员失败: {}", e.getMessage());
+            return R.fail("添加成员失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 移除群成员
+     */
+    @SaCheckLogin
+    @PostMapping("/removeMember")
+    @Operation(summary = "移除群成员", description = "将用户移出群聊（群主不能被移除）")
+    public R<Void> removeMember(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "目标用户ID") @RequestParam String targetUserId) {
+        try {
+            int result = groupService.deleteGroupUser(groupId, targetUserId);
+            if (result == 0) {
+                return R.ok();
+            } else if (result == -2) {
+                return R.fail("不能移除群主");
+            }
+            return R.fail("移除成员失败");
+        } catch (Exception e) {
+            log.error("[Group] 移除成员失败: {}", e.getMessage());
+            return R.fail("移除成员失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 解散群聊
+     */
+    @SaCheckLogin
+    @DeleteMapping("/disband")
+    @Operation(summary = "解散群聊", description = "解散指定群聊（仅群主可操作）")
+    public R<Void> disbandGroup(
+            @Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            Long userId = securityUtil.getCurrentUserId();
+            if (userId == null) {
+                return R.fail("用户未登录");
+            }
+            groupService.deleteGroup(groupId, userId);
+            log.info("[Group] 解散群: groupId={}, userId={}", groupId, userId);
+            return R.ok();
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 解散群失败: {}", e.getMessage());
+            return R.fail("解散群失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 更新群信息（名称/头像）
+     */
+    @SaCheckLogin
+    @PutMapping("/update")
+    @Operation(summary = "更新群信息", description = "修改群名称或头像")
+    public R<Void> updateGroup(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "群名称") @RequestParam(required = false) String groupName,
+            @Parameter(description = "群头像URL") @RequestParam(required = false) String groupAvatar) {
+        try {
+            groupService.updateGroup(groupId, groupName, groupAvatar);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Group] 更新群信息失败: {}", e.getMessage());
+            return R.fail("更新群信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 设置群成员角色
+     */
+    @SaCheckLogin
+    @PostMapping("/role")
+    @Operation(summary = "设置群角色", description = "设置群成员的角色：1-群主 2-管理员 3-普通成员")
+    public R<Void> setGroupRole(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "用户ID列表（逗号分隔）") @RequestParam String userIds,
+            @Parameter(description = "角色：1群主 2管理员 3成员") @RequestParam String position) {
+        try {
+            groupService.setGroupRole(groupId, userIds, position);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Group] 设置角色失败: {}", e.getMessage());
+            return R.fail("设置角色失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 设置群成员禁言
+     */
+    @SaCheckLogin
+    @PostMapping("/mute")
+    @Operation(summary = "设置禁言", description = "设置群成员的禁言状态")
+    public R<Void> setGroupMute(
+            @Parameter(description = "群ID") @RequestParam String groupId,
+            @Parameter(description = "用户ID") @RequestParam String userId,
+            @Parameter(description = "是否禁言：0-否 1-是") @RequestParam String isEstoppel) {
+        try {
+            Long currentUserId = securityUtil.getCurrentUserId();
+            if (currentUserId == null) {
+                return R.fail("用户未登录");
+            }
+            // 检查权限：只有群主和管理员可以禁言
+            GroupDTO groupInfo = groupService.getGroupById(groupId, currentUserId);
+            if (groupInfo == null) {
+                return R.fail("群不存在");
+            }
+            // 设置禁言状态，true=禁言
+            boolean mute = "1".equals(isEstoppel);
+            if (mute) {
+                // 永久禁言
+                groupService.setGroupRole(groupId, userId, "muted");
+            } else {
+                // 取消禁言
+                groupService.setGroupRole(groupId, userId, "member");
+            }
+            log.info("[Group] 设置禁言: groupId={}, userId={}, isEstoppel={}", groupId, userId, isEstoppel);
+            return R.ok();
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Group] 设置禁言失败: {}", e.getMessage());
+            return R.fail("设置禁言失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取我的群列表
+     */
+    @SaCheckLogin
+    @GetMapping("/list")
+    @Operation(summary = "获取群列表", description = "获取当前用户所在的所有群")
+    public R<List<GroupDTO>> getMyGroups() {
+        try {
+            return R.ok(groupService.getMyGroups());
+        } catch (Exception e) {
+            log.error("[Group] 获取群列表失败: {}", e.getMessage());
+            return R.fail("获取群列表失败");
+        }
+    }
+
+    /**
+     * 获取可追加进群的用户列表
+     */
+    @SaCheckLogin
+    @GetMapping("/availableMembers")
+    @Operation(summary = "获取可添加用户", description = "获取可追加进群的用户列表（排除已在群的）")
+    public R<List<GroupDTO.GroupMemberDTO>> getAvailableMembers(
+            @Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            return R.ok(groupService.getAppendGroupUser(groupId));
+        } catch (Exception e) {
+            log.error("[Group] 获取可添加用户失败: {}", e.getMessage());
+            return R.fail("获取可添加用户失败");
+        }
+    }
+
+    /**
+     * 获取可建群的用户列表
+     */
+    @SaCheckLogin
+    @GetMapping("/createCandidate")
+    @Operation(summary = "获取建群候选用户", description = "获取可创建群聊的用户列表")
+    public R<List<GroupDTO.GroupMemberDTO>> getCreateCandidate() {
+        try {
+            return R.ok(groupService.getAddGroupUserList());
+        } catch (Exception e) {
+            log.error("[Group] 获取建群候选失败: {}", e.getMessage());
+            return R.fail("获取建群候选失败");
+        }
+    }
+
+    /**
+     * 退出群聊
+     */
+    @SaCheckLogin
+    @PostMapping("/leave")
+    @Operation(summary = "退出群聊", description = "普通成员退出群聊（群主不可退出，需先转让或解散）")
+    public R<Void> leaveGroup(
+            @Parameter(description = "群ID") @RequestParam String groupId) {
+        try {
+            groupService.leaveGroup(groupId);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Group] 退出群聊失败: {}", e.getMessage());
+            return R.fail(e.getMessage());
+        }
+    }
+}

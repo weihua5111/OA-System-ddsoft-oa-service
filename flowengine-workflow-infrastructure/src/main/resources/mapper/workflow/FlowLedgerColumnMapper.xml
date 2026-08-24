@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerColumnMapper">
+
+    <resultMap id="FlowLedgerColumnResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerColumnPO">
+        <id property="id" column="id"/>
+        <result property="columnId" column="column_id"/>
+        <result property="configId" column="config_id"/>
+        <result property="fieldName" column="field_name"/>
+        <result property="columnTitle" column="column_title"/>
+        <result property="columnName" column="column_name"/>
+        <result property="columnType" column="column_type"/>
+        <result property="columnWidth" column="column_width"/>
+        <result property="align" column="align"/>
+        <result property="isRequired" column="is_required"/>
+        <result property="sortable" column="sortable"/>
+        <result property="searchable" column="searchable"/>
+        <result property="formatter" column="formatter"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="sourceStepId" column="source_step_id"/>
+        <result property="sourceFormId" column="source_form_id"/>
+        <result property="sourceFormVersion" column="source_form_version"/>
+        <result property="sourceFieldId" column="source_field_id"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <!-- 根据配置ID查询列 -->
+    <select id="selectByConfigId" resultMap="FlowLedgerColumnResultMap">
+        SELECT * FROM fe_wf_ledger_column
+        WHERE config_id = #{configId}
+        AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY sort_no ASC
+    </select>
+
+    <!-- 批量插入列 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO fe_wf_ledger_column (
+            column_id, config_id, field_name, column_title, column_name, column_type,
+            column_width, align, is_required, sortable, searchable, formatter,
+            data_source, source_step_id, source_form_id, source_form_version,
+            source_field_id, sort_no, del_flag
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.columnId}, #{item.configId}, #{item.fieldName}, #{item.columnTitle},
+                #{item.columnName}, #{item.columnType}, #{item.columnWidth}, #{item.align},
+                #{item.isRequired}, #{item.sortable}, #{item.searchable}, #{item.formatter},
+                #{item.dataSource}, #{item.sourceStepId}, #{item.sourceFormId},
+                #{item.sourceFormVersion}, #{item.sourceFieldId}, #{item.sortNo}, 0
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据配置ID删除列 -->
+    <delete id="deleteByConfigId">
+        DELETE FROM fe_wf_ledger_column
+        WHERE config_id = #{configId}
+    </delete>
+
+</mapper>

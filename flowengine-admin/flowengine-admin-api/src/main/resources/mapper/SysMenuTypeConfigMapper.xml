@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.mapper.SysMenuTypeConfigMapper">
+
+    <resultMap id="SysMenuTypeConfigResult" type="org.flowengine.admin.domain.entity.SysMenuTypeConfig">
+        <id property="id" column="id"/>
+        <result property="menuTypeId" column="menu_type_id"/>
+        <result property="displayType" column="display_type"/>
+        <result property="effectPage" column="effect_page"/>
+        <result property="floatPosition" column="float_position"/>
+        <result property="isMovable" column="is_movable"/>
+        <result property="isCollapsed" column="is_collapsed"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 根据菜单类型ID查询配置 -->
+    <select id="selectByMenuTypeId" resultMap="SysMenuTypeConfigResult">
+        SELECT * FROM sys_menu_type_config
+        WHERE menu_type_id = #{menuTypeId}
+        AND del_flag = '0'
+    </select>
+
+    <!-- 根据菜单类型ID删除配置 -->
+    <delete id="deleteByMenuTypeId">
+        UPDATE sys_menu_type_config
+        SET del_flag = '1'
+        WHERE menu_type_id = #{menuTypeId}
+    </delete>
+
+</mapper>

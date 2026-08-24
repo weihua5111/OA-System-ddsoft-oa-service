@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.recruit.mapper.InterviewMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.recruit.entity.InterviewEntity">
+        <id column="id" property="id"/>
+        <result column="resume_id" property="resumeId"/>
+        <result column="candidate_name" property="candidateName"/>
+        <result column="candidate_phone" property="candidatePhone"/>
+        <result column="target_position" property="targetPosition"/>
+        <result column="interview_time" property="interviewTime"/>
+        <result column="interview_location" property="interviewLocation"/>
+        <result column="interviewer_id" property="interviewerId"/>
+        <result column="interviewer_name" property="interviewerName"/>
+        <result column="interviewer_contact" property="interviewerContact"/>
+        <result column="interview_type" property="interviewType"/>
+        <result column="status" property="status"/>
+        <result column="result" property="result"/>
+        <result column="remark" property="remark"/>
+        <result column="post_id" property="postId"/>
+        <result column="user_id" property="userId"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, resume_id, candidate_name, candidate_phone, target_position, interview_time, interview_location,
+        interviewer_id, interviewer_name, interviewer_contact, interview_type, status, result, remark,
+        post_id, user_id, tenant_id, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_interview
+        WHERE del_flag = '0'
+        <if test="query.resumeId != null">
+            AND resume_id = #{query.resumeId}
+        </if>
+        <if test="query.candidateName != null and query.candidateName != ''">
+            AND candidate_name LIKE CONCAT('%', #{query.candidateName}, '%')
+        </if>
+        <if test="query.postId != null">
+            AND post_id = #{query.postId}
+        </if>
+        <if test="query.interviewerId != null">
+            AND interviewer_id = #{query.interviewerId}
+        </if>
+        <if test="query.interviewType != null and query.interviewType != ''">
+            AND interview_type = #{query.interviewType}
+        </if>
+        <if test="query.status != null and query.status != ''">
+            AND status = #{query.status}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (candidate_name LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR target_position LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR interviewer_name LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        ORDER BY interview_time DESC
+    </select>
+
+    <select id="selectByResumeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_interview
+        WHERE del_flag = '0' AND resume_id = #{resumeId}
+        ORDER BY interview_time DESC
+    </select>
+
+    <select id="selectByInterviewerId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_interview
+        WHERE del_flag = '0' AND interviewer_id = #{interviewerId}
+        ORDER BY interview_time DESC
+    </select>
+
+    <select id="selectPendingList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_interview
+        WHERE del_flag = '0' AND status = '0' AND interview_time &gt;= NOW()
+        ORDER BY interview_time ASC
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_interview
+        WHERE del_flag = '0' AND status = #{status}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE fe_interview
+        SET status = #{status},
+            result = #{result},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

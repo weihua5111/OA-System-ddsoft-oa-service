@@ -1,0 +1,157 @@
+package org.flowengine.oaproject.task.infrastructure.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * 协同任务持久化实体（collab_task 表，doc §5 对齐）
+ *
+ * <p>状态枚举见 {@link org.flowengine.oaproject.task.common.constant.OaTaskStatus}：
+ * 1草稿 2待开始 3进行中 4待提交 5待验收 6已完成 7已暂停 8已取消 9已结束。
+ *
+ * @author 陈伟华
+ * @since JDK 25
+ */
+@Data
+@TableName("collab_task")
+public class CollabTaskPO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /** 任务流水号 */
+    private String taskNo;
+
+    /** 任务标题 */
+    private String title;
+
+    /** 任务描述(富文本) */
+    private String description;
+
+    /** 任务类型 */
+    private String type;
+
+    /** 分类 */
+    private String category;
+
+    /** 状态(9态) */
+    private Integer status;
+
+    /** 优先级 1低/2中/3高/4紧急 */
+    private Integer priority;
+
+    /** 父任务ID */
+    private Long parentId;
+
+    /** 根任务ID */
+    private Long rootId;
+
+    /** 层级深度(<=5) */
+    private Integer level;
+
+    /** 负责人ID(主) */
+    private Long ownerId;
+
+    /** 创建人ID */
+    private Long creatorId;
+
+    /** 参与人ID(逗号分隔) */
+    private String participantIds;
+
+    /** 抄送人ID(逗号分隔) */
+    private String ccIds;
+
+    /** 分配方式 single/multi/role/claim */
+    private String assigneeType;
+
+    /** 所属部门ID */
+    private Long deptId;
+
+    /** 所属项目ID */
+    private Long projectId;
+
+    /** 所属模块/分类ID */
+    private Long moduleId;
+
+    /** 计划开始 */
+    private LocalDateTime planStart;
+
+    /** 计划截止 */
+    private LocalDateTime planEnd;
+
+    /** 实际开始 */
+    private LocalDateTime actualStart;
+
+    /** 实际完成 */
+    private LocalDateTime actualEnd;
+
+    /** 截止日期 */
+    private LocalDateTime dueDate;
+
+    /** 完成时间 */
+    private LocalDateTime completeTime;
+
+    /** 预计工时 */
+    private Integer estHours;
+
+    /** 实际工时 */
+    private Integer actualHours;
+
+    /** 权重 */
+    private Integer weight;
+
+    /** 进度 0-100 */
+    private Integer progress;
+
+    /** 风险等级 0无/1低/2中/3高 */
+    private Integer riskLevel;
+
+    /** 验收标准 */
+    private String acceptanceCriteria;
+
+    /** 标签(逗号分隔) */
+    private String tags;
+
+    /** 关注人ID */
+    private String watchers;
+
+    /** 阅读标志 0未读/1已读 */
+    private Integer readFlag;
+
+    /** 排序号 */
+    private Integer sortOrder;
+
+    /** 乐观锁版本 */
+    private Integer version;
+
+    @TableField(fill = com.baomidou.mybatisplus.annotation.FieldFill.INSERT)
+    private Long createBy;
+
+    @TableField(fill = com.baomidou.mybatisplus.annotation.FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    @TableField(fill = com.baomidou.mybatisplus.annotation.FieldFill.INSERT_UPDATE)
+    private Long updateBy;
+
+    @TableField(fill = com.baomidou.mybatisplus.annotation.FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+
+    /** 软删 0存在/1删除 */
+    @TableLogic
+    private Integer delFlag;
+
+    /** 软删操作人（回收站展示，B-P1-03 增量列） */
+    private Long deleteBy;
+
+    /** 软删时间（回收站展示，B-P1-03 增量列） */
+    private LocalDateTime deleteTime;
+}

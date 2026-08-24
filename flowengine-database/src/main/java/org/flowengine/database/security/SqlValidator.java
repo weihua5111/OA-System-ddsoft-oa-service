@@ -1,0 +1,388 @@
+package org.flowengine.database.security;
+
+import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * SQL安全校验器
+ *
+ * <p>提供SQL注入检测、危险SQL拦截、性能保护等功能。
+ * 确保SQL执行的绝对安全，防止数据泄露和数据库破坏。
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Component
+public class SqlValidator {
+
+    // ==================== 危险SQL模式 ====================
+
+    /** 禁止的数据库操作 */
+    private static final List<Pattern> DANGEROUS_PATTERNS = new ArrayList<>();
+
+    /** 注入检测模式 */
+    private static final List<Pattern> INJECTION_PATTERNS = new ArrayList<>();
+
+    /** SQL注入关键字 */
+    private static final String[] SQL_INJECTION_KEYWORDS = {
+            "UNION", "EXEC", "EXECUTE", "SCRIPT", "JAVASCRIPT",
+            "VBSCRIPT", "ONERROR", "ONLOAD"
+    };
+
+    static {
+        // 危险SQL模式
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bDROP\\s+(DATABASE|SCHEMA)\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bTRUNCATE\\s+(TABLE\\s+)?\\w+\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bGRANT\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bREVOKE\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bCREATE\\s+(USER|ROLE)\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bALTER\\s+(USER|ROLE)\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bDROP\\s+(USER|ROLE)\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bSHUTDOWN\\b", Pattern.CASE_INSENSITIVE));
+        DANGEROUS_PATTERNS.add(Pattern.compile(
+                "(?i)\\bKILL\\b", Pattern.CASE_INSENSITIVE));
+
+        // 注入检测模式
+        INJECTION_PATTERNS.add(Pattern.compile(
+                "(?i)--.*$", Pattern.MULTILINE));
+        INJECTION_PATTERNS.add(Pattern.compile(
+                "(?i)/\\*.*?\\*/", Pattern.DOTALL));
+        INJECTION_PATTERNS.add(Pattern.compile(
+                "(?i)\\bOR\\s+1\\s*=\\s*1\\b", Pattern.CASE_INSENSITIVE));
+        INJECTION_PATTERNS.add(Pattern.compile(
+                "(?i)\\bAND\\s+1\\s*=\\s*1\\b", Pattern.CASE_INSENSITIVE));
+        INJECTION_PATTERNS.add(Pattern.compile(
+                "(?i)\\bOR\\s+'\\w+'\\s*=\\s*'\\w+'\\b", Pattern.CASE_INSENSITIVE));
+        INJECTION_PATTERNS.add(Pattern.compile(
+                "(?i)UNION\\s+(ALL\\s+)?SELECT", Pattern.CASE_INSENSITIVE));
+    }
+
+    // ==================== 校验结果 ====================
+
+    /**
+     * 校验结果
+     */
+    public record ValidationResult(boolean passed, String message) {
+        public static ValidationResult pass() {
+            return new ValidationResult(true, null);
+        }
+
+        public static ValidationResult fail(String message) {
+            return new ValidationResult(false, message);
+        }
+    }
+
+    // ==================== 核心校验方法 ====================
+
+    /**
+     * 完整SQL校验
+     *
+     * @param sql           SQL语句
+     * @param allowDml      是否允许DML操作
+     * @param allowDdl      是否允许DDL操作
+     * @param allowMultiStatement 是否允许多语句
+     * @return 校验结果
+     */
+    public ValidationResult validate(String sql, boolean allowDml, boolean allowDdl, boolean allowMultiStatement) {
+        if (StrUtil.isBlank(sql)) {
+            return ValidationResult.fail("SQL语句不能为空");
+        }
+
+        String trimmedSql = sql.trim();
+
+        // 1. 检测多语句执行
+        if (!allowMultiStatement && containsMultipleStatements(trimmedSql)) {
+            return ValidationResult.fail("禁止执行多语句");
+        }
+
+        // 2. 检测注释绕过
+        if (containsCommentInjection(trimmedSql)) {
+            return ValidationResult.fail("禁止使用SQL注释绕过安全检查");
+        }
+
+        // 3. 检测危险SQL
+        ValidationResult dangerousResult = checkDangerousSql(trimmedSql);
+        if (!dangerousResult.passed()) {
+            return dangerousResult;
+        }
+
+        // 4. 检测SQL注入
+        ValidationResult injectionResult = checkSqlInjection(trimmedSql);
+        if (!injectionResult.passed()) {
+            return injectionResult;
+        }
+
+        // 5. 检测DELETE无WHERE
+        if (containsDeleteWithoutWhere(trimmedSql)) {
+            return ValidationResult.fail("DELETE语句必须包含WHERE条件");
+        }
+
+        // 6. 检测UPDATE无WHERE
+        if (containsUpdateWithoutWhere(trimmedSql)) {
+            return ValidationResult.fail("UPDATE语句必须包含WHERE条件");
+        }
+
+        // 7. 根据SQL类型校验
+        String upperSql = trimmedSql.toUpperCase();
+        if (upperSql.startsWith("SELECT")) {
+            // SELECT语句通过
+        } else if (upperSql.startsWith("INSERT") || upperSql.startsWith("UPDATE") ||
+                   upperSql.startsWith("DELETE")) {
+            if (!allowDml) {
+                return ValidationResult.fail("不允许执行DML操作(INSERT/UPDATE/DELETE)");
+            }
+        } else if (isDdl(upperSql)) {
+            if (!allowDdl) {
+                return ValidationResult.fail("不允许执行DDL操作(CREATE/ALTER/DROP)");
+            }
+        }
+
+        return ValidationResult.pass();
+    }
+
+    /**
+     * 校验只读SQL（仅允许SELECT）
+     *
+     * @param sql SQL语句
+     * @return 校验结果
+     */
+    public ValidationResult validateReadOnly(String sql) {
+        if (StrUtil.isBlank(sql)) {
+            return ValidationResult.fail("SQL语句不能为空");
+        }
+
+        String trimmedSql = sql.trim();
+        String upperSql = trimmedSql.toUpperCase();
+
+        // 检测多语句
+        if (containsMultipleStatements(trimmedSql)) {
+            return ValidationResult.fail("禁止执行多语句");
+        }
+
+        // 检测注释
+        if (containsCommentInjection(trimmedSql)) {
+            return ValidationResult.fail("禁止使用SQL注释绕过安全检查");
+        }
+
+        // 检测危险SQL
+        ValidationResult dangerousResult = checkDangerousSql(trimmedSql);
+        if (!dangerousResult.passed()) {
+            return dangerousResult;
+        }
+
+        // 检测SQL注入
+        ValidationResult injectionResult = checkSqlInjection(trimmedSql);
+        if (!injectionResult.passed()) {
+            return injectionResult;
+        }
+
+        // 必须为SELECT
+        if (!upperSql.startsWith("SELECT")) {
+            return ValidationResult.fail("只读模式只允许执行SELECT查询");
+        }
+
+        return ValidationResult.pass();
+    }
+
+    /**
+     * 校验SQL是否只读
+     *
+     * @param sql SQL语句
+     * @return 是否只读
+     */
+    public boolean isReadOnly(String sql) {
+        if (StrUtil.isBlank(sql)) {
+            return true;
+        }
+        String upperSql = sql.trim().toUpperCase();
+        return upperSql.startsWith("SELECT") && !upperSql.contains("INTO");
+    }
+
+    /**
+     * 获取SQL类型
+     *
+     * @param sql SQL语句
+     * @return SQL类型: SELECT, INSERT, UPDATE, DELETE, DDL, OTHER
+     */
+    public String getSqlType(String sql) {
+        if (StrUtil.isBlank(sql)) {
+            return "OTHER";
+        }
+        String upperSql = sql.trim().toUpperCase();
+        if (upperSql.startsWith("SELECT")) {
+            return "SELECT";
+        } else if (upperSql.startsWith("INSERT")) {
+            return "INSERT";
+        } else if (upperSql.startsWith("UPDATE")) {
+            return "UPDATE";
+        } else if (upperSql.startsWith("DELETE")) {
+            return "DELETE";
+        } else if (isDdl(upperSql)) {
+            return "DDL";
+        }
+        return "OTHER";
+    }
+
+    // ==================== 私有校验方法 ====================
+
+    /**
+     * 检测多语句
+     */
+    private boolean containsMultipleStatements(String sql) {
+        // 移除注释后再检测
+        String cleanedSql = removeComments(sql);
+        // 检测分号分隔的多语句（但允许末尾有分号）
+        int semicolonCount = 0;
+        for (int i = 0; i < cleanedSql.length() - 1; i++) {
+            if (cleanedSql.charAt(i) == ';' && cleanedSql.charAt(i + 1) != '\'') {
+                semicolonCount++;
+            }
+        }
+        return semicolonCount > 0;
+    }
+
+    /**
+     * 检测注释注入
+     */
+    private boolean containsCommentInjection(String sql) {
+        // 单行注释 --
+        if (sql.contains("--")) {
+            return true;
+        }
+        // 多行注释 /* */
+        if (sql.contains("/*") && sql.contains("*/")) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 移除SQL注释
+     */
+    private String removeComments(String sql) {
+        // 移除单行注释
+        String result = sql.replaceAll("--.*$", "");
+        // 移除多行注释
+        result = result.replaceAll("/\\*.*?\\*/", "");
+        return result;
+    }
+
+    /**
+     * 检测危险SQL
+     */
+    private ValidationResult checkDangerousSql(String sql) {
+        for (Pattern pattern : DANGEROUS_PATTERNS) {
+            if (pattern.matcher(sql).find()) {
+                String match = pattern.pattern();
+                return ValidationResult.fail("禁止执行危险SQL: " + extractKeyword(match));
+            }
+        }
+        return ValidationResult.pass();
+    }
+
+    /**
+     * 检测SQL注入
+     */
+    private ValidationResult checkSqlInjection(String sql) {
+        String upperSql = sql.toUpperCase();
+
+        // 检测UNION注入
+        if (upperSql.contains("UNION")) {
+            // 检查UNION后的SELECT是否合法
+            if (!Pattern.matches("(?i).*UNION\\s+(ALL\\s+)?SELECT\\s+.*", sql)) {
+                return ValidationResult.fail("检测到异常的UNION语句");
+            }
+        }
+
+        // 检测关键字注入
+        for (String keyword : SQL_INJECTION_KEYWORDS) {
+            Pattern pattern = Pattern.compile("(?i)\\b" + keyword + "\\b");
+            if (pattern.matcher(sql).find()) {
+                // EXEC/EXECUTE需要特殊处理（存储过程调用）
+                if ("EXEC".equalsIgnoreCase(keyword) || "EXECUTE".equalsIgnoreCase(keyword)) {
+                    if (!Pattern.matches("(?i).*\\bEXEC(UTE)?\\s+\\w+\\s*\\(.*\\).*", sql)) {
+                        return ValidationResult.fail("禁止执行动态SQL");
+                    }
+                } else {
+                    return ValidationResult.fail("检测到SQL注入风险关键字: " + keyword);
+                }
+            }
+        }
+
+        return ValidationResult.pass();
+    }
+
+    /**
+     * 检测DELETE无WHERE
+     */
+    private boolean containsDeleteWithoutWhere(String sql) {
+        String upperSql = sql.toUpperCase().trim();
+        if (!upperSql.startsWith("DELETE")) {
+            return false;
+        }
+        // 移除DELETE FROM table部分，检查后面是否有WHERE
+        String afterDelete = upperSql.replaceFirst("(?i)^DELETE\\s+FROM\\s+\\w+\\s*", "");
+        // 如果直接是分号或END，说明没有WHERE
+        return afterDelete.trim().isEmpty() ||
+               afterDelete.trim().equals(";") ||
+               !afterDelete.toUpperCase().contains("WHERE");
+    }
+
+    /**
+     * 检测UPDATE无WHERE
+     */
+    private boolean containsUpdateWithoutWhere(String sql) {
+        String upperSql = sql.toUpperCase().trim();
+        if (!upperSql.startsWith("UPDATE")) {
+            return false;
+        }
+        // 移除UPDATE table SET部分，检查后面是否有WHERE
+        String afterSet = upperSql.replaceFirst("(?i)^UPDATE\\s+\\w+\\s+SET\\s+.*", "");
+        // 检查SET后面的内容是否有WHERE
+        String setPart = upperSql.replaceFirst("(?i)^UPDATE\\s+\\w+\\s+SET\\s+", "");
+        int whereIndex = setPart.toUpperCase().indexOf("WHERE");
+        if (whereIndex == -1) {
+            return true;
+        }
+        String afterWhere = setPart.substring(whereIndex + 5).trim();
+        // WHERE后面必须有内容且不为空
+        return afterWhere.isEmpty() || afterWhere.equals(";") || afterWhere.matches("^\\d+\\s*;?$");
+    }
+
+    /**
+     * 判断是否为DDL
+     */
+    private boolean isDdl(String upperSql) {
+        return upperSql.startsWith("CREATE") ||
+               upperSql.startsWith("ALTER") ||
+               upperSql.startsWith("DROP") ||
+               upperSql.startsWith("TRUNCATE") ||
+               upperSql.startsWith("RENAME");
+    }
+
+    /**
+     * 提取关键字
+     */
+    private String extractKeyword(String pattern) {
+        Matcher matcher = Pattern.compile("\\b(DROP|TRUNCATE|GRANT|REVOKE|CREATE|ALTER|SHUTDOWN|KILL)\\b",
+                Pattern.CASE_INSENSITIVE).matcher(pattern);
+        if (matcher.find()) {
+            return matcher.group(1).toUpperCase();
+        }
+        return "未知危险操作";
+    }
+}

@@ -1,0 +1,33 @@
+# ===========================================================
+# FlowEngine 数据库管理模块 - 配置文件
+# ===========================================================
+
+# 数据库加密密钥
+database.encrypt.key=FlowEngine@2026
+
+# SQL执行配置
+database:
+  # 最大返回行数
+  sql:
+    max-rows: 1000
+    # 查询超时时间(毫秒)
+    query-timeout: 30000
+    # 连接超时时间(毫秒)
+    connection-timeout: 30000
+    # 最大连接池大小
+    max-pool-size: 10
+    # 是否启用SQL日志
+    enable-log: true
+    # 日志保留天数
+    log-retention-days: 90
+
+  # 只读模式配置
+  read-only:
+    # 是否强制只读模式
+    force-read-only: false
+    # 允许访问的系统表
+    allowed-system-tables:
+      - information_schema
+      - pg_catalog
+      - sys
+      - performance_schema

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImSyncDeviceMapper">
+
+    <select id="selectByDeviceId" resultType="org.flowengine.infrastructure.im.po.ImSyncDevicePO">
+        SELECT id,
+               device_id AS deviceId,
+               user_id AS userId,
+               device_name AS deviceName,
+               device_type AS deviceType,
+               device_version AS deviceVersion,
+               last_active_time AS lastActiveTime,
+               last_sync_time AS lastSyncTime,
+               is_online AS isOnline,
+               client_ip AS clientIp,
+               os_version AS osVersion,
+               app_version AS appVersion,
+               create_time AS createTime,
+               update_time AS updateTime
+        FROM im_sync_device
+        WHERE device_id = #{deviceId}
+    </select>
+
+    <select id="selectByUserId" resultType="org.flowengine.infrastructure.im.po.ImSyncDevicePO">
+        SELECT id,
+               device_id AS deviceId,
+               user_id AS userId,
+               device_name AS deviceName,
+               device_type AS deviceType,
+               device_version AS deviceVersion,
+               last_active_time AS lastActiveTime,
+               last_sync_time AS lastSyncTime,
+               is_online AS isOnline,
+               client_ip AS clientIp,
+               os_version AS osVersion,
+               app_version AS appVersion,
+               create_time AS createTime,
+               update_time AS updateTime
+        FROM im_sync_device
+        WHERE user_id = #{userId}
+        ORDER BY last_active_time DESC
+    </select>
+
+    <select id="selectByUserIdAndDeviceId" resultType="org.flowengine.infrastructure.im.po.ImSyncDevicePO">
+        SELECT id,
+               device_id AS deviceId,
+               user_id AS userId,
+               device_name AS deviceName,
+               device_type AS deviceType,
+               device_version AS deviceVersion,
+               last_active_time AS lastActiveTime,
+               last_sync_time AS lastSyncTime,
+               is_online AS isOnline,
+               client_ip AS clientIp,
+               os_version AS osVersion,
+               app_version AS appVersion,
+               create_time AS createTime,
+               update_time AS updateTime
+        FROM im_sync_device
+        WHERE user_id = #{userId}
+          AND device_id = #{deviceId}
+    </select>
+
+    <update id="updateHeartbeat">
+        UPDATE im_sync_device
+        SET last_active_time = CURRENT_TIMESTAMP,
+            is_online = TRUE,
+            update_time = CURRENT_TIMESTAMP
+        WHERE device_id = #{deviceId}
+    </update>
+
+    <update id="markOffline">
+        UPDATE im_sync_device
+        SET is_online = FALSE,
+            update_time = CURRENT_TIMESTAMP
+        WHERE device_id = #{deviceId}
+    </update>
+
+    <update id="markAllOffline">
+        UPDATE im_sync_device
+        SET is_online = FALSE,
+            update_time = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="countOnlineByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM im_sync_device
+        WHERE user_id = #{userId}
+          AND is_online = TRUE
+    </select>
+</mapper>

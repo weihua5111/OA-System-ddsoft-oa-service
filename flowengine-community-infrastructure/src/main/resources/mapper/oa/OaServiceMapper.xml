@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaServiceMapper">
+
+    <!-- 分页查询服务列表 -->
+    <select id="selectServicePage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServicePO">
+        SELECT * FROM oa_service
+        WHERE del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%')
+                 OR short_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR service_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR provider LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="level != null and level != ''">
+            AND level = #{level}
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="isRecommend != null">
+            AND is_recommend = #{isRecommend}
+        </if>
+        <if test="isHot != null">
+            AND is_hot = #{isHot}
+        </if>
+        <if test="isNew != null">
+            AND is_new = #{isNew}
+        </if>
+        <if test="isFree != null">
+            AND is_free = #{isFree}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 根据ID查询服务详情 -->
+    <select id="selectServiceDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServicePO">
+        SELECT * FROM oa_service WHERE id = #{id} AND del_flag = 0
+    </select>
+
+    <!-- 生成服务流水号 -->
+    <select id="selectServiceSerialNo" resultType="java.lang.String">
+        SELECT 'SVC' || TO_CHAR(NOW(), 'YYYYMMDD') || LPAD(COALESCE(MAX(RIGHT(service_no, 6)), 0) + 1, 6, '0')
+        FROM oa_service
+        WHERE create_time &gt;= CURRENT_DATE AND create_time &lt; CURRENT_DATE + INTERVAL '1 day'
+    </select>
+
+    <!-- 更新服务状态 -->
+    <update id="updateServiceStatus">
+        UPDATE oa_service SET status = #{status}, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 逻辑删除服务 -->
+    <update id="deleteServiceByLogic">
+        UPDATE oa_service SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 增加浏览次数 -->
+    <update id="incrementViewCount">
+        UPDATE oa_service SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 增加使用次数 -->
+    <update id="incrementUseCount">
+        UPDATE oa_service SET use_count = use_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 增加收藏次数 -->
+    <update id="incrementFavoriteCount">
+        UPDATE oa_service SET favorite_count = favorite_count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- 减少收藏次数 -->
+    <update id="decrementFavoriteCount">
+        UPDATE oa_service SET favorite_count = GREATEST(favorite_count - 1, 0) WHERE id = #{id}
+    </update>
+
+    <!-- 查询推荐服务列表 -->
+    <select id="selectRecommendServices" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServicePO">
+        SELECT * FROM oa_service
+        WHERE del_flag = 0 AND status = 1 AND is_recommend = 1
+        ORDER BY sort ASC, create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询热门服务列表 -->
+    <select id="selectHotServices" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServicePO">
+        SELECT * FROM oa_service
+        WHERE del_flag = 0 AND status = 1 AND is_hot = 1
+        ORDER BY use_count DESC, view_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询最新服务列表 -->
+    <select id="selectNewServices" resultType="org.flowengine.community.infrastructure.oa.persistence.OaServicePO">
+        SELECT * FROM oa_service
+        WHERE del_flag = 0 AND status = 1 AND is_new = 1
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 统计服务数量 -->
+    <select id="selectServiceCountStat" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS enabledCount,
+            SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS disabledCount,
+            SUM(CASE WHEN is_recommend = 1 THEN 1 ELSE 0 END) AS recommendCount,
+            SUM(CASE WHEN is_hot = 1 THEN 1 ELSE 0 END) AS hotCount,
+            SUM(CASE WHEN is_new = 1 THEN 1 ELSE 0 END) AS newCount,
+            SUM(CASE WHEN is_free = 1 THEN 1 ELSE 0 END) AS freeCount
+        FROM oa_service
+        WHERE del_flag = 0
+        <if test="categoryId != null and categoryId != ''">
+            AND category_id = #{categoryId}
+        </if>
+    </select>
+
+    <!-- 更新API使用次数 -->
+    <update id="incrementApiUsedCount">
+        UPDATE oa_service SET api_used = api_used + #{count} WHERE id = #{id}
+    </update>
+
+</mapper>

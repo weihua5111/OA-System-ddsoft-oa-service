@@ -1,0 +1,260 @@
+package org.flowengine.filemanager.infrastructure.filemanager.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 20260328-陈伟华-文件管理 Mapper
+ * 
+ * 注意：XML 中已定义大部分方法，请使用 XML 版本
+ */
+@Mapper
+public interface FeFileManagerMapper {
+
+    /**
+     * 20260330-根据ID查询（使用 XML 定义）
+     */
+    FeFileManagerPO selectById(@Param("id") Long id);
+
+    /** 按统一文件访问路径查询最新有效记录，供图片在线预览使用。 */
+    @org.apache.ibatis.annotations.Select("""
+        SELECT * FROM fe_file_manager
+        WHERE file_href = #{fileHref} AND del_flag = '0'
+        ORDER BY id DESC LIMIT 1
+        """)
+    FeFileManagerPO selectLatestByFileHref(@Param("fileHref") String fileHref);
+
+    /**
+     * 20260328-陈伟华-分页查询文件列表（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectFileList(@Param("fileName") String fileName,
+                                             @Param("fileType") String fileType,
+                                             @Param("recycleFlag") String recycleFlag,
+                                             @Param("createBy") String createBy,
+                                             @Param("libraryId") Long libraryId,
+                                             @Param("fileParentId") Long fileParentId,
+                                             @Param("offset") int offset,
+                                             @Param("limit") int limit);
+
+    /**
+     * 20260328-陈伟华-查询文件列表总数（使用 XML 定义）
+     */
+    Integer selectFileListCount(@Param("fileName") String fileName,
+                                @Param("fileType") String fileType,
+                                @Param("recycleFlag") String recycleFlag,
+                                @Param("createBy") String createBy,
+                                @Param("libraryId") Long libraryId,
+                                @Param("fileParentId") Long fileParentId);
+
+    /**
+     * 20260328-陈伟华-查询根目录文件（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectRootFiles(@Param("userId") String userId,
+                                              @Param("recycleFlag") String recycleFlag);
+
+    /**
+     * 20260328-陈伟华-查询子目录文件（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectChildFiles(@Param("parentId") Long parentId,
+                                               @Param("userId") String userId,
+                                               @Param("recycleFlag") String recycleFlag);
+
+    /**
+     * 20260328-陈伟华-根据文件编号查询（使用 XML 定义）
+     */
+    FeFileManagerPO selectByFileNum(@Param("fileNum") String fileNum);
+
+    /**
+     * 20260328-陈伟华-根据原路径查询（使用 XML 定义）
+     */
+    FeFileManagerPO selectByOrigUrl(@Param("origUrl") String origUrl);
+
+    /**
+     * 20260604-根据文件访问路径查询文件ID
+     */
+    FeFileManagerPO selectByFileHref(@Param("fileHref") String fileHref);
+
+    /**
+     * 20260604-根据文件路径查询文件ID（用于delToRecycle）
+     */
+    Long selectIdByPath(@Param("path") String path, @Param("userId") String userId);
+
+    /**
+     * 20260328-陈伟华-插入文件（使用 XML 定义）
+     */
+    int insert(FeFileManagerPO po);
+
+    /**
+     * 20260328-陈伟华-更新文件（使用 XML 定义）
+     */
+    int updateById(FeFileManagerPO po);
+
+    /**
+     * 20260328-陈伟华-逻辑删除（使用 XML 定义）
+     */
+    int deleteById(@Param("id") Long id);
+
+    /**
+     * 20260603-批量删除文件（清空回收站用）
+     */
+    int batchDeleteByIds(@Param("ids") List<Long> ids);
+
+    /**
+     * 20260328-陈伟华-批量更新回收标识（使用 XML 定义）
+     */
+    int batchUpdateRecycleFlag(@Param("ids") List<Long> ids, @Param("recycleFlag") String recycleFlag);
+
+    /**
+     * 20260328-陈伟华-查询所有文件夹（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectAllFolders(@Param("userId") String userId);
+
+    /**
+     * 20260328-陈伟华-统计文件数量（使用 XML 定义）
+     */
+    long countByCreateBy(@Param("createBy") String createBy);
+
+    // ==================== 20260407 新增方法 ====================
+
+    /**
+     * 20260407-查询子文件夹列表（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectChildFolders(@Param("parentId") Long parentId, @Param("userId") String userId);
+
+    /**
+     * 20260407-查询最近访问文件（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectRecentFiles(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
+
+    /**
+     * 20260407-查询最近访问文件总数（使用 XML 定义）
+     */
+    Integer selectRecentFilesCount(@Param("userId") String userId);
+
+    /**
+     * 20260407-查询收藏/常用文件（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectFavoriteFiles(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
+
+    /**
+     * 20260407-查询收藏/常用文件总数（使用 XML 定义）
+     */
+    Integer selectFavoriteFilesCount(@Param("userId") String userId);
+
+    /**
+     * 20260407-记录最近访问（使用 XML 定义）
+     */
+    int insertRecentAccess(@Param("userId") String userId, @Param("fileId") Long fileId);
+
+    /**
+     * 20260407-在文库中按名称搜索文件（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectFilesInLibraryByName(@Param("libraryId") Long libraryId, @Param("fileName") String fileName, @Param("userId") String userId);
+
+    /**
+     * 20260407-查询文库列表（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectLibraryList(@Param("userId") String userId);
+
+    /**
+     * 20260407-查询栏目列表（文库下的文件夹）（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectColumnList(@Param("libraryId") Long libraryId, @Param("userId") String userId);
+
+    /**
+     * 20260428-在文库中搜索文件（分页）（使用 XML 定义）
+     */
+    List<Map<String, Object>> searchFilesInLibrary(@Param("libraryId") Long libraryId,
+                                                  @Param("keyword") String keyword,
+                                                  @Param("userId") String userId,
+                                                  @Param("offset") int offset,
+                                                  @Param("limit") int limit);
+
+    /**
+     * 20260428-在文库中搜索文件总数（使用 XML 定义）
+     */
+    Integer searchFilesInLibraryCount(@Param("libraryId") Long libraryId,
+                                       @Param("keyword") String keyword,
+                                       @Param("userId") String userId);
+
+    /**
+     * 20260428-获取树形目录（递归获取子目录）（使用 XML 定义）
+     */
+    List<Map<String, Object>> selectFileTree(@Param("parentId") Long parentId,
+                                             @Param("userId") String userId);
+
+    // ==================== 20260428 新增方法 ====================
+
+    /**
+     * 20260428-更新文件置顶状态（使用 XML 定义）
+     */
+    int updateFileTop(@Param("fileId") Long fileId, @Param("isTop") String isTop, @Param("updateBy") String updateBy);
+
+    /**
+     * 20260428-增加文件下载次数（使用 XML 定义）
+     */
+    int incrementDownloadCount(@Param("fileId") Long fileId);
+
+    /**
+     * 20260428-更新文件版本号（使用 XML 定义）
+     */
+    int updateVersionNum(@Param("fileId") Long fileId, @Param("versionNum") Integer versionNum, @Param("updateBy") String updateBy);
+
+    /**
+     * 20260603-获取文件物理路径（使用 XML 定义）
+     */
+    String selectFilePath(@Param("fileId") Long fileId);
+
+    // ==================== 20260603 全局文件搜索 ====================
+
+    /**
+     * 20260603-全局搜索文件（分页）
+     * 支持按文件名、文件类型、文件后缀搜索
+     * 返回用户有权限访问的文件（自己创建的、公共的、已授权的）
+     */
+    List<Map<String, Object>> searchAllFiles(@Param("keyword") String keyword,
+                                            @Param("fileType") String fileType,
+                                            @Param("userId") String userId,
+                                            @Param("offset") int offset,
+                                            @Param("limit") int limit);
+
+    /**
+     * 20260603-全局搜索文件总数
+     */
+    Integer searchAllFilesCount(@Param("keyword") String keyword,
+                                @Param("fileType") String fileType,
+                                @Param("userId") String userId);
+
+    // ==================== 20260603 浏览次数统计 ====================
+
+    /**
+     * 20260603-增加文件浏览次数
+     */
+    int incrementBrowseCount(@Param("fileId") Long fileId);
+
+    /**
+     * 20260603-获取文件浏览次数
+     */
+    Integer getBrowseCount(@Param("fileId") Long fileId);
+
+    /**
+     * 20260603-重置文件浏览次数
+     */
+    int resetBrowseCount(@Param("fileId") Long fileId);
+
+    /**
+     * 20260603-获取热门文件列表（按浏览次数排序）
+     * @param limit 返回数量限制
+     * @param offset 偏移量（分页用）
+     */
+    List<Map<String, Object>> selectHotFiles(@Param("limit") int limit, @Param("offset") int offset);
+
+    /**
+     * 20260603-获取热门文件总数
+     */
+    Integer selectHotFilesCount();
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    FlowEngine Dynamic（动态表单）聚合模块
+    结构：flowengine-dynamic/flowengine-dynamic-api
+    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-dynamic</artifactId>
+    <packaging>pom</packaging>
+    <name>flowengine-dynamic</name>
+    <description>
+        FlowEngine Dynamic（动态表单）聚合模块。结构：flowengine-dynamic/flowengine-dynamic-api
+    </description>
+
+    <modules>
+        <module>flowengine-dynamic-api</module>
+    </modules>
+</project>

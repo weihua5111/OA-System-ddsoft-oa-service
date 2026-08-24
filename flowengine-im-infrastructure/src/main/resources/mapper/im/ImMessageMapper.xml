@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.im.infrastructure.mapper.ImMessageMapper">
+
+    <resultMap id="ImMessagePOResult" type="org.flowengine.im.infrastructure.persistence.po.ImMessagePO">
+        <id property="id" column="id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="fromUserId" column="from_user_id"/>
+        <result property="fromUserName" column="from_user_name"/>
+        <result property="toUserId" column="to_user_id"/>
+        <result property="toUserName" column="to_user_name"/>
+        <result property="chatType" column="chat_type"/>
+        <result property="messageType" column="message_type"/>
+        <result property="content" column="content"/>
+        <result property="contentType" column="content_type"/>
+        <result property="extData" column="ext_data"/>
+        <result property="sendTime" column="send_time"/>
+        <result property="readStatus" column="is_read"/>
+        <result property="recallDays" column="recall_days"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="ImMessagePOResult">
+        SELECT id, session_id, from_user_id, from_user_name,
+               to_user_id, to_user_name, chat_type, message_type, content,
+               content_type, ext_data, send_time, is_read, recall_days,
+               create_by, create_time
+        FROM im_message WHERE id = #{msgId} AND del_flag = '0'
+    </select>
+
+    <select id="selectHistory" resultMap="ImMessagePOResult">
+        SELECT id, session_id, from_user_id, from_user_name,
+               to_user_id, to_user_name, chat_type, message_type, content,
+               content_type, ext_data, send_time, is_read, recall_days,
+               create_by, create_time
+        FROM im_message
+        WHERE session_id = #{sessionId}
+        AND del_flag = '0'
+        <if test="beforeMsgId != null and beforeMsgId != ''">
+            AND id &lt; #{beforeMsgId}
+        </if>
+        ORDER BY send_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectUnreadByUserId" resultMap="ImMessagePOResult">
+        SELECT id, session_id, from_user_id, from_user_name,
+               to_user_id, to_user_name, chat_type, message_type, content,
+               content_type, ext_data, send_time, is_read, recall_days,
+               create_by, create_time
+        FROM im_message
+        WHERE to_user_id = #{userId}
+        AND is_read = '0'
+        AND del_flag = '0'
+        ORDER BY send_time DESC
+    </select>
+
+    <select id="selectBySessionId" resultMap="ImMessagePOResult">
+        SELECT id, session_id, from_user_id, from_user_name,
+               to_user_id, to_user_name, chat_type, message_type, content,
+               content_type, ext_data, send_time, is_read, recall_days,
+               create_by, create_time
+        FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+        ORDER BY send_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectBySourceId" resultMap="ImMessagePOResult">
+        SELECT id, session_id, from_user_id, from_user_name,
+               to_user_id, to_user_name, chat_type, message_type, content,
+               content_type, ext_data, send_time, is_read, recall_days,
+               create_by, create_time
+        FROM im_message
+        WHERE session_id = #{sourceId}
+        AND chat_type = #{chatType}
+        AND del_flag = '0'
+        ORDER BY send_time DESC
+    </select>
+
+    <select id="countUnread" resultType="long">
+        SELECT COUNT(*) FROM im_message
+        WHERE to_user_id = #{userId}
+        AND is_read = '0'
+        AND del_flag = '0'
+    </select>
+
+    <update id="updateReadState">
+        UPDATE im_message
+        SET is_read = '1'
+        WHERE to_user_id = #{toUserId}
+        AND from_user_id = #{fromId}
+        AND del_flag = '0'
+    </update>
+
+    <update id="withdraw">
+        UPDATE im_message
+        SET del_flag = '1'
+        WHERE id = #{msgId}
+    </update>
+
+    <insert id="insert">
+        INSERT INTO im_message (id, session_id, from_user_id, from_user_name,
+            to_user_id, to_user_name, chat_type, message_type, content, content_type,
+            ext_data, send_time, is_read, recall_days, create_by, create_time)
+        VALUES (#{id}, #{sessionId},
+            #{fromUserId},
+            #{fromUserName},
+            #{toUserId},
+            #{toUserName},
+            #{chatType}, #{messageType}, #{content}, #{contentType},
+            #{extData}, #{sendTime}, '0', #{recallDays}, #{createBy}, #{createTime})
+    </insert>
+
+    <update id="updateById">
+        UPDATE im_message
+        SET is_read = #{readStatus},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        UPDATE im_message SET del_flag = '1' WHERE id = #{msgId}
+    </delete>
+
+    <update id="markAsRead">
+        UPDATE im_message SET is_read = '1' WHERE id = #{messageId}
+    </update>
+
+    <update id="markSessionAsRead">
+        UPDATE im_message SET is_read = '1'
+        WHERE session_id = #{sessionId} AND to_user_id = #{userId} AND is_read = '0'
+    </update>
+
+</mapper>

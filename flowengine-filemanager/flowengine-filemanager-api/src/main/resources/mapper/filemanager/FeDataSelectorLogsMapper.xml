@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeDataSelectorLogsMapper">
+
+    <!-- 20260603-根据ID查询 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorLogsPO">
+        SELECT * FROM fe_data_selector_logs
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-查询日志列表（分页） -->
+    <select id="selectLogsList" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeDataSelectorLogsPO">
+        SELECT * FROM fe_data_selector_logs
+        WHERE del_flag = '0'
+        <if test="selectorId != null">
+            AND order_id = #{selectorId}
+        </if>
+        <if test="queryUserId != null and queryUserId != ''">
+            AND query_user_id = #{queryUserId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (query_keyword LIKE '%' || #{keyword} || '%' OR query_result LIKE '%' || #{keyword} || '%')
+        </if>
+        <if test="startTime != null">
+            AND query_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND query_time &lt;= #{endTime}
+        </if>
+        ORDER BY query_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-查询日志总数 -->
+    <select id="selectLogsListCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_data_selector_logs
+        WHERE del_flag = '0'
+        <if test="selectorId != null">
+            AND order_id = #{selectorId}
+        </if>
+        <if test="queryUserId != null and queryUserId != ''">
+            AND query_user_id = #{queryUserId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (query_keyword LIKE '%' || #{keyword} || '%' OR query_result LIKE '%' || #{keyword} || '%')
+        </if>
+        <if test="startTime != null">
+            AND query_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND query_time &lt;= #{endTime}
+        </if>
+    </select>
+
+    <!-- 20260603-插入日志 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_data_selector_logs (
+            query_user_id, query_user_name, query_time, query_keyword, query_result,
+            order_id, selector_name, remark, create_by, create_time,
+            update_by, update_time, del_flag, tenant_code
+        ) VALUES (
+            #{queryUserId}, #{queryUserName}, #{queryTime}, #{queryKeyword}, #{queryResult},
+            #{orderId}, #{selectorName}, #{remark}, #{createBy}, #{createTime},
+            #{updateBy}, #{updateTime}, #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-更新日志 -->
+    <update id="updateById">
+        UPDATE fe_data_selector_logs SET
+            query_keyword = #{queryKeyword},
+            query_result = #{queryResult},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 20260603-删除日志 -->
+    <delete id="deleteById">
+        UPDATE fe_data_selector_logs SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 20260603-根据选择器ID删除所有日志 -->
+    <delete id="deleteBySelectorId">
+        UPDATE fe_data_selector_logs SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE order_id = #{selectorId}
+    </delete>
+
+    <!-- 20260603-根据时间范围删除旧日志 -->
+    <delete id="deleteOldLogs">
+        UPDATE fe_data_selector_logs SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE query_time &lt; CURRENT_TIMESTAMP - INTERVAL '${days}' DAY AND del_flag = '0'
+    </delete>
+
+</mapper>

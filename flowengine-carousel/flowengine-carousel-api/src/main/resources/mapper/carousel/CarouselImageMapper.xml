@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.carousel.mapper.CarouselImageMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.domain.model.carousel.entity.CarouselImage">
+        <id column="id" property="id"/>
+        <result column="carousel_id" property="carouselId"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="description" property="description"/>
+        <result column="show_description" property="showDescription"/>
+        <result column="link_url" property="linkUrl"/>
+        <result column="open_mode" property="openMode"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <select id="findByCarouselId" resultMap="BaseResultMap">
+        SELECT * FROM sys_carousel_image
+        WHERE del_flag = '0' AND carousel_id = #{carouselId}
+        ORDER BY sort_order ASC, create_time DESC
+    </select>
+
+    <select id="countByCarouselId" resultType="int">
+        SELECT COUNT(*) FROM sys_carousel_image
+        WHERE del_flag = '0' AND carousel_id = #{carouselId}
+    </select>
+
+</mapper>

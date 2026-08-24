@@ -1,0 +1,1084 @@
+package org.flowengine.filemanager.web.filemanager;
+
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.security.FileSecurityValidator;
+import org.flowengine.common.core.utils.FileStorageUtils;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.filemanager.application.filemanager.dto.BatchRestoreResultDTO;
+import org.flowengine.filemanager.application.filemanager.dto.FeFileQueryDTO;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
+import org.flowengine.filemanager.application.filemanager.dto.FeFileUploadDTO;
+import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
+import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
+import org.flowengine.filemanager.application.filemanager.dto.FeFileFavoriteDTO;
+import org.flowengine.filemanager.application.filemanager.dto.FeFileVersionDTO;
+import org.flowengine.filemanager.application.filemanager.service.FeFileQueryService;
+import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
+import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
+import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
+import org.flowengine.filemanager.application.filemanager.service.FeFilePreviewService;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+
+/**
+ * 20260401-文件管理 Controller (高性能重构版)
+ * 
+ * 高性能拆分：按业务域拆分，原代码已拆分为以下独立Service：
+ * - FeFileQueryService     : 文件查询服务
+ * - FeFileOperationService : 文件操作服务
+ * - FeFileAuthShareService : 权限与分享服务
+ * - FeFileLogService       : 文件日志服务
+ * 
+ * 本Controller保持向后兼容，实际业务委托给拆分后的Service
+ */
+@Slf4j
+@RestController
+@RequestMapping("/fe/file-manager")
+public class FeFileManagerController {
+
+    private final FeFileQueryService queryService;
+    private final FeFileOperationService operationService;
+    private final FeFileAuthShareService authShareService;
+    private final FeFileManagerEnhancedService enhancedService;
+    private final FeFilePreviewService previewService;
+    // ✅ 20260604-已对齐：注入日志服务
+    private final org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService;
+
+    public FeFileManagerController(FeFileQueryService queryService,
+                                 FeFileOperationService operationService,
+                                 FeFileAuthShareService authShareService,
+                                 FeFileManagerEnhancedService enhancedService,
+                                 FeFilePreviewService previewService,
+                                 // ✅ 20260604-已对齐：日志服务注入
+                                 org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService) {
+        this.queryService = queryService;
+        this.operationService = operationService;
+        this.authShareService = authShareService;
+        this.enhancedService = enhancedService;
+        this.previewService = previewService;
+        this.logService = logService;
+    }
+
+    private static final String UPLOAD_DIR = FileStorageUtils.getBasePath();
+
+    // ==================== 文件查询 ====================
+
+    @PostMapping("/list")
+    public R<?>  getFileList(@RequestBody FeFileQueryDTO query) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            Map<String, Object> result = queryService.findFileList(
+                query.getFileName(), query.getFileType(), query.getRecycleFlag(),
+                userId, query.getLibraryId(), query.getFileParentId(),
+                query.getPageNo() != null ? query.getPageNo() : 1,
+                query.getPageSize() != null ? query.getPageSize() : 20);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("查询文件列表失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/root")
+    public R<?>  getRootFiles(
+            @RequestParam(required = false, defaultValue = "0") String recycleFlag) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(queryService.findRootFiles(userId, recycleFlag));
+        } catch (Exception e) {
+            log.error("查询根目录文件失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/children")
+    public R<?>  getChildFiles(
+            @RequestParam Long parentId,
+            @RequestParam(required = false, defaultValue = "0") String recycleFlag) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(queryService.findChildFiles(parentId, userId, recycleFlag));
+        } catch (Exception e) {
+            log.error("查询子目录文件失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/detail")
+    public R<?> getFileDetail(@RequestParam Long fileId) {
+        try {
+            Map<String, Object> detail = queryService.findById(fileId);
+            if (detail == null) {
+                return R.fail("文件不存在");
+            }
+            return R.ok(detail);
+        } catch (Exception e) {
+            log.error("查询文件详情失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/folders")
+    public R<?>  getAllFolders() {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(queryService.findAllFolders(userId));
+        } catch (Exception e) {
+            log.error("查询文件夹失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 全局文件搜索 ====================
+
+    /**
+     * 20260603-全局搜索文件
+     * 支持按文件名、文件描述、标签、后缀搜索
+     * 支持按文件类型筛选
+     *
+     * @param keyword  搜索关键字
+     * @param fileType 文件类型（可选，如：folder, image, video, audio, pdf, word, excel, ppt, text, zip, other）
+     * @param pageNo   页码，默认1
+     * @param pageSize 每页条数，默认20
+     */
+    @GetMapping("/search")
+    public R<?>  searchAllFiles(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String fileType,
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            Map<String, Object> result = queryService.searchAllFiles(keyword, fileType, userId, pageNo, pageSize);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("全局文件搜索失败", e);
+            return R.fail("搜索失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/recycle/list")
+    public R<?>  getRecycleList(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(queryService.findRecycleList(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("查询回收站失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 文件操作 ====================
+
+    @PostMapping("/folder/create")
+    public R<?> createFolder(@RequestParam String folderName,
+                             @RequestParam(required = false) Long parentId) {
+        try {
+            Long loginUserId = LoginHelper.getUserId();
+            if (loginUserId == null) {
+                return R.fail("用户未登录");
+            }
+            String userId = String.valueOf(loginUserId);
+            String userName = LoginHelper.getUsername();
+            return R.ok(operationService.createFolder(folderName, parentId, userId, userName));
+        } catch (Exception e) {
+            log.error("创建文件夹失败", e);
+            return R.fail("创建失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/upload")
+    public R<?>  uploadFile(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false) Long parentId,
+            @RequestParam(required = false) Long libraryId,
+            @RequestParam(required = false, defaultValue = "0") String isPublic,
+            @RequestParam(required = false) String description,
+            @RequestParam(required = false) String tags) {
+        try {
+            // ⚠️ 安全验证：检查文件类型和内容
+            FileSecurityValidator.ValidationResult validation = FileSecurityValidator.validate(file);
+            if (!validation.isValid()) {
+                log.warn("[文件上传] 安全验证失败: {}, filename={}", 
+                    validation.getMessage(), validation.getOriginalName());
+                return R.fail(validation.getMessage());
+            }
+
+            String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
+
+            // 保存文件到上传目录（按模块+年月分类）
+            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_FILEMANAGER);
+            String originalFilename = file.getOriginalFilename();
+            String suffix = extractSuffix(originalFilename);
+            String savedName = UUID.randomUUID() + "." + suffix;
+            String savePath = saveDir + savedName;
+            file.transferTo(Paths.get(savePath));
+
+            // 生成访问URL（使用相对路径）
+            String fileHref = FileStorageUtils.buildRelativePath(FileStorageUtils.MODULE_FILEMANAGER, savedName);
+            String fileType = guessFileType(suffix);
+
+            FeFileUploadDTO dto = new FeFileUploadDTO();
+            dto.setFileName(originalFilename);
+            dto.setFileSize(file.getSize());
+            dto.setFileType(fileType);
+            dto.setFileSuffix(suffix);
+            dto.setFileParentId(parentId);
+            dto.setLibraryId(libraryId);
+            dto.setIsPublic(isPublic);
+            dto.setDescription(description);
+            dto.setTags(tags);
+
+            log.info("[文件上传] 成功: filename={}, size={}, type={}, userId={}",
+                originalFilename, file.getSize(), suffix, userId);
+            return R.ok(operationService.saveFile(dto, fileHref, savePath, userId, userName));
+        } catch (Exception e) {
+            log.error("[文件上传] 失败: filename={}", file.getOriginalFilename(), e);
+            return R.fail("上传失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/recycle")
+    public R<?>  moveToRecycle(@RequestBody List<Long> fileIds) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            operationService.moveToRecycle(fileIds, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("移动到回收站失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-异步删除文件或文件夹到回收站
+     * 对应j系统 asyncDelToRecycle()
+     * 适用于大量文件，立即返回任务ID，前端可轮询查询进度
+     *
+     * @param dataMap 包含path数组的Map
+     * @return 包含taskId的结果
+     */
+    @PostMapping("/asyncDelToRecycle")
+    public R<?> asyncDelToRecycle(@RequestBody Map<String, Object> dataMap) {
+        try {
+            @SuppressWarnings("unchecked")
+            List<String> pathArr = (List<String>) dataMap.get("path");
+
+            if (pathArr == null || pathArr.isEmpty()) {
+                return R.fail("文件路径不能为空");
+            }
+
+            // 20260603-创建异步删除任务
+            String taskId = operationService.createAsyncDeleteTask(pathArr);
+
+            // 20260603-返回任务ID
+            Map<String, String> result = new HashMap<>();
+            result.put("taskId", taskId);
+            result.put("message", "删除任务已创建，请查询进度");
+
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("创建异步删除任务失败", e);
+            return R.fail("创建任务失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/restore")
+    public R<?>  restoreFromRecycle(@RequestBody List<Long> fileIds) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            operationService.restoreFromRecycle(fileIds, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("还原文件失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-批量还原回收站文件
+     */
+    @PostMapping("/recycle/restore/batch")
+    public R<?>  batchRestore(@RequestBody List<Long> fileIds) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
+            List<BatchRestoreResultDTO> results = operationService.batchRestore(fileIds, userId, userName);
+            return R.ok(results);
+        } catch (Exception e) {
+            log.error("批量还原文件失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/delete")
+    public R<?>  permanentDelete(@RequestBody List<Long> fileIds) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            operationService.permanentDelete(fileIds, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("彻底删除失败", e);
+            return R.fail("删除失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 20260603 删除进度查询（完整版） ====================
+
+    /**
+     * 20260603-查询异步删除任务进度（完整版）
+     * 对应j系统 getDeleteProgress()，返回完整进度信息
+     *
+     * @param taskId 任务ID
+     * @return 任务进度信息
+     */
+    @GetMapping("/delete/progress")
+    public R<?> getDeleteProgress(@RequestParam String taskId) {
+        try {
+            FeAsyncTaskPO task = operationService.getDeleteProgress(taskId);
+
+            if (task == null) {
+                return R.fail("任务不存在");
+            }
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("taskId", task.getTaskId());
+            result.put("status", task.getStatus());
+            result.put("total", task.getTotalCount());
+            result.put("processed", task.getProcessedCount());
+            result.put("failed", task.getFailedCount());
+            result.put("startTime", task.getStartTime());
+            result.put("endTime", task.getEndTime());
+            result.put("errorMsg", task.getErrorMsg());
+
+            // 计算预计剩余时间
+            if ("processing".equals(task.getStatus()) && task.getProcessedCount() != null && task.getProcessedCount() > 0) {
+                if (task.getStartTime() != null && task.getTotalCount() != null) {
+                    long elapsed = System.currentTimeMillis() - task.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+                    int remaining = task.getTotalCount() - task.getProcessedCount();
+                    if (remaining > 0 && task.getProcessedCount() > 0) {
+                        long estimatedTime = (elapsed / task.getProcessedCount()) * remaining / 1000;
+                        result.put("estimatedTime", estimatedTime);
+                    }
+                }
+            }
+
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("查询删除进度失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-取消异步删除任务
+     * 只能取消pending状态的任务
+     *
+     * @param taskId 任务ID
+     * @return 操作结果
+     */
+    @PostMapping("/delete/cancel")
+    public R<?> cancelDeleteTask(@RequestParam String taskId) {
+        try {
+            boolean success = operationService.cancelDeleteTask(taskId);
+            if (success) {
+                return R.ok("任务已取消");
+            } else {
+                return R.fail("任务无法取消（可能已在执行中或已完成）");
+            }
+        } catch (Exception e) {
+            log.error("取消删除任务失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-一键清空回收站
+     * 普通用户：清空自己的回收站
+     * 管理员：清空所有用户的回收站
+     */
+    @DeleteMapping("/recycle/empty")
+    public R<?>  emptyRecycle() {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            Long loginUserId = LoginHelper.getUserId();
+            // 判断是否为管理员（role_id = 1 为超级管理员，可根据实际情况调整）
+            boolean isAdmin = loginUserId != null && loginUserId == 1L;
+            int deletedCount = operationService.emptyRecycle(userId, isAdmin);
+            log.info("[EmptyRecycle] 用户 {} 清空回收站，删除 {} 条记录", userId, deletedCount);
+            return R.ok(deletedCount);
+        } catch (Exception e) {
+            log.error("清空回收站失败", e);
+            return R.fail("清空失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/move")
+    public R<?>  moveFile(@RequestParam Long fileId, @RequestParam(required = false) Long targetParentId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            operationService.moveFile(fileId, targetParentId, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("移动文件失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/rename")
+    public R<?>  renameFile(@RequestParam Long fileId, @RequestParam String newName) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            operationService.renameFile(fileId, newName, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("重命名失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 文件下载 ====================
+
+    @GetMapping("/download/{yearMonth}/{fileName}")
+    public void downloadFile(@PathVariable String yearMonth,
+                             @PathVariable String fileName,
+                             HttpServletResponse response) {
+        try {
+            // 拼接完整文件路径（支持 filemanager/2026-06/xxx.png 格式）
+            String relativePath = FileStorageUtils.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName;
+            String filePath = UPLOAD_DIR + relativePath;
+            File file = new File(filePath);
+            if (!file.exists()) {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            response.setContentType("application/octet-stream");
+            response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + java.net.URLEncoder.encode(fileName, "UTF-8"));
+            response.setHeader("Content-Length", String.valueOf(file.length()));
+            try (InputStream is = new FileInputStream(file);
+                 OutputStream os = response.getOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = is.read(buffer)) != -1) {
+                    os.write(buffer, 0, bytesRead);
+                }
+                os.flush();
+            }
+        } catch (Exception e) {
+            log.error("文件下载失败", e);
+        }
+    }
+
+    // ==================== 文件权限 ====================
+
+    @GetMapping("/auth")
+    public R<?> getFileAuth(@RequestParam Long fileId) {
+        try {
+            return R.ok(authShareService.findFileAuths(fileId));
+        } catch (Exception e) {
+            log.error("查询文件权限失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/auth/check")
+    public R<?>  checkFileAuth(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(authShareService.checkFileAuth(fileId, userId));
+        } catch (Exception e) {
+            log.error("检查权限失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/auth/grant")
+    public R<?>  grantFileAuth(@RequestParam Long fileId,
+                                     @RequestBody List<FeFileAuthGrantDTO> grants) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            authShareService.grantFileAuth(fileId, grants, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("授权失败", e);
+            return R.fail("授权失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 文件分享 ====================
+
+    @PostMapping("/share/create")
+    public R<?>  createShare(@RequestBody FeFileShareDTO dto) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(authShareService.createShare(dto, userId));
+        } catch (Exception e) {
+            log.error("创建分享失败", e);
+            return R.fail("创建失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/share/get")
+    public R<?> getShare(@RequestParam String shareCode,
+                         @RequestParam(required = false) String password) {
+        try {
+            FeFileManagerSharePO share = authShareService.findShareByCode(shareCode);
+            if (share == null) {
+                return R.fail("分享不存在或已过期");
+            }
+            if (share.getPassword() != null && !share.getPassword().isEmpty()
+                    && !share.getPassword().equals(password)) {
+                return R.fail("密码错误");
+            }
+            List<Map<String, Object>> files = authShareService.findShareFiles(shareCode);
+            Map<String, Object> result = new HashMap<>();
+            result.put("share", share);
+            result.put("files", files);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("获取分享失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/share/my")
+    public R<?>  getMyShareList(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(authShareService.findMyShareList(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("查询我的分享失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/share/toMe")
+    public R<?>  getToMeShareList(
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(authShareService.findToMeShareList(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("查询发给我的分享失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/share/read")
+    public R<?>  markShareRead(@RequestParam Long shareId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            authShareService.markShareRead(shareId, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("标记已读失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/share/delete")
+    public R<?>  deleteShare(@RequestParam String shareCode) {
+        try {
+            authShareService.deleteShare(shareCode);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("删除分享失败", e);
+            return R.fail("删除失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 常用文件/收藏/最近访问 ====================
+
+    @GetMapping("/recent")
+    public R<?>  getRecentAccessList(
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(enhancedService.getRecentAccessList(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("获取最近访问列表失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/recent/access")
+    public R<?>  recordRecentAccess(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            enhancedService.recordRecentAccess(userId, fileId, null, null);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("记录最近访问失败", e);
+            return R.fail("记录失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 20260603 文件浏览次数统计 ====================
+
+    /**
+     * 20260603-增加文件浏览次数
+     */
+    @PostMapping("/browse/increment")
+    public R<?>  incrementBrowseCount(@RequestParam Long fileId) {
+        try {
+            enhancedService.incrementBrowseCount(fileId);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("增加浏览次数失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-获取文件浏览次数
+     */
+    @GetMapping("/browse/count")
+    public R<?>  getBrowseCount(@RequestParam Long fileId) {
+        try {
+            Integer count = enhancedService.getBrowseCount(fileId);
+            return R.ok(count != null ? count : 0);
+        } catch (Exception e) {
+            log.error("获取浏览次数失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-获取热门文件列表（按浏览次数排序）
+     */
+    @GetMapping("/browse/hot")
+    public R<?>  getHotFiles(
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            return R.ok(enhancedService.getHotFiles(pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("获取热门文件失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260603-重置文件浏览次数
+     */
+    @PostMapping("/browse/reset")
+    public R<?>  resetBrowseCount(@RequestParam Long fileId) {
+        try {
+            enhancedService.resetBrowseCount(fileId);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("重置浏览次数失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/common-use")
+    public R<?>  getCommonUseFiles(
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            // ✅ 20260604-已对齐：修复common-use接口调用，改为调用enhancedService的getCommonUseList方法
+            return R.ok(enhancedService.getCommonUseList(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("获取常用文件失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ✅ 20260604-已对齐：添加常用文件移除接口
+    @PostMapping("/common-use/remove")
+    public R<?>  removeFromCommonUse(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            enhancedService.removeFromCommonUse(userId, fileId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("从常用文件移除失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    // ✅ 20260604-已对齐：添加常用文件批量移除接口
+    @PostMapping("/common-use/batch-remove")
+    public R<?>  batchRemoveFromCommonUse(@RequestBody List<Long> fileIds) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            enhancedService.batchRemoveFromCommonUse(userId, fileIds);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("批量从常用文件移除失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/common-use/add")
+    public R<?>  addToCommonUse(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            authShareService.toggleFavorite(userId, fileId, 1);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("添加到常用文件失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/common-use/check")
+    public R<?>  checkCommonUse(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(authShareService.isFavorited(userId, fileId));
+        } catch (Exception e) {
+            log.error("检查常用文件状态失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ✅ 20260604-已对齐：添加获取收藏文件ID列表接口
+    @GetMapping("/favorite/ids")
+    public R<?>  getFavoriteIds() {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(enhancedService.getFavoriteFileIds(userId));
+        } catch (Exception e) {
+            log.error("获取收藏文件ID列表失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/favorite")
+    public R<?>  getFavoriteList(
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(enhancedService.getFavoriteList(userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("获取收藏列表失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/favorite/add")
+    public R<?>  addToFavorite(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            enhancedService.toggleFavorite(userId, fileId, 1);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("添加收藏失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/favorite/remove")
+    public R<?>  removeFromFavorite(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            enhancedService.toggleFavorite(userId, fileId, 0);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("取消收藏失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/favorite/check")
+    public R<?>  checkFavorite(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            return R.ok(enhancedService.isFavorited(userId, fileId));
+        } catch (Exception e) {
+            log.error("检查收藏状态失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 工具方法 ====================
+
+    private String extractSuffix(String filename) {
+        if (filename != null && filename.contains(".")) {
+            return filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
+        }
+        return "";
+    }
+
+    private String guessFileType(String suffix) {
+        return switch (suffix.toLowerCase()) {
+            case "folder" -> "folder";
+            case "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg" -> "image";
+            case "mp4", "avi", "mov", "wmv", "flv", "mkv", "webm" -> "video";
+            case "mp3", "wav", "flac", "aac", "ogg", "wma" -> "audio";
+            case "pdf" -> "pdf";
+            case "doc", "docx" -> "word";
+            case "xls", "xlsx" -> "excel";
+            case "ppt", "pptx" -> "ppt";
+            case "txt", "md", "json", "xml", "yaml", "yml" -> "text";
+            case "zip", "rar", "7z", "tar", "gz" -> "zip";
+            default -> "other";
+        };
+    }
+
+    // ==================== ✅ 20260604-已对齐：文件日志管理 ====================
+
+    /**
+     * ✅ 20260604-已对齐：获取文件夹及子文件日志（支持根目录）
+     * 当 fileId 为空时查询根目录日志
+     *
+     * @param fileId   文件夹ID（可选，为空时查询根目录）
+     * @param type     日志类型（可选：1-访问 2-下载 3-创建 4-编辑 5-更新权限 6-移动 7-删除）
+     * @param pageNo   页码，默认1
+     * @param pageSize 每页条数，默认20
+     */
+    @GetMapping("/log/folder")
+    public R<?> getFolderLog(
+            @RequestParam(required = false) Long fileId,
+            @RequestParam(required = false) Integer type,
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            Map<String, Object> result;
+            if (fileId == null) {
+                // ✅ 20260604-已对齐：查询根目录日志
+                result = logService.getFolderLogsPage(null, type, userId, pageNo, pageSize);
+            } else {
+                result = logService.getFolderLogsPage(fileId, type, userId, pageNo, pageSize);
+            }
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("获取文件夹日志失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：获取单个文件日志
+     *
+     * @param fileId   文件ID
+     * @param type     日志类型（可选）
+     * @param pageNo   页码，默认1
+     * @param pageSize 每页条数，默认20
+     */
+    @GetMapping("/log/file")
+    public R<?> getFileLog(
+            @RequestParam Long fileId,
+            @RequestParam(required = false) Integer type,
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            Map<String, Object> result = logService.getLogsPage(fileId, type, pageNo, pageSize);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("获取文件日志失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：分页查询日志
+     *
+     * @param fileId   文件ID（可选）
+     * @param logType  日志类型（可选）
+     * @param pageNo   页码
+     * @param pageSize 每页条数
+     */
+    @GetMapping("/log/page")
+    public R<?> getLogsPage(
+            @RequestParam(required = false) Long fileId,
+            @RequestParam(required = false) Integer logType,
+            @RequestParam(defaultValue = "1") int pageNo,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            if (fileId != null) {
+                Map<String, Object> result = logService.getLogsPage(fileId, logType, pageNo, pageSize);
+                return R.ok(result);
+            } else {
+                // ✅ 20260604-已对齐：根目录日志分页查询
+                Map<String, Object> result = logService.getRootLogsPage(logType, userId, pageNo, pageSize);
+                return R.ok(result);
+            }
+        } catch (Exception e) {
+            log.error("分页查询日志失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：获取日志统计信息
+     *
+     * @param fileId    文件ID（可选）
+     * @param startTime 开始时间（可选）
+     * @param endTime   结束时间（可选）
+     */
+    @GetMapping("/log/statistics")
+    public R<?> getLogStatistics(
+            @RequestParam(required = false) Long fileId,
+            @RequestParam(required = false) String startTime,
+            @RequestParam(required = false) String endTime) {
+        try {
+            java.time.LocalDateTime start = startTime != null ?
+                    java.time.LocalDateTime.parse(startTime, java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME) : null;
+            java.time.LocalDateTime end = endTime != null ?
+                    java.time.LocalDateTime.parse(endTime, java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME) : null;
+
+            Map<String, Object> stats;
+            if (fileId != null) {
+                stats = logService.getLogStatistics(fileId, start, end);
+            } else {
+                stats = logService.getRootLogStatistics(start, end);
+            }
+            return R.ok(stats);
+        } catch (Exception e) {
+            log.error("获取日志统计失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：获取热门文件（按访问量排序）
+     *
+     * @param limit     返回数量，默认10
+     * @param startTime 开始时间（可选）
+     * @param endTime   结束时间（可选）
+     */
+    @GetMapping("/log/hot-files")
+    public R<?> getHotFiles(
+            @RequestParam(defaultValue = "10") int limit,
+            @RequestParam(required = false) String startTime,
+            @RequestParam(required = false) String endTime) {
+        try {
+            java.time.LocalDateTime start = startTime != null ?
+                    java.time.LocalDateTime.parse(startTime, java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME) : null;
+            java.time.LocalDateTime end = endTime != null ?
+                    java.time.LocalDateTime.parse(endTime, java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME) : null;
+
+            List<?> hotFiles = logService.getHotFiles(limit, start, end);
+            return R.ok(hotFiles);
+        } catch (Exception e) {
+            log.error("获取热门文件失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：检查日志读取权限
+     *
+     * @param fileId 文件ID
+     */
+    @GetMapping("/log/permission")
+    public R<?> checkLogPermission(@RequestParam Long fileId) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            boolean hasPermission = logService.checkLogPermission(fileId, userId);
+            return R.ok(hasPermission);
+        } catch (Exception e) {
+            log.error("检查日志权限失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：获取日志类型列表
+     */
+    @GetMapping("/log/types")
+    public R<?> getLogTypes() {
+        try {
+            Map<Integer, String> types = logService.getLogTypesMap();
+            return R.ok(types);
+        } catch (Exception e) {
+            log.error("获取日志类型失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：添加文件操作日志
+     *
+     * @param data 包含 fileId, logType, description, ip, device
+     */
+    @PostMapping("/log/add")
+    public R<?> addFileLog(@RequestBody Map<String, Object> data) {
+        try {
+            Long fileId = Long.valueOf(data.get("fileId").toString());
+            Integer logType = Integer.valueOf(data.get("logType").toString());
+            String description = data.get("description") != null ? data.get("description").toString() : null;
+            String ip = data.get("ip") != null ? data.get("ip").toString() : null;
+            String device = data.get("device") != null ? data.get("device").toString() : null;
+
+            String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
+
+            Long logId = logService.addLog(fileId, logType, userId, userName, ip, device, description);
+            return R.ok(logId);
+        } catch (Exception e) {
+            log.error("添加日志失败", e);
+            return R.fail("添加失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：标记日志已读
+     *
+     * @param logId 日志ID
+     */
+    @PostMapping("/log/mark-read")
+    public R<?> markLogAsRead(@RequestParam Long logId) {
+        try {
+            logService.markLogAsRead(logId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("标记日志已读失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：批量标记日志已读
+     */
+    @PostMapping("/log/batch-mark-read")
+    public R<?> batchMarkLogAsRead(@RequestBody Map<String, Object> data) {
+        try {
+            @SuppressWarnings("unchecked")
+            List<Long> logIds = (List<Long>) data.get("logIds");
+            logService.batchMarkLogAsRead(logIds);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("批量标记日志已读失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ✅ 20260604-已对齐：获取文件完整显示路径
+     *
+     * @param fileId 文件ID
+     */
+    @GetMapping("/log/file-path")
+    public R<?> getFileShowNameUrl(@RequestParam Long fileId) {
+        try {
+            String path = logService.getFileShowNameUrl(fileId);
+            return R.ok(path);
+        } catch (Exception e) {
+            log.error("获取文件路径失败", e);
+            return R.fail("查询失败: " + e.getMessage());
+        }
+    }
+}

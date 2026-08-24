@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeExcelCellPositionMapper">
+
+    <!-- 20260603-根据条件查询单元格位置 -->
+    <select id="selectByCondition" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelCellPositionPO">
+        SELECT * FROM fe_excel_cell_position
+        WHERE del_flag = '0'
+        <if test="uniqueId != null and uniqueId != ''">
+            AND id = #{uniqueId}
+        </if>
+        <if test="fileNum != null and fileNum != ''">
+            AND file_num = #{fileNum}
+        </if>
+        <if test="sheetName != null and sheetName != ''">
+            AND sheet_name = #{sheetName}
+        </if>
+        <if test="cellColmn != null and cellColmn != ''">
+            AND cell_colmn = #{cellColmn}
+        </if>
+        LIMIT 1
+    </select>
+
+    <!-- 20260603-插入单元格位置 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_excel_cell_position (
+            unique_id, file_num, sheet_name, cell_colmn, cell_row_num, cell_value,
+            remark, create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{uniqueId}, #{fileNum}, #{sheetName}, #{cellColmn}, #{cellRowNum}, #{cellValue},
+            #{remark}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-更新单元格位置 -->
+    <update id="update">
+        UPDATE fe_excel_cell_position SET
+            cell_row_num = #{cellRowNum},
+            cell_value = #{cellValue},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 20260603-删除单元格位置 -->
+    <delete id="deleteByFileAndCell">
+        DELETE FROM fe_excel_cell_position
+        WHERE file_num = #{fileNum}
+        AND sheet_name = #{sheetName}
+        AND cell_colmn = #{cellColmn}
+        AND cell_row_num = #{cellRowNum}
+    </delete>
+
+    <!-- 20260603-根据文件删除所有单元格位置 -->
+    <delete id="deleteByFileNum">
+        DELETE FROM fe_excel_cell_position WHERE file_num = #{fileNum}
+    </delete>
+
+</mapper>

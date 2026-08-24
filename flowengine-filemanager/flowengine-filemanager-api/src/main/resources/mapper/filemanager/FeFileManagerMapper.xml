@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper">
+
+    <!-- 20260328-陈伟华-分页查询文件列表 -->
+    <select id="selectFileList" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_parent_id AS "fileParentId",
+            file_floor AS "fileFloor",
+            file_parent_path AS "fileParentPath",
+            version_num AS "versionNum",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            library_id AS "libraryId",
+            description,
+            tags,
+            browse_count AS "browseCount",
+            download,
+            create_by AS "createBy",
+            create_time AS "createTime",
+            update_time AS "updateTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          <if test="recycleFlag != null">
+              AND recycle_flag = #{recycleFlag}
+          </if>
+          <if test="fileName != null and fileName != ''">
+              AND file_name LIKE '%' || #{fileName} || '%'
+          </if>
+          <if test="fileType != null and fileType != ''">
+              AND file_type = #{fileType}
+          </if>
+          <if test="createBy != null and createBy != ''">
+              AND create_by = #{createBy}
+          </if>
+          <if test="libraryId != null">
+              AND library_id = #{libraryId}
+          </if>
+          <if test="fileParentId != null">
+              AND file_parent_id = #{fileParentId}
+          </if>
+        ORDER BY file_floor ASC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260328-陈伟华-查询文件列表总数 -->
+    <select id="selectFileListCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          <if test="recycleFlag != null">
+              AND recycle_flag = #{recycleFlag}
+          </if>
+          <if test="fileName != null and fileName != ''">
+              AND file_name LIKE '%' || #{fileName} || '%'
+          </if>
+          <if test="fileType != null and fileType != ''">
+              AND file_type = #{fileType}
+          </if>
+          <if test="createBy != null and createBy != ''">
+              AND create_by = #{createBy}
+          </if>
+          <if test="libraryId != null">
+              AND library_id = #{libraryId}
+          </if>
+          <if test="fileParentId != null">
+              AND file_parent_id = #{fileParentId}
+          </if>
+    </select>
+
+    <!-- 20260328-陈伟华-查询根目录文件（file_parent_id IS NULL） -->
+    <select id="selectRootFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_floor AS "fileFloor",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            browse_count AS "browseCount",
+            download,
+            description,
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = #{recycleFlag}
+          AND file_parent_id IS NULL
+          AND (
+              -- 创建者是当前用户
+              create_by = #{userId}
+              -- 或者文件是公开的
+              OR is_public = '1'
+              -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY file_type ASC, create_time DESC
+    </select>
+
+    <!-- 20260328-陈伟华-查询子目录文件（带权限过滤） -->
+    <select id="selectChildFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_floor AS "fileFloor",
+            file_num AS "fileNum",
+            browse_count AS "browseCount",
+            download,
+            description,
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = #{recycleFlag}
+          AND file_parent_id = #{parentId}
+          AND (
+              -- 创建者是当前用户
+              create_by = #{userId}
+              -- 或者文件是公开的
+              OR is_public = '1'
+              -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY file_type ASC, create_time DESC
+    </select>
+
+    <!-- 20260328-陈伟华-查询所有文件夹 -->
+    <select id="selectAllFolders" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_parent_id AS "fileParentId",
+            file_floor AS "fileFloor",
+            file_parent_path AS "fileParentPath",
+            file_num AS "fileNum",
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_type = 'folder'
+          AND (
+              (COALESCE(#{userId}, '') != '' AND (
+                  create_by = CAST(#{userId} AS VARCHAR)
+                  OR is_public = '1'
+              ))
+          )
+        ORDER BY file_floor ASC, create_time DESC
+    </select>
+
+    <!-- 20260428-根据ID查询单条记录 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
+        SELECT id, file_name, file_size, file_type, file_suffix, file_href, file_path,
+               file_parent_id, file_floor, file_parent_path, file_orig_url, version_num,
+               recycle_flag, file_num, library_flag, library_id, is_public, description,
+               tags, cover_url, icon, color, library_type, sort_order, status, remark,
+               is_top, download, browse_count, create_by, create_time, update_by, update_time, tenant_code
+        FROM fe_file_manager
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260328-陈伟华-根据文件编号查询 -->
+    <select id="selectByFileNum" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
+        SELECT * FROM fe_file_manager
+        WHERE file_num = #{fileNum} AND del_flag = '0'
+    </select>
+
+    <!-- 20260328-陈伟华-根据原路径查询 -->
+    <select id="selectByOrigUrl" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
+        SELECT * FROM fe_file_manager
+        WHERE file_orig_url = #{origUrl} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-根据文件访问路径查询 -->
+    <select id="selectByFileHref" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
+        SELECT * FROM fe_file_manager
+        WHERE file_href = #{fileHref} AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <!-- 20260604-根据文件路径查询文件ID（用于delToRecycle） -->
+    <select id="selectIdByPath" resultType="java.lang.Long">
+        SELECT id FROM fe_file_manager
+        WHERE file_href = #{path} AND del_flag = '0'
+          AND (create_by = CAST(#{userId} AS VARCHAR) OR is_public = '1')
+        LIMIT 1
+    </select>
+
+    <!-- 20260328-陈伟华-插入文件 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_file_manager (
+            file_name, file_size, file_type, file_suffix, file_href, file_path,
+            file_parent_id, file_floor, file_parent_path, file_orig_url,
+            version_num, recycle_flag, file_num, library_flag, library_id,
+            is_public, description, tags, is_top, download, browse_count,
+            update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{fileName},
+            #{fileSize},
+            #{fileType,jdbcType=VARCHAR},
+            #{fileSuffix}, #{fileHref}, #{filePath},
+            #{fileParentId}, #{fileFloor}, #{fileParentPath}, #{fileOrigUrl},
+            #{versionNum}, #{recycleFlag}, #{fileNum}, #{libraryFlag}, #{libraryId},
+            #{isPublic}, #{description}, #{tags}, #{isTop}, #{download}, #{browseCount},
+            #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260328-陈伟华-更新文件 -->
+    <update id="updateById">
+        UPDATE fe_file_manager SET
+            file_name = #{fileName},
+            file_size = #{fileSize},
+            file_type = #{fileType},
+            file_suffix = #{fileSuffix},
+            file_href = #{fileHref},
+            file_path = #{filePath},
+            file_parent_id = #{fileParentId},
+            file_floor = #{fileFloor},
+            file_parent_path = #{fileParentPath},
+            version_num = #{versionNum},
+            recycle_flag = #{recycleFlag},
+            file_num = #{fileNum},
+            library_flag = #{libraryFlag},
+            library_id = #{libraryId},
+            is_public = #{isPublic},
+            description = #{description},
+            tags = #{tags},
+            is_top = #{isTop},
+            download = #{download},
+            browse_count = #{browseCount},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260328-陈伟华-逻辑删除 -->
+    <update id="deleteById">
+        UPDATE fe_file_manager SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260328-陈伟华-批量更新回收标识 -->
+    <update id="batchUpdateRecycleFlag">
+        UPDATE fe_file_manager
+        SET recycle_flag = #{recycleFlag}, update_time = CURRENT_TIMESTAMP
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 20260328-陈伟华-统计文件数量 -->
+    <select id="countByCreateBy" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM fe_file_manager
+        WHERE del_flag = '0' AND create_by = #{createBy}
+    </select>
+
+    <!-- 20260407-查询子文件夹列表 -->
+    <select id="selectChildFolders" resultType="java.util.Map">
+        SELECT
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize,
+            file_parent_id AS fileParentId, file_floor AS fileFloor, create_by AS createBy, create_time AS createTime
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_type = 'folder'
+          AND file_parent_id = #{parentId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 20260407-查询最近访问文件 -->
+    <select id="selectRecentFiles" resultType="java.util.Map">
+        SELECT
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize,
+            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+        ORDER BY update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260407-查询最近访问文件总数 -->
+    <select id="selectRecentFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_file_manager
+        WHERE del_flag = '0' AND recycle_flag = '0'
+    </select>
+
+    <!-- 20260407-查询收藏/常用文件 -->
+    <select id="selectFavoriteFiles" resultType="java.util.Map">
+        SELECT
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize,
+            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND (
+              #{userId} IS NULL
+              OR create_by = CAST(#{userId} AS VARCHAR)
+          )
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260407-查询收藏/常用文件总数 -->
+    <select id="selectFavoriteFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_file_manager
+        WHERE del_flag = '0' AND recycle_flag = '0' AND create_by = #{userId}
+    </select>
+
+    <!-- 20260407-记录最近访问 -->
+    <insert id="insertRecentAccess">
+        INSERT INTO fe_file_user_record (user_id, file_id, record_type, create_time)
+        VALUES (#{userId}, #{fileId}, 'recent', CURRENT_TIMESTAMP)
+    </insert>
+
+    <!-- 20260407-在文库中按名称搜索文件 -->
+    <select id="selectFilesInLibraryByName" resultType="java.util.Map">
+        SELECT
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize, file_suffix AS fileSuffix,
+            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND library_id = #{libraryId}
+          AND file_name LIKE '%' || #{fileName} || '%'
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 20260407-查询文库列表 -->
+    <select id="selectLibraryList" resultType="java.util.Map">
+        SELECT
+            f.id, f.file_name AS fileName, f.file_type AS fileType, f.description, f.library_id AS libraryId,
+            f.cover_url AS coverUrl, f.icon, f.color, f.library_type AS libraryType, f.is_public AS isPublic,
+            f.sort_order AS sortOrder, f.status, f.remark,
+            f.create_by AS createBy, f.create_time AS createTime, f.update_time AS updateTime,
+            (SELECT COUNT(*) FROM fe_file_manager WHERE library_id = f.id AND del_flag = '0') AS fileCount,
+            (SELECT COALESCE(SUM(file_size), 0) FROM fe_file_manager WHERE library_id = f.id AND del_flag = '0') AS totalSize
+        FROM fe_file_manager f
+        WHERE f.del_flag = '0'
+          AND f.recycle_flag = '0'
+          AND f.library_flag = '1'
+          AND (
+              #{userId} IS NULL
+              OR f.create_by = CAST(#{userId} AS VARCHAR)
+          )
+        ORDER BY f.sort_order ASC, f.create_time DESC
+    </select>
+
+    <!-- 20260428-在文库中搜索文件（分页） -->
+    <select id="searchFilesInLibrary" resultType="java.util.Map">
+        SELECT
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize, file_suffix AS fileSuffix,
+            file_parent_id AS fileParentId, file_parent_path AS fileParentPath, create_by AS createBy, create_time AS createTime, update_time AS updateTime
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND library_id = #{libraryId}
+          AND file_name LIKE '%' || #{keyword} || '%'
+        ORDER BY file_type ASC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260428-在文库中搜索文件总数 -->
+    <select id="searchFilesInLibraryCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND library_id = #{libraryId}
+          AND file_name LIKE '%' || #{keyword} || '%'
+    </select>
+
+    <!-- 20260428-获取树形目录（包含文件夹和文件） -->
+    <select id="selectFileTree" resultType="java.util.Map">
+        SELECT
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize, file_suffix AS fileSuffix,
+            file_parent_id AS fileParentId, file_floor AS fileFloor, create_by AS createBy, create_time AS createTime, update_time AS updateTime
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          <if test="parentId != null">
+              AND file_parent_id = #{parentId}
+          </if>
+          <if test="parentId == null">
+              AND file_parent_id IS NULL
+          </if>
+        ORDER BY file_type ASC, create_time DESC
+    </select>
+
+    <!-- 20260428-更新文件置顶状态 -->
+    <update id="updateFileTop">
+        UPDATE fe_file_manager
+        SET is_top = #{isTop}, update_by = #{updateBy}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId}
+    </update>
+
+    <!-- 20260428-增加文件下载次数 -->
+    <update id="incrementDownloadCount">
+        UPDATE fe_file_manager
+        SET download = COALESCE(download, 0) + 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId}
+    </update>
+
+    <!-- 20260428-更新文件版本号 -->
+    <update id="updateVersionNum">
+        UPDATE fe_file_manager
+        SET version_num = #{versionNum}, update_by = #{updateBy}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId}
+    </update>
+
+    <!-- 20260603-获取文件物理路径 -->
+    <select id="selectFilePath" resultType="java.lang.String">
+        SELECT file_path FROM fe_file_manager
+        WHERE id = #{fileId} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-全局搜索文件（分页） -->
+    <select id="searchAllFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_parent_id AS "fileParentId",
+            file_parent_path AS "fileParentPath",
+            version_num AS "versionNum",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            library_id AS "libraryId",
+            description,
+            tags,
+            browse_count AS "browseCount",
+            download,
+            create_by AS "createBy",
+            create_time AS "createTime",
+            update_time AS "updateTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          <!-- 关键字搜索：文件名、文件描述、标签 -->
+          <if test="keyword != null and keyword != ''">
+              AND (
+                  file_name LIKE '%' || #{keyword} || '%'
+                  OR description LIKE '%' || #{keyword} || '%'
+                  OR tags LIKE '%' || #{keyword} || '%'
+                  OR file_suffix LIKE '%' || #{keyword} || '%'
+              )
+          </if>
+          <!-- 文件类型筛选 -->
+          <if test="fileType != null and fileType != ''">
+              AND file_type = #{fileType}
+          </if>
+          <!-- 权限过滤：用户自己的文件、公共文件、已授权文件 -->
+          AND (
+              create_by = CAST(#{userId} AS VARCHAR)
+              OR is_public = '1'
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE (auth_obj_id = CAST(#{userId} AS VARCHAR) OR auth_obj_id = #{userId})
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY
+            <!-- 置顶文件优先 -->
+            CASE WHEN is_top = '1' THEN 0 ELSE 1 END,
+            <!-- 按创建时间倒序 -->
+            create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-全局搜索文件总数 -->
+    <select id="searchAllFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          <!-- 关键字搜索：文件名、文件描述、标签 -->
+          <if test="keyword != null and keyword != ''">
+              AND (
+                  file_name LIKE '%' || #{keyword} || '%'
+                  OR description LIKE '%' || #{keyword} || '%'
+                  OR tags LIKE '%' || #{keyword} || '%'
+                  OR file_suffix LIKE '%' || #{keyword} || '%'
+              )
+          </if>
+          <!-- 文件类型筛选 -->
+          <if test="fileType != null and fileType != ''">
+              AND file_type = #{fileType}
+          </if>
+          <!-- 权限过滤：用户自己的文件、公共文件、已授权文件 -->
+          AND (
+              create_by = CAST(#{userId} AS VARCHAR)
+              OR is_public = '1'
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE (auth_obj_id = CAST(#{userId} AS VARCHAR) OR auth_obj_id = #{userId})
+                    AND auth_obj_type = 'user'
+              )
+          )
+    </select>
+
+    <!-- 20260603-批量删除文件（清空回收站用） -->
+    <update id="batchDeleteByIds">
+        UPDATE fe_file_manager
+        SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 20260603-增加文件浏览次数 -->
+    <update id="incrementBrowseCount">
+        UPDATE fe_file_manager
+        SET browse_count = COALESCE(browse_count, 0) + 1, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId}
+    </update>
+
+    <!-- 20260603-获取文件浏览次数 -->
+    <select id="getBrowseCount" resultType="java.lang.Integer">
+        SELECT COALESCE(browse_count, 0) FROM fe_file_manager
+        WHERE id = #{fileId} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-重置文件浏览次数 -->
+    <update id="resetBrowseCount">
+        UPDATE fe_file_manager
+        SET browse_count = 0, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId}
+    </update>
+
+    <!-- 20260603-获取热门文件列表（按浏览次数排序） -->
+    <select id="selectHotFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_parent_id AS "fileParentId",
+            file_parent_path AS "fileParentPath",
+            version_num AS "versionNum",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            library_id AS "libraryId",
+            description,
+            tags,
+            cover_url AS "coverUrl",
+            browse_count AS "browseCount",
+            download,
+            create_by AS "createBy",
+            create_time AS "createTime",
+            update_time AS "updateTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND browse_count IS NOT NULL
+          AND browse_count > 0
+        ORDER BY browse_count DESC, update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260603-获取热门文件总数 -->
+    <select id="selectHotFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND browse_count IS NOT NULL
+          AND browse_count > 0
+    </select>
+
+</mapper>

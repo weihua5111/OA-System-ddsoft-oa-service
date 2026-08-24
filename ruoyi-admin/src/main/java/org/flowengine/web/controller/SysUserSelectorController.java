@@ -1,0 +1,418 @@
+package org.flowengine.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.dromara.system.domain.SysUser;
+import org.dromara.system.domain.SysDept;
+import org.dromara.system.mapper.SysDeptMapper;
+import org.dromara.system.mapper.SysUserMapper;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Duration;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Design user selector controller - Compatible with srjeeping frontend
+ * Provides missing /admin/userselector/* endpoints for design frontend
+ *
+ * Frontend user.ts usage:
+ * GET  /admin/userselector/list     - User list
+ * GET  /admin/userselector/tree     - User tree
+ * POST /admin/userselector/setfavuser  - Set favorite users
+ * POST /admin/userselector/setoftenuser - Set frequent users
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Tag(description = "SysUserSelectorController", name = "Design User Selector API")
+@RestController
+@RequestMapping("/admin/userselector")
+public class SysUserSelectorController {
+
+    private final SysUserMapper userMapper;
+    private final SysDeptMapper deptMapper;
+
+    private static final String FAV_USER_KEY = "design:selector:fav:";
+    private static final String OFTEN_USER_KEY = "design:selector:often:";
+
+    /**
+     * Get user list (compatible with srjeeping)
+     * GET /admin/userselector/list
+     * @param id Special: $often=frequent users, $favorite=favorite users, other=search users
+     */
+    @Operation(summary = "User list", description = "Compatible with srjeeping, supports $often and $favorite")
+    @GetMapping("/list")
+    @SaCheckLogin
+    public R<Map<String, Object>> list(
+            @RequestParam(required = false) String id,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "20") Integer pageSize) {
+
+        // Get frequent users
+        if ("$often".equals(id)) {
+            String key = OFTEN_USER_KEY + LoginHelper.getUserId();
+            @SuppressWarnings("unchecked")
+            List<Long> oftenIds = RedisUtils.getCacheObject(key);
+            if (oftenIds == null || oftenIds.isEmpty()) {
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("total", 0);
+                result.put("data", new ArrayList<>());
+                return R.ok(result);
+            }
+            List<SysUser> users = userMapper.selectBatchIds(oftenIds);
+            List<Map<String, Object>> records = users.stream().map(u -> {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", u.getUserId());
+                item.put("userId", u.getUserId());
+                item.put("username", u.getUserName());
+                item.put("nickname", u.getNickName());
+                item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
+                item.put("phonenumber", u.getPhonenumber());
+                item.put("email", u.getEmail());
+                item.put("avatar", u.getAvatar());
+                item.put("deptId", u.getDeptId());
+                item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
+                return item;
+            }).toList();
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("total", records.size());
+            result.put("data", records);
+            return R.ok(result);
+        }
+
+        // Get favorite users
+        if ("$favorite".equals(id)) {
+            String key = FAV_USER_KEY + LoginHelper.getUserId();
+            @SuppressWarnings("unchecked")
+            List<Long> favIds = RedisUtils.getCacheObject(key);
+            if (favIds == null || favIds.isEmpty()) {
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("total", 0);
+                result.put("data", new ArrayList<>());
+                return R.ok(result);
+            }
+            List<SysUser> users = userMapper.selectBatchIds(favIds);
+            List<Map<String, Object>> records = users.stream().map(u -> {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("id", u.getUserId());
+                item.put("userId", u.getUserId());
+                item.put("username", u.getUserName());
+                item.put("nickname", u.getNickName());
+                item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
+                item.put("phonenumber", u.getPhonenumber());
+                item.put("email", u.getEmail());
+                item.put("avatar", u.getAvatar());
+                item.put("deptId", u.getDeptId());
+                item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
+                return item;
+            }).toList();
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("total", records.size());
+            result.put("data", records);
+            return R.ok(result);
+        }
+
+        // Normal user search
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysUser::getStatus, "0");
+        wrapper.orderByAsc(SysUser::getUserName);
+
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(w -> w
+                .like(SysUser::getUserName, keyword)
+                .or()
+                .like(SysUser::getNickName, keyword)
+                .or()
+                .like(SysUser::getPhonenumber, keyword)
+            );
+        }
+        if (deptId != null) {
+            wrapper.eq(SysUser::getDeptId, deptId);
+        }
+
+        List<SysUser> users = userMapper.selectList(wrapper);
+
+        int total = users.size();
+        int fromIndex = (pageNum - 1) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, total);
+        List<SysUser> page = fromIndex < total ? users.subList(fromIndex, toIndex) : new ArrayList<>();
+
+        List<Map<String, Object>> records = page.stream().map(u -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", u.getUserId());
+            item.put("userId", u.getUserId());
+            item.put("username", u.getUserName());
+            item.put("nickname", u.getNickName());
+            item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
+            item.put("phonenumber", u.getPhonenumber());
+            item.put("email", u.getEmail());
+            item.put("avatar", u.getAvatar());
+            item.put("deptId", u.getDeptId());
+            item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
+            return item;
+        }).toList();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("total", total);
+        result.put("data", records);
+        return R.ok(result);
+    }
+
+    /**
+     * Get user tree grouped by department (compatible with srjeeping)
+     * GET /admin/userselector/tree
+     * Returns: [{ key: "$dept", children: [{ key: "deptId", name: "deptName", users: [...], children: [...] }] }]
+     * 2026-08-09 Fix: 改为按 parent_id 递归构建真实树形结构，而非按 deptId 扁平分组
+     */
+    @Operation(summary = "User tree by department", description = "Compatible with srjeeping")
+    @GetMapping("/tree")
+    @SaCheckLogin
+    public R<List<Map<String, Object>>> tree() {
+        // 1. 查询所有有效部门，按 orderNum 排序
+        LambdaQueryWrapper<SysDept> deptWrapper = new LambdaQueryWrapper<>();
+        deptWrapper.eq(SysDept::getDelFlag, "0");
+        deptWrapper.orderByAsc(SysDept::getOrderNum);
+        List<SysDept> allDepts = deptMapper.selectList(deptWrapper);
+        log.info("[tree] Found {} departments", allDepts.size());
+
+        // 2. 查询所有有效用户
+        LambdaQueryWrapper<SysUser> userWrapper = new LambdaQueryWrapper<>();
+        userWrapper.eq(SysUser::getStatus, "0");
+        userWrapper.orderByAsc(SysUser::getUserName);
+        List<SysUser> allUsers = userMapper.selectList(userWrapper);
+        log.info("[tree] Found {} users", allUsers.size());
+
+        // 3. 按 deptId 分组用户
+        Map<Long, List<SysUser>> deptUserMap = allUsers.stream()
+                .filter(u -> u.getDeptId() != null)
+                .collect(Collectors.groupingBy(SysUser::getDeptId));
+
+        // 4. 构建部门节点 Map (deptId -> 节点)
+        Map<Long, Map<String, Object>> deptNodeMap = new LinkedHashMap<>();
+        for (SysDept dept : allDepts) {
+            Map<String, Object> node = new LinkedHashMap<>();
+            node.put("key", String.valueOf(dept.getDeptId()));
+            node.put("name", dept.getDeptName());
+            node.put("deptId", dept.getDeptId());
+            node.put("parentId", dept.getParentId());
+
+            // 挂载本部门用户
+            List<SysUser> deptUsers = deptUserMap.get(dept.getDeptId());
+            if (deptUsers != null && !deptUsers.isEmpty()) {
+                List<Map<String, Object>> userList = deptUsers.stream().map(u -> {
+                    Map<String, Object> userNode = new LinkedHashMap<>();
+                    userNode.put("id", u.getUserId());
+                    userNode.put("userId", u.getUserId());
+                    userNode.put("username", u.getUserName());
+                    userNode.put("nickname", u.getNickName() != null ? u.getNickName() : u.getUserName());
+                    userNode.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
+                    userNode.put("avatar", u.getAvatar());
+                    userNode.put("deptId", u.getDeptId());
+                    userNode.put("deptName", dept.getDeptName());
+                    userNode.put("phonenumber", u.getPhonenumber());
+                    userNode.put("email", u.getEmail());
+                    return userNode;
+                }).toList();
+                node.put("users", userList);
+                node.put("list", userList);
+                node.put("num", userList.size());
+            } else {
+                node.put("num", 0);
+            }
+
+            // 先预留 children 列表，后面递归填充
+            node.put("children", new ArrayList<Map<String, Object>>());
+            deptNodeMap.put(dept.getDeptId(), node);
+        }
+
+        // 5. 递归构建子树（使用内部类实例以访问外部变量）
+        class TreeBuilder {
+            List<Map<String, Object>> buildChildren(Long parentId) {
+                List<Map<String, Object>> result = new ArrayList<>();
+                for (SysDept dept : allDepts) {
+                    if (parentId.equals(dept.getParentId())) {
+                        Map<String, Object> node = deptNodeMap.get(dept.getDeptId());
+                        // 递归挂子部门
+                        @SuppressWarnings("unchecked")
+                        List<Map<String, Object>> children = (List<Map<String, Object>>) node.get("children");
+                        children.addAll(buildChildren(dept.getDeptId()));
+                        // 重新计算 num = 本部门用户 + 子部门用户递归累计
+                        if (!children.isEmpty()) {
+                            int childNum = children.stream()
+                                    .filter(c -> c.get("num") != null)
+                                    .mapToInt(c -> ((Number) c.get("num")).intValue())
+                                    .sum();
+                            int selfNum = ((Number) node.getOrDefault("num", 0)).intValue();
+                            node.put("num", selfNum + childNum);
+                        }
+                        result.add(node);
+                    }
+                }
+                return result;
+            }
+        }
+
+        List<Map<String, Object>> deptTree = new TreeBuilder().buildChildren(0L);
+
+        Map<String, Object> rootNode = new LinkedHashMap<>();
+        rootNode.put("key", "$dept");
+        rootNode.put("name", "Organization");
+        rootNode.put("children", deptTree);
+
+        return R.ok(List.of(rootNode));
+    }
+
+    /**
+     * Set favorite users (compatible with srjeeping)
+     * POST /admin/userselector/setfavuser
+     */
+    @Operation(summary = "Set favorite users", description = "Compatible with srjeeping")
+    @PostMapping("/setfavuser")
+    @SaCheckLogin
+    public R<Void> setFavUser(@RequestBody Map<String, Object> data) {
+        Long userId = LoginHelper.getUserId();
+        String key = FAV_USER_KEY + userId;
+        @SuppressWarnings("unchecked")
+        List<Long> favIds = (List<Long>) data.getOrDefault("userIds", new ArrayList<>());
+        RedisUtils.setCacheObject(key, favIds, Duration.ofDays(90));
+        log.debug("[setFavUser] User:{} set favorite users:{}", userId, favIds);
+        return R.ok();
+    }
+
+    /**
+     * Set frequent users (compatible with srjeeping)
+     * POST /admin/userselector/setoftenuser
+     */
+    @Operation(summary = "Set frequent users", description = "Compatible with srjeeping")
+    @PostMapping("/setoftenuser")
+    @SaCheckLogin
+    public R<Void> setOftenUser(@RequestBody Map<String, Object> data) {
+        Long userId = LoginHelper.getUserId();
+        String key = OFTEN_USER_KEY + userId;
+        @SuppressWarnings("unchecked")
+        List<Long> oftenIds = (List<Long>) data.getOrDefault("userIds", new ArrayList<>());
+        RedisUtils.setCacheObject(key, oftenIds, Duration.ofDays(90));
+        log.debug("[setOftenUser] User:{} set frequent users:{}", userId, oftenIds);
+        return R.ok();
+    }
+
+    // ============== electronChromium 前端兼容路径 ==============
+    // 前端 user-selector.ts 调用:
+    //   GET /system/user/simple-page  → 分页查询用户列表
+    //   GET /system/user/simple-list → 根据ID列表查询用户
+
+    /**
+     * 分页查询用户列表
+     * GET /system/user/simple-page
+     */
+    @Operation(summary = "分页查询用户列表")
+    @GetMapping("/simple-page")
+    @SaCheckLogin
+    public R<Map<String, Object>> simplePage(
+            @RequestParam(required = false) String nickname,
+            @RequestParam(required = false) String username,
+            @RequestParam(defaultValue = "1") Integer pageNo,
+            @RequestParam(defaultValue = "20") Integer pageSize) {
+
+        LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(SysUser::getStatus, "0");
+        wrapper.orderByAsc(SysUser::getUserName);
+
+        if (username != null && !username.isBlank()) {
+            wrapper.like(SysUser::getUserName, username);
+        }
+        if (nickname != null && !nickname.isBlank()) {
+            wrapper.like(SysUser::getNickName, nickname);
+        }
+
+        List<SysUser> allUsers = userMapper.selectList(wrapper);
+        int total = allUsers.size();
+        int fromIndex = (pageNo - 1) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, total);
+        List<SysUser> page = fromIndex < total ? allUsers.subList(fromIndex, toIndex) : new ArrayList<>();
+
+        List<Map<String, Object>> records = page.stream().map(u -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", u.getUserId());
+            item.put("userId", u.getUserId());
+            item.put("username", u.getUserName());
+            item.put("nickname", u.getNickName());
+            item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
+            item.put("avatar", u.getAvatar());
+            item.put("phonenumber", u.getPhonenumber());
+            item.put("email", u.getEmail());
+            item.put("deptId", u.getDeptId());
+            item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
+            return item;
+        }).toList();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("total", total);
+        result.put("data", records);
+        result.put("pageNo", pageNo);
+        result.put("pageSize", pageSize);
+        return R.ok(result);
+    }
+
+    /**
+     * 根据ID列表查询用户
+     * GET /system/user/simple-list
+     */
+    @Operation(summary = "根据ID列表查询用户")
+    @GetMapping("/simple-list")
+    @SaCheckLogin
+    public R<List<Map<String, Object>>> simpleList(@RequestParam String ids) {
+        if (ids == null || ids.isBlank()) {
+            return R.ok(List.of());
+        }
+        List<Long> userIds = Arrays.stream(ids.split(","))
+                .filter(s -> !s.isBlank())
+                .map(Long::parseLong)
+                .toList();
+
+        if (userIds.isEmpty()) {
+            return R.ok(List.of());
+        }
+
+        List<SysUser> users = userMapper.selectBatchIds(userIds);
+        List<Map<String, Object>> records = users.stream().map(u -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", u.getUserId());
+            item.put("userId", u.getUserId());
+            item.put("username", u.getUserName());
+            item.put("nickname", u.getNickName());
+            item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
+            item.put("avatar", u.getAvatar());
+            item.put("phonenumber", u.getPhonenumber());
+            item.put("email", u.getEmail());
+            item.put("deptId", u.getDeptId());
+            item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
+            return item;
+        }).toList();
+
+        return R.ok(records);
+    }
+
+    private String getDeptName(Long deptId) {
+        if (deptId == null) return null;
+        try {
+            Object dept = deptMapper.selectById(deptId);
+            if (dept != null) {
+                var method = dept.getClass().getMethod("getDeptName");
+                return (String) method.invoke(dept);
+            }
+        } catch (Exception e) {
+            log.trace("Failed to get dept name: deptId={}", deptId);
+        }
+        return null;
+    }
+}

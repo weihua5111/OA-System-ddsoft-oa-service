@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.TestpaperMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.TestpaperPO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="pass_score" property="passScore"/>
+        <result column="time_limit" property="timeLimit"/>
+        <result column="is_shuffle" property="isShuffle"/>
+        <result column="show_answer" property="showAnswer"/>
+        <result column="state" property="state"/>
+        <result column="auth_all_user" property="authAllUser"/>
+        <result column="auth_user_ids" property="authUserIds"/>
+        <result column="answer_show_mode" property="answerShowMode"/>
+        <result column="see_all_score" property="seeAllScore"/>
+        <result column="background_photo" property="backgroundPhoto"/>
+        <result column="remind_mode" property="remindMode"/>
+        <result column="remind_time" property="remindTime"/>
+        <result column="score_grade" property="scoreGrade"/>
+        <result column="submit_count" property="submitCount"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, description, total_score, pass_score, time_limit, is_shuffle, show_answer, state,
+        auth_all_user, auth_user_ids, answer_show_mode, see_all_score, background_photo, remind_mode,
+        remind_time, score_grade, submit_count, create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <!-- 分页查询试卷列表 -->
+    <select id="selectTestpaperList" resultType="java.util.Map">
+        SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
+               t.time_limit AS "timeLimit", t.is_shuffle AS "isShuffle", t.show_answer AS "showAnswer",
+               t.state, t.submit_count AS "submitCount", t.create_by AS "createBy", t.create_time AS "createTime",
+               u.name AS "createByName"
+        FROM testpaper t
+        LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
+        WHERE t.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND t.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="state != null">
+            AND t.state = #{state}
+        </if>
+        ORDER BY t.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计试卷数量 -->
+    <select id="selectTestpaperCount" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper t
+        WHERE t.del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND t.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="state != null">
+            AND t.state = #{state}
+        </if>
+    </select>
+
+    <!-- 查询试卷详情 -->
+    <select id="selectTestpaperDetail" resultType="java.util.Map">
+        SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
+               t.time_limit AS "timeLimit", t.is_shuffle AS "isShuffle", t.show_answer AS "showAnswer",
+               t.state, t.auth_all_user AS "authAllUser", t.auth_user_ids AS "authUserIds",
+               t.answer_show_mode AS "answerShowMode", t.see_all_score AS "seeAllScore",
+               t.background_photo AS "backgroundPhoto", t.remind_mode AS "remindMode",
+               t.remind_time AS "remindTime", t.score_grade AS "scoreGrade", t.submit_count AS "submitCount",
+               t.create_by AS "createBy", t.create_time AS "createTime", t.update_by AS "updateBy",
+               t.update_time AS "updateTime", u.name AS "createByName"
+        FROM testpaper t
+        LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
+        WHERE t.id = #{id} AND t.del_flag = '0'
+    </select>
+
+    <!-- 更新试卷状态 -->
+    <update id="updateTestpaperState">
+        UPDATE testpaper
+        SET state = #{state},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id} AND del_flag = '0'
+    </update>
+
+    <!-- 逻辑删除试卷 -->
+    <update id="deleteTestpaper">
+        UPDATE testpaper
+        SET del_flag = '1',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 查询我参与的试卷（待参与） -->
+    <select id="selectMyInvolvedList" resultType="java.util.Map">
+        SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
+               t.time_limit AS "timeLimit", t.state, t.submit_count AS "submitCount",
+               t.create_by AS "createBy", t.create_time AS "createTime", u.name AS "createByName",
+               CASE WHEN tua.user_id IS NOT NULL THEN '1' ELSE '0' END AS "submitState"
+        FROM testpaper t
+        LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
+        LEFT JOIN testpaper_user_answer tua ON tua.testpaper_id = t.id::text AND tua.user_id = #{userId}
+        WHERE t.del_flag = '0' AND t.state = #{state}
+        ORDER BY t.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计我参与的试卷数量 -->
+    <select id="selectMyInvolvedCount" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper t
+        WHERE t.del_flag = '0' AND t.state = #{state}
+    </select>
+
+    <!-- 查询我发起的试卷 -->
+    <select id="selectMyInitiatedList" resultType="java.util.Map">
+        SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
+               t.time_limit AS "timeLimit", t.state, t.submit_count AS "submitCount",
+               t.create_by AS "createBy", t.create_time AS "createTime", u.name AS "createByName"
+        FROM testpaper t
+        LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
+        WHERE t.del_flag = '0' AND t.create_by = #{userId}
+        ORDER BY t.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计我发起的试卷数量 -->
+    <select id="selectMyInitiatedCount" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper t
+        WHERE t.del_flag = '0' AND t.create_by = #{userId}
+    </select>
+
+    <!-- 检查用户是否有权限访问试卷 -->
+    <select id="checkUserAccess" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper t
+        WHERE t.id = #{testpaperId}::bigint AND t.del_flag = '0'
+          AND (t.auth_all_user = 1 OR t.auth_user_ids LIKE CONCAT('%', #{userId}, '%'))
+    </select>
+
+    <!-- 检查用户是否已提交过答案 -->
+    <select id="checkUserSubmitted" resultType="int">
+        SELECT COUNT(DISTINCT user_id)
+        FROM testpaper_user_answer
+        WHERE testpaper_id = #{testpaperId} AND user_id = #{userId}
+    </select>
+
+    <!-- 增加试卷提交人数 -->
+    <update id="incrementSubmitCount">
+        UPDATE testpaper
+        SET submit_count = COALESCE(submit_count, 0) + 1,
+            update_time = #{updateTime}
+        WHERE id = #{testpaperId}::bigint AND del_flag = '0'
+    </update>
+
+</mapper>

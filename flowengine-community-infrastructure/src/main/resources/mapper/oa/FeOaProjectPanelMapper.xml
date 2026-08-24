@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.FeOaProjectPanelMapper">
+
+    <!-- 根据项目ID查询面板列表 -->
+    <select id="selectByProjectId" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPanelPO">
+        SELECT * FROM fe_oa_project_panel 
+        WHERE del_flag = '0' AND project_id = #{projectId}
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 根据项目ID和面板类型查询 -->
+    <select id="selectByProjectIdAndType" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPanelPO">
+        SELECT * FROM fe_oa_project_panel 
+        WHERE del_flag = '0' 
+        AND project_id = #{projectId}
+        AND panel_type = #{panelType}
+        ORDER BY sort ASC, create_time ASC
+    </select>
+
+    <!-- 查询项目默认面板 -->
+    <select id="selectDefaultPanel" resultType="org.flowengine.community.infrastructure.oa.persistence.FeOaProjectPanelPO">
+        SELECT * FROM fe_oa_project_panel 
+        WHERE del_flag = '0' 
+        AND project_id = #{projectId}
+        AND is_default = '1'
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 取消项目默认面板 -->
+    <update id="clearDefaultPanels">
+        UPDATE fe_oa_project_panel 
+        SET is_default = '0', update_time = CURRENT_TIMESTAMP 
+        WHERE project_id = #{projectId} AND del_flag = '0'
+    </update>
+
+</mapper>

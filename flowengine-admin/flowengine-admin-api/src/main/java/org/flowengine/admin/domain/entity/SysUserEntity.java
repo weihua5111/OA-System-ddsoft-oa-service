@@ -1,0 +1,137 @@
+package org.flowengine.admin.domain.entity;
+
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * 系统用户Domain实体
+ * 参照oa-jees… jeespring User实体，保留核心字段
+ */
+@Data
+@TableName("sys_user")
+public class SysUserEntity implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @TableId("user_id")
+    private Long userId;
+
+    /** 归属部门ID */
+    private Long deptId;
+
+    /** 归属公司ID */
+    private Long companyId;
+
+    /** 登录账号 */
+    private String userName;
+
+    /** 用户昵称/姓名 */
+    private String nickName;
+
+    /** 用户类型 */
+    private String userType;
+
+    /** 邮箱 */
+    private String email;
+
+    /** 手机号码 */
+    private String phonenumber;
+
+    /** 用户性别（0=男，1=女，2=未知） */
+    private String sex;
+
+    /** 头像地址 */
+    private String avatar;
+
+    /** 密码 */
+    private String password;
+
+    /** 盐加密 */
+    private String salt;
+
+    /** 状态（0=正常，1=停用） */
+    private String status;
+
+    /** 删除标志（0=存在，1=删除） */
+    private String delFlag;
+
+    /** 最后登录IP */
+    private String loginIp;
+
+    /** 最后登录时间 */
+    private LocalDateTime loginDate;
+
+    /** 创建者 */
+    private String createBy;
+
+    /** 创建时间 */
+    private LocalDateTime createTime;
+
+    /** 更新者 */
+    private String updateBy;
+
+    /** 更新时间 */
+    private LocalDateTime updateTime;
+
+    /** 备注 */
+    private String remark;
+
+    // ==================== 扩展字段（来自oa-jees… User实体） ====================
+
+    /** 工号 */
+    private String no;
+
+    /** 电话 */
+    private String phone;
+
+    /** 用户状态（Y=正常，N=异常） */
+    private String loginFlag;
+
+    /** 上级用户ID */
+    private Long leaderId;
+
+    /** 身份证号 */
+    private String idCard;
+
+    /** 入职日期 */
+    private String entryDate;
+
+    /** 生日 */
+    private String birthday;
+
+    /** 籍贯 */
+    private String nativePlace;
+
+    /** 现住址 */
+    private String address;
+
+    /** 微信ID */
+    private String wechatId;
+
+    /** QQ ID */
+    private String qqId;
+
+    /** 紧急联系人 */
+    private String emergencyContact;
+
+    /** 紧急联系电话 */
+    private String emergencyPhone;
+
+    /** 职位ID */
+    private Long postId;
+
+    /** 签名图片 */
+    private String signatureUrl;
+
+    /** 排序号 */
+    private Integer sortNum;
+
+    /** 是否演示用户 */
+    private String demoFlag;
+}

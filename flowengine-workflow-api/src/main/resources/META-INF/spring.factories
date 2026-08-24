@@ -1,0 +1,4 @@
+# Spring Boot 2.x 兼容配置
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+org.flowengine.workflow.config.WorkflowAutoConfiguration,\
+org.flowengine.common.core.config.FlowEngineFileUploadAutoConfiguration

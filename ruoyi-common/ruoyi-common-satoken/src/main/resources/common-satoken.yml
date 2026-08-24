@@ -1,0 +1,16 @@
+# 内置配置 不允许修改 如需修改请在 nacos 上写相同配置覆盖
+# Sa-Token配置
+sa-token:
+  # 20260507-陈伟华-修复：前端使用 Authorization: Bearer xxx
+  # token 名称，改为与前端一致的 Authorization
+  token-name: Authorization
+  # token前缀
+  token-prefix: Bearer
+  # 允许从 header 读取 token
+  is-read-header: true
+  # 允许从 param 读取 token（兼容前端将 token 放在 query params 中的情况）
+  is-read-param: true
+  # 关闭 cookie 鉴权 从根源杜绝 csrf 漏洞风险
+  is-read-cookie: false
+  # 20260609-陈伟华-修复：启用 Sa-Token 监听器，使 UserActionListener 能正常记录在线用户
+  is-listener: true

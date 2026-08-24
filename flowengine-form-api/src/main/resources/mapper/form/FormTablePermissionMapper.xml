@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.FormTablePermissionMapper">
+
+    <!-- 20260328-陈伟华-根据表单ID查询有权限的用户列表 -->
+    <select id="getTableUserList" resultType="java.util.Map">
+        SELECT
+            su.user_id as "userId",
+            su.user_name as "userName",
+            su.nick_name as "nickName",
+            su.email as "email",
+            su.phonenumber as "phoneNumber",
+            su.dept_id as "deptId",
+            sd.dept_name as "deptName"
+        FROM form_table_design_user ftd
+        INNER JOIN sys_user su ON ftd.user_id = su.user_id::VARCHAR
+        LEFT JOIN sys_dept sd ON su.dept_id = sd.dept_id
+        WHERE ftd.form_id = #{formId} AND ftd.del_flag = 0
+        ORDER BY su.user_name ASC
+    </select>
+
+    <!-- 20260328-陈伟华-添加表格使用权限 -->
+    <insert id="saveTableUser">
+        INSERT INTO form_table_design_user (form_id, user_id, create_by, create_time, del_flag)
+        VALUES (#{formId}, #{userId}, 'system', CURRENT_TIMESTAMP, 0)
+        ON CONFLICT (form_id, user_id) DO UPDATE SET del_flag = 0
+    </insert>
+
+    <!-- 20260328-陈伟华-删除表格使用权限 -->
+    <delete id="deleteTableUser">
+        UPDATE form_table_design_user SET del_flag = 1
+        WHERE form_id = #{formId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 20260328-陈伟华-删除表格所有使用权限 -->
+    <delete id="deleteAllTableUser">
+        UPDATE form_table_design_user SET del_flag = 1
+        WHERE form_id = #{formId}
+    </delete>
+
+    <!-- 20260328-陈伟华-检查用户是否有权限访问表格 -->
+    <select id="existsTableUser" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM form_table_design_user
+        WHERE form_id = #{formId} AND user_id = #{userId} AND del_flag = 0
+    </select>
+
+    <!-- 20260328-陈伟华-批量添加表格使用权限 -->
+    <insert id="batchSaveTableUser">
+        INSERT INTO form_table_design_user (form_id, user_id, create_by, create_time, del_flag)
+        VALUES
+        <foreach collection="userIds" item="userId" separator=",">
+            (#{formId}, #{userId}, 'system', CURRENT_TIMESTAMP, 0)
+        </foreach>
+        ON CONFLICT (form_id, user_id) DO UPDATE SET del_flag = 0
+    </insert>
+
+</mapper>

@@ -1,0 +1,242 @@
+package org.flowengine.workflow.infrastructure.workflow.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.*;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 流程抄送Mapper - 对应 fe_wf_inst_cc 表
+ * 
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Mapper
+public interface InstCCMapper extends BaseMapper<InstCCPO> {
+
+    List<InstCCPO> selectByInstId(@Param("instId") String instId);
+
+    /**
+     * 20260805-P0-fix (#20)：按 (instId, stepId) 查抄送人，用于 resolveCcUser。
+     * <p>user_config 配置 ccUser 会调用此接口解析本步骤的抄送人列表。
+     * <p>为何不复用 selectByInstIdAndUserId：缺少 stepId 维度会拉全实例抄送，污染解析结果。
+     */
+    @Select("SELECT id, inst_id, step_id, step_name, task_id, cc_form_user_id, cc_to_user_id, cc_user_id, " +
+            "operator, opinion, cc_time, create_time, read_status, read_time, del_flag " +
+            "FROM fe_wf_inst_cc WHERE inst_id = #{instId} AND step_id = #{stepId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    List<InstCCPO> selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
+
+    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY cc_time DESC")
+    List<InstCCPO> selectByUserId(@Param("userId") String userId);
+
+    @Select("SELECT * FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL) AND (del_flag = 0 OR del_flag IS NULL) ORDER BY cc_time DESC")
+    List<InstCCPO> selectUnreadByUserId(@Param("userId") String userId);
+
+    int markAsRead(@Param("ccId") Long ccId);
+
+    /**
+     * 根据实例ID和用户ID更新已读时间（批量更新所有未读抄送）
+     * 对应流程系统 updateInstInfoCcReadTime
+     */
+    @Update("UPDATE fe_wf_inst_cc SET read_status = 1, read_time = #{readTime} " +
+            "WHERE inst_id = #{instId} AND cc_to_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL)")
+    int updateReadTimeByInstIdAndUserId(@Param("instId") String instId, 
+                                        @Param("userId") String userId,
+                                        @Param("readTime") LocalDateTime readTime);
+
+    /**
+     * 批量标记用户所有抄送为已读
+     */
+    @Update("UPDATE fe_wf_inst_cc SET read_status = 1, read_time = #{readTime} " +
+            "WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL) " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    int batchMarkAsReadByUserId(@Param("userId") String userId, 
+                                @Param("readTime") LocalDateTime readTime);
+
+    /**
+     * 根据抄送ID更新已读时间
+     */
+    @Update("UPDATE fe_wf_inst_cc SET read_status = 1, read_time = #{readTime} WHERE id = #{ccId}")
+    int updateReadTimeByCcId(@Param("ccId") Long ccId, 
+                             @Param("readTime") LocalDateTime readTime);
+
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId}")
+    long countCcToUser(@Param("userId") String userId);
+
+    /**
+     * 统计某用户作为抄送接收人的记录数（仅统计未删除）。
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL)")
+    long countCcToUserActive(@Param("userId") String userId);
+
+    /**
+     * 统计某用户作为抄送发起人的记录数（仅统计未删除）。
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_form_user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL)")
+    long countCcFromUserActive(@Param("userId") String userId);
+
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_form_user_id = #{userId}")
+    long countCcFromUser(@Param("userId") String userId);
+
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} AND (read_status = 0 OR read_status IS NULL)")
+    long countUnreadByCcUserId(@Param("userId") String userId);
+
+    /**
+     * 20260804-新增：抄送给我的、对应流程仍在运行中的实例数。
+     * 用于【抄送我的】tab 右上角显示"运行中"角标。
+     * <p>关联 fe_wf_inst_info，过滤 status NOT IN (3, 9, 99)（流程未结束）。
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
+            "JOIN fe_wf_inst_info i ON i.inst_id = c.inst_id " +
+            "WHERE c.cc_to_user_id = #{userId} " +
+            "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND i.status NOT IN (3, 9, 99)")
+    long countCcToUserRunning(@Param("userId") String userId);
+
+    /**
+     * 20260804-新增：抄送给我的、对应流程 status===1（进行中）的实例数。
+     * 等价于 /task/copy（抄送我的）列表里 status===1 的行数。
+     * <p>与 countCcToUserRunning 的差别：后者含挂起（status=2），本方法精确 status=1。
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
+            "JOIN fe_wf_inst_info i ON i.inst_id = c.inst_id " +
+            "WHERE c.cc_to_user_id = #{userId} " +
+            "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND i.status = 1")
+    long countCcToUserRunningStatus1(@Param("userId") String userId);
+
+    /**
+     * 20260804-新增：我发起的抄送、对应流程仍在运行中的实例数。
+     * 用于【我抄送的】tab 右上角显示"运行中"角标。
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
+            "JOIN fe_wf_inst_info i ON i.inst_id = c.inst_id " +
+            "WHERE c.cc_form_user_id = #{userId} " +
+            "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND i.status NOT IN (3, 9, 99)")
+    long countCcFromUserRunning(@Param("userId") String userId);
+
+    /**
+     * 20260804-新增：我发起的抄送、对应流程 status===1（进行中）的实例数。
+     * 等价于 /task/my-sent-cc（我抄送的）列表里 status===1 的行数。
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc c " +
+            "JOIN fe_wf_inst_info i ON i.inst_id = c.inst_id " +
+            "WHERE c.cc_form_user_id = #{userId} " +
+            "  AND (c.del_flag = 0 OR c.del_flag IS NULL) " +
+            "  AND (i.del_flag = 0 OR i.del_flag IS NULL) " +
+            "  AND i.status = 1")
+    long countCcFromUserRunningStatus1(@Param("userId") String userId);
+
+    /**
+     * 按模型与时间范围统计抄送阅读量（process-app 首页统计用）。
+     */
+    @Select("""
+            SELECT COUNT(*)
+            FROM fe_wf_inst_cc c
+            INNER JOIN fe_wf_inst_info i ON c.inst_id = i.inst_id
+            WHERE i.modelid = #{modelId}
+              AND c.cc_time >= #{start}
+              AND c.cc_time < #{end}
+              AND (c.del_flag = 0 OR c.del_flag IS NULL)
+              AND (i.del_flag = 0 OR i.del_flag IS NULL)
+              AND i.delete_status = 0
+            """)
+    long countByModelIdAndCcTimeRange(@Param("modelId") String modelId,
+                                      @Param("start") LocalDateTime start,
+                                      @Param("end") LocalDateTime end);
+
+    /**
+     * 根据实例ID和用户ID查询抄送记录
+     * 用于 SendMsgApplicationService
+     */
+    @Select("SELECT id, inst_id, step_id, step_name, task_id, cc_form_user_id, cc_to_user_id, cc_user_id, " +
+            "operator, opinion, cc_time, create_time, read_status, read_time, del_flag " +
+            "FROM fe_wf_inst_cc WHERE inst_id = #{instId} AND cc_to_user_id = #{userId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    List<InstCCPO> selectByInstIdAndUserId(@Param("instId") String instId, @Param("userId") String userId);
+
+    /**
+     * 检查是否存在相同的抄送记录（去重）
+     * 同一实例、同一用户只允许一条抄送记录
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE inst_id = #{instId} AND cc_to_user_id = #{userId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    int countByInstIdAndUserId(@Param("instId") String instId, @Param("userId") String userId);
+
+    /**
+     * 分页查询用户抄送记录（关联实例表获取流程信息）
+     */
+    @Select("""
+            SELECT c.id, c.inst_id, c.step_id, c.step_name, c.task_id, c.cc_form_user_id,
+                   c.cc_to_user_id, c.cc_user_id, c.operator, c.opinion, c.cc_time,
+                   c.create_time, c.read_status, c.read_time, c.del_flag,
+                   i.proc_name, i.title, i.starter_id, i.starter_name, i.urgency
+            FROM fe_wf_inst_cc c
+            LEFT JOIN fe_wf_inst_info i ON c.inst_id = i.inst_id
+            WHERE c.cc_to_user_id = #{userId} AND (c.del_flag = 0 OR c.del_flag IS NULL)
+            ORDER BY c.cc_time DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<InstCCPO> selectByUserIdWithPage(@Param("userId") String userId,
+                                          @Param("limit") int limit,
+                                          @Param("offset") int offset);
+
+    /**
+     * 分页查询我抄送的记录（关联实例表获取流程信息）
+     * 用户作为抄送发起人的记录
+     */
+    @Select("""
+            SELECT c.id, c.inst_id, c.step_id, c.step_name, c.task_id, c.cc_form_user_id,
+                   c.cc_to_user_id, c.cc_user_id, c.operator, c.opinion, c.cc_time,
+                   c.create_time, c.read_status, c.read_time, c.del_flag,
+                   i.proc_name, i.title, i.starter_id, i.starter_name, i.urgency
+            FROM fe_wf_inst_cc c
+            LEFT JOIN fe_wf_inst_info i ON c.inst_id = i.inst_id
+            WHERE c.cc_form_user_id = #{userId} AND (c.del_flag = 0 OR c.del_flag IS NULL)
+            ORDER BY c.cc_time DESC
+            LIMIT #{limit} OFFSET #{offset}
+            """)
+    List<InstCCPO> selectByCcFormUserIdWithPage(@Param("userId") String userId,
+                                                @Param("limit") int limit,
+                                                @Param("offset") int offset);
+
+    /**
+     * 统计用户抄送总数
+     */
+    @Select("SELECT COUNT(*) FROM fe_wf_inst_cc WHERE cc_to_user_id = #{userId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    long countByUserId(@Param("userId") String userId);
+
+    /**
+     * 根据抄送ID查询（指定字段）
+     */
+    @Select("SELECT id, inst_id, step_id, step_name, task_id, cc_form_user_id, cc_to_user_id, " +
+            "cc_user_id, operator, opinion, cc_time, create_time, read_status, read_time, del_flag " +
+            "FROM fe_wf_inst_cc WHERE id = #{ccId} AND (del_flag = 0 OR del_flag IS NULL)")
+    InstCCPO selectByCcId(@Param("ccId") Long ccId);
+
+    /**
+     * 逻辑删除抄送记录
+     */
+    @Update("UPDATE fe_wf_inst_cc SET del_flag = 1 WHERE id = #{ccId}")
+    int deleteByCcId(@Param("ccId") Long ccId);
+
+    /**
+     * 物理删除：根据 instId 删除该实例所有抄送记录（用于彻底删除级联清理）
+     */
+    @Delete("DELETE FROM fe_wf_inst_cc WHERE inst_id = #{instId}")
+    int deleteByInstId(@Param("instId") String instId);
+
+    /**
+     * 物理删除：根据 proc_key 删除该流程所有抄送记录（用于彻底删除级联清理）
+     * 需先通过 fe_wf_inst_info WHERE proc_key 查出 instId 列表，再批量清理
+     */
+    @Delete("DELETE FROM fe_wf_inst_cc WHERE inst_id IN (SELECT inst_id FROM fe_wf_inst_info WHERE proc_key = #{procKey})")
+    int deleteByProcKey(@Param("procKey") String procKey);
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImAutoWelcomeLogMapper">
+
+    <select id="countByUserIdAndWelcomeId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM im_auto_welcome_user_log
+        WHERE user_id = #{userId} AND welcome_id = #{welcomeId}
+    </select>
+
+    <select id="countByUserId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM im_auto_welcome_user_log
+        WHERE user_id = #{userId}
+    </select>
+
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper">
+
+    <!-- 通用字段映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO">
+        <id property="id" column="id"/>
+        <result property="notifyId" column="notify_id"/>
+        <result property="subscribeId" column="subscribe_id"/>
+        <result property="instId" column="inst_id"/>
+        <result property="eventType" column="event_type"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="notifyType" column="notify_type"/>
+        <result property="sendStatus" column="send_status"/>
+        <result property="sendTime" column="send_time"/>
+        <result property="readStatus" column="read_status"/>
+        <result property="readTime" column="read_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <!-- 通用列（数据库表 fe_wf_subscribe_notify 没有 event_name 列） -->
+    <sql id="Base_Column_List">
+        id, notify_id, subscribe_id, inst_id, event_type,
+        user_id, user_name, title, content, notify_type, send_status,
+        send_time, read_status, read_time, create_time, tenant_id, del_flag
+    </sql>
+
+    <!-- 根据用户ID查询未读通知 -->
+    <select id="selectUnreadByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_subscribe_notify
+        WHERE user_id = #{userId}
+          AND read_status = 'UNREAD'
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据用户ID分页查询通知 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_subscribe_notify
+        WHERE user_id = #{userId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 根据流程实例ID查询通知 -->
+    <select id="selectByInstId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_subscribe_notify
+        WHERE inst_id = #{instId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 标记通知为已读 -->
+    <update id="markAsRead">
+        UPDATE fe_wf_subscribe_notify
+        SET read_status = 'READ',
+            read_time = NOW()
+        WHERE notify_id = #{notifyId}
+          AND del_flag = 0
+    </update>
+
+    <!-- 标记用户所有通知为已读 -->
+    <update id="markAllAsReadByUserId">
+        UPDATE fe_wf_subscribe_notify
+        SET read_status = 'READ',
+            read_time = NOW()
+        WHERE user_id = #{userId}
+          AND read_status = 'UNREAD'
+          AND del_flag = 0
+    </update>
+
+    <!-- 统计用户未读通知数量 -->
+    <select id="countUnreadByUserId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM fe_wf_subscribe_notify
+        WHERE user_id = #{userId}
+          AND read_status = 'UNREAD'
+          AND del_flag = 0
+    </select>
+
+    <!-- 根据订阅ID查询通知 -->
+    <select id="selectBySubscribeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM fe_wf_subscribe_notify
+        WHERE subscribe_id = #{subscribeId}
+          AND del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

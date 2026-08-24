@@ -1,0 +1,8 @@
+# FlowEngine 表单设计模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  form:
+    enabled: true  # 是否启用表单设计模块
+    contentCacheEnabled: true  # 表单内容缓存开关
+    contentCacheMaxSize: 500  # 表单内容缓存最大条数
+    contentCacheTtlSeconds: 3600  # 表单内容缓存过期时间（秒）

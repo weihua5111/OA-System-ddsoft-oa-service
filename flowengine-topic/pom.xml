@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    FlowEngine Topic（话题模块）聚合模块
+    结构：flowengine-topic/flowengine-topic-api
+    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-topic</artifactId>
+    <packaging>pom</packaging>
+    <name>flowengine-topic</name>
+    <description>
+        FlowEngine Topic（话题模块）聚合模块。结构：flowengine-topic/flowengine-topic-api
+    </description>
+
+    <modules>
+        <module>flowengine-topic-api</module>
+    </modules>
+</project>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.TestpaperUserAnswerMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.TestpaperUserAnswerPO">
+        <id column="id" property="id"/>
+        <result column="testpaper_id" property="testpaperId"/>
+        <result column="question_id" property="questionId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="user_answer" property="userAnswer"/>
+        <result column="is_correct" property="isCorrect"/>
+        <result column="score" property="score"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="answer_date" property="answerDate"/>
+        <result column="submit_time" property="submitTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, testpaper_id, question_id, user_id, user_name, user_answer, is_correct, score,
+        total_score, answer_date, submit_time, tenant_code
+    </sql>
+
+    <!-- 批量保存用户答案 -->
+    <insert id="batchInsertAnswers" parameterType="java.util.List">
+        INSERT INTO testpaper_user_answer (id, testpaper_id, question_id, user_id, user_name,
+                                            user_answer, is_correct, score, total_score, answer_date,
+                                            submit_time, tenant_code)
+        VALUES
+        <foreach collection="answers" item="a" separator=",">
+            (nextval('testpaper_user_answer_id_seq'), #{a.testpaperId}, #{a.questionId}, #{a.userId},
+             #{a.userName}, #{a.userAnswer}, #{a.isCorrect}, #{a.score}, #{a.totalScore},
+             #{a.answerDate}, #{a.submitTime}, #{a.tenantCode})
+        </foreach>
+    </insert>
+
+    <!-- 查询用户提交的答案 -->
+    <select id="selectUserAnswers" resultType="java.util.Map">
+        SELECT tua.id, tua.testpaper_id AS "testpaperId", tua.question_id AS "questionId",
+               tua.user_id AS "userId", tua.user_name AS "userName", tua.user_answer AS "userAnswer",
+               tua.is_correct AS "isCorrect", tua.score, tua.answer_date AS "answerDate",
+               tua.submit_time AS "submitTime"
+        FROM testpaper_user_answer tua
+        WHERE tua.testpaper_id = #{testpaperId} AND tua.user_id = #{userId}
+        ORDER BY tua.answer_date ASC
+    </select>
+
+    <!-- 查询所有用户答案（用于统计） -->
+    <select id="selectAllUserAnswers" resultType="java.util.Map">
+        SELECT tua.id, tua.testpaper_id AS "testpaperId", tua.question_id AS "questionId",
+               tua.user_id AS "userId", tua.user_name AS "userName", tua.user_answer AS "userAnswer",
+               tua.is_correct AS "isCorrect", tua.score, tua.answer_date AS "answerDate",
+               tua.submit_time AS "submitTime"
+        FROM testpaper_user_answer tua
+        WHERE tua.testpaper_id = #{testpaperId}
+        ORDER BY tua.user_id, tua.answer_date ASC
+    </select>
+
+    <!-- 删除用户的所有答案 -->
+    <delete id="deleteUserAnswers">
+        DELETE FROM testpaper_user_answer
+        WHERE testpaper_id = #{testpaperId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 查询用户排名数据 -->
+    <select id="selectUserRanking" resultType="java.util.Map">
+        SELECT tua.user_id AS "userId", tua.user_name AS "userName", MAX(tua.total_score) AS "totalScore",
+               MAX(tua.submit_time) AS "submitTime",
+               ROW_NUMBER() OVER (ORDER BY MAX(tua.total_score) DESC, MAX(tua.submit_time) ASC) AS "ranking"
+        FROM testpaper_user_answer tua
+        WHERE tua.testpaper_id = #{testpaperId}
+        GROUP BY tua.user_id, tua.user_name
+        ORDER BY MAX(tua.total_score) DESC, MAX(tua.submit_time) ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计参与人数 -->
+    <select id="countParticipants" resultType="int">
+        SELECT COUNT(DISTINCT user_id)
+        FROM testpaper_user_answer
+        WHERE testpaper_id = #{testpaperId}
+    </select>
+
+    <!-- 获取用户最高分 -->
+    <select id="selectMaxScore" resultType="java.lang.Integer">
+        SELECT MAX(total_score)
+        FROM testpaper_user_answer
+        WHERE testpaper_id = #{testpaperId} AND user_id = #{userId}
+    </select>
+
+    <!-- 检查用户是否已答题 -->
+    <select id="checkUserAnswered" resultType="int">
+        SELECT COUNT(*)
+        FROM testpaper_user_answer
+        WHERE testpaper_id = #{testpaperId} AND user_id = #{userId}
+    </select>
+
+    <!-- 更新用户总分 -->
+    <update id="updateUserTotalScore">
+        UPDATE testpaper_user_answer
+        SET total_score = #{totalScore},
+            submit_time = #{updateTime}
+        WHERE testpaper_id = #{testpaperId} AND user_id = #{userId}
+    </update>
+
+</mapper>

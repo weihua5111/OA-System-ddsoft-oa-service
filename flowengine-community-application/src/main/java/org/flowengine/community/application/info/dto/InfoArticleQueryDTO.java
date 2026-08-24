@@ -1,0 +1,72 @@
+package org.flowengine.community.application.info.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * 信息文章查询 DTO（GET 分页查询入参，字段对齐旧前端列表筛选）
+ *
+ * @author flowengine
+ * @since JDK 25
+ */
+@Getter
+@Setter
+@Schema(description = "信息文章查询")
+public class InfoArticleQueryDTO {
+
+    /** 关键词（标题模糊匹配） */
+    @Schema(description = "关键词")
+    private String keyword;
+
+    /** 栏目ID */
+    @Schema(description = "栏目ID")
+    private String columnId;
+
+    /** 分类ID */
+    @Schema(description = "分类ID")
+    private String classId;
+
+    /** 发布用户ID（查"我的文章"时使用） */
+    @Schema(description = "发布用户ID")
+    private String userId;
+
+    /** 审核状态：0待审 1通过 2拒绝（queryType=manage 时生效） */
+    @Schema(description = "审核状态")
+    private String auditStatus;
+
+    /** 置顶标志 */
+    @Schema(description = "置顶标志")
+    private String topFlag;
+
+    /** 加精标志 */
+    @Schema(description = "加精标志")
+    private String eliteFlag;
+
+    /** 轮播标志（1=查询轮播图数据） */
+    @Schema(description = "轮播标志")
+    private String bannerFlag;
+
+    /** 视频过滤：1查视频文章 0查图文文章 空=不限 */
+    @Schema(description = "视频过滤：1视频 0图文")
+    private String videoFlag;
+
+    /** 专题ID（专题详情页文章列表） */
+    @Schema(description = "专题ID")
+    private String special;
+
+    /**
+     * 查询类型：portal=门户（默认，仅可见已通过文章，且过滤发布可见范围）、
+     * manage=管理端（按审核状态查）、all=不限
+     */
+    @Schema(description = "查询类型：portal/manage/all")
+    private String queryType;
+
+    /** 页码（从1开始） */
+    @Schema(description = "页码")
+    private int pageNo;
+
+    /** 每页条数（上限见 MAX_PAGE_SIZE） */
+    @Schema(description = "每页条数")
+    private int pageSize;
+}

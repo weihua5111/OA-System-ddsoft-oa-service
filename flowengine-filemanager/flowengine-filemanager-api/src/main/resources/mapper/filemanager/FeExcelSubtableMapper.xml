@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeExcelSubtableMapper">
+
+    <!-- 20260603-根据ID查询 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelSubtablePO">
+        SELECT * FROM fe_excel_subtable
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-根据文件ID查询 -->
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelSubtablePO">
+        SELECT * FROM fe_excel_subtable
+        WHERE file_id = #{fileId} AND del_flag = '0'
+        ORDER BY start_num ASC
+    </select>
+
+    <!-- 20260603-检查是否存在子表配置 -->
+    <select id="countByCondition" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM fe_excel_subtable
+        WHERE del_flag = '0'
+        AND file_id = #{fileId}
+        AND excel_column = #{excelColumn}
+        AND (
+            (start_num &lt;= #{startRowNum} AND end_num &gt;= #{startRowNum})
+            OR
+            (start_num &lt;= #{endRowNum} AND end_num &gt;= #{endRowNum})
+        )
+    </select>
+
+    <!-- 20260603-插入子表配置 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_excel_subtable (
+            file_id, excel_column, start_num, end_num,
+            remark, create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{fileId}, #{excelColumn}, #{startNum}, #{endNum},
+            #{remark}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-删除子表配置 -->
+    <delete id="deleteById">
+        DELETE FROM fe_excel_subtable WHERE id = #{id}
+    </delete>
+
+    <!-- 20260603-删除指定行范围的数据 -->
+    <delete id="deleteByFileAndColumn">
+        DELETE FROM fe_excel_subtable
+        WHERE file_id LIKE CONCAT(#{fileId}, '%')
+        AND excel_column = #{excelColumn}
+        AND start_num &gt;= #{rowNum}
+    </delete>
+
+    <!-- 20260603-根据文件ID删除所有子表配置 -->
+    <delete id="deleteByFileId">
+        DELETE FROM fe_excel_subtable WHERE file_id = #{fileId}
+    </delete>
+
+</mapper>

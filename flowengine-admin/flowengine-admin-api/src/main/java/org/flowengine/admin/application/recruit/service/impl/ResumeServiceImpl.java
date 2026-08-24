@@ -1,0 +1,222 @@
+package org.flowengine.admin.application.recruit.service.impl;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.admin.application.recruit.dto.ResumeAuditDTO;
+import org.flowengine.admin.application.recruit.dto.ResumeQueryDTO;
+import org.flowengine.admin.application.recruit.dto.ResumeSaveDTO;
+import org.flowengine.admin.application.recruit.service.ResumeService;
+import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
+import org.flowengine.admin.infrastructure.recruit.mapper.RecruitPostMapper;
+import org.flowengine.admin.infrastructure.recruit.mapper.ResumeMapper;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 简历服务实现
+ *
+ * @author 陈伟华
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ResumeServiceImpl implements ResumeService {
+
+    private final ResumeMapper resumeMapper;
+    private final RecruitPostMapper recruitPostMapper;
+
+    @Override
+    public IPage<ResumeEntity> page(ResumeQueryDTO query) {
+        Page<ResumeEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
+        return resumeMapper.selectPage(page, query);
+    }
+
+    @Override
+    public IPage<ResumeEntity> getMyPage(ResumeQueryDTO query) {
+        Long userId = LoginHelper.getUserId();
+        Page<ResumeEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
+        return resumeMapper.selectMyPage(page, userId, query);
+    }
+
+    @Override
+    public ResumeEntity getById(Long id) {
+        return resumeMapper.selectById(id);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ResumeEntity create(ResumeSaveDTO dto) {
+        Long userId = LoginHelper.getUserId();
+
+        ResumeEntity entity = new ResumeEntity();
+        copyProperties(dto, entity);
+        entity.setUserId(userId);
+        entity.setApplyTime(LocalDateTime.now());
+        entity.setAuditStatus(dto.getAuditStatus() != null ? dto.getAuditStatus() : ResumeEntity.AUDIT_STATUS_PENDING);
+        entity.setCreateTime(LocalDateTime.now());
+
+        resumeMapper.insert(entity);
+
+        // 更新岗位投递人数
+        if (entity.getTargetPostId() != null) {
+            recruitPostMapper.incrementApplyNum(entity.getTargetPostId());
+        }
+
+        log.info("新增简历成功: id={}, name={}", entity.getId(), entity.getName());
+        return entity;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ResumeEntity update(ResumeSaveDTO dto) {
+        ResumeEntity entity = resumeMapper.selectById(dto.getId());
+        if (entity == null) {
+            throw new IllegalArgumentException("简历不存在");
+        }
+
+        // 如果变更了目标岗位，需要更新投递人数
+        Long oldPostId = entity.getTargetPostId();
+        Long newPostId = dto.getTargetPostId();
+
+        copyProperties(dto, entity);
+        entity.setUpdateTime(LocalDateTime.now());
+
+        resumeMapper.updateById(entity);
+
+        // 更新岗位投递人数
+        if (newPostId != null && !newPostId.equals(oldPostId)) {
+            if (oldPostId != null) {
+                recruitPostMapper.decrementApplyNum(oldPostId);
+            }
+            recruitPostMapper.incrementApplyNum(newPostId);
+        }
+
+        log.info("更新简历成功: id={}, name={}", entity.getId(), entity.getName());
+        return entity;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean delete(Long id) {
+        ResumeEntity entity = resumeMapper.selectById(id);
+        if (entity == null) {
+            throw new IllegalArgumentException("简历不存在");
+        }
+
+        // 更新岗位投递人数
+        if (entity.getTargetPostId() != null) {
+            recruitPostMapper.decrementApplyNum(entity.getTargetPostId());
+        }
+
+        int result = resumeMapper.deleteById(id);
+        log.info("删除简历成功: id={}", id);
+        return result > 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean audit(Long id, ResumeAuditDTO dto) {
+        ResumeEntity entity = resumeMapper.selectById(id);
+        if (entity == null) {
+            throw new IllegalArgumentException("简历不存在");
+        }
+
+        entity.setAuditStatus(dto.getAuditStatus());
+        entity.setAuditOpinion(dto.getAuditOpinion());
+        entity.setUpdateTime(LocalDateTime.now());
+
+        int result = resumeMapper.updateById(entity);
+        log.info("审核简历成功: id={}, auditStatus={}", id, dto.getAuditStatus());
+        return result > 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean cancel(Long id) {
+        ResumeEntity entity = resumeMapper.selectById(id);
+        if (entity == null) {
+            throw new IllegalArgumentException("简历不存在");
+        }
+
+        Long userId = LoginHelper.getUserId();
+        if (!userId.equals(entity.getUserId())) {
+            throw new IllegalArgumentException("只能取消自己的投递记录");
+        }
+
+        // 更新岗位投递人数
+        if (entity.getTargetPostId() != null) {
+            recruitPostMapper.decrementApplyNum(entity.getTargetPostId());
+        }
+
+        int result = resumeMapper.deleteById(id);
+        log.info("取消投递成功: id={}", id);
+        return result > 0;
+    }
+
+    @Override
+    public Map<String, Object> getStatistics() {
+        Map<String, Object> stats = resumeMapper.countStatistics();
+        if (stats == null) {
+            stats = new HashMap<>();
+        }
+
+        int total = stats.get("total") != null ? ((Number) stats.get("total")).intValue() : 0;
+        int pending = resumeMapper.countByStatus(ResumeEntity.AUDIT_STATUS_PENDING);
+        int passed = resumeMapper.countByStatus(ResumeEntity.AUDIT_STATUS_PASSED);
+        int rejected = resumeMapper.countByStatus(ResumeEntity.AUDIT_STATUS_REJECTED);
+        int todayApply = resumeMapper.countTodayApply();
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("total", total);
+        result.put("pending", pending);
+        result.put("passed", passed);
+        result.put("rejected", rejected);
+        result.put("todayApply", todayApply);
+
+        return result;
+    }
+
+    @Override
+    public List<ResumeEntity> getByPostId(Long postId) {
+        return resumeMapper.selectByPostId(postId);
+    }
+
+    @Override
+    public List<ResumeEntity> getByUserId(Long userId) {
+        return resumeMapper.selectByUserId(userId);
+    }
+
+    private void copyProperties(ResumeSaveDTO dto, ResumeEntity entity) {
+        entity.setName(dto.getName());
+        entity.setSex(dto.getSex());
+        entity.setAge(dto.getAge());
+        entity.setPhone(dto.getPhone());
+        entity.setEmail(dto.getEmail());
+        entity.setEducation(dto.getEducation());
+        entity.setSchool(dto.getSchool());
+        entity.setMajor(dto.getMajor());
+        entity.setWorkYears(dto.getWorkYears());
+        entity.setCurrentCompany(dto.getCurrentCompany());
+        entity.setCurrentPosition(dto.getCurrentPosition());
+        entity.setExpectedSalaryMin(dto.getExpectedSalaryMin());
+        entity.setExpectedSalaryMax(dto.getExpectedSalaryMax());
+        entity.setExpectedPosition(dto.getExpectedPosition());
+        entity.setExpectedLocation(dto.getExpectedLocation());
+        entity.setResumeFile(dto.getResumeFile());
+        entity.setResumeFileName(dto.getResumeFileName());
+        entity.setTargetPostId(dto.getTargetPostId());
+        entity.setTargetPostName(dto.getTargetPostName());
+        entity.setSelfEvaluation(dto.getSelfEvaluation());
+        entity.setWorkExperience(dto.getWorkExperience());
+        entity.setProjectExperience(dto.getProjectExperience());
+        entity.setRemark(dto.getRemark());
+    }
+}

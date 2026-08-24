@@ -1,0 +1,6 @@
+org.flowengine.filemanager.config.FileManagerAutoConfiguration
+org.flowengine.filemanager.config.FileManagerRedisConfig
+org.flowengine.filemanager.config.FilemanagerVirtualThreadConfig
+org.flowengine.filemanager.config.FilemanagerCaffeineConfig
+org.flowengine.filemanager.config.FilemanagerRateLimiterConfig
+org.flowengine.filemanager.config.FileManagerThreadPoolConfig

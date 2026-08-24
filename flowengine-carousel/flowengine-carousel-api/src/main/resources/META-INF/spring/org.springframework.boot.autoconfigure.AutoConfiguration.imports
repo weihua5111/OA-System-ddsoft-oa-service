@@ -1,0 +1,4 @@
+org.flowengine.carousel.config.CarouselAutoConfiguration
+org.flowengine.carousel.config.CarouselVirtualThreadConfig
+org.flowengine.carousel.config.CarouselCaffeineConfig
+org.flowengine.carousel.config.CarouselRateLimiterConfig

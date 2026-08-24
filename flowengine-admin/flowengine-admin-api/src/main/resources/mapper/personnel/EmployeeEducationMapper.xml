@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.personnel.mapper.EmployeeEducationMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.personnel.entity.EmployeeEducationPO">
+        <id column="id" property="id"/>
+        <result column="employee_id" property="employeeId"/>
+        <result column="education" property="education"/>
+        <result column="school" property="school"/>
+        <result column="major" property="major"/>
+        <result column="education_type" property="educationType"/>
+        <result column="degree" property="degree"/>
+        <result column="degree_type" property="degreeType"/>
+        <result column="start_date" property="startDate"/>
+        <result column="end_date" property="endDate"/>
+        <result column="is_highest" property="isHighest"/>
+        <result column="certificate_no" property="certificateNo"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, employee_id, education, school, major, education_type, degree, degree_type,
+        start_date, end_date, is_highest, certificate_no, sort_order,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectByEmployeeId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_employee_education
+        WHERE employee_id = #{employeeId} AND del_flag = '0'
+        ORDER BY is_highest DESC, end_date DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_employee_education
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <delete id="deleteByEmployeeId">
+        UPDATE oa_employee_education SET del_flag = '1' WHERE employee_id = #{employeeId}
+    </delete>
+
+    <insert id="insert" parameterType="org.flowengine.admin.domain.model.personnel.entity.EmployeeEducationPO">
+        INSERT INTO oa_employee_education (
+            id, employee_id, education, school, major, education_type, degree, degree_type,
+            start_date, end_date, is_highest, certificate_no, sort_order,
+            create_by, create_time, update_by, update_time, del_flag, tenant_code
+        ) VALUES (
+            #{id}, #{employeeId}, #{education}, #{school}, #{major}, #{educationType}, #{degree}, #{degreeType},
+            #{startDate}, #{endDate}, #{isHighest}, #{certificateNo}, #{sortOrder},
+            #{createBy}, NOW(), #{updateBy}, NOW(), '0', #{tenantCode}
+        )
+    </insert>
+
+    <update id="updateById" parameterType="org.flowengine.admin.domain.model.personnel.entity.EmployeeEducationPO">
+        UPDATE oa_employee_education SET
+            education = #{education},
+            school = #{school},
+            major = #{major},
+            education_type = #{educationType},
+            degree = #{degree},
+            degree_type = #{degreeType},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            is_highest = #{isHighest},
+            certificate_no = #{certificateNo},
+            sort_order = #{sortOrder},
+            update_by = #{updateBy},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE oa_employee_education SET del_flag = '1' WHERE id = #{id}
+    </update>
+
+</mapper>

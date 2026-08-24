@@ -1,0 +1,401 @@
+package org.flowengine.application.im.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.dto.GroupDTO;
+import org.flowengine.application.im.service.ImGroupApplicationService;
+import org.flowengine.application.im.service.ImGroupNotificationService;
+import org.flowengine.im.domain.model.aggregate.ImGroup;
+import org.flowengine.im.domain.model.aggregate.ImGroupMember;
+import org.flowengine.im.domain.model.value.GroupPosition;
+import org.flowengine.im.domain.repository.GroupRepository;
+import org.flowengine.im.domain.repository.ImGroupMemberRepository;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * IM群组应用服务实现
+ * 20250515-陈伟华-补齐完整实现：创建群、成员列表、更新群、加人、删人、角色、禁言
+ *
+ * @author ChenWeihua, FlowEngine
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ImGroupApplicationServiceImpl implements ImGroupApplicationService {
+
+    private final GroupRepository groupRepository;
+    private final ImGroupMemberRepository memberRepository;
+    private final ImSecurityUtil securityUtil;
+    private final ImGroupNotificationService notificationService;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String createGroup(String groupName, String memberIds) {
+        // 20250515-陈伟华-创建群聊：生成群ID、保存群信息、添加创建者和成员
+        Long currentUserId = getCurrentUserId();
+        if (currentUserId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+
+        String groupId = UUID.randomUUID().toString().replace("-", "");
+        String tenantId = getTenantId();
+
+        // 创建群聚合根
+        ImGroup group = ImGroup.create(
+            groupName,
+            null, // 群头像
+            String.valueOf(System.currentTimeMillis() % 100000), // 群号
+            String.valueOf(currentUserId),
+            getCurrentUsername(),
+            null, // 创建者头像
+            tenantId
+        );
+        group.setGroupId(groupId);
+        group.enable();
+
+        // 保存群
+        groupRepository.save(group);
+        log.info("[Group] 群已创建: groupId={}, name={}, creator={}", groupId, groupName, currentUserId);
+
+        // 添加创建者为群主
+        ImGroupMember owner = ImGroupMember.join(
+            groupId,
+            String.valueOf(currentUserId),
+            getCurrentUsername(),
+            null,
+            GroupPosition.OWNER
+        );
+        owner.setId(UUID.randomUUID().toString().replace("-", ""));
+        owner.setCreateTime(LocalDateTime.now());
+        memberRepository.save(owner);
+
+        // 添加其他成员
+        if (memberIds != null && !memberIds.trim().isEmpty()) {
+            String[] ids = memberIds.split(",");
+            for (String memberId : ids) {
+                String trimmedId = memberId.trim();
+                if (!trimmedId.isEmpty() && !trimmedId.equals(String.valueOf(currentUserId))) {
+                    ImGroupMember member = ImGroupMember.join(
+                        groupId,
+                        trimmedId,
+                        "用户" + trimmedId, // 实际应从用户服务获取
+                        null,
+                        GroupPosition.MEMBER
+                    );
+                    member.setId(UUID.randomUUID().toString().replace("-", ""));
+                    member.setCreateTime(LocalDateTime.now());
+                    memberRepository.save(member);
+                }
+            }
+        }
+
+        return groupId;
+    }
+
+    @Override
+    public GroupDTO getGroupInfo(String groupId) {
+        // 20250515-陈伟华-获取群信息
+        return groupRepository.findById(groupId).map(this::toGroupDTO).orElse(null);
+    }
+
+    @Override
+    public List<GroupDTO.GroupMemberDTO> getGroupMembers(String groupId) {
+        // 20250515-陈伟华-获取群成员列表
+        List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
+        return members.stream()
+            .map(this::toGroupMemberDTO)
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateGroup(String groupId, String name, String avatar) {
+        // 20250515-陈伟华-更新群信息（名称/头像）
+        groupRepository.findById(groupId).ifPresent(group -> {
+            Map<String, Object> changes = new HashMap<>();
+            if (name != null && !name.trim().isEmpty()) {
+                group.updateName(name);
+                changes.put("name", name);
+            }
+            if (avatar != null && !avatar.trim().isEmpty()) {
+                group.updateAvatar(avatar);
+                changes.put("avatar", avatar);
+            }
+            groupRepository.save(group);
+            log.info("[Group] 群信息已更新: groupId={}, name={}, avatar={}", groupId, name, avatar);
+            
+            if (!changes.isEmpty()) {
+                notificationService.notifyGroupUpdate(groupId, "info", changes);
+            }
+        });
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int appendGroupUser(String groupId, String addIds, String addIdNames) {
+        // 20250515-陈伟华-添加群成员
+        if (addIds == null || addIds.trim().isEmpty()) {
+            return -1;
+        }
+
+        String[] ids = addIds.split(",");
+        String[] names = (addIdNames != null && !addIdNames.trim().isEmpty())
+            ? addIdNames.split(",")
+            : new String[ids.length];
+
+        for (int i = 0; i < ids.length; i++) {
+            String memberId = ids[i].trim();
+            if (memberId.isEmpty()) continue;
+
+            // 检查是否已存在
+            if (memberRepository.existsInGroup(groupId, memberId)) {
+                log.warn("[Group] 成员已存在: groupId={}, userId={}", groupId, memberId);
+                continue;
+            }
+
+            String memberName = (i < names.length && names[i] != null)
+                ? names[i].trim()
+                : "用户" + memberId;
+
+            ImGroupMember member = ImGroupMember.join(
+                groupId,
+                memberId,
+                memberName,
+                null,
+                GroupPosition.MEMBER
+            );
+            member.setId(UUID.randomUUID().toString().replace("-", ""));
+            member.setCreateTime(LocalDateTime.now());
+            memberRepository.save(member);
+            log.info("[Group] 成员已添加: groupId={}, userId={}, userName={}", groupId, memberId, memberName);
+            
+            // WebSocket通知
+            Map<String, Object> data = new HashMap<>();
+            data.put("userId", memberId);
+            data.put("userName", memberName);
+            notificationService.notifyGroupUpdate(groupId, "memberAdded", data);
+        }
+
+        return 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int deleteGroupUser(String groupId, String userId) {
+        // 20250515-陈伟华-删除群成员（不能删除群主）
+        if (userId == null || userId.trim().isEmpty()) {
+            return -1;
+        }
+
+        // 检查是否是群主
+        ImGroup group = groupRepository.findById(groupId).orElse(null);
+        if (group != null && group.isOwner(userId)) {
+            log.warn("[Group] 不能移除群主: groupId={}, userId={}", groupId, userId);
+            return -2;
+        }
+
+        // 删除成员
+        Optional<ImGroupMember> memberOpt = memberRepository.findByGroupIdAndUserId(groupId, userId);
+        String userName = memberOpt.map(ImGroupMember::getUserName).orElse(userId);
+        
+        groupRepository.removeMember(groupId, userId);
+        log.info("[Group] 成员已移除: groupId={}, userId={}", groupId, userId);
+        
+        // WebSocket通知
+        Map<String, Object> data = new HashMap<>();
+        data.put("userId", userId);
+        data.put("userName", userName);
+        notificationService.notifyGroupUpdate(groupId, "memberRemoved", data);
+        
+        return 0;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void setGroupRole(String groupId, String userIds, String position) {
+        // 20250515-陈伟华-设置群成员角色（1-群主 2-管理员 3-成员）
+        if (userIds == null || userIds.trim().isEmpty()) {
+            return;
+        }
+
+        GroupPosition targetPosition = GroupPosition.fromCode(position);
+        String[] ids = userIds.split(",");
+
+        for (String userId : ids) {
+            String trimmedId = userId.trim();
+            if (trimmedId.isEmpty()) continue;
+
+            Optional<ImGroupMember> memberOpt = memberRepository.findByGroupIdAndUserId(groupId, trimmedId);
+            memberOpt.ifPresent(member -> {
+                member.setPosition(targetPosition);
+                memberRepository.update(member);
+                log.info("[Group] 角色已设置: groupId={}, userId={}, position={}", groupId, trimmedId, position);
+            });
+        }
+    }
+
+    @Override
+    public List<GroupDTO> getMyGroups() {
+        // 20250515-陈伟华-获取我的群列表
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return List.of();
+        }
+
+        // 查询用户作为成员加入的群
+        List<ImGroup> memberGroups = groupRepository.findByMember(String.valueOf(userId));
+        // 也查询用户创建的群
+        List<ImGroup> createdGroups = groupRepository.findByOwnerId(userId);
+
+        // 合并去重（用户可能既是创建者也是成员）
+        java.util.Set<String> seenIds = new java.util.HashSet<>();
+        List<GroupDTO> result = new java.util.ArrayList<>();
+        for (ImGroup g : memberGroups) {
+            if (seenIds.add(g.getGroupId())) {
+                result.add(toGroupDTO(g));
+            }
+        }
+        for (ImGroup g : createdGroups) {
+            if (seenIds.add(g.getGroupId())) {
+                result.add(toGroupDTO(g));
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public List<GroupDTO.GroupMemberDTO> getAddGroupUserList() {
+        // 20250515-陈伟华-获取可建群的用户列表（返回空，前端从通讯录选择）
+        return List.of();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void muteMember(String groupId, String userId, boolean mute) {
+        // 20250515-陈伟华-设置禁言状态
+        LocalDateTime muteEndTime = mute ? LocalDateTime.now().plusYears(10) : null;
+        memberRepository.updateMuteStatus(groupId, userId, muteEndTime);
+        log.info("[Group] 禁言状态已更新: groupId={}, userId={}, mute={}", groupId, userId, mute);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void disbandGroup(String groupId) {
+        // 20250515-陈伟华-解散群聊
+        groupRepository.disband(groupId);
+        log.info("[Group] 群已解散: groupId={}", groupId);
+    }
+
+    @Override
+    public GroupDTO getGroupById(String groupId, Long userId) {
+        // 20250515-陈伟华-根据ID获取群信息
+        return groupRepository.findById(groupId).map(this::toGroupDTO).orElse(null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteGroup(String groupId, Long userId) {
+        // 20250515-陈伟华-删除群（仅群主可操作）
+        ImGroup group = groupRepository.findById(groupId).orElse(null);
+        if (group == null) {
+            throw new IllegalArgumentException("群不存在");
+        }
+        if (!group.isOwner(String.valueOf(userId))) {
+            throw new IllegalArgumentException("只有群主可以解散群");
+        }
+        groupRepository.disband(groupId);
+        log.info("[Group] 群已删除: groupId={}, userId={}", groupId, userId);
+    }
+
+    @Override
+    public List<GroupDTO.GroupMemberDTO> getAppendGroupUser(String groupId) {
+        // 20250515-陈伟华-获取可追加进群的用户列表（返回空，前端从通讯录选择）
+        return List.of();
+    }
+
+    // ========== 私有方法 ==========
+
+    private Long getCurrentUserId() {
+        try {
+            return securityUtil.getCurrentUserId();
+        } catch (Exception e) {
+            log.warn("[Group] 获取当前用户失败: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    private String getCurrentUsername() {
+        try {
+            return securityUtil.getCurrentUsername();
+        } catch (Exception e) {
+            return "匿名用户";
+        }
+    }
+
+    private String getTenantId() {
+        try {
+            // 从 LoginHelper 获取租户ID
+            return org.dromara.common.satoken.utils.LoginHelper.getTenantId();
+        } catch (Exception e) {
+            return "000000"; // 默认租户
+        }
+    }
+
+    private GroupDTO toGroupDTO(ImGroup g) {
+        return new GroupDTO(
+            g.getGroupId(),
+            g.getGroupName(),
+            g.getGroupAvatar(),
+            g.getGroupNum(),
+            g.getCreateUser(),
+            g.getCreateTime(),
+            g.isGroupDeleted() ? "deleted" : null,
+            g.isEnabled(),
+            null
+        );
+    }
+
+    private GroupDTO.GroupMemberDTO toGroupMemberDTO(ImGroupMember m) {
+        return new GroupDTO.GroupMemberDTO(
+            m.getGroupId(),
+            m.getUserId(),
+            m.getUserName(),
+            m.getAvatar(),
+            m.getPosition() != null ? m.getPosition().code() : "3",
+            m.isEstoppel()
+        );
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void leaveGroup(String groupId) {
+        Long currentUserId = getCurrentUserId();
+        if (currentUserId == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+
+        Optional<ImGroupMember> memberOpt = memberRepository.findByGroupIdAndUserId(groupId, String.valueOf(currentUserId));
+        ImGroupMember member = memberOpt.orElse(null);
+        if (member == null) {
+            throw new IllegalArgumentException("您不在该群中");
+        }
+
+        if (GroupPosition.OWNER.equals(member.getPosition())) {
+            throw new IllegalArgumentException("群主不能退出群聊，请先转让群主或解散群");
+        }
+
+        memberRepository.quitGroup(groupId, String.valueOf(currentUserId));
+        log.info("[Group] 用户退出群聊: groupId={}, userId={}", groupId, currentUserId);
+    }
+}

@@ -1,0 +1,5 @@
+org.flowengine.infrastructure.im.ImAutoConfiguration
+org.flowengine.infrastructure.im.config.ImVirtualThreadConfig
+org.flowengine.infrastructure.im.config.ImCaffeineCacheConfig
+org.flowengine.infrastructure.im.config.ImRateLimiterConfig
+org.flowengine.infrastructure.im.config.ImThreadPoolConfig

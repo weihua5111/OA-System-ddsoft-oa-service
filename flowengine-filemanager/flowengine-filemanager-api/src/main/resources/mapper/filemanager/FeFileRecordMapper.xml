@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileRecordMapper">
+
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO">
+        SELECT id, file_id, file_name, file_type, file_full_path, record_type, record_info, ip, device, operation_user_id, operation_user_name, file_parent_id, log_floor, log_parent_id, open_log_type, edit_log_type, paste_log_type, del_log_type, read_flag, read_time, tenant_code, del_flag, create_by, create_time, update_by, update_time
+        FROM fe_file_record
+        WHERE file_id = #{fileId} AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByFileName" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO">
+        SELECT id, file_id, file_name, file_type, file_full_path, record_type, record_info, ip, device, operation_user_id, operation_user_name, file_parent_id, log_floor, log_parent_id, open_log_type, edit_log_type, paste_log_type, del_log_type, read_flag, read_time, tenant_code, del_flag, create_by, create_time, update_by, update_time
+        FROM fe_file_record
+        WHERE file_name LIKE CONCAT('%', #{fileName}, '%')
+        AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByOperationUserId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO">
+        SELECT id, file_id, file_name, file_type, file_full_path, record_type, record_info, ip, device, operation_user_id, operation_user_name, file_parent_id, log_floor, log_parent_id, open_log_type, edit_log_type, paste_log_type, del_log_type, read_flag, read_time, tenant_code, del_flag, create_by, create_time, update_by, update_time
+        FROM fe_file_record
+        WHERE operation_user_id = #{userId}
+        AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByRecordType" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO">
+        SELECT id, file_id, file_name, file_type, file_full_path, record_type, record_info, ip, device, operation_user_id, operation_user_name, file_parent_id, log_floor, log_parent_id, open_log_type, edit_log_type, paste_log_type, del_log_type, read_flag, read_time, tenant_code, del_flag, create_by, create_time, update_by, update_time
+        FROM fe_file_record
+        WHERE record_type = #{recordType}
+        AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByFileParentId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO">
+        SELECT id, file_id, file_name, file_type, file_full_path, record_type, record_info, ip, device, operation_user_id, operation_user_name, file_parent_id, log_floor, log_parent_id, open_log_type, edit_log_type, paste_log_type, del_log_type, read_flag, read_time, tenant_code, del_flag, create_by, create_time, update_by, update_time
+        FROM fe_file_record
+        WHERE file_parent_id = #{parentId}
+        AND (del_flag = '0' OR del_flag IS NULL)
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

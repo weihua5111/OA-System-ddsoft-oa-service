@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.service.mapper.WorkSpecialMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.service.domain.entity.WorkSpecial">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="column_id" property="columnId"/>
+        <result column="column_name" property="columnName"/>
+        <result column="type" property="type"/>
+        <result column="classification" property="classification"/>
+        <result column="default_app" property="defaultApp"/>
+        <result column="show_button" property="showButton"/>
+        <result column="image" property="image"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="logo" property="logo"/>
+        <result column="title" property="title"/>
+        <result column="menu_id" property="menuId"/>
+        <result column="menu_name" property="menuName"/>
+        <result column="style" property="style"/>
+        <result column="background_type" property="backgroundType"/>
+        <result column="gradient" property="gradient"/>
+        <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <sql id="BaseColumnList">
+        id, name, column_id, column_name, type, classification, default_app, show_button,
+        image, application_id, logo, title, menu_id, menu_name, style,
+        background_type, gradient, status, sort, del_flag,
+        create_by, create_time, update_by, update_time, remark
+    </sql>
+
+</mapper>

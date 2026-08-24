@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.EbookShelfMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.EbookShelfPO">
+        <id column="id" property="id"/>
+        <result column="tenant_code" property="tenantCode"/>
+        <result column="user_id" property="userId"/>
+        <result column="ebook_id" property="ebookId"/>
+        <result column="current_chapter_id" property="currentChapterId"/>
+        <result column="read_progress" property="readProgress"/>
+        <result column="last_read_time" property="lastReadTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, user_id, ebook_id, current_chapter_id, read_progress,
+        last_read_time, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- ==================== 用户书架列表 ==================== -->
+    <select id="selectShelfByUserId" resultType="java.util.Map">
+        SELECT es.*, e.ebook_name AS "ebookName", e.author, e.cover_image AS "coverImage"
+        FROM qs_ebook_shelf es
+        LEFT JOIN qs_ebook e ON e.id = es.ebook_id AND e.del_flag = '0'
+        WHERE es.user_id = #{userId} AND es.del_flag = '0'
+        ORDER BY es.last_read_time DESC
+    </select>
+
+    <!-- ==================== 检查书架是否存在 ==================== -->
+    <select id="checkExists" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_ebook_shelf
+        WHERE ebook_id = #{ebookId} AND user_id = #{userId} AND del_flag = '0'
+    </select>
+
+    <!-- ==================== 更新阅读进度 ==================== -->
+    <update id="updateReadProgress">
+        UPDATE qs_ebook_shelf
+        SET current_chapter_id = #{chapterId},
+            read_progress = #{progress},
+            last_read_time = #{updateTime},
+            update_time = #{updateTime}
+        WHERE ebook_id = #{ebookId} AND user_id = #{userId}
+    </update>
+
+</mapper>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.PointsAccountMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.PointsAccountPO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="total_points" property="totalPoints"/>
+        <result column="frozen_points" property="frozenPoints"/>
+        <result column="available_points" property="availablePoints"/>
+        <result column="version" property="version"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <!-- 冻结：frozen + amount, available - amount, version+1 -->
+    <update id="freezePoints">
+        UPDATE community_points_account
+        SET frozen_points      = COALESCE(frozen_points, 0) + #{amount},
+            available_points   = COALESCE(available_points, 0) - #{amount},
+            version            = COALESCE(version, 0) + 1,
+            update_time        = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+          AND COALESCE(available_points, 0) >= #{amount}
+    </update>
+
+    <!-- 结算：frozen - amount, total 持平，答主 total + amount, available + amount -->
+    <update id="settleFrozen">
+        UPDATE community_points_account
+        SET frozen_points     = GREATEST(0, COALESCE(frozen_points, 0) - #{amount}),
+            available_points  = COALESCE(available_points, 0) + #{amount},
+            version           = COALESCE(version, 0) + 1,
+            update_time       = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="debitFromFrozen">
+        UPDATE community_points_account
+        SET total_points      = GREATEST(0, COALESCE(total_points, 0) - #{amount}),
+            frozen_points     = GREATEST(0, COALESCE(frozen_points, 0) - #{amount}),
+            version           = COALESCE(version, 0) + 1,
+            update_time       = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="creditToTotal">
+        UPDATE community_points_account
+        SET total_points      = COALESCE(total_points, 0) + #{amount},
+            available_points  = COALESCE(available_points, 0) + #{amount},
+            version           = COALESCE(version, 0) + 1,
+            update_time       = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="adminAdjust">
+        UPDATE community_points_account
+        SET total_points      = GREATEST(0, COALESCE(total_points, 0) + #{delta}),
+            available_points  = GREATEST(0, COALESCE(available_points, 0) + #{delta}),
+            version           = COALESCE(version, 0) + 1,
+            update_time       = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

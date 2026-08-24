@@ -1,0 +1,180 @@
+package org.flowengine.web.controller;
+
+import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.utils.MapstructUtils;
+import org.dromara.common.satoken.utils.LoginHelper;
+import org.dromara.system.domain.SysDesignPage;
+import org.dromara.system.domain.SysDesignPageVersion;
+import org.dromara.system.domain.vo.SysDesignPageVo;
+import org.dromara.system.domain.vo.SysDesignPageVersionVo;
+import org.dromara.system.mapper.SysDesignPageMapper;
+import org.dromara.system.mapper.SysDesignPageVersionMapper;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 20260326-陈伟华-设计页面兼容控制器（适配 srjeeping 前端 API 路径）
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Tag(description = "DesignMenuController", name = "设计器菜单兼容API")
+@RestController
+@RequestMapping("/menu")
+public class DesignMenuController {
+
+    private final SysDesignPageMapper pageMapper;
+    private final SysDesignPageVersionMapper versionMapper;
+
+    @Operation(summary = "保存单个设计页面", description = "兼容oa-jees…系统旧路径")
+    @PostMapping("/saveDesignPage")
+    @SaCheckLogin
+    public R<Void> saveDesignPage(@RequestBody String pageData) {
+        cn.hutool.json.JSONObject data;
+        try {
+            data = cn.hutool.json.JSONUtil.parseObj(pageData);
+        } catch (Exception e) {
+            log.error("解析页面数据失败：{}", e.getMessage());
+            return R.fail("页面数据格式错误");
+        }
+        String pageId = data.getStr("id");
+        if (StrUtil.isBlank(pageId)) {
+            pageId = cn.hutool.core.util.IdUtil.fastSimpleUUID();
+        }
+        SysDesignPage existPage = pageMapper.selectById(pageId);
+        SysDesignPage page = new SysDesignPage();
+        page.setId(pageId);
+        page.setName(data.getStr("name", "未命名页面"));
+        page.setWidth(data.getInt("width", 1920));
+        page.setHeight(data.getInt("height", 1080));
+        page.setZoom(data.getBigDecimal("zoom", BigDecimal.ONE));
+        page.setClip(data.getInt("clip", 0));
+        page.setObjects(data.getStr("objects"));
+        page.setBackgroundImage(data.getStr("backgroundImage"));
+        page.setParentId(data.getStr("parentId"));
+        page.setSort(data.getInt("sort", 0));
+        page.setUserId(LoginHelper.getUserId());
+        if (existPage == null) {
+            pageMapper.insert(page);
+            log.info("兼容接口新增页面成功，ID:{}", page.getId());
+        } else {
+            pageMapper.updateById(page);
+            log.info("兼容接口更新页面成功，ID:{}", page.getId());
+        }
+        return R.ok();
+    }
+
+    @Operation(summary = "获取单个设计页面", description = "兼容oa-jees…系统旧路径")
+    @GetMapping("/getDesignPage")
+    @SaCheckLogin
+    public R<SysDesignPageVo> getDesignPage(@Parameter(description = "页面ID") @RequestParam String id) {
+        if (StrUtil.isBlank(id)) {
+            return R.fail("页面ID不能为空");
+        }
+        SysDesignPage page = pageMapper.selectById(id);
+        if (page == null) {
+            return R.fail("页面不存在");
+        }
+        return R.ok(MapstructUtils.convert(page, SysDesignPageVo.class));
+    }
+
+    @Operation(summary = "保存页面版本快照", description = "兼容oa-jees…系统旧路径")
+    @PostMapping("/savePageVersion")
+    @SaCheckLogin
+    public R<Void> savePageVersion(@RequestBody cn.hutool.json.JSONObject data) {
+        if (data == null) {
+            return R.fail("版本数据不能为空");
+        }
+        SysDesignPageVersion version = new SysDesignPageVersion();
+        version.setId(IdUtil.fastSimpleUUID());
+        version.setPageId(data.getStr("pageId"));
+        version.setLabel(data.getStr("label", ""));
+        version.setPayload(data.getStr("payload"));
+        version.setSource(data.getStr("source", "manual"));
+        version.setCreatedAt(data.getLong("createdAt", System.currentTimeMillis()));
+        versionMapper.insert(version);
+        log.info("兼容接口保存页面版本成功，pageId:{}，versionId:{}", version.getPageId(), version.getId());
+        return R.ok();
+    }
+
+    @Operation(summary = "获取页面版本列表", description = "兼容oa-jees…系统旧路径")
+    @GetMapping("/getPageVersionList")
+    @SaCheckLogin
+    public R<List<SysDesignPageVersionVo>> getPageVersionList(
+            @Parameter(description = "页面ID") @RequestParam String pageId) {
+        if (StrUtil.isBlank(pageId)) {
+            return R.fail("页面ID不能为空");
+        }
+        LambdaQueryWrapper<SysDesignPageVersion> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(SysDesignPageVersion::getPageId, pageId)
+                .orderByDesc(SysDesignPageVersion::getCreatedAt);
+        List<SysDesignPageVersion> versions = versionMapper.selectList(wrapper);
+        return R.ok(MapstructUtils.convert(versions, SysDesignPageVersionVo.class));
+    }
+
+    @Operation(summary = "删除页面版本", description = "兼容oa-jees…系统旧路径")
+    @PostMapping("/deletePageVersion")
+    @SaCheckLogin
+    public R<Void> deletePageVersion(@RequestBody cn.hutool.json.JSONObject data) {
+        String versionId = data.getStr("remoteId");
+        if (StrUtil.isBlank(versionId)) {
+            return R.fail("版本ID不能为空");
+        }
+        versionMapper.deleteById(versionId);
+        log.info("兼容接口删除页面版本成功，versionId:{}", versionId);
+        return R.ok();
+    }
+
+    @Operation(summary = "删除设计页面", description = "兼容oa-jees…系统旧路径")
+    @PostMapping("/deleteDesignPage")
+    @SaCheckLogin
+    public R<Void> deleteDesignPage(@RequestBody cn.hutool.json.JSONObject data) {
+        String id = data.getStr("id");
+        if (StrUtil.isBlank(id)) {
+            return R.fail("页面ID不能为空");
+        }
+        pageMapper.deleteById(id);
+        log.info("兼容接口删除设计页面成功，id:{}", id);
+        return R.ok();
+    }
+
+    @Operation(summary = "获取菜单类型列表", description = "兼容oa-jees…系统旧路径")
+    @GetMapping("/findMenuType")
+    @SaCheckLogin
+    public R<List<Map<String, Object>>> findMenuType() {
+        List<Map<String, Object>> types = new ArrayList<>();
+        Map<String, Object> defaultType = new LinkedHashMap<>();
+        defaultType.put("id", "biz-container");
+        defaultType.put("name", "业务容器");
+        defaultType.put("choose", "1");
+        types.add(defaultType);
+        return R.ok(types);
+    }
+
+    @Operation(summary = "获取指定类型的菜单树", description = "兼容oa-jees…系统旧路径")
+    @GetMapping("/getMenuByMenuType")
+    @SaCheckLogin
+    public R<Map<String, Object>> getMenuByMenuType(
+            @RequestParam(required = false, defaultValue = "biz-container") String type,
+            @RequestParam(required = false, defaultValue = "0") String parentId) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("menuType", type);
+        result.put("menuList", new ArrayList<>());
+        result.put("bizContainerMenus", new ArrayList<>());
+        return R.ok(result);
+    }
+}

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.EbookChapterMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.EbookChapterPO">
+        <id column="id" property="id"/>
+        <result column="tenant_code" property="tenantCode"/>
+        <result column="ebook_id" property="ebookId"/>
+        <result column="chapter_title" property="chapterTitle"/>
+        <result column="chapter_content" property="chapterContent"/>
+        <result column="chapter_no" property="chapterNo"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, tenant_code, ebook_id, chapter_title, chapter_content, chapter_no,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- ==================== 章节列表 ==================== -->
+    <select id="selectChapterList" resultType="java.util.Map">
+        SELECT
+            ec.id,
+            ec.ebook_id AS "ebookId",
+            ec.chapter_title AS "chapterTitle",
+            ec.chapter_no AS "chapterNo"
+        FROM qs_ebook_chapter ec
+        WHERE ec.ebook_id = #{ebookId} AND ec.del_flag = '0'
+        ORDER BY ec.chapter_no ASC
+    </select>
+
+    <!-- ==================== 章节详情 ==================== -->
+    <select id="selectChapterDetail" resultType="java.util.Map">
+        SELECT
+            ec.id,
+            ec.ebook_id AS "ebookId",
+            ec.chapter_title AS "chapterTitle",
+            ec.chapter_content AS "chapterContent",
+            ec.chapter_no AS "chapterNo"
+        FROM qs_ebook_chapter ec
+        WHERE ec.id = #{id} AND ec.del_flag = '0'
+    </select>
+
+    <!-- ==================== 上一章节 ==================== -->
+    <select id="selectPrevChapter" resultType="java.util.Map">
+        SELECT
+            ec.id,
+            ec.chapter_title AS "chapterTitle"
+        FROM qs_ebook_chapter ec
+        WHERE ec.ebook_id = #{ebookId} AND ec.chapter_no &lt; #{chapterNo} AND ec.del_flag = '0'
+        ORDER BY ec.chapter_no DESC
+        LIMIT 1
+    </select>
+
+    <!-- ==================== 下一章节 ==================== -->
+    <select id="selectNextChapter" resultType="java.util.Map">
+        SELECT
+            ec.id,
+            ec.chapter_title AS "chapterTitle"
+        FROM qs_ebook_chapter ec
+        WHERE ec.ebook_id = #{ebookId} AND ec.chapter_no &gt; #{chapterNo} AND ec.del_flag = '0'
+        ORDER BY ec.chapter_no ASC
+        LIMIT 1
+    </select>
+
+    <!-- ==================== 章节数量统计 ==================== -->
+    <select id="countByEbookId" resultType="int">
+        SELECT COUNT(*)
+        FROM qs_ebook_chapter
+        WHERE ebook_id = #{ebookId} AND del_flag = '0'
+    </select>
+
+    <!-- ==================== 获取最大章节序号 ==================== -->
+    <select id="getMaxChapterOrder" resultType="int">
+        SELECT COALESCE(MAX(chapter_no), 0)
+        FROM qs_ebook_chapter
+        WHERE ebook_id = #{ebookId} AND del_flag = '0'
+    </select>
+
+</mapper>

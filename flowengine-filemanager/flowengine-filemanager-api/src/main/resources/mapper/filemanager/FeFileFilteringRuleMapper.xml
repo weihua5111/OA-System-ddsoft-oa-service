@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileFilteringRuleMapper">
+
+    <!-- 20260603-陈伟华-根据ID查询 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE id = #{id} AND del_flag = '0'
+    </select>
+
+    <!-- 20260603-陈伟华-根据文件ID查询规则 -->
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE file_id = #{fileId} AND del_flag = '0' AND enabled = '1'
+        ORDER BY priority DESC, id ASC
+    </select>
+
+    <!-- 20260603-陈伟华-根据权限对象查询规则 -->
+    <select id="selectBySupportObj" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE support_obj_id = #{supportObjId}
+          AND support_obj_type = #{supportObjType}
+          AND del_flag = '0'
+          AND enabled = '1'
+        ORDER BY priority DESC, id ASC
+    </select>
+
+    <!-- 20260603-陈伟华-查询全局规则（file_id IS NULL） -->
+    <select id="selectGlobalRules" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE file_id IS NULL
+          AND del_flag = '0'
+          AND enabled = '1'
+        ORDER BY priority DESC, id ASC
+    </select>
+
+    <!-- 20260603-陈伟华-查询用户适用的所有规则 -->
+    <select id="selectApplicableRules" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE del_flag = '0'
+          AND enabled = '1'
+          AND (
+            file_id IS NULL
+            OR (
+                file_id IS NOT NULL
+                AND (
+                    -- 全局规则
+                    (file_id IS NULL)
+                    -- 用户规则
+                    OR (support_obj_type = '1' AND support_obj_id = #{userId})
+                    -- 角色规则
+                    OR (support_obj_type = '2' AND support_obj_id IN (
+                        SELECT regexp_split_to_table(#{roleIds}, ',') AS role_id
+                    ))
+                    -- 部门规则
+                    OR (support_obj_type = '3' AND support_obj_id = #{deptId})
+                )
+            )
+          )
+        ORDER BY priority DESC, id ASC
+    </select>
+
+    <!-- 20260603-陈伟华-查询单个文件的有效规则（包含该文件专属规则和全局规则） -->
+    <select id="selectEffectiveRulesForFile" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE del_flag = '0'
+          AND enabled = '1'
+          AND (file_id = #{fileId} OR file_id IS NULL)
+        ORDER BY priority DESC, id ASC
+    </select>
+
+    <!-- 20260603-陈伟华-插入规则 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_file_filtering_rule (
+            file_id, rule_name, rule_type, support_obj_id, support_obj_type,
+            filtering_rule, priority, enabled,
+            create_by, create_time, update_by, update_time,
+            del_flag, tenant_code
+        ) VALUES (
+            #{fileId}, #{ruleName}, #{ruleType}, #{supportObjId}, #{supportObjType},
+            #{filteringRule}, #{priority}, #{enabled},
+            #{createBy}, #{createTime}, #{updateBy}, #{updateTime},
+            #{delFlag}, #{tenantCode}
+        )
+    </insert>
+
+    <!-- 20260603-陈伟华-更新规则 -->
+    <update id="updateById">
+        UPDATE fe_file_filtering_rule SET
+            file_id = #{fileId},
+            rule_name = #{ruleName},
+            rule_type = #{ruleType},
+            support_obj_id = #{supportObjId},
+            support_obj_type = #{supportObjType},
+            filtering_rule = #{filteringRule},
+            priority = #{priority},
+            enabled = #{enabled},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260603-陈伟华-逻辑删除 -->
+    <update id="deleteById">
+        UPDATE fe_file_filtering_rule SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260603-陈伟华-根据文件ID删除所有规则 -->
+    <update id="deleteByFileId">
+        UPDATE fe_file_filtering_rule SET del_flag = '1', update_time = CURRENT_TIMESTAMP
+        WHERE file_id = #{fileId}
+    </update>
+
+    <!-- 20260603-陈伟华-查询所有启用的规则 -->
+    <select id="selectEnabledRules" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileFilteringRulePO">
+        SELECT * FROM fe_file_filtering_rule
+        WHERE del_flag = '0' AND enabled = '1'
+        ORDER BY priority DESC, id ASC
+    </select>
+
+</mapper>

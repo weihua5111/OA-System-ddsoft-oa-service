@@ -1,0 +1,4 @@
+org.flowengine.admin.config.AdminAutoConfiguration
+org.flowengine.admin.config.AdminVirtualThreadConfig
+org.flowengine.admin.config.AdminCaffeineConfig
+org.flowengine.admin.config.AdminRateLimiterConfig

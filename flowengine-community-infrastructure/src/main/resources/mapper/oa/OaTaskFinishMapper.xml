@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskFinishMapper">
+
+    <!-- 分页查询任务完成历史 -->
+    <select id="selectTaskFinishPage" resultType="org.flowengine.community.domain.dto.OaTaskFinishDTO">
+        SELECT CAST(f.id AS CHAR) AS id, f.task_id, f.user_id, f.user_name, f.user_photo,
+               f.dept_id, f.dept_name, f.position_id, f.position_name,
+               f.finish_time, f.finish_content, f.attachments, f.status,
+               f.create_by, f.create_time, f.update_by, f.update_time,
+               f.del_flag, f.remark,
+               f.audit_content, f.eff_point, f.qlty_point, f.total_point,
+               f.audit_user_id, f.audit_user_name, f.audit_date
+        FROM fe_oa_task_finish f
+        WHERE f.del_flag = 0 AND f.task_id = #{taskId}
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 查询任务完成历史(不分页) -->
+    <select id="selectTaskFinishList" resultType="org.flowengine.community.domain.dto.OaTaskFinishDTO">
+        SELECT CAST(f.id AS CHAR) AS id, f.task_id, f.user_id, f.user_name, f.user_photo,
+               f.dept_id, f.dept_name, f.position_id, f.position_name,
+               f.finish_time, f.finish_content, f.attachments, f.status,
+               f.create_by, f.create_time, f.update_by, f.update_time,
+               f.del_flag, f.remark,
+               f.audit_content, f.eff_point, f.qlty_point, f.total_point,
+               f.audit_user_id, f.audit_user_name, f.audit_date
+        FROM fe_oa_task_finish f
+        WHERE f.del_flag = 0 AND f.task_id = #{taskId}
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 根据ID查询完成历史详情 -->
+    <select id="selectFinishDetail" resultType="org.flowengine.community.domain.dto.OaTaskFinishDTO">
+        SELECT CAST(f.id AS CHAR) AS id, f.task_id, f.user_id, f.user_name, f.user_photo,
+               f.dept_id, f.dept_name, f.position_id, f.position_name,
+               f.finish_time, f.finish_content, f.attachments, f.status,
+               f.create_by, f.create_time, f.update_by, f.update_time,
+               f.del_flag, f.remark,
+               f.audit_content, f.eff_point, f.qlty_point, f.total_point,
+               f.audit_user_id, f.audit_user_name, f.audit_date
+        FROM fe_oa_task_finish f
+        WHERE f.id = #{id} AND f.del_flag = 0
+    </select>
+
+    <!-- 查询用户完成历史 -->
+    <select id="selectUserFinishPage" resultType="org.flowengine.community.domain.dto.OaTaskFinishDTO">
+        SELECT CAST(f.id AS CHAR) AS id, f.task_id, f.user_id, f.user_name, f.user_photo,
+               f.dept_id, f.dept_name, f.position_id, f.position_name,
+               f.finish_time, f.finish_content, f.attachments, f.status,
+               f.create_by, f.create_time, f.update_by, f.update_time,
+               f.del_flag, f.remark,
+               f.audit_content, f.eff_point, f.qlty_point, f.total_point,
+               f.audit_user_id, f.audit_user_name, f.audit_date
+        FROM fe_oa_task_finish f
+        WHERE f.del_flag = 0 AND f.user_id = #{userId}
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 查询待审批完成记录 -->
+    <select id="selectPendingAuditPage" resultType="org.flowengine.community.domain.dto.OaTaskFinishDTO">
+        SELECT CAST(f.id AS CHAR) AS id, f.task_id, f.user_id, f.user_name, f.user_photo,
+               f.dept_id, f.dept_name, f.position_id, f.position_name,
+               f.finish_time, f.finish_content, f.attachments, f.status,
+               f.create_by, f.create_time, f.update_by, f.update_time,
+               f.del_flag, f.remark,
+               f.audit_content, f.eff_point, f.qlty_point, f.total_point,
+               f.audit_user_id, f.audit_user_name, f.audit_date
+        FROM fe_oa_task_finish f
+        WHERE f.del_flag = 0 AND f.status = '0'
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 统计完成次数 -->
+    <select id="countFinishTimes" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM fe_oa_task_finish
+        WHERE del_flag = 0 AND task_id = #{taskId} AND is_finish = '1'
+    </select>
+
+    <!-- 查询最新完成记录 -->
+    <select id="selectLatestFinish" resultType="org.flowengine.community.domain.dto.OaTaskFinishDTO">
+        SELECT CAST(f.id AS CHAR) AS id, f.task_id, f.user_id, f.user_name, f.user_photo,
+               f.dept_id, f.dept_name, f.position_id, f.position_name,
+               f.finish_time, f.finish_content, f.attachments, f.status,
+               f.create_by, f.create_time, f.update_by, f.update_time,
+               f.del_flag, f.remark,
+               f.audit_content, f.eff_point, f.qlty_point, f.total_point,
+               f.audit_user_id, f.audit_user_name, f.audit_date
+        FROM fe_oa_task_finish f
+        WHERE f.del_flag = 0 AND f.task_id = #{taskId}
+        ORDER BY f.create_time DESC
+        LIMIT 1
+    </select>
+
+</mapper>

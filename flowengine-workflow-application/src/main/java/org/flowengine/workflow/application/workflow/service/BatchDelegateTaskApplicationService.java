@@ -1,0 +1,188 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.application.workflow.dto.BatchDelegateResultDTO;
+import org.flowengine.workflow.application.common.metrics.FlowMetrics;
+import org.flowengine.workflow.application.common.trace.TraceContext;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * 批量代理任务应用服务
+ * 提供并行批量转交任务功能，支持高并发场景
+ *
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Service
+@RequiredArgsConstructor
+public class BatchDelegateTaskApplicationService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BatchDelegateTaskApplicationService.class);
+
+    private final FlowableEngineService flowableEngineService;
+    private final StepSignUserMapper stepSignUserMapper;
+    private final OpinionMapper opinionMapper;
+    private final WorkflowStatsCounterService statsCounterService;
+    private final FlowMetrics flowMetrics;
+    private final TraceContext traceContext;
+
+    /**
+     * 并行批量代理任务
+     * 使用虚拟线程并行处理大批量任务转交
+     *
+     * @param requests 批量转交请求列表
+     * @param operatorId 操作人ID
+     * @return 批量处理结果
+     */
+    public BatchDelegateResultDTO batchDelegateParallel(List<TaskDelegateRequest> requests, String operatorId) {
+        log.info("[批量代理] 开始并行处理: count={}, operator={}", requests.size(), operatorId);
+        long startTime = System.currentTimeMillis();
+
+        BatchDelegateResultDTO result = new BatchDelegateResultDTO();
+        List<BatchDelegateResultDTO.DelegateResultItem> successList = new ArrayList<>();
+        List<BatchDelegateResultDTO.FailedItem> failedList = new ArrayList<>();
+        List<CompletableFuture<Void>> futures = new ArrayList<>();
+
+        for (TaskDelegateRequest request : requests) {
+            CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+                try {
+                    delegateSingleTask(request, operatorId);
+                    synchronized (successList) {
+                        successList.add(BatchDelegateResultDTO.DelegateResultItem.builder()
+                                .taskId(request.getTaskId())
+                                .targetUserId(request.getUserId())
+                                .success(true)
+                                .message("转交成功")
+                                .build());
+                    }
+                } catch (Exception e) {
+                    log.error("[批量代理] 单个任务转交失败: taskId={}, error={}", request.getTaskId(), e.getMessage());
+                    synchronized (failedList) {
+                        failedList.add(BatchDelegateResultDTO.FailedItem.builder()
+                                .taskId(request.getTaskId())
+                                .targetUserId(request.getUserId())
+                                .errorMessage(e.getMessage())
+                                .build());
+                    }
+                }
+            });
+            futures.add(future);
+        }
+
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+
+        long elapsedMs = System.currentTimeMillis() - startTime;
+        result.setSuccessCount(successList.size());
+        result.setFailedCount(failedList.size());
+        result.setTotalCount(requests.size());
+        result.setSuccessList(successList);
+        result.setFailedList(failedList);
+        result.setElapsedMs(elapsedMs);
+
+        log.info("[批量代理] 并行处理完成: total={}, success={}, failed={}, elapsedMs={}",
+                result.getTotalCount(), result.getSuccessCount(), result.getFailedCount(), elapsedMs);
+
+        return result;
+    }
+
+    /**
+     * 串行批量代理任务
+     * 用于小批量或需要保证顺序的场景
+     *
+     * @param requests 批量转交请求列表
+     * @param operatorId 操作人ID
+     * @return 批量处理结果
+     */
+    public BatchDelegateResultDTO batchDelegateSequential(List<TaskDelegateRequest> requests, String operatorId) {
+        log.info("[批量代理] 开始串行处理: count={}, operator={}", requests.size(), operatorId);
+        long startTime = System.currentTimeMillis();
+
+        BatchDelegateResultDTO result = new BatchDelegateResultDTO();
+        List<BatchDelegateResultDTO.DelegateResultItem> successList = new ArrayList<>();
+        List<BatchDelegateResultDTO.FailedItem> failedList = new ArrayList<>();
+
+        for (TaskDelegateRequest request : requests) {
+            try {
+                delegateSingleTask(request, operatorId);
+                successList.add(BatchDelegateResultDTO.DelegateResultItem.builder()
+                        .taskId(request.getTaskId())
+                        .targetUserId(request.getUserId())
+                        .success(true)
+                        .message("转交成功")
+                        .build());
+            } catch (Exception e) {
+                log.error("[批量代理] 任务转交失败: taskId={}, error={}", request.getTaskId(), e.getMessage());
+                failedList.add(BatchDelegateResultDTO.FailedItem.builder()
+                        .taskId(request.getTaskId())
+                        .targetUserId(request.getUserId())
+                        .errorMessage(e.getMessage())
+                        .build());
+            }
+        }
+
+        long elapsedMs = System.currentTimeMillis() - startTime;
+        result.setSuccessCount(successList.size());
+        result.setFailedCount(failedList.size());
+        result.setTotalCount(requests.size());
+        result.setSuccessList(successList);
+        result.setFailedList(failedList);
+        result.setElapsedMs(elapsedMs);
+
+        log.info("[批量代理] 串行处理完成: total={}, success={}, failed={}, elapsedMs={}",
+                result.getTotalCount(), result.getSuccessCount(), result.getFailedCount(), elapsedMs);
+
+        return result;
+    }
+
+    /**
+     * 单个任务转交
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void delegateSingleTask(TaskDelegateRequest request, String operatorId) {
+        log.debug("[单任务转交] taskId={}, targetUserId={}", request.getTaskId(), request.getUserId());
+
+        StepSignUserPO task = stepSignUserMapper.selectByTaskId(request.getTaskId());
+        if (task == null) {
+            throw new WorkflowBusinessException("任务不存在: " + request.getTaskId());
+        }
+
+        flowableEngineService.delegateTask(request.getTaskId(), request.getUserId());
+
+        OpinionPO opinion = new OpinionPO();
+        opinion.setStepId(task.getStepid());
+        opinion.setInstId(task.getInstid());
+        opinion.setUserId(operatorId);
+        opinion.setContent(buildDelegateContent(request, operatorId));
+        opinion.setOpinionTypeStr("delegate");
+        opinion.setCreateTime(LocalDateTime.now());
+        opinionMapper.insert(opinion);
+
+        statsCounterService.onTaskTransferred(task.getUserId(), request.getUserId(), task.getProcKey());
+
+        log.info("[单任务转交] 完成: taskId={}, targetUserId={}", request.getTaskId(), request.getUserId());
+    }
+
+    private String buildDelegateContent(TaskDelegateRequest request, String operatorId) {
+        StringBuilder content = new StringBuilder();
+        content.append("任务转交给: ").append(request.getUserId());
+        if (request.getReason() != null && !request.getReason().isBlank()) {
+            content.append("，原因: ").append(request.getReason());
+        }
+        if (operatorId != null) {
+            content.append("，操作人: ").append(operatorId);
+        }
+        return content.toString();
+    }
+}

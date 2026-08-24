@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.bi.infrastructure.mapper.BiChartConfigMapper">
+
+    <!-- 显式列白名单：BI 层仅使用图表配置相关列，不返回 config_json（ECharts完整配置过大）和 remark（无统计价值） -->
+    <sql id="BiChartConfigColumns">
+        id,
+        report_id,
+        chart_name,
+        chart_type,
+        x_axis_field,
+        y_axis_field,
+        series_field,
+        legend_field,
+        color_scheme,
+        width,
+        height,
+        position,
+        create_by,
+        create_time,
+        update_by,
+        update_time,
+        del_flag
+    </sql>
+
+    <resultMap id="BaseResultMap" type="org.flowengine.bi.domain.entity.BiChartConfig">
+        <id column="id" property="id"/>
+        <result column="report_id" property="reportId"/>
+        <result column="chart_name" property="chartName"/>
+        <result column="chart_type" property="chartType"/>
+        <!-- data_query 已从 BI 列白名单中排除 -->
+        <result column="x_axis_field" property="xAxisField"/>
+        <result column="y_axis_field" property="yAxisField"/>
+        <result column="series_field" property="seriesField"/>
+        <result column="legend_field" property="legendField"/>
+        <result column="color_scheme" property="colorScheme"/>
+        <!-- config_json 已从 BI 列白名单中排除 -->
+        <result column="width" property="width"/>
+        <result column="height" property="height"/>
+        <result column="position" property="position"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <!-- remark 已从 BI 列白名单中排除 -->
+    </resultMap>
+
+    <!--
+        ⚠️ BI 图表配置列表查询（显式列选择）
+        用途：报表页面图表配置列表
+        显式列名：17列（不含 data_query、config_json、remark）
+        说明：data_query 由管理员配置，BI 仅存储引用不执行；config_json 过大且通过 API 获取
+    -->
+    <select id="selectChartConfigList" resultMap="BaseResultMap">
+        SELECT
+            <include refid="BiChartConfigColumns"/>
+        FROM bi_chart_config
+        WHERE del_flag = '0'
+        ORDER BY position ASC, id ASC
+    </select>
+
+    <!--
+        ⚠️ BI 图表配置分页查询（显式列选择）
+        用途：图表配置管理分页
+        显式列名：17列
+    -->
+    <select id="selectChartConfigPage" resultMap="BaseResultMap">
+        SELECT
+            <include refid="BiChartConfigColumns"/>
+        FROM bi_chart_config
+        WHERE del_flag = '0'
+        ORDER BY position ASC, id ASC
+    </select>
+
+</mapper>

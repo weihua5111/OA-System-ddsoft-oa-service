@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.community.mapper.CommunityGroupArticleMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.community.infrastructure.community.persistence.CommunityGroupArticlePO">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="article_id" property="articleId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="auditor_id" property="auditorId"/>
+        <result column="auditor_name" property="auditorName"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="audit_remark" property="auditRemark"/>
+        <result column="top_flag" property="topFlag"/>
+        <result column="top_sort" property="topSort"/>
+        <result column="recommend_flag" property="recommendFlag"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, group_id, article_id, user_id, user_name, audit_status,
+        auditor_id, auditor_name, audit_time, audit_remark,
+        top_flag, top_sort, recommend_flag,
+        create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectArticlePage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_article
+        WHERE del_flag = '0' AND group_id = #{groupId}
+        <if test="auditStatus != null and auditStatus != ''">
+            AND audit_status = #{auditStatus}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND user_name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY top_sort DESC, create_time DESC
+    </select>
+
+    <select id="selectPendingArticlePage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_article
+        WHERE del_flag = '0' AND group_id = #{groupId} AND audit_status = '0'
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByGroupAndArticle" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM community_group_article
+        WHERE group_id = #{groupId} AND article_id = #{articleId} AND del_flag = '0'
+    </select>
+
+    <select id="selectArticleCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM community_group_article
+        WHERE group_id = #{groupId} AND del_flag = '0'
+        <if test="status != null and status != ''">
+            AND audit_status = #{status}
+        </if>
+    </select>
+
+</mapper>

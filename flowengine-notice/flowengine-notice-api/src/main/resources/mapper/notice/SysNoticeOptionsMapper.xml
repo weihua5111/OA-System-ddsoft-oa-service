@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.notice.mapper.SysNoticeOptionsMapper">
+
+    <select id="findList" resultType="org.flowengine.notice.domain.model.entity.SysNoticeOptions">
+        SELECT
+            id,
+            code,
+            name,
+            type,
+            sort_no,
+            status,
+            packup_mode,
+            display_mode,
+            ring,
+            option_type,
+            user_id,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            del_flag,
+            tenant_code
+        FROM fe_oa_notice_options
+        WHERE del_flag = '0'
+          AND option_type = #{optionType}
+          <if test="userId != null">
+              AND user_id = #{userId}
+          </if>
+        ORDER BY sort_no ASC
+    </select>
+
+    <delete id="deleteByUserId">
+        DELETE FROM fe_oa_notice_options
+        WHERE user_id = #{userId} AND option_type = #{optionType}
+    </delete>
+
+    <!-- 从 sys_notice_module 初始化用户选项（PG：gen_random_uuid()，非 MySQL 的 uuid()） -->
+    <insert id="initFromModule">
+        INSERT INTO fe_oa_notice_options
+            (id, code, name, type, sort_no, status, packup_mode, display_mode,
+             ring, option_type, user_id, create_by, create_time, del_flag)
+        SELECT
+            replace(gen_random_uuid()::text, '-', ''),
+            code,
+            name,
+            type,
+            sort_no,
+            status,
+            packup_mode,
+            display_mode,
+            ring,
+            option_type,
+            #{userId},
+            #{user},
+            now(),
+            '0'
+        FROM fe_oa_notice_module
+        WHERE del_flag = '0' AND option_type = #{optionType}
+    </insert>
+
+</mapper>

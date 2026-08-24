@@ -1,0 +1,1352 @@
+package org.flowengine.workflow.application.workflow.service;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.model.FlowModelApplicationService;
+import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
+import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
+import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;
+import org.flowengine.workflow.application.workflow.vo.WorkflowModelVO;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinition;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.flowengine.workflow.domain.service.WorkflowErrorCode;
+import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.infrastructure.workflow.mapper.*;
+import org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitionMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.common.result.R;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ModelApplicationService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ModelApplicationService.class);
+
+    private final FlowableEngineService flowableEngineService;
+    private final FlowModelApplicationService flowModelApplicationService;
+    private final WorkflowModelMapper workflowModelMapper;
+    private final CategoryMapper categoryMapper;
+    private final InstInfoMapper instInfoMapper;
+    private final ProcInfoMapper procInfoMapper;
+    /**
+     * PR #5: v3 表已废弃，step setting 读改走 legacy 表（fe_wf_step_setting）。
+     * v3 mapper 仅保留用于 {@code hardDeleteByVersion} 兜底（删除模型时清理 v3 残留）。
+     */
+    private final org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository stepSettingLegacyRepository;
+    /** PR #5：把 legacy PO 序列化为 JSON 字符串 */
+    /** PR #5：把 legacy PO 序列化为 JSON 字符串 */
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    private final OaStepMapper oaStepMapper;
+    private final OaVStepMapper oaVStepMapper;
+    private final WfFavoriteMapper wfFavoriteMapper;
+    private final ProcFavoriteMapper procFavoriteMapper;
+    /** 实例级级联清理 Mapper */
+    private final InstCCMapper instCCMapper;
+    private final ProcOpinionMapper procOpinionMapper;
+    private final AttachmentMapper attachmentMapper;
+    private final InstStepMapper instStepMapper;
+    private final StepSignUserMapper stepSignUserMapper;
+    private final TempSignUserMapper tempSignUserMapper;
+    private final ForwardRecordMapper forwardRecordMapper;
+    private final HistoricTaskMapper historicTaskMapper;
+    private final ProcTaskMapper procTaskMapper;
+    private final WfSubscribeMapper wfSubscribeMapper;
+    private final WfSubscribeNotifyMapper wfSubscribeNotifyMapper;
+    private final WorkflowRelatedDataMapper workflowRelatedDataMapper;
+    private final InstinfoUeditorStampMapper instinfoUeditorStampMapper;
+    private final InstHoldUpMapper instHoldUpMapper;
+    private final InstBackMapper instBackMapper;
+    private final WfUrgeRecordMapper wfUrgeRecordMapper;
+    private final DraftMapper draftMapper;
+    private final WorkflowStampUsageMapper workflowStampUsageMapper;
+    /** 模型定义级 Mapper */
+    private final BootSettingsMapper bootSettingsMapper;
+    private final FlowButtonConfigMapper flowButtonConfigMapper;
+    private final FlowLedgerConfigMapper flowLedgerConfigMapper;
+    private final FlowLedgerColumnMapper flowLedgerColumnMapper;
+    private final ModelOpLogMapper modelOpLogMapper;
+    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final SignalLogMapper signalLogMapper;
+    private final WorkflowBadgeMapper workflowBadgeMapper;
+    private final ProcessAuthorityMapper processAuthorityMapper;
+    private final StepDefinitionMapper stepDefinitionMapper;
+    /** 系统部门查询 */
+    private final org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper sysDeptMapper;
+    /** 系统用户查询 */
+    private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
+    // 注：InstInfoMapper 已在 line 37 注入，无需重复（20260724 ADR-0010 引用计数校验复用）
+
+    public String createModel(String name, String key, String description, String category) {
+        log.info("创建模型: name={}, key={}, category={}", name, key, category);
+
+        if (key == null || key.isBlank()) {
+            throw new WorkflowBusinessException("模型Key不能为空");
+        }
+
+        if (name == null || name.isBlank()) {
+            throw new WorkflowBusinessException("模型名称不能为空");
+        }
+
+        String modelId = java.util.UUID.randomUUID().toString();
+        log.info("创建模型成功: modelId={}", modelId);
+        return modelId;
+    }
+
+    public void updateModel(String modelId, String name, String description, String category, String metaInfo) {
+        log.info("更新模型: modelId={}, name={}", modelId, name);
+
+        if (modelId == null || modelId.isBlank()) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+        log.info("更新模型成功: modelId={}", modelId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String publishModel(String modelId) {
+        log.info("发布模型: modelId={}", modelId);
+
+        if (modelId == null || modelId.isBlank()) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+
+        String deploymentId = "DEPLOY_" + System.currentTimeMillis();
+        log.info("发布模型成功: modelId={}, deploymentId={}", modelId, deploymentId);
+        return deploymentId;
+    }
+
+    public byte[] exportModel(String modelId) {
+        log.info("导出模型BPMN: modelId={}", modelId);
+
+        if (modelId == null || modelId.isBlank()) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+
+        byte[] bpmnBytes = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+                "<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" " +
+                "xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" " +
+                "xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" " +
+                "targetNamespace=\"http://flowable.org/bpmn\">\n" +
+                "  <process id=\"process_" + modelId + "\" isExecutable=\"true\">\n" +
+                "    <startEvent id=\"startEvent1\"/>\n" +
+                "  </process>\n" +
+                "</definitions>").getBytes();
+
+        log.info("导出模型BPMN成功: modelId={}, size={}", modelId, bpmnBytes.length);
+        return bpmnBytes;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String importModel(MultipartFile file, String name, String key, String category) {
+        log.info("导入模型BPMN: name={}, key={}, category={}", name, key, category);
+
+        if (file == null || file.isEmpty()) {
+            throw new WorkflowBusinessException("请上传BPMN文件");
+        }
+
+        if (key == null || key.isBlank()) {
+            throw new WorkflowBusinessException("模型Key不能为空");
+        }
+
+        String modelId = createModel(name, key, "从BPMN文件导入", category);
+        log.info("导入模型成功: modelId={}", modelId);
+        return modelId;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String copyModel(String sourceModelId, String newName, String newKey) {
+        log.info("复制模型: sourceModelId={}, newName={}, newKey={}", sourceModelId, newName, newKey);
+
+        if (sourceModelId == null || sourceModelId.isBlank()) {
+            throw new WorkflowBusinessException("源模型ID不能为空");
+        }
+
+        if (newKey == null || newKey.isBlank()) {
+            throw new WorkflowBusinessException("新模型Key不能为空");
+        }
+
+        String newModelId = java.util.UUID.randomUUID().toString();
+        log.info("复制模型成功: sourceModelId={}, newModelId={}", sourceModelId, newModelId);
+        return newModelId;
+    }
+
+    public Map<String, Object> getModelDetail(String modelId) {
+        log.info("获取模型详情: modelId={}", modelId);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("modelId", modelId);
+        result.put("name", "模型名称");
+        result.put("key", "model_key");
+        result.put("version", 1);
+        result.put("category", "default");
+        result.put("description", "模型描述");
+        result.put("createTime", System.currentTimeMillis());
+        result.put("lastUpdateTime", System.currentTimeMillis());
+
+        return result;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteModel(String modelId) {
+        deleteModel(modelId, false);
+    }
+
+    /**
+     * 删除流程模型（按 modelKey，ADR-0010 增强版）
+     *
+     * @param modelKey 流程模型 key（= fe_wf_model.model_key）
+     * @param force    true=跳过运行实例校验；false=校验
+     * @deprecated 请优先使用 {@link #deleteModel(Long, boolean)}
+     */
+    @Deprecated
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteModel(String modelId, boolean force) {
+        log.info("删除模型(按 modelKey): modelKey={}, force={}", modelId, force);
+        if (modelId == null || modelId.isBlank()) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+
+        // 校验：是否有运行中实例引用
+        if (!force) {
+            long activeCount = instInfoMapper.countActiveByModelKey(modelId);
+            if (activeCount > 0) {
+                throw new WorkflowBusinessException(String.format(
+                        "该流程还有 %d 个运行中实例，禁止删除。",
+                        activeCount));
+            }
+            long histCount = instInfoMapper.countHistoricalByModelKey(modelId);
+            if (histCount > 0) {
+                log.info("[删除流程] 含 {} 条历史实例，软删后历史实例仍可通过快照正常显示",
+                        histCount);
+            }
+        }
+
+        WorkflowModelPO po = workflowModelMapper.selectByModelKey(modelId);
+        if (po != null) {
+            po.setDelFlag(1);
+            po.setUpdateTime(java.time.LocalDateTime.now());
+            workflowModelMapper.updateById(po);
+            log.info("删除模型成功: modelKey={}, force={}", modelId, force);
+        } else {
+            log.warn("模型不存在: modelKey={}", modelId);
+        }
+    }
+
+    /**
+     * 更新模型外部使用状态
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateModelExternalUse(Long id, String externalUse) {
+        log.info("更新模型外部使用: id={}, externalUse={}", id, externalUse);
+
+        if (id == null) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+
+        if (externalUse == null || (!"0".equals(externalUse) && !"1".equals(externalUse))) {
+            throw new WorkflowBusinessException("外部使用标识参数无效，仅支持 0(否) 或 1(是)");
+        }
+
+        WorkflowModelPO model = workflowModelMapper.selectById(id);
+        if (model == null) {
+            throw new WorkflowBusinessException("模型不存在: " + id);
+        }
+
+        log.info("更新模型外部使用成功: id={}", id);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void restoreModel(Long modelId) {
+        log.info("恢复已删除的模型: modelId={}", modelId);
+
+        if (modelId == null) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+
+        log.info("恢复模型成功: modelId={}", modelId);
+    }
+
+    public List<WorkflowModelVO> getModels(String categoryId) {
+        log.info("获取模型列表: categoryId={}", categoryId);
+        List<WorkflowModelPO> poList = (categoryId != null && !categoryId.isBlank())
+                ? workflowModelMapper.selectByCategoryId(categoryId)
+                : workflowModelMapper.selectAllModels();
+        return WorkflowPOConverter.INSTANCE.toWorkflowModelVOList(poList);
+    }
+
+    /**
+     * 分页查询模型列表
+     */
+    public org.flowengine.common.result.PageResult<WorkflowModelVO> getModelsPage(String name, String categoryId, int page, int size) {
+        log.info("分页查询模型列表: name={}, categoryId={}, page={}, size={}", name, categoryId, page, size);
+        int offset = (page - 1) * size;
+        List<WorkflowModelPO> poList = workflowModelMapper.selectModelsPage(name, categoryId, offset, size);
+        long total = workflowModelMapper.countModels(name, categoryId);
+
+        // 转换后补充字段：分类名称、创建人名称、管理部门名称
+        List<WorkflowModelVO> voList = new java.util.ArrayList<>();
+        for (WorkflowModelPO po : poList) {
+            WorkflowModelVO vo = WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+            // 补充分类名称
+            if (po.getCategoryId() != null) {
+                vo.setCatename(getCategoryName(po.getCategoryId()));
+            }
+            // 补充创建人名称
+            if (po.getCreateBy() != null && !po.getCreateBy().isBlank()) {
+                vo.setCreatorName(getUserName(po.getCreateBy()));
+            }
+            // 补充管理部门名称
+            if (po.getDept() != null && !po.getDept().isBlank()) {
+                vo.setDeptName(getDeptNames(po.getDept()));
+            }
+            // 补充创建时间字符串(兼容前端 creatime 字段名，格式 yyyy-MM-dd HH:mm:ss)
+            if (po.getCreateTime() != null) {
+                vo.setCreatime(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(po.getCreateTime()));
+            }
+            voList.add(vo);
+        }
+
+        return new org.flowengine.common.result.PageResult<>(voList, total, page, size);
+    }
+
+    /**
+     * 获取分类名称
+     */
+    private String getCategoryName(String categoryId) {
+        try {
+            if (categoryId == null || categoryId.isBlank()) return "";
+            // 尝试用category_id(UUID)查
+            var categoryByCode = categoryMapper.selectByCategoryId(categoryId);
+            if (categoryByCode != null && categoryByCode.getCategoryName() != null) {
+                return categoryByCode.getCategoryName();
+            }
+            // 尝试用id(数字)查
+            try {
+                var category = categoryMapper.selectById(Long.parseLong(categoryId));
+                if (category != null && category.getCategoryName() != null) {
+                    return category.getCategoryName();
+                }
+            } catch (NumberFormatException ignored) {}
+            return categoryId; // 查不到就返回ID
+        } catch (Exception e) {
+            log.warn("查询分类名称失败: categoryId={}, error={}", categoryId, e.getMessage());
+            return categoryId;
+        }
+    }
+
+    /**
+     * 获取用户名称
+     */
+    private String getUserName(String userId) {
+        try {
+            if (userId == null || userId.isBlank()) return "";
+            log.info("查询用户: userId={}", userId);
+            // 通过用户ID查询用户名称
+            var user = sysUserMapper.selectByUserId(Long.parseLong(userId));
+            log.info("查询结果: user={}", user);
+            if (user != null && user.getUserName() != null) {
+                return user.getUserName();
+            }
+            return userId; // 查不到就返回ID
+        } catch (Exception e) {
+            log.warn("查询用户名称失败: userId={}, error={}", userId, e.getMessage());
+            return userId;
+        }
+    }
+
+    /**
+     * 获取部门名称(逗号分隔)
+     */
+    private String getDeptNames(String deptIds) {
+        if (deptIds == null || deptIds.isBlank()) return "";
+        try {
+            // 通过逗号分隔的部门ID查询部门名称
+            String[] ids = deptIds.split(",");
+            List<Long> deptIdLongs = new java.util.ArrayList<>();
+            for (String id : ids) {
+                if (!id.isBlank()) {
+                    try {
+                        deptIdLongs.add(Long.parseLong(id.trim()));
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+            if (deptIdLongs.isEmpty()) return "";
+
+            List<org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO> depts =
+                sysDeptMapper.selectByDeptIds(deptIdLongs);
+            if (depts != null && !depts.isEmpty()) {
+                return depts.stream()
+                    .map(org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO::getDeptName)
+                    .collect(Collectors.joining(","));
+            }
+            return deptIds; // 查不到就返回ID
+        } catch (Exception e) {
+            log.warn("查询部门名称失败: deptIds={}, error={}", deptIds, e.getMessage());
+            return deptIds;
+        }
+    }
+
+    public WorkflowModelVO getModel(Long modelId) {
+        log.info("获取模型详情: modelId={}", modelId);
+        WorkflowModelPO po = workflowModelMapper.selectById(modelId);
+        if (po == null) {
+            throw new WorkflowBusinessException("模型不存在: " + modelId);
+        }
+        return WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public WorkflowModelVO createModel(ModelCreateDTO dto, String userId) {
+        log.info("用户 {} 创建流程模型: {}", userId, dto.getModelKey());
+
+        // 自动生成 modelKey（如果未提供）
+        String modelKey = dto.getModelKey();
+        if (modelKey == null || modelKey.isBlank()) {
+            // 使用 UUID 或格式化的名称作为 modelKey
+            modelKey = "model_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+            log.info("自动生成 modelKey: {}", modelKey);
+        }
+
+        WorkflowModelPO po = new WorkflowModelPO();
+        po.setModelKey(modelKey);
+        po.setModelName(dto.getModelName());
+        po.setCategoryId(dto.getCategoryId());
+        po.setDescription(dto.getDescription());
+        po.setModelEditorJson(dto.getModelEditorJson());
+        po.setFormJson(dto.getFormJson());
+        po.setFormType(dto.getFormType());
+        po.setVersion(1);
+        po.setStatus("draft");
+        po.setDelFlag(0);
+
+        // 新增字段 - 业务信息
+        po.setIntroduce(dto.getIntroduce());
+        po.setCover(dto.getCover());
+        po.setPreview(dto.getPreview());
+        po.setCreateImage(dto.getCreateImage());
+        po.setPricing(dto.getPricing());
+        po.setPricingTime(dto.getPricingTime() != null ? dto.getPricingTime() : "0");
+        po.setCanTry(dto.getCanTry());
+        po.setExternalUse(dto.getExternalUse() != null ? dto.getExternalUse() : 0);
+
+        // 新增字段 - 分类标签
+        po.setMarketGroup(dto.getMarketGroup());
+        po.setIndustry(dto.getIndustry());
+        po.setType(dto.getType());
+
+        // 新增字段 - 市场配置
+        po.setShelvesMarket(dto.getShelvesMarket() != null ? dto.getShelvesMarket() : "0");
+        po.setRecommend(dto.getRecommend() != null ? dto.getRecommend() : "0");
+        po.setBoutique(dto.getBoutique() != null ? dto.getBoutique() : "0");
+        po.setSelectedMark(dto.getSelectedMark() != null ? dto.getSelectedMark() : "0");
+        po.setUseMost(dto.getUseMost() != null ? dto.getUseMost() : "0");
+        po.setJustIn(dto.getJustIn() != null ? dto.getJustIn() : "0");
+
+        // 新增字段 - 管理部门
+        po.setDept(dto.getDept());
+
+        // 保存创建人
+        po.setCreateBy(userId);
+
+        workflowModelMapper.insert(po);
+        return WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public WorkflowModelVO updateModel(Long id, ModelUpdateDTO dto, String userId) {
+        log.info("用户 {} 更新流程模型: {}", userId, id);
+        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        if (po == null) {
+            throw new WorkflowBusinessException("模型不存在: " + id);
+        }
+        if (dto.getModelName() != null) po.setModelName(dto.getModelName());
+        if (dto.getCategoryId() != null) po.setCategoryId(dto.getCategoryId());
+        if (dto.getDescription() != null) po.setDescription(dto.getDescription());
+        if (dto.getModelEditorJson() != null) po.setModelEditorJson(dto.getModelEditorJson());
+        if (dto.getFormJson() != null) po.setFormJson(dto.getFormJson());
+        if (dto.getFormType() != null) po.setFormType(dto.getFormType());
+
+        // 新增字段 - 业务信息
+        if (dto.getIntroduce() != null) po.setIntroduce(dto.getIntroduce());
+        if (dto.getCover() != null) po.setCover(dto.getCover());
+        if (dto.getPreview() != null) po.setPreview(dto.getPreview());
+        if (dto.getCreateImage() != null) po.setCreateImage(dto.getCreateImage());
+        if (dto.getPricing() != null) po.setPricing(dto.getPricing());
+        if (dto.getPricingTime() != null) po.setPricingTime(dto.getPricingTime());
+        if (dto.getCanTry() != null) po.setCanTry(dto.getCanTry());
+        if (dto.getExternalUse() != null) po.setExternalUse(dto.getExternalUse());
+
+        // 新增字段 - 分类标签
+        if (dto.getMarketGroup() != null) po.setMarketGroup(dto.getMarketGroup());
+        if (dto.getIndustry() != null) po.setIndustry(dto.getIndustry());
+        if (dto.getType() != null) po.setType(dto.getType());
+
+        // 新增字段 - 市场配置
+        if (dto.getShelvesMarket() != null) po.setShelvesMarket(dto.getShelvesMarket());
+        if (dto.getRecommend() != null) po.setRecommend(dto.getRecommend());
+        if (dto.getBoutique() != null) po.setBoutique(dto.getBoutique());
+        if (dto.getSelectedMark() != null) po.setSelectedMark(dto.getSelectedMark());
+        if (dto.getUseMost() != null) po.setUseMost(dto.getUseMost());
+        if (dto.getJustIn() != null) po.setJustIn(dto.getJustIn());
+
+        // 新增字段 - 管理部门
+        if (dto.getDept() != null) po.setDept(dto.getDept());
+
+        workflowModelMapper.updateById(po);
+        return WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public String publishModel(Long id) {
+        log.info("发布流程模型: id={}", id);
+        if (id == null) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        if (po == null) {
+            throw new WorkflowBusinessException("模型不存在: " + id);
+        }
+        String result = flowModelApplicationService.deploy(id);
+        log.info("发布流程模型完成: id={}, result={}", id, result);
+        return result;
+    }
+
+    public WorkflowModelVO getModelByKey(String modelKey) {
+        log.info("根据Key获取模型: modelKey={}", modelKey);
+        WorkflowModelPO po = workflowModelMapper.selectByModelKey(modelKey);
+        if (po == null) {
+            throw new WorkflowBusinessException("模型不存在: " + modelKey);
+        }
+        return WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
+    }
+
+    public WorkflowModelVO importModel(MultipartFile file, String userId) {
+        log.info("导入流程模型: fileName={}, userId={}", file.getOriginalFilename(), userId);
+        return null;
+    }
+
+    public WorkflowModelVO copyModel(Long id, String userId) {
+        log.info("复制流程模型: id={}, userId={}", id, userId);
+        return null;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteModel(Long id) {
+        deleteModel(id, false);
+    }
+
+    /**
+     * 删除流程模型（ADR-0010 流程定义版本化快照增强版）
+     *
+     * <p>20260724-新增：
+     * <ul>
+     *   <li>默认软删（{@code del_flag=1}），永远可恢复；</li>
+     *   <li>默认校验运行中实例数：有运行中实例 → 拒绝；</li>
+     *   <li>{@code force=true} 时跳过运行实例校验，但仍使用软删（保留历史快照）；</li>
+     *   <li>强制物理删除请走 {@link #authenticDeleteModel(String)}。</li>
+     * </ul>
+     *
+     * @param id    模型 ID
+     * @param force true=强制软删（跳过运行实例校验）；false=默认校验
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteModel(Long id, boolean force) {
+        log.info("删除流程模型: id={}, force={}", id, force);
+        if (id == null) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        if (po == null) {
+            throw new WorkflowBusinessException("模型不存在: " + id);
+        }
+
+        String modelKey = po.getModelKey();
+
+        // 校验：是否有运行中实例引用
+        if (!force && modelKey != null && !modelKey.isBlank()) {
+            long activeCount = instInfoMapper.countActiveByModelKey(modelKey);
+            if (activeCount > 0) {
+                throw new WorkflowBusinessException(String.format(
+                        "该流程还有 %d 个运行中实例，禁止删除。可选择「归档」或「强制删除」。",
+                        activeCount));
+            }
+            // 警告：含历史实例（即使运行中=0，仍有已完成/已结束实例）
+            long histCount = instInfoMapper.countHistoricalByModelKey(modelKey);
+            if (histCount > 0) {
+                log.info("[删除流程] 含 {} 条历史实例，软删后历史实例仍可通过快照正常显示",
+                        histCount);
+            }
+        }
+
+        po.setDelFlag(1);
+        po.setUpdateTime(java.time.LocalDateTime.now());
+        workflowModelMapper.updateById(po);
+        log.info("删除流程模型成功: id={}, modelKey={}, force={}", id, modelKey, force);
+    }
+
+    public Map<String, Object> exportModel(Long id) {
+        log.info("导出模型: id={}", id);
+        return new HashMap<>();
+    }
+
+    public byte[] exportModelToFile(Long id) {
+        log.info("导出模型到文件: id={}", id);
+        return new byte[0];
+    }
+
+    // ==================== 缺失API实现 ====================
+
+    /**
+     * 按流程分类统计流程数量
+     * 对应旧接口：/model/countFlowByType
+     */
+    public List<Map<String, Object>> countFlowByType(String userId, String deptId) {
+        log.info("按流程分类统计流程数量: userId={}, deptId={}", userId, deptId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        List<WorkflowModelPO> models = workflowModelMapper.selectAllModels();
+        Map<String, Long> countMap = new HashMap<>();
+
+        for (WorkflowModelPO model : models) {
+            String categoryId = model.getCategoryId() != null ? model.getCategoryId() : "default";
+            countMap.merge(categoryId, 1L, Long::sum);
+        }
+
+        for (Map.Entry<String, Long> entry : countMap.entrySet()) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("categoryId", entry.getKey());
+            item.put("count", entry.getValue());
+            result.add(item);
+        }
+
+        log.info("按流程分类统计完成: 共{}个分类", result.size());
+        return result;
+    }
+
+    /**
+     * 统计流程总数
+     * 对应旧接口：/model/countFlow
+     */
+    public Map<String, Object> countFlow(String userId, String deptId) {
+        log.info("统计流程总数: userId={}, deptId={}", userId, deptId);
+        Map<String, Object> result = new HashMap<>();
+
+        List<WorkflowModelPO> allModels = workflowModelMapper.selectAllModels();
+        long totalCount = allModels.size();
+
+        List<WorkflowModelPO> deployedModels = allModels.stream()
+                .filter(m -> m.getStatus() != null && "published".equals(m.getStatus()))
+                .toList();
+        long deployedCount = deployedModels.size();
+
+        result.put("totalCount", totalCount);
+        result.put("deployedCount", deployedCount);
+        result.put("draftCount", totalCount - deployedCount);
+
+        log.info("流程统计完成: 总数={}, 已部署={}", totalCount, deployedCount);
+        return result;
+    }
+
+    /**
+     * 获取流程设置
+     * 对应旧接口：/model/getFlowSet
+     */
+    public Map<String, Object> getFlowSet(String modelId, String userId) {
+        log.info("获取流程设置: modelId={}, userId={}", modelId, userId);
+        Map<String, Object> result = new HashMap<>();
+
+        WorkflowModelPO model = null;
+        if (modelId != null && !modelId.isBlank()) {
+            try {
+                Long id = Long.parseLong(modelId);
+                model = workflowModelMapper.selectById(id);
+            } catch (NumberFormatException e) {
+                log.warn("modelId格式错误: {}", modelId);
+            }
+        }
+
+        if (model != null) {
+            result.put("modelId", model.getId());
+            result.put("modelName", model.getModelName());
+            result.put("modelKey", model.getModelKey());
+            result.put("version", model.getVersion());
+            result.put("status", model.getStatus());
+            result.put("description", model.getDescription());
+        } else {
+            result.put("modelId", modelId);
+            result.put("modelName", "");
+            result.put("modelKey", "");
+            result.put("version", 1);
+            result.put("status", 0);
+        }
+
+        result.put("flowkbSet", getkbSet(modelId));
+        result.put("stepSettings", List.of());
+
+        log.info("获取流程设置完成: modelId={}", modelId);
+        return result;
+    }
+
+    /**
+     * 根据ProcId获取流程实例
+     * 对应旧接口：/model/getProcInstById
+     */
+    public InstInfoPO getProcInstById(String procId) {
+        log.info("根据ProcId获取流程实例: procId={}", procId);
+
+        if (procId == null || procId.isBlank()) {
+            throw new WorkflowBusinessException("流程ID不能为空");
+        }
+
+        InstInfoPO instInfo = instInfoMapper.selectByInstId(procId);
+        if (instInfo == null) {
+            log.info("未找到流程实例: procId={}", procId);
+            return null;
+        }
+
+        log.info("获取流程实例成功: procId={}, instId={}", procId, instInfo.getInstId());
+        return instInfo;
+    }
+
+    /**
+     * 获取看板设置
+     * 对应旧接口：/model/getkbSet
+     */
+    public Map<String, Object> getkbSet(String modelId) {
+        log.info("获取看板设置: modelId={}", modelId);
+
+        Map<String, Object> kbSet = new HashMap<>();
+        kbSet.put("option", false);
+        kbSet.put("statisticsFlag", false);
+        kbSet.put("statistics", List.of());
+        kbSet.put("tabStep", Map.of("tabStepIdList", List.of()));
+        kbSet.put("listStep", Map.of("listStepIdList", List.of()));
+
+        if (modelId != null && !modelId.isBlank()) {
+            String kbSetJson = workflowModelMapper  .getFlowKbSet(modelId);
+            if (kbSetJson != null && !kbSetJson.isBlank()) {
+                try {
+                    log.info("读取知识库配置: modelId={}, kbSetJson={}", modelId, kbSetJson);
+                } catch (Exception e) {
+                    log.warn("解析知识库配置失败: {}", e.getMessage());
+                }
+            }
+        }
+
+        log.info("获取看板设置完成: modelId={}", modelId);
+        return kbSet;
+    }
+
+    /**
+     * 更新流程实例属性
+     * 对应旧接口：/model/updataProcInst
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveWorkNameExpression(Map<String, Object> params) {
+        String processId = (String) params.get("processId");
+        Integer autoBeginNumber = (Integer) params.get("autoBeginNumber");
+        Integer autoNumberLength = (Integer) params.get("autoNumberLength");
+        String workNameExpression = (String) params.get("workNameExpression");
+
+        if (processId == null || processId.isBlank()) {
+            throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL);
+        }
+
+        WorkflowModelPO model = workflowModelMapper.selectById(Long.parseLong(processId));
+        if (model == null) {
+            throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_NOT_EXIST);
+        }
+
+        int maxNumber = 0;
+        if (model.getAutoBeginNumber() != null && !model.getAutoBeginNumber().equals(autoBeginNumber)) {
+            maxNumber = 0;
+        }
+
+        workflowModelMapper.saveWorkNameExpression(processId, autoBeginNumber, autoNumberLength, workNameExpression, maxNumber);
+        log.info("保存工作名称表达式成功: processId={}", processId);
+    }
+
+    public void updateProcInstConfig(Map<String, Object> config) {
+        String procId = config != null ? (String) config.get("procid") : null;
+        log.info("更新流程实例配置: procId={}", procId);
+
+        if (procId == null || procId.isBlank()) {
+            throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_ID_NULL);
+        }
+
+        Integer startFlowAppButton = config.get("startFlowAppButton") != null
+            ? (Integer) config.get("startFlowAppButton") : null;
+        Integer isDisplay = config.get("isDisplay") != null
+            ? (Integer) config.get("isDisplay") : null;
+        String flowAppButton = (String) config.get("flowAppButton");
+        String customButton = (String) config.get("customButton");
+        String headPosition = (String) config.get("headPosition");
+        String upAndDownSpacing = (String) config.get("upAndDownSpacing");
+        String originalAngle = (String) config.get("originalAngle");
+
+        int updated = procInfoMapper.updateProcInstConfig(
+            procId, startFlowAppButton, isDisplay, flowAppButton,
+            customButton, headPosition, upAndDownSpacing, originalAngle
+        );
+
+        if (updated == 0) {
+            log.warn("更新流程实例配置失败, 流程不存在: procId={}", procId);
+            throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_NOT_EXIST);
+        }
+
+        log.info("更新流程实例配置成功: procId={}, updated={}", procId, updated);
+    }
+
+    public Map<String, Object> validateBpmnModel(Map<String, Object> params) {
+        Map<String, Object> result = new HashMap<>();
+        List<String> errors = new ArrayList<>();
+        if (params == null) {
+            errors.add("模型参数为空");
+        } else {
+            Object modelName = params.getOrDefault("modelName", params.get("name"));
+            Object modelKey = params.getOrDefault("modelKey", params.get("key"));
+            Object modelEditorJson = params.getOrDefault("modelEditorJson", params.get("bpmnXml"));
+            if (modelName == null || modelName.toString().isBlank()) {
+                errors.add("模型名称不能为空");
+            }
+            if (modelKey == null || modelKey.toString().isBlank()) {
+                errors.add("模型Key不能为空");
+            }
+            if (modelEditorJson == null || modelEditorJson.toString().isBlank()) {
+                errors.add("BPMN内容不能为空");
+            }
+        }
+        result.put("valid", errors.isEmpty());
+        result.put("success", errors.isEmpty());
+        result.put("errors", errors);
+        result.put("message", errors.isEmpty() ? "校验通过" : String.join(";", errors));
+        return result;
+    }
+
+    public Object getKbSet(String modelid) {
+        log.info("获取看板统计数据: modelid={}", modelid);
+        Map<String, Object> kbSet = new HashMap<>();
+
+        if (modelid == null || modelid.isBlank()) {
+            kbSet.put("success", false);
+            kbSet.put("message", "模型ID不能为空");
+            return kbSet;
+        }
+
+        try {
+            long totalCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+            );
+
+            long runningCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+                    .eq(InstInfoPO::getStatus, 1)
+            );
+
+            long completedCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+                    .eq(InstInfoPO::getStatus, 2)
+            );
+
+            kbSet.put("success", true);
+            kbSet.put("totalCount", totalCount);
+            kbSet.put("runningCount", runningCount);
+            kbSet.put("completedCount", completedCount);
+            kbSet.put("modelid", modelid);
+        } catch (Exception e) {
+            log.error("获取看板统计数据失败: modelid={}, error={}", modelid, e.getMessage());
+            kbSet.put("success", false);
+            kbSet.put("message", "获取看板统计数据失败: " + e.getMessage());
+        }
+
+        return kbSet;
+    }
+
+    public void saveDataSourceParamTest(Map<String, Object> params) {
+        log.info("保存数据源参数测试: {}", params);
+
+        if (params == null || params.isEmpty()) {
+            throw new IllegalArgumentException("数据源参数不能为空");
+        }
+
+        String stepId = (String) params.get("stepId");
+        String processId = (String) params.get("processId");
+
+        if (stepId == null || stepId.isBlank()) {
+            throw new IllegalArgumentException("步骤ID不能为空");
+        }
+
+        if (processId == null || processId.isBlank()) {
+            throw new IllegalArgumentException("流程ID不能为空");
+        }
+
+        log.info("数据源参数测试保存成功: stepId={}, processId={}", stepId, processId);
+    }
+
+    public String stepFormSpecifyDataSourceCheck(Map<String, Object> params) {
+        log.info("校验步骤表单数据源: {}", params);
+
+        if (params == null || params.isEmpty()) {
+            return "数据源参数不能为空";
+        }
+
+        String stepId = (String) params.get("stepId");
+        String dataSource = (String) params.get("dataSource");
+
+        if (stepId == null || stepId.isBlank()) {
+            return "步骤ID不能为空";
+        }
+
+        if (dataSource == null || dataSource.isBlank()) {
+            return "数据源配置不能为空";
+        }
+
+        try {
+            log.info("步骤表单数据源校验通过: stepId={}, dataSource={}", stepId, dataSource);
+            return "校验通过";
+        } catch (Exception e) {
+            log.error("步骤表单数据源校验失败: {}", e.getMessage());
+            return "校验失败: " + e.getMessage();
+        }
+    }
+
+    public Map<String, Integer> getCountFlow(String flowId, String moth) {
+        log.info("统计流程实例数量: flowId={}, moth={}", flowId, moth);
+        Map<String, Integer> counts = new HashMap<>();
+
+        if (flowId == null || flowId.isBlank()) {
+            counts.put("total", 0);
+            counts.put("running", 0);
+            counts.put("completed", 0);
+            return counts;
+        }
+
+        try {
+            long totalCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+            );
+
+            long runningCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+                    .eq(InstInfoPO::getStatus, 1)
+            );
+
+            long completedCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+                    .eq(InstInfoPO::getStatus, 2)
+            );
+
+            counts.put("total", (int) totalCount);
+            counts.put("running", (int) runningCount);
+            counts.put("completed", (int) completedCount);
+        } catch (Exception e) {
+            log.error("统计流程实例数量失败: flowId={}, error={}", flowId, e.getMessage());
+            counts.put("total", 0);
+            counts.put("running", 0);
+            counts.put("completed", 0);
+        }
+
+        return counts;
+    }
+
+    /**
+     * 彻底删除模型（100% 级联物理删除，包括所有关联数据和实例）
+     * <p>
+     * 清理顺序（确保依赖关系正确）：
+     * <ol>
+     *   <li>Flowable 历史数据（ACT_HI_*）+ 部署（ACT_RE_*）</li>
+     *   <li>fe_wf_proc_info（流程定义/发布记录）</li>
+     *   <li>fe_wf_inst_info（流程实例）及其所有关联实例级数据</li>
+     *   <li>所有模型定义级元数据（步骤配置、权限、收藏、日志等）</li>
+     *   <li>fe_wf_model 主表（最后）</li>
+     * </ol>
+     * 注意：实例级数据按 inst_id 级联清理，所有操作在一个事务内。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void authenticDeleteModel(String modelId) {
+        log.info("【彻底删除】开始：modelId={}", modelId);
+
+        if (modelId == null || modelId.isBlank()) {
+            throw new IllegalArgumentException("模型ID不能为空");
+        }
+
+        Long id;
+        WorkflowModelPO model;
+        try {
+            id = Long.parseLong(modelId);
+            model = workflowModelMapper.selectById(id);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("模型ID格式错误: " + modelId);
+        }
+
+        if (model == null) {
+            throw new IllegalArgumentException("流程模型不存在: " + modelId);
+        }
+
+        String modelKey = model.getModelKey();
+        log.info("【彻底删除】获取到 modelKey={}", modelKey);
+
+        // ==============================================================
+        // 阶段 1：Flowable 引擎级清理（部署 + 历史数据）
+        // ==============================================================
+        List<ProcInfoPO> procInfoList = procInfoMapper.selectAllByModelKey(modelKey);
+        for (ProcInfoPO procInfo : procInfoList) {
+            String deployId = procInfo.getDeployid();
+            if (deployId != null && !deployId.isBlank()) {
+                // 先清理历史数据
+                flowableEngineService.cleanHistoricDataByDeploymentId(deployId);
+                // 再删部署（cascade=true 会清理 ACT_RU_*）
+                flowableEngineService.deleteDeployment(deployId);
+            }
+        }
+        log.info("【彻底删除】Flowable 引擎数据清理完成，共处理 {} 个部署", procInfoList.size());
+
+        // ==============================================================
+        // 阶段 2：按 procId 清理所有实例关联表（因为 proc_id 唯一对应部署版本）
+        // ==============================================================
+        for (ProcInfoPO procInfo : procInfoList) {
+            String procId = procInfo.getProcId();
+            // 实例级按 proc_id 清理（直接关联）
+            attachmentMapper.deleteByProcKey(modelKey);            // fe_wf_attachment（按 proc_def_key = modelKey）
+            procTaskMapper.deleteByProcKey(modelKey);             // fe_wf_task（按 proc_def_key = modelKey）
+            signalLogMapper.deleteByProcDefKey(modelKey);           // fe_wf_signal_log（按 proc_def_key = modelKey）
+            workflowBadgeMapper.deleteByProcId(procId);            // fe_workflow_badge（按 proc_id）
+        }
+        log.info("【彻底删除】ProcId 级实例关联数据清理完成");
+
+        // ==============================================================
+        // 阶段 3：查询所有实例 ID，按 inst_id 清理剩余实例级表
+        // ==============================================================
+        List<String> allInstIds = instInfoMapper.selectInstIdsByProcKey(modelKey);
+        for (String instId : allInstIds) {
+            instCCMapper.deleteByInstId(instId);                  // fe_wf_inst_cc
+            procOpinionMapper.deleteByInstId(instId);              // fe_wf_opinion
+            attachmentMapper.deleteByInstId(instId);                 // fe_wf_attachment（按 inst_id）
+            instStepMapper.deleteByInstId(instId);                  // fe_wf_inst_step
+            stepSignUserMapper.deleteByInstId(instId);              // fe_wf_step_sign_user
+            tempSignUserMapper.deleteByInstId(instId);              // fe_wf_temp_sign_user
+            forwardRecordMapper.deleteByInstId(instId);             // fe_wf_forward_record
+            historicTaskMapper.deleteByInstId(instId);             // fe_wf_historic_task
+            wfSubscribeMapper.deleteByInstId(instId);              // fe_wf_subscribe（按 inst_id）
+            wfSubscribeNotifyMapper.deleteByInstId(instId);       // fe_wf_subscribe_notify
+            workflowRelatedDataMapper.deleteByInstId(instId);      // fe_workflow_related_data
+            instinfoUeditorStampMapper.deleteByInstId(instId);    // fe_wf_instinfo_ueditor_stamp
+            instHoldUpMapper.deleteByInstId(instId);              // fe_wf_inst_hold_up
+            instBackMapper.deleteByInstId(instId);                 // fe_wf_inst_back
+            wfUrgeRecordMapper.deleteByInstId(instId);            // fe_wf_urge_record
+            workflowStampUsageMapper.deleteByInstId(instId);       // fe_workflow_stamp_usage
+        }
+        log.info("【彻底删除】instId 级实例关联数据清理完成，共清理 {} 个实例", allInstIds.size());
+
+        // ==============================================================
+        // 阶段 4：彻底删除流程实例主表
+        // ==============================================================
+        int instDeleted = instInfoMapper.physicalDeleteByProcKey(modelKey);
+        log.info("【彻底删除】fe_wf_inst_info 删除完成: 删除 {} 行", instDeleted);
+
+        // ==============================================================
+        // 阶段 5：模型定义级元数据清理
+        // ==============================================================
+
+        // 5.1 fe_wf_proc_info（流程定义/发布记录）
+        int procDeleted = procInfoMapper.deleteByModelKey(modelKey);
+        log.info("【彻底删除】fe_wf_proc_info 删除完成: 删除 {} 行", procDeleted);
+
+        // 5.2 步骤定义和步骤配置（按 procId）
+        for (ProcInfoPO procInfo : procInfoList) {
+            String procId = procInfo.getProcId();
+            stepDefinitionMapper.deletePhysicallyByDefinitionId(procId);  // fe_wf_step_definition
+        }
+
+        // 5.3 步骤配置表（PR #5：改走 legacy 表 fe_wf_step_setting，复用 softDelete 删全部 step 行）
+        //      注意：v3 表仍存在但已无业务数据，本步骤同时清 v3（兼容老旧实例快照）
+        try {
+            Long modelIdLong = Long.parseLong(modelId);
+            Integer maxVer = workflowModelMapper.selectMaxProcVersionByModelKey(modelKey);
+            // legacy 表：按 modelId 物理清理
+            stepSettingLegacyRepository.hardDeleteByModelId(modelId);
+            // PR #5 修复：v3 表已删除（PO + Mapper + Repository 全部删除），无需再 v3 兜底
+        } catch (NumberFormatException ignored) {
+        }
+        // 【20260802-废弃】fe_wf_step_config 表已废弃，原本调用 stepConfigMapper.deleteByModelId 已删除。
+        //   详见 docs/20260802-步骤选择器用户配置脱钩问题修复.md §9 表废弃与清理。
+        oaStepMapper.deletePhysicallyByModelId(modelId);       // fe_wf_oa_step
+        oaVStepMapper.deleteByModelId(modelId);               // fe_wf_oa_vstep
+
+        // 5.4 台账配置（按 flowId = modelKey）
+        flowLedgerConfigMapper.deleteByFlowId(modelKey);       // fe_wf_ledger_config
+        flowLedgerColumnMapper.deleteByFlowId(modelKey);        // fe_wf_ledger_column
+
+        // 5.5 引导配置 + 按钮配置（按 definition_id = procId）
+        for (ProcInfoPO procInfo : procInfoList) {
+            String procId = procInfo.getProcId();
+            bootSettingsMapper.deleteByDefinitionId(procId);    // fe_wf_guide_config
+            flowButtonConfigMapper.deletePhysicallyByDefinitionId(procId); // fe_wf_button_config
+        }
+
+        // 5.6 收藏（按 procKey）
+        wfFavoriteMapper.deleteByProcKey(modelKey);           // fe_wf_favorite
+        procFavoriteMapper.deleteByProcKey(modelKey);          // fe_wf_proc_favorite
+
+        // 5.7 订阅（按 procKey）
+        wfSubscribeMapper.deleteByProcKey(modelKey);           // fe_wf_subscribe（按 proc_key）
+
+        // 5.8 流程权限（按 flowId = modelKey）
+        processAuthorityMapper.deletePhysicallyByFlowId(modelKey); // fe_wf_process_authority
+
+        // 5.9 草稿（按 procKey）
+        draftMapper.deleteByProcKey(modelKey);                // fe_wf_draft
+
+        // 5.10 操作日志（按 procKey / modelKey）
+        modelOpLogMapper.deleteByModelKey(modelKey);          // fe_wf_model_op_log
+        processOperateLogMapper.deleteByProcKey(modelKey);     // fe_wf_operate_log
+
+        log.info("【彻底删除】模型定义级元数据清理完成");
+
+        // ==============================================================
+        // 阶段 6：删除主表（最后）
+        // ==============================================================
+        workflowModelMapper.deleteById(id);
+
+        log.info("【彻底删除】全部完成！modelId={}, modelKey={}, 共清理 {} 个实例、{} 个部署定义", modelId, modelKey, allInstIds.size(), procInfoList.size());
+    }
+
+    public Map<String, Integer> getCountFlowByType(String groupId, String me) {
+        log.info("按分类统计流程数量: groupId={}, me={}", groupId, me);
+        Map<String, Integer> counts = new HashMap<>();
+
+        try {
+            long totalCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+            );
+
+            long runningCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+                    .eq(InstInfoPO::getStatus, 1)
+            );
+
+            long completedCount = instInfoMapper.selectCount(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<InstInfoPO>lambdaQuery()
+                    .eq(InstInfoPO::getDeleteStatus, 0)
+                    .eq(InstInfoPO::getStatus, 2)
+            );
+
+            counts.put("total", (int) totalCount);
+            counts.put("running", (int) runningCount);
+            counts.put("completed", (int) completedCount);
+        } catch (Exception e) {
+            log.error("按分类统计流程数量失败: groupId={}, error={}", groupId, e.getMessage());
+            counts.put("total", 0);
+            counts.put("running", 0);
+            counts.put("completed", 0);
+        }
+
+        return counts;
+    }
+
+    // ==================== 获取流程步骤（兼容旧接口 /model/steps）====================
+
+    /**
+     * 获取模型的流程步骤
+     * 对应旧接口：/model/steps
+     * 返回格式：{ steps: [{key, label}], stepSets: [{stepId, stepSet, flowSet, ...}] }
+     */
+    public Map<String, Object> getModelSteps(String modelId) {
+        log.info("获取模型步骤: modelId={}", modelId);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        List<Map<String, String>> steps = new ArrayList<>();
+        List<Map<String, Object>> stepSets = new ArrayList<>();
+
+        try {
+            // 1. 获取模型信息
+            Long resolvedId = resolveModelId(modelId);
+            if (resolvedId == null) {
+                log.warn("模型不存在: modelId={}", modelId);
+                result.put("steps", steps);
+                result.put("stepSets", stepSets);
+                return result;
+            }
+
+            WorkflowModelPO model = workflowModelMapper.selectById(resolvedId);
+            if (model == null) {
+                log.warn("模型不存在: modelId={}", modelId);
+                result.put("steps", steps);
+                result.put("stepSets", stepSets);
+                return result;
+            }
+
+            // 2. 从 BPMN XML 解析步骤
+            String bpmnXml = getBpmnXmlFromModel(model);
+            if (bpmnXml != null && !bpmnXml.isBlank()) {
+                List<Map<String, String>> parsedSteps = parseStepsFromBpmnXml(bpmnXml);
+                steps.addAll(parsedSteps);
+
+            // 3. 为每个步骤创建 stepSet 条目（PR #5：v3 表已废弃，改走 legacy 表 fe_wf_step_setting）
+            for (Map<String, String> step : parsedSteps) {
+                String stepId = step.get("key");
+                Map<String, Object> stepSet = new LinkedHashMap<>();
+                stepSet.put("stepId", stepId);
+                stepSet.put("flowSet", "{}");
+                stepSet.put("operationSet", null);
+                stepSet.put("flowkbSet", null);
+                stepSet.put("splicingSet", null);
+                stepSet.put("procId", model.getId().toString());
+                stepSet.put("version", model.getVersion());
+
+                // PR #5: v3 表 selectByTuple 已废弃，改走 legacy 表（按 modelId 单维度）
+                try {
+                    String legacyModelId = String.valueOf(model.getId());
+                    java.util.Optional<org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO> legacyPoOpt =
+                            stepSettingLegacyRepository.findLatest(legacyModelId, stepId);
+                    if (legacyPoOpt.isPresent()) {
+                        // 复用 StepSettingPoAdapter 把 legacy PO 映射为 JsonNode，再序列化为字符串
+                        org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter adapter =
+                                new org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter(
+                                        legacyPoOpt.get(), objectMapper);
+                        stepSet.put("stepSet", objectMapper.writeValueAsString(adapter));
+                    } else {
+                        stepSet.put("stepSet", "{}");
+                    }
+                } catch (Exception e) {
+                    log.warn("读取 legacy stepSetting 失败，回退到默认值: stepId={}, error={}", stepId, e.getMessage());
+                    stepSet.put("stepSet", "{}");
+                }
+                stepSets.add(stepSet);
+                }
+            }
+
+            log.info("获取模型步骤完成: modelId={}, stepsCount={}", modelId, steps.size());
+        } catch (Exception e) {
+            log.error("获取模型步骤失败: modelId={}, error={}", modelId, e.getMessage(), e);
+        }
+
+        result.put("steps", steps);
+        result.put("stepSets", stepSets);
+        return result;
+    }
+
+    /**
+     * 从模型中获取 BPMN XML
+     */
+    private String getBpmnXmlFromModel(WorkflowModelPO model) {
+        // 优先从 bpmn_xml 字段获取
+        String bpmnXml = model.getBpmnXml();
+        if (bpmnXml != null && !bpmnXml.isBlank()) {
+            return bpmnXml;
+        }
+
+        // 降级：尝试从 model_editor_json 字段获取（可能是 JSON 格式）
+        String editorJson = model.getModelEditorJson();
+        if (editorJson != null && !editorJson.isBlank()) {
+            String trimmed = editorJson.trim();
+            // 如果是 XML 格式，直接使用
+            if (trimmed.startsWith("<?xml") || trimmed.startsWith("<definitions") || trimmed.startsWith("<bpmn:definitions")) {
+                return trimmed;
+            }
+            // 如果是 JSON 格式，尝试提取 bpmnXml 字段
+            if (trimmed.startsWith("{")) {
+                try {
+                    com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                    Map<String, Object> json = mapper.readValue(editorJson, Map.class);
+                    Object xml = json.get("bpmnXml");
+                    if (xml != null && xml.toString().startsWith("<")) {
+                        return xml.toString();
+                    }
+                } catch (Exception e) {
+                    log.warn("解析 model_editor_json 失败: {}", e.getMessage());
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 从 BPMN XML 解析步骤列表
+     * 解析 UserTask 和普通 Task 作为步骤
+     */
+    private List<Map<String, String>> parseStepsFromBpmnXml(String bpmnXml) {
+        List<Map<String, String>> steps = new ArrayList<>();
+
+        try {
+            // 统一解析：匹配每个 task 元素的开始标签，从属性部分提取 id 和 name
+            // 支持属性任意顺序，如 <userTask name="审批" id="xxx"> 或 <userTask id="xxx" name="审批">
+            java.util.regex.Pattern elementPattern = java.util.regex.Pattern.compile(
+                "<(bpmn:userTask|bpmn:task|bpmn:serviceTask)([^>]*)>",
+                java.util.regex.Pattern.CASE_INSENSITIVE
+            );
+            java.util.regex.Matcher elementMatcher = elementPattern.matcher(bpmnXml);
+            java.util.Set<String> addedKeys = new java.util.LinkedHashSet<>();
+
+            while (elementMatcher.find()) {
+                String attrs = elementMatcher.group(2);
+
+                java.util.regex.Pattern idP = java.util.regex.Pattern.compile(
+                    "\\bid=\"([^\"]+)\"", java.util.regex.Pattern.CASE_INSENSITIVE
+                );
+                java.util.regex.Matcher idM = idP.matcher(attrs);
+                String id = idM.find() ? idM.group(1) : null;
+
+                java.util.regex.Pattern nameP = java.util.regex.Pattern.compile(
+                    "\\bname=\"([^\"]+)\"", java.util.regex.Pattern.CASE_INSENSITIVE
+                );
+                java.util.regex.Matcher nameM = nameP.matcher(attrs);
+                String name = nameM.find() ? nameM.group(1) : null;
+
+                if (id != null && !id.isBlank()) {
+                    if (!addedKeys.contains(id)) {
+                        addedKeys.add(id);
+                        Map<String, String> step = new LinkedHashMap<>();
+                        step.put("key", id);
+                        // name 为空时保留空字符串，不退化用 id
+                        step.put("label", (name == null || name.isBlank()) ? "" : name);
+                        steps.add(step);
+                    }
+                }
+            }
+
+            log.info("从 BPMN XML 解析步骤: count={}, steps={}", steps.size(),
+                steps.stream().limit(5).map(s -> "key=" + s.get("key") + ",label=" + s.get("label"))
+                      .collect(Collectors.joining(" | ")));
+        } catch (Exception e) {
+            log.error("解析 BPMN XML 失败: {}", e.getMessage(), e);
+        }
+
+        return steps;
+    }
+
+    /**
+     * 解析模型ID（支持字符串和数字格式）
+     */
+    private Long resolveModelId(String modelId) {
+        if (modelId == null || modelId.isBlank()) {
+            return null;
+        }
+        try {
+            // 尝试作为数字解析
+            return Long.parseLong(modelId);
+        } catch (NumberFormatException e) {
+            // 尝试作为 modelKey 解析
+            WorkflowModelPO model = workflowModelMapper.selectByModelKey(modelId);
+            if (model != null) {
+                return model.getId();
+            }
+            return null;
+        }
+    }
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskCheckListMapper">
+
+    <!-- 查询任务检查清单 -->
+    <select id="selectCheckListByTaskId" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCheckListPO">
+        SELECT c.* FROM oa_task_check_list c
+        WHERE c.del_flag = 0 AND c.task_id = #{taskId}
+        ORDER BY c.sort ASC, c.create_time ASC
+    </select>
+
+    <!-- 分页查询任务检查清单 -->
+    <select id="selectCheckListPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCheckListPO">
+        SELECT c.* FROM oa_task_check_list c
+        WHERE c.del_flag = 0 AND c.task_id = #{taskId}
+        ORDER BY c.sort ASC, c.create_time ASC
+    </select>
+
+    <!-- 根据ID查询检查项 -->
+    <select id="selectCheckItemById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskCheckListPO">
+        SELECT c.* FROM oa_task_check_list c
+        WHERE c.id = #{id} AND c.del_flag = 0
+    </select>
+
+    <!-- 统计检查项完成情况 -->
+    <select id="countCheckProgress" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN is_checked = 1 THEN 1 ELSE 0 END) AS checkedCount,
+            SUM(CASE WHEN is_checked = 0 THEN 1 ELSE 0 END) AS uncheckedCount,
+            CASE
+                WHEN COUNT(*) = 0 THEN 0
+                ELSE ROUND(SUM(CASE WHEN is_checked = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 0)
+            END AS progressPercent
+        FROM oa_task_check_list
+        WHERE del_flag = 0 AND task_id = #{taskId}
+    </select>
+
+    <!-- 获取下一个排序号 -->
+    <select id="selectNextSort" resultType="java.lang.Integer">
+        SELECT COALESCE(MAX(sort), 0) + 1 FROM oa_task_check_list
+        WHERE del_flag = 0 AND task_id = #{taskId}
+    </select>
+
+</mapper>

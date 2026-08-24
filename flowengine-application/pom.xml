@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-application</artifactId>
+    <description></description>
+<dependencies>
+        <!-- 依赖领域层 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-domain</artifactId>
+        </dependency>
+
+        <!-- 新增：flowengine-monitor-domain（监控独立领域层） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-monitor-domain</artifactId>
+        </dependency>
+
+        <!-- 新增：flowengine-business-domain（业务领域层：商业专用组合套餐/审核配置） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-business-domain</artifactId>
+        </dependency>
+
+        <!-- AI优化：移除对基础设施层的直接依赖，遵循 DDD 依赖倒置原则 -->
+        <!--
+             ⚠️ DDD 架构约束：Application 层只依赖 Domain 层（领域接口），
+             Infrastructure 实现通过 Spring Boot AutoConfiguration 自动注入，不在 pom.xml 中声明。
+             - flowengine-infrastructure(实现，通过 AutoConfiguration 自动发现注入)
+        -->
+        <!-- 恢复：flowengine-im-infrastructure（ImGroupMapper.selectByMemberUserId 通过 XML Mapper 需要） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-im-infrastructure</artifactId>
+        </dependency>
+        <!-- 已移除：flowengine-form-infrastructure -->
+        <!-- 已移除：flowengine-workflow-infrastructure -->
+        <!-- 已移除：flowengine-monitor-infrastructure -->
+
+        <!-- 依赖核心模块 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-core</artifactId>
+        </dependency>
+
+        <!-- FlowEngine 核心桥接包（BatchValidationUtils 等工具类） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- MapStruct（使用父项目统一版本，不单独配置 processor，避免重复生成 Mapper 实现类） -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- Jakarta Validation -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!--
+             ⚠️ DDD 架构约束：Application 层仅依赖 API 规范，不依赖实现
+             - jakarta.validation-api：校验接口（允许）
+             - hibernate-validator：校验实现（禁止，应由 Infrastructure 或 API 层引入）
+             - swagger-annotations-jakarta：API 文档注释（❌ 禁止，应由 API 层引入）
+        -->
+
+        <!-- 依赖 FlowEngine 通用模块 -->
+        <!--
+             ⚠️ flowengine-application 与 flowengine-common-result 的强制传递依赖汇聚点说明：
+             本模块已强制依赖 flowengine-common-result，所有依赖 flowengine-application 的模块都间接获得。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+
+        <!-- 新增：CMS模块迁移依赖 Redis（独立缓存命名空间） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-redis</artifactId>
+        </dependency>
+
+        <!-- 新增：CMS模块迁移依赖 Sa-Token 权限认证 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-satoken</artifactId>
+        </dependency>
+
+        <!-- 修复：flowengine-application 使用 SecurityContext 需要 flowengine-common-security -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-security</artifactId>
+        </dependency>
+
+        <!-- 新增：Resilience4j 限流熔断依赖（ApplicationRateLimiterConfig 需要） -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-ratelimiter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+        </dependency>
+
+        <!--
+             ⚠️ 20260412-P0 架构修复：移除 flowengine-community-api 依赖
+             原因：
+             - flowengine-application 主代码(src/main) 不直接依赖 community 模块
+             - API 层依赖本身是架构违规（Application 层不应依赖 API 层）
+             - community-api 的实际作用是传递 flowengine-common-security（已在下方直接声明）
+             - 所有 Mapper/PO 引用仅存在于测试代码中（测试代码可引入 infrastructure）
+             正确的依赖链：
+               flowengine-application → flowengine-common-security
+               flowengine-application → flowengine-common-result
+               flowengine-application → flowengine-infrastructure (AutoConfig 自动注入)
+             依赖 community 模块请通过 flowengine-community-application 层间接访问。
+        -->
+
+        <!-- 新增：SMS 依赖（短信服务需要） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-sms</artifactId>
+        </dependency>
+
+        <!-- 重构：flowengine-infrastructure 中 Bean 通过 Spring Boot AutoConfiguration 自动注册，遵循 DDD 依赖倒置原则 -->
+        <!-- 依赖关系：flowengine-application → flowengine-domain(领域接口) → flowengine-infrastructure(实现，通过 AutoConfiguration 自动发现注入) -->
+
+        <!-- 新增：flowengine-application 不再直接依赖 ruoyi-system，改为依赖 flowengine-domain 领域接口 -->
+        <!-- ruoyi-system 的服务通过 flowengine-infrastructure 实现领域接口后间接使用。 -->
+        <!-- 依赖关系：flowengine-application → flowengine-domain(领域接口) → flowengine-infrastructure(实现) → ruoyi-system(实现细节) -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.flowengine</groupId> -->
+        <!--     <artifactId>ruoyi-system</artifactId> -->
+        <!-- </dependency> -->
+
+        <!-- 新增：CMS模块迁移依赖 MyBatis-Plus ORM -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+
+        <!-- 新增：Caffeine 本地缓存（CMS模块 L1 缓存） -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!--
+             ⚠️ DDD 架构约束：Swagger 注释属于 API 层契约，Application 层不应依赖。
+             - API 层负责定义接口契约（Controller + Swagger 注释）
+             - Application 层不应依赖 swagger-annotations-jakarta
+        -->
+        <!-- 修复：DTOs 使用 @Schema 注释，必须添加依赖 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>com.github.therapi</groupId>
+                            <artifactId>therapi-runtime-javadoc-scribe</artifactId>
+                            <version>${therapi-javadoc.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                            <version>${spring-boot.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                        <path>
+                            <groupId>io.github.linpeilie</groupId>
+                            <artifactId>mapstruct-plus-processor</artifactId>
+                            <version>${mapstruct-plus.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <proc>full</proc>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

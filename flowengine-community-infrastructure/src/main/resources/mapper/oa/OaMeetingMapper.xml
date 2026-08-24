@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaMeetingMapper">
+
+    <!-- 分页查询会议列表 -->
+    <select id="selectMeetingPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaMeetingPO">
+        SELECT m.* FROM oa_meeting m
+        WHERE m.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND m.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND m.status = #{status}
+        </if>
+        <if test="roomId != null and roomId != ''">
+            AND m.room_id = #{roomId}
+        </if>
+        <if test="beginBeginDate != null and beginBeginDate != ''">
+            AND m.start_time &gt;= TO_TIMESTAMP(#{beginBeginDate}, 'YYYY-MM-DD')
+        </if>
+        <if test="endBeginDate != null and endBeginDate != ''">
+            AND m.start_time &lt;= TO_TIMESTAMP(#{endBeginDate}, 'YYYY-MM-DD') + INTERVAL '1 day'
+        </if>
+        ORDER BY m.start_time DESC
+    </select>
+
+    <!-- 查询会议详情 -->
+    <select id="selectMeetingDetailById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaMeetingPO">
+        SELECT * FROM oa_meeting WHERE id = #{id} AND del_flag = 0
+    </select>
+
+    <!-- 查询会议统计 -->
+    <select id="selectMeetingCount" resultType="java.util.Map">
+        SELECT status as "status", COUNT(*) as "count"
+        FROM oa_meeting
+        WHERE del_flag = 0
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        GROUP BY status
+    </select>
+
+    <!-- 逻辑删除会议（更新 del_flag = 1） -->
+    <update id="updateMeetingDelFlag">
+        UPDATE oa_meeting SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 查询会议室列表 -->
+    <select id="selectMeetingRoomList" resultType="org.flowengine.community.infrastructure.oa.persistence.OaMeetingRoomPO">
+        SELECT * FROM oa_meeting_room WHERE del_flag = 0
+        <if test="name != null and name != ''">
+            AND name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="device != null and device != ''">
+            AND device LIKE CONCAT('%', #{device}, '%')
+        </if>
+        <if test="capacity != null">
+            AND capacity &gt;= #{capacity}
+        </if>
+        <if test="companyId != null and companyId != ''">
+            AND company_id = #{companyId}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 根据ID查询会议室 -->
+    <select id="selectMeetingRoomById" resultType="org.flowengine.community.infrastructure.oa.persistence.OaMeetingRoomPO">
+        SELECT * FROM oa_meeting_room WHERE id = #{id} AND del_flag = 0
+    </select>
+
+    <!-- 插入会议室 -->
+    <insert id="insertMeetingRoom">
+        INSERT INTO oa_meeting_room (
+            id, name, location, type, type_val, capacity, device, memo,
+            open_days, begin_open_time, end_open_time, company_id, status,
+            pic_list, create_by, create_time, del_flag
+        ) VALUES (
+            #{room.id}, #{room.name}, #{room.location}, #{room.type}, #{room.typeVal},
+            #{room.capacity}, #{room.device}, #{room.memo}, #{room.openDays},
+            #{room.beginOpenTime}, #{room.endOpenTime}, #{room.companyId}, #{room.status},
+            #{room.picList}, #{room.createBy}, #{room.createTime}, 0
+        )
+    </insert>
+
+    <!-- 更新会议室 -->
+    <update id="updateMeetingRoom">
+        UPDATE oa_meeting_room SET
+            name = #{room.name},
+            location = #{room.location},
+            type = #{room.type},
+            type_val = #{room.typeVal},
+            capacity = #{room.capacity},
+            device = #{room.device},
+            memo = #{room.memo},
+            open_days = #{room.openDays},
+            begin_open_time = #{room.beginOpenTime},
+            end_open_time = #{room.endOpenTime},
+            status = #{room.status},
+            update_by = #{room.updateBy},
+            update_time = #{room.updateTime}
+        WHERE id = #{room.id}
+    </update>
+
+    <!-- 删除会议室 -->
+    <update id="deleteMeetingRoom">
+        UPDATE oa_meeting_room SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 查询会议室占用情况 -->
+    <select id="selectMeetingRoomUsage" resultType="java.util.Map">
+        SELECT
+            m.id,
+            m.meeting_id as "meetingId",
+            m.title,
+            m.start_time as "beginDate",
+            m.end_time as "endDate"
+        FROM oa_meeting m
+        WHERE m.room_id = #{roomId}
+            AND m.del_flag = 0
+            AND m.status != 'cancelled'
+            AND m.start_time &gt;= CURRENT_DATE
+        ORDER BY m.start_time ASC
+    </select>
+
+    <!-- 查询空闲会议室 -->
+    <select id="selectFreeMeetingRoomList" resultType="org.flowengine.community.infrastructure.oa.persistence.OaMeetingRoomPO">
+        SELECT r.* FROM oa_meeting_room r
+        WHERE r.del_flag = 0
+        AND r.status = '0'
+        AND NOT EXISTS (
+            SELECT 1 FROM oa_meeting m
+            WHERE m.room_id = r.id
+            AND m.del_flag = 0
+            AND m.status != 'cancelled'
+            AND (
+                (m.start_time &lt;= TO_TIMESTAMP(#{beginDate} || ' ' || #{endTime}, 'YYYY-MM-DD HH24:MI:SS')
+                 AND m.end_time &gt;= TO_TIMESTAMP(#{beginDate} || ' ' || #{beginTime}, 'YYYY-MM-DD HH24:MI:SS'))
+                OR
+                (m.start_time &gt;= TO_TIMESTAMP(#{beginDate} || ' ' || #{beginTime}, 'YYYY-MM-DD HH24:MI:SS')
+                 AND m.end_time &lt;= TO_TIMESTAMP(#{endDate} || ' ' || #{endTime}, 'YYYY-MM-DD HH24:MI:SS'))
+            )
+        )
+        ORDER BY r.sort ASC, r.create_time DESC
+    </select>
+
+    <!-- 更新会议状态 -->
+    <update id="updateMeetingStatus">
+        UPDATE oa_meeting 
+        SET status = #{status}, 
+            update_time = CURRENT_TIMESTAMP 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 插入会议签到记录 -->
+    <insert id="insertMeetingSignin">
+        INSERT INTO oa_meeting_signin (id, meeting_id, user_id, sign_time, create_time)
+        VALUES (
+            NEXTVAL('oa_meeting_signin_seq'),
+            #{meetingId},
+            #{userId},
+            #{signTime},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <!-- 查询会议参与人列表 -->
+    <select id="selectMeetingPersonList" resultType="java.util.Map">
+        SELECT 
+            mp.id,
+            mp.user_id as "userId",
+            mp.type,
+            mp.join_flag as "joinFlag",
+            mp.sign_flag as "signFlag",
+            mp.read_flag as "readFlag",
+            mp.memo,
+            su.name as "userName",
+            su.photo as "userPhoto"
+        FROM oa_meeting_person mp
+        LEFT JOIN sys_user su ON mp.user_id = su.id::text
+        WHERE mp.meeting_id = #{meetingId}
+        ORDER BY mp.create_time ASC
+    </select>
+
+    <!-- 新增/更新会议参与人 -->
+    <insert id="upsertMeetingPerson">
+        INSERT INTO oa_meeting_person (id, meeting_id, user_id, type, join_flag, sign_flag, read_flag, memo, create_time)
+        VALUES (
+            COALESCE((SELECT id FROM oa_meeting_person WHERE meeting_id = #{meetingId} AND user_id = #{userId}), NEXTVAL('oa_meeting_person_seq')),
+            #{meetingId},
+            #{userId},
+            #{type},
+            #{joinFlag},
+            '0',
+            0,
+            #{memo},
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (meeting_id, user_id) 
+        DO UPDATE SET 
+            join_flag = #{joinFlag},
+            memo = #{memo},
+            update_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 查询会议参与部门列表 -->
+    <select id="selectMeetingDeptList" resultType="java.util.Map">
+        SELECT 
+            md.id,
+            md.dept_id as "deptId",
+            md.type,
+            md.memo,
+            sd.name as "deptName",
+            (SELECT COUNT(*) FROM oa_meeting_person mp 
+             JOIN oa_meeting_dept_person mdp ON mp.id = mdp.person_id
+             WHERE mdp.dept_id = md.dept_id AND mp.join_flag = '1') as "joinCount"
+        FROM oa_meeting_dept md
+        LEFT JOIN sys_dept sd ON md.dept_id = sd.id::text
+        WHERE md.meeting_id = #{meetingId}
+        ORDER BY md.create_time ASC
+    </select>
+
+    <!-- 新增/更新会议参与部门 -->
+    <insert id="upsertMeetingDept">
+        INSERT INTO oa_meeting_dept (id, meeting_id, dept_id, type, memo, create_time)
+        VALUES (
+            COALESCE((SELECT id FROM oa_meeting_dept WHERE meeting_id = #{meetingId} AND dept_id = #{deptId}), NEXTVAL('oa_meeting_dept_seq')),
+            #{meetingId},
+            #{deptId},
+            '1',
+            #{memo},
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (meeting_id, dept_id) 
+        DO UPDATE SET 
+            memo = #{memo},
+            update_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 查询会议部门人员列表 -->
+    <select id="selectMeetingDeptPersonList" resultType="java.util.Map">
+        SELECT 
+            mdp.id,
+            mdp.dept_id as "deptId",
+            mdp.person_id as "personId",
+            mdp.user_id as "userId",
+            mp.type,
+            mp.join_flag as "joinFlag",
+            mp.sign_flag as "signFlag",
+            mp.read_flag as "readFlag",
+            su.name as "userName",
+            su.photo as "userPhoto",
+            sd.name as "deptName"
+        FROM oa_meeting_dept_person mdp
+        JOIN oa_meeting_person mp ON mdp.person_id = mp.id
+        LEFT JOIN sys_user su ON mdp.user_id = su.id::text
+        LEFT JOIN sys_dept sd ON mdp.dept_id = sd.id::text
+        WHERE mp.meeting_id = #{meetingId}
+        ORDER BY mdp.create_time ASC
+    </select>
+
+    <!-- 查询会议议程列表 -->
+    <select id="selectMeetingAgendaList" resultType="java.util.Map">
+        SELECT
+            ma.id,
+            ma.meeting_id as "meetingId",
+            ma.sort,
+            ma.title,
+            ma.content,
+            ma.conclusion,
+            ma.report_dept_id as "reportDeptId",
+            ma.report_user_id as "reportUserId",
+            sd.name as "reportDeptName",
+            su.name as "reportUserName"
+        FROM oa_meeting_agenda ma
+        LEFT JOIN sys_dept sd ON ma.report_dept_id = sd.id::text
+        LEFT JOIN sys_user su ON ma.report_user_id = su.id::text
+        WHERE ma.meeting_id = #{meetingId}
+        ORDER BY ma.sort ASC
+    </select>
+
+    <!-- 新增会议议程 -->
+    <insert id="insertMeetingAgenda">
+        INSERT INTO oa_meeting_agenda (
+            id, meeting_id, sort, title, content, conclusion,
+            report_dept_id, report_user_id, create_by, create_time, del_flag
+        ) VALUES (
+            NEXTVAL('oa_meeting_agenda_seq'),
+            #{meetingId},
+            #{sort},
+            #{title},
+            #{content},
+            #{conclusion},
+            #{reportDeptId},
+            #{reportUserId},
+            #{userId},
+            CURRENT_TIMESTAMP,
+            0
+        )
+    </insert>
+
+    <!-- 更新会议议程 -->
+    <update id="updateMeetingAgenda">
+        UPDATE oa_meeting_agenda SET
+            title = #{title},
+            content = #{content},
+            conclusion = #{conclusion},
+            report_dept_id = #{reportDeptId},
+            report_user_id = #{reportUserId},
+            update_by = #{userId},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除会议议程（逻辑删除） -->
+    <update id="deleteMeetingAgenda">
+        UPDATE oa_meeting_agenda SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 查询投票详情 -->
+    <select id="selectMeetingVote" resultType="java.util.Map">
+        SELECT
+            id,
+            agenda_id as "agendaId",
+            content,
+            create_by as "createBy",
+            create_time as "createTime"
+        FROM oa_meeting_vote
+        WHERE id = #{id} AND del_flag = 0
+    </select>
+
+    <!-- 查询投票结果列表 -->
+    <select id="selectMeetingVoteResultList" resultType="java.util.Map">
+        SELECT
+            mvp.id,
+            mvp.vote_id as "voteId",
+            mvp.user_id as "userId",
+            mvp.vote_result as "voteResult",
+            mvp.create_time as "createTime",
+            su.name as "userName"
+        FROM oa_meeting_vote_person mvp
+        LEFT JOIN sys_user su ON mvp.user_id = su.id::text
+        WHERE mvp.vote_id = #{voteId}
+        ORDER BY mvp.create_time DESC
+    </select>
+
+    <!-- 新增投票 -->
+    <insert id="insertMeetingVote">
+        INSERT INTO oa_meeting_vote (id, agenda_id, content, create_by, create_time, del_flag)
+        VALUES (NEXTVAL('oa_meeting_vote_seq'), #{agendaId}, #{content}, #{userId}, CURRENT_TIMESTAMP, 0)
+    </insert>
+
+    <!-- 删除投票（逻辑删除） -->
+    <update id="deleteMeetingVote">
+        UPDATE oa_meeting_vote SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 用户投票（新增或更新） -->
+    <insert id="upsertMeetingVotePerson">
+        INSERT INTO oa_meeting_vote_person (id, vote_id, user_id, vote_result, create_time)
+        VALUES (
+            COALESCE((SELECT id FROM oa_meeting_vote_person WHERE vote_id = #{voteId} AND user_id = #{userId}), NEXTVAL('oa_meeting_vote_person_seq')),
+            #{voteId},
+            #{userId},
+            #{voteResult},
+            CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (vote_id, user_id)
+        DO UPDATE SET
+            vote_result = #{voteResult},
+            update_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 查询交办事项列表 -->
+    <select id="selectMeetingMatterList" resultType="java.util.Map">
+        SELECT
+            am.id,
+            am.agenda_id as "agendaId",
+            am.content,
+            am.create_by as "createBy",
+            am.create_time as "createTime"
+        FROM agenda_matter am
+        WHERE am.agenda_id = #{agendaId} AND am.del_flag = 0
+        ORDER BY am.create_time ASC
+    </select>
+
+    <!-- 新增交办事项 -->
+    <insert id="insertMeetingMatter">
+        INSERT INTO agenda_matter (id, agenda_id, content, create_by, create_time, del_flag)
+        VALUES (NEXTVAL('agenda_matter_seq'), #{agendaId}, #{content}, #{userId}, CURRENT_TIMESTAMP, 0)
+    </insert>
+
+    <!-- 更新交办事项 -->
+    <update id="updateMeetingMatter">
+        UPDATE agenda_matter SET
+            content = #{content},
+            update_by = #{userId},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除交办事项（逻辑删除） -->
+    <update id="deleteMeetingMatter">
+        UPDATE agenda_matter SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <!-- 查询交办事项负责人 -->
+    <select id="selectMeetingMatterPersonList" resultType="java.util.Map">
+        SELECT
+            amp.id,
+            amp.matter_id as "matterId",
+            amp.user_id as "userId",
+            su.name as "userName"
+        FROM agenda_matter_person amp
+        LEFT JOIN sys_user su ON amp.user_id = su.id::text
+        WHERE amp.matter_id = #{matterId} AND amp.del_flag = 0
+    </select>
+
+    <!-- 新增交办事项负责人 -->
+    <insert id="insertMeetingMatterPerson">
+        INSERT INTO agenda_matter_person (id, matter_id, user_id, create_by, create_time, del_flag)
+        VALUES (NEXTVAL('agenda_matter_person_seq'), #{matterId}, #{userId}, #{userId}, CURRENT_TIMESTAMP, 0)
+    </insert>
+
+    <!-- 删除交办事项负责人 -->
+    <update id="deleteMeetingMatterPerson">
+        UPDATE agenda_matter_person SET del_flag = 1, update_time = CURRENT_TIMESTAMP WHERE matter_id = #{matterId}
+    </update>
+
+    <!-- 查询提前提醒配置 -->
+    <select id="selectUpcomingMinutes" resultType="java.lang.Integer">
+        SELECT minutes FROM upcoming_minutes ORDER BY create_date DESC LIMIT 1
+    </select>
+
+    <!-- 保存提前提醒配置（Upsert） -->
+    <insert id="upsertUpcomingMinutes">
+        INSERT INTO upcoming_minutes (id, minutes, create_by, create_date)
+        VALUES (NEXTVAL('upcoming_minutes_seq'), #{minutes}, #{userId}, CURRENT_TIMESTAMP)
+        ON CONFLICT (id) DO UPDATE SET
+            minutes = #{minutes},
+            update_by = #{userId},
+            update_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 查询所有会议（用于导出） -->
+    <select id="selectAllMeetingForExport" resultType="java.util.Map">
+        SELECT
+            m.id,
+            m.title,
+            r.name as "roomName",
+            m.start_time as "beginTime",
+            m.end_time as "endTime",
+            m.host_name as "hostName",
+            m.status
+        FROM oa_meeting m
+        LEFT JOIN oa_meeting_room r ON m.room_id = r.id
+        WHERE m.del_flag = 0
+        ORDER BY m.start_time DESC
+    </select>
+
+    <!-- 查询会议纪要 -->
+    <select id="selectMeetingMinutes" resultType="java.util.Map">
+        SELECT
+            mm.id,
+            mm.meeting_id as "meetingId",
+            mm.content,
+            mm.memo,
+            mm.notice_text as "noticeText",
+            mm.notice_type as "noticeType",
+            mm.create_by as "createBy",
+            mm.create_time as "createTime",
+            su.name as "createName"
+        FROM oa_meeting_minutes mm
+        LEFT JOIN sys_user su ON mm.create_by = su.id::text
+        WHERE mm.meeting_id = #{meetingId}
+        ORDER BY mm.create_time DESC
+        LIMIT 1
+    </select>
+
+    <!-- 插入会议纪要 -->
+    <insert id="insertMeetingMinutes">
+        INSERT INTO oa_meeting_minutes (id, meeting_id, content, memo, create_by, create_time, del_flag)
+        VALUES (
+            NEXTVAL('oa_meeting_minutes_seq'),
+            #{meetingId},
+            #{content},
+            #{memo},
+            #{userId},
+            CURRENT_TIMESTAMP,
+            0
+        )
+    </insert>
+
+    <!-- 查询会议操作日志 -->
+    <select id="selectMeetingLog" resultType="java.util.Map">
+        SELECT 
+            ll.id,
+            ll.table_id as "tableId",
+            ll.user_id as "userId",
+            su.name as "userName",
+            ll.memo,
+            ll.create_date as "createDate"
+        FROM sys_log_logininfor ll
+        LEFT JOIN sys_user su ON ll.user_id = su.id::text
+        WHERE ll.oper_type = 'meeting'
+        <if test="tableId != null and tableId != ''">
+            AND ll.table_id = #{tableId}
+        </if>
+        ORDER BY ll.create_date DESC
+    </select>
+
+    <!-- 插入会议分享记录 -->
+    <insert id="insertMeetingShare">
+        INSERT INTO oa_meeting_share (id, meeting_id, target_id, share_type, user_id, create_time)
+        VALUES (
+            NEXTVAL('oa_meeting_share_seq'),
+            #{meetingId},
+            #{targetId},
+            #{shareType},
+            #{userId},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <!-- 插入会议催办记录 -->
+    <insert id="insertMeetingReminder">
+        INSERT INTO oa_meeting_reminder (id, meeting_id, remind_type, target_id, user_id, create_time)
+        VALUES (
+            NEXTVAL('oa_meeting_reminder_seq'),
+            #{meetingId},
+            #{remindType},
+            #{targetId},
+            #{userId},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+
+</mapper>

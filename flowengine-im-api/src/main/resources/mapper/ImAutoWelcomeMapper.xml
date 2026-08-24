@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.im.mapper.ImAutoWelcomeMapper">
+
+    <select id="selectEnabledByTriggerType" resultType="org.flowengine.infrastructure.im.po.ImAutoWelcomePO">
+        SELECT welcome_id, welcome_name, welcome_type, trigger_type, welcome_content,
+               welcome_picture, welcome_audio, is_enabled, priority,
+               create_by, create_time, update_by, update_time, del_flag, remark
+        FROM im_auto_welcome
+        WHERE del_flag = 0 AND is_enabled = true AND trigger_type = #{triggerType}
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+    <select id="selectAllEnabled" resultType="org.flowengine.infrastructure.im.po.ImAutoWelcomePO">
+        SELECT welcome_id, welcome_name, welcome_type, trigger_type, welcome_content,
+               welcome_picture, welcome_audio, is_enabled, priority,
+               create_by, create_time, update_by, update_time, del_flag, remark
+        FROM im_auto_welcome
+        WHERE del_flag = 0 AND is_enabled = true
+        ORDER BY priority DESC, create_time DESC
+    </select>
+
+</mapper>

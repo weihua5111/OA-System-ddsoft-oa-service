@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+#
+# Git 全局编码与行尾配置
+# 确保所有文本文件统一使用 LF 行尾 + UTF-8 编码
+#
+
+# 统一行尾风格：checkout 时不转换，commit 时不转换
+*               text=auto
+
+# Java 源码强制 LF，不做任何转换
+*.java           text eol=lf
+
+# Maven/XML/配置文件强制 UTF-8 + LF
+*.xml            text eol=lf encoding=utf-8
+*.properties     text eol=lf encoding=utf-8
+*.yml            text eol=lf encoding=utf-8
+*.yaml           text eol=lf encoding=utf-8
+
+# 文档强制 UTF-8 + LF
+*.md             text eol=lf encoding=utf-8
+*.txt            text eol=lf encoding=utf-8
+
+# JS/TS/CSS/HTML/Vue 强制 UTF-8 + LF
+*.js             text eol=lf encoding=utf-8
+*.ts             text eol=lf encoding=utf-8
+*.jsx            text eol=lf encoding=utf-8
+*.tsx            text eol=lf encoding=utf-8
+*.css            text eol=lf encoding=utf-8
+*.scss           text eol=lf encoding=utf-8
+*.less           text eol=lf encoding=utf-8
+*.html           text eol=lf encoding=utf-8
+*.vue            text eol=lf encoding=utf-8
+*.json           text eol=lf encoding=utf-8
+
+# Shell 脚本强制 LF
+*.sh             text eol=lf encoding=utf-8
+*.bash           text eol=lf encoding=utf-8
+*.ps1            text eol=lf encoding=utf-8
+
+# SQL 文件强制 UTF-8 + LF
+*.sql            text eol=lf encoding=utf-8
+
+# 二进制文件不处理（保持原样）
+*.png            binary
+*.jpg            binary
+*.jpeg           binary
+*.gif            binary
+*.ico            binary
+*.pdf            binary
+*.zip            binary
+*.tar            binary
+*.gz             binary
+*.jar            binary
+*.class          binary
+*.keystore       binary
+*.p12            binary
+*.woff           binary
+*.woff2          binary
+*.ttf            binary
+*.eot            binary
+*.svg            binary
+*.webp           binary

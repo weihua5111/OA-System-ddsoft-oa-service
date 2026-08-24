@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.mapper.SysDesktopConfigMapper">
+
+    <select id="selectAll" resultType="org.flowengine.admin.domain.entity.SysDesktopConfig">
+        SELECT config_id, name, layout_type, layout_config, toolbar_config, aside_theme, background_color, background_image, icon_style, icon_size, icons_per_row, show_clock, show_weather, show_quick_entry, show_notification, order_num, status, del_flag, create_by, create_time, update_by, update_time, remark
+        FROM sys_desktop_config
+        WHERE del_flag = '0'
+        ORDER BY order_num ASC
+    </select>
+
+    <select id="selectByName" resultType="org.flowengine.admin.domain.entity.SysDesktopConfig">
+        SELECT config_id, name, layout_type, layout_config, toolbar_config, aside_theme, background_color, background_image, icon_style, icon_size, icons_per_row, show_clock, show_weather, show_quick_entry, show_notification, order_num, status, del_flag, create_by, create_time, update_by, update_time, remark
+        FROM sys_desktop_config
+        WHERE name = #{name} AND del_flag = '0'
+    </select>
+
+    <select id="selectByLayoutType" resultType="org.flowengine.admin.domain.entity.SysDesktopConfig">
+        SELECT config_id, name, layout_type, layout_config, toolbar_config, aside_theme, background_color, background_image, icon_style, icon_size, icons_per_row, show_clock, show_weather, show_quick_entry, show_notification, order_num, status, del_flag, create_by, create_time, update_by, update_time, remark
+        FROM sys_desktop_config
+        WHERE layout_type = #{layoutType} AND del_flag = '0'
+        ORDER BY order_num ASC
+    </select>
+
+</mapper>

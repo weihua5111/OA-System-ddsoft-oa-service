@@ -1,0 +1,624 @@
+package org.flowengine.form.application.formdata;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+
+/**
+ * 20260723-表单数据保存服务（核心编排）
+ *
+ * 职责：
+ *   - 从流程实例（instId）反推 formKey + formVersion
+ *   - 确保物理表存在
+ *   - 同时写物理业务表（f_xxx 字段）和 FeDraft（草稿）
+ *   - 仍写 Flowable 变量（兼容跳转条件）
+ *
+ * 数据流：
+ *   前端 → saveDraft/saveFormData → upsert 物理业务表 + 写 Flowable 变量 + 写 FeDraft
+ *
+ * @author 陈伟华
+ */
+@Service
+public class FormDataSaveService {
+
+    private static final Logger log = LoggerFactory.getLogger(FormDataSaveService.class);
+
+    /**
+     * 20260724-新增：物理表调试日志开关
+     *
+     * 用途：在【暂存】/【提交】保存表单数据时，打印 formKey / 物理表名 / stepId / 命中行数，
+     *       方便在多步骤 / 共享表单场景下核对数据落到了正确的表。
+     *
+     * 开启方式（任一即可）：
+     *   1. JVM 启动参数：  -Dflowengine.formdata.debug=true
+     *   2. application.yml: flowengine.formdata.debug: true
+     *   3. 环境变量：      FLOWENGINE_FORMDATA_DEBUG=true
+     *
+     * 默认 false（生产关闭，避免日志噪音）。
+     *
+     * 性能：仅当开关打开时执行字符串拼接，对热路径零开销。
+     */
+    static final boolean DEBUG = isDebugOn();
+
+    private static boolean isDebugOn() {
+        // 优先级：system property > env
+        String v = System.getProperty("flowengine.formdata.debug");
+        if (v == null || v.isBlank()) v = System.getenv("FLOWENGINE_FORMDATA_DEBUG");
+        if (v == null || v.isBlank()) return false;
+        return "true".equalsIgnoreCase(v.trim())
+            || "1".equals(v.trim())
+            || "yes".equalsIgnoreCase(v.trim())
+            || "on".equalsIgnoreCase(v.trim());
+    }
+
+    private final JdbcTemplate jdbcTemplate;
+    private final FormTableManagerService tableManager;
+    private final FormDataRepository dataRepository;
+    private final FormDataMigrationService migrationService;
+    private final FormSchemaParser schemaParser;
+    private final ObjectMapper objectMapper;
+
+    @Autowired
+    public FormDataSaveService(JdbcTemplate jdbcTemplate,
+                               FormTableManagerService tableManager,
+                               FormDataRepository dataRepository,
+                               FormDataMigrationService migrationService,
+                               FormSchemaParser schemaParser,
+                               ObjectMapper objectMapper) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.tableManager = tableManager;
+        this.dataRepository = dataRepository;
+        this.migrationService = migrationService;
+        this.schemaParser = schemaParser;
+        this.objectMapper = objectMapper;
+    }
+
+    /**
+     * 20260724-重构：保存表单数据，支持"独立步骤 / 共享步骤"双模式
+     *
+     * 数据隔离语义：
+     *   - 同一表单（formId 相等）被多个步骤使用时，可能有两种配置：
+     *     1) 每个步骤独立保存：A 步骤存 A 的草稿，B 步骤存 B 的草稿（互不覆盖）
+     *     2) 多步骤共享数据：A 步骤存的数据，B 步骤读到（同一份）
+     *
+     * 实现：
+     *   - 通过 (currentStepId, shareStepId) 两个参数控制
+     *   - shareStepId 为空/空串 → 独立保存：effectiveStepId = currentStepId
+     *   - shareStepId 非空 → 共享保存：effectiveStepId = shareStepId
+     *     （所有"声明共享"的步骤都写到 shareStepId 那行）
+     *
+     * @param instId         流程实例 ID
+     * @param procId         流程定义 ID
+     * @param procKey        流程 KEY
+     * @param taskId         当前 task ID（含 taskDefinitionKey 后缀）
+     * @param currentStepId  当前步骤定义 ID（BPMN userTask key，如 Activity_1ml6pmh）
+     * @param shareStepId    共享步骤 ID（可选）。空 = 独立；非空 = 共享到该步骤
+     * @param formKey        表单 key（fd_<id>）
+     * @param formVersion    表单版本
+     * @param formData       表单数据
+     * @param isDraft        是否草稿
+     * @param operator       操作人
+     * @return SaveResult — 含 tableName / effectiveStepId / success / 错误信息
+     */
+    @Transactional
+    public SaveResult saveFormData(String instId, String procId, String procKey, String taskId,
+                                    String currentStepId, String shareStepId,
+                                    String formKey, Integer formVersion,
+                                    Map<String, Object> formData, boolean isDraft, String operator) {
+        // 20260801-System.out.println 全量调试：便于追踪保存流程
+        System.out.println("[FormDataSave] ========== saveFormData 入参 ==========");
+        System.out.println("  instId         = " + instId);
+        System.out.println("  procId         = " + procId);
+        System.out.println("  procKey        = " + procKey);
+        System.out.println("  taskId         = " + taskId);
+        System.out.println("  currentStepId  = " + currentStepId);
+        System.out.println("  shareStepId    = " + shareStepId);
+        System.out.println("  formKey(入参)  = " + formKey);
+        System.out.println("  formVersion    = " + formVersion);
+        System.out.println("  isDraft        = " + isDraft);
+        System.out.println("  operator       = " + operator);
+        System.out.println("  formData.size  = " + (formData == null ? "null" : formData.size()));
+        if (formData != null && !formData.isEmpty()) {
+            int n = 0;
+            for (Map.Entry<String, Object> e : formData.entrySet()) {
+                if (n++ >= 5) break;
+                Object v = e.getValue();
+                String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
+                if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
+                System.out.println("    [" + e.getKey() + "] = " + vs);
+            }
+        }
+        SaveResult result = new SaveResult();
+        result.instId = instId;
+        result.isDraft = isDraft;
+
+        // 20260801-源处理：表单绑定到具体步骤，currentStepId 必传。
+        //   - shareStepId 非空 → 当前步骤是"共享指针"，数据写到 shareStepId 那行（共享源步骤）
+        //   - shareStepId 空   → 当前步骤是"独立步骤"，数据写到 currentStepId 那行
+        //   - currentStepId 都空 → 报错，不允许 fallback 到 'legacy'（之前 fallback 会让所有步骤写同一行，刷新后步骤间互相覆盖）
+        String effectiveStepId;
+        boolean isSharedMode;
+        if (shareStepId != null && !shareStepId.isBlank()) {
+            effectiveStepId = shareStepId.trim();
+            isSharedMode = true;
+        } else if (currentStepId != null && !currentStepId.isBlank()) {
+            effectiveStepId = currentStepId.trim();
+            isSharedMode = false;
+        } else {
+            result.error = "currentStepId 不能为空（表单绑定到具体步骤，必须传步骤 ID）";
+            log.warn("[FormDataSave] {} formKey={}, instId={}", result.error, formKey, instId);
+            return result;
+        }
+        result.effectiveStepId = effectiveStepId;
+        result.sharedMode = isSharedMode;
+
+        if (instId == null || instId.isBlank()) {
+            result.error = "instId 不能为空";
+            log.warn("[FormDataSave] {}", result.error);
+            return result;
+        }
+
+        // 20260801-源处理：表单绑定到具体步骤，formKey/formVersion 都是必须的
+        //   - 都给：用入参值，不调 resolveFormKey（避免被错误覆盖）
+        //   - 只有 formVersion 不给：用入参 formKey + po.getFormVersion() 兜底
+        //   - 只有 formKey 不给（极少见）：用 resolveFormKey 推
+        //   - 都没有：报错（之前会被 resolveFormKey 用 NULL 覆盖，导致原本有的 formKey 也丢了）
+        if (formKey != null && formKey.isBlank()) formKey = null;
+        if (formVersion == null && formKey != null) {
+            // 优先用物理表元数据的版本（最准确）
+            FrmPhysicalTablePO tp = migrationService.findActivePhysicalTable(formKey);
+            if (tp != null) {
+                formVersion = tp.getFormVersion();
+                log.debug("[FormDataSave] formVersion 由 formKey {} 推导为 {}", formKey, formVersion);
+            }
+        }
+        if (formKey == null || formVersion == null) {
+            // 入参不完整才推：但推不出也不能破坏已有入参
+            FormKeyResolution res = resolveFormKey(instId, procId);
+            if (formKey == null) formKey = res.formKey;
+            if (formVersion == null) formVersion = res.formVersion;
+        }
+        if (formKey == null) {
+            result.error = "推不出 formKey（该流程无表单）";
+            log.warn("[FormDataSave] {} instId={}, procId={}", result.error, instId, procId);
+            return result;
+        }
+        result.formKey = formKey;
+        result.formVersion = formVersion;
+
+        // 2. 确保物理表存在（schema 解析 + 自动建表）
+        String tableName;
+        try {
+            tableName = ensureTableForForm(formKey, formVersion);
+        } catch (Exception e) {
+            result.error = "确保物理表失败: " + e.getMessage();
+            log.error("[FormDataSave] {}", result.error, e);
+            return result;
+        }
+        result.tableName = tableName;
+
+        // 即使 formData 为空（用户没填任何字段），也要保证
+        // inst / form_key / status 这些系统列写进去（创建空草稿记录）
+        // 不再静默返回 null，让前端误以为成功
+        Map<String, Object> bizData = new LinkedHashMap<>();
+
+        // 3. 准备业务数据
+        // 业务字段（前端字段名 → 加 f_ 前缀）
+        //   关键：过滤掉 null 值（Repository 内部也会过滤，但这里先过滤能更早报错）
+        int validFieldCount = 0;
+        if (formData != null) {
+            for (Map.Entry<String, Object> e : formData.entrySet()) {
+                String k = e.getKey();
+                if (k == null) continue;
+                if (k.startsWith("__")) continue;  // 元字段（__formKey 等）
+                if (e.getValue() == null) continue;
+                bizData.put("f_" + k, e.getValue());
+                validFieldCount++;
+            }
+        }
+        // 系统列（始终填充，保证基础行存在）
+        // ⚠ form_key / form_version / inst_id 是 NOT NULL 必须有值
+        bizData.put("inst_id", instId);
+        bizData.put("proc_id", procId == null ? "" : procId);     // VARCHAR 接受 null 但 putIfAbsent 更稳
+        bizData.put("proc_key", procKey);
+        bizData.put("task_id", taskId);
+        // 20260724-重构：step_id 写"有效步骤 ID"
+        //   - 共享模式（shareStepId 非空）：所有共享步骤都写 shareStepId → 同一行
+        //   - 独立模式（shareStepId 空）：写当前步骤 currentStepId → 各步骤各一行
+        // ⚠ step_id 是 UNIQUE 约束的组成列，必须用 effectiveStepId 而不是 currentStepId
+        bizData.put("step_id", effectiveStepId);
+        // step_key 仍用 taskId 解析的步骤 key（审计用，不参与唯一性）
+        bizData.put("step_key", currentStepId);
+        bizData.put("form_key", formKey);
+        bizData.put("form_version", formVersion);
+        bizData.put("data_status", isDraft ? "draft" : "submitted");
+        bizData.put("create_by", operator == null ? "system" : operator);
+        bizData.put("update_by", operator == null ? "system" : operator);
+        // 20260724-新增：写 form_id（之前没存，审计看不出"哪个 formId"）
+        if (FormTableManagerService.extractFormIdFromFormKey(formKey) != null) {
+            bizData.putIfAbsent("form_id", FormTableManagerService.extractFormIdFromFormKey(formKey));
+        }
+        // 20260724-新增：写共享模式标记（审计 + 调试用）
+        bizData.putIfAbsent("share_step_id", shareStepId == null || shareStepId.isBlank() ? "" : shareStepId);
+        bizData.putIfAbsent("is_shared_form", isSharedMode ? "1" : "0");
+        // submit_time 用 putIfAbsent：首次提交时设置，后续重新保存不覆盖（保留首次提交时间）
+        if (!isDraft) {
+            bizData.putIfAbsent("submit_time", java.time.LocalDateTime.now());
+        }
+        bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
+        bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
+        bizData.putIfAbsent("del_flag", (short) 0);
+        bizData.putIfAbsent("tenant_id", 0L);
+
+        // formData 为空 + isDraft=true：仅写系统列占位
+        // formData 为空 + isDraft=false：直接拒绝（不能让"空提交"产生一条"submitted" 记录）
+        if (validFieldCount == 0 && !isDraft) {
+            result.error = "提交数据为空，拒绝写入";
+            log.warn("[FormDataSave] 拒绝空提交 formKey={}, instId={}", formKey, instId);
+            return result;
+        }
+
+        // 4. UPSERT 物理业务表（按 inst_id + step_id 双键）
+        //    - 共享模式：所有共享步骤的 effectiveStepId 相同 → 写同一行
+        //    - 独立模式：每个步骤 effectiveStepId 不同 → 写不同行
+        boolean ok;
+        try {
+            ok = dataRepository.upsertByInstIdAndStepId(formKey, formVersion, instId, effectiveStepId, bizData);
+        } catch (Exception e) {
+            result.error = "写物理业务表失败: " + e.getMessage();
+            log.error("[FormDataSave] {}", result.error, e);
+            // 写失败抛 RuntimeException 让 @Transactional 回滚（草稿表还没写所以无副作用）
+            throw new RuntimeException(result.error, e);
+        }
+        result.success = ok;
+        if (!ok) {
+            result.error = "UPSERT 影响 0 行，可能是物理表不存在或字段白名单过滤掉了所有字段";
+            log.error("[FormDataSave] ❌ 保存失败: formKey={}, version={}, table={}, instId={}, stepId={}, error={}",
+                formKey, formVersion, tableName, instId, effectiveStepId, result.error);
+            System.out.println("[FormDataSave] ❌ UPSERT 影响 0 行 formKey=" + formKey + " table=" + tableName);
+        } else {
+            log.info("[FormDataSave] ✅ 保存完成 formKey={}, version={}, table={}, instId={}, stepId={}, sharedMode={}, draft={}, ok={}",
+                formKey, formVersion, tableName, instId, effectiveStepId, isSharedMode, isDraft, ok);
+            System.out.println("[FormDataSave] ✅ UPSERT 成功 formKey=" + formKey + " table=" + tableName +
+                " instId=" + instId + " stepId=" + effectiveStepId);
+            System.out.println("  共写入 " + bizData.size() + " 个字段（含系统列）");
+            // 打印前 5 个业务字段写入的值
+            int n = 0;
+            for (Map.Entry<String, Object> e : bizData.entrySet()) {
+                if (!e.getKey().startsWith("f_")) continue;
+                if (n++ >= 5) break;
+                Object v = e.getValue();
+                String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
+                if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
+                System.out.println("    [写入 " + e.getKey() + "] = " + vs);
+            }
+        }
+        // 20260724-新增：物理表调试日志（多步骤 / 共享表单场景验证用）
+        if (DEBUG) {
+            log.info("[FormDataSave:DEBUG] ┌───────── 保存表单数据 ─────────");
+            log.info("[FormDataSave:DEBUG] │ instId         = {}", instId);
+            log.info("[FormDataSave:DEBUG] │ procId         = {}", procId);
+            log.info("[FormDataSave:DEBUG] │ procKey        = {}", procKey);
+            log.info("[FormDataSave:DEBUG] │ taskId         = {}", taskId);
+            log.info("[FormDataSave:DEBUG] │ formKey        = {}", formKey);
+            log.info("[FormDataSave:DEBUG] │ formVersion    = {}", formVersion);
+            log.info("[FormDataSave:DEBUG] │ → physicalTbl  = {}", tableName);
+            log.info("[FormDataSave:DEBUG] │ isDraft        = {}", isDraft);
+            log.info("[FormDataSave:DEBUG] │ currentStepId  = {}", currentStepId);
+            log.info("[FormDataSave:DEBUG] │ shareStepId    = {}", shareStepId);
+            log.info("[FormDataSave:DEBUG] │ effectiveStepId= {} {}", effectiveStepId,
+                isSharedMode ? "(SHARED → 写入源步骤行)" : "(INDEPENDENT → 写入当前步骤行)");
+            log.info("[FormDataSave:DEBUG] │ shareMode      = {}", isSharedMode ? "SHARED" : "INDEPENDENT");
+            log.info("[FormDataSave:DEBUG] │ validFieldCnt  = {}", validFieldCount);
+            log.info("[FormDataSave:DEBUG] │ upsertRows     = {}", ok ? "1" : "0");
+            log.info("[FormDataSave:DEBUG] └──────────────────────────────────");
+        }
+
+        // 5. 写 fe_wf_instance_draft（兼容旧逻辑）
+        //    注意：写到草稿表如果失败不影响主流程（外层 try 隔离）
+        saveDraftRow(formKey, instId, formData, isDraft, operator);
+
+        return result;
+    }
+
+    /**
+     * 保存结果（避免返回 null 误导调用方）
+     */
+    public static class SaveResult {
+        public boolean success;
+        public String tableName;
+        public String formKey;
+        public Integer formVersion;
+        public String instId;
+        public Boolean isDraft;
+        public String error;
+        /** 20260724-新增：有效步骤 ID（独立模式=currentStepId，共享模式=shareStepId） */
+        public String effectiveStepId;
+        /** 20260724-新增：是否共享模式（true=共享到 shareStepId 那行，false=独立） */
+        public Boolean sharedMode;
+    }
+
+    /**
+     * 确保物理表存在（解析 schema + 建表 / 增量加列）
+     *
+     * 兼容场景：
+     *   - 同 formKey 同 version：表已存在，直接返回
+     *   - 同 formKey 不同 version：传 version 表可能不存在 → 走 ensurePhysicalTable 走 CREATE
+     *   - 同 formKey 同 version 但 schema 变了（新字段）：syncAddColumnsIfNeeded 加列
+     */
+    String ensureTableForForm(String formKey, Integer formVersion) {
+        String safeKey = FormTableManagerService.sanitizeFormKeyStatic(formKey);
+        // 用 static 工具避免调用非 static 方法
+        FrmPhysicalTablePO po = migrationService.findActivePhysicalTable(safeKey);
+        if (po != null && po.getFormVersion().equals(formVersion)) {
+            // 版本匹配，触发增量加列（即使已存在也要检查 schema）
+            FormSchema schema = resolveSchema(formKey, formVersion);
+            if (schema != null && schema.getFields() != null && !schema.getFields().isEmpty()) {
+                tableManager.ensurePhysicalTable(schema);
+            }
+            // 20260724-新增：UNIQUE 约束升级（老表 UNIQUE(inst_id) → UNIQUE(inst_id, step_id)）
+            //   - 老物理表 uk_frm_<hash>_inst 保留为兼容（不删除）
+            //   - 新增 uk_frm_<hash>_inst_step 用于支持"步骤级独立/共享"
+            //   - 幂等：检测到约束已存在时跳过
+            try {
+                upgradeUniqueConstraintIfNeeded(po.getTableName());
+            } catch (Exception e) {
+                log.warn("[FormDataSave] 升级 UNIQUE 约束失败（不影响主流程）: table={}, err={}",
+                    po.getTableName(), e.getMessage());
+            }
+            return po.getTableName();
+        }
+        // 版本不同或不存在 → 解析 schema → ensure
+        FormSchema schema = resolveSchema(formKey, formVersion);
+        if (schema == null) {
+            throw new IllegalStateException("找不到表单 schema: formKey=" + formKey + ", version=" + formVersion);
+        }
+        return tableManager.ensurePhysicalTable(schema);
+    }
+
+    /**
+     * 20260724-新增：UNIQUE 约束升级（老物理表 UNIQUE(inst_id) → UNIQUE(inst_id, step_id)）
+     *
+     * 幂等实现：
+     *   1. 查询 pg_constraint 看新约束名是否已存在
+     *   2. 已存在 → 跳过
+     *   3. 不存在 → 把"空 step_id"回填为 'legacy'（避免 NULL/空字符串冲突）→ ALTER TABLE
+     *
+     * 数据迁移策略（针对已存在的物理表）：
+     *   - 老数据 step_id 列可能为空字符串或不正确（从未写入过）
+     *   - 把"空 step_id"统一回填为 'legacy'（标识"老数据，无 step 归属"）
+     *   - 新增约束后，老数据 (inst_id, 'legacy') 各占一行；新写入按 (inst_id, step_id) 多行/单行
+     *
+     * 性能：单次建表调用一次，PG pg_class 系统表小查询，开销可忽略。
+     */
+    void upgradeUniqueConstraintIfNeeded(String tableName) {
+        String newConstraintName = FormTableManagerService.generateUniqueConstraintName(tableName);
+        String quotedTable = FormTableManagerService.quoteIdent(tableName);
+        String quotedConstraint = FormTableManagerService.quoteIdent(newConstraintName);
+
+        // 1. 检查约束是否已存在
+        String checkSql =
+            "SELECT COUNT(*) FROM pg_constraint c " +
+            " JOIN pg_class t ON c.conrelid = t.oid " +
+            " WHERE t.relname = ? AND c.conname = ?";
+        Integer existCount;
+        try {
+            existCount = jdbcTemplate.queryForObject(checkSql, Integer.class, tableName, newConstraintName);
+        } catch (Exception e) {
+            log.debug("[FormDataSave] 检查约束存在失败（视为不存在）: table={}, err={}", tableName, e.getMessage());
+            existCount = 0;
+        }
+        if (existCount != null && existCount > 0) {
+            log.debug("[FormDataSave] UNIQUE 约束已存在，跳过: table={}, constraint={}", tableName, newConstraintName);
+            return;
+        }
+
+        // 2. 把老数据 step_id 为空的回填为 'legacy'（避免 ADD CONSTRAINT 时 NULL/空字符串冲突）
+        try {
+            int updated = jdbcTemplate.update(
+                "UPDATE " + quotedTable + " SET step_id = 'legacy' " +
+                " WHERE step_id IS NULL OR TRIM(step_id) = ''"
+            );
+            if (updated > 0) {
+                log.info("[FormDataSave] 回填 step_id='legacy': table={}, rows={}", tableName, updated);
+            }
+        } catch (Exception e) {
+            log.warn("[FormDataSave] 回填 step_id 失败（继续）: table={}, err={}", tableName, e.getMessage());
+        }
+
+        // 3. ADD CONSTRAINT
+        String addSql = "ALTER TABLE " + quotedTable + " ADD CONSTRAINT " + quotedConstraint
+            + " UNIQUE (inst_id, step_id)";
+        jdbcTemplate.execute(addSql);
+        log.info("[FormDataSave] 升级 UNIQUE 约束: table={}, constraint={}", tableName, newConstraintName);
+    }
+
+    /**
+     * 解析 schema（formKey → form_design / fe_wf_model）
+     */
+    FormSchema resolveSchema(String formKey, Integer formVersion) {
+        // fd_<id> 形式 → form_design_content
+        if (formKey.startsWith("fd_")) {
+            try {
+                Integer formId = Integer.parseInt(formKey.substring(3));
+                return schemaParser.parseFromFormDesign(formId, formVersion);
+            } catch (Exception e) {
+                log.warn("[FormDataSave] 解析 form_design schema 失败: {}", e.getMessage());
+            }
+        }
+        // m_<hash> 形式 → fe_wf_model
+        // 注：当前没法直接从 formKey 反推 modelKey，只能从 fe_wf_model 反查
+        try {
+            List<Map<String, Object>> models = jdbcTemplate.queryForList(
+                "SELECT model_key, version FROM fe_wf_model WHERE version = ? AND del_flag = 0 LIMIT 1",
+                formVersion
+            );
+            if (!models.isEmpty()) {
+                String modelKey = (String) models.get(0).get("model_key");
+                return schemaParser.parseFromWfModel(modelKey, formVersion);
+            }
+        } catch (Exception e) {
+            log.warn("[FormDataSave] 解析 fe_wf_model schema 失败: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * 写 fe_wf_instance_draft（兼容旧草稿逻辑）
+     *
+     * 并发安全：用 PostgreSQL 的 ON CONFLICT (definition_key, business_key) DO UPDATE 兜底
+     * 取代 SELECT + UPDATE/INSERT 两步法。
+     */
+    void saveDraftRow(String formKey, String instId, Map<String, Object> formData, boolean isDraft, String operator) {
+        if (!isDraft) return;  // 正式提交不写草稿表
+        try {
+            String json = objectMapper.writeValueAsString(formData);
+            int rows = jdbcTemplate.update(
+                "INSERT INTO fe_wf_instance_draft(definition_key, business_key, form_data, draft_data, create_user, create_by, create_time, update_by, update_time) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                + "ON CONFLICT (definition_key, business_key) DO UPDATE SET "
+                + "form_data = EXCLUDED.form_data, draft_data = EXCLUDED.draft_data, "
+                + "update_by = EXCLUDED.update_by, update_time = EXCLUDED.update_time",
+                formKey, instId, json, json, operator, operator,
+                java.time.LocalDateTime.now(), operator, java.time.LocalDateTime.now()
+            );
+            System.out.println("[FormDataSave] ✅ fe_wf_instance_draft 写入/更新 " + rows + " 行 formKey=" + formKey + " instId=" + instId);
+            System.out.println("  form_data JSON 长度 = " + json.length());
+        } catch (Exception e) {
+            // ⚠ 草稿表是兼容旧逻辑（业务已切到物理表），失败不应阻塞主流程
+            // 但要记录 ERROR 级别让运维能发现
+            log.error("[FormDataSave] 写 fe_wf_instance_draft 失败（兼容逻辑）formKey={}, instId={}",
+                formKey, instId, e);
+            System.out.println("[FormDataSave] ❌ fe_wf_instance_draft 写入失败 formKey=" + formKey + " instId=" + instId + " err=" + e.getMessage());
+        }
+    }
+
+    /**
+     * 反推 formKey + formVersion
+     */
+    FormKeyResolution resolveFormKey(String instId, String procId) {
+        try {
+            List<Map<String, Object>> instInfo = jdbcTemplate.queryForList(
+                "SELECT form_id, proc_id, frm_ver FROM fe_wf_inst_info WHERE inst_id = ?", instId
+            );
+            if (!instInfo.isEmpty()) {
+                Map<String, Object> row = instInfo.get(0);
+                String formId = (String) row.get("form_id");
+                Object frmVer = row.get("frm_ver");
+                Integer version = null;
+                if (frmVer != null) {
+                    try { version = Integer.parseInt(frmVer.toString()); } catch (Exception ignored) {}
+                }
+                if (formId != null && !formId.isBlank() && version != null) {
+                    return new FormKeyResolution("fd_" + formId, version);
+                }
+                // form_id 为空 → 退回 proc_id → fe_wf_proc_info
+                String pid = (String) row.get("proc_id");
+                if (pid != null) {
+                    List<Map<String, Object>> procInfo = jdbcTemplate.queryForList(
+                        "SELECT formid, frmver FROM fe_wf_proc_info WHERE proc_id = ?", pid
+                    );
+                    if (!procInfo.isEmpty() && procInfo.get(0).get("formid") != null) {
+                        Object fver = procInfo.get(0).get("frmver");
+                        Integer fv = null;
+                        if (fver != null) {
+                            try { fv = Integer.parseInt(fver.toString()); } catch (Exception ignored) {}
+                        }
+                        if (fv != null) {
+                            return new FormKeyResolution("fd_" + procInfo.get(0).get("formid"), fv);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[FormDataSave] resolveFormKey 失败: {}", e.getMessage());
+        }
+        return new FormKeyResolution(null, null);
+    }
+
+    /**
+     * 兼容旧调用方（无 stepId）。新代码必须传 stepId。
+     */
+    @Deprecated
+    public Map<String, Object> loadFormData(String formKey, Integer formVersion, String instId) {
+        log.warn("[FormDataSave] loadFormData 旧入口被调用（无 stepId），强烈建议改用带 stepId 的重载 formKey={}, instId={}", formKey, instId);
+        return loadFormData(formKey, formVersion, instId, null);
+    }
+
+    /**
+     * 20260724-新增：从物理业务表加载数据（按 inst_id + step_id）
+     *
+     * 共享/独立场景：
+     *   - 独立模式：传 currentStepId → 读当前步骤的数据
+     *   - 共享模式：传 shareStepId（源步骤 ID）→ 读源步骤的数据
+     *
+     * 找不到（返回 empty map）→ 前端显示空白表单（首次填写）。
+     */
+    /**
+     * 20260801-源处理：表单绑定到具体步骤，加载时必须传 stepId。
+     *   - stepId 为空 → 报错返回 empty（不 fallback 到 'legacy'，避免不同步骤读到同一行）
+     */
+    public Map<String, Object> loadFormData(String formKey, Integer formVersion, String instId, String stepId) {
+        System.out.println("[FormDataSave.loadFormData] formKey=" + formKey + " formVersion=" + formVersion +
+            " instId=" + instId + " stepId=" + stepId);
+        if (formKey == null) {
+            System.out.println("[FormDataSave.loadFormData] ❌ formKey 为空");
+            return Collections.emptyMap();
+        }
+        if (instId == null || instId.isBlank()) {
+            System.out.println("[FormDataSave.loadFormData] ❌ instId 为空");
+            return Collections.emptyMap();
+        }
+        if (stepId == null || stepId.isBlank()) {
+            System.out.println("[FormDataSave.loadFormData] ❌ stepId 为空");
+            log.warn("[FormDataSave] loadFormData 拒绝: stepId 为空 formKey={}, instId={}", formKey, instId);
+            return Collections.emptyMap();
+        }
+        FrmPhysicalTablePO po = migrationService.findActivePhysicalTable(formKey);
+        if (po == null) {
+            System.out.println("[FormDataSave.loadFormData] ❌ 物理表不存在 formKey=" + formKey);
+            log.warn("[FormDataSave] 物理表不存在 formKey={}", formKey);
+            return Collections.emptyMap();
+        }
+        int v = formVersion != null ? formVersion : po.getFormVersion();
+        String tableName = po.getTableName();
+        System.out.println("[FormDataSave.loadFormData] → 查物理表 " + tableName + " (formKey=" + formKey + " v=" + v +
+            " instId=" + instId + " stepId=" + stepId + ")");
+        Map<String, Object> row = dataRepository.findByInstIdAndStepId(formKey, v, instId, stepId);
+        if (row == null || row.isEmpty()) {
+            System.out.println("[FormDataSave.loadFormData] → 物理表无此行，返回空 map");
+            return Collections.emptyMap();
+        }
+        System.out.println("[FormDataSave.loadFormData] → 物理表返回 " + row.size() + " 列");
+        // 去掉 f_ 前缀、剥系统列、得到 {field → value}
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : row.entrySet()) {
+            String k = e.getKey();
+            if (k.startsWith("f_")) {
+                result.put(k.substring(2), e.getValue());
+            }
+        }
+        System.out.println("[FormDataSave.loadFormData] → 返回 " + result.size() + " 个业务字段: " +
+            (result.size() > 0 ? String.join(",", result.keySet()) : "(空)"));
+        return result;
+    }
+
+    /**
+     * 简单值对象
+     */
+    public static class FormKeyResolution {
+        public String formKey;
+        public Integer formVersion;
+        public FormKeyResolution(String formKey, Integer formVersion) {
+            this.formKey = formKey;
+            this.formVersion = formVersion;
+        }
+    }
+}

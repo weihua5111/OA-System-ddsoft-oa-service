@@ -1,0 +1,7 @@
+# FlowEngine 轮播图模块配置示例
+# 将此文件内容复制到 application.yml 中使用
+flowengine:
+  carousel:
+    enabled: true  # 是否启用轮播图模块
+    virtualThreadEnabled: true  # 虚拟线程池是否启用
+    carouselEnabled: true  # 轮播图管理是否启用

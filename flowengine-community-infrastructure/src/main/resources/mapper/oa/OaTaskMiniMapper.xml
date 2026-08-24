@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.community.infrastructure.oa.mapper.OaTaskMiniMapper">
+
+    <!-- ==================== 待办任务列表查询 ==================== -->
+
+    <!-- 待办任务列表(带分页) -->
+    <select id="selectTaskMiniPage" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT DISTINCT t.* FROM oa_task t
+        LEFT JOIN oa_task_member tm ON t.id = tm.task_id
+        WHERE t.del_flag = 0
+        <!-- 关键词搜索 -->
+        <if test="keyword != null and keyword != ''">
+            AND (t.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.task_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.comment LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <!-- 状态过滤 -->
+        <if test="status != null">
+            AND t.status = #{status}
+        </if>
+        <!-- 优先级过滤 -->
+        <if test="priority != null">
+            AND t.priority = #{priority}
+        </if>
+        <!-- 参与类型过滤 -->
+        <if test="relatedType != null and relatedType != ''">
+            <choose>
+                <when test="relatedType == 'createBy'">
+                    AND t.create_by = #{userId}
+                </when>
+                <when test="relatedType == 'member'">
+                    AND tm.user_id = #{userId}
+                </when>
+                <when test="relatedType == 'copyTo'">
+                    AND tm.user_id = #{userId} AND tm.type = 2
+                </when>
+                <when test="relatedType == 'executor'">
+                    AND t.executor_id = #{userId}
+                </when>
+            </choose>
+        </if>
+        <!-- 任务类型过滤 -->
+        <if test="type != null and type != ''">
+            AND t.type = #{type}
+        </if>
+        <!-- 标签过滤 -->
+        <if test="label != null and label != ''">
+            AND t.label LIKE CONCAT('%', #{label}, '%')
+        </if>
+        <!-- 项目过滤 -->
+        <if test="projectId != null and projectId != ''">
+            AND t.project_id = #{projectId}
+        </if>
+        <!-- 创建日期范围 -->
+        <if test="beginCreateDate != null">
+            AND t.create_time &gt;= #{beginCreateDate}
+        </if>
+        <if test="endCreateDate != null">
+            AND t.create_time &lt;= #{endCreateDate}
+        </if>
+        <!-- 截止日期范围 -->
+        <if test="beginDeadline != null">
+            AND t.deadline &gt;= #{beginDeadline}
+        </if>
+        <if test="endDeadline != null">
+            AND t.deadline &lt;= #{endDeadline}
+        </if>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <!-- 待办任务列表(不分页) -->
+    <select id="selectTaskMiniList" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT DISTINCT t.* FROM oa_task t
+        LEFT JOIN oa_task_member tm ON t.id = tm.task_id
+        WHERE t.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND (t.title LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.task_no LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.comment LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null">
+            AND t.status = #{status}
+        </if>
+        <if test="priority != null">
+            AND t.priority = #{priority}
+        </if>
+        <if test="relatedType != null and relatedType != ''">
+            <choose>
+                <when test="relatedType == 'createBy'">
+                    AND t.create_by = #{userId}
+                </when>
+                <when test="relatedType == 'member'">
+                    AND tm.user_id = #{userId}
+                </when>
+                <when test="relatedType == 'executor'">
+                    AND t.executor_id = #{userId}
+                </when>
+            </choose>
+        </if>
+        <if test="type != null and type != ''">
+            AND t.type = #{type}
+        </if>
+        <if test="label != null and label != ''">
+            AND t.label LIKE CONCAT('%', #{label}, '%')
+        </if>
+        <if test="projectId != null and projectId != ''">
+            AND t.project_id = #{projectId}
+        </if>
+        <if test="beginCreateDate != null">
+            AND t.create_time &gt;= #{beginCreateDate}
+        </if>
+        <if test="endCreateDate != null">
+            AND t.create_time &lt;= #{endCreateDate}
+        </if>
+        <if test="beginDeadline != null">
+            AND t.deadline &gt;= #{beginDeadline}
+        </if>
+        <if test="endDeadline != null">
+            AND t.deadline &lt;= #{endDeadline}
+        </if>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <!-- ==================== 周视图 & 日历视图 ==================== -->
+
+    <!-- 周工作视图任务列表 -->
+    <select id="selectWeeklyView" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT DISTINCT t.* FROM oa_task t
+        LEFT JOIN oa_task_member tm ON t.id = tm.task_id
+        WHERE t.del_flag = 0
+        <if test="relatedType != null and relatedType != ''">
+            <choose>
+                <when test="relatedType == 'createBy'">
+                    AND t.create_by = #{userId}
+                </when>
+                <when test="relatedType == 'member'">
+                    AND tm.user_id = #{userId}
+                </when>
+                <when test="relatedType == 'executor'">
+                    AND t.executor_id = #{userId}
+                </when>
+            </choose>
+        </if>
+        <if test="status != null">
+            AND t.status = #{status}
+        </if>
+        <if test="beginDate != null">
+            AND (t.start_date &gt;= #{beginDate} OR t.deadline &gt;= #{beginDate})
+        </if>
+        <if test="endDate != null">
+            AND (t.start_date &lt;= #{endDate} OR t.deadline &lt;= #{endDate})
+        </if>
+        ORDER BY t.start_date ASC, t.deadline ASC
+    </select>
+
+    <!-- 日历视图任务列表 -->
+    <select id="selectCalendarView" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT DISTINCT t.* FROM oa_task t
+        LEFT JOIN oa_task_member tm ON t.id = tm.task_id
+        WHERE t.del_flag = 0
+        <if test="relatedType != null and relatedType != ''">
+            <choose>
+                <when test="relatedType == 'createBy'">
+                    AND t.create_by = #{userId}
+                </when>
+                <when test="relatedType == 'member'">
+                    AND tm.user_id = #{userId}
+                </when>
+                <when test="relatedType == 'executor'">
+                    AND t.executor_id = #{userId}
+                </when>
+            </choose>
+        </if>
+        <if test="beginDate != null">
+            AND DATE(t.start_date) &lt;= DATE(#{endDate})
+            AND DATE(t.deadline) &gt;= DATE(#{beginDate})
+        </if>
+        ORDER BY t.start_date ASC, t.deadline ASC
+    </select>
+
+    <!-- 日历统计数量 -->
+    <select id="selectCalendarCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task t
+        WHERE t.del_flag = 0
+        <if test="beginCreateDate != null">
+            AND DATE(t.create_time) BETWEEN DATE(#{beginCreateDate}) AND DATE(#{endCreateDate})
+        </if>
+    </select>
+
+    <!-- ==================== 角标统计 ==================== -->
+
+    <!-- 任务角标统计 -->
+    <select id="selectTaskMiniCountByStatus" resultType="java.util.Map">
+        SELECT
+            COUNT(DISTINCT t.id) AS countAll,
+            SUM(CASE WHEN t.status = 1 THEN 1 ELSE 0 END) AS countUnAssign,
+            SUM(CASE WHEN t.status = 2 THEN 1 ELSE 0 END) AS countUnstarted,
+            SUM(CASE WHEN t.status = 3 THEN 1 ELSE 0 END) AS countOngoing,
+            SUM(CASE WHEN t.status = 4 THEN 1 ELSE 0 END) AS countTimeOut,
+            SUM(CASE WHEN t.status = 5 THEN 1 ELSE 0 END) AS countFinished,
+            SUM(CASE WHEN t.status = 9 THEN 1 ELSE 0 END) AS countPause,
+            SUM(CASE WHEN t.status = 0 THEN 1 ELSE 0 END) AS countAllTask
+        FROM oa_task t
+        LEFT JOIN oa_task_member tm ON t.id = tm.task_id
+        WHERE t.del_flag = 0
+        <if test="userId != null and userId != ''">
+            AND (t.create_by = #{userId} OR tm.user_id = #{userId} OR t.executor_id = #{userId})
+        </if>
+    </select>
+
+    <!-- Mini角标统计(根据searchType) -->
+    <select id="selectMiniCountStat" resultType="java.util.Map">
+        SELECT
+            COUNT(DISTINCT t.id) AS countAll,
+            SUM(CASE WHEN t.status = 1 THEN 1 ELSE 0 END) AS countUnAssign,
+            SUM(CASE WHEN t.status = 2 THEN 1 ELSE 0 END) AS countUnstarted,
+            SUM(CASE WHEN t.status = 3 THEN 1 ELSE 0 END) AS countOngoing,
+            SUM(CASE WHEN t.status = 4 THEN 1 ELSE 0 END) AS countTimeOut,
+            SUM(CASE WHEN t.status = 5 THEN 1 ELSE 0 END) AS countFinished,
+            SUM(CASE WHEN t.status = 9 THEN 1 ELSE 0 END) AS countPause,
+            SUM(CASE WHEN t.status = 0 THEN 1 ELSE 0 END) AS countAllTask
+        FROM oa_task t
+        LEFT JOIN oa_task_member tm ON t.id = tm.task_id
+        WHERE t.del_flag = 0
+        <if test="userId != null and userId != ''">
+            AND (t.create_by = #{userId} OR tm.user_id = #{userId} OR t.executor_id = #{userId})
+        </if>
+    </select>
+
+    <!-- ==================== 收藏 & 订阅 ==================== -->
+
+    <!-- 收藏任务列表 -->
+    <select id="selectFavoriteTasks" resultType="org.flowengine.community.infrastructure.oa.persistence.OaTaskPO">
+        SELECT DISTINCT t.* FROM oa_task t
+        INNER JOIN oa_task_favorite f ON t.id = f.task_id
+        WHERE t.del_flag = 0 AND f.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND t.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY f.create_time DESC
+    </select>
+
+    <!-- 任务树查询 -->
+    <select id="selectTaskTree" resultType="java.util.Map">
+        SELECT
+            id AS "id",
+            title AS "title",
+            parent_id AS "pId",
+            task_no AS "taskNo",
+            status AS "status"
+        FROM oa_task
+        WHERE del_flag = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- ==================== 任务日志 ==================== -->
+
+    <!-- 查询任务日志列表 -->
+    <select id="selectTaskMiniLogList" resultType="java.util.Map">
+        SELECT
+            l.id AS "id",
+            l.table_id AS "tableId",
+            l.memo AS "memo",
+            l.oper_type AS "operType",
+            l.create_by AS "createBy",
+            l.create_time AS "createTime",
+            l.ip AS "ip",
+            t.title AS "taskName"
+        FROM sys_log l
+        LEFT JOIN oa_task t ON l.table_id = t.id
+        WHERE l.table_name = 'oa_task'
+        <if test="taskId != null and taskId != ''">
+            AND l.table_id = #{taskId}
+        </if>
+        ORDER BY l.create_time DESC
+        LIMIT #{pageSize} OFFSET (#{pageNo} - 1) * #{pageSize}
+    </select>
+
+    <!-- ==================== 收藏 & 订阅 操作 ==================== -->
+
+    <!-- 更新任务收藏状态 -->
+    <update id="updateFavoriteStatus">
+        UPDATE oa_task
+        SET favorite_flag = #{favFlag}, update_time = CURRENT_TIMESTAMP
+        WHERE id = CAST(#{id} AS bigint)
+    </update>
+
+    <!-- 更新任务订阅状态 -->
+    <update id="updateSubscribeStatus">
+        UPDATE oa_task
+        SET subscribe_flag = #{subscribeFlag}, update_time = CURRENT_TIMESTAMP
+        WHERE id = CAST(#{id} AS bigint)
+    </update>
+
+    <!-- 插入收藏记录 -->
+    <insert id="insertFavorite">
+        INSERT INTO oa_task_favorite (id, task_id, user_id, create_by, create_time, del_flag)
+        VALUES (
+            #{id},
+            #{taskId},
+            #{userId},
+            #{userId},
+            CURRENT_TIMESTAMP,
+            0
+        )
+    </insert>
+
+    <!-- 删除收藏记录 -->
+    <delete id="deleteFavorite">
+        DELETE FROM oa_task_favorite
+        WHERE task_id = #{taskId} AND user_id = #{userId}
+    </delete>
+
+    <!-- 插入订阅记录 -->
+    <insert id="insertSubscribe">
+        INSERT INTO oa_task_subscribe (id, task_id, user_id, create_by, create_time, del_flag)
+        VALUES (
+            #{id},
+            #{taskId},
+            #{userId},
+            #{userId},
+            CURRENT_TIMESTAMP,
+            0
+        )
+    </insert>
+
+    <!-- 删除订阅记录 -->
+    <delete id="deleteSubscribe">
+        DELETE FROM oa_task_subscribe
+        WHERE task_id = #{taskId} AND user_id = #{userId}
+    </delete>
+
+    <!-- ==================== 任务成员操作 ==================== -->
+
+    <!-- 批量插入任务参与人 -->
+    <insert id="batchInsertTaskMember">
+        INSERT INTO oa_task_member (id, task_id, user_id, type, memo, create_by, create_time, del_flag)
+        VALUES
+        <foreach collection="userIds.split(',')" item="userId" separator=",">
+            (
+                #{id},
+                #{taskId},
+                #{userId},
+                #{type},
+                #{memo},
+                #{userId},
+                CURRENT_TIMESTAMP,
+                0
+            )
+        </foreach>
+    </insert>
+
+    <!-- 删除任务参与人 -->
+    <delete id="deleteTaskMember">
+        DELETE FROM oa_task_member
+        WHERE task_id = #{taskId} AND user_id = #{memberUserId}
+    </delete>
+
+    <!-- ==================== 前后置任务 & 子任务操作 ==================== -->
+
+    <!-- 更新任务前置任务 -->
+    <update id="updateTaskPredecessor">
+        UPDATE oa_task
+        SET predecessor_id = #{predecessorId}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新任务后置任务 -->
+    <update id="updateTaskSuccessor">
+        UPDATE oa_task
+        SET successor_id = #{successorId}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新任务父子关系 -->
+    <update id="updateTaskParent">
+        UPDATE oa_task
+        SET parent_id = #{parentId}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 插入前后置关系 -->
+    <insert id="insertTaskRelation">
+        INSERT INTO oa_task_relation (id, task_id, related_id, related_type, create_by, create_time, del_flag)
+        VALUES (
+            #{id},
+            #{taskId},
+            #{relatedId},
+            #{relatedType},
+            #{userId},
+            CURRENT_TIMESTAMP,
+            0
+        )
+    </insert>
+
+    <!-- 删除前后置关系 -->
+    <delete id="deleteTaskRelation">
+        DELETE FROM oa_task_relation
+        WHERE task_id = #{taskId} AND related_id = #{relatedId} AND related_type = #{relatedType}
+    </delete>
+
+    <!-- ========== 辅助查询方法 ========== -->
+
+    <!-- 检查任务是否已被指定用户收藏 -->
+    <select id="countFavoriteByTaskAndUser" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task_favorite
+        WHERE task_id = #{taskId} AND user_id = #{userId} AND del_flag = 0
+    </select>
+
+    <!-- 检查任务是否还有其他收藏记录 -->
+    <select id="countFavoriteByTask" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task_favorite
+        WHERE task_id = #{taskId} AND del_flag = 0
+    </select>
+
+    <!-- 检查任务是否已被指定用户订阅 -->
+    <select id="countSubscribeByTaskAndUser" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task_subscribe
+        WHERE task_id = #{taskId} AND user_id = #{userId} AND del_flag = 0
+    </select>
+
+    <!-- 检查任务是否还有其他订阅记录 -->
+    <select id="countSubscribeByTask" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oa_task_subscribe
+        WHERE task_id = #{taskId} AND del_flag = 0
+    </select>
+
+</mapper>

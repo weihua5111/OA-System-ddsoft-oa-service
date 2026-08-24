@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.flowengine</groupId>
+    <artifactId>ruoyi-common-bom</artifactId>
+    <version>6.0.0</version>
+    <packaging>pom</packaging>
+
+    <description>
+        [乱码已丢失]ruoyi-common-bom common依赖?    </description>
+
+    <properties>
+        <mybatis-plus.version>3.5.16</mybatis-plus.version>
+        <dynamic-ds.version>4.3.1</dynamic-ds.version>
+        <satoken.version>1.44.0</satoken.version>
+        <spring-boot.version>3.5.14</spring-boot.version>
+        <revision>6.0.0</revision>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 核心模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-core</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 接口模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-doc</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- excel -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-excel</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 幂等 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-idempotent</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 调度模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-job</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 日志记录 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-log</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 邮件服务 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-mail</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- [乱码已丢失] -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-mybatis</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- OSS -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-oss</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 限流 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-ratelimiter</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 缓存服务 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-redis</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- satoken -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-satoken</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 安全模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-security</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 短信模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-sms</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-social</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- web服务 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-web</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 翻译模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-translation</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 脱敏模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-sensitive</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- [乱码已丢失] -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-json</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 数据库加解密模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-encrypt</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- 租户模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-tenant</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- WebSocket模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-websocket</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- SSE模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-common-sse</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+            <!-- mybatis-plus Spring Boot 4 Starter -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- dynamic-datasource Spring Boot 4 Starter -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>dynamic-datasource-spring-boot4-starter</artifactId>
+                <version>${dynamic-ds.version}</version>
+            </dependency>
+
+            <!-- Sa-Token for Spring Boot 4 -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot4-starter</artifactId>
+                <version>${sa-token-spring-boot4.version}</version>
+            </dependency>
+
+            <!-- Spring Boot Starter AOP -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-aop</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+
+            <!-- System 系统模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-system</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+</project>

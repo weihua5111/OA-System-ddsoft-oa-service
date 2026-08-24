@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.infrastructure.form.mapper.FormDataReportMapper">
+
+    <!-- 20260328-陈伟华-查询表单数据报表列表（全部） -->
+    <select id="formDataReportListAll" resultType="java.util.Map">
+        SELECT
+            fd.form_id, fd.form_name, fd.form_group, fd.form_group_name,
+            fd.one_field, fd.one_field_name, fd.one_unit,
+            fd.warning_field, fd.risk_warning,
+            fd.person_responsible, fd.person_responsible_name,
+            fd.responsible_department, fd.responsible_department_name,
+            fd.compliance_value, fd.start_switch,
+            fd.export_user_list, fd.export_user_name,
+            fd.create_time, fd.update_time
+        FROM form_design fd
+        WHERE fd.del_flag = 0 AND fd.start_switch = 1
+        <if test="formName != null and formName != ''">
+            AND fd.form_name LIKE CONCAT('%', #{formName}, '%')
+        </if>
+        <if test="personResponsible != null and personResponsible != ''">
+            AND fd.person_responsible_name LIKE CONCAT('%', #{personResponsible}, '%')
+        </if>
+        <if test="formGroupId != null and formGroupId != ''">
+            AND fd.form_group = #{formGroupId}
+        </if>
+        <if test="responsibleDepartment != null and responsibleDepartment != ''">
+            AND fd.responsible_department = #{responsibleDepartment}
+        </if>
+        <if test="riskWarning != null and riskWarning != ''">
+            AND fd.risk_warning = #{riskWarning}
+        </if>
+        ORDER BY fd.update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260328-陈伟华-查询表单数据报表列表（关注） -->
+    <select id="formDataReportListByUser" resultType="java.util.Map">
+        SELECT
+            fd.form_id, fd.form_name, fd.form_group, fd.form_group_name,
+            fd.one_field, fd.one_field_name, fd.one_unit,
+            fd.warning_field, fd.risk_warning,
+            fd.person_responsible, fd.person_responsible_name,
+            fd.responsible_department, fd.responsible_department_name,
+            fd.compliance_value, fd.start_switch,
+            fd.export_user_list, fd.export_user_name,
+            fd.create_time, fd.update_time
+        FROM form_design fd
+        INNER JOIN form_follow_with_interest ffwi ON fd.form_id = ffwi.form_id::INTEGER
+        WHERE fd.del_flag = 0 AND ffwi.del_flag = 0 AND fd.start_switch = 1
+        AND ffwi.user_id = #{userId}
+        <if test="formName != null and formName != ''">
+            AND fd.form_name LIKE CONCAT('%', #{formName}, '%')
+        </if>
+        <if test="personResponsible != null and personResponsible != ''">
+            AND fd.person_responsible_name LIKE CONCAT('%', #{personResponsible}, '%')
+        </if>
+        <if test="formGroupId != null and formGroupId != ''">
+            AND fd.form_group = #{formGroupId}
+        </if>
+        <if test="responsibleDepartment != null and responsibleDepartment != ''">
+            AND fd.responsible_department = #{responsibleDepartment}
+        </if>
+        <if test="riskWarning != null and riskWarning != ''">
+            AND fd.risk_warning = #{riskWarning}
+        </if>
+        ORDER BY fd.update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20260328-陈伟华-查询表单数据报表总数（全部） -->
+    <select id="formDataReportListAllCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM form_design fd
+        WHERE fd.del_flag = 0 AND fd.start_switch = 1
+        <if test="formName != null and formName != ''">
+            AND fd.form_name LIKE CONCAT('%', #{formName}, '%')
+        </if>
+        <if test="personResponsible != null and personResponsible != ''">
+            AND fd.person_responsible_name LIKE CONCAT('%', #{personResponsible}, '%')
+        </if>
+        <if test="formGroupId != null and formGroupId != ''">
+            AND fd.form_group = #{formGroupId}
+        </if>
+        <if test="responsibleDepartment != null and responsibleDepartment != ''">
+            AND fd.responsible_department = #{responsibleDepartment}
+        </if>
+        <if test="riskWarning != null and riskWarning != ''">
+            AND fd.risk_warning = #{riskWarning}
+        </if>
+    </select>
+
+    <!-- 20260328-陈伟华-查询表单数据报表总数（关注） -->
+    <select id="formDataReportListByUserCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM form_design fd
+        INNER JOIN form_follow_with_interest ffwi ON fd.form_id = ffwi.form_id::INTEGER
+        WHERE fd.del_flag = 0 AND ffwi.del_flag = 0 AND fd.start_switch = 1
+        AND ffwi.user_id = #{userId}
+        <if test="formName != null and formName != ''">
+            AND fd.form_name LIKE CONCAT('%', #{formName}, '%')
+        </if>
+        <if test="personResponsible != null and personResponsible != ''">
+            AND fd.person_responsible_name LIKE CONCAT('%', #{personResponsible}, '%')
+        </if>
+        <if test="formGroupId != null and formGroupId != ''">
+            AND fd.form_group = #{formGroupId}
+        </if>
+        <if test="responsibleDepartment != null and responsibleDepartment != ''">
+            AND fd.responsible_department = #{responsibleDepartment}
+        </if>
+        <if test="riskWarning != null and riskWarning != ''">
+            AND fd.risk_warning = #{riskWarning}
+        </if>
+    </select>
+
+    <!-- 20260328-陈伟华-根据表单ID查询报表列表 -->
+    <select id="formDataReportListByFormId" resultType="java.util.Map">
+        SELECT
+            fd.form_id, fd.form_name, fd.form_group, fd.form_group_name,
+            fd.one_field, fd.one_field_name, fd.one_unit,
+            fd.warning_field, fd.risk_warning,
+            fd.person_responsible, fd.person_responsible_name,
+            fd.responsible_department, fd.responsible_department_name,
+            fd.compliance_value, fd.start_switch,
+            fd.export_user_list, fd.export_user_name,
+            fd.create_time, fd.update_time
+        FROM form_design fd
+        WHERE fd.del_flag = 0 AND fd.form_id = #{formId}
+    </select>
+
+    <!-- 以下为动态表 form_data_* 相关查询占位：表结构落地后替换为真实统计 SQL -->
+    <select id="findFormDetailData" resultType="java.util.Map">
+        SELECT CAST(NULL AS VARCHAR) AS user_name,
+               CAST(NULL AS VARCHAR) AS dept_name,
+               CAST(NULL AS TIMESTAMP) AS create_time
+        WHERE FALSE
+    </select>
+
+    <select id="findFormFieldData" resultType="java.util.Map">
+        SELECT CAST(NULL AS VARCHAR) AS field_value WHERE FALSE
+    </select>
+
+    <select id="findFormFieldStatistics" resultType="java.util.Map">
+        SELECT CAST(NULL AS VARCHAR) AS accumulate WHERE FALSE
+    </select>
+
+    <select id="findDashboardData" resultType="java.util.Map">
+        SELECT CAST(NULL AS VARCHAR) AS period_label, CAST(NULL AS NUMERIC) AS field_value WHERE FALSE
+    </select>
+
+    <select id="findComposeAnalysisData" resultType="java.util.Map">
+        SELECT CAST(NULL AS VARCHAR) AS label, CAST(NULL AS NUMERIC) AS val WHERE FALSE
+    </select>
+
+    <select id="findRelevanceData" resultType="java.util.Map">
+        SELECT CAST(NULL AS INTEGER) AS related_form_id WHERE FALSE
+    </select>
+
+</mapper>

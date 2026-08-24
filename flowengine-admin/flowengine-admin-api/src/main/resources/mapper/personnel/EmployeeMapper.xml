@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.personnel.mapper.EmployeeMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.personnel.entity.EmployeePO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="personnel_name" property="personnelName"/>
+        <result column="login_name" property="loginName"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="gender" property="gender"/>
+        <result column="nation" property="nation"/>
+        <result column="birthday" property="birthday"/>
+        <result column="id_card" property="idCard"/>
+        <result column="native_place" property="nativePlace"/>
+        <result column="marital_status" property="maritalStatus"/>
+        <result column="political_status" property="politicalStatus"/>
+        <result column="education" property="education"/>
+        <result column="graduate_school" property="graduateSchool"/>
+        <result column="major" property="major"/>
+        <result column="no" property="no"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="department_name" property="departmentName"/>
+        <result column="post_name" property="postName"/>
+        <result column="post_level" property="postLevel"/>
+        <result column="entry_date" property="entryDate"/>
+        <result column="on_job_status" property="onJobStatus"/>
+        <result column="user_type" property="userType"/>
+        <result column="user_role" property="userRole"/>
+        <result column="contract_type" property="contractType"/>
+        <result column="contract_start" property="contractStart"/>
+        <result column="contract_end" property="contractEnd"/>
+        <result column="salary" property="salary"/>
+        <result column="avatar_url" property="avatarUrl"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="allow_login" property="allowLogin"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="tenant_code" property="tenantCode"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, personnel_name, login_name, phone, email, gender, nation, birthday, id_card, 
+        native_place, marital_status, political_status, education, graduate_school, major, no, 
+        department_id, department_name, post_name, post_level, entry_date, on_job_status, user_type, 
+        user_role, contract_type, contract_start, contract_end, salary, avatar_url, sort_order, 
+        allow_login, status, create_by, create_time, update_by, update_time, del_flag, tenant_code
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_employee
+        WHERE del_flag = '0'
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (personnel_name LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR no LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR phone LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        <if test="query.departmentId != null">
+            AND department_id = #{query.departmentId}
+        </if>
+        <if test="query.onJobStatus != null and query.onJobStatus != ''">
+            AND on_job_status = #{query.onJobStatus}
+        </if>
+        <if test="query.contractType != null and query.contractType != ''">
+            AND contract_type = #{query.contractType}
+        </if>
+        <if test="query.userType != null and query.userType != ''">
+            AND user_type = #{query.userType}
+        </if>
+        <if test="query.education != null and query.education != ''">
+            AND education = #{query.education}
+        </if>
+        <if test="query.entryDateStart != null and query.entryDateStart != ''">
+            AND entry_date &gt;= #{query.entryDateStart}
+        </if>
+        <if test="query.entryDateEnd != null and query.entryDateEnd != ''">
+            AND entry_date &lt;= #{query.entryDateEnd}
+        </if>
+        ORDER BY 
+            <choose>
+                <when test="query.orderBy != null and query.orderBy != ''">
+                    ${query.orderBy}
+                </when>
+                <otherwise>
+                    create_time
+                </otherwise>
+            </choose>
+            <choose>
+                <when test="query.sortDirection != null and query.sortDirection == 'asc'">
+                    ASC
+                </when>
+                <otherwise>
+                    DESC
+                </otherwise>
+            </choose>
+        LIMIT #{query.pageSize} OFFSET ${(query.pageNum - 1) * query.pageSize}
+    </select>
+
+    <select id="countByQuery" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM oa_employee
+        WHERE del_flag = '0'
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (personnel_name LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR no LIKE CONCAT('%', #{query.keyword}, '%') 
+                 OR phone LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        <if test="query.departmentId != null">
+            AND department_id = #{query.departmentId}
+        </if>
+        <if test="query.onJobStatus != null and query.onJobStatus != ''">
+            AND on_job_status = #{query.onJobStatus}
+        </if>
+        <if test="query.contractType != null and query.contractType != ''">
+            AND contract_type = #{query.contractType}
+        </if>
+        <if test="query.userType != null and query.userType != ''">
+            AND user_type = #{query.userType}
+        </if>
+        <if test="query.education != null and query.education != ''">
+            AND education = #{query.education}
+        </if>
+        <if test="query.entryDateStart != null and query.entryDateStart != ''">
+            AND entry_date &gt;= #{query.entryDateStart}
+        </if>
+        <if test="query.entryDateEnd != null and query.entryDateEnd != ''">
+            AND entry_date &lt;= #{query.entryDateEnd}
+        </if>
+    </select>
+
+</mapper>

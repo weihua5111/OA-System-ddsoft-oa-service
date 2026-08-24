@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="file_id" property="fileId"/>
+        <result column="file_name" property="fileName"/>
+        <result column="file_type" property="fileType"/>
+        <result column="type" property="type"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询收藏列表（带文件详情） -->
+    <select id="selectFavoriteListWithFile" resultType="map">
+        SELECT
+            r.id,
+            r.user_id AS "userId",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_type AS "fileType",
+            r.type,
+            r.create_time AS "createTime",
+            r.update_time AS "updateTime",
+            f.file_size AS "fileSize",
+            f.file_suffix AS "fileSuffix",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 3  -- 收藏
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+        ORDER BY r.update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 查询最近访问列表（带文件详情） -->
+    <select id="selectRecentListWithFile" resultType="map">
+        SELECT
+            r.id,
+            r.user_id AS "userId",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_type AS "fileType",
+            r.type,
+            r.create_time AS "createTime",
+            r.update_time AS "updateTime",
+            f.file_size AS "fileSize",
+            f.file_suffix AS "fileSuffix",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 1  -- 最近访问
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+        ORDER BY r.update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 查询常用文件列表（带文件详情） 20260428 -->
+    <select id="selectCommonUseListWithFile" resultType="map">
+        SELECT
+            r.id,
+            r.user_id AS "userId",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_type AS "fileType",
+            r.type,
+            r.create_time AS "createTime",
+            r.update_time AS "updateTime",
+            f.file_size AS "fileSize",
+            f.file_suffix AS "fileSuffix",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 2  -- 常用文件
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+        ORDER BY r.update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 批量查询用户的收藏文件ID -->
+    <select id="selectFavoriteFileIdsByUserId" resultType="java.lang.Long">
+        SELECT file_id
+        FROM fe_file_user_record
+        WHERE user_id = #{userId}
+          AND type = 3  -- 收藏
+    </select>
+
+    <!-- 批量查询用户的最近访问文件ID -->
+    <select id="selectRecentFileIdsByUserId" resultType="java.lang.Long">
+        SELECT file_id
+        FROM fe_file_user_record
+        WHERE user_id = #{userId}
+          AND type = 1  -- 最近访问
+        ORDER BY update_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 插入记录 -->
+    <insert id="insert" parameterType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO">
+        INSERT INTO fe_file_user_record (user_id, file_id, file_name, file_type, type, create_time, update_time)
+        VALUES (#{userId}, #{fileId}, #{fileName}, #{fileType}, #{type}, NOW(), NOW())
+    </insert>
+
+    <!-- ==================== ✅ 20260604-100%对齐：新增查询（无分页） ==================== -->
+
+    <!-- 查询用户所有最近访问记录（无分页，与旧系统一致） -->
+    <select id="selectAllRecentByUserId" resultMap="BaseResultMap">
+        SELECT *
+        FROM fe_file_user_record
+        WHERE user_id = #{userId}
+          AND type = 1  -- 最近访问
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询用户所有常用文件（无分页，与旧系统一致） -->
+    <select id="selectAllCommonUseByUserId" resultType="map">
+        SELECT
+            r.id,
+            r.user_id AS "userId",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_type AS "fileType",
+            r.type,
+            r.create_time AS "createTime",
+            r.update_time AS "updateTime",
+            f.file_size AS "fileSize",
+            f.file_suffix AS "fileSuffix",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 2  -- 常用文件
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+        ORDER BY r.update_time DESC
+    </select>
+
+    <!-- 查询用户所有收藏文件（无分页，与旧系统一致） -->
+    <select id="selectAllFavoriteByUserId" resultType="map">
+        SELECT
+            r.id,
+            r.user_id AS "userId",
+            r.file_id AS "fileId",
+            r.file_name AS "fileName",
+            r.file_type AS "fileType",
+            r.type,
+            r.create_time AS "createTime",
+            r.update_time AS "updateTime",
+            f.file_size AS "fileSize",
+            f.file_suffix AS "fileSuffix",
+            f.file_href AS "fileHref",
+            f.file_path AS "filePath"
+        FROM fe_file_user_record r
+        LEFT JOIN fe_file_manager f ON r.file_id = f.id
+        WHERE r.user_id = #{userId}
+          AND r.type = 3  -- 收藏
+          AND (f.del_flag = '0' OR f.del_flag IS NULL)
+        ORDER BY r.update_time DESC
+    </select>
+
+    <!-- 查询用户常用文件ID列表 -->
+    <select id="selectCommonUseFileIdsByUserId" resultType="java.lang.Long">
+        SELECT file_id
+        FROM fe_file_user_record
+        WHERE user_id = #{userId}
+          AND type = 2  -- 常用文件
+    </select>
+
+</mapper>

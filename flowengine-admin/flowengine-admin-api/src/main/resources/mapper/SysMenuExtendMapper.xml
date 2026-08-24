@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper">
+
+    <!-- ResultMap -->
+    <resultMap id="SysMenuExtendResult" type="org.flowengine.admin.domain.entity.SysMenuExtend">
+        <id property="menuId" column="menu_id"/>
+        <result property="verifyType" column="verify_type"/>
+        <result property="verifyPassword" column="verify_password"/>
+        <result property="verifyCacheMinutes" column="verify_cache_minutes"/>
+        <result property="verifyUserIds" column="verify_user_ids"/>
+        <result property="verifyDeptIds" column="verify_dept_ids"/>
+        <result property="verifyRoleIds" column="verify_role_ids"/>
+        <result property="selectedColor" column="selected_color"/>
+        <result property="selectedFontSize" column="selected_font_size"/>
+        <result property="selectedFontWeight" column="selected_font_weight"/>
+        <result property="backgroundColor" column="background_color"/>
+        <result property="fontSize" column="font_size"/>
+        <result property="iconType" column="icon_type"/>
+        <result property="microscale" column="microscale"/>
+        <result property="microscaleUrl" column="microscale_url"/>
+        <result property="microscaleMethod" column="microscale_method"/>
+        <result property="microscaleInterval" column="microscale_interval"/>
+        <result property="badgeFormat" column="badge_format"/>
+        <result property="badgePosition" column="badge_position"/>
+        <result property="contextMenuId" column="context_menu_id"/>
+        <result property="moreType" column="more_type"/>
+        <result property="moreUrl" column="more_url"/>
+        <result property="moreCss" column="more_css"/>
+        <result property="extData" column="ext_data"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 根据菜单ID查询扩展信息 -->
+    <select id="selectByMenuId" resultMap="SysMenuExtendResult">
+        SELECT * FROM sys_menu_extend
+        WHERE menu_id = #{menuId}
+    </select>
+
+    <!-- 批量根据菜单ID查询扩展信息 -->
+    <select id="selectByMenuIds" resultMap="SysMenuExtendResult">
+        SELECT * FROM sys_menu_extend
+        WHERE menu_id IN
+        <foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+            #{menuId}
+        </foreach>
+    </select>
+
+    <!-- 根据验证类型查询菜单ID列表 -->
+    <select id="selectMenuIdsByVerifyType" resultType="java.lang.Long">
+        SELECT menu_id FROM sys_menu_extend
+        WHERE verify_type = #{verifyType}
+        AND verify_type > 0
+    </select>
+
+    <!-- 查询需要显示微标的菜单 -->
+    <select id="selectMenusWithMicroscale" resultMap="SysMenuExtendResult">
+        SELECT * FROM sys_menu_extend
+        WHERE microscale = 'on'
+        AND microscale_url IS NOT NULL
+        AND microscale_url != ''
+    </select>
+
+</mapper>

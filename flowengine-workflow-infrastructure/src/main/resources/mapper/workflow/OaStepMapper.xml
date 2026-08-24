@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.workflow.infrastructure.workflow.mapper.OaStepMapper">
+
+    <resultMap id="OaStepResultMap" type="org.flowengine.workflow.infrastructure.workflow.persistence.OaStepPO">
+        <id property="id" column="id"/>
+        <result property="modelid" column="modelid"/>
+        <result property="stepid" column="stepid"/>
+        <result property="name" column="name"/>
+        <result property="ordnum" column="ordnum"/>
+        <result property="vstepid" column="vstepid"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectByModelId" resultMap="OaStepResultMap">
+        SELECT id, modelid, stepid, name, ordnum, vstepid, del_flag, create_time, update_time
+        FROM fe_wf_oa_step
+        WHERE modelid = #{modelid}
+          AND (del_flag = 0 OR del_flag IS NULL)
+        ORDER BY ordnum ASC, id ASC
+    </select>
+
+    <insert id="insertOaStep">
+        INSERT INTO fe_wf_oa_step (modelid, stepid, name, ordnum, vstepid, del_flag, create_time, update_time)
+        VALUES (#{modelid}, #{stepid}, #{name}, #{ordnum}, #{vstepid}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="updateOaStep">
+        UPDATE fe_wf_oa_step
+        SET modelid = #{modelid},
+            stepid = #{stepid},
+            name = #{name},
+            ordnum = #{ordnum},
+            vstepid = #{vstepid},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteById">
+        UPDATE fe_wf_oa_step
+        SET del_flag = 1, update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteByModelId">
+        UPDATE fe_wf_oa_step
+        SET del_flag = 1, update_time = NOW()
+        WHERE modelid = #{modelid}
+          AND (del_flag = 0 OR del_flag IS NULL)
+    </update>
+
+    <!-- 物理删除：根据模型ID删除所有OA步骤（用于彻底删除级联清理） -->
+    <delete id="deletePhysicallyByModelId">
+        DELETE FROM fe_wf_oa_step WHERE modelid = #{modelid}
+    </delete>
+
+</mapper>

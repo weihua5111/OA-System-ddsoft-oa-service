@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.admin.infrastructure.business.mapper.CarouselMapper">
+
+    <resultMap id="BaseResultMap" type="org.flowengine.admin.domain.model.business.entity.CarouselEntity">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="title" property="title"/>
+        <result column="image" property="image"/>
+        <result column="url" property="url"/>
+        <result column="link" property="link"/>
+        <result column="type" property="type"/>
+        <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
+        <result column="extend1" property="extend1"/>
+        <result column="extend2" property="extend2"/>
+        <result column="extend3" property="extend3"/>
+        <result column="remark" property="remark"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, title, image, url, link, type, status, sort,
+        extend1, extend2, extend3, remark, tenant_id,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <!-- 查询已启用的轮播图列表 -->
+    <select id="selectEnabledList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_carousel
+        WHERE del_flag = '0' AND status = 1
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 根据类型查询轮播图列表 -->
+    <select id="selectByType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_carousel
+        WHERE del_flag = '0'
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 根据类型查询已启用的轮播图列表 -->
+    <select id="selectEnabledByType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_carousel
+        WHERE del_flag = '0' AND status = 1
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 查询所有轮播图(按排序) -->
+    <select id="selectAllOrderBySort" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_carousel
+        WHERE del_flag = '0'
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 分页查询轮播图列表 -->
+    <select id="selectPageList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_carousel
+        WHERE del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%') OR title LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY sort ASC, create_time DESC
+        <if test="limit != null">
+            OFFSET #{offset} LIMIT #{limit}
+        </if>
+    </select>
+
+    <!-- 统计轮播图数量 -->
+    <select id="countPageList" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM sys_carousel
+        WHERE del_flag = '0'
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%') OR title LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <!-- 根据ID列表查询 -->
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_carousel
+        WHERE del_flag = '0' AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!-- 查询最大排序值 -->
+    <select id="selectMaxSort" resultType="java.lang.Integer">
+        SELECT MAX(sort) FROM sys_carousel
+        WHERE del_flag = '0'
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+    </select>
+
+</mapper>
