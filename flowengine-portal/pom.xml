@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    FlowEngine Portal（门户扩展）聚合模块
-    结构：flowengine-portal/flowengine-portal-api
-    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
--->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,15 +10,15 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-portal</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-portal</name>
-    <description>
-        FlowEngine Portal（门户扩展：通知公告/登录页配置/主题）聚合模块。结构：flowengine-portal/flowengine-portal-api
-    </description>
+    <description>FlowEngine 门户扩展（聚合子模块）</description>
 
     <modules>
-        <module>flowengine-portal-api</module>
+        <module>../flowengine-portal-domain</module>
+        <module>../flowengine-portal-infrastructure</module>
+        <module>../flowengine-portal-application</module>
+        <module>../flowengine-portal-api</module>
     </modules>
 </project>

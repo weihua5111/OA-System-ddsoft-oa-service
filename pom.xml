@@ -1043,6 +1043,37 @@
                 <artifactId>flowengine-portal-api</artifactId>
                 <version>6.0.0</version>
             </dependency>
+
+            <!-- ========== Category A 轻量模块 DDD 四件套补全 ========== -->
+            <!-- tool -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-tool-application</artifactId><version>6.0.0</version></dependency>
+            <!-- topic -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topic-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topic-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topic-application</artifactId><version>6.0.0</version></dependency>
+            <!-- dynamic -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-dynamic-application</artifactId><version>6.0.0</version></dependency>
+            <!-- configuration -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-application</artifactId><version>6.0.0</version></dependency>
+            <!-- portal -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-portal-application</artifactId><version>6.0.0</version></dependency>
+            <!-- search -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-search-application</artifactId><version>6.0.0</version></dependency>
+            <!-- formtabledocument -->
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-domain</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-infrastructure</artifactId><version>6.0.0</version></dependency>
+            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formtabledocument-application</artifactId><version>6.0.0</version></dependency>
+
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-home-api</artifactId>

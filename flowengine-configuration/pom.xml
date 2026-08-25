@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    FlowEngine Configuration（系统配置管理）聚合模块
-    结构：flowengine-configuration/flowengine-configuration-api
-    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
--->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,15 +10,15 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-configuration</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-configuration</name>
-    <description>
-        FlowEngine Configuration（系统配置管理）聚合模块。结构：flowengine-configuration/flowengine-configuration-api
-    </description>
+    <description>FlowEngine 系统配置（聚合子模块）</description>
 
     <modules>
-        <module>flowengine-configuration-api</module>
+        <module>../flowengine-configuration-domain</module>
+        <module>../flowengine-configuration-infrastructure</module>
+        <module>../flowengine-configuration-application</module>
+        <module>../flowengine-configuration-api</module>
     </modules>
 </project>

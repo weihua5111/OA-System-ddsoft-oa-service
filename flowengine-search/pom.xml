@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    FlowEngine Search（全局搜索）聚合模块
-    结构：flowengine-search/flowengine-search-api
-    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
--->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,16 +10,15 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-search</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-search</name>
-    <description>
-        FlowEngine Search（全局搜索）聚合模块。
-        结构：flowengine-search/flowengine-search-api
-    </description>
+    <description>FlowEngine 全局搜索（聚合子模块）</description>
 
     <modules>
-        <module>flowengine-search-api</module>
+        <module>../flowengine-search-domain</module>
+        <module>../flowengine-search-infrastructure</module>
+        <module>../flowengine-search-application</module>
+        <module>../flowengine-search-api</module>
     </modules>
 </project>

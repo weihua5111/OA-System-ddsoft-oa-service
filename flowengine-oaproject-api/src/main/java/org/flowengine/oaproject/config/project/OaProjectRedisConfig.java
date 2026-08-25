@@ -44,7 +44,7 @@ public class OaProjectRedisConfig {
     @Value("${spring.data.redis.port:6379}")
     private int redisPort;
 
-    @Value("${spring.data.redis.password:}")
+    @Value("${spring.data.redis.password:${redisson.singleServerConfig.password:}}")
     private String redisPassword;
 
     @Value("${spring.data.redis.database:0}")

@@ -357,7 +357,7 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 |------|------|------|
 | JDK | 25 LTS | 必需，`pom.xml` 中 `<java.version>25</java.version>` |
 | Maven | 3.9.x | 推荐 3.9.14，或使用 `dev/` 内置 mvnd |
-| PostgreSQL | 14+ | 主数据库（推荐） |
+| PostgreSQL | 18 | 主数据库（推荐） |
 | MySQL | 8.0+ | 备选 |
 | Redis | 6.0+ | 缓存 |
 | Node.js | 22 LTS | 仅前端需要 |

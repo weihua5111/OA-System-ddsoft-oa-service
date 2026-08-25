@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    FlowEngine FormTableDocument（表单表格文档）聚合模块
-    结构：flowengine-formtabledocument/flowengine-formtabledocument-api
-    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
--->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,15 +10,15 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-formtabledocument</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-formtabledocument</name>
-    <description>
-        FlowEngine FormTableDocument（表单表格文档）聚合模块。结构：flowengine-formtabledocument/flowengine-formtabledocument-api
-    </description>
+    <description>FlowEngine 在线表格文档（聚合子模块）</description>
 
     <modules>
-        <module>flowengine-formtabledocument-api</module>
+        <module>../flowengine-formtabledocument-domain</module>
+        <module>../flowengine-formtabledocument-infrastructure</module>
+        <module>../flowengine-formtabledocument-application</module>
+        <module>../flowengine-formtabledocument-api</module>
     </modules>
 </project>
