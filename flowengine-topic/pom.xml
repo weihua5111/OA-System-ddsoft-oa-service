@@ -24,6 +24,6 @@
     </description>
 
     <modules>
-        <module>flowengine-topic-api</module>
+        <module>../flowengine-topic-api</module>
     </modules>
 </project>

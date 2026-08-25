@@ -1019,6 +1019,21 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-filemanager-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-filemanager-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-filemanager-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-filemanager-api</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -1272,11 +1287,11 @@
         <!-- ========== 业务模块（合并后，每个合并模块内部引用各自的拆分模块） ========== -->
         <!-- 领域基础模块 -->
         <module>flowengine-domain</module>
-        <module>flowengine-business-domain</module>
-        <module>flowengine-monitor-domain</module>
 
         <!-- 合并业务模块：form/report/im/library/community/home/oaproject/cms/workflow/cqrs/formanalysis/questionnaire/ebook/attendance/wiki/newscollect/note -->
         <module>flowengine-form</module>
+        <module>flowengine-business</module>
+        <module>flowengine-monitor</module>
         <module>flowengine-report</module>
         <module>flowengine-im</module>
         <module>flowengine-library</module>
@@ -1296,14 +1311,10 @@
 
         <!-- ========== 基础设施模块 ========== -->
         <module>flowengine-infrastructure</module>
-        <module>flowengine-business-infrastructure</module>
-        <module>flowengine-monitor-infrastructure</module>
 
         <!-- ========== 应用层模块 ========== -->
         <module>flowengine-application</module>
         <module>flowengine-application-oa</module>
-        <module>flowengine-application-business</module>
-        <module>flowengine-application-monitor</module>
 
         <!-- ========== API/工具模块（已被聚合 POM 整合） ========== -->
         <module>flowengine-admin</module>

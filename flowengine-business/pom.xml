@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    FlowEngine Business（业务管理）聚合模块
+    结构：子模块平铺于仓库根目录（对齐 flowengine-im / flowengine-form 等标准模式）
+      - flowengine-business-domain            领域层（实体/值对象/DTO）
+      - flowengine-business-infrastructure    基础设施层（Mapper/PO/持久化）
+      - flowengine-application-business       应用层（应用服务，org.flowengine.application.business 包）
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-business</artifactId>
+    <packaging>pom</packaging>
+    <name>flowengine-business</name>
+    <description>
+        FlowEngine Business（业务管理）聚合模块。子模块平铺于仓库根目录。
+    </description>
+
+    <modules>
+        <module>../flowengine-business-domain</module>
+        <module>../flowengine-business-infrastructure</module>
+        <module>../flowengine-application-business</module>
+    </modules>
+</project>

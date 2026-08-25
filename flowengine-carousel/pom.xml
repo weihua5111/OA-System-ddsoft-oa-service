@@ -17,6 +17,6 @@
     <description>FlowEngine Carousel</description>
 
     <modules>
-        <module>flowengine-carousel-api</module>
+        <module>../flowengine-carousel-api</module>
     </modules>
 </project>

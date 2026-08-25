@@ -25,7 +25,7 @@
     </description>
 
     <modules>
-        <module>flowengine-notice-api</module>
-        <module>flowengine-notice-application</module>
+        <module>../flowengine-notice-api</module>
+        <module>../flowengine-notice-application</module>
     </modules>
 </project>

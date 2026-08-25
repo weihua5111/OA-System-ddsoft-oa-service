@@ -90,6 +90,20 @@ effective-*.xml
 /toos/
 /_check_cms.sql
 
+# 模块内文档/SQL 同样不提交（db 目录除外）
+# 注意：只匹配浅层目录，避免误伤 Java 包名含 doc/sql 的源码（如 utils/sql/SqlUtil.java）
+*/doc/
+*/docs/
+*/sql/
+*/*/sql/
+**/src/main/resources/doc/
+**/src/main/resources/docs/
+**/src/main/resources/sql/
+
+# 任意位置的 .sql 文件不入库；db 目录（flyway 迁移）例外
+**/*.sql
+!**/db/**
+
 ######################################################################
 # Backup & Temp Files
 

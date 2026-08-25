@@ -24,6 +24,6 @@
     </description>
 
     <modules>
-        <module>flowengine-vote-api</module>
+        <module>../flowengine-vote-api</module>
     </modules>
 </project>

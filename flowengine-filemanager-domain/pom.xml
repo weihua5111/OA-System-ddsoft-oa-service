@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    FlowEngine FileManager 领域层（Domain）
+    内容：org.flowengine.filemanager.domain.*（聚合/实体/值对象/仓储接口/领域服务）
+    依赖方向：不依赖任何项目内模块（纯领域层）
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-filemanager-domain</artifactId>
+    <description>FlowEngine FileManager 领域层：聚合根、实体、值对象、仓储接口、领域服务</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <jvmArgs>
+                        <jvmArg>-XX:+IgnoreUnrecognizedVMOptions</jvmArg>
+                        <jvmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=java.base/java.util=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=java.base/java.lang.reflect=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</jvmArg>
+                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED</jvmArg>
+                    </jvmArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
