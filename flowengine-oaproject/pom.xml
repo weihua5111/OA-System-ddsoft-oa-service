@@ -14,6 +14,7 @@
     <artifactId>flowengine-oaproject</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-oaproject</name>
+    <description>FlowEngine 项目/任务管理（聚合子模块）</description>
     <modules>
         <module>../flowengine-oaproject-domain</module>
         <module>../flowengine-oaproject-infrastructure</module>
