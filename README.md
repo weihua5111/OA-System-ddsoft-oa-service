@@ -847,6 +847,77 @@ sa-token:
 
 ---
 
+## 编译注意事项
+
+### 环境要求
+
+- **JDK 25**（必需）：项目硬性要求，`pom.xml` 中 `<java.version>25</java.version>`
+- Maven 3.9.x（推荐 3.9.11 或 3.9.14）
+- （可选）`dev/` 目录已内置 **Maven Daemon (mvnd)**，无需单独安装
+
+### 快速编译（推荐）
+
+项目根目录自带 `dev/` 开发工具目录，内置 mvnd 和快捷脚本：
+
+```bash
+# 增量编译（只编译 ruoyi-admin 及其依赖闭包，日常开发推荐）
+dev\build-fast.bat            # Windows CMD
+bash dev/build-fast.sh        # Git Bash
+
+# 全量并行重建（clean install，跳过测试）
+dev\build-all.bat
+```
+
+脚本使用相对路径，clone 仓库后可直接使用（需本机配置 `JAVA_HOME` 指向 JDK 25）。
+
+### 传统 Maven 命令
+
+```bash
+# 全量编译（跳过测试）
+mvn clean install -DskipTests
+
+# 增量编译（日常开发，不要每次 clean）
+mvn -pl ruoyi-admin -am install -DskipTests
+
+# 只编译某个模块及其依赖闭包
+mvn -pl <module> -am install -DskipTests
+```
+
+### ⚠️ 并行构建注意事项（Windows）
+
+1. **并行不稳定**：本项目在 Windows 上使用 `-T 1C` 并行编译时，可能随机遇到
+   `Could not acquire lock` / `Error while storing the mojo status` /
+   `AccessDeniedException`（多模块文件竞态）。失败后**重试一次通常可通过**；
+   若频繁失败，改用 `-T 4` 或串行 `-T 1`。
+2. **mvnd 并行同样受影响**：`dev/` 内置脚本默认 `-T 1C`，遇锁冲突时可手动降级：
+   ```bash
+   dev\maven-mvnd-1.0.6-windows-amd64\bin\mvnd.cmd -T 4 -pl ruoyi-admin -am install -DskipTests
+   ```
+3. **Maven 版本影响默认插件版本**：不同 Maven 小版本的默认 `maven-jar-plugin`
+   版本不同（3.9.11 → 3.4.1，3.9.14 → 3.5.0）。若遇到
+   `You have to use a classifier to attach supplemental artifacts`，在根 `pom.xml`
+   的 `<pluginManagement>` 中显式锁定插件版本。
+4. **编译前清理残留进程**：残留的 Maven/Java 进程会锁文件（表现为
+   `AccessDeniedException`），编译前建议 `tasklist | findstr java` 检查并清理。
+
+### 常见编译错误速查
+
+| 报错 | 原因 | 解决 |
+|---|---|---|
+| `Could not extract version from ""` | fork 编译找不到 javac（PATH 缺 JDK） | 移除 `<fork>true</fork>`，或把 JDK 加入 PATH |
+| `You have to use a classifier...` | 空 jar 模块 / Maven 默认插件版本漂移 | 移除空模块，或锁定 `maven-jar-plugin` 版本 |
+| `Could not acquire lock` | Windows 并行构建锁冲突 | 重试，或降并行度 `-T 4` / `-T 1` |
+| `Error while storing the mojo status` | 并行写入 target 状态文件冲突 | 清理 `target/maven-status`，降并行度重试 |
+
+### 加速建议
+
+- 日常开发用**增量编译**（不要每次 `clean install`，clean 会全量重编）。
+- 加大 Maven JVM 内存：`export MAVEN_OPTS="-Xmx4g -Xms1g -XX:+UseG1GC"`
+- mvnd daemon 堆内存可在 `~/.m2/mvnd.properties` 中配置（本机已配 `-Xmx4g`）。
+- 依赖已缓存时加 `-o`（离线）跳过网络检查，进一步提速。
+
+---
+
 ## 联系方式
 
 - 🌐 官网：https://flowengine.com
