@@ -1,11 +1,4 @@
 Application Version: ${revision}
 Spring Boot Version: ${spring-boot.version}
-
-    ____              __        ____                       __   ____   ____
-   / __ \____ _ _____/ /_____  / __ \___  _________  ___  / /  / __ \ / __/
-  / /_/ / __ `/ ___/ //_/ _ \/ /_/ / _ \/ ___/ __ \/ _ \/ /  / /_/ // /_
- / __/ / /_/ (__ / ,< /  __/ __/ /  __/ /  / / / /  __/ /  / _, _// __/
-/_/ /_/\__,_/____/_/|_|\___/_/    \___/_/  /_/ /_/\___/_/  /_/ |_|/_/
-
  :: Spring Boot :: (v${spring-boot.version})
  :: FlowEngine ::  started successfully
