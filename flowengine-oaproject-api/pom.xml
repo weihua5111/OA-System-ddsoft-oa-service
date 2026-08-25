@@ -140,10 +140,10 @@
             <version>${hutool.version}</version>
         </dependency>
 
-        <!-- FlowEngine Application 模块（Service 实现、Mapper、PO 依赖） -->
+        <!-- FlowEngine OAProject Application（应用服务接口与实现、应用 DTO；Infrastructure 由它传递引入） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-application</artifactId>
+            <artifactId>flowengine-oaproject-application</artifactId>
         </dependency>
 
         <!-- EasyExcel（Excel 导入导出，阿里开源的高性能 Excel 处理库） -->

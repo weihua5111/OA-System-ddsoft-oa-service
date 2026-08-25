@@ -16,10 +16,8 @@
     <name>flowengine-oaproject</name>
     <modules>
         <module>../flowengine-oaproject-domain</module>
-        <module>../flowengine-oaproject-task-domain</module>
-        <module>../flowengine-oaproject-project</module>
-        <module>../flowengine-oaproject-meeting</module>
-        <module>../flowengine-oaproject-api</module>
+        <module>../flowengine-oaproject-infrastructure</module>
         <module>../flowengine-oaproject-application</module>
+        <module>../flowengine-oaproject-api</module>
     </modules>
 </project>

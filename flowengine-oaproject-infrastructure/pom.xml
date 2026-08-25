@@ -11,39 +11,41 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>flowengine-oaproject-task-domain</artifactId>
+    <artifactId>flowengine-oaproject-infrastructure</artifactId>
     <packaging>jar</packaging>
-    <name>flowengine-oaproject-task-domain</name>
+    <name>flowengine-oaproject-infrastructure</name>
+    <description>FlowEngine OA项目任务管理 基础设施层（Mapper/Entity/常量）</description>
+
     <dependencies>
+        <!-- FlowEngine OAProject Domain -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-domain</artifactId>
+            <artifactId>flowengine-oaproject-domain</artifactId>
+            <version>6.0.0</version>
         </dependency>
+
+        <!-- MyBatis Plus（BaseMapper、@TableName 等持久化注解） -->
         <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-result</artifactId>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
-        </dependency>
+
+        <!-- Lombok（@Data 等） -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <scope>provided</scope>
         </dependency>
+
+        <!-- Jackson Java8 Time（LocalDateTime 持久化映射） -->
         <dependency>
-            <groupId>jakarta.validation</groupId>
-            <artifactId>jakarta.validation-api</artifactId>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
+
+        <!-- SLF4J API（日志门面） -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>
