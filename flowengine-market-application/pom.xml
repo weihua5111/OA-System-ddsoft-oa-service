@@ -17,10 +17,17 @@
     <description>FlowEngine 市场应用服务层（DDD Application 层）</description>
 
     <dependencies>
-        <!-- FlowEngine Market API（包含 Domain + Infrastructure + Config） -->
+        <!-- FlowEngine Market Domain -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-market-api</artifactId>
+            <artifactId>flowengine-market-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- FlowEngine Market Infrastructure -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-market-infrastructure</artifactId>
+            <version>6.0.0</version>
         </dependency>
 
         <!-- FlowEngine Application 核心依赖 -->
@@ -77,6 +84,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- EasyExcel（OrderExcelVO 等导出注解） -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -106,6 +119,24 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- Caffeine（MarketCacheService 本地缓存） -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- Spring Data Redis（MarketCacheService RedisTemplate） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- Jackson Databind（MarketCacheService ObjectMapper） -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
 
         <!-- Test Dependencies -->

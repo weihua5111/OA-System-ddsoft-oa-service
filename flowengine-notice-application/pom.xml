@@ -17,10 +17,17 @@
     <description>FlowEngine 通知公告应用服务层（DDD Application 层）</description>
 
     <dependencies>
-        <!-- 依赖领域层（Notice 聚合根等 DDD 实体在 flowengine-notice-api 中） -->
+        <!-- 依赖领域层 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-notice-api</artifactId>
+            <artifactId>flowengine-notice-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- 依赖基础设施层 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-notice-infrastructure</artifactId>
+            <version>6.0.0</version>
         </dependency>
 
         <!-- 依赖核心模块 -->

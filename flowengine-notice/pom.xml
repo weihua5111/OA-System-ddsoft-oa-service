@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    FlowEngine Notice（站内信/消息通知）聚合模块
-    结构：flowengine-notice/{notice-api, notice-application}
-    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
--->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,17 +10,15 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-notice</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-notice</name>
-    <description>
-        FlowEngine Notice（站内信/消息通知）聚合模块。
-        结构：flowengine-notice/{notice-api, notice-application}
-    </description>
+    <description>FlowEngine 通知公告（聚合子模块）</description>
 
     <modules>
-        <module>../flowengine-notice-api</module>
+        <module>../flowengine-notice-domain</module>
+        <module>../flowengine-notice-infrastructure</module>
         <module>../flowengine-notice-application</module>
+        <module>../flowengine-notice-api</module>
     </modules>
 </project>

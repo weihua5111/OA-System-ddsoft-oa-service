@@ -1,30 +1,39 @@
 package org.flowengine.market.application.common.vo;
 
-import lombok.AllArgsConstructor;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * ???VO
+ * 贡献者排行榜VO
+ *
+ * @author 陈伟华
+ * @since JDK 25
  */
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Schema(description = "贡献者排行榜VO")
 public class ContributorVO implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private String id;
-    private String userId;
-    private String userName;
-    private String avatar;
-    private String module;
-    private Integer wikiCount;
-    private Integer answerCount;
-    private Integer totalEdit;
+    @Schema(description = "排名")
     private Integer rank;
+
+    @Schema(description = "用户ID")
+    private String userId;
+
+    @Schema(description = "用户名称")
+    private String userName;
+
+    @Schema(description = "头像")
+    private String avatar;
+
+    @Schema(description = "贡献值")
+    private Long contributionValue;
+
+    @Schema(description = "作品数")
+    private Integer workCount;
 }

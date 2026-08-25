@@ -925,6 +925,21 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-service-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-service-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-service-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-form-api</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -950,12 +965,32 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-notice-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-notice-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-notice-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-market-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-market-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-market-infrastructure</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <dependency>
