@@ -68,8 +68,9 @@ effective-*.xml
 
 ######################################################################
 # 敏感配置（含数据库密码/密钥，公开前必须排除）
+# 注：application-dev.yml 为演示数据（本机 PG/Redis 密码 1258zaq），
+#     2026-08-25 决定入库便于 clone 即用；prod/test/local 若出现请保留排除。
 
-**/application-dev.yml
 **/application-prod.yml
 **/application-test.yml
 **/application-local.yml
