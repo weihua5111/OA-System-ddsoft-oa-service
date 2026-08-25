@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    FlowEngine Vote（投票模块）聚合模块
-    结构：flowengine-vote/flowengine-vote-api
-    对齐：flowengine-{name}/{flowengine-{name}-api} 标准模式
--->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,15 +10,14 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-vote</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-vote</name>
-    <description>
-        FlowEngine Vote（投票模块）聚合模块。结构：flowengine-vote/flowengine-vote-api
-    </description>
-
+    <description>FlowEngine 投票（聚合子模块）</description>
     <modules>
+        <module>../flowengine-vote-domain</module>
+        <module>../flowengine-vote-infrastructure</module>
+        <module>../flowengine-vote-application</module>
         <module>../flowengine-vote-api</module>
     </modules>
 </project>

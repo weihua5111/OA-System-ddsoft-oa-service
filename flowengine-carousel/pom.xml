@@ -10,13 +10,14 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-carousel</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-carousel</name>
-    <description>FlowEngine Carousel</description>
-
+    <description>FlowEngine 轮播图（聚合子模块）</description>
     <modules>
+        <module>../flowengine-carousel-domain</module>
+        <module>../flowengine-carousel-infrastructure</module>
+        <module>../flowengine-carousel-application</module>
         <module>../flowengine-carousel-api</module>
     </modules>
 </project>

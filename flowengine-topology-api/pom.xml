@@ -8,7 +8,7 @@
         <groupId>org.flowengine</groupId>
         <artifactId>flowengine-vue-plus</artifactId>
         <version>6.0.0</version>
-        <relativePath>../../pom.xml</relativePath>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>flowengine-topology-api</artifactId>
@@ -102,6 +102,27 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok-mapstruct-binding</artifactId>
             <optional>true</optional>
+        </dependency>
+    
+        <!-- FlowEngine topology domain -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-topology-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine topology infrastructure -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-topology-infrastructure</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine topology application -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-topology-application</artifactId>
+            <version>6.0.0</version>
         </dependency>
     </dependencies>
 

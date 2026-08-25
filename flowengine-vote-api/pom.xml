@@ -91,6 +91,27 @@
             <artifactId>lombok-mapstruct-binding</artifactId>
             <optional>true</optional>
         </dependency>
+    
+        <!-- FlowEngine vote domain -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-vote-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine vote infrastructure -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-vote-infrastructure</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine vote application -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-vote-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
     </dependencies>
 
     <build>

@@ -10,13 +10,14 @@
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
     <artifactId>flowengine-topology</artifactId>
     <packaging>pom</packaging>
     <name>flowengine-topology</name>
-    <description>FlowEngine Topology</description>
-
+    <description>FlowEngine 拓扑（聚合子模块）</description>
     <modules>
-        <module>flowengine-topology-api</module>
+        <module>../flowengine-topology-domain</module>
+        <module>../flowengine-topology-infrastructure</module>
+        <module>../flowengine-topology-application</module>
+        <module>../flowengine-topology-api</module>
     </modules>
 </project>

@@ -89,6 +89,27 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+    
+        <!-- FlowEngine carousel domain -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-carousel-domain</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine carousel infrastructure -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-carousel-infrastructure</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
+        <!-- FlowEngine carousel application -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-carousel-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
     </dependencies>
 
     <build>
