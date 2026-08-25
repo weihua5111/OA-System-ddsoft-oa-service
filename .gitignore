@@ -64,6 +64,7 @@ logs/
 *.flattened-pom.xml
 effective-*.xml
 /_effective.xml
+**/admin_effective_pom
 
 ######################################################################
 # 敏感配置（含数据库密码/密钥，公开前必须排除）

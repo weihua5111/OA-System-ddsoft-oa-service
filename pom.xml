@@ -47,8 +47,6 @@
         <fastjson.version>1.2.83</fastjson.version>
         <!-- 增强D-ORM特性 -->
         <anyline.version>8.7.3-20251210</anyline.version>
-        <!-- 增强FlowEngine生态 -->
-        <warm-flow.version>1.8.4</warm-flow.version>
 
         <!-- FlowEngine 公共依赖 -->
         <archunit.version>1.4.0</archunit.version>
@@ -369,13 +367,6 @@
                 <version>${mapstruct-plus.version}</version>
             </dependency>
 
-            <!-- Warm-Flow工作流引擎核心, 官网http://warm-flow.cn/ -->
-            <dependency>
-                <groupId>org.dromara.warm</groupId>
-                <artifactId>warm-flow-mybatis-plus-sb3-starter</artifactId>
-                <version>${warm-flow.version}</version>
-            </dependency>
-
             <!-- FlowEngine 依赖版本管理（所有模块pom BOM在此定义，不在父pom定义）-->
             <dependency>
                 <groupId>org.mapstruct</groupId>
@@ -477,11 +468,6 @@
                 <groupId>org.aspectj</groupId>
                 <artifactId>aspectjweaver</artifactId>
                 <version>${aop.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.dromara.warm</groupId>
-                <artifactId>warm-flow-plugin-ui-sb-web</artifactId>
-                <version>${warm-flow.version}</version>
             </dependency>
 
             <!-- JustAuth 第三方登录 -->

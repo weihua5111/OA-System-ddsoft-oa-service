@@ -7,6 +7,5 @@ Spring Boot Version: ${spring-boot.version}
  / __/ / /_/ (__ / ,< /  __/ __/ /  __/ /  / / / /  __/ /  / _, _// __/
 /_/ /_/\__,_/____/_/|_|\___/_/    \___/_/  /_/ /_/\___/_/  /_/ |_|/_/
 
- :: Warm-Flow ::  (v${warmflow.version})
  :: Spring Boot :: (v${spring-boot.version})
  :: FlowEngine ::  started successfully
