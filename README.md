@@ -88,7 +88,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 
 ### 核心特性
 
-- **模块化 DDD**：业务模块统一为「聚合 POM + `*-domain / *-infrastructure / *-application / *-api` 四件套平铺」布局，包名遵循 `org.flowengine.{module}.{layer}` 规范
+- **模块化 DDD**：业务模块统一为「聚合 POM + `*-domain / *-infrastructure / *-application / *-api` 四件套平铺」布局（27 个业务模块已全部达标），包名遵循 `org.flowengine.{module}.{layer}` 规范
 - **CQRS 调度框架**：`flowengine-cqrs` 提供 Dispatcher、拦截器链、异步/批量/调度执行器与 Actuator 监控端点
 - **可插拔 AutoConfiguration**：业务模块通过 `@ConditionalOnProperty` + `AutoConfiguration.imports` 实现可选装配
 - **架构守护**：ArchUnit 架构测试强制依赖规则，防止分层腐化
@@ -214,7 +214,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 ├──────────────────────────────────────────────────────────────┤
 │ 管理端     flowengine-admin（聚合）· flowengine-app-admin       │
 ├──────────────────────────────────────────────────────────────┤
-│ 业务模块   标准四件套 / 缺层 / 轻量单 api / 单 jar（见下表）       │
+│ 业务模块   标准四件套（27）/ 缺层（5）/ 单 jar（3）（见下表）      │
 ├──────────────────────────────────────────────────────────────┤
 │ 核心层     flowengine-common · domain · infrastructure ·       │
 │            application · application-oa · cqrs · adapter       │
@@ -240,13 +240,15 @@ flowengine-wiki-api/                  # Web/接口层：Controller + 对外 DTO
 ```
 
 - 包名 `org.flowengine.{name}.{layer}`，子模块 parent 直挂根 pom（`relativePath ../pom.xml`）
-- 符合标准的模块（13 个）：wiki / form / report / im / community / workflow / formanalysis / questionnaire / ebook / attendance / newscollect / note / filemanager
+- 符合标准的模块（**27 个**）：
+  - 基线 13 个：wiki / form / report / im / community / workflow / formanalysis / questionnaire / ebook / attendance / newscollect / note / filemanager
+  - 2026-08-25 四件套化完成（14 个）：market / notice / service / tool / formtabledocument / dynamic / configuration / carousel / topology / vote / search / topic / portal / oaproject
 
 ### 项目结构
 
 ```
 Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
-├── pom.xml                             # 根 POM（revision=6.0.0，聚合 48 个顶层模块 / 144 个 jar 模块）
+├── pom.xml                             # 根 POM（revision=6.0.0，聚合 48 个顶层模块 / 179 个 jar 模块）
 ├── LICENSE                             # DDSoft 开源使用许可协议
 ├── EULA.md                             # 软件许可及服务协议（用户协议）
 │
@@ -266,7 +268,7 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 ├── flowengine-cqrs/                    # CQRS 调度框架（Dispatcher + 8 拦截器 + 异常转译）
 ├── flowengine-adapter/                 # 六边形架构适配器层（Controller / RPC / MQ / 多级缓存）
 │
-│   # —— 业务模块：标准 DDD 四件套（聚合 pom + 四件套子模块平铺于根目录）——
+│   # —— 业务模块：标准 DDD 四件套（聚合 pom + 四件套子模块平铺于根目录，27 个）——
 │
 ├── flowengine-wiki/  +  -domain/-infrastructure/-application/-api    # Wiki 知识库（标准模板）
 ├── flowengine-form/  +  -domain/-infrastructure/-application/-api    # 表单设计
@@ -281,22 +283,28 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 ├── flowengine-newscollect/ + ...                                      # 新闻采集
 ├── flowengine-note/ + ...                                             # 笔记
 ├── flowengine-filemanager/ + ...                                      # 文件管理
+├── flowengine-market/ + ...                                           # 应用市场
+├── flowengine-notice/ + ...                                           # 通知公告
+├── flowengine-service/ + ...                                          # 服务管理（工单/主题/套餐）
+├── flowengine-tool/ + ...                                             # 工具箱
+├── flowengine-formtabledocument/ + ...                                # 表格文档
+├── flowengine-dynamic/ + ...                                          # 动态数据/表单
+├── flowengine-configuration/ + ...                                    # 系统配置
+├── flowengine-carousel/ + ...                                         # 轮播图
+├── flowengine-topology/ + ...                                         # 拓扑
+├── flowengine-vote/ + ...                                             # 投票
+├── flowengine-search/ + ...                                           # 全文搜索
+├── flowengine-topic/ + ...                                            # 话题
+├── flowengine-portal/ + ...                                           # 门户扩展
+├── flowengine-oaproject/ + ...                                        # OA 项目/任务/会议管理
 │
-│   # —— 业务模块：缺层 / 特殊结构 ——
+│   # —— 业务模块：缺层（3 层制，业务迭代时补全四件套）——
 │
 ├── flowengine-library/            # 知识库（domain/infrastructure/api）
 ├── flowengine-home/               # 主页工作台（domain/application/api）
 ├── flowengine-cms/                # 内容管理（domain/infrastructure）
 ├── flowengine-business/           # 商机管理（domain/infrastructure/application-business）
 ├── flowengine-monitor/            # 监控域（domain/infrastructure/application-monitor）
-├── flowengine-oaproject/          # OA 项目/任务管理（domain/task-domain/project/meeting/api/application）
-│
-│   # —— 业务模块：轻量单 api（聚合 pom + 单/双子模块）——
-│
-├── flowengine-market/  flowengine-notice/  flowengine-service/
-├── flowengine-tool/   flowengine-formtabledocument/  flowengine-dynamic/
-├── flowengine-configuration/  flowengine-carousel/  flowengine-topology/
-├── flowengine-vote/   flowengine-search/  flowengine-topic/  flowengine-portal/
 │
 │   # —— 业务模块：单 jar ——
 │
@@ -309,7 +317,7 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 └── script/                             # 运维脚本（Docker 等，未随仓库发布）
 ```
 
-> 模块分类全景与完整清单（含各模块代码量、Controller 数、标准化状态）见 `docs/20260825-模块架构说明书.md`。开源前标准化治理方案亦在该文档「六」节。
+> 模块分类全景与完整清单（含各模块代码量、Controller 数、标准化状态）见 `docs/20260825-模块架构说明书.md`。存量业务模块已全部完成 DDD 四件套标准化（2026-08-25），剩余可选治理项见该文档「六」节。
 >
 > 前端项目为独立仓库 **`ddsoft-web`**（Vue 3 + TypeScript + Soybean Admin），与本仓库分开管理。
 
@@ -317,14 +325,14 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 
 ## 新模块准入检查清单
 
-> 新增业务模块 `flowengine-{name}` 在合并至 `main` / 发布前，须逐条自检并通过架构评审。本清单基于「标准模块模板」（以 `flowengine-wiki` 为基线），由 ArchUnit 架构测试兜底。存量模块的对齐路线见 `docs/20260825-模块架构说明书.md` 「六、开源前标准化治理方案」；**新模块一律从零达标，不允许「历史包袱」式例外**。
+> 新增业务模块 `flowengine-{name}` 在合并至 `main` / 发布前，须逐条自检并通过架构评审。本清单基于「标准模块模板」（以 `flowengine-wiki` 为基线），由 ArchUnit 架构测试兜底。存量业务模块已于 2026-08-25 全部完成四件套对齐（共 27 个标准模块）；**新模块一律从零达标，不允许「历史包袱」式例外**。
 
 ### A. 命名与结构（强制）
 
 - [ ] 模块名 `flowengine-{name}`；聚合 POM `packaging=pom` 且**无 `src/`**；四件套子模块 `-domain / -infrastructure / -application / -api` **平铺于仓库根目录**（非嵌套在聚合目录内）
 - [ ] 子模块 parent 直挂根 POM：`relativePath ../pom.xml`；版本统一由根 POM `<dependencyManagement>` 管理，**子模块 pom 不写死版本号**
 - [ ] 包名 `org.flowengine.{name}.{layer}`，与模块名、目录一一对应，无拼写漂移
-- [ ] 确属纯接口型、无需四层的轻量模块，须注明理由并经架构负责人批准（参照 `market` / `notice` 等单 `api` 模式）
+- [ ] 确属纯接口型、无需四层的轻量模块，须注明理由并经架构负责人批准（`market` / `notice` 等历史上曾为单 `api` 模式，2026-08-25 已全部四件套化，已无既有先例可循）
 
 ### B. 分层与依赖（强制 · ArchUnit 守护）
 
