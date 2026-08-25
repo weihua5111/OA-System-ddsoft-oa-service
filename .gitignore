@@ -127,3 +127,8 @@ Thumbs.db
 *.xml.versionsBackup
 .idea/
 .vscode/
+
+# 操作手册纳入版本库（其余 docs 仍按原策略忽略）
+!/docs/
+/docs/**
+!/docs/GIT操作手册.md

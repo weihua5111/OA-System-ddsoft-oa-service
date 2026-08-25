@@ -3,6 +3,7 @@ package org.flowengine.form.infrastructure.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.flowengine.form.domain.model.aggregate.FormMarket;
+import org.flowengine.form.domain.model.aggregate.FormMarketCategoryCount;
 
 import java.util.List;
 
@@ -61,4 +62,13 @@ public interface FormMarketMapper extends BaseMapper<FormMarket> {
      * 同步更新分类下的表单数量
      */
     int updateCategoryFormCount(String marketGroup, int delta);
+
+    /**
+     * 20260825-查询各市场属性分类下的已发布表单数量。
+     * <p>
+     * 统计条件：market_status='published' AND review_status='approved' AND del_flag=0。
+     * 每个属性字段（recommend/boutique/selected/useMost/justIn）为 '1' 的计数。
+     * 返回结果固定 5 行，code 分别为 recommend/boutique/selected/useMost/justIn。
+     */
+    List<FormMarketCategoryCount> selectCategoryCounts();
 }

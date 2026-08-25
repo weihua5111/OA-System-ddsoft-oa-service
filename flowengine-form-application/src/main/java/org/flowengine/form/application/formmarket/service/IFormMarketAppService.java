@@ -3,6 +3,7 @@ package org.flowengine.form.application.formmarket.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.form.application.formmarket.dto.FormCategoryVO;
 import org.flowengine.form.application.formmarket.dto.FormMarketPublishDTO;
+import org.flowengine.form.domain.model.aggregate.FormMarketCategoryCount;
 import org.flowengine.form.application.formmarket.dto.FormMarketQueryDTO;
 import org.flowengine.form.application.formmarket.dto.FormMarketVO;
 
@@ -72,6 +73,13 @@ public interface IFormMarketAppService {
      * 获取市场分类列表
      */
     List<FormCategoryVO> getCategoryList();
+
+    /**
+     * 20260825-获取各市场属性分类下的表单数量统计。
+     * 用于前端在分类按钮上显示角标，如"精品表单(4)"。
+     * 仅统计已发布且已审核的表单。
+     */
+    List<FormMarketCategoryCount> getCategoryCounts();
 
     /**
      * 推荐表单

@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.form.application.formmarket.dto.FormCategoryVO;
 import org.flowengine.form.application.formmarket.dto.FormMarketPublishDTO;
+import org.flowengine.form.domain.model.aggregate.FormMarketCategoryCount;
 import org.flowengine.form.application.formmarket.dto.FormMarketQueryDTO;
 import org.flowengine.form.application.formmarket.dto.FormMarketVO;
 import org.flowengine.form.application.formmarket.service.IFormMarketAppService;
@@ -230,6 +231,23 @@ public class FormMarketController {
             return R.ok(loadFormMarketCategories(authorization));
         } catch (Exception e) {
             log.error("获取表单分类失败", e);
+            return R.fail("获取失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260825-获取各市场属性分类下的表单数量统计。
+     * 用于前端在 /form-market/form-market?_full=1 页面的分类按钮上显示角标，如"精品表单(4)"。
+     * 统计范围：仅已发布(market_status='published')且已审核(review_status='approved')的表单。
+     * 各属性字段(recommend/boutique/selected/useMost/justIn)为 '1' 的独立计数。
+     */
+    @GetMapping("/categoryCounts")
+    @Operation(summary = "获取各市场属性分类下的表单数量统计")
+    public R<List<FormMarketCategoryCount>> categoryCounts() {
+        try {
+            return R.ok(formMarketService.getCategoryCounts());
+        } catch (Exception e) {
+            log.error("获取市场属性分类统计失败", e);
             return R.fail("获取失败：" + e.getMessage());
         }
     }

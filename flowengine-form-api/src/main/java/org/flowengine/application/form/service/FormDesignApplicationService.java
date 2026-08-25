@@ -131,6 +131,12 @@ public class FormDesignApplicationService {
                 formDesign.setRelevance(dto.getRelevance());
                 formDesign.setPersonalAnalysis(dto.getPersonalAnalysis());
                 formDesign.setDeptAnalysis(dto.getDeptAnalysis());
+                // 20260825-修复：新增5个市场属性字段的写入，确保syncMarketAfterSave能读到这些值
+                formDesign.setRecommend(dto.getRecommend());
+                formDesign.setBoutique(dto.getBoutique());
+                formDesign.setSelected(dto.getSelected());
+                formDesign.setUseMost(dto.getUseMost());
+                formDesign.setJustIn(dto.getJustIn());
                 formDesign.setUpdateBy(userId);
                 formDesign.setUpdateTime(LocalDateTime.now());
             } else {
@@ -150,6 +156,12 @@ public class FormDesignApplicationService {
             formDesign.setIntroduce(dto.getIntroduce());
             formDesign.setMenuTypeId(dto.getMenuTypeId());
             formDesign.setMenuId(dto.getMenuId());
+            // 20260825-修复：新增5个市场属性字段的写入
+            formDesign.setRecommend(dto.getRecommend());
+            formDesign.setBoutique(dto.getBoutique());
+            formDesign.setSelected(dto.getSelected());
+            formDesign.setUseMost(dto.getUseMost());
+            formDesign.setJustIn(dto.getJustIn());
             formDesign.setCreateBy(userId);
             formDesign.setCreateUserName(userName);
         }
@@ -758,6 +770,9 @@ public class FormDesignApplicationService {
                 .introduce(form.getIntroduce())
                 .recommend(form.getRecommend())
                 .boutique(form.getBoutique())
+                .selected(form.getSelected())
+                .useMost(form.getUseMost())
+                .justIn(form.getJustIn())
                 .installnum(form.getInstallnum())
                 .createUserName(form.getCreateUserName())
                 .photo(form.getPhoto())

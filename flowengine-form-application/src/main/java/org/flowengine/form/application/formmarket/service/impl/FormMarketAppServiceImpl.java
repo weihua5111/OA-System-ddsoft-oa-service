@@ -8,6 +8,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.security.SecurityContext;
 import org.flowengine.form.application.formmarket.dto.FormCategoryVO;
 import org.flowengine.form.application.formmarket.dto.FormMarketPublishDTO;
+import org.flowengine.form.domain.model.aggregate.FormMarketCategoryCount;
 import org.flowengine.form.application.formmarket.dto.FormMarketQueryDTO;
 import org.flowengine.form.application.formmarket.dto.FormMarketVO;
 import org.flowengine.form.application.formmarket.service.IFormMarketAppService;
@@ -404,6 +405,13 @@ public class FormMarketAppServiceImpl implements IFormMarketAppService {
     public List<FormCategoryVO> getCategoryList() {
         // 20260730-由 FormMarketController.loadFormMarketCategories() 接管
         return Collections.emptyList();
+    }
+
+    @Override
+    public List<FormMarketCategoryCount> getCategoryCounts() {
+        // 20260825-统计各市场属性分类下的已发布表单数量，前端用做分类按钮角标
+        // 如"精品表单(4)"。UNION ALL 查询结果 code 依次为 recommend/boutique/selected/useMost/justIn
+        return formMarketMapper.selectCategoryCounts();
     }
 
     // ================================================================

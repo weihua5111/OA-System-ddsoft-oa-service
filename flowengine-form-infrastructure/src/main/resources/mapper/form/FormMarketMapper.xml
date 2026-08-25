@@ -137,4 +137,48 @@
         WHERE code = #{marketGroup} AND del_flag = 0
     </update>
 
+    <!-- 20260825-新增：统计各市场属性分类下的已发布表单数量 -->
+    <select id="selectCategoryCounts" resultType="org.flowengine.form.domain.model.aggregate.FormMarketCategoryCount">
+        <!--
+            需求说明：
+            - frontend 在 /form-market/form-market 页面对应每个分类按钮显示 "(count)" 角标，
+            - 仅统计 "published" 且 "approved" 的表单；只计数不输出明细。
+            - 用 UNION ALL 统一输出5个属性字段各自的计数，与前端分类顺序一致。
+        -->
+        SELECT 'recommend' AS code, '小编推荐' AS label, COUNT(*) AS count
+        FROM fe_form_market
+        WHERE recommend = '1'
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        UNION ALL
+        SELECT 'boutique' AS code, '精品表单' AS label, COUNT(*) AS count
+        FROM fe_form_market
+        WHERE boutique = '1'
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        UNION ALL
+        SELECT 'selected' AS code, '行业精选' AS label, COUNT(*) AS count
+        FROM fe_form_market
+        WHERE selected = '1'
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        UNION ALL
+        SELECT 'useMost' AS code, '使用最多' AS label, COUNT(*) AS count
+        FROM fe_form_market
+        WHERE use_most = '1'
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+        UNION ALL
+        SELECT 'justIn' AS code, '最新上架' AS label, COUNT(*) AS count
+        FROM fe_form_market
+        WHERE just_in = '1'
+          AND market_status = 'published'
+          AND review_status = 'approved'
+          AND del_flag = 0
+    </select>
+
 </mapper>

@@ -62,9 +62,6 @@ logging:
     org.springframework: warn
     org.mybatis.spring.mapper: error
     org.apache.fury: warn
-    # 临时排障日志（确认 MyBatis XML 资源扫描与 Mapper 注册）
-    org.apache.ibatis.builder.xml.XMLMapperBuilder: DEBUG
-    org.springframework.core.io.support.PathMatchingResourcePatternResolver: DEBUG
     # 【临时-权限链路排障】打印 process_authority 相关 mapper 的实际 SQL 参数和结果
     org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper: DEBUG
     org.flowengine.workflow.application.workflow.service.ProcessAuthorityService: DEBUG
@@ -73,9 +70,6 @@ logging:
     org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService: INFO
     org.flowengine.workflow.web.controller.ProcessDefinitionController: INFO
     org.flowengine.workflow.application.model.FlowModelApplicationService: INFO
-    # MyBatis 打印 SQL 语句和参数
-    com.baomidou.mybatisplus: DEBUG
-    org.apache.ibatis: DEBUG
   config: classpath:logback-plus.xml
 
 # 用户配置

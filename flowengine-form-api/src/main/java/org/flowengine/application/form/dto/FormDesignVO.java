@@ -65,6 +65,15 @@ public class FormDesignVO implements Serializable {
     @Schema(description = "精品表单")
     private String boutique;
 
+    @Schema(description = "行业精选")
+    private String selected;
+
+    @Schema(description = "使用最多")
+    private String useMost;
+
+    @Schema(description = "最新上架")
+    private String justIn;
+
     @Schema(description = "安装次数")
     private Integer installnum;
 
@@ -194,6 +203,15 @@ public class FormDesignVO implements Serializable {
     public String getBoutique() { return boutique; }
     public void setBoutique(String boutique) { this.boutique = boutique; }
 
+    public String getSelected() { return selected; }
+    public void setSelected(String selected) { this.selected = selected; }
+
+    public String getUseMost() { return useMost; }
+    public void setUseMost(String useMost) { this.useMost = useMost; }
+
+    public String getJustIn() { return justIn; }
+    public void setJustIn(String justIn) { this.justIn = justIn; }
+
     public Integer getInstallnum() { return installnum; }
     public void setInstallnum(Integer installnum) { this.installnum = installnum; }
 
@@ -292,6 +310,9 @@ public class FormDesignVO implements Serializable {
         private String introduce;
         private String recommend;
         private String boutique;
+        private String selected;
+        private String useMost;
+        private String justIn;
         private Integer installnum;
         private String createUserName;
         private String photo;
@@ -335,6 +356,9 @@ public class FormDesignVO implements Serializable {
         public FormDesignVOBuilder introduce(String introduce) { this.introduce = introduce; return this; }
         public FormDesignVOBuilder recommend(String recommend) { this.recommend = recommend; return this; }
         public FormDesignVOBuilder boutique(String boutique) { this.boutique = boutique; return this; }
+        public FormDesignVOBuilder selected(String selected) { this.selected = selected; return this; }
+        public FormDesignVOBuilder useMost(String useMost) { this.useMost = useMost; return this; }
+        public FormDesignVOBuilder justIn(String justIn) { this.justIn = justIn; return this; }
         public FormDesignVOBuilder installnum(Integer installnum) { this.installnum = installnum; return this; }
         public FormDesignVOBuilder createUserName(String createUserName) { this.createUserName = createUserName; return this; }
         public FormDesignVOBuilder photo(String photo) { this.photo = photo; return this; }
@@ -380,6 +404,9 @@ public class FormDesignVO implements Serializable {
             vo.setIntroduce(this.introduce);
             vo.setRecommend(this.recommend);
             vo.setBoutique(this.boutique);
+            vo.setSelected(this.selected);
+            vo.setUseMost(this.useMost);
+            vo.setJustIn(this.justIn);
             vo.setInstallnum(this.installnum);
             vo.setCreateUserName(this.createUserName);
             vo.setPhoto(this.photo);
