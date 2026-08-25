@@ -67,13 +67,9 @@ effective-*.xml
 **/admin_effective_pom
 
 ######################################################################
-# 敏感配置（含数据库密码/密钥，公开前必须排除）
-# 注：application-dev.yml 为演示数据（本机 PG/Redis 密码 1258zaq），
-#     2026-08-25 决定入库便于 clone 即用；prod/test/local 若出现请保留排除。
-
-**/application-prod.yml
-**/application-test.yml
-**/application-local.yml
+# 配置说明（2026-08-25 定稿：配置文件全部入库，clone 即用）
+# 所有 application-*.yml 均为演示数据（PG/Redis 密码 1258zaq、演示密钥），
+# 用户确认可公开，不做排除；实际生产环境配置请勿提交到公共仓库。
 
 # Maven 本地 settings（含私服/凭据风险，不随仓库发布）
 /settings.xml
