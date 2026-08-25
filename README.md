@@ -582,9 +582,9 @@ mvn -pl <module> -am install -DskipTests
 如果项目对你有帮助，欢迎添加微信交流，或扫码打赏支持作者持续维护：
 
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/llm52283/oa-service@main/assets/weixin.webp" width="220" alt="作者微信二维码 · 陈伟华" />
+  <img src="assets/weixin.webp" width="220" alt="作者微信二维码 · 陈伟华" />
   &nbsp;&nbsp;&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/llm52283/oa-service@main/assets/shoukuang.webp" width="220" alt="打赏收款码 · 陈伟华" />
+  <img src="assets/shoukuang.webp" width="220" alt="打赏收款码 · 陈伟华" />
 </p>
 
 <p align="center"><sub>左：作者微信　右：打赏收款码（微信支付）</sub></p>
