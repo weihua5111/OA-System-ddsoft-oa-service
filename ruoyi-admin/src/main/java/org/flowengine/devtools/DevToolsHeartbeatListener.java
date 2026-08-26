@@ -51,6 +51,9 @@ public class DevToolsHeartbeatListener {
     /** 上一次 Spring 容器启动时间 */
     private volatile long lastSpringStartTimeMs = System.currentTimeMillis();
 
+    /** 20260826-是否已就绪（ApplicationReadyEvent 之后为 true）。仅"就绪后再刷新容器"才算热重启 */
+    private volatile boolean readyFired = false;
+
     /** 总开关 (默认 true) */
     @Value("${flowengine.devtools.enabled:true}")
     private boolean devtoolsEnabled;
@@ -76,11 +79,15 @@ public class DevToolsHeartbeatListener {
             return;
         }
         RESTART_COUNT.incrementAndGet();
+        // 20260826-标记就绪；以就绪时刻为"距上次重启"基准，真热重启时 delta 语义才准确
+        readyFired = true;
+        long now = System.currentTimeMillis();
+        lastSpringStartTimeMs = now;
         boolean devtoolsAvailable = isDevtoolsOnClasspath();
         String activeProfiles = String.join(",", environment.getActiveProfiles());
         String port = environment.getProperty("local.server.port",
                 environment.getProperty("server.port", "?"));
-        long uptimeSec = (System.currentTimeMillis() - JVM_START_TIME_MS) / 1000;
+        long uptimeSec = (now - JVM_START_TIME_MS) / 1000;
 
         System.out.println();
         System.out.println(COLOR_CYAN + "╔════════════════════════════════════════════════════════════════════════╗" + COLOR_RESET);
@@ -117,21 +124,24 @@ public class DevToolsHeartbeatListener {
      * devtools 每次触发"重启 Spring 容器"时，ApplicationContext 会被刷新，
      * ContextRefreshedEvent 会再次触发（除了首次启动）。
      * <p>
-     * 这里根据"容器启动次数 > 1"判断是不是 devtools 重启 —— 首次启动不算。
+     * 20260826-修复：以 {@link #readyFired}（ApplicationReadyEvent 已触发）为准判断是否热重启，
+     * 首次启动的 ContextRefreshed 直接跳过——无 devtools 时该横幅永远不打印。
      */
     @EventListener(ContextRefreshedEvent.class)
     public void onContextRefreshed(ContextRefreshedEvent event) {
         if (!devtoolsEnabled || !heartbeatEnabled) {
             return;
         }
+        // 20260826-修复误报：无 devtools 时容器只刷新一次（首次启动），此刻 readyFired 仍为 false，
+        // 直接跳过——此前用 RESTART_COUNT==1 判断，但 ContextRefreshedEvent 先于 ApplicationReadyEvent
+        // 触发，导致"首次启动"被误打印成 "RESTARTED #1"。只有就绪后再刷新容器才算真热重启。
+        if (!readyFired) {
+            return;
+        }
+
         long now = System.currentTimeMillis();
         long delta = now - lastSpringStartTimeMs;
         lastSpringStartTimeMs = now;
-
-        // 首次启动交给 onApplicationReady 输出 banner，跳过
-        if (RESTART_COUNT.get() == 1 && delta < 5000) {
-            return;
-        }
 
         RESTART_COUNT.incrementAndGet();
         long totalUptimeSec = (now - JVM_START_TIME_MS) / 1000;

@@ -303,13 +303,3 @@ justauth:
       client-id: 10**********6
       client-secret: 1f7d08**********5b7**********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitea
-
---- # devtools 心跳横幅 / 请求追踪（2026-08-25 关闭）
-# 项目已移除 spring-boot-devtools 依赖（ruoyi-admin/pom.xml 注释为证），
-# 改代码不会自动重启；此前的"容器启动次数"横幅是自定义 listener 的显示逻辑。
-# 总开关一关全关：
-#  - DevToolsHeartbeatListener  启动 banner / 重启横幅 不再输出
-#  - DevToolsRequestTraceFilter 请求入参出参日志 静默通过
-flowengine:
-  devtools:
-    enabled: false
