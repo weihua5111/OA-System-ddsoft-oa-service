@@ -173,10 +173,10 @@
             mp.sign_flag as "signFlag",
             mp.read_flag as "readFlag",
             mp.memo,
-            su.name as "userName",
+            su.nick_name as "userName",
             su.photo as "userPhoto"
         FROM oa_meeting_person mp
-        LEFT JOIN sys_user su ON mp.user_id = su.id::text
+        LEFT JOIN sys_user su ON mp.user_id = su.user_id::text
         WHERE mp.meeting_id = #{meetingId}
         ORDER BY mp.create_time ASC
     </select>
@@ -247,12 +247,12 @@
             mp.join_flag as "joinFlag",
             mp.sign_flag as "signFlag",
             mp.read_flag as "readFlag",
-            su.name as "userName",
+            su.nick_name as "userName",
             su.photo as "userPhoto",
             sd.name as "deptName"
         FROM oa_meeting_dept_person mdp
         JOIN oa_meeting_person mp ON mdp.person_id = mp.id
-        LEFT JOIN sys_user su ON mdp.user_id = su.id::text
+        LEFT JOIN sys_user su ON mdp.user_id = su.user_id::text
         LEFT JOIN sys_dept sd ON mdp.dept_id = sd.id::text
         WHERE mp.meeting_id = #{meetingId}
         ORDER BY mdp.create_time ASC
@@ -270,10 +270,10 @@
             ma.report_dept_id as "reportDeptId",
             ma.report_user_id as "reportUserId",
             sd.name as "reportDeptName",
-            su.name as "reportUserName"
+            su.nick_name as "reportUserName"
         FROM oa_meeting_agenda ma
         LEFT JOIN sys_dept sd ON ma.report_dept_id = sd.id::text
-        LEFT JOIN sys_user su ON ma.report_user_id = su.id::text
+        LEFT JOIN sys_user su ON ma.report_user_id = su.user_id::text
         WHERE ma.meeting_id = #{meetingId}
         ORDER BY ma.sort ASC
     </select>
@@ -336,9 +336,9 @@
             mvp.user_id as "userId",
             mvp.vote_result as "voteResult",
             mvp.create_time as "createTime",
-            su.name as "userName"
+            su.nick_name as "userName"
         FROM oa_meeting_vote_person mvp
-        LEFT JOIN sys_user su ON mvp.user_id = su.id::text
+        LEFT JOIN sys_user su ON mvp.user_id = su.user_id::text
         WHERE mvp.vote_id = #{voteId}
         ORDER BY mvp.create_time DESC
     </select>
@@ -409,9 +409,9 @@
             amp.id,
             amp.matter_id as "matterId",
             amp.user_id as "userId",
-            su.name as "userName"
+            su.nick_name as "userName"
         FROM agenda_matter_person amp
-        LEFT JOIN sys_user su ON amp.user_id = su.id::text
+        LEFT JOIN sys_user su ON amp.user_id = su.user_id::text
         WHERE amp.matter_id = #{matterId} AND amp.del_flag = 0
     </select>
 
@@ -468,9 +468,9 @@
             mm.notice_type as "noticeType",
             mm.create_by as "createBy",
             mm.create_time as "createTime",
-            su.name as "createName"
+            su.nick_name as "createName"
         FROM oa_meeting_minutes mm
-        LEFT JOIN sys_user su ON mm.create_by = su.id::text
+        LEFT JOIN sys_user su ON mm.create_by = su.user_id::text
         WHERE mm.meeting_id = #{meetingId}
         ORDER BY mm.create_time DESC
         LIMIT 1
@@ -496,11 +496,11 @@
             ll.id,
             ll.table_id as "tableId",
             ll.user_id as "userId",
-            su.name as "userName",
+            su.nick_name as "userName",
             ll.memo,
             ll.create_date as "createDate"
         FROM sys_log_logininfor ll
-        LEFT JOIN sys_user su ON ll.user_id = su.id::text
+        LEFT JOIN sys_user su ON ll.user_id = su.user_id::text
         WHERE ll.oper_type = 'meeting'
         <if test="tableId != null and tableId != ''">
             AND ll.table_id = #{tableId}

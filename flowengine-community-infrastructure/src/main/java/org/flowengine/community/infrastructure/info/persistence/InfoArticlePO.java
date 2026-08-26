@@ -117,4 +117,127 @@ public class InfoArticlePO extends CommunityBasePO {
 
     /** 指定审核人列表(JSON) */
     private String auditUserList;
+
+    // ========== 20260826-对齐旧表 cms_article 字段补回（100% 复用旧系统字段）==========
+
+    /** 外部链接（CMS 外链文章，填了则直接跳转而非展示正文） */
+    private String link;
+
+    /** 标题颜色（red/green/blue/yellow/orange 或 hex） */
+    private String color;
+
+    /** 文章图片（封面图，独立于 articleContent 内的 img） */
+    private String image;
+
+    /** 关键字（SEO 标签，逗号分隔） */
+    private String keywords;
+
+    /** 描述/摘要（用于 SEO 和列表预览） */
+    private String description;
+
+    /** 权重（越大越靠前，配合 weightDate 期限使用，默认 0） */
+    private Integer weight;
+
+    /** 权重期限（超过此时间后 weight 自动失效） */
+    private LocalDateTime weightDate;
+
+    /** 点击数（与 readCount 冗余，旧 cms 字段名保留以对齐接口） */
+    private Integer hits;
+
+    /** 推荐位（多选，逗号分隔：1首页焦点图 2栏目页文章推荐） */
+    private String posid;
+
+    /** 自定义内容视图（自定义模板路径） */
+    private String customContentView;
+
+    /** 视图参数（JSON 字符串，配合 customContentView 使用） */
+    private String viewConfig;
+
+    /** 生效开始时间（NULL 表示立即生效） */
+    private LocalDateTime beginDate;
+
+    /** 生效结束时间（NULL 表示长期有效） */
+    private LocalDateTime endDate;
+
+    // ========== 20260826-对齐旧 article_info 字段（按发布文章图截图 1:1 还原）==========
+
+    /** 封面类型（none无图 attach附图 big大图 three三图 cover_big封面大图 title_h标题横图 comment_open评论审批开 comment_close评论关闭） */
+    private String coverType;
+
+    /** 标签（JSON 数组：[{id,name}]，与 article_label_rel 关联） */
+    private String tags;
+
+    /** 置顶滚动（0否 1是，旧 article_info.isSticky） */
+    private String isSticky;
+
+    /** 选择应用（JSON 数组：[appId,...]，旧 article_info.appList） */
+    private String appList;
+
+    /** 应用样式（square方样式/circle圆样式/...） */
+    private String appType;
+
+    /** 活动标志（0否 1是，旧 article_info.activityFlag） */
+    private String activityFlag;
+
+    /** 发布范围（public公开 dept部门 role角色 user用户） */
+    private String releaseScope;
+
+    /** 封面背景类型（1颜色 2图片，旧 article_info.coverBackgroundType） */
+    private String coverBgType;
+
+    /** 封面背景颜色（hex，旧 article_info.coverBackgroundImageOrColour） */
+    private String coverBgColor;
+
+    /** 封面背景图片URL（与 coverBgColor 二选一） */
+    private String coverBgImage;
+
+    /** 关联文章ID（旧 article_info.selectArticle，多用于专题聚合） */
+    private String selectArticle;
+
+    /** 附件列表（JSON 数组：[{name,url,size,type}]） */
+    private String files;
+
+    // ========== 20260826-活动/视频联动字段 ==========
+    /** 活动名称（启用活动时填写） */
+    private String activityName;
+    /** 活动地点 */
+    private String activityLocation;
+    /** 活动开始时间（ISO） */
+    private String activityStart;
+    /** 活动结束时间（ISO） */
+    private String activityEnd;
+    /** 活动奖励描述 */
+    private String activityReward;
+    /** 最多参与人数（0=不限） */
+    private Integer activityMaxJoin;
+    /** 活动报名截止时间（ISO） */
+    private String activityJoinDeadline;
+    /** 视频封面图URL */
+    private String videoCover;
+    /** 视频时长（秒） */
+    private Integer videoDuration;
+    /** 视频简介 */
+    private String videoIntro;
+}
+    // ========== 20260826-活动/视频联动字段 ==========
+    /** 活动名称（启用活动时填写） */
+    private String activityName;
+    /** 活动地点 */
+    private String activityLocation;
+    /** 活动开始时间（ISO） */
+    private String activityStart;
+    /** 活动结束时间（ISO） */
+    private String activityEnd;
+    /** 活动奖励描述 */
+    private String activityReward;
+    /** 最多参与人数（0=不限） */
+    private Integer activityMaxJoin;
+    /** 活动报名截止时间（ISO） */
+    private String activityJoinDeadline;
+    /** 视频封面图URL */
+    private String videoCover;
+    /** 视频时长（秒） */
+    private Integer videoDuration;
+    /** 视频简介 */
+    private String videoIntro;
 }

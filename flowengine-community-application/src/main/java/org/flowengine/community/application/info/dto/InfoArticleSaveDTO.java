@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 /**
  * 信息文章保存 DTO（发布/编辑共用，字段对齐旧系统发布表单）
  * <p>
@@ -93,4 +95,140 @@ public class InfoArticleSaveDTO {
     /** 可见角色白名单(JSON) */
     @Schema(description = "可见角色白名单")
     private String showCompanyRole;
+
+    // ========== 20260826-对齐旧表 cms_article 字段补回 ==========
+
+    /** 外部链接（外链文章，填了则前端直接跳转） */
+    @Schema(description = "外部链接")
+    private String link;
+
+    /** 标题颜色 */
+    @Schema(description = "标题颜色")
+    private String color;
+
+    /** 封面图URL */
+    @Schema(description = "封面图URL")
+    private String image;
+
+    /** 关键字（SEO，逗号分隔） */
+    @Schema(description = "关键字")
+    private String keywords;
+
+    /** 描述/摘要 */
+    @Schema(description = "描述/摘要")
+    private String description;
+
+    /** 权重（越大越靠前） */
+    @Schema(description = "权重")
+    private Integer weight;
+
+    /** 权重期限 */
+    @Schema(description = "权重期限")
+    private LocalDateTime weightDate;
+
+    /** 点击数（与 readCount 同义，保留旧字段名以兼容旧接口） */
+    @Schema(description = " 点击数")
+    private Integer hits;
+
+    /** 推荐位（逗号分隔：1首页焦点图 2栏目页推荐） */
+    @Schema(description = "推荐位")
+    private String posid;
+
+    /** 自定义内容视图 */
+    @Schema(description = "自定义内容视图")
+    private String customContentView;
+
+    /** 视图参数（JSON） */
+    @Schema(description = "视图参数")
+    private String viewConfig;
+
+    /** 生效开始时间 */
+    @Schema(description = "生效开始时间")
+    private LocalDateTime beginDate;
+
+    /** 生效结束时间 */
+    @Schema(description = "生效结束时间")
+    private LocalDateTime endDate;
+
+    // ========== 20260826-对齐旧 article_info 字段（按发布文章图截图 1:1 还原） ==========
+
+    /** 封面类型（none/attach/big/three/cover_big/title_h/comment_open/comment_close） */
+    @Schema(description = "封面类型")
+    private String coverType;
+
+    /** 标签（JSON 数组） */
+    @Schema(description = "标签")
+    private String tags;
+
+    /** 置顶滚动（0否 1是） */
+    @Schema(description = "置顶滚动")
+    private String isSticky;
+
+    /** 选择应用（JSON 数组） */
+    @Schema(description = "选择应用")
+    private String appList;
+
+    /** 应用样式 */
+    @Schema(description = "应用样式")
+    private String appType;
+
+    /** 活动标志（0否 1是） */
+    @Schema(description = "活动标志")
+    private String activityFlag;
+
+    /** 发布范围（public/dept/role/user） */
+    @Schema(description = "发布范围")
+    private String releaseScope;
+
+    /** 封面背景类型（1颜色 2图片） */
+    @Schema(description = "封面背景类型")
+    private String coverBgType;
+
+    /** 封面背景颜色 */
+    @Schema(description = "封面背景颜色")
+    private String coverBgColor;
+
+    /** 封面背景图片URL */
+    @Schema(description = "封面背景图片URL")
+    private String coverBgImage;
+
+    /** 关联文章ID */
+    @Schema(description = "关联文章ID")
+    private String selectArticle;
+
+    /** 附件列表（JSON 数组） */
+    @Schema(description = "附件列表")
+    private String files;
+
+    // ========== 20260826-活动/视频联动字段 ==========
+    /** 活动名称 */
+    @Schema(description = "活动名称")
+    private String activityName;
+    /** 活动地点 */
+    @Schema(description = "活动地点")
+    private String activityLocation;
+    /** 活动开始时间（ISO） */
+    @Schema(description = "活动开始时间")
+    private String activityStart;
+    /** 活动结束时间（ISO） */
+    @Schema(description = "活动结束时间")
+    private String activityEnd;
+    /** 活动奖励 */
+    @Schema(description = "活动奖励")
+    private String activityReward;
+    /** 最多参与人数 */
+    @Schema(description = "最多参与人数")
+    private Integer activityMaxJoin;
+    /** 活动报名截止时间 */
+    @Schema(description = "活动报名截止时间")
+    private String activityJoinDeadline;
+    /** 视频封面图 */
+    @Schema(description = "视频封面图")
+    private String videoCover;
+    /** 视频时长（秒） */
+    @Schema(description = "视频时长")
+    private Integer videoDuration;
+    /** 视频简介 */
+    @Schema(description = "视频简介")
+    private String videoIntro;
 }

@@ -311,6 +311,46 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         vo.setCreateTime(toLocalDateTime(row.get("create_time")));
         vo.setUpdateTime(toLocalDateTime(row.get("update_time")));
         vo.setDelFlag((String) row.get("del_flag"));
+        // 20260826-补旧 cms_article 字段（与 InfoArticleVO 对齐）
+        vo.setLink((String) row.get("link"));
+        vo.setColor((String) row.get("color"));
+        vo.setImage((String) row.get("image"));
+        vo.setKeywords((String) row.get("keywords"));
+        vo.setDescription((String) row.get("description"));
+        vo.setWeight(toInt(row.get("weight")));
+        vo.setWeightDate(toLocalDateTime(row.get("weight_date")));
+        vo.setHits(toInt(row.get("hits")));
+        vo.setPosid((String) row.get("posid"));
+        vo.setCustomContentView((String) row.get("custom_content_view"));
+        vo.setViewConfig((String) row.get("view_config"));
+        vo.setBeginDate(toLocalDateTime(row.get("begin_date")));
+        vo.setEndDate(toLocalDateTime(row.get("end_date")));
+        // 20260826-补旧 article_info 字段（按发布文章图 1:1 还原）
+        vo.setCoverType((String) row.get("cover_type"));
+        vo.setTags((String) row.get("tags"));
+        vo.setIsSticky((String) row.get("is_sticky"));
+        vo.setAppList((String) row.get("app_list"));
+        vo.setAppType((String) row.get("app_type"));
+        vo.setActivityFlag((String) row.get("activity_flag"));
+        vo.setReleaseScope((String) row.get("release_scope"));
+        vo.setCoverBgType((String) row.get("cover_bg_type"));
+        vo.setCoverBgColor((String) row.get("cover_bg_color"));
+        vo.setCoverBgImage((String) row.get("cover_bg_image"));
+        vo.setSelectArticle((String) row.get("select_article"));
+        vo.setFiles((String) row.get("files"));
+        // 20260826-活动/视频联动字段
+        vo.setActivityName((String) row.get("activity_name"));
+        vo.setActivityLocation((String) row.get("activity_location"));
+        vo.setActivityStart(row.get("activity_start") == null ? null : row.get("activity_start").toString());
+        vo.setActivityEnd(row.get("activity_end") == null ? null : row.get("activity_end").toString());
+        vo.setActivityReward((String) row.get("activity_reward"));
+        Object maxJoin = row.get("activity_max_join");
+        vo.setActivityMaxJoin(maxJoin == null ? null : ((Number) maxJoin).intValue());
+        vo.setActivityJoinDeadline(row.get("activity_join_deadline") == null ? null : row.get("activity_join_deadline").toString());
+        vo.setVideoCover((String) row.get("video_cover"));
+        Object vd = row.get("video_duration");
+        vo.setVideoDuration(vd == null ? null : ((Number) vd).intValue());
+        vo.setVideoIntro((String) row.get("video_intro"));
         return vo;
     }
 

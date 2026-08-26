@@ -58,7 +58,7 @@
             m1.name AS moduleName,
             m2.name AS functionName,
             COALESCE(u1.nick_name, '') AS userName,
-            COALESCE(u1.photo, '') AS userPhoto,
+            COALESCE(so1.url, '') AS userPhoto,
             COALESCE(u2.nick_name, '') AS toUserName
         FROM (
             SELECT
@@ -74,6 +74,7 @@
         LEFT JOIN fe_oa_notice_module m1 ON m1.code = n.module_code
         LEFT JOIN fe_oa_notice_module m2 ON m2.code = n.function_code
         LEFT JOIN sys_user u1 ON u1.user_id::text = n.user_id AND u1.del_flag = '0'
+        LEFT JOIN sys_oss so1 ON so1.oss_id = u1.avatar
         LEFT JOIN sys_user u2 ON u2.user_id::text = n.to_user_id AND u2.del_flag = '0'
         WHERE n.to_user_id = #{userId}
           AND n.del_flag = '0'
@@ -98,12 +99,13 @@
             m1.name AS moduleName,
             m2.name AS functionName,
             COALESCE(u1.nick_name, '') AS userName,
-            COALESCE(u1.photo, '') AS userPhoto,
+            COALESCE(so1.url, '') AS userPhoto,
             COALESCE(u2.nick_name, '') AS toUserName
         FROM fe_oa_notice n
         LEFT JOIN fe_oa_notice_module m1 ON (m1.code = n.module_code AND m1.option_type = #{optionType})
         LEFT JOIN fe_oa_notice_module m2 ON (m2.code = n.function_code AND m2.option_type = #{optionType})
         LEFT JOIN sys_user u1 ON u1.user_id::text = n.user_id AND u1.del_flag = '0'
+        LEFT JOIN sys_oss so1 ON so1.oss_id = u1.avatar
         LEFT JOIN sys_user u2 ON u2.user_id::text = n.to_user_id AND u2.del_flag = '0'
         <where>
             n.del_flag = '0'
@@ -140,7 +142,7 @@
         GROUP BY n.id, n.user_id, n.to_user_id, n.content, n.module_code,
                  n.function_code, n.read_flag, n.read_date, n.content_url,
                  n.app_content_url, n.create_time, m1.name, m2.name,
-                 u1.nick_name, u1.photo, u2.nick_name
+                 u1.nick_name, so1.url, u2.nick_name
         ORDER BY n.read_flag ASC, n.create_time DESC
     </select>
 
@@ -148,7 +150,7 @@
     <select id="findTotalNoticeList" resultType="map">
         SELECT
             u1.nick_name AS userName,
-            u1.photo AS userPhoto,
+            so1.url AS userPhoto,
             u2.nick_name AS toUserName,
             tb.content,
             tb.create_time,
@@ -196,6 +198,7 @@
             ORDER BY n.create_time DESC NULLS LAST
         ) tb
         LEFT JOIN sys_user u1 ON u1.user_id = tb.user_id::bigint
+        LEFT JOIN sys_oss so1 ON so1.oss_id = u1.avatar
         LEFT JOIN sys_user u2 ON u2.user_id = tb.to_user_id::bigint
         LEFT JOIN fe_oa_notice_module m1 ON (m1.code = tb.function_code AND m1.option_type = #{optionType})
         LEFT JOIN fe_oa_notice_module m2 ON (m2.code = tb.module_code AND m2.option_type = #{optionType})
@@ -221,12 +224,13 @@
             m1.name AS moduleName,
             m2.name AS functionName,
             COALESCE(u1.nick_name, '') AS userName,
-            COALESCE(u1.photo, '') AS userPhoto,
+            COALESCE(so1.url, '') AS userPhoto,
             COALESCE(u2.nick_name, '') AS toUserName
         FROM fe_oa_notice n
         LEFT JOIN fe_oa_notice_module m1 ON (m1.code = n.module_code AND m1.option_type = #{optionType})
         LEFT JOIN fe_oa_notice_module m2 ON (m2.code = n.function_code AND m2.option_type = #{optionType})
         LEFT JOIN sys_user u1 ON u1.user_id::text = n.user_id AND u1.del_flag = '0'
+        LEFT JOIN sys_oss so1 ON so1.oss_id = u1.avatar
         LEFT JOIN sys_user u2 ON u2.user_id::text = n.to_user_id AND u2.del_flag = '0'
         <where>
             n.to_user_id = #{userId}
@@ -238,7 +242,7 @@
         GROUP BY n.id, n.user_id, n.to_user_id, n.content, n.module_code,
                  n.function_code, n.read_flag, n.read_date, n.content_url,
                  n.app_content_url, n.create_time, m1.name, m2.name,
-                 u1.nick_name, u1.photo, u2.nick_name
+                 u1.nick_name, so1.url, u2.nick_name
         ORDER BY n.read_flag ASC, n.create_time DESC
     </select>
 
@@ -259,12 +263,13 @@
             m1.name AS moduleName,
             m2.name AS functionName,
             COALESCE(u1.nick_name, '') AS userName,
-            COALESCE(u1.photo, '') AS userPhoto,
+            COALESCE(so1.url, '') AS userPhoto,
             COALESCE(u2.nick_name, '') AS toUserName
         FROM fe_oa_notice n
         LEFT JOIN fe_oa_notice_module m1 ON m1.code = n.module_code
         LEFT JOIN fe_oa_notice_module m2 ON m2.code = n.function_code
         LEFT JOIN sys_user u1 ON u1.user_id::text = n.user_id AND u1.del_flag = '0'
+        LEFT JOIN sys_oss so1 ON so1.oss_id = u1.avatar
         LEFT JOIN sys_user u2 ON u2.user_id::text = n.to_user_id AND u2.del_flag = '0'
         <where>
             n.del_flag = '0'
@@ -302,12 +307,13 @@
             m1.name AS moduleName,
             m2.name AS functionName,
             COALESCE(u1.nick_name, '') AS userName,
-            COALESCE(u1.photo, '') AS userPhoto,
+            COALESCE(so1.url, '') AS userPhoto,
             COALESCE(u2.nick_name, '') AS toUserName
         FROM fe_oa_notice n
         LEFT JOIN fe_oa_notice_module m1 ON m1.code = n.module_code
         LEFT JOIN fe_oa_notice_module m2 ON m2.code = n.function_code
         LEFT JOIN sys_user u1 ON u1.user_id::text = n.user_id AND u1.del_flag = '0'
+        LEFT JOIN sys_oss so1 ON so1.oss_id = u1.avatar
         LEFT JOIN sys_user u2 ON u2.user_id::text = n.to_user_id AND u2.del_flag = '0'
         WHERE n.content_url ILIKE '%' || #{contentUrl} || '%'
           AND n.to_user_id = #{userId}

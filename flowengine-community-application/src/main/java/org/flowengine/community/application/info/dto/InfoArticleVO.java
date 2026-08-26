@@ -131,4 +131,95 @@ public class InfoArticleVO {
 
     /** 当前登录用户是否已收藏（1是 0否） */
     private String collectionFlag;
+
+    // ========== 20260826-对齐旧表 cms_article 字段补回（VO 透出，前端可直接消费）==========
+
+    /** 外部链接 */
+    private String link;
+
+    /** 标题颜色 */
+    private String color;
+
+    /** 封面图URL */
+    private String image;
+
+    /** 关键字（逗号分隔） */
+    private String keywords;
+
+    /** 描述/摘要 */
+    private String description;
+
+    /** 权重 */
+    private Integer weight;
+
+    /** 权重期限 */
+    private java.time.LocalDateTime weightDate;
+
+    /** 点击数（与 readCount 同义，保留旧字段名） */
+    private Integer hits;
+
+    /** 推荐位（逗号分隔） */
+    private String posid;
+
+    /** 自定义内容视图 */
+    private String customContentView;
+
+    /** 视图参数（JSON） */
+    private String viewConfig;
+
+    /** 生效开始时间 */
+    private java.time.LocalDateTime beginDate;
+
+    /** 生效结束时间 */
+    private java.time.LocalDateTime endDate;
+
+    // ========== 20260826-对齐旧 article_info 字段（VO 透出，前端可直接消费） ==========
+
+    /** 封面类型 */
+    private String coverType;
+
+    /** 标签（JSON 数组） */
+    private String tags;
+
+    /** 置顶滚动 */
+    private String isSticky;
+
+    /** 选择应用（JSON 数组） */
+    private String appList;
+
+    /** 应用样式 */
+    private String appType;
+
+    /** 活动标志 */
+    private String activityFlag;
+
+    /** 发布范围 */
+    private String releaseScope;
+
+    /** 封面背景类型 */
+    private String coverBgType;
+
+    /** 封面背景颜色 */
+    private String coverBgColor;
+
+    /** 封面背景图片URL */
+    private String coverBgImage;
+
+    /** 关联文章ID */
+    private String selectArticle;
+
+    /** 附件列表（JSON 数组） */
+    private String files;
+
+    // ========== 20260826-活动/视频联动字段 ==========
+    private String activityName;
+    private String activityLocation;
+    private String activityStart;
+    private String activityEnd;
+    private String activityReward;
+    private Integer activityMaxJoin;
+    private String activityJoinDeadline;
+    private String videoCover;
+    private Integer videoDuration;
+    private String videoIntro;
 }

@@ -29,7 +29,7 @@
         SELECT w.id, w.name, w.description, w.question_count AS "questionCount",
                w.single_choice AS "singleChoice", w.multiple_choice AS "multipleChoice",
                w.auth_all_user AS "authAllUser", w.create_by AS "createBy",
-               w.create_time AS "createTime", u.name AS "createByName"
+               w.create_time AS "createTime", u.nick_name AS "createByName"
         FROM testpaper_warehouse w
         LEFT JOIN sys_user u ON u.user_id::bigint = w.create_by::bigint AND u.del_flag = '0'
         WHERE w.del_flag = '0'
@@ -57,7 +57,7 @@
                w.single_choice AS "singleChoice", w.multiple_choice AS "multipleChoice",
                w.create_by AS "createBy", w.create_time AS "createTime",
                w.update_by AS "updateBy", w.update_time AS "updateTime",
-               u.name AS "createByName"
+               u.nick_name AS "createByName"
         FROM testpaper_warehouse w
         LEFT JOIN sys_user u ON u.user_id::bigint = w.create_by::bigint AND u.del_flag = '0'
         WHERE w.id = #{id} AND w.del_flag = '0'

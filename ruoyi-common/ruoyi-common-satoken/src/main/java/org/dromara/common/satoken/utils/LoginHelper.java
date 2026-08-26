@@ -393,6 +393,15 @@ public class LoginHelper {
     }
 
     /**
+     * 是否为管理员（兼容旧版 LoginHelper API，等价于超级管理员判断）
+     *
+     * @return 结果
+     */
+    public static boolean isAdmin() {
+        return isSuperAdmin(getUserId());
+    }
+
+    /**
      * 是否为租户管理员
      *
      * @param rolePermission 角色权限标识组

@@ -18,7 +18,19 @@
                a.special, a.class_if_cation, a.catalogue,
                a.show_company_user, a.need_audit, a.create_by,
                a.create_time, a.update_time, a.del_flag, a.tenant_code,
-               u.name AS "createByName"
+               -- 20260826-补旧 cms_article 字段
+               a.link, a.color, a.image, a.keywords, a.description,
+               a.weight, a.weight_date, a.hits, a.posid,
+               a.custom_content_view, a.view_config, a.begin_date, a.end_date,
+               -- 20260826-补旧 article_info 字段（按发布文章图 1:1 还原）
+               a.cover_type, a.tags, a.is_sticky, a.app_list, a.app_type,
+               a.activity_flag, a.release_scope, a.cover_bg_type,
+               a.cover_bg_color, a.cover_bg_image, a.select_article, a.files,
+               -- 20260826-活动/视频联动字段
+               a.activity_name, a.activity_location, a.activity_start, a.activity_end,
+               a.activity_reward, a.activity_max_join, a.activity_join_deadline,
+               a.video_cover, a.video_duration, a.video_intro,
+               u.nick_name AS "createByName"
         FROM info_article a
         LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
         WHERE a.del_flag = '0'

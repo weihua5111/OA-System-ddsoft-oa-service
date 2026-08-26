@@ -41,7 +41,7 @@
 
     <!-- ==================== 文章分页查询（高性能，禁止内存分页） ==================== -->
     <select id="selectArticleList" resultType="java.util.Map">
-        SELECT a.*, u.name AS "createByName"
+        SELECT a.*, u.nick_name AS "createByName"
         FROM article_info a
         LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
         WHERE a.del_flag = '0'
@@ -99,7 +99,7 @@
 
     <!-- ==================== 用户文章列表 ==================== -->
     <select id="selectByUserId" resultType="java.util.Map">
-        SELECT a.*, u.name AS "createByName"
+        SELECT a.*, u.nick_name AS "createByName"
         FROM article_info a
         LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'
         WHERE a.del_flag = '0'

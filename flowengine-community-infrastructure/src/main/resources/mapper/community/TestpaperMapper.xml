@@ -40,7 +40,7 @@
         SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
                t.time_limit AS "timeLimit", t.is_shuffle AS "isShuffle", t.show_answer AS "showAnswer",
                t.state, t.submit_count AS "submitCount", t.create_by AS "createBy", t.create_time AS "createTime",
-               u.name AS "createByName"
+               u.nick_name AS "createByName"
         FROM testpaper t
         LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
         WHERE t.del_flag = '0'
@@ -76,7 +76,7 @@
                t.background_photo AS "backgroundPhoto", t.remind_mode AS "remindMode",
                t.remind_time AS "remindTime", t.score_grade AS "scoreGrade", t.submit_count AS "submitCount",
                t.create_by AS "createBy", t.create_time AS "createTime", t.update_by AS "updateBy",
-               t.update_time AS "updateTime", u.name AS "createByName"
+               t.update_time AS "updateTime", u.nick_name AS "createByName"
         FROM testpaper t
         LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
         WHERE t.id = #{id} AND t.del_flag = '0'
@@ -104,7 +104,7 @@
     <select id="selectMyInvolvedList" resultType="java.util.Map">
         SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
                t.time_limit AS "timeLimit", t.state, t.submit_count AS "submitCount",
-               t.create_by AS "createBy", t.create_time AS "createTime", u.name AS "createByName",
+               t.create_by AS "createBy", t.create_time AS "createTime", u.nick_name AS "createByName",
                CASE WHEN tua.user_id IS NOT NULL THEN '1' ELSE '0' END AS "submitState"
         FROM testpaper t
         LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
@@ -125,7 +125,7 @@
     <select id="selectMyInitiatedList" resultType="java.util.Map">
         SELECT t.id, t.title, t.description, t.total_score AS "totalScore", t.pass_score AS "passScore",
                t.time_limit AS "timeLimit", t.state, t.submit_count AS "submitCount",
-               t.create_by AS "createBy", t.create_time AS "createTime", u.name AS "createByName"
+               t.create_by AS "createBy", t.create_time AS "createTime", u.nick_name AS "createByName"
         FROM testpaper t
         LEFT JOIN sys_user u ON u.user_id::bigint = t.create_by::bigint AND u.del_flag = '0'
         WHERE t.del_flag = '0' AND t.create_by = #{userId}
