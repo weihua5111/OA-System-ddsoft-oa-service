@@ -12,6 +12,8 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -41,6 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class DromaraApplication {
 
     private static final String GREEN = "\033[32m";
+    private static final String GREEN_BOLD = "\033[1;32m";
     private static final String RESET = "\033[0m";
     private static final int DEFAULT_PORT = 8083;
 
@@ -165,6 +168,8 @@ public class DromaraApplication {
 
     public static void main(String[] args) {
         PrintWriter pw = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
+        // 20260825-陈伟华-启动总计时（覆盖端口检测等全部前置步骤）
+        long bootStart = System.currentTimeMillis();
 
         // 20260507-陈伟华-从配置文件读取端口号
         int serverPort = getServerPort();
@@ -179,8 +184,40 @@ public class DromaraApplication {
 
         SpringApplication application = new SpringApplication(DromaraApplication.class);
         application.setApplicationStartup(new BufferingApplicationStartup(2048));
+        // 20260825-启动过程进度打印：各生命周期阶段输出耗时，避免长时间静默空白
+        application.addListeners(new StartupProgressListener());
+        // 慢 Bean 探针：初始化超过 1 秒的 Bean 逐个打点，定位空白段卡在哪个服务
+        application.addInitializers(context -> context.getBeanFactory().addBeanPostProcessor(new SlowBeanProbe()));
         application.run(args);
-        pw.println(GREEN + "================================================================================SYSTEM STARTED SUCCESSFULLY================================================================================" + RESET);
+
+        // 20260825-陈伟华-启动完成醒目总结：总耗时 + 完成时间 + 访问地址
+        long costMs = System.currentTimeMillis() - bootStart;
+        String startedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String border = GREEN + "================================================================================" + RESET;
+        pw.println();
+        pw.println(border);
+        pw.println(GREEN_BOLD + "    应用启动成功！" + RESET);
+        pw.println(GREEN_BOLD + "    启动耗时：" + formatDuration(costMs) + RESET);
+        pw.println(GREEN_BOLD + "    完成时间：" + startedAt + RESET);
+        pw.println(GREEN_BOLD + "    访问地址：http://localhost:" + serverPort + RESET);
+        pw.println(border);
+        pw.println();
+    }
+
+    /**
+     * 20260825-陈伟华-将毫秒耗时格式化为可读文本：<1s 显示毫秒，<60s 显示秒，否则显示 分+秒
+     */
+    private static String formatDuration(long ms) {
+        if (ms < 1000) {
+            return ms + " 毫秒";
+        }
+        double sec = ms / 1000.0;
+        if (sec < 60) {
+            return String.format("%.2f 秒", sec);
+        }
+        long minutes = ms / 60000;
+        double remainSec = (ms % 60000) / 1000.0;
+        return minutes + " 分 " + String.format("%.1f 秒", remainSec);
     }
 
 }
