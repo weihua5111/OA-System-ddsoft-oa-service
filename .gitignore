@@ -11,6 +11,9 @@ target/
 **/target/
 **/target/**
 
+# SVN 本地备份元数据（2026-08-26 项目内新建 SVN 工作副本，勿入 git）
+.svn/
+
 # Spring Boot 解包产物 / 编译中间目录（根目录）
 /BOOT-INF/
 /META-INF/
