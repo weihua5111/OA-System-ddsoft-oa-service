@@ -33,7 +33,7 @@ public class WorkflowSearchController {
     @Operation(summary = "全局搜索", description = "在所有模块中搜索关键词")
     public R<SearchResultDTO> globalSearch(
             @Parameter(description = "搜索关键词") @RequestParam String keyword,
-            @Parameter(description = "搜索类型：workflow=工作流，document=文档，all=全部") @RequestParam(required = false, defaultValue = "all") String searchType,
+            @Parameter(description = "搜索类型：all=全部, workflow=工作流, document=文档, task=任务, meeting=会议, project=项目, file=文件, user=用户, form=表单, note=笔记, contract=合同, notice=公告, community=社区") @RequestParam(required = false, defaultValue = "all") String searchType,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
         SearchResultDTO result = searchService.globalSearch(keyword, searchType, userId);
         return R.ok(result);

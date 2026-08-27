@@ -142,6 +142,12 @@
             <artifactId>easyexcel</artifactId>
         </dependency>
 
+        <!-- Spring Boot JDBC（提供 JdbcTemplate 用于跨模块 SQL 查询） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
