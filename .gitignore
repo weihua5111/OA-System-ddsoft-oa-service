@@ -14,13 +14,8 @@ target/
 # SVN 本地备份元数据（2026-08-26 项目内新建 SVN 工作副本，勿入 git）
 .svn/
 
-# Spring Boot 解包产物 / 编译中间目录（根目录）
-/BOOT-INF/
-/META-INF/
-/org/
+# 编译/解包残留目录（根目录，仍可能存在的临时产物）
 /nullcommon/
-/src/
-/temp_extract/
 /test/
 
 # Maven 构建中间产物
@@ -66,7 +61,6 @@ nbdist/
 logs/
 *.flattened-pom.xml
 effective-*.xml
-/_effective.xml
 **/admin_effective_pom
 
 ######################################################################
