@@ -190,17 +190,15 @@ public class DromaraApplication {
         application.addInitializers(context -> context.getBeanFactory().addBeanPostProcessor(new SlowBeanProbe()));
         application.run(args);
 
-        // 20260825-陈伟华-启动完成醒目总结：总耗时 + 完成时间 + 访问地址
+        // 20260827-启动完成精简总结（profile + 端口 + 耗时 + 访问地址，单次输出，避免与 StartupSuccessListener 重复）
         long costMs = System.currentTimeMillis() - bootStart;
-        String startedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String border = GREEN + "================================================================================" + RESET;
+        String startedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        String activeProfile = System.getProperty("spring.profiles.active", "");
+        if (activeProfile.isEmpty()) activeProfile = "default";
         pw.println();
-        pw.println(border);
-        pw.println(GREEN_BOLD + "    应用启动成功！" + RESET);
-        pw.println(GREEN_BOLD + "    启动耗时：" + formatDuration(costMs) + RESET);
-        pw.println(GREEN_BOLD + "    完成时间：" + startedAt + RESET);
-        pw.println(GREEN_BOLD + "    访问地址：http://localhost:" + serverPort + RESET);
-        pw.println(border);
+        pw.println(GREEN_BOLD + "  FlowEngine OA · " + activeProfile + " profile" + RESET);
+        pw.println(GREEN_BOLD + "  端口: " + serverPort + " · 启动耗时: " + formatDuration(costMs) + " · 启动于 " + startedAt + RESET);
+        pw.println(GREEN_BOLD + "  访问: http://localhost:" + serverPort + RESET);
         pw.println();
     }
 
