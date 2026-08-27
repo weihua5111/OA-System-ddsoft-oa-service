@@ -219,25 +219,3 @@ public class InfoArticlePO extends CommunityBasePO {
     /** 视频简介 */
     private String videoIntro;
 }
-    // ========== 20260826-活动/视频联动字段 ==========
-    /** 活动名称（启用活动时填写） */
-    private String activityName;
-    /** 活动地点 */
-    private String activityLocation;
-    /** 活动开始时间（ISO） */
-    private String activityStart;
-    /** 活动结束时间（ISO） */
-    private String activityEnd;
-    /** 活动奖励描述 */
-    private String activityReward;
-    /** 最多参与人数（0=不限） */
-    private Integer activityMaxJoin;
-    /** 活动报名截止时间（ISO） */
-    private String activityJoinDeadline;
-    /** 视频封面图URL */
-    private String videoCover;
-    /** 视频时长（秒） */
-    private Integer videoDuration;
-    /** 视频简介 */
-    private String videoIntro;
-}
