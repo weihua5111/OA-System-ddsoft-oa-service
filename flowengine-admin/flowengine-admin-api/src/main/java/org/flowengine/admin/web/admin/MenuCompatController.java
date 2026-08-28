@@ -809,9 +809,11 @@ public class MenuCompatController {
             {
                 List<Long> menuIdList = new ArrayList<>();
                 for (Map<String, Object> row : rawMenus) {
-                    Object mid = row.get("menu_id");
-                    if (mid instanceof Number) {
-                        menuIdList.add(((Number) mid).longValue());
+                    // menu_id 在 ResultSet 映射时已统一转为字符串（防 JS 精度丢失），
+                    // 用 toMenuIdLong 兼容 Number 和 String 两种类型
+                    Long menuId = toMenuIdLong(row.get("menu_id"));
+                    if (menuId != null) {
+                        menuIdList.add(menuId);
                     }
                 }
                 if (!menuIdList.isEmpty()) {
@@ -822,11 +824,12 @@ public class MenuCompatController {
                         }
                     }
                     for (Map<String, Object> menu : resultMenus) {
-                        Object mid = menu.get("id");
-                        if (!(mid instanceof Number)) {
+                        // id 字段继承自 menu_id（字符串类型），用 toMenuIdLong 兼容解析
+                        Long menuId = toMenuIdLong(menu.get("id"));
+                        if (menuId == null) {
                             continue;
                         }
-                        Map<String, Object> extDataMap = extDataByMenuId.get(((Number) mid).longValue());
+                        Map<String, Object> extDataMap = extDataByMenuId.get(menuId);
                         if (extDataMap == null || extDataMap.isEmpty()) {
                             continue;
                         }
@@ -1610,6 +1613,21 @@ public class MenuCompatController {
         if (value instanceof Number) return ((Number) value).longValue();
         try {
             return Long.parseLong(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * 将菜单 ID 安全转换为 Long。
+     * 兼容 Number 类型（Integer/Long）和 String 类型（数据库大数 ID 统一转为字符串防 JS 精度丢失）。
+     * 转换失败返回 null，调用方需做空判断。
+     */
+    private Long toMenuIdLong(Object value) {
+        if (value == null) return null;
+        if (value instanceof Number) return ((Number) value).longValue();
+        try {
+            return Long.parseLong(value.toString().trim());
         } catch (NumberFormatException e) {
             return null;
         }
