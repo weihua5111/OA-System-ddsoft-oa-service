@@ -18,7 +18,7 @@
         <!-- 依赖：核心模块（提供工具类、常量、异常等） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- 修复：flowengine-common 是聚合 POM，需改为 flowengine-common-core（包含 PageResult） -->
@@ -33,10 +33,10 @@
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
 
-        <!-- 修复 P0 架构违规：ruoyi-system 包含 Mapper/Service 实现，属于基础设施层，Domain 层禁止依赖。替换为 ruoyi-common-mybatis（提供 IPage 等工具类）。修复：ruoyi-system-domain 已删除，改用 ruoyi-system（编译成功） -->
+        <!-- 修复 P0 架构违规：ruoyi-system 包含 Mapper/Service 实现，属于基础设施层，Domain 层禁止依赖。替换为 flowengine-common-mybatis（提供 IPage 等工具类）。修复：ruoyi-system-domain 已删除，改用 ruoyi-system（编译成功） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
 
         <!-- 新增：ruoyi-system（ISysUserService 接口返回 SysUserVo 等类型） 修复：ruoyi-system-domain 已删除，使用 ruoyi-system 代替 -->
@@ -49,7 +49,7 @@
         <!-- 依赖：JSON 序列化支持 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-json</artifactId>
+            <artifactId>flowengine-common-json</artifactId>
         </dependency>
 
         <!-- 新增：mybatis-plus-annotation（仅注解，编译期元数据，不影响领域层纯洁性） -->

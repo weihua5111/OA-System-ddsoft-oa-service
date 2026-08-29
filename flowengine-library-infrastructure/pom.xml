@@ -49,7 +49,7 @@
         <!-- RuoYi Common Core -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- MyBatis-Plus Spring Boot4 Starter -->

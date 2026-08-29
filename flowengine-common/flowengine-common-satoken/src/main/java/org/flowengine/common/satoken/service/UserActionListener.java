@@ -17,7 +17,7 @@ import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.core.utils.ip.AddressUtils;
 import org.flowengine.common.log.event.LogininforEvent;
 import org.flowengine.common.redis.utils.RedisUtils;
-import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.common.tenant.handler.TenantDynamicHandler;
 
 /**
  * Sa-Token 用户行为监听器
@@ -52,14 +52,22 @@ public class UserActionListener implements SaTokenListener {
             dto.setDeviceType(loginModel.getDeviceType());
             dto.setDeptName(Convert.toStr(loginModel.getExtra(LoginHelper.DEPT_NAME_KEY)));
 
-            TenantHelper.dynamic(tenantId, () -> {
+            // 通过 TenantDynamicHandler 接口在租户上下文中执行，解耦 tenant 模块依赖
+            Runnable cacheAction = () -> {
                 if (loginModel.getTimeout() == -1) {
                     RedisUtils.setCacheObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue, dto);
                 } else {
                     RedisUtils.setCacheObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue, dto,
                         java.time.Duration.ofSeconds(loginModel.getTimeout()));
                 }
-            });
+            };
+            try {
+                // 查找 tenant 模块提供的 TenantDynamicHandler 实现
+                SpringUtils.getBean(TenantDynamicHandler.class).dynamic(tenantId, cacheAction);
+            } catch (Exception e) {
+                // tenant 模块未启用时，直接执行（无租户隔离）
+                cacheAction.run();
+            }
 
             // 发布登录日志事件
             LogininforEvent logininforEvent = new LogininforEvent();

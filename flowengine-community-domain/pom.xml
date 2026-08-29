@@ -32,7 +32,7 @@
         <!-- RuoYi Common Core -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- Lombok（自动生成 getter/setter） -->

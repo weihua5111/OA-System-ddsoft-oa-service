@@ -32,7 +32,7 @@
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- MyBatis-Plus -->

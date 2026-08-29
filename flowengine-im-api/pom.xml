@@ -27,25 +27,25 @@
         <!-- ========== WebSocket 支持 ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-websocket</artifactId>
+            <artifactId>flowengine-common-websocket</artifactId>
         </dependency>
 
         <!-- SSE 支持 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sse</artifactId>
+            <artifactId>flowengine-common-sse</artifactId>
         </dependency>
 
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- Sa-Token 鉴权（包含 sa-token-spring-boot4-starter） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- Web API -->
@@ -194,11 +194,11 @@
             <exclusions>
                 <exclusion>
                     <groupId>org.flowengine</groupId>
-                    <artifactId>ruoyi-common-satoken</artifactId>
+                    <artifactId>flowengine-common-satoken</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>org.flowengine</groupId>
-                    <artifactId>ruoyi-common-core</artifactId>
+                    <artifactId>flowengine-common-core</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>

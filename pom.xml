@@ -189,14 +189,7 @@
                         <scope>import</scope>
                     </dependency>
 
-                    <!-- common BOM -->
-                    <dependency>
-                        <groupId>org.flowengine</groupId>
-                        <artifactId>ruoyi-common-bom</artifactId>
-                        <version>6.0.0</version>
-                        <type>pom</type>
-                        <scope>import</scope>
-                    </dependency>
+            <!-- common BOM 已合并至本 pom 的 dependencyManagement（原 ruoyi-common-bom 已删除） -->
 
             <dependency>
                 <groupId>org.springdoc</groupId>
@@ -654,7 +647,7 @@
                 <artifactId>flowengine-common-result</artifactId>
                 <version>6.0.0</version>
             </dependency>
-            <!-- 20260507-陈伟华-移除 flowengine-common-satoken，统一使用 ruoyi-common-satoken -->
+            <!-- 20260507-陈伟华-移除 flowengine-common-satoken，统一使用 flowengine-common-satoken -->
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common-satoken</artifactId>
@@ -709,6 +702,75 @@
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-common</artifactId>
                 <version>6.0.0</version>
+            </dependency>
+
+            <!-- 从 ruoyi-common-bom 合并：补充缺失的 flowengine-common 子模块版本管理 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-excel</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-job</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-mail</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-oss</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-sms</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-social</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-translation</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-json</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-encrypt</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-websocket</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-common-sse</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <!-- ruoyi-system 仍被部分模块引用，保留版本管理（原由 ruoyi-common-bom 提供） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>ruoyi-system</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <!-- spring-boot-starter-aspectj（Spring Boot 4.x 将 spring-boot-starter-aop 重命名） -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-aspectj</artifactId>
+                <version>${spring-boot.version}</version>
             </dependency>
 
             <!-- Domain 领域模块 -->
@@ -1329,11 +1391,10 @@
 
     <modules>
         <!-- ========== FlowEngine 基础模块（必须最先编译） ========== -->
-        <module>ruoyi-common</module>
+        <module>flowengine-common</module>
         <!-- 20260507-陈伟华-新增：ruoyi-modules 包含 ruoyi-system，被 flowengine-domain 等模块依赖 -->
         <module>ruoyi-modules</module>
         <module>ruoyi-extend</module>
-        <module>flowengine-common</module>
 
         <!-- ========== 业务模块（合并后，每个合并模块内部引用各自的拆分模块） ========== -->
         <!-- 领域基础模块 -->

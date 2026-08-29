@@ -38,19 +38,19 @@
         <!-- RuoYi Common MyBatis-Plus -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
 
         <!-- RuoYi Common Core -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- RuoYi Common Redis（分布式锁实现） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- MyBatis-Plus -->

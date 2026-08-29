@@ -55,7 +55,7 @@
         <!-- RuoYi Common Sa-Token -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- RuoYi System（用于部门/角色服务） -->
@@ -68,10 +68,10 @@
         <!-- RuoYi Common Redis -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
-        <!-- Sa-Token（通过 ruoyi-common-satoken 传递引入，Boot4 版本） -->
+        <!-- Sa-Token（通过 flowengine-common-satoken 传递引入，Boot4 版本） -->
 
         <!-- Knife4j API 文档 -->
         <dependency>

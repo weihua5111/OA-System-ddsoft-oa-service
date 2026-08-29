@@ -10,13 +10,40 @@
     </parent>
     <artifactId>flowengine-common-mybatis</artifactId>
     <dependencies>
+        <!-- 依赖 core（BaseEntity 已移入 core，此处通过传递依赖获取） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
+        <!-- 依赖 satoken（提供 LoginHelper，satoken 不依赖 mybatis 故无循环） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
-    </dependencies>
+        <!-- Spring Boot 4.x 将 spring-boot-starter-aop 重命名为 spring-boot-starter-aspectj -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot4-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>p6spy</groupId>
+            <artifactId>p6spy</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+</dependencies>
 </project>

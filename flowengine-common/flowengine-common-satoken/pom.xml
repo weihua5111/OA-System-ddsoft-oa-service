@@ -13,25 +13,30 @@
     <description>[乱码已丢失]</description>
 
     <dependencies>
+        <!-- 依赖 core（提供 SpringUtils、LogininforEvent 等） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-log</artifactId>
-        </dependency>
+        <!-- 依赖 redis（提供 RedisUtils，satoken 自身源码直接引用 RedisUtils） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
+        <!-- log/tenant/result 依赖已移除：satoken 源码不直接引用这些模块，避免循环依赖 -->
+        <!-- LogininforEvent 已移入 core，TenantHelper 通过 TenantDynamicHandler 接口解耦 -->
         <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-tenant</artifactId>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot4-starter</artifactId>
+            <version>${sa-token-spring-boot4.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-jwt</artifactId>
         </dependency>
-    </dependencies>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+</dependencies>
 </project>

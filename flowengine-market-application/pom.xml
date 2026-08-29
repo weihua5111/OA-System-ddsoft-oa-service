@@ -57,19 +57,19 @@
         <!-- RuoYi Common Core -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- Sa-Token 权限认证 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- Spring Boot Starter Web -->

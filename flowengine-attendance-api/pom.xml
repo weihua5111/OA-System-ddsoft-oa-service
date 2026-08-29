@@ -27,7 +27,7 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -37,13 +37,13 @@
         <!-- ========== Redis 缓存 ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- ========== Sa-Token 鉴权 ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- ========== FlowEngine Security ========== -->

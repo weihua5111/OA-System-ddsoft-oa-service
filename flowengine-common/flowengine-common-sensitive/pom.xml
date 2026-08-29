@@ -18,9 +18,9 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
-        <dependency>
+            <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sensitive</artifactId>
+            <artifactId>flowengine-common-json</artifactId>
         </dependency>
-    </dependencies>
+</dependencies>
 </project>

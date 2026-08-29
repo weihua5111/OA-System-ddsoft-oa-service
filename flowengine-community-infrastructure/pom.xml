@@ -56,7 +56,7 @@
         <!-- Redis -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- Spring Boot Web -->
@@ -80,7 +80,7 @@
         <!-- Sa-Token -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- Resilience4j 限流熔断 -->

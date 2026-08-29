@@ -11,10 +11,6 @@
     <artifactId>flowengine-common-web</artifactId>
     <description></description>
 <dependencies>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-web</artifactId>
-        </dependency>
         <!-- 引入 flowengine-common-core 以获取桥接的 StringUtils -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -24,6 +20,11 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>
+        </dependency>
+        <!-- 引入 flowengine-common-redis（HttpClientConfig 使用 RedisTemplate/RedisConnectionFactory） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
         <!-- Servlet API（provided scope） -->
         <dependency>
@@ -67,5 +68,29 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-    </dependencies>
+            <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-exception</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-json</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-captcha</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-crypto</artifactId>
+        </dependency>
+</dependencies>
 </project>

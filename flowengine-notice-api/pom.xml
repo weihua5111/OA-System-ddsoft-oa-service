@@ -22,26 +22,26 @@
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
         <!-- WebSocket 实时推送 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-websocket</artifactId>
+            <artifactId>flowengine-common-websocket</artifactId>
         </dependency>
         <!-- SSE 离线推送 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sse</artifactId>
+            <artifactId>flowengine-common-sse</artifactId>
         </dependency>
         <!-- JSON 工具 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-json</artifactId>
+            <artifactId>flowengine-common-json</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

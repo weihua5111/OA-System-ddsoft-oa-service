@@ -44,7 +44,7 @@
         <!-- 依赖核心通用模块 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- 依赖通用结果 -->

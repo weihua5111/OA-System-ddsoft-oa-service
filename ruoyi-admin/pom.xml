@@ -40,11 +40,11 @@
             <exclusions>
                 <exclusion>
                     <groupId>org.flowengine</groupId>
-                    <artifactId>ruoyi-common-satoken</artifactId>
+                    <artifactId>flowengine-common-satoken</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>org.flowengine</groupId>
-                    <artifactId>ruoyi-common-core</artifactId>
+                    <artifactId>flowengine-common-core</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -58,11 +58,11 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
             <exclusions>
                 <exclusion>
                     <groupId>org.flowengine</groupId>
-                    <artifactId>ruoyi-common-satoken</artifactId>
+                    <artifactId>flowengine-common-satoken</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -96,7 +96,7 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-tenant</artifactId>
+            <artifactId>flowengine-common-tenant</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -111,50 +111,50 @@
             <artifactId>flowengine-common-ratelimit</artifactId>
         </dependency>
 
-        <!-- ========== ruoyi-common 通用基础模块依赖 ========== -->
+        <!-- ========== flowengine-common 通用基础模块依赖 ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-ratelimiter</artifactId>
+            <artifactId>flowengine-common-ratelimit</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-social</artifactId>
+            <artifactId>flowengine-common-social</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mail</artifactId>
+            <artifactId>flowengine-common-mail</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-oss</artifactId>
+            <artifactId>flowengine-common-oss</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sms</artifactId>
+            <artifactId>flowengine-common-sms</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-excel</artifactId>
+            <artifactId>flowengine-common-excel</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-translation</artifactId>
+            <artifactId>flowengine-common-translation</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sse</artifactId>
+            <artifactId>flowengine-common-sse</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-websocket</artifactId>
+            <artifactId>flowengine-common-websocket</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-encrypt</artifactId>
+            <artifactId>flowengine-common-encrypt</artifactId>
         </dependency>
 
         <!-- ========== FlowEngine DDD 领域层模块依赖 ========== -->

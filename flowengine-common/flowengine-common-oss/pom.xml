@@ -25,10 +25,39 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
-        <!-- ruoyi-common-oss（提供 OssClient 等核心接口） -->
-        <dependency>
+        <!-- flowengine-common-oss（提供 OssClient 等核心接口） -->
+            <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-oss</artifactId>
+            <artifactId>flowengine-common-json</artifactId>
         </dependency>
-    </dependencies>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <!-- [乱码已丢失] -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>aws-crt-client</artifactId>
+                </exclusion>
+                <!-- [乱码已丢失] -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+                <!-- [乱码已丢失] -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>url-connection-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>netty-nio-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3-transfer-manager</artifactId>
+        </dependency>
+</dependencies>
 </project>

@@ -45,19 +45,19 @@
         <!-- Swagger -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-doc</artifactId>
+            <artifactId>flowengine-common-doc</artifactId>
         </dependency>
 
         <!-- Sa-Token -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- RuoYi Common MyBatis -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
 
         <!-- MyBatis-Plus（IPage 等） -->

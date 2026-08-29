@@ -12,15 +12,19 @@
 
     <artifactId>flowengine-common-mail</artifactId>
 
-    <description>FlowEngine - org.flowengine.common.mail 命名空间桥接模块，桥接 ruoyi-common-mail</description>
+    <description>FlowEngine - org.flowengine.common.mail 命名空间桥接模块，桥接 flowengine-common-mail</description>
     <dependencies>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mail</artifactId>
+            <dependency>
+            <groupId>jakarta.mail</groupId>
+            <artifactId>jakarta.mail-api</artifactId>
         </dependency>
-    </dependencies>
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>jakarta.mail</artifactId>
+        </dependency>
+</dependencies>
 </project>

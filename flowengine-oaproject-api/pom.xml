@@ -25,10 +25,10 @@
         <!-- Sa-Token 鉴权（统一使用 RuoYi Common Sa-Token 集成） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
-        <!-- Redis 缓存（由 ruoyi-common-satoken 传递引入，无需重复声明） -->
+        <!-- Redis 缓存（由 flowengine-common-satoken 传递引入，无需重复声明） -->
 
         <!-- Spring Boot Web（HTTP 接口层核心） -->
         <dependency>
@@ -99,13 +99,13 @@
         <!-- RuoYi 通用核心（BaseEntity、PageQuery 等基类） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- RuoYi 通用 Web（SpringUtils、ServletUtils 等工具类） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-web</artifactId>
+            <artifactId>flowengine-common-web</artifactId>
         </dependency>
 
         <!-- MapStruct Plus（DTO ↔ VO 对象自动转换，高性能 BeanMapping） -->

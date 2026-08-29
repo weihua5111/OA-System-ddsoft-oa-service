@@ -29,19 +29,19 @@
         <!-- RuoYi Common MyBatis -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
 
         <!-- RuoYi Common SaToken -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- RuoYi Common Log -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-log</artifactId>
+            <artifactId>flowengine-common-log</artifactId>
         </dependency>
 
         <!-- MyBatis-Plus Spring Boot 4.x Starter -->

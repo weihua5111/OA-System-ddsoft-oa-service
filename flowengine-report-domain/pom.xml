@@ -25,7 +25,7 @@
         <!-- RuoYi Common Core（提供工具类、常量、异常基类等） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- Lombok（简化代码，自动生成 getter/setter/builder） -->

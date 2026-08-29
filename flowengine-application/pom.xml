@@ -50,7 +50,7 @@
         <!-- 依赖核心模块 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- FlowEngine 核心桥接包（BatchValidationUtils 等工具类） -->
@@ -101,13 +101,13 @@
         <!-- 新增：CMS模块迁移依赖 Redis（独立缓存命名空间） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- 新增：CMS模块迁移依赖 Sa-Token 权限认证 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- 修复：flowengine-application 使用 SecurityContext 需要 flowengine-common-security -->
@@ -143,7 +143,7 @@
         <!-- 新增：SMS 依赖（短信服务需要） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sms</artifactId>
+            <artifactId>flowengine-common-sms</artifactId>
         </dependency>
 
         <!-- 重构：flowengine-infrastructure 中 Bean 通过 Spring Boot AutoConfiguration 自动注册，遵循 DDD 依赖倒置原则 -->

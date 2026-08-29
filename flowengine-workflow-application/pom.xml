@@ -57,32 +57,32 @@
         <!-- RuoYi Common Core -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
             <version>6.0.0</version>
         </dependency>
 
         <!-- RuoYi Common Sa-Token -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
             <version>6.0.0</version>
         </dependency>
 
         <!-- RuoYi Common Redis -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
             <version>6.0.0</version>
         </dependency>
 
         <!-- RuoYi Common 限流 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-ratelimiter</artifactId>
+            <artifactId>flowengine-common-ratelimit</artifactId>
             <version>6.0.0</version>
         </dependency>
 
-        <!-- Sa-Token（通过 ruoyi-common-satoken 传递引入，Boot4 版本） -->
+        <!-- Sa-Token（通过 flowengine-common-satoken 传递引入，Boot4 版本） -->
 
         <!-- Flowable 8.0.0 工作流引擎 -->
         <dependency>

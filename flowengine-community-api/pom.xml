@@ -18,13 +18,13 @@
         <!-- Redis -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- Sa-Token -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- Spring Boot Web -->
@@ -84,19 +84,19 @@
         <!-- RuoYi 通用核心 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- RuoYi 通用Web（提供 SpringUtils 等） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-web</artifactId>
+            <artifactId>flowengine-common-web</artifactId>
         </dependency>
 
         <!-- RuoYi 通用限流 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-ratelimiter</artifactId>
+            <artifactId>flowengine-common-ratelimit</artifactId>
         </dependency>
 
         <!-- EasyExcel（Excel导出） -->

@@ -34,17 +34,17 @@
         <!-- Excel 导入导出 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-excel</artifactId>
+            <artifactId>flowengine-common-excel</artifactId>
         </dependency>
         <!-- 日志记录 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-log</artifactId>
+            <artifactId>flowengine-common-log</artifactId>
         </dependency>
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
         <!-- FlowEngine Monitor Common -->
         <dependency>

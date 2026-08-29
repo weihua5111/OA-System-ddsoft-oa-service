@@ -1,2 +1,3 @@
 # FlowEngine Common Mail Auto Configuration
 org.flowengine.common.mail.config.MailAutoConfiguration
+org.flowengine.common.mail.config.MailConfig

@@ -1,4 +1,7 @@
 # FlowEngine Common Web Auto Configuration
-
 org.flowengine.common.web.config.HttpClientConfig
 org.flowengine.common.web.config.FlowEngineXssFilterConfig
+org.flowengine.common.web.config.CaptchaConfig
+org.flowengine.common.web.config.FilterConfig
+org.flowengine.common.web.config.I18nConfig
+org.flowengine.common.web.config.ResourcesConfig

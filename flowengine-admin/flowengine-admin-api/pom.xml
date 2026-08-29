@@ -55,7 +55,7 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -71,11 +71,11 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-excel</artifactId>
+            <artifactId>flowengine-common-excel</artifactId>
         </dependency>
         <dependency>
             <groupId>com.alibaba</groupId>

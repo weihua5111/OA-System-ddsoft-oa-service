@@ -29,7 +29,7 @@
         <!-- RuoYi Common -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- MyBatis Plus -->

@@ -18,7 +18,7 @@
         <!-- 依赖核心模块 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
         <!-- 依赖监控领域层 -->

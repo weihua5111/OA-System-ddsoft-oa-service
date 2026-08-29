@@ -27,14 +27,14 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
-        <!-- Sa-Token 权限认证（通过 ruoyi-common-satoken 传递引入，避免重复） -->
-        <!-- Sa-Token（通过 ruoyi-common-satoken 传递引入，Boot4 版本） -->
+        <!-- Sa-Token 权限认证（通过 flowengine-common-satoken 传递引入，避免重复） -->
+        <!-- Sa-Token（通过 flowengine-common-satoken 传递引入，Boot4 版本） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

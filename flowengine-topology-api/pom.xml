@@ -28,13 +28,13 @@
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
         <!-- Sa-Token 鉴权 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
         <!-- Web API -->
@@ -88,7 +88,7 @@
         <!-- FlowEngine OSS -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-oss</artifactId>
+            <artifactId>flowengine-common-oss</artifactId>
         </dependency>
 
         <!-- Resilience4j RateLimiter -->

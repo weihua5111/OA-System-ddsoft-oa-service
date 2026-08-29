@@ -28,7 +28,7 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Sa-Token（通过 ruoyi-common-satoken 传递引入，Boot4 版本） -->
+        <!-- Sa-Token（通过 flowengine-common-satoken 传递引入，Boot4 版本） -->
 
         <!-- Validation -->
         <dependency>

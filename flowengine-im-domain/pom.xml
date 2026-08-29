@@ -21,16 +21,16 @@
             <artifactId>flowengine-domain</artifactId>
         </dependency>
 
-        <!-- 依赖：ruoyi-common-core（提供工具类） -->
+        <!-- 依赖：flowengine-common-core（提供工具类） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- 依赖：ruoyi-common-json（JSON 序列化支持） -->
+        <!-- 依赖：flowengine-common-json（JSON 序列化支持） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-json</artifactId>
+            <artifactId>flowengine-common-json</artifactId>
         </dependency>
 
         <!-- 新增：Lombok（简化代码，自动生成 getter/setter/builder） -->

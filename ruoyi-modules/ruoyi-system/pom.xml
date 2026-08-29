@@ -24,74 +24,74 @@
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
 
-        <!-- 原始 ruoyi-common 模块 (内部实现) -->
+        <!-- 原始 flowengine-common 模块 (内部实现) -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-mybatis</artifactId>
+            <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-translation</artifactId>
+            <artifactId>flowengine-common-translation</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-oss</artifactId>
+            <artifactId>flowengine-common-oss</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-log</artifactId>
+            <artifactId>flowengine-common-log</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-excel</artifactId>
+            <artifactId>flowengine-common-excel</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sms</artifactId>
+            <artifactId>flowengine-common-sms</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-tenant</artifactId>
+            <artifactId>flowengine-common-tenant</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-security</artifactId>
+            <artifactId>flowengine-common-security</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-web</artifactId>
+            <artifactId>flowengine-common-web</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-idempotent</artifactId>
+            <artifactId>flowengine-common-idempotent</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sensitive</artifactId>
+            <artifactId>flowengine-common-sensitive</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-encrypt</artifactId>
+            <artifactId>flowengine-common-encrypt</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-websocket</artifactId>
+            <artifactId>flowengine-common-websocket</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-sse</artifactId>
+            <artifactId>flowengine-common-sse</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-core</artifactId>
+            <artifactId>flowengine-common-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-redis</artifactId>
+            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>

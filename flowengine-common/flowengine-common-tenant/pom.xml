@@ -34,16 +34,12 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-security</artifactId>
         </dependency>
-        <!-- ruoyi-common-satoken（提供 Sa-Token 上下文） -->
+        <!-- flowengine-common-satoken（提供 Sa-Token 上下文） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-satoken</artifactId>
+            <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
-        <!-- ruoyi-common-tenant（提供 TenantHelper 等租户工具类） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-common-tenant</artifactId>
-        </dependency>
+        <!-- flowengine-common-tenant（提供 TenantHelper 等租户工具类） -->
     </dependencies>
 
 </project>

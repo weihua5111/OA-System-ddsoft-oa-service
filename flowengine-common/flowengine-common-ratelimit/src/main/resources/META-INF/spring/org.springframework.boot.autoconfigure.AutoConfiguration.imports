@@ -1,2 +1,3 @@
 # FlowEngine Common RateLimit Auto Configuration
 org.flowengine.common.ratelimit.config.RateLimitConfig
+org.flowengine.common.ratelimiter.config.RateLimiterConfig
