@@ -2,7 +2,7 @@ package org.flowengine.cms.infrastructure.cms.cache;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.redis.utils.RedisUtils;
 import org.flowengine.cms.infrastructure.cms.persistence.FeCmsArticlePO;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
 package org.flowengine.common.mail.config;
 
-import org.flowengine.common.mail.config.properties.MailProperties;
+import org.dromara.common.mail.config.properties.MailProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 

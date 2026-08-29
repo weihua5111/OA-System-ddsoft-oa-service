@@ -6,7 +6,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatistic
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.redis.utils.RedisUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;

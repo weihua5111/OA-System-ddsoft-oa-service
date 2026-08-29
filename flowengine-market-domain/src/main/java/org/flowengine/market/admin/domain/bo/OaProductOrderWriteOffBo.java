@@ -2,7 +2,7 @@ package org.flowengine.market.admin.domain.bo;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.flowengine.common.mybatis.core.page.PageQuery;
+import org.dromara.common.mybatis.core.page.PageQuery;
 
 /**
  * 产品订单核销 BO

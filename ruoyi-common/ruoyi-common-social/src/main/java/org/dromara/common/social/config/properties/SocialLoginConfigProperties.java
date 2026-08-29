@@ -77,4 +77,14 @@ public class SocialLoginConfigProperties {
      */
     private List<String> scopes;
 
+    /**
+     * 代理地址
+     */
+    private String proxy;
+
+    /**
+     * 是否忽略校验回调地址
+     */
+    private boolean ignoreCheckRedirectUri = false;
+
 }

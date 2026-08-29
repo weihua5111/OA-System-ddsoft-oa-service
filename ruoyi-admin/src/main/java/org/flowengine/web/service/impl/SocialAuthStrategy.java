@@ -19,7 +19,7 @@ import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.social.config.properties.SocialProperties;
 import org.dromara.common.social.utils.SocialUtils;
-import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.common.tenant.helper.TenantHelper;
 import org.dromara.system.domain.vo.SysClientVo;
 import org.dromara.system.domain.vo.SysUserVo;
 import org.dromara.system.mapper.SysUserMapper;
@@ -94,7 +94,7 @@ public class SocialAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
         StpUtil.login(loginUser.getLoginId(), model);
         String token = StpUtil.getTokenValue();
-        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+        org.dromara.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

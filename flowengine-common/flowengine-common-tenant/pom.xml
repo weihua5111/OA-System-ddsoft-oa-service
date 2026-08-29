@@ -39,6 +39,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>ruoyi-common-satoken</artifactId>
         </dependency>
+        <!-- ruoyi-common-tenant（提供 TenantHelper 等租户工具类） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>ruoyi-common-tenant</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

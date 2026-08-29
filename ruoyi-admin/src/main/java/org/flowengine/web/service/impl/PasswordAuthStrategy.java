@@ -25,7 +25,7 @@ import org.dromara.common.core.utils.ValidatorUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.redis.utils.RedisUtils;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.common.tenant.helper.TenantHelper;
 import org.dromara.common.web.config.properties.CaptchaProperties;
 import org.dromara.system.domain.SysUser;
 import org.dromara.system.domain.vo.SysClientVo;
@@ -109,7 +109,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.DEVICE_TYPE_KEY, deviceType);
         StpUtil.login(loginUser.getLoginId(), model);
         String token = StpUtil.getTokenValue();
-        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+        org.dromara.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

@@ -50,6 +50,42 @@ public class JsonUtils {
     }
 
     /**
+     * 将对象转换为格式化的JSON字符串（美化输出）
+     *
+     * @param object 要转换的对象
+     * @return 格式化的JSON字符串，如果对象为null，则返回null
+     * @throws RuntimeException 如果转换过程中发生JSON处理异常，则抛出运行时异常
+     */
+    public static String toJsonPrettyString(Object object) {
+        if (ObjectUtil.isNull(object)) {
+            return null;
+        }
+        try {
+            return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * 将对象转换为JSON字节数组
+     *
+     * @param object 要转换的对象
+     * @return JSON字节数组，如果对象为null，则返回null
+     * @throws RuntimeException 如果转换过程中发生JSON处理异常，则抛出运行时异常
+     */
+    public static byte[] toJsonByte(Object object) {
+        if (ObjectUtil.isNull(object)) {
+            return null;
+        }
+        try {
+            return OBJECT_MAPPER.writeValueAsBytes(object);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
      * 将JSON格式的字符串转换为指定类型的对象
      *
      * @param text  JSON格式的字符串

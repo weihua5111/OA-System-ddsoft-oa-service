@@ -72,4 +72,9 @@ public class MailProperties {
      * Socket连接超时值，单位毫秒，缺省值不超时
      */
     private Long connectionTimeout;
+
+    /**
+     * 默认编码
+     */
+    private String defaultEncoding = "UTF-8";
 }

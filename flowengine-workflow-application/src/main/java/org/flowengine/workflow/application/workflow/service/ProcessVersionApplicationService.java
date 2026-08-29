@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.json.utils.JsonUtils;
+import org.dromara.common.json.utils.JsonUtils;
 import org.flowengine.workflow.application.workflow.event.ProcessVersionPublishedEvent;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;

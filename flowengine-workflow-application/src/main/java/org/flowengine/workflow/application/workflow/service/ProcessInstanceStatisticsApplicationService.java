@@ -5,7 +5,7 @@ import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.domain.model.value.ProcessInstanceStatisticsVO;
 import org.flowengine.workflow.infrastructure.service.WorkflowStatisticsInfraService;
-import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.redis.utils.RedisUtils;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;

@@ -1,6 +1,6 @@
 package org.flowengine.panel.service;
 
-import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.redis.utils.RedisUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.panel.domain.entity.PanelConfig;
 import org.springframework.data.redis.core.RedisTemplate;

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.flowengine.common.mybatis.core.page.PageQuery;
+import org.dromara.common.mybatis.core.page.PageQuery;
 
 import java.math.BigDecimal;
 

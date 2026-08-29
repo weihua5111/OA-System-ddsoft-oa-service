@@ -11,7 +11,7 @@ import org.dromara.common.core.domain.R;
 import org.dromara.common.core.exception.user.UserException;
 import org.dromara.common.core.utils.StringUtils;
 import cn.hutool.core.util.ObjectUtil;
-import org.flowengine.common.tenant.helper.TenantHelper;
+import org.dromara.common.tenant.helper.TenantHelper;
 import org.dromara.common.core.domain.dto.PostDTO;
 import org.dromara.common.core.domain.dto.RoleDTO;
 import org.dromara.common.satoken.utils.LoginHelper;

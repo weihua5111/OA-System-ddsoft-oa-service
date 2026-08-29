@@ -1,5 +1,6 @@
 package org.dromara.common.web.filter;
 
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.web.config.properties.XssProperties;
@@ -17,16 +18,43 @@ import java.util.List;
  *
  * @author 陈伟华
  */
+@Slf4j
 public class XssFilter implements Filter {
     /**
      * 排除链接
      */
     public List<String> excludes = new ArrayList<>();
 
+    /**
+     * XSS 配置属性（供外部手动注入时使用）
+     */
+    private XssProperties properties;
+
+    /**
+     * 手动设置排除URL列表（供外部调用）
+     *
+     * @param excludeUrls 排除URL列表
+     */
+    public void setExcludeUrls(List<String> excludeUrls) {
+        if (excludeUrls != null) {
+            this.excludes.addAll(excludeUrls);
+        }
+    }
+
+    /**
+     * 手动设置XSS配置属性（供外部调用）
+     *
+     * @param properties XSS配置属性
+     */
+    public void setProperties(XssProperties properties) {
+        this.properties = properties;
+    }
+
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
         XssProperties properties = SpringUtils.getBean(XssProperties.class);
         excludes.addAll(properties.getExcludeUrls());
+        log.info("XSS Filter initialized with {} exclude URLs", excludes.size());
     }
 
     @Override

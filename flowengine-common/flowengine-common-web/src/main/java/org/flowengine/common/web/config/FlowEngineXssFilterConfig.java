@@ -2,8 +2,8 @@ package org.flowengine.common.web.config;
 
 import jakarta.servlet.DispatcherType;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.web.config.properties.XssProperties;
-import org.flowengine.common.web.filter.XssFilter;
+import org.dromara.common.web.config.properties.XssProperties;
+import org.dromara.common.web.filter.XssFilter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

@@ -7,8 +7,8 @@
  *  io.swagger.v3.oas.annotations.tags.Tag
  *  lombok.Generated
  *  org.flowengine.common.core.domain.R
- *  org.flowengine.common.log.annotation.Log
- *  org.flowengine.common.log.enums.BusinessType
+ *  org.dromara.common.log.annotation.Log
+ *  org.dromara.common.log.enums.BusinessType
  *  org.flowengine.community.application.community.service.CommunityService
  *  org.slf4j.Logger
  *  org.slf4j.LoggerFactory
@@ -31,8 +31,8 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import lombok.Generated;
 import org.dromara.common.core.domain.R;
-import org.flowengine.common.log.annotation.Log;
-import org.flowengine.common.log.enums.BusinessType;
+import org.dromara.common.log.annotation.Log;
+import org.dromara.common.log.enums.BusinessType;
 import org.flowengine.community.application.community.service.CommunityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

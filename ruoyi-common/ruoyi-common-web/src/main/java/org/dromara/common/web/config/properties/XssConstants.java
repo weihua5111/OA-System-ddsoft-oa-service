@@ -1,10 +1,9 @@
-package org.flowengine.common.web.config.properties;
+package org.dromara.common.web.config.properties;
 
 /**
  * XSS 常量
  *
  * @author 陈伟华
- * @since JDK 25
  */
 public final class XssConstants {
 

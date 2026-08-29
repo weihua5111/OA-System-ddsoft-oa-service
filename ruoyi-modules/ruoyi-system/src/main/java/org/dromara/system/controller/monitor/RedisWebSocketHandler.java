@@ -1,7 +1,7 @@
 package org.dromara.system.controller.monitor;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.redis.utils.RedisUtils;
+import org.dromara.common.redis.utils.RedisUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
