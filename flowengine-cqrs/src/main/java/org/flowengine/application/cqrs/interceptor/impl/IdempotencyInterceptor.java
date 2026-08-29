@@ -10,8 +10,6 @@ import org.flowengine.domain.cqrs.command.CommandResult;
 import org.flowengine.domain.cqrs.command.ICommand;
 import org.flowengine.domain.cqrs.command.ICommandResult;
 import org.springframework.context.ApplicationContext;
-import org.springframework.stereotype.Component;
-
 import java.util.Map;
 
 /**
@@ -33,7 +31,6 @@ import java.util.Map;
  * @since 2026-07-25
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class IdempotencyInterceptor implements CqrsInterceptor {
 

@@ -7,8 +7,6 @@ import org.flowengine.application.cqrs.context.DispatchContext;
 import org.flowengine.application.cqrs.interceptor.CqrsInterceptor;
 import org.flowengine.domain.cqrs.command.ICommand;
 import org.flowengine.domain.cqrs.command.ICommandResult;
-import org.springframework.stereotype.Component;
-
 /**
  * 审计拦截器
  * <p>
@@ -20,7 +18,6 @@ import org.springframework.stereotype.Component;
  * @since 2026-07-25
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class AuditInterceptor implements CqrsInterceptor {
 

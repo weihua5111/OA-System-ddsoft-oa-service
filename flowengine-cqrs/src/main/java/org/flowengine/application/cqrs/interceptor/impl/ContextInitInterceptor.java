@@ -6,8 +6,6 @@ import org.flowengine.application.cqrs.interceptor.CqrsInterceptor;
 import org.flowengine.domain.cqrs.command.ICommand;
 import org.flowengine.domain.cqrs.command.ICommandResult;
 import org.flowengine.domain.cqrs.query.IQuery;
-import org.springframework.stereotype.Component;
-
 import java.util.UUID;
 
 /**
@@ -25,7 +23,6 @@ import java.util.UUID;
  * @since 2026-07-25
  */
 @Slf4j
-@Component
 public class ContextInitInterceptor implements CqrsInterceptor {
 
     public static final String CONTEXT_KEY = "cqrs.context";

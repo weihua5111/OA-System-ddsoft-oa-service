@@ -7,7 +7,6 @@ import org.flowengine.application.cqrs.context.DispatchContext;
 import org.flowengine.application.cqrs.interceptor.CqrsInterceptor;
 import org.flowengine.domain.cqrs.command.ICommand;
 import org.flowengine.domain.cqrs.command.ICommandResult;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
@@ -37,7 +36,6 @@ import org.springframework.transaction.support.TransactionTemplate;
  * @since 2026-07-25
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class TransactionInterceptor implements CqrsInterceptor {
 

@@ -9,8 +9,6 @@ import org.flowengine.application.cqrs.metrics.CqrsMetrics;
 import org.flowengine.domain.cqrs.command.CommandResult;
 import org.flowengine.domain.cqrs.command.ICommand;
 import org.flowengine.domain.cqrs.command.ICommandResult;
-import org.springframework.stereotype.Component;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -33,7 +31,6 @@ import java.util.concurrent.atomic.LongAdder;
  * @since 2026-07-25
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class CircuitBreakerInterceptor implements CqrsInterceptor {
 
