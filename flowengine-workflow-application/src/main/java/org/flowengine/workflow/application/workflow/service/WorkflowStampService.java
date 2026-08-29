@@ -8,7 +8,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStamp
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStampUsagePO;
 import org.flowengine.workflow.application.workflow.dto.StampUsageDTO;
 import org.flowengine.workflow.application.workflow.dto.WorkflowStampDTO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;

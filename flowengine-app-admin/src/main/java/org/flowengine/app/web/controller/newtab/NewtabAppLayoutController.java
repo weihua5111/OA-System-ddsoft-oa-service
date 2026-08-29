@@ -114,7 +114,7 @@ public class NewtabAppLayoutController {
      */
     private Long getCurrentUserId() {
         try {
-            Long userId = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            Long userId = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
             return userId != null ? userId : 0L;
         } catch (Exception e) {
             log.warn("获取当前用户ID失败: {}", e.getMessage());

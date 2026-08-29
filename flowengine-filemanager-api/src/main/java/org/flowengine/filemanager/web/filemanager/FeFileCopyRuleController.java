@@ -1,10 +1,10 @@
 package org.flowengine.filemanager.web.filemanager;
 
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.service.FeFileCopyRuleService;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileCopyRulePO;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

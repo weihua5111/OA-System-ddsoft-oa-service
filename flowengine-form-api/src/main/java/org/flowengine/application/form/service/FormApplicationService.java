@@ -2,7 +2,7 @@ package org.flowengine.application.form.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -121,7 +121,7 @@ public class FormApplicationService {
      * 依赖：appService.save(appData)
      */
     @Transactional(rollbackFor = Exception.class)
-    public org.dromara.common.core.domain.R<String> save(Map<String, Object> appData) {
+    public org.flowengine.common.core.domain.R<String> save(Map<String, Object> appData) {
         log.warn("应用保存功能待实现");
         throw new ServiceException("应用保存功能待实现，请联系开发者");
     }

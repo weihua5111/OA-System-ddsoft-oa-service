@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.dromara.common.mybatis.utils.IdGeneratorUtil;
+import org.flowengine.common.mybatis.utils.IdGeneratorUtil;
 import org.flowengine.workflow.application.workflow.dto.FlowLedgerColumnDTO;
 import org.flowengine.workflow.application.workflow.dto.FlowLedgerConfigDTO;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;

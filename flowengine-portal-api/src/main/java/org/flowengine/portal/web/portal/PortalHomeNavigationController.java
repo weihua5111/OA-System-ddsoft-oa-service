@@ -2,7 +2,7 @@ package org.flowengine.portal.web.portal;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.portal.application.portal.service.PortalHomeNavigationApplicationService;
 import org.flowengine.portal.domain.model.entity.PortalHomeNavigation;
 import org.springframework.web.bind.annotation.*;

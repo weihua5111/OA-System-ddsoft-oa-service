@@ -12,24 +12,24 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.constant.SystemConstants;
-import org.dromara.common.core.constant.TenantConstants;
-import org.dromara.common.core.domain.R;
-import org.dromara.common.core.domain.model.LoginUser;
-import org.dromara.common.core.domain.model.PasswordLoginBody;
-import org.dromara.common.core.exception.user.UserException;
-import org.dromara.common.core.utils.MessageUtils;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.redis.utils.RedisUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.common.tenant.helper.TenantHelper;
-import org.dromara.common.web.config.properties.CaptchaProperties;
-import org.dromara.system.domain.SysUser;
-import org.dromara.system.domain.vo.SysUserVo;
-import org.dromara.system.mapper.SysUserMapper;
-import org.dromara.system.service.ISysMenuService;
-import org.dromara.system.service.ISysPermissionService;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.constant.TenantConstants;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.domain.model.LoginUser;
+import org.flowengine.common.core.domain.model.PasswordLoginBody;
+import org.flowengine.common.core.exception.user.UserException;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.common.web.config.properties.CaptchaProperties;
+import org.flowengine.system.domain.SysUser;
+import org.flowengine.system.domain.vo.SysUserVo;
+import org.flowengine.system.mapper.SysUserMapper;
+import org.flowengine.system.service.ISysMenuService;
+import org.flowengine.system.service.ISysPermissionService;
 import org.flowengine.web.service.SysLoginService;
 import org.redisson.api.RSet;
 import org.springframework.beans.factory.annotation.Value;
@@ -108,7 +108,7 @@ public class SsoAuthController {
 
         // 20260325+陈伟华-在指定租户下查询用户并校验密码
         LoginUser loginUser = TenantHelper.dynamic(tenantId, () -> {
-            org.dromara.system.domain.vo.SysUserVo user = userMapper.selectVoOne(
+            org.flowengine.system.domain.vo.SysUserVo user = userMapper.selectVoOne(
                 new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
 
             if (ObjectUtil.isNull(user)) {

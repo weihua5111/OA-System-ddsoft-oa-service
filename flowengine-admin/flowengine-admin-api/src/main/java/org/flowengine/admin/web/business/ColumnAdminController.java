@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.business.entity.ColumnEntity;
 import org.flowengine.admin.infrastructure.business.mapper.ColumnMapper;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -8,38 +8,38 @@ import cn.hutool.core.util.ObjectUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.zhyd.oauth.model.AuthUser;
-import org.dromara.common.core.constant.CacheConstants;
-import org.dromara.common.core.constant.Constants;
-import org.dromara.common.core.constant.SystemConstants;
-import org.dromara.common.core.constant.TenantConstants;
-import org.dromara.common.core.domain.dto.PostDTO;
-import org.dromara.common.core.domain.dto.RoleDTO;
-import org.dromara.common.core.domain.model.LoginUser;
-import org.dromara.common.core.enums.LoginType;
-import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.ServletUtils;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.core.exception.user.UserException;
-import org.dromara.common.core.utils.DateUtils;
-import org.dromara.common.core.utils.MapstructUtils;
-import org.dromara.common.core.utils.MessageUtils;
-import org.dromara.common.core.utils.SpringUtils;
-import org.dromara.common.log.event.LogininforEvent;
-import org.dromara.common.mybatis.helper.DataPermissionHelper;
-import org.dromara.common.redis.utils.RedisUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.common.tenant.exception.TenantException;
-import org.dromara.common.tenant.helper.TenantHelper;
-import org.dromara.system.domain.SysUser;
-import org.dromara.system.domain.bo.SysSocialBo;
-import org.dromara.system.domain.vo.*;
-import org.dromara.system.mapper.SysUserMapper;
-import org.dromara.system.service.ISysTenantService;
-import org.dromara.system.service.ISysPermissionService;
-import org.dromara.system.service.ISysSocialService;
-import org.dromara.system.service.ISysRoleService;
-import org.dromara.system.service.ISysDeptService;
-import org.dromara.system.service.ISysPostService;
+import org.flowengine.common.core.constant.CacheConstants;
+import org.flowengine.common.core.constant.Constants;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.constant.TenantConstants;
+import org.flowengine.common.core.domain.dto.PostDTO;
+import org.flowengine.common.core.domain.dto.RoleDTO;
+import org.flowengine.common.core.domain.model.LoginUser;
+import org.flowengine.common.core.enums.LoginType;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.ServletUtils;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.core.exception.user.UserException;
+import org.flowengine.common.core.utils.DateUtils;
+import org.flowengine.common.core.utils.MapstructUtils;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.SpringUtils;
+import org.flowengine.common.log.event.LogininforEvent;
+import org.flowengine.common.mybatis.helper.DataPermissionHelper;
+import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.tenant.exception.TenantException;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.system.domain.SysUser;
+import org.flowengine.system.domain.bo.SysSocialBo;
+import org.flowengine.system.domain.vo.*;
+import org.flowengine.system.mapper.SysUserMapper;
+import org.flowengine.system.service.ISysTenantService;
+import org.flowengine.system.service.ISysPermissionService;
+import org.flowengine.system.service.ISysSocialService;
+import org.flowengine.system.service.ISysRoleService;
+import org.flowengine.system.service.ISysDeptService;
+import org.flowengine.system.service.ISysPostService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -121,7 +121,7 @@ public class SysLoginService {
             if (ObjectUtil.isNull(loginUser)) {
                 return;
             }
-            if (TenantHelper.isEnable() && org.dromara.common.satoken.utils.LoginHelper.isSuperAdmin()) {
+            if (TenantHelper.isEnable() && org.flowengine.common.satoken.utils.LoginHelper.isSuperAdmin()) {
                 // 超级管理员 登出清除动态租户
                 TenantHelper.clearDynamic();
             }

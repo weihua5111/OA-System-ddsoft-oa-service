@@ -15,7 +15,7 @@ import org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper;
 import org.flowengine.admin.infrastructure.mapper.SysMenuMapper;
 import org.flowengine.admin.infrastructure.mapper.SysMenuTypeConfigMapper;
 import org.flowengine.admin.infrastructure.mapper.SysMenuTypeMapper;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.transaction.annotation.Transactional;

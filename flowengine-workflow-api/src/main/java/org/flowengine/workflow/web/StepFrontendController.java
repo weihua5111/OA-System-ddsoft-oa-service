@@ -117,7 +117,7 @@ public class StepFrontendController {
         // 但 getUserId()/getUsername() 返回 null —— 因为 token extra 里没存这两个字段。
         // 因此 controller 里改用反射从 getLoginUser() 读 userId/username/nickname。
         try {
-            Object lu = org.dromara.common.satoken.utils.LoginHelper.getLoginUser();
+            Object lu = org.flowengine.common.satoken.utils.LoginHelper.getLoginUser();
             String luSummary = "null";
             String luUserId = null;
             String luUsername = null;
@@ -136,8 +136,8 @@ public class StepFrontendController {
                 }
             }
             log.info("[addOpinion-diag] LoginHelper.getUserId()={}, getUsername()={}, getLoginUser()={}",
-                org.dromara.common.satoken.utils.LoginHelper.getUserId(),
-                org.dromara.common.satoken.utils.LoginHelper.getUsername(),
+                org.flowengine.common.satoken.utils.LoginHelper.getUserId(),
+                org.flowengine.common.satoken.utils.LoginHelper.getUsername(),
                 luSummary);
             // 20260729-修复：把反射拿到的值赋给入参
             if ((userId == null || userId.isBlank()) && luUserId != null && !"null".equals(luUserId)) {
@@ -154,7 +154,7 @@ public class StepFrontendController {
         // 20260720-修复：兜底用 LoginHelper（向前兼容旧 token extra 里有数据的情况）
         if (userId == null || userId.isBlank()) {
             try {
-                Object uid = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+                Object uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
                 if (uid != null) {
                     userId = String.valueOf(uid);
                 }
@@ -163,11 +163,11 @@ public class StepFrontendController {
         }
         if (userName == null || userName.isBlank()) {
             try {
-                String un = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                String un = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
                 if (un != null && !un.isBlank()) {
                     userName = un;
                 } else {
-                    String nn = org.dromara.common.satoken.utils.LoginHelper.getNickName();
+                    String nn = org.flowengine.common.satoken.utils.LoginHelper.getNickName();
                     if (nn != null && !nn.isBlank()) {
                         userName = nn;
                     }
@@ -214,13 +214,13 @@ public class StepFrontendController {
         String resolvedUserName = request.getUserName();
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                resolvedUserId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             } catch (Exception ignore) {
             }
         }
         if (resolvedUserName == null || resolvedUserName.isBlank()) {
             try {
-                resolvedUserName = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                resolvedUserName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
             } catch (Exception ignore) {
             }
         }
@@ -258,7 +258,7 @@ public class StepFrontendController {
         log.info("更新审批意见: opinionId={}, userId={}", opinionId, userId);
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             } catch (Exception ignore) {
                 // ignore
             }
@@ -275,7 +275,7 @@ public class StepFrontendController {
         log.info("删除审批意见: opinionId={}, userId={}", opinionId, userId);
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             } catch (Exception ignore) {
                 // ignore
             }

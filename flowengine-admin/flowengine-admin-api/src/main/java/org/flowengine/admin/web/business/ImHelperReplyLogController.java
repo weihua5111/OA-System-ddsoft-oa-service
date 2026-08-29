@@ -3,7 +3,7 @@ package org.flowengine.admin.web.business;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.admin.application.business.service.ImHelperReplyLogService;
 import org.flowengine.admin.application.vo.PageVO;
 import org.flowengine.admin.domain.model.business.entity.ImHelperReplyLog;

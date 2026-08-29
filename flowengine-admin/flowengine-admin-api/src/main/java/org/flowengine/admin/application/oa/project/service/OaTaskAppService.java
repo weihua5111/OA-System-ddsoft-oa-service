@@ -3,7 +3,7 @@ package org.flowengine.admin.application.oa.project.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

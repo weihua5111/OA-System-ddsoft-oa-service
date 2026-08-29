@@ -17,7 +17,7 @@ import org.flowengine.admin.web.library.dto.LibraryDocumentQueryDTO;
 import org.flowengine.admin.web.library.dto.LibraryDocumentUpdateDTO;
 import org.flowengine.admin.web.library.vo.DocumentTreeVO;
 import org.flowengine.admin.web.library.vo.LibraryDocumentVO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

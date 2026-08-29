@@ -7,7 +7,7 @@ import me.zhyd.oauth.request.AuthGiteeRequest;
 import me.zhyd.oauth.request.AuthOschinaRequest;
 import me.zhyd.oauth.request.AuthQqRequest;
 import me.zhyd.oauth.request.AuthWeiboRequest;
-import org.dromara.common.social.config.properties.SocialLoginConfigProperties;
+import org.flowengine.common.social.config.properties.SocialLoginConfigProperties;
 
 /**
  * JustAuth 授权请求工厂

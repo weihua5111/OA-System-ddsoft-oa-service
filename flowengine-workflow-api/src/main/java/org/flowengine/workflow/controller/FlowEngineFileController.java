@@ -3,8 +3,8 @@ package org.flowengine.workflow.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
-import org.dromara.common.core.domain.R;
-import org.dromara.system.service.ISysOssService;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.system.service.ISysOssService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -91,7 +91,7 @@ public class FlowEngineFileController {
         // 20260729-修复：原先 ossService.upload(file) 会二次调 FlowEngineFileUploadUtils.upload(file, "common")
         // 导致重复写盘 + 入库 module 永远是 common。
         // 现在用重载 upload(file, module)：写盘一次（module 正确），sys_oss 记录对应 module。
-        org.dromara.system.domain.vo.SysOssVo oss = ossService.upload(file, module);
+        org.flowengine.system.domain.vo.SysOssVo oss = ossService.upload(file, module);
 
         Map<String, Object> data = new HashMap<>();
         // 从 sys_oss 读 url，兼容 service 把 url 转成预签名等形式

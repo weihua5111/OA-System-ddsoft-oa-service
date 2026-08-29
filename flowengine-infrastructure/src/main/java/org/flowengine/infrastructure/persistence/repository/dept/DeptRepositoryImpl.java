@@ -6,8 +6,8 @@ import org.flowengine.domain.model.dept.aggregate.Dept;
 import org.flowengine.domain.model.dept.value.DeptCategory;
 import org.flowengine.domain.model.dept.value.DeptStatus;
 import org.flowengine.domain.repository.dept.DeptRepository;
-import org.dromara.system.domain.SysDept;
-import org.dromara.system.mapper.SysDeptMapper;
+import org.flowengine.system.domain.SysDept;
+import org.flowengine.system.mapper.SysDeptMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;

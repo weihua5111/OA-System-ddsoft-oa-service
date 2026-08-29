@@ -9,7 +9,7 @@ import org.flowengine.community.domain.service.oa.OaCacheService;
 import org.flowengine.community.domain.service.oa.OaServiceSpecialDomainService;
 import org.flowengine.community.infrastructure.oa.mapper.OaServiceSpecialMapper;
 import org.flowengine.community.infrastructure.oa.persistence.OaServiceSpecialPO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

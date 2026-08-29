@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -67,7 +67,7 @@ public class OpinionApplicationService {
         // 20260729-根因：getUserId()/getUsername() 走 token extra（可能为空），
         // 必须从 getLoginUser() 反射读 LoginUser 字段（Redis 缓存路径，一定有数据）。
         try {
-            Object lu = org.dromara.common.satoken.utils.LoginHelper.getLoginUser();
+            Object lu = org.flowengine.common.satoken.utils.LoginHelper.getLoginUser();
             if (lu != null) {
                 try {
                     java.lang.reflect.Method mGetUserId = lu.getClass().getMethod("getUserId");
@@ -97,7 +97,7 @@ public class OpinionApplicationService {
         }
         if (userId == null || userId.isBlank()) {
             try {
-                Object v = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+                Object v = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
                 if (v != null) {
                     userId = String.valueOf(v);
                 }
@@ -106,11 +106,11 @@ public class OpinionApplicationService {
         }
         if (userName == null || userName.isBlank()) {
             try {
-                String v = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                String v = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
                 if (v != null && !v.isBlank()) {
                     userName = v;
                 } else {
-                    v = org.dromara.common.satoken.utils.LoginHelper.getNickName();
+                    v = org.flowengine.common.satoken.utils.LoginHelper.getNickName();
                     if (v != null && !v.isBlank()) {
                         userName = v;
                     }
@@ -127,7 +127,7 @@ public class OpinionApplicationService {
         // 3) 还拿不到 → 抛业务异常,前端必须让用户重新登录
         if (userName == null || userName.isBlank()) {
             try {
-                String nick = org.dromara.common.satoken.utils.LoginHelper.getNickName();
+                String nick = org.flowengine.common.satoken.utils.LoginHelper.getNickName();
                 if (nick != null && !nick.isBlank()) {
                     userName = nick;
                     log.info("[addOpinion] userName 从 LoginHelper.getNickName() 兜底: userId={}", userId);

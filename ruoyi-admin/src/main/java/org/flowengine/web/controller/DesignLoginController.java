@@ -6,26 +6,26 @@ import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.constant.SystemConstants;
-import org.dromara.common.core.domain.R;
-import org.dromara.common.core.exception.user.UserException;
-import org.dromara.common.core.utils.StringUtils;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.user.UserException;
+import org.flowengine.common.core.utils.StringUtils;
 import cn.hutool.core.util.ObjectUtil;
-import org.dromara.common.tenant.helper.TenantHelper;
-import org.dromara.common.core.domain.dto.PostDTO;
-import org.dromara.common.core.domain.dto.RoleDTO;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.system.domain.SysClient;
-import org.dromara.system.domain.SysUser;
-import org.dromara.system.domain.vo.SysClientVo;
-import org.dromara.system.domain.vo.SysPostVo;
-import org.dromara.system.domain.vo.SysRoleVo;
-import org.dromara.system.domain.vo.SysUserVo;
-import org.dromara.system.mapper.SysClientMapper;
-import org.dromara.system.mapper.SysUserMapper;
-import org.dromara.system.service.ISysPermissionService;
-import org.dromara.system.service.ISysPostService;
-import org.dromara.system.service.ISysRoleService;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.common.core.domain.dto.PostDTO;
+import org.flowengine.common.core.domain.dto.RoleDTO;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.system.domain.SysClient;
+import org.flowengine.system.domain.SysUser;
+import org.flowengine.system.domain.vo.SysClientVo;
+import org.flowengine.system.domain.vo.SysPostVo;
+import org.flowengine.system.domain.vo.SysRoleVo;
+import org.flowengine.system.domain.vo.SysUserVo;
+import org.flowengine.system.mapper.SysClientMapper;
+import org.flowengine.system.mapper.SysUserMapper;
+import org.flowengine.system.service.ISysPermissionService;
+import org.flowengine.system.service.ISysPostService;
+import org.flowengine.system.service.ISysRoleService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -113,7 +113,7 @@ public class DesignLoginController {
         }
 
         // 20260508-陈伟华-构建 LoginUser 并登录（使用 LoginHelper.login 确保 getInfo 能正确读取）
-        org.dromara.common.core.domain.model.LoginUser loginUser;
+        org.flowengine.common.core.domain.model.LoginUser loginUser;
         try {
             loginUser = TenantHelper.dynamic(tenantId, () -> {
                 SysUserVo dromaraUser = userMapper.selectVoOne(
@@ -135,7 +135,7 @@ public class DesignLoginController {
                 log.info("[DesignLogin /api/login] 密码校验通过，构建 ruoyi 版 LoginUser...");
 
                 // 20260508-陈伟华-构建完整 LoginUser（包含权限，供 LoginHelper.getLoginUser() 使用）
-                org.dromara.common.core.domain.model.LoginUser result = new org.dromara.common.core.domain.model.LoginUser();
+                org.flowengine.common.core.domain.model.LoginUser result = new org.flowengine.common.core.domain.model.LoginUser();
                 result.setTenantId(dromaraUser.getTenantId());
                 result.setUserId(dromaraUser.getUserId());
                 result.setDeptId(dromaraUser.getDeptId());

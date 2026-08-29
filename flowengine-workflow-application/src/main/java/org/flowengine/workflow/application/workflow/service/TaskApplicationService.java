@@ -270,7 +270,7 @@ public class TaskApplicationService {
         }
         try {
             // RuoYi 的 LoginHelper 兜底
-            Long uid = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            Long uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
             if (uid != null) {
                 return String.valueOf(uid);
             }
@@ -2626,7 +2626,7 @@ public class TaskApplicationService {
         if (info != null) {
             try {
                 org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService pias =
-                    org.dromara.common.core.utils.SpringUtils.getBean(org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService.class);
+                    org.flowengine.common.core.utils.SpringUtils.getBean(org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService.class);
                 // 直接调私有不方便，改为通过 /process/instance/profile?instId=X 路径（让前端触发）
                 report.put("frontend_trigger", "重新打开详情页触发 getProfileDetail + syncFlowableHistoryToInstStep");
             } catch (Exception e) {

@@ -1,7 +1,7 @@
 package org.flowengine.filemanager.web.admin;
 
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.service.FeFileIntegrityService;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +29,7 @@ public class AdminFileIntegrityController {
     @PostMapping("/check")
     public R<?> checkIntegrity(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+            String userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             String parentPath = params.containsKey("parentPath") ? (String) params.get("parentPath") : null;
             Map<String, Object> result = integrityService.checkFileIntegrityFull(parentPath, userId);
             return R.ok(result);
@@ -46,7 +46,7 @@ public class AdminFileIntegrityController {
     @PostMapping("/batchDelete")
     public R<?> batchDeleteMissing(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+            String userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             @SuppressWarnings("unchecked")
             List<Number> fileIdsRaw = (List<Number>) params.get("fileIds");
             List<Long> fileIds = fileIdsRaw.stream().map(Number::longValue).toList();
@@ -65,7 +65,7 @@ public class AdminFileIntegrityController {
     @PostMapping("/regenerate")
     public R<?> regenerateFile(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+            String userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             boolean success = integrityService.regenerateSystemFile(fileId, userId);
             return R.ok(success);
         } catch (Exception e) {
@@ -81,7 +81,7 @@ public class AdminFileIntegrityController {
     @PostMapping("/rebuildHistorical")
     public R<?> rebuildHistorical(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+            String userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             Map<String, Object> result = integrityService.rebuildHistoricalDataResult(fileId, userId);
             return R.ok(result);
         } catch (Exception e) {

@@ -74,7 +74,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     public void updateCheckItem(Long id, String content, Long userId) {
         CollabTaskChecklistPO po = checklistMapper.selectById(id);
         if (po == null) {
-            throw new org.dromara.common.core.exception.ServiceException("检查项不存在: id=" + id);
+            throw new org.flowengine.common.core.exception.ServiceException("检查项不存在: id=" + id);
         }
         po.setTitle(content);
         checklistMapper.updateById(po);
@@ -84,7 +84,7 @@ public class OaTaskCheckItemServiceImpl implements OaTaskCheckItemService {
     public void toggleCheckItem(Long id, boolean isChecked, Long userId, String userName) {
         CollabTaskChecklistPO po = checklistMapper.selectById(id);
         if (po == null) {
-            throw new org.dromara.common.core.exception.ServiceException("检查项不存在: id=" + id);
+            throw new org.flowengine.common.core.exception.ServiceException("检查项不存在: id=" + id);
         }
         po.setChecked(isChecked ? 1 : 0);
         checklistMapper.updateById(po);

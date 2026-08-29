@@ -1301,7 +1301,7 @@ public class ProcessInstanceApplicationService {
             // PR #5: v3 表已废弃，改走 legacy 表（fe_wf_step_setting），按 modelId 取全量步骤配置。
             Integer instProcVersion = po.getProcVersion();
             java.util.List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO> legacySettings = null;
-            String resolvedModelId = (org.dromara.common.core.utils.StringUtils.isNumeric(modelId) ? modelId : null);
+            String resolvedModelId = (org.flowengine.common.core.utils.StringUtils.isNumeric(modelId) ? modelId : null);
             if (resolvedModelId != null) {
                 try {
                     // PR #5: 通过 v3 mapper 的硬性 4 元组约束已废弃；这里按 modelId 单维度取全量
@@ -3123,7 +3123,7 @@ public class ProcessInstanceApplicationService {
         // 20260716-获取当前登录用户ID，用于判断是否为发起人
         String currentUserId = null;
         try {
-            currentUserId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+            currentUserId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
         } catch (Exception e) {
             log.warn("获取当前登录用户失败: {}", e.getMessage());
         }

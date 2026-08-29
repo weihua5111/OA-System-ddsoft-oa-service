@@ -1,6 +1,6 @@
 package org.flowengine.web.domain.vo;
 
-import org.dromara.system.domain.vo.SysTenantVo;
+import org.flowengine.system.domain.vo.SysTenantVo;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 

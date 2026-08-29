@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.task.config.ws;
 
-import org.dromara.common.core.domain.model.LoginUser;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.core.domain.model.LoginUser;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.ws.CollabTaskWsConstants;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;

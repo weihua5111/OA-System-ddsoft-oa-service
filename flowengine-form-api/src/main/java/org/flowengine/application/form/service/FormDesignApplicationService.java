@@ -10,7 +10,7 @@ import org.flowengine.domain.model.form.aggregate.FormDesignGroup;
 import org.flowengine.domain.model.form.aggregate.FormFieldVersion;
 import org.flowengine.domain.model.form.repository.FormDesignContentRepository;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;

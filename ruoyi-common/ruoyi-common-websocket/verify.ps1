@@ -61,11 +61,11 @@ if (Test-Path $ConfigFile) {
 Write-Host "测试 2：检查核心类文件" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
 $CoreFiles = @(
-    "src\main\java\org\dromara\common\websocket\holder\WebSocketSessionHolder.java",
-    "src\main\java\org\dromara\common\websocket\monitor\WebSocketMonitor.java",
-    "src\main\java\org\dromara\common\websocket\limiter\WebSocketConnectionLimiter.java",
-    "src\main\java\org\dromara\common\websocket\task\WebSocketHeartbeatTask.java",
-    "src\main\java\org\dromara\common\websocket\dto\SessionMetadata.java"
+    "src\main\java\org\flowengine\common\websocket\holder\WebSocketSessionHolder.java",
+    "src\main\java\org\flowengine\common\websocket\monitor\WebSocketMonitor.java",
+    "src\main\java\org\flowengine\common\websocket\limiter\WebSocketConnectionLimiter.java",
+    "src\main\java\org\flowengine\common\websocket\task\WebSocketHeartbeatTask.java",
+    "src\main\java\org\flowengine\common\websocket\dto\SessionMetadata.java"
 )
 
 $AllFilesExist = $true
@@ -87,7 +87,7 @@ if ($AllFilesExist) {
 # 测试 3：检查多连接支持
 Write-Host "测试 3：检查多连接支持" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
-$HolderFile = "src\main\java\org\dromara\common\websocket\holder\WebSocketSessionHolder.java"
+$HolderFile = "src\main\java\org\flowengine\common\websocket\holder\WebSocketSessionHolder.java"
 if (Test-Path $HolderFile) {
     $content = Get-Content $HolderFile -Raw
     if ($content -match "Map<String, SessionMetadata>") {
@@ -100,7 +100,7 @@ if (Test-Path $HolderFile) {
 # 测试 4：检查心跳任务
 Write-Host "测试 4：检查心跳定时任务" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
-$TaskFile = "src\main\java\org\dromara\common\websocket\task\WebSocketHeartbeatTask.java"
+$TaskFile = "src\main\java\org\flowengine\common\websocket\task\WebSocketHeartbeatTask.java"
 if (Test-Path $TaskFile) {
     $content = Get-Content $TaskFile -Raw
     if ($content -match "@Scheduled.*fixedRate.*30000") {
@@ -119,7 +119,7 @@ if (Test-Path $TaskFile) {
 # 测试 5：检查限流器
 Write-Host "测试 5：检查连接限流器" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
-$LimiterFile = "src\main\java\org\dromara\common\websocket\limiter\WebSocketConnectionLimiter.java"
+$LimiterFile = "src\main\java\org\flowengine\common\websocket\limiter\WebSocketConnectionLimiter.java"
 if (Test-Path $LimiterFile) {
     $content = Get-Content $LimiterFile -Raw
     if ($content -match "MAX_GLOBAL_CONNECTIONS\s*=\s*(\d+)") {
@@ -140,7 +140,7 @@ if (Test-Path $LimiterFile) {
 # 测试 6：检查重试机制
 Write-Host "测试 6：检查消息发送重试" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
-$UtilsFile = "src\main\java\org\dromara\common\websocket\utils\WebSocketUtils.java"
+$UtilsFile = "src\main\java\org\flowengine\common\websocket\utils\WebSocketUtils.java"
 if (Test-Path $UtilsFile) {
     $content = Get-Content $UtilsFile -Raw
     if ($content -match "maxRetries\s*=\s*3") {
@@ -159,7 +159,7 @@ if (Test-Path $UtilsFile) {
 # 测试 7：检查异常处理
 Write-Host "测试 7：检查异常处理增强" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
-$HandlerFile = "src\main\java\org\dromara\common\websocket\handler\PlusWebSocketHandler.java"
+$HandlerFile = "src\main\java\org\flowengine\common\websocket\handler\PlusWebSocketHandler.java"
 if (Test-Path $HandlerFile) {
     $content = Get-Content $HandlerFile -Raw
     if ($content -match "handleTransportError" -and $content -match "removeSession") {
@@ -172,7 +172,7 @@ if (Test-Path $HandlerFile) {
 # 测试 8：检查监控统计
 Write-Host "测试 8：检查监控统计" -ForegroundColor Yellow
 Write-Host "----------------------------------------"
-$MonitorFile = "src\main\java\org\dromara\common\websocket\monitor\WebSocketMonitor.java"
+$MonitorFile = "src\main\java\org\flowengine\common\websocket\monitor\WebSocketMonitor.java"
 if (Test-Path $MonitorFile) {
     $content = Get-Content $MonitorFile -Raw
     $MonitorMethods = @(

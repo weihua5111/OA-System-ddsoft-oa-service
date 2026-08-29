@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.security;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.IdUtil;
 import lombok.RequiredArgsConstructor;
-import org.dromara.common.redis.utils.RedisUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 

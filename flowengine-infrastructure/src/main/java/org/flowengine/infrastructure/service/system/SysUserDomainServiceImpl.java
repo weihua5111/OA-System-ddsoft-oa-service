@@ -2,8 +2,8 @@ package org.flowengine.infrastructure.service.system;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.domain.vo.SysUserVo;
-import org.dromara.system.service.ISysUserService;
+import org.flowengine.system.domain.vo.SysUserVo;
+import org.flowengine.system.service.ISysUserService;
 import org.flowengine.domain.service.ISysUserDomainService;
 import org.flowengine.domain.service.dto.SysRoleDTO;
 import org.flowengine.domain.service.dto.SysUserDTO;
@@ -86,7 +86,7 @@ public class SysUserDomainServiceImpl implements ISysUserDomainService {
         return dto;
     }
 
-    private SysRoleDTO toRoleDTO(org.dromara.system.domain.vo.SysRoleVo vo) {
+    private SysRoleDTO toRoleDTO(org.flowengine.system.domain.vo.SysRoleVo vo) {
         SysRoleDTO dto = new SysRoleDTO();
         dto.setRoleId(vo.getRoleId());
         dto.setRoleName(vo.getRoleName());

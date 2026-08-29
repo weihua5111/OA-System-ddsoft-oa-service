@@ -4,8 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.dromara.common.mybatis.core.domain.BaseEntity;
-import org.dromara.common.mybatis.core.page.PageQuery;
+import org.flowengine.common.mybatis.core.domain.BaseEntity;
+import org.flowengine.common.mybatis.core.page.PageQuery;
 
 /**
  * 应用市场设置 BO

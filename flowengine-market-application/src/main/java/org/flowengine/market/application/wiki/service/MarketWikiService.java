@@ -10,7 +10,7 @@ import org.flowengine.market.config.MarketCacheService;
 import org.flowengine.market.config.MarketLockService;
 import org.flowengine.market.infrastructure.mapper.MarketWikiEntryMapper;
 import org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

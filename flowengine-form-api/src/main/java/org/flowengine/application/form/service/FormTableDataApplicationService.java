@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.form.dto.FormDesignVO;
 import org.flowengine.application.form.service.FormDesignApplicationService;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,7 +64,7 @@ public class FormTableDataApplicationService {
      * 依赖：DynamicTableService.saveData(formId, dataJson)
      */
     @Transactional(rollbackFor = Exception.class)
-    public org.dromara.common.core.domain.R<String> saveData(String userId, Integer formId, String dataId, 
+    public org.flowengine.common.core.domain.R<String> saveData(String userId, Integer formId, String dataId, 
                                                              String dataJson, String approvalUserId, String copyToUserId) {
         log.warn("动态表数据保存功能待实现: formId={}, userId={}", formId, userId);
         throw new ServiceException("动态表数据保存功能待实现，请联系开发者");

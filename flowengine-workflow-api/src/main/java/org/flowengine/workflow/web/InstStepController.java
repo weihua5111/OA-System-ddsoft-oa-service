@@ -59,12 +59,12 @@ public class InstStepController {
             String userName = dto.userName();
             if (userId == null || userId.isBlank()) {
                 try {
-                    userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                    userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
                 } catch (Exception ignore) { /* 取不到就算了 */ }
             }
             if (userName == null || userName.isBlank()) {
                 try {
-                    userName = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                    userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
                 } catch (Exception ignore) { /* 取不到就算了 */ }
             }
             log.info("[addInstOperateLog] 收到请求: instId={}, operateType={}, stepId={}, userId={}",
@@ -130,12 +130,12 @@ public class InstStepController {
             String userId = null;
             String userName = null;
             try {
-                userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             } catch (Throwable t) {
                 log.warn("[logButtonClick] LoginHelper.getUserId() 异常: {}", t.getMessage());
             }
             try {
-                userName = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
             } catch (Throwable t) {
                 log.warn("[logButtonClick] LoginHelper.getUsername() 异常: {}", t.getMessage());
             }

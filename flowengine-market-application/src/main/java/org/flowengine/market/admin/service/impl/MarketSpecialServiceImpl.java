@@ -10,7 +10,7 @@ import org.flowengine.market.admin.domain.bo.MarketSpecialBo;
 import org.flowengine.market.admin.domain.entity.MarketSpecial;
 import org.flowengine.market.admin.mapper.MarketSpecialMapper;
 import org.flowengine.market.admin.service.IMarketSpecialService;
-import org.dromara.common.core.utils.StringUtils;
+import org.flowengine.common.core.utils.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

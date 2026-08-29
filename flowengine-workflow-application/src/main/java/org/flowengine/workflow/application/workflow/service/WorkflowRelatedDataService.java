@@ -7,7 +7,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowBookm
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowRelatedDataPO;
 import org.flowengine.workflow.application.workflow.dto.BookmarkDTO;
 import org.flowengine.workflow.application.workflow.dto.RelatedDataDTO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;

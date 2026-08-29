@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.service.system;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.service.ISysMenuService;
+import org.flowengine.system.service.ISysMenuService;
 import org.flowengine.domain.service.ISysMenuDomainService;
 import org.springframework.stereotype.Service;
 

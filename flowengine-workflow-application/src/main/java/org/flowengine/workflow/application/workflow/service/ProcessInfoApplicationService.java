@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.task.api.history.HistoricTaskInstance;
-import org.dromara.common.redis.utils.RedisUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;

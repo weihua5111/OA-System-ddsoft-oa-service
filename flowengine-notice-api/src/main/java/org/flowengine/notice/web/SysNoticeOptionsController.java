@@ -3,7 +3,7 @@ package org.flowengine.notice.web;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.notice.application.service.SysNoticeOptionsService;
 import org.flowengine.notice.domain.model.entity.SysNoticeOptions;
 import org.springframework.web.bind.annotation.*;

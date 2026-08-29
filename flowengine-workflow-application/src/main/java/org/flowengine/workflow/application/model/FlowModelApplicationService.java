@@ -979,7 +979,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         }
         try {
             // 2) RuoYi LoginHelper
-            Long uid = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            Long uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
             if (uid != null) {
                 return String.valueOf(uid);
             }

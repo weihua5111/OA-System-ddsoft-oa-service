@@ -17,7 +17,7 @@ import org.flowengine.market.admin.domain.entity.OaProduct;
 import org.flowengine.market.admin.mapper.OaProductMapper;
 import org.flowengine.market.admin.mapper.OaProductPriceLogMapper;
 import org.flowengine.market.admin.mapper.OaProductPriceMapper;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -7,7 +7,7 @@ import org.springframework.web.method.HandlerMethod;
 
 /**
  * Javadoc解析器接口
- * 桥接类：从 org.dromara.common.doc.core.resolver.JavadocResolver 复制
+ * 桥接类：从 org.flowengine.common.doc.core.resolver.JavadocResolver 复制
  *
  * @author echo
  * @author 秋辞未寒

@@ -34,7 +34,7 @@ import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 
 import java.time.LocalDateTime;
 

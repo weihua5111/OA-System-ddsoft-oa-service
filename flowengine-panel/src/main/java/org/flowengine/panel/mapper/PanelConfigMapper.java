@@ -4,7 +4,7 @@ import org.flowengine.panel.domain.bo.PanelConfigBo;
 import org.flowengine.panel.domain.entity.PanelConfig;
 import org.flowengine.panel.domain.vo.PanelConfigVo;
 import org.flowengine.common.result.PageResult;
-import org.dromara.common.mybatis.core.mapper.BaseMapperPlus;
+import org.flowengine.common.mybatis.core.mapper.BaseMapperPlus;
 
 /**
  * 面板配置Mapper接口

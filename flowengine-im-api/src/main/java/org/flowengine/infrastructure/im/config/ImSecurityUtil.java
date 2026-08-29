@@ -2,7 +2,7 @@ package org.flowengine.infrastructure.im.config;
 
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -60,12 +60,12 @@ public class ImSecurityUtil {
     public Long getCurrentUserId() {
         try {
             // 20260511-修复：优先从 Redis 获取完整 LoginUser，避免 JWT 模式下 getExtra() 返回 null
-            org.dromara.common.core.domain.model.LoginUser loginUser = org.dromara.common.satoken.utils.LoginHelper.getLoginUser();
+            org.flowengine.common.core.domain.model.LoginUser loginUser = org.flowengine.common.satoken.utils.LoginHelper.getLoginUser();
             if (loginUser != null) {
                 return loginUser.getUserId();
             }
             // Fallback: 使用 StpUtil 直接获取（可能返回 null）
-            return org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            return org.flowengine.common.satoken.utils.LoginHelper.getUserId();
         } catch (Exception e) {
             log.warn("[Security] 获取用户ID失败: {}", e.getMessage());
             return null;

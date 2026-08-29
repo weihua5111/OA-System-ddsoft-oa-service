@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 
 /**
  * 存储权限框架注解解析后的权限和角色信息
- * 桥接类：从 org.dromara.common.doc.core.model.SaTokenSecurityMetadata 复制
+ * 桥接类：从 org.flowengine.common.doc.core.model.SaTokenSecurityMetadata 复制
  *
  * @author AprilWind
  */

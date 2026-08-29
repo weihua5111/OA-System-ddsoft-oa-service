@@ -1,6 +1,6 @@
 package org.flowengine.app.web.mapper;
 
-import org.flowengine.system.domain.SysUser;
+import org.flowengine.common.system.domain.SysUser;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 

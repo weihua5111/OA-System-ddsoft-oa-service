@@ -1,0 +1,145 @@
+package org.flowengine.common.redis.config;
+
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.RedisURI;
+import io.lettuce.core.codec.ByteArrayCodec;
+import io.lettuce.core.resource.DefaultClientResources;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+import org.redisson.spring.starter.RedissonAutoConfigurationV2;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.connection.lettuce.LettucePoolingClientConfiguration;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.RedisSerializer;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import io.lettuce.core.codec.RedisCodec;
+
+/**
+ * Redis配置类
+ *
+ * @author 陈伟华
+ */
+@Data
+@NoArgsConstructor
+@AutoConfiguration
+@Import(RedissonAutoConfigurationV2.class)
+public class RedisConfig {
+
+    @Value("${spring.data.redis.host:localhost}")
+    private String host;
+
+    @Value("${spring.data.redis.port:6379}")
+    private int port;
+
+    @Value("${spring.data.redis.password:}")
+    private String password;
+
+    @Value("${spring.data.redis.database:0}")
+    private int database;
+
+    /**
+     * Lettuce 连接工厂（用于执行原生 Redis 命令）
+     * 命名为 redissonConnectionFactory 以兼容所有使用 @Qualifier("redissonConnectionFactory") 的组件
+     * 同时 @Primary 确保无 Qualifier 的注入也能命中此 Bean
+     */
+    @Primary
+    @Bean("redissonConnectionFactory")
+    public LettuceConnectionFactory lettuceConnectionFactory() {
+        RedisStandaloneConfiguration serverConfig = new RedisStandaloneConfiguration();
+        serverConfig.setHostName(host);
+        serverConfig.setPort(port);
+        serverConfig.setDatabase(database);
+        if (password != null && !password.isEmpty()) {
+            serverConfig.setPassword(password);
+        }
+
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
+        poolConfig.setMaxTotal(8);
+        poolConfig.setMaxIdle(4);
+        poolConfig.setMinIdle(1);
+
+        LettuceClientConfiguration clientConfig = LettucePoolingClientConfiguration.builder()
+                .commandTimeout(java.time.Duration.ofSeconds(10))
+                .poolConfig(poolConfig)
+                .build();
+
+        LettuceConnectionFactory factory = new LettuceConnectionFactory(serverConfig, clientConfig);
+        factory.afterPropertiesSet();
+        return factory;
+    }
+
+    /**
+     * lettuceConnectionFactory 别名，兼容部分组件仍使用 @Qualifier("lettuceConnectionFactory")
+     * 与 redissonConnectionFactory 指向同一个 Bean 实例
+     */
+    @Bean("lettuceConnectionFactory")
+    public LettuceConnectionFactory lettuceConnectionFactoryAlias(
+            @Qualifier("redissonConnectionFactory") LettuceConnectionFactory factory) {
+        return factory;
+    }
+
+    /**
+     * 独立的 Lettuce RedisClient（用于直连执行原生 Redis 命令，不走 Spring Data Redis）
+     */
+    @Bean("lettuceRedisClient")
+    public RedisClient lettuceRedisClient() {
+        RedisURI uri;
+        if (password != null && !password.isEmpty()) {
+            uri = RedisURI.builder()
+                    .withHost(host)
+                    .withPort(port)
+                    .withDatabase(database)
+                    .withPassword(password)
+                    .build();
+        } else {
+            uri = RedisURI.builder()
+                    .withHost(host)
+                    .withPort(port)
+                    .withDatabase(database)
+                    .build();
+        }
+        return RedisClient.create(DefaultClientResources.builder()
+                .ioThreadPoolSize(2)
+                .computationThreadPoolSize(2)
+                .build(), uri);
+    }
+
+    @Bean
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
+        template.setConnectionFactory(connectionFactory);
+        StringRedisSerializer stringSerializer = new StringRedisSerializer();
+        RedisSerializer<Object> jsonSerializer = RedisSerializer.json();
+        template.setKeySerializer(stringSerializer);
+        template.setHashKeySerializer(stringSerializer);
+        template.setValueSerializer(jsonSerializer);
+        template.setHashValueSerializer(jsonSerializer);
+        template.afterPropertiesSet();
+        return template;
+    }
+
+    @Bean
+    public RedisTemplate<byte[], byte[]> rawRedisTemplate(
+            RedisConnectionFactory connectionFactory) {
+        RedisTemplate<byte[], byte[]> template = new RedisTemplate<>();
+        template.setConnectionFactory(connectionFactory);
+        template.setKeySerializer(RedisSerializer.byteArray());
+        template.setValueSerializer(RedisSerializer.byteArray());
+        template.setHashKeySerializer(RedisSerializer.byteArray());
+        template.setHashValueSerializer(RedisSerializer.byteArray());
+        template.afterPropertiesSet();
+        return template;
+    }
+}

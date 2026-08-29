@@ -1,6 +1,6 @@
 package org.flowengine.common.core.utils;
 
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 
 /**
  * 批量操作验证工具类

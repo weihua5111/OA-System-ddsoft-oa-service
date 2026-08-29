@@ -5,7 +5,7 @@ import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverte
 import org.flowengine.workflow.application.workflow.vo.StampVO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowStampMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStampPO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;

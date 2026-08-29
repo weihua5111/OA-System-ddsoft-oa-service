@@ -6,7 +6,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.UserStampUsageMapp
 import org.flowengine.workflow.infrastructure.workflow.persistence.UserStampPngPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.UserStampUsagePO;
 import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

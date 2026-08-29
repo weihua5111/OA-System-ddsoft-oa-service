@@ -9,8 +9,8 @@ import org.flowengine.app.web.domain.entity.SystemBlacklistWhitelistConfig;
 import org.flowengine.app.web.domain.vo.SystemBlacklistWhitelistConfigVo;
 import org.flowengine.app.web.mapper.SystemBlacklistWhitelistConfigMapper;
 import org.flowengine.app.web.service.ISystemBlacklistWhitelistConfigService;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

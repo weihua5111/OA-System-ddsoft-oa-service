@@ -1,10 +1,10 @@
 package org.flowengine.filemanager.web.admin;
 
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;

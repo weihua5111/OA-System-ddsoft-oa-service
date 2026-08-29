@@ -1,7 +1,7 @@
 package org.flowengine.app.web.mapper;
 
 import org.flowengine.app.web.domain.entity.NewtabMyApp;
-import org.dromara.common.mybatis.core.mapper.BaseMapperPlus;
+import org.flowengine.common.mybatis.core.mapper.BaseMapperPlus;
 
 /**
  * 我的应用Mapper接口

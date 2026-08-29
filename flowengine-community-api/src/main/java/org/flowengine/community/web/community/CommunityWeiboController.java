@@ -5,7 +5,7 @@
  *  io.github.resilience4j.ratelimiter.annotation.RateLimiter
  *  jakarta.validation.Valid
  *  lombok.Generated
- *  org.dromara.common.satoken.utils.LoginHelper
+ *  org.flowengine.common.satoken.utils.LoginHelper
  *  org.flowengine.common.core.domain.R
  *  org.flowengine.community.application.community.service.CommunityService
  *  org.slf4j.Logger
@@ -26,8 +26,8 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import java.util.Map;
 import lombok.Generated;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.community.dto.WeiboPublishDTO;
 import org.flowengine.community.application.community.service.CommunityService;
 import org.flowengine.community.config.CommunityIdempotentService;

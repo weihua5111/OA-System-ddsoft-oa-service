@@ -447,7 +447,7 @@ public class StepSettingCommandApplicationService {
      */
     private String resolveOperatorId() {
         try {
-            Object lu = org.dromara.common.satoken.utils.LoginHelper.getLoginUser();
+            Object lu = org.flowengine.common.satoken.utils.LoginHelper.getLoginUser();
             if (lu != null) {
                 try {
                     java.lang.reflect.Method m = lu.getClass().getMethod("getUserId");
@@ -459,7 +459,7 @@ public class StepSettingCommandApplicationService {
                     // 反射失败，回退
                 }
             }
-            Object uid = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            Object uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
             return uid == null ? "system" : String.valueOf(uid);
         } catch (Exception e) {
             log.warn("[StepSetting/save] 获取当前用户失败, 兜底为 system: {}", e.getMessage());

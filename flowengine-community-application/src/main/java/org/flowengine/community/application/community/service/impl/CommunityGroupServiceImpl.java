@@ -7,7 +7,7 @@ import org.flowengine.community.application.community.dto.*;
 import org.flowengine.community.application.community.service.CommunityGroupService;
 import org.flowengine.community.domain.model.community.aggregate.*;
 import org.flowengine.community.domain.repository.community.CommunityGroupRepository;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.dromara.common.redis.utils.RedisUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;

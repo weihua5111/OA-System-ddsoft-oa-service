@@ -6,9 +6,9 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
-import org.dromara.common.core.domain.model.RegisterBody;
-import org.dromara.system.service.ISysConfigService;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.domain.model.RegisterBody;
+import org.flowengine.system.service.ISysConfigService;
 import org.flowengine.web.service.SysRegisterService;
 import org.springframework.web.bind.annotation.*;
 

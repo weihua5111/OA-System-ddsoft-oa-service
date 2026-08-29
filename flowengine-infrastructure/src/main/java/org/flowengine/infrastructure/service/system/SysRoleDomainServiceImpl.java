@@ -2,8 +2,8 @@ package org.flowengine.infrastructure.service.system;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.domain.vo.SysRoleVo;
-import org.dromara.system.service.ISysRoleService;
+import org.flowengine.system.domain.vo.SysRoleVo;
+import org.flowengine.system.service.ISysRoleService;
 import org.flowengine.domain.service.ISysRoleDomainService;
 import org.flowengine.domain.service.dto.SysRoleDTO;
 import org.springframework.stereotype.Service;

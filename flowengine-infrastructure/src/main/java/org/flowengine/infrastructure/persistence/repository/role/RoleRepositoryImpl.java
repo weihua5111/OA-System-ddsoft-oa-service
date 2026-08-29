@@ -6,9 +6,9 @@ import org.flowengine.domain.model.role.aggregate.Role;
 import org.flowengine.domain.model.role.value.DataScope;
 import org.flowengine.domain.model.role.value.RoleStatus;
 import org.flowengine.domain.repository.role.RoleRepository;
-import org.dromara.system.domain.SysRole;
-import org.dromara.system.domain.vo.SysRoleVo;
-import org.dromara.system.mapper.SysRoleMapper;
+import org.flowengine.system.domain.SysRole;
+import org.flowengine.system.domain.vo.SysRoleVo;
+import org.flowengine.system.mapper.SysRoleMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;

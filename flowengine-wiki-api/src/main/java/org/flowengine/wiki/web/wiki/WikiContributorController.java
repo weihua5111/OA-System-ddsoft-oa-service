@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.wiki.application.wiki.dto.WikiContributorDTO;
 import org.flowengine.wiki.application.wiki.service.WikiContributorService;
 import org.springframework.web.bind.annotation.*;
@@ -62,7 +62,7 @@ public class WikiContributorController {
 
     private Long getCurrentUserId() {
         try {
-            return org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            return org.flowengine.common.satoken.utils.LoginHelper.getUserId();
         } catch (Exception e) {
             return null;
         }

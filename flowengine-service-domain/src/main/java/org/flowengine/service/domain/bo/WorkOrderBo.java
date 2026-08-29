@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.dromara.common.mybatis.core.domain.BaseEntity;
+import org.flowengine.common.mybatis.core.domain.BaseEntity;
 import org.flowengine.service.domain.entity.WorkOrder;
 
 import java.time.LocalDateTime;

@@ -12,7 +12,7 @@
 
     <artifactId>flowengine-common-sensitive</artifactId>
 
-    <description>FlowEngine - org.flowengine.common.sensitive 命名空间桥接模块，桥接 org.dromara.common.sensitive</description>
+    <description>FlowEngine - org.flowengine.common.sensitive 命名空间桥接模块，桥接 org.flowengine.common.sensitive</description>
     <dependencies>
         <dependency>
             <groupId>org.flowengine</groupId>

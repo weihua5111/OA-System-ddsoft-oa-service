@@ -1,7 +1,7 @@
 package org.flowengine.community.web.info;
 
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.info.service.InfoColumnService;
 import org.flowengine.community.infrastructure.info.persistence.InfoClassPO;
 import org.flowengine.community.infrastructure.info.persistence.InfoColumnPO;

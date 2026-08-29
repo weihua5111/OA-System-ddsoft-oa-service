@@ -2,12 +2,12 @@ package org.flowengine.panel.web.controller;
 
 import org.flowengine.common.result.R;
 import org.flowengine.common.result.PageResult;
-import org.dromara.common.mybatis.core.page.PageQuery;
-import org.dromara.common.mybatis.core.page.TableDataInfo;
-import org.dromara.common.log.annotation.Log;
-import org.dromara.common.log.enums.BusinessType;
+import org.flowengine.common.mybatis.core.page.PageQuery;
+import org.flowengine.common.mybatis.core.page.TableDataInfo;
+import org.flowengine.common.log.annotation.Log;
+import org.flowengine.common.log.enums.BusinessType;
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.panel.domain.bo.PanelConfigBo;
 import org.flowengine.panel.domain.entity.PanelTemplate;
 import org.flowengine.panel.domain.vo.PanelTemplateVo;

@@ -12,7 +12,7 @@ import org.flowengine.library.infrastructure.persistence.ebook.po.EbookChapterPO
 import org.flowengine.library.infrastructure.persistence.ebook.po.EbookPO;
 import org.flowengine.library.infrastructure.persistence.library.mapper.FeLibCategoryMapper;
 import org.flowengine.library.infrastructure.persistence.library.po.FeLibCategoryPO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -9,8 +9,8 @@ import org.flowengine.app.web.domain.entity.SystemThemeConfig;
 import org.flowengine.app.web.domain.vo.SystemThemeConfigVo;
 import org.flowengine.app.web.mapper.SystemThemeConfigMapper;
 import org.flowengine.app.web.service.ISystemThemeConfigService;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

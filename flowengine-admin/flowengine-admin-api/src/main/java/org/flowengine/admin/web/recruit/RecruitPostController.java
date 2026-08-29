@@ -10,7 +10,7 @@ import org.flowengine.admin.application.recruit.dto.RecruitPostQueryDTO;
 import org.flowengine.admin.application.recruit.dto.RecruitPostSaveDTO;
 import org.flowengine.admin.application.recruit.service.RecruitPostService;
 import org.flowengine.admin.domain.model.recruit.entity.RecruitPostEntity;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

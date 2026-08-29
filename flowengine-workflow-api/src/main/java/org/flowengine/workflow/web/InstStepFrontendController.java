@@ -91,14 +91,14 @@ public class InstStepFrontendController {
         // 避免附件列表显示"system/system"占位数据。
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             } catch (Exception ignore) {
                 // ignore
             }
         }
         if (userName == null || userName.isBlank()) {
             try {
-                userName = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
             } catch (Exception ignore) {
                 // ignore
             }

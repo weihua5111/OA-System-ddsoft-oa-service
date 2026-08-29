@@ -2,8 +2,8 @@ package org.flowengine.infrastructure.service.system;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.domain.vo.SysDeptVo;
-import org.dromara.system.service.ISysDeptService;
+import org.flowengine.system.domain.vo.SysDeptVo;
+import org.flowengine.system.service.ISysDeptService;
 import org.flowengine.domain.service.ISysDeptDomainService;
 import org.flowengine.domain.service.dto.SysDeptDTO;
 import org.springframework.stereotype.Service;

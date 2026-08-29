@@ -2,8 +2,8 @@ package org.flowengine.workflow.config.facade;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.mapper.SysUserRoleMapper;
-import org.dromara.system.service.ISysRoleService;
+import org.flowengine.system.mapper.SysUserRoleMapper;
+import org.flowengine.system.service.ISysRoleService;
 import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;

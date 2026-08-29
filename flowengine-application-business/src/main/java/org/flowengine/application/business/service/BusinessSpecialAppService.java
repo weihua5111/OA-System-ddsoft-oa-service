@@ -13,7 +13,7 @@ import org.flowengine.application.business.domain.vo.PageVO;
 import org.flowengine.business.domain.repository.BusinessSpecialRepository;
 import org.flowengine.business.domain.repository.BusinessPortfolioRepository;
 import org.flowengine.common.exception.BusinessException;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.security.SecurityContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

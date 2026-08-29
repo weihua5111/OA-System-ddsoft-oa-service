@@ -5,7 +5,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.search.application.search.dto.SearchRequest;
 import org.flowengine.search.application.search.dto.SearchResult;
 import org.flowengine.search.application.search.service.*;

@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 /**
  * 抽象元数据 Javadoc 解析器
- * 桥接类：从 org.dromara.common.doc.core.resolver.AbstractMetadataJavadocResolver 复制
+ * 桥接类：从 org.flowengine.common.doc.core.resolver.AbstractMetadataJavadocResolver 复制
  *
  * @param <M> 元数据类型
  * @author 秋辞未寒

@@ -9,8 +9,8 @@ import org.flowengine.app.web.domain.entity.SystemFloatConfig;
 import org.flowengine.app.web.domain.vo.SystemFloatConfigVo;
 import org.flowengine.app.web.mapper.SystemFloatConfigMapper;
 import org.flowengine.app.web.service.ISystemFloatConfigService;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

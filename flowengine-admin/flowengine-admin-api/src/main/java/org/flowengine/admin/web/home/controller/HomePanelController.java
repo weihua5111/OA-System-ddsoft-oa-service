@@ -10,7 +10,7 @@ import org.flowengine.admin.application.home.dto.HomePanelDTO;
 import org.flowengine.admin.application.home.dto.SaveHomePanelRequest;
 import org.flowengine.admin.application.home.service.HomePanelAppService;
 import org.flowengine.common.result.R;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

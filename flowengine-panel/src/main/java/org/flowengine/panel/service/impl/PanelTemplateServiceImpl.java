@@ -1,7 +1,7 @@
 package org.flowengine.panel.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import org.dromara.common.json.utils.JsonUtils;
+import org.flowengine.common.json.utils.JsonUtils;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;

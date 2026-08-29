@@ -13,33 +13,33 @@ import me.zhyd.oauth.model.AuthResponse;
 import me.zhyd.oauth.model.AuthUser;
 import me.zhyd.oauth.request.AuthRequest;
 import me.zhyd.oauth.utils.AuthStateUtils;
-import org.dromara.common.core.constant.SystemConstants;
-import org.dromara.common.core.domain.R;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.core.domain.model.LoginBody;
-import org.dromara.common.core.domain.model.RegisterBody;
-import org.dromara.common.core.domain.model.SocialLoginBody;
-import org.dromara.common.core.utils.DateUtils;
-import org.dromara.common.core.utils.MapstructUtils;
-import org.dromara.common.core.utils.MessageUtils;
-import org.dromara.common.core.utils.StreamUtils;
-import org.dromara.common.core.utils.ValidatorUtils;
-import org.dromara.common.encrypt.annotation.ApiEncrypt;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.ratelimiter.annotation.RateLimiter;
-import org.dromara.common.ratelimiter.enums.LimitType;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.common.social.config.properties.SocialLoginConfigProperties;
-import org.dromara.common.social.config.properties.SocialProperties;
-import org.dromara.common.social.utils.SocialUtils;
-import org.dromara.common.sse.dto.SseMessageDto;
-import org.dromara.common.sse.utils.SseMessageUtils;
-import org.dromara.common.tenant.helper.TenantHelper;
-import org.dromara.system.domain.vo.SysClientVo;
-import org.dromara.system.service.ISysClientService;
-import org.dromara.system.service.ISysConfigService;
-import org.dromara.system.service.ISysSocialService;
-import org.dromara.system.service.ISysTenantService;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.core.domain.model.LoginBody;
+import org.flowengine.common.core.domain.model.RegisterBody;
+import org.flowengine.common.core.domain.model.SocialLoginBody;
+import org.flowengine.common.core.utils.DateUtils;
+import org.flowengine.common.core.utils.MapstructUtils;
+import org.flowengine.common.core.utils.MessageUtils;
+import org.flowengine.common.core.utils.StreamUtils;
+import org.flowengine.common.core.utils.ValidatorUtils;
+import org.flowengine.common.encrypt.annotation.ApiEncrypt;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.ratelimiter.annotation.RateLimiter;
+import org.flowengine.common.ratelimiter.enums.LimitType;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.social.config.properties.SocialLoginConfigProperties;
+import org.flowengine.common.social.config.properties.SocialProperties;
+import org.flowengine.common.social.utils.SocialUtils;
+import org.flowengine.common.sse.dto.SseMessageDto;
+import org.flowengine.common.sse.utils.SseMessageUtils;
+import org.flowengine.common.tenant.helper.TenantHelper;
+import org.flowengine.system.domain.vo.SysClientVo;
+import org.flowengine.system.service.ISysClientService;
+import org.flowengine.system.service.ISysConfigService;
+import org.flowengine.system.service.ISysSocialService;
+import org.flowengine.system.service.ISysTenantService;
 import org.flowengine.web.domain.vo.LoginTenantVo;
 import org.flowengine.web.domain.vo.LoginVo;
 import org.flowengine.web.domain.vo.TenantListVo;
@@ -215,10 +215,10 @@ public class AuthController {
             return R.ok(result);
         }
 
-        List<org.dromara.system.domain.vo.SysTenantVo> tenantList = tenantService.queryList(new org.dromara.system.domain.bo.SysTenantBo());
+        List<org.flowengine.system.domain.vo.SysTenantVo> tenantList = tenantService.queryList(new org.flowengine.system.domain.bo.SysTenantBo());
         List<TenantListVo> voList = MapstructUtils.convert(tenantList, TenantListVo.class);
         try {
-            if (org.dromara.common.satoken.utils.LoginHelper.isSuperAdmin()) {
+            if (org.flowengine.common.satoken.utils.LoginHelper.isSuperAdmin()) {
                 result.setVoList(voList);
                 return R.ok(result);
             }

@@ -10,7 +10,7 @@ import org.flowengine.admin.application.recruit.dto.InterviewQueryDTO;
 import org.flowengine.admin.application.recruit.dto.InterviewSaveDTO;
 import org.flowengine.admin.application.recruit.service.InterviewService;
 import org.flowengine.admin.domain.model.recruit.entity.InterviewEntity;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

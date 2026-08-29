@@ -5,7 +5,7 @@ import org.flowengine.domain.po.oaproject.market.FeMarketProductCategoryPO;
 import org.flowengine.domain.repository.oaproject.market.MarketProductRepository;
 import org.flowengine.application.oa.market.dto.*;
 import org.flowengine.application.oa.market.service.MarketProductAppService;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

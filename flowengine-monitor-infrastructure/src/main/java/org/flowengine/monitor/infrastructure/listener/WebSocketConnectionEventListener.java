@@ -2,7 +2,7 @@ package org.flowengine.monitor.infrastructure.listener;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.websocket.event.WebSocketConnectionEvent;
+import org.flowengine.common.websocket.event.WebSocketConnectionEvent;
 import org.flowengine.monitor.domain.service.IMonitorWebSocketLogDomainService;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;

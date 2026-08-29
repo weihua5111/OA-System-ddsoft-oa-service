@@ -1,10 +1,10 @@
 package org.flowengine.common.security;
 
-import static org.dromara.common.satoken.utils.LoginHelper.*;
+import static org.flowengine.common.satoken.utils.LoginHelper.*;
 
 /**
  * Security Context - 提供当前线程的安全上下文信息
- * 桥接至 org.dromara.common.satoken.utils.LoginHelper
+ * 桥接至 org.flowengine.common.satoken.utils.LoginHelper
  *
  * @author 陈伟华
  * @since JDK 25

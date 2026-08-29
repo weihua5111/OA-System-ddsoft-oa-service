@@ -346,7 +346,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private String getTenantId() {
         try {
             // 从 LoginHelper 获取租户ID
-            return org.dromara.common.satoken.utils.LoginHelper.getTenantId();
+            return org.flowengine.common.satoken.utils.LoginHelper.getTenantId();
         } catch (Exception e) {
             return "000000"; // 默认租户
         }

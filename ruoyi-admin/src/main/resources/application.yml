@@ -58,7 +58,7 @@ logging:
   level:
     # 默认日志级别 (支持通过环境变量 SPRING_LOGGING_LEVEL_OVERRIDE 覆盖)
     root: ${SPRING_LOGGING_LEVEL_OVERRIDE:info}
-    org.dromara: ${SPRING_LOGGING_LEVEL_OVERRIDE:info}
+    org.flowengine: ${SPRING_LOGGING_LEVEL_OVERRIDE:info}
     org.springframework: warn
     org.mybatis.spring.mapper: error
     org.apache.fury: warn
@@ -356,14 +356,14 @@ flowengine:
 mybatis-plus:
   # 自定义配置 是否全局开启逻辑删除 关闭后 所有逻辑删除功能将失效
   enableLogicDelete: true
-  # 多包名使用 例如 org.dromara.**.mapper,org.xxx.**.mapper
-  mapperPackage: org.dromara.**.mapper,org.flowengine.**.mapper
+  # 多包名使用 例如 org.flowengine.**.mapper,org.xxx.**.mapper
+  mapperPackage: org.flowengine.**.mapper,org.flowengine.**.mapper
   # 对应的 XML 文件位置（支持通配符扫描所有模块的mapper目录）
   # 使用 Spring Boot 推荐写法（kebab-case），避免属性绑定兼容问题
   mapper-locations: classpath*:mapper/**/*.xml
   configuration:
   # 实体扫描，多个package用逗号或者分号分隔（排除DDD Domain层，避免MyBatis-Plus误处理Domain聚合根）
-  typeAliasesPackage: org.dromara.**.domain;org.flowengine.**.po;org.flowengine.**.entity;org.flowengine.**.model.entity;org.flowengine.im.domain
+  typeAliasesPackage: org.flowengine.**.domain;org.flowengine.**.po;org.flowengine.**.entity;org.flowengine.**.model.entity;org.flowengine.im.domain
   global-config:
     dbConfig:
       # 主键类型
@@ -417,13 +417,13 @@ springdoc:
   #这里定义了两个分组，可定义多个，也可以不定义
   group-configs:
     - group: 1.演示模块
-      packages-to-scan: org.dromara.demo
+      packages-to-scan: org.flowengine.demo
     - group: 2.通用模块
-      packages-to-scan: org.dromara.web
+      packages-to-scan: org.flowengine.web
     - group: 3.系统模块
-      packages-to-scan: org.dromara.system
+      packages-to-scan: org.flowengine.system
     - group: 4.代码生成模块
-      packages-to-scan: org.dromara.generator
+      packages-to-scan: org.flowengine.generator
 
 # 防止XSS攻击
 xss:

@@ -83,7 +83,7 @@ public class ImAttentionApplicationService {
 
     private String getCurrentUserId() {
         try {
-            Object result = Class.forName("org.dromara.common.satoken.utils.LoginHelper")
+            Object result = Class.forName("org.flowengine.common.satoken.utils.LoginHelper")
                 .getMethod("getUserId")
                 .invoke(null);
             return result != null ? String.valueOf(result) : null;

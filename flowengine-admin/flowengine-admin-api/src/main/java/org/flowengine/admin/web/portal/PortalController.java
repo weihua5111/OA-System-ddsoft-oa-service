@@ -17,7 +17,7 @@ import org.flowengine.admin.application.portal.vo.HomePanelDataVO;
 import org.flowengine.admin.domain.entity.PortalPanelEntity;
 import org.flowengine.admin.domain.entity.PortalShortcutEntity;
 import org.flowengine.admin.domain.entity.PortalUserLayoutEntity;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -252,7 +252,7 @@ public class PortalController {
 
     private Long getCurrentUserId() {
         try {
-            Object userId = org.dromara.common.satoken.utils.LoginHelper.getUserId();
+            Object userId = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
             if (userId != null) {
                 return Long.parseLong(userId.toString());
             }

@@ -6,11 +6,11 @@ import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import cn.hutool.core.util.ObjectUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
-import org.dromara.common.core.domain.model.LoginUser;
-import org.dromara.common.core.constant.SystemConstants;
-import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.domain.model.LoginUser;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.domain.service.ISysDeptDomainService;
 import org.flowengine.domain.service.ISysMenuDomainService;
 import org.flowengine.domain.service.ISysPostDomainService;
@@ -329,7 +329,7 @@ public class AdminSsoAuthController {
         List<SysRoleDTO> roles = roleDomainService.findRolesByUserId(userId);
         List<SysPostDTO> posts = postDomainService.findPostsByUserId(userId);
         loginUser.setRoles(roles.stream().map(r -> {
-            org.dromara.common.core.domain.dto.RoleDTO dto = new org.dromara.common.core.domain.dto.RoleDTO();
+            org.flowengine.common.core.domain.dto.RoleDTO dto = new org.flowengine.common.core.domain.dto.RoleDTO();
             dto.setRoleId(r.getRoleId());
             dto.setRoleName(r.getRoleName());
             dto.setRoleKey(r.getRoleKey());
@@ -337,7 +337,7 @@ public class AdminSsoAuthController {
         }).toList());
 
         loginUser.setPosts(posts.stream().map(p -> {
-            org.dromara.common.core.domain.dto.PostDTO dto = new org.dromara.common.core.domain.dto.PostDTO();
+            org.flowengine.common.core.domain.dto.PostDTO dto = new org.flowengine.common.core.domain.dto.PostDTO();
             dto.setPostId(p.getPostId());
             dto.setPostName(p.getPostName());
             dto.setPostCode(p.getPostCode());

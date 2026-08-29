@@ -1,6 +1,6 @@
 package org.flowengine.database.config;
 
-import org.dromara.common.mybatis.namegenerator.FullyQualifiedBeanNameGenerator;
+import org.flowengine.common.mybatis.namegenerator.FullyQualifiedBeanNameGenerator;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
 

@@ -12,15 +12,15 @@ import me.zhyd.oauth.model.AuthToken;
 import me.zhyd.oauth.model.AuthUser;
 import me.zhyd.oauth.request.AuthRequest;
 import me.zhyd.oauth.request.AuthWechatMiniProgramRequest;
-import org.dromara.system.domain.vo.SysClientVo;
-import org.dromara.system.domain.vo.SysUserVo;
-import org.dromara.common.core.constant.SystemConstants;
-import org.dromara.common.core.domain.model.XcxLoginBody;
-import org.dromara.common.core.domain.model.XcxLoginUser;
-import org.dromara.common.core.exception.ServiceException;
-import org.dromara.common.core.utils.ValidatorUtils;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.system.domain.vo.SysClientVo;
+import org.flowengine.system.domain.vo.SysUserVo;
+import org.flowengine.common.core.constant.SystemConstants;
+import org.flowengine.common.core.domain.model.XcxLoginBody;
+import org.flowengine.common.core.domain.model.XcxLoginUser;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.ValidatorUtils;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.web.domain.vo.LoginVo;
 import org.flowengine.web.service.IAuthStrategy;
 import org.flowengine.web.service.SysLoginService;
@@ -87,7 +87,7 @@ public class XcxAuthStrategy implements IAuthStrategy {
         StpUtil.login(loginUser.getLoginId(), model);
         String token = StpUtil.getTokenValue();
         // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
-        org.dromara.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

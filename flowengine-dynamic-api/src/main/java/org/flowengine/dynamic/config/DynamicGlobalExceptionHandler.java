@@ -2,7 +2,7 @@ package org.flowengine.dynamic.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.R;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;

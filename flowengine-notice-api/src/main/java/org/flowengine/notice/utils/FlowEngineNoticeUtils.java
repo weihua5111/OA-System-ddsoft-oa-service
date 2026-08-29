@@ -1,7 +1,7 @@
 package org.flowengine.notice.utils;
 
-import org.dromara.common.core.utils.SpringUtils;
-import org.dromara.common.json.utils.JsonUtils;
+import org.flowengine.common.core.utils.SpringUtils;
+import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.notice.application.SysNoticeApplicationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

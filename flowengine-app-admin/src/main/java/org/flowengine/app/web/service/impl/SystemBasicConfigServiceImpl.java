@@ -10,8 +10,8 @@ import org.flowengine.app.web.domain.vo.SystemBasicConfigVo;
 import org.flowengine.app.web.mapper.SystemBasicConfigMapper;
 import org.flowengine.app.web.mapper.SysUserMapper;
 import org.flowengine.app.web.service.ISystemBasicConfigService;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.system.domain.SysUser;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.system.domain.SysUser;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

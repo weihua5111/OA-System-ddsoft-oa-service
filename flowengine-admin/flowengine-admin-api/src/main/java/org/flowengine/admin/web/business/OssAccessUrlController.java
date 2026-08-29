@@ -3,7 +3,7 @@ package org.flowengine.admin.web.business;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.admin.application.business.service.OssAccessUrlService;
 import org.flowengine.admin.application.vo.OssAccessUrlVO;
 import org.springframework.validation.annotation.Validated;

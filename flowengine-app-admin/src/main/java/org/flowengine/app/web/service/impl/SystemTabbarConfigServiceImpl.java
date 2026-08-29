@@ -9,8 +9,8 @@ import org.flowengine.app.web.domain.entity.SystemTabbarConfig;
 import org.flowengine.app.web.domain.vo.SystemTabbarConfigVo;
 import org.flowengine.app.web.mapper.SystemTabbarConfigMapper;
 import org.flowengine.app.web.service.ISystemTabbarConfigService;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

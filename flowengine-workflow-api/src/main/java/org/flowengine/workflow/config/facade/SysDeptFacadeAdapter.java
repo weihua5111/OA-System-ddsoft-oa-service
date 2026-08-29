@@ -2,10 +2,10 @@ package org.flowengine.workflow.config.facade;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.domain.vo.SysDeptVo;
-import org.dromara.system.domain.vo.SysUserVo;
-import org.dromara.system.service.ISysDeptService;
-import org.dromara.system.service.ISysUserService;
+import org.flowengine.system.domain.vo.SysDeptVo;
+import org.flowengine.system.domain.vo.SysUserVo;
+import org.flowengine.system.service.ISysDeptService;
+import org.flowengine.system.service.ISysUserService;
 import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysDeptExtendMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysDeptExtendPO;
@@ -216,7 +216,7 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
     }
 
     private cn.hutool.core.lang.tree.Tree<Long> buildDeptTree(Long rootDeptId) {
-        List<SysDeptVo> allDepts = sysDeptService.selectDeptList(new org.dromara.system.domain.bo.SysDeptBo());
+        List<SysDeptVo> allDepts = sysDeptService.selectDeptList(new org.flowengine.system.domain.bo.SysDeptBo());
         if (allDepts == null || allDepts.isEmpty()) {
             return null;
         }

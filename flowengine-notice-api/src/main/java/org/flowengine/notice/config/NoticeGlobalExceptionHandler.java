@@ -1,7 +1,7 @@
 package org.flowengine.notice.config;
 
-import org.dromara.common.core.domain.R;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

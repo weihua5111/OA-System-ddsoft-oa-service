@@ -5,7 +5,7 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.community.application.info.dto.InfoSpecialVO;
 import org.flowengine.community.application.info.service.InfoSpecialService;
 import org.flowengine.community.infrastructure.info.mapper.InfoSpecialMapper;

@@ -9,7 +9,7 @@ import org.flowengine.app.web.domain.entity.SystemAccessMonitoringConfig;
 import org.flowengine.app.web.domain.vo.SystemAccessMonitoringConfigVo;
 import org.flowengine.app.web.mapper.SystemAccessMonitoringConfigMapper;
 import org.flowengine.app.web.service.ISystemAccessMonitoringConfigService;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

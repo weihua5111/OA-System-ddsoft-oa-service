@@ -10,7 +10,7 @@ import org.flowengine.community.infrastructure.oa.mapper.OaFormTemplateCategoryM
 import org.flowengine.community.infrastructure.oa.mapper.OaFormTemplateMapper;
 import org.flowengine.community.infrastructure.oa.persistence.OaFormTemplateCategoryPO;
 import org.flowengine.community.infrastructure.oa.persistence.OaFormTemplatePO;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

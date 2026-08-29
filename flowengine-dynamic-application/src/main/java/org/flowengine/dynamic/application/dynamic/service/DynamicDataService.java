@@ -3,7 +3,7 @@ package org.flowengine.dynamic.application.dynamic.service;
 import com.alibaba.excel.EasyExcel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.dynamic.infrastructure.dynamic.mapper.FeDynamicTableMapper;
 import org.flowengine.dynamic.infrastructure.dynamic.persistence.FeDynamicTablePO;
 import org.springframework.stereotype.Service;

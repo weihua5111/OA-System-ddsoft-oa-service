@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.definition;
 
 import lombok.RequiredArgsConstructor;
-import org.dromara.common.mybatis.utils.IdGeneratorUtil;
+import org.flowengine.common.mybatis.utils.IdGeneratorUtil;
 import org.flowengine.workflow.application.step.dto.FormFieldAttriLinkDTO;
 import org.flowengine.workflow.application.step.dto.FormFieldAttriLinkSaveRequest;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FormFieldAttriLinkMapper;

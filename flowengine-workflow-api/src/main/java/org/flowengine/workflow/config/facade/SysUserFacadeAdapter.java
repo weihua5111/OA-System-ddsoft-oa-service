@@ -2,10 +2,10 @@ package org.flowengine.workflow.config.facade;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.system.domain.SysUserPost;
-import org.dromara.system.domain.vo.SysUserVo;
-import org.dromara.system.mapper.SysUserPostMapper;
-import org.dromara.system.service.ISysUserService;
+import org.flowengine.system.domain.SysUserPost;
+import org.flowengine.system.domain.vo.SysUserVo;
+import org.flowengine.system.mapper.SysUserPostMapper;
+import org.flowengine.system.service.ISysUserService;
 import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.SysUserRelationMapper;

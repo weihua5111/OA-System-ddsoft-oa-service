@@ -9,8 +9,8 @@ import org.flowengine.app.web.domain.entity.SystemWatermarkConfig;
 import org.flowengine.app.web.domain.vo.SystemWatermarkConfigVo;
 import org.flowengine.app.web.mapper.SystemWatermarkConfigMapper;
 import org.flowengine.app.web.service.ISystemWatermarkConfigService;
-import org.dromara.common.json.utils.JsonUtils;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.json.utils.JsonUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

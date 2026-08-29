@@ -1,6 +1,6 @@
 package org.flowengine.oaproject.task.application.service.impl;
 
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.TaskPermScopeVO;
 import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.springframework.stereotype.Service;

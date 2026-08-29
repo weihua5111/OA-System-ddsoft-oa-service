@@ -4,7 +4,7 @@ import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.dromara.common.mybatis.core.domain.BaseEntity;
+import org.flowengine.common.mybatis.core.domain.BaseEntity;
 import org.flowengine.service.domain.entity.ServiceReview;
 
 /**

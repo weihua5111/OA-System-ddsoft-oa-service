@@ -7,10 +7,10 @@
  *  io.swagger.v3.oas.annotations.tags.Tag
  *  jakarta.validation.Valid
  *  lombok.Generated
- *  org.dromara.common.satoken.utils.LoginHelper
+ *  org.flowengine.common.satoken.utils.LoginHelper
  *  org.flowengine.common.core.domain.R
- *  org.dromara.common.log.annotation.Log
- *  org.dromara.common.log.enums.BusinessType
+ *  org.flowengine.common.log.annotation.Log
+ *  org.flowengine.common.log.enums.BusinessType
  *  org.flowengine.community.application.community.service.CommunityService
  *  org.slf4j.Logger
  *  org.slf4j.LoggerFactory
@@ -31,10 +31,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.Generated;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.common.core.domain.R;
-import org.dromara.common.log.annotation.Log;
-import org.dromara.common.log.enums.BusinessType;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.log.annotation.Log;
+import org.flowengine.common.log.enums.BusinessType;
 import org.flowengine.community.application.community.dto.QuestionCreateDTO;
 import org.flowengine.community.application.community.service.CommunityService;
 import org.slf4j.Logger;

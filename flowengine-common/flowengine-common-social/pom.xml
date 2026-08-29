@@ -12,7 +12,7 @@
 
     <artifactId>flowengine-common-social</artifactId>
 
-    <description>FlowEngine - org.flowengine.common.social 命名空间桥接模块，桥接 org.dromara.common.social</description>
+    <description>FlowEngine - org.flowengine.common.social 命名空间桥接模块，桥接 org.flowengine.common.social</description>
     <dependencies>
         <dependency>
             <groupId>org.flowengine</groupId>

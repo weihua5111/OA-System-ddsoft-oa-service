@@ -1,6 +1,6 @@
 package org.flowengine.workflow.infrastructure.adapter;
 
-import org.dromara.common.redis.utils.RedisUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.workflow.domain.ports.out.WorkflowCachePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

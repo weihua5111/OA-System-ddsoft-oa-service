@@ -256,7 +256,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
                 payload.put("targetUrl", "/workflow/workflow/mine/detail/" + instId);
                 payload.put("time", java.time.LocalDateTime.now().toString());
                 String json = JSON.writeValueAsString(payload);
-                org.dromara.common.websocket.utils.WebSocketUtils.sendMessage(sessionKey, json);
+                org.flowengine.common.websocket.utils.WebSocketUtils.sendMessage(sessionKey, json);
                 log.debug("[通知] WebSocket 推送成功: userId={}, notifyId={}, level={}", userId, notifyId, level.getCode());
             }
         } catch (Throwable ex) {

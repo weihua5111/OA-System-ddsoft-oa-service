@@ -3,7 +3,7 @@ package org.flowengine.panel.mapper;
 import org.flowengine.panel.domain.entity.PanelTemplate;
 import org.flowengine.panel.domain.vo.PanelTemplateVo;
 import org.flowengine.common.result.PageResult;
-import org.dromara.common.mybatis.core.mapper.BaseMapperPlus;
+import org.flowengine.common.mybatis.core.mapper.BaseMapperPlus;
 import org.flowengine.panel.domain.bo.PanelConfigBo;
 
 /**

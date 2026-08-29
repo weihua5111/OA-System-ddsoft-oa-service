@@ -3,7 +3,7 @@ package org.flowengine.dynamic.web.dynamic;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.R;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.dynamic.application.dynamic.service.DynamicFormService;
 import org.flowengine.dynamic.infrastructure.dynamic.persistence.FeDynamicAttributePO;
 import org.flowengine.dynamic.infrastructure.dynamic.persistence.FeDynamicButtonPO;

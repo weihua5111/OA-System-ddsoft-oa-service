@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.redis.utils.RedisUtils;
+import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
@@ -95,7 +95,7 @@ public class ImTransportController {
     private Long resolveUserIdByToken(String token) {
         try {
             Object user = RedisUtils.getCacheObject("satoken:session:" + token);
-            if (user instanceof org.dromara.common.core.domain.model.LoginUser loginUser) {
+            if (user instanceof org.flowengine.common.core.domain.model.LoginUser loginUser) {
                 return loginUser.getUserId();
             }
             // Fallback: 尝试解析 loginId

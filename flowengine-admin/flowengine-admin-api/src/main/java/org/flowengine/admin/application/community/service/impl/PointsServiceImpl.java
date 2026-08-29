@@ -1,6 +1,6 @@
 package org.flowengine.admin.application.community.service.impl;
 
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,7 +15,7 @@ import org.flowengine.admin.domain.model.community.entity.PointsRecordEntity;
 import org.flowengine.admin.infrastructure.community.mapper.PointsAccountMapper;
 import org.flowengine.admin.infrastructure.community.mapper.PointsRecordMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

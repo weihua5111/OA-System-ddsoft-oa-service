@@ -12,7 +12,7 @@ import org.flowengine.application.business.domain.vo.BusinessAuditFlowVO;
 import org.flowengine.application.business.domain.vo.BusinessAuditHistoryVO;
 import org.flowengine.application.business.domain.vo.DictDTO;
 import org.flowengine.common.exception.BusinessException;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.security.SecurityContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

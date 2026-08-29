@@ -12,7 +12,7 @@ import org.flowengine.app.web.domain.entity.NewtabCategory;
 import org.flowengine.app.web.domain.vo.NewtabCategoryVo;
 import org.flowengine.app.web.mapper.NewtabCategoryMapper;
 import org.flowengine.app.web.service.INewtabCategoryService;
-import org.dromara.common.core.utils.StringUtils;
+import org.flowengine.common.core.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

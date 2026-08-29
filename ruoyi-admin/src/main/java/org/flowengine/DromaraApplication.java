@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author 陈伟华
  */
 @EnableScheduling
-@SpringBootApplication(scanBasePackages = {"org.dromara", "org.flowengine"},
+@SpringBootApplication(scanBasePackages = {"org.flowengine", "org.flowengine"},
         exclude = {
                 // Exclude MyBatis-Plus auto-configuration, SqlSessionFactory is provided manually by MybatisPlusConfig
                 // Combined with @MapperScan(nameGenerator) to completely solve same-name Mapper Bean conflicts across modules

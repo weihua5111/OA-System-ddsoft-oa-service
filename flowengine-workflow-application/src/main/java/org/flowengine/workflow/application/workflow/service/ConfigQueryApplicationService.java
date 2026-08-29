@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.json.utils.JsonUtils;
+import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;

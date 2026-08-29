@@ -16,7 +16,7 @@ public class LogAspect {
     /**
      * Pointcut definition
      */
-    @Pointcut("@annotation(org.dromara.common.log.annotation.Log)")
+    @Pointcut("@annotation(org.flowengine.common.log.annotation.Log)")
     public void logPointcut() {
     }
 

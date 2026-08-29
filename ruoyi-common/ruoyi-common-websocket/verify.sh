@@ -56,11 +56,11 @@ fi
 echo "测试 2：检查核心类文件"
 echo "----------------------------------------"
 CORE_FILES=(
-    "src/main/java/org/dromara/common/websocket/holder/WebSocketSessionHolder.java"
-    "src/main/java/org/dromara/common/websocket/monitor/WebSocketMonitor.java"
-    "src/main/java/org/dromara/common/websocket/limiter/WebSocketConnectionLimiter.java"
-    "src/main/java/org/dromara/common/websocket/task/WebSocketHeartbeatTask.java"
-    "src/main/java/org/dromara/common/websocket/dto/SessionMetadata.java"
+    "src/main/java/org/flowengine/common/websocket/holder/WebSocketSessionHolder.java"
+    "src/main/java/org/flowengine/common/websocket/monitor/WebSocketMonitor.java"
+    "src/main/java/org/flowengine/common/websocket/limiter/WebSocketConnectionLimiter.java"
+    "src/main/java/org/flowengine/common/websocket/task/WebSocketHeartbeatTask.java"
+    "src/main/java/org/flowengine/common/websocket/dto/SessionMetadata.java"
 )
 
 ALL_FILES_EXIST=true
@@ -82,7 +82,7 @@ fi
 # 测试 3：检查多连接支持（代码层面）
 echo "测试 3：检查多连接支持"
 echo "----------------------------------------"
-if grep -q "Map<String, SessionMetadata>" "src/main/java/org/dromara/common/websocket/holder/WebSocketSessionHolder.java"; then
+if grep -q "Map<String, SessionMetadata>" "src/main/java/org/flowengine/common/websocket/holder/WebSocketSessionHolder.java"; then
     print_result "多连接数据结构" "PASS" "使用 Map<instanceId, SessionMetadata> 支持多连接"
 else
     print_result "多连接数据结构" "FAIL" "未使用正确的多连接数据结构"
@@ -91,13 +91,13 @@ fi
 # 测试 4：检查心跳任务
 echo "测试 4：检查心跳定时任务"
 echo "----------------------------------------"
-if grep -q "@Scheduled.*fixedRate.*30000" "src/main/java/org/dromara/common/websocket/task/WebSocketHeartbeatTask.java"; then
+if grep -q "@Scheduled.*fixedRate.*30000" "src/main/java/org/flowengine/common/websocket/task/WebSocketHeartbeatTask.java"; then
     print_result "心跳发送任务" "PASS" "每 30 秒发送心跳"
 else
     print_result "心跳发送任务" "FAIL" "心跳发送任务配置错误"
 fi
 
-if grep -q "@Scheduled.*fixedRate.*60000" "src/main/java/org/dromara/common/websocket/task/WebSocketHeartbeatTask.java"; then
+if grep -q "@Scheduled.*fixedRate.*60000" "src/main/java/org/flowengine/common/websocket/task/WebSocketHeartbeatTask.java"; then
     print_result "超时清理任务" "PASS" "每 60 秒清理超时连接"
 else
     print_result "超时清理任务" "FAIL" "超时清理任务配置错误"
@@ -106,15 +106,15 @@ fi
 # 测试 5：检查限流器
 echo "测试 5：检查连接限流器"
 echo "----------------------------------------"
-if grep -q "MAX_GLOBAL_CONNECTIONS" "src/main/java/org/dromara/common/websocket/limiter/WebSocketConnectionLimiter.java"; then
-    GLOBAL_LIMIT=$(grep "MAX_GLOBAL_CONNECTIONS.*=" "src/main/java/org/dromara/common/websocket/limiter/WebSocketConnectionLimiter.java" | grep -oP '\d+')
+if grep -q "MAX_GLOBAL_CONNECTIONS" "src/main/java/org/flowengine/common/websocket/limiter/WebSocketConnectionLimiter.java"; then
+    GLOBAL_LIMIT=$(grep "MAX_GLOBAL_CONNECTIONS.*=" "src/main/java/org/flowengine/common/websocket/limiter/WebSocketConnectionLimiter.java" | grep -oP '\d+')
     print_result "全局连接限制" "PASS" "全局最大连接数: $GLOBAL_LIMIT"
 else
     print_result "全局连接限制" "FAIL" "未配置全局连接限制"
 fi
 
-if grep -q "MAX_USER_CONNECTIONS" "src/main/java/org/dromara/common/websocket/limiter/WebSocketConnectionLimiter.java"; then
-    USER_LIMIT=$(grep "MAX_USER_CONNECTIONS.*=" "src/main/java/org/dromara/common/websocket/limiter/WebSocketConnectionLimiter.java" | grep -oP '\d+')
+if grep -q "MAX_USER_CONNECTIONS" "src/main/java/org/flowengine/common/websocket/limiter/WebSocketConnectionLimiter.java"; then
+    USER_LIMIT=$(grep "MAX_USER_CONNECTIONS.*=" "src/main/java/org/flowengine/common/websocket/limiter/WebSocketConnectionLimiter.java" | grep -oP '\d+')
     print_result "用户连接限制" "PASS" "单用户最大连接数: $USER_LIMIT"
 else
     print_result "用户连接限制" "FAIL" "未配置用户连接限制"
@@ -123,13 +123,13 @@ fi
 # 测试 6：检查重试机制
 echo "测试 6：检查消息发送重试"
 echo "----------------------------------------"
-if grep -q "maxRetries.*=.*3" "src/main/java/org/dromara/common/websocket/utils/WebSocketUtils.java"; then
+if grep -q "maxRetries.*=.*3" "src/main/java/org/flowengine/common/websocket/utils/WebSocketUtils.java"; then
     print_result "重试次数配置" "PASS" "最多重试 3 次"
 else
     print_result "重试次数配置" "FAIL" "重试次数配置错误"
 fi
 
-if grep -q "synchronized.*session" "src/main/java/org/dromara/common/websocket/utils/WebSocketUtils.java"; then
+if grep -q "synchronized.*session" "src/main/java/org/flowengine/common/websocket/utils/WebSocketUtils.java"; then
     print_result "并发控制" "PASS" "使用 synchronized 防止并发冲突"
 else
     print_result "并发控制" "FAIL" "缺少并发控制"
@@ -138,8 +138,8 @@ fi
 # 测试 7：检查异常处理
 echo "测试 7：检查异常处理增强"
 echo "----------------------------------------"
-if grep -q "handleTransportError" "src/main/java/org/dromara/common/websocket/handler/PlusWebSocketHandler.java" && \
-   grep -q "removeSession" "src/main/java/org/dromara/common/websocket/handler/PlusWebSocketHandler.java"; then
+if grep -q "handleTransportError" "src/main/java/org/flowengine/common/websocket/handler/PlusWebSocketHandler.java" && \
+   grep -q "removeSession" "src/main/java/org/flowengine/common/websocket/handler/PlusWebSocketHandler.java"; then
     print_result "异常处理" "PASS" "异常时主动关闭连接并清理资源"
 else
     print_result "异常处理" "FAIL" "异常处理不完整"
@@ -161,7 +161,7 @@ MONITOR_METHODS=(
 
 MONITOR_COMPLETE=true
 for method in "${MONITOR_METHODS[@]}"; do
-    if grep -q "$method" "src/main/java/org/dromara/common/websocket/monitor/WebSocketMonitor.java"; then
+    if grep -q "$method" "src/main/java/org/flowengine/common/websocket/monitor/WebSocketMonitor.java"; then
         echo "  ✓ $method"
     else
         echo "  ✗ $method (缺失)"

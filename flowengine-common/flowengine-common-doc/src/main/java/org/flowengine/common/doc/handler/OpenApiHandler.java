@@ -11,7 +11,7 @@ import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.dromara.common.core.utils.StreamUtils;
+import org.flowengine.common.core.utils.StreamUtils;
 import org.flowengine.common.doc.core.resolver.JavadocResolver;
 import org.springdoc.core.customizers.OpenApiBuilderCustomizer;
 import org.springdoc.core.customizers.ServerBaseUrlCustomizer;
@@ -34,7 +34,7 @@ import java.util.stream.Stream;
 /**
  * 自定义 openapi 处理器
  * 对源码功能进行修改 增强使用
- * 桥接类：从 org.dromara.common.doc.handler.OpenApiHandler 复制
+ * 桥接类：从 org.flowengine.common.doc.handler.OpenApiHandler 复制
  */
 @Slf4j
 @SuppressWarnings("all")

@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.app.web.domain.entity.NewtabApp;
 import org.flowengine.app.web.mapper.NewtabAppMapper;
 import org.flowengine.app.web.service.INewtabAppBadgeService;

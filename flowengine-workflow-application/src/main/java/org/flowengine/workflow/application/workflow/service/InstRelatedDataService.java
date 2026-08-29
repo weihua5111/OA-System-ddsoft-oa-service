@@ -28,14 +28,14 @@ public class InstRelatedDataService {
         // 20260720-修复：兜底取当前登录用户，避免 userName 为空导致列表展示"null"
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.dromara.common.satoken.utils.LoginHelper.getUserId());
+                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
             } catch (Exception ignore) {
                 // ignore
             }
         }
         if (userName == null || userName.isBlank()) {
             try {
-                userName = org.dromara.common.satoken.utils.LoginHelper.getUsername();
+                userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
             } catch (Exception ignore) {
                 // ignore
             }

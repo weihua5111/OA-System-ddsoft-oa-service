@@ -2,7 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
-import org.dromara.common.mybatis.utils.IdGeneratorUtil;
+import org.flowengine.common.mybatis.utils.IdGeneratorUtil;
 import org.flowengine.workflow.application.workflow.dto.AuthorityMatrixDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessAuthorityDTO;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;

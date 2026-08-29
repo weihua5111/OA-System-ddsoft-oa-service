@@ -3,7 +3,7 @@ package org.flowengine.attendance.domain.service;
 import org.flowengine.attendance.domain.enums.CheckInTypeEnum;
 import org.flowengine.attendance.domain.model.entity.*;
 import org.flowengine.attendance.domain.repository.*;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;

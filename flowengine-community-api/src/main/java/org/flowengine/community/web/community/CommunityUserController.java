@@ -4,7 +4,7 @@
  * Could not load the following classes:
  *  io.github.resilience4j.ratelimiter.annotation.RateLimiter
  *  lombok.Generated
- *  org.dromara.common.satoken.utils.LoginHelper
+ *  org.flowengine.common.satoken.utils.LoginHelper
  *  org.flowengine.common.core.domain.R
  *  org.flowengine.community.application.community.service.CommunityService
  *  org.slf4j.Logger
@@ -22,8 +22,8 @@ package org.flowengine.community.web.community;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.List;
 import lombok.Generated;
-import org.dromara.common.satoken.utils.LoginHelper;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.community.service.CommunityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

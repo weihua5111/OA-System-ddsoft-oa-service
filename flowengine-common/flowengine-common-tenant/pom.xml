@@ -12,7 +12,7 @@
 
     <artifactId>flowengine-common-tenant</artifactId>
 
-    <description>FlowEngine - org.flowengine.common.tenant 命名空间桥接模块，桥接 org.dromara.common.tenant</description>
+    <description>FlowEngine - org.flowengine.common.tenant 命名空间桥接模块，桥接 org.flowengine.common.tenant</description>
     <dependencies>
         <!-- flowengine-common-mybatis（提供 BaseEntity 和 MyBatis 插件） -->
         <dependency>

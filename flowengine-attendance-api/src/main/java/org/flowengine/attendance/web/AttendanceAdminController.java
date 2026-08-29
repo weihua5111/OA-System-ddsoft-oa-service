@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.flowengine.attendance.application.dto.AttendanceGroupRequestDTO;
 import org.flowengine.attendance.application.dto.AttendanceLocationRequestDTO;
 import org.flowengine.attendance.application.dto.AttendanceRuleRequestDTO;
@@ -15,7 +15,7 @@ import org.flowengine.attendance.application.service.AttendanceGroupApplicationS
 import org.flowengine.attendance.domain.model.entity.AttendanceGroup;
 import org.flowengine.attendance.domain.model.entity.AttendanceLocation;
 import org.flowengine.attendance.domain.model.entity.AttendanceRule;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

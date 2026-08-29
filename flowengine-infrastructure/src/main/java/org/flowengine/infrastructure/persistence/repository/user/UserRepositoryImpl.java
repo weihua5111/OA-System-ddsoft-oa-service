@@ -6,8 +6,8 @@ import org.flowengine.domain.model.user.aggregate.User;
 import org.flowengine.domain.model.user.value.UserGender;
 import org.flowengine.domain.model.user.value.UserStatus;
 import org.flowengine.domain.repository.user.UserRepository;
-import org.dromara.system.domain.SysUser;
-import org.dromara.system.mapper.SysUserMapper;
+import org.flowengine.system.domain.SysUser;
+import org.flowengine.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;

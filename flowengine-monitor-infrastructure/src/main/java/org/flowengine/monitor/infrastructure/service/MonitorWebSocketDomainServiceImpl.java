@@ -2,8 +2,8 @@ package org.flowengine.monitor.infrastructure.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.websocket.holder.WebSocketSessionHolder;
-import org.dromara.common.websocket.monitor.WebSocketMonitor;
+import org.flowengine.common.websocket.holder.WebSocketSessionHolder;
+import org.flowengine.common.websocket.monitor.WebSocketMonitor;
 import org.flowengine.monitor.domain.model.vo.WebSocketStatsVO;
 import org.flowengine.monitor.domain.service.IMonitorWebSocketDomainService;
 import org.springframework.stereotype.Service;
@@ -83,14 +83,14 @@ public class MonitorWebSocketDomainServiceImpl implements IMonitorWebSocketDomai
 
     @Override
     public String cleanup() {
-        int cleaned = org.dromara.common.websocket.holder.WebSocketSessionHolder.cleanTimeoutSessions(0);
+        int cleaned = org.flowengine.common.websocket.holder.WebSocketSessionHolder.cleanTimeoutSessions(0);
         log.info("WebSocket cleanup all connections, cleaned: {}", cleaned);
         return "Cleanup completed, cleaned: " + cleaned;
     }
 
     @Override
     public String cleanupByUserId(Long userId) {
-        var sessions = org.dromara.common.websocket.holder.WebSocketSessionHolder.getSessionMetadataForUser(userId);
+        var sessions = org.flowengine.common.websocket.holder.WebSocketSessionHolder.getSessionMetadataForUser(userId);
         int count = 0;
         for (var metadata : sessions) {
             try {

@@ -4,13 +4,13 @@ import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.app.web.domain.entity.NewtabAppPermission;
 import org.flowengine.app.web.domain.vo.NewtabAppVo;
 import org.flowengine.app.web.mapper.NewtabAppPermissionMapper;
 import org.flowengine.app.web.mapper.SysUserMapper;
 import org.flowengine.app.web.service.INewtabAppPermissionService;
-import org.flowengine.system.domain.SysUser;
+import org.flowengine.common.system.domain.SysUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

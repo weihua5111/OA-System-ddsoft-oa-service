@@ -10,7 +10,7 @@ import org.flowengine.infrastructure.im.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.infrastructure.im.po.ImMessageSearchHistoryPO;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
-import org.dromara.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;

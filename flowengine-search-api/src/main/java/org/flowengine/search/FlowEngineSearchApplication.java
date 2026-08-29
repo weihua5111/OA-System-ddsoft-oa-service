@@ -1,6 +1,6 @@
 package org.flowengine.search;
 
-import org.dromara.common.mybatis.namegenerator.FullyQualifiedBeanNameGenerator;
+import org.flowengine.common.mybatis.namegenerator.FullyQualifiedBeanNameGenerator;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -14,7 +14,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  */
 @EnableAsync
 @EnableScheduling
-@SpringBootApplication(scanBasePackages = {"org.flowengine.search", "org.dromara"})
+@SpringBootApplication(scanBasePackages = {"org.flowengine.search", "org.flowengine"})
 @MapperScan(value = "org.flowengine.search.infrastructure.search.mapper", nameGenerator = FullyQualifiedBeanNameGenerator.class)
 public class FlowEngineSearchApplication {
 

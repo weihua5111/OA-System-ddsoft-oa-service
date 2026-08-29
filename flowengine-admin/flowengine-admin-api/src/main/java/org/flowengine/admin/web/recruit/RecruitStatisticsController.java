@@ -12,7 +12,7 @@ import org.flowengine.admin.application.recruit.vo.RecruitStatisticsVO;
 import org.flowengine.admin.domain.model.recruit.entity.InterviewEntity;
 import org.flowengine.admin.domain.model.recruit.entity.RecruitPostEntity;
 import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
-import org.dromara.common.core.domain.R;
+import org.flowengine.common.core.domain.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;

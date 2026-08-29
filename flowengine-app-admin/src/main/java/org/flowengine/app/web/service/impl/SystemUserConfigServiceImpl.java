@@ -8,7 +8,7 @@ import org.flowengine.app.web.domain.entity.SystemUserConfig;
 import org.flowengine.app.web.domain.vo.SystemUserConfigVo;
 import org.flowengine.app.web.mapper.SystemUserConfigMapper;
 import org.flowengine.app.web.service.ISystemUserConfigService;
-import org.dromara.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 
 /**

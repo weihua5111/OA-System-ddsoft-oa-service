@@ -2,7 +2,7 @@ package org.flowengine.panel.mapper;
 
 import org.flowengine.panel.domain.entity.PanelItem;
 import org.flowengine.panel.domain.vo.PanelItemVo;
-import org.dromara.common.mybatis.core.mapper.BaseMapperPlus;
+import org.flowengine.common.mybatis.core.mapper.BaseMapperPlus;
 
 /**
  * 面板项Mapper接口
