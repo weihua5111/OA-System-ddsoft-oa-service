@@ -2,7 +2,6 @@ package org.flowengine.infrastructure.cache.idempotent;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.domain.cqrs.idempotent.IdempotentService;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -30,11 +29,8 @@ public class RedisIdempotentService implements IdempotentService {
 
     private final StringRedisTemplate redisTemplate;
 
-    public RedisIdempotentService(ObjectProvider<StringRedisTemplate> redisTemplateProvider) {
-        this.redisTemplate = redisTemplateProvider.getIfAvailable();
-        if (this.redisTemplate == null) {
-            log.warn("未检测到 StringRedisTemplate，Redis 幂等服务降级为内存放行模式（仅保证应用可启动）");
-        }
+    public RedisIdempotentService(StringRedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
     }
 
     @Override

@@ -1,5 +1,7 @@
 package org.dromara.common.json.config;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
@@ -11,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -69,6 +72,27 @@ public class JacksonConfig {
         module.addDeserializer(LocalTime.class, new LocalTimeDeserializer(TIME_FORMAT));
         log.info("初始化 Jackson 2 全局 java.time 序列化模块");
         return module;
+    }
+
+    /**
+     * Jackson 2 的 ObjectMapper Bean。
+     *
+     * <p>Spring Boot 4 起不再自动装配 {@code com.fasterxml.jackson.databind.ObjectMapper}，
+     * 而项目中仍有多处直接注入 Jackson 2 的 ObjectMapper（如 Redis 序列化、各业务 Service）。
+     * 此处显式注册一个 Bean，并挂载全局 java.time 序列化模块，保证日期格式统一。
+     *
+     * @param jackson2JavaTimeModule 全局 java.time 序列化模块（见 {@link #jackson2JavaTimeModule()}）
+     * @return Jackson 2 ObjectMapper 实例
+     */
+    @Bean
+    @Primary
+    public ObjectMapper objectMapper(SimpleModule jackson2JavaTimeModule) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        // 挂载全局日期序列化模块（yyyy-MM-dd HH:mm:ss 等）
+        objectMapper.registerModule(jackson2JavaTimeModule);
+        // 反序列化遇到未知字段时忽略，避免缓存 / 消息反序列化失败
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        return objectMapper;
     }
 
     /* ========================= Jackson 3（tools.jackson）全局定制 ========================= */
