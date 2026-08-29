@@ -1,4 +1,12 @@
 ######################################################################
+# 2026-08-29 清理记录：移除 20 个 Maven 模块的嵌套空壳残留目录
+#（早期 DDD 分层由嵌套结构改为平级引用后遗留的空目录：无 pom.xml、
+#  src 为空，仅含被忽略的 target/ 与 .flattened-pom.xml 构建产物，
+#  Maven 不识别、git 不跟踪，已全部删除。涉及 carousel/configuration/
+#  dynamic/filemanager/formtabledocument/market/notice/portal/search/
+#  service/tool/topic/topology/vote/oaproject 等模块）
+
+######################################################################
 # Build Tools / 编译产物（打包编译的不要进仓库）
 
 .gradle
