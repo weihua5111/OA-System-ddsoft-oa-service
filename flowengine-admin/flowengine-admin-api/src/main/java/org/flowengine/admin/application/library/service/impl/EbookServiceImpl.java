@@ -14,7 +14,7 @@ import org.flowengine.admin.infrastructure.library.mapper.EbookMapper;
 import org.flowengine.admin.web.library.dto.*;
 import org.flowengine.admin.web.library.vo.EbookChapterVO;
 import org.flowengine.admin.web.library.vo.EbookVO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

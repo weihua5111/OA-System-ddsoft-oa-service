@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.form.dto.FormDesignVO;
 import org.flowengine.application.form.service.FormDesignApplicationService;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.attendance.application.service.AttendanceExcelService;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 
 import jakarta.servlet.http.HttpServletResponse;

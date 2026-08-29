@@ -89,7 +89,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
     public void updateComment(Long id, String comment, Long userId) {
         CollabTaskCommentPO po = commentMapper.selectById(id);
         if (po == null || !Objects.equals(po.getUserId(), userId)) {
-            throw new org.flowengine.common.core.exception.ServiceException("评论不存在或无权限修改");
+            throw new org.dromara.common.core.exception.ServiceException("评论不存在或无权限修改");
         }
         po.setContent(comment);
         po.setUpdateBy(userId);
@@ -103,7 +103,7 @@ public class OaTaskCommentServiceImpl implements OaTaskCommentService {
             return;
         }
         if (!Objects.equals(po.getUserId(), userId)) {
-            throw new org.flowengine.common.core.exception.ServiceException("无权限删除该评论");
+            throw new org.dromara.common.core.exception.ServiceException("无权限删除该评论");
         }
         commentMapper.deleteById(id);
     }

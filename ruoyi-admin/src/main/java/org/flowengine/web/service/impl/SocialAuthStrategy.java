@@ -11,7 +11,7 @@ import me.zhyd.oauth.model.AuthUser;
 import org.flowengine.common.core.constant.SystemConstants;
 import org.dromara.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.domain.model.SocialLoginBody;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.common.core.exception.user.UserException;
 import org.flowengine.common.core.utils.StreamUtils;
 import org.flowengine.common.core.utils.ValidatorUtils;

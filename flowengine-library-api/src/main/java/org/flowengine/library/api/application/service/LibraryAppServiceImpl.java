@@ -11,7 +11,7 @@ import org.flowengine.library.infrastructure.persistence.library.mapper.FeLibLib
 import org.flowengine.library.infrastructure.persistence.library.po.FeLibCategoryPO;
 import org.flowengine.library.infrastructure.persistence.library.po.FeLibDocumentPO;
 import org.flowengine.library.infrastructure.persistence.library.po.FeLibLibraryPO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

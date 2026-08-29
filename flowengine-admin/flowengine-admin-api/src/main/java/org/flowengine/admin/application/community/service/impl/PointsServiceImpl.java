@@ -15,7 +15,7 @@ import org.flowengine.admin.domain.model.community.entity.PointsRecordEntity;
 import org.flowengine.admin.infrastructure.community.mapper.PointsAccountMapper;
 import org.flowengine.admin.infrastructure.community.mapper.PointsRecordMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

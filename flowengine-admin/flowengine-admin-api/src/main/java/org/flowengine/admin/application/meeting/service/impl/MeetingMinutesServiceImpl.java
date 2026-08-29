@@ -13,7 +13,7 @@ import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesMapper;
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesAgendaMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;

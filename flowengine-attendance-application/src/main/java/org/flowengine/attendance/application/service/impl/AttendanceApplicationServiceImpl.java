@@ -8,7 +8,7 @@ import org.flowengine.attendance.domain.enums.CheckInTypeEnum;
 import org.flowengine.attendance.domain.enums.DeviceTypeEnum;
 import org.flowengine.attendance.domain.model.entity.*;
 import org.flowengine.attendance.domain.repository.*;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

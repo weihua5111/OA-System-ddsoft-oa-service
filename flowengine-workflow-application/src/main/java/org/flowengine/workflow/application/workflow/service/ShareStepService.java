@@ -5,7 +5,7 @@ import org.flowengine.workflow.application.component.ShareStepComponent;
 import org.flowengine.workflow.application.component.ShareStepComponent.ShareStepConfigDTO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ShareStepConfigMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ShareStepConfigPO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;

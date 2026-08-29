@@ -7,7 +7,7 @@ import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 

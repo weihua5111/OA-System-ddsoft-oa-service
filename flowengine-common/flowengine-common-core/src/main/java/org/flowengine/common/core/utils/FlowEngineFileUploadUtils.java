@@ -1,7 +1,7 @@
 package org.flowengine.common.core.utils;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;

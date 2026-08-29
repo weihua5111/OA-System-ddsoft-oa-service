@@ -9,7 +9,7 @@ import org.flowengine.application.business.domain.vo.LoginConfigUpdateDTO;
 import org.flowengine.application.business.domain.vo.LoginConfigVO;
 import org.flowengine.business.domain.repository.BusinessSpecialRepository;
 import org.flowengine.common.exception.BusinessException;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.common.security.SecurityContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

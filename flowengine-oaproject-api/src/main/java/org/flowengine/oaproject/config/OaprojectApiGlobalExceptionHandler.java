@@ -1,7 +1,7 @@
 package org.flowengine.oaproject.config;
 
 import org.flowengine.common.core.domain.R;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

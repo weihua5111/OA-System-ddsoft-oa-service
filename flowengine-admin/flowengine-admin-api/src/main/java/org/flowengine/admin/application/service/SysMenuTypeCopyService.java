@@ -8,7 +8,7 @@ import org.flowengine.admin.domain.entity.SysMenuType;
 import org.flowengine.admin.infrastructure.mapper.SysMenuExtendMapper;
 import org.flowengine.admin.infrastructure.mapper.SysMenuTypeMapper;
 import org.flowengine.admin.infrastructure.mapper.SysMenuMapper;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

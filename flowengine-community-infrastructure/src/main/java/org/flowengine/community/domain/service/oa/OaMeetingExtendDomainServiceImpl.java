@@ -8,7 +8,7 @@ import org.flowengine.community.infrastructure.oa.mapper.OaMeetingMinutesMapper;
 import org.flowengine.community.infrastructure.oa.mapper.OaMeetingSigninMapper;
 import org.flowengine.community.infrastructure.oa.persistence.OaMeetingMinutesPO;
 import org.flowengine.community.infrastructure.oa.persistence.OaMeetingSigninPO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.community.application.info.dto.InfoClassVO;
 import org.flowengine.community.application.info.dto.InfoColumnVO;
 import org.flowengine.community.application.info.service.InfoColumnService;

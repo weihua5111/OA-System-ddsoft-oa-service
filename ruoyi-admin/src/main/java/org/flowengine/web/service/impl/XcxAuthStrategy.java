@@ -17,7 +17,7 @@ import org.dromara.system.domain.vo.SysUserVo;
 import org.flowengine.common.core.constant.SystemConstants;
 import org.flowengine.common.core.domain.model.XcxLoginBody;
 import org.dromara.common.core.domain.model.XcxLoginUser;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.ValidatorUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.satoken.utils.LoginHelper;

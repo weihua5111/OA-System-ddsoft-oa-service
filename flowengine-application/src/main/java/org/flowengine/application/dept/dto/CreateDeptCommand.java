@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import org.flowengine.common.core.validate.AddGroup;
+import org.dromara.common.core.validate.AddGroup;
 
 /**
  * 20260324-陈伟华-新增：创建部门请求 DTO

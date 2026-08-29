@@ -16,7 +16,7 @@ import org.flowengine.attendance.domain.repository.AttendanceUserRepository;
 import org.flowengine.attendance.infrastructure.mapper.AttendanceGroupUserMapper;
 import org.flowengine.attendance.infrastructure.mapper.AttendanceUserMapper;
 import org.flowengine.attendance.infrastructure.persistence.po.AttendanceGroupUserPO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

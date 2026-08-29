@@ -1,7 +1,7 @@
 package org.flowengine.web.service;
 
 
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.dromara.system.domain.vo.SysClientVo;
 import org.flowengine.web.domain.vo.LoginVo;

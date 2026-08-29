@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.community.application.oa.service.OaTaskService;
 import org.flowengine.community.common.oa.OaConstants;
 import org.flowengine.community.domain.service.oa.OaCacheService;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -11,7 +11,7 @@ import org.flowengine.community.infrastructure.oa.mapper.OaServiceDetailMapper;
 import org.flowengine.community.infrastructure.oa.mapper.OaServiceMapper;
 import org.flowengine.community.infrastructure.oa.persistence.OaServiceDetailPO;
 import org.flowengine.community.infrastructure.oa.persistence.OaServicePO;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

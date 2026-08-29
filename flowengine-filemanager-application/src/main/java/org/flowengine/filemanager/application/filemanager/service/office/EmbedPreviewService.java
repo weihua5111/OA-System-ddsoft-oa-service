@@ -7,7 +7,7 @@ import org.flowengine.filemanager.application.filemanager.dto.office.EmbedPrevie
 import org.flowengine.filemanager.config.OnlyOfficeProperties;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
-import org.flowengine.common.core.exception.ServiceException;
+import org.dromara.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
