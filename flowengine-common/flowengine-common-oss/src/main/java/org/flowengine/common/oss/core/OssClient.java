@@ -11,12 +11,12 @@ public interface OssClient {
     /**
      * 上传 byte[] 数据到 OSS
      */
-    org.flowengine.common.oss.entity.UploadResult uploadSuffix(byte[] data, String suffix, String contentType);
+    org.dromara.common.oss.entity.UploadResult uploadSuffix(byte[] data, String suffix, String contentType);
 
     /**
      * 上传文件到 OSS
      */
-    org.flowengine.common.oss.entity.UploadResult uploadSuffix(java.io.File file, String suffix);
+    org.dromara.common.oss.entity.UploadResult uploadSuffix(java.io.File file, String suffix);
 
     /**
      * 删除云存储服务中指定路径下文件
