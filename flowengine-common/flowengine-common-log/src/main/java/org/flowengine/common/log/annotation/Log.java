@@ -1,7 +1,7 @@
 package org.flowengine.common.log.annotation;
 
 import org.flowengine.common.log.enums.BusinessType;
-import org.flowengine.common.log.enums.OperatorType;
+import org.dromara.common.log.enums.OperatorType;
 
 import java.lang.annotation.*;
 

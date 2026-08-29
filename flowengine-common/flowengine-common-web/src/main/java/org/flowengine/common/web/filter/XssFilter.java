@@ -1,7 +1,7 @@
 package org.flowengine.common.web.filter;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.web.config.properties.XssConstants;
+import org.dromara.common.web.filter.XssHttpServletRequestWrapper;
 import org.flowengine.common.web.config.properties.XssProperties;
 import org.springframework.http.HttpMethod;
 
@@ -64,8 +64,8 @@ public class XssFilter implements Filter {
             return;
         }
 
-        String mode = properties != null ? properties.getMode() : XssConstants.XSS_MODE_NORMAL;
-        XssHttpServletRequestWrapper xssRequest = new XssHttpServletRequestWrapper((HttpServletRequest) request, mode);
+        // 使用 dromara 版 XssHttpServletRequestWrapper（1-arg 构造）
+        XssHttpServletRequestWrapper xssRequest = new XssHttpServletRequestWrapper((HttpServletRequest) request);
         chain.doFilter(xssRequest, response);
     }
 

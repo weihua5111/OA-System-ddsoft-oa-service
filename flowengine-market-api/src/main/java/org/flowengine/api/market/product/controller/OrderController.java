@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.result.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.api.market.product.dto.*;
 import org.flowengine.api.market.product.service.IOrderAppService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
