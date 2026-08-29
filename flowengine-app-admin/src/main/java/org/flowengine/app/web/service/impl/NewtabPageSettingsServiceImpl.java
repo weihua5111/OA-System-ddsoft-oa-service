@@ -14,7 +14,7 @@ import org.flowengine.app.web.domain.entity.NewtabPageSettings;
 import org.flowengine.app.web.domain.vo.NewtabPageSettingsVo;
 import org.flowengine.app.web.mapper.NewtabPageSettingsMapper;
 import org.flowengine.app.web.service.INewtabPageSettingsService;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

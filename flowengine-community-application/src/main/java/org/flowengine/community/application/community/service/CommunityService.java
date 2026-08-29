@@ -8,7 +8,7 @@ import org.flowengine.community.config.*;
 import org.flowengine.community.infrastructure.community.mapper.*;
 import org.flowengine.community.infrastructure.community.persistence.*;
 import org.flowengine.community.application.community.dto.WeiboPublishDTO;
-import org.flowengine.common.core.utils.SpringUtils;
+import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;

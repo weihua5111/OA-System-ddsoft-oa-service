@@ -2,7 +2,7 @@ package org.flowengine.common.redis.utils;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.flowengine.common.core.utils.SpringUtils;
+import org.dromara.common.core.utils.SpringUtils;
 import org.redisson.api.*;
 import org.redisson.api.options.KeysScanOptions;
 

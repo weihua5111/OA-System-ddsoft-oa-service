@@ -1,8 +1,8 @@
 package org.flowengine.common.oss.factory;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.constant.CacheNames;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.constant.CacheNames;
+import org.dromara.common.core.utils.StringUtils;
 import org.flowengine.common.core.utils.JsonUtils;
 import org.flowengine.common.oss.core.OssClient;
 import org.flowengine.common.oss.enums.AccessPolicyType;

@@ -31,6 +31,16 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     }
 
     /**
+     * 判断字符串是否有非空白内容（与 Spring StringUtils.hasText 等价）
+     *
+     * @param cs 字符序列
+     * @return true=有内容，false=空或纯空白
+     */
+    public static boolean hasText(final CharSequence cs) {
+        return !isBlank(cs);
+    }
+
+    /**
      * 获取参数不为空值
      *
      * @param str defaultValue 要判断的value

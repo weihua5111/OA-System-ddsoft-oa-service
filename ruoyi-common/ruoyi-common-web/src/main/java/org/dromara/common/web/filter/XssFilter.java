@@ -1,7 +1,7 @@
 package org.dromara.common.web.filter;
 
 import org.dromara.common.core.utils.SpringUtils;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.web.config.properties.XssProperties;
 import org.springframework.http.HttpMethod;
 

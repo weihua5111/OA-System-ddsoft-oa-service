@@ -14,7 +14,7 @@ import org.flowengine.app.web.domain.entity.NewtabTopic;
 import org.flowengine.app.web.domain.vo.NewtabTopicVo;
 import org.flowengine.app.web.mapper.NewtabTopicMapper;
 import org.flowengine.app.web.service.INewtabTopicService;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

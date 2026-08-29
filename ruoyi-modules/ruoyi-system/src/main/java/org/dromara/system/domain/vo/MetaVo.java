@@ -1,6 +1,6 @@
 package org.dromara.system.domain.vo;
 
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import lombok.Data;
 
 /**

@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.domain.R;
 import org.dromara.common.core.utils.StreamUtils;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.idempotent.annotation.RepeatSubmit;
 import org.dromara.common.log.annotation.Log;
 import org.dromara.common.log.enums.BusinessType;
@@ -45,7 +45,7 @@ public class SysUserOnlineController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<SysUserOnline> list(String ipaddr, String userName) {
         // 获取所有未过期的 token
-        String prefix = org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY;
+        String prefix = org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY;
         Collection<String> keys = RedisUtils.keys(prefix + "*");
         List<org.flowengine.common.core.domain.dto.UserOnlineDTO> userOnlineDTOList = new ArrayList<>();
         for (String key : keys) {
@@ -98,7 +98,7 @@ public class SysUserOnlineController extends BaseController {
         } catch (Exception e) {
             // API禁用或token无效时，直接删除Redis中的损坏数据
             log.warn("踢出用户失败（可能数据损坏），尝试清理: {}", tokenId);
-            String key = org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + tokenId;
+            String key = org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + tokenId;
             try {
                 RedisUtils.deleteObject(key);
                 log.info("已清理损坏的在线用户数据: {}", tokenId);
@@ -120,10 +120,10 @@ public class SysUserOnlineController extends BaseController {
             .filter(token -> StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) >= -1)
             .map(token -> {
                 try {
-                    return (org.flowengine.common.core.domain.dto.UserOnlineDTO) RedisUtils.getCacheObject(org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
+                    return (org.flowengine.common.core.domain.dto.UserOnlineDTO) RedisUtils.getCacheObject(org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
                 } catch (Exception e) {
                     log.warn("在线用户数据损坏，已自动清理: {}", token);
-                    RedisUtils.deleteObject(org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
+                    RedisUtils.deleteObject(org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
                     return null;
                 }
             })
@@ -156,7 +156,7 @@ public class SysUserOnlineController extends BaseController {
         } catch (Exception e) {
             // API禁用或token无效时，直接删除Redis中的损坏数据
             log.warn("强退设备失败（可能数据损坏），尝试清理: {}", tokenId);
-            String key = org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + tokenId;
+            String key = org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + tokenId;
             try {
                 RedisUtils.deleteObject(key);
                 log.info("已清理损坏的在线用户数据: {}", tokenId);
@@ -174,7 +174,7 @@ public class SysUserOnlineController extends BaseController {
     @Log(title = "在线用户", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
     public R<Void> clean() {
-        String prefix = org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY;
+        String prefix = org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY;
         Collection<String> keys = RedisUtils.keys(prefix + "*");
         int count = 0;
         for (String key : keys) {

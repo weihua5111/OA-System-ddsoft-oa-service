@@ -1,6 +1,7 @@
 package org.dromara.common.core.utils;
 
 import cn.hutool.extra.spring.SpringUtil;
+import org.springframework.aop.framework.AopContext;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
@@ -44,19 +45,48 @@ public final class SpringUtils extends SpringUtil {
     }
 
     /**
-     * 获取aop代理对象
+     * 获取aop代理对象（优先使用AopContext，降级为按类型取Bean）
+     *
+     * @param bean 原始对象
+     * @return 代理对象
      */
     @SuppressWarnings("unchecked")
-    public static <T> T getAopProxy(T invoker) {
-        return (T) getBean(invoker.getClass());
+    public static <T> T getAopProxy(T bean) {
+        if (bean == null) {
+            return null;
+        }
+        try {
+            return (T) AopContext.currentProxy();
+        } catch (IllegalStateException e) {
+            ApplicationContext ctx = getApplicationContext();
+            if (ctx != null) {
+                String[] beanNames = ctx.getBeanNamesForType(bean.getClass());
+                if (beanNames.length > 0) {
+                    return (T) ctx.getBean(beanNames[0]);
+                }
+            }
+            return bean;
+        }
     }
-
 
     /**
      * 获取spring上下文
      */
     public static ApplicationContext context() {
         return getApplicationContext();
+    }
+
+    /**
+     * 获取应用名称
+     *
+     * @return 应用名称，默认 "flowengine"
+     */
+    public static String getApplicationName() {
+        ApplicationContext ctx = getApplicationContext();
+        if (ctx != null) {
+            return ctx.getApplicationName();
+        }
+        return "flowengine";
     }
 
 }

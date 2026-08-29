@@ -5,7 +5,7 @@ import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.flowengine.common.doc.config.properties.SpringDocProperties;
 import org.flowengine.common.doc.core.resolver.JavadocResolver;
 import org.flowengine.common.doc.core.resolver.SaTokenAnnotationMetadataJavadocResolver;

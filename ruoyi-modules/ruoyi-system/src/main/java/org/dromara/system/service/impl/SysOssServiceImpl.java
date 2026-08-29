@@ -16,7 +16,7 @@ import org.dromara.common.redis.utils.CacheUtils;
 import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StreamUtils;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
 import org.dromara.common.core.utils.file.FileUtils;

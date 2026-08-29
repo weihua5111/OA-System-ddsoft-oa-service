@@ -64,8 +64,9 @@ public interface Constants {
 
     /**
      * 验证码有效期（分钟）
+     * 20260511-陈伟华-修复：验证码2分钟太短，用户还没填完表单就过期了
      */
-    Integer CAPTCHA_EXPIRATION = 2;
+    Integer CAPTCHA_EXPIRATION = 5;
 
     /**
      * 顶级父级id

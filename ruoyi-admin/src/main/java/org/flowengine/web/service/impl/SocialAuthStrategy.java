@@ -8,13 +8,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.zhyd.oauth.model.AuthResponse;
 import me.zhyd.oauth.model.AuthUser;
-import org.flowengine.common.core.constant.SystemConstants;
+import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.domain.model.SocialLoginBody;
 import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.common.core.exception.user.UserException;
-import org.flowengine.common.core.utils.StreamUtils;
-import org.flowengine.common.core.utils.ValidatorUtils;
+import org.dromara.common.core.utils.StreamUtils;
+import org.dromara.common.core.utils.ValidatorUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.social.config.properties.SocialProperties;
@@ -36,7 +36,7 @@ import java.util.Optional;
 /**
  * Social authentication strategy
  *
- * @author thiszhc is 三三
+ * @author thiszhc is 涓変笁
  */
 @Slf4j
 @Service("social" + IAuthStrategy.BASE_NAME)

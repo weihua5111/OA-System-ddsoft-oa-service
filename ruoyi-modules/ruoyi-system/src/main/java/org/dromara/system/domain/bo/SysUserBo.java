@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.flowengine.common.core.constant.SystemConstants;
+import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.xss.Xss;
 import org.flowengine.common.mybatis.core.domain.BaseEntity;
 import org.dromara.system.domain.SysUser;

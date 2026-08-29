@@ -1,6 +1,6 @@
 package org.dromara.common.sms.core.dao;
 
-import org.flowengine.common.core.constant.GlobalConstants;
+import org.dromara.common.core.constant.GlobalConstants;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.dromara.sms4j.api.dao.SmsDao;
 

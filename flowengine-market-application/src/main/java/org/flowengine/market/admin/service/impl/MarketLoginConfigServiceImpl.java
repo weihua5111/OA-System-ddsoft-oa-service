@@ -10,7 +10,7 @@ import org.flowengine.market.admin.domain.bo.MarketLoginConfigBo;
 import org.flowengine.market.admin.domain.entity.MarketLoginConfig;
 import org.flowengine.market.admin.mapper.MarketLoginConfigMapper;
 import org.flowengine.market.admin.service.IMarketLoginConfigService;
-import org.flowengine.common.core.utils.StringUtils;
+import org.dromara.common.core.utils.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
