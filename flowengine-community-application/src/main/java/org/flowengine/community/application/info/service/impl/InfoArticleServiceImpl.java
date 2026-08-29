@@ -351,6 +351,13 @@ public class InfoArticleServiceImpl implements InfoArticleService {
         Object vd = row.get("video_duration");
         vo.setVideoDuration(vd == null ? null : ((Number) vd).intValue());
         vo.setVideoIntro((String) row.get("video_intro"));
+        // 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）
+        vo.setCommentSwitch((String) row.get("comment_switch"));
+        vo.setUploadWorksFlag((String) row.get("upload_works_flag"));
+        vo.setLayoutStyle((String) row.get("layout_style"));
+        vo.setSelectedMenu((String) row.get("selected_menu"));
+        vo.setNewVideoType((String) row.get("new_video_type"));
+        vo.setNewVideoTypeContent((String) row.get("new_video_type_content"));
         return vo;
     }
 

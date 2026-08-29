@@ -83,4 +83,25 @@ public class ImMsgSettingController {
             return R.fail("保存 IM 设置失败: " + e.getMessage());
         }
     }
+
+    /**
+     * 删除 IM 设置配置项（逻辑删除）
+     * <p>对应前端 {@code fetchDeleteImMsgSetting(id)}。调用 {@link IMSettingsMapper#deleteById(Long)} 逻辑删除。</p>
+     */
+    @SaCheckLogin
+    @GetMapping("/deleteById")
+    @Operation(summary = "删除IM设置", description = "按 id 逻辑删除一条 IM 设置配置项")
+    public R<Void> deleteById(
+            @Parameter(description = "配置项ID") @RequestParam Long id) {
+        try {
+            if (id == null) {
+                return R.fail("删除失败：参数 id 为空");
+            }
+            imSettingsMapper.deleteById(id);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[IMSettings] 删除 IM 设置失败: {}", e.getMessage());
+            return R.fail("删除 IM 设置失败: " + e.getMessage());
+        }
+    }
 }

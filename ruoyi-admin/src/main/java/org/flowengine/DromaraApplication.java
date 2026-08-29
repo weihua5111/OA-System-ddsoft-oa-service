@@ -186,8 +186,9 @@ public class DromaraApplication {
         application.setApplicationStartup(new BufferingApplicationStartup(2048));
         // 20260825-启动过程进度打印：各生命周期阶段输出耗时，避免长时间静默空白
         application.addListeners(new StartupProgressListener());
-        // 慢 Bean 探针：初始化超过 1 秒的 Bean 逐个打点，定位空白段卡在哪个服务
-        application.addInitializers(context -> context.getBeanFactory().addBeanPostProcessor(new SlowBeanProbe()));
+        // 慢 Bean 探针 + Bean 初始化进度条：传入 BeanFactory 用于惰性读取总 Bean 数作进度分母
+        application.addInitializers(context ->
+                context.getBeanFactory().addBeanPostProcessor(new SlowBeanProbe(context.getBeanFactory())));
         application.run(args);
 
         // 20260827-启动完成精简总结（profile + 端口 + 耗时 + 访问地址，单次输出，避免与 StartupSuccessListener 重复）

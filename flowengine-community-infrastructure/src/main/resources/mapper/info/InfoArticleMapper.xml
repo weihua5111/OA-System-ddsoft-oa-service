@@ -30,6 +30,9 @@
                a.activity_name, a.activity_location, a.activity_start, a.activity_end,
                a.activity_reward, a.activity_max_join, a.activity_join_deadline,
                a.video_cover, a.video_duration, a.video_intro,
+               -- 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）
+               a.comment_switch, a.upload_works_flag, a.layout_style,
+               a.selected_menu, a.new_video_type, a.new_video_type_content,
                u.nick_name AS "createByName"
         FROM info_article a
         LEFT JOIN sys_user u ON u.user_id::bigint = a.user_id::bigint AND u.del_flag = '0'

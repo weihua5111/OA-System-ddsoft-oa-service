@@ -222,4 +222,12 @@ public class InfoArticleVO {
     private String videoCover;
     private Integer videoDuration;
     private String videoIntro;
+
+    // ========== 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）==========
+    private String commentSwitch;
+    private String uploadWorksFlag;
+    private String layoutStyle;
+    private String selectedMenu;
+    private String newVideoType;
+    private String newVideoTypeContent;
 }

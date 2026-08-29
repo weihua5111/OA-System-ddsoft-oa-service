@@ -231,4 +231,30 @@ public class InfoArticleSaveDTO {
     /** 视频简介 */
     @Schema(description = "视频简介")
     private String videoIntro;
+
+    // ========== 20260827-二次对齐旧 article_info 字段（评论/活动作品/视频级联）==========
+
+    /** 评论开关（0开 1关，独立于 needAudit） */
+    @Schema(description = "评论开关（0开 1关）")
+    private String commentSwitch;
+
+    /** 活动允许上传作品（0否 1是） */
+    @Schema(description = "活动允许上传作品（0否 1是）")
+    private String uploadWorksFlag;
+
+    /** 视频详情样式（样式1/样式2） */
+    @Schema(description = "视频详情样式")
+    private String layoutStyle;
+
+    /** 视频选择菜单ID */
+    @Schema(description = "视频选择菜单ID")
+    private String selectedMenu;
+
+    /** 视频类型（1本地上传 2第三方嵌入 3轮播图） */
+    @Schema(description = "视频类型（1本地上传 2第三方嵌入 3轮播图）")
+    private String newVideoType;
+
+    /** 视频类型内容（本地上传URL/第三方嵌入链接/轮播图ID） */
+    @Schema(description = "视频类型内容")
+    private String newVideoTypeContent;
 }

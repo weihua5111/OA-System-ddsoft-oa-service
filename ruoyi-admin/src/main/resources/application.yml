@@ -204,6 +204,8 @@ file:
 
 # Sa-Token配置
 sa-token:
+  # 关闭 sa-token 自带开机 Banner（避免控制台 ASCII 艺术乱码）
+  is-print: false
   # token名称 (同时也是header名称)
   token-name: Authorization
   # token前缀（前端发送 Authorization: Bearer xxx，需要去掉 Bearer 前缀）
@@ -305,6 +307,11 @@ security:
     # 登录页面设置（无需鉴权，登录页渲染时调用）
     - /system/loginSettings
     - /system/loginSettings/template/**
+
+# SMS4J 配置
+sms4j:
+  # 关闭 SMS4J 自带开机 Banner（避免控制台 ASCII 艺术乱码）
+  is-print: false
 
 # 多租户配置
 tenant:
