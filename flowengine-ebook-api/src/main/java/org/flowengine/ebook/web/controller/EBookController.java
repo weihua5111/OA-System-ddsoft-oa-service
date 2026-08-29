@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.ebook.application.dto.*;
 import org.flowengine.ebook.application.service.EBookApplicationService;
 import org.springframework.validation.annotation.Validated;

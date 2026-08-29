@@ -11,7 +11,7 @@ import org.flowengine.admin.application.recruit.dto.ResumeQueryDTO;
 import org.flowengine.admin.application.recruit.dto.ResumeSaveDTO;
 import org.flowengine.admin.application.recruit.service.ResumeService;
 import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Generated;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.common.log.annotation.Log;
 import org.flowengine.common.log.enums.BusinessType;
 import org.flowengine.community.application.community.dto.ArticleCreateDTO;

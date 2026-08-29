@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.admin.application.personnel.service.PersonnelService;
 import org.flowengine.admin.domain.model.personnel.entity.PersonnelContractPO;
 import org.flowengine.admin.web.personnel.dto.*;

@@ -24,7 +24,7 @@ package org.flowengine.community.web.oa;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.Map;
 import lombok.Generated;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.oa.dto.ContractEvaluateDTO;
 import org.flowengine.community.application.oa.dto.ContractEvaluateQueryDTO;
 import org.flowengine.community.application.oa.service.ContractEvaluateService;

@@ -23,7 +23,7 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.List;
 import lombok.Generated;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.community.service.CommunityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

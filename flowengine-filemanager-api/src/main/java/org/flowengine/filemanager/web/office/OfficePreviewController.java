@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeConversionDTO.*;
 import org.flowengine.filemanager.application.filemanager.service.office.OfficeConversionService;
 import org.flowengine.filemanager.config.OnlyOfficeProperties;

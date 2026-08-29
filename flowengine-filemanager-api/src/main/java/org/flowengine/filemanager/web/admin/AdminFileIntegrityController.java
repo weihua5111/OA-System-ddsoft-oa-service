@@ -1,7 +1,7 @@
 package org.flowengine.filemanager.web.admin;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.filemanager.application.filemanager.service.FeFileIntegrityService;
 import org.springframework.web.bind.annotation.*;
 

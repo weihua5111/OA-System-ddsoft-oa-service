@@ -1,7 +1,7 @@
 package org.flowengine.application.config;
 
 import cn.dev33.satoken.exception.NotLoginException;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -17,7 +17,7 @@ import org.flowengine.admin.application.portal.vo.HomePanelDataVO;
 import org.flowengine.admin.domain.entity.PortalPanelEntity;
 import org.flowengine.admin.domain.entity.PortalShortcutEntity;
 import org.flowengine.admin.domain.entity.PortalUserLayoutEntity;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

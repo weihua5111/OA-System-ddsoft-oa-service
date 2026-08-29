@@ -24,7 +24,7 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import lombok.Generated;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.community.dto.ActivityCreateDTO;
 import org.flowengine.community.application.community.dto.ActivityRegistrationDTO;
 import org.flowengine.community.application.community.service.CommunityService;

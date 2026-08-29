@@ -5,7 +5,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.admin.application.business.service.StyleConfigService;
 import org.flowengine.admin.domain.model.business.entity.StyleConfig;
 import org.springframework.validation.annotation.Validated;

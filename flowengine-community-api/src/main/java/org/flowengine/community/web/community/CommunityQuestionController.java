@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Generated;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.community.dto.QuestionCreateDTO;
 import org.flowengine.community.application.community.service.CommunityService;
 import org.flowengine.community.application.community.service.PointsService;

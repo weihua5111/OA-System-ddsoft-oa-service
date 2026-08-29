@@ -17,7 +17,7 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.Map;
 import lombok.Generated;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.community.dto.PointsAccountVO;
 import org.flowengine.community.application.community.service.PointsService;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,7 +1,7 @@
 package org.flowengine.filemanager.web.filemanager;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;

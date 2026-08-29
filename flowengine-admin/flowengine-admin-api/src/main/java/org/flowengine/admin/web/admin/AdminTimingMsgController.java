@@ -2,7 +2,7 @@ package org.flowengine.admin.web.admin;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.flowengine.admin.application.service.AdminTimingMsgApplicationService;
 import org.flowengine.admin.domain.entity.AdminTimingMsg;

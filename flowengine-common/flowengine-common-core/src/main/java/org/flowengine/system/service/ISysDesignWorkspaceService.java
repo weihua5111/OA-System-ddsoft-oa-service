@@ -1,6 +1,6 @@
 package org.flowengine.system.service;
 
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.system.domain.bo.SysDesignWorkspaceBo;
 import org.flowengine.system.domain.vo.SysDesignWorkspaceVo;
 

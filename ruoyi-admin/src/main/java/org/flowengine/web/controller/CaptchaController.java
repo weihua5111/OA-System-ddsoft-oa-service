@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.constant.Constants;
 import org.flowengine.common.core.constant.GlobalConstants;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.dromara.common.mail.config.properties.MailProperties;

@@ -1,7 +1,7 @@
 package org.flowengine.questionnaire.application.service;
 
 import org.flowengine.questionnaire.application.dto.*;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 
 import java.util.List;
 

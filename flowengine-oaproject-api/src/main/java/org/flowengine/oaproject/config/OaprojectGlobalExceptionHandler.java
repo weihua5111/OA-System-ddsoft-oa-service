@@ -1,6 +1,6 @@
 package org.flowengine.oaproject.config;
 
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.constant.SystemConstants;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.common.core.exception.user.UserException;
 import org.flowengine.common.core.utils.StringUtils;
 import cn.hutool.core.util.ObjectUtil;

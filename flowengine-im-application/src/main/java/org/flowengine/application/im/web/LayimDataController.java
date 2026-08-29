@@ -18,7 +18,7 @@ import org.dromara.system.service.ISysUserService;
 import org.flowengine.im.domain.ImGroupPO;
 import org.flowengine.infrastructure.im.mapper.ImGroupMapper;
 import org.flowengine.infrastructure.im.mapper.ImSysMsgContentMapper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.bind.annotation.*;

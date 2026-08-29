@@ -2,7 +2,7 @@ package org.flowengine.configuration.web.configuration;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.flowengine.configuration.application.configuration.dto.*;
 import org.flowengine.configuration.application.configuration.service.SystemConfigApplicationService;

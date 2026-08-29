@@ -30,7 +30,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import lombok.Generated;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.common.log.annotation.Log;
 import org.flowengine.common.log.enums.BusinessType;
 import org.flowengine.community.application.community.service.CommunityService;

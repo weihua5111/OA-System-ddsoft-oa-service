@@ -2,7 +2,7 @@ package org.flowengine.community.web.info;
 
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.info.dto.InfoSpecialVO;
 import org.flowengine.community.application.info.service.InfoSpecialService;
 import org.flowengine.community.infrastructure.info.persistence.InfoSpecialPO;

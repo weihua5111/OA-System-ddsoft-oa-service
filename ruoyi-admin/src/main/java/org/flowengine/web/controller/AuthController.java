@@ -14,7 +14,7 @@ import me.zhyd.oauth.model.AuthUser;
 import me.zhyd.oauth.request.AuthRequest;
 import me.zhyd.oauth.utils.AuthStateUtils;
 import org.flowengine.common.core.constant.SystemConstants;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.common.core.domain.model.LoginBody;
 import org.flowengine.common.core.domain.model.RegisterBody;
 import org.flowengine.common.core.domain.model.SocialLoginBody;

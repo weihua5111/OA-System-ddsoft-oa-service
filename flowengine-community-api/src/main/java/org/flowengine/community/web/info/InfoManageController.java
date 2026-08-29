@@ -2,7 +2,7 @@ package org.flowengine.community.web.info;
 
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.dromara.common.satoken.utils.LoginHelper;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.community.application.info.dto.InfoArticleQueryDTO;
 import org.flowengine.community.application.info.dto.InfoAuditDTO;
 import org.flowengine.community.application.info.service.InfoArticleService;

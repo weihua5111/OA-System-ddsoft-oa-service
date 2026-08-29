@@ -4,7 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.admin.application.business.service.MobileAppConfigService;
 import org.flowengine.admin.domain.model.business.entity.MobileAppConfig;
 import org.springframework.validation.annotation.Validated;

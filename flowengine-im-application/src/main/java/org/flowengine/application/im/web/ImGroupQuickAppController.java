@@ -1,7 +1,7 @@
 package org.flowengine.application.im.web;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.flowengine.application.im.dto.GroupQuickAppCommand;
 import org.flowengine.application.im.dto.GroupQuickAppDTO;
 import org.flowengine.application.im.service.ImGroupQuickAppService;

@@ -2,7 +2,7 @@ package org.flowengine.portal.web.portal;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.dromara.common.core.domain.R;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.flowengine.portal.application.portal.service.PortalIconApplicationService;
 import org.flowengine.portal.domain.model.entity.PortalIcon;
