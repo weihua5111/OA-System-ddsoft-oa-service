@@ -84,28 +84,31 @@ effective-*.xml
 /start-spring-boot.bat
 
 ######################################################################
-# 项目内文档/数据/工具目录（按要求不提交）
+# 项目内数据/工具目录（按要求不提交）
+#
+# 2026-08-29 变更：doc/ 与 docs/ 目录（含模块级）取消排除，纳入版本库，
+# 与前端 ddsoft-web 保持一致（前端从未排除 doc/docs）。
+# sql/、script/ 目录仍不提交。
 
-/doc/
-/docs/
 /sql/
 /script/
 /toos/
 /_check_cms.sql
 
-# 模块内文档/SQL 同样不提交（db 目录除外）
-# 注意：只匹配浅层目录，避免误伤 Java 包名含 doc/sql 的源码（如 utils/sql/SqlUtil.java）
-*/doc/
-*/docs/
+# 模块内 SQL 目录同样不提交
+# 注意：只匹配浅层目录，避免误伤 Java 包名含 sql 的源码（如 utils/sql/SqlUtil.java）
 */sql/
 */*/sql/
-**/src/main/resources/doc/
-**/src/main/resources/docs/
 **/src/main/resources/sql/
 
 # 任意位置的 .sql 文件不入库；db 目录（flyway 迁移）例外
+# doc/、docs/ 下的 .sql 例外（文档内嵌的 DDL/数据脚本，随文档一起入库）
 **/*.sql
 !**/db/**
+!/doc/**/*.sql
+!/docs/**/*.sql
+!*/doc/**/*.sql
+!*/docs/**/*.sql
 
 ######################################################################
 # Backup & Temp Files
@@ -129,11 +132,6 @@ Thumbs.db
 *.xml.versionsBackup
 .idea/
 .vscode/
-
-# 操作手册纳入版本库（其余 docs 仍按原策略忽略）
-!/docs/
-/docs/**
-!/docs/GIT操作手册.md
 
 ######################################################################
 # 一次性/临时开发辅助脚本（2026-08-27 用户确认：AI/开发过程产生的诊断、
