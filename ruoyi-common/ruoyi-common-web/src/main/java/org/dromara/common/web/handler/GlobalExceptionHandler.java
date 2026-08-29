@@ -16,7 +16,7 @@ import org.dromara.common.core.domain.R;
 import org.flowengine.common.core.exception.BusinessException;
 import org.dromara.common.core.exception.user.CaptchaException;
 import org.dromara.common.core.exception.user.CaptchaExpireException;
-import org.flowengine.common.core.exception.user.UserException;
+import org.dromara.common.core.exception.user.UserException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.expression.ExpressionException;

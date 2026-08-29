@@ -16,7 +16,7 @@ import org.dromara.common.core.domain.R;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.mail.config.properties.MailProperties;
-import org.flowengine.common.mail.utils.MailUtils;
+import org.dromara.common.mail.utils.MailUtils;
 import org.dromara.common.ratelimiter.annotation.RateLimiter;
 import org.dromara.common.ratelimiter.enums.LimitType;
 import org.flowengine.common.redis.utils.RedisUtils;

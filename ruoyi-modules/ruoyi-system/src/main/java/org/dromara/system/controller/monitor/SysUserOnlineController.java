@@ -47,7 +47,7 @@ public class SysUserOnlineController extends BaseController {
         // 获取所有未过期的 token
         String prefix = org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY;
         Collection<String> keys = RedisUtils.keys(prefix + "*");
-        List<org.flowengine.common.core.domain.dto.UserOnlineDTO> userOnlineDTOList = new ArrayList<>();
+        List<org.dromara.common.core.domain.dto.UserOnlineDTO> userOnlineDTOList = new ArrayList<>();
         for (String key : keys) {
             // 去掉前缀获取 token
             String token = key.substring(prefix.length());
@@ -116,11 +116,11 @@ public class SysUserOnlineController extends BaseController {
     public TableDataInfo<SysUserOnline> getInfo() {
         // 获取指定账号 id 的 token 集合
         List<String> tokenIds = StpUtil.getTokenValueListByLoginId(StpUtil.getLoginIdAsString());
-        List<org.flowengine.common.core.domain.dto.UserOnlineDTO> userOnlineDTOList = tokenIds.stream()
+        List<org.dromara.common.core.domain.dto.UserOnlineDTO> userOnlineDTOList = tokenIds.stream()
             .filter(token -> StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) >= -1)
             .map(token -> {
                 try {
-                    return (org.flowengine.common.core.domain.dto.UserOnlineDTO) RedisUtils.getCacheObject(org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
+                    return (org.dromara.common.core.domain.dto.UserOnlineDTO) RedisUtils.getCacheObject(org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
                 } catch (Exception e) {
                     log.warn("在线用户数据损坏，已自动清理: {}", token);
                     RedisUtils.deleteObject(org.dromara.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);

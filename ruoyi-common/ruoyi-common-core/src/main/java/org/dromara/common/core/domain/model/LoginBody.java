@@ -55,4 +55,14 @@ public class LoginBody implements Serializable {
      */
     private String password;
 
+    /**
+     * 浏览器类型
+     */
+    private String browser;
+
+    /**
+     * 操作系统
+     */
+    private String os;
+
 }

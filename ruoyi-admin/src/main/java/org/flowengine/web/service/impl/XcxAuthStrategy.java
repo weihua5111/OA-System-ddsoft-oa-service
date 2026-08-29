@@ -15,7 +15,7 @@ import me.zhyd.oauth.request.AuthWechatMiniProgramRequest;
 import org.dromara.system.domain.vo.SysClientVo;
 import org.dromara.system.domain.vo.SysUserVo;
 import org.dromara.common.core.constant.SystemConstants;
-import org.flowengine.common.core.domain.model.XcxLoginBody;
+import org.dromara.common.core.domain.model.XcxLoginBody;
 import org.dromara.common.core.domain.model.XcxLoginUser;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.ValidatorUtils;

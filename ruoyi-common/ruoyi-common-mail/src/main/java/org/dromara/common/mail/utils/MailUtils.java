@@ -1,4 +1,4 @@
-package org.flowengine.common.mail.utils;
+package org.dromara.common.mail.utils;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.IoUtil;
@@ -12,6 +12,7 @@ import jakarta.mail.Authenticator;
 import jakarta.mail.Session;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StringUtils;
 
@@ -25,6 +26,7 @@ import java.util.Map.Entry;
 /**
  * 邮件工具类
  */
+@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MailUtils {
 
@@ -63,6 +65,24 @@ public class MailUtils {
      */
     public static String sendText(String to, String subject, String content, File... files) {
         return send(to, subject, content, false, files);
+    }
+
+    /**
+     * 静默发送文本邮件（不抛异常，失败返回 false ）
+     *
+     * @param to      收件人
+     * @param subject 标题
+     * @param content 正文
+     * @return 是否发送成功
+     */
+    public static boolean sendTextQuietly(String to, String subject, String content) {
+        try {
+            sendText(to, subject, content);
+            return true;
+        } catch (Exception e) {
+            log.error("邮件发送失败: to={}, error={}", to, e.getMessage());
+            return false;
+        }
     }
 
     /**
