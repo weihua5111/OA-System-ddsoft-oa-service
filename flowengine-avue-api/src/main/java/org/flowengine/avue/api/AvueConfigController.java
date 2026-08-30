@@ -33,13 +33,13 @@ public class AvueConfigController {
      * @param status     状态
      */
     @GetMapping("/list")
-    public TableDataInfo<AvueConfig> list(
+    public R<TableDataInfo<AvueConfig>> list(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String configName,
             @RequestParam(required = false) String status) {
         IPage<AvueConfig> page = avueConfigService.selectPage(pageNum, pageSize, configName, status);
-        return TableDataInfo.build(page);
+        return R.ok(TableDataInfo.build(page));
     }
 
     /**
