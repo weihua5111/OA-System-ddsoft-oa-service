@@ -1022,6 +1022,26 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-avue-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-avue-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-avue-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-avue-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-notice-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
@@ -1432,6 +1452,7 @@
         <module>flowengine-admin</module>
         <module>flowengine-service</module>
         <module>flowengine-notice</module>
+        <module>flowengine-avue</module>
         <module>flowengine-market</module>
         <module>flowengine-tool</module>
         <module>flowengine-formtabledocument</module>
