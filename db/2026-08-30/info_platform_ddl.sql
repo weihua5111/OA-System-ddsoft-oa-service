@@ -66,7 +66,7 @@ COMMENT ON COLUMN info_column.del_flag         IS '删除标志(0正常 1删除)
 COMMENT ON COLUMN info_column.tenant_code      IS '租户编码';
 
 -- 主键
-ALTER TABLE info_column ADD CONSTRAINT IF NOT EXISTS info_column_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_column ADD CONSTRAINT info_column_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 -- 索引
 CREATE INDEX IF NOT EXISTS idx_info_column_module_del ON info_column (module_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_column_sort        ON info_column (sort);
@@ -126,7 +126,7 @@ COMMENT ON COLUMN info_class.update_time      IS '更新时间';
 COMMENT ON COLUMN info_class.del_flag         IS '删除标志(0正常 1删除)';
 COMMENT ON COLUMN info_class.tenant_code      IS '租户编码';
 
-ALTER TABLE info_class ADD CONSTRAINT IF NOT EXISTS info_class_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_class ADD CONSTRAINT info_class_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS idx_info_class_column_del ON info_class (column_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_class_module_del ON info_class (module_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_class_sort        ON info_class (sort);
@@ -308,7 +308,7 @@ COMMENT ON COLUMN info_article.selected_menu    IS '视频选择菜单ID（指�
 COMMENT ON COLUMN info_article.new_video_type  IS '视频类型（1本地上传 2第三方嵌入 3轮播图）';
 COMMENT ON COLUMN info_article.new_video_type_content IS '视频类型内容（本地上传URL/第三方嵌入链接/轮播图ID）';
 
-ALTER TABLE info_article ADD CONSTRAINT IF NOT EXISTS info_article_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_article ADD CONSTRAINT info_article_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS idx_info_article_audit_del    ON info_article (audit_status, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_article_banner_del    ON info_article (banner_flag, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_article_class_del     ON info_article (class_id, del_flag);
@@ -369,7 +369,7 @@ COMMENT ON COLUMN info_article_reply.update_time    IS '更新时间';
 COMMENT ON COLUMN info_article_reply.del_flag       IS '删除标志(0正常 1删除)';
 COMMENT ON COLUMN info_article_reply.tenant_code    IS '租户编码';
 
-ALTER TABLE info_article_reply ADD CONSTRAINT IF NOT EXISTS info_article_reply_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_article_reply ADD CONSTRAINT info_article_reply_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS idx_info_reply_article_del ON info_article_reply (article_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_reply_parent_del   ON info_article_reply (reply_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_reply_user_del     ON info_article_reply (user_id, del_flag);
@@ -401,7 +401,7 @@ COMMENT ON COLUMN info_article_reply_content.update_time           IS '更新时
 COMMENT ON COLUMN info_article_reply_content.del_flag              IS '删除标志(0正常 1删除)';
 COMMENT ON COLUMN info_article_reply_content.tenant_code           IS '租户编码';
 
-ALTER TABLE info_article_reply_content ADD CONSTRAINT IF NOT EXISTS info_article_reply_content_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_article_reply_content ADD CONSTRAINT info_article_reply_content_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 
 -- ============================================================================
 -- 6. info_article_reply_like - 信息回复点赞表（对齐旧系统回复点赞功能）
@@ -434,8 +434,8 @@ COMMENT ON COLUMN info_article_reply_like.update_by   IS '更新者';
 COMMENT ON COLUMN info_article_reply_like.update_time IS '更新时间';
 COMMENT ON COLUMN info_article_reply_like.tenant_code IS '租户编码';
 
-ALTER TABLE info_article_reply_like ADD CONSTRAINT IF NOT EXISTS info_article_reply_like_pkey PRIMARY KEY (id);
-ALTER TABLE info_article_reply_like ADD CONSTRAINT IF NOT EXISTS info_article_reply_like_reply_id_user_id_key UNIQUE (reply_id, user_id);
+DO $$ BEGIN ALTER TABLE info_article_reply_like ADD CONSTRAINT info_article_reply_like_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE info_article_reply_like ADD CONSTRAINT info_article_reply_like_reply_id_user_id_key UNIQUE (reply_id, user_id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS idx_reply_like_reply_id ON info_article_reply_like (reply_id);
 CREATE INDEX IF NOT EXISTS idx_reply_like_user_id   ON info_article_reply_like (user_id);
 
@@ -460,7 +460,7 @@ COMMENT ON COLUMN info_article_like.user_name   IS '点赞用户名';
 COMMENT ON COLUMN info_article_like.create_time IS '点赞时间';
 COMMENT ON COLUMN info_article_like.tenant_code IS '租户编码';
 
-ALTER TABLE info_article_like ADD CONSTRAINT IF NOT EXISTS info_article_like_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_article_like ADD CONSTRAINT info_article_like_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uk_info_article_like ON info_article_like (article_id, user_id);
 CREATE INDEX IF NOT EXISTS idx_info_like_article       ON info_article_like (article_id);
 CREATE INDEX IF NOT EXISTS idx_info_like_user          ON info_article_like (user_id);
@@ -486,7 +486,7 @@ COMMENT ON COLUMN info_article_collection.user_name   IS '收藏用户名';
 COMMENT ON COLUMN info_article_collection.create_time IS '收藏时间';
 COMMENT ON COLUMN info_article_collection.tenant_code IS '租户编码';
 
-ALTER TABLE info_article_collection ADD CONSTRAINT IF NOT EXISTS info_article_collection_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_article_collection ADD CONSTRAINT info_article_collection_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uk_info_article_collection ON info_article_collection (article_id, user_id);
 CREATE INDEX IF NOT EXISTS idx_info_collection_article      ON info_article_collection (article_id);
 CREATE INDEX IF NOT EXISTS idx_info_collection_user         ON info_article_collection (user_id);
@@ -510,7 +510,7 @@ COMMENT ON COLUMN info_article_read.user_id     IS '阅读用户ID';
 COMMENT ON COLUMN info_article_read.read_time   IS '阅读时间';
 COMMENT ON COLUMN info_article_read.tenant_code IS '租户编码';
 
-ALTER TABLE info_article_read ADD CONSTRAINT IF NOT EXISTS info_article_read_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_article_read ADD CONSTRAINT info_article_read_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uk_info_article_read ON info_article_read (article_id, user_id);
 CREATE INDEX IF NOT EXISTS idx_info_read_article       ON info_article_read (article_id);
 CREATE INDEX IF NOT EXISTS idx_info_read_user          ON info_article_read (user_id);
@@ -560,7 +560,7 @@ COMMENT ON COLUMN info_notice.update_time      IS '更新时间';
 COMMENT ON COLUMN info_notice.del_flag         IS '删除标志(0正常 1删除)';
 COMMENT ON COLUMN info_notice.tenant_code      IS '租户编码';
 
-ALTER TABLE info_notice ADD CONSTRAINT IF NOT EXISTS info_notice_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_notice ADD CONSTRAINT info_notice_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS idx_info_notice_create_time ON info_notice (create_time DESC);
 CREATE INDEX IF NOT EXISTS idx_info_notice_target_del   ON info_notice (target_user_id, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_notice_type_del     ON info_notice (type, del_flag);
@@ -636,7 +636,7 @@ COMMENT ON COLUMN info_special.update_time                  IS '更新时间';
 COMMENT ON COLUMN info_special.del_flag                     IS '删除标志(0正常 1删除)';
 COMMENT ON COLUMN info_special.tenant_code                  IS '租户编码';
 
-ALTER TABLE info_special ADD CONSTRAINT IF NOT EXISTS info_special_pkey PRIMARY KEY (id);
+DO $$ BEGIN ALTER TABLE info_special ADD CONSTRAINT info_special_pkey PRIMARY KEY (id); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS idx_info_special_display_del ON info_special (is_display, del_flag);
 CREATE INDEX IF NOT EXISTS idx_info_special_sort        ON info_special (sort);
 
