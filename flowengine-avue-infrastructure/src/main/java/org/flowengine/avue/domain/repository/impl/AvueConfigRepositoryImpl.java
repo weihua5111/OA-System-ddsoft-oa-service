@@ -2,11 +2,11 @@ package org.flowengine.avue.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import lombok.RequiredArgsConstructor;
 import org.flowengine.avue.domain.model.entity.AvueConfig;
 import org.flowengine.avue.domain.repository.AvueConfigRepository;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.infrastructure.avue.mapper.AvueConfigMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,8 +18,8 @@ import java.util.List;
  *
  * @author FlowEngine Team
  */
-@Repository
 @RequiredArgsConstructor
+@Repository
 public class AvueConfigRepositoryImpl implements AvueConfigRepository {
 
     private final AvueConfigMapper avueConfigMapper;

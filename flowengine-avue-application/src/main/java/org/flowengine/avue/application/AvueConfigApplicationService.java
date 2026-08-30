@@ -2,13 +2,12 @@ package org.flowengine.avue.application;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.flowengine.avue.domain.model.entity.AvueConfig;
 import org.flowengine.avue.domain.repository.AvueConfigRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,9 +22,8 @@ import java.util.List;
  *
  * @author FlowEngine Team
  */
-@Slf4j
-@Service
 @RequiredArgsConstructor
+@Service
 public class AvueConfigApplicationService {
 
     private final AvueConfigRepository avueConfigRepository;

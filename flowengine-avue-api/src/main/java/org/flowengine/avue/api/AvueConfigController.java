@@ -1,11 +1,11 @@
 package org.flowengine.avue.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import lombok.RequiredArgsConstructor;
 import org.flowengine.avue.application.AvueConfigApplicationService;
 import org.flowengine.avue.domain.model.entity.AvueConfig;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,9 +17,9 @@ import java.util.List;
  *
  * @author FlowEngine Team
  */
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/avue/config")
-@RequiredArgsConstructor
 public class AvueConfigController {
 
     private final AvueConfigApplicationService avueConfigService;

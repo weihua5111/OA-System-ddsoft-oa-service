@@ -213,7 +213,9 @@ public class MybatisPlusConfig {
                 .append(", idType=").append(verified == null || verified.getDbConfig() == null ? "N/A" : verified.getDbConfig().getIdType()).append("\n");
         diag.append("========== MyBatis-Plus GlobalConfig 注入诊断 END ==========");
 
-        System.out.println(diag);
+        if (log.isDebugEnabled()) {
+            log.debug(diag.toString());
+        }
 
         return sqlSessionFactory;
     }
@@ -233,8 +235,7 @@ public class MybatisPlusConfig {
 
             return resources.toArray(new Resource[0]);
         } catch (IOException e) {
-            System.err.println("解析 Mapper XML 路径失败: " + e.getMessage());
-            e.printStackTrace();
+            log.error("解析 Mapper XML 路径失败", e);
             return new Resource[0];
         }
     }
