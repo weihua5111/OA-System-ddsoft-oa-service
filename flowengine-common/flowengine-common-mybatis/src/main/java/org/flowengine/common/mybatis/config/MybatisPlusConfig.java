@@ -119,54 +119,30 @@ public class MybatisPlusConfig {
         SqlSessionFactory sqlSessionFactory = factoryBean.getObject();
         org.apache.ibatis.session.Configuration cfg = sqlSessionFactory.getConfiguration();
 
-        // === 全链路诊断日志：每个关键节点都打印，便于一次定位问题 ===
-        // 同时使用 System.out + log 双通道，避免日志级别被过滤看不到
-        StringBuilder diag = new StringBuilder();
-        diag.append("\n========== MyBatis-Plus GlobalConfig 注入诊断 START ==========\n");
-        diag.append("[诊断1] 传入的 identifierGenerator 参数: ")
-                .append(identifierGenerator == null ? "<<NULL>>" : identifierGenerator.getClass().getName()).append("\n");
-
         // 用反射拿到静态 GLOBAL_CONFIG map
-        java.util.Map<String, com.baomidou.mybatisplus.core.config.GlobalConfig> globalConfigMap = null;
+        @SuppressWarnings("unchecked")
+        java.util.Map<String, com.baomidou.mybatisplus.core.config.GlobalConfig> globalConfigMap;
         try {
             java.lang.reflect.Field globalConfigMapField = com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils.class
                     .getDeclaredField("GLOBAL_CONFIG");
             globalConfigMapField.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            java.util.Map<String, com.baomidou.mybatisplus.core.config.GlobalConfig> m =
-                    (java.util.Map<String, com.baomidou.mybatisplus.core.config.GlobalConfig>) globalConfigMapField.get(null);
-            globalConfigMap = m;
+            globalConfigMap = (java.util.Map<String, com.baomidou.mybatisplus.core.config.GlobalConfig>) globalConfigMapField.get(null);
         } catch (Exception e) {
-            diag.append("[诊断2] 反射 GLOBAL_CONFIG 失败: ").append(e.getMessage()).append("\n");
+            globalConfigMap = null;
         }
-        diag.append("[诊断2] 反射拿到 GLOBAL_CONFIG map: ")
-                .append(globalConfigMap == null ? "<<NULL>>" : globalConfigMap.getClass().getName())
-                .append(" (size=").append(globalConfigMap == null ? -1 : globalConfigMap.size()).append(")\n");
 
-        // 计算 key 并打印 map 中已有的 key 列表
+        // 计算 key
         String key = Integer.toHexString(cfg.hashCode());
-        diag.append("[诊断3] 当前 Configuration 的 hashCode key = ").append(key)
-                .append(", class = ").append(cfg.getClass().getName()).append("\n");
 
-        // 如果 identifierGenerator Bean 没注入（被排除 MybatisPlusAutoConfiguration 后可能没注册），
-        // 兜底 new 一个 DefaultIdentifierGenerator，避免 GlobalConfig.identifierGenerator 为 null
+        // 如果 identifierGenerator Bean 没注入，兜底 new 一个
         com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator realIdentifierGenerator = identifierGenerator;
         if (realIdentifierGenerator == null) {
             realIdentifierGenerator = new com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator();
-            diag.append("[诊断6] ⚠️ Spring 容器中无 IdentifierGenerator Bean，使用兜底 DefaultIdentifierGenerator\n");
         }
 
         com.baomidou.mybatisplus.core.config.GlobalConfig globalConfig = null;
         if (globalConfigMap != null) {
-            diag.append("[诊断4] GLOBAL_CONFIG map 当前 keys = ").append(globalConfigMap.keySet()).append("\n");
             globalConfig = globalConfigMap.get(key);
-            diag.append("[诊断5] key=").append(key).append(" 对应的现有 GlobalConfig: ")
-                    .append(globalConfig == null ? "<<不存在>>" : globalConfig.getClass().getName())
-                    .append(" (identifierGenerator=")
-                    .append(globalConfig == null ? "N/A" : (globalConfig.getIdentifierGenerator() == null ? "<<NULL>>" : globalConfig.getIdentifierGenerator().getClass().getName()))
-                    .append(", dbConfig=")
-                    .append(globalConfig == null ? "N/A" : (globalConfig.getDbConfig() == null ? "<<NULL>>" : globalConfig.getDbConfig().getClass().getName()))
-                    .append(")\n");
 
             if (globalConfig == null) {
                 // map 里没有 → 新建一个，但必须同时配置 dbConfig，否则 initTableName 会 NPE
@@ -180,7 +156,6 @@ public class MybatisPlusConfig {
                 dbConfig.setUpdateStrategy(com.baomidou.mybatisplus.annotation.FieldStrategy.NOT_NULL);
                 dbConfig.setWhereStrategy(com.baomidou.mybatisplus.annotation.FieldStrategy.NOT_NULL);
                 globalConfig.setDbConfig(dbConfig);
-                diag.append("[诊断6] map 里无 GlobalConfig，新建并补齐 dbConfig\n");
             } else if (globalConfig.getDbConfig() == null) {
                 // map 里有 GlobalConfig 但 dbConfig 丢失 → 补齐 dbConfig
                 com.baomidou.mybatisplus.core.config.GlobalConfig.DbConfig dbConfig =
@@ -192,29 +167,10 @@ public class MybatisPlusConfig {
                 dbConfig.setUpdateStrategy(com.baomidou.mybatisplus.annotation.FieldStrategy.NOT_NULL);
                 dbConfig.setWhereStrategy(com.baomidou.mybatisplus.annotation.FieldStrategy.NOT_NULL);
                 globalConfig.setDbConfig(dbConfig);
-                diag.append("[诊断6] 现有 GlobalConfig 缺少 dbConfig，已补齐\n");
             }
             // 只设 identifierGenerator，保留原有 dbConfig（关键修复！）
             globalConfig.setIdentifierGenerator(realIdentifierGenerator);
             globalConfigMap.put(key, globalConfig);
-            diag.append("[诊断7] 强制 put 完成 -> key=").append(key)
-                    .append(", value.identifierGenerator=")
-                    .append(globalConfig.getIdentifierGenerator().getClass().getName())
-                    .append(", value.dbConfig.idType=").append(globalConfig.getDbConfig().getIdType()).append("\n");
-        }
-
-        // 立即回读校验
-        com.baomidou.mybatisplus.core.config.GlobalConfig verified = com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils
-                .getGlobalConfig(cfg);
-        diag.append("[诊断8] 立即回读 GlobalConfig.getIdentifierGenerator() = ")
-                .append(verified == null ? "<<NULL>>" : (verified.getIdentifierGenerator() == null ? "<<NULL>>" : verified.getIdentifierGenerator().getClass().getName())).append("\n");
-        diag.append("[诊断9] 立即回读 GlobalConfig.getDbConfig() = ")
-                .append(verified == null || verified.getDbConfig() == null ? "<<NULL>>" : verified.getDbConfig().getClass().getName())
-                .append(", idType=").append(verified == null || verified.getDbConfig() == null ? "N/A" : verified.getDbConfig().getIdType()).append("\n");
-        diag.append("========== MyBatis-Plus GlobalConfig 注入诊断 END ==========");
-
-        if (log.isDebugEnabled()) {
-            log.debug(diag.toString());
         }
 
         return sqlSessionFactory;
