@@ -14,6 +14,8 @@ import org.flowengine.community.application.info.service.InfoReplyService;
 import org.flowengine.community.infrastructure.info.mapper.InfoArticleMapper;
 import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyContentMapper;
 import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyMapper;
+import org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyLikeMapper;
+import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyLikePO;
 import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyContentPO;
 import org.flowengine.community.infrastructure.info.persistence.InfoArticleReplyPO;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
     private final InfoArticleReplyMapper replyMapper;
     private final InfoArticleReplyContentMapper contentMapper;
     private final InfoArticleMapper articleMapper;
+    private final InfoArticleReplyLikeMapper replyLikeMapper;
 
     /** 单页最大条数 */
     private static final int MAX_PAGE_SIZE = 100;
@@ -49,7 +52,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
 
     @Override
     @Transactional(readOnly = true)
-    public Map<String, Object> page(Long articleId, int pageNo, int pageSize) {
+    public Map<String, Object> page(Long articleId, int pageNo, int pageSize, String currentUserId) {
         pageNo = Math.max(pageNo, 1);
         pageSize = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
 
@@ -58,6 +61,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         params.put("articleId", articleId);
         params.put("replyId", "");
         params.put("auditStatus", AUDIT_APPROVED);
+        params.put("currentUserId", StrUtil.blankToDefault(currentUserId, ""));
         params.put("offset", (pageNo - 1) * pageSize);
         params.put("limit", pageSize);
         List<Map<String, Object>> rows = replyMapper.selectReplyPage(params);
@@ -66,7 +70,7 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         // 组装一级回复并批量挂载其二级子回复（回复量有限，直接全查避免深分页）
         List<InfoReplyVO> list = rows.stream().map(row -> {
             InfoReplyVO vo = toVO(row);
-            vo.setReplyChildren(findChildren(articleId, vo.getId()));
+            vo.setReplyChildren(findChildren(articleId, vo.getId(), currentUserId));
             return vo;
         }).collect(Collectors.toList());
 
@@ -80,8 +84,8 @@ public class InfoReplyServiceImpl implements InfoReplyService {
 
     @Override
     @Transactional(readOnly = true)
-    public InfoReplyVO detail(Long id) {
-        Map<String, Object> row = replyMapper.selectReplyContent(id);
+    public InfoReplyVO detail(Long id, String currentUserId) {
+        Map<String, Object> row = replyMapper.selectReplyContent(id, currentUserId);
         if (row == null) {
             throw new ServiceException("回复不存在或已删除");
         }
@@ -203,16 +207,48 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         replyMapper.updateById(update);
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int toggleReplyLike(Long replyId, String userId, String userName) {
+        if (StrUtil.isBlank(userId)) {
+            throw new ServiceException("请先登录");
+        }
+        // 查询当前用户是否已点赞该回复（幂等切换）
+        InfoArticleReplyLikePO exists = replyLikeMapper.selectOne(
+            new LambdaQueryWrapper<InfoArticleReplyLikePO>()
+                .eq(InfoArticleReplyLikePO::getReplyId, replyId)
+                .eq(InfoArticleReplyLikePO::getUserId, userId)
+                .last("LIMIT 1"));
+        if (exists != null) {
+            // 已赞 -> 取消
+            replyLikeMapper.deleteById(exists.getId());
+            return 0;
+        }
+        // 未赞 -> 新增
+        InfoArticleReplyLikePO like = new InfoArticleReplyLikePO();
+        like.setId(IdUtil.getSnowflakeNextId());
+        like.setReplyId(replyId);
+        like.setUserId(userId);
+        like.setUserName(userName);
+        like.setCreateBy(userId);
+        like.setCreateTime(LocalDateTime.now());
+        like.setDelFlag("0");
+        replyLikeMapper.insert(like);
+        return 1;
+    }
+
     // ==================== 私有辅助方法 ====================
 
     /** 查询某一级回复的二级子回复（按创建时间正序） */
-    private List<InfoReplyVO> findChildren(Long articleId, Long parentId) {
-        List<Map<String, Object>> rows = replyMapper.selectReplyPage(Map.of(
-            "articleId", articleId,
-            "replyId", String.valueOf(parentId),
-            "auditStatus", AUDIT_APPROVED,
-            "offset", 0,
-            "limit", 500));
+    private List<InfoReplyVO> findChildren(Long articleId, Long parentId, String currentUserId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("articleId", articleId);
+        params.put("replyId", String.valueOf(parentId));
+        params.put("auditStatus", AUDIT_APPROVED);
+        params.put("currentUserId", StrUtil.blankToDefault(currentUserId, ""));
+        params.put("offset", 0);
+        params.put("limit", 500);
+        List<Map<String, Object>> rows = replyMapper.selectReplyPage(params);
         return rows.stream().map(this::toVO).collect(Collectors.toList());
     }
 
@@ -235,6 +271,9 @@ public class InfoReplyServiceImpl implements InfoReplyService {
         vo.setCreateTime(toLocalDateTime(row.get("create_time")));
         // 回复正文（LEFT JOIN 回复内容表取回）
         vo.setContent((String) row.get("handler_reply_content"));
+        // 回复点赞数和当前用户是否已点赞（子查询取回）
+        vo.setLikeNum(toInt(row.get("like_num")));
+        vo.setIsZan(StrUtil.blankToDefault((String) row.get("is_zan"), "0"));
         return vo;
     }
 

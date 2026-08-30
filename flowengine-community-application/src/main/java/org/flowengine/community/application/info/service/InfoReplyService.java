@@ -21,9 +21,10 @@ public interface InfoReplyService {
      * @param articleId 文章ID
      * @param pageNo    页码
      * @param pageSize  每页条数
+     * @param currentUserId 当前登录用户ID（用于回复点赞状态，可空）
      * @return {list 一级回复VO列表(含replyChildren), total 一级回复总数, pageNo, pageSize}
      */
-    Map<String, Object> page(Long articleId, int pageNo, int pageSize);
+    Map<String, Object> page(Long articleId, int pageNo, int pageSize, String currentUserId);
 
     /**
      * 发布回复（一级/二级共用；返回回复ID，同时同步文章评论计数+1）
@@ -57,6 +58,19 @@ public interface InfoReplyService {
 
     /**
      * 单条回复详情（编辑回显用）
+     *
+     * @param id            回复ID
+     * @param currentUserId 当前登录用户ID（用于判断是否已点赞，可空）
      */
-    InfoReplyVO detail(Long id);
+    InfoReplyVO detail(Long id, String currentUserId);
+
+    /**
+     * 回复点赞（幂等：已赞则取消，否则新增，返回当前是否已赞）
+     *
+     * @param replyId 回复ID
+     * @param userId  用户ID
+     * @param userName 用户名
+     * @return 1=已点赞 0=已取消
+     */
+    int toggleReplyLike(Long replyId, String userId, String userName);
 }

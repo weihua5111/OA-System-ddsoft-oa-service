@@ -59,4 +59,28 @@ public interface InfoArticleMapper extends BaseMapper<InfoArticlePO> {
 
     /** 原子递增分享数 */
     int incrementShareCount(@Param("id") Long id);
+
+    /**
+     * 按栏目分组统计文章总数和当前用户未读数（角标用）
+     *
+     * @param ids           栏目ID列表
+     * @param currentUserId 当前登录用户ID（为空则未读=总数）
+     * @param videoFlag     视频标志（1仅视频 0仅图文 null不限）
+     * @return [{columnId, counts, unRead}]
+     */
+    List<Map<String, Object>> selectColumnCounts(@Param("ids") List<String> ids,
+                                                  @Param("currentUserId") String currentUserId,
+                                                  @Param("videoFlag") String videoFlag);
+
+    /**
+     * 按分类分组统计文章总数和当前用户未读数（角标用）
+     *
+     * @param ids           分类ID列表
+     * @param currentUserId 当前登录用户ID
+     * @param videoFlag     视频标志
+     * @return [{classId, counts, unRead}]
+     */
+    List<Map<String, Object>> selectClassCounts(@Param("ids") List<String> ids,
+                                                 @Param("currentUserId") String currentUserId,
+                                                 @Param("videoFlag") String videoFlag);
 }

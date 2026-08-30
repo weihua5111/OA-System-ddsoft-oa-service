@@ -216,6 +216,24 @@ public class InfoInteractionServiceImpl implements InfoInteractionService {
         return count == null ? 0 : count;
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getColumnCounts(List<String> columnIds, String currentUserId, String videoFlag) {
+        if (columnIds == null || columnIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return articleMapper.selectColumnCounts(columnIds, currentUserId, videoFlag);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getClassCounts(List<String> classIds, String currentUserId, String videoFlag) {
+        if (classIds == null || classIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return articleMapper.selectClassCounts(classIds, currentUserId, videoFlag);
+    }
+
     // ==================== 私有辅助方法 ====================
 
     private void checkUser(String userId) {

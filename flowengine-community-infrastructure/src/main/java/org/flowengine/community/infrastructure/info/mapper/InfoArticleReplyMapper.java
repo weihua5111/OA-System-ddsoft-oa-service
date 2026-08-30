@@ -31,10 +31,11 @@ public interface InfoArticleReplyMapper extends BaseMapper<InfoArticleReplyPO> {
     long selectReplyPageCount(@Param("params") Map<String, Object> params);
 
     /**
-     * 查询单个回复的正文
+     * 查询单个回复的正文及点赞信息
      *
-     * @param id 回复ID
-     * @return 回复行数据（含 handlerReplyContent）
+     * @param id            回复ID
+     * @param currentUserId 当前登录用户ID（用于判断是否已点赞，为空则查不到）
+     * @return 回复行数据（含 handlerReplyContent, likeNum, isZan）
      */
-    Map<String, Object> selectReplyContent(@Param("id") Long id);
+    Map<String, Object> selectReplyContent(@Param("id") Long id, @Param("currentUserId") String currentUserId);
 }

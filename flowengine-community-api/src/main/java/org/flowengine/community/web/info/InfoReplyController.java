@@ -4,6 +4,7 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.community.application.info.dto.InfoAuditDTO;
 import org.flowengine.community.application.info.dto.InfoReplySaveDTO;
 import org.flowengine.community.application.info.service.InfoReplyService;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +35,7 @@ public class InfoReplyController {
     public R<?> page(@PathVariable Long articleId,
                      @RequestParam(defaultValue = "1") int pageNo,
                      @RequestParam(defaultValue = "20") int pageSize) {
-        return R.ok(replyService.page(articleId, pageNo, pageSize));
+        return R.ok(replyService.page(articleId, pageNo, pageSize, LoginHelper.getUserIdStr()));
     }
 
     /**
@@ -62,6 +63,42 @@ public class InfoReplyController {
     @GetMapping("/detail/{id}")
     @RateLimiter(name = "communityCommonLimiter")
     public R<?> detail(@PathVariable Long id) {
-        return R.ok(replyService.detail(id));
+        return R.ok(replyService.detail(id, LoginHelper.getUserIdStr()));
+    }
+
+    /**
+     * 回复点赞/取消点赞（幂等切换，返回 1=已点赞 0=已取消）
+     */
+    @PostMapping("/like/{replyId}")
+    public R<Integer> like(@PathVariable Long replyId) {
+        return R.ok(replyService.toggleReplyLike(replyId,
+            LoginHelper.getUserIdStr(), LoginHelper.getNickName()));
+    }
+
+    /**
+     * 审核回复（管理端）
+     */
+    @PostMapping("/audit")
+    public R<Void> audit(@Valid @RequestBody InfoAuditDTO dto) {
+        replyService.audit(dto, LoginHelper.getUserIdStr());
+        return R.ok();
+    }
+
+    /**
+     * 置顶回复（管理端，flag: 1置顶 0取消）
+     */
+    @PostMapping("/top/{id}")
+    public R<Void> top(@PathVariable Long id, @RequestParam String flag) {
+        replyService.setTop(id, flag);
+        return R.ok();
+    }
+
+    /**
+     * 加精回复（管理端，flag: 1加精 0取消）
+     */
+    @PostMapping("/elite/{id}")
+    public R<Void> elite(@PathVariable Long id, @RequestParam String flag) {
+        replyService.setElite(id, flag);
+        return R.ok();
     }
 }

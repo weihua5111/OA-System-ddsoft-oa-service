@@ -7,6 +7,8 @@ import org.flowengine.community.application.info.service.InfoInteractionService;
 import org.flowengine.community.infrastructure.info.persistence.InfoNoticePO;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -85,5 +87,37 @@ public class InfoInteractionController {
     @PostMapping("/notice/publish")
     public R<Long> noticePublish(@RequestBody InfoNoticePO notice) {
         return R.ok(interactionService.publishNotice(notice));
+    }
+
+    /**
+     * 栏目角标数（各栏目文章总数 + 当前用户未读数）
+     * <p>
+     * 对齐旧系统 getInfoColumnNum 接口，返回 [{columnId, counts, unRead}]
+     *
+     * @param columnIds 栏目ID列表（逗号分隔）
+     * @param videoFlag 视频标志（1仅视频 0仅图文，不传则不限）
+     */
+    @GetMapping("/column-counts")
+    @RateLimiter(name = "communityCommonLimiter")
+    public R<?> columnCounts(@RequestParam String columnIds,
+                             @RequestParam(required = false) String videoFlag) {
+        List<String> ids = Arrays.asList(columnIds.split(","));
+        return R.ok(interactionService.getColumnCounts(ids, LoginHelper.getUserIdStr(), videoFlag));
+    }
+
+    /**
+     * 分类角标数（各分类文章总数 + 当前用户未读数）
+     * <p>
+     * 对齐旧系统 getInfoClassNum 接口，返回 [{classId, counts, unRead}]
+     *
+     * @param classIds  分类ID列表（逗号分隔）
+     * @param videoFlag 视频标志（1仅视频 0仅图文，不传则不限）
+     */
+    @GetMapping("/class-counts")
+    @RateLimiter(name = "communityCommonLimiter")
+    public R<?> classCounts(@RequestParam String classIds,
+                            @RequestParam(required = false) String videoFlag) {
+        List<String> ids = Arrays.asList(classIds.split(","));
+        return R.ok(interactionService.getClassCounts(ids, LoginHelper.getUserIdStr(), videoFlag));
     }
 }

@@ -3,7 +3,8 @@
 <mapper namespace="org.flowengine.community.infrastructure.info.mapper.InfoArticleReplyMapper">
 
     <!--
-      回复分页查询：LEFT JOIN 回复内容表（主键与回复表 ID 同值）取富文本正文。
+      回复分页查询：LEFT JOIN 回复内容表（主键与回复表 ID 同值）取富文本正文，
+      子查询补充回复点赞数(like_num)和当前用户是否已点赞(is_zan)。
       全部条件参数化绑定，杜绝 SQL 注入。
         - replyId 为空时查一级回复（reply_id 为空），否则查某父回复下的二级回复；
         - 排序：置顶优先 -> 加精 -> 创建时间正序（对话时序）。
@@ -13,7 +14,14 @@
                r.top_flag, r.top_date, r.elite_flag, r.elite_date,
                r.audit_status, r.is_acception, r.sort,
                r.create_by, r.create_time, r.update_time, r.del_flag, r.tenant_code,
-               c.handler_reply_content
+               c.handler_reply_content,
+               (SELECT COUNT(1) FROM info_article_reply_like rl
+                  WHERE rl.reply_id = r.id AND rl.del_flag = '0') AS like_num,
+               (SELECT CASE WHEN EXISTS (
+                   SELECT 1 FROM info_article_reply_like rl2
+                   WHERE rl2.reply_id = r.id AND rl2.del_flag = '0'
+                     AND rl2.user_id = #{params.currentUserId}
+               ) THEN '1' ELSE '0' END) AS is_zan
         FROM info_article_reply r
         LEFT JOIN info_article_reply_content c
                ON c.id = r.id AND c.del_flag = '0'
@@ -65,13 +73,20 @@
         </if>
     </select>
 
-    <!-- 查询单个回复（含正文） -->
+    <!-- 查询单个回复（含正文+点赞数+已点赞状态） -->
     <select id="selectReplyContent" resultType="java.util.Map">
         SELECT r.id, r.article_id, r.reply_id, r.user_id, r.user_name, r.user_photo,
                r.top_flag, r.top_date, r.elite_flag, r.elite_date,
                r.audit_status, r.is_acception, r.sort,
                r.create_by, r.create_time, r.update_time, r.del_flag, r.tenant_code,
-               c.handler_reply_content
+               c.handler_reply_content,
+               (SELECT COUNT(1) FROM info_article_reply_like rl
+                  WHERE rl.reply_id = r.id AND rl.del_flag = '0') AS like_num,
+               (SELECT CASE WHEN EXISTS (
+                   SELECT 1 FROM info_article_reply_like rl2
+                   WHERE rl2.reply_id = r.id AND rl2.del_flag = '0'
+                     AND rl2.user_id = #{currentUserId}
+               ) THEN '1' ELSE '0' END) AS is_zan
         FROM info_article_reply r
         LEFT JOIN info_article_reply_content c
                ON c.id = r.id AND c.del_flag = '0'

@@ -62,6 +62,12 @@ public class InfoReplyVO {
     /** 回复正文（富文本HTML） */
     private String content;
 
+    /** 回复点赞数 */
+    private Integer likeNum;
+
+    /** 当前用户是否已点赞(0否 1是) */
+    private String isZan;
+
     /** 二级回复列表（一级回复携带） */
     private List<InfoReplyVO> replyChildren;
 }
