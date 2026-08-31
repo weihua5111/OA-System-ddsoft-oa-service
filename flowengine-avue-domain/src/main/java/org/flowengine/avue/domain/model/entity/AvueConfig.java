@@ -2,7 +2,6 @@ package org.flowengine.avue.domain.model.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
@@ -58,7 +57,13 @@ public class AvueConfig implements Serializable {
     /** 更新时间 */
     private LocalDateTime updateTime;
 
-    /** 逻辑删除标志（0存在 1删除） */
-    @TableLogic
+    /**
+     * 逻辑删除标志（0存在 1删除）
+     * <p>
+     * 注意：不使用 @TableLogic 注解——本项目的 MybatisPlusConfig 手动创建 SqlSessionFactory，
+     * 全局 logic-delete-field 配置可能未被 MP 自动装配读取，导致 @TableLogic 行为不确定。
+     * 改为在 Repository 层用 LambdaQueryWrapper / LambdaUpdateWrapper 显式处理逻辑删除，
+     * 确保跨版本兼容、行为可控。
+     */
     private String delFlag;
 }

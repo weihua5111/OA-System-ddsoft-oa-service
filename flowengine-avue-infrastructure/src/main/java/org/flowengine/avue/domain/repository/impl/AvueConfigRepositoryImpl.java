@@ -59,12 +59,13 @@ public class AvueConfigRepositoryImpl implements AvueConfigRepository {
 
     @Override
     public AvueConfig selectById(Long id) {
-        AvueConfig config = avueConfigMapper.selectById(id);
-        // 防御性检查：即使 @TableLogic 未在查询时自动过滤，也手动过滤已删除记录
-        if (config != null && DELETED.equals(config.getDelFlag())) {
-            return null;
-        }
-        return config;
+        // 不使用 avueConfigMapper.selectById(id)——该方法依赖 @TableLogic 自动追加 del_flag 条件，
+        // 但本项目的 GlobalConfig 可能未正确关联，导致条件缺失或值不匹配。
+        // 改用 LambdaQueryWrapper 显式查询，确保 del_flag 过滤始终生效。
+        LambdaQueryWrapper<AvueConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AvueConfig::getId, id)
+               .eq(AvueConfig::getDelFlag, NOT_DELETED);
+        return avueConfigMapper.selectOne(wrapper);
     }
 
     @Override

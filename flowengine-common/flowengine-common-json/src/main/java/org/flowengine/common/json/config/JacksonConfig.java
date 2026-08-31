@@ -1,8 +1,11 @@
 package org.flowengine.common.json.config;
 
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
@@ -10,11 +13,13 @@ import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.json.serializer.NumberAsStringSerializer;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -70,7 +75,20 @@ public class JacksonConfig {
         // 纯时间
         module.addSerializer(LocalTime.class, new LocalTimeSerializer(TIME_FORMAT));
         module.addDeserializer(LocalTime.class, new LocalTimeDeserializer(TIME_FORMAT));
-        log.info("初始化 Jackson 2 全局 java.time 序列化模块");
+        // 全局数字 → 字符串序列化器（双保险：虽然 application.yml 已配 write-numbers-as-strings，
+        // 但部分中间件如 Redisson 序列化不读该属性，显式注册覆盖所有 Jackson 2 场景）
+        // 使用无 class 重载，Jackson 2 自动按 handledType() 匹配所有 Number 子类型
+        module.addSerializer(new StdSerializer<Number>(Number.class) {
+            @Override
+            public void serialize(Number value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+                if (value == null) {
+                    gen.writeNull();
+                    return;
+                }
+                gen.writeString(value.toString());
+            }
+        });
+        log.info("初始化 Jackson 2 全局 java.time + Number→String 序列化模块");
         return module;
     }
 
@@ -126,8 +144,13 @@ public class JacksonConfig {
                     new tools.jackson.databind.ext.javatime.ser.LocalTimeSerializer(TIME_FORMAT));
             module.addDeserializer(LocalTime.class,
                     new tools.jackson.databind.ext.javatime.deser.LocalTimeDeserializer(TIME_FORMAT));
+            // 全局数字 → 字符串序列化器（解决 Spring Boot 4 Jackson 3 不认 application.yml 的
+            // spring.jackson.serialization.write-numbers-as-strings，导致雪花 ID 丢精度问题）
+            // 使用无 class 重载，Jackson 3 自动按 handledType()=Number.class 匹配所有 Number 子类型
+            // （Long/Integer/BigInteger/BigDecimal/Double/Float 及对应 primitive），无需逐个注册
+            module.addSerializer(new NumberAsStringSerializer());
             builder.addModule(module);
-            log.info("初始化 Jackson 3 全局 java.time 序列化模块");
+            log.info("初始化 Jackson 3 全局 java.time + Number→String 序列化模块");
         };
     }
 
