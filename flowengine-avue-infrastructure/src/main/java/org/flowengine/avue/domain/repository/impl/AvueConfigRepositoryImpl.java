@@ -1,28 +1,41 @@
 package org.flowengine.avue.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.avue.domain.model.entity.AvueConfig;
 import org.flowengine.avue.domain.repository.AvueConfigRepository;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.infrastructure.avue.mapper.AvueConfigMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
  * Avue 配置仓储实现（DDD Infrastructure 层）
  * <p>
- * 委托 AvueConfigMapper 操作数据库，使用 LambdaQueryWrapper 构建条件查询。
+ * 委托 AvueConfigMapper 操作数据库，使用 LambdaQueryWrapper / LambdaUpdateWrapper
+ * 构建条件查询和更新，所有 SQL 均参数化绑定，防 SQL 注入。
+ * <p>
+ * 删除操作统一使用显式逻辑删除（UPDATE SET del_flag='1'），
+ * 不依赖 MyBatis-Plus 的 @TableLogic 自动拦截，确保跨版本兼容。
  *
  * @author FlowEngine Team
  */
+@Slf4j
 @RequiredArgsConstructor
 @Repository
 public class AvueConfigRepositoryImpl implements AvueConfigRepository {
 
     private final AvueConfigMapper avueConfigMapper;
+
+    /** 逻辑删除标记：已删除 */
+    private static final String DELETED = "1";
+    /** 逻辑删除标记：正常 */
+    private static final String NOT_DELETED = "0";
 
     @Override
     public IPage<AvueConfig> selectPage(IPage<AvueConfig> page, String configName, String status) {
@@ -31,8 +44,8 @@ public class AvueConfigRepositoryImpl implements AvueConfigRepository {
         wrapper.select(AvueConfig::getId, AvueConfig::getConfigName, AvueConfig::getConfigDesc,
                 AvueConfig::getStatus, AvueConfig::getCreateBy, AvueConfig::getCreateTime,
                 AvueConfig::getUpdateBy, AvueConfig::getUpdateTime);
-        // 排除逻辑删除记录（del_flag = '1' 表示已删除）
-        wrapper.eq(AvueConfig::getDelFlag, "0");
+        // 仅查询未删除记录（防御性条件，即使 @TableLogic 未生效也能保证数据正确）
+        wrapper.eq(AvueConfig::getDelFlag, NOT_DELETED);
         // 按配置名称模糊匹配（SQL 参数化，防注入）
         wrapper.like(StringUtils.isNotBlank(configName),
                 AvueConfig::getConfigName, configName);
@@ -47,8 +60,8 @@ public class AvueConfigRepositoryImpl implements AvueConfigRepository {
     @Override
     public AvueConfig selectById(Long id) {
         AvueConfig config = avueConfigMapper.selectById(id);
-        // 过滤已被逻辑删除的记录
-        if (config != null && "1".equals(config.getDelFlag())) {
+        // 防御性检查：即使 @TableLogic 未在查询时自动过滤，也手动过滤已删除记录
+        if (config != null && DELETED.equals(config.getDelFlag())) {
             return null;
         }
         return config;
@@ -66,11 +79,29 @@ public class AvueConfigRepositoryImpl implements AvueConfigRepository {
 
     @Override
     public int deleteById(Long id) {
-        return avueConfigMapper.deleteById(id);
+        // 显式逻辑删除：不依赖 @TableLogic 自动拦截，直接 UPDATE SET del_flag='1'
+        LambdaUpdateWrapper<AvueConfig> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(AvueConfig::getId, id)
+               .eq(AvueConfig::getDelFlag, NOT_DELETED)  // 防止重复删除
+               .set(AvueConfig::getDelFlag, DELETED)
+               .set(AvueConfig::getUpdateTime, LocalDateTime.now());
+        return avueConfigMapper.update(null, wrapper);
     }
 
     @Override
     public int deleteByIds(List<Long> ids) {
-        return avueConfigMapper.deleteBatchIds(ids);
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        // 显式批量逻辑删除：不依赖 @TableLogic + deleteBatchIds（后者在某些 MP 版本下可能走物理删除）
+        // 使用 IN 条件一次 UPDATE 多条，性能优于循环单条
+        LambdaUpdateWrapper<AvueConfig> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(AvueConfig::getId, ids)
+               .eq(AvueConfig::getDelFlag, NOT_DELETED)  // 仅删除未删除的记录
+               .set(AvueConfig::getDelFlag, DELETED)
+               .set(AvueConfig::getUpdateTime, LocalDateTime.now());
+        int rows = avueConfigMapper.update(null, wrapper);
+        log.debug("[AvueConfig] 逻辑删除 {} 条记录, IDs={}", rows, ids);
+        return rows;
     }
 }
