@@ -798,6 +798,12 @@ public class MenuCompatController {
                 if (converted.get("open_way") != null) {
                     converted.put("openWay", converted.get("open_way"));
                 }
+                // 20260831-修复：route_name → routeName 驼峰别名，
+                // 前端 getNodeRouteName 读取 node.routeName，缺少此别名导致 SPA 菜单导航降级到 path 跳转，
+                // 在 open_way=tab 场景下与标签页/KeepAlive 机制冲突出现骨架屏卡死。
+                if (converted.get("route_name") != null) {
+                    converted.put("routeName", converted.get("route_name"));
+                }
                 resultMenus.add(converted);
             }
 
