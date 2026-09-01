@@ -1,7 +1,8 @@
 package org.flowengine.search.config;
 
 import lombok.extern.slf4j.Slf4j;
-import org.redisson.Redisson;
+import org.flowengine.common.redis.diagnostics.RedisTarget;
+import org.flowengine.common.redis.diagnostics.RedissonClientFactory;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,6 +51,10 @@ public class SearchRedissonConfig {
         }
 
         log.info("初始化Search模块Redisson客户端: {}", addr);
-        return Redisson.create(config);
+        // 经工厂创建：连接失败时会额外输出一份白话诊断（原因 + 修复建议），原始异常仍作为 cause 保留
+        return RedissonClientFactory.create(
+                new RedisTarget(host, port, database, password),
+                config,
+                "searchRedissonClient（Search模块 Redisson 客户端，定义于 SearchRedissonConfig）");
     }
 }
