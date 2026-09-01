@@ -6,7 +6,8 @@ import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.redisson.Redisson;
+import org.flowengine.common.redis.diagnostics.RedisTarget;
+import org.flowengine.common.redis.diagnostics.RedissonClientFactory;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
 import org.springframework.beans.factory.annotation.Value;
@@ -99,7 +100,11 @@ public class OaProjectRedisConfig {
                     .setConnectionMinimumIdleSize(5);
         }
         log.info("[OaProject] Redisson客户端初始化，地址: {}", address);
-        return Redisson.create(config);
+        // 经工厂创建：连接失败时会额外输出一份白话诊断（原因 + 修复建议），原始异常仍作为 cause 保留
+        return RedissonClientFactory.create(
+                new RedisTarget(redisHost, redisPort, redisDatabase, redisPassword),
+                config,
+                "oaprojectRedissonClient（OA项目管理模块 Redisson 客户端，定义于 OaProjectRedisConfig）");
     }
 
     /**
