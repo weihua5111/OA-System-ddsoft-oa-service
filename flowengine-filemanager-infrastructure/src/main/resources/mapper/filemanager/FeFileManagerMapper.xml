@@ -217,6 +217,7 @@
             file_parent_id, file_floor, file_parent_path, file_orig_url,
             version_num, recycle_flag, file_num, library_flag, library_id,
             is_public, description, tags, is_top, download, browse_count,
+            create_by, create_time,
             update_by, update_time,
             del_flag, tenant_code
         ) VALUES (
@@ -227,6 +228,7 @@
             #{fileParentId}, #{fileFloor}, #{fileParentPath}, #{fileOrigUrl},
             #{versionNum}, #{recycleFlag}, #{fileNum}, #{libraryFlag}, #{libraryId},
             #{isPublic}, #{description}, #{tags}, #{isTop}, #{download}, #{browseCount},
+            #{createBy}, #{createTime},
             #{updateBy}, #{updateTime},
             #{delFlag}, #{tenantCode}
         )
