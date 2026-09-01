@@ -18,7 +18,7 @@
         SELECT search_keyword
         FROM im_message_search_history
         WHERE del_flag = 0
-          AND create_time > CURRENT_TIMESTAMP - INTERVAL '7' days
+          AND create_time > CURRENT_TIMESTAMP - INTERVAL '7 days'
         GROUP BY search_keyword
         ORDER BY COUNT(*) DESC, MAX(create_time) DESC
         LIMIT #{limit}

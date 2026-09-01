@@ -16,9 +16,7 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 20260426-陈伟华-IM消息Controller
@@ -233,6 +231,96 @@ public class ImMessageController {
         } catch (Exception e) {
             log.error("[Message] 获取消息详情失败: {}", e.getMessage());
             return R.fail("获取消息详情失败");
+        }
+    }
+
+    /**
+     * 20260901-新增：清空指定会话的聊天记录（软删除，不物理删除，不删除会话本身）。
+     * <p>
+     * 前端 /wecom 与浮动 IM 在【清空聊天记录】时只希望把当前会话的消息清掉，但保留会话本身继续使用。
+     * 老接口 /fe/im/session/delete 删除的是整个会话，不满足该语义；本接口对标微信/企微的"清空聊天记录"。
+     * </p>
+     */
+    @SaCheckLogin
+    @PostMapping("/clear")
+    @Operation(summary = "清空聊天记录（软删除）", description = "清空指定会话的所有消息（仅本人可见，不删会话本身、不影响对方）")
+    public R<Void> clearChatHistory(
+            @Parameter(description = "目标用户ID/群ID（用于定位会话）") @RequestParam String toUserId,
+            @Parameter(description = "会话类型 friend/group") @RequestParam(required = false, defaultValue = "friend") String type) {
+        try {
+            Long userId = securityUtil.getCurrentUserId();
+            if (userId == null) return R.fail("未登录");
+            String chatType = "group".equals(type) || "groupchat".equals(type) ? "group" : "friend";
+            // 复用 ImMessageApplicationServiceImpl.buildChatSessionId 的会话ID规则：私聊为双方 ID 字典序拼接，群聊直接用群ID
+            String sessionId = "group".equals(chatType)
+                    ? toUserId
+                    : (compareUserId(String.valueOf(userId), toUserId) <= 0
+                        ? String.valueOf(userId) + "_" + toUserId
+                        : toUserId + "_" + userId);
+            messageService.clearSessionMessages(sessionId, chatType);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Message] 清空聊天记录失败: {}", e.getMessage());
+            return R.fail("清空聊天记录失败");
+        }
+    }
+
+    private static int compareUserId(String a, String b) {
+        if (a == null || b == null) return 0;
+        if (a.matches("\\d+") && b.matches("\\d+")) {
+            return new java.math.BigInteger(a).compareTo(new java.math.BigInteger(b));
+        }
+        return a.compareTo(b);
+    }
+
+    /**
+     * 20260901-新增：上传 IM 文件（图片/文件/视频/语音），返回 {url,name,size}。
+     * <p>
+     * 与 LayimDataController 老通道一致，写入 FileStorageUtils.getBasePath() 下的
+     * im/{yyyy-MM}/ 目录，返回 /im/{yyyy-MM}/xxx 可访问路径。
+     * ruoyi-admin WebMvcConfig 已把 /im/** 映射到该根目录，前端可直接访问。
+     * </p>
+     */
+    @SaCheckLogin
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "上传IM文件", description = "上传图片/文件/视频，返回 { url, name, size }")
+    public R<JSONObject> uploadImFile(@RequestPart("file") MultipartFile file) {
+        try {
+            if (file == null || file.isEmpty()) return R.fail("文件为空");
+            String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
+            String suffix = "";
+            int dot = originalName.lastIndexOf('.');
+            if (dot > 0) suffix = originalName.substring(dot + 1).toLowerCase();
+
+            // 统一写 FileStorageUtils.getBasePath()/im/{yyyy-MM}/，与项目其它模块上传同一存储根。
+            String basePath = org.flowengine.common.core.utils.FileStorageUtils.getBasePath();
+            if (basePath == null || basePath.isBlank()) {
+                return R.fail("文件存储根目录未初始化");
+            }
+            String dateDir = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM"));
+            java.io.File dir = new java.io.File(basePath + "im" + java.io.File.separator + dateDir);
+            if (!dir.exists() && !dir.mkdirs()) {
+                return R.fail("无法创建目录: " + dir.getAbsolutePath());
+            }
+            String savedName = java.util.UUID.randomUUID().toString().replace("-", "")
+                    + "_" + System.nanoTime()
+                    + (suffix.isEmpty() ? "" : "." + suffix);
+            java.nio.file.Path dest = java.nio.file.Paths.get(dir.getAbsolutePath(), savedName);
+            try {
+                java.nio.file.Files.copy(file.getInputStream(), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.io.IOException ioe) {
+                // 失败回退：尝试用 transferTo
+                file.transferTo(dest.toFile());
+            }
+
+            JSONObject result = new JSONObject(3);
+            result.put("url", "/im/" + dateDir + "/" + savedName);
+            result.put("name", originalName);
+            result.put("size", file.getSize());
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("[Message] 文件上传失败: {}", e.getMessage(), e);
+            return R.fail("文件上传失败: " + e.getMessage());
         }
     }
 
