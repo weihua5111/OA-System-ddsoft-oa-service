@@ -16,8 +16,22 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * 20260407-文件上传兼容Controller
- * 兼容j前端API路径：/admin/file_upload/*
+ * 文件上传兼容 Controller —— 全系统统一附件上传入口。
+ *
+ * <p><b>统一约定（必须遵守，见《docs/20260812-统一附件上传使用指南.md》）</b>：</p>
+ * <ul>
+ *   <li>所有业务模块的文件上传都走 {@code POST /admin/file_upload/direct}，不要再各自新写上传接口。</li>
+ *   <li>通过请求参数 {@code type} 指定模块标识（如 im、workflow、avatar），存储路径为
+ *       {@code {basePath}/{type}/{yyyy-MM}/{fileName}}，静态映射 {@code /{type}/**} 由 WebMvcConfig 统一注册。</li>
+ *   <li>返回结构固定为 {@code data: [{id, fileName, fileSize, fileType, fileHref}]}，
+ *       {@code fileHref} 是相对访问路径（如 {@code /im/2026-09/xxx.png}），数据库只存相对路径。</li>
+ *   <li>前端统一复用 {@code uploadFile(file, module)}（见 src/service/api/system/personal-setting.ts），
+ *       不要手工拼 FormData 或重复造上传函数。</li>
+ * </ul>
+ *
+ * <p>2026-09-01 改造：原先这里把 {@code MODULE_NAME} 写死为 {@code filemanager}，导致所有模块
+ * 上传都落盘到 filemanager 目录，{@code type} 参数形同虚设。现改为按 {@code type} 路由，
+ * 未传或未知模块时回退到 {@code filemanager}（兼容旧调用方）。</p>
  */
 @Slf4j
 @RestController
@@ -25,9 +39,10 @@ import java.util.*;
 public class AdminFileUploadController {
 
     /**
-     * 文件管理器模块标识（对应存储路径: uploads/filemanager/yyyy-MM/）
+     * 默认模块标识：未传 {@code type} 或 {@code type} 非法时使用（兼容历史 filemanager 调用方）。
+     * 对应存储路径: {basePath}/filemanager/yyyy-MM/
      */
-    private static final String MODULE_NAME = FileStorageUtils.MODULE_FILEMANAGER;
+    private static final String DEFAULT_MODULE = FileStorageUtils.MODULE_FILEMANAGER;
 
     private final FeFileOperationService operationService;
     private final FeFileManagerMapper fileManagerMapper;
@@ -41,6 +56,9 @@ public class AdminFileUploadController {
     /**
      * 文件上传（直接上传）
      * POST /admin/file_upload/direct
+     *
+     * <p>全系统统一上传入口：{@code type} 决定存储模块目录。前端用 {@code uploadFile(file, module)}
+     * 上传，把模块标识传进来。返回的 {@code fileHref} 即前端展示用的相对访问路径。</p>
      */
     @PostMapping("/direct")
     public R<List<Map<String, Object>>> uploadDirect(
@@ -65,17 +83,21 @@ public class AdminFileUploadController {
                 return R.fail(validation.getMessage());
             }
 
+            // 按 type 路由模块目录。type 必须是 FileStorageUtils 中预定义的合法模块，
+            // 防止恶意传参（如 ../../、绝对路径）造成目录穿越。
+            String module = resolveModule(type);
+
             String userId = String.valueOf(LoginHelper.getUserId());
             String userName = LoginHelper.getUsername();
 
             // 按模块自动生成目录，保存路径与前端返回的 fileHref 保持一致。
-            String saveDir = FileStorageUtils.ensureDirectory(MODULE_NAME);
+            String saveDir = FileStorageUtils.ensureDirectory(module);
             String originalFilename = uploadFile.getOriginalFilename();
             String savedName = originalFilename;
             String savePath = Paths.get(saveDir, savedName).toString();
             uploadFile.transferTo(Paths.get(savePath));
 
-            String fileHref = "/" + FileStorageUtils.buildRelativePath(MODULE_NAME, savedName).replace(" ", "%20");
+            String fileHref = "/" + FileStorageUtils.buildRelativePath(module, savedName).replace(" ", "%20");
             String suffix = extractSuffix(originalFilename);
             String fileType = guessFileType(suffix);
 
@@ -114,6 +136,52 @@ public class AdminFileUploadController {
             return upfile;
         }
         return file;
+    }
+
+    /**
+     * 将请求的 {@code type} 校验并归一到合法模块标识。
+     *
+     * <p>模块标识必须来自 {@link FileStorageUtils} 预定义常量，避免前端传任意字符串
+     * （如 {@code ../../}、盘符）造成目录穿越或污染目录结构。未匹配时回退默认模块。</p>
+     *
+     * @param type 前端传入的模块标识（可能为 normal 或空）
+     * @return 合法模块标识
+     */
+    private String resolveModule(String type) {
+        if (type == null || type.isBlank()) {
+            return DEFAULT_MODULE;
+        }
+        String t = type.trim();
+        // 仅接受预定义业务/通用模块，白名单之外的（包括 "normal"）一律回退默认模块。
+        if (FileStorageUtils.MODULE_FILEMANAGER.equals(t)
+                || FileStorageUtils.MODULE_WORKFLOW.equals(t)
+                || FileStorageUtils.MODULE_AVATAR.equals(t)
+                || FileStorageUtils.MODULE_PDF.equals(t)
+                || FileStorageUtils.MODULE_CAROUSEL.equals(t)
+                || FileStorageUtils.MODULE_IM.equals(t)
+                || FileStorageUtils.MODULE_FORM.equals(t)
+                || FileStorageUtils.MODULE_ONLINEFORM.equals(t)
+                || FileStorageUtils.MODULE_COMMUNITY.equals(t)
+                || FileStorageUtils.MODULE_PERSONNEL.equals(t)
+                || FileStorageUtils.MODULE_APP.equals(t)
+                || FileStorageUtils.MODULE_WIKI.equals(t)
+                || FileStorageUtils.MODULE_MEETING.equals(t)
+                || FileStorageUtils.MODULE_OAPROJECT.equals(t)
+                || FileStorageUtils.MODULE_EBOOK.equals(t)
+                || FileStorageUtils.MODULE_NEWSCOLLECT.equals(t)
+                || FileStorageUtils.MODULE_QUESTIONNAIRE.equals(t)
+                || FileStorageUtils.MODULE_VOTE.equals(t)
+                || FileStorageUtils.MODULE_HOME.equals(t)
+                || FileStorageUtils.MODULE_PANEL.equals(t)
+                || FileStorageUtils.MODULE_REPORT.equals(t)
+                || FileStorageUtils.MODULE_LIBRARY.equals(t)
+                || FileStorageUtils.MODULE_ATTENDANCE.equals(t)
+                || FileStorageUtils.MODULE_CMS.equals(t)
+                || FileStorageUtils.MODULE_NOTE.equals(t)
+                || FileStorageUtils.MODULE_COMMON.equals(t)) {
+            return t;
+        }
+        return DEFAULT_MODULE;
     }
 
     /**

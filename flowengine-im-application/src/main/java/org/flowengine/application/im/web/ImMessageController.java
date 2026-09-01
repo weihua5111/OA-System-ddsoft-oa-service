@@ -277,16 +277,27 @@ public class ImMessageController {
     }
 
     /**
-     * 20260901-新增：上传 IM 文件（图片/文件/视频/语音），返回 {url,name,size}。
-     * <p>
-     * 与 LayimDataController 老通道一致，写入 FileStorageUtils.getBasePath() 下的
-     * im/{yyyy-MM}/ 目录，返回 /im/{yyyy-MM}/xxx 可访问路径。
-     * ruoyi-admin WebMvcConfig 已把 /im/** 映射到该根目录，前端可直接访问。
-     * </p>
+     * 上传 IM 文件（图片/文件/视频/语音），返回 {url,name,size}。
+     *
+     * <p><b>⚠️ 遗留接口，新代码不要新增类似上传接口。</b></p>
+     *
+     * <p>全系统统一上传约定（见《docs/20260812-统一附件上传使用指南.md》）：</p>
+     * <ul>
+     *   <li>统一入口是 {@code POST /admin/file_upload/direct}（{@code upfile} + {@code type} 模块标识），
+     *       返回 {@code {id, fileName, fileSize, fileType, fileHref}}。</li>
+     *   <li>IM 模块标识为 {@code im}，上传落盘 {@code {basePath}/im/{yyyy-MM}/}，
+     *       静态映射 {@code /im/**} 由 WebMvcConfig 注册，前端可直接访问 {@code fileHref}。</li>
+     *   <li>前端统一复用 {@code uploadFile(file, 'im')}（src/service/api/system/personal-setting.ts），
+     *       用返回的 {@code fileHref}（即本接口的 url）作为消息的 fileUrl。</li>
+     * </ul>
+     *
+     * <p>本接口保留仅作历史兼容，与老 LayimDataController 通道一致，写入
+     * {@code FileStorageUtils.getBasePath()/im/{yyyy-MM}/}。未来新增业务请走统一上传入口，
+     * 不要再复制这套手动落盘逻辑。</p>
      */
     @SaCheckLogin
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "上传IM文件", description = "上传图片/文件/视频，返回 { url, name, size }")
+    @Operation(summary = "上传IM文件（遗留兼容）", description = "上传图片/文件/视频，返回 { url, name, size }；建议改用统一 /admin/file_upload/direct(im)")
     public R<JSONObject> uploadImFile(@RequestPart("file") MultipartFile file) {
         try {
             if (file == null || file.isEmpty()) return R.fail("文件为空");
