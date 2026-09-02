@@ -8,6 +8,7 @@ import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.application.im.service.ImPushService;
+import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
@@ -15,6 +16,7 @@ import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
+import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,8 @@ import com.alibaba.fastjson2.JSONObject;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 
+import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,6 +63,14 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageStateService messageStateService;
     private final ImPushService pushService;
+    /**
+     * 20260902-新增：统一三通道推送门面（WebSocket + SSE + Polling）。
+     * 之前本类只能走 {@link ImPushService} 的 SSE 通道，前端一旦跑在 WebSocket 策略上，
+     * HTTP 路径产生的消息与回执就全都收不到。
+     */
+    private final ImRealtimePushService realtimePushService;
+    /** 20260902-新增：已读记录（谁在什么时候读了哪条消息） */
+    private final ImReadRecordService readRecordService;
 
     /**
      * 发送消息 - 高性能异步版本
@@ -359,18 +371,71 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     public void markAsRead(String fromUserId, String type) {
         Long userId = getCurrentUserId();
         if (userId == null) return;
-        log.info("[Message] 标记已读: userId={}, fromUserId={}", userId, fromUserId);
+        String userIdStr = String.valueOf(userId);
+        log.info("[Message] 标记已读: userId={}, fromUserId={}", userIdStr, fromUserId);
 
         // 构建会话ID
-        String sessionId = buildChatSessionId(String.valueOf(userId), fromUserId, type);
+        String sessionId = buildChatSessionId(userIdStr, fromUserId, type);
 
         // 更新数据库
         messageRepository.markSessionAsRead(fromUserId, userId);
 
         // 更新Redis缓存 - 减少未读计数
         if (sessionId != null) {
-            messageCacheService.decrementUnreadCount(String.valueOf(userId), sessionId, 1);
-            log.debug("[Message] 更新Redis未读计数: userId={}, sessionId={}", userId, sessionId);
+            messageCacheService.decrementUnreadCount(userIdStr, sessionId, 1);
+            log.debug("[Message] 更新Redis未读计数: userId={}, sessionId={}", userIdStr, sessionId);
+        }
+
+        // 20260902-新增：主动向消息发送方推送已读回执。
+        // 之前只改数据库、不通知对方，对方界面上永远看不到"已读"，回执功能等于只做了一半。
+        pushReadReceipt(userIdStr, fromUserId, normalizeChatType(type));
+    }
+
+    /**
+     * 20260902-新增：标记已读后向发送方推送 msg_state 回执，并落一条已读记录。
+     * <p>
+     * 回执位点 end_cid 取会话最新一条消息：前端收到后把该位点（含）之前的消息都标为已读，
+     * 与微信/企微"读到哪儿"的语义一致，也避免逐条发回执把通道打满。
+     *
+     * @param readerId 读者（当前登录用户）
+     * @param peerId   对方用户ID / 群ID
+     * @param chatType friend / group
+     */
+    private void pushReadReceipt(String readerId, String peerId, String chatType) {
+        try {
+            List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 1);
+            if (recent.isEmpty()) {
+                log.debug("[Message] 会话无消息，跳过回执: readerId={}, peerId={}", readerId, peerId);
+                return;
+            }
+            ImMessage last = recent.get(0);
+            String endCid = last.getMsgId();
+
+            // 群聊回执只发给这条消息真正的发送者：广播给全体成员既浪费通道，
+            // 也会让没参与这次对话的人收到无意义的已读通知
+            String receiptTarget = "group".equals(chatType) ? last.getFromUserId() : peerId;
+            if (receiptTarget == null || receiptTarget.isBlank() || receiptTarget.equals(readerId)) {
+                return;
+            }
+
+            // 已读记录按 msgId 维度记，供 /fe/im/message/readInfo 查询"谁读过这条"
+            readRecordService.recordRead(endCid, readerId, getCurrentUserName(Long.parseLong(readerId)), null);
+
+            // 字段名与 ImWebSocketHandler.handleMsgStateMessage 保持一致，前端可复用同一套解析逻辑
+            Map<String, Object> readStateMsg = Map.ofEntries(
+                    Map.entry("type", "msg_state"),
+                    Map.entry("fromid", readerId),
+                    Map.entry("id", readerId),
+                    Map.entry("end_cid", endCid == null ? "" : endCid),
+                    Map.entry("touserid", receiptTarget)
+            );
+            boolean delivered = realtimePushService.pushToUser(receiptTarget, readStateMsg);
+            log.info("[Message] 已读回执已推送: reader={}, target={}, endCid={}, online={}",
+                    readerId, receiptTarget, endCid, delivered);
+        } catch (Exception e) {
+            // 回执属于旁路能力，失败不能让"标记已读"这个主操作报错回滚
+            log.warn("[Message] 已读回执推送失败（不影响已读主流程）: reader={}, peer={}, err={}",
+                    readerId, peerId, e.getMessage());
         }
     }
 
@@ -389,9 +454,29 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return messageRepository.countUnread(String.valueOf(userId));
     }
 
+    /**
+     * 查询消息已读详情。
+     * <p>
+     * 20260902-修复：原实现直接 {@code return List.of()}，接口形同虚设——
+     * 前端点开"谁读过这条消息"永远拿到空数组。现改为从 {@link ImReadRecordService} 读已读人集合。
+     * <p>
+     * 入参 ids 支持逗号分隔（兼容中英文逗号），返回顺序与入参一致。
+     */
     @Override
     public List<Map<String, Object>> getMsgReadInfo(String ids) {
-        return List.of();
+        if (ids == null || ids.isBlank()) return List.of();
+        List<String> msgIds = Arrays.stream(ids.split("[,，]"))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+        if (msgIds.isEmpty()) return List.of();
+        // 前端 ReadReceipt 期望扁平的 ReadRecord[]（id/msgId/userId/userName/userAvatar/readTime），
+        // 这里把多条消息的已读人拍平成一张表，直接对齐。
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String msgId : msgIds) {
+            result.addAll(readRecordService.listReaders(msgId));
+        }
+        return result;
     }
 
     @Override
@@ -494,6 +579,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .fileSize(fileSize)
             .timestamp(m.getTimestamp())
             .sendTime(m.getCreateTime())
+            // 20260902-新增：返回权威已读状态（0=未读，1=已读），前端不再各猜各的。
+            // readState 取自 im_message.is_read，天然表达「接收方是否已读」：
+            // 自己发出的消息在对方未读时为 0（前端据此显示未读标记），对方已读后置 1。
+            .readState(m.getReadState())
             .mine(isMine)
             .replyCid(m.getQuoteId())
             .replyContent(m.getQuoteContent())

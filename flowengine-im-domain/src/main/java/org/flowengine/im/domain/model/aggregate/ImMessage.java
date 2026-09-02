@@ -40,6 +40,8 @@ public class ImMessage implements Serializable {
     private String locationX;
     private String locationY;
     private Integer status;
+    /** 已读状态：0=未读，1=已读（20260902-新增，对应 im_message.is_read） */
+    private Integer readState;
     /** 撤回时限（秒），默认3天 */
     private Integer recallDays;
     private LocalDateTime createTime;
@@ -125,11 +127,19 @@ public class ImMessage implements Serializable {
             this.createTime = java.time.LocalDateTime.ofEpochSecond(timestamp / 1000, 0, java.time.ZoneOffset.ofHours(8));
         }
     }
-    public Integer getReadState() { return null; }
+    /**
+     * 已读状态：0=未读，1=已读。
+     * <p>
+     * 20260902-修复：原本这里硬编码返回 null，后端给前端的 readState 永远是空，
+     * 前端两处各自猜语义（一处判 {@code === 1}、一处判 {@code === '0'}），已读判定互相打架。
+     * 现由仓储从 im_message.is_read 映射真实值，前端统一按 {@code readState === 1} 判已读。
+     */
+    public Integer getReadState() { return readState != null ? readState : 0; }
+    public void setReadState(Integer readState) { this.readState = readState; }
     public boolean isMine(String userId) {
         return fromUserId != null && fromUserId.equals(userId);
     }
-    public void markAsRead() {}
+    public void markAsRead() { this.readState = 1; }
     public void withdraw() { this.status = 1; }
     public void delete() { this.status = 1; }
 

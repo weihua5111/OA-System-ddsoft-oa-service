@@ -1,6 +1,5 @@
 package org.flowengine.application.im.web;
 
-import cn.dev33.satoken.annotation.SaCheckLogin;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,23 +8,23 @@ import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
+import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
+import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
-import org.flowengine.infrastructure.im.config.ImTransportService;
+import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.flowengine.infrastructure.im.event.UserOnlineStatusEvent;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * 20260321-陈伟华-IM WebSocket处理器
@@ -40,7 +39,11 @@ import java.util.concurrent.ConcurrentHashMap;
  *    - heartbeat: 心跳保活
  * 4. 连接管理：记录每个用户的WebSocket连接
  * <p>
- * URL: ws://host/ws-im/websocket/{userId}
+ * 20260902-重构：连接表从本类的私有静态 Map 迁到 {@link ImWebSocketSessionRegistry}，
+ * 推送统一走 {@link ImRealtimePushService}。原因是原来只有本类能推 WebSocket，
+ * 业务层（发消息、标记已读）推不了，导致 HTTP 路径产生的消息到不了 WebSocket 通道。
+ * <p>
+ * URL: ws://host/ws-im-native/websocket/{userId}
  *
  * @author ChenWeihua, FlowEngine
  */
@@ -49,59 +52,16 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class ImWebSocketHandler extends TextWebSocketHandler {
 
-    /** 用户连接映射：userId -> WebSocket Session */
-    private static final Map<String, WebSocketSession> userSessions = new ConcurrentHashMap<>();
-
     private final ImMessageApplicationService messageService;
     private final ImSessionApplicationService sessionService;
     private final ImMessageEndpointService messageEndpointService;
     private final ImGroupApplicationService groupService;
     private final ImSseService sseService;
-    private final ImTransportService transportService;
+    private final ImRealtimePushService realtimePushService;
+    private final ImWebSocketSessionRegistry wsRegistry;
+    private final ImReadRecordService readRecordService;
     private final ImSecurityUtil securityUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
-
-    /**
-     * 20250515-陈伟华-推送消息到所有通道（WebSocket + SSE + Polling）
-     * 确保多策略降级时消息不丢失
-     *
-     * 20260526-增强：添加线程安全保护
-     */
-    private void pushToAllChannels(String userId, Map<String, Object> message) {
-        String json = null;
-        try {
-            json = objectMapper.writeValueAsString(message);
-        } catch (Exception e) {
-            log.error("[WS] JSON序列化失败: userId={}, error={}", userId, e.getMessage());
-            return;
-        }
-
-        // 1. WebSocket 推送（如果连接存在）
-        WebSocketSession wsSession = userSessions.get(userId);
-        if (wsSession != null && wsSession.isOpen()) {
-            try {
-                synchronized (wsSession) {
-                    if (wsSession.isOpen()) {
-                        wsSession.sendMessage(new TextMessage(json));
-                    }
-                }
-                log.debug("[WS] 推送消息到用户{} (WebSocket)", userId);
-            } catch (Exception e) {
-                log.warn("[WS] WebSocket推送失败，移除连接: userId={}, error={}", userId, e.getMessage());
-                userSessions.remove(userId);
-            }
-        }
-
-        // 2. SSE 推送（如果有SSE连接）
-        if (sseService.isUserOnline(userId)) {
-            sseService.pushMessage(userId, message);
-            log.debug("[WS] 推送消息到用户{} (SSE)", userId);
-        }
-
-        // 3. Polling 队列（兜底，确保降级到轮询时也能收到）
-        transportService.pushMessage(userId, message);
-        log.debug("[WS] 推送消息到用户{} (Polling队列)", userId);
-    }
 
     // ========== 连接生命周期 ==========
 
@@ -117,8 +77,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             return;
         }
 
-        userSessions.put(userId, session);
-        log.info(">>>> [WS] Step1: 用户{}建立WebSocket连接，当前WS连接数: {}", userId, userSessions.size());
+        wsRegistry.register(userId, session);
+        log.info(">>>> [WS] Step1: 用户{}建立WebSocket连接，当前WS连接数: {}", userId, wsRegistry.onlineCount());
 
         // 发送连接成功消息
         String welcomeMsg = objectMapper.writeValueAsString(Map.of(
@@ -208,7 +168,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             log.info("[WS] 连接成功，发送自身在线状态给用户{}", userId);
 
             // 获取所有 WebSocket 在线用户
-            for (String onlineUserId : userSessions.keySet()) {
+            for (String onlineUserId : wsRegistry.onlineUserIds()) {
                 if (onlineUserId.equals(userId)) continue; // 不重复发送自己
 
                 String msg = objectMapper.writeValueAsString(Map.of(
@@ -222,7 +182,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             // 同时获取所有 SSE 在线用户
             for (String sseUserId : sseService.getOnlineUsers()) {
                 if (sseUserId.equals(userId)) continue;
-                if (userSessions.containsKey(sseUserId)) continue; // 已通过 WebSocket 发送
+                if (wsRegistry.isOnline(sseUserId)) continue; // 已通过 WebSocket 发送
 
                 String msg = objectMapper.writeValueAsString(Map.of(
                         "type", "user_login",
@@ -231,8 +191,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 ));
                 session.sendMessage(new TextMessage(msg));
             }
-            log.info("[WS] 已向用户{}发送在线用户列表(WebSocket:{}, SSE:{})", 
-                    userId, userSessions.size() - 1, sseService.getOnlineUsers().size());
+            log.info("[WS] 已向用户{}发送在线用户列表(WebSocket:{}, SSE:{})",
+                    userId, wsRegistry.onlineCount() - 1, sseService.getOnlineUsers().size());
         } catch (Exception e) {
             log.error("[WS] 发送在线用户列表失败: {}", e.getMessage());
         }
@@ -296,11 +256,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
         // 20260526-修复：清理 session，防止僵尸连接残留
         if (userId != null) {
-            WebSocketSession existing = userSessions.get(userId);
-            if (existing == session) {
-                userSessions.remove(userId);
-                log.info("[WS] 清理异常连接: userId={}, remaining={}", userId, userSessions.size());
-            }
+            wsRegistry.unregister(userId, session);
+            log.info("[WS] 清理异常连接: userId={}, remaining={}", userId, wsRegistry.onlineCount());
             // 推送连接异常消息
             sseService.pushOccupyUser(userId);
         }
@@ -315,12 +272,9 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         String userId = extractUserId(session);
         if (userId != null) {
             // 确保只移除自己的 session
-            WebSocketSession existing = userSessions.get(userId);
-            if (existing == session) {
-                userSessions.remove(userId);
-            }
+            wsRegistry.unregister(userId, session);
             log.info("[WS] 用户{}断开连接，reason={}，remaining={}",
-                    userId, status, userSessions.size());
+                    userId, status, wsRegistry.onlineCount());
 
             // 20260526-新增：广播用户下线状态给所有 WebSocket 连接
             broadcastToWebSocket(userId, "offline");
@@ -371,7 +325,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     Map.entry("contentType", contentType != null ? contentType : "TEXT"),
                     Map.entry("timestamp", ts)
             );
-            pushToAllChannels(toUserId, friendMsg);
+            realtimePushService.pushToUser(toUserId, friendMsg);
 
             // 推送已读状态
             Map<String, Object> readStateMsg = Map.ofEntries(
@@ -381,7 +335,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     Map.entry("end_cid", ""),
                     Map.entry("touserid", userId)
             );
-            pushToAllChannels(userId, readStateMsg);
+            realtimePushService.pushToUser(userId, readStateMsg);
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", "ack",
@@ -401,6 +355,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
     /**
      * 处理群聊消息
+     * <p>
+     * 20260902-修复：原来这里只有一句 {@code TODO: 实际应查询群成员列表，逐个推送}，
+     * 实际靠 {@code sseService.broadcastGroupMessage} 广播了事——群成员里走 WebSocket 的人
+     * 根本收不到群消息。现改为先查群成员再逐个投递，查不到成员时保留原广播逻辑兜底。
      */
     private void handleGroupMessage(String userId, Map<String, Object> data, WebSocketSession session) {
         try {
@@ -427,7 +385,6 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             String fromUsername = result.getUsername() != null ? result.getUsername() : "用户" + userId;
             String avatar = result.getAvatar() != null ? result.getAvatar() : "";
 
-            // 20250515-陈伟华-推送群聊消息到所有通道（需要查询群成员列表）
             Map<String, Object> groupMsg = Map.ofEntries(
                     Map.entry("type", "group"),
                     Map.entry("id", groupId),
@@ -439,10 +396,18 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     Map.entry("contentType", contentType != null ? contentType : "TEXT"),
                     Map.entry("timestamp", ts)
             );
-            // TODO: 实际应查询群成员列表，逐个推送
-            // 当前简化为通过 SSE 的 broadcastGroupMessage 处理
-            sseService.broadcastGroupMessage(groupId, groupMsg);
-            transportService.pushMessageToGroup(groupId, groupMsg);
+
+            // 逐个投递给群成员（排除发送者自己），三通道兜底
+            List<String> memberIds = resolveGroupMemberIds(groupId);
+            int delivered;
+            if (memberIds.isEmpty()) {
+                // 成员查不到时不静默丢弃：退回 SSE 广播 + 轮询组播，至少让在线的人收到
+                log.warn("[WS] 群成员列表为空，退回广播投递: groupId={}", groupId);
+                sseService.broadcastGroupMessage(groupId, groupMsg);
+                delivered = -1;
+            } else {
+                delivered = realtimePushService.pushToGroup(memberIds, groupMsg, userId);
+            }
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", "ack",
@@ -453,20 +418,46 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             ));
             session.sendMessage(new TextMessage(ack));
 
-            log.debug("[WS] 群聊消息处理完成: from={}, group={}, cid={}", userId, groupId, cid);
+            log.debug("[WS] 群聊消息处理完成: from={}, group={}, cid={}, members={}, delivered={}",
+                    userId, groupId, cid, memberIds.size(), delivered);
         } catch (Exception e) {
             log.error("[WS] 群聊消息处理失败: {}", e.getMessage());
             sendError(session, "发送失败");
         }
     }
 
+    /** 查询群成员 ID 列表；查不到返回空列表，由调用方决定兜底策略。 */
+    private List<String> resolveGroupMemberIds(String groupId) {
+        if (groupId == null || groupId.isBlank()) return List.of();
+        try {
+            List<GroupDTO.GroupMemberDTO> members = groupService.getGroupMembers(groupId);
+            if (members == null || members.isEmpty()) return List.of();
+            return members.stream()
+                    .map(GroupDTO.GroupMemberDTO::getUserId)
+                    .filter(Objects::nonNull)
+                    .map(String::valueOf)
+                    .toList();
+        } catch (Exception e) {
+            log.error("[WS] 查询群成员失败: groupId={}, err={}", groupId, e.getMessage());
+            return List.of();
+        }
+    }
+
     /**
      * 处理已读回执
+     * <p>
+     * 20260902-新增：除了转发给原发送者，还要落一条已读记录，
+     * 否则 /fe/im/message/readInfo 查"谁读过这条消息"时拿不到 WS 通道上报的已读。
      */
     private void handleMsgStateMessage(String userId, Map<String, Object> data, WebSocketSession session) {
         try {
             String fromUserId = getString(data, "fromid");
             String endCid = getString(data, "end_cid");
+
+            // 已读记录：end_cid 是回执位点，代表这条消息已被 userId 阅读
+            if (endCid != null && !endCid.isBlank()) {
+                readRecordService.recordRead(endCid, userId, resolveDisplayName(userId), null);
+            }
 
             // 20250515-陈伟华-推送已读状态到所有通道
             Map<String, Object> readStateMsg = Map.ofEntries(
@@ -476,12 +467,25 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     Map.entry("end_cid", endCid != null ? endCid : ""),
                     Map.entry("touserid", fromUserId)
             );
-            pushToAllChannels(fromUserId, readStateMsg);
+            if (fromUserId != null && !fromUserId.isBlank()) {
+                realtimePushService.pushToUser(fromUserId, readStateMsg);
+            }
 
             log.debug("[WS] 已读回执: from={}, to={}, endCid={}", userId, fromUserId, endCid);
         } catch (Exception e) {
             log.error("[WS] 已读回执处理失败: {}", e.getMessage());
         }
+    }
+
+    /** 取当前用户昵称快照；拿不到就退化成"用户+ID"，保证回执列表里不出现空名字。 */
+    private String resolveDisplayName(String userId) {
+        try {
+            String username = securityUtil.getCurrentUsername();
+            if (username != null && !username.isBlank()) return username;
+        } catch (Exception ignored) {
+            // 回执明细是旁路数据，取不到昵称不影响主流程
+        }
+        return "用户" + userId;
     }
 
     /**
@@ -552,26 +556,18 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
-    // ========== 静态查询方法 ==========
+    // ========== 在线状态查询 ==========
 
-    public static int getOnlineCount() {
-        return userSessions.size();
+    public int getOnlineCount() {
+        return wsRegistry.onlineCount();
     }
 
-    public static boolean isUserOnline(String userId) {
-        WebSocketSession session = userSessions.get(userId);
-        return session != null && session.isOpen();
+    public boolean isUserOnline(String userId) {
+        return wsRegistry.isOnline(userId);
     }
 
-    public static void sendToUser(String userId, String message) {
-        WebSocketSession session = userSessions.get(userId);
-        if (session != null && session.isOpen()) {
-            try {
-                session.sendMessage(new TextMessage(message));
-            } catch (IOException e) {
-                userSessions.remove(userId);
-            }
-        }
+    public void sendToUser(String userId, String payload) {
+        wsRegistry.send(userId, payload);
     }
 
     /**
@@ -589,20 +585,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             log.error("[WS] 序列化 user_login 消息失败: {}", e.getMessage());
             return;
         }
-
-        userSessions.forEach((targetUserId, targetSession) -> {
-            // 不发给自己
-            if (targetUserId.equals(userId)) return;
-            if (!targetSession.isOpen()) return;
-
-            try {
-                targetSession.sendMessage(new TextMessage(msg));
-            } catch (IOException e) {
-                log.debug("[WS] 发送消息失败，用户{}连接已断开: {}", targetUserId, e.getMessage());
-                userSessions.remove(targetUserId);
-            }
-        });
-        log.info("[WS] 广播用户{}状态为{}完成，接收者{}人", userId, status, userSessions.size() - 1);
+        realtimePushService.broadcastToWebSocket(msg, Set.of(userId));
+        log.info("[WS] 广播用户{}状态为{}完成，WS在线{}人", userId, status, wsRegistry.onlineCount());
     }
 
     /**

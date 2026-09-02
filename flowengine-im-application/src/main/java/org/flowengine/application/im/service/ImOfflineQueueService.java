@@ -1,0 +1,59 @@
+package org.flowengine.application.im.service;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 20260902-新增：基于 Redis List 的离线消息队列。
+ * <p>
+ * 背景：离线消息原本只有两条路——Redis Stream（{@code STREAM_MSG_OFFLINE}）和进程内存 Map。
+ * 但当前生产环境 Redis 是 3.2.10，不支持 Stream，{@code stream-enabled=false} 时
+ * Stream 那条路直接被 {@code @ConditionalOnProperty} 关掉，实际只剩内存兜底：
+ * 应用一重启离线消息全丢，多实例部署时 A 实例收到的消息 B 实例也补发不了。
+ * <p>
+ * Redis List 是 3.x 就有的基础结构（LPUSH/RPOP + EXPIRE），用它补上「可跨实例、可持久化」这一环，
+ * Stream 可用时三者并存由 replay 去重，Stream 不可用时它就是主持久化通道。
+ *
+ * @author ChenWeihua, FlowEngine
+ */
+public interface ImOfflineQueueService {
+
+    /**
+     * 入队一条离线消息。
+     *
+     * @param userId      接收者
+     * @param envelope    消息载体，见 {@link #buildEnvelope}
+     * @param ttlSeconds  队列过期时间（秒）
+     */
+    void enqueue(String userId, Map<String, String> envelope, long ttlSeconds);
+
+    /**
+     * 取出并清空该用户的全部离线消息（原子性靠循环 RPOP，失败的消息会重新入队）。
+     *
+     * @return 按入队顺序排列的消息载体列表
+     */
+    List<Map<String, String>> drain(String userId);
+
+    /** 删除指定消息（推送成功后调用）。 */
+    void remove(String userId, String msgId);
+
+    /** 队列中待补发的消息条数。 */
+    long size(String userId);
+
+    /** 构造消息载体，统一字段名，避免各调用方拼错 key。 */
+    static Map<String, String> buildEnvelope(String msgId, String fromId, String fromUsername, String avatar,
+                                             String content, String contentType, String type, String targetId,
+                                             long timestamp) {
+        Map<String, String> envelope = new java.util.LinkedHashMap<>();
+        envelope.put("msgId", msgId == null ? "" : msgId);
+        envelope.put("fromId", fromId == null ? "" : fromId);
+        envelope.put("fromUsername", fromUsername == null ? "" : fromUsername);
+        envelope.put("avatar", avatar == null ? "" : avatar);
+        envelope.put("content", content == null ? "" : content);
+        envelope.put("contentType", contentType == null ? "TEXT" : contentType);
+        envelope.put("type", type == null ? "friend" : type);
+        envelope.put("targetId", targetId == null ? "" : targetId);
+        envelope.put("timestamp", String.valueOf(timestamp));
+        return envelope;
+    }
+}

@@ -60,7 +60,16 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         msg.setExtendData(po.getExtData());
         msg.setRecallDays(po.getRecallDays());
         msg.setCreateTime(po.getSendTime());
+        // 20260902-新增：映射 is_read（PO 字段名是 readStatus，见 ImMessageMapper.xml 的 result 映射）。
+        // 之前没映射，前端拿到的 readState 永远是 null，已读/未读只能靠猜。
+        msg.setReadState(parseReadState(po.getReadStatus()));
         return msg;
+    }
+
+    /** is_read 在库里是 '0'/'1' 字符，转成领域层的 0/1 整数；缺失或非法值按未读处理。 */
+    private Integer parseReadState(String readStatus) {
+        if (readStatus == null || readStatus.isBlank()) return 0;
+        return "1".equals(readStatus.trim()) ? 1 : 0;
     }
 
     @Override
