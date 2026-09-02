@@ -228,8 +228,8 @@
             #{fileParentId}, #{fileFloor}, #{fileParentPath}, #{fileOrigUrl},
             #{versionNum}, #{recycleFlag}, #{fileNum}, #{libraryFlag}, #{libraryId},
             #{isPublic}, #{description}, #{tags}, #{isTop}, #{download}, #{browseCount},
-            #{createBy}, #{createTime},
-            #{updateBy}, #{updateTime},
+            #{createBy}, #{createTime,jdbcType=TIMESTAMP},
+            #{updateBy}, #{updateTime,jdbcType=TIMESTAMP},
             #{delFlag}, #{tenantCode}
         )
     </insert>

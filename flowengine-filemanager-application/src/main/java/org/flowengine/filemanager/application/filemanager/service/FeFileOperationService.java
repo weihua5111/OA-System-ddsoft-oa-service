@@ -263,6 +263,7 @@ public class FeFileOperationService {
 
     /**
      * 20260401-彻底删除文件（从回收站）
+     * ✅ 20260902-修复：彻底删除前先清理物理文件，避免磁盘残留堆积。
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean permanentDelete(List<Long> fileIds, String userId) {
@@ -270,6 +271,11 @@ public class FeFileOperationService {
             return false;
         }
         for (Long fileId : fileIds) {
+            // 删除记录前先取 filePath 清理物理文件
+            FeFileManagerPO po = fileMapper.selectById(fileId);
+            if (po != null && po.getFilePath() != null && !po.getFilePath().isEmpty()) {
+                deletePhysicalFile(po.getFilePath());
+            }
             fileMapper.deleteById(fileId);
             authMapper.deleteByFileId(fileId);
             recycleMapper.deleteByFileId(fileId);

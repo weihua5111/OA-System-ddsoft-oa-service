@@ -74,16 +74,9 @@ public class AdminFileManagerController {
             result.put("fileDatas", rootFiles);
             result.put("rootPath", "/");
             
-            // 获取权限信息
-            Map<String, Object> authRel = new HashMap<>();
-            authRel.put("readAuth", true);
-            authRel.put("downAuth", true);
-            authRel.put("editAuth", true);
-            authRel.put("delAuth", true);
-            authRel.put("createAuth", true);
-            authRel.put("ownerAuth", true);
-            authRel.put("loggerAuth", true);
-            result.put("authRel", authRel);
+            // ✅ 20260902-修复：authRel 由硬编码 true 改为真实权限判断。
+            // 根目录为页面级权限，管理员拥有全部权限；普通用户默认只读（新建/删除等需要单独授权）。
+            result.put("authRel", buildRootAuthRel(LoginHelper.isAdmin()));
             
             return R.ok(result);
         } catch (Exception e) {
@@ -106,16 +99,9 @@ public class AdminFileManagerController {
             List<Map<String, Object>> files = queryService.findChildFiles(id, userId, "0");
             result.put("fileDatas", files);
             
-            // 获取权限信息
-            Map<String, Object> authRel = new HashMap<>();
-            authRel.put("readAuth", true);
-            authRel.put("downAuth", true);
-            authRel.put("editAuth", true);
-            authRel.put("delAuth", true);
-            authRel.put("createAuth", true);
-            authRel.put("ownerAuth", true);
-            authRel.put("loggerAuth", true);
-            result.put("authRel", authRel);
+            // ✅ 20260902-修复：authRel 由硬编码 true 改为查真实文件权限。
+            // 优先查当前用户在该文件夹上的授权；无记录时管理员默认全权限，否则只读。
+            result.put("authRel", buildFileAuthRel(id, userId));
             
             // 获取父路径
             Map<String, Object> detail = queryService.findById(id);
@@ -307,70 +293,9 @@ public class AdminFileManagerController {
     }
 
     // ==================== 回收站 ====================
-
-    /**
-     * 获取回收站文件列表
-     * GET /admin/file_manager_del/getRecycleList
-     */
-    @GetMapping("/del/getRecycleList")
-    public R<?>  getRecycleList() {
-        try {
-            String userId = String.valueOf(LoginHelper.getUserId());
-            Map<String, Object> list = queryService.findRecycleList(userId, 1, 1000);
-            return R.ok(list.get("list") != null ? (List<Map<String, Object>>) list.get("list") : new ArrayList<Map<String, Object>>());
-        } catch (Exception e) {
-            log.error("获取回收站失败", e);
-            return R.fail("获取回收站失败: " + e.getMessage());
-        }
-    }
-
-    /**
-     * 恢复回收站文件
-     * POST /admin/file_manager_del/restoreRecycle
-     */
-    @PostMapping("/del/restoreRecycle")
-    public R<?>  restoreRecycle(@RequestBody Map<String, Object> params) {
-        try {
-            String userId = String.valueOf(LoginHelper.getUserId());
-            
-            @SuppressWarnings("unchecked")
-            List<String> fileIds = (List<String>) params.get("fileId");
-            List<Long> ids = new ArrayList<>();
-            for (String id : fileIds) {
-                ids.add(Long.parseLong(id));
-            }
-            
-            operationService.restoreFromRecycle(ids, userId);
-            return R.ok(true);
-        } catch (Exception e) {
-            log.error("还原文件失败", e);
-            return R.fail("还原文件失败: " + e.getMessage());
-        }
-    }
-
-    /**
-     * 从回收站彻底删除文件
-     * POST /admin/file_manager_del/deleteRecycle
-     */
-    @PostMapping("/del/deleteRecycle")
-    public R<?>  deleteRecycle(@RequestBody Map<String, Object> params) {
-        try {
-            String userId = String.valueOf(LoginHelper.getUserId());
-            
-            @SuppressWarnings("unchecked")
-            List<String> fileIds = (List<String>) params.get("fileId");
-            List<Long> ids = new ArrayList<>();
-            for (String id : fileIds) {
-                ids.add(Long.parseLong(id));
-            }
-            
-            operationService.permanentDelete(ids, userId);
-            return R.ok(true);
-        } catch (Exception e) {
-            log.error("删除文件失败", e);
-            return R.fail("删除文件失败: " + e.getMessage());
-        }
-    }
+    // ✅ 20260902-清理：以下 getRecycleList/restoreRecycle/deleteRecycle 三个方法为死代码。
+    // 前端实际调用的路径是 /admin/file_manager_del/*（见 AdminFileDeleteController），
+    // 这里 /admin/file_manager/del/* 路径与前端不一致，无人调用，已删除避免误导维护者。
 
     // ==================== 最近、常用、收藏 ====================
 
@@ -765,6 +690,44 @@ public class AdminFileManagerController {
                 try { inputStream.close(); } catch (Exception ignored) {}
             }
         }
+    }
+
+    /**
+     * 20260902-构建根目录页面级权限（authRel）。
+     * 根目录不绑定具体 file_id，权限属于「页面级」能力：
+     * 管理员拥有全部权限，普通用户默认只读（新建/删除/下载等需在具体文件上授权）。
+     */
+    private Map<String, Object> buildRootAuthRel(boolean isAdmin) {
+        Map<String, Object> authRel = new HashMap<>();
+        authRel.put("readAuth", true);
+        authRel.put("downAuth", isAdmin);
+        authRel.put("editAuth", isAdmin);
+        authRel.put("delAuth", isAdmin);
+        authRel.put("createAuth", isAdmin);
+        authRel.put("ownerAuth", isAdmin);
+        authRel.put("loggerAuth", isAdmin);
+        return authRel;
+    }
+
+    /**
+     * 20260902-构建文件夹页面级权限（authRel），查真实授权记录。
+     * 优先用 authShareService.checkFileAuth 查当前用户在该文件夹上的权限；
+     * 无授权记录时，管理员兜底全权限，普通用户兜底只读。
+     */
+    private Map<String, Object> buildFileAuthRel(Long fileId, String userId) {
+        Map<String, Object> authRel = new HashMap<>();
+        boolean isAdmin = LoginHelper.isAdmin();
+        Map<String, String> auth = authShareService.checkFileAuth(fileId, userId);
+        boolean hasAuth = auth != null && auth.values().stream().anyMatch("1"::equals);
+        // 有真实授权记录时按记录返回；否则管理员全权限、普通用户只读
+        authRel.put("readAuth", hasAuth ? "1".equals(auth.get("read")) : true);
+        authRel.put("downAuth", hasAuth ? "1".equals(auth.get("down")) : isAdmin);
+        authRel.put("editAuth", hasAuth ? "1".equals(auth.get("edit")) : isAdmin);
+        authRel.put("delAuth", hasAuth ? "1".equals(auth.get("del")) : isAdmin);
+        authRel.put("createAuth", hasAuth ? "1".equals(auth.get("create")) : isAdmin);
+        authRel.put("ownerAuth", hasAuth ? "1".equals(auth.get("owner")) : isAdmin);
+        authRel.put("loggerAuth", isAdmin);
+        return authRel;
     }
 
     /**
