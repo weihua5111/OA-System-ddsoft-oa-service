@@ -57,6 +57,13 @@ public class SysDatabaseBackupServiceImpl implements SysDatabaseBackupService {
     @Value("${backup.database.directory:./backup/database}")
     private String backupDirectory;
 
+    // psql 用于恢复备份；密码走 PGPASSWORD 环境变量，避免命令行明文暴露。
+    @Value("${backup.database.psql:psql}")
+    private String psqlCommand;
+
+    @Value("${spring.datasource.dynamic.datasource.master.password:${spring.datasource.password:}}")
+    private String databasePassword;
+
     @Override
     public Map<String, Object> getOverview() {
         List<SysDatabaseBackupRecord> records = listRecords();
@@ -176,6 +183,134 @@ public class SysDatabaseBackupServiceImpl implements SysDatabaseBackupService {
         } catch (Exception e) {
             log.error("Scheduled database backup failed", e);
         }
+    }
+
+    /**
+     * 以前端 {@code DatabaseBackupConfig} 结构返回定时备份配置。
+     * 字段名对齐前端 database-backup.ts：enabled(boolean)、cycle、time、retention、lastRunTime、nextRunTime。
+     * 其中 nextRunTime 由 cycle + executeTime + lastRunTime 动态推算（表里不存该列）。
+     */
+    @Override
+    public Map<String, Object> getConfig() {
+        SysDatabaseBackupSetting setting = getSetting();
+        Map<String, Object> result = new HashMap<>();
+        result.put("enabled", ENABLED.equals(setting.getEnabled()));
+        result.put("cycle", setting.getCycle());
+        result.put("time", setting.getExecuteTime());
+        result.put("retention", setting.getRetentionCount());
+        result.put("lastRunTime", setting.getLastRunTime() == null ? null : setting.getLastRunTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        result.put("nextRunTime", calculateNextRun(setting) == null ? null : calculateNextRun(setting).format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        return result;
+    }
+
+    /**
+     * 按前端 {@code DatabaseBackupConfig} 结构保存定时备份配置。
+     * 前端字段 time/retention 对应后端的 executeTime/retentionCount，enabled 为布尔。
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> saveConfig(Map<String, Object> request) {
+        String cycle = String.valueOf(request.getOrDefault("cycle", "daily"));
+        String time = String.valueOf(request.getOrDefault("time", "02:30"));
+        int retention = request.get("retention") == null ? 7 : Integer.parseInt(String.valueOf(request.get("retention")));
+        boolean enabled = Boolean.TRUE.equals(request.get("enabled"));
+
+        SysDatabaseBackupSetting existing = getSetting();
+        existing.setEnabled(enabled ? ENABLED : "0");
+        existing.setCycle(validateCycle(cycle));
+        existing.setExecuteTime(validateTime(time));
+        existing.setRetentionCount(Math.max(1, Math.min(retention, 99)));
+        existing.setDatabaseName(resolveDatabaseName());
+        settingMapper.updateById(existing);
+        return getConfig();
+    }
+
+    /**
+     * 用备份文件恢复数据库：调用 psql 以 --single-transaction + ON_ERROR_STOP 导入。
+     * 恢复耗时较长且会覆盖当前库，调用方需自行做业务确认。
+     */
+    @Override
+    public void restore(Long id) {
+        SysDatabaseBackupRecord record = requireRecord(id);
+        if (!SUCCESS.equals(record.getStatus())) {
+            throw new IllegalStateException("备份尚未成功完成，不能恢复");
+        }
+        Path target = Paths.get(record.getFilePath()).normalize();
+        if (!target.startsWith(getBackupRoot()) || !Files.isRegularFile(target)) {
+            throw new IllegalStateException("备份文件不存在或路径非法");
+        }
+        // 从数据源 URL 解析连接信息，显式带上 host/port/username，避免 psql 走默认本地 socket 连不上。
+        PgConn conn = parsePgConn();
+        List<String> command = new ArrayList<>();
+        command.add(psqlCommand);
+        command.add("--host=" + conn.host());
+        command.add("--port=" + conn.port());
+        command.add("--username=" + conn.username());
+        command.add("--dbname=" + conn.database());
+        command.add("--file=" + target.toAbsolutePath());
+        command.add("--single-transaction");
+        command.add("--set=ON_ERROR_STOP=on");
+        ProcessBuilder builder = new ProcessBuilder(command);
+        if (databasePassword != null && !databasePassword.isBlank()) {
+            builder.environment().put("PGPASSWORD", databasePassword);
+        }
+        try {
+            builder.redirectErrorStream(true);
+            Process process = builder.start();
+            StringBuilder output = new StringBuilder();
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (output.length() < 8000) output.append(line).append('\n');
+                }
+            }
+            int exit = process.waitFor();
+            if (exit != 0) {
+                throw new IllegalStateException("数据库恢复失败（exit=" + exit + "）：" + output);
+            }
+        } catch (Exception e) {
+            if (e instanceof IllegalStateException) throw (IllegalStateException) e;
+            throw new IllegalStateException("数据库恢复失败：" + safeError(e), e);
+        }
+    }
+
+    /** 从数据源 URL 解析 host/port/database/username，供 psql 恢复命令使用。 */
+    private PgConn parsePgConn() {
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseMetaData meta = connection.getMetaData();
+            String url = meta.getURL();
+            if (url == null || !url.startsWith("jdbc:postgresql://")) {
+                throw new IllegalStateException("当前仅支持 PostgreSQL 恢复，检测到：" + url);
+            }
+            String address = url.substring("jdbc:postgresql://".length()).split("\\?", 2)[0];
+            String[] hostAndDb = address.split("/", 2);
+            String[] hostAndPort = hostAndDb[0].split(":", 2);
+            String host = hostAndPort[0];
+            int port = hostAndPort.length > 1 ? Integer.parseInt(hostAndPort[1]) : 5432;
+            String database = hostAndDb.length > 1 ? hostAndDb[1] : connection.getCatalog();
+            return new PgConn(host, port, database, meta.getUserName());
+        } catch (Exception e) {
+            if (e instanceof IllegalStateException) throw (IllegalStateException) e;
+            throw new IllegalStateException("解析数据库连接信息失败：" + safeError(e), e);
+        }
+    }
+
+    /** 依据 cycle + executeTime + lastRunTime 推算下一次执行时间；未启用时返回 null。 */
+    private LocalDateTime calculateNextRun(SysDatabaseBackupSetting setting) {
+        if (!ENABLED.equals(setting.getEnabled())) return null;
+        LocalTime target = LocalTime.parse(validateTime(setting.getExecuteTime()));
+        LocalDateTime from = setting.getLastRunTime() != null ? setting.getLastRunTime() : LocalDateTime.now();
+        LocalDate date = from.toLocalDate();
+        LocalDateTime candidate = LocalDateTime.of(date, target);
+        if ("weekly".equals(setting.getCycle())) {
+            while (candidate.getDayOfWeek() != DayOfWeek.MONDAY || !candidate.isAfter(from)) candidate = candidate.plusDays(1);
+        } else if ("monthly".equals(setting.getCycle())) {
+            candidate = LocalDateTime.of(date.withDayOfMonth(1), target);
+            if (!candidate.isAfter(from)) candidate = candidate.plusMonths(1);
+        } else {
+            if (!candidate.isAfter(from)) candidate = candidate.plusDays(1);
+        }
+        return candidate;
     }
 
     private boolean isDue(SysDatabaseBackupSetting setting, LocalDateTime now) {
@@ -362,4 +497,7 @@ public class SysDatabaseBackupServiceImpl implements SysDatabaseBackupService {
         String message = e.getMessage();
         return message == null ? e.getClass().getSimpleName() : message.substring(0, Math.min(message.length(), 1000));
     }
+
+    /** 数据库连接信息，供 psql 恢复命令拼接 host/port/username/database。 */
+    private record PgConn(String host, int port, String database, String username) { }
 }

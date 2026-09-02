@@ -58,6 +58,20 @@ public class SysDatabaseBackupController {
         return R.ok(backupService.saveSetting(setting));
     }
 
+    // 前端 database-backup.ts 使用 /config 读写定时备份配置，字段命名与 /setting 不同，
+    // 这里补齐两个端点并做字段映射，避免前端改动。
+    @SaCheckPermission("system:backup:query")
+    @GetMapping("/config")
+    public R<Map<String, Object>> config() {
+        return R.ok(backupService.getConfig());
+    }
+
+    @SaCheckPermission("system:backup:edit")
+    @PutMapping("/config")
+    public R<Map<String, Object>> saveConfig(@RequestBody Map<String, Object> config) {
+        return R.ok(backupService.saveConfig(config));
+    }
+
     @SaCheckPermission("system:backup:create")
     @PostMapping("/full")
     public R<SysDatabaseBackupRecord> fullBackup(@RequestParam(required = false) String databaseName) {
@@ -80,6 +94,15 @@ public class SysDatabaseBackupController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable Long id) {
         backupService.deleteRecord(id);
+        return R.ok();
+    }
+
+    // 前端 database-backup.ts 的 restoreDatabaseBackup 调用此端点；恢复属高危操作，
+    // 用独立的 edit 权限兜底，实际是否放行由 SaCheckPermission 注解值决定。
+    @SaCheckPermission("system:backup:edit")
+    @PostMapping("/{id}/restore")
+    public R<Void> restore(@PathVariable Long id) {
+        backupService.restore(id);
         return R.ok();
     }
 }
