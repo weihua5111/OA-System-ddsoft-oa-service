@@ -356,10 +356,14 @@ public class SysUserController extends BaseController {
 
     /**
      * 更新用户语言和主题设置
+     *
+     * 20260902-移除 @RepeatSubmit：本接口是幂等写操作（把 userId 的 locale/themeSettings
+     * 覆盖为给定值，重复执行结果一致，多次写入无害）。原防重导致多标签页同时刷新时，
+     * 每个标签 beforeunload 都会并发提交相同参数，撞上 5s SETNX 窗口被误判为"不允许重复提交"。
+     * 主题设置保存类接口不应套用表单防重，防重误用于此只会伤害正常操作。真正防重应由前端节流承担。
      */
     @SaCheckPermission("system:user:edit")
     @Log(title = "用户设置", businessType = BusinessType.UPDATE)
-    @RepeatSubmit()
     @PutMapping("/settings")
     public R<Void> updateUserSettings(@RequestBody SysUserBo user) {
         Long userId = LoginHelper.getUserId();
