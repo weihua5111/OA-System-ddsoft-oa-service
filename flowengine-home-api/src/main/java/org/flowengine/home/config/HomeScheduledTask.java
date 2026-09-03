@@ -2,9 +2,6 @@ package org.flowengine.home.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.home.domain.model.home.entity.FeUserFavoritePO;
-import org.flowengine.home.domain.model.home.entity.FeUserGroupPO;
-import org.flowengine.home.domain.model.home.entity.FeUserOftenPO;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

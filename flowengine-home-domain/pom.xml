@@ -12,37 +12,21 @@
     </parent>
 
     <artifactId>flowengine-home-domain</artifactId>
-    <description>FlowEngine 首页领域层（DDD Domain 层）- 包含首页相关的实体和 Mapper 接口</description>
+    <!-- 首页领域层：只放纯 POJO 聚合根（不含 MyBatis 注解）与仓储端口接口；不依赖任何持久化框架 -->
+    <description>FlowEngine 首页领域层（DDD Domain 层）- 纯聚合根与仓储端口，不依赖 MyBatis/MySQL</description>
 
     <dependencies>
-        <!-- 核心模块 -->
+        <!-- 通用核心：常量、异常、业务标识 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- FlowEngine 通用核心 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
-        <!-- MyBatis-Plus Spring Boot4 Starter -->
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
-        </dependency>
-
-        <!-- MyBatis-Plus 注解 -->
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-annotation</artifactId>
-        </dependency>
-
-        <!-- Lombok -->
+        <!-- Lombok：编译期生成 getter/setter；运行时不需要，故 provided -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 
@@ -57,11 +41,6 @@
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
                             <version>${lombok.version}</version>
-                        </path>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok-mapstruct-binding</artifactId>
-                            <version>${lombok-mapstruct-binding.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

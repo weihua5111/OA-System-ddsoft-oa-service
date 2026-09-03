@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.home.infrastructure.home.mapper.FeUserOftenMapper">
+
+    <!-- 分页查常用联系人，联表 sys_user / sys_dept，按 use_count DESC 排序让活跃联系人置顶 -->
+    <select id="selectOftenByUserId" resultType="java.util.Map">
+        SELECT
+            f.id AS "id",
+            f.often_user_id AS "oftenUserId",
+            f.often_user_name AS "oftenUserName",
+            f.use_count AS "useCount",
+            f.last_use_time AS "lastUseTime",
+            u.user_name AS "userName",
+            u.nick_name AS "nickName",
+            u.avatar AS "avatar",
+            u.dept_id AS "deptId",
+            d.dept_name AS "deptName"
+        FROM fe_user_often f
+        LEFT JOIN sys_user u ON u.user_id::text = f.often_user_id AND u.del_flag = '0'
+        LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = '0'
+        WHERE f.del_flag = '0'
+        AND f.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND (u.user_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR u.nick_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR f.often_user_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY f.use_count DESC, f.last_use_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计常用联系人总数 -->
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_user_often
+        WHERE user_id = #{userId} AND del_flag = '0'
+    </select>
+
+    <!-- 检查 (userId, oftenUserId) 是否已加入常用 -->
+    <select id="checkOftenExists" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_user_often
+        WHERE user_id = #{userId} AND often_user_id = #{oftenUserId} AND del_flag = '0'
+    </select>
+
+    <!-- 把 use_count +1 并刷新 last_use_time -->
+    <update id="updateUseCount">
+        UPDATE fe_user_often SET
+            use_count = use_count + 1,
+            last_use_time = #{lastUseTime}
+        WHERE user_id = #{userId} AND often_user_id = #{oftenUserId} AND del_flag = '0'
+    </update>
+
+    <!-- 幂等加入常用：已存在则 use_count+1 刷新 last_use_time，不存在则 INSERT -->
+    <insert id="insertOften">
+        INSERT INTO fe_user_often (user_id, often_user_id, often_user_name, use_count, last_use_time, create_by, create_time, del_flag)
+        VALUES (#{userId}, #{oftenUserId}, #{oftenUserName}, 1, CURRENT_TIMESTAMP, #{createBy}, CURRENT_TIMESTAMP, '0')
+        ON CONFLICT (user_id, often_user_id) DO UPDATE SET
+            use_count = fe_user_often.use_count + 1,
+            last_use_time = CURRENT_TIMESTAMP,
+            often_user_name = #{oftenUserName},
+            del_flag = '0'
+    </insert>
+
+    <!-- 逻辑删除单条常用 -->
+    <update id="deleteOften">
+        UPDATE fe_user_often SET
+            del_flag = '1',
+            update_time = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId} AND often_user_id = #{oftenUserId} AND del_flag = '0'
+    </update>
+
+    <!--
+        批量替换常用：service 端先调用 clearOften 清空，再调用本接口批量 upsert。
+        INSERT ... SELECT ... ON CONFLICT 适配 PG/MySQL，自动收敛到 sys_user 中真实存在的用户。
+    -->
+    <insert id="batchInsertOften">
+        INSERT INTO fe_user_often (user_id, often_user_id, often_user_name, use_count, last_use_time, create_by, create_time, del_flag)
+        SELECT #{userId}, u.user_id, COALESCE(u.nick_name, u.user_name), 1, CURRENT_TIMESTAMP, #{createBy}, CURRENT_TIMESTAMP, '0'
+        FROM sys_user u
+        WHERE u.user_id IN (
+            <foreach collection="userIds" item="uid" separator=",">
+                CAST(#{uid} AS BIGINT)
+            </foreach>
+        )
+        AND u.del_flag = '0'
+        ON CONFLICT (user_id, often_user_id) DO UPDATE SET
+            use_count = fe_user_often.use_count + 1,
+            last_use_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 清空（逻辑删除全部） -->
+    <update id="clearOften">
+        UPDATE fe_user_often SET
+            del_flag = '1',
+            update_time = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId} AND del_flag = '0'
+    </update>
+
+</mapper>

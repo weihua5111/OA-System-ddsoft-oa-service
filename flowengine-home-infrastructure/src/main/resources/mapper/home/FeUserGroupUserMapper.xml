@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.home.infrastructure.home.mapper.FeUserGroupUserMapper">
+
+    <!-- 按分组 ID 分页查成员，联表 sys_user / sys_dept 拉展示字段 -->
+    <select id="selectUsersByGroupId" resultType="java.util.Map">
+        SELECT
+            u.user_id AS "userId",
+            u.user_name AS "userName",
+            u.nick_name AS "nickName",
+            u.avatar AS "avatar",
+            u.dept_id AS "deptId",
+            d.dept_name AS "deptName",
+            ggu.create_time AS "createTime"
+        FROM fe_user_group_user ggu
+        LEFT JOIN sys_user u ON u.user_id::text = ggu.user_id AND u.del_flag = '0'
+        LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = '0'
+        WHERE ggu.del_flag = '0'
+        AND ggu.group_id = #{groupId}
+        ORDER BY ggu.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计该分组有效成员数 -->
+    <select id="countByGroupId" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_user_group_user
+        WHERE group_id = #{groupId} AND del_flag = '0'
+    </select>
+
+    <!-- 幂等加入分组：已存在则 del_flag 重置 '0'，否则 INSERT -->
+    <insert id="insertGroupUser">
+        INSERT INTO fe_user_group_user (group_id, user_id, create_by, create_time, del_flag)
+        VALUES (#{groupId}, #{userId}, #{createBy}, CURRENT_TIMESTAMP, '0')
+        ON CONFLICT (group_id, user_id) DO UPDATE SET
+            del_flag = '0',
+            update_by = #{createBy},
+            update_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 逻辑移除成员 -->
+    <update id="deleteGroupUser">
+        UPDATE fe_user_group_user SET
+            del_flag = '1',
+            update_time = CURRENT_TIMESTAMP
+        WHERE group_id = #{groupId} AND user_id = #{userId} AND del_flag = '0'
+    </update>
+
+</mapper>

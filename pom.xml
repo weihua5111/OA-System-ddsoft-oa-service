@@ -816,6 +816,11 @@
             </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-home-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-oaproject-domain</artifactId>
                 <version>6.0.0</version>
             </dependency>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.home.infrastructure.home.mapper.FeUserFavoriteMapper">
+
+    <!-- 按用户 ID 分页查收藏，联表 sys_user / sys_dept 拉展示字段（不分页查询按 GROUP BY 也可，本场景内不会重名） -->
+    <select id="selectFavoritesByUserId" resultType="java.util.Map">
+        SELECT
+            f.id AS "id",
+            f.favorite_user_id AS "favoriteUserId",
+            f.favorite_user_name AS "favoriteUserName",
+            u.user_name AS "userName",
+            u.nick_name AS "nickName",
+            u.avatar AS "avatar",
+            u.dept_id AS "deptId",
+            d.dept_name AS "deptName",
+            f.create_time AS "createTime"
+        FROM fe_user_favorite f
+        LEFT JOIN sys_user u ON u.user_id::text = f.favorite_user_id AND u.del_flag = '0'
+        LEFT JOIN sys_dept d ON d.dept_id = u.dept_id AND d.del_flag = '0'
+        WHERE f.del_flag = '0'
+        AND f.user_id = #{userId}
+        <if test="keyword != null and keyword != ''">
+            AND (u.user_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR u.nick_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR f.favorite_user_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY f.create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计收藏总数 -->
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_user_favorite
+        WHERE user_id = #{userId} AND del_flag = '0'
+    </select>
+
+    <!-- 检查 (userId, favoriteUserId) 是否已存在有效收藏 -->
+    <select id="checkFavoriteExists" resultType="int">
+        SELECT COUNT(*)
+        FROM fe_user_favorite
+        WHERE user_id = #{userId} AND favorite_user_id = #{favoriteUserId} AND del_flag = '0'
+    </select>
+
+    <!--
+        幂等写入：ON CONFLICT 适配 PostgreSQL/MySQL。
+        已存在则更新冗余字段并 del_flag='0'，不存在则 INSERT。
+    -->
+    <insert id="insertFavorite">
+        INSERT INTO fe_user_favorite (user_id, favorite_user_id, favorite_user_name, create_by, create_time, del_flag)
+        VALUES (#{userId}, #{favoriteUserId}, #{favoriteUserName}, #{createBy}, CURRENT_TIMESTAMP, '0')
+        ON CONFLICT (user_id, favorite_user_id) DO UPDATE SET
+            favorite_user_name = #{favoriteUserName},
+            del_flag = '0',
+            update_by = #{createBy},
+            update_time = CURRENT_TIMESTAMP
+    </insert>
+
+    <!-- 逻辑删除收藏 -->
+    <update id="deleteFavorite">
+        UPDATE fe_user_favorite SET
+            del_flag = '1',
+            update_time = CURRENT_TIMESTAMP
+        WHERE user_id = #{userId} AND favorite_user_id = #{favoriteUserId} AND del_flag = '0'
+    </update>
+
+</mapper>

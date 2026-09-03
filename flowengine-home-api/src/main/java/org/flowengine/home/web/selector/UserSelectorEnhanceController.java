@@ -9,7 +9,6 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.home.application.home.service.HomeAggregatorService;
 import org.flowengine.home.application.home.vo.CacheStatsVO;
-import org.flowengine.home.domain.model.home.entity.FeUserGroupPO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -56,19 +55,28 @@ public class UserSelectorEnhanceController {
     }
 
     /**
-     * Create favorite group
-     * POST /admin/userselector/enhance/group/add
+     * 20260903-chenweihua-创建用户收藏分组。
+     *
+     * 说明:
+     * - 接收 Map 而非强类型 PO,避免 API 层依赖 domain 实体类,严格分层
+     * - 必填字段 groupName 在此校验,业务校验下沉到 Application 层
+     *
+     * @param group 客户端分组参数
+     * @return 新建分组的 id 与名称
      */
     @PostMapping("/group/add")
-    @Operation(summary = "Create group", description = "Create user favorite group")
-    public R<Map<String, Object>> addGroup(@RequestBody FeUserGroupPO group) {
+    @Operation(summary = "创建分组", description = "创建用户收藏分组")
+    public R<Map<String, Object>> addGroup(@RequestBody Map<String, Object> group) {
         String userId = LoginHelper.getUserId().toString();
-        if (group.getGroupName() == null || group.getGroupName().trim().isEmpty()) {
-            return R.fail("Group name cannot be empty");
+        Object nameRaw = group.get("groupName");
+        String groupName = nameRaw == null ? null : nameRaw.toString();
+        if (groupName == null || groupName.trim().isEmpty()) {
+            return R.fail("分组名称不能为空");
         }
-        Long id = aggregatorService.createGroup(userId, group.getGroupName(), group.getSortOrder());
-        log.debug("[Selector] Group created: userId={}, groupName={}", userId, group.getGroupName());
-        return R.ok(Map.of("id", id, "name", group.getGroupName()));
+        Integer sortOrder = toInteger(group.get("sortOrder"));
+        Long id = aggregatorService.createGroup(userId, groupName, sortOrder);
+        log.debug("[Selector] 分组已创建: userId={}, groupName={}", userId, groupName);
+        return R.ok(Map.of("id", id, "name", groupName));
     }
 
     /**
@@ -77,14 +85,19 @@ public class UserSelectorEnhanceController {
      */
     @PostMapping("/group/update")
     @Operation(summary = "Update group", description = "Update user favorite group")
-    public R<Void> updateGroup(@RequestBody FeUserGroupPO group) {
+    public R<Void> updateGroup(@RequestBody Map<String, Object> group) {
         String userId = LoginHelper.getUserId().toString();
-        if (group.getId() == null) {
+        Object idRaw = group.get("id");
+        Long groupId = toLong(idRaw);
+        if (groupId == null) {
             return R.fail("Group ID cannot be empty");
         }
-        boolean result = aggregatorService.updateGroup(group.getId(), userId, group.getGroupName(), group.getSortOrder());
+        Object nameRaw = group.get("groupName");
+        String groupName = nameRaw == null ? null : nameRaw.toString();
+        Integer sortOrder = toInteger(group.get("sortOrder"));
+        boolean result = aggregatorService.updateGroup(groupId, userId, groupName, sortOrder);
         if (result) {
-            log.debug("[Selector] Group updated: groupId={}", group.getId());
+            log.debug("[Selector] Group updated: groupId={}", groupId);
             return R.ok();
         }
         return R.fail("Update failed");
@@ -217,5 +230,51 @@ public class UserSelectorEnhanceController {
         String userId = LoginHelper.getUserId().toString();
         CacheStatsVO stats = aggregatorService.getCacheStats(userId);
         return R.ok(stats);
+    }
+
+    /**
+     * 20260903-chenweihua-把任意 JSON 值安全转换为 Long。
+     *
+     * 说明:
+     * - 前端可能把整数写成 Number/Boolean/String,统一在此兼容
+     * - 转换失败返回 null,由调用方按业务决定是否报错
+     *
+     * @param raw 原始值,可能为 null/Number/String
+     * @return Long 值或 null
+     */
+    private static Long toLong(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof Number n) {
+            return n.longValue();
+        }
+        if (raw instanceof String s && !s.isBlank()) {
+            return Long.parseLong(s.trim());
+        }
+        return null;
+    }
+
+    /**
+     * 20260903-chenweihua-把任意 JSON 值安全转换为 Integer。
+     *
+     * 说明:
+     * - 与 toLong 同思路,前端整数字段常见 Number/String
+     * - 转换失败返回 null,由调用方决定后续行为
+     *
+     * @param raw 原始值,可能为 null/Number/String
+     * @return Integer 值或 null
+     */
+    private static Integer toInteger(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof Number n) {
+            return n.intValue();
+        }
+        if (raw instanceof String s && !s.isBlank()) {
+            return Integer.parseInt(s.trim());
+        }
+        return null;
     }
 }

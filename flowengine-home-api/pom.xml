@@ -44,10 +44,12 @@
             <artifactId>lombok</artifactId>
         </dependency>
 
-        <!-- MyBatis-Plus ORM -->
+        <!-- 引入基础设施层：让 Mapper 扫描、Repository 实现进入 Spring 容器 -->
+        <!-- 编译期无需直接使用 API，仅作为启动期组件依赖 -->
         <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-infrastructure</artifactId>
+            <version>6.0.0</version>
         </dependency>
 
         <dependency>

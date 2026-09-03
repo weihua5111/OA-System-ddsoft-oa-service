@@ -16,6 +16,7 @@
     <name>flowengine-home</name>
     <modules>
         <module>../flowengine-home-domain</module>
+        <module>../flowengine-home-infrastructure</module>
         <module>../flowengine-home-application</module>
         <module>../flowengine-home-api</module>
     </modules>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-home-infrastructure</artifactId>
+    <packaging>jar</packaging>
+    <name>flowengine-home-infrastructure</name>
+    <!-- 首页基础设施层：MyBatis-Plus 实体、Mapper、MapperXml、Repository 实现 -->
+    <description>FlowEngine 首页基础设施层（DDD Infrastructure 层）- 持久化映射、PO 与 Mapper 归属</description>
+
+    <dependencies>
+        <!-- 依赖 Home Domain 层（DDD 单向约束：基础设施只能依赖领域） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-domain</artifactId>
+        </dependency>
+
+        <!-- 基础核心（实体基类、时间工具、常量等） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
+        <!-- 公共 MyBatis 配置（@MapperScan 全局拦截已经位于此模块，基础设施注册即可被扫到） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
+
+        <!-- MyBatis-Plus Spring Boot4 Starter（SqlSessionFactory + 分页/逻辑删除插件） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+
+        <!-- MyBatis-Plus 注解（@TableName / @TableField / @TableLogic 等，仅基础设施需要） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-annotation</artifactId>
+        </dependency>
+
+        <!-- Lombok：编译期生成 getter/setter；运行时不需要，故 provided -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

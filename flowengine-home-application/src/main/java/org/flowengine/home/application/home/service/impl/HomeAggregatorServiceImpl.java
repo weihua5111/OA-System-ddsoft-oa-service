@@ -12,7 +12,7 @@ import org.flowengine.home.application.home.service.UserSelectorService;
 import org.flowengine.home.application.home.vo.CacheStatsVO;
 import org.flowengine.home.application.home.vo.HomeDashboardVO;
 import org.flowengine.home.application.home.vo.UserInitVO;
-import org.flowengine.home.domain.model.home.entity.FeHomePanelPO;
+import org.flowengine.home.domain.model.home.aggregate.HomePanel;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -91,16 +91,16 @@ public class HomeAggregatorServiceImpl implements HomeAggregatorService {
 
     private Map<String, Object> fetchPanelData(String userId, String panelId) {
         try {
-            FeHomePanelPO po = (panelId != null && !panelId.isEmpty())
+            HomePanel panel = (panelId != null && !panelId.isEmpty())
                 ? panelService.getPanelByCode(panelId, userId)
                 : panelService.getDefaultPanel();
-            if (po != null) {
-                Map<String, Object> panel = new HashMap<>();
-                panel.put("panelId", po.getId());
-                panel.put("panelCode", po.getPanelCode());
-                panel.put("panelName", po.getPanelName());
-                panel.put("panelConfig", po.getPanelConfig());
-                return panel;
+            if (panel != null) {
+                Map<String, Object> data = new HashMap<>();
+                data.put("panelId", panel.getId());
+                data.put("panelCode", panel.getPanelCode());
+                data.put("panelName", panel.getPanelName());
+                data.put("panelConfig", panel.getPanelConfig());
+                return data;
             }
         } catch (Exception e) {
             log.error("[HomeAggregator] 获取面板配置失败", e);

@@ -14,52 +14,58 @@
     <artifactId>flowengine-home-application</artifactId>
     <packaging>jar</packaging>
     <name>flowengine-home-application</name>
-    <description>FlowEngine 首页应用服务层（DDD Application 层）</description>
+    <!-- 首页应用层：编排领域仓储 + 缓存 + 业务策略，不依赖任何 MyBatis 框架 -->
+    <description>FlowEngine 首页应用服务层（DDD Application 层）- 编排领域仓储与业务策略</description>
 
     <dependencies>
+        <!-- 通用核心 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
+
+        <!-- 通用响应包装类（R&lt;T&gt;） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
-        <!-- FlowEngine Domain 模块 -->
+
+        <!-- 系统共享领域（User/Dept 仓储接口） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-domain</artifactId>
         </dependency>
-        <!-- FlowEngine Home Domain 模块 -->
+
+        <!-- 首页领域（聚合根与仓储端口，本模块仅依赖领域，不依赖实现） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-home-domain</artifactId>
             <version>6.0.0</version>
         </dependency>
+
+        <!-- 监控 ResilienceExecutor 用于聚合仪表盘的并行调用 -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-monitor</artifactId>
         </dependency>
+
+        <!-- Spring 上下文（@Service、AOP、@Transactional） -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
         </dependency>
+
+        <!-- 事务支持 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
-        </dependency>
+
+        <!-- Lombok：编译期生成 getter/setter；provided 以避免下游冗余 -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.swagger.core.v3</groupId>
-            <artifactId>swagger-annotations-jakarta</artifactId>
-            <version>${swagger-annotations.version}</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 

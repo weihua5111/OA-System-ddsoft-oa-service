@@ -2,7 +2,7 @@ package org.flowengine.home.application.home.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.home.domain.model.home.mapper.FeUserFavoriteMapper;
+import org.flowengine.home.domain.repository.UserFavoriteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,21 +11,26 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 用户收藏服务。
+ * 用户收藏服务（应用层）。
+ *
+ * @author 陈伟华
+ * @since 2026-09-03
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserFavoriteService {
 
+    /** 单用户收藏上限 */
     private static final int MAX_FAVORITES = 100;
 
-    private final FeUserFavoriteMapper favoriteMapper;
+    private final UserFavoriteRepository favoriteRepository;
 
+    /** 分页获取收藏视图（联表 sys_user/sys_dept） */
     public Map<String, Object> getFavorites(String userId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = favoriteMapper.selectFavoritesByUserId(userId, keyword, offset, pageSize);
-        int total = favoriteMapper.countByUserId(userId);
+        List<Map<String, Object>> list = favoriteRepository.selectByUserId(userId, keyword, offset, pageSize);
+        int total = favoriteRepository.countByUserId(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);
         result.put("total", total);
@@ -34,29 +39,33 @@ public class UserFavoriteService {
         return result;
     }
 
+    /**
+     * 加入收藏；上限校验与幂等由仓储层 ON CONFLICT 保证。
+     */
     @Transactional(rollbackFor = Exception.class)
     public boolean addFavorite(String userId, String favoriteUserId, String favoriteUserName, String createBy) {
-        int exists = favoriteMapper.checkFavoriteExists(userId, favoriteUserId);
-        if (exists > 0) {
+        if (favoriteRepository.exists(userId, favoriteUserId)) {
             return true;
         }
-        int total = favoriteMapper.countByUserId(userId);
-        if (total >= MAX_FAVORITES) {
+        if (favoriteRepository.countByUserId(userId) >= MAX_FAVORITES) {
             return false;
         }
-        return favoriteMapper.insertFavorite(userId, favoriteUserId, favoriteUserName, createBy) > 0;
+        return favoriteRepository.add(userId, favoriteUserId, favoriteUserName, createBy);
     }
 
+    /** 移除收藏 */
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFavorite(String userId, String favoriteUserId) {
-        return favoriteMapper.deleteFavorite(userId, favoriteUserId) > 0;
+        return favoriteRepository.remove(userId, favoriteUserId);
     }
 
+    /** 是否已收藏 */
     public boolean isFavorite(String userId, String favoriteUserId) {
-        return favoriteMapper.checkFavoriteExists(userId, favoriteUserId) > 0;
+        return favoriteRepository.exists(userId, favoriteUserId);
     }
 
+    /** 收藏数量 */
     public int getFavoriteCount(String userId) {
-        return favoriteMapper.countByUserId(userId);
+        return favoriteRepository.countByUserId(userId);
     }
 }
