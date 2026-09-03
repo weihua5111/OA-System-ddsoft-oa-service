@@ -119,9 +119,9 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(TOPOLOGY);
     }
 
-    // 整改期暂放开:vote application 直连 infrastructure(实测 125 处,如 VoteApplicationServiceImpl
-    // 直接 new VotePO()、调 VoteMapper),先放开避免 CI 红灯
-    @Disabled("vote 应用层整改期:R4 仍有 125 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // vote 域 R4 整改完成(2026-09-04 VoteApplicationServiceImpl 改用 4 个 Repository 端口:
+    // VoteRepository / VoteOptionRepository / VoteUserAnswerRepository / VoteUserAuthRepository),
+    // 实测 0 处反向依赖,纳入强校验
     @Test
     @Tag("dev")
     void vote_application_should_not_depend_on_infrastructure() {

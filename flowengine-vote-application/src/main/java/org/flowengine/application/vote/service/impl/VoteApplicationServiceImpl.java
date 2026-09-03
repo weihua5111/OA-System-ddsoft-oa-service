@@ -1,14 +1,18 @@
 package org.flowengine.application.vote.service.impl;
 
 import cn.hutool.core.util.StrUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.vote.dto.*;
 import org.flowengine.application.vote.service.VoteApplicationService;
-import org.flowengine.infrastructure.vote.persistence.*;
+import org.flowengine.domain.model.common.PageResult;
+import org.flowengine.domain.model.vote.aggregate.Vote;
+import org.flowengine.domain.model.vote.aggregate.VoteOption;
+import org.flowengine.domain.model.vote.aggregate.VoteUserAnswer;
+import org.flowengine.domain.repository.vote.VoteOptionRepository;
+import org.flowengine.domain.repository.vote.VoteRepository;
+import org.flowengine.domain.repository.vote.VoteUserAnswerRepository;
+import org.flowengine.domain.repository.vote.VoteUserAuthRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,137 +22,139 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 20260417-投票应用服务实现
+ * 投票应用服务实现
+ * <p>
+ * R4 整改（2026-09-04）：移除对 infrastructure 层的 4 个 Mapper 与 4 个 PO 的直接依赖，
+ * 改用 domain 层的 4 个 Repository 端口。
+ * <ul>
+ *   <li>VoteRepository → 投票聚合根 CRUD + 分页 + 状态更新</li>
+ *   <li>VoteOptionRepository → 投票选项 CRUD</li>
+ *   <li>VoteUserAnswerRepository → 用户投票答案</li>
+ *   <li>VoteUserAuthRepository → 投票授权用户关系</li>
+ * </ul>
+ * <p>
  * 迁移自 jeespring-community/vote/VoteService.java
+ *
+ * @author 陈伟华
+ * @date 2026-04-17
+ * @modified 2026-09-04 陈伟华 R4 反向依赖整改：移除 VoteMapper/VoteOptionMapper/VoteUserAnswerMapper/VoteUserPOMapper 注入，改用 4 个 Repository 端口
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class VoteApplicationServiceImpl implements VoteApplicationService {
 
-    private final VoteMapper voteMapper;
-    private final VoteOptionMapper optionMapper;
-    private final VoteUserAnswerMapper answerMapper;
-    private final VoteUserPOMapper voteUserMapper;
+    private final VoteRepository voteRepository;
+    private final VoteOptionRepository voteOptionRepository;
+    private final VoteUserAnswerRepository voteUserAnswerRepository;
+    private final VoteUserAuthRepository voteUserAuthRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long saveVote(VoteSaveDTO dto, Long userId, String userName) {
-        VotePO po = new VotePO();
+        Vote vote = new Vote();
         boolean isNew = (dto.getId() == null);
 
         if (isNew) {
-            po.setTitle(dto.getTitle());
-            po.setExplain(dto.getExplain());
-            po.setState(1); // 未发布
-            po.setStartTime(dto.getStartTime());
-            po.setEndTime(dto.getEndTime());
-            po.setAuthAllUser(dto.getAuthAllUser() != null ? dto.getAuthAllUser() : 1);
-            po.setEverydayMaxNum(dto.getEverydayMaxNum());
-            po.setCreateUser(String.valueOf(userId));
-            po.setShowContent(dto.getShowContent());
-            po.setActivityId(dto.getActivityId());
-            po.setBackgroundPhoto(dto.getBackgroundPhoto());
-            po.setTenantId(1L);
-            po.setCreateBy(userName);
-            po.setCreateTime(LocalDateTime.now());
-            po.setUpdateBy(userName);
-            po.setUpdateTime(LocalDateTime.now());
-            po.setDelFlag(0);
-            voteMapper.insert(po);
-            log.info("新增投票: id={}, title={}", po.getId(), dto.getTitle());
+            vote.setTitle(dto.getTitle());
+            vote.setExplain(dto.getExplain());
+            vote.setState(1); // 未发布
+            vote.setStartTime(dto.getStartTime());
+            vote.setEndTime(dto.getEndTime());
+            vote.setAuthAllUser(dto.getAuthAllUser() != null ? dto.getAuthAllUser() : 1);
+            vote.setEverydayMaxNum(dto.getEverydayMaxNum());
+            vote.setCreateUser(String.valueOf(userId));
+            vote.setShowContent(dto.getShowContent());
+            vote.setActivityId(dto.getActivityId());
+            vote.setBackgroundPhoto(dto.getBackgroundPhoto());
+            vote.setTenantId(1L);
+            vote.setCreateBy(userName);
+            vote.setCreateTime(LocalDateTime.now());
+            vote.setUpdateBy(userName);
+            vote.setUpdateTime(LocalDateTime.now());
+            vote.setDelFlag("0");
+            Long newId = voteRepository.insert(vote);
+            log.info("新增投票: id={}, title={}", newId, dto.getTitle());
         } else {
-            po.setId(dto.getId());
-            po.setTitle(dto.getTitle());
-            po.setExplain(dto.getExplain());
-            po.setStartTime(dto.getStartTime());
-            po.setEndTime(dto.getEndTime());
-            po.setAuthAllUser(dto.getAuthAllUser());
-            po.setEverydayMaxNum(dto.getEverydayMaxNum());
-            po.setShowContent(dto.getShowContent());
-            po.setActivityId(dto.getActivityId());
-            po.setBackgroundPhoto(dto.getBackgroundPhoto());
-            po.setUpdateBy(userName);
-            po.setUpdateTime(LocalDateTime.now());
-            voteMapper.updateById(po);
+            vote.setId(dto.getId());
+            vote.setTitle(dto.getTitle());
+            vote.setExplain(dto.getExplain());
+            vote.setStartTime(dto.getStartTime());
+            vote.setEndTime(dto.getEndTime());
+            vote.setAuthAllUser(dto.getAuthAllUser());
+            vote.setEverydayMaxNum(dto.getEverydayMaxNum());
+            vote.setShowContent(dto.getShowContent());
+            vote.setActivityId(dto.getActivityId());
+            vote.setBackgroundPhoto(dto.getBackgroundPhoto());
+            vote.setUpdateBy(userName);
+            vote.setUpdateTime(LocalDateTime.now());
+            voteRepository.updateById(vote);
 
             // 删除原有的用户权限，重新添加
-            voteMapper.deleteAllVoteUser(dto.getId());
+            voteUserAuthRepository.deleteAllVoteUser(dto.getId());
             log.info("更新投票: id={}, title={}", dto.getId(), dto.getTitle());
         }
 
         // 保存投票选项
         for (VoteOptionDTO optionDTO : dto.getVoteList()) {
-            VoteOptionPO optionPO = new VoteOptionPO();
-            optionPO.setParentId(po.getId());
-            optionPO.setContentTitle(optionDTO.getContentTitle());
-            optionPO.setChoiceType(optionDTO.getChoiceType());
-            optionPO.setMinChoiceNum(optionDTO.getMinChoiceNum() != null ? optionDTO.getMinChoiceNum() : 1);
-            optionPO.setMaxChoiceNum(optionDTO.getMaxChoiceNum() != null ? optionDTO.getMaxChoiceNum() : 1);
-            optionPO.setTenantId(1L);
-            optionPO.setCreateBy(userName);
-            optionPO.setCreateTime(LocalDateTime.now());
-            optionPO.setDelFlag(0);
+            VoteOption option = new VoteOption();
+            option.setParentId(vote.getId());
+            option.setContentTitle(optionDTO.getContentTitle());
+            option.setChoiceType(optionDTO.getChoiceType());
+            option.setMinChoiceNum(optionDTO.getMinChoiceNum() != null ? optionDTO.getMinChoiceNum() : 1);
+            option.setMaxChoiceNum(optionDTO.getMaxChoiceNum() != null ? optionDTO.getMaxChoiceNum() : 1);
+            option.setTenantId(1L);
+            option.setCreateBy(userName);
+            option.setCreateTime(LocalDateTime.now());
+            option.setDelFlag("0");
 
             // 将选项列表转换为字符串
             if (optionDTO.getContent() != null && !optionDTO.getContent().isEmpty()) {
-                optionPO.setContentStr(String.join("___", optionDTO.getContent()));
+                option.setContentStr(String.join("___", optionDTO.getContent()));
             }
 
             if (optionDTO.getId() == null) {
-                optionMapper.insert(optionPO);
+                voteOptionRepository.insert(option);
             } else {
-                optionPO.setId(optionDTO.getId());
-                optionMapper.updateById(optionPO);
+                option.setId(optionDTO.getId());
+                voteOptionRepository.updateById(option);
             }
         }
 
         // 保存投票用户权限
         if (dto.getAuthAllUser() != null && dto.getAuthAllUser() == 0 && dto.getAuthUserIds() != null) {
             for (Long authUserId : dto.getAuthUserIds()) {
-                voteMapper.addVoteUser(po.getId(), authUserId);
+                voteUserAuthRepository.addVoteUser(vote.getId(), authUserId);
             }
         }
 
-        return po.getId();
+        return vote.getId();
     }
 
     @Override
     public VoteVO getVoteForEdit(Long id) {
-        VotePO po = voteMapper.selectById(id);
-        if (po == null) {
+        Optional<Vote> voteOpt = voteRepository.selectById(id);
+        if (voteOpt.isEmpty()) {
             return null;
         }
-
-        VoteVO vo = convertToVO(po);
+        Vote vote = voteOpt.get();
+        VoteVO vo = convertToVO(vote);
 
         // 查询选项
-        List<VoteOptionPO> options = optionMapper.selectByParentId(id);
-        List<VoteOptionVO> optionVOList = options.stream().map(optPO -> {
-            VoteOptionVO optVO = new VoteOptionVO();
-            optVO.setId(optPO.getId());
-            optVO.setParentId(optPO.getParentId());
-            optVO.setContentTitle(optPO.getContentTitle());
-            optVO.setChoiceType(optPO.getChoiceType());
-            optVO.setMinChoiceNum(optPO.getMinChoiceNum());
-            optVO.setMaxChoiceNum(optPO.getMaxChoiceNum());
-            // 解析选项内容
-            if (StrUtil.isNotBlank(optPO.getContentStr())) {
-                optVO.setContent(Arrays.asList(optPO.getContentStr().split("___")));
-            }
-            return optVO;
-        }).collect(Collectors.toList());
+        List<VoteOption> options = voteOptionRepository.selectByParentId(id);
+        List<VoteOptionVO> optionVOList = options.stream().map(this::convertToOptionVO).collect(Collectors.toList());
         vo.setVoteList(optionVOList);
 
         // 查询权限用户
-        if (po.getAuthAllUser() != null && po.getAuthAllUser() == 0) {
-            List<Map<String, Object>> authUsers = voteMapper.getAuthUserList(id);
-            List<AuthUserVO> authUserVOList = authUsers.stream().map(map -> {
-                AuthUserVO authVO = new AuthUserVO();
-                authVO.setId(Long.valueOf(String.valueOf(map.get("id"))));
-                authVO.setName((String) map.get("name"));
-                return authVO;
-            }).collect(Collectors.toList());
+        if (vote.getAuthAllUser() != null && vote.getAuthAllUser() == 0) {
+            List<AuthUserVO> authUserVOList = voteUserAuthRepository.getAuthUserList(id).stream()
+                    .map(au -> {
+                        AuthUserVO authVO = new AuthUserVO();
+                        authVO.setId(au.getId());
+                        authVO.setName(au.getName());
+                        return authVO;
+                    })
+                    .collect(Collectors.toList());
             vo.setAuthUserList(authUserVOList);
         }
 
@@ -162,8 +168,9 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public Map<String, Object> queryVotePage(VoteQueryDTO query) {
-        Page<VotePO> page = new Page<>(query.getPageNo(), query.getPageSize());
-        IPage<VotePO> pageResult = voteMapper.selectVotePage(page, query.getTitle(), query.getState(), query.getCreateUser());
+        PageResult<Vote> pageResult = voteRepository.selectPage(
+                query.getPageNo(), query.getPageSize(),
+                query.getTitle(), query.getState(), query.getCreateUser());
 
         List<VoteVO> records = pageResult.getRecords().stream()
                 .map(this::convertToVO)
@@ -174,16 +181,15 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         result.put("total", pageResult.getTotal());
         result.put("pageNo", pageResult.getCurrent());
         result.put("pageSize", pageResult.getSize());
-        result.put("pages", pageResult.getPages());
         return result;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteVote(Long id) {
-        voteMapper.deleteById(id);
-        voteMapper.deleteAllVoteUser(id);
-        optionMapper.deleteByParentId(id);
+        voteRepository.deleteById(id);
+        voteUserAuthRepository.deleteAllVoteUser(id);
+        voteOptionRepository.deleteByParentId(id);
         log.info("删除投票: id={}", id);
         return true;
     }
@@ -192,11 +198,11 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean updateVoteState(Long id, Integer state, Long userId) {
         // 检查权限
-        int hasAuth = voteMapper.isUserAuthEdit(id, userId);
+        int hasAuth = voteUserAuthRepository.isUserAuthEdit(id, userId);
         if (hasAuth == 0) {
             return false;
         }
-        voteMapper.updateVoteState(id, state);
+        voteRepository.updateVoteState(id, state);
         log.info("更新投票状态: id={}, state={}", id, state);
         return true;
     }
@@ -225,7 +231,7 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         for (int i = 0; i < idArr.length; i++) {
             Long optionId = Long.parseLong(idArr[i]);
             String answer = resultArr[i];
-            voteMapper.saveUserVoteResult(optionId, userId, answer);
+            voteUserAnswerRepository.saveUserVoteResult(optionId, userId, answer);
         }
 
         log.info("用户投票: voteId={}, userId={}", voteId, userId);
@@ -234,26 +240,28 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public VoteSummaryVO getVoteSummary(Long voteId) {
-        VotePO vote = voteMapper.selectById(voteId);
+        Vote vote = voteRepository.selectById(voteId).orElse(null);
         VoteSummaryVO summary = new VoteSummaryVO();
-        summary.setTitle(vote.getTitle());
-        summary.setExplain(vote.getExplain());
+        if (vote != null) {
+            summary.setTitle(vote.getTitle());
+            summary.setExplain(vote.getExplain());
+        }
 
-        List<VoteOptionPO> options = optionMapper.selectByParentId(voteId);
+        List<VoteOption> options = voteOptionRepository.selectByParentId(voteId);
         List<VoteCountVO> countList = new ArrayList<>();
 
         int totalUserNum = 0;
         String lastSubmitTime = null;
 
-        for (VoteOptionPO option : options) {
+        for (VoteOption option : options) {
             VoteCountVO countVO = new VoteCountVO();
-            int userNum = answerMapper.countDistinctUser(option.getId());
+            int userNum = voteUserAnswerRepository.countDistinctUser(option.getId());
             countVO.setTotalVoteNum(userNum);
             countList.add(countVO);
             totalUserNum += userNum;
 
             // 获取最后的提交时间
-            List<VoteUserAnswerPO> answers = answerMapper.selectByParentId(option.getId());
+            List<VoteUserAnswer> answers = voteUserAnswerRepository.selectByParentId(option.getId());
             if (!answers.isEmpty()) {
                 lastSubmitTime = answers.get(answers.size() - 1).getCreateTime()
                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
@@ -264,8 +272,7 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         summary.setSubmitUserNum(totalUserNum);
         summary.setLastSubmitTime(lastSubmitTime);
 
-        List<Map<String, Object>> authUsers = voteMapper.getAuthUserList(voteId);
-        summary.setMaxUserNum(authUsers.size());
+        summary.setMaxUserNum(voteUserAuthRepository.getAuthUserList(voteId).size());
 
         return summary;
     }
@@ -275,9 +282,9 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         VoteSummaryVO summary = getVoteSummary(voteId);
 
         // 获取用户投票答案
-        List<Map<String, Object>> answers = voteMapper.getVoteAnswerList(voteId, userId);
+        List<String> answers = voteUserAuthRepository.getVoteAnswerList(voteId, userId);
         if (!answers.isEmpty()) {
-            summary.setLastSubmitTime(String.valueOf(answers.get(0).get("answer")));
+            summary.setLastSubmitTime(answers.get(0));
         }
 
         return summary;
@@ -285,27 +292,28 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public boolean isVoteInTime(Long voteId) {
-        VotePO vote = voteMapper.selectById(voteId);
-        if (vote == null) {
+        Optional<Vote> voteOpt = voteRepository.selectById(voteId);
+        if (voteOpt.isEmpty()) {
             return false;
         }
+        Vote vote = voteOpt.get();
 
         LocalDateTime now = LocalDateTime.now();
 
         // 更新已开始的投票状态
-        if (vote.getState() == 2 && vote.getStartTime() != null && !now.isBefore(vote.getStartTime())) {
-            voteMapper.updateVoteState(voteId, 3); // 已开始
+        if (vote.getState() != null && vote.getState() == 2 && vote.getStartTime() != null && !now.isBefore(vote.getStartTime())) {
+            voteRepository.updateVoteState(voteId, 3); // 已开始
             vote.setState(3);
         }
 
         // 检查状态是否为已开始
-        if (vote.getState() != 3) {
+        if (vote.getState() == null || vote.getState() != 3) {
             return false;
         }
 
         // 检查结束时间
         if (vote.getEndTime() != null && now.isAfter(vote.getEndTime())) {
-            voteMapper.updateVoteState(voteId, 4); // 已结束
+            voteRepository.updateVoteState(voteId, 4); // 已结束
             return false;
         }
 
@@ -314,13 +322,13 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public boolean checkUserVoteAuth(Long voteId, Long userId) {
-        int count = voteMapper.isUserAuthVote(voteId, userId);
+        int count = voteUserAuthRepository.isUserAuthVote(voteId, userId);
         return count > 0;
     }
 
     @Override
     public boolean hasUserVoted(Long voteId, Long userId) {
-        int count = voteMapper.findUserVoteState(userId, voteId);
+        int count = voteUserAuthRepository.findUserVoteState(userId, voteId);
         return count > 0;
     }
 
@@ -329,19 +337,13 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         HomeTotalVO total = new HomeTotalVO();
 
         // 统计我发起的
-        long myCreateCount = voteMapper.selectCount(
-                new LambdaQueryWrapper<VotePO>()
-                        .eq(VotePO::getCreateUser, String.valueOf(userId)));
+        long myCreateCount = voteRepository.countByCreateUser(String.valueOf(userId));
 
-        // 统计我要参与的（未投票）
-        long notSubmitCount = voteMapper.selectCount(
-                new LambdaQueryWrapper<VotePO>()
-                        .eq(VotePO::getState, 3)); // 已开始
+        // 统计我要参与的（未投票）—— 已开始的投票
+        long notSubmitCount = voteRepository.countByState(3);
 
-        // 统计我已经参与的
-        long submitCount = voteMapper.selectCount(
-                new LambdaQueryWrapper<VotePO>()
-                        .eq(VotePO::getState, 4)); // 已结束
+        // 统计我已经参与的 —— 已结束的投票
+        long submitCount = voteRepository.countByState(4);
 
         total.setMyCreate((int) myCreateCount);
         total.setNotSubmit((int) notSubmitCount);
@@ -352,8 +354,8 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public Map<String, Object> getMyCreateVotePage(VoteQueryDTO query, Long userId) {
-        Page<VotePO> page = new Page<>(query.getPageNo(), query.getPageSize());
-        IPage<VotePO> pageResult = voteMapper.selectMyCreateVote(page, String.valueOf(userId));
+        PageResult<Vote> pageResult = voteRepository.selectMyCreateVote(
+                query.getPageNo(), query.getPageSize(), String.valueOf(userId));
 
         List<VoteVO> records = pageResult.getRecords().stream()
                 .map(this::convertToVO)
@@ -369,8 +371,8 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public Map<String, Object> getMyParticipateVotePage(VoteQueryDTO query, Long userId, String submitState) {
-        Page<VotePO> page = new Page<>(query.getPageNo(), query.getPageSize());
-        IPage<VotePO> pageResult = voteMapper.selectMyParticipateVote(page, userId, submitState);
+        PageResult<Vote> pageResult = voteRepository.selectMyParticipateVote(
+                query.getPageNo(), query.getPageSize(), userId, submitState);
 
         List<VoteVO> records = pageResult.getRecords().stream()
                 .map(this::convertToVO)
@@ -387,8 +389,8 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateAllStartVote() {
-        voteMapper.updateAllStartVote();
-        voteMapper.updateAllEndVote();
+        voteRepository.updateAllStartVote();
+        voteRepository.updateAllEndVote();
     }
 
     @Override
@@ -403,26 +405,26 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         return true;
     }
 
-    private VoteVO convertToVO(VotePO po) {
+    private VoteVO convertToVO(Vote vote) {
         VoteVO vo = new VoteVO();
-        vo.setId(po.getId());
-        vo.setTitle(po.getTitle());
-        vo.setExplain(po.getExplain());
-        vo.setState(po.getState());
-        vo.setStartTime(po.getStartTime());
-        vo.setEndTime(po.getEndTime());
-        vo.setAuthAllUser(po.getAuthAllUser());
-        vo.setEverydayMaxNum(po.getEverydayMaxNum());
-        vo.setCreateUser(po.getCreateUser());
-        vo.setShowContent(po.getShowContent());
-        vo.setActivityId(po.getActivityId());
-        vo.setBackgroundPhoto(po.getBackgroundPhoto());
-        vo.setCreateTime(po.getCreateTime());
-        vo.setUpdateTime(po.getUpdateTime());
+        vo.setId(vote.getId());
+        vo.setTitle(vote.getTitle());
+        vo.setExplain(vote.getExplain());
+        vo.setState(vote.getState());
+        vo.setStartTime(vote.getStartTime());
+        vo.setEndTime(vote.getEndTime());
+        vo.setAuthAllUser(vote.getAuthAllUser());
+        vo.setEverydayMaxNum(vote.getEverydayMaxNum());
+        vo.setCreateUser(vote.getCreateUser());
+        vo.setShowContent(vote.getShowContent());
+        vo.setActivityId(vote.getActivityId());
+        vo.setBackgroundPhoto(vote.getBackgroundPhoto());
+        vo.setCreateTime(vote.getCreateTime());
+        vo.setUpdateTime(vote.getUpdateTime());
 
         // 设置状态名称
-        if (po.getState() != null) {
-            switch (po.getState()) {
+        if (vote.getState() != null) {
+            switch (vote.getState()) {
                 case 1 -> vo.setStateName("未发布");
                 case 2 -> vo.setStateName("已发布");
                 case 3 -> vo.setStateName("已开始");
@@ -431,6 +433,21 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
             }
         }
 
+        return vo;
+    }
+
+    private VoteOptionVO convertToOptionVO(VoteOption option) {
+        VoteOptionVO vo = new VoteOptionVO();
+        vo.setId(option.getId());
+        vo.setParentId(option.getParentId());
+        vo.setContentTitle(option.getContentTitle());
+        vo.setChoiceType(option.getChoiceType());
+        vo.setMinChoiceNum(option.getMinChoiceNum());
+        vo.setMaxChoiceNum(option.getMaxChoiceNum());
+        // 解析选项内容
+        if (StrUtil.isNotBlank(option.getContentStr())) {
+            vo.setContent(Arrays.asList(option.getContentStr().split("___")));
+        }
         return vo;
     }
 

@@ -163,6 +163,12 @@ public class Vote {
     /** 有权限访问的用户列表 */
     private List<Long> authUserIds;
 
+    /** 创建人 */
+    private String createBy;
+
+    /** 更新人 */
+    private String updateBy;
+
     /** 创建时间 */
     private LocalDateTime createTime;
 
