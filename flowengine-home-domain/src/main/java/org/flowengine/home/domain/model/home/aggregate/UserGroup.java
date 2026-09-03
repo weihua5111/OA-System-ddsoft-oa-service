@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -14,15 +13,12 @@ import java.time.LocalDateTime;
  * <p>DDD 视角：分组是一对多关联聚合，对应 {@code fe_user_group} 与 {@code fe_user_group_user} 两张表。
  * 本聚合根只承载分组本体（{@code fe_user_group}）；组成员关系由独立聚合
  * {@link UserGroupUser} 维护，二者通过 {@code groupId} 软关联，避免聚合根过重。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserGroup implements Serializable {
+public class UserGroup {
 
     private Long id;
 

@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -13,15 +12,12 @@ import java.time.LocalDateTime;
  *
  * <p>DDD 视角：作为独立聚合承载"成员-分组"关系，避免与 {@link UserGroup} 聚合根耦合。
  * 由 {@code UserGroupUserRepository} 单独持久化。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserGroupUser implements Serializable {
+public class UserGroupUser {
 
     private Long id;
 

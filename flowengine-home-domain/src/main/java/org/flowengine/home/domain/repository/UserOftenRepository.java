@@ -1,18 +1,20 @@
 package org.flowengine.home.domain.repository;
 
+import org.flowengine.home.domain.model.home.view.UserOftenSummary;
+
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 常用联系人仓储接口（领域层端口）。
  *
- * @author 陈伟华
- * @since 2026-09-03
+ * <p>{@code selectByUserId} 返回 {@link UserOftenSummary}，
+ * 同样为跨表视图结果——列表展示是 read-model，不应反向侵入聚合。
  */
 public interface UserOftenRepository {
 
     /** 分页查询用户常用联系人视图，按 use_count DESC 排序 */
-    List<Map<String, Object>> selectByUserId(String userId, String keyword, int offset, int limit);
+    List<UserOftenSummary> selectByUserId(String userId, String keyword, int offset, int limit);
 
     /** 统计常用联系人总数 */
     int countByUserId(String userId);

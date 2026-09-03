@@ -9,9 +9,6 @@ import java.util.List;
  *
  * <p>应用层仅依赖此接口获取/写入 {@link HomePanel} 聚合根，
  * 由基础设施层 {@code HomePanelRepositoryImpl} 提供 MyBatis-Plus 实现。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 public interface HomePanelRepository {
 

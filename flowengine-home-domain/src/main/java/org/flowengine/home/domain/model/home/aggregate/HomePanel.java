@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -15,15 +14,12 @@ import java.time.LocalDateTime;
  * 本聚合根是基础设施层 {@code FeHomePanelPO} 的领域对应物，
  * 字段结构与 PO 完全对齐，由 {@code HomePanelRepositoryImpl} 负责互相转换。
  * 领域层不依赖任何 MyBatis/MySQL 注解，保证可在测试中以纯 POJO 形态装配。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class HomePanel implements Serializable {
+public class HomePanel {
 
     /** 主键，新建时为 null，由持久化层回填 */
     private Long id;

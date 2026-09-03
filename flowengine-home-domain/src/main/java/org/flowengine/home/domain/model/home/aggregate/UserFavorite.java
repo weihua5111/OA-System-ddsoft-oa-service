@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -13,15 +12,12 @@ import java.time.LocalDateTime;
  *
  * <p>DDD 视角：{@code (收藏者用户, 被收藏用户)} 是天然的唯一键，独立聚合。
  * 收藏名称冗余存储便于列表展示，但不作为聚合行为触发条件。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserFavorite implements Serializable {
+public class UserFavorite {
 
     private Long id;
 

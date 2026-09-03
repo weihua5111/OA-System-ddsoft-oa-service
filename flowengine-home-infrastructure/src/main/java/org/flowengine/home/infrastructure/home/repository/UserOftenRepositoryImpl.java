@@ -1,19 +1,16 @@
 package org.flowengine.home.infrastructure.home.repository;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.home.domain.model.home.view.UserOftenSummary;
 import org.flowengine.home.domain.repository.UserOftenRepository;
 import org.flowengine.home.infrastructure.home.mapper.FeUserOftenMapper;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 常用联系人仓储实现（基础设施层）。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Repository
 @RequiredArgsConstructor
@@ -22,7 +19,7 @@ public class UserOftenRepositoryImpl implements UserOftenRepository {
     private final FeUserOftenMapper mapper;
 
     @Override
-    public List<Map<String, Object>> selectByUserId(String userId, String keyword, int offset, int limit) {
+    public List<UserOftenSummary> selectByUserId(String userId, String keyword, int offset, int limit) {
         return mapper.selectOftenByUserId(userId, keyword, offset, limit);
     }
 

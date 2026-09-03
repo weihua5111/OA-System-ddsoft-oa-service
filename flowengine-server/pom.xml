@@ -49,8 +49,6 @@
             </exclusions>
         </dependency>
 
-        <!-- ruoyi-job, ruoyi-generator, spring-boot-admin-client 暂因 Spring Boot 4 兼容性暂时移除 -->
-
         <!-- ========== FlowEngine DDD 基础模块依赖 ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -351,20 +349,13 @@
             <artifactId>flowengine-application-monitor</artifactId>
         </dependency>
 
-        <!-- ruoyi-job, ruoyi-generator, spring-boot-admin-client 暂因 Spring Boot 4 兼容性暂时移除 -->
+        <!-- ruoyi-generator 暂未启用（待确认 RuoYi 6.X 是否调整 Velocity 代码生成器方案） -->
+        <!-- ruoyi-job 暂未启用（6.X 已迁移到 SnailJob，路径未确定） -->
 
-        <!-- <dependency> -->
-        <!--     <groupId>org.flowengine</groupId> -->
-        <!--     <artifactId>ruoyi-job</artifactId> -->
-        <!-- </dependency> -->
-        <!-- <dependency> -->
-        <!--     <groupId>org.flowengine</groupId> -->
-        <!--     <artifactId>ruoyi-generator</artifactId> -->
-        <!-- </dependency> -->
-        <!-- <dependency> -->
-        <!--     <groupId>de.codecentric</groupId> -->
-        <!--     <artifactId>spring-boot-admin-starter-client</artifactId> -->
-        <!-- </dependency> -->
+        <dependency>
+            <groupId>de.codecentric</groupId>
+            <artifactId>spring-boot-admin-starter-client</artifactId>
+        </dependency>
 
         <!--
             Flyway 数据库迁移（2026-07-28 接入）

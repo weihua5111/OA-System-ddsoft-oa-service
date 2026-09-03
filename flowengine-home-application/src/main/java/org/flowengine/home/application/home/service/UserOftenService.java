@@ -2,6 +2,7 @@ package org.flowengine.home.application.home.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.home.domain.model.home.view.UserOftenSummary;
 import org.flowengine.home.domain.repository.UserOftenRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +14,6 @@ import java.util.Map;
 
 /**
  * 用户常用联系人服务（应用层）。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Slf4j
 @Service
@@ -27,7 +25,7 @@ public class UserOftenService {
     /** 分页查询用户常用联系人视图 */
     public Map<String, Object> getOftenUsers(String userId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = oftenRepository.selectByUserId(userId, keyword, offset, pageSize);
+        List<UserOftenSummary> list = oftenRepository.selectByUserId(userId, keyword, offset, pageSize);
         int total = oftenRepository.countByUserId(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);

@@ -2,6 +2,7 @@ package org.flowengine.home.application.home.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.home.domain.model.home.view.UserFavoriteSummary;
 import org.flowengine.home.domain.repository.UserFavoriteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +13,6 @@ import java.util.Map;
 
 /**
  * 用户收藏服务（应用层）。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Slf4j
 @Service
@@ -29,7 +27,7 @@ public class UserFavoriteService {
     /** 分页获取收藏视图（联表 sys_user/sys_dept） */
     public Map<String, Object> getFavorites(String userId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = favoriteRepository.selectByUserId(userId, keyword, offset, pageSize);
+        List<UserFavoriteSummary> list = favoriteRepository.selectByUserId(userId, keyword, offset, pageSize);
         int total = favoriteRepository.countByUserId(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);

@@ -6,9 +6,6 @@ import java.util.List;
 
 /**
  * 用户分组仓储接口（领域层端口）。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 public interface UserGroupRepository {
 

@@ -2,27 +2,24 @@ package org.flowengine.home.infrastructure.home.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.flowengine.home.domain.model.home.view.UserOftenSummary;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 常用联系人 Mapper。
  *
- * <p>SQL 全部以 {@code Map<String,Object>} 返回，因为涉及 sys_user/sys_dept 联表。
- *
- * @author 陈伟华
- * @since 2026-09-03
+ * <p>SQL 投影到 {@link UserOftenSummary} record。
  */
 @Mapper
 public interface FeUserOftenMapper {
 
     /** 按用户 ID 分页查询常用联系人，联表 sys_user/sys_dept，按 use_count DESC 排序 */
-    List<Map<String, Object>> selectOftenByUserId(@Param("userId") String userId,
-                                                   @Param("keyword") String keyword,
-                                                   @Param("offset") int offset,
-                                                   @Param("limit") int limit);
+    List<UserOftenSummary> selectOftenByUserId(@Param("userId") String userId,
+                                              @Param("keyword") String keyword,
+                                              @Param("offset") int offset,
+                                              @Param("limit") int limit);
 
     /** 统计常用联系人数量 */
     int countByUserId(@Param("userId") String userId);

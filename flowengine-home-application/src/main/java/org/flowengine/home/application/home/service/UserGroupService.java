@@ -3,6 +3,7 @@ package org.flowengine.home.application.home.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.home.domain.model.home.aggregate.UserGroup;
+import org.flowengine.home.domain.model.home.view.UserGroupMemberView;
 import org.flowengine.home.domain.repository.UserGroupRepository;
 import org.flowengine.home.domain.repository.UserGroupUserRepository;
 import org.springframework.stereotype.Service;
@@ -18,9 +19,6 @@ import java.util.Map;
  * 用户分组服务（应用层）。
  *
  * <p>分组本体由 {@link UserGroupRepository} 负责，成员关系由 {@link UserGroupUserRepository} 负责。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Slf4j
 @Service
@@ -82,7 +80,7 @@ public class UserGroupService {
     /** 分页查询分组成员视图 */
     public Map<String, Object> getGroupUsers(Long groupId, String keyword, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> users = groupUserRepository.selectByGroupId(groupId, offset, pageSize);
+        List<UserGroupMemberView> users = groupUserRepository.selectByGroupId(groupId, offset, pageSize);
         int total = groupUserRepository.countByGroupId(groupId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", users);

@@ -3,7 +3,7 @@
 <mapper namespace="org.flowengine.home.infrastructure.home.mapper.FeUserGroupUserMapper">
 
     <!-- 按分组 ID 分页查成员，联表 sys_user / sys_dept 拉展示字段 -->
-    <select id="selectUsersByGroupId" resultType="java.util.Map">
+    <select id="selectUsersByGroupId" resultType="org.flowengine.home.domain.model.home.view.UserGroupMemberView">
         SELECT
             u.user_id AS "userId",
             u.user_name AS "userName",

@@ -1,21 +1,18 @@
 package org.flowengine.home.infrastructure.home.repository;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.home.domain.model.home.view.UserFavoriteSummary;
 import org.flowengine.home.domain.repository.UserFavoriteRepository;
 import org.flowengine.home.infrastructure.home.mapper.FeUserFavoriteMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 用户收藏仓储实现（基础设施层）。
  *
- * <p>selectByUserId 直接透传 SQL 投影结果（{@code Map<String,Object>}），
+ * <p>selectByUserId 直接返回 MyBatis 投影到 {@link UserFavoriteSummary} 的 record 列表；
  * 其他方法封装 MyBatis 返回行数到 {@code boolean}。
- *
- * @author 陈伟华
- * @since 2026-09-03
  */
 @Repository
 @RequiredArgsConstructor
@@ -24,7 +21,7 @@ public class UserFavoriteRepositoryImpl implements UserFavoriteRepository {
     private final FeUserFavoriteMapper mapper;
 
     @Override
-    public List<Map<String, Object>> selectByUserId(String userId, String keyword, int offset, int limit) {
+    public List<UserFavoriteSummary> selectByUserId(String userId, String keyword, int offset, int limit) {
         return mapper.selectFavoritesByUserId(userId, keyword, offset, limit);
     }
 

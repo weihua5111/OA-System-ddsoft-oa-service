@@ -2,27 +2,24 @@ package org.flowengine.home.infrastructure.home.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.flowengine.home.domain.model.home.view.UserFavoriteSummary;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 用户收藏 Mapper。
  *
- * <p>SQL 全部以 {@code Map<String,Object>} 返回，因为 select 涉及与 sys_user/sys_dept 的联表，
- * 视图模型不直接对应任何 PO。
- *
- * @author 陈伟华
- * @since 2026-09-03
+ * <p>SQL 投影到 {@link UserFavoriteSummary} record,
+ * 由 MyBatis 全参数构造器 binding 注入字段。
  */
 @Mapper
 public interface FeUserFavoriteMapper {
 
     /** 分页查询某用户收藏的人员，联表 sys_user/sys_dept 拉出展示字段 */
-    List<Map<String, Object>> selectFavoritesByUserId(@Param("userId") String userId,
-                                                      @Param("keyword") String keyword,
-                                                      @Param("offset") int offset,
-                                                      @Param("limit") int limit);
+    List<UserFavoriteSummary> selectFavoritesByUserId(@Param("userId") String userId,
+                                                     @Param("keyword") String keyword,
+                                                     @Param("offset") int offset,
+                                                     @Param("limit") int limit);
 
     /** 统计该用户收藏数量 */
     int countByUserId(@Param("userId") String userId);

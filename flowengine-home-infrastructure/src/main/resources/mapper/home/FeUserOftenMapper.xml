@@ -3,7 +3,7 @@
 <mapper namespace="org.flowengine.home.infrastructure.home.mapper.FeUserOftenMapper">
 
     <!-- 分页查常用联系人，联表 sys_user / sys_dept，按 use_count DESC 排序让活跃联系人置顶 -->
-    <select id="selectOftenByUserId" resultType="java.util.Map">
+    <select id="selectOftenByUserId" resultType="org.flowengine.home.domain.model.home.view.UserOftenSummary">
         SELECT
             f.id AS "id",
             f.often_user_id AS "oftenUserId",

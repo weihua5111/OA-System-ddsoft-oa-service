@@ -1,21 +1,19 @@
 package org.flowengine.home.domain.repository;
 
+import org.flowengine.home.domain.model.home.view.UserFavoriteSummary;
+
 import java.util.List;
-import java.util.Map;
 
 /**
  * 用户收藏仓储接口（领域层端口）。
  *
- * <p>{@code selectByUserId} 返回联表 sys_user/sys_dept 的视图结果，因此类型为 {@code Map<String,Object>}
- * —— 这是设计意图而非漏抽象：列表展示本身就是 read-model，不应反向包装进聚合根。
- *
- * @author 陈伟华
- * @since 2026-09-03
+ * <p>{@code selectByUserId} 返回 {@link UserFavoriteSummary} 不可变记录，
+ * MyBatis 通过全参数构造器 binding 注入字段，调用方即获得静态类型保护。
  */
 public interface UserFavoriteRepository {
 
     /** 分页查询用户的收藏视图（含被收藏人头像/部门等展示字段），按收藏时间倒序 */
-    List<Map<String, Object>> selectByUserId(String userId, String keyword, int offset, int limit);
+    List<UserFavoriteSummary> selectByUserId(String userId, String keyword, int offset, int limit);
 
     /** 该用户收藏总数 */
     int countByUserId(String userId);

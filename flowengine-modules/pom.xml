@@ -10,21 +10,23 @@
     <modelVersion>4.0.0</modelVersion>
 
     <modules>
-        <!-- 20250409-FlowEngine-DDD架构改造：新增 flowengine-system-domain 领域模型层 -->
-        <!-- <module>flowengine-system-domain</module> -->
-        <!-- flowengine-system-domain 有编码问题，暂时排除 -->
+        <!--
+            20250409-FlowEngine-DDD架构改造：flowengine-system 是传统 Ruoyi 系统管理模块，
+            域内 controller 直连 service，尚未按四层架构拆分；暂保留作为存量业务模块。
+            20260903 启用：源目录存在，flowengine-system-6.0.0.jar 在两个仓库均能复用，
+            但聚合 pom 长期注释导致新建本地构建时跳过它——这意味着任何代码改造都拿不到最新版本。
+            启用后 Maven 会把 maven-clean->compile 流程跑一遍，真实验证"编码问题"是否仍然存在。
+        -->
         <module>flowengine-system</module>
-        <!-- flowengine-generator 暂时排除（版本兼容问题） -->
-        <!-- <module>flowengine-generator</module> -->
-        <!-- flowengine-job 暂时排除（版本兼容问题） -->
-        <!-- <module>flowengine-job</module> -->
     </modules>
 
     <artifactId>flowengine-modules</artifactId>
     <packaging>pom</packaging>
 
     <description>
-        flowengine-modules 业务模块
+        flowengine-modules 业务模块。当前只承载 flowengine-system 单一子模块：
+        - flowengine-system  系统管理传统模块（用户/角色/部门/字典/菜单/通知）
+        后续可在此聚合下继续添加其他业务子模块，但应优先按 DDD 四层拆分而非单层平铺。
     </description>
 
 </project>
