@@ -219,6 +219,18 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-workflow-infrastructure</artifactId>
         </dependency>
+        <!--
+            ========== FlowEngine 首页模块 ==========
+            home-api 模块自身已传递依赖 home-domain / home-application /
+            home-infrastructure / common-monitor / common-exception,无需重复声明;
+            HomeAutoConfiguration 通过 home-api 内的 spring-autoconfigure-metadata
+            自动装配,Home*Mapper 由 common-mybatis 全局 @MapperScan 自动扫描。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-api</artifactId>
+            <type>jar</type>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-im-api</artifactId>
