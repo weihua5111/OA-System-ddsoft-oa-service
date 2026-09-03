@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-archtest</artifactId>
+    <!--
+        独立架构测试模块:仅承载 ArchUnit 测试,不输出业务 jar。
+        - pom 里 compile 依赖要守护的模块,ArchUnit 才能通过 ClassFileImporter 读字节码
+        - 在根 pom 中列为最末尾模块,业务模块不感知其存在
+        - CI 通过 -Pci profile 强制激活(详见 docs/20260903-ArchUnit架构守护规则.md)
+    -->
+    <name>flowengine-archtest</name>
+    <description>FlowEngine 架构测试模块（ArchUnit 依赖门禁）</description>
+
+    <dependencies>
+        <!--
+            扫描对象:home 模块已按 DDD 四层重构,domain 层零持久化依赖,
+            是 R1/R2/R3 规则的最低阻力验证目标。
+            其他模块(workflow / community / oaproject 等)按渐进节奏后续加入。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-domain</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-infrastructure</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-home-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- ArchUnit 1.4 + JUnit5 -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            JUnit Jupiter API:archunit-junit5 不传递 junit 自身,
+            但 @AnalyzeClasses 通过 JUnit5 extension 接入,
+            测试类需用 @Test 触发 JUnit Jupiter 发现 @ArchTest 字段。
+        -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!--
+            surefire 3.5.3 启动 JUnit Platform 时强制依赖 launcher,
+            缺它会导致 surefire 静默不跑测试(无错误信息)。
+            archunit-junit5 1.4.0 不会传递引入,需要显式声明。
+        -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                跳过打包:此模块仅用于运行测试,不发布任何 jar。
+                避免污染本地仓库与发布产物。
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>${maven-jar-plugin.version}</version>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
+
+            <!--
+                Surefire 强制执行本模块测试,即使根 pom 的 skipTests=true 也跑。
+                -Pci 时由根 profile 进一步确保门禁不被旁路。
+                注意:不设 <groups> 配置项,改由 `-Dgroups=anything-but-empty`
+                命令行在调用方强制覆盖根 pom 的 <groups>${profiles.active}</groups>。
+                空字符串在 surefire 内部会被视为「所有测试都不匹配」,触发 No tests to run。
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <skipTests>false</skipTests>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

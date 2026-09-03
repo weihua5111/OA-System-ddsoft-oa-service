@@ -49,7 +49,7 @@
         <anyline.version>8.7.3-20251210</anyline.version>
 
         <!-- FlowEngine 公共依赖 -->
-        <archunit.version>1.4.0</archunit.version>
+        <archunit.version>1.5.0</archunit.version>
         <swagger-annotations.version>2.2.22</swagger-annotations.version>
         <testcontainers.version>1.20.6</testcontainers.version>
         <resilience4j.version>2.3.0</resilience4j.version>
@@ -1478,6 +1478,9 @@
 
         <!-- ========== 入口模块（必须最后编译） ========== -->
         <module>flowengine-server</module>
+
+        <!-- ========== 架构测试模块（ArchUnit 门禁；独立测试模块，不被任何业务模块依赖） ========== -->
+        <module>flowengine-archtest</module>
     </modules>
     <packaging>pom</packaging>
 
