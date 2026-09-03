@@ -649,8 +649,8 @@ mvn -pl <module> -am install -DskipTests
 
 | 模块 | 处置 | 说明 |
 | --- | --- | --- |
-| `flowengine-generator` | 2026-09-03 废弃 | RuoYi 6.X 代码生成器已下线；无需重建 |
-| `flowengine-job` | 2026-09-03 废弃 | 定时任务功能由 SnailJob 统一接管（见 `flowengine-common-job`） |
+| 代码生成器模块 | 2026-09-03 废弃 | RuoYi 6.X 起能力已下线，磁盘无源码，无需重建 |
+| 定时任务调度模块 | 2026-09-03 废弃 | 定时任务统一由 SnailJob 接管（见 `flowengine-common-job`） |
 
 > 详见 `docs/20260903-被排除模块诊断与处置报告.md` 决策归档。
 

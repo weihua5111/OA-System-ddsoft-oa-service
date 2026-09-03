@@ -490,10 +490,10 @@
             </dependency>
 
             <!--
-                20260903-说明：flowengine-generator / flowengine-job 已废弃。
-                原 RuoYi 6.X 代码生成器与定时任务模块在本仓库未保留源码，
-                定时任务统一走 SnailJob（见 flowengine-common-job），代码生成器下线。
-                保留注释历史以便溯源，不在 dependencyManagement 占位。
+                代码生成器模块与定时任务调度模块已下线：本仓库未保留这两块的历史源码，
+                磁盘上也不存在对应目录。定时任务统一由 SnailJob 接管
+                （见 flowengine-common-job），代码生成能力不再在本工程内提供。
+                此处不保留 dependencyManagement 占位，避免误以为模块仍然存在。
             -->
 
             <dependency>
