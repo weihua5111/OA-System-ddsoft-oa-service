@@ -234,34 +234,8 @@ public class SysUserSelectorController {
             deptNodeMap.put(dept.getDeptId(), node);
         }
 
-        // 5. 递归构建子树（使用内部类实例以访问外部变量）
-        class TreeBuilder {
-            List<Map<String, Object>> buildChildren(Long parentId) {
-                List<Map<String, Object>> result = new ArrayList<>();
-                for (SysDept dept : allDepts) {
-                    if (parentId.equals(dept.getParentId())) {
-                        Map<String, Object> node = deptNodeMap.get(dept.getDeptId());
-                        // 递归挂子部门
-                        @SuppressWarnings("unchecked")
-                        List<Map<String, Object>> children = (List<Map<String, Object>>) node.get("children");
-                        children.addAll(buildChildren(dept.getDeptId()));
-                        // 重新计算 num = 本部门用户 + 子部门用户递归累计
-                        if (!children.isEmpty()) {
-                            int childNum = children.stream()
-                                    .filter(c -> c.get("num") != null)
-                                    .mapToInt(c -> ((Number) c.get("num")).intValue())
-                                    .sum();
-                            int selfNum = ((Number) node.getOrDefault("num", 0)).intValue();
-                            node.put("num", selfNum + childNum);
-                        }
-                        result.add(node);
-                    }
-                }
-                return result;
-            }
-        }
-
-        List<Map<String, Object>> deptTree = new TreeBuilder().buildChildren(0L);
+        // 5. 递归构建子树
+        List<Map<String, Object>> deptTree = buildSubTree(0L, allDepts, deptNodeMap);
 
         Map<String, Object> rootNode = new LinkedHashMap<>();
         rootNode.put("key", "$dept");
@@ -414,5 +388,32 @@ public class SysUserSelectorController {
             log.trace("Failed to get dept name: deptId={}", deptId);
         }
         return null;
+    }
+
+    /**
+     * 递归构建部门子树（替代方法内局部类，避免增量编译时局部类文件丢失导致NoClassDefFoundError）
+     */
+    private List<Map<String, Object>> buildSubTree(Long parentId, List<SysDept> allDepts, Map<Long, Map<String, Object>> deptNodeMap) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (SysDept dept : allDepts) {
+            if (parentId.equals(dept.getParentId())) {
+                Map<String, Object> node = deptNodeMap.get(dept.getDeptId());
+                // 递归挂子部门
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> children = (List<Map<String, Object>>) node.get("children");
+                children.addAll(buildSubTree(dept.getDeptId(), allDepts, deptNodeMap));
+                // 重新计算 num = 本部门用户 + 子部门用户递归累计
+                if (!children.isEmpty()) {
+                    int childNum = children.stream()
+                            .filter(c -> c.get("num") != null)
+                            .mapToInt(c -> ((Number) c.get("num")).intValue())
+                            .sum();
+                    int selfNum = ((Number) node.getOrDefault("num", 0)).intValue();
+                    node.put("num", selfNum + childNum);
+                }
+                result.add(node);
+            }
+        }
+        return result;
     }
 }
