@@ -1,0 +1,57 @@
+# Spring Boot Admin Server 独立部署配置
+# 20260903-创建：与业务进程（flowengine-server，端口 8083）故障域隔离
+server:
+  port: 8848
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: flowengine-monitor-admin
+  profiles:
+    active: dev
+  # Admin Server 需要注册与心跳周期（默认 10s / 10s，无需改动）
+
+# Admin Server 自身的安全配置（4.1.2 内置 basic auth）
+spring.boot.admin:
+  # UI 登录账号（生产环境务必通过环境变量覆盖）
+  ui:
+    username: ${ADMIN_UI_USERNAME:admin}
+    password: ${ADMIN_UI_PASSWORD:flowengine123}
+  # 客户端注册上下文路径（与业务服务的 management.endpoints.web.base-path 保持一致）
+  client:
+    # 禁止从客户端实例 URL 反向拉取 instance metadata 的敏感字段
+    metadata:
+      keys-to-sanitize: >
+        environment.systemEnvironment.*
+        environment.*.systemEnvironment.*
+        spring.cloud.config.*
+        management.endpoints.web.base-path
+        management.endpoints.web.exposure.include
+        management.endpoints.web.exposure.exclude
+        management.port
+        management.address
+
+# 注册 Spring Security 默认账号（业务服务 client 端 basic auth 用）
+# ⚠️ 仅 dev 环境样例；生产环境必须通过密钥管理服务生成强随机密码
+spring.security:
+  user:
+    name: ${ADMIN_USER:admin}
+    password: ${ADMIN_PASSWORD:flowengine123}
+
+# 日志：仅打印 Admin 自身与关键事件，业务日志不在此聚合
+logging:
+  level:
+    root: INFO
+    de.codecentric.boot.admin: INFO
+    org.flowengine: INFO
+
+# Actuator：暴露给 Admin client 拉取实例健康度
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized

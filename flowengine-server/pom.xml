@@ -349,8 +349,11 @@
             <artifactId>flowengine-application-monitor</artifactId>
         </dependency>
 
-        <!-- ruoyi-generator 暂未启用（待确认 RuoYi 6.X 是否调整 Velocity 代码生成器方案） -->
-        <!-- ruoyi-job 暂未启用（6.X 已迁移到 SnailJob，路径未确定） -->
+        <!--
+            20260903-说明：原 RuoYi 6.X 的 generator / job 模块已废弃。
+            定时任务统一走 SnailJob（见 flowengine-common-job），代码生成器下线。
+            Admin 客户端：向独立部署的 flowengine-monitor-admin 服务注册上报。
+        -->
 
         <dependency>
             <groupId>de.codecentric</groupId>

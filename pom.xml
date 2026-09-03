@@ -489,17 +489,12 @@
                 <version>6.0.0</version>
             </dependency>
 
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-job</artifactId>
-                <version>6.0.0</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.flowengine</groupId>
-                <artifactId>flowengine-generator</artifactId>
-                <version>6.0.0</version>
-            </dependency>
+            <!--
+                20260903-说明：flowengine-generator / flowengine-job 已废弃。
+                原 RuoYi 6.X 代码生成器与定时任务模块在本仓库未保留源码，
+                定时任务统一走 SnailJob（见 flowengine-common-job），代码生成器下线。
+                保留注释历史以便溯源，不在 dependencyManagement 占位。
+            -->
 
             <dependency>
                 <groupId>org.flowengine</groupId>
@@ -1479,8 +1474,16 @@
         <!-- ========== 入口模块（必须最后编译） ========== -->
         <module>flowengine-server</module>
 
-        <!-- ========== 架构测试模块（ArchUnit 门禁；独立测试模块，不被任何业务模块依赖） ========== -->
+        <!-- ========== 架构测试模块(ArchUnit 门禁;独立测试模块,不被任何业务模块依赖) ========== -->
         <module>flowengine-archtest</module>
+
+        <!--
+            ========== Spring Boot Admin Server(独立部署进程) ==========
+            20260903-说明：故障域隔离，避免 Admin 与业务进程互相拖垮。
+            业务进程(flowengine-server)通过 spring-boot-admin-starter-client 主动注册到本服务。
+            默认端口 8848，与业务端口 8083 分离。
+        -->
+        <module>flowengine-monitor-admin</module>
     </modules>
     <packaging>pom</packaging>
 
