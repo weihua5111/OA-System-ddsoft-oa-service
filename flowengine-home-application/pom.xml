@@ -55,10 +55,16 @@
             <artifactId>spring-context</artifactId>
         </dependency>
 
-        <!-- 事务支持 -->
+        <!-- Spring 事务 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
+        </dependency>
+
+        <!-- Swagger 注解：VO 上 @Schema 用于 api 文档生成；保持与工程其他模块一致 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
         </dependency>
 
         <!-- Lombok：编译期生成 getter/setter；provided 以避免下游冗余 -->
