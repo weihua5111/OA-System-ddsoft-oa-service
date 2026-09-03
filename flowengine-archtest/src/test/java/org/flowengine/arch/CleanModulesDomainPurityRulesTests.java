@@ -1,0 +1,123 @@
+package org.flowengine.arch;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/**
+ * R1/R2 领域层纯度门禁:domain 包名干净的 7 个域
+ * (home / configuration / newscollect / note / notice / formanalysis / oaproject)。
+ *
+ * <p>这 7 个域的 domain 代码集中在 {@code org.flowengine.<domain>.domain..} 单一子树,
+ * 用 {@code ..domain..} 子串可精准锁定,不会误伤共享 {@code org.flowengine.domain} 模块
+ * (该模块因历史债仍带 5 个 PO,不能纳入本批强校验)。
+ *
+ * <p>pattern-B 域(carousel / report / topology / vote)的 domain 类散落在共享
+ * {@code org.flowengine.domain.model.<domain>..},若按 {@code ..domain..} 扫描会误伤共享域,
+ * 留待该共享域解耦后单独处理,本次不纳入。
+ *
+ * <p>注:R3(领域层不依赖 MyBatis-Plus)未纳入本批 —— 个别域的 domain 仍合法使用
+ * {@code com.baomidou.mybatisplus.core.metadata.IPage} 等类型,需先厘清再开,避免误红。
+ */
+class CleanModulesDomainPurityRulesTests {
+
+    private static JavaClasses importAll(String... packages) {
+        return new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages(packages);
+    }
+
+    private static final JavaClasses HOME = importAll("org.flowengine.home..");
+    private static final JavaClasses CONFIGURATION = importAll("org.flowengine.configuration..");
+    private static final JavaClasses NEWCOLLECT = importAll("org.flowengine.newscollect..");
+    private static final JavaClasses NOTE = importAll("org.flowengine.note..");
+    private static final JavaClasses NOTICE = importAll("org.flowengine.notice..");
+    private static final JavaClasses FORMANALYSIS = importAll("org.flowengine.formanalysis..");
+    private static final JavaClasses OAPROJECT = importAll("org.flowengine.oaproject..");
+
+    @Test
+    @Tag("dev")
+    void home_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(HOME);
+    }
+
+    @Test
+    @Tag("dev")
+    void home_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(HOME);
+    }
+
+    @Test
+    @Tag("dev")
+    void configuration_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(CONFIGURATION);
+    }
+
+    @Test
+    @Tag("dev")
+    void configuration_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(CONFIGURATION);
+    }
+
+    @Test
+    @Tag("dev")
+    void newscollect_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(NEWCOLLECT);
+    }
+
+    @Test
+    @Tag("dev")
+    void newscollect_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(NEWCOLLECT);
+    }
+
+    @Test
+    @Tag("dev")
+    void note_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(NOTE);
+    }
+
+    @Test
+    @Tag("dev")
+    void note_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(NOTE);
+    }
+
+    @Test
+    @Tag("dev")
+    void notice_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(NOTICE);
+    }
+
+    @Test
+    @Tag("dev")
+    void notice_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(NOTICE);
+    }
+
+    @Test
+    @Tag("dev")
+    void formanalysis_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(FORMANALYSIS);
+    }
+
+    @Test
+    @Tag("dev")
+    void formanalysis_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(FORMANALYSIS);
+    }
+
+    @Test
+    @Tag("dev")
+    void oaproject_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(OAPROJECT);
+    }
+
+    @Test
+    @Tag("dev")
+    void oaproject_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(OAPROJECT);
+    }
+}

@@ -1,0 +1,87 @@
+package org.flowengine.arch;
+
+import com.tngtech.archunit.lang.ArchRule;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+/**
+ * ArchUnit 规则目录（R1-R5 参数化）。
+ *
+ * <p>门禁从「只扫 home」扩展到「全项目白名单」之后,各业务模块的物理包名并不统一
+ * (实测存在三套模式,见 {@code docs/20260903-ArchUnit跨模块扩展施工手册.md}),因此规则本身
+ * 刻意与包名解耦:依赖方向一律用子串谓词({@code ..application..} / {@code ..infrastructure..} /
+ * {@code ..domain..})表达,扫描面则由调用方用 {@code importPackages} 的前缀控制。
+ * 这样新增一个干净模块只需在测试类里补一组 importPackages 前缀,规则无需改动。
+ *
+ * <p>子串谓词举例:{@code ..application..} 会命中 {@code org.flowengine.home.application}、
+ * {@code org.flowengine.application.carousel}、{@code org.flowengine.oaproject.meeting.application}
+ * 三种写法 —— 正是这种与布局无关的特性,让一套规则能覆盖全部命名模式。
+ */
+public final class RulesCatalog {
+
+    private RulesCatalog() {
+    }
+
+    /**
+     * R1:领域层不得存在以 {@code Mapper} 结尾的类型。
+     * 命名后缀过滤是 ArchUnit「反向断言」常用手段,在 CI 上能挡住持久化实现误入领域层。
+     */
+    public static ArchRule domainShallNotContainMapper() {
+        return classes()
+                .that().resideInAPackage("..domain..")
+                .should().haveSimpleNameNotEndingWith("Mapper")
+                .as("领域层不应存在 Mapper 类型")
+                .because("Mapper 是基础设施层持久化实现,应下沉到 infrastructure,领域层保持零数据访问");
+    }
+
+    /**
+     * R2:领域层不得存在以 {@code PO} 结尾的类型。
+     * PO(Persistence Object)承载数据库表映射,是基础设施的形态,领域层应用纯聚合根。
+     */
+    public static ArchRule domainShallNotContainPO() {
+        return classes()
+                .that().resideInAPackage("..domain..")
+                .should().haveSimpleNameNotEndingWith("PO")
+                .as("领域层不应存在 PO 类型")
+                .because("PO 是持久化对象,应留在 infrastructure;领域层使用无框架注解的纯领域模型");
+    }
+
+    /**
+     * R3:领域层禁止依赖 {@code com.baomidou..}(MyBatis-Plus)。
+     * 一旦领域类出现 {@code @TableName} / {@code BaseMapper},单元测试就要起 SQL 上下文。
+     */
+    public static ArchRule domainShallNotDependOnMybatisPlus() {
+        return noClasses()
+                .that().resideInAPackage("..domain..")
+                .should().dependOnClassesThat().resideInAPackage("com.baomidou..")
+                .as("领域层禁止依赖 MyBatis-Plus")
+                .because("MyBatis 注解与 BaseMapper 会污染领域模型纯度,领域层应只依赖基础库");
+    }
+
+    /**
+     * R4:application 层不得依赖 infrastructure 层(本仓库头号反向依赖红线)。
+     * 应用层应面向 domain 的 Repository 端口,而非直接持有持久化实现类的 import。
+     */
+    public static ArchRule applicationShallNotDependOnInfrastructure() {
+        return noClasses()
+                .that().resideInAPackage("..application..")
+                .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
+                .as("Application 依赖端口而非实现")
+                .because("应用层应面向 domain 的 Repository 端口,基础设施负责适配实现");
+    }
+
+    /**
+     * R5:接口层代码包不得依赖 infrastructure 层。
+     * {@code apiSubPackages} 为该模块 api 实际暴露的代码路径(各模块不一:
+     * home 用 {@code home.config} / {@code home.web},其余多用 {@code <domain>.web} /
+     * {@code <domain>.api} / {@code <domain>.controller})。
+     */
+    public static ArchRule apiShallNotDependOnInfrastructure(String... apiSubPackages) {
+        return noClasses()
+                .that().resideInAnyPackage(apiSubPackages)
+                .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
+                .as("api 模块代码包不应直连 infrastructure 实现")
+                .because("接口层应只依赖 application 服务,基础设施细节对上层不可见");
+    }
+}

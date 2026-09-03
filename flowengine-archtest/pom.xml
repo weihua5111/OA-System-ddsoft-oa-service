@@ -48,6 +48,70 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!--
+            白名单渐进扩展(2026-09-04):审计确认无 application→infrastructure 反向依赖的
+            10 个域接入门禁。每个域挂 4 个 artifact,ArchUnit 才能通过 ClassFileImporter
+            同时读到其 application 与 infrastructure 字节码(否则 R4 因看不到 infra 类而假绿)。
+            包名模式见各测试类的 importPackages 注释。
+        -->
+        <!-- 模式 C:oaproject 全部代码在 org.flowengine.oaproject.* -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-oaproject-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-oaproject-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-oaproject-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-oaproject-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 A:org.flowengine.configuration.* 单一子树 -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-configuration-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 A:org.flowengine.newscollect.* -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-newscollect-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 A:org.flowengine.note.* -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-note-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 A:org.flowengine.notice.*(notice-infrastructure jar 同时含 notice.domain.repository.impl,属域内实现,不影响 R4) -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-notice-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 A:org.flowengine.formanalysis.* -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-formanalysis-api</artifactId><version>${project.version}</version></dependency>
+
+        <!-- 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
+             infrastructure 在 org.flowengine.infrastructure.<domain> -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
