@@ -58,10 +58,10 @@
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
 
-        <!-- RuoYi System（用于部门/角色服务） -->
+        <!-- FlowEngine System（用于部门/角色服务） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-system</artifactId>
+            <artifactId>flowengine-system</artifactId>
             <version>6.0.0</version>
         </dependency>
 

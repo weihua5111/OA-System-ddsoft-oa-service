@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <groupId>org.flowengine</groupId>
+        <version>6.0.0</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <modules>
+        <!-- 20250409-FlowEngine-DDD架构改造：新增 flowengine-system-domain 领域模型层 -->
+        <!-- <module>flowengine-system-domain</module> -->
+        <!-- flowengine-system-domain 有编码问题，暂时排除 -->
+        <module>flowengine-system</module>
+        <!-- flowengine-generator 暂时排除（版本兼容问题） -->
+        <!-- <module>flowengine-generator</module> -->
+        <!-- flowengine-job 暂时排除（版本兼容问题） -->
+        <!-- <module>flowengine-job</module> -->
+    </modules>
+
+    <artifactId>flowengine-modules</artifactId>
+    <packaging>pom</packaging>
+
+    <description>
+        flowengine-modules 业务模块
+    </description>
+
+</project>

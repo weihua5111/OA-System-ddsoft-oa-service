@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Syncs domain events to read models for CQRS pattern.
  * OaMenu events will be implemented in next phase.
- * User/Role/Dept migrated to ruoyi-system.
+ * User/Role/Dept migrated to flowengine-system.
  */
 @Service
 public class EventToReadModelSynchronizer {

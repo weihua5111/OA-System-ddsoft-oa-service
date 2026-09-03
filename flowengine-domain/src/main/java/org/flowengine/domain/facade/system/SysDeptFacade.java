@@ -7,7 +7,7 @@ import java.util.Optional;
 /**
  * 系统部门 — 防腐层门面接口（ACL）
  * 
- * <p>flowengine-domain 领域层通过此接口安全访问 ruoyi-system 的部门数据，
+ * <p>flowengine-domain 领域层通过此接口安全访问 flowengine-system 的部门数据，
  * 完全隔离外部系统实现细节。
  *
  * @author 陈伟华

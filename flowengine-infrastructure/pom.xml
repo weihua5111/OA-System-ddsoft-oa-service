@@ -21,10 +21,10 @@
             <artifactId>flowengine-domain</artifactId>
         </dependency>
 
-        <!-- 依赖：RuoYi System 模块（提供 SysUser/SysRole/SysDept 等实体） -->
+        <!-- 依赖：FlowEngine System 模块（提供 SysUser/SysRole/SysDept 等实体） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-system</artifactId>
+            <artifactId>flowengine-system</artifactId>
         </dependency>
 
         <!-- 依赖：核心模块（排除 mapstruct-plus 避免与原有 MapStruct 冲突） -->
@@ -45,7 +45,7 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- 修改：flowengine-infrastructure 直接依赖 ruoyi-system 获取 ISysUserService 等服务 -->
+        <!-- 修改：flowengine-infrastructure 直接依赖 flowengine-system 获取 ISysUserService 等服务 -->
         <!-- 新增：flowengine-common-result（提供 PageResult 等结果类） -->
         <dependency>
             <groupId>org.flowengine</groupId>

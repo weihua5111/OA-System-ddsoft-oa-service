@@ -12,7 +12,7 @@ import java.util.Set;
  * 菜单权限Service实现（存根）
  *
  * <p>此类为 FlowEngine 系统的 Menu 服务桩实现，仅用于编译兼容性。
- * 实际的 Menu 服务由 ruoyi-system 模块提供，本类不注册为 Spring Bean。
+ * 实际的 Menu 服务由 flowengine-system 模块提供，本类不注册为 Spring Bean。
  *
  * @author 陈伟华
  * @since JDK 25

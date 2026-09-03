@@ -10,7 +10,7 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <packaging>jar</packaging>
-    <artifactId>ruoyi-admin</artifactId>
+    <artifactId>flowengine-server</artifactId>
 
     <properties>
         <maven.compiler.javadoc.retention.skip>true</maven.compiler.javadoc.retention.skip>
@@ -36,7 +36,7 @@
 
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-system</artifactId>
+            <artifactId>flowengine-system</artifactId>
             <exclusions>
                 <exclusion>
                     <groupId>org.flowengine</groupId>

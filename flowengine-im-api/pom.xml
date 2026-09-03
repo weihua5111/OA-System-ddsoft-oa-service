@@ -187,10 +187,10 @@
             <artifactId>spring-messaging</artifactId>
         </dependency>
 
-        <!-- RuoYi System（提供 ISysDeptService、ISysUserService 等服务） -->
+        <!-- FlowEngine System（提供 ISysDeptService、ISysUserService 等服务） -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-system</artifactId>
+            <artifactId>flowengine-system</artifactId>
             <exclusions>
                 <exclusion>
                     <groupId>org.flowengine</groupId>

@@ -73,7 +73,7 @@ const STRATEGIES: ConnectionStrategy[] = ['websocket', 'sse', 'long-polling', 'p
 ```bash
 # 启动后端
 cd RuoYi-Vue-Plus-5.X
-mvn spring-boot:run -pl ruoyi-admin
+mvn spring-boot:run -pl flowengine-server
 
 # 启动前端
 cd ruoyi-plus-soybean-master

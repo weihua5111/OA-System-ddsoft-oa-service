@@ -29,9 +29,9 @@ import java.util.stream.Collectors;
 /**
  * SSO统一认证控制器
  * <p>
- * 20260408-依赖倒置改造：不再直接依赖 ruoyi-system 的服务接口，
+ * 20260408-依赖倒置改造：不再直接依赖 flowengine-system 的服务接口，
  * 改为依赖 flowengine-domain 中定义的领域服务接口（ISys*DomainService）。
- * 实现细节位于 flowengine-infrastructure 层，委托 ruoyi-system 完成实际功能。
+ * 实现细节位于 flowengine-infrastructure 层，委托 flowengine-system 完成实际功能。
  * <p>
  * 核心原则：所有登录入口统一走 {@link LoginHelper#login(LoginUser, SaLoginParameter)}，
  * 确保 Sa-Token Session 中存入完整的 LoginUser，LoginHelper.getLoginUser() 全路径可用。

@@ -9,7 +9,7 @@ import java.util.Set;
 /**
  * 系统用户 — 防腐层门面接口（ACL）
  *
- * <p>flowengine-domain 领域层通过此接口安全访问 ruoyi-system 的用户数据，
+ * <p>flowengine-domain 领域层通过此接口安全访问 flowengine-system 的用户数据，
  * 完全隔离外部系统实现细节。
  *
  * @author 陈伟华

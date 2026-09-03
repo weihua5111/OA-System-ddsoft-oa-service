@@ -8,12 +8,12 @@
         <version>6.0.0</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>ruoyi-extend</artifactId>
+    <artifactId>flowengine-extend</artifactId>
     <packaging>pom</packaging>
 
     <modules>
-        <!-- ruoyi-monitor-admin 暂时排除，Spring Boot Admin 与 Spring Boot 4.x 有兼容性问题 -->
-        <!-- <module>ruoyi-monitor-admin</module> -->
+        <!-- flowengine-monitor-admin 暂时排除，Spring Boot Admin 与 Spring Boot 4.x 有兼容性问题 -->
+        <!-- <module>flowengine-monitor-admin</module> -->
     </modules>
 
 </project>

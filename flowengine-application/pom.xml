@@ -149,12 +149,12 @@
         <!-- 重构：flowengine-infrastructure 中 Bean 通过 Spring Boot AutoConfiguration 自动注册，遵循 DDD 依赖倒置原则 -->
         <!-- 依赖关系：flowengine-application → flowengine-domain(领域接口) → flowengine-infrastructure(实现，通过 AutoConfiguration 自动发现注入) -->
 
-        <!-- 新增：flowengine-application 不再直接依赖 ruoyi-system，改为依赖 flowengine-domain 领域接口 -->
-        <!-- ruoyi-system 的服务通过 flowengine-infrastructure 实现领域接口后间接使用。 -->
-        <!-- 依赖关系：flowengine-application → flowengine-domain(领域接口) → flowengine-infrastructure(实现) → ruoyi-system(实现细节) -->
+        <!-- 新增：flowengine-application 不再直接依赖 flowengine-system，改为依赖 flowengine-domain 领域接口 -->
+        <!-- flowengine-system 的服务通过 flowengine-infrastructure 实现领域接口后间接使用。 -->
+        <!-- 依赖关系：flowengine-application → flowengine-domain(领域接口) → flowengine-infrastructure(实现) → flowengine-system(实现细节) -->
         <!-- <dependency> -->
         <!--     <groupId>org.flowengine</groupId> -->
-        <!--     <artifactId>ruoyi-system</artifactId> -->
+        <!--     <artifactId>flowengine-system</artifactId> -->
         <!-- </dependency> -->
 
         <!-- 新增：CMS模块迁移依赖 MyBatis-Plus ORM -->

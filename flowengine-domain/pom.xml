@@ -33,16 +33,16 @@
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
 
-        <!-- 修复 P0 架构违规：ruoyi-system 包含 Mapper/Service 实现，属于基础设施层，Domain 层禁止依赖。替换为 flowengine-common-mybatis（提供 IPage 等工具类）。修复：ruoyi-system-domain 已删除，改用 ruoyi-system（编译成功） -->
+        <!-- 修复 P0 架构违规：flowengine-system 包含 Mapper/Service 实现，属于基础设施层，Domain 层禁止依赖。替换为 flowengine-common-mybatis（提供 IPage 等工具类）。修复：flowengine-system-domain 已删除，改用 flowengine-system（编译成功） -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
 
-        <!-- 新增：ruoyi-system（ISysUserService 接口返回 SysUserVo 等类型） 修复：ruoyi-system-domain 已删除，使用 ruoyi-system 代替 -->
+        <!-- 新增：flowengine-system（ISysUserService 接口返回 SysUserVo 等类型） 修复：flowengine-system-domain 已删除，使用 flowengine-system 代替 -->
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>ruoyi-system</artifactId>
+            <artifactId>flowengine-system</artifactId>
             <version>6.0.0</version>
         </dependency>
 

@@ -210,7 +210,7 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ 启动入口   ruoyi-admin（唯一可运行应用，端口 8083）             │
+│ 启动入口   flowengine-server（唯一可运行应用，端口 8083）      │
 ├──────────────────────────────────────────────────────────────┤
 │ 管理端     flowengine-admin（聚合）· flowengine-app-admin       │
 ├──────────────────────────────────────────────────────────────┤
@@ -219,8 +219,8 @@ AI时代写代码的门槛拉到前所未有的低度。人人都能让 AI 生�
 │ 核心层     flowengine-common · domain · infrastructure ·       │
 │            application · application-oa · cqrs · adapter       │
 ├──────────────────────────────────────────────────────────────┤
-│ RuoYi 上游  ruoyi-common · ruoyi-modules · ruoyi-extend        │
-│            （保持上游原样，不参与重构）                          │
+│ 系统基础    flowengine-common · modules · extend（聚合）       │
+│            flowengine-domain · infrastructure · cqrs          │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -252,13 +252,12 @@ Ddsoft-oa-Service/                      # 后端主仓库（本仓库）
 ├── LICENSE                             # DDSoft 开源使用许可协议
 ├── EULA.md                             # 软件许可及服务协议（用户协议）
 │
-├── ruoyi-admin/                        # 【Web 入口】唯一可运行应用（DromaraApplication，端口 8083）
-├── flowengine-admin/                   # 【管理端】管理后台聚合（admin-api：913 java / 134 ctrl）
-├── flowengine-app-admin/               # 【管理端】应用管理模块（System*Config + Newtab*）
+├── flowengine-server/                   # 【Web 入口】唯一可运行应用（DromaraApplication，端口 8083）
+├── flowengine-admin/                    # 【管理端】管理后台聚合（admin-api：913 java / 134 ctrl）
+├── flowengine-app-admin/                # 【管理端】应用管理模块（System*Config + Newtab*）
 │
-├── ruoyi-common/                       # RuoYi 通用基础库（聚合，24 子模块）
-├── ruoyi-modules/                      # RuoYi 业务模块（ruoyi-system：系统管理）
-├── ruoyi-extend/                       # RuoYi 扩展（预留）
+├── flowengine-modules/                  # 系统业务模块聚合（含 flowengine-system 系统管理）
+├── flowengine-extend/                   # 预留扩展模块（pom 聚合壳）
 │
 ├── flowengine-common/                  # FlowEngine 通用基础库（聚合，20 子模块）
 ├── flowengine-domain/                  # 核心领域层（纯 Java，零框架依赖）
@@ -387,14 +386,14 @@ cd oa-service
 # 数据库脚本（DDL + 种子数据）位于 script/ 目录，按模块导入 PostgreSQL
 
 # 3. 修改数据库连接
-# 编辑 ruoyi-admin/src/main/resources/application-dev.yml
+# 编辑 flowengine-server/src/main/resources/application-dev.yml
 #   （数据源 / Redis 密码按本机环境调整）
 
 # 4. 编译项目
 mvn clean compile -DskipTests
 
 # 5. 启动应用（端口 8083）
-mvn -pl ruoyi-admin spring-boot:run
+mvn -pl flowengine-server spring-boot:run
 ```
 
 ### 验证安装
@@ -416,7 +415,7 @@ mvn -pl ruoyi-admin spring-boot:run
 mvn clean package -DskipTests
 
 # 增量编译（日常开发，避免每次 clean）
-mvn -pl ruoyi-admin -am install -DskipTests
+mvn -pl flowengine-server -am install -DskipTests
 
 # 构建指定模块及其依赖闭包
 mvn -pl <module> -am install -DskipTests
@@ -464,7 +463,7 @@ flowengine:
     enabled: true     # 启用表单设计
 ```
 
-> **打包策略**：所有 `flowengine-*` 模块在 `ruoyi-admin` 中标记为 `<optional>true</optional>`，默认打包进应用，可通过 Maven Profile 排除。
+> **打包策略**：所有 `flowengine-*` 模块在 `flowengine-server` 中标记为 `<optional>true</optional>`，默认打包进应用，可通过 Maven Profile 排除。
 
 ### 安全配置（生产前必读）
 
@@ -525,7 +524,7 @@ sa-token:
 项目根目录自带 `dev/` 开发工具目录，内置 mvnd 和快捷脚本：
 
 ```bash
-# 增量编译（只编译 ruoyi-admin 及其依赖闭包，日常开发推荐）
+# 增量编译（只编译 flowengine-server 及其依赖闭包，日常开发推荐）
 dev\build-fast.bat            # Windows CMD
 bash dev/build-fast.sh        # Git Bash
 
@@ -542,7 +541,7 @@ dev\build-all.bat
 mvn clean install -DskipTests
 
 # 增量编译（日常开发，不要每次 clean）
-mvn -pl ruoyi-admin -am install -DskipTests
+mvn -pl flowengine-server -am install -DskipTests
 
 # 只编译某个模块及其依赖闭包
 mvn -pl <module> -am install -DskipTests
@@ -556,7 +555,7 @@ mvn -pl <module> -am install -DskipTests
    若频繁失败，改用 `-T 4` 或串行 `-T 1`。
 2. **mvnd 并行同样受影响**：`dev/` 内置脚本默认 `-T 1C`，遇锁冲突时可手动降级：
    ```bash
-   dev\maven-mvnd-1.0.6-windows-amd64\bin\mvnd.cmd -T 4 -pl ruoyi-admin -am install -DskipTests
+   dev\maven-mvnd-1.0.6-windows-amd64\bin\mvnd.cmd -T 4 -pl flowengine-server -am install -DskipTests
    ```
 3. **Maven 版本影响默认插件版本**：不同 Maven 小版本的默认 `maven-jar-plugin`
    版本不同（3.9.11 → 3.4.1，3.9.14 → 3.5.0）。若遇到

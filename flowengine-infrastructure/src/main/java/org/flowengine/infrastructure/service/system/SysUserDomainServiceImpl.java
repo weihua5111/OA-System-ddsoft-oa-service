@@ -20,7 +20,7 @@ import java.util.Optional;
  *
  * @author 陈伟华
  * @date 2026-04-08
- * @note 20260412-修复 P0-4：移除对 ruoyi-system 的依赖，改为依赖 flowengine-domain 的接口
+ * @note 20260412-修复 P0-4：移除对 flowengine-system 的依赖，改为依赖 flowengine-domain 的接口
  */
 @Slf4j
 @Service

@@ -105,7 +105,7 @@ flowengine:
 # ==============================================
 # 模块打包信息（仅供参考）
 # ==============================================
-# 所有 flowengine-* 模块在 ruoyi-admin 中都标记为 <optional>true</optional>
+# 所有 flowengine-* 模块在 flowengine-server 中都标记为 <optional>true</optional>
 # 意味着：
 #   - 默认会被打包进应用
 #   - 可以通过 Maven Profile 排除

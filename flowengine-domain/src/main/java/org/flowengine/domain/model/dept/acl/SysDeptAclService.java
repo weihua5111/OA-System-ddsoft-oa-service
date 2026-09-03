@@ -8,11 +8,11 @@ import java.util.Optional;
 /**
  * 部门防腐层接口（ACL - Anti-Corruption Layer）
  * <p>
- * 定义基础设施层访问外部系统（ruoyi-system）时的契约，
+ * 定义基础设施层访问外部系统（flowengine-system）时的契约，
  * 隔离外部 DO/VO，领域层仅感知 Dept 聚合根。
  * <p>
  * 该接口由 {@code flowengine-system-infrastructure} 模块实现，
- * 委托 ruoyi-system 的 ISysDeptService 获取数据。
+ * 委托 flowengine-system 的 ISysDeptService 获取数据。
  *
  * @author 陈伟华
  */

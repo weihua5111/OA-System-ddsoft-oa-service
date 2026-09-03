@@ -760,10 +760,10 @@
                 <artifactId>flowengine-common-sse</artifactId>
                 <version>6.0.0</version>
             </dependency>
-            <!-- ruoyi-system 仍被部分模块引用，保留版本管理（原由 ruoyi-common-bom 提供） -->
+            <!-- flowengine-system 仍被部分模块引用，保留版本管理（原由 ruoyi-common-bom 提供） -->
             <dependency>
                 <groupId>org.flowengine</groupId>
-                <artifactId>ruoyi-system</artifactId>
+                <artifactId>flowengine-system</artifactId>
                 <version>6.0.0</version>
             </dependency>
             <!-- spring-boot-starter-aspectj（Spring Boot 4.x 将 spring-boot-starter-aop 重命名） -->
@@ -1412,9 +1412,9 @@
     <modules>
         <!-- ========== FlowEngine 基础模块（必须最先编译） ========== -->
         <module>flowengine-common</module>
-        <!-- 20260507-陈伟华-新增：ruoyi-modules 包含 ruoyi-system，被 flowengine-domain 等模块依赖 -->
-        <module>ruoyi-modules</module>
-        <module>ruoyi-extend</module>
+        <!-- 20260507-新增：flowengine-modules 包含 flowengine-system，被 flowengine-domain 等模块依赖 -->
+        <module>flowengine-modules</module>
+        <module>flowengine-extend</module>
 
         <!-- ========== 业务模块（合并后，每个合并模块内部引用各自的拆分模块） ========== -->
         <!-- 领域基础模块 -->
@@ -1472,7 +1472,7 @@
         <module>flowengine-app-admin</module>
 
         <!-- ========== 入口模块（必须最后编译） ========== -->
-        <module>ruoyi-admin</module>
+        <module>flowengine-server</module>
     </modules>
     <packaging>pom</packaging>
 
