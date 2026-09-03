@@ -13,10 +13,11 @@ import java.util.List;
 /**
  * 用户消息选项仓储实现（DDD Infrastructure 层）
  * <p>
- * 实现 SysOptionsRepository 接口，委托 SysNoticeOptionsMapper 操作数据库。
+ * 实现 {@link SysOptionsRepository} 端口，委托 {@link SysNoticeOptionsMapper} 操作数据库。
  *
  * @author 陈伟华
  * @date 2026-04-13
+ * @modified 2026-09-04 陈伟华 新增 selectList/selectById 实现；insert/updateById/deleteById 返回 boolean（rowsAffected > 0）
  */
 @Repository
 @RequiredArgsConstructor
@@ -44,20 +45,33 @@ public class SysOptionsRepositoryImpl implements SysOptionsRepository {
     }
 
     @Override
-    public void insert(SysNoticeOptions options) {
-        optionsMapper.insert(options);
-        log.debug("用户消息选项已保存: id={}, userId={}", options.getId(), options.getUserId());
+    public boolean insert(SysNoticeOptions options) {
+        int rows = optionsMapper.insert(options);
+        log.debug("用户消息选项已保存: id={}, userId={}, rows={}", options.getId(), options.getUserId(), rows);
+        return rows > 0;
     }
 
     @Override
-    public void updateById(SysNoticeOptions options) {
-        optionsMapper.updateById(options);
-        log.debug("用户消息选项已更新: id={}", options.getId());
+    public boolean updateById(SysNoticeOptions options) {
+        int rows = optionsMapper.updateById(options);
+        log.debug("用户消息选项已更新: id={}, rows={}", options.getId(), rows);
+        return rows > 0;
     }
 
     @Override
-    public void deleteById(String id) {
-        optionsMapper.deleteById(id);
-        log.debug("用户消息选项已删除: id={}", id);
+    public boolean deleteById(String id) {
+        int rows = optionsMapper.deleteById(id);
+        log.debug("用户消息选项已删除: id={}, rows={}", id, rows);
+        return rows > 0;
+    }
+
+    @Override
+    public List<SysNoticeOptions> selectList() {
+        return optionsMapper.selectList(null);
+    }
+
+    @Override
+    public SysNoticeOptions selectById(String id) {
+        return optionsMapper.selectById(id);
     }
 }

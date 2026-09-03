@@ -98,8 +98,7 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(NOTE);
     }
 
-    // 整改期暂放开:notice application 直连 infrastructure(实测 8 处),先放开避免 CI 红灯
-    @Disabled("notice 应用层整改期:R4 仍有 8 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // notice 域 R4 整改完成(2026-09-04 SysNoticeOptionsServiceImpl 改用 SysOptionsRepository 端口),实测 0 处反向依赖,纳入强校验
     @Test
     @Tag("dev")
     void notice_application_should_not_depend_on_infrastructure() {
