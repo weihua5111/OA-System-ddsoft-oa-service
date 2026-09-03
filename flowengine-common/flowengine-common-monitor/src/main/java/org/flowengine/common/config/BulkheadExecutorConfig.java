@@ -3,6 +3,7 @@ package org.flowengine.common.config;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -24,12 +25,12 @@ import java.util.concurrent.ThreadPoolExecutor;
  *   <li>LOW: 低优先级任务（后台任务、批处理）- DiscardPolicy 静默丢弃</li>
  * </ul>
  *
- * @author 陈伟华
  * @see BulkheadProperties
  */
 @Slf4j
 @Configuration
 @RequiredArgsConstructor
+@EnableConfigurationProperties(BulkheadProperties.class)
 @ConditionalOnProperty(prefix = "flowengine.bulkhead", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class BulkheadExecutorConfig {
 
