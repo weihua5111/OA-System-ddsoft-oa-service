@@ -16,46 +16,37 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 20260328-chenweihua-shouyeshi changzhilianghe kongzhiqi
+ * 首页初始化聚合接口
  *
- * chonggou shuoming:
- * Controller bu zai zhijie chiyu duo ge ye wu Service, zhi zhuru HomeAggregatorService.
- * suo you ye wu bianpai xia chen dao Application ceng, baochi Controller jianjie.
+ * <p>约定:
+ * <ul>
+ *   <li>Controller 仅依赖 {@link HomeAggregatorService},业务编排下沉到 application 层</li>
+ *   <li>多块数据由 Aggregator 并行获取,单块超时或失败不影响其余模块(降级)</li>
+ *   <li>异常统一转交全局异常处理器,Controller 不做异常处理</li>
+ * </ul>
  *
- * gaoxingneng sheji:
- * 1. bingxing chaxun zai HomeAggregatorServiceImpl zhong wancheng
- * 2. 10 miao chaoshi baohu, fangzhi dan ge man chaxun zusu
- * 3. dan ge mokuai shibai bu yingxiang qita mokuai (jiangji)
- * 4. huancun weidu xiaoxi shuliang
- *
- * yichang sheji:
- * - yichang junci chu li dou jiaofu dao HomeGlobalExceptionHandler
- * - Kongzhiqi bu zuoyong yichang chuli, baochi jianjie
+ * @author 陈伟华
+ * @since 2026-09-03
  */
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@Tag(name = "shouyeshi chang", description = "shouyeshi changshihua zuhe kongzhiqi")
+@Tag(name = "首页初始化", description = "首页仪表盘相关接口")
 @RequestMapping("/admin/home")
 public class HomeInitController {
 
     private final HomeAggregatorService aggregatorService;
 
     /**
-     * 20260328-chenweihua-shouyeshi changshihua zuhe jiekou
-     * bingxing huoqu:
-     * 1. shouye mianban peizhi
-     * 2. yonghu shoucang fenzu
-     * 3. yonghu changyong lianxiren
-     * 4. weidu xiaoxi shuliang
+     * 首页聚合初始化接口,并行获取面板配置、用户收藏分组、常用联系人、未读消息数。
      *
-     * @param panelId mianbanID (kexuan, zhiding shi huoqu teding mianban)
-     * @return zuhe shuju
+     * @param panelId 面板ID(可选,不传则取默认面板)
+     * @return 首页聚合数据
      */
     @GetMapping("/init")
-    @Operation(summary = "shouyeshi changshihua", description = "huoqu shouye yibiao pan shuju, baohan mianban, fenzu, changyong lianxiren, weidu shu")
+    @Operation(summary = "首页初始化", description = "获取首页仪表盘数据,包含面板、分组、常用联系人、未读数")
     public R<HomeDashboardVO> homeInit(
-            @Parameter(description = "mianbanID") @RequestParam(required = false) String panelId) {
+            @Parameter(description = "面板ID") @RequestParam(required = false) String panelId) {
 
         String userId = LoginHelper.getUserId().toString();
         log.debug("[HomeInit] shouyeshi changshihua qingqiu: userId={}, panelId={}", userId, panelId);
@@ -65,15 +56,15 @@ public class HomeInitController {
     }
 
     /**
-     * 20260328-chenweihua-anxu huoqu bufen mokuai shuju
+     * 按需获取首页部分模块数据。
      *
-     * @param modules xuyao huoqu de mokuai, douhao fenge, kexuan zhi: panel,groups,often,unread
-     * @return zhiding mokuai shuju
+     * @param modules 需加载的模块列表,逗号分隔;可取值: panel、groups、often、unread
+     * @return 指定模块数据
      */
     @GetMapping("/init/modules")
-    @Operation(summary = "an mokuai huoqu shuju", description = "anxu huoqu zhiding mokuai shuju, kexuan: panel,groups,often,unread")
+    @Operation(summary = "按模块获取数据", description = "按需获取指定模块数据,可选模块: panel,groups,often,unread")
     public R<Map<String, Object>> homeInitByModules(
-            @Parameter(description = "mokuai liebiao") @RequestParam(value = "modules", required = false, defaultValue = "panel,groups,often,unread") String modules) {
+            @Parameter(description = "模块列表") @RequestParam(value = "modules", required = false, defaultValue = "panel,groups,often,unread") String modules) {
 
         String userId = LoginHelper.getUserId().toString();
         List<String> moduleList = Arrays.asList(modules.split(","));
@@ -84,10 +75,10 @@ public class HomeInitController {
     }
 
     /**
-     * 20260328-chenweihua-baocun shouye mianban peizhi
+     * 保存首页面板配置。
      */
     @PostMapping("/panel/save")
-    @Operation(summary = "baocun mianban peizhi", description = "baocun yonghu zidingyi de mianban peizhi")
+    @Operation(summary = "保存面板配置", description = "保存用户自定义的面板配置")
     public R<Void> savePanel(@RequestBody Map<String, Object> panelData) {
         String userId = LoginHelper.getUserId().toString();
         String panelCode = (String) panelData.getOrDefault("panelCode", "default");
@@ -101,10 +92,10 @@ public class HomeInitController {
     }
 
     /**
-     * 20260328-chenweihua-shuaxin weidu xiaoxi shu huancun
+     * 刷新未读消息数缓存。
      */
     @PostMapping("/unread/refresh")
-    @Operation(summary = "shuaxin weidu shu", description = "shuaxin dangqian yonghu de weidu xiaoxi shu huancun")
+    @Operation(summary = "刷新未读数", description = "刷新当前用户的未读消息数缓存")
     public R<Integer> refreshUnreadCount() {
         String userId = LoginHelper.getUserId().toString();
         return R.ok(0);

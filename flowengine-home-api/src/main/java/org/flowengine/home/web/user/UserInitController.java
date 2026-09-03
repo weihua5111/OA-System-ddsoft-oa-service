@@ -11,38 +11,35 @@ import org.flowengine.home.application.home.vo.UserInitVO;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 20260328-chenweihua-yonghu chushihua kongzhiqi
+ * 用户初始化控制器
  *
- * chonggou shuoming:
- * Controller bu zai zhijie chiyu duo ge ye wu Service, zhi zhuru HomeAggregatorService.
- * suo you ye wu bianpai xia chen dao Application ceng, baochi Controller jianjie.
- * gaoxingneng sheji:
- * 1. suo you shuju you Aggregator tongyi cong huancun huoqu, bimian chongfu chaxun
- * 2. huancun shixiao shi zidong hui yuan, baozheng shuju yizhi xing
- * 3. yichang chuli jiaofu dao GlobalExceptionHandler, baochi Kongzhiqi jianjie
+ * <p>约定:
+ * <ul>
+ *   <li>Controller 仅依赖 {@link HomeAggregatorService},业务编排下沉到 application 层</li>
+ *   <li>所有数据由 Aggregator 统一从缓存获取,避免重复查询</li>
+ *   <li>缓存失效时自动回源,保证数据一致性</li>
+ *   <li>异常转交全局异常处理器,Controller 不做异常处理</li>
+ * </ul>
+ *
+ * @author 陈伟华
+ * @since 2026-09-03
  */
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@Tag(name = "yonghu chushihua", description = "yonghu chushihua xiangguan jiekou")
+@Tag(name = "用户初始化", description = "用户初始化相关接口")
 @RequestMapping("/admin/user")
 public class UserInitController {
 
     private final HomeAggregatorService aggregatorService;
 
     /**
-     * 20260328-chenweihua-huoqu yonghu chushihua shuju
+     * 获取用户初始化数据,包括用户信息、权限信息、菜单信息、配置信息。
      *
-     * shuoming:
-     * 1. yonghu xinxi
-     * 2. quanxian xinxi
-     * 3. caidan xinxi
-     * 4. peizhi xinxi
-     *
-     * @return chushihua shuju
+     * @return 用户初始化数据
      */
     @GetMapping("/init")
-    @Operation(summary = "yonghu chushihua", description = "huoqu yonghu chushihua shuju, baohan yonghu xinxi, quanxian, caidan, peizhi deng")
+    @Operation(summary = "用户初始化", description = "获取用户初始化数据,包含用户信息、权限、菜单、配置等")
     public R<UserInitVO> userInit() {
         String userId = LoginHelper.getUserId().toString();
         log.debug("[UserInit] yonghu chushihua qingqiu: userId={}", userId);
@@ -53,10 +50,10 @@ public class UserInitController {
     }
 
     /**
-     * 20260328-chenweihua-shuaxin yonghu huancun
+     * 刷新用户相关缓存。
      */
     @PostMapping("/refresh")
-    @Operation(summary = "shuaxin huancun", description = "shuaxin yonghu xiangguan huancun shuju")
+    @Operation(summary = "刷新缓存", description = "刷新用户相关缓存数据")
     public R<Void> refreshUserCache() {
         String userId = LoginHelper.getUserId().toString();
         log.debug("[UserInit] shuaxin yonghu huancun: userId={}", userId);
