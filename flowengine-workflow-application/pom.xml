@@ -48,6 +48,47 @@
             <artifactId>flowengine-common-exception</artifactId>
         </dependency>
 
+        <!--
+            FlowEngine Common JSON（org.flowengine.common.json.utils.JsonUtils）。
+            源码里 service 直接 import 这个包，必须显式声明，否则依赖树断了就报「包不存在」。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-json</artifactId>
+        </dependency>
+
+        <!--
+            FlowEngine Common Monitor（org.flowengine.common.monitor.trace.TraceContext）。
+            链路追踪上下文，application service 通过 @Autowired 注入。
+            修复 application 层重复实现 TraceContext 的 DDD 边界破坏后，
+            application 层只通过此依赖接入基础设施能力。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-monitor</artifactId>
+        </dependency>
+
+        <!--
+            FlowEngine Common MyBatis（org.flowengine.common.mybatis.utils.*）。
+            MyBatis-Plus 分页/条件工具，FlowLedgerService / ProcessAuthorityService 显式 import。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
+
+        <!--
+            FlowEngine System（org.flowengine.system.service.ISysOssService）。
+            历史依赖缺失，由 reactor 全量编译的传递性掩盖。
+            OpinionFrontendConverter 直接引用该接口，单模块 clean compile 会报「包不存在」，
+            显式声明后无论 reactor 还是单模块都能 compile。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-system</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- FlowEngine Common Security（权限工具） -->
         <dependency>
             <groupId>org.flowengine</groupId>

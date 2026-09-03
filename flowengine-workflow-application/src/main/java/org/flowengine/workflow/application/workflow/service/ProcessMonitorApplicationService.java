@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
-import org.flowengine.workflow.application.common.trace.TraceContext;
+import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.workflow.application.workflow.dto.ProcessMonitorQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessMonitorVO;
 import org.flowengine.workflow.application.workflow.dto.HistogramDataVO;

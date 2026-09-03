@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
-import org.flowengine.workflow.application.common.trace.TraceContext;
+import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.workflow.application.definition.SerialNumberApplicationService;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;

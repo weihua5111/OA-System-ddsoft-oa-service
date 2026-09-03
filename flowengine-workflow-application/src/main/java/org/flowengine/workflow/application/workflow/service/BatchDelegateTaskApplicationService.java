@@ -10,7 +10,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.flowengine.workflow.application.workflow.dto.BatchDelegateResultDTO;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
-import org.flowengine.workflow.application.common.trace.TraceContext;
+import org.flowengine.common.monitor.trace.TraceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

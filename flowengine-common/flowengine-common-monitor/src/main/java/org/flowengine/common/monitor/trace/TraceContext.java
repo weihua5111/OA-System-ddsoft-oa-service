@@ -2,26 +2,25 @@ package org.flowengine.common.monitor.trace;
 
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
-import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * FlowEngine 链路追踪上下文
+ * FlowEngine 链路追踪上下文。
  * <p>
- * 提供 traceId 和 spanId 的 MDC 嵌套能力，用于日志链路追踪。
+ * 由 service / aspect 直接 {@code @Autowired TraceContext} 注入使用，
+ * 因此以 {@code @Component} 注册，确保 Spring 容器里始终存在一个可按类型解析的 bean 实例。
+ * <p>
+ * 链路追踪的横切开关（是否往 MDC 写 traceId / spanId）由调用方决定，不在此类上加
+ * {@code @ConditionalOnProperty}——条件装配会让 bean 在某些场景下消失，
+ * 反而破坏了业务方对基础设施能力的固定依赖。
+ * <p>
  * 支持 SkyWalking、Zipkin 等分布式追踪系统。
- * <p>
- * 配置开关：flowengine.monitor.trace.enabled（默认true）
- *
- * @author 陈伟华
- * @since 2026-04-14
  */
-@AutoConfiguration
+@Component
 @Slf4j
-@ConditionalOnProperty(prefix = "flowengine.monitor.trace", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class TraceContext {
 
     public static final String TRACE_ID = "traceId";
