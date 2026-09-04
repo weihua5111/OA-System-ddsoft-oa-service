@@ -29,6 +29,20 @@ public class ProcessInstance {
     private String cancelUserId;
     private Map<String, Object> variables;
     private String tenantId;
+    
+    // 2026-09-04 - 新增字段以支持 InstInfoPO 的完整映射
+    private String starter;            // 发起人
+    private String urgency;            // 紧急程度
+    private String procId;             // 流程定义ID
+    private String procKey;            // 流程定义Key
+    private String currentStepId;      // 当前步骤ID
+    private String currentStepName;    // 当前步骤名称
+    private String businessType;       // 业务类型
+    private Integer holdUpStatus;      // 挂起状态
+    private Integer timeOutStatus;     // 超时状态
+    private Integer deleteStatus;      // 删除状态
+    private String workNameExpression; // 工作名称表达式
+    private String stepFormInfo;       // 步骤表单信息
 
     public static final String STATUS_RUNNING = "RUNNING";
     public static final String STATUS_COMPLETED = "COMPLETED";

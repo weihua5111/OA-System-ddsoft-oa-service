@@ -214,6 +214,24 @@ public class ProcessInstanceManagementApplicationService {
         return convertToDraftDTO(po);
     }
 
+    private DraftDTO convertToDraftDTO(DraftPO po) {
+        DraftDTO dto = new DraftDTO();
+        dto.setDraftId(po.getDraftId());
+        dto.setProcKey(po.getProcKey());
+        dto.setProcId(po.getProcId());
+        dto.setProcName(po.getProcName());
+        dto.setTitle(po.getTitle());
+        dto.setFormData(po.getFormData());
+        dto.setStarter(po.getStarter());
+        dto.setUrgency(po.getUrgency());
+        dto.setBusinessType(po.getBusinessType());
+        dto.setBusinessKey(po.getBusinessKey());
+        dto.setExtendData(po.getExtendData());
+        dto.setCreateTime(po.getCreateTime() != null ? po.getCreateTime().toString() : null);
+        dto.setUpdateTime(po.getUpdateTime() != null ? po.getUpdateTime().toString() : null);
+        return dto;
+    }
+
     /**
      * 获取用户的草稿列表
      *
@@ -251,25 +269,6 @@ public class ProcessInstanceManagementApplicationService {
 
         log.info("删除草稿成功: draftId={}", draftId);
         return true;
-    }
-
-    private DraftDTO convertToDraftDTO(DraftPO po) {
-        DraftDTO dto = new DraftDTO();
-        dto.setDraftId(po.getDraftId());
-        dto.setProcKey(po.getProcKey());
-        dto.setProcId(po.getProcId());
-        dto.setProcName(po.getProcName());
-        dto.setTitle(po.getTitle());
-        dto.setFormData(po.getFormData());
-        dto.setStarter(po.getStarter());
-        dto.setUrgency(po.getUrgency());
-        dto.setBusinessType(po.getBusinessType());
-        dto.setBusinessKey(po.getBusinessKey());
-        dto.setExtendData(po.getExtendData());
-        dto.setCreateTime(po.getCreateTime() != null ? po.getCreateTime().toString() : null);
-        dto.setUpdateTime(po.getUpdateTime() != null ? po.getUpdateTime().toString() : null);
-        dto.setDelFlag(po.getDelFlag());
-        return dto;
     }
 
     /**

@@ -38,6 +38,9 @@ public class ProcessInstanceStatisticsService {
 
     private final InstInfoMapper instInfoMapper;
     private final FlowableEngineService flowableEngineService;
+    
+    // TODO: 2026-09-04 - 暂时保留 InstInfoMapper，因为 ProcessInstanceRepository 
+    // 还没有对应的复杂统计查询方法。后续需要扩展 Repository 接口以支持这些统计功能。
 
     /**
      * 获取用户的待办/已办统计
