@@ -1,6 +1,9 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.vo.QuestionnaireVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireEntity;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
 import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireMapper;
@@ -40,5 +43,11 @@ public class QuestionnaireRepositoryAdapter implements QuestionnaireRepository {
     @Override
     public boolean deleteById(Long id) {
         return questionnaireMapper.deleteById(id) > 0;
+    }
+
+    @Override
+    public IPage<QuestionnaireVO> findQuestionnairePage(Integer pageNo, Integer pageSize, Object dto) {
+        Page<QuestionnaireVO> page = new Page<>(pageNo, pageSize);
+        return questionnaireMapper.selectQuestionnairePage(page, dto);
     }
 }

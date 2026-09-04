@@ -4,9 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.community.dto.*;
@@ -15,9 +13,8 @@ import org.flowengine.admin.application.community.vo.*;
 import org.flowengine.admin.domain.model.community.entity.*;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireAnswerRepository;
+import org.flowengine.admin.domain.model.community.repository.QuestionnaireQuestionRepository;
 import org.flowengine.admin.domain.entity.SysUserEntity;
-import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireMapper;
-import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireQuestionMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
@@ -40,15 +37,13 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
 
     private final QuestionnaireRepository questionnaireRepository;
     private final QuestionnaireAnswerRepository questionnaireAnswerRepository;
-    private final QuestionnaireMapper questionnaireMapper;
-    private final QuestionnaireQuestionMapper questionMapper;
+    private final QuestionnaireQuestionRepository questionnaireQuestionRepository;
     private final SysUserMapper sysUserMapper;
     private final ObjectMapper objectMapper;
 
     @Override
     public IPage<QuestionnaireVO> listPage(QuestionnaireQueryDTO dto) {
-        Page<QuestionnaireVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        return questionnaireMapper.selectQuestionnairePage(page, dto);
+        return questionnaireRepository.findQuestionnairePage(dto.getPageNo(), dto.getPageSize(), dto);
     }
 
     @Override
@@ -216,11 +211,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         }
 
         // 删除关联问题
-        // TODO: 需要为QuestionnaireQuestion创建Repository
-        // 暂时使用Mapper，后续重构
-        LambdaQueryWrapper<QuestionnaireQuestionEntity> questionWrapper = new LambdaQueryWrapper<>();
-        questionWrapper.eq(QuestionnaireQuestionEntity::getQuestionnaireId, id);
-        questionMapper.delete(questionWrapper);
+        questionnaireQuestionRepository.deleteByQuestionnaireId(id);
 
         // 删除关联答案
         questionnaireAnswerRepository.deleteByQuestionnaireId(id);
@@ -239,7 +230,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         }
 
         // 检查是否至少有一个问题
-        Integer questionCount = questionMapper.selectCountByQuestionnaireId(id);
+        Integer questionCount = questionnaireQuestionRepository.countByQuestionnaireId(id);
         if (questionCount == null || questionCount == 0) {
             throw new ServiceException("问卷至少需要一个问题才能发布");
         }
