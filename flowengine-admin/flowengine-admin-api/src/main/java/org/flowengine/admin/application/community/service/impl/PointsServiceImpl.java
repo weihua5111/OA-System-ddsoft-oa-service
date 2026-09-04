@@ -1,9 +1,7 @@
 package org.flowengine.admin.application.community.service.impl;
 
 import org.flowengine.common.satoken.utils.LoginHelper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.community.service.IPointsService;
@@ -14,7 +12,6 @@ import org.flowengine.admin.domain.model.community.entity.PointsAccountEntity;
 import org.flowengine.admin.domain.model.community.entity.PointsRecordEntity;
 import org.flowengine.admin.domain.model.community.repository.PointsAccountRepository;
 import org.flowengine.admin.domain.model.community.repository.PointsRecordRepository;
-import org.flowengine.admin.infrastructure.community.mapper.PointsRecordMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
@@ -69,14 +66,7 @@ public class PointsServiceImpl implements IPointsService {
     @Override
     public IPage<PointsRecordVO> listMyRecords(int pageNo, int pageSize) {
         Long userId = LoginHelper.getUserId();
-        Page<PointsRecordEntity> page = new Page<>(pageNo, pageSize);
-        LambdaQueryWrapper<PointsRecordEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(PointsRecordEntity::getUserId, userId)
-               .orderByDesc(PointsRecordEntity::getCreateTime);
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        IPage<PointsRecordEntity> result = pointsRecordMapper.selectPage(page, wrapper);
-
+        IPage<PointsRecordEntity> result = pointsRecordRepository.findPageByUserId(pageNo, pageSize, userId);
         return result.convert(this::toRecordVO);
     }
 

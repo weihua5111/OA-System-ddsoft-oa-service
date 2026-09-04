@@ -1,5 +1,7 @@
 package org.flowengine.admin.domain.model.community.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.admin.application.community.vo.QuestionVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionEntity;
 
 import java.util.Optional;
@@ -38,9 +40,30 @@ public interface QuestionRepository {
 
     /**
      * 根据ID删除问题
-     * 
+     *
      * @param id 问题ID
      * @return 是否删除成功
      */
     boolean deleteById(Long id);
+
+    /**
+     * 分页查询问题列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param dto 查询条件
+     * @return 分页结果
+     */
+    IPage<QuestionVO> findQuestionPage(Integer pageNo, Integer pageSize, Object dto);
+
+    /**
+     * 分页查询我的问题列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param userId 用户ID
+     * @param dto 查询条件
+     * @return 分页结果
+     */
+    IPage<QuestionVO> findMyQuestionPage(Integer pageNo, Integer pageSize, Long userId, Object dto);
 }

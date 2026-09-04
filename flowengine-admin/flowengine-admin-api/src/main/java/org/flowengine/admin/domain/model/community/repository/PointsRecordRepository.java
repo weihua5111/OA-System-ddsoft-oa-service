@@ -1,5 +1,6 @@
 package org.flowengine.admin.domain.model.community.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.admin.domain.model.community.entity.PointsRecordEntity;
 
 import java.util.List;
@@ -81,9 +82,19 @@ public interface PointsRecordRepository {
 
     /**
      * 批量保存积分流水
-     * 
+     *
      * @param entities 积分流水实体列表
      * @return 是否保存成功
      */
     boolean saveBatch(List<PointsRecordEntity> entities);
+
+    /**
+     * 分页查询用户积分流水
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param userId 用户ID
+     * @return 分页结果
+     */
+    IPage<PointsRecordEntity> findPageByUserId(Integer pageNo, Integer pageSize, Long userId);
 }

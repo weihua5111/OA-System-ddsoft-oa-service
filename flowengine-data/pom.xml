@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 2026-09-04 陈伟华添加：数据管理聚合模块 -->
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+    </parent>
+
+    <artifactId>flowengine-data</artifactId>
+    <version>6.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>FlowEngine Data</name>
+    <description>数据管理聚合模块（database、bi、formtabledocument）</description>
+
+    <modules>
+        <module>../flowengine-database</module>
+        <module>../flowengine-bi</module>
+        <module>../flowengine-formtabledocument</module>
+    </modules>
+
+</project>

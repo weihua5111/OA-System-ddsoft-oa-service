@@ -1,5 +1,7 @@
 package org.flowengine.admin.domain.model.community.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.domain.model.community.entity.AnswerEntity;
 
 import java.util.List;
@@ -103,9 +105,19 @@ public interface AnswerRepository {
 
     /**
      * 减少点赞数量
-     * 
+     *
      * @param answerId 回答ID
      * @return 是否更新成功
      */
     boolean decrementLikeCount(Long answerId);
+
+    /**
+     * 分页查询回答列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param questionId 问题ID
+     * @return 分页结果
+     */
+    IPage<AnswerVO> findAnswerPage(Integer pageNo, Integer pageSize, Long questionId);
 }

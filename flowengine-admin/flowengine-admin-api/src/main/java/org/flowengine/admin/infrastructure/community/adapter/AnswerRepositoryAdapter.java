@@ -1,7 +1,10 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.domain.model.community.entity.AnswerEntity;
 import org.flowengine.admin.domain.model.community.repository.AnswerRepository;
 import org.flowengine.admin.infrastructure.community.mapper.AnswerMapper;
@@ -126,5 +129,11 @@ public class AnswerRepositoryAdapter implements AnswerRepository {
         }
         entity.setLikeCount(entity.getLikeCount() - 1);
         return answerMapper.updateById(entity) > 0;
+    }
+
+    @Override
+    public IPage<AnswerVO> findAnswerPage(Integer pageNo, Integer pageSize, Long questionId) {
+        Page<AnswerVO> page = new Page<>(pageNo, pageSize);
+        return answerMapper.selectAnswerPage(page, questionId);
     }
 }

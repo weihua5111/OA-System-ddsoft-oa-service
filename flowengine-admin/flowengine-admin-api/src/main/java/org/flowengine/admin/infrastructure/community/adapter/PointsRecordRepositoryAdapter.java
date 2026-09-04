@@ -1,6 +1,8 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.admin.domain.model.community.entity.PointsRecordEntity;
 import org.flowengine.admin.domain.model.community.repository.PointsRecordRepository;
@@ -83,5 +85,14 @@ public class PointsRecordRepositoryAdapter implements PointsRecordRepository {
             pointsRecordMapper.insert(entity);
         }
         return true;
+    }
+
+    @Override
+    public IPage<PointsRecordEntity> findPageByUserId(Integer pageNo, Integer pageSize, Long userId) {
+        Page<PointsRecordEntity> page = new Page<>(pageNo, pageSize);
+        LambdaQueryWrapper<PointsRecordEntity> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(PointsRecordEntity::getUserId, userId);
+        wrapper.orderByDesc(PointsRecordEntity::getCreateTime);
+        return pointsRecordMapper.selectPage(page, wrapper);
     }
 }

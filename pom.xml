@@ -1424,19 +1424,14 @@
         <module>flowengine-domain</module>
 
         <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/attendance/wiki/newscollect/note -->
-        <module>flowengine-form</module>
-        <module>flowengine-business</module>
+        <module>flowengine-business-base</module>
         <module>flowengine-monitor</module>
-        <module>flowengine-report</module>
-        <module>flowengine-im</module>
-        <module>flowengine-community</module>
+        <module>flowengine-collaboration</module>
         <module>flowengine-home</module>
         <module>flowengine-oaproject</module>
         <module>flowengine-workflow</module>
-        <module>flowengine-cqrs</module>
-        <module>flowengine-formanalysis</module>
+        <module>flowengine-intelligence</module>
         <module>flowengine-attendance</module>
-        <module>flowengine-wiki</module>
         <module>flowengine-newscollect</module>
         <module>flowengine-note</module>
         
@@ -1455,19 +1450,12 @@
         <module>flowengine-config-manage</module>
         <module>flowengine-interactive</module>
         
-        <!-- ========== API/工具模块（保留独立模块） ========== -->
-        <module>flowengine-admin</module>
-        <module>flowengine-service</module>
-        <module>flowengine-avue</module>
-        <module>flowengine-market</module>
-        <module>flowengine-formtabledocument</module>
-        <module>flowengine-filemanager</module>
+        <!-- ========== API/工具模块（第四阶段合并优化） ========== -->
+        <module>flowengine-admin-manage</module>
+        <module>flowengine-data</module>
+        <module>flowengine-ui</module>
+        <module>flowengine-integration</module>
         <module>flowengine-search</module>
-        <module>flowengine-panel</module>
-        <module>flowengine-database</module>
-        <module>flowengine-bi</module>
-        <module>flowengine-adapter</module>
-        <module>flowengine-app-admin</module>
         
         <!-- 工具展示模块（已合并tool、topology、portal） -->
         <module>flowengine-utils</module>

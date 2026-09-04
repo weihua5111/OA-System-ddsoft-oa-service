@@ -3,7 +3,6 @@ package org.flowengine.admin.application.community.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.community.dto.*;
@@ -12,8 +11,6 @@ import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.application.community.vo.QuestionVO;
 import org.flowengine.admin.domain.model.community.entity.*;
 import org.flowengine.admin.domain.model.community.repository.*;
-import org.flowengine.admin.infrastructure.community.mapper.QuestionMapper;
-import org.flowengine.admin.infrastructure.community.mapper.AnswerMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.common.core.exception.ServiceException;
@@ -42,18 +39,13 @@ public class QuestionServiceImpl implements IQuestionService {
     private final AnswerRepository answerRepository;
     private final QuestionLikeRepository questionLikeRepository;
     private final QuestionCollectRepository questionCollectRepository;
-    private final QuestionMapper questionMapper;
-    private final AnswerMapper answerMapper;
     private final SysUserMapper sysUserMapper;
     private final org.flowengine.admin.application.community.service.IPointsService pointsService;
 
     @Override
     public IPage<QuestionVO> listPage(QuestionQueryDTO dto, Long userId) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        Page<QuestionVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<QuestionVO> result = questionMapper.selectQuestionPage(page, dto);
-        
+        IPage<QuestionVO> result = questionRepository.findQuestionPage(dto.getPageNo(), dto.getPageSize(), dto);
+
         if (userId != null && result.getRecords() != null) {
             for (QuestionVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));
@@ -208,10 +200,7 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public IPage<AnswerVO> getAnswerList(Long questionId, int pageNo, int pageSize) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        Page<AnswerVO> page = new Page<>(pageNo, pageSize);
-        return answerMapper.selectAnswerPage(page, questionId);
+        return answerRepository.findAnswerPage(pageNo, pageSize, questionId);
     }
 
     @Override
@@ -228,7 +217,7 @@ public class QuestionServiceImpl implements IQuestionService {
         // 先确认回答存在且确实属于当前问题，避免跨问题采纳回答。
         var answer = answerRepository.findById(answerId)
             .orElseThrow(() -> new ServiceException("回答不存在"));
-        if (!questionId.equals(answer.get().getQuestionId())) {
+        if (!questionId.equals(answer.getQuestionId())) {
             throw new ServiceException("回答不属于当前问题");
         }
 
@@ -368,12 +357,9 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public IPage<QuestionVO> getMyQuestions(QuestionQueryDTO dto) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
-        Page<QuestionVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<QuestionVO> result = questionMapper.selectMyQuestionPage(page, userId, dto);
-        
+        IPage<QuestionVO> result = questionRepository.findMyQuestionPage(dto.getPageNo(), dto.getPageSize(), userId, dto);
+
         if (result.getRecords() != null) {
             for (QuestionVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));
