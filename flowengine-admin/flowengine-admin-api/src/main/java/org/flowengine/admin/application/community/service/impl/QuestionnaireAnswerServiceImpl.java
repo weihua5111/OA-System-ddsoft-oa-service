@@ -3,7 +3,6 @@ package org.flowengine.admin.application.community.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +30,7 @@ import java.util.Map;
  * @author 陈伟华
  * 
  * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 注意：SysUserMapper 保留，因为 SysUser 属于系统域，不在本次 community 域重构范围内
  */
 @Slf4j
 @Service
@@ -65,10 +65,7 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
         // 检查是否允许多次答题
         Long userId = StpUtil.getLoginIdAsLong();
         if (!QuestionnaireEntity.ALLOW_MULTIPLE_YES.equals(questionnaire.getAllowMultiple())) {
-            LambdaQueryWrapper<QuestionnaireAnswerEntity> answerWrapper = new LambdaQueryWrapper<>();
-            answerWrapper.eq(QuestionnaireAnswerEntity::getQuestionnaireId, questionnaireId)
-                        .eq(QuestionnaireAnswerEntity::getUserId, userId);
-            if (answerMapper.selectCount(answerWrapper) > 0) {
+            if (questionnaireAnswerRepository.existsByQuestionnaireIdAndUserId(questionnaireId, userId)) {
                 throw new ServiceException("该问卷只允许提交一次答案");
             }
         }
@@ -103,28 +100,25 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
         answer.setDelFlag("0");
         answer.setTenantCode("default");
 
-        answerMapper.insert(answer);
+        questionnaireAnswerRepository.save(answer);
 
         // 更新问卷的回答数量
         questionnaire.setAnswerCount(questionnaire.getAnswerCount() + 1);
         questionnaire.setUpdateTime(now);
-        questionnaireRepository.updateById(questionnaire);
+        questionnaireRepo.updateById(questionnaire);
 
         return answer.getId();
     }
 
     @Override
     public IPage<AnswerVO> getAnswerList(AnswerQueryDTO dto) {
-        Page<AnswerVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        return answerMapper.selectAnswerPage(page, dto.getQuestionnaireId());
+        return questionnaireAnswerRepository.findAnswerPage(dto.getPageNo(), dto.getPageSize(), dto.getQuestionnaireId());
     }
 
     @Override
     public AnswerVO getAnswerDetail(Long answerId) {
-        QuestionnaireAnswerEntity answer = answerMapper.selectById(answerId);
-        if (answer == null) {
-            throw new ServiceException("答案不存在");
-        }
+        QuestionnaireAnswerEntity answer = questionnaireAnswerRepository.findById(answerId)
+            .orElseThrow(() -> new ServiceException("答案不存在"));
 
         AnswerVO vo = new AnswerVO();
         vo.setId(answer.getId());
@@ -151,17 +145,14 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
     @Override
     public IPage<AnswerVO> getMyAnswers(AnswerQueryDTO dto) {
         Long userId = StpUtil.getLoginIdAsLong();
-        Page<AnswerVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        return answerMapper.selectMyAnswerPage(page, userId);
+        return questionnaireAnswerRepository.findMyAnswerPage(dto.getPageNo(), dto.getPageSize(), userId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteAnswer(Long answerId) {
-        QuestionnaireAnswerEntity answer = answerMapper.selectById(answerId);
-        if (answer == null) {
-            throw new ServiceException("答案不存在");
-        }
+        QuestionnaireAnswerEntity answer = questionnaireAnswerRepository.findById(answerId)
+            .orElseThrow(() -> new ServiceException("答案不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!userId.equals(answer.getUserId())) {
@@ -169,13 +160,14 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
         }
 
         // 更新问卷的回答数量
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(answer.getQuestionnaireId());
+        QuestionnaireEntity questionnaire = questionnaireRepo.findById(answer.getQuestionnaireId())
+            .orElse(null);
         if (questionnaire != null && questionnaire.getAnswerCount() > 0) {
             questionnaire.setAnswerCount(questionnaire.getAnswerCount() - 1);
             questionnaire.setUpdateTime(LocalDateTime.now());
-            questionnaireRepository.updateById(questionnaire);
+            questionnaireRepo.updateById(questionnaire);
         }
 
-        return answerMapper.deleteById(answerId) > 0;
+        return questionnaireAnswerRepository.deleteById(answerId);
     }
 }
