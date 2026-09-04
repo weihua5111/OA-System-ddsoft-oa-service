@@ -1,6 +1,6 @@
 package org.flowengine.filemanager.domain.model.filemanager.repository;
 
-import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,21 +18,21 @@ public interface FileAuthRepository {
      * @param fileId 文件ID
      * @return 权限记录，不存在时返回空
      */
-    Optional<FileRecord> findAuthByFileId(Long fileId);
+    Optional<FileAuth> findAuthByFileId(Long fileId);
 
     /**
      * 根据用户ID查询权限
      * @param userId 用户ID
      * @return 权限列表
      */
-    List<FileRecord> findAuthByUserId(String userId);
+    List<FileAuth> findAuthByUserId(String userId);
 
     /**
      * 保存权限
      * @param auth 权限记录
      * @return 保存后的权限记录
      */
-    FileRecord save(FileRecord auth);
+    FileAuth save(FileAuth auth);
 
     /**
      * 删除权限

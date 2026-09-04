@@ -1,6 +1,6 @@
 package org.flowengine.filemanager.domain.model.filemanager.repository;
 
-import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,23 +16,23 @@ public interface FileManagerRepository {
     /**
      * 根据ID查询文件
      * @param id 文件ID
-     * @return 文件记录，不存在时返回空
+     * @return 文件库实体，不存在时返回空
      */
-    Optional<FileRecord> findById(Long id);
+    Optional<FileLibrary> findById(Long id);
 
     /**
      * 保存文件
-     * @param fileRecord 文件记录
-     * @return 保存后的文件记录
+     * @param fileLibrary 文件库实体
+     * @return 保存后的文件库实体
      */
-    FileRecord save(FileRecord fileRecord);
+    FileLibrary save(FileLibrary fileLibrary);
 
     /**
      * 更新文件
-     * @param fileRecord 文件记录
-     * @return 更新后的文件记录
+     * @param fileLibrary 文件库实体
+     * @return 更新后的文件库实体
      */
-    FileRecord update(FileRecord fileRecord);
+    FileLibrary update(FileLibrary fileLibrary);
 
     /**
      * 删除文件
@@ -43,23 +43,23 @@ public interface FileManagerRepository {
     /**
      * 根据文件路径查询文件
      * @param filePath 文件路径
-     * @return 文件记录，不存在时返回空
+     * @return 文件库实体，不存在时返回空
      */
-    Optional<FileRecord> findByPath(String filePath);
+    Optional<FileLibrary> findByPath(String filePath);
 
     /**
      * 根据父目录ID查询文件列表
      * @param parentId 父目录ID
      * @return 文件列表
      */
-    List<FileRecord> findByParentId(Long parentId);
+    List<FileLibrary> findByParentId(Long parentId);
 
     /**
      * 根据文件名查询文件
      * @param fileName 文件名
      * @return 文件列表
      */
-    List<FileRecord> findByName(String fileName);
+    List<FileLibrary> findByName(String fileName);
 
     /**
      * 检查文件是否存在
