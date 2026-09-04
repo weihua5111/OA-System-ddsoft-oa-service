@@ -186,8 +186,7 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
 
     @Override
     public List<Map<String, Object>> selectHotFiles(Integer limit, LocalDateTime startTime, LocalDateTime endTime) {
-        List<FeFileRecordPO> pos = fileRecordMapper.selectHotFiles(limit, startTime, endTime);
-        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+        return fileRecordMapper.selectHotFiles(limit, startTime, endTime);
     }
 
     @Override

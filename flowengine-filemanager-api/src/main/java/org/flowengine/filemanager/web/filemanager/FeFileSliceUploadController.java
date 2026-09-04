@@ -8,7 +8,6 @@ import org.flowengine.filemanager.application.filemanager.dto.FeFileSliceInitDTO
 import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileSliceMergeService;
 import org.flowengine.filemanager.application.filemanager.service.FeSliceUploadService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUploadSlicePO;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -165,11 +164,12 @@ public class FeFileSliceUploadController {
     @PostMapping("/cancel")
     public R<Void> cancelUpload(@RequestParam String uploadId) {
         try {
-            List<FeFileUploadSlicePO> slices = enhancedService.getMergeInfoList(uploadId);
+            List<Map<String, Object>> slices = enhancedService.getMergeInfoList(uploadId);
             if (slices != null) {
-                for (FeFileUploadSlicePO slice : slices) {
-                    if (slice.getSlicePath() != null) {
-                        File file = new File(slice.getSlicePath());
+                for (Map<String, Object> slice : slices) {
+                    String slicePath = (String) slice.get("slicePath");
+                    if (slicePath != null) {
+                        File file = new File(slicePath);
                         if (file.exists()) {
                             file.delete();
                         }

@@ -1,7 +1,6 @@
 package org.flowengine.common.core.security;
 
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
+import lombok.experimental.Accessors;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -20,10 +19,10 @@ import java.util.*;
  * @author 陈伟华 Security Team
  * @since JDK 25
  */
-@Slf4j
+@lombok.extern.slf4j.Slf4j
 public final class FileSecurityValidator {
 
-    private static final Logger log = org.slf4j.LoggerFactory.getLogger(FileSecurityValidator.class);
+    // Slf4j 日志句柄由 @Slf4j 注解自动生成
 
     private FileSecurityValidator() {
         // 工具类禁止实例化

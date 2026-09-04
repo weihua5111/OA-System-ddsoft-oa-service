@@ -353,6 +353,39 @@ public class FeFileAuthService {
     }
 
     /**
+     * 20260904-获取文件所有权限信息（转换为Map格式）
+     */
+    public List<Map<String, Object>> getFileAuthsAsMap(Long fileId) {
+        List<FileAuth> auths = authRepository.findByFileId(fileId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (FileAuth auth : auths) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", auth.getId());
+            map.put("fileId", auth.getFileId());
+            map.put("authType", auth.getAuthType());
+            map.put("authObjId", auth.getAuthObjId());
+            map.put("authObjName", auth.getAuthObjName());
+            map.put("authObjType", auth.getAuthObjType());
+            map.put("readAuth", auth.getReadAuth());
+            map.put("downAuth", auth.getDownAuth());
+            map.put("editAuth", auth.getEditAuth());
+            map.put("delAuth", auth.getDelAuth());
+            map.put("createAuth", auth.getCreateAuth());
+            map.put("ownerAuth", auth.getOwnerAuth());
+            map.put("loggerAuth", auth.getLoggerAuth());
+            map.put("inheritFlag", auth.getInheritFlag());
+            map.put("tenantCode", auth.getTenantCode());
+            map.put("createBy", auth.getCreateBy());
+            map.put("createTime", auth.getCreateTime());
+            map.put("updateBy", auth.getUpdateBy());
+            map.put("updateTime", auth.getUpdateTime());
+            map.put("version", auth.getVersion());
+            result.add(map);
+        }
+        return result;
+    }
+
+    /**
      * 20260904-根据文件路径获取文件ID
      * j系统使用fileHref（文件路径）作为参数
      */

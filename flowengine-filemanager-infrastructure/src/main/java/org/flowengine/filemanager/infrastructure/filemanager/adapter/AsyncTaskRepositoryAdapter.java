@@ -6,6 +6,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeAsyncTaskM
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,9 +24,24 @@ public class AsyncTaskRepositoryAdapter implements AsyncTaskRepository {
 
     @Override
     public int insert(Map<String, Object> task) {
-        // 需要转换 Map 为 PO 对象
-        // 暂时简化实现，直接返回 0
-        return 0;
+        // 转换 Map 为 PO 对象
+        FeAsyncTaskPO po = new FeAsyncTaskPO();
+        po.setTaskId((String) task.get("taskId"));
+        po.setTaskType((String) task.get("taskType"));
+        po.setTaskName((String) task.get("taskName"));
+        po.setStatus((String) task.get("status"));
+        po.setTotalCount(task.get("totalCount") != null ? ((Number) task.get("totalCount")).intValue() : null);
+        po.setProcessedCount(task.get("processedCount") != null ? ((Number) task.get("processedCount")).intValue() : null);
+        po.setFailedCount(task.get("failedCount") != null ? ((Number) task.get("failedCount")).intValue() : null);
+        po.setParams((String) task.get("params"));
+        po.setResult((String) task.get("result"));
+        po.setErrorMsg((String) task.get("errorMsg"));
+        po.setCreateBy((String) task.get("createBy"));
+        po.setCreateTime(task.get("createTime") != null ? (LocalDateTime) task.get("createTime") : LocalDateTime.now());
+        po.setStartTime((LocalDateTime) task.get("startTime"));
+        po.setEndTime((LocalDateTime) task.get("endTime"));
+        po.setTenantCode((String) task.get("tenantCode"));
+        return asyncTaskMapper.insert(po);
     }
 
     @Override

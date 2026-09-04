@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -46,23 +45,25 @@ public class FileAuthController {
             }
             
             // 获取文件的所有权限列表
-            List<FeFileManagerAuthPO> auths = fileAuthService.getFileAuths(fileId);
-            
+            List<Map<String, Object>> auths = fileAuthService.getFileAuthsAsMap(fileId);
+
             // ✅ 20260604-100%对齐：根据权限类型获取对应的auth标志
             String targetAuthFlag = getAuthFlagByPermission(permission);
-            
+
             // 按type分组，转换为j系统返回格式
             List<Map<String, Object>> result = new ArrayList<>();
-            
+
             // 过滤并分组权限
             Map<String, List<Map<String, Object>>> groupedAuths = new HashMap<>();
-            for (FeFileManagerAuthPO auth : auths) {
+            for (Map<String, Object> auth : auths) {
                 if ("1".equals(getAuthFlagValue(auth, targetAuthFlag))) {
-                    String type = auth.getAuthType();
+                    String type = (String) auth.get("authType");
                     groupedAuths.computeIfAbsent(type, k -> new ArrayList<>());
                     Map<String, Object> item = new HashMap<>();
-                    item.put("id", auth.getAuthObjId());
-                    item.put("name", auth.getAuthObjName() != null ? auth.getAuthObjName() : auth.getAuthObjId());
+                    item.put("id", auth.get("authObjId"));
+                    String authObjName = (String) auth.get("authObjName");
+                    String authObjId = (String) auth.get("authObjId");
+                    item.put("name", authObjName != null ? authObjName : authObjId);
                     groupedAuths.get(type).add(item);
                 }
             }
@@ -99,17 +100,9 @@ public class FileAuthController {
     /**
      * ✅ 20260604-100%对齐：获取权限字段值
      */
-    private String getAuthFlagValue(FeFileManagerAuthPO auth, String flag) {
-        return switch (flag) {
-            case "readAuth" -> auth.getReadAuth();
-            case "downAuth" -> auth.getDownAuth();
-            case "editAuth" -> auth.getEditAuth();
-            case "delAuth" -> auth.getDelAuth();
-            case "createAuth" -> auth.getCreateAuth();
-            case "ownerAuth" -> auth.getOwnerAuth();
-            case "loggerAuth" -> auth.getLoggerAuth();
-            default -> "0";
-        };
+    private String getAuthFlagValue(Map<String, Object> auth, String flag) {
+        Object value = auth.get(flag);
+        return value != null ? value.toString() : "0";
     }
 
     /**
@@ -327,7 +320,7 @@ public class FileAuthController {
     @GetMapping("/list")
     public R<?> getFileAuths(@RequestParam Long fileId) {
         try {
-            List<FeFileManagerAuthPO> auths = fileAuthService.getFileAuths(fileId);
+            List<Map<String, Object>> auths = fileAuthService.getFileAuthsAsMap(fileId);
             return R.ok(auths);
         } catch (Exception e) {
             log.error("查询权限失败", e);

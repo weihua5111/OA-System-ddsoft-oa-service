@@ -286,9 +286,29 @@ public class FeFileManagerEnhancedService {
      * 20260330-获取分片列表（用于取消上传）
      */
     public List<Map<String, Object>> getMergeInfoList(String uploadId) {
-        // 需要转换为 Map 对象列表
-        // 暂时返回空列表
-        return List.of();
+        List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (FileUploadSlice slice : slices) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", slice.getId());
+            map.put("uploadId", slice.getUploadId());
+            map.put("fileName", slice.getFileName());
+            map.put("fileSize", slice.getFileSize());
+            map.put("fileSuffix", slice.getFileSuffix());
+            map.put("fileType", slice.getFileType());
+            map.put("sliceIndex", slice.getSliceIndex());
+            map.put("sliceSize", slice.getSliceSize());
+            map.put("slicePath", slice.getSlicePath());
+            map.put("sliceHash", slice.getSliceHash());
+            map.put("chunkTotal", slice.getChunkTotal());
+            map.put("chunkUploaded", slice.getChunkUploaded());
+            map.put("status", slice.getStatus());
+            map.put("createBy", slice.getCreateBy());
+            map.put("createTime", slice.getCreateTime());
+            map.put("expireTime", slice.getExpireTime());
+            result.add(map);
+        }
+        return result;
     }
 
     /**

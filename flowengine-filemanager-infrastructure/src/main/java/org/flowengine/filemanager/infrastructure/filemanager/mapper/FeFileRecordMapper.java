@@ -5,6 +5,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileR
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 20260401-文件操作记录 Mapper
@@ -170,7 +171,7 @@ public interface FeFileRecordMapper {
             "<if test='endTime != null'> AND create_time &lt;= #{endTime}</if> " +
             "GROUP BY file_id ORDER BY visit_count DESC LIMIT #{limit}" +
             "</script>")
-    List<FeFileRecordPO> selectHotFiles(@Param("limit") Integer limit,
+    List<Map<String, Object>> selectHotFiles(@Param("limit") Integer limit,
                                        @Param("startTime") LocalDateTime startTime,
                                        @Param("endTime") LocalDateTime endTime);
 

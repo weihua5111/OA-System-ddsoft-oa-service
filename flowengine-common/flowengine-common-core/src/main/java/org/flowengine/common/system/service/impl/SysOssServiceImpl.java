@@ -2,6 +2,7 @@ package org.flowengine.common.system.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,6 +36,12 @@ public class SysOssServiceImpl implements ISysOssService {
 
     @Override
     public InputStream download(String filePath) {
+        return null;
+    }
+
+    /** 存桩实现 —— 实际逻辑由 flowengine-system 模块提供 */
+    @Override
+    public SysOssVo getById(Long ossId) {
         return null;
     }
 }
