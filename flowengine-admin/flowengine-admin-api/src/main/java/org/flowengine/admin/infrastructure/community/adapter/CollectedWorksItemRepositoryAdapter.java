@@ -1,7 +1,10 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.vo.CollectedWorksItemVO;
 import org.flowengine.admin.domain.model.community.entity.CollectedWorksItemEntity;
 import org.flowengine.admin.domain.model.community.repository.CollectedWorksItemRepository;
 import org.flowengine.admin.infrastructure.community.mapper.CollectedWorksItemMapper;
@@ -65,5 +68,11 @@ public class CollectedWorksItemRepositoryAdapter implements CollectedWorksItemRe
             collectedWorksItemMapper.insert(entity);
         }
         return true;
+    }
+
+    @Override
+    public IPage<CollectedWorksItemVO> findItemPage(Integer pageNo, Integer pageSize, Long worksId) {
+        Page<CollectedWorksItemVO> page = new Page<>(pageNo, pageSize);
+        return collectedWorksItemMapper.selectItemPage(page, worksId);
     }
 }

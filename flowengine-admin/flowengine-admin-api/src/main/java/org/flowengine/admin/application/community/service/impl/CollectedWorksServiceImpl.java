@@ -2,7 +2,6 @@ package org.flowengine.admin.application.community.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.community.dto.*;
@@ -11,8 +10,6 @@ import org.flowengine.admin.application.community.vo.CollectedWorksItemVO;
 import org.flowengine.admin.application.community.vo.CollectedWorksVO;
 import org.flowengine.admin.domain.model.community.entity.*;
 import org.flowengine.admin.domain.model.community.repository.*;
-import org.flowengine.admin.infrastructure.community.mapper.CollectedWorksMapper;
-import org.flowengine.admin.infrastructure.community.mapper.CollectedWorksItemMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.common.core.exception.ServiceException;
@@ -40,17 +37,12 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     private final CollectedWorksItemRepository itemRepository;
     private final CollectedWorksLikeRepository likeRepository;
     private final CollectedWorksCollectRepository collectRepository;
-    private final CollectedWorksMapper collectedWorksMapper;
-    private final CollectedWorksItemMapper itemMapper;
     private final org.flowengine.admin.infrastructure.mapper.SysUserMapper sysUserMapper;
 
     @Override
     public IPage<CollectedWorksVO> listPage(CollectedWorksQueryDTO dto, Long userId) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        Page<CollectedWorksVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<CollectedWorksVO> result = collectedWorksMapper.selectCollectedWorksPage(page, dto);
-        
+        IPage<CollectedWorksVO> result = collectedWorksRepository.findCollectedWorksPage(dto.getPageNo(), dto.getPageSize(), dto);
+
         if (userId != null && result.getRecords() != null) {
             for (CollectedWorksVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));
@@ -223,10 +215,7 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
 
     @Override
     public IPage<CollectedWorksItemVO> getItemList(Long worksId, int pageNo, int pageSize) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        Page<CollectedWorksItemVO> page = new Page<>(pageNo, pageSize);
-        return itemMapper.selectItemPage(page, worksId);
+        return itemRepository.findItemPage(pageNo, pageSize, worksId);
     }
 
     @Override
@@ -396,12 +385,9 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
 
     @Override
     public IPage<CollectedWorksVO> getMyWorks(CollectedWorksQueryDTO dto) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
-        Page<CollectedWorksVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<CollectedWorksVO> result = collectedWorksMapper.selectMyCollectedWorksPage(page, userId, dto);
-        
+        IPage<CollectedWorksVO> result = collectedWorksRepository.findMyCollectedWorksPage(dto.getPageNo(), dto.getPageSize(), userId, dto);
+
         if (result.getRecords() != null) {
             for (CollectedWorksVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));

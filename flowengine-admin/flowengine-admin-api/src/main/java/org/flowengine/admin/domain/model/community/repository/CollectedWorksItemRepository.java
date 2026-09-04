@@ -1,5 +1,7 @@
 package org.flowengine.admin.domain.model.community.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.admin.application.community.vo.CollectedWorksItemVO;
 import org.flowengine.admin.domain.model.community.entity.CollectedWorksItemEntity;
 
 import java.util.List;
@@ -63,9 +65,19 @@ public interface CollectedWorksItemRepository {
 
     /**
      * 批量保存作品集作品
-     * 
+     *
      * @param entities 作品集作品实体列表
      * @return 是否保存成功
      */
     boolean saveBatch(List<CollectedWorksItemEntity> entities);
+
+    /**
+     * 分页查询作品集作品列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param worksId 作品集ID
+     * @return 分页结果
+     */
+    IPage<CollectedWorksItemVO> findItemPage(Integer pageNo, Integer pageSize, Long worksId);
 }

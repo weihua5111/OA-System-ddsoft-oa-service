@@ -1450,10 +1450,9 @@
         <module>flowengine-ui</module>
         <module>flowengine-integration</module>
         <module>flowengine-search</module>
-        
-        <!-- 工具展示模块（已合并tool、topology、portal） -->
-        <module>flowengine-utils</module>
-        <module>flowengine-display</module>
+
+        <!-- 工具展示模块（第十阶段合并优化） -->
+        <module>flowengine-tools-display</module>
 
         <!-- ========== 入口模块（必须最后编译） ========== -->
         <module>flowengine-server</module>
