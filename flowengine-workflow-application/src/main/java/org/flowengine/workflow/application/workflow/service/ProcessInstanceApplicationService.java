@@ -4616,21 +4616,21 @@ public class ProcessInstanceApplicationService {
      * 更新草稿实例
      */
     private void updateDraftInstance(String instId, SaveDraftCallbackDTO dto) {
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
+        ProcessInstance processInstance = processInstanceRepository.findById(instId).orElse(null);
+        if (processInstance == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
 
         // 更新草稿信息
         if (dto.getTitle() != null && !dto.getTitle().isBlank()) {
-            po.setName(dto.getTitle());
+            processInstance.setName(dto.getTitle());
         }
         if (dto.getUrgency() != null && !dto.getUrgency().isBlank()) {
-            po.setUrgency(normalizeUrgency(dto.getUrgency()));
+            processInstance.setUrgency(normalizeUrgency(dto.getUrgency()));
         }
-        po.setUpdateTime(LocalDateTime.now());
+        processInstance.setUpdateTime(LocalDateTime.now());
 
-        instInfoMapper.updateById(po);
+        processInstanceRepository.update(processInstance);
         log.info("更新草稿实例成功: instId={}", instId);
     }
 
