@@ -12,7 +12,6 @@ import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShar
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileQueryService;
 import org.flowengine.filemanager.application.filemanager.service.FeLibraryService;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -637,14 +636,15 @@ public class AdminFileManagerController {
             Long fileIdLong = Long.parseLong(fileId);
 
             // 获取文件信息
-            FeFileManagerPO file = operationService.getFileForPreview(fileIdLong);
-            if (file == null || file.getFilePath() == null) {
+            Map<String, Object> fileInfo = operationService.getFileForPreview(fileIdLong);
+            if (fileInfo == null || fileInfo.get("filePath") == null) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 response.getWriter().write("文件不存在");
                 return;
             }
 
-            java.io.File physicalFile = new java.io.File(file.getFilePath());
+            String filePath = (String) fileInfo.get("filePath");
+            java.io.File physicalFile = new java.io.File(filePath);
             if (!physicalFile.exists()) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 response.getWriter().write("物理文件不存在");
@@ -652,8 +652,10 @@ public class AdminFileManagerController {
             }
 
             // 根据文件类型设置 Content-Type
-            String contentType = getContentType(file.getFileSuffix(), file.getFileType());
-            String fileName = file.getFileName() != null ? file.getFileName() : "unknown";
+            String fileSuffix = (String) fileInfo.get("fileSuffix");
+            String fileTypeStr = (String) fileInfo.get("fileType");
+            String contentType = getContentType(fileSuffix, fileTypeStr);
+            String fileName = fileInfo.get("fileName") != null ? (String) fileInfo.get("fileName") : "unknown";
 
             // 设置响应头
             response.setContentType(contentType);
