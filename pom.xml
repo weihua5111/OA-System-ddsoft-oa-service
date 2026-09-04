@@ -1438,15 +1438,14 @@
         <!-- ========== 基础设施模块 ========== -->
         <module>flowengine-infrastructure</module>
 
-        <!-- ========== 应用层模块 ========== -->
-        <module>flowengine-application</module>
-        <module>flowengine-application-oa</module>
+        <!-- ========== 应用层模块（第七阶段合并优化） ========== -->
+        <module>flowengine-application-unified</module>
 
         <!-- ========== 业务管理模块（已合并优化） ========== -->
         <module>flowengine-lightweight</module>
         <module>flowengine-config-manage</module>
         <module>flowengine-interactive</module>
-        
+
         <!-- ========== API/工具模块（第四阶段合并优化） ========== -->
         <module>flowengine-admin-manage</module>
         <module>flowengine-data</module>
