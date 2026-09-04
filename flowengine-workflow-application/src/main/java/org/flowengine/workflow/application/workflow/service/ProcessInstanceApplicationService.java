@@ -294,11 +294,11 @@ public class ProcessInstanceApplicationService {
 
         try {
             log.info("请求流程实例详情: instId={}", instId);
-            InstInfoPO po = instInfoMapper.selectByInstId(instId);
-            if (po == null) {
+            ProcessInstance instance = processInstanceRepository.findById(instId).orElse(null);
+            if (instance == null) {
                 throw new WorkflowBusinessException("流程实例不存在 " + instId);
             }
-            return WorkflowPOConverter.INSTANCE.toInstInfoVO(po);
+            return WorkflowPOConverter.INSTANCE.toInstInfoVOFromDomain(instance);
         } finally {
             long duration = System.currentTimeMillis() - startTime;
             flowMetrics.recordQueryDuration("instance_get_by_id", duration);
@@ -1049,11 +1049,11 @@ public class ProcessInstanceApplicationService {
      */
     public InstInfoVO getProcessDefinition(String procKey) {
         log.info("获取流程定义: procKey={}", procKey);
-        InstInfoPO procInfo = instInfoMapper.selectByProcKey(procKey);
-        if (procInfo == null) {
+        ProcessInstance processInstance = processInstanceRepository.findByProcKey(procKey).orElse(null);
+        if (processInstance == null) {
             throw new WorkflowBusinessException("流程不存在 " + procKey);
         }
-        return WorkflowPOConverter.INSTANCE.toInstInfoVO(procInfo);
+        return WorkflowPOConverter.INSTANCE.toInstInfoVOFromDomain(processInstance);
     }
 
     /**
@@ -2908,22 +2908,17 @@ public class ProcessInstanceApplicationService {
             return List.of();
         }
 
-        InstInfoPO current = instInfoMapper.selectByInstId(instId);
+        ProcessInstance current = processInstanceRepository.findById(instId).orElse(null);
         if (current == null) {
             return List.of();
         }
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                .eq(InstInfoPO::getDeleteStatus, 0)
-                .eq(InstInfoPO::getStarter, current.getStarter())
-                .eq(InstInfoPO::getProcId, current.getProcId())
-                .ne(InstInfoPO::getInstId, instId)
-                .orderByDesc(InstInfoPO::getStartime)
-                .last("LIMIT 20");
+
 
         // 迁移兼容：旧端“关联流程”在缺少显式关联关系表时，按“同发起人+同流程定义”返回最近实例。
-        List<InstInfoPO> related = instInfoMapper.selectList(wrapper);
-        return WorkflowPOConverter.INSTANCE.toInstInfoVOList(related);
+        List<ProcessInstance> related = processInstanceRepository.findByStarterAndProcKey(
+                current.getStarter(), current.getProcKey(), 20);
+        return WorkflowPOConverter.INSTANCE.toInstInfoVOListFromDomain(related);
     }
 
     /**

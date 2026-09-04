@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.converter;
 
 import org.flowengine.workflow.application.workflow.vo.*;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
+import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.infrastructure.workflow.persistence.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -377,12 +378,55 @@ public interface WorkflowPOConverter {
     })
     InstInfoVO toInstInfoVO(InstInfoPO po);
     List<InstInfoVO> toInstInfoVOList(List<InstInfoPO> poList);
+    
+    // 领域模型转换方法（手动调用）
+    default InstInfoVO toInstInfoVOFromDomain(ProcessInstance processInstance) {
+        if (processInstance == null) {
+            return null;
+        }
+        InstInfoVO vo = new InstInfoVO();
+        vo.setInstId(processInstance.getId());
+        vo.setProcId(processInstance.getProcessDefinitionId());
+        vo.setProcKey(processInstance.getProcessDefinitionKey());
+        vo.setStarter(processInstance.getStarter() != null ? processInstance.getStarter() : processInstance.getStartUserId());
+        vo.setStartime(processInstance.getStartTime());
+        vo.setName(processInstance.getName());
+        vo.setStatus(processInstance.getStatus() != null ? Integer.parseInt(processInstance.getStatus()) : null);
+        vo.setHoldUpStatus(processInstance.getHoldUpStatus());
+        vo.setTimeOutStatus(processInstance.getTimeOutStatus());
+        vo.setDeleteStatus(processInstance.getDeleteStatus());
+        vo.setWorkNameExpression(processInstance.getWorkNameExpression());
+        vo.setStepFormInfo(processInstance.getStepFormInfo());
+        vo.setUrgency(processInstance.getUrgency());
+        // 忽略的复杂字段：deptName, curhandler, sn, userId, userName, num, processName, excelTotalAddress, excelMonthAddress
+        return vo;
+    }
+    
+    default List<InstInfoVO> toInstInfoVOListFromDomain(List<ProcessInstance> processInstances) {
+        if (processInstances == null) {
+            return List.of();
+        }
+        return processInstances.stream()
+                .map(this::toInstInfoVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     default Integer booleanToInteger(Boolean value) {
         if (value == null) {
             return null;
         }
         return value ? 1 : 0;
+    }
+
+    default Integer stringStatusToInteger(String status) {
+        if (status == null) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(status);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /**

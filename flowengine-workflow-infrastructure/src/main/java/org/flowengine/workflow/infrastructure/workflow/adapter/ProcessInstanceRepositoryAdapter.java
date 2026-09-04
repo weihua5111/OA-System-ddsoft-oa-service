@@ -72,6 +72,26 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
     }
 
     @Override
+    public Optional<ProcessInstance> findByProcKey(String procKey) {
+        InstInfoPO po = instInfoMapper.selectByProcKey(procKey);
+        return Optional.ofNullable(po).map(this::convertToDomain);
+    }
+
+    @Override
+    public List<ProcessInstance> findByStarterAndProcKey(String starter, String procKey, int limit) {
+        // 使用 MyBatis-Plus 的 LambdaQueryWrapper 构建查询条件
+        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
+                .eq(InstInfoPO::getDeleteStatus, 0)
+                .eq(InstInfoPO::getStarter, starter)
+                .eq(InstInfoPO::getProcKey, procKey)
+                .orderByDesc(InstInfoPO::getStartime)
+                .last("LIMIT " + limit);
+        
+        List<InstInfoPO> pos = instInfoMapper.selectList(wrapper);
+        return pos.stream().map(this::convertToDomain).collect(Collectors.toList());
+    }
+
+    @Override
     public void delete(String id) {
         instInfoMapper.physicalDeleteByInstId(id);
     }

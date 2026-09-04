@@ -70,6 +70,18 @@ public class ProcessInstanceRepositoryImpl implements ProcessInstanceRepository 
     }
 
     @Override
+    public Optional<ProcessInstance> findByProcKey(String procKey) {
+        // 这个方法在当前实现中不适用，返回空
+        return Optional.empty();
+    }
+
+    @Override
+    public List<ProcessInstance> findByStarterAndProcKey(String starter, String procKey, int limit) {
+        // 这个方法在当前实现中不适用，返回空列表
+        return List.of();
+    }
+
+    @Override
     public void delete(String id) {
         processInstanceMapper.deleteById(id);
     }

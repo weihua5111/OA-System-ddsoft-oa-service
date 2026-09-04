@@ -45,6 +45,16 @@ public interface ProcessInstanceRepository {
     List<ProcessInstance> findByProcessDefinitionKey(String processDefinitionKey);
 
     /**
+     * 根据流程定义Key查询单个流程实例
+     */
+    Optional<ProcessInstance> findByProcKey(String procKey);
+
+    /**
+     * 根据发起人和流程定义查询流程实例（用于关联流程查询）
+     */
+    List<ProcessInstance> findByStarterAndProcKey(String starter, String procKey, int limit);
+
+    /**
      * 删除流程实例
      */
     void delete(String id);
