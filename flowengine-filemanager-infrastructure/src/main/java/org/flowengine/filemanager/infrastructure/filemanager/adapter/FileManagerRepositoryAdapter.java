@@ -113,14 +113,29 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         po.setFileNum(fileLibrary.getFileNum());
         po.setLibraryFlag(fileLibrary.getLibraryFlag());
         po.setLibraryId(fileLibrary.getLibraryId());
+        po.setLibraryType(fileLibrary.getLibraryType());
         po.setIsPublic(fileLibrary.getIsPublic());
         po.setDescription(fileLibrary.getDescription());
         po.setTags(fileLibrary.getTags());
+        po.setSortOrder(fileLibrary.getSortOrder());
         po.setCreateBy(fileLibrary.getCreateBy());
         po.setCreateTime(fileLibrary.getCreateTime());
         po.setUpdateBy(fileLibrary.getUpdateBy());
         po.setUpdateTime(fileLibrary.getUpdateTime());
         po.setTenantCode(fileLibrary.getTenantCode());
+        po.setRemark(fileLibrary.getRemark());
+        po.setCover(fileLibrary.getCover());
+        po.setTitle(fileLibrary.getTitle());
+        po.setFontSize(fileLibrary.getFontSize());
+        po.setTitleBackground(fileLibrary.getTitleBackground());
+        po.setBackgroundColor(fileLibrary.getBackgroundColor());
+        po.setBackgroundImageUrl(fileLibrary.getBackgroundImageUrl());
+        po.setLayout(fileLibrary.getLayout());
+        po.setTabNum(fileLibrary.getTabNum());
+        po.setLibraryCategory(fileLibrary.getLibraryCategory());
+        po.setIcon(fileLibrary.getIcon());
+        po.setColor(fileLibrary.getColor());
+        po.setStatus(fileLibrary.getStatus());
         
         return po;
     }
@@ -153,14 +168,29 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
                 .fileNum(po.getFileNum())
                 .libraryFlag(po.getLibraryFlag())
                 .libraryId(po.getLibraryId())
+                .libraryType(po.getLibraryType())
                 .isPublic(po.getIsPublic())
                 .description(po.getDescription())
                 .tags(po.getTags())
+                .sortOrder(po.getSortOrder())
                 .createBy(po.getCreateBy())
                 .createTime(po.getCreateTime())
                 .updateBy(po.getUpdateBy())
                 .updateTime(po.getUpdateTime())
                 .tenantCode(po.getTenantCode())
+                .remark(po.getRemark())
+                .cover(po.getCover())
+                .title(po.getTitle())
+                .fontSize(po.getFontSize())
+                .titleBackground(po.getTitleBackground())
+                .backgroundColor(po.getBackgroundColor())
+                .backgroundImageUrl(po.getBackgroundImageUrl())
+                .layout(po.getLayout())
+                .tabNum(po.getTabNum())
+                .libraryCategory(po.getLibraryCategory())
+                .icon(po.getIcon())
+                .color(po.getColor())
+                .status(po.getStatus())
                 .build();
     }
 }

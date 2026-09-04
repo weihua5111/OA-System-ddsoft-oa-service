@@ -3,8 +3,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -38,7 +37,7 @@ import java.util.HexFormat;
 public class FeFileIntegrityService {
     
     private final FileRecordRepository fileRecordRepository;
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
     
     // ✅ 20260604-已对齐：flowsvc配置
     @Value("${flowsvc.url:http://localhost:8080}")
@@ -50,9 +49,9 @@ public class FeFileIntegrityService {
     // RestTemplate用于调用flowsvc
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public FeFileIntegrityService(FileRecordRepository fileRecordRepository, FeFileManagerMapper fileManagerMapper) {
+    public FeFileIntegrityService(FileRecordRepository fileRecordRepository, FileManagerRepository fileManagerRepository) {
         this.fileRecordRepository = fileRecordRepository;
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
     }
 
     /**
@@ -83,12 +82,13 @@ public class FeFileIntegrityService {
         List<Long> normalFiles = new ArrayList<>();
 
         for (Long fileId : fileIds) {
-            FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-            if (file == null) {
+            var file = fileManagerRepository.findById(fileId);
+            if (file.isEmpty()) {
                 continue;
             }
 
-            String filePath = file.getFilePath();
+            var fileLibrary = file.get();
+            String filePath = fileLibrary.getFilePath();
             if (filePath == null || filePath.isEmpty()) {
                 missingFiles.add(fileId);
                 continue;
@@ -97,7 +97,7 @@ public class FeFileIntegrityService {
             File physicalFile = new File(filePath);
             if (!physicalFile.exists() || !physicalFile.isFile()) {
                 missingFiles.add(fileId);
-            } else if (physicalFile.length() == 0 && file.getFileSize() != null && file.getFileSize() > 0) {
+            } else if (physicalFile.length() == 0 && fileLibrary.getFileSize() != null && fileLibrary.getFileSize() > 0) {
                 corruptedFiles.add(fileId);
             } else {
                 normalFiles.add(fileId);
@@ -124,7 +124,7 @@ public class FeFileIntegrityService {
      * 20260401-检查所有文件
      */
     public IntegrityCheckResult checkAllFiles(String userId) {
-        List<Map<String, Object>> allFiles = fileManagerMapper.selectFileList(
+        List<Map<String, Object>> allFiles = fileManagerRepository.selectFileList(
             null, null, "0", userId, null, null, 0, 10000);
         
         if (allFiles == null || allFiles.isEmpty()) {
@@ -153,7 +153,7 @@ public class FeFileIntegrityService {
      */
     public Map<String, Object> checkFileIntegrityFull(String parentPath, String userId) {
         // 获取所有文件
-        List<Map<String, Object>> allFiles = fileManagerMapper.selectFileList(
+        List<Map<String, Object>> allFiles = fileManagerRepository.selectFileList(
             null, null, "0", userId, null, null, 0, 10000);
         
         Map<String, Object> result = new HashMap<>();
@@ -266,12 +266,13 @@ public class FeFileIntegrityService {
      * ✅ 20260604-100%对齐：重新生成系统文件
      */
     public boolean regenerateSystemFile(Long fileId, String userId) {
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return false;
         }
         
-        String fileName = file.getFileName();
+        var fileLibrary = file.get();
+        String fileName = fileLibrary.getFileName();
         if (!isSystemFile(fileName)) {
             log.warn("不是系统文件，无法重新生成: fileId={}", fileId);
             return false;
@@ -288,14 +289,15 @@ public class FeFileIntegrityService {
     public Map<String, Object> rebuildHistoricalDataResult(Long fileId, String userId) {
         Map<String, Object> result = new HashMap<>();
         
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             result.put("successCount", 0);
             return result;
         }
         
-        String fileName = file.getFileName();
-        String filePath = file.getFilePath();
+        var fileLibrary = file.get();
+        String fileName = fileLibrary.getFileName();
+        String filePath = fileLibrary.getFilePath();
         
         // 调用flowsvc重建历史数据
         try {
@@ -316,14 +318,15 @@ public class FeFileIntegrityService {
     public Map<String, Object> forceRebuildHistoricalDataResult(Long fileId, String userId) {
         Map<String, Object> result = new HashMap<>();
         
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             result.put("successCount", 0);
             return result;
         }
         
-        String fileName = file.getFileName();
-        String filePath = file.getFilePath();
+        var fileLibrary = file.get();
+        String fileName = fileLibrary.getFileName();
+        String filePath = fileLibrary.getFilePath();
         
         // 先创建空白文件（简化实现：检查文件是否存在，不存在则标记需要创建）
         if (filePath != null && !new File(filePath).exists()) {
@@ -376,14 +379,15 @@ public class FeFileIntegrityService {
     public Map<String, Object> forceRebuildHistoricalData(Long fileId, String origUrl) {
         Map<String, Object> result = new HashMap<>();
         
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             result.put("success", false);
             result.put("message", "文件不存在");
             return result;
         }
         
-        String fileName = file.getFileName();
+        var fileLibrary = file.get();
+        String fileName = fileLibrary.getFileName();
         if (fileName == null) {
             fileName = origUrl;
         }
@@ -409,15 +413,16 @@ public class FeFileIntegrityService {
     public Map<String, Object> rebuildHistoricalDataByFileId(Long fileId) {
         Map<String, Object> result = new HashMap<>();
         
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             result.put("success", false);
             result.put("message", "文件不存在");
             return result;
         }
         
-        String fileName = file.getFileName();
-        String filePath = file.getFilePath();
+        var fileLibrary = file.get();
+        String fileName = fileLibrary.getFileName();
+        String filePath = fileLibrary.getFilePath();
         
         try {
             rebuildHistoricalDataFromFlowsvc(fileName, filePath);
@@ -530,7 +535,7 @@ public class FeFileIntegrityService {
         AtomicInteger count = new AtomicInteger(0);
         for (Long fileId : missingFileIds) {
             try {
-                fileManagerMapper.deleteById(fileId);
+                fileManagerRepository.deleteById(fileId);
                 count.incrementAndGet();
                 log.info("删除缺失文件记录: fileId={}", fileId);
             } catch (Exception e) {
@@ -549,14 +554,15 @@ public class FeFileIntegrityService {
     public CompletableFuture<Boolean> rebuildHistoricalExcelFile(Long fileId, String userId) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-                if (file == null) {
+                var file = fileManagerRepository.findById(fileId);
+                if (file.isEmpty()) {
                     log.warn("文件不存在: fileId={}", fileId);
                     return false;
                 }
 
-                String filePath = file.getFilePath();
-                String fileSuffix = file.getFileSuffix();
+                var fileLibrary = file.get();
+                String filePath = fileLibrary.getFilePath();
+                String fileSuffix = fileLibrary.getFileSuffix();
 
                 if (!"xls".equalsIgnoreCase(fileSuffix) && !"xlsx".equalsIgnoreCase(fileSuffix)) {
                     log.warn("不是Excel文件: fileId={}, suffix={}", fileId, fileSuffix);
@@ -572,12 +578,13 @@ public class FeFileIntegrityService {
 
                 // 更新文件大小
                 long fileSize = physicalFile.length();
-                FeFileManagerPO updateFile = new FeFileManagerPO();
-                updateFile.setId(fileId);
-                updateFile.setFileSize(fileSize);
-                updateFile.setUpdateBy(userId);
-                updateFile.setUpdateTime(LocalDateTime.now());
-                fileManagerMapper.updateById(updateFile);
+                var updateFile = org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
+                        .id(fileId)
+                        .fileSize(fileSize)
+                        .updateBy(userId)
+                        .updateTime(LocalDateTime.now())
+                        .build();
+                fileManagerRepository.update(updateFile);
 
                 log.info("重建Excel文件成功: fileId={}, newSize={}", fileId, fileSize);
                 return true;
@@ -600,25 +607,27 @@ public class FeFileIntegrityService {
 
             for (Long fileId : fileIds) {
                 try {
-                    FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-                    if (file == null) {
+                    var file = fileManagerRepository.findById(fileId);
+                    if (file.isEmpty()) {
                         failed.incrementAndGet();
                         continue;
                     }
 
-                    File physicalFile = new File(file.getFilePath());
+                    var fileLibrary = file.get();
+                    File physicalFile = new File(fileLibrary.getFilePath());
                     if (!physicalFile.exists()) {
                         failed.incrementAndGet();
                         continue;
                     }
 
                     long fileSize = physicalFile.length();
-                    FeFileManagerPO updateFile = new FeFileManagerPO();
-                    updateFile.setId(fileId);
-                    updateFile.setFileSize(fileSize);
-                    updateFile.setUpdateBy(userId);
-                    updateFile.setUpdateTime(LocalDateTime.now());
-                    fileManagerMapper.updateById(updateFile);
+                    var updateFile = org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
+                            .id(fileId)
+                            .fileSize(fileSize)
+                            .updateBy(userId)
+                            .updateTime(LocalDateTime.now())
+                            .build();
+                    fileManagerRepository.update(updateFile);
 
                     success.incrementAndGet();
                 } catch (Exception e) {
@@ -666,7 +675,7 @@ public class FeFileIntegrityService {
         // 简化实现：查询所有记录，检查物理文件是否存在
         LocalDateTime threshold = LocalDateTime.now().minusDays(days);
         
-        List<Map<String, Object>> allFiles = fileManagerMapper.selectFileList(
+        List<Map<String, Object>> allFiles = fileManagerRepository.selectFileList(
             null, null, "0", null, null, null, 0, 10000);
         
         if (allFiles == null) {
@@ -683,7 +692,7 @@ public class FeFileIntegrityService {
                     if (id != null) {
                         String filePath = (String) file.get("file_path");
                         if (filePath == null || !new File(filePath).exists()) {
-                            fileManagerMapper.deleteById(((Number) id).longValue());
+                            fileManagerRepository.deleteById(((Number) id).longValue());
                             count.incrementAndGet();
                         }
                     }
