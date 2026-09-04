@@ -3,6 +3,7 @@ package org.flowengine.filemanager.domain.model.filemanager.repository;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -67,4 +68,27 @@ public interface FileManagerRepository {
      * @return 是否存在
      */
     boolean existsByPath(String filePath);
+
+    /**
+     * 查询文库列表
+     * @param userId 用户ID
+     * @return 文库列表
+     */
+    List<Map<String, Object>> selectLibraryList(String userId);
+
+    /**
+     * 查询文件列表
+     * @param fileName 文件名
+     * @param fileType 文件类型
+     * @param recycleFlag 回收站标志
+     * @param createBy 创建者
+     * @param libraryId 库ID
+     * @param fileParentId 父目录ID
+     * @param offset 偏移量
+     * @param limit 限制数量
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectFileList(String fileName, String fileType, String recycleFlag,
+                                              String createBy, Long libraryId, Long fileParentId,
+                                              int offset, int limit);
 }

@@ -3,8 +3,8 @@ package org.flowengine.filemanager.application.filemanager.service;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileLibraryDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileLibraryQueryDTO;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,16 +16,18 @@ import java.util.stream.Collectors;
  * 20260408-文件库管理服务
  * 提供文件库(文库)的CRUD操作
  *
+ * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ *
  * @author weihua
  */
 @Slf4j
 @Service
 public class FeFileLibraryManagerService {
 
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
 
-    public FeFileLibraryManagerService(FeFileManagerMapper fileManagerMapper) {
-        this.fileManagerMapper = fileManagerMapper;
+    public FeFileLibraryManagerService(FileManagerRepository fileManagerRepository) {
+        this.fileManagerRepository = fileManagerRepository;
     }
 
     private static final String LIBRARY_FLAG_YES = "1";
@@ -41,31 +43,32 @@ public class FeFileLibraryManagerService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createLibrary(FeFileLibraryDTO dto, String userId, String userName) {
-        FeFileManagerPO library = new FeFileManagerPO();
-        library.setFileName(dto.getLibraryName());
-        library.setFileType("folder");
-        library.setLibraryFlag(LIBRARY_FLAG_YES);
-        library.setDescription(dto.getDescription());
-        library.setCoverUrl(dto.getCoverUrl());
-        library.setIcon(dto.getIcon());
-        library.setColor(dto.getColor());
-        library.setLibraryType(dto.getLibraryType());
-        library.setIsPublic(dto.getIsPublic() != null ? dto.getIsPublic() : "0");
-        library.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
-        library.setRecycleFlag("0");
-        library.setDelFlag("0");
-        library.setFileFloor(0);
-        library.setVersionNum(1);
-        library.setCreateBy(userId);
-        library.setCreateTime(LocalDateTime.now());
-        library.setUpdateBy(userId);
-        library.setUpdateTime(LocalDateTime.now());
-        library.setRemark(dto.getRemark());
+        FileLibrary library = FileLibrary.builder()
+                .fileName(dto.getLibraryName())
+                .fileType("folder")
+                .libraryFlag(LIBRARY_FLAG_YES)
+                .description(dto.getDescription())
+                .fileHref(dto.getCoverUrl())
+                .icon(dto.getIcon())
+                .color(dto.getColor())
+                .libraryType(dto.getLibraryType())
+                .isPublic(dto.getIsPublic() != null ? dto.getIsPublic() : "0")
+                .sortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0)
+                .recycleFlag("0")
+                .delFlag("0")
+                .fileFloor(0)
+                .versionNum(1)
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .remark(dto.getRemark())
+                .build();
         
-        fileManagerMapper.insert(library);
+        FileLibrary savedLibrary = fileManagerRepository.save(library);
         
-        log.info("创建文库成功: id={}, name={}, userId={}", library.getId(), dto.getLibraryName(), userId);
-        return library.getId();
+        log.info("创建文库成功: id={}, name={}, userId={}", savedLibrary.getId(), dto.getLibraryName(), userId);
+        return savedLibrary.getId();
     }
 
     /**
@@ -78,30 +81,23 @@ public class FeFileLibraryManagerService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateLibrary(Long libraryId, FeFileLibraryDTO dto, String userId) {
-        FeFileManagerPO library = new FeFileManagerPO();
-        library.setId(libraryId);
-        library.setFileName(dto.getLibraryName());
-        library.setDescription(dto.getDescription());
-        library.setCoverUrl(dto.getCoverUrl());
-        library.setIcon(dto.getIcon());
-        library.setColor(dto.getColor());
-        if (dto.getLibraryType() != null) {
-            library.setLibraryType(dto.getLibraryType());
-        }
-        if (dto.getIsPublic() != null) {
-            library.setIsPublic(dto.getIsPublic());
-        }
-        if (dto.getSortOrder() != null) {
-            library.setSortOrder(dto.getSortOrder());
-        }
-        if (dto.getStatus() != null) {
-            library.setStatus(dto.getStatus());
-        }
-        library.setUpdateBy(userId);
-        library.setUpdateTime(LocalDateTime.now());
-        library.setRemark(dto.getRemark());
+        FileLibrary library = FileLibrary.builder()
+                .id(libraryId)
+                .fileName(dto.getLibraryName())
+                .description(dto.getDescription())
+                .fileHref(dto.getCoverUrl())
+                .icon(dto.getIcon())
+                .color(dto.getColor())
+                .libraryType(dto.getLibraryType())
+                .isPublic(dto.getIsPublic())
+                .sortOrder(dto.getSortOrder())
+                .status(dto.getStatus())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .remark(dto.getRemark())
+                .build();
         
-        fileManagerMapper.updateById(library);
+        fileManagerRepository.update(library);
         
         log.info("更新文库成功: id={}, userId={}", libraryId, userId);
         return true;
@@ -116,13 +112,14 @@ public class FeFileLibraryManagerService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteLibrary(Long libraryId, String userId) {
-        FeFileManagerPO library = new FeFileManagerPO();
-        library.setId(libraryId);
-        library.setDelFlag("1");
-        library.setUpdateBy(userId);
-        library.setUpdateTime(LocalDateTime.now());
+        FileLibrary library = FileLibrary.builder()
+                .id(libraryId)
+                .delFlag("1")
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .build();
         
-        fileManagerMapper.updateById(library);
+        fileManagerRepository.update(library);
         
         log.info("删除文库成功: id={}, userId={}", libraryId, userId);
         return true;
@@ -136,7 +133,7 @@ public class FeFileLibraryManagerService {
      * @return 文库详情
      */
     public FeFileLibraryDTO getLibraryById(Long libraryId, String userId) {
-        List<Map<String, Object>> libraries = fileManagerMapper.selectLibraryList(userId);
+        List<Map<String, Object>> libraries = fileManagerRepository.selectLibraryList(userId);
         if (libraries == null) {
             return null;
         }
@@ -161,7 +158,7 @@ public class FeFileLibraryManagerService {
      * @return 分页结果
      */
     public Map<String, Object> queryLibraryPage(FeFileLibraryQueryDTO query, String userId) {
-        List<Map<String, Object>> allLibraries = fileManagerMapper.selectLibraryList(userId);
+        List<Map<String, Object>> allLibraries = fileManagerRepository.selectLibraryList(userId);
         
         if (allLibraries == null) {
             allLibraries = new ArrayList<>();
@@ -239,7 +236,7 @@ public class FeFileLibraryManagerService {
      * @return 文库列表
      */
     public List<FeFileLibraryDTO> getAllLibraries(String userId) {
-        List<Map<String, Object>> libraries = fileManagerMapper.selectLibraryList(userId);
+        List<Map<String, Object>> libraries = fileManagerRepository.selectLibraryList(userId);
         if (libraries == null) {
             return new ArrayList<>();
         }

@@ -87,6 +87,45 @@ public class FileLibrary {
     /** 租户编码 */
     private String tenantCode;
 
+    /** 备注 */
+    private String remark;
+
+    /** 封面 */
+    private String cover;
+
+    /** 标题 */
+    private String title;
+
+    /** 字号 */
+    private Integer fontSize;
+
+    /** 标题背景 */
+    private String titleBackground;
+
+    /** 背景色 */
+    private String backgroundColor;
+
+    /** 背景图片 */
+    private String backgroundImageUrl;
+
+    /** 布局 */
+    private String layout;
+
+    /** Tab数量 */
+    private Integer tabNum;
+
+    /** 分类 */
+    private String libraryCategory;
+
+    /** 图标 */
+    private String icon;
+
+    /** 颜色 */
+    private String color;
+
+    /** 状态 */
+    private String status;
+
     // ==================== Lombok @Data / @Builder 手动生成 ====================
 
     public Long getId() { return id; }
@@ -161,6 +200,45 @@ public class FileLibrary {
     public String getTenantCode() { return tenantCode; }
     public void setTenantCode(String tenantCode) { this.tenantCode = tenantCode; }
 
+    public String getRemark() { return remark; }
+    public void setRemark(String remark) { this.remark = remark; }
+
+    public String getCover() { return cover; }
+    public void setCover(String cover) { this.cover = cover; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public Integer getFontSize() { return fontSize; }
+    public void setFontSize(Integer fontSize) { this.fontSize = fontSize; }
+
+    public String getTitleBackground() { return titleBackground; }
+    public void setTitleBackground(String titleBackground) { this.titleBackground = titleBackground; }
+
+    public String getBackgroundColor() { return backgroundColor; }
+    public void setBackgroundColor(String backgroundColor) { this.backgroundColor = backgroundColor; }
+
+    public String getBackgroundImageUrl() { return backgroundImageUrl; }
+    public void setBackgroundImageUrl(String backgroundImageUrl) { this.backgroundImageUrl = backgroundImageUrl; }
+
+    public String getLayout() { return layout; }
+    public void setLayout(String layout) { this.layout = layout; }
+
+    public Integer getTabNum() { return tabNum; }
+    public void setTabNum(Integer tabNum) { this.tabNum = tabNum; }
+
+    public String getLibraryCategory() { return libraryCategory; }
+    public void setLibraryCategory(String libraryCategory) { this.libraryCategory = libraryCategory; }
+
+    public String getIcon() { return icon; }
+    public void setIcon(String icon) { this.icon = icon; }
+
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
     // Lombok @Builder 手动生成
     public static Builder builder() { return new Builder(); }
 
@@ -192,6 +270,19 @@ public class FileLibrary {
         public Builder updateBy(String updateBy) { instance.updateBy = updateBy; return this; }
         public Builder updateTime(LocalDateTime updateTime) { instance.updateTime = updateTime; return this; }
         public Builder tenantCode(String tenantCode) { instance.tenantCode = tenantCode; return this; }
+        public Builder remark(String remark) { instance.remark = remark; return this; }
+        public Builder cover(String cover) { instance.cover = cover; return this; }
+        public Builder title(String title) { instance.title = title; return this; }
+        public Builder fontSize(Integer fontSize) { instance.fontSize = fontSize; return this; }
+        public Builder titleBackground(String titleBackground) { instance.titleBackground = titleBackground; return this; }
+        public Builder backgroundColor(String backgroundColor) { instance.backgroundColor = backgroundColor; return this; }
+        public Builder backgroundImageUrl(String backgroundImageUrl) { instance.backgroundImageUrl = backgroundImageUrl; return this; }
+        public Builder layout(String layout) { instance.layout = layout; return this; }
+        public Builder tabNum(Integer tabNum) { instance.tabNum = tabNum; return this; }
+        public Builder libraryCategory(String libraryCategory) { instance.libraryCategory = libraryCategory; return this; }
+        public Builder icon(String icon) { instance.icon = icon; return this; }
+        public Builder color(String color) { instance.color = color; return this; }
+        public Builder status(String status) { instance.status = status; return this; }
 
         public FileLibrary build() { return instance; }
     }
@@ -204,7 +295,10 @@ public class FileLibrary {
                       String fileParentPath, String fileOrigUrl, Integer versionNum, String delFlag,
                       String recycleFlag, String fileNum, String libraryFlag, Long libraryId,
                       String isPublic, String description, String tags, String createBy,
-                      LocalDateTime createTime, String updateBy, LocalDateTime updateTime, String tenantCode) {
+                      LocalDateTime createTime, String updateBy, LocalDateTime updateTime, String tenantCode,
+                      String remark, String cover, String title, Integer fontSize, String titleBackground,
+                      String backgroundColor, String backgroundImageUrl, String layout, Integer tabNum,
+                      String libraryCategory, String icon, String color, String status) {
         this.id = id;
         this.fileName = fileName;
         this.fileSize = fileSize;
@@ -230,6 +324,19 @@ public class FileLibrary {
         this.updateBy = updateBy;
         this.updateTime = updateTime;
         this.tenantCode = tenantCode;
+        this.remark = remark;
+        this.cover = cover;
+        this.title = title;
+        this.fontSize = fontSize;
+        this.titleBackground = titleBackground;
+        this.backgroundColor = backgroundColor;
+        this.backgroundImageUrl = backgroundImageUrl;
+        this.layout = layout;
+        this.tabNum = tabNum;
+        this.libraryCategory = libraryCategory;
+        this.icon = icon;
+        this.color = color;
+        this.status = status;
     }
 
     // Lombok @Data 手动生成的 equals/hashCode/toString

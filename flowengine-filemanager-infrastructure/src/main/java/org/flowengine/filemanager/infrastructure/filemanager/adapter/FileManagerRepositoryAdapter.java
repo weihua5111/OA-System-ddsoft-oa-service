@@ -8,6 +8,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileM
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -70,6 +71,18 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     public boolean existsByPath(String filePath) {
         // 简化实现，实际应该根据 Mapper 的具体方法实现
         return false;
+    }
+
+    @Override
+    public List<Map<String, Object>> selectLibraryList(String userId) {
+        return fileManagerMapper.selectLibraryList(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFileList(String fileName, String fileType, String recycleFlag,
+                                                     String createBy, Long libraryId, Long fileParentId,
+                                                     int offset, int limit) {
+        return fileManagerMapper.selectFileList(fileName, fileType, recycleFlag, createBy, libraryId, fileParentId, offset, limit);
     }
 
     /**
