@@ -221,14 +221,15 @@ public interface WorkflowPOConverter {
     InstUrgeVO toInstUrgeVO(InstUrgePO po);
     List<InstUrgeVO> toInstUrgeVOList(List<InstUrgePO> poList);
 
-    // ========== Category PO/VO ==========
+    // ========== Category 领域模型/VO 转换 ==========
+    // 开发时间：2026-09-04 DDD 分层整改：将 CategoryPO 替换为 Category 领域模型
     @Mappings({
         @Mapping(target = "children", ignore = true)
     })
-    CategoryVO toCategoryVO(CategoryPO po);
-    List<CategoryVO> toCategoryVOList(List<CategoryPO> poList);
-    CategoryPO toCategoryPO(CategoryVO vo);
-    List<CategoryPO> toCategoryPOList(List<CategoryVO> voList);
+    CategoryVO toCategoryVO(org.flowengine.workflow.domain.model.definition.Category po);
+    List<CategoryVO> toCategoryVOList(List<org.flowengine.workflow.domain.model.definition.Category> poList);
+    org.flowengine.workflow.domain.model.definition.Category toCategory(CategoryVO vo);
+    List<org.flowengine.workflow.domain.model.definition.Category> toCategoryList(List<CategoryVO> voList);
 
     // ========== Comment PO/VO ==========
     CommentVO toCommentVO(CommentPO po);

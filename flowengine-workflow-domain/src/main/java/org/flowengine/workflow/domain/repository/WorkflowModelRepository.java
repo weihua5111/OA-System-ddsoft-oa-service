@@ -1,0 +1,155 @@
+package org.flowengine.workflow.domain.repository;
+
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 流程模型仓储接口
+ *
+ * 开发时间：2026-09-04
+ * 职责：流程模型的持久化操作，不包含业务逻辑
+ */
+public interface WorkflowModelRepository {
+
+    /**
+     * 根据主键ID查询（仅未删除）
+     * @param id 主键ID
+     * @return 流程模型，不存在时返回空
+     */
+    Optional<WorkflowModel> findById(Long id);
+
+    /**
+     * 根据主键ID查询（含已删除），用于删除操作判断幂等
+     * @param id 主键ID
+     * @return 流程模型，不存在时返回空
+     */
+    Optional<WorkflowModel> findByIdIncludeDeleted(Long id);
+
+    /**
+     * 根据业务键 modelKey 查询最新版本（仅未删除）
+     * @param modelKey 业务键
+     * @return 流程模型，不存在时返回空
+     */
+    Optional<WorkflowModel> findByModelKey(String modelKey);
+
+    /**
+     * 根据 modelKey 查询最新版本（含已删除）
+     * @param modelKey 业务键
+     * @return 流程模型，不存在时返回空
+     */
+    Optional<WorkflowModel> findByModelKeyIncludeDeleted(String modelKey);
+
+    /**
+     * 根据 modelKey 和 procVersion 查询
+     * @param modelKey 业务键
+     * @param procVersion 业务版本号
+     * @return 流程模型，不存在时返回空
+     */
+    Optional<WorkflowModel> findByModelKeyAndVersion(String modelKey, Integer procVersion);
+
+    /**
+     * 根据最新版本标志查询指定 modelKey 的最新已部署版本
+     * @param modelKey 业务键
+     * @return 流程模型，不存在时返回空
+     */
+    Optional<WorkflowModel> findLatestByModelKey(String modelKey);
+
+    /**
+     * 按分类ID查询模型列表（仅未删除）
+     * @param categoryId 分类业务ID
+     * @return 模型列表
+     */
+    List<WorkflowModel> findByCategoryId(String categoryId);
+
+    /**
+     * 查询所有未删除的模型，按创建时间倒序
+     * @return 模型列表
+     */
+    List<WorkflowModel> findAll();
+
+    /**
+     * 查询已删除的模型列表
+     * @return 已删除的模型列表
+     */
+    List<WorkflowModel> findDeletedList();
+
+    /**
+     * 查询指定 modelKey 的最大业务版本号（仅已部署行）
+     * @param modelKey 业务键
+     * @return 最大版本号，无已部署版本时返回 0
+     */
+    Integer findMaxProcVersionByModelKey(String modelKey);
+
+    /**
+     * 保存流程模型（新增）
+     * @param model 流程模型领域对象
+     * @return 保存后的流程模型（含生成的ID）
+     */
+    WorkflowModel save(WorkflowModel model);
+
+    /**
+     * 更新流程模型（按主键全量更新非空字段）
+     * @param model 流程模型领域对象
+     * @return 更新后的流程模型
+     */
+    WorkflowModel update(WorkflowModel model);
+
+    /**
+     * 乐观锁更新 BPMN XML 及相关字段
+     * @param id 模型ID
+     * @param rev 乐观锁版本号
+     * @param xml BPMN XML
+     * @param hash XML 哈希值
+     * @param editorJson 编辑器 JSON
+     * @param svg SVG XML
+     * @param updateBy 更新人
+     * @return 影响行数，0 表示乐观锁失败
+     */
+    int updateBpmnXmlWithRev(Long id, Integer rev, String xml, String hash,
+                             String editorJson, String svg, String updateBy);
+
+    /**
+     * 原子抢号插入新部署版本行，冲突时不插入
+     * @param model 流程模型领域对象
+     * @return 插入成功返回新行ID，冲突返回 null
+     */
+    Long insertNewVersionIfAbsent(WorkflowModel model);
+
+    /**
+     * 清除同 modelKey 其他版本的最新版本标志
+     * @param modelKey 业务键
+     * @param exceptModelId 排除的模型ID
+     * @return 影响行数
+     */
+    int clearLatestVersion(String modelKey, Long exceptModelId);
+
+    /**
+     * 清空 BPMN XML 哈希字段
+     * @param id 模型ID
+     * @return 影响行数
+     */
+    int clearBpmnXmlHash(Long id);
+
+    /**
+     * 逻辑删除（将 del_flag 置为 1）
+     * @param id 主键ID
+     * @return 影响行数
+     */
+    int logicDeleteById(Long id);
+
+    /**
+     * 恢复已删除的模型（将 del_flag 置为 0）
+     * @param id 主键ID
+     * @return 影响行数
+     */
+    int restoreById(Long id);
+
+    /**
+     * 按主键物理删除
+     * @param id 主键ID
+     * @return 影响行数
+     */
+    int deleteById(Long id);
+}

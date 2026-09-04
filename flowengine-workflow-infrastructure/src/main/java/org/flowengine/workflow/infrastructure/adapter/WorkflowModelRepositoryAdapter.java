@@ -1,0 +1,262 @@
+package org.flowengine.workflow.infrastructure.adapter;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
+import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * 流程模型仓储适配器实现
+ *
+ * 开发时间：2026-09-04
+ * 职责：将领域模型与持久化模型互转，通过 WorkflowModelMapper 操作数据库
+ */
+@Component
+@RequiredArgsConstructor
+public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
+
+    private final WorkflowModelMapper workflowModelMapper;
+
+    @Override
+    public Optional<WorkflowModel> findById(Long id) {
+        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public Optional<WorkflowModel> findByIdIncludeDeleted(Long id) {
+        WorkflowModelPO po = workflowModelMapper.selectByIdIncludeDeleted(id);
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public Optional<WorkflowModel> findByModelKey(String modelKey) {
+        WorkflowModelPO po = workflowModelMapper.selectByModelKey(modelKey);
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public Optional<WorkflowModel> findByModelKeyIncludeDeleted(String modelKey) {
+        WorkflowModelPO po = workflowModelMapper.selectByModelKeyIncludeDeleted(modelKey);
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public Optional<WorkflowModel> findByModelKeyAndVersion(String modelKey, Integer procVersion) {
+        WorkflowModelPO po = workflowModelMapper.selectByModelKeyAndVersion(modelKey, procVersion);
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public Optional<WorkflowModel> findLatestByModelKey(String modelKey) {
+        WorkflowModelPO po = workflowModelMapper.selectLatestByModelKey(modelKey);
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public List<WorkflowModel> findByCategoryId(String categoryId) {
+        List<WorkflowModelPO> list = workflowModelMapper.selectByCategoryId(categoryId);
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<WorkflowModel> findAll() {
+        List<WorkflowModelPO> list = workflowModelMapper.selectAll();
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<WorkflowModel> findDeletedList() {
+        List<WorkflowModelPO> list = workflowModelMapper.selectDeletedList();
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public Integer findMaxProcVersionByModelKey(String modelKey) {
+        return workflowModelMapper.selectMaxProcVersionByModelKey(modelKey);
+    }
+
+    @Override
+    public WorkflowModel save(WorkflowModel model) {
+        WorkflowModelPO po = toPO(model);
+        workflowModelMapper.insert(po);
+        model.setId(po.getId());
+        return model;
+    }
+
+    @Override
+    public WorkflowModel update(WorkflowModel model) {
+        WorkflowModelPO po = toPO(model);
+        workflowModelMapper.updateById(po);
+        return model;
+    }
+
+    @Override
+    public int updateBpmnXmlWithRev(Long id, Integer rev, String xml, String hash,
+                                     String editorJson, String svg, String updateBy) {
+        return workflowModelMapper.updateBpmnXmlWithRev(id, rev, xml, hash, editorJson, svg, updateBy);
+    }
+
+    @Override
+    public Long insertNewVersionIfAbsent(WorkflowModel model) {
+        WorkflowModelPO po = toPO(model);
+        return workflowModelMapper.insertNewVersionIfAbsent(po);
+    }
+
+    @Override
+    public int clearLatestVersion(String modelKey, Long exceptModelId) {
+        return workflowModelMapper.clearLatestVersion(modelKey, exceptModelId);
+    }
+
+    @Override
+    public int clearBpmnXmlHash(Long id) {
+        return workflowModelMapper.clearBpmnXmlHash(id);
+    }
+
+    @Override
+    public int logicDeleteById(Long id) {
+        return workflowModelMapper.logicDeleteById(id);
+    }
+
+    @Override
+    public int restoreById(Long id) {
+        return workflowModelMapper.restoreById(id);
+    }
+
+    @Override
+    public int deleteById(Long id) {
+        return workflowModelMapper.deleteById(id);
+    }
+
+    /**
+     * 持久化对象转领域模型
+     */
+    private WorkflowModel toDomain(WorkflowModelPO po) {
+        if (po == null) {
+            return null;
+        }
+        return WorkflowModel.builder()
+                .id(po.getId())
+                .modelKey(po.getModelKey())
+                .modelName(po.getModelName())
+                .version(po.getVersion())
+                .procVersion(po.getProcVersion())
+                .procDefinitionDbId(po.getProcDefinitionDbId())
+                .procDeploymentId(po.getProcDeploymentId())
+                .parentModelId(po.getParentModelId())
+                .latestVersion(po.getLatestVersion())
+                .isDraft(po.getIsDraft())
+                .rev(po.getRev())
+                .categoryId(po.getCategoryId())
+                .description(po.getDescription())
+                .modelEditorJson(po.getModelEditorJson())
+                .bpmnXml(po.getBpmnXml())
+                .bpmnXmlHash(po.getBpmnXmlHash())
+                .modelSvgXml(po.getModelSvgXml())
+                .formJson(po.getFormJson())
+                .formType(po.getFormType())
+                .status(po.getStatus())
+                .delFlag(po.getDelFlag())
+                .modelStepJson(po.getModelStepJson())
+                .tenantId(po.getTenantId())
+                .createBy(po.getCreateBy())
+                .createTime(po.getCreateTime())
+                .updateBy(po.getUpdateBy())
+                .updateTime(po.getUpdateTime())
+                .publishedBy(po.getPublishedBy())
+                .publishedTime(po.getPublishedTime())
+                .remark(po.getRemark())
+                .introduce(po.getIntroduce())
+                .cover(po.getCover())
+                .preview(po.getPreview())
+                .createImage(po.getCreateImage())
+                .pricing(po.getPricing())
+                .pricingTime(po.getPricingTime())
+                .canTry(po.getCanTry())
+                .externalUse(po.getExternalUse())
+                .marketGroup(po.getMarketGroup())
+                .industry(po.getIndustry())
+                .type(po.getType())
+                .shelvesMarket(po.getShelvesMarket())
+                .recommend(po.getRecommend())
+                .boutique(po.getBoutique())
+                .selectedMark(po.getSelectedMark())
+                .useMost(po.getUseMost())
+                .justIn(po.getJustIn())
+                .dept(po.getDept())
+                .autoBeginNumber(po.getAutoBeginNumber())
+                .autoNumberLength(po.getAutoNumberLength())
+                .workNameExpression(po.getWorkNameExpression())
+                .maxNumber(po.getMaxNumber())
+                .build();
+    }
+
+    /**
+     * 领域模型转持久化对象
+     */
+    private WorkflowModelPO toPO(WorkflowModel model) {
+        if (model == null) {
+            return null;
+        }
+        WorkflowModelPO po = new WorkflowModelPO();
+        po.setId(model.getId());
+        po.setModelKey(model.getModelKey());
+        po.setModelName(model.getModelName());
+        po.setVersion(model.getVersion());
+        po.setProcVersion(model.getProcVersion());
+        po.setProcDefinitionDbId(model.getProcDefinitionDbId());
+        po.setProcDeploymentId(model.getProcDeploymentId());
+        po.setParentModelId(model.getParentModelId());
+        po.setLatestVersion(model.getLatestVersion());
+        po.setIsDraft(model.getIsDraft());
+        po.setRev(model.getRev());
+        po.setCategoryId(model.getCategoryId());
+        po.setDescription(model.getDescription());
+        po.setModelEditorJson(model.getModelEditorJson());
+        po.setBpmnXml(model.getBpmnXml());
+        po.setBpmnXmlHash(model.getBpmnXmlHash());
+        po.setModelSvgXml(model.getModelSvgXml());
+        po.setFormJson(model.getFormJson());
+        po.setFormType(model.getFormType());
+        po.setStatus(model.getStatus());
+        po.setDelFlag(model.getDelFlag());
+        po.setModelStepJson(model.getModelStepJson());
+        po.setTenantId(model.getTenantId());
+        po.setCreateBy(model.getCreateBy());
+        po.setCreateTime(model.getCreateTime());
+        po.setUpdateBy(model.getUpdateBy());
+        po.setUpdateTime(model.getUpdateTime());
+        po.setPublishedBy(model.getPublishedBy());
+        po.setPublishedTime(model.getPublishedTime());
+        po.setRemark(model.getRemark());
+        po.setIntroduce(model.getIntroduce());
+        po.setCover(model.getCover());
+        po.setPreview(model.getPreview());
+        po.setCreateImage(model.getCreateImage());
+        po.setPricing(model.getPricing());
+        po.setPricingTime(model.getPricingTime());
+        po.setCanTry(model.getCanTry());
+        po.setExternalUse(model.getExternalUse());
+        po.setMarketGroup(model.getMarketGroup());
+        po.setIndustry(model.getIndustry());
+        po.setType(model.getType());
+        po.setShelvesMarket(model.getShelvesMarket());
+        po.setRecommend(model.getRecommend());
+        po.setBoutique(model.getBoutique());
+        po.setSelectedMark(model.getSelectedMark());
+        po.setUseMost(model.getUseMost());
+        po.setJustIn(model.getJustIn());
+        po.setDept(model.getDept());
+        po.setAutoBeginNumber(model.getAutoBeginNumber());
+        po.setAutoNumberLength(model.getAutoNumberLength());
+        po.setWorkNameExpression(model.getWorkNameExpression());
+        po.setMaxNumber(model.getMaxNumber());
+        return po;
+    }
+}

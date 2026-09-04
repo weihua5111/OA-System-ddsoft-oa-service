@@ -1,0 +1,103 @@
+package org.flowengine.workflow.domain.repository;
+
+import org.flowengine.workflow.domain.model.definition.Category;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 流程分类仓储接口
+ *
+ * 开发时间：2026-09-04
+ * 职责：流程分类的持久化操作，不包含业务逻辑
+ */
+public interface CategoryRepository {
+
+    /**
+     * 查询所有未删除的分类，按排序字段升序
+     * @return 分类列表
+     */
+    List<Category> findAllActive();
+
+    /**
+     * 根据主键ID查询
+     * @param id 主键ID
+     * @return 分类，不存在时返回空
+     */
+    Optional<Category> findById(Long id);
+
+    /**
+     * 根据业务ID（UUID字符串）查询
+     * @param categoryId 业务ID
+     * @return 分类，不存在时返回空
+     */
+    Optional<Category> findByCategoryId(String categoryId);
+
+    /**
+     * 根据父ID查询子分类列表
+     * @param parentId 父分类ID
+     * @return 子分类列表
+     */
+    List<Category> findByParentId(String parentId);
+
+    /**
+     * 根据字符串形式的主键ID查询（兼容前端精度丢失场景）
+     * @param idAsText 字符串形式的ID
+     * @return 分类，不存在时返回空
+     */
+    Optional<Category> findByIdAsString(String idAsText);
+
+    /**
+     * 按业务分类ID批量查询
+     * @param businessIds 业务ID集合
+     * @return 分类列表
+     */
+    List<Category> findByCategoryIds(Collection<String> businessIds);
+
+    /**
+     * 按名称模糊查询和父ID过滤，分页查询
+     * @param name 分类名称（模糊匹配，可为空）
+     * @param parentId 父分类ID（可为空）
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @return 分页分类列表
+     */
+    List<Category> findPage(String name, String parentId, int pageNo, int pageSize);
+
+    /**
+     * 按名称模糊查询和父ID过滤，统计总数
+     * @param name 分类名称（模糊匹配，可为空）
+     * @param parentId 父分类ID（可为空）
+     * @return 总数
+     */
+    long count(String name, String parentId);
+
+    /**
+     * 保存分类（新增）
+     * @param category 分类领域对象
+     * @return 保存后的分类（含生成的ID）
+     */
+    Category save(Category category);
+
+    /**
+     * 更新分类（按主键更新非空字段）
+     * @param category 分类领域对象
+     * @return 更新后的分类
+     */
+    Category update(Category category);
+
+    /**
+     * 更新指定列（支持将字段显式置为null，如 parentId 改为顶级）
+     * @param category 待更新的分类（需包含主键ID）
+     * @param parentIdExplicitlyProvided 是否显式提供了 parentId
+     * @return 影响行数
+     */
+    int updateColumns(Category category, boolean parentIdExplicitlyProvided);
+
+    /**
+     * 逻辑删除（将 del_flag 置为 1）
+     * @param id 主键ID
+     */
+    void deleteById(Long id);
+}
