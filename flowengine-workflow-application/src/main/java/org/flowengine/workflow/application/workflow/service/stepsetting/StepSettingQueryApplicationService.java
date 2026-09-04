@@ -7,9 +7,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.StepSettingBatchGetResponse;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.application.workflow.vo.StepSettingVO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class StepSettingQueryApplicationService {
 
-    private final StepSettingLegacyRepository repository;
+    private final StepSettingRepository repository;
     private final ObjectMapper objectMapper;
     /** etag 算法委托（PR #2 抽出来独立组件） */
     private final StepSettingEtagCalculator etagCalculator;
@@ -65,7 +65,7 @@ public class StepSettingQueryApplicationService {
         if (modelId == null || modelId.isBlank() || procVersion == null || stepId == null || stepId.isBlank()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }
-        Optional<StepSettingPO> poOpt = repository.findOne(modelId, procVersion, stepId);
+        Optional<StepSetting> poOpt = repository.findOne(modelId, procVersion, stepId);
         if (poOpt.isEmpty()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }
@@ -99,7 +99,7 @@ public class StepSettingQueryApplicationService {
         if (targetVersion == null) {
             targetVersion = repository.maxProcVersion(modelId);
         }
-        List<StepSettingPO> pos = targetVersion == null
+        List<StepSetting> pos = targetVersion == null
                 ? Collections.emptyList()
                 : repository.listByModelVersionAndStepIds(modelId, targetVersion, stepIds);
         List<StepSettingVO> items = pos.stream().map(this::toVO).collect(Collectors.toList());
@@ -107,13 +107,13 @@ public class StepSettingQueryApplicationService {
         // 计算"未配置的 step"：传入 stepIds - 实际查到的 stepIds
         List<String> emptyStepIds = Collections.emptyList();
         if (stepIds != null && !stepIds.isEmpty()) {
-            Set<String> found = pos.stream().map(StepSettingPO::getStepId).collect(Collectors.toSet());
+            Set<String> found = pos.stream().map(StepSetting::getStepId).collect(Collectors.toSet());
             emptyStepIds = stepIds.stream().filter(sid -> !found.contains(sid)).collect(Collectors.toList());
         }
 
         // 本批数据中最大的 updateTime（毫秒）
         long latest = pos.stream()
-                .map(StepSettingPO::getUpdateTime)
+                .map(StepSetting::getUpdateTime)
                 .filter(java.util.Objects::nonNull)
                 .mapToLong(t -> t.toInstant(ZoneOffset.UTC).toEpochMilli())
                 .max()
@@ -141,7 +141,7 @@ public class StepSettingQueryApplicationService {
 
     // ================ PO → VO 转换 ================
 
-    private StepSettingVO toVO(StepSettingPO po) {
+    private StepSettingVO toVO(StepSetting po) {
         StepSettingVO vo = new StepSettingVO();
         vo.setId(po.getId());
         vo.setModelId(po.getModelId());

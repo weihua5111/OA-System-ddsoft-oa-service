@@ -2,9 +2,9 @@ package org.flowengine.workflow.application.workflow.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,7 @@ import java.util.List;
  * <p>本类负责 publish / fork 流程版本，核心是"克隆 model + 复制 stepSetting + 写快照 + 旧行降级"的事务。
  *
  * <p>PR #5 起：stepSetting 复制走 legacy 表（fe_wf_step_setting_legacy）的
- * {@link org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository#copyFromVersion}；
+ * {@link org.flowengine.workflow.application.workflow.repo.StepSettingRepository#copyFromVersion}；
  * etag 通过内存版 {@link org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingEtagCalculator}
  * 计算（不再依赖 v3_etag 表）。
  *
@@ -47,12 +47,12 @@ public class ProcessPublisher {
     /**
      * PR #5 修复：v3 docRepo → legacy repository。
      */
-    private final StepSettingLegacyRepository stepSettingRepository;
+    private final StepSettingRepository stepSettingRepository;
     private final ApplicationEventPublisher springEventPublisher;
     private final ObjectMapper objectMapper;
 
     public ProcessPublisher(WorkflowModelMapper modelMapper,
-                             StepSettingLegacyRepository stepSettingRepository,
+                             StepSettingRepository stepSettingRepository,
                              ApplicationEventPublisher springEventPublisher,
                              ObjectMapper objectMapper) {
         this.modelMapper = modelMapper;
@@ -88,7 +88,7 @@ public class ProcessPublisher {
                 "当前模型已发布/归档，禁止再次发布: status=" + latest.getStatus());
         }
         // 读源 model 下所有 step 配置（按 proc_version）
-        List<StepSettingPO> currentSettings = stepSettingRepository.listByModelVersion(
+        List<StepSetting> currentSettings = stepSettingRepository.listByModelVersion(
                 String.valueOf(oldModelId), oldProcVersion);
         if (currentSettings.isEmpty()) {
             throw new WorkflowBusinessException("PROC_NO_STEPS",
@@ -235,7 +235,7 @@ public class ProcessPublisher {
      * <p>用 service 层封装，避免 Service 内直接写 SQL。
      */
     private void publishSnapshot(Long newModelId, String modelKey, int newProcVersion,
-                                  List<StepSettingPO> settings, String hash, String operatorId) {
+                                  List<StepSetting> settings, String hash, String operatorId) {
         // 把全部 stepSetting 序列化为单个 JSON 数组
         try {
             String stepSettingsJson = objectMapper.writeValueAsString(settings);
@@ -264,7 +264,7 @@ public class ProcessPublisher {
     /**
      * 计算 stepSetting 列表的 SHA-256 哈希（前 16 位）。
      */
-    private String computeHash(List<StepSettingPO> settings) {
+    private String computeHash(List<StepSetting> settings) {
         try {
             String canonical = objectMapper.writeValueAsString(settings);
             MessageDigest md = MessageDigest.getInstance("SHA-256");

@@ -1,7 +1,7 @@
 package org.flowengine.workflow.application.workflow.service.stepsetting;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -35,7 +35,7 @@ public class StepSettingEtagCalculator {
      * 从 PO 计算 etag。
      * <p>注意：传入的 PO 必须是"已持久化状态"，不能用入参直接计算（因为时间戳还没更新）。
      */
-    public String compute(StepSettingPO po) {
+    public String compute(StepSetting po) {
         if (po == null || po.getStepId() == null) {
             throw new IllegalArgumentException("computeEtag: po / stepId 不能为空");
         }

@@ -2,7 +2,7 @@ package org.flowengine.workflow.application.workflow.adapter;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 
 /**
  * 步骤配置适配器 —— PR #5 复盘修复版。
@@ -22,16 +22,16 @@ public class StepSettingPoAdapter {
     }
 
     /**
-     * 把 legacy {@link StepSettingPO} 转为 adapter（doc 字段映射为 JsonNode 子集）。
+     * 把 legacy {@link StepSetting} 转为 adapter（doc 字段映射为 JsonNode 子集）。
      * <p>仅透出"布局 / 可见性 / 意见框 / 表单 / 按钮 / 用户"等 Profile 关心的字段；
      * 14 Tab 中其余列本类不关心。
      */
-    public StepSettingPoAdapter(StepSettingPO po, com.fasterxml.jackson.databind.ObjectMapper mapper) {
+    public StepSettingPoAdapter(StepSetting po, com.fasterxml.jackson.databind.ObjectMapper mapper) {
         this.stepId = po != null ? po.getStepId() : null;
         this.doc = po == null ? null : legacyPoToDoc(po, mapper);
     }
 
-    private static JsonNode legacyPoToDoc(StepSettingPO po, com.fasterxml.jackson.databind.ObjectMapper mapper) {
+    private static JsonNode legacyPoToDoc(StepSetting po, com.fasterxml.jackson.databind.ObjectMapper mapper) {
         if (po == null) return null;
         ObjectNode node = mapper.createObjectNode();
         putIfPresent(node, "pcStepPosition", po.getPcStepPosition());

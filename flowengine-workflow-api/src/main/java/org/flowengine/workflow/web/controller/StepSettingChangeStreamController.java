@@ -2,7 +2,7 @@ package org.flowengine.workflow.web.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.event.StepSettingChangedEvent;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -83,7 +83,7 @@ public class StepSettingChangeStreamController {
         }, 25, 25, TimeUnit.SECONDS);
     }
 
-    private final StepSettingLegacyRepository stepSettingRepository;
+    private final StepSettingRepository stepSettingRepository;
 
     /**
      * 订阅某个 model 的 step_setting 变更。

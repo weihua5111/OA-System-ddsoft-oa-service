@@ -10,8 +10,9 @@ import org.flowengine.admin.application.community.service.IMicroblogService;
 import org.flowengine.admin.application.community.vo.MicroblogCommentVO;
 import org.flowengine.admin.application.community.vo.MicroblogVO;
 import org.flowengine.admin.domain.model.community.entity.*;
-import org.flowengine.admin.domain.model.community.repository.MicroblogRepository;
-import org.flowengine.admin.infrastructure.community.mapper.*;
+import org.flowengine.admin.domain.model.community.repository.*;
+import org.flowengine.admin.infrastructure.community.mapper.MicroblogMapper;
+import org.flowengine.admin.infrastructure.community.mapper.MicroblogCommentMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.common.core.exception.ServiceException;
@@ -36,14 +37,17 @@ import java.util.stream.Collectors;
 public class MicroblogServiceImpl implements IMicroblogService {
 
     private final MicroblogRepository microblogRepository;
+    private final MicroblogCommentRepository commentRepository;
+    private final MicroblogLikeRepository likeRepository;
+    private final MicroblogForwardRepository forwardRepository;
     private final MicroblogMapper microblogMapper;
     private final MicroblogCommentMapper commentMapper;
-    private final MicroblogLikeMapper likeMapper;
-    private final MicroblogForwardMapper forwardMapper;
     private final SysUserMapper sysUserMapper;
 
     @Override
     public IPage<MicroblogVO> listPage(MicroblogQueryDTO dto, Long userId) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Page<MicroblogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<MicroblogVO> result = microblogMapper.selectMicroblogPage(page, dto);
         
@@ -187,7 +191,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         comment.setDelFlag("0");
         comment.setTenantCode("default");
         
-        commentMapper.insert(comment);
+        commentRepository.save(comment);
 
         // 更新微博的评论数
         microblog.setCommentCount(microblog.getCommentCount() + 1);
@@ -199,6 +203,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public IPage<MicroblogCommentVO> getCommentList(Long microblogId, int pageNo, int pageSize) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Page<MicroblogCommentVO> page = new Page<>(pageNo, pageSize);
         return commentMapper.selectCommentPage(page, microblogId);
     }
@@ -215,8 +221,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经点赞
-        MicroblogLikeEntity existingLike = likeMapper.selectByMicroblogIdAndUserId(microblogId, userId);
-        if (existingLike != null) {
+        var existingLike = likeRepository.findByMicroblogIdAndUserId(microblogId, userId);
+        if (existingLike.isPresent()) {
             throw new ServiceException("已经点过赞了");
         }
 
@@ -229,7 +235,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         like.setCreateTime(LocalDateTime.now());
         like.setDelFlag("0");
         like.setTenantCode("default");
-        likeMapper.insert(like);
+        likeRepository.save(like);
 
         // 更新微博的点赞数
         microblog.setLikeCount(microblog.getLikeCount() + 1);
@@ -251,13 +257,13 @@ public class MicroblogServiceImpl implements IMicroblogService {
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经点赞
-        MicroblogLikeEntity existingLike = likeMapper.selectByMicroblogIdAndUserId(microblogId, userId);
-        if (existingLike == null) {
+        var existingLike = likeRepository.findByMicroblogIdAndUserId(microblogId, userId);
+        if (existingLike.isEmpty()) {
             throw new ServiceException("尚未点赞");
         }
 
         // 删除点赞记录
-        likeMapper.deleteById(existingLike.getId());
+        likeRepository.deleteByMicroblogIdAndUserId(microblogId, userId);
 
         // 更新微博的点赞数
         microblog.setLikeCount(Math.max(0, microblog.getLikeCount() - 1));
@@ -312,7 +318,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         forwardRecord.setCreateTime(LocalDateTime.now());
         forwardRecord.setDelFlag("0");
         forwardRecord.setTenantCode("default");
-        forwardMapper.insert(forwardRecord);
+        forwardRepository.save(forwardRecord);
 
         // 更新原微博的转发数
         original.setForwardCount(original.getForwardCount() + 1);
@@ -324,6 +330,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public IPage<MicroblogVO> getMyMicroblogs(MicroblogQueryDTO dto) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
         Page<MicroblogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<MicroblogVO> result = microblogMapper.selectMyMicroblogPage(page, userId, dto);
@@ -338,6 +346,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public IPage<MicroblogVO> getFollowMicroblogs(MicroblogQueryDTO dto) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
         Page<MicroblogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<MicroblogVO> result = microblogMapper.selectFollowMicroblogPage(page, userId, dto);
@@ -378,6 +388,6 @@ public class MicroblogServiceImpl implements IMicroblogService {
     }
 
     private boolean checkIsLiked(Long microblogId, Long userId) {
-        return likeMapper.selectByMicroblogIdAndUserId(microblogId, userId) != null;
+        return likeRepository.existsByMicroblogIdAndUserId(microblogId, userId);
     }
 }

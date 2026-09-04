@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.json.utils.JsonUtils;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.model.definition.ProcessAuthority;
 import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
 import org.flowengine.workflow.domain.model.definition.TimingSubmitRule;
@@ -16,7 +16,7 @@ import org.flowengine.workflow.domain.repository.ProcessAuthorityRepository;
 import org.flowengine.workflow.domain.repository.ProcessDefinitionVersionRepository;
 import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -65,7 +65,7 @@ public class ConfigQueryApplicationService {
     private final InstInfoRepository instInfoRepository;
     private final ProcessDefinitionVersionRepository processDefinitionVersionRepository;
     /** PR #4 替代 v3 表：所有 step setting 读改走 legacy 表（fe_wf_step_setting） */
-    private final StepSettingLegacyRepository stepSettingLegacyRepository;
+    private final StepSettingRepository stepSettingLegacyRepository;
     private final WorkflowModelRepository workflowModelRepository;
     private final ProcessAuthorityRepository processAuthorityRepository;
     private final TimingSubmitRuleRepository timingSubmitRuleRepository;
@@ -112,7 +112,7 @@ public class ConfigQueryApplicationService {
             String modelIdStr = inst.getModelid();
             if (modelIdStr != null && !modelIdStr.isBlank()) {
                 // legacy 表用 modelId 单维度定位，procVersion 由 step_setting.version 字段区分
-                Optional<StepSettingPO> settingOpt = stepSettingLegacyRepository.findLatest(modelIdStr, stepId);
+                Optional<StepSetting> settingOpt = stepSettingLegacyRepository.findLatest(modelIdStr, stepId);
                 if (settingOpt.isPresent()) {
                     Map<String, Object> map = poToConfigMap(settingOpt.get());
                     log.info("[ConfigQuery] getStepSetting 命中 legacy 表兜底: instId={}, stepId={}",
@@ -125,11 +125,11 @@ public class ConfigQueryApplicationService {
     }
 
     /**
-     * PR #4: 把 legacy StepSettingPO 转为 ConfigQuery 期望的 Map 形态。
+     * PR #4: 把 legacy StepSetting 转为 ConfigQuery 期望的 Map 形态。
      * <p>仅透出"配置类"字段（opinionName/userConfig/buttonConfig/formConfig 等），
      * 不透出审计字段（createBy/updateBy/updateTime 等），与 v3 doc 子字段语义对齐。
      */
-    private Map<String, Object> poToConfigMap(StepSettingPO po) {
+    private Map<String, Object> poToConfigMap(StepSetting po) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("stepId", po.getStepId());
         map.put("modelId", po.getModelId());
@@ -420,7 +420,7 @@ public class ConfigQueryApplicationService {
         String modelIdStr = inst.getModelid();
         if (modelIdStr == null || modelIdStr.isBlank()) return Optional.empty();
 
-        List<StepSettingPO> settings = stepSettingLegacyRepository.listActive(modelIdStr);
+        List<StepSetting> settings = stepSettingLegacyRepository.listActive(modelIdStr);
         if (settings == null || settings.isEmpty()) return Optional.empty();
         List<Map<String, Object>> list = new ArrayList<>();
         for (var s : settings) {

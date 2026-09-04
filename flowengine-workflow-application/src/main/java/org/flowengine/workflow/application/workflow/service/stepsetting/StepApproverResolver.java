@@ -5,10 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.application.workflow.service.UserResolveAppService;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StepApproverResolver {
 
-    private final StepSettingLegacyRepository legacyRepository;
+    private final StepSettingRepository legacyRepository;
     private final ObjectMapper objectMapper;
     /** 20260805-P0-fix (#23)：集成 UserResolveAppService 用于解析展开用户组 */
     private final UserResolveAppService userResolveAppService;
@@ -61,7 +61,7 @@ public class StepApproverResolver {
      * @return JSON 字符串；step 无配置 → 抛 STEP_HAS_NO_APPROVER
      */
     public String loadUserConfigJson(String modelId, Integer procVersion, String stepId) {
-        Optional<StepSettingPO> poOpt = legacyRepository.findOne(modelId, procVersion, stepId);
+        Optional<StepSetting> poOpt = legacyRepository.findOne(modelId, procVersion, stepId);
         if (poOpt.isEmpty()) {
             log.warn("[StepApprover] step 无配置: modelId={}, procVersion={}, stepId={}",
                     modelId, procVersion, stepId);
@@ -82,7 +82,7 @@ public class StepApproverResolver {
      */
     @Deprecated
     public String loadUserConfigJson(String modelId, String stepId) {
-        Optional<StepSettingPO> poOpt = legacyRepository.findLatest(modelId, stepId);
+        Optional<StepSetting> poOpt = legacyRepository.findLatest(modelId, stepId);
         if (poOpt.isEmpty()) {
             log.warn("[StepApprover] step 无配置(legacy): modelId={}, stepId={}", modelId, stepId);
             throw WorkflowBusinessException.stepHasNoApprover(stepId);

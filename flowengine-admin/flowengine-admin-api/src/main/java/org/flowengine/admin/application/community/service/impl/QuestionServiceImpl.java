@@ -2,7 +2,6 @@ package org.flowengine.admin.application.community.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import org.flowengine.common.satoken.utils.LoginHelper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +49,8 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public IPage<QuestionVO> listPage(QuestionQueryDTO dto, Long userId) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Page<QuestionVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<QuestionVO> result = questionMapper.selectQuestionPage(page, dto);
         
@@ -291,13 +292,13 @@ public class QuestionServiceImpl implements IQuestionService {
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经点赞
-        QuestionLikeEntity existingLike = questionLikeMapper.selectByQuestionIdAndUserId(questionId, userId);
-        if (existingLike == null) {
+        var existingLike = questionLikeRepository.findByQuestionIdAndUserId(questionId, userId);
+        if (existingLike.isEmpty()) {
             throw new ServiceException("尚未点赞");
         }
 
         // 删除点赞记录
-        questionLikeMapper.deleteById(existingLike.getId());
+        questionLikeRepository.deleteByQuestionIdAndUserId(questionId, userId);
 
         // 更新问题的点赞数
         question.setLikeCount(Math.max(0, question.getLikeCount() - 1));
@@ -316,8 +317,8 @@ public class QuestionServiceImpl implements IQuestionService {
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经收藏
-        QuestionCollectEntity existingCollect = questionCollectMapper.selectByQuestionIdAndUserId(questionId, userId);
-        if (existingCollect != null) {
+        var existingCollect = questionCollectRepository.findByQuestionIdAndUserId(questionId, userId);
+        if (existingCollect.isPresent()) {
             throw new ServiceException("已经收藏过了");
         }
 
@@ -330,7 +331,7 @@ public class QuestionServiceImpl implements IQuestionService {
         collect.setCreateTime(LocalDateTime.now());
         collect.setDelFlag("0");
         collect.setTenantCode("default");
-        questionCollectMapper.insert(collect);
+        questionCollectRepository.save(collect);
 
         // 更新问题的收藏数
         question.setCollectCount(question.getCollectCount() + 1);
@@ -349,13 +350,13 @@ public class QuestionServiceImpl implements IQuestionService {
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经收藏
-        QuestionCollectEntity existingCollect = questionCollectMapper.selectByQuestionIdAndUserId(questionId, userId);
-        if (existingCollect == null) {
+        var existingCollect = questionCollectRepository.findByQuestionIdAndUserId(questionId, userId);
+        if (existingCollect.isEmpty()) {
             throw new ServiceException("尚未收藏");
         }
 
         // 删除收藏记录
-        questionCollectMapper.deleteById(existingCollect.getId());
+        questionCollectRepository.deleteByQuestionIdAndUserId(questionId, userId);
 
         // 更新问题的收藏数
         question.setCollectCount(Math.max(0, question.getCollectCount() - 1));
@@ -367,6 +368,8 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public IPage<QuestionVO> getMyQuestions(QuestionQueryDTO dto) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
         Page<QuestionVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<QuestionVO> result = questionMapper.selectMyQuestionPage(page, userId, dto);
@@ -408,10 +411,10 @@ public class QuestionServiceImpl implements IQuestionService {
     }
 
     private boolean checkIsLiked(Long questionId, Long userId) {
-        return questionLikeMapper.selectByQuestionIdAndUserId(questionId, userId) != null;
+        return questionLikeRepository.existsByQuestionIdAndUserId(questionId, userId);
     }
 
     private boolean checkIsCollected(Long questionId, Long userId) {
-        return questionCollectMapper.selectByQuestionIdAndUserId(questionId, userId) != null;
+        return questionCollectRepository.existsByQuestionIdAndUserId(questionId, userId);
     }
 }

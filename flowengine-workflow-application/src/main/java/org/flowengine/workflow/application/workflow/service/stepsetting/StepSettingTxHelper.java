@@ -2,8 +2,8 @@ package org.flowengine.workflow.application.workflow.service.stepsetting;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +28,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StepSettingTxHelper {
 
-    private final StepSettingLegacyRepository repository;
+    private final StepSettingRepository repository;
 
     /**
      * 在独立事务中按 (modelId, procVersion, stepId) 读取最新已提交行。
@@ -36,7 +36,7 @@ public class StepSettingTxHelper {
      * <p>本方法只读，不加锁，对外层事务零影响。
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
-    public Optional<StepSettingPO> findOneInNewTx(String modelId, Integer procVersion, String stepId) {
+    public Optional<StepSetting> findOneInNewTx(String modelId, Integer procVersion, String stepId) {
         return repository.findOne(modelId, procVersion, stepId);
     }
 }

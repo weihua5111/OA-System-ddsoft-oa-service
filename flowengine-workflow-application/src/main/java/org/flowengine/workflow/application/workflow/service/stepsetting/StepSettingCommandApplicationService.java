@@ -7,9 +7,9 @@ import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest.S
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveResponse;
 import org.flowengine.workflow.application.workflow.event.StepSettingChangedEvent;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class StepSettingCommandApplicationService {
 
-    private final StepSettingLegacyRepository stepSettingRepository;
+    private final StepSettingRepository stepSettingRepository;
     private final WorkflowModelMapper workflowModelMapper;
     /** 20260805-P0-fix (#11)：独立事务读取 helper（避 REPEATABLE_READ 不可见） */
     private final StepSettingTxHelper txHelper;
@@ -218,7 +218,7 @@ public class StepSettingCommandApplicationService {
             throw WorkflowBusinessException.stepSettingNotFound(
                     "<未传 id>", payload.getStepId());
         }
-        StepSettingPO po = payloadToPo(payload, operatorId, now);
+        StepSetting po = payloadToPo(payload, operatorId, now);
         po.setId(payload.getId());
         // 20260806-P1-fix (#12)：procVersion 与 version 语义统一，仅写 procVersion，version 仅作历史兼容。
         if (po.getProcVersion() == null) {
@@ -249,7 +249,7 @@ public class StepSettingCommandApplicationService {
      * <p>并发冲突（其他客户端先一步插入同 (modelId, stepId)） → 重试一次 update 分支。
      */
     private void insertOne(StepSettingSaveRequest request, StepPayload payload, String operatorId, LocalDateTime now) {
-        StepSettingPO po = payloadToPo(payload, operatorId, now);
+        StepSetting po = payloadToPo(payload, operatorId, now);
         po.setModelId(request.getModelId());
         po.setProcId(request.getProcId() != null ? request.getProcId() : request.getModelId());
         Integer ver = request.getProcVersion() != null ? request.getProcVersion() : 1;
@@ -264,7 +264,7 @@ public class StepSettingCommandApplicationService {
             // 已存在 → 改走 update 分支
             log.info("[StepSetting/save] insertDraft 0 行，转 update 分支：stepId={}", payload.getStepId());
             // 20260805-P0-fix (#11)：用独立事务查询当前最新提交（避免 REPEATABLE_READ 不可见）
-            Optional<StepSettingPO> existed = txHelper.findOneInNewTx(
+            Optional<StepSetting> existed = txHelper.findOneInNewTx(
                     request.getModelId(),
                     request.getProcVersion() != null ? request.getProcVersion() : 1,
                     payload.getStepId());
@@ -279,10 +279,10 @@ public class StepSettingCommandApplicationService {
     }
 
     /**
-     * StepPayload → StepSettingPO（属性名 1:1 对齐）。
+     * StepPayload → StepSetting（属性名 1:1 对齐）。
      */
-    private StepSettingPO payloadToPo(StepPayload p, String operatorId, LocalDateTime now) {
-        StepSettingPO po = new StepSettingPO();
+    private StepSetting payloadToPo(StepPayload p, String operatorId, LocalDateTime now) {
+        StepSetting po = new StepSetting();
         po.setUpdateBy(operatorId);
         po.setUpdateTime(now);
         po.setStepId(p.getStepId());
@@ -375,20 +375,20 @@ public class StepSettingCommandApplicationService {
      */
     private String computeModelEtag(String modelId, Integer procVersion) {
         try {
-            java.util.List<StepSettingPO> all = stepSettingRepository.findByModelAndVersion(modelId, procVersion);
+            java.util.List<StepSetting> all = stepSettingRepository.findByModelAndVersion(modelId, procVersion);
             if (all == null || all.isEmpty()) {
                 return "\"empty-" + (modelId == null ? 0 : modelId.hashCode()) + "-" + procVersion + "\"";
             }
             // 找最大 updateTime
             LocalDateTime maxUpdate = all.get(0).getUpdateTime();
-            for (StepSettingPO s : all) {
+            for (StepSetting s : all) {
                 if (s.getUpdateTime() != null && (maxUpdate == null || s.getUpdateTime().isAfter(maxUpdate))) {
                     maxUpdate = s.getUpdateTime();
                 }
             }
             // stepId 升序拼 sha256
             List<String> stepIds = new ArrayList<>();
-            for (StepSettingPO s : all) stepIds.add(s.getStepId());
+            for (StepSetting s : all) stepIds.add(s.getStepId());
             java.util.Collections.sort(stepIds);
             String stepIdsJoined = String.join(",", stepIds);
             String sha = sha256Short(stepIdsJoined);

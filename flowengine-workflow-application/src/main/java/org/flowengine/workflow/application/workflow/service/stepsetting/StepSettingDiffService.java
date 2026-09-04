@@ -7,8 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.StepSettingDiffResponse;
 import org.flowengine.workflow.application.workflow.dto.StepSettingDiffResponse.FieldPatch;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -36,7 +36,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StepSettingDiffService {
 
-    private final StepSettingLegacyRepository repository;
+    private final StepSettingRepository repository;
     private final ObjectMapper objectMapper;
     private final StepSettingEtagCalculator etagCalculator;
 
@@ -50,11 +50,11 @@ public class StepSettingDiffService {
      * @return diff 响应；step 未配置 → 抛 STEP_SETTING_NOT_FOUND
      */
     public StepSettingDiffResponse diff(String modelId, String stepId, String clientEtag, String clientJson) {
-        Optional<StepSettingPO> poOpt = repository.findLatest(modelId, stepId);
+        Optional<StepSetting> poOpt = repository.findLatest(modelId, stepId);
         if (poOpt.isEmpty()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }
-        StepSettingPO server = poOpt.get();
+        StepSetting server = poOpt.get();
         String serverEtag = etagCalculator.compute(server);
 
         JsonNode serverNode = poToJsonNode(server);
@@ -82,7 +82,7 @@ public class StepSettingDiffService {
     /**
      * PO → 浅 JSON Node（仅顶层字段）。{@code id} / {@code createBy} / {@code createTime} 不参与比对（这些是审计元数据）。
      */
-    private JsonNode poToJsonNode(StepSettingPO po) {
+    private JsonNode poToJsonNode(StepSetting po) {
         var node = objectMapper.createObjectNode();
         putIfNotNull(node, "stepId", po.getStepId());
         putIfNotNull(node, "version", po.getVersion());

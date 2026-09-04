@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.resolver;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -50,7 +50,7 @@ public class RuntimeCollaborationResolver {
 
     private static final Logger log = LoggerFactory.getLogger(RuntimeCollaborationResolver.class);
 
-    private final StepSettingLegacyRepository stepSettingRepository;
+    private final StepSettingRepository stepSettingRepository;
     private final ObjectMapper objectMapper;
 
     /**

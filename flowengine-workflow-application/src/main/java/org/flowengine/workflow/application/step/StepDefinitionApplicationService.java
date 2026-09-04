@@ -6,10 +6,10 @@ import org.flowengine.workflow.application.step.dto.StepDefinitionDTO;
 import org.flowengine.workflow.application.step.dto.StepDefinitionSaveRequest;
 import org.flowengine.workflow.application.step.dto.StepSortRequest;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.step.StepDefinitionPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -36,7 +36,7 @@ public class StepDefinitionApplicationService {
 
     private final StepDefinitionMapper stepDefinitionMapper;
     /** PR #4 替代 v3 表：所有 step setting 读改走 legacy 表 */
-    private final StepSettingLegacyRepository stepSettingLegacyRepository;
+    private final StepSettingRepository stepSettingLegacyRepository;
 
     private static final String STATUS_DRAFT = "DRAFT";
     private static final String STATUS_ACTIVE = "ACTIVE";
@@ -198,7 +198,7 @@ public class StepDefinitionApplicationService {
                 // PR #4: v3 表已 0 行，改走 legacy 表（fe_wf_step_setting），
                 //       找到 PO 后把"配置字段"打包成 JSON 字符串塞进 dto.stepSet，
                 //       与旧 v3 doc.toString() 兼容（前端把它当 JSON 解析）。
-                Optional<StepSettingPO> settingOpt = stepSettingLegacyRepository.findLatest(modelId, stepId);
+                Optional<StepSetting> settingOpt = stepSettingLegacyRepository.findLatest(modelId, stepId);
                 if (settingOpt.isPresent()) {
                     dto.setStepSet(poToStepSetJson(settingOpt.get()));
                 } else {
@@ -212,10 +212,10 @@ public class StepDefinitionApplicationService {
     }
 
     /**
-     * PR #4：把 legacy StepSettingPO 序列化为 stepSet JSON（与 v3 doc 等价的扁平结构）。
+     * PR #4：把 legacy StepSetting 序列化为 stepSet JSON（与 v3 doc 等价的扁平结构）。
      * <p>仅透出"配置类"字段；前端读 stepSet 后按原 key 取值，兼容已有页面。
      */
-    private String poToStepSetJson(StepSettingPO po) {
+    private String poToStepSetJson(StepSetting po) {
         try {
             com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
             java.util.LinkedHashMap<String, Object> map = new java.util.LinkedHashMap<>();

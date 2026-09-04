@@ -87,8 +87,8 @@ public class ProcessInstanceApplicationService {
     // 不依赖 admin 模块，遵循单向依赖原则。
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper workflowSysUserMapper;
     // 20260711-新增：用于 getProfile 读取流程定义的步骤展示配置
-    // PR #5: v3 表已废弃，改为注入 StepSettingLegacyRepository（fe_wf_step_setting）
-    private final org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository stepSettingLegacyRepository;
+    // PR #5: v3 表已废弃，改为注入 StepSettingRepository（fe_wf_step_setting）
+    private final org.flowengine.workflow.application.workflow.repo.StepSettingRepository stepSettingLegacyRepository;
     // 20260716-新增：用于读取按钮配置（fe_wf_button_config 表）
     private final org.flowengine.workflow.infrastructure.workflow.mapper.FlowButtonConfigMapper flowButtonConfigMapper;
     /**
@@ -797,7 +797,7 @@ public class ProcessInstanceApplicationService {
 
             // step_setting 快照：用 flowModelPoCache 的 modelId 查 legacy 表
             //      注：legacy 表单维度 modelId 无版本约束；快照里包含 (model_id, step_id) 已足够区分流程。
-            List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO> snapStepList = null;
+            List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting> snapStepList = null;
             if (flowModelPoCache != null && flowModelPoCache.getId() != null) {
                 String snapModelId = String.valueOf(flowModelPoCache.getId());
                 try {
@@ -1300,7 +1300,7 @@ public class ProcessInstanceApplicationService {
             // ========== Step2: 查询该流程定义下所有步骤的【启动时版本】配置 ==========
             // PR #5: v3 表已废弃，改走 legacy 表（fe_wf_step_setting），按 modelId 取全量步骤配置。
             Integer instProcVersion = po.getProcVersion();
-            java.util.List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO> legacySettings = null;
+            java.util.List<org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting> legacySettings = null;
             String resolvedModelId = (org.flowengine.common.core.utils.StringUtils.isNumeric(modelId) ? modelId : null);
             if (resolvedModelId != null) {
                 try {
@@ -1317,7 +1317,7 @@ public class ProcessInstanceApplicationService {
                     log.warn("[enrichProfileLayoutConfig] 查 legacy stepSetting 失败 (string modelId): {}", ex.getMessage());
                 }
             }
-            // 兼容 v2 逻辑：用 adapter 包装成 List<StepSettingPO> 一样 getter 的对象（PR #5：直接用 legacy PO 包装，省掉 v3 adapter）
+            // 兼容 v2 逻辑：用 adapter 包装成 List<StepSetting> 一样 getter 的对象（PR #5：直接用 legacy PO 包装，省掉 v3 adapter）
             List<org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter> settings;
             if (legacySettings != null) {
                 settings = new java.util.ArrayList<>(legacySettings.size());
@@ -1694,9 +1694,9 @@ public class ProcessInstanceApplicationService {
      * - 字段格式转换：step_settings 里的字段渲染兜底（fe_wf_form_design 表已彻底移除）
      * - 多表单兜底：formList 的每项都生成 tabKey，避免前端 v-for :key 报错
      *
-     * @param formConfigRaw       StepSettingPO.formConfig JSON 字符串
-     * @param defaultFormId       StepSettingPO.defaultForm 独立字段
-     * @param defaultFormVersion  StepSettingPO.defaultVersion 独立字段
+     * @param formConfigRaw       StepSetting.formConfig JSON 字符串
+     * @param defaultFormId       StepSetting.defaultForm 独立字段
+     * @param defaultFormVersion  StepSetting.defaultVersion 独立字段
      * @return 前端所需的 formConfig 对象，永不为 null
      */
     @SuppressWarnings("unchecked")
@@ -2243,7 +2243,7 @@ public class ProcessInstanceApplicationService {
     /**
      * 20260721-新增：把 enrichProfileLayoutConfig 写入的 flag/width 字段从 Map 复制到 builder。
      *
-     * 【数据来源】fe_wf_step_setting 表（PO: StepSettingPO），由 enrichProfileLayoutConfig
+     * 【数据来源】fe_wf_step_setting 表（PO: StepSetting），由 enrichProfileLayoutConfig
      * 读取后写入临时 Map<String,Object>。本方法只做"map key → VO setter"的搬运工作，
      * 不做数据读取，也不做业务计算。
      *
@@ -2326,7 +2326,7 @@ public class ProcessInstanceApplicationService {
      * - position: 0=平铺展示, 2=折叠展示
      * - disabled: 是否禁用
      *
-     * @param buttonConfigRaw StepSettingPO.buttonConfig JSON 字符串
+     * @param buttonConfigRaw StepSetting.buttonConfig JSON 字符串
      * @param definitionId    流程定义ID，用于查 fe_wf_button_config 表
      * @return 按钮列表，永不为 null
      */

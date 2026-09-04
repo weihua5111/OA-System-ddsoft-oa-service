@@ -16,7 +16,7 @@ import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowable.engine.repository.Deployment;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -66,7 +66,7 @@ public class ProcessVersionApplicationService {
 
     private final ProcessDefinitionVersionRepository processDefinitionVersionRepository;
     private final WorkflowModelRepository workflowModelRepository;
-    private final org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository stepSettingLegacyRepository;
+    private final org.flowengine.workflow.application.workflow.repo.StepSettingRepository stepSettingLegacyRepository;
     private final StepDefinitionRepository stepDefinitionRepository;
     private final ProcessAuthorityRepository processAuthorityRepository;
     private final TimingSubmitRuleRepository timingSubmitRuleRepository;
@@ -104,7 +104,7 @@ public class ProcessVersionApplicationService {
 
         // 4. 抓取所有相关配置（snapshot 的实质）
         // PR #5 修复：v3 表已废弃（0 行），改走 legacy 表（fe_wf_step_setting_legacy）。
-        List<StepSettingPO> legacyStepSettings =
+        List<StepSetting> legacyStepSettings =
                 stepSettingLegacyRepository.listByModelVersion(
                         String.valueOf(model.getId()), newVersion - 1);
         // 兼容：用 Map 包装成"伪 PO 列表"形式（实际上下游只看 stepSettings 的 JSON 序列化结果，

@@ -131,7 +131,7 @@ public class ProcessInstanceProfileVO {
 
     // ==================== 20260721-新增：布局/UI flag 字段集中区 ====================
     //
-    // 【数据来源】本区域所有字段全部来自 fe_wf_step_setting 表（PO: StepSettingPO），
+    // 【数据来源】本区域所有字段全部来自 fe_wf_step_setting 表（PO: StepSetting），
     // 由 ProcessInstanceApplicationService.enrichProfileLayoutConfig() 读取并 put 到
     // 一个临时 Map<String,Object>，再通过 copyLayoutFlags() 把每个 key 搬到本 VO 的 setter。
     //
@@ -143,10 +143,10 @@ public class ProcessInstanceProfileVO {
     //
     // 【保持集中的好处】
     // - 一眼看清"后端到前端哪些字段受 step_settings 控制"
-    // - 加新 flag 时只需在 StepSettingPO/StepSettingController/此 VO/前端 FlowProfile 四处同步
+    // - 加新 flag 时只需在 StepSetting/StepSettingController/此 VO/前端 FlowProfile 四处同步
     // - 不会被未来修改的其它字段冲散
     //
-    // 数据来源映射（StepSettingPO → 本 VO 字段）：
+    // 数据来源映射（StepSetting → 本 VO 字段）：
     //   pcStepPosition           → pcStepShowPosition
     //   pcStepStyle              → pcStepShowStyle
     //   showProcessStepChart     → showStepFlag
