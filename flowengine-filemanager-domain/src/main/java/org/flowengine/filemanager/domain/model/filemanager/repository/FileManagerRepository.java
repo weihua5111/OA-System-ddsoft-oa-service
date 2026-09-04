@@ -91,4 +91,159 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectFileList(String fileName, String fileType, String recycleFlag,
                                               String createBy, Long libraryId, Long fileParentId,
                                               int offset, int limit);
+
+    /**
+     * 查询文件列表总数
+     * @param fileName 文件名
+     * @param fileType 文件类型
+     * @param recycleFlag 回收站标志
+     * @param createBy 创建者
+     * @param libraryId 库ID
+     * @param fileParentId 父目录ID
+     * @return 总数
+     */
+    Integer selectFileListCount(String fileName, String fileType, String recycleFlag,
+                                 String createBy, Long libraryId, Long fileParentId);
+
+    /**
+     * 查询根目录文件
+     * @param userId 用户ID
+     * @param recycleFlag 回收站标志
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectRootFiles(String userId, String recycleFlag);
+
+    /**
+     * 查询子目录文件
+     * @param parentId 父目录ID
+     * @param userId 用户ID
+     * @param recycleFlag 回收站标志
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectChildFiles(Long parentId, String userId, String recycleFlag);
+
+    /**
+     * 查询所有文件夹
+     * @param userId 用户ID
+     * @return 文件夹列表
+     */
+    List<Map<String, Object>> selectAllFolders(String userId);
+
+    /**
+     * 查询最近访问文件
+     * @param userId 用户ID
+     * @param offset 偏移量
+     * @param limit 限制数量
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectRecentFiles(String userId, int offset, int limit);
+
+    /**
+     * 查询最近访问文件总数
+     * @param userId 用户ID
+     * @return 总数
+     */
+    Integer selectRecentFilesCount(String userId);
+
+    /**
+     * 查询收藏文件
+     * @param userId 用户ID
+     * @param offset 偏移量
+     * @param limit 限制数量
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectFavoriteFiles(String userId, int offset, int limit);
+
+    /**
+     * 查询收藏文件总数
+     * @param userId 用户ID
+     * @return 总数
+     */
+    Integer selectFavoriteFilesCount(String userId);
+
+    /**
+     * 记录最近访问
+     * @param userId 用户ID
+     * @param fileId 文件ID
+     */
+    void insertRecentAccess(String userId, Long fileId);
+
+    /**
+     * 查询子文件夹列表
+     * @param parentId 父目录ID
+     * @param userId 用户ID
+     * @return 文件夹列表
+     */
+    List<Map<String, Object>> selectChildFolders(Long parentId, String userId);
+
+    /**
+     * 在文库中搜索文件
+     * @param libraryId 库ID
+     * @param fileName 文件名
+     * @param userId 用户ID
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectFilesInLibraryByName(Long libraryId, String fileName, String userId);
+
+    /**
+     * 在文库中搜索文件（分页）
+     * @param libraryId 库ID
+     * @param keyword 关键字
+     * @param userId 用户ID
+     * @param offset 偏移量
+     * @param limit 限制数量
+     * @return 文件列表
+     */
+    List<Map<String, Object>> searchFilesInLibrary(Long libraryId, String keyword, String userId, int offset, int limit);
+
+    /**
+     * 在文库中搜索文件总数
+     * @param libraryId 库ID
+     * @param keyword 关键字
+     * @param userId 用户ID
+     * @return 总数
+     */
+    Integer searchFilesInLibraryCount(Long libraryId, String keyword, String userId);
+
+    /**
+     * 获取树形目录
+     * @param parentId 父目录ID
+     * @param userId 用户ID
+     * @return 文件树
+     */
+    List<Map<String, Object>> selectFileTree(Long parentId, String userId);
+
+    /**
+     * 全局搜索文件
+     * @param keyword 关键字
+     * @param fileType 文件类型
+     * @param userId 用户ID
+     * @param offset 偏移量
+     * @param limit 限制数量
+     * @return 文件列表
+     */
+    List<Map<String, Object>> searchAllFiles(String keyword, String fileType, String userId, int offset, int limit);
+
+    /**
+     * 全局搜索文件总数
+     * @param keyword 关键字
+     * @param fileType 文件类型
+     * @param userId 用户ID
+     * @return 总数
+     */
+    Integer searchAllFilesCount(String keyword, String fileType, String userId);
+
+    /**
+     * 增加浏览次数
+     * @param fileId 文件ID
+     */
+    void incrementBrowseCount(Long fileId);
+
+    /**
+     * 批量更新回收标识
+     * @param ids 文件ID列表
+     * @param recycleFlag 回收站标志
+     * @return 影响行数
+     */
+    int batchUpdateRecycleFlag(List<Long> ids, String recycleFlag);
 }

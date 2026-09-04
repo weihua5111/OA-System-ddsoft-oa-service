@@ -36,8 +36,8 @@ public class FeFileQueryService {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = fileManagerRepository.selectFileList(
                 fileName, fileType, recycleFlag, userId, libraryId, parentId, offset, pageSize);
-        // 注意：selectFileListCount 方法需要在 FileManagerRepository 中添加
-        Integer total = 0; // 简化实现，需要后续完善
+        Integer total = fileManagerRepository.selectFileListCount(
+                fileName, fileType, recycleFlag, userId, libraryId, parentId);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -45,16 +45,14 @@ public class FeFileQueryService {
      * 20260401-查询根目录文件
      */
     public List<Map<String, Object>> findRootFiles(String userId, String recycleFlag) {
-        // 需要在 FileManagerRepository 中添加 selectRootFiles 方法
-        return List.of(); // 简化实现
+        return fileManagerRepository.selectRootFiles(userId, recycleFlag);
     }
 
     /**
      * 20260401-查询子目录文件
      */
     public List<Map<String, Object>> findChildFiles(Long parentId, String userId, String recycleFlag) {
-        // 需要在 FileManagerRepository 中添加 selectChildFiles 方法
-        return List.of(); // 简化实现
+        return fileManagerRepository.selectChildFiles(parentId, userId, recycleFlag);
     }
 
     /**
@@ -64,7 +62,8 @@ public class FeFileQueryService {
     public Map<String, Object> findById(Long fileId) {
         var file = fileManagerRepository.findById(fileId);
         if (file.isPresent()) {
-            // 简化实现：增加浏览次数需要在 Repository 中添加方法
+            // 自动增加浏览次数
+            fileManagerRepository.incrementBrowseCount(fileId);
             return Map.of("id", file.get().getId(), "fileName", file.get().getFileName());
         }
         return null;
@@ -74,8 +73,7 @@ public class FeFileQueryService {
      * 20260401-查询所有文件夹（用于树形选择）
      */
     public List<Map<String, Object>> findAllFolders(String userId) {
-        // 需要在 FileManagerRepository 中添加 selectAllFolders 方法
-        return List.of(); // 简化实现
+        return fileManagerRepository.selectAllFolders(userId);
     }
 
     /**
@@ -93,48 +91,51 @@ public class FeFileQueryService {
      * 20260407-查询最近访问文件
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
-        // 需要在 FileManagerRepository 中添加 selectRecentFiles 方法
-        return Map.of("list", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize); // 简化实现
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> list = fileManagerRepository.selectRecentFiles(userId, offset, pageSize);
+        Integer total = fileManagerRepository.selectRecentFilesCount(userId);
+        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      * 20260407-查询收藏/常用文件
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
-        // 需要在 FileManagerRepository 中添加 selectFavoriteFiles 方法
-        return Map.of("list", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize); // 简化实现
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> list = fileManagerRepository.selectFavoriteFiles(userId, offset, pageSize);
+        Integer total = fileManagerRepository.selectFavoriteFilesCount(userId);
+        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      * 20260407-记录最近访问
      */
     public void recordRecentAccess(String userId, Long fileId) {
-        // 需要在 FileManagerRepository 中添加 insertRecentAccess 方法
-        // 简化实现
+        fileManagerRepository.insertRecentAccess(userId, fileId);
     }
 
     /**
      * 20260407-查询子文件夹列表
      */
     public List<Map<String, Object>> findChildFolders(Long parentId, String userId) {
-        // 需要在 FileManagerRepository 中添加 selectChildFolders 方法
-        return List.of(); // 简化实现
+        return fileManagerRepository.selectChildFolders(parentId, userId);
     }
 
     /**
      * 20260407-在文库中搜索文件
      */
     public List<Map<String, Object>> searchFilesInLibrary(Long libraryId, String fileName, String userId) {
-        // 需要在 FileManagerRepository 中添加 selectFilesInLibraryByName 方法
-        return List.of(); // 简化实现
+        return fileManagerRepository.selectFilesInLibraryByName(libraryId, fileName, userId);
     }
 
     /**
      * 20260428-在文库中搜索文件（分页）
      */
     public Map<String, Object> searchInLibrary(Long libraryId, String keyword, String userId, int pageNo, int pageSize) {
-        // 需要在 FileManagerRepository 中添加 searchFilesInLibrary 方法
-        return Map.of("list", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize); // 简化实现
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> list = fileManagerRepository.searchFilesInLibrary(libraryId, keyword, userId, offset, pageSize);
+        Integer total = fileManagerRepository.searchFilesInLibraryCount(libraryId, keyword, userId);
+        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
@@ -144,8 +145,19 @@ public class FeFileQueryService {
      * @param recursive 是否递归获取子目录
      */
     public List<Map<String, Object>> getFileTree(Long parentId, String userId, boolean recursive) {
-        // 需要在 FileManagerRepository 中添加 selectFileTree 方法
-        return List.of(); // 简化实现
+        List<Map<String, Object>> result = new java.util.ArrayList<>();
+        List<Map<String, Object>> items = fileManagerRepository.selectFileTree(parentId, userId);
+
+        for (Map<String, Object> item : items) {
+            if (recursive && "folder".equals(item.get("file_type"))) {
+                // 递归获取子目录
+                List<Map<String, Object>> children = getFileTree((Long) item.get("id"), userId, true);
+                item.put("children", children);
+                item.put("hasChildren", !children.isEmpty());
+            }
+            result.add(item);
+        }
+        return result;
     }
 
     /**
@@ -171,7 +183,9 @@ public class FeFileQueryService {
      * @return 分页结果
      */
     public Map<String, Object> searchAllFiles(String keyword, String fileType, String userId, int pageNo, int pageSize) {
-        // 需要在 FileManagerRepository 中添加 searchAllFiles 方法
-        return Map.of("list", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize); // 简化实现
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(keyword, fileType, userId, offset, pageSize);
+        Integer total = fileManagerRepository.searchAllFilesCount(keyword, fileType, userId);
+        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 }

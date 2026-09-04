@@ -85,6 +85,97 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.selectFileList(fileName, fileType, recycleFlag, createBy, libraryId, fileParentId, offset, limit);
     }
 
+    @Override
+    public Integer selectFileListCount(String fileName, String fileType, String recycleFlag,
+                                         String createBy, Long libraryId, Long fileParentId) {
+        return fileManagerMapper.selectFileListCount(fileName, fileType, recycleFlag, createBy, libraryId, fileParentId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectRootFiles(String userId, String recycleFlag) {
+        return fileManagerMapper.selectRootFiles(userId, recycleFlag);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectChildFiles(Long parentId, String userId, String recycleFlag) {
+        return fileManagerMapper.selectChildFiles(parentId, userId, recycleFlag);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectAllFolders(String userId) {
+        return fileManagerMapper.selectAllFolders(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectRecentFiles(String userId, int offset, int limit) {
+        return fileManagerMapper.selectRecentFiles(userId, offset, limit);
+    }
+
+    @Override
+    public Integer selectRecentFilesCount(String userId) {
+        return fileManagerMapper.selectRecentFilesCount(userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFavoriteFiles(String userId, int offset, int limit) {
+        return fileManagerMapper.selectFavoriteFiles(userId, offset, limit);
+    }
+
+    @Override
+    public Integer selectFavoriteFilesCount(String userId) {
+        return fileManagerMapper.selectFavoriteFilesCount(userId);
+    }
+
+    @Override
+    public void insertRecentAccess(String userId, Long fileId) {
+        fileManagerMapper.insertRecentAccess(userId, fileId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectChildFolders(Long parentId, String userId) {
+        return fileManagerMapper.selectChildFolders(parentId, userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFilesInLibraryByName(Long libraryId, String fileName, String userId) {
+        return fileManagerMapper.selectFilesInLibraryByName(libraryId, fileName, userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> searchFilesInLibrary(Long libraryId, String keyword, String userId, int offset, int limit) {
+        return fileManagerMapper.searchFilesInLibrary(libraryId, keyword, userId, offset, limit);
+    }
+
+    @Override
+    public Integer searchFilesInLibraryCount(Long libraryId, String keyword, String userId) {
+        return fileManagerMapper.searchFilesInLibraryCount(libraryId, keyword, userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFileTree(Long parentId, String userId) {
+        return fileManagerMapper.selectFileTree(parentId, userId);
+    }
+
+    @Override
+    public List<Map<String, Object>> searchAllFiles(String keyword, String fileType, String userId, int offset, int limit) {
+        return fileManagerMapper.searchAllFiles(keyword, fileType, userId, offset, limit);
+    }
+
+    @Override
+    public Integer searchAllFilesCount(String keyword, String fileType, String userId) {
+        return fileManagerMapper.searchAllFilesCount(keyword, fileType, userId);
+    }
+
+    @Override
+    public void incrementBrowseCount(Long fileId) {
+        fileManagerMapper.incrementBrowseCount(fileId);
+    }
+
+    @Override
+    public int batchUpdateRecycleFlag(List<Long> ids, String recycleFlag) {
+        return fileManagerMapper.batchUpdateRecycleFlag(ids, recycleFlag);
+    }
+
     /**
      * 将领域模型转换为持久化模型
      * @param fileLibrary 领域模型

@@ -3,6 +3,10 @@ package org.flowengine.filemanager.application.filemanager.service;
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.*;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.*;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.*;
 import org.springframework.stereotype.Service;
@@ -16,28 +20,30 @@ import java.util.stream.Collectors;
 /**
  * 20260328-陈伟华-文件管理应用服务
  * 封装文件管理相关的业务用例
+ * 
+ * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileManagerApplicationService {
 
-    private final FeFileManagerMapper fileMapper;
-    private final FeFileManagerAuthMapper authMapper;
+    private final FileManagerRepository fileManagerRepository;
+    private final FileAuthRepository fileAuthRepository;
+    private final FileShareRepository fileShareRepository;
     private final FeFileManagerRecycleMapper recycleMapper;
-    private final FeFileManagerShareMapper shareMapper;
     private final FeFileManagerShareUserMapper shareUserMapper;
     private final FeAsyncTaskMapper asyncTaskMapper;
 
-    public FeFileManagerApplicationService(FeFileManagerMapper fileMapper,
-                                           FeFileManagerAuthMapper authMapper,
+    public FeFileManagerApplicationService(FileManagerRepository fileManagerRepository,
+                                           FileAuthRepository fileAuthRepository,
+                                           FileShareRepository fileShareRepository,
                                            FeFileManagerRecycleMapper recycleMapper,
-                                           FeFileManagerShareMapper shareMapper,
                                            FeFileManagerShareUserMapper shareUserMapper,
                                            FeAsyncTaskMapper asyncTaskMapper) {
-        this.fileMapper = fileMapper;
-        this.authMapper = authMapper;
+        this.fileManagerRepository = fileManagerRepository;
+        this.fileAuthRepository = fileAuthRepository;
+        this.fileShareRepository = fileShareRepository;
         this.recycleMapper = recycleMapper;
-        this.shareMapper = shareMapper;
         this.shareUserMapper = shareUserMapper;
         this.asyncTaskMapper = asyncTaskMapper;
     }
