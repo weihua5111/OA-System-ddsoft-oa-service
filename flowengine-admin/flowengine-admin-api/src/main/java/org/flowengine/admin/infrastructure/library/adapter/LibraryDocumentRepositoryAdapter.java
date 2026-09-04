@@ -1,12 +1,16 @@
 package org.flowengine.admin.infrastructure.library.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.flowengine.admin.domain.model.library.entity.LibraryDocumentPO;
 import org.flowengine.admin.domain.model.library.repository.LibraryDocumentRepository;
 import org.flowengine.admin.infrastructure.library.mapper.LibraryDocumentMapper;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +37,16 @@ public class LibraryDocumentRepositoryAdapter implements LibraryDocumentReposito
         LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(LibraryDocumentPO::getLibraryId, libraryId);
         wrapper.orderByAsc(LibraryDocumentPO::getSort);
+        return libraryDocumentMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<LibraryDocumentPO> findByLibraryIdAndStatus(Long libraryId, String status) {
+        LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(LibraryDocumentPO::getLibraryId, libraryId);
+        wrapper.eq(LibraryDocumentPO::getStatus, status);
+        wrapper.orderByAsc(LibraryDocumentPO::getSort)
+               .orderByDesc(LibraryDocumentPO::getCreateTime);
         return libraryDocumentMapper.selectList(wrapper);
     }
 
@@ -111,5 +125,45 @@ public class LibraryDocumentRepositoryAdapter implements LibraryDocumentReposito
         }
         entity.setLikeCount(entity.getLikeCount() - 1);
         return libraryDocumentMapper.updateById(entity) > 0;
+    }
+
+    @Override
+    public IPage<LibraryDocumentPO> queryPage(Page<LibraryDocumentPO> page, Long libraryId, Long parentId,
+                                              String documentType, String status, String isTop, String isRecommend,
+                                              String title, LocalDateTime startTime, LocalDateTime endTime) {
+        LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(libraryId != null, LibraryDocumentPO::getLibraryId, libraryId)
+               .eq(parentId != null, LibraryDocumentPO::getParentId, parentId)
+               .eq(StringUtils.isNotBlank(documentType), LibraryDocumentPO::getDocumentType, documentType)
+               .eq(StringUtils.isNotBlank(status), LibraryDocumentPO::getStatus, status)
+               .eq(StringUtils.isNotBlank(isTop), LibraryDocumentPO::getIsTop, isTop)
+               .eq(StringUtils.isNotBlank(isRecommend), LibraryDocumentPO::getIsRecommend, isRecommend)
+               .like(StringUtils.isNotBlank(title), LibraryDocumentPO::getTitle, title)
+               .ge(startTime != null, LibraryDocumentPO::getCreateTime, startTime)
+               .le(endTime != null, LibraryDocumentPO::getCreateTime, endTime)
+               .orderByDesc(LibraryDocumentPO::getIsTop)
+               .orderByAsc(LibraryDocumentPO::getSort)
+               .orderByDesc(LibraryDocumentPO::getCreateTime);
+        return libraryDocumentMapper.selectPage(page, wrapper);
+    }
+
+    @Override
+    public List<LibraryDocumentPO> findByLibraryIdAndIsTop(Long libraryId, String isTop, String status) {
+        LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(LibraryDocumentPO::getLibraryId, libraryId)
+               .eq(LibraryDocumentPO::getIsTop, isTop)
+               .eq(LibraryDocumentPO::getStatus, status)
+               .orderByAsc(LibraryDocumentPO::getSort);
+        return libraryDocumentMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<LibraryDocumentPO> findByLibraryIdAndIsRecommend(Long libraryId, String isRecommend, String status) {
+        LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(LibraryDocumentPO::getLibraryId, libraryId)
+               .eq(LibraryDocumentPO::getIsRecommend, isRecommend)
+               .eq(LibraryDocumentPO::getStatus, status)
+               .orderByDesc(LibraryDocumentPO::getViewCount);
+        return libraryDocumentMapper.selectList(wrapper);
     }
 }

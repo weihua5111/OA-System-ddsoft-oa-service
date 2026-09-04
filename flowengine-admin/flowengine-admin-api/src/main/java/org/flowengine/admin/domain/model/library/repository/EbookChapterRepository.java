@@ -100,4 +100,12 @@ public interface EbookChapterRepository {
      * @return 是否保存成功
      */
     boolean saveBatch(List<EbookChapterPO> entities);
+
+    /**
+     * 统计电子书字数
+     * 
+     * @param ebookId 电子书ID
+     * @return 总字数
+     */
+    Long sumWordCountByEbookId(Long ebookId);
 }

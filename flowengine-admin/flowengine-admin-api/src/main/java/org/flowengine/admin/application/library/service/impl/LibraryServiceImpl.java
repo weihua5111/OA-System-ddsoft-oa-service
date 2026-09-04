@@ -1,16 +1,14 @@
 package org.flowengine.admin.application.library.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.flowengine.admin.application.library.service.ILibraryService;
-import org.flowengine.admin.domain.model.library.entity.LibraryDocumentPO;
 import org.flowengine.admin.domain.model.library.entity.LibraryPO;
-import org.flowengine.admin.infrastructure.library.mapper.LibraryDocumentMapper;
-import org.flowengine.admin.infrastructure.library.mapper.LibraryMapper;
+import org.flowengine.admin.domain.model.library.repository.LibraryDocumentRepository;
+import org.flowengine.admin.domain.model.library.repository.LibraryRepository;
 import org.flowengine.admin.web.library.dto.*;
 import org.flowengine.admin.web.library.vo.LibraryTreeVO;
 import org.flowengine.admin.web.library.vo.LibraryVO;
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,8 +30,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LibraryServiceImpl implements ILibraryService {
 
-    private final LibraryMapper libraryMapper;
-    private final LibraryDocumentMapper documentMapper;
+    private final LibraryRepository libraryRepository;
+    private final LibraryDocumentRepository documentRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -60,7 +57,7 @@ public class LibraryServiceImpl implements ILibraryService {
         library.setCreateTime(LocalDateTime.now());
         library.setUpdateTime(LocalDateTime.now());
         library.setCreateBy(getLoginUserName());
-        libraryMapper.insert(library);
+        libraryRepository.save(library);
 
         return library.getId();
     }
@@ -68,10 +65,8 @@ public class LibraryServiceImpl implements ILibraryService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(LibraryUpdateDTO dto) {
-        LibraryPO library = libraryMapper.selectById(dto.getId());
-        if (library == null) {
-            throw new ServiceException("文库不存在");
-        }
+        LibraryPO library = libraryRepository.findById(dto.getId())
+                .orElseThrow(() -> new ServiceException("文库不存在"));
 
         if (StringUtils.isNotBlank(dto.getLibraryName())) {
             library.setLibraryName(dto.getLibraryName());
@@ -105,38 +100,30 @@ public class LibraryServiceImpl implements ILibraryService {
         }
         library.setUpdateTime(LocalDateTime.now());
         library.setUpdateBy(getLoginUserName());
-        libraryMapper.updateById(library);
+        libraryRepository.updateById(library);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        LibraryPO library = libraryMapper.selectById(id);
-        if (library == null) {
-            throw new ServiceException("文库不存在");
-        }
+        LibraryPO library = libraryRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("文库不存在"));
 
-        LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(LibraryDocumentPO::getLibraryId, id);
-        long docCount = documentMapper.selectCount(wrapper);
+        Long docCount = documentRepository.countByLibraryId(id);
         if (docCount > 0) {
             throw new ServiceException("该文库存在文档，无法删除，请先删除所有文档");
         }
 
-        libraryMapper.deleteById(id);
+        libraryRepository.deleteById(id);
     }
 
     @Override
     public LibraryVO getById(Long id) {
-        LibraryPO library = libraryMapper.selectById(id);
-        if (library == null) {
-            throw new ServiceException("文库不存在");
-        }
+        LibraryPO library = libraryRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("文库不存在"));
 
-        LambdaQueryWrapper<LibraryDocumentPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(LibraryDocumentPO::getLibraryId, id);
-        long docCount = documentMapper.selectCount(wrapper);
-        library.setDocumentCount((int) docCount);
+        Long docCount = documentRepository.countByLibraryId(id);
+        library.setDocumentCount(docCount.intValue());
 
         return LibraryVO.fromPO(library);
     }
@@ -144,20 +131,16 @@ public class LibraryServiceImpl implements ILibraryService {
     @Override
     public Page<LibraryVO> queryPage(LibraryQueryDTO dto) {
         Page<LibraryPO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        LambdaQueryWrapper<LibraryPO> wrapper = new LambdaQueryWrapper<>();
 
-        wrapper.eq(StringUtils.isNotBlank(dto.getLibraryCode()), LibraryPO::getLibraryCode, dto.getLibraryCode())
-               .like(StringUtils.isNotBlank(dto.getLibraryName()), LibraryPO::getLibraryName, dto.getLibraryName())
-               .eq(StringUtils.isNotBlank(dto.getCategory()), LibraryPO::getCategory, dto.getCategory())
-               .eq(StringUtils.isNotBlank(dto.getStatus()), LibraryPO::getStatus, dto.getStatus())
-               .eq(StringUtils.isNotBlank(dto.getAccessLevel()), LibraryPO::getAccessLevel, dto.getAccessLevel())
-               .ge(dto.getStartTime() != null, LibraryPO::getCreateTime,
-                   dto.getStartTime() != null ? LocalDateTime.parse(dto.getStartTime() + " 00:00:00") : null)
-               .le(dto.getEndTime() != null, LibraryPO::getCreateTime,
-                   dto.getEndTime() != null ? LocalDateTime.parse(dto.getEndTime() + " 23:59:59") : null)
-               .orderByDesc(LibraryPO::getCreateTime);
+        LocalDateTime startTime = dto.getStartTime() != null ? 
+            LocalDateTime.parse(dto.getStartTime() + " 00:00:00") : null;
+        LocalDateTime endTime = dto.getEndTime() != null ? 
+            LocalDateTime.parse(dto.getEndTime() + " 23:59:59") : null;
 
-        Page<LibraryPO> resultPage = libraryMapper.selectPage(page, wrapper);
+        Page<LibraryPO> resultPage = (Page<LibraryPO>) libraryRepository.queryPage(
+            page, dto.getLibraryCode(), dto.getLibraryName(), dto.getCategory(),
+            dto.getStatus(), dto.getAccessLevel(), startTime, endTime
+        );
 
         Page<LibraryVO> voPage = new Page<>(resultPage.getCurrent(), resultPage.getSize(), resultPage.getTotal());
         voPage.setRecords(resultPage.getRecords().stream().map(LibraryVO::fromPO).collect(Collectors.toList()));
@@ -167,11 +150,7 @@ public class LibraryServiceImpl implements ILibraryService {
 
     @Override
     public List<LibraryTreeVO> getTree() {
-        LambdaQueryWrapper<LibraryPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(LibraryPO::getStatus, LibraryPO.STATUS_PUBLISHED)
-               .orderByAsc(LibraryPO::getSort)
-               .orderByDesc(LibraryPO::getCreateTime);
-        List<LibraryPO> libraryList = libraryMapper.selectList(wrapper);
+        List<LibraryPO> libraryList = libraryRepository.findAllPublished();
 
         return libraryList.stream().map(po -> {
             LibraryTreeVO vo = new LibraryTreeVO();
@@ -187,10 +166,8 @@ public class LibraryServiceImpl implements ILibraryService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void publish(Long id) {
-        LibraryPO library = libraryMapper.selectById(id);
-        if (library == null) {
-            throw new ServiceException("文库不存在");
-        }
+        LibraryPO library = libraryRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("文库不存在"));
         if (LibraryPO.STATUS_PUBLISHED.equals(library.getStatus())) {
             throw new ServiceException("该文库已发布");
         }
@@ -200,16 +177,14 @@ public class LibraryServiceImpl implements ILibraryService {
         library.setPublishTime(LocalDateTime.now());
         library.setUpdateTime(LocalDateTime.now());
         library.setUpdateBy(getLoginUserName());
-        libraryMapper.updateById(library);
+        libraryRepository.updateById(library);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void unpublish(Long id) {
-        LibraryPO library = libraryMapper.selectById(id);
-        if (library == null) {
-            throw new ServiceException("文库不存在");
-        }
+        LibraryPO library = libraryRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("文库不存在"));
         if (LibraryPO.STATUS_OFFLINE.equals(library.getStatus())) {
             throw new ServiceException("该文库已下架");
         }
@@ -219,33 +194,30 @@ public class LibraryServiceImpl implements ILibraryService {
         library.setOfflineTime(LocalDateTime.now());
         library.setUpdateTime(LocalDateTime.now());
         library.setUpdateBy(getLoginUserName());
-        libraryMapper.updateById(library);
+        libraryRepository.updateById(library);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementViewCount(Long id) {
-        libraryMapper.incrementViewCount(id);
+        libraryRepository.incrementViewCount(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementLikeCount(Long id) {
-        libraryMapper.incrementLikeCount(id);
+        libraryRepository.incrementLikeCount(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementCollectCount(Long id) {
-        libraryMapper.incrementCollectCount(id);
+        libraryRepository.incrementCollectCount(id);
     }
 
     @Override
     public boolean checkCodeUnique(String libraryCode, Long excludeId) {
-        LambdaQueryWrapper<LibraryPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(LibraryPO::getLibraryCode, libraryCode)
-               .ne(excludeId != null, LibraryPO::getId, excludeId);
-        return libraryMapper.selectCount(wrapper) == 0;
+        return libraryRepository.checkCodeUnique(libraryCode, excludeId);
     }
 
     private String generateLibraryCode() {

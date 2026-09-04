@@ -1,12 +1,16 @@
 package org.flowengine.admin.infrastructure.library.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.flowengine.admin.domain.model.library.entity.EbookPO;
 import org.flowengine.admin.domain.model.library.repository.EbookRepository;
 import org.flowengine.admin.infrastructure.library.mapper.EbookMapper;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -124,5 +128,31 @@ public class EbookRepositoryAdapter implements EbookRepository {
         }
         entity.setChapterCount(chapterCount);
         return ebookMapper.updateById(entity) > 0;
+    }
+
+    @Override
+    public IPage<EbookPO> queryPage(Page<EbookPO> page, String ebookCode, String ebookName, String author,
+                                     String category, String status, String accessLevel, Integer isFree,
+                                     LocalDateTime startTime, LocalDateTime endTime) {
+        LambdaQueryWrapper<EbookPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StringUtils.isNotBlank(ebookCode), EbookPO::getEbookCode, ebookCode)
+               .like(StringUtils.isNotBlank(ebookName), EbookPO::getEbookName, ebookName)
+               .like(StringUtils.isNotBlank(author), EbookPO::getAuthor, author)
+               .eq(StringUtils.isNotBlank(category), EbookPO::getCategory, category)
+               .eq(StringUtils.isNotBlank(status), EbookPO::getStatus, status)
+               .eq(StringUtils.isNotBlank(accessLevel), EbookPO::getAccessLevel, accessLevel)
+               .eq(isFree != null, EbookPO::getIsFree, isFree)
+               .ge(startTime != null, EbookPO::getCreateTime, startTime)
+               .le(endTime != null, EbookPO::getCreateTime, endTime)
+               .orderByDesc(EbookPO::getCreateTime);
+        return ebookMapper.selectPage(page, wrapper);
+    }
+
+    @Override
+    public boolean checkCodeUnique(String ebookCode, Long excludeId) {
+        LambdaQueryWrapper<EbookPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EbookPO::getEbookCode, ebookCode)
+               .ne(excludeId != null, EbookPO::getId, excludeId);
+        return ebookMapper.selectCount(wrapper) == 0;
     }
 }

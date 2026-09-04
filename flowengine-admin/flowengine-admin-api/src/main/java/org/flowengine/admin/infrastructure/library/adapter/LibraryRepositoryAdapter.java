@@ -1,12 +1,16 @@
 package org.flowengine.admin.infrastructure.library.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.flowengine.admin.domain.model.library.entity.LibraryPO;
 import org.flowengine.admin.domain.model.library.repository.LibraryRepository;
 import org.flowengine.admin.infrastructure.library.mapper.LibraryMapper;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -133,5 +137,29 @@ public class LibraryRepositoryAdapter implements LibraryRepository {
         }
         entity.setDocumentCount(count);
         return libraryMapper.updateById(entity) > 0;
+    }
+
+    @Override
+    public IPage<LibraryPO> queryPage(Page<LibraryPO> page, String libraryCode, String libraryName,
+                                       String category, String status, String accessLevel,
+                                       LocalDateTime startTime, LocalDateTime endTime) {
+        LambdaQueryWrapper<LibraryPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StringUtils.isNotBlank(libraryCode), LibraryPO::getLibraryCode, libraryCode)
+               .like(StringUtils.isNotBlank(libraryName), LibraryPO::getLibraryName, libraryName)
+               .eq(StringUtils.isNotBlank(category), LibraryPO::getCategory, category)
+               .eq(StringUtils.isNotBlank(status), LibraryPO::getStatus, status)
+               .eq(StringUtils.isNotBlank(accessLevel), LibraryPO::getAccessLevel, accessLevel)
+               .ge(startTime != null, LibraryPO::getCreateTime, startTime)
+               .le(endTime != null, LibraryPO::getCreateTime, endTime)
+               .orderByDesc(LibraryPO::getCreateTime);
+        return libraryMapper.selectPage(page, wrapper);
+    }
+
+    @Override
+    public boolean checkCodeUnique(String libraryCode, Long excludeId) {
+        LambdaQueryWrapper<LibraryPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(LibraryPO::getLibraryCode, libraryCode)
+               .ne(excludeId != null, LibraryPO::getId, excludeId);
+        return libraryMapper.selectCount(wrapper) == 0;
     }
 }
