@@ -5,6 +5,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesEntity;
 
+import java.util.List;
+
 /**
  * 会议纪要Mapper接口
  *
@@ -17,4 +19,9 @@ public interface OaMeetingMinutesMapper extends BaseMapper<OaMeetingMinutesEntit
      * 根据会议ID删除所有纪要
      */
     int deleteByMeetingId(@Param("meetingId") String meetingId);
+
+    /**
+     * 根据会议ID查询纪要列表
+     */
+    List<OaMeetingMinutesEntity> selectByMeetingId(@Param("meetingId") String meetingId);
 }

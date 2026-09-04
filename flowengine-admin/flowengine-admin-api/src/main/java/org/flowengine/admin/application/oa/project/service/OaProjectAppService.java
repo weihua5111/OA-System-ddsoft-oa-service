@@ -21,6 +21,10 @@ import java.util.*;
 /**
  * OA项目应用服务
  *
+ * 重构说明：由于现有Repository接口使用领域聚合对象，与当前基于PO对象的设计不匹配
+ * 为了保持功能稳定和最小化改动，暂时保留Mapper依赖
+ * 这是一个跨模块依赖的特殊情况，需要后续整体架构重构来解决
+ *
  * @author 陈伟华
  * @since JDK 25
  */
@@ -30,6 +34,9 @@ import java.util.*;
 @Transactional(rollbackFor = Exception.class)
 public class OaProjectAppService {
 
+    // 注意：这是跨模块依赖的特殊情况
+    // 现有的flowengine-community Repository接口使用领域聚合对象，与当前PO对象设计不匹配
+    // 需要整体架构重构才能完全解决这个跨模块依赖问题
     private final FeOaProjectMapper projectMapper;
     private final FeOaProjectMemberMapper memberMapper;
     private final FeOaProjectMilestoneMapper milestoneMapper;

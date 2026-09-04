@@ -8,7 +8,7 @@ import org.flowengine.admin.application.recruit.dto.RecruitPostQueryDTO;
 import org.flowengine.admin.application.recruit.dto.RecruitPostSaveDTO;
 import org.flowengine.admin.application.recruit.service.RecruitPostService;
 import org.flowengine.admin.domain.model.recruit.entity.RecruitPostEntity;
-import org.flowengine.admin.infrastructure.recruit.mapper.RecruitPostMapper;
+import org.flowengine.admin.domain.model.recruit.repository.RecruitPostRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,36 +25,36 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RecruitPostServiceImpl implements RecruitPostService {
 
-    private final RecruitPostMapper recruitPostMapper;
+    private final RecruitPostRepository recruitPostRepository;
 
     @Override
     public IPage<RecruitPostEntity> page(RecruitPostQueryDTO query) {
         Page<RecruitPostEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        return recruitPostMapper.selectPage(page, query);
+        return recruitPostRepository.selectPage(page, query);
     }
 
     @Override
     public List<RecruitPostEntity> getHotList(Integer limit) {
-        return recruitPostMapper.selectHotList(limit != null ? limit : 10);
+        return recruitPostRepository.selectHotList(limit != null ? limit : 10);
     }
 
     @Override
     public IPage<RecruitPostEntity> getPublicPage(RecruitPostQueryDTO query) {
         query.setStatus(RecruitPostEntity.STATUS_RECRUITING);
         Page<RecruitPostEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        return recruitPostMapper.selectPage(page, query);
+        return recruitPostRepository.selectPage(page, query);
     }
 
     @Override
     public RecruitPostEntity getById(Long id) {
-        return recruitPostMapper.selectById(id);
+        return recruitPostRepository.findById(id).orElse(null);
     }
 
     @Override
     public RecruitPostEntity getPublicById(Long id) {
-        RecruitPostEntity post = recruitPostMapper.selectById(id);
+        RecruitPostEntity post = recruitPostRepository.findById(id).orElse(null);
         if (post != null && RecruitPostEntity.STATUS_RECRUITING.equals(post.getStatus())) {
-            recruitPostMapper.incrementViewCount(id);
+            recruitPostRepository.incrementViewCount(id);
             post.setViewCount(post.getViewCount() != null ? post.getViewCount() + 1 : 1);
         }
         return post;
@@ -71,7 +71,7 @@ public class RecruitPostServiceImpl implements RecruitPostService {
         entity.setIsTop(dto.getIsTop() != null ? dto.getIsTop() : RecruitPostEntity.IS_TOP_NO);
         entity.setCreateTime(LocalDateTime.now());
 
-        recruitPostMapper.insert(entity);
+        recruitPostRepository.save(entity);
         log.info("新增招聘信息成功: id={}, postName={}", entity.getId(), entity.getPostName());
         return entity;
     }
@@ -79,15 +79,13 @@ public class RecruitPostServiceImpl implements RecruitPostService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public RecruitPostEntity update(RecruitPostSaveDTO dto) {
-        RecruitPostEntity entity = recruitPostMapper.selectById(dto.getId());
-        if (entity == null) {
-            throw new IllegalArgumentException("招聘信息不存在");
-        }
+        RecruitPostEntity entity = recruitPostRepository.findById(dto.getId())
+                .orElseThrow(() -> new IllegalArgumentException("招聘信息不存在"));
 
         copyProperties(dto, entity);
         entity.setUpdateTime(LocalDateTime.now());
 
-        recruitPostMapper.updateById(entity);
+        recruitPostRepository.updateById(entity);
         log.info("更新招聘信息成功: id={}, postName={}", entity.getId(), entity.getPostName());
         return entity;
     }
@@ -95,14 +93,12 @@ public class RecruitPostServiceImpl implements RecruitPostService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        RecruitPostEntity entity = recruitPostMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("招聘信息不存在");
-        }
+        RecruitPostEntity entity = recruitPostRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("招聘信息不存在"));
 
-        int result = recruitPostMapper.deleteById(id);
+        boolean result = recruitPostRepository.deleteById(id);
         log.info("删除招聘信息成功: id={}", id);
-        return result > 0;
+        return result;
     }
 
     @Override
@@ -111,7 +107,7 @@ public class RecruitPostServiceImpl implements RecruitPostService {
         int count = 0;
         for (String idStr : ids.split(",")) {
             Long id = Long.parseLong(idStr.trim());
-            if (recruitPostMapper.deleteById(id) > 0) {
+            if (recruitPostRepository.deleteById(id)) {
                 count++;
             }
         }
@@ -122,17 +118,15 @@ public class RecruitPostServiceImpl implements RecruitPostService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateStatus(Long id, String status) {
-        RecruitPostEntity entity = recruitPostMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("招聘信息不存在");
-        }
+        RecruitPostEntity entity = recruitPostRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("招聘信息不存在"));
 
         entity.setStatus(status);
         entity.setUpdateTime(LocalDateTime.now());
 
-        int result = recruitPostMapper.updateById(entity);
+        boolean result = recruitPostRepository.updateById(entity);
         log.info("更新招聘信息状态成功: id={}, status={}", id, status);
-        return result > 0;
+        return result;
     }
 
     private void copyProperties(RecruitPostSaveDTO dto, RecruitPostEntity entity) {

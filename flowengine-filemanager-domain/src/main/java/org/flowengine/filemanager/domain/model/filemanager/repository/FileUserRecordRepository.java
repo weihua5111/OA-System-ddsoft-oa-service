@@ -1,0 +1,99 @@
+package org.flowengine.filemanager.domain.model.filemanager.repository;
+
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 用户文件记录仓储接口
+ * 
+ * 开发时间：2026-09-04
+ * 职责：用户文件记录的持久化操作（最近访问、常用文件、收藏）
+ */
+public interface FileUserRecordRepository {
+    
+    /**
+     * 保存用户文件记录
+     * @param record 用户文件记录
+     * @return 保存后的记录
+     */
+    FileUserRecord save(FileUserRecord record);
+    
+    /**
+     * 根据ID查询记录
+     * @param id 记录ID
+     * @return 用户文件记录
+     */
+    Optional<FileUserRecord> findById(Long id);
+    
+    /**
+     * 查询用户指定类型的文件记录
+     * @param userId 用户ID
+     * @param type 记录类型（1-最近访问，2-常用文件，3-收藏）
+     * @return 文件记录列表
+     */
+    List<FileUserRecord> findByUserIdAndType(String userId, int type);
+    
+    /**
+     * 检查用户是否已收藏某文件
+     * @param userId 用户ID
+     * @param fileId 文件ID
+     * @param type 记录类型
+     * @return 是否存在
+     */
+    boolean existsByUserAndFileAndType(String userId, Long fileId, int type);
+    
+    /**
+     * 删除记录
+     * @param id 记录ID
+     * @return 是否删除成功
+     */
+    boolean deleteById(Long id);
+    
+    /**
+     * 根据用户、文件、类型删除记录
+     * @param userId 用户ID
+     * @param fileId 文件ID
+     * @param type 记录类型
+     * @return 删除的记录数
+     */
+    int deleteByUserAndFileAndType(String userId, Long fileId, int type);
+    
+    /**
+     * 更新记录
+     * @param record 用户文件记录
+     * @return 更新后的记录
+     */
+    FileUserRecord update(FileUserRecord record);
+    
+    /**
+     * 查询用户收藏的文件ID列表
+     * @param userId 用户ID
+     * @return 文件ID列表
+     */
+    List<Long> findFavoriteFileIdsByUserId(String userId);
+    
+    /**
+     * 查询用户最近访问的文件ID列表
+     * @param userId 用户ID
+     * @param limit 限制数量
+     * @return 文件ID列表
+     */
+    List<Long> findRecentFileIdsByUserId(String userId, int limit);
+    
+    /**
+     * 统计用户指定类型的记录数
+     * @param userId 用户ID
+     * @param type 记录类型
+     * @return 记录数
+     */
+    int countByUserIdAndType(String userId, int type);
+    
+    /**
+     * 查询用户常用文件ID列表
+     * @param userId 用户ID
+     * @return 文件ID列表
+     */
+    List<Long> findCommonUseFileIdsByUserId(String userId);
+}

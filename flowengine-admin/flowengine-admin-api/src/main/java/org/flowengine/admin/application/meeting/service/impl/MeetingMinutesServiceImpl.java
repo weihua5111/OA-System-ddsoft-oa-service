@@ -1,17 +1,17 @@
 package org.flowengine.admin.application.meeting.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.meeting.dto.MinutesSaveDTO;
 import org.flowengine.admin.application.meeting.service.IMeetingMinutesService;
 import org.flowengine.admin.application.meeting.vo.MeetingMinutesVO;
-import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesEntity;
-import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesAgendaEntity;
 import org.flowengine.admin.domain.entity.SysUserEntity;
-import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesMapper;
+import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesAgendaEntity;
+import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesEntity;
+import org.flowengine.admin.domain.model.meeting.repository.OaMeetingMinutesAgendaRepository;
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesAgendaMapper;
+import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
@@ -33,16 +33,12 @@ import java.util.List;
 public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
 
     private final OaMeetingMinutesMapper minutesMapper;
-    private final OaMeetingMinutesAgendaMapper agendaMapper;
+    private final OaMeetingMinutesAgendaRepository agendaRepository;
     private final SysUserMapper sysUserMapper;
 
     @Override
     public List<MeetingMinutesVO> getMeetingMinutesList(String meetingId) {
-        LambdaQueryWrapper<OaMeetingMinutesEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingMinutesEntity::getMeetingId, meetingId)
-                .eq(OaMeetingMinutesEntity::getDelFlag, "0")
-                .orderByDesc(OaMeetingMinutesEntity::getCreateTime);
-        List<OaMeetingMinutesEntity> minutesList = minutesMapper.selectList(wrapper);
+        List<OaMeetingMinutesEntity> minutesList = minutesMapper.selectByMeetingId(meetingId);
 
         List<MeetingMinutesVO> result = new ArrayList<>();
         for (OaMeetingMinutesEntity m : minutesList) {
@@ -70,10 +66,7 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
             }
 
             // 获取议程详情
-            LambdaQueryWrapper<OaMeetingMinutesAgendaEntity> agendaWrapper = new LambdaQueryWrapper<>();
-            agendaWrapper.eq(OaMeetingMinutesAgendaEntity::getMinutesId, m.getId())
-                    .orderByAsc(OaMeetingMinutesAgendaEntity::getId);
-            List<OaMeetingMinutesAgendaEntity> agendas = agendaMapper.selectList(agendaWrapper);
+            List<OaMeetingMinutesAgendaEntity> agendas = agendaRepository.findByMinutesId(m.getId());
 
             List<MeetingMinutesVO.AgendaDetailVO> agendaDetailList = new ArrayList<>();
             for (OaMeetingMinutesAgendaEntity a : agendas) {
@@ -130,7 +123,7 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
             minutesMapper.updateById(minutes);
 
             // 删除旧的议程
-            agendaMapper.deleteByMinutesId(minutes.getId());
+            agendaRepository.deleteByMinutesId(minutes.getId());
         } else {
             minutes.setCreateBy(user.getUserName());
             minutes.setCreateTime(LocalDateTime.now());
@@ -166,7 +159,7 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
                 agenda.setCreateBy(user.getUserName());
                 agenda.setCreateTime(LocalDateTime.now());
                 agenda.setDelFlag("0");
-                agendaMapper.insert(agenda);
+                agendaRepository.save(agenda);
             }
         }
 
@@ -182,7 +175,7 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
         }
 
         // 删除议程
-        agendaMapper.deleteByMinutesId(id);
+        agendaRepository.deleteByMinutesId(id);
 
         // 删除纪要
         return minutesMapper.deleteById(id) > 0;

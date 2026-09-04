@@ -28,6 +28,43 @@ public interface FileAuthRepository {
     List<FileAuth> findAuthByUserId(String userId);
 
     /**
+     * 查询文件的所有权限记录
+     * @param fileId 文件ID
+     * @return 权限记录列表
+     */
+    List<FileAuth> findByFileId(Long fileId);
+
+    /**
+     * 查询用户在文件上的权限
+     * @param fileId 文件ID
+     * @param userId 用户ID
+     * @param authType 权限类型
+     * @return 权限记录
+     */
+    Optional<FileAuth> findUserAuth(Long fileId, String userId, String authType);
+
+    /**
+     * 根据文件ID删除权限
+     * @param fileId 文件ID
+     * @return 删除的记录数
+     */
+    int deleteByFileId(Long fileId);
+
+    /**
+     * 更新权限
+     * @param auth 权限记录
+     * @return 更新后的权限记录
+     */
+    FileAuth updateById(FileAuth auth);
+
+    /**
+     * 批量插入权限
+     * @param auths 权限记录列表
+     * @return 插入的记录数
+     */
+    int insertBatch(List<FileAuth> auths);
+
+    /**
      * 保存权限
      * @param auth 权限记录
      * @return 保存后的权限记录

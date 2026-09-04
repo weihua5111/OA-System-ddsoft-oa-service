@@ -1,0 +1,124 @@
+package org.flowengine.filemanager.infrastructure.filemanager.adapter;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * 用户文件记录仓储适配器实现
+ * 
+ * 开发时间：2026-09-04
+ * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
+ */
+@Component
+@RequiredArgsConstructor
+public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository {
+
+    private final FeFileUserRecordMapper userRecordMapper;
+
+    @Override
+    public FileUserRecord save(FileUserRecord record) {
+        FeFileUserRecordPO po = convertToPO(record);
+        userRecordMapper.insert(po);
+        return convertToDomain(po);
+    }
+
+    @Override
+    public Optional<FileUserRecord> findById(Long id) {
+        FeFileUserRecordPO po = userRecordMapper.selectById(id);
+        return Optional.ofNullable(po).map(this::convertToDomain);
+    }
+
+    @Override
+    public List<FileUserRecord> findByUserIdAndType(String userId, int type) {
+        List<FeFileUserRecordPO> pos = userRecordMapper.selectByUserAndType(userId, type, 0, 100);
+        return pos.stream().map(this::convertToDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean existsByUserAndFileAndType(String userId, Long fileId, int type) {
+        return userRecordMapper.countByUserAndFileAndType(userId, fileId, type) > 0;
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        return userRecordMapper.deleteById(id) > 0;
+    }
+
+    @Override
+    public int deleteByUserAndFileAndType(String userId, Long fileId, int type) {
+        return userRecordMapper.deleteByUserAndFileAndType(userId, fileId, type);
+    }
+
+    @Override
+    public FileUserRecord update(FileUserRecord record) {
+        FeFileUserRecordPO po = convertToPO(record);
+        userRecordMapper.updateById(po);
+        return convertToDomain(po);
+    }
+
+    @Override
+    public List<Long> findFavoriteFileIdsByUserId(String userId) {
+        return userRecordMapper.selectFavoriteFileIdsByUserId(userId);
+    }
+
+    @Override
+    public List<Long> findRecentFileIdsByUserId(String userId, int limit) {
+        return userRecordMapper.selectRecentFileIdsByUserId(userId, limit);
+    }
+
+    @Override
+    public int countByUserIdAndType(String userId, int type) {
+        return userRecordMapper.countByUserAndType(userId, type);
+    }
+
+    @Override
+    public List<Long> findCommonUseFileIdsByUserId(String userId) {
+        return userRecordMapper.selectCommonUseFileIdsByUserId(userId);
+    }
+
+    /**
+     * PO 转 领域模型
+     */
+    private FileUserRecord convertToDomain(FeFileUserRecordPO po) {
+        if (po == null) {
+            return null;
+        }
+        return FileUserRecord.builder()
+                .id(po.getId())
+                .userId(po.getUserId())
+                .fileId(po.getFileId())
+                .fileName(po.getFileName())
+                .fileType(po.getFileType())
+                .type(po.getType())
+                .createTime(po.getCreateTime())
+                .updateTime(po.getUpdateTime())
+                .build();
+    }
+
+    /**
+     * 领域模型 转 PO
+     */
+    private FeFileUserRecordPO convertToPO(FileUserRecord record) {
+        if (record == null) {
+            return null;
+        }
+        FeFileUserRecordPO po = new FeFileUserRecordPO();
+        po.setId(record.getId());
+        po.setUserId(record.getUserId());
+        po.setFileId(record.getFileId());
+        po.setFileName(record.getFileName());
+        po.setFileType(record.getFileType());
+        po.setType(record.getType());
+        po.setCreateTime(record.getCreateTime());
+        po.setUpdateTime(record.getUpdateTime());
+        return po;
+    }
+}

@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.personnel.service.PersonnelService;
 import org.flowengine.admin.domain.model.personnel.entity.*;
-import org.flowengine.admin.infrastructure.personnel.mapper.*;
+import org.flowengine.admin.domain.model.personnel.repository.*;
 import org.flowengine.admin.web.personnel.dto.*;
 import org.flowengine.admin.web.personnel.vo.*;
 import org.springframework.stereotype.Service;
@@ -30,19 +30,22 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PersonnelServiceImpl implements PersonnelService {
 
-    private final EmployeeMapper employeeMapper;
-    private final EmployeeWorkMapper employeeWorkMapper;
-    private final EmployeeFamilyMapper employeeFamilyMapper;
-    private final EmployeeEducationMapper employeeEducationMapper;
-    private final PersonnelContractMapper contractMapper;
-    private final WageMapper wageMapper;
+    // 重构说明：将MyBatis Mapper依赖替换为Repository接口
+    // 通过Repository适配器实现DDD分层架构，解除应用层对基础设施层的直接依赖
+    private final EmployeeRepository employeeRepository;
+    private final EmployeeWorkRepository employeeWorkRepository;
+    private final EmployeeFamilyRepository employeeFamilyRepository;
+    private final EmployeeEducationRepository employeeEducationRepository;
+    private final PersonnelContractRepository contractRepository;
+    private final WageRepository wageRepository;
 
     // ==================== 员工档案 ====================
 
     @Override
     public EmployeePageVO pageEmployee(EmployeeQueryDTO query) {
-        List<EmployeePO> list = employeeMapper.selectByQuery(query);
-        Long total = employeeMapper.countByQuery(query);
+        // 使用Repository查询员工分页数据
+        List<EmployeePO> list = employeeRepository.selectByQuery(query);
+        Long total = employeeRepository.countByQuery(query);
         
         EmployeePageVO pageVO = new EmployeePageVO();
         pageVO.setList(list);
@@ -60,13 +63,14 @@ public class PersonnelServiceImpl implements PersonnelService {
                 ? Long.valueOf(params.get("departmentId").toString()) : null;
         String status = params != null ? (String) params.get("onJobStatus") : null;
 
+        // 使用Repository查询员工列表
         List<EmployeePO> list;
         if (keyword != null && !keyword.isBlank()) {
-            list = employeeMapper.selectByKeyword(keyword);
+            list = employeeRepository.selectByKeyword(keyword);
         } else if (deptId != null) {
-            list = employeeMapper.selectByDeptId(deptId);
+            list = employeeRepository.selectByDeptId(deptId);
         } else {
-            list = employeeMapper.selectAll();
+            list = employeeRepository.selectAll();
         }
 
         if (status != null && !status.isBlank()) {
@@ -79,7 +83,8 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public EmployeeDetailVO getEmployeeDetail(String id) {
-        EmployeePO employee = employeeMapper.selectById(id);
+        // 使用Repository查询员工详情
+        EmployeePO employee = employeeRepository.findById(id).orElse(null);
         if (employee == null) {
             return null;
         }
@@ -88,48 +93,49 @@ public class PersonnelServiceImpl implements PersonnelService {
         vo.setBaseInfo(employee);
         vo.setUserId(employee.getUserId());
         
-        // 查询关联信息
-        vo.setWorkList(employeeWorkMapper.selectWorkByEmployeeId(id));
-        vo.setFamilyList(employeeFamilyMapper.selectFamilyByEmployeeId(id));
-        vo.setEducationList(employeeEducationMapper.selectByEmployeeId(id));
+        // 使用Repository查询关联信息
+        vo.setWorkList(employeeWorkRepository.selectWorkByEmployeeId(id));
+        vo.setFamilyList(employeeFamilyRepository.selectFamilyByEmployeeId(id));
+        vo.setEducationList(employeeEducationRepository.selectByEmployeeId(id));
         
         return vo;
     }
 
     @Override
     public EmployeePO getEmployeeById(String id) {
-        return employeeMapper.selectById(id);
+        return employeeRepository.findById(id).orElse(null);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean saveEmployee(EmployeePO employee, List<EmployeeWorkPO> workList, List<EmployeeFamilyPO> familyList) {
+        // 使用Repository保存员工主档案
         if (employee.getId() == null || employee.getId().isBlank()) {
             log.info("新增员工档案, name={}", employee.getPersonnelName());
-            boolean inserted = employeeMapper.insert(employee) > 0;
+            boolean inserted = employeeRepository.insert(employee);
             if (!inserted) return false;
         } else {
             log.info("更新员工档案, id={}, name={}", employee.getId(), employee.getPersonnelName());
-            employeeMapper.updateById(employee);
+            employeeRepository.updateById(employee);
         }
 
         String empId = employee.getId();
 
-        // 处理工作经历
+        // 使用Repository处理工作经历
         if (workList != null && !workList.isEmpty()) {
-            employeeWorkMapper.deleteWorkByEmployeeId(empId);
+            employeeWorkRepository.deleteWorkByEmployeeId(empId);
             for (EmployeeWorkPO work : workList) {
                 work.setEmployeeId(empId);
-                employeeWorkMapper.insert(work);
+                employeeWorkRepository.insert(work);
             }
         }
 
-        // 处理家庭成员
+        // 使用Repository处理家庭成员
         if (familyList != null && !familyList.isEmpty()) {
-            employeeFamilyMapper.deleteFamilyByEmployeeId(empId);
+            employeeFamilyRepository.deleteFamilyByEmployeeId(empId);
             for (EmployeeFamilyPO family : familyList) {
                 family.setEmployeeId(empId);
-                employeeFamilyMapper.insert(family);
+                employeeFamilyRepository.insert(family);
             }
         }
 
@@ -144,13 +150,13 @@ public class PersonnelServiceImpl implements PersonnelService {
             return false;
         }
         
-        // 保存主档案
+        // 使用Repository保存主档案
         boolean result = saveEmployee(employee, dto.getWorkList(), dto.getFamilyList());
         if (!result) {
             return false;
         }
         
-        // 处理学历信息
+        // 使用Repository处理学历信息
         if (dto.getEmployee().getEducation() != null && !dto.getEmployee().getEducation().isBlank()) {
             EmployeeEducationPO edu = new EmployeeEducationPO();
             edu.setEmployeeId(dto.getEmployee().getId());
@@ -158,7 +164,7 @@ public class PersonnelServiceImpl implements PersonnelService {
             edu.setSchool(dto.getEmployee().getGraduateSchool());
             edu.setMajor(dto.getEmployee().getMajor());
             edu.setIsHighest(true);
-            employeeEducationMapper.insert(edu);
+            employeeEducationRepository.insert(edu);
         }
         
         return true;
@@ -171,14 +177,14 @@ public class PersonnelServiceImpl implements PersonnelService {
             return false;
         }
         log.info("更新员工档案, id={}, name={}", employee.getId(), employee.getPersonnelName());
-        return employeeMapper.updateById(employee) > 0;
+        return employeeRepository.updateById(employee);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteEmployee(String id) {
         log.info("删除员工档案, id={}", id);
-        return employeeMapper.deleteById(id) > 0;
+        return employeeRepository.deleteById(id);
     }
 
     @Override
@@ -189,7 +195,7 @@ public class PersonnelServiceImpl implements PersonnelService {
         }
         log.info("批量删除员工档案, count={}", ids.size());
         for (String id : ids) {
-            employeeMapper.deleteById(id);
+            employeeRepository.deleteById(id);
         }
         return true;
     }
@@ -197,11 +203,12 @@ public class PersonnelServiceImpl implements PersonnelService {
     @Override
     public Map<String, Object> getEmployeeStats() {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total", employeeMapper.selectAll().size());
-        stats.put("onJob", employeeMapper.countByStatus(EmployeePO.JOB_STATUS_ON_JOB));
-        stats.put("leave", employeeMapper.countByStatus(EmployeePO.JOB_STATUS_LEAVE));
-        stats.put("intern", employeeMapper.countByStatus(EmployeePO.JOB_STATUS_INTERN));
-        stats.put("probation", employeeMapper.countByStatus(EmployeePO.JOB_STATUS_INTERN));
+        // 使用Repository查询员工统计信息
+        stats.put("total", employeeRepository.selectAll().size());
+        stats.put("onJob", employeeRepository.countByStatus(EmployeePO.JOB_STATUS_ON_JOB));
+        stats.put("leave", employeeRepository.countByStatus(EmployeePO.JOB_STATUS_LEAVE));
+        stats.put("intern", employeeRepository.countByStatus(EmployeePO.JOB_STATUS_INTERN));
+        stats.put("probation", employeeRepository.countByStatus(EmployeePO.JOB_STATUS_INTERN));
         return stats;
     }
 
@@ -209,7 +216,8 @@ public class PersonnelServiceImpl implements PersonnelService {
     public PersonnelStatsVO getPersonnelStats() {
         PersonnelStatsVO stats = new PersonnelStatsVO();
         
-        List<EmployeePO> allEmployees = employeeMapper.selectAll();
+        // 使用Repository查询所有员工
+        List<EmployeePO> allEmployees = employeeRepository.selectAll();
         stats.setTotalCount(allEmployees.size());
         
         // 在岗人数
@@ -238,7 +246,8 @@ public class PersonnelServiceImpl implements PersonnelService {
         
         // 合同即将到期人数（30天内）
         LocalDate thirtyDaysLater = LocalDate.now().plusDays(30);
-        List<PersonnelContractPO> contracts = contractMapper.selectAll();
+        // 使用Repository查询所有合同
+        List<PersonnelContractPO> contracts = contractRepository.selectAll();
         stats.setContractExpiringCount((int) contracts.stream()
                 .filter(c -> c.getEndDate() != null 
                         && !c.getEndDate().isBefore(LocalDate.now())
@@ -263,68 +272,68 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public List<EmployeeWorkPO> listWorkByEmployeeId(String employeeId) {
-        return employeeWorkMapper.selectWorkByEmployeeId(employeeId);
+        return employeeWorkRepository.selectWorkByEmployeeId(employeeId);
     }
 
     @Override
     public boolean saveWork(EmployeeWorkPO work) {
         if (work.getId() == null || work.getId().isBlank()) {
-            return employeeWorkMapper.insert(work) > 0;
+            return employeeWorkRepository.insert(work);
         } else {
-            return employeeWorkMapper.updateById(work) > 0;
+            return employeeWorkRepository.updateById(work);
         }
     }
 
     @Override
     public boolean deleteWork(String id) {
-        return employeeWorkMapper.deleteById(id) > 0;
+        return employeeWorkRepository.deleteById(id);
     }
 
     // ==================== 家庭成员 ====================
 
     @Override
     public List<EmployeeFamilyPO> listFamilyByEmployeeId(String employeeId) {
-        return employeeFamilyMapper.selectFamilyByEmployeeId(employeeId);
+        return employeeFamilyRepository.selectFamilyByEmployeeId(employeeId);
     }
 
     @Override
     public boolean saveFamily(EmployeeFamilyPO family) {
         if (family.getId() == null || family.getId().isBlank()) {
-            return employeeFamilyMapper.insert(family) > 0;
+            return employeeFamilyRepository.insert(family);
         } else {
-            return employeeFamilyMapper.updateById(family) > 0;
+            return employeeFamilyRepository.updateById(family);
         }
     }
 
     @Override
     public boolean deleteFamily(String id) {
-        return employeeFamilyMapper.deleteById(id) > 0;
+        return employeeFamilyRepository.deleteById(id);
     }
 
     // ==================== 学历信息 ====================
 
     @Override
     public List<EmployeeEducationPO> listEducationByEmployeeId(String employeeId) {
-        return employeeEducationMapper.selectByEmployeeId(employeeId);
+        return employeeEducationRepository.selectByEmployeeId(employeeId);
     }
 
     @Override
     public EmployeeEducationPO getEducationById(String id) {
-        return employeeEducationMapper.selectById(id);
+        return employeeEducationRepository.findById(id).orElse(null);
     }
 
     @Override
     public boolean saveEducation(EmployeeEducationPO education) {
         if (education.getId() == null || education.getId().isBlank()) {
-            return employeeEducationMapper.insert(education) > 0;
+            return employeeEducationRepository.insert(education);
         } else {
-            return employeeEducationMapper.updateById(education) > 0;
+            return employeeEducationRepository.updateById(education);
         }
     }
 
     @Override
     public boolean deleteEducation(String id) {
-        return employeeEducationMapper.deleteById(id) > 0;
+        return employeeEducationRepository.deleteById(id);
     }
 
     // ==================== 工资单管理 ====================
@@ -333,14 +342,14 @@ public class PersonnelServiceImpl implements PersonnelService {
     public List<WagePO> listWage(Map<String, Object> params) {
         String status = params != null ? (String) params.get("status") : null;
         if (status != null && !status.isBlank()) {
-            return wageMapper.selectByStatus(status);
+            return wageRepository.selectByStatus(status);
         }
-        return wageMapper.selectAll();
+        return wageRepository.selectAll();
     }
 
     @Override
     public WagePO getWageById(String id) {
-        return wageMapper.selectById(id);
+        return wageRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -350,20 +359,22 @@ public class PersonnelServiceImpl implements PersonnelService {
             wage.setWageNo(generateWageNo());
             wage.setStatus(WagePO.STATUS_DRAFT);
             log.info("新增工资单, title={}", wage.getTitle());
-            return wageMapper.insert(wage) > 0;
+            return wageRepository.insert(wage);
         } else {
             log.info("更新工资单, id={}, title={}", wage.getId(), wage.getTitle());
-            return wageMapper.updateById(wage) > 0;
+            return wageRepository.updateById(wage);
         }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean publishWage(String id, String publishBy, String publishByName) {
-        WagePO wage = wageMapper.selectById(id);
+        // 使用Repository查询工资单
+        WagePO wage = wageRepository.findById(id).orElse(null);
         if (wage == null) return false;
 
-        List<WageItemPO> items = wageMapper.selectItemsByWageId(id);
+        // 使用Repository查询工资明细
+        List<WageItemPO> items = wageRepository.selectItemsByWageId(id);
         BigDecimal total = items.stream()
                 .map(WageItemPO::getRealPay)
                 .filter(Objects::nonNull)
@@ -377,21 +388,22 @@ public class PersonnelServiceImpl implements PersonnelService {
         wage.setTotalCount(items.size());
 
         log.info("发布工资单, id={}, totalCount={}, totalAmount={}", id, items.size(), total);
-        return wageMapper.updateById(wage) > 0;
+        return wageRepository.updateById(wage);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteWage(String id) {
         log.info("删除工资单, id={}", id);
-        wageMapper.deleteItemsByWageId(id);
-        return wageMapper.deleteById(id) > 0;
+        wageRepository.deleteItemsByWageId(id);
+        return wageRepository.deleteById(id);
     }
 
     @Override
     public WageStatsVO getWageStats() {
         WageStatsVO stats = new WageStatsVO();
-        List<WagePO> allWages = wageMapper.selectAll();
+        // 使用Repository查询所有工资单
+        List<WagePO> allWages = wageRepository.selectAll();
         
         stats.setTotalCount(allWages.size());
         stats.setPublishedCount((int) allWages.stream()
@@ -414,17 +426,17 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public List<WageItemPO> listWageItemByWageId(String wageId) {
-        return wageMapper.selectItemsByWageId(wageId);
+        return wageRepository.selectItemsByWageId(wageId);
     }
 
     @Override
     public List<WageItemPO> listWageItemByEmployeeId(String employeeId) {
-        return wageMapper.selectItemsByEmployeeId(employeeId);
+        return wageRepository.selectItemsByEmployeeId(employeeId);
     }
 
     @Override
     public WageItemPO getWageItemById(String id) {
-        return wageMapper.selectItemById(id);
+        return wageRepository.selectItemById(id).orElse(null);
     }
 
     @Override
@@ -432,9 +444,9 @@ public class PersonnelServiceImpl implements PersonnelService {
     public boolean saveWageItem(WageItemPO item) {
         calculateWageItem(item);
         if (item.getId() == null || item.getId().isBlank()) {
-            return wageMapper.insertItem(item) > 0;
+            return wageRepository.insertItem(item);
         } else {
-            return wageMapper.updateItemById(item) > 0;
+            return wageRepository.updateItemById(item);
         }
     }
 
@@ -445,9 +457,9 @@ public class PersonnelServiceImpl implements PersonnelService {
         for (WageItemPO item : items) {
             calculateWageItem(item);
             if (item.getId() == null || item.getId().isBlank()) {
-                wageMapper.insertItem(item);
+                wageRepository.insertItem(item);
             } else {
-                wageMapper.updateItemById(item);
+                wageRepository.updateItemById(item);
             }
         }
         return true;
@@ -455,15 +467,16 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public boolean deleteWageItem(String id) {
-        return wageMapper.deleteById(id) > 0;
+        return wageRepository.deleteById(id);
     }
 
     // ==================== 合同管理 ====================
 
     @Override
     public ContractListVO pageContract(ContractQueryDTO query) {
-        List<PersonnelContractPO> list = contractMapper.selectByQuery(query);
-        Long total = contractMapper.countByQuery(query);
+        // 使用Repository查询合同分页数据
+        List<PersonnelContractPO> list = contractRepository.selectByQuery(query);
+        Long total = contractRepository.countByQuery(query);
         
         ContractListVO vo = new ContractListVO();
         vo.setContractList(list);
@@ -481,22 +494,24 @@ public class PersonnelServiceImpl implements PersonnelService {
                 ? Long.valueOf(params.get("departmentId").toString()) : null;
         String status = params != null ? (String) params.get("status") : null;
 
+        // 使用Repository查询合同列表
         List<PersonnelContractPO> list;
         if (keyword != null && !keyword.isBlank()) {
-            list = contractMapper.selectByKeyword(keyword);
+            list = contractRepository.selectByKeyword(keyword);
         } else if (deptId != null) {
-            list = contractMapper.selectByDepartmentId(deptId);
+            list = contractRepository.selectByDepartmentId(deptId);
         } else if (status != null && !status.isBlank()) {
-            list = contractMapper.selectByStatus(status);
+            list = contractRepository.selectByStatus(status);
         } else {
-            list = contractMapper.selectAll();
+            list = contractRepository.selectAll();
         }
         return list;
     }
 
     @Override
     public ContractDetailVO getContractDetail(String id) {
-        PersonnelContractPO contract = contractMapper.selectById(id);
+        // 使用Repository查询合同详情
+        PersonnelContractPO contract = contractRepository.findById(id).orElse(null);
         if (contract == null) {
             return null;
         }
@@ -551,7 +566,7 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public PersonnelContractPO getContractById(String id) {
-        return contractMapper.selectById(id);
+        return contractRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -561,10 +576,10 @@ public class PersonnelServiceImpl implements PersonnelService {
             contract.setContractNo(generateContractNo());
             contract.setStatus(PersonnelContractPO.STATUS_DRAFT);
             log.info("新增合同, name={}, employeeName={}", contract.getContractName(), contract.getEmployeeName());
-            return contractMapper.insert(contract) > 0;
+            return contractRepository.insert(contract);
         } else {
             log.info("更新合同, id={}, name={}", contract.getId(), contract.getContractName());
-            return contractMapper.updateById(contract) > 0;
+            return contractRepository.updateById(contract);
         }
     }
 
@@ -575,20 +590,21 @@ public class PersonnelServiceImpl implements PersonnelService {
             return false;
         }
         log.info("更新合同, id={}, name={}", contract.getId(), contract.getContractName());
-        return contractMapper.updateById(contract) > 0;
+        return contractRepository.updateById(contract);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteContract(String id) {
         log.info("删除合同, id={}", id);
-        return contractMapper.deleteById(id) > 0;
+        return contractRepository.deleteById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean signContract(String id, String signedBy, String signedByName, String signature) {
-        PersonnelContractPO contract = contractMapper.selectById(id);
+        // 使用Repository查询合同
+        PersonnelContractPO contract = contractRepository.findById(id).orElse(null);
         if (contract == null) return false;
 
         contract.setStatus(PersonnelContractPO.STATUS_SIGNED);
@@ -597,13 +613,14 @@ public class PersonnelServiceImpl implements PersonnelService {
         contract.setSignByName(signedByName);
 
         log.info("签署合同, id={}, signedBy={}", id, signedByName);
-        return contractMapper.updateById(contract) > 0;
+        return contractRepository.updateById(contract);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean terminateContract(String id, String terminateReason, String terminatedBy, String terminatedByName) {
-        PersonnelContractPO contract = contractMapper.selectById(id);
+        // 使用Repository查询合同
+        PersonnelContractPO contract = contractRepository.findById(id).orElse(null);
         if (contract == null) return false;
 
         contract.setStatus(PersonnelContractPO.STATUS_TERMINATED);
@@ -613,7 +630,7 @@ public class PersonnelServiceImpl implements PersonnelService {
         contract.setTerminateByName(terminatedByName);
 
         log.info("终止合同, id={}, reason={}", id, terminateReason);
-        return contractMapper.updateById(contract) > 0;
+        return contractRepository.updateById(contract);
     }
 
     @Override
@@ -634,13 +651,14 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     @Override
     public List<PersonnelContractPO> listContractByEmployeeId(String employeeId) {
-        return contractMapper.selectByEmployeeId(employeeId);
+        return contractRepository.selectByEmployeeId(employeeId);
     }
 
     @Override
     public ContractStatsVO getContractStats() {
         ContractStatsVO stats = new ContractStatsVO();
-        List<PersonnelContractPO> allContracts = contractMapper.selectAll();
+        // 使用Repository查询所有合同
+        List<PersonnelContractPO> allContracts = contractRepository.selectAll();
         
         stats.setTotalCount(allContracts.size());
         
@@ -736,7 +754,8 @@ public class PersonnelServiceImpl implements PersonnelService {
                 employee.setGraduateSchool(item.getGraduateSchool());
                 employee.setMajor(item.getMajor());
                 
-                boolean success = employeeMapper.insert(employee) > 0;
+                // 使用Repository保存员工
+                boolean success = employeeRepository.insert(employee);
                 if (success) {
                     result.incrementSuccess();
                 } else {
@@ -778,12 +797,23 @@ public class PersonnelServiceImpl implements PersonnelService {
 
     // ==================== 私有方法 ====================
 
+    /**
+     * 生成工资单编号
+     * 
+     * @return 工资单编号
+     */
     private String generateWageNo() {
         return "WAGE" + System.currentTimeMillis();
     }
 
+    /**
+     * 生成合同编号
+     * 
+     * @return 合同编号
+     */
     private String generateContractNo() {
-        String maxNo = contractMapper.selectMaxContractNo();
+        // 使用Repository查询最大合同编号
+        String maxNo = contractRepository.selectMaxContractNo();
         if (maxNo == null || maxNo.isBlank()) {
             return "CONT" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")) + "0001";
         }
@@ -792,6 +822,11 @@ public class PersonnelServiceImpl implements PersonnelService {
         return "CONT" + String.format("%013d", nextNum);
     }
 
+    /**
+     * 计算工资明细
+     * 
+     * @param item 工资明细项
+     */
     private void calculateWageItem(WageItemPO item) {
         BigDecimal earnings = BigDecimal.ZERO;
         earnings = earnings.add(nvl(item.getBasePay()));
@@ -819,6 +854,12 @@ public class PersonnelServiceImpl implements PersonnelService {
         item.setRealPay(earnings.subtract(deductions));
     }
 
+    /**
+     * 非空值处理
+     * 
+     * @param val BigDecimal值
+     * @return 非空的BigDecimal值
+     */
     private BigDecimal nvl(BigDecimal val) {
         return val != null ? val : BigDecimal.ZERO;
     }

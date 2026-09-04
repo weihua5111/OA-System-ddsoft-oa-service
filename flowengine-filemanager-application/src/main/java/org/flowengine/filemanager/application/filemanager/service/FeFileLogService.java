@@ -1,9 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -26,16 +26,16 @@ import java.util.concurrent.TimeUnit;
 public class FeFileLogService {
     
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileRecordMapper recordMapper;
+    private final FileRecordRepository recordRepository;
     private final FeFileAuthService fileAuthService;
     private final RedisTemplate<String, Object> redisTemplate;
 
     public FeFileLogService(FileManagerRepository fileManagerRepository,
-                          FeFileRecordMapper recordMapper,
+                          FileRecordRepository recordRepository,
                           FeFileAuthService fileAuthService,
                           @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
         this.fileManagerRepository = fileManagerRepository;
-        this.recordMapper = recordMapper;
+        this.recordRepository = recordRepository;
         this.fileAuthService = fileAuthService;
         this.redisTemplate = redisTemplate;
     }
@@ -90,27 +90,29 @@ public class FeFileLogService {
         String logInfo = generateLogInfo(userName, logType, description, fileLibrary.getFileName());
 
         // 构建日志记录
-        FeFileRecordPO record = new FeFileRecordPO();
-        record.setFileId(fileId);
-        record.setFileName(fileLibrary.getFileName());
-        record.setFileType(fileLibrary.getFileType());
-        record.setRecordType(logType.toString());
-        record.setRecordInfo(logInfo);
-        record.setIp(ip);
-        record.setDevice(device);
-        record.setOperationUserId(userId);
-        record.setOperationUserName(userName);
-        record.setFileParentId(fileLibrary.getFileParentId());
-        record.setLogFloor(fileLibrary.getFileFloor() != null ? fileLibrary.getFileFloor() : 0);
-        record.setCreateBy(userId);
-        record.setCreateTime(LocalDateTime.now());
-        record.setDelFlag("0");
+        Map<String, Object> record = new HashMap<>();
+        record.put("fileId", fileId);
+        record.put("fileName", fileLibrary.getFileName());
+        record.put("fileType", fileLibrary.getFileType());
+        record.put("recordType", logType.toString());
+        record.put("recordInfo", logInfo);
+        record.put("ip", ip);
+        record.put("device", device);
+        record.put("operationUserId", userId);
+        record.put("operationUserName", userName);
+        record.put("fileParentId", fileLibrary.getFileParentId());
+        record.put("logFloor", fileLibrary.getFileFloor() != null ? fileLibrary.getFileFloor() : 0);
+        record.put("createBy", userId);
+        record.put("createTime", LocalDateTime.now());
+        record.put("delFlag", "0");
 
         // 获取完整路径
         String fullPath = getFileFullPath(fileId);
-        record.setFileFullPath(fullPath);
+        record.put("fileFullPath", fullPath);
 
-        recordMapper.insert(record);
+        // 使用 FileRecord 保存（需要转换为领域模型）
+        FileRecord fileRecord = convertMapToFileRecord(record);
+        recordRepository.save(fileRecord);
 
         // 更新文件记录数 (recordCount 字段暂时不存在，注释掉)
         // file.setRecordCount(file.getRecordCount() != null ? file.getRecordCount() + 1 : 1);
@@ -122,7 +124,7 @@ public class FeFileLogService {
         clearLogCache(fileId);
 
         log.info("记录日志成功: fileId={}, logType={}, userId={}", fileId, logType, userId);
-        return record.getId();
+        return fileRecord.getId();
     }
 
     /**
@@ -150,14 +152,14 @@ public class FeFileLogService {
      * @param userId 当前用户ID（用于权限校验）
      * @return 日志列表
      */
-    public List<FeFileRecordPO> getFileLogs(Long fileId, Integer logType, String userId) {
+    public List<Map<String, Object>> getFileLogs(Long fileId, Integer logType, String userId) {
         // 检查日志读取权限
         if (!checkLogPermission(fileId, userId)) {
             log.warn("用户没有日志读取权限: fileId={}, userId={}", fileId, userId);
             return Collections.emptyList();
         }
 
-        return recordMapper.selectByFileIdAndType(fileId, logType);
+        return recordRepository.selectByFileIdAndType(fileId, logType);
     }
 
     /**
@@ -167,14 +169,14 @@ public class FeFileLogService {
      * @param userId 当前用户ID（用于权限校验）
      * @return 日志列表
      */
-    public List<FeFileRecordPO> getFolderLogs(Long fileId, Integer logType, String userId) {
+    public List<Map<String, Object>> getFolderLogs(Long fileId, Integer logType, String userId) {
         // 检查日志读取权限
         if (!checkLogPermission(fileId, userId)) {
             log.warn("用户没有日志读取权限: fileId={}, userId={}", fileId, userId);
             return Collections.emptyList();
         }
 
-        return recordMapper.selectByFolderIdAndType(fileId, logType);
+        return recordRepository.selectByFolderIdAndType(fileId, logType);
     }
 
     /**
@@ -183,8 +185,8 @@ public class FeFileLogService {
      * @param userId 当前用户ID
      * @return 日志列表
      */
-    public List<FeFileRecordPO> getRootLogs(Integer logType, String userId) {
-        return recordMapper.selectRootLogs(logType);
+    public List<Map<String, Object>> getRootLogs(Integer logType, String userId) {
+        return recordRepository.selectRootLogs(logType);
     }
 
     /**
@@ -197,10 +199,10 @@ public class FeFileLogService {
      * @param pageNo   页码
      * @param pageSize 每页条数（默认100，与j系统一致）
      */
-    public List<FeFileRecordPO> findFileLogs(Long fileId, String userId, Integer logType, int pageNo, int pageSize) {
+    public List<Map<String, Object>> findFileLogs(Long fileId, String userId, Integer logType, int pageNo, int pageSize) {
         // ✅ 20260604-100%对齐：使用带类型过滤的查询
         int offset = (pageNo - 1) * pageSize;
-        return recordMapper.selectPage(fileId, logType, offset, pageSize);
+        return recordRepository.selectPage(fileId, logType, offset, pageSize);
     }
 
     /**
@@ -211,9 +213,9 @@ public class FeFileLogService {
      * @param logType  日志类型（可选，与j系统一致）
      * @param userId   当前用户ID
      */
-    public List<FeFileRecordPO> findFolderLogs(Long fileId, Integer logType, String userId) {
+    public List<Map<String, Object>> findFolderLogs(Long fileId, Integer logType, String userId) {
         // ✅ 20260604-100%对齐：传递type参数进行过滤，并填充目标文件名
-        List<FeFileRecordPO> logs = recordMapper.selectByFolderIdAndType(fileId, logType);
+        List<Map<String, Object>> logs = recordRepository.selectByFolderIdAndType(fileId, logType);
         // ✅ 20260604-100%对齐：填充目标文件名称
         fillFileShowName(logs);
         return logs;
@@ -226,9 +228,9 @@ public class FeFileLogService {
      * @param logType 日志类型（可选，与j系统一致）
      * @param userId  当前用户ID
      */
-    public List<FeFileRecordPO> findRootLogs(Integer logType, String userId) {
+    public List<Map<String, Object>> findRootLogs(Integer logType, String userId) {
         // ✅ 20260604-100%对齐：查询根目录日志（file_parent_id为null），并填充目标文件名
-        List<FeFileRecordPO> logs = recordMapper.selectRootLogs(logType);
+        List<Map<String, Object>> logs = recordRepository.selectRootLogs(logType);
         // ✅ 20260604-100%对齐：填充目标文件名称
         fillFileShowName(logs);
         return logs;
@@ -276,23 +278,25 @@ public class FeFileLogService {
         String timeStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         String logInfo = userName + " 在 " + timeStr + " 下载了 " + fileLibrary.getFileName();
 
-        FeFileRecordPO record = new FeFileRecordPO();
-        record.setFileId(fileId);
-        record.setFileName(fileLibrary.getFileName());
-        record.setFileType(fileLibrary.getFileType());
-        record.setRecordType(String.valueOf(LOG_TYPE_DOWNLOAD));
-        record.setRecordInfo(logInfo);
-        record.setIp(ip);
-        record.setDevice(device);
-        record.setOperationUserId(userId);
-        record.setOperationUserName(userName);
-        record.setFileParentId(fileLibrary.getFileParentId());
-        record.setLogFloor(fileLibrary.getFileFloor() != null ? fileLibrary.getFileFloor() : 0);
-        record.setCreateBy(userId);
-        record.setCreateTime(LocalDateTime.now());
-        record.setDelFlag("0");
+        Map<String, Object> record = new HashMap<>();
+        record.put("fileId", fileId);
+        record.put("fileName", fileLibrary.getFileName());
+        record.put("fileType", fileLibrary.getFileType());
+        record.put("recordType", String.valueOf(LOG_TYPE_DOWNLOAD));
+        record.put("recordInfo", logInfo);
+        record.put("ip", ip);
+        record.put("device", device);
+        record.put("operationUserId", userId);
+        record.put("operationUserName", userName);
+        record.put("fileParentId", fileLibrary.getFileParentId());
+        record.put("logFloor", fileLibrary.getFileFloor() != null ? fileLibrary.getFileFloor() : 0);
+        record.put("createBy", userId);
+        record.put("createTime", LocalDateTime.now());
+        record.put("delFlag", "0");
 
-        recordMapper.insert(record);
+        // 使用 FileRecord 保存
+        FileRecord fileRecord = convertMapToFileRecord(record);
+        recordRepository.save(fileRecord);
         log.info("记录下载日志成功: fileId={}, userId={}", fileId, userId);
 
         // 返回下载URL（从 fileHref 获取）
@@ -315,8 +319,8 @@ public class FeFileLogService {
         if (pageSize == null || pageSize < 1) pageSize = 20;
 
         int offset = (pageNo - 1) * pageSize;
-        List<FeFileRecordPO> records = recordMapper.selectPage(fileId, logType, offset, pageSize);
-        long total = recordMapper.countByFileId(fileId, logType);
+        List<Map<String, Object>> records = recordRepository.selectPage(fileId, logType, offset, pageSize);
+        long total = recordRepository.countByFileId(fileId);
 
         Map<String, Object> result = new HashMap<>();
         result.put("rows", records);
@@ -342,23 +346,23 @@ public class FeFileLogService {
         if (pageSize == null || pageSize < 1) pageSize = 20;
 
         int offset = (pageNo - 1) * pageSize;
-        List<FeFileRecordPO> records;
+        List<Map<String, Object>> records;
 
         if (fileId == null) {
             // ✅ 20260604-已对齐：查询根目录日志
-            records = recordMapper.selectRootLogsPage(logType, offset, pageSize);
+            records = recordRepository.selectRootLogsPage(logType, offset, pageSize);
         } else {
             // 检查权限
             if (!checkLogPermission(fileId, userId)) {
                 log.warn("用户没有日志读取权限: fileId={}, userId={}", fileId, userId);
                 return createEmptyResult(pageNo, pageSize);
             }
-            records = recordMapper.selectByFolderIdAndTypePage(fileId, logType, offset, pageSize);
+            records = recordRepository.selectByFolderIdAndTypePage(fileId, logType, offset, pageSize);
         }
 
         long total = fileId == null ?
-                recordMapper.countRootLogs(logType) :
-                recordMapper.countByFolderId(fileId, logType);
+                recordRepository.countRootLogs(logType) :
+                recordRepository.countByFolderId(fileId, logType);
 
         Map<String, Object> result = new HashMap<>();
         result.put("rows", records);
@@ -381,10 +385,10 @@ public class FeFileLogService {
     public Map<String, Object> getRootLogStatistics(LocalDateTime startTime, LocalDateTime endTime) {
         Map<String, Object> stats = new HashMap<>();
 
-        stats.put("accessCount", recordMapper.countRootLogsByType(1, startTime, endTime));
-        stats.put("downloadCount", recordMapper.countRootLogsByType(2, startTime, endTime));
-        stats.put("editCount", recordMapper.countRootLogsByType(4, startTime, endTime));
-        stats.put("totalCount", recordMapper.countRootLogs(null));
+        stats.put("accessCount", recordRepository.countRootLogsByType(1, startTime, endTime));
+        stats.put("downloadCount", recordRepository.countRootLogsByType(2, startTime, endTime));
+        stats.put("editCount", recordRepository.countRootLogsByType(4, startTime, endTime));
+        stats.put("totalCount", recordRepository.countRootLogs(null));
 
         return stats;
     }
@@ -400,10 +404,12 @@ public class FeFileLogService {
      * ✅ 20260604-已对齐：标记日志已读
      */
     public void markLogAsRead(Long logId) {
-        FeFileRecordPO record = recordMapper.selectById(logId);
+        Map<String, Object> record = recordRepository.selectById(logId);
         if (record != null) {
-            record.setReadFlag("1");
-            recordMapper.updateById(record);
+            record.put("readFlag", "1");
+            // 需要转换为 FileRecord 并更新
+            FileRecord fileRecord = convertMapToFileRecord(record);
+            recordRepository.save(fileRecord);
         }
     }
 
@@ -508,13 +514,13 @@ public class FeFileLogService {
         Map<String, Object> stats = new HashMap<>();
 
         // 访问次数
-        stats.put("accessCount", recordMapper.countByType(fileId, LOG_TYPE_ACCESS, startTime, endTime));
+        stats.put("accessCount", recordRepository.countByType(fileId, LOG_TYPE_ACCESS, startTime, endTime));
         // 下载次数
-        stats.put("downloadCount", recordMapper.countByType(fileId, LOG_TYPE_DOWNLOAD, startTime, endTime));
+        stats.put("downloadCount", recordRepository.countByType(fileId, LOG_TYPE_DOWNLOAD, startTime, endTime));
         // 编辑次数
-        stats.put("editCount", recordMapper.countByType(fileId, LOG_TYPE_EDIT, startTime, endTime));
+        stats.put("editCount", recordRepository.countByType(fileId, LOG_TYPE_EDIT, startTime, endTime));
         // 总记录数
-        stats.put("totalCount", recordMapper.countByFileId(fileId, null));
+        stats.put("totalCount", recordRepository.countByFileId(fileId));
 
         return stats;
     }
@@ -522,9 +528,9 @@ public class FeFileLogService {
     /**
      * 20260401-获取热门文件（按访问量排序）
      */
-    public List<FeFileRecordPO> getHotFiles(Integer limit, LocalDateTime startTime, LocalDateTime endTime) {
+    public List<Map<String, Object>> getHotFiles(Integer limit, LocalDateTime startTime, LocalDateTime endTime) {
         if (limit == null || limit < 1) limit = 10;
-        return recordMapper.selectHotFiles(limit, startTime, endTime);
+        return recordRepository.selectHotFiles(limit, startTime, endTime);
     }
 
     // ==================== 工具方法 ====================
@@ -583,18 +589,52 @@ public class FeFileLogService {
      * 用于目录日志显示 #目标文件名称#
      * 根据fileId查询对应的文件名称
      */
-    private void fillFileShowName(List<FeFileRecordPO> logs) {
+    private void fillFileShowName(List<Map<String, Object>> logs) {
         if (logs == null || logs.isEmpty()) {
             return;
         }
-        for (FeFileRecordPO log : logs) {
-            if (log.getFileShowName() == null || log.getFileShowName().isEmpty()) {
+        for (Map<String, Object> log : logs) {
+            if (log.get("fileShowName") == null || ((String) log.get("fileShowName")).isEmpty()) {
                 // 根据fileId查询文件名
-                var file = fileManagerRepository.findById(log.getFileId());
-                if (file.isPresent()) {
-                    log.setFileShowName(file.get().getFileName());
+                Long fileId = log.get("fileId") != null ? ((Number) log.get("fileId")).longValue() : null;
+                if (fileId != null) {
+                    var file = fileManagerRepository.findById(fileId);
+                    if (file.isPresent()) {
+                        log.put("fileShowName", file.get().getFileName());
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * 20260904-将 Map 转换为 FileRecord 领域模型
+     */
+    private FileRecord convertMapToFileRecord(Map<String, Object> map) {
+        if (map == null) {
+            return null;
+        }
+        return FileRecord.builder()
+                .fileId(map.get("fileId") != null ? ((Number) map.get("fileId")).longValue() : null)
+                .fileName((String) map.get("fileName"))
+                .fileType((String) map.get("fileType"))
+                .fileFullPath((String) map.get("fileFullPath"))
+                .recordType((String) map.get("recordType"))
+                .recordInfo((String) map.get("recordInfo"))
+                .ip((String) map.get("ip"))
+                .device((String) map.get("device"))
+                .operationUserId((String) map.get("operationUserId"))
+                .operationUserName((String) map.get("operationUserName"))
+                .fileParentId(map.get("fileParentId") != null ? ((Number) map.get("fileParentId")).longValue() : null)
+                .logFloor(map.get("logFloor") != null ? ((Number) map.get("logFloor")).intValue() : null)
+                .logParentId(map.get("logParentId") != null ? ((Number) map.get("logParentId")).longValue() : null)
+                .readFlag((String) map.get("readFlag"))
+                .tenantCode((String) map.get("tenantCode"))
+                .delFlag((String) map.get("delFlag"))
+                .createBy((String) map.get("createBy"))
+                .createTime(map.get("createTime") != null ? (LocalDateTime) map.get("createTime") : LocalDateTime.now())
+                .updateBy((String) map.get("updateBy"))
+                .updateTime(map.get("updateTime") != null ? (LocalDateTime) map.get("updateTime") : null)
+                .build();
     }
 }

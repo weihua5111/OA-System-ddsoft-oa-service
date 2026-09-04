@@ -8,7 +8,9 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileR
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -107,11 +109,6 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
     }
 
     @Override
-    public int batchMarkAsRead(List<Long> ids) {
-        return fileRecordMapper.batchMarkAsRead(ids);
-    }
-
-    @Override
     public long countByFileId(Long fileId) {
         return fileRecordMapper.countByFileId(fileId, null);
     }
@@ -154,6 +151,124 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
     public int cleanByFileId(Long fileId) {
         // 简化实现，实际应该根据 Mapper 的具体方法实现
         return 0;
+    }
+
+    // ==================== FeFileLogService 需要的扩展方法实现 ====================
+
+    @Override
+    public List<Map<String, Object>> selectByFileIdAndType(Long fileId, Integer logType) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectByFileIdAndType(fileId, logType);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Map<String, Object>> selectByFolderIdAndType(Long fileId, Integer logType) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectByFolderIdAndType(fileId, logType);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Map<String, Object>> selectRootLogs(Integer logType) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectRootLogs(logType);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Map<String, Object>> selectPage(Long fileId, Integer logType, int offset, int limit) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectPage(fileId, logType, offset, limit);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public long countByType(Long fileId, Integer logType, LocalDateTime startTime, LocalDateTime endTime) {
+        return fileRecordMapper.countByType(fileId, logType, startTime, endTime);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectHotFiles(Integer limit, LocalDateTime startTime, LocalDateTime endTime) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectHotFiles(limit, startTime, endTime);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Map<String, Object>> selectByFolderIdAndTypePage(Long fileId, Integer logType, int offset, int limit) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectByFolderIdAndTypePage(fileId, logType, offset, limit);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public long countByFolderId(Long fileId, Integer logType) {
+        return fileRecordMapper.countByFolderId(fileId, logType);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectRootLogsPage(Integer logType, int offset, int limit) {
+        List<FeFileRecordPO> pos = fileRecordMapper.selectRootLogsPage(logType, offset, limit);
+        return pos.stream().map(this::convertToMap).collect(Collectors.toList());
+    }
+
+    @Override
+    public long countRootLogs(Integer logType) {
+        return fileRecordMapper.countRootLogs(logType);
+    }
+
+    @Override
+    public long countRootLogsByType(Integer logType, LocalDateTime startTime, LocalDateTime endTime) {
+        return fileRecordMapper.countRootLogsByType(logType, startTime, endTime);
+    }
+
+    /**
+     * 将持久化模型转换为 Map（用于应用层兼容）
+     */
+    private Map<String, Object> convertToMap(FeFileRecordPO po) {
+        if (po == null) {
+            return null;
+        }
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", po.getId());
+        map.put("fileId", po.getFileId());
+        map.put("fileName", po.getFileName());
+        map.put("fileType", po.getFileType());
+        map.put("fileFullPath", po.getFileFullPath());
+        map.put("recordType", po.getRecordType());
+        map.put("recordInfo", po.getRecordInfo());
+        map.put("ip", po.getIp());
+        map.put("device", po.getDevice());
+        map.put("operationUserId", po.getOperationUserId());
+        map.put("operationUserName", po.getOperationUserName());
+        map.put("fileParentId", po.getFileParentId());
+        map.put("logFloor", po.getLogFloor());
+        map.put("logParentId", po.getLogParentId());
+        map.put("openLogType", po.getOpenLogType());
+        map.put("editLogType", po.getEditLogType());
+        map.put("pasteLogType", po.getPasteLogType());
+        map.put("delLogType", po.getDelLogType());
+        map.put("readFlag", po.getReadFlag());
+        map.put("readTime", po.getReadTime());
+        map.put("tenantCode", po.getTenantCode());
+        map.put("delFlag", po.getDelFlag());
+        map.put("createBy", po.getCreateBy());
+        map.put("createTime", po.getCreateTime());
+        map.put("updateBy", po.getUpdateBy());
+        map.put("updateTime", po.getUpdateTime());
+        map.put("fileShowName", po.getFileShowName());
+        return map;
+    }
+
+    @Override
+    public int markAsRead(Long id) {
+        return fileRecordMapper.markAsRead(id);
+    }
+
+    @Override
+    public int batchMarkAsRead(List<Long> ids) {
+        return fileRecordMapper.batchMarkAsRead(ids);
+    }
+
+    @Override
+    public Map<String, Object> selectById(Long id) {
+        FeFileRecordPO po = fileRecordMapper.selectById(id);
+        return po != null ? convertToMap(po) : null;
     }
 
     /**

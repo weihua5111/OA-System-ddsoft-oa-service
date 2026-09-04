@@ -2,7 +2,9 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileReadingRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileReadingRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileReadingRecordMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO;
 import org.springframework.scheduling.annotation.Async;
@@ -24,13 +26,16 @@ import java.util.*;
 @Service
 public class FeFileReadingRecordService {
 
-    private final FeFileReadingRecordMapper readingRecordMapper;
+    private final FileReadingRecordRepository readingRecordRepository;
     private final FileManagerRepository fileManagerRepository;
+    private final FeFileReadingRecordMapper readingRecordMapper;
 
-    public FeFileReadingRecordService(FeFileReadingRecordMapper readingRecordMapper,
-                                       FileManagerRepository fileManagerRepository) {
-        this.readingRecordMapper = readingRecordMapper;
+    public FeFileReadingRecordService(FileReadingRecordRepository readingRecordRepository,
+                                       FileManagerRepository fileManagerRepository,
+                                       FeFileReadingRecordMapper readingRecordMapper) {
+        this.readingRecordRepository = readingRecordRepository;
         this.fileManagerRepository = fileManagerRepository;
+        this.readingRecordMapper = readingRecordMapper;
     }
 
     // ==================== 开始阅读 ====================
@@ -51,12 +56,11 @@ public class FeFileReadingRecordService {
         var fileLibrary = file.get();
 
         // 检查是否存在未完成的阅读记录
-        FeFileReadingRecordPO unfinishedRecord = readingRecordMapper.selectUnfinishedRecord(userId, fileId);
-        if (unfinishedRecord != null) {
+        Optional<FileReadingRecord> unfinishedRecordOpt = readingRecordRepository.findUnfinishedByUserAndFile(userId, fileId);
+        if (unfinishedRecordOpt.isPresent()) {
+            FileReadingRecord unfinishedRecord = unfinishedRecordOpt.get();
             // 更新状态为进行中
-            unfinishedRecord.setReadStatus(FeFileReadingRecordPO.STATUS_START);
-            unfinishedRecord.setUpdateTime(LocalDateTime.now());
-            readingRecordMapper.updateReadStatus(unfinishedRecord.getId(), FeFileReadingRecordPO.STATUS_START);
+            readingRecordRepository.updateReadStatus(unfinishedRecord.getId(), FileReadingRecord.STATUS_START);
 
             return Map.of(
                     "success", true,
@@ -67,31 +71,32 @@ public class FeFileReadingRecordService {
         }
 
         // 创建新的阅读记录
-        FeFileReadingRecordPO record = new FeFileReadingRecordPO();
-        record.setFileId(fileId);
-        record.setFileName(fileLibrary.getFileName());
-        record.setFileType(fileLibrary.getFileType());
-        record.setUserId(userId);
-        record.setUserName(userName);
-        record.setReadStartTime(LocalDateTime.now());
-        record.setReadStatus(FeFileReadingRecordPO.STATUS_START);
-        record.setIpAddress(ipAddress);
-        record.setDeviceType(deviceType);
-        record.setReadDuration(0);
-        record.setCreateBy(userId);
-        record.setCreateTime(LocalDateTime.now());
-        record.setUpdateBy(userId);
-        record.setUpdateTime(LocalDateTime.now());
-        record.setDelFlag("0");
+        FileReadingRecord record = FileReadingRecord.builder()
+                .fileId(fileId)
+                .fileName(fileLibrary.getFileName())
+                .fileType(fileLibrary.getFileType())
+                .userId(userId)
+                .userName(userName)
+                .readStartTime(LocalDateTime.now())
+                .readStatus(FileReadingRecord.STATUS_START)
+                .ipAddress(ipAddress)
+                .deviceType(deviceType)
+                .readDuration(0)
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .delFlag("0")
+                .build();
 
-        readingRecordMapper.insert(record);
+        FileReadingRecord savedRecord = readingRecordRepository.save(record);
 
-        log.info("[开始阅读] userId={}, fileId={}, recordId={}", userId, fileId, record.getId());
+        log.info("[开始阅读] userId={}, fileId={}, recordId={}", userId, fileId, savedRecord.getId());
 
         return Map.of(
                 "success", true,
                 "message", "开始阅读",
-                "recordId", record.getId(),
+                "recordId", savedRecord.getId(),
                 "continueReading", false
         );
     }
@@ -116,10 +121,11 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> endReading(Long recordId, String userId) {
-        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
-        if (record == null) {
+        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        if (!recordOpt.isPresent()) {
             return Map.of("success", false, "message", "阅读记录不存在");
         }
+        FileReadingRecord record = recordOpt.get();
 
         // 验证是否是本人的记录
         if (!userId.equals(record.getUserId())) {
@@ -127,7 +133,7 @@ public class FeFileReadingRecordService {
         }
 
         // 如果已经结束，不重复处理
-        if (FeFileReadingRecordPO.STATUS_COMPLETE.equals(record.getReadStatus())) {
+        if (FileReadingRecord.STATUS_COMPLETE.equals(record.getReadStatus())) {
             return Map.of(
                     "success", true,
                     "message", "阅读已结束",
@@ -139,13 +145,7 @@ public class FeFileReadingRecordService {
         LocalDateTime endTime = LocalDateTime.now();
         long seconds = Duration.between(record.getReadStartTime(), endTime).getSeconds();
 
-        record.setReadEndTime(endTime);
-        record.setReadDuration((int) seconds);
-        record.setReadStatus(FeFileReadingRecordPO.STATUS_COMPLETE);
-        record.setUpdateBy(userId);
-        record.setUpdateTime(endTime);
-
-        readingRecordMapper.updateById(record);
+        readingRecordRepository.finishReading(recordId, endTime);
 
         log.info("[结束阅读] recordId={}, userId={}, duration={}秒", recordId, userId, seconds);
 
@@ -162,20 +162,17 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> pauseReading(Long recordId, String userId) {
-        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
-        if (record == null) {
+        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        if (!recordOpt.isPresent()) {
             return Map.of("success", false, "message", "阅读记录不存在");
         }
+        FileReadingRecord record = recordOpt.get();
 
         if (!userId.equals(record.getUserId())) {
             return Map.of("success", false, "message", "无权操作该阅读记录");
         }
 
-        record.setReadStatus(FeFileReadingRecordPO.STATUS_PAUSE);
-        record.setUpdateBy(userId);
-        record.setUpdateTime(LocalDateTime.now());
-
-        readingRecordMapper.updateById(record);
+        readingRecordRepository.updateReadStatus(recordId, FileReadingRecord.STATUS_PAUSE);
 
         log.info("[暂停阅读] recordId={}, userId={}", recordId, userId);
 
@@ -187,20 +184,17 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> resumeReading(Long recordId, String userId) {
-        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
-        if (record == null) {
+        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        if (!recordOpt.isPresent()) {
             return Map.of("success", false, "message", "阅读记录不存在");
         }
+        FileReadingRecord record = recordOpt.get();
 
         if (!userId.equals(record.getUserId())) {
             return Map.of("success", false, "message", "无权操作该阅读记录");
         }
 
-        record.setReadStatus(FeFileReadingRecordPO.STATUS_START);
-        record.setUpdateBy(userId);
-        record.setUpdateTime(LocalDateTime.now());
-
-        readingRecordMapper.updateById(record);
+        readingRecordRepository.updateReadStatus(recordId, FileReadingRecord.STATUS_START);
 
         log.info("[继续阅读] recordId={}, userId={}", recordId, userId);
 
@@ -298,18 +292,18 @@ public class FeFileReadingRecordService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteReadingRecord(Long recordId, String userId) {
-        FeFileReadingRecordPO record = readingRecordMapper.selectById(recordId);
-        if (record == null) {
+        Optional<FileReadingRecord> recordOpt = readingRecordRepository.findById(recordId);
+        if (!recordOpt.isPresent()) {
             return false;
         }
+        FileReadingRecord record = recordOpt.get();
 
         // 只能删除自己的记录
         if (!userId.equals(record.getUserId())) {
             return false;
         }
 
-        readingRecordMapper.deleteById(recordId);
-        return true;
+        return readingRecordRepository.deleteById(recordId);
     }
 
     // ==================== 工具方法 ====================

@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.infrastructure.filemanager.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -13,7 +14,7 @@ import java.util.List;
  * 20260330-文件管理-分片上传 Mapper
  */
 @Mapper
-public interface FeFileUploadSliceMapper {
+public interface FeFileUploadSliceMapper extends BaseMapper<FeFileUploadSlicePO> {
 
     /**
      * 20260330-根据上传批次ID查询
@@ -38,16 +39,6 @@ public interface FeFileUploadSliceMapper {
      */
     @Select("SELECT * FROM fe_file_upload_slice WHERE upload_id = #{uploadId} LIMIT 1")
     FeFileUploadSlicePO selectFirstByUploadId(@Param("uploadId") String uploadId);
-
-    /**
-     * 20260330-插入分片记录
-     */
-    int insert(FeFileUploadSlicePO po);
-
-    /**
-     * 20260330-更新分片记录
-     */
-    int updateById(FeFileUploadSlicePO po);
 
     /**
      * 20260330-更新上传状态

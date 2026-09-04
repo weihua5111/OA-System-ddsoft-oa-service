@@ -26,4 +26,12 @@
         DELETE FROM oa_meeting_minutes WHERE meeting_id = #{meetingId}
     </delete>
 
+    <select id="selectByMeetingId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM oa_meeting_minutes
+        WHERE meeting_id = #{meetingId}
+        AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
 </mapper>

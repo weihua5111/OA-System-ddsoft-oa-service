@@ -9,8 +9,8 @@ import org.flowengine.admin.application.recruit.dto.ResumeQueryDTO;
 import org.flowengine.admin.application.recruit.dto.ResumeSaveDTO;
 import org.flowengine.admin.application.recruit.service.ResumeService;
 import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
-import org.flowengine.admin.infrastructure.recruit.mapper.RecruitPostMapper;
-import org.flowengine.admin.infrastructure.recruit.mapper.ResumeMapper;
+import org.flowengine.admin.domain.model.recruit.repository.RecruitPostRepository;
+import org.flowengine.admin.domain.model.recruit.repository.ResumeRepository;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,25 +30,25 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ResumeServiceImpl implements ResumeService {
 
-    private final ResumeMapper resumeMapper;
-    private final RecruitPostMapper recruitPostMapper;
+    private final ResumeRepository resumeRepository;
+    private final RecruitPostRepository recruitPostRepository;
 
     @Override
     public IPage<ResumeEntity> page(ResumeQueryDTO query) {
         Page<ResumeEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        return resumeMapper.selectPage(page, query);
+        return resumeRepository.selectPage(page, query);
     }
 
     @Override
     public IPage<ResumeEntity> getMyPage(ResumeQueryDTO query) {
         Long userId = LoginHelper.getUserId();
         Page<ResumeEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        return resumeMapper.selectMyPage(page, userId, query);
+        return resumeRepository.selectMyPage(page, userId, query);
     }
 
     @Override
     public ResumeEntity getById(Long id) {
-        return resumeMapper.selectById(id);
+        return resumeRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -63,11 +63,11 @@ public class ResumeServiceImpl implements ResumeService {
         entity.setAuditStatus(dto.getAuditStatus() != null ? dto.getAuditStatus() : ResumeEntity.AUDIT_STATUS_PENDING);
         entity.setCreateTime(LocalDateTime.now());
 
-        resumeMapper.insert(entity);
+        resumeRepository.save(entity);
 
         // 更新岗位投递人数
         if (entity.getTargetPostId() != null) {
-            recruitPostMapper.incrementApplyNum(entity.getTargetPostId());
+            recruitPostRepository.incrementApplyNum(entity.getTargetPostId());
         }
 
         log.info("新增简历成功: id={}, name={}", entity.getId(), entity.getName());
@@ -77,10 +77,8 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResumeEntity update(ResumeSaveDTO dto) {
-        ResumeEntity entity = resumeMapper.selectById(dto.getId());
-        if (entity == null) {
-            throw new IllegalArgumentException("简历不存在");
-        }
+        ResumeEntity entity = resumeRepository.findById(dto.getId())
+                .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
         // 如果变更了目标岗位，需要更新投递人数
         Long oldPostId = entity.getTargetPostId();
@@ -89,14 +87,14 @@ public class ResumeServiceImpl implements ResumeService {
         copyProperties(dto, entity);
         entity.setUpdateTime(LocalDateTime.now());
 
-        resumeMapper.updateById(entity);
+        resumeRepository.updateById(entity);
 
         // 更新岗位投递人数
         if (newPostId != null && !newPostId.equals(oldPostId)) {
             if (oldPostId != null) {
-                recruitPostMapper.decrementApplyNum(oldPostId);
+                recruitPostRepository.decrementApplyNum(oldPostId);
             }
-            recruitPostMapper.incrementApplyNum(newPostId);
+            recruitPostRepository.incrementApplyNum(newPostId);
         }
 
         log.info("更新简历成功: id={}, name={}", entity.getId(), entity.getName());
@@ -106,45 +104,39 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        ResumeEntity entity = resumeMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("简历不存在");
-        }
+        ResumeEntity entity = resumeRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
         // 更新岗位投递人数
         if (entity.getTargetPostId() != null) {
-            recruitPostMapper.decrementApplyNum(entity.getTargetPostId());
+            recruitPostRepository.decrementApplyNum(entity.getTargetPostId());
         }
 
-        int result = resumeMapper.deleteById(id);
+        boolean result = resumeRepository.deleteById(id);
         log.info("删除简历成功: id={}", id);
-        return result > 0;
+        return result;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean audit(Long id, ResumeAuditDTO dto) {
-        ResumeEntity entity = resumeMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("简历不存在");
-        }
+        ResumeEntity entity = resumeRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
         entity.setAuditStatus(dto.getAuditStatus());
         entity.setAuditOpinion(dto.getAuditOpinion());
         entity.setUpdateTime(LocalDateTime.now());
 
-        int result = resumeMapper.updateById(entity);
+        boolean result = resumeRepository.updateById(entity);
         log.info("审核简历成功: id={}, auditStatus={}", id, dto.getAuditStatus());
-        return result > 0;
+        return result;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean cancel(Long id) {
-        ResumeEntity entity = resumeMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("简历不存在");
-        }
+        ResumeEntity entity = resumeRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
         Long userId = LoginHelper.getUserId();
         if (!userId.equals(entity.getUserId())) {
@@ -153,26 +145,26 @@ public class ResumeServiceImpl implements ResumeService {
 
         // 更新岗位投递人数
         if (entity.getTargetPostId() != null) {
-            recruitPostMapper.decrementApplyNum(entity.getTargetPostId());
+            recruitPostRepository.decrementApplyNum(entity.getTargetPostId());
         }
 
-        int result = resumeMapper.deleteById(id);
+        boolean result = resumeRepository.deleteById(id);
         log.info("取消投递成功: id={}", id);
-        return result > 0;
+        return result;
     }
 
     @Override
     public Map<String, Object> getStatistics() {
-        Map<String, Object> stats = resumeMapper.countStatistics();
+        Map<String, Object> stats = resumeRepository.countStatistics();
         if (stats == null) {
             stats = new HashMap<>();
         }
 
         int total = stats.get("total") != null ? ((Number) stats.get("total")).intValue() : 0;
-        int pending = resumeMapper.countByStatus(ResumeEntity.AUDIT_STATUS_PENDING);
-        int passed = resumeMapper.countByStatus(ResumeEntity.AUDIT_STATUS_PASSED);
-        int rejected = resumeMapper.countByStatus(ResumeEntity.AUDIT_STATUS_REJECTED);
-        int todayApply = resumeMapper.countTodayApply();
+        int pending = resumeRepository.countByStatus(ResumeEntity.AUDIT_STATUS_PENDING);
+        int passed = resumeRepository.countByStatus(ResumeEntity.AUDIT_STATUS_PASSED);
+        int rejected = resumeRepository.countByStatus(ResumeEntity.AUDIT_STATUS_REJECTED);
+        int todayApply = resumeRepository.countTodayApply();
 
         Map<String, Object> result = new HashMap<>();
         result.put("total", total);
@@ -186,12 +178,12 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public List<ResumeEntity> getByPostId(Long postId) {
-        return resumeMapper.selectByPostId(postId);
+        return resumeRepository.selectByPostId(postId);
     }
 
     @Override
     public List<ResumeEntity> getByUserId(Long userId) {
-        return resumeMapper.selectByUserId(userId);
+        return resumeRepository.selectByUserId(userId);
     }
 
     private void copyProperties(ResumeSaveDTO dto, ResumeEntity entity) {

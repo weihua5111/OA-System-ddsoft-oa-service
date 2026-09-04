@@ -10,11 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.meeting.dto.*;
 import org.flowengine.admin.application.meeting.service.IMeetingService;
 import org.flowengine.admin.application.meeting.vo.*;
-import org.flowengine.admin.domain.model.meeting.entity.*;
 import org.flowengine.admin.domain.entity.SysUserEntity;
-import org.flowengine.admin.infrastructure.meeting.mapper.*;
+import org.flowengine.admin.domain.model.meeting.entity.*;
+import org.flowengine.admin.domain.model.meeting.repository.*;
 import org.flowengine.admin.infrastructure.mapper.SysDeptMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
+import org.flowengine.admin.infrastructure.meeting.mapper.*;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,12 +37,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MeetingServiceImpl implements IMeetingService {
 
-    private final OaMeetingMapper meetingMapper;
+    private final OaMeetingRepository meetingRepository;
     private final OaMeetingPersonMapper personMapper;
     private final OaMeetingDeptMapper deptMapper;
-    private final OaMeetingDeptPersonMapper deptPersonMapper;
+    private final OaMeetingDeptPersonRepository deptPersonRepository;
     private final OaMeetingAgendaMapper agendaMapper;
-    private final OaMeetingLogMapper logMapper;
+    private final OaMeetingLogRepository logRepository;
     private final OaMeetingRoomMapper roomMapper;
     private final SysUserMapper sysUserMapper;
     private final SysDeptMapper sysDeptMapper;
@@ -52,7 +53,7 @@ public class MeetingServiceImpl implements IMeetingService {
     @Override
     public IPage<MeetingVO> listPage(MeetingQueryDTO dto) {
         Page<MeetingVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<MeetingVO> result = meetingMapper.selectMeetingPage(page, dto);
+        IPage<MeetingVO> result = meetingRepository.selectMeetingPage(page, dto);
 
         for (MeetingVO vo : result.getRecords()) {
             vo.setStatus(calculateStatus(vo.getBeginDate(), vo.getEndDate()));
@@ -64,10 +65,8 @@ public class MeetingServiceImpl implements IMeetingService {
 
     @Override
     public MeetingDetailVO getDetail(String id) {
-        OaMeetingEntity meeting = meetingMapper.selectById(id);
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
         MeetingDetailVO vo = new MeetingDetailVO();
         vo.setId(meeting.getId());
@@ -215,10 +214,8 @@ public class MeetingServiceImpl implements IMeetingService {
         boolean isUpdate = StringUtils.hasText(dto.getId());
 
         if (isUpdate) {
-            meeting = meetingMapper.selectById(dto.getId());
-            if (meeting == null) {
-                throw new ServiceException("会议不存在");
-            }
+            meeting = meetingRepository.findById(dto.getId())
+                    .orElseThrow(() -> new ServiceException("会议不存在"));
         }
 
         meeting.setTitle(dto.getTitle());
@@ -256,12 +253,12 @@ public class MeetingServiceImpl implements IMeetingService {
         meeting.setUpdateTime(LocalDateTime.now());
 
         if (isUpdate) {
-            meetingMapper.updateById(meeting);
+            meetingRepository.updateById(meeting);
         } else {
             meeting.setCreateBy(user.getUserName());
             meeting.setCreateTime(LocalDateTime.now());
             meeting.setDelFlag("0");
-            meetingMapper.insert(meeting);
+            meetingRepository.save(meeting);
         }
 
         String meetingId = meeting.getId();
@@ -340,9 +337,9 @@ public class MeetingServiceImpl implements IMeetingService {
         }
 
         // 更新参与人数
-        Integer userCount = personMapper.countByMeetingId(meetingId);
+        int userCount = personMapper.countByMeetingId(meetingId);
         meeting.setUserCount(userCount);
-        meetingMapper.updateById(meeting);
+        meetingRepository.updateById(meeting);
 
         // 记录日志
         saveLog(meetingId, OaMeetingLogEntity.TABLE_MEETING,
@@ -358,10 +355,8 @@ public class MeetingServiceImpl implements IMeetingService {
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
 
-        OaMeetingEntity meeting = meetingMapper.selectById(id);
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(id)
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
         // 删除参与人
         personMapper.deleteByMeetingId(id);
@@ -373,7 +368,7 @@ public class MeetingServiceImpl implements IMeetingService {
         agendaMapper.deleteByMeetingId(id);
 
         // 删除会议
-        meetingMapper.deleteById(id);
+        meetingRepository.deleteById(id);
 
         // 记录日志
         saveLog(id, OaMeetingLogEntity.TABLE_MEETING, OaMeetingLogEntity.OP_DELETE,
@@ -384,7 +379,7 @@ public class MeetingServiceImpl implements IMeetingService {
 
     @Override
     public List<MeetingStatisticsVO.StatusCount> getStatistics() {
-        List<MeetingStatisticsVO.StatusCount> statistics = meetingMapper.selectMeetingStatistics();
+        List<MeetingStatisticsVO.StatusCount> statistics = meetingRepository.selectMeetingStatistics();
 
         int notStarted = 0, starting = 0, ongoing = 0, completed = 0;
         for (MeetingStatisticsVO.StatusCount stat : statistics) {
@@ -408,10 +403,10 @@ public class MeetingServiceImpl implements IMeetingService {
 
     @Override
     public List<MeetingPersonVO> getMeetingPersonList(String meetingId) {
-        LambdaQueryWrapper<OaMeetingPersonEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingPersonEntity::getMeetingId, meetingId)
-                .orderByAsc(OaMeetingPersonEntity::getCreateTime);
-        List<OaMeetingPersonEntity> persons = personMapper.selectList(wrapper);
+        List<OaMeetingPersonEntity> persons = personMapper.selectList(
+            new LambdaQueryWrapper<OaMeetingPersonEntity>()
+                .eq(OaMeetingPersonEntity::getMeetingId, meetingId)
+        );
 
         List<MeetingPersonVO> result = new ArrayList<>();
         for (OaMeetingPersonEntity p : persons) {
@@ -442,15 +437,14 @@ public class MeetingServiceImpl implements IMeetingService {
             throw new ServiceException("用户不存在");
         }
 
-        OaMeetingEntity meeting = meetingMapper.selectById(meetingId);
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(meetingId)
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
-        LambdaQueryWrapper<OaMeetingPersonEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingPersonEntity::getMeetingId, meetingId)
-                .eq(OaMeetingPersonEntity::getUserId, userId);
-        OaMeetingPersonEntity person = personMapper.selectOne(wrapper);
+        OaMeetingPersonEntity person = personMapper.selectOne(
+            new LambdaQueryWrapper<OaMeetingPersonEntity>()
+                .eq(OaMeetingPersonEntity::getMeetingId, meetingId)
+                .eq(OaMeetingPersonEntity::getUserId, userId)
+        );
 
         if (person == null) {
             person = new OaMeetingPersonEntity();
@@ -488,15 +482,14 @@ public class MeetingServiceImpl implements IMeetingService {
             throw new ServiceException("用户不存在");
         }
 
-        OaMeetingEntity meeting = meetingMapper.selectById(dto.getMeetingId());
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
-        LambdaQueryWrapper<OaMeetingPersonEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingPersonEntity::getMeetingId, dto.getMeetingId())
-                .eq(OaMeetingPersonEntity::getUserId, userId);
-        OaMeetingPersonEntity person = personMapper.selectOne(wrapper);
+        OaMeetingPersonEntity person = personMapper.selectOne(
+            new LambdaQueryWrapper<OaMeetingPersonEntity>()
+                .eq(OaMeetingPersonEntity::getMeetingId, dto.getMeetingId())
+                .eq(OaMeetingPersonEntity::getUserId, userId)
+        );
 
         if (person == null) {
             person = new OaMeetingPersonEntity();
@@ -529,10 +522,10 @@ public class MeetingServiceImpl implements IMeetingService {
 
     @Override
     public List<MeetingDeptVO> getMeetingDeptList(String meetingId) {
-        LambdaQueryWrapper<OaMeetingDeptEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingDeptEntity::getMeetingId, meetingId)
-                .orderByAsc(OaMeetingDeptEntity::getCreateTime);
-        List<OaMeetingDeptEntity> depts = deptMapper.selectList(wrapper);
+        List<OaMeetingDeptEntity> depts = deptMapper.selectList(
+            new LambdaQueryWrapper<OaMeetingDeptEntity>()
+                .eq(OaMeetingDeptEntity::getMeetingId, meetingId)
+        );
 
         List<MeetingDeptVO> result = new ArrayList<>();
         for (OaMeetingDeptEntity d : depts) {
@@ -553,10 +546,7 @@ public class MeetingServiceImpl implements IMeetingService {
 
     @Override
     public List<MeetingDeptPersonVO> getMeetingDeptPersonList(String meetingId) {
-        LambdaQueryWrapper<OaMeetingDeptPersonEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingDeptPersonEntity::getMeetingId, meetingId)
-                .orderByAsc(OaMeetingDeptPersonEntity::getDeptId);
-        List<OaMeetingDeptPersonEntity> persons = deptPersonMapper.selectList(wrapper);
+        List<OaMeetingDeptPersonEntity> persons = deptPersonRepository.findByMeetingId(meetingId);
 
         List<MeetingDeptPersonVO> result = new ArrayList<>();
         for (OaMeetingDeptPersonEntity p : persons) {
@@ -577,10 +567,10 @@ public class MeetingServiceImpl implements IMeetingService {
 
     @Override
     public List<MeetingAgendaVO> getMeetingAgendaList(String meetingId) {
-        LambdaQueryWrapper<OaMeetingAgendaEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingAgendaEntity::getMeetingId, meetingId)
-                .orderByAsc(OaMeetingAgendaEntity::getSort);
-        List<OaMeetingAgendaEntity> agendas = agendaMapper.selectList(wrapper);
+        List<OaMeetingAgendaEntity> agendas = agendaMapper.selectList(
+            new LambdaQueryWrapper<OaMeetingAgendaEntity>()
+                .eq(OaMeetingAgendaEntity::getMeetingId, meetingId)
+        );
 
         List<MeetingAgendaVO> result = new ArrayList<>();
         for (OaMeetingAgendaEntity a : agendas) {
@@ -616,10 +606,8 @@ public class MeetingServiceImpl implements IMeetingService {
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
 
-        OaMeetingEntity meeting = meetingMapper.selectById(dto.getMeetingId());
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
         // TODO: 实现催办通知逻辑(如发送消息)
 
@@ -636,10 +624,8 @@ public class MeetingServiceImpl implements IMeetingService {
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
 
-        OaMeetingEntity meeting = meetingMapper.selectById(dto.getMeetingId());
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
         // TODO: 实现催办通知逻辑(如发送消息)
 
@@ -656,10 +642,8 @@ public class MeetingServiceImpl implements IMeetingService {
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
 
-        OaMeetingEntity meeting = meetingMapper.selectById(dto.getMeetingId());
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
         // TODO: 实现分享逻辑
 
@@ -679,10 +663,8 @@ public class MeetingServiceImpl implements IMeetingService {
             throw new ServiceException("用户不存在");
         }
 
-        OaMeetingEntity meeting = meetingMapper.selectById(dto.getMeetingId());
-        if (meeting == null) {
-            throw new ServiceException("会议不存在");
-        }
+        OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
 
         // TODO: 实现单位报名逻辑
 
@@ -697,7 +679,7 @@ public class MeetingServiceImpl implements IMeetingService {
     @Override
     public IPage<MeetingLogVO> getMeetingLogList(MeetingLogQueryDTO dto) {
         Page<MeetingLogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        return logMapper.selectMeetingLogPage(page, dto.getTableId());
+        return logRepository.selectMeetingLogPage(page, dto.getTableId());
     }
 
     // ==================== 私有方法 ====================
@@ -753,6 +735,6 @@ public class MeetingServiceImpl implements IMeetingService {
         log.setUserName(userName);
         log.setMemo(memo);
         log.setCreateTime(LocalDateTime.now());
-        logMapper.insert(log);
+        logRepository.save(log);
     }
 }

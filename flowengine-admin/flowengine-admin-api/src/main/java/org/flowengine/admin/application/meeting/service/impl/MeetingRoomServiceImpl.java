@@ -10,10 +10,10 @@ import org.flowengine.admin.application.meeting.dto.MeetingRoomQueryDTO;
 import org.flowengine.admin.application.meeting.dto.MeetingRoomSaveDTO;
 import org.flowengine.admin.application.meeting.service.IMeetingRoomService;
 import org.flowengine.admin.application.meeting.vo.MeetingRoomVO;
+import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.domain.model.meeting.entity.OaMeetingEntity;
 import org.flowengine.admin.domain.model.meeting.entity.OaMeetingRoomEntity;
-import org.flowengine.admin.domain.entity.SysUserEntity;
-import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMapper;
+import org.flowengine.admin.domain.model.meeting.repository.OaMeetingRepository;
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingRoomMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 public class MeetingRoomServiceImpl implements IMeetingRoomService {
 
     private final OaMeetingRoomMapper roomMapper;
-    private final OaMeetingMapper meetingMapper;
+    private final OaMeetingRepository meetingRepository;
     private final SysUserMapper sysUserMapper;
 
     @Override
@@ -54,12 +54,7 @@ public class MeetingRoomServiceImpl implements IMeetingRoomService {
 
     @Override
     public List<MeetingRoomVO> getSelectList() {
-        LambdaQueryWrapper<OaMeetingRoomEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingRoomEntity::getStatus, OaMeetingRoomEntity.STATUS_ENABLED)
-                .eq(OaMeetingRoomEntity::getDelFlag, "0")
-                .orderByAsc(OaMeetingRoomEntity::getSortNum)
-                .orderByAsc(OaMeetingRoomEntity::getCreateTime);
-        List<OaMeetingRoomEntity> rooms = roomMapper.selectList(wrapper);
+        List<OaMeetingRoomEntity> rooms = roomMapper.selectList(null);
 
         return rooms.stream().map(this::convertToVO).collect(Collectors.toList());
     }
@@ -132,11 +127,8 @@ public class MeetingRoomServiceImpl implements IMeetingRoomService {
         }
 
         // 检查是否有会议使用该会议室
-        LambdaQueryWrapper<OaMeetingEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingEntity::getRoomId, id)
-                .eq(OaMeetingEntity::getDelFlag, "0");
-        long count = meetingMapper.selectCount(wrapper);
-        if (count > 0) {
+        List<OaMeetingEntity> meetings = meetingRepository.findByRoomId(id);
+        if (meetings != null && !meetings.isEmpty()) {
             throw new ServiceException("该会议室有会议正在使用，无法删除");
         }
 
@@ -145,11 +137,7 @@ public class MeetingRoomServiceImpl implements IMeetingRoomService {
 
     @Override
     public List<MeetingRoomVO> getRoomUsageList(String roomId) {
-        LambdaQueryWrapper<OaMeetingEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(OaMeetingEntity::getRoomId, roomId)
-                .eq(OaMeetingEntity::getDelFlag, "0")
-                .orderByDesc(OaMeetingEntity::getBeginDate);
-        List<OaMeetingEntity> meetings = meetingMapper.selectList(wrapper);
+        List<OaMeetingEntity> meetings = meetingRepository.findByRoomId(roomId);
 
         List<MeetingRoomVO> result = new ArrayList<>();
         for (OaMeetingEntity m : meetings) {

@@ -1,9 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerAuthMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,11 +23,11 @@ import java.util.stream.Collectors;
 public class FeFileAuthService {
     
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileManagerAuthMapper authMapper;
+    private final FileAuthRepository authRepository;
 
-    public FeFileAuthService(FileManagerRepository fileManagerRepository, FeFileManagerAuthMapper authMapper) {
+    public FeFileAuthService(FileManagerRepository fileManagerRepository, FileAuthRepository authRepository) {
         this.fileManagerRepository = fileManagerRepository;
-        this.authMapper = authMapper;
+        this.authRepository = authRepository;
     }
 
     /** 权限类型常量 */
@@ -59,46 +59,41 @@ public class FeFileAuthService {
     @Transactional(rollbackFor = Exception.class)
     public void grantPermission(Long fileId, String authType, String targetId, String permission, boolean granted, String userId) {
         // 查询是否已存在权限记录
-        List<FeFileManagerAuthPO> existingAuths = authMapper.selectByFileId(fileId);
-        FeFileManagerAuthPO targetAuth = existingAuths.stream()
+        List<FileAuth> existingAuths = authRepository.findByFileId(fileId);
+        FileAuth targetAuth = existingAuths.stream()
             .filter(a -> Objects.equals(a.getAuthType(), authType) && Objects.equals(a.getAuthObjId(), targetId))
             .findFirst()
             .orElse(null);
 
         if (targetAuth == null) {
             // 创建新权限记录
-            targetAuth = new FeFileManagerAuthPO();
-            targetAuth.setFileId(fileId);
-            targetAuth.setAuthType(authType);
-            targetAuth.setAuthObjId(targetId);
-            targetAuth.setReadAuth("0");
-            targetAuth.setDownAuth("0");
-            targetAuth.setEditAuth("0");
-            targetAuth.setDelAuth("0");
-            targetAuth.setCreateAuth("0");
-            targetAuth.setOwnerAuth("0");
-            targetAuth.setCreateBy(userId);
-            targetAuth.setCreateTime(LocalDateTime.now());
-            targetAuth.setUpdateBy(userId);
-            targetAuth.setUpdateTime(LocalDateTime.now());
+            targetAuth = FileAuth.builder()
+                    .fileId(fileId)
+                    .authType(authType)
+                    .authObjId(targetId)
+                    .readAuth("0")
+                    .downAuth("0")
+                    .editAuth("0")
+                    .delAuth("0")
+                    .createAuth("0")
+                    .ownerAuth("0")
+                    .createBy(userId)
+                    .createTime(LocalDateTime.now())
+                    .updateBy(userId)
+                    .updateTime(LocalDateTime.now())
+                    .build();
+            authRepository.save(targetAuth);
         }
 
-        // 设置权限
-        setPermissionFlag(targetAuth, permission, granted ? "1" : "0");
+        // 更新权限状态
+        String permissionValue = granted ? "1" : "0";
+        updatePermissionFlag(targetAuth, permission, permissionValue);
         targetAuth.setUpdateBy(userId);
         targetAuth.setUpdateTime(LocalDateTime.now());
+        authRepository.updateById(targetAuth);
 
-        if (targetAuth.getId() == null) {
-            authMapper.insert(targetAuth);
-        } else {
-            authMapper.updateById(targetAuth);
-        }
-
-        // 更新父目录权限
-        updateParentPermissions(fileId, authType, targetId, permission, granted, userId);
-
-        log.info("权限变更: fileId={}, authType={}, targetId={}, permission={}, granted={}", 
-            fileId, authType, targetId, permission, granted);
+        log.info("权限操作完成: fileId={}, authType={}, targetId={}, permission={}, granted={}", 
+                fileId, authType, targetId, permission, granted);
     }
 
     /**
@@ -196,35 +191,36 @@ public class FeFileAuthService {
      */
     private void setPermissionToFile(Long fileId, String authType, String targetId, 
                                      String permission, String value, String userId) {
-        List<FeFileManagerAuthPO> existingAuths = authMapper.selectByFileId(fileId);
-        FeFileManagerAuthPO targetAuth = existingAuths.stream()
+        List<FileAuth> existingAuths = authRepository.findByFileId(fileId);
+        FileAuth targetAuth = existingAuths.stream()
             .filter(a -> Objects.equals(a.getAuthType(), authType) && Objects.equals(a.getAuthObjId(), targetId))
             .findFirst()
             .orElse(null);
 
         if (targetAuth == null) {
-            targetAuth = new FeFileManagerAuthPO();
-            targetAuth.setFileId(fileId);
-            targetAuth.setAuthType(authType);
-            targetAuth.setAuthObjId(targetId);
-            targetAuth.setReadAuth("0");
-            targetAuth.setDownAuth("0");
-            targetAuth.setEditAuth("0");
-            targetAuth.setDelAuth("0");
-            targetAuth.setCreateAuth("0");
-            targetAuth.setOwnerAuth("0");
-            targetAuth.setCreateBy(userId);
-            targetAuth.setCreateTime(LocalDateTime.now());
+            targetAuth = FileAuth.builder()
+                    .fileId(fileId)
+                    .authType(authType)
+                    .authObjId(targetId)
+                    .readAuth("0")
+                    .downAuth("0")
+                    .editAuth("0")
+                    .delAuth("0")
+                    .createAuth("0")
+                    .ownerAuth("0")
+                    .createBy(userId)
+                    .createTime(LocalDateTime.now())
+                    .build();
         }
 
-        setPermissionFlag(targetAuth, permission, value);
+        updatePermissionFlag(targetAuth, permission, value);
         targetAuth.setUpdateBy(userId);
         targetAuth.setUpdateTime(LocalDateTime.now());
 
         if (targetAuth.getId() == null) {
-            authMapper.insert(targetAuth);
+            authRepository.save(targetAuth);
         } else {
-            authMapper.updateById(targetAuth);
+            authRepository.updateById(targetAuth);
         }
     }
 
@@ -232,13 +228,13 @@ public class FeFileAuthService {
      * 20260401-检查权限
      */
     public boolean checkPermission(Long fileId, String authType, String targetId, String permission) {
-        List<FeFileManagerAuthPO> auths = authMapper.selectByFileId(fileId);
+        List<FileAuth> auths = authRepository.findByFileId(fileId);
         if (auths == null || auths.isEmpty()) {
             return false;
         }
 
         // 检查所有者权限
-        Optional<FeFileManagerAuthPO> ownerAuth = auths.stream()
+        Optional<FileAuth> ownerAuth = auths.stream()
             .filter(a -> AUTH_TYPE_OWNER.equals(a.getAuthType()))
             .findFirst();
         if (ownerAuth.isPresent() && "1".equals(ownerAuth.get().getOwnerAuth())) {
@@ -246,7 +242,7 @@ public class FeFileAuthService {
         }
 
         // 检查指定权限
-        Optional<FeFileManagerAuthPO> targetAuth = auths.stream()
+        Optional<FileAuth> targetAuth = auths.stream()
             .filter(a -> Objects.equals(a.getAuthType(), authType) && Objects.equals(a.getAuthObjId(), targetId))
             .findFirst();
 
@@ -277,10 +273,10 @@ public class FeFileAuthService {
 
         // 从父到子检查权限
         for (Long chainFileId : inheritChain) {
-            List<FeFileManagerAuthPO> auths = authMapper.selectByFileId(chainFileId);
+            List<FileAuth> auths = authRepository.findByFileId(chainFileId);
             if (auths == null) continue;
 
-            for (FeFileManagerAuthPO auth : auths) {
+            for (FileAuth auth : auths) {
                 boolean matched = false;
 
                 // 检查用户权限
@@ -352,8 +348,8 @@ public class FeFileAuthService {
     /**
      * 20260401-获取文件所有权限信息
      */
-    public List<FeFileManagerAuthPO> getFileAuths(Long fileId) {
-        return authMapper.selectByFileId(fileId);
+    public List<FileAuth> getFileAuths(Long fileId) {
+        return authRepository.findByFileId(fileId);
     }
 
     /**
@@ -372,8 +368,8 @@ public class FeFileAuthService {
     /**
      * 20260401-获取指定类型的权限列表
      */
-    public List<FeFileManagerAuthPO> getAuthsByType(Long fileId, String permission) {
-        List<FeFileManagerAuthPO> auths = authMapper.selectByFileId(fileId);
+    public List<FileAuth> getAuthsByType(Long fileId, String permission) {
+        List<FileAuth> auths = authRepository.findByFileId(fileId);
         return auths.stream()
             .filter(a -> checkPermissionFlag(a, permission))
             .collect(Collectors.toList());
@@ -384,13 +380,13 @@ public class FeFileAuthService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteFileAuths(Long fileId) {
-        authMapper.deleteByFileId(fileId);
+        authRepository.deleteByFileId(fileId);
         log.info("删除文件权限: fileId={}", fileId);
     }
 
     // ==================== 工具方法 ====================
 
-    private void setPermissionFlag(FeFileManagerAuthPO auth, String permission, String value) {
+    private void updatePermissionFlag(FileAuth auth, String permission, String value) {
         switch (permission) {
             case "read" -> auth.setReadAuth(value);
             case "down" -> auth.setDownAuth(value);
@@ -403,7 +399,7 @@ public class FeFileAuthService {
         }
     }
 
-    private boolean checkPermissionFlag(FeFileManagerAuthPO auth, String permission) {
+    private boolean checkPermissionFlag(FileAuth auth, String permission) {
         return switch (permission) {
             case "read" -> "1".equals(auth.getReadAuth());
             case "down" -> "1".equals(auth.getDownAuth());

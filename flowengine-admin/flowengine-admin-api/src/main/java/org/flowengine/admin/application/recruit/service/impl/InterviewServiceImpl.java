@@ -9,8 +9,8 @@ import org.flowengine.admin.application.recruit.dto.InterviewSaveDTO;
 import org.flowengine.admin.application.recruit.service.InterviewService;
 import org.flowengine.admin.domain.model.recruit.entity.InterviewEntity;
 import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
-import org.flowengine.admin.infrastructure.recruit.mapper.InterviewMapper;
-import org.flowengine.admin.infrastructure.recruit.mapper.ResumeMapper;
+import org.flowengine.admin.domain.model.recruit.repository.InterviewRepository;
+import org.flowengine.admin.domain.model.recruit.repository.ResumeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,18 +27,18 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InterviewServiceImpl implements InterviewService {
 
-    private final InterviewMapper interviewMapper;
-    private final ResumeMapper resumeMapper;
+    private final InterviewRepository interviewRepository;
+    private final ResumeRepository resumeRepository;
 
     @Override
     public IPage<InterviewEntity> page(InterviewQueryDTO query) {
         Page<InterviewEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        return interviewMapper.selectPage(page, query);
+        return interviewRepository.selectPage(page, query);
     }
 
     @Override
     public InterviewEntity getById(Long id) {
-        return interviewMapper.selectById(id);
+        return interviewRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -49,14 +49,14 @@ public class InterviewServiceImpl implements InterviewService {
         entity.setStatus(dto.getStatus() != null ? dto.getStatus() : InterviewEntity.STATUS_PENDING);
         entity.setCreateTime(LocalDateTime.now());
 
-        interviewMapper.insert(entity);
+        interviewRepository.save(entity);
 
         // 更新简历面试时间
         if (dto.getResumeId() != null) {
-            ResumeEntity resume = resumeMapper.selectById(dto.getResumeId());
+            ResumeEntity resume = resumeRepository.findById(dto.getResumeId()).orElse(null);
             if (resume != null) {
                 resume.setInterviewTime(dto.getInterviewTime());
-                resumeMapper.updateById(resume);
+                resumeRepository.updateById(resume);
             }
         }
 
@@ -67,22 +67,20 @@ public class InterviewServiceImpl implements InterviewService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public InterviewEntity update(InterviewSaveDTO dto) {
-        InterviewEntity entity = interviewMapper.selectById(dto.getId());
-        if (entity == null) {
-            throw new IllegalArgumentException("面试安排不存在");
-        }
+        InterviewEntity entity = interviewRepository.findById(dto.getId())
+                .orElseThrow(() -> new IllegalArgumentException("面试安排不存在"));
 
         copyProperties(dto, entity);
         entity.setUpdateTime(LocalDateTime.now());
 
-        interviewMapper.updateById(entity);
+        interviewRepository.updateById(entity);
 
         // 更新简历面试时间
         if (dto.getResumeId() != null) {
-            ResumeEntity resume = resumeMapper.selectById(dto.getResumeId());
+            ResumeEntity resume = resumeRepository.findById(dto.getResumeId()).orElse(null);
             if (resume != null) {
                 resume.setInterviewTime(dto.getInterviewTime());
-                resumeMapper.updateById(resume);
+                resumeRepository.updateById(resume);
             }
         }
 
@@ -93,42 +91,38 @@ public class InterviewServiceImpl implements InterviewService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        InterviewEntity entity = interviewMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("面试安排不存在");
-        }
+        InterviewEntity entity = interviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("面试安排不存在"));
 
-        int result = interviewMapper.deleteById(id);
+        boolean result = interviewRepository.deleteById(id);
         log.info("删除面试安排成功: id={}", id);
-        return result > 0;
+        return result;
     }
 
     @Override
     public List<InterviewEntity> getByResumeId(Long resumeId) {
-        return interviewMapper.selectByResumeId(resumeId);
+        return interviewRepository.selectByResumeId(resumeId);
     }
 
     @Override
     public List<InterviewEntity> getByInterviewerId(Long interviewerId) {
-        return interviewMapper.selectByInterviewerId(interviewerId);
+        return interviewRepository.selectByInterviewerId(interviewerId);
     }
 
     @Override
     public List<InterviewEntity> getPendingList() {
-        return interviewMapper.selectPendingList();
+        return interviewRepository.selectPendingList();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateResult(Long id, String status, String result) {
-        InterviewEntity entity = interviewMapper.selectById(id);
-        if (entity == null) {
-            throw new IllegalArgumentException("面试安排不存在");
-        }
+        InterviewEntity entity = interviewRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("面试安排不存在"));
 
-        int updateCount = interviewMapper.updateStatus(id, status, result);
+        boolean updateCount = interviewRepository.updateStatus(id, status, result);
         log.info("更新面试结果成功: id={}, status={}, result={}", id, status, result);
-        return updateCount > 0;
+        return updateCount;
     }
 
     private void copyProperties(InterviewSaveDTO dto, InterviewEntity entity) {

@@ -1,6 +1,5 @@
 package org.flowengine.filemanager.domain.service.filemanager;
 
-import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
@@ -21,7 +20,6 @@ import java.util.stream.Collectors;
  *
  * @author 陈伟华
  */
-@Slf4j
 public class FileManagerDomainService {
 
     private final FileRecordRepository fileRecordRepository;
@@ -51,7 +49,6 @@ public class FileManagerDomainService {
     public FileRecord recordFileAccess(Long fileId, String fileName, String fileType,
                                        String userId, String userName, String ip,
                                        String device, String tenantCode) {
-        log.info("记录文件访问: fileId={}, fileName={}, userId={}", fileId, fileName, userId);
 
         FileRecord record = FileRecord.createAccessRecord(
                 fileId, fileName, fileType,
@@ -76,7 +73,7 @@ public class FileManagerDomainService {
     public FileRecord recordFileDownload(Long fileId, String fileName, String fileType,
                                          String userId, String userName, String ip,
                                          String tenantCode) {
-        log.info("记录文件下载: fileId={}, fileName={}, userId={}", fileId, fileName, userId);
+
 
         FileRecord record = FileRecord.createDownloadRecord(
                 fileId, fileName, fileType,
@@ -100,7 +97,7 @@ public class FileManagerDomainService {
     public FileRecord recordFileEdit(Long fileId, String fileName,
                                      String userId, String userName,
                                      String editInfo, String tenantCode) {
-        log.info("记录文件编辑: fileId={}, fileName={}, userId={}", fileId, fileName, userId);
+
 
         FileRecord record = FileRecord.createEditRecord(
                 fileId, fileName,
@@ -124,7 +121,7 @@ public class FileManagerDomainService {
      */
     public FileRecord recordFileDelete(Long fileId, String fileName, Long parentId,
                                        String userId, String userName, String tenantCode) {
-        log.info("记录文件删除: fileId={}, fileName={}, userId={}", fileId, fileName, userId);
+
 
         FileRecord record = FileRecord.createDeleteRecord(
                 fileId, fileName, parentId,
@@ -148,7 +145,7 @@ public class FileManagerDomainService {
     public FileRecord recordAuthUpdate(Long fileId, String fileName,
                                        String userId, String userName,
                                        String authInfo, String tenantCode) {
-        log.info("记录权限更新: fileId={}, fileName={}, userId={}", fileId, fileName, userId);
+
 
         FileRecord record = FileRecord.createAuthUpdateRecord(
                 fileId, fileName,
@@ -167,7 +164,7 @@ public class FileManagerDomainService {
      * @return 操作记录列表
      */
     public List<FileRecord> getFileOperationRecords(Long fileId, int limit) {
-        log.info("获取文件操作记录: fileId={}, limit={}", fileId, limit);
+
         return fileRecordRepository.findRecentByFileId(fileId, limit);
     }
 
@@ -178,7 +175,7 @@ public class FileManagerDomainService {
      * @return 未读通知列表
      */
     public List<FileRecord> getUnreadNotifications(String userId) {
-        log.info("获取用户未读通知: userId={}", userId);
+
         return fileRecordRepository.findUnreadByUserId(userId);
     }
 
@@ -199,7 +196,7 @@ public class FileManagerDomainService {
      * @return 更新数量
      */
     public int markNotificationsAsRead(List<Long> recordIds) {
-        log.info("批量标记通知为已读: count={}", recordIds.size());
+
         return fileRecordRepository.batchMarkAsRead(recordIds);
     }
 
@@ -217,7 +214,7 @@ public class FileManagerDomainService {
      */
     public FileShare createPrivateShare(Long fileId, String password, int expireDays,
                                         String creator, String tenantCode) {
-        log.info("创建私密分享: fileId={}, expireDays={}, creator={}", fileId, expireDays, creator);
+
 
         String shareCode = generateUniqueShareCode();
 
@@ -240,8 +237,6 @@ public class FileManagerDomainService {
      */
     public FileShare createPublicShare(Long fileId, String shareRange, int expireDays,
                                        String creator, String tenantCode) {
-        log.info("创建公共分享: fileId={}, shareRange={}, expireDays={}, creator={}",
-                fileId, shareRange, expireDays, creator);
 
         String shareCode = generateUniqueShareCode();
 
@@ -263,7 +258,7 @@ public class FileManagerDomainService {
      */
     public FileShare createMultiFileShare(String fileIds, String password,
                                           String creator, String tenantCode) {
-        log.info("创建多文件分享: fileIds={}, creator={}", fileIds, creator);
+
 
         String shareCode = generateUniqueShareCode();
 
@@ -282,7 +277,7 @@ public class FileManagerDomainService {
      * @return 访问结果
      */
     public ShareAccessResult accessShare(String shareCode, String password) {
-        log.info("访问分享链接: shareCode={}", shareCode);
+
 
         var shareOpt = fileShareRepository.findByShareCode(shareCode);
         if (shareOpt.isEmpty()) {
@@ -314,7 +309,7 @@ public class FileManagerDomainService {
      * @return true 表示取消成功
      */
     public boolean cancelShare(Long shareId) {
-        log.info("取消分享: shareId={}", shareId);
+
 
         var shareOpt = fileShareRepository.findById(shareId);
         if (shareOpt.isEmpty()) {
@@ -339,8 +334,11 @@ public class FileManagerDomainService {
      */
     public boolean updateSharePermissions(Long shareId, boolean allowDownload,
                                           boolean allowEdit, boolean allowSaveAs) {
-        log.info("更新分享权限: shareId={}, allowDownload={}, allowEdit={}, allowSaveAs={}",
-                shareId, allowDownload, allowEdit, allowSaveAs);
+
+        FileShare share = fileShareRepository.findById(shareId).orElse(null);
+        if (share == null) {
+            return false;
+        }
 
         String btnDown = allowDownload ? FileShare.FLAG_YES : FileShare.FLAG_NO;
         String btnEdit = allowEdit ? FileShare.FLAG_YES : FileShare.FLAG_NO;
@@ -357,7 +355,7 @@ public class FileManagerDomainService {
      * @return true 表示更新成功
      */
     public boolean extendShareExpiration(Long shareId, int days) {
-        log.info("延长分享有效期: shareId={}, days={}", shareId, days);
+
 
         var shareOpt = fileShareRepository.findById(shareId);
         if (shareOpt.isEmpty()) {
@@ -379,7 +377,7 @@ public class FileManagerDomainService {
      * @return 分享列表
      */
     public List<FileShare> getUserShares(String createBy, int limit) {
-        log.info("获取用户分享列表: createBy={}, limit={}", createBy, limit);
+
         return fileShareRepository.findRecentByCreateBy(createBy, limit);
     }
 
@@ -390,7 +388,7 @@ public class FileManagerDomainService {
      * @return 有效分享列表
      */
     public List<FileShare> getValidShares(Long fileId) {
-        log.info("获取文件有效分享: fileId={}", fileId);
+
         return fileShareRepository.findValidByFileId(fileId);
     }
 
@@ -403,7 +401,7 @@ public class FileManagerDomainService {
      * @return 访问统计数据
      */
     public FileAccessStatistics getFileAccessStatistics(Long fileId) {
-        log.info("获取文件访问统计: fileId={}", fileId);
+
 
         long accessCount = fileRecordRepository.countAccessByFileId(fileId);
         long downloadCount = fileRecordRepository.countDownloadByFileId(fileId);
@@ -420,7 +418,7 @@ public class FileManagerDomainService {
      * @return 用户操作统计
      */
     public UserFileStatistics getUserFileStatistics(String userId, int days) {
-        log.info("获取用户文件操作统计: userId={}, days={}", userId, days);
+
 
         List<FileRecord> recentRecords = fileRecordRepository.findRecentDays(userId, days);
 

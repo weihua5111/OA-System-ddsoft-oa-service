@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.infrastructure.filemanager.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -13,7 +14,7 @@ import java.util.Map;
  * 20260603-文件阅读记录 Mapper
  */
 @Mapper
-public interface FeFileReadingRecordMapper {
+public interface FeFileReadingRecordMapper extends BaseMapper<FeFileReadingRecordPO> {
 
     /**
      * 20260603-根据ID查询
@@ -56,16 +57,6 @@ public interface FeFileReadingRecordMapper {
      * 20260603-查询文件的所有阅读记录总数
      */
     int countByFileId(@Param("fileId") Long fileId);
-
-    /**
-     * 20260603-插入阅读记录
-     */
-    int insert(FeFileReadingRecordPO po);
-
-    /**
-     * 20260603-更新阅读记录（结束阅读）
-     */
-    int updateById(FeFileReadingRecordPO po);
 
     /**
      * 20260603-更新阅读状态

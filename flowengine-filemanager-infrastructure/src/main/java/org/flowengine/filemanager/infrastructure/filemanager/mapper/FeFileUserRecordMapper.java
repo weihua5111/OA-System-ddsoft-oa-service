@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.infrastructure.filemanager.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -12,7 +13,7 @@ import java.util.Map;
  * 20260330-文件管理-用户文件记录 Mapper
  */
 @Mapper
-public interface FeFileUserRecordMapper {
+public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
 
     /**
      * 20260330-查询用户的文件记录（最近访问/常用/收藏）
@@ -46,21 +47,6 @@ public interface FeFileUserRecordMapper {
      */
     @Select("SELECT COUNT(*) FROM fe_file_user_record WHERE user_id = #{userId} AND file_id = #{fileId} AND type = #{type}")
     int countByUserAndFileAndType(@Param("userId") String userId, @Param("fileId") Long fileId, @Param("type") int type);
-
-    /**
-     * 20260330-插入记录
-     */
-    int insert(FeFileUserRecordPO po);
-
-    /**
-     * 20260330-更新记录
-     */
-    int updateById(FeFileUserRecordPO po);
-
-    /**
-     * 20260330-删除记录
-     */
-    int deleteById(@Param("id") Long id);
 
     /**
      * 20260330-根据用户ID、文件ID、类型删除记录

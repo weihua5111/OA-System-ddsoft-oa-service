@@ -2,9 +2,9 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUploadSliceMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUploadSlicePO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -22,14 +22,14 @@ import java.util.*;
 @Service
 public class FeFileSliceMergeService {
     
-    private final FeFileUploadSliceMapper sliceMapper;
+    private final FileUploadSliceRepository sliceRepository;
     private final FileManagerRepository fileManagerRepository;
     private final FeFileManagerEnhancedService enhancedService;
 
-    public FeFileSliceMergeService(FeFileUploadSliceMapper sliceMapper,
+    public FeFileSliceMergeService(FileUploadSliceRepository sliceRepository,
                                  FileManagerRepository fileManagerRepository,
                                  FeFileManagerEnhancedService enhancedService) {
-        this.sliceMapper = sliceMapper;
+        this.sliceRepository = sliceRepository;
         this.fileManagerRepository = fileManagerRepository;
         this.enhancedService = enhancedService;
     }
@@ -40,13 +40,14 @@ public class FeFileSliceMergeService {
      * 20260330-合并分片并保存文件记录
      */
     public Long mergeAndSave(String uploadId, Long parentId, String userId, String userName) {
-        FeFileUploadSlicePO first = sliceMapper.selectFirstByUploadId(uploadId);
-        if (first == null) {
+        Optional<FileUploadSlice> firstOpt = sliceRepository.findFirstByUploadId(uploadId);
+        if (!firstOpt.isPresent()) {
             return null;
         }
+        FileUploadSlice first = firstOpt.get();
 
-        List<FeFileUploadSlicePO> slices = sliceMapper.selectByUploadId(uploadId);
-        slices.sort(Comparator.comparingInt(FeFileUploadSlicePO::getSliceIndex));
+        List<FileUploadSlice> slices = sliceRepository.findByUploadId(uploadId);
+        slices.sort(Comparator.comparingInt(FileUploadSlice::getSliceIndex));
 
         try {
             Files.createDirectories(Paths.get(SLICE_TEMP_DIR));
@@ -59,7 +60,7 @@ public class FeFileSliceMergeService {
         File mergedFile = new File(SLICE_TEMP_DIR, finalFileName);
 
         try (OutputStream os = new FileOutputStream(mergedFile)) {
-            for (FeFileUploadSlicePO slice : slices) {
+            for (FileUploadSlice slice : slices) {
                 if (slice.getSlicePath() == null) {
                     continue;
                 }
@@ -86,7 +87,7 @@ public class FeFileSliceMergeService {
             Long fileId = saveFileRecord(first, targetPath.toString(), fileHref, parentId, userId, userName);
 
             enhancedService.markMergeComplete(uploadId);
-            sliceMapper.deleteByUploadId(uploadId);
+            sliceRepository.deleteByUploadId(uploadId);
             return fileId;
         } catch (IOException e) {
             log.error("文件保存失败: uploadId={}", uploadId, e);
@@ -95,7 +96,7 @@ public class FeFileSliceMergeService {
         }
     }
 
-    private Long saveFileRecord(FeFileUploadSlicePO first, String filePath, String fileHref, Long parentId, String userId, String userName) {
+    private Long saveFileRecord(FileUploadSlice first, String filePath, String fileHref, Long parentId, String userId, String userName) {
         FileLibrary file = FileLibrary.builder()
                 .fileName(first.getFileName())
                 .fileSize(first.getFileSize())

@@ -7,8 +7,9 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.*;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.*;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareUserRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,22 +31,22 @@ public class FeFileManagerApplicationService {
     private final FileManagerRepository fileManagerRepository;
     private final FileAuthRepository fileAuthRepository;
     private final FileShareRepository fileShareRepository;
-    private final FeFileManagerRecycleMapper recycleMapper;
-    private final FeFileManagerShareUserMapper shareUserMapper;
-    private final FeAsyncTaskMapper asyncTaskMapper;
+    private final FileRecycleRepository recycleRepository;
+    private final FileShareUserRepository shareUserRepository;
+    private final AsyncTaskRepository asyncTaskRepository;
 
     public FeFileManagerApplicationService(FileManagerRepository fileManagerRepository,
                                            FileAuthRepository fileAuthRepository,
                                            FileShareRepository fileShareRepository,
-                                           FeFileManagerRecycleMapper recycleMapper,
-                                           FeFileManagerShareUserMapper shareUserMapper,
-                                           FeAsyncTaskMapper asyncTaskMapper) {
+                                           FileRecycleRepository recycleRepository,
+                                           FileShareUserRepository shareUserRepository,
+                                           AsyncTaskRepository asyncTaskRepository) {
         this.fileManagerRepository = fileManagerRepository;
         this.fileAuthRepository = fileAuthRepository;
         this.fileShareRepository = fileShareRepository;
-        this.recycleMapper = recycleMapper;
-        this.shareUserMapper = shareUserMapper;
-        this.asyncTaskMapper = asyncTaskMapper;
+        this.recycleRepository = recycleRepository;
+        this.shareUserRepository = shareUserRepository;
+        this.asyncTaskRepository = asyncTaskRepository;
     }
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -179,18 +180,18 @@ public class FeFileManagerApplicationService {
             var file = fileManagerRepository.findById(fileId);
             if (file.isPresent()) {
                 var fileLibrary = file.get();
-                FeFileManagerRecyclePO r = new FeFileManagerRecyclePO();
-                r.setFileId(fileLibrary.getId());
-                r.setFileName(fileLibrary.getFileName());
-                r.setFileSize(fileLibrary.getFileSize());
-                r.setFileType(fileLibrary.getFileType());
-                r.setFileHref(fileLibrary.getFileHref());
-                r.setFileFloor(fileLibrary.getFileFloor());
-                r.setFilePath(fileLibrary.getFilePath());
-                r.setRecycleTime(LocalDateTime.now());
-                r.setExpireTime(LocalDateTime.now().plusDays(30));
-                r.setDeleteBy(userId);
-                recycleMapper.insert(r);
+                Map<String, Object> r = new HashMap<>();
+                r.put("fileId", fileLibrary.getId());
+                r.put("fileName", fileLibrary.getFileName());
+                r.put("fileSize", fileLibrary.getFileSize());
+                r.put("fileType", fileLibrary.getFileType());
+                r.put("fileHref", fileLibrary.getFileHref());
+                r.put("fileFloor", fileLibrary.getFileFloor());
+                r.put("filePath", fileLibrary.getFilePath());
+                r.put("recycleTime", LocalDateTime.now());
+                r.put("expireTime", LocalDateTime.now().plusDays(30));
+                r.put("deleteBy", userId);
+                recycleRepository.insert(r);
             }
         }
         return true;
@@ -209,7 +210,7 @@ public class FeFileManagerApplicationService {
         fileManagerRepository.batchUpdateRecycleFlag(fileIds, "0");
         
         for (Long fileId : fileIds) {
-            recycleMapper.deleteByFileId(fileId);
+            recycleRepository.deleteByFileId(fileId);
         }
         return true;
     }
@@ -227,7 +228,7 @@ public class FeFileManagerApplicationService {
         for (Long fileId : fileIds) {
             fileManagerRepository.deleteById(fileId);
             // 权限删除需要通过 FileAuthRepository，暂时简化处理
-            recycleMapper.deleteByFileId(fileId);
+            recycleRepository.deleteByFileId(fileId);
         }
         return true;
     }
@@ -238,8 +239,8 @@ public class FeFileManagerApplicationService {
      */
     public Map<String, Object> findRecycleList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = recycleMapper.selectRecycleList(userId, offset, pageSize);
-        Integer total = recycleMapper.selectRecycleCount(userId);
+        List<Map<String, Object>> list = recycleRepository.selectRecycleList(userId, offset, pageSize);
+        Integer total = recycleRepository.selectRecycleCount(userId);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -396,7 +397,7 @@ public class FeFileManagerApplicationService {
      * 查询指定文件的所有权限记录
      * 需要通过 FileAuthRepository 实现，暂时简化处理
      */
-    public List<FeFileManagerAuthPO> findFileAuths(Long fileId) {
+    public List<Map<String, Object>> findFileAuths(Long fileId) {
         // 简化实现：暂时使用 Mapper，后续需要重构权限部分
         return List.of();
     }
@@ -448,7 +449,7 @@ public class FeFileManagerApplicationService {
      * 根据分享码查询分享详情
      * 需要通过 FileShareRepository 实现，暂时简化处理
      */
-    public FeFileManagerSharePO findShareByCode(String shareCode) {
+    public Map<String, Object> findShareByCode(String shareCode) {
         // 简化实现：暂时使用 Mapper，后续需要重构分享部分
         return null;
     }
@@ -488,7 +489,7 @@ public class FeFileManagerApplicationService {
      * 标记分享为已读状态
      */
     public boolean markShareRead(Long shareId, String userId) {
-        shareUserMapper.markRead(shareId, userId);
+        shareUserRepository.markRead(shareId, userId);
         return true;
     }
 
@@ -511,19 +512,19 @@ public class FeFileManagerApplicationService {
      */
     public String createAsyncTask(String taskType, String taskName, String params, String userId) {
         String taskId = IdUtil.fastSimpleUUID();
-        FeAsyncTaskPO po = new FeAsyncTaskPO();
-        po.setTaskId(taskId);
-        po.setTaskType(taskType);
-        po.setTaskName(taskName);
-        po.setStatus("running");
-        po.setTotalCount(0);
-        po.setProcessedCount(0);
-        po.setFailedCount(0);
-        po.setParams(params);
-        po.setCreateBy(userId);
-        po.setCreateTime(LocalDateTime.now());
-        po.setStartTime(LocalDateTime.now());
-        asyncTaskMapper.insert(po);
+        Map<String, Object> po = new HashMap<>();
+        po.put("taskId", taskId);
+        po.put("taskType", taskType);
+        po.put("taskName", taskName);
+        po.put("status", "running");
+        po.put("totalCount", 0);
+        po.put("processedCount", 0);
+        po.put("failedCount", 0);
+        po.put("params", params);
+        po.put("createBy", userId);
+        po.put("createTime", LocalDateTime.now());
+        po.put("startTime", LocalDateTime.now());
+        asyncTaskRepository.insert(po);
         return taskId;
     }
 
@@ -532,7 +533,7 @@ public class FeFileManagerApplicationService {
      * 更新异步任务的执行进度
      */
     public void updateTaskProgress(String taskId, int processed, int failed) {
-        asyncTaskMapper.updateProgress(taskId, processed, failed);
+        asyncTaskRepository.updateProgress(taskId, processed, failed);
     }
 
     /**
@@ -541,10 +542,10 @@ public class FeFileManagerApplicationService {
      */
     public void completeTask(String taskId, String result, String errorMsg) {
         String status = errorMsg != null ? "failed" : "success";
-        asyncTaskMapper.updateStatus(taskId, status);
-        asyncTaskMapper.updateProgress(taskId, 0, 0);
+        asyncTaskRepository.updateStatus(taskId, status);
+        asyncTaskRepository.updateProgress(taskId, 0, 0);
         if (errorMsg != null) {
-            asyncTaskMapper.updateErrorMsg(taskId, errorMsg);
+            asyncTaskRepository.updateErrorMsg(taskId, errorMsg);
         }
     }
 
@@ -552,8 +553,8 @@ public class FeFileManagerApplicationService {
      * 20260904-查询任务状态
      * 查询异步任务的执行状态
      */
-    public FeAsyncTaskPO findTask(String taskId) {
-        return asyncTaskMapper.selectByTaskId(taskId);
+    public Map<String, Object> findTask(String taskId) {
+        return asyncTaskRepository.selectByTaskId(taskId);
     }
 
     // ==================== 工具方法 ====================

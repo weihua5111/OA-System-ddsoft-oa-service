@@ -2,7 +2,9 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO;
 import org.springframework.scheduling.annotation.Async;
@@ -27,13 +29,16 @@ import java.util.concurrent.CompletableFuture;
 @Service
 public class FeFileUserRecordService {
     
-    private final FeFileUserRecordMapper userRecordMapper;
+    private final FileUserRecordRepository userRecordRepository;
     private final FileManagerRepository fileManagerRepository;
+    private final FeFileUserRecordMapper userRecordMapper;
 
-    public FeFileUserRecordService(FeFileUserRecordMapper userRecordMapper,
-                                  FileManagerRepository fileManagerRepository) {
-        this.userRecordMapper = userRecordMapper;
+    public FeFileUserRecordService(FileUserRecordRepository userRecordRepository,
+                                  FileManagerRepository fileManagerRepository,
+                                  FeFileUserRecordMapper userRecordMapper) {
+        this.userRecordRepository = userRecordRepository;
         this.fileManagerRepository = fileManagerRepository;
+        this.userRecordMapper = userRecordMapper;
     }
 
     // ==================== 最近访问 ====================
@@ -69,27 +74,31 @@ public class FeFileUserRecordService {
         var fileLibrary = file.get();
 
         // 检查是否已存在记录
-        int count = userRecordMapper.countByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_RECENT);
+        boolean exists = userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_RECENT);
 
-        if (count > 0) {
+        if (exists) {
             // 更新访问时间
-            FeFileUserRecordPO record = new FeFileUserRecordPO();
-            record.setUserId(userId);
-            record.setFileId(fileId);
-            record.setType(FeFileUserRecordPO.TYPE_RECENT);
-            record.setUpdateTime(LocalDateTime.now());
-            userRecordMapper.updateById(record);
+            List<FileUserRecord> records = userRecordRepository.findByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
+            FileUserRecord record = records.stream()
+                    .filter(r -> r.getFileId().equals(fileId))
+                    .findFirst()
+                    .orElse(null);
+            if (record != null) {
+                record.setUpdateTime(LocalDateTime.now());
+                userRecordRepository.update(record);
+            }
         } else {
             // 新增记录
-            FeFileUserRecordPO record = new FeFileUserRecordPO();
-            record.setUserId(userId);
-            record.setFileId(fileId);
-            record.setFileName(fileLibrary.getFileName());
-            record.setFileType(fileLibrary.getFileType());
-            record.setType(FeFileUserRecordPO.TYPE_RECENT);
-            record.setCreateTime(LocalDateTime.now());
-            record.setUpdateTime(LocalDateTime.now());
-            userRecordMapper.insert(record);
+            FileUserRecord record = FileUserRecord.builder()
+                    .userId(userId)
+                    .fileId(fileId)
+                    .fileName(fileLibrary.getFileName())
+                    .fileType(fileLibrary.getFileType())
+                    .type(FileUserRecord.TYPE_RECENT)
+                    .createTime(LocalDateTime.now())
+                    .updateTime(LocalDateTime.now())
+                    .build();
+            userRecordRepository.save(record);
         }
 
         return true;
@@ -102,7 +111,7 @@ public class FeFileUserRecordService {
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<FeFileUserRecordPO> records = userRecordMapper.selectRecentListWithFile(userId, offset, pageSize);
-        int total = userRecordMapper.countByUserAndType(userId, FeFileUserRecordPO.TYPE_RECENT);
+        int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -121,7 +130,7 @@ public class FeFileUserRecordService {
      * ✅ 20260604-100%对齐：批量查询用户最近访问文件ID
      */
     public List<Long> findRecentFileIds(String userId, int limit) {
-        return userRecordMapper.selectRecentFileIdsByUserId(userId, limit);
+        return userRecordRepository.findRecentFileIdsByUserId(userId, limit);
     }
 
     // ==================== 常用文件 ====================
@@ -136,8 +145,8 @@ public class FeFileUserRecordService {
         }
 
         // 检查是否已在常用列表
-        int count = userRecordMapper.countByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_COMMON);
-        if (count > 0) {
+        boolean exists = userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
+        if (exists) {
             return true; // 已在常用列表
         }
 
@@ -150,15 +159,16 @@ public class FeFileUserRecordService {
         var fileLibrary = file.get();
 
         // 新增记录
-        FeFileUserRecordPO record = new FeFileUserRecordPO();
-        record.setUserId(userId);
-        record.setFileId(fileId);
-        record.setFileName(fileLibrary.getFileName());
-        record.setFileType(fileLibrary.getFileType());
-        record.setType(FeFileUserRecordPO.TYPE_COMMON);
-        record.setCreateTime(LocalDateTime.now());
-        record.setUpdateTime(LocalDateTime.now());
-        userRecordMapper.insert(record);
+        FileUserRecord record = FileUserRecord.builder()
+                .userId(userId)
+                .fileId(fileId)
+                .fileName(fileLibrary.getFileName())
+                .fileType(fileLibrary.getFileType())
+                .type(FileUserRecord.TYPE_COMMON)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
+        userRecordRepository.save(record);
 
         return true;
     }
@@ -171,7 +181,7 @@ public class FeFileUserRecordService {
         if (userId == null || fileId == null) {
             return false;
         }
-        userRecordMapper.deleteByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_COMMON);
+        userRecordRepository.deleteByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
         return true;
     }
 
@@ -182,7 +192,7 @@ public class FeFileUserRecordService {
     public Map<String, Object> findCommonUseFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> records = userRecordMapper.selectCommonUseListWithFile(userId, offset, pageSize);
-        int total = userRecordMapper.countByUserAndType(userId, FeFileUserRecordPO.TYPE_COMMON);
+        int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_COMMON);
         int totalPages = (int) Math.ceil((double) total / pageSize);
         return Map.of(
                 "list", records,
@@ -208,14 +218,14 @@ public class FeFileUserRecordService {
      * ✅ 20260604-100%对齐：检查是否在常用列表
      */
     public boolean isInCommonUse(String userId, Long fileId) {
-        return userRecordMapper.countByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_COMMON) > 0;
+        return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
     }
 
     /**
      * ✅ 20260604-100%对齐：查询常用文件ID列表
      */
     public List<Long> findCommonUseFileIds(String userId) {
-        return userRecordMapper.selectCommonUseFileIdsByUserId(userId);
+        return userRecordRepository.findFavoriteFileIdsByUserId(userId);
     }
 
     // ==================== 收藏文件 ====================
@@ -230,8 +240,8 @@ public class FeFileUserRecordService {
         }
 
         // 检查是否已收藏
-        int count = userRecordMapper.countByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_FAVORITE);
-        if (count > 0) {
+        boolean exists = userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_FAVORITE);
+        if (exists) {
             return true; // 已收藏
         }
 
@@ -244,15 +254,16 @@ public class FeFileUserRecordService {
         var fileLibrary = file.get();
 
         // 新增记录
-        FeFileUserRecordPO record = new FeFileUserRecordPO();
-        record.setUserId(userId);
-        record.setFileId(fileId);
-        record.setFileName(fileLibrary.getFileName());
-        record.setFileType(fileLibrary.getFileType());
-        record.setType(FeFileUserRecordPO.TYPE_FAVORITE);
-        record.setCreateTime(LocalDateTime.now());
-        record.setUpdateTime(LocalDateTime.now());
-        userRecordMapper.insert(record);
+        FileUserRecord record = FileUserRecord.builder()
+                .userId(userId)
+                .fileId(fileId)
+                .fileName(fileLibrary.getFileName())
+                .fileType(fileLibrary.getFileType())
+                .type(FileUserRecord.TYPE_FAVORITE)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
+        userRecordRepository.save(record);
 
         return true;
     }
@@ -265,7 +276,7 @@ public class FeFileUserRecordService {
         if (userId == null || fileId == null) {
             return false;
         }
-        userRecordMapper.deleteByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_FAVORITE);
+        userRecordRepository.deleteByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_FAVORITE);
         return true;
     }
 
@@ -276,7 +287,7 @@ public class FeFileUserRecordService {
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<FeFileUserRecordPO> records = userRecordMapper.selectFavoriteListWithFile(userId, offset, pageSize);
-        int total = userRecordMapper.countByUserAndType(userId, FeFileUserRecordPO.TYPE_FAVORITE);
+        int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_FAVORITE);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -295,14 +306,14 @@ public class FeFileUserRecordService {
      * ✅ 20260604-100%对齐：检查是否已收藏
      */
     public boolean isFavorite(String userId, Long fileId) {
-        return userRecordMapper.countByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_FAVORITE) > 0;
+        return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_FAVORITE);
     }
 
     /**
      * ✅ 20260604-100%对齐：批量查询用户收藏文件ID
      */
     public List<Long> findFavoriteFileIds(String userId) {
-        return userRecordMapper.selectFavoriteFileIdsByUserId(userId);
+        return userRecordRepository.findFavoriteFileIdsByUserId(userId);
     }
 
     // ==================== 批量操作 ====================

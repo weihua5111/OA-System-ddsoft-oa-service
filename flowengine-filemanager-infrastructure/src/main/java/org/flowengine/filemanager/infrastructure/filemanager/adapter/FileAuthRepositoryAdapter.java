@@ -25,14 +25,44 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
 
     @Override
     public Optional<FileAuth> findAuthByFileId(Long fileId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return Optional.empty();
+        List<FeFileManagerAuthPO> pos = fileManagerAuthMapper.selectByFileId(fileId);
+        return pos.stream().findFirst().map(this::convertToDomain);
     }
 
     @Override
     public List<FileAuth> findAuthByUserId(String userId) {
         // 简化实现，实际应该根据 Mapper 的具体方法实现
         return List.of();
+    }
+
+    @Override
+    public List<FileAuth> findByFileId(Long fileId) {
+        List<FeFileManagerAuthPO> pos = fileManagerAuthMapper.selectByFileId(fileId);
+        return pos.stream().map(this::convertToDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<FileAuth> findUserAuth(Long fileId, String userId, String authType) {
+        FeFileManagerAuthPO po = fileManagerAuthMapper.selectUserAuth(fileId, userId, authType);
+        return Optional.ofNullable(po).map(this::convertToDomain);
+    }
+
+    @Override
+    public int deleteByFileId(Long fileId) {
+        return fileManagerAuthMapper.deleteByFileId(fileId);
+    }
+
+    @Override
+    public int insertBatch(List<FileAuth> auths) {
+        List<FeFileManagerAuthPO> pos = auths.stream().map(this::convertToPO).collect(Collectors.toList());
+        return fileManagerAuthMapper.insertBatch(pos);
+    }
+
+    @Override
+    public FileAuth updateById(FileAuth auth) {
+        FeFileManagerAuthPO po = convertToPO(auth);
+        fileManagerAuthMapper.updateById(po);
+        return convertToDomain(po);
     }
 
     @Override

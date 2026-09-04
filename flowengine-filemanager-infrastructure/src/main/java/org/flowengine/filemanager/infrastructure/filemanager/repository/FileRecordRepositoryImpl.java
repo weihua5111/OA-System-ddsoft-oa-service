@@ -1,228 +1,196 @@
 package org.flowengine.filemanager.infrastructure.filemanager.repository;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
-import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO;
-import org.springframework.stereotype.Repository;
-
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
+
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
+import org.springframework.stereotype.Repository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 20260429-文件记录仓储实现
+ * 
+ * 注意：此实现已被 FileRecordRepositoryAdapter 替代
+ * 文件管理域DDD重构后，使用适配器模式实现仓储接口
  */
 @Slf4j
 @Repository
 @RequiredArgsConstructor
+@Deprecated
 public class FileRecordRepositoryImpl implements FileRecordRepository {
-
-    private final FeFileRecordMapper fileRecordMapper;
 
     @Override
     public Optional<FileRecord> findById(Long id) {
-        FeFileRecordPO po = fileRecordMapper.selectById(id);
-        return Optional.ofNullable(po).map(this::toEntity);
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public FileRecord save(FileRecord fileRecord) {
-        FeFileRecordPO po = toPO(fileRecord);
-        if (fileRecord.getId() == null) {
-            fileRecordMapper.insert(po);
-            fileRecord.setId(po.getId());
-        } else {
-            fileRecordMapper.updateById(po);
-        }
-        return fileRecord;
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> saveAll(List<FileRecord> fileRecords) {
-        fileRecords.forEach(this::save);
-        return fileRecords;
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public boolean deleteById(Long id) {
-        return fileRecordMapper.selectById(id) != null;
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public int deleteByIds(List<Long> ids) {
-        return fileRecordMapper.batchMarkAsRead(ids);
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findByFileId(Long fileId) {
-        return fileRecordMapper.selectByFileId(fileId).stream()
-                .map(this::toEntity)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findRecentByFileId(Long fileId, int limit) {
-        return fileRecordMapper.selectPage(fileId, null, 0, limit).stream()
-                .map(this::toEntity)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findByOperatorId(String userId, int limit) {
-        return fileRecordMapper.selectPage(null, null, 0, limit).stream()
-                .map(this::toEntity)
-                .filter(r -> userId.equals(r.getOperationUserId()))
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findByRecordType(String recordType) {
-        return fileRecordMapper.selectByFileIdAndType(null, Integer.valueOf(recordType)).stream()
-                .map(this::toEntity)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findByParentId(Long parentId) {
-        return fileRecordMapper.selectByFolderId(parentId).stream()
-                .map(this::toEntity)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findUnreadByUserId(String userId) {
-        return fileRecordMapper.selectRootLogs(null).stream()
-                .map(this::toEntity)
-                .filter(r -> userId.equals(r.getOperationUserId()) && "0".equals(r.getReadFlag()))
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public long countUnreadByUserId(String userId) {
-        return findUnreadByUserId(userId).size();
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public int markAsRead(Long id) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public int batchMarkAsRead(List<Long> ids) {
-        return fileRecordMapper.batchMarkAsRead(ids);
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public long countByFileId(Long fileId) {
-        return fileRecordMapper.countByFileId(fileId, null);
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public long countByOperatorId(String userId) {
-        return fileRecordMapper.selectRootLogs(null).stream()
-                .filter(po -> userId.equals(po.getOperationUserId()))
-                .count();
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public long countAccessByFileId(Long fileId) {
-        return fileRecordMapper.countByFileId(fileId, 1);
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public long countDownloadByFileId(Long fileId) {
-        return fileRecordMapper.countByFileId(fileId, 2);
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findByTimeRange(String userId, LocalDateTime startTime, LocalDateTime endTime) {
-        return fileRecordMapper.selectRootLogs(null).stream()
-                .map(this::toEntity)
-                .filter(r -> userId.equals(r.getOperationUserId()))
-                .filter(r -> r.getCreateTime() != null &&
-                        r.getCreateTime().isAfter(startTime) &&
-                        r.getCreateTime().isBefore(endTime))
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public List<FileRecord> findRecentDays(String userId, int days) {
-        LocalDateTime startTime = LocalDateTime.now().minusDays(days);
-        return findByTimeRange(userId, startTime, LocalDateTime.now());
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public int cleanExpiredRecords(int days) {
-        return 0;
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
     @Override
     public int cleanByFileId(Long fileId) {
-        return fileRecordMapper.batchMarkAsRead(
-                fileRecordMapper.selectByFileId(fileId).stream()
-                        .map(FeFileRecordPO::getId)
-                        .collect(Collectors.toList()));
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
-    private FileRecord toEntity(FeFileRecordPO po) {
-        if (po == null) return null;
-        return FileRecord.builder()
-                .id(po.getId())
-                .fileId(po.getFileId())
-                .fileName(po.getFileName())
-                .fileType(po.getFileType())
-                .fileFullPath(po.getFileFullPath())
-                .recordType(po.getRecordType())
-                .recordInfo(po.getRecordInfo())
-                .ip(po.getIp())
-                .device(po.getDevice())
-                .operationUserId(po.getOperationUserId())
-                .operationUserName(po.getOperationUserName())
-                .fileParentId(po.getFileParentId())
-                .logFloor(po.getLogFloor())
-                .logParentId(po.getLogParentId())
-                .openLogType(po.getOpenLogType())
-                .editLogType(po.getEditLogType())
-                .pasteLogType(po.getPasteLogType())
-                .delLogType(po.getDelLogType())
-                .readFlag(po.getReadFlag())
-                .readTime(po.getReadTime())
-                .tenantCode(po.getTenantCode())
-                .delFlag(po.getDelFlag())
-                .createBy(po.getCreateBy())
-                .createTime(po.getCreateTime())
-                .updateBy(po.getUpdateBy())
-                .updateTime(po.getUpdateTime())
-                .build();
+    @Override
+    public List<Map<String, Object>> selectByFileIdAndType(Long fileId, Integer logType) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 
-    private FeFileRecordPO toPO(FileRecord entity) {
-        FeFileRecordPO po = new FeFileRecordPO();
-        po.setId(entity.getId());
-        po.setFileId(entity.getFileId());
-        po.setFileName(entity.getFileName());
-        po.setFileType(entity.getFileType());
-        po.setFileFullPath(entity.getFileFullPath());
-        po.setRecordType(entity.getRecordType());
-        po.setRecordInfo(entity.getRecordInfo());
-        po.setIp(entity.getIp());
-        po.setDevice(entity.getDevice());
-        po.setOperationUserId(entity.getOperationUserId());
-        po.setOperationUserName(entity.getOperationUserName());
-        po.setFileParentId(entity.getFileParentId());
-        po.setLogFloor(entity.getLogFloor());
-        po.setLogParentId(entity.getLogParentId());
-        po.setOpenLogType(entity.getOpenLogType());
-        po.setEditLogType(entity.getEditLogType());
-        po.setPasteLogType(entity.getPasteLogType());
-        po.setDelLogType(entity.getDelLogType());
-        po.setReadFlag(entity.getReadFlag());
-        po.setReadTime(entity.getReadTime());
-        po.setTenantCode(entity.getTenantCode());
-        po.setDelFlag(entity.getDelFlag());
-        po.setCreateBy(entity.getCreateBy());
-        po.setCreateTime(entity.getCreateTime());
-        po.setUpdateBy(entity.getUpdateBy());
-        po.setUpdateTime(entity.getUpdateTime());
-        return po;
+    @Override
+    public List<Map<String, Object>> selectByFolderIdAndType(Long fileId, Integer logType) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public List<Map<String, Object>> selectRootLogs(Integer logType) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public List<Map<String, Object>> selectPage(Long fileId, Integer logType, int offset, int limit) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public long countByType(Long fileId, Integer logType, LocalDateTime startTime, LocalDateTime endTime) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public List<Map<String, Object>> selectHotFiles(Integer limit, LocalDateTime startTime, LocalDateTime endTime) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public List<Map<String, Object>> selectByFolderIdAndTypePage(Long fileId, Integer logType, int offset, int limit) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public long countByFolderId(Long fileId, Integer logType) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public List<Map<String, Object>> selectRootLogsPage(Integer logType, int offset, int limit) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public long countRootLogs(Integer logType) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public long countRootLogsByType(Integer logType, LocalDateTime startTime, LocalDateTime endTime) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
+
+    @Override
+    public Map<String, Object> selectById(Long id) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 }

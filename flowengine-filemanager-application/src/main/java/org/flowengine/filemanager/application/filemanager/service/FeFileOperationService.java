@@ -10,13 +10,11 @@ import org.flowengine.filemanager.application.filemanager.dto.CopyFileResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.CreateDocRequest;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileUploadDTO;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerAuthMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerRecycleMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeAsyncTaskMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerRecyclePO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeAsyncTaskPO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +26,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,20 +43,20 @@ import java.util.Set;
 public class FeFileOperationService {
 
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileManagerAuthMapper authMapper;
-    private final FeFileManagerRecycleMapper recycleMapper;
-    private final FeAsyncTaskMapper asyncTaskMapper;
+    private final FileAuthRepository authRepository;
+    private final FileRecycleRepository recycleRepository;
+    private final AsyncTaskRepository asyncTaskRepository;
     private final ObjectMapper objectMapper;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
-                                  FeFileManagerAuthMapper authMapper,
-                                  FeFileManagerRecycleMapper recycleMapper,
-                                  FeAsyncTaskMapper asyncTaskMapper,
+                                  FileAuthRepository authRepository,
+                                  FileRecycleRepository recycleRepository,
+                                  AsyncTaskRepository asyncTaskRepository,
                                   ObjectMapper objectMapper) {
         this.fileManagerRepository = fileManagerRepository;
-        this.authMapper = authMapper;
-        this.recycleMapper = recycleMapper;
-        this.asyncTaskMapper = asyncTaskMapper;
+        this.authRepository = authRepository;
+        this.recycleRepository = recycleRepository;
+        this.asyncTaskRepository = asyncTaskRepository;
         this.objectMapper = objectMapper;
     }
 
@@ -83,10 +82,9 @@ public class FeFileOperationService {
         
         FileLibrary savedFolder = fileManagerRepository.save(folder);
         
-        // 创建者自动拥有所有权限 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
-        FeFileManagerAuthPO auth = createOwnerAuth(savedFolder.getId(), userId, userName);
-        authMapper.insert(auth);
+        // 创建者自动拥有所有权限
+        FileAuth auth = createOwnerAuth(savedFolder.getId(), userId, userName);
+        authRepository.save(auth);
         
         return savedFolder.getId();
     }
@@ -137,18 +135,16 @@ public class FeFileOperationService {
         
         FileLibrary savedFile = fileManagerRepository.save(file);
         
-        // 创建者自动拥有所有权限 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
-        FeFileManagerAuthPO auth = createOwnerAuth(savedFile.getId(), userId, userName);
-        authMapper.insert(auth);
+        // 创建者自动拥有所有权限
+        FileAuth auth = createOwnerAuth(savedFile.getId(), userId, userName);
+        authRepository.save(auth);
         
-        // 批量授权 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
+        // 批量授权
         if (dto.getAuthGrants() != null && !dto.getAuthGrants().isEmpty()) {
-            List<FeFileManagerAuthPO> authList = dto.getAuthGrants().stream()
+            List<FileAuth> authList = dto.getAuthGrants().stream()
                 .map(g -> createAuthFromGrant(savedFile.getId(), g))
                 .toList();
-            authMapper.insertBatch(authList);
+            authRepository.insertBatch(authList);
         }
         
         return savedFile.getId();
@@ -172,17 +168,17 @@ public class FeFileOperationService {
             var file = fileManagerRepository.findById(fileId);
             if (file.isPresent()) {
                 var fileLibrary = file.get();
-                FeFileManagerRecyclePO r = new FeFileManagerRecyclePO();
-                r.setFileId(fileLibrary.getId());
-                r.setFileName(fileLibrary.getFileName());
-                r.setFileSize(fileLibrary.getFileSize());
-                r.setFileType(fileLibrary.getFileType());
-                r.setFileHref(fileLibrary.getFileHref());
-                r.setFileFloor(fileLibrary.getFileFloor());
-                r.setFilePath(fileLibrary.getFilePath());
-                r.setRecycleTime(LocalDateTime.now());
-                r.setDeleteBy(userId);
-                recycleMapper.insert(r);
+                Map<String, Object> r = new HashMap<>();
+                r.put("fileId", fileLibrary.getId());
+                r.put("fileName", fileLibrary.getFileName());
+                r.put("fileSize", fileLibrary.getFileSize());
+                r.put("fileType", fileLibrary.getFileType());
+                r.put("fileHref", fileLibrary.getFileHref());
+                r.put("fileFloor", fileLibrary.getFileFloor());
+                r.put("filePath", fileLibrary.getFilePath());
+                r.put("recycleTime", LocalDateTime.now());
+                r.put("deleteBy", userId);
+                recycleRepository.insert(r);
             }
         }
         return true;
@@ -201,7 +197,7 @@ public class FeFileOperationService {
         fileManagerRepository.batchUpdateRecycleFlag(fileIds, "0");
         
         for (Long fileId : fileIds) {
-            recycleMapper.deleteByFileId(fileId);
+            recycleRepository.deleteByFileId(fileId);
         }
         return true;
     }
@@ -228,15 +224,15 @@ public class FeFileOperationService {
 
             try {
                 // 1. 从回收站表查询文件信息
-                FeFileManagerRecyclePO recycleRecord = recycleMapper.selectByFileId(fileId);
+                Map<String, Object> recycleRecord = recycleRepository.selectByFileId(fileId);
                 if (recycleRecord == null) {
                     result.setSuccess(false);
                     result.setErrorMessage("回收站记录不存在");
                     failCount++;
                     log.warn("[BatchRestore] 回收站记录不存在: fileId={}", fileId);
                 } else {
-                    result.setFileName(recycleRecord.getFileName());
-                    result.setFileType(recycleRecord.getFileType());
+                    result.setFileName((String) recycleRecord.get("fileName"));
+                    result.setFileType((String) recycleRecord.get("fileType"));
 
                     // 2. 从主表查询文件信息（用于验证）
                     var file = fileManagerRepository.findById(fileId);
@@ -250,14 +246,14 @@ public class FeFileOperationService {
                         fileManagerRepository.batchUpdateRecycleFlag(List.of(fileId), "0");
 
                         // 4. 从回收站表删除记录
-                        recycleMapper.deleteByFileId(fileId);
+                        recycleRepository.deleteByFileId(fileId);
 
                         result.setSuccess(true);
                         result.setRestoreTime(LocalDateTime.now());
                         successCount++;
 
                         log.info("[BatchRestore] 还原成功: fileId={}, fileName={}, operator={}",
-                                fileId, recycleRecord.getFileName(), userName);
+                                fileId, recycleRecord.get("fileName"), userName);
                     }
                 }
             } catch (Exception e) {
@@ -297,7 +293,7 @@ public class FeFileOperationService {
             }
             fileManagerRepository.deleteById(fileId);
             // 权限删除需要通过 FileAuthRepository，暂时简化处理
-            recycleMapper.deleteByFileId(fileId);
+            recycleRepository.deleteByFileId(fileId);
         }
         return true;
     }
@@ -521,10 +517,9 @@ public class FeFileOperationService {
         
         FileLibrary savedFile = fileManagerRepository.save(file);
 
-        // 创建者自动拥有所有权限 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
-        FeFileManagerAuthPO auth = createOwnerAuth(savedFile.getId(), userId, userName);
-        authMapper.insert(auth);
+        // 创建者自动拥有所有权限
+        FileAuth auth = createOwnerAuth(savedFile.getId(), userId, userName);
+        authRepository.save(auth);
 
         log.info("[CreateDoc] 创建文档成功: id={}, name={}, type={}, parentId={}", savedFile.getId(), fullFileName, suffix, parentId);
         return savedFile.getId();
@@ -699,10 +694,9 @@ public class FeFileOperationService {
                 
                 FileLibrary savedNewFile = fileManagerRepository.save(newFile);
 
-                // 创建者自动拥有所有权限 - 需要通过 FileAuthRepository 授权
-                // 简化实现：暂时使用 Mapper，后续需要重构权限部分
-                FeFileManagerAuthPO auth = createOwnerAuth(savedNewFile.getId(), userId, userName);
-                authMapper.insert(auth);
+                // 创建者自动拥有所有权限
+                FileAuth auth = createOwnerAuth(savedNewFile.getId(), userId, userName);
+                authRepository.save(auth);
 
                 // 复制权限（可选：如果需要保留原权限）
                 copyAuthRecords(sourceFileLibrary.getId(), savedNewFile.getId());
@@ -820,53 +814,53 @@ public class FeFileOperationService {
 
     // ==================== 私有工具方法 ====================
 
-    private FeFileManagerAuthPO createOwnerAuth(Long fileId, String userId, String userName) {
-        FeFileManagerAuthPO auth = new FeFileManagerAuthPO();
-        auth.setFileId(fileId);
-        auth.setAuthType("1");
-        auth.setAuthObjId(userId);
-        auth.setAuthObjName(userName);
-        auth.setAuthObjType("user");
-        auth.setReadAuth("1");
-        auth.setDownAuth("1");
-        auth.setEditAuth("1");
-        auth.setDelAuth("1");
-        auth.setCreateAuth("1");
-        auth.setOwnerAuth("1");
-        auth.setCreateTime(LocalDateTime.now());
-        return auth;
+    private FileAuth createOwnerAuth(Long fileId, String userId, String userName) {
+        return FileAuth.builder()
+                .fileId(fileId)
+                .authType("1")
+                .authObjId(userId)
+                .authObjName(userName)
+                .authObjType("user")
+                .readAuth("1")
+                .downAuth("1")
+                .editAuth("1")
+                .delAuth("1")
+                .createAuth("1")
+                .ownerAuth("1")
+                .createTime(LocalDateTime.now())
+                .build();
     }
 
-    private FeFileManagerAuthPO createAuthFromGrant(Long fileId,
+    private FileAuth createAuthFromGrant(Long fileId,
             org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO g) {
-        FeFileManagerAuthPO a = new FeFileManagerAuthPO();
-        a.setFileId(fileId);
-        a.setAuthType("1");
-        a.setAuthObjId(g.getAuthObjId());
-        a.setAuthObjName(g.getAuthObjName());
-        a.setAuthObjType(g.getAuthObjType());
-        a.setReadAuth(g.getReadAuth());
-        a.setDownAuth(g.getDownAuth());
-        a.setEditAuth(g.getEditAuth());
-        a.setDelAuth(g.getDelAuth());
-        a.setCreateAuth(g.getCreateAuth());
-        a.setOwnerAuth(g.getOwnerAuth());
-        a.setCreateTime(LocalDateTime.now());
-        return a;
+        return FileAuth.builder()
+                .fileId(fileId)
+                .authType("1")
+                .authObjId(g.getAuthObjId())
+                .authObjName(g.getAuthObjName())
+                .authObjType(g.getAuthObjType())
+                .readAuth(g.getReadAuth())
+                .downAuth(g.getDownAuth())
+                .editAuth(g.getEditAuth())
+                .delAuth(g.getDelAuth())
+                .createAuth(g.getCreateAuth())
+                .ownerAuth(g.getOwnerAuth())
+                .createTime(LocalDateTime.now())
+                .build();
     }
 
-    private FeFileManagerRecyclePO createRecycleRecord(Map<String, Object> f, String userId) {
-        FeFileManagerRecyclePO r = new FeFileManagerRecyclePO();
-        r.setFileId(f.get("id") != null ? ((Number) f.get("id")).longValue() : null);
-        r.setFileName((String) f.get("file_name"));
-        r.setFileSize(f.get("file_size") != null ? ((Number) f.get("file_size")).longValue() : null);
-        r.setFileType((String) f.get("file_type"));
-        r.setFileHref((String) f.get("file_href"));
-        r.setFileFloor(f.get("file_floor") != null ? ((Number) f.get("file_floor")).intValue() : null);
-        r.setFilePath((String) f.get("file_path"));
-        r.setRecycleTime(LocalDateTime.now());
-        r.setExpireTime(LocalDateTime.now().plusDays(30));
-        r.setDeleteBy(userId);
+    private Map<String, Object> createRecycleRecord(Map<String, Object> f, String userId) {
+        Map<String, Object> r = new HashMap<>();
+        r.put("fileId", f.get("id") != null ? ((Number) f.get("id")).longValue() : null);
+        r.put("fileName", f.get("file_name"));
+        r.put("fileSize", f.get("file_size") != null ? ((Number) f.get("file_size")).longValue() : null);
+        r.put("fileType", f.get("file_type"));
+        r.put("fileHref", f.get("file_href"));
+        r.put("fileFloor", f.get("file_floor") != null ? ((Number) f.get("file_floor")).intValue() : null);
+        r.put("filePath", f.get("file_path"));
+        r.put("recycleTime", LocalDateTime.now());
+        r.put("expireTime", LocalDateTime.now().plusDays(30));
+        r.put("deleteBy", userId);
         return r;
     }
 
@@ -961,9 +955,9 @@ public class FeFileOperationService {
     @Transactional(rollbackFor = Exception.class)
     public int emptyRecycle(String userId, boolean isAdmin) {
         // 1. 查询回收站中的所有文件
-        List<FeFileManagerRecyclePO> recycleList = isAdmin
-            ? recycleMapper.selectAllRecycleRecords()
-            : recycleMapper.selectRecycleListByUser(userId, 0, Integer.MAX_VALUE);
+        List<Map<String, Object>> recycleList = isAdmin
+            ? recycleRepository.selectAllRecycleRecords()
+            : recycleRepository.selectRecycleListByUser(userId, 0, Integer.MAX_VALUE);
 
         if (recycleList == null || recycleList.isEmpty()) {
             log.info("[EmptyRecycle] 回收站为空，无需清空: userId={}, isAdmin={}", userId, isAdmin);
@@ -972,8 +966,8 @@ public class FeFileOperationService {
 
         // 2. 批量删除物理文件
         int deletedPhysicalCount = 0;
-        for (FeFileManagerRecyclePO recycle : recycleList) {
-            String filePath = recycle.getFilePath();
+        for (Map<String, Object> recycle : recycleList) {
+            String filePath = (String) recycle.get("filePath");
             if (filePath != null && !filePath.isEmpty()) {
                 boolean deleted = deletePhysicalFile(filePath);
                 if (deleted) {
@@ -984,7 +978,7 @@ public class FeFileOperationService {
 
         // 3. 收集所有文件ID
         List<Long> fileIds = recycleList.stream()
-            .map(FeFileManagerRecyclePO::getFileId)
+            .map(r -> r.get("fileId") != null ? ((Number) r.get("fileId")).longValue() : null)
             .filter(id -> id != null)
             .toList();
 
@@ -999,9 +993,9 @@ public class FeFileOperationService {
 
         // 5. 清空回收站表（按用户或全部）
         if (isAdmin) {
-            recycleMapper.deleteAllRecycleRecords();
+            recycleRepository.deleteAllRecycleRecords();
         } else {
-            recycleMapper.deleteAllByUserId(userId);
+            recycleRepository.deleteAllByUserId(userId);
         }
 
         log.info("[EmptyRecycle] 清空回收站完成: userId={}, isAdmin={}, 物理文件数={}, 数据库记录数={}",
@@ -1071,12 +1065,12 @@ public class FeFileOperationService {
      * @param taskId 任务ID
      * @return 任务信息，包含进度详情
      */
-    public FeAsyncTaskPO getDeleteProgress(String taskId) {
+    public Map<String, Object> getDeleteProgress(String taskId) {
         if (taskId == null || taskId.isEmpty()) {
             log.warn("[getDeleteProgress] taskId为空");
             return null;
         }
-        FeAsyncTaskPO task = asyncTaskMapper.selectByTaskId(taskId);
+        Map<String, Object> task = asyncTaskRepository.selectByTaskId(taskId);
         if (task == null) {
             log.warn("[getDeleteProgress] 任务不存在: taskId={}", taskId);
         }
@@ -1096,19 +1090,19 @@ public class FeFileOperationService {
             return false;
         }
 
-        FeAsyncTaskPO task = asyncTaskMapper.selectByTaskId(taskId);
+        Map<String, Object> task = asyncTaskRepository.selectByTaskId(taskId);
         if (task == null) {
             log.warn("[cancelDeleteTask] 任务不存在: taskId={}", taskId);
             return false;
         }
 
         // 只能取消pending状态的任务
-        if (!"pending".equals(task.getStatus())) {
-            log.warn("[cancelDeleteTask] 任务无法取消（非pending状态）: taskId={}, status={}", taskId, task.getStatus());
+        if (!"pending".equals(task.get("status"))) {
+            log.warn("[cancelDeleteTask] 任务无法取消（非pending状态）: taskId={}, status={}", taskId, task.get("status"));
             return false;
         }
 
-        int updated = asyncTaskMapper.updateStatus(taskId, "cancelled");
+        int updated = asyncTaskRepository.updateStatus(taskId, "cancelled");
         if (updated > 0) {
             log.info("[cancelDeleteTask] 任务已取消: taskId={}", taskId);
             return true;
@@ -1130,19 +1124,19 @@ public class FeFileOperationService {
         String taskId = "task_delete_" + System.currentTimeMillis() + "_" + IdUtil.fastSimpleUUID().substring(0, 8);
 
         // 创建任务记录
-        FeAsyncTaskPO task = new FeAsyncTaskPO();
-        task.setTaskId(taskId);
-        task.setTaskType("delete");
-        task.setTaskName("异步删除任务");
-        task.setStatus("pending");
-        task.setTotalCount(paths.size());
-        task.setProcessedCount(0);
-        task.setFailedCount(0);
-        task.setParams(objectMapper.writeValueAsString(paths));
-        task.setCreateBy("system");
-        task.setCreateTime(java.time.LocalDateTime.now());
+        Map<String, Object> task = new HashMap<>();
+        task.put("taskId", taskId);
+        task.put("taskType", "delete");
+        task.put("taskName", "异步删除任务");
+        task.put("status", "pending");
+        task.put("totalCount", paths.size());
+        task.put("processedCount", 0);
+        task.put("failedCount", 0);
+        task.put("params", objectMapper.writeValueAsString(paths));
+        task.put("createBy", "system");
+        task.put("createTime", java.time.LocalDateTime.now());
 
-        asyncTaskMapper.insert(task);
+        asyncTaskRepository.insert(task);
 
         log.info("[createAsyncDeleteTask] 创建异步删除任务: taskId={}, 文件数量={}", taskId, paths.size());
 
@@ -1163,8 +1157,8 @@ public class FeFileOperationService {
     public void executeAsyncDeleteTask(String taskId, List<String> paths) {
         try {
             // 更新状态为处理中
-            asyncTaskMapper.updateStatus(taskId, "processing");
-            asyncTaskMapper.updateProgress(taskId, 0, 0);
+            asyncTaskRepository.updateStatus(taskId, "processing");
+            asyncTaskRepository.updateProgress(taskId, 0, 0);
             log.info("[executeAsyncDeleteTask] 开始执行异步删除任务: taskId={}", taskId);
 
             int totalCount = paths.size();
@@ -1213,7 +1207,7 @@ public class FeFileOperationService {
                 }
 
                 // 更新进度
-                asyncTaskMapper.updateProgress(taskId, processedCount, failedCount);
+                asyncTaskRepository.updateProgress(taskId, processedCount, failedCount);
 
                 // 动态休眠，避免占用过多资源
                 if (i + batchSize < totalCount) {
@@ -1228,14 +1222,14 @@ public class FeFileOperationService {
             }
 
             // 标记完成
-            asyncTaskMapper.updateStatus(taskId, "completed");
+            asyncTaskRepository.updateStatus(taskId, "completed");
             log.info("[executeAsyncDeleteTask] 异步删除任务完成: taskId={}, 成功={}, 失败={}",
                     taskId, processedCount, failedCount);
 
         } catch (Exception e) {
             // 标记失败
-            asyncTaskMapper.updateStatus(taskId, "failed");
-            asyncTaskMapper.updateErrorMsg(taskId, e.getMessage());
+            asyncTaskRepository.updateStatus(taskId, "failed");
+            asyncTaskRepository.updateErrorMsg(taskId, e.getMessage());
             log.error("[executeAsyncDeleteTask] 异步删除任务失败: taskId={}, error={}", taskId, e.getMessage(), e);
         }
     }

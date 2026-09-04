@@ -4,9 +4,9 @@ import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUploadSliceMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUploadSlicePO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -33,14 +33,14 @@ import java.util.stream.Collectors;
 public class FeSliceUploadService {
     
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileUploadSliceMapper sliceMapper;
+    private final FileUploadSliceRepository sliceRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
-                               FeFileUploadSliceMapper sliceMapper,
+                               FileUploadSliceRepository sliceRepository,
                                @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
         this.fileManagerRepository = fileManagerRepository;
-        this.sliceMapper = sliceMapper;
+        this.sliceRepository = sliceRepository;
         this.redisTemplate = redisTemplate;
     }
 
@@ -137,10 +137,10 @@ public class FeSliceUploadService {
         result.message = "分片上传初始化成功";
         
         // 检查已上传的分片
-        List<FeFileUploadSlicePO> uploadedSlices = sliceMapper.selectByUploadId(uploadId);
+        List<FileUploadSlice> uploadedSlices = sliceRepository.findByUploadId(uploadId);
         if (uploadedSlices != null && !uploadedSlices.isEmpty()) {
             Set<Integer> existingSlices = uploadedSlices.stream()
-                .map(FeFileUploadSlicePO::getSliceIndex)
+                .map(FileUploadSlice::getSliceIndex)
                 .collect(Collectors.toSet());
             // ✅ 20260604-已对齐：Set 转为 List 以便 JSON 序列化
             result.uploadedSlices = new ArrayList<>(existingSlices);
@@ -182,16 +182,18 @@ public class FeSliceUploadService {
             Files.write(Paths.get(sliceFile), sliceData);
             
             // 保存分片记录到数据库
-            FeFileUploadSlicePO slice = new FeFileUploadSlicePO();
-            slice.setUploadId(uploadId);
-            slice.setSliceIndex(sliceIndex);
-            slice.setSliceSize((long) sliceData.length);
-            slice.setSliceHash(calculateMd5(sliceData));
-            slice.setSlicePath(sliceFile);
-            slice.setStatus("1"); // 已上传
-            slice.setCreateBy(userId);
-            slice.setCreateTime(LocalDateTime.now());
-            sliceMapper.insert(slice);
+            FileUploadSlice slice = FileUploadSlice.builder()
+                .uploadId(uploadId)
+                .sliceIndex(sliceIndex)
+                .sliceSize((long) sliceData.length)
+                .sliceHash(calculateMd5(sliceData))
+                .slicePath(sliceFile)
+                .status("1") // 已上传
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .build();
+            
+            sliceRepository.save(slice);
             
             // 更新Redis中的已上传分片
             @SuppressWarnings("unchecked")
@@ -330,7 +332,7 @@ public class FeSliceUploadService {
             redisTemplate.delete(cacheKey);
             
             // 更新分片状态
-            sliceMapper.updateStatusByUploadId(uploadId, "2"); // 已完成
+            sliceRepository.updateStatusByUploadId(uploadId, "2"); // 已完成
             
             result.success = true;
             result.fileId = savedFile.getId();
@@ -354,13 +356,13 @@ public class FeSliceUploadService {
      * 20260401-查询已上传的分片
      */
     public Set<Integer> getUploadedSlices(String uploadId) {
-        List<FeFileUploadSlicePO> slices = sliceMapper.selectByUploadId(uploadId);
+        List<FileUploadSlice> slices = sliceRepository.findByUploadId(uploadId);
         if (slices == null || slices.isEmpty()) {
             return new HashSet<>();
         }
         return slices.stream()
             .filter(s -> "1".equals(s.getStatus()))
-            .map(FeFileUploadSlicePO::getSliceIndex)
+            .map(FileUploadSlice::getSliceIndex)
             .collect(Collectors.toSet());
     }
 
@@ -381,7 +383,7 @@ public class FeSliceUploadService {
         cleanUpSlices(sliceDir);
         
         // 更新分片记录状态
-        sliceMapper.updateStatusByUploadId(uploadId, "3"); // 已取消
+        sliceRepository.updateStatusByUploadId(uploadId, "3"); // 已取消
         
         log.info("取消上传: uploadId={}", uploadId);
         return true;
