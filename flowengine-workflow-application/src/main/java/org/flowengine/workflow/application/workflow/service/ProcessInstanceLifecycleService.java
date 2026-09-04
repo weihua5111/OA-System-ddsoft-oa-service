@@ -366,7 +366,7 @@ public class ProcessInstanceLifecycleService {
         }
 
         try {
-            instance.setStatus("0"); // 0=已删除
+            instance.setDeleteStatus(1); // 1=已删除
             instance.setUpdateTime(LocalDateTime.now());
             processInstanceRepository.update(instance);
             log.info("删除流程实例成功（逻辑删除）: instId={}, deleteStatus=1", instId);
@@ -393,11 +393,11 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage() + "或未删除"));
 
-        if (instance.getStatus() == null || !instance.getStatus().equals("0")) {
+        if (instance.getDeleteStatus() == null || !instance.getDeleteStatus().equals(1)) {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage() + "或未删除");
         }
 
-        instance.setStatus("1"); // 1=正常运行
+        instance.setDeleteStatus(0); // 0=未删除
         instance.setUpdateTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
 
