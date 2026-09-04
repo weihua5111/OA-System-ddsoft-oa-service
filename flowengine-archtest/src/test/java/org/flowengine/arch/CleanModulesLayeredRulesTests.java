@@ -58,6 +58,9 @@ class CleanModulesLayeredRulesTests {
     private static final JavaClasses VOTE = importAll(
             "org.flowengine.application.vote..",
             "org.flowengine.infrastructure.vote..");
+    private static final JavaClasses WORKFLOW = importAll(
+            "org.flowengine.workflow.application..",
+            "org.flowengine.workflow.infrastructure..");
 
     @Test
     @Tag("dev")
@@ -127,6 +130,15 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void vote_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(VOTE);
+    }
+
+    // workflow 域整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯
+    // 2026-09-04 创建此测试以跟踪整改进度
+    @Disabled("workflow 应用层整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    @Test
+    @Tag("dev")
+    void workflow_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(WORKFLOW);
     }
 
     @Test

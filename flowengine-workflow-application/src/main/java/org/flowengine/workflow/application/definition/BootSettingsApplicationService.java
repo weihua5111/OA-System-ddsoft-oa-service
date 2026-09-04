@@ -5,8 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.definition.dto.BootSettingsDTO;
 import org.flowengine.workflow.application.definition.dto.BootSettingsSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.workflow.infrastructure.workflow.mapper.BootSettingsMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.BootSettingsPO;
+import org.flowengine.workflow.domain.model.definition.BootSettings;
+import org.flowengine.workflow.domain.repository.BootSettingsRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BootSettingsApplicationService {
 
-    private final BootSettingsMapper bootSettingsMapper;
+    private final BootSettingsRepository bootSettingsRepository;
 
     /**
      * 根据流程ID获取引导配置 - 与j前端 trunk 100%对齐
@@ -45,27 +45,27 @@ public class BootSettingsApplicationService {
         log.info("查询引导配置: flowId={}", flowId);
         
         // 查询数据库
-        BootSettingsPO po = bootSettingsMapper.selectByFlowId(flowId);
+        BootSettings bootSettings = bootSettingsRepository.findByDefinitionId(flowId).orElse(null);
         
         // 转换为DTO
         BootSettingsDTO dto = new BootSettingsDTO();
         dto.setFlowId(flowId);
         
-        if (po != null) {
-            dto.setId(po.getId() != null ? String.valueOf(po.getId()) : null);
-            dto.setFlowId(po.getDefinitionId());
-            dto.setBootCreateStatus(po.getBootCreateStatus());
-            dto.setTraditionCreateStatus(po.getTraditionCreateStatus());
-            dto.setBootCreateValue(po.getBootCreateValue());
-            dto.setTraditionCreateValue(po.getTraditionCreateValue());
-            dto.setCss(po.getCss());
-            dto.setTabCss(po.getTabCss());
-            dto.setTitle(po.getTitle());
-            dto.setContent(po.getContent());
-            dto.setBackgroundPicture(po.getBackgroundPicture());
-            dto.setHeadSetting(po.getHeadSetting());
-            dto.setTabSetting(po.getTabSetting());
-            dto.setRightSetting(po.getRightSetting());
+        if (bootSettings != null) {
+            dto.setId(bootSettings.getId() != null ? String.valueOf(bootSettings.getId()) : null);
+            dto.setFlowId(bootSettings.getDefinitionId());
+            dto.setBootCreateStatus(bootSettings.getBootCreateStatus());
+            dto.setTraditionCreateStatus(bootSettings.getTraditionCreateStatus());
+            dto.setBootCreateValue(bootSettings.getBootCreateValue());
+            dto.setTraditionCreateValue(bootSettings.getTraditionCreateValue());
+            dto.setCss(bootSettings.getCss());
+            dto.setTabCss(bootSettings.getTabCss());
+            dto.setTitle(bootSettings.getTitle());
+            dto.setContent(bootSettings.getContent());
+            dto.setBackgroundPicture(bootSettings.getBackgroundPicture());
+            dto.setHeadSetting(bootSettings.getHeadSetting());
+            dto.setTabSetting(bootSettings.getTabSetting());
+            dto.setRightSetting(bootSettings.getRightSetting());
         } else {
             // 没有配置时返回默认值（与j前端一致）
             dto.setBootCreateStatus("0");
@@ -101,23 +101,24 @@ public class BootSettingsApplicationService {
         String userIdStr = userId != null ? String.valueOf(userId) : "system";
         LocalDateTime now = LocalDateTime.now();
 
-        // 构建PO对象
-        BootSettingsPO po = new BootSettingsPO();
-        po.setDefinitionId(request.getFlowId());
-        po.setBootCreateStatus(request.getBootCreateStatus());
-        po.setTraditionCreateStatus(request.getTraditionCreateStatus());
-        po.setBootCreateValue(request.getBootCreateValue());
-        po.setTraditionCreateValue(request.getTraditionCreateValue());
-        po.setCss(request.getCss());
-        po.setTabCss(request.getTabCss());
-        po.setTitle(request.getTitle());
-        po.setContent(request.getContent());
-        po.setBackgroundPicture(request.getBackgroundPicture());
-        po.setHeadSetting(request.getHeadSetting());
-        po.setTabSetting(request.getTabSetting());
-        po.setRightSetting(request.getRightSetting());
-        po.setUpdateBy(userIdStr);
-        po.setUpdateTime(now);
+        // 构建领域对象
+        BootSettings bootSettings = BootSettings.builder()
+                .definitionId(request.getFlowId())
+                .bootCreateStatus(request.getBootCreateStatus())
+                .traditionCreateStatus(request.getTraditionCreateStatus())
+                .bootCreateValue(request.getBootCreateValue())
+                .traditionCreateValue(request.getTraditionCreateValue())
+                .css(request.getCss())
+                .tabCss(request.getTabCss())
+                .title(request.getTitle())
+                .content(request.getContent())
+                .backgroundPicture(request.getBackgroundPicture())
+                .headSetting(request.getHeadSetting())
+                .tabSetting(request.getTabSetting())
+                .rightSetting(request.getRightSetting())
+                .updateBy(userIdStr)
+                .updateTime(now)
+                .build();
 
         // 检查是新增还是更新
         if (request.getId() != null && !request.getId().isEmpty()) {
@@ -128,47 +129,34 @@ public class BootSettingsApplicationService {
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("引导配置 id 不合法: " + request.getId(), e);
             }
-            po.setId(id);
-            po.setUpdateTime(now);
-            int rows = bootSettingsMapper.updateById(po);
-            if (rows <= 0) {
-                throw new IllegalStateException("更新引导配置失败(影响行数=0): id=" + po.getId());
-            }
-            log.info("更新引导配置成功: id={}", po.getId());
+            bootSettings.setId(id);
+            bootSettings = bootSettingsRepository.update(bootSettings);
+            log.info("更新引导配置成功: id={}", bootSettings.getId());
         } else {
             // 先查询是否已存在
-            BootSettingsPO existing = bootSettingsMapper.selectByFlowId(request.getFlowId());
+            BootSettings existing = bootSettingsRepository.findByDefinitionId(request.getFlowId()).orElse(null);
             if (existing != null) {
                 // 更新
-                po.setId(existing.getId());
-                po.setCreateBy(existing.getCreateBy());
-                po.setCreateTime(existing.getCreateTime());
-                po.setUpdateTime(now);
-                int rows = bootSettingsMapper.updateById(po);
-                if (rows <= 0) {
-                    throw new IllegalStateException("更新引导配置失败(影响行数=0): id=" + po.getId());
-                }
-                log.info("更新引导配置成功: id={}", po.getId());
+                bootSettings.setId(existing.getId());
+                bootSettings.setCreateBy(existing.getCreateBy());
+                bootSettings.setCreateTime(existing.getCreateTime());
+                bootSettings = bootSettingsRepository.update(bootSettings);
+                log.info("更新引导配置成功: id={}", bootSettings.getId());
             } else {
                 // 新增
-                po.setId(null); // 让数据库自动生成
-                po.setCreateBy(userIdStr);
-                po.setCreateTime(now);
-                int rows = bootSettingsMapper.insert(po);
-                if (rows <= 0 || po.getId() == null) {
-                    throw new IllegalStateException("新增引导配置失败(影响行数=0): flowId=" + request.getFlowId());
-                }
+                bootSettings.setId(null);
+                bootSettings.setCreateBy(userIdStr);
+                bootSettings.setCreateTime(now);
+                bootSettings = bootSettingsRepository.save(bootSettings);
                 log.info("新增引导配置成功: flowId={}", request.getFlowId());
             }
         }
 
         // 同事务内反查校验：必须能按 id/flowId 查到且关键字段值一致
-        BootSettingsPO verified = po.getId() != null
-                ? bootSettingsMapper.selectById(po.getId())
-                : bootSettingsMapper.selectByFlowId(request.getFlowId());
+        BootSettings verified = bootSettingsRepository.findByDefinitionId(request.getFlowId()).orElse(null);
         if (verified == null || !request.getFlowId().equals(verified.getDefinitionId())) {
             throw new IllegalStateException("引导配置持久化校验失败: flowId=" + request.getFlowId()
-                    + ", id=" + po.getId() + ", verified=" + verified);
+                    + ", id=" + bootSettings.getId() + ", verified=" + verified);
         }
         if (!equalsStr(request.getBootCreateStatus(), verified.getBootCreateStatus())
                 || !equalsStr(request.getTraditionCreateStatus(), verified.getTraditionCreateStatus())
@@ -193,6 +181,6 @@ public class BootSettingsApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteById(Long id) {
         log.info("删除引导配置: id={}", id);
-        bootSettingsMapper.deleteById(id);
+        bootSettingsRepository.deleteById(id);
     }
 }

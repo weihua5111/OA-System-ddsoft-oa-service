@@ -1,4 +1,4 @@
-package org.flowengine.common.redis.config;
+﻿package org.flowengine.common.redis.config;
 
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisURI;
@@ -116,6 +116,15 @@ public class RedisConfig {
                 .build(), uri);
     }
 
+    /**
+     * 通用 Object RedisTemplate（JSON 序列化）。
+     * 2026-09-04-陈伟华-加 @Primary 修复 HomeScheduledTask 写入 Long 报 ClassCastException 的 bug：
+     * 旧版本与 HttpClientConfig 中同名的 redisTemplate Bean 冲突，被后者（StringRedisSerializer）覆盖，
+     * 导致所有通过类型注入 RedisTemplate<String, Object> 的位置拿到的都是 String 序列化版本，
+     * 写入 Long / List / 任意非 String 的 Object 时触发 StringRedisSerializer 的强转异常。
+     * 加 @Primary 强制以本 Bean 为准，存 Object 可正常工作。
+     */
+    @Primary
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
