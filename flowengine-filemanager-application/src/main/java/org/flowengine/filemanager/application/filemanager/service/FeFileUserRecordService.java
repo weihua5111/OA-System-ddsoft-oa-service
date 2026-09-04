@@ -2,9 +2,8 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -16,9 +15,11 @@ import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * ✅ 20260604-100%对齐：用户文件记录服务
+ * 20260604-用户文件记录服务
  * 实现：最近访问、常用文件、收藏功能
  * 对应j系统：FileRecordService
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  * 
  * 返回结构与j系统完全一致：{rows: [...], total: number}
  */
@@ -27,12 +28,12 @@ import java.util.concurrent.CompletableFuture;
 public class FeFileUserRecordService {
     
     private final FeFileUserRecordMapper userRecordMapper;
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
 
     public FeFileUserRecordService(FeFileUserRecordMapper userRecordMapper,
-                                  FeFileManagerMapper fileManagerMapper) {
+                                  FileManagerRepository fileManagerRepository) {
         this.userRecordMapper = userRecordMapper;
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
     }
 
     // ==================== 最近访问 ====================
@@ -51,7 +52,7 @@ public class FeFileUserRecordService {
     }
 
     /**
-     * ✅ 20260604-100%对齐：记录文件访问（同步）
+     * 20260904-记录文件访问（同步）
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean recordAccess(String userId, Long fileId) {
@@ -60,10 +61,12 @@ public class FeFileUserRecordService {
         }
 
         // 获取文件信息
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return false;
         }
+
+        var fileLibrary = file.get();
 
         // 检查是否已存在记录
         int count = userRecordMapper.countByUserAndFileAndType(userId, fileId, FeFileUserRecordPO.TYPE_RECENT);
@@ -81,8 +84,8 @@ public class FeFileUserRecordService {
             FeFileUserRecordPO record = new FeFileUserRecordPO();
             record.setUserId(userId);
             record.setFileId(fileId);
-            record.setFileName(file.getFileName());
-            record.setFileType(file.getFileType());
+            record.setFileName(fileLibrary.getFileName());
+            record.setFileType(fileLibrary.getFileType());
             record.setType(FeFileUserRecordPO.TYPE_RECENT);
             record.setCreateTime(LocalDateTime.now());
             record.setUpdateTime(LocalDateTime.now());
@@ -124,7 +127,7 @@ public class FeFileUserRecordService {
     // ==================== 常用文件 ====================
 
     /**
-     * ✅ 20260604-100%对齐：添加常用文件
+     * 20260904-添加常用文件
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean addToCommonUse(String userId, Long fileId) {
@@ -139,17 +142,19 @@ public class FeFileUserRecordService {
         }
 
         // 获取文件信息
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return false;
         }
+
+        var fileLibrary = file.get();
 
         // 新增记录
         FeFileUserRecordPO record = new FeFileUserRecordPO();
         record.setUserId(userId);
         record.setFileId(fileId);
-        record.setFileName(file.getFileName());
-        record.setFileType(file.getFileType());
+        record.setFileName(fileLibrary.getFileName());
+        record.setFileType(fileLibrary.getFileType());
         record.setType(FeFileUserRecordPO.TYPE_COMMON);
         record.setCreateTime(LocalDateTime.now());
         record.setUpdateTime(LocalDateTime.now());
@@ -216,7 +221,7 @@ public class FeFileUserRecordService {
     // ==================== 收藏文件 ====================
 
     /**
-     * ✅ 20260604-100%对齐：添加收藏
+     * 20260904-添加收藏
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean addToFavorite(String userId, Long fileId) {
@@ -231,17 +236,19 @@ public class FeFileUserRecordService {
         }
 
         // 获取文件信息
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return false;
         }
+
+        var fileLibrary = file.get();
 
         // 新增记录
         FeFileUserRecordPO record = new FeFileUserRecordPO();
         record.setUserId(userId);
         record.setFileId(fileId);
-        record.setFileName(file.getFileName());
-        record.setFileType(file.getFileType());
+        record.setFileName(fileLibrary.getFileName());
+        record.setFileType(fileLibrary.getFileType());
         record.setType(FeFileUserRecordPO.TYPE_FAVORITE);
         record.setCreateTime(LocalDateTime.now());
         record.setUpdateTime(LocalDateTime.now());

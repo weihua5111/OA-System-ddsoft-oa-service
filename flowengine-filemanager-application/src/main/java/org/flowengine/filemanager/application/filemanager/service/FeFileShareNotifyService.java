@@ -1,8 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -13,17 +12,19 @@ import java.util.*;
 /**
  * 20260401-完善-文件分享通知服务
  * 100%实现：创建分享时通知被分享用户
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileShareNotifyService {
     
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
-    public FeFileShareNotifyService(FeFileManagerMapper fileManagerMapper,
+    public FeFileShareNotifyService(FileManagerRepository fileManagerRepository,
                                   @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
         this.redisTemplate = redisTemplate;
     }
 
@@ -31,12 +32,12 @@ public class FeFileShareNotifyService {
     private static final String NOTICE_TYPE_SHARE_REVOKED = "share_revoked";
 
     /**
-     * 20260401-发送分享通知
+     * 20260904-发送分享通知
      */
     public void sendShareNotification(Long shareId, String shareUserId, String shareUserName,
                                      String shareTitle, List<String> targetUserIds, Long fileId) {
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        String fileName = file != null ? file.getFileName() : "文件";
+        var file = fileManagerRepository.findById(fileId);
+        String fileName = file.isPresent() ? file.get().getFileName() : "文件";
 
         for (String targetUserId : targetUserIds) {
             if (targetUserId.equals(shareUserId)) {

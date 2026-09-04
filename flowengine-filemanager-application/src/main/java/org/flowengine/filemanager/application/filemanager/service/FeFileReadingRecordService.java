@@ -1,9 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileReadingRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileReadingRecordPO;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -17,34 +17,38 @@ import java.util.*;
 /**
  * 20260603-文件阅读记录服务
  * 实现：开始阅读、结束阅读、阅读历史、阅读统计
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileReadingRecordService {
 
     private final FeFileReadingRecordMapper readingRecordMapper;
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
 
     public FeFileReadingRecordService(FeFileReadingRecordMapper readingRecordMapper,
-                                       FeFileManagerMapper fileManagerMapper) {
+                                       FileManagerRepository fileManagerRepository) {
         this.readingRecordMapper = readingRecordMapper;
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
     }
 
     // ==================== 开始阅读 ====================
 
     /**
-     * 20260603-开始阅读记录
+     * 20260904-开始阅读记录
      * 如果存在未完成的阅读记录，则返回该记录；否则创建新记录
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> startReading(String userId, String userName, Long fileId,
                                             String ipAddress, String deviceType) {
         // 获取文件信息
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return Map.of("success", false, "message", "文件不存在");
         }
+
+        var fileLibrary = file.get();
 
         // 检查是否存在未完成的阅读记录
         FeFileReadingRecordPO unfinishedRecord = readingRecordMapper.selectUnfinishedRecord(userId, fileId);
@@ -65,8 +69,8 @@ public class FeFileReadingRecordService {
         // 创建新的阅读记录
         FeFileReadingRecordPO record = new FeFileReadingRecordPO();
         record.setFileId(fileId);
-        record.setFileName(file.getFileName());
-        record.setFileType(file.getFileType());
+        record.setFileName(fileLibrary.getFileName());
+        record.setFileType(fileLibrary.getFileType());
         record.setUserId(userId);
         record.setUserName(userName);
         record.setReadStartTime(LocalDateTime.now());

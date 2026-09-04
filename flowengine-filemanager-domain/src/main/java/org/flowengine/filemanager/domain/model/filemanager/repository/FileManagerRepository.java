@@ -77,6 +77,14 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectLibraryList(String userId);
 
     /**
+     * 查询栏目列表
+     * @param libraryId 库ID
+     * @param userId 用户ID
+     * @return 栏目列表
+     */
+    List<Map<String, Object>> selectColumnList(Long libraryId, String userId);
+
+    /**
      * 查询文件列表
      * @param fileName 文件名
      * @param fileType 文件类型

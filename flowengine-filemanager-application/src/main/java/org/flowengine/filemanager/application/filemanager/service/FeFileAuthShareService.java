@@ -4,13 +4,12 @@ import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerAuthMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareUserMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerShareUserPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO;
@@ -27,24 +26,26 @@ import java.util.stream.Collectors;
 /**
  * 20260401-文件权限与分享服务
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileAuthShareService {
 
     private final FeFileManagerAuthMapper authMapper;
-    private final FeFileManagerMapper fileMapper;
+    private final FileManagerRepository fileManagerRepository;
     private final FeFileManagerShareMapper shareMapper;
     private final FeFileManagerShareUserMapper shareUserMapper;
     private final FeFileUserRecordMapper userRecordMapper;
 
     public FeFileAuthShareService(FeFileManagerAuthMapper authMapper,
-                                  FeFileManagerMapper fileMapper,
+                                  FileManagerRepository fileManagerRepository,
                                   FeFileManagerShareMapper shareMapper,
                                   FeFileManagerShareUserMapper shareUserMapper,
                                   FeFileUserRecordMapper userRecordMapper) {
         this.authMapper = authMapper;
-        this.fileMapper = fileMapper;
+        this.fileManagerRepository = fileManagerRepository;
         this.shareMapper = shareMapper;
         this.shareUserMapper = shareUserMapper;
         this.userRecordMapper = userRecordMapper;

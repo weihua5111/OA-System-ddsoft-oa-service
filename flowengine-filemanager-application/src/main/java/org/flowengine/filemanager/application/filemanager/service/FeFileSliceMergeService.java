@@ -1,9 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUploadSliceMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUploadSlicePO;
 import org.springframework.stereotype.Service;
 
@@ -15,20 +15,22 @@ import java.util.*;
 
 /**
  * 20260330-分片上传合并服务
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileSliceMergeService {
     
     private final FeFileUploadSliceMapper sliceMapper;
-    private final FeFileManagerMapper fileMapper;
+    private final FileManagerRepository fileManagerRepository;
     private final FeFileManagerEnhancedService enhancedService;
 
     public FeFileSliceMergeService(FeFileUploadSliceMapper sliceMapper,
-                                 FeFileManagerMapper fileMapper,
+                                 FileManagerRepository fileManagerRepository,
                                  FeFileManagerEnhancedService enhancedService) {
         this.sliceMapper = sliceMapper;
-        this.fileMapper = fileMapper;
+        this.fileManagerRepository = fileManagerRepository;
         this.enhancedService = enhancedService;
     }
 
@@ -94,23 +96,25 @@ public class FeFileSliceMergeService {
     }
 
     private Long saveFileRecord(FeFileUploadSlicePO first, String filePath, String fileHref, Long parentId, String userId, String userName) {
-        FeFileManagerPO po = new FeFileManagerPO();
-        po.setFileName(first.getFileName());
-        po.setFileSize(first.getFileSize());
-        po.setFileSuffix(first.getFileSuffix());
-        po.setFileType(first.getFileType());
-        po.setFilePath(filePath);
-        po.setFileHref(fileHref);
-        po.setFileParentId(parentId);
-        po.setFileFloor(parentId == null ? 0 : 1);
-        po.setVersionNum(1);
-        po.setRecycleFlag("0");
-        po.setDelFlag("0");
-        po.setCreateBy(userId);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateBy(userId);
-        po.setUpdateTime(LocalDateTime.now());
-        fileMapper.insert(po);
-        return po.getId();
+        FileLibrary file = FileLibrary.builder()
+                .fileName(first.getFileName())
+                .fileSize(first.getFileSize())
+                .fileSuffix(first.getFileSuffix())
+                .fileType(first.getFileType())
+                .filePath(filePath)
+                .fileHref(fileHref)
+                .fileParentId(parentId)
+                .fileFloor(parentId == null ? 0 : 1)
+                .versionNum(1)
+                .recycleFlag("0")
+                .delFlag("0")
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .build();
+        
+        FileLibrary savedFile = fileManagerRepository.save(file);
+        return savedFile.getId();
     }
 }

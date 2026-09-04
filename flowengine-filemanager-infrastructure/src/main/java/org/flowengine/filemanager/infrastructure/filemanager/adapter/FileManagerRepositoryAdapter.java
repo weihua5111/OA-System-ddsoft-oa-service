@@ -176,6 +176,11 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.batchUpdateRecycleFlag(ids, recycleFlag);
     }
 
+    @Override
+    public List<Map<String, Object>> selectColumnList(Long libraryId, String userId) {
+        return fileManagerMapper.selectColumnList(libraryId, userId);
+    }
+
     /**
      * 将领域模型转换为持久化模型
      * @param fileLibrary 领域模型

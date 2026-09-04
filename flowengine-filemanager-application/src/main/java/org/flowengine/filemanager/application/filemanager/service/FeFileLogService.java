@@ -1,9 +1,8 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -19,21 +18,23 @@ import java.util.concurrent.TimeUnit;
  * 20260401-完善-文件日志服务
  * 100%实现：日志记录、日志查询、日志读取权限控制
  * 对应oa-jees…系统：FileLogService
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileLogService {
     
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
     private final FeFileRecordMapper recordMapper;
     private final FeFileAuthService fileAuthService;
     private final RedisTemplate<String, Object> redisTemplate;
 
-    public FeFileLogService(FeFileManagerMapper fileManagerMapper,
+    public FeFileLogService(FileManagerRepository fileManagerRepository,
                           FeFileRecordMapper recordMapper,
                           FeFileAuthService fileAuthService,
                           @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
         this.recordMapper = recordMapper;
         this.fileAuthService = fileAuthService;
         this.redisTemplate = redisTemplate;
@@ -65,7 +66,7 @@ public class FeFileLogService {
     // ==================== 日志记录 ====================
 
     /**
-     * 20260401-添加文件操作日志
+     * 20260904-添加文件操作日志
      * @param fileId 文件ID
      * @param logType 日志类型
      * @param userId 操作人ID
@@ -77,28 +78,30 @@ public class FeFileLogService {
     @Transactional(rollbackFor = Exception.class)
     public Long addLog(Long fileId, Integer logType, String userId, String userName, 
                        String ip, String device, String description) {
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             log.warn("文件不存在，无法记录日志: fileId={}", fileId);
             return null;
         }
 
+        var fileLibrary = file.get();
+
         // 生成日志描述
-        String logInfo = generateLogInfo(userName, logType, description, file.getFileName());
+        String logInfo = generateLogInfo(userName, logType, description, fileLibrary.getFileName());
 
         // 构建日志记录
         FeFileRecordPO record = new FeFileRecordPO();
         record.setFileId(fileId);
-        record.setFileName(file.getFileName());
-        record.setFileType(file.getFileType());
+        record.setFileName(fileLibrary.getFileName());
+        record.setFileType(fileLibrary.getFileType());
         record.setRecordType(logType.toString());
         record.setRecordInfo(logInfo);
         record.setIp(ip);
         record.setDevice(device);
         record.setOperationUserId(userId);
         record.setOperationUserName(userName);
-        record.setFileParentId(file.getFileParentId());
-        record.setLogFloor(file.getFileFloor() != null ? file.getFileFloor() : 0);
+        record.setFileParentId(fileLibrary.getFileParentId());
+        record.setLogFloor(fileLibrary.getFileFloor() != null ? fileLibrary.getFileFloor() : 0);
         record.setCreateBy(userId);
         record.setCreateTime(LocalDateTime.now());
         record.setDelFlag("0");
@@ -111,9 +114,9 @@ public class FeFileLogService {
 
         // 更新文件记录数 (recordCount 字段暂时不存在，注释掉)
         // file.setRecordCount(file.getRecordCount() != null ? file.getRecordCount() + 1 : 1);
-        file.setUpdateBy(userId);
-        file.setUpdateTime(LocalDateTime.now());
-        fileManagerMapper.updateById(file);
+        fileLibrary.setUpdateBy(userId);
+        fileLibrary.setUpdateTime(LocalDateTime.now());
+        fileManagerRepository.update(fileLibrary);
 
         // 清除日志缓存
         clearLogCache(fileId);
@@ -249,7 +252,7 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260428-记录文件下载日志
+     * 20260904-记录文件下载日志
      * 同时返回下载URL
      *
      * @param fileId 文件ID
@@ -261,28 +264,30 @@ public class FeFileLogService {
      */
     @Transactional(rollbackFor = Exception.class)
     public String recordDownloadAndGetUrl(Long fileId, String userId, String userName, String ip, String device) {
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             log.warn("文件不存在，无法记录下载日志: fileId={}", fileId);
             throw new IllegalArgumentException("文件不存在: " + fileId);
         }
 
+        var fileLibrary = file.get();
+
         // 记录下载日志
         String timeStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        String logInfo = userName + " 在 " + timeStr + " 下载了 " + file.getFileName();
+        String logInfo = userName + " 在 " + timeStr + " 下载了 " + fileLibrary.getFileName();
 
         FeFileRecordPO record = new FeFileRecordPO();
         record.setFileId(fileId);
-        record.setFileName(file.getFileName());
-        record.setFileType(file.getFileType());
+        record.setFileName(fileLibrary.getFileName());
+        record.setFileType(fileLibrary.getFileType());
         record.setRecordType(String.valueOf(LOG_TYPE_DOWNLOAD));
         record.setRecordInfo(logInfo);
         record.setIp(ip);
         record.setDevice(device);
         record.setOperationUserId(userId);
         record.setOperationUserName(userName);
-        record.setFileParentId(file.getFileParentId());
-        record.setLogFloor(file.getFileFloor() != null ? file.getFileFloor() : 0);
+        record.setFileParentId(fileLibrary.getFileParentId());
+        record.setLogFloor(fileLibrary.getFileFloor() != null ? fileLibrary.getFileFloor() : 0);
         record.setCreateBy(userId);
         record.setCreateTime(LocalDateTime.now());
         record.setDelFlag("0");
@@ -291,7 +296,7 @@ public class FeFileLogService {
         log.info("记录下载日志成功: fileId={}, userId={}", fileId, userId);
 
         // 返回下载URL（从 fileHref 获取）
-        String downloadUrl = file.getFileHref();
+        String downloadUrl = fileLibrary.getFileHref();
         if (downloadUrl != null && downloadUrl.startsWith("/")) {
             // 确保URL格式正确
             if (!downloadUrl.startsWith("/fe/file/download")) {
@@ -412,14 +417,14 @@ public class FeFileLogService {
     }
 
     /**
-     * ✅ 20260604-已对齐：获取文件显示路径
+     * 20260904-获取文件显示路径
      */
     public String getFileShowNameUrl(Long fileId) {
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return null;
         }
-        return file.getFileName();
+        return file.get().getFileName();
     }
 
     /**
@@ -437,23 +442,25 @@ public class FeFileLogService {
     // ==================== 权限控制 ====================
 
     /**
-     * 20260401-检查日志读取权限
+     * 20260904-检查日志读取权限
      * 用户需要有logger权限或者owner权限才能查看日志
      */
     public boolean checkLogPermission(Long fileId, String userId) {
         // TODO: 从缓存或用户服务获取用户信息
         // 这里简化处理，实际应该从用户服务获取
         // 如果是文件所有者，直接有权限
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file == null) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
             return false;
         }
+
+        var fileLibrary = file.get();
 
         // TODO: 检查用户是否超级管理员
         // if (isSuperAdmin(userId)) return true;
 
         // 检查文件所有者
-        if (userId.equals(file.getCreateBy())) {
+        if (userId.equals(fileLibrary.getCreateBy())) {
             return true;
         }
 
@@ -462,15 +469,15 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-获取有日志读取权限的用户列表
+     * 20260904-获取有日志读取权限的用户列表
      */
     public List<String> getLogReadableUserIds(Long fileId) {
         List<String> userIds = new ArrayList<>();
 
         // 文件创建者
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file != null && file.getCreateBy() != null) {
-            userIds.add(file.getCreateBy());
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isPresent() && file.get().getCreateBy() != null) {
+            userIds.add(file.get().getCreateBy());
         }
 
         // 有logger权限的用户
@@ -538,16 +545,17 @@ public class FeFileLogService {
     }
 
     /**
-     * 20260401-获取文件完整路径
+     * 20260904-获取文件完整路径
      */
     private String getFileFullPath(Long fileId) {
         List<Long> chain = fileAuthService.getInheritChain(fileId);
         StringBuilder path = new StringBuilder();
         for (int i = 0; i < chain.size(); i++) {
-            FeFileManagerPO file = fileManagerMapper.selectById(chain.get(i));
-            if (file != null) {
+            var file = fileManagerRepository.findById(chain.get(i));
+            if (file.isPresent()) {
+                var fileLibrary = file.get();
                 if (i > 0) path.append("/");
-                path.append(file.getFileName());
+                path.append(fileLibrary.getFileName());
             }
         }
         return path.toString();
@@ -571,7 +579,7 @@ public class FeFileLogService {
     // ==================== ✅ 20260604-100%对齐：填充目标文件名 ====================
 
     /**
-     * ✅ 20260604-100%对齐：填充日志列表的目标文件名
+     * 20260904-填充日志列表的目标文件名
      * 用于目录日志显示 #目标文件名称#
      * 根据fileId查询对应的文件名称
      */
@@ -582,9 +590,9 @@ public class FeFileLogService {
         for (FeFileRecordPO log : logs) {
             if (log.getFileShowName() == null || log.getFileShowName().isEmpty()) {
                 // 根据fileId查询文件名
-                FeFileManagerPO file = fileManagerMapper.selectById(log.getFileId());
-                if (file != null) {
-                    log.setFileShowName(file.getFileName());
+                var file = fileManagerRepository.findById(log.getFileId());
+                if (file.isPresent()) {
+                    log.setFileShowName(file.get().getFileName());
                 }
             }
         }

@@ -3,9 +3,9 @@ package org.flowengine.filemanager.application.filemanager.service;
 import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUploadSliceMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUploadSlicePO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -25,19 +25,21 @@ import java.util.stream.Collectors;
  * 20260401-分片上传服务
  * 实现：大文件分片上传、秒传验证、断点续传
  * 对应oa-jees…系统：FileUploadService（增强版）
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeSliceUploadService {
     
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
     private final FeFileUploadSliceMapper sliceMapper;
     private final RedisTemplate<String, Object> redisTemplate;
 
-    public FeSliceUploadService(FeFileManagerMapper fileManagerMapper,
+    public FeSliceUploadService(FileManagerRepository fileManagerRepository,
                                FeFileUploadSliceMapper sliceMapper,
                                @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
         this.sliceMapper = sliceMapper;
         this.redisTemplate = redisTemplate;
     }
@@ -50,7 +52,7 @@ public class FeSliceUploadService {
     // ==================== 秒传验证 ====================
 
     /**
-     * 20260401-秒传验证接口
+     * 20260904-秒传验证接口
      * 通过MD5判断文件是否已存在
      */
     public QuickUploadResult checkQuickUpload(String fileName, Long fileSize, String fileMd5, 
@@ -58,7 +60,7 @@ public class FeSliceUploadService {
         var result = new QuickUploadResult();
         
         // 查询是否已存在相同MD5的文件
-        List<Map<String, Object>> existingFiles = fileManagerMapper.selectFileList(
+        List<Map<String, Object>> existingFiles = fileManagerRepository.selectFileList(
             null, fileMd5, "0", userId, null, null, 0, 10);
         
         if (existingFiles != null && !existingFiles.isEmpty()) {
@@ -300,24 +302,26 @@ public class FeSliceUploadService {
             }
             
             // 保存文件记录
-            FeFileManagerPO file = new FeFileManagerPO();
-            file.setFileName(fileName);
-            file.setFilePath(finalPath);
-            file.setFileHref("/fe/file/download/" + dateDir + "/" + finalFileName);
-            file.setFileSize(fileSize);
-            file.setFileSuffix(fileSuffix);
-            file.setFileType(getFileType(fileSuffix));
-            file.setFileParentId(parentId);
-            file.setFileFloor(parentId != null ? 1 : 0);
-            file.setFileNum(generateFileNum());
-            file.setRecycleFlag("0");
-            file.setDelFlag("0");
-            file.setVersionNum(1);
-            file.setCreateBy(userId);
-            file.setCreateTime(LocalDateTime.now());
-            file.setUpdateBy(userId);
-            file.setUpdateTime(LocalDateTime.now());
-            fileManagerMapper.insert(file);
+            FileLibrary file = FileLibrary.builder()
+                    .fileName(fileName)
+                    .filePath(finalPath)
+                    .fileHref("/fe/file/download/" + dateDir + "/" + finalFileName)
+                    .fileSize(fileSize)
+                    .fileSuffix(fileSuffix)
+                    .fileType(getFileType(fileSuffix))
+                    .fileParentId(parentId)
+                    .fileFloor(parentId != null ? 1 : 0)
+                    .fileNum(generateFileNum())
+                    .recycleFlag("0")
+                    .delFlag("0")
+                    .versionNum(1)
+                    .createBy(userId)
+                    .createTime(LocalDateTime.now())
+                    .updateBy(userId)
+                    .updateTime(LocalDateTime.now())
+                    .build();
+            
+            FileLibrary savedFile = fileManagerRepository.save(file);
             
             // 清理分片文件
             cleanUpSlices(sliceDir);
@@ -329,11 +333,11 @@ public class FeSliceUploadService {
             sliceMapper.updateStatusByUploadId(uploadId, "2"); // 已完成
             
             result.success = true;
-            result.fileId = file.getId();
+            result.fileId = savedFile.getId();
             result.filePath = finalPath;
             result.message = "文件上传成功";
             
-            log.info("分片合并成功: uploadId={}, fileId={}, fileName={}", uploadId, file.getId(), fileName);
+            log.info("分片合并成功: uploadId={}, fileId={}, fileName={}", uploadId, savedFile.getId(), fileName);
             
         } catch (IOException e) {
             log.error("分片合并失败: uploadId={}", uploadId, e);

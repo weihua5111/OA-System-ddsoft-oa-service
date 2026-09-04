@@ -1,9 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerAuthMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -18,19 +18,21 @@ import java.util.stream.Collectors;
  * 20260401-完善-文件权限继承服务
  * 100%实现：子文件自动继承父文件夹权限、继承链管理
  * 对应oa-jees…系统：FileAuthOperation (继承部分)
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileInheritService {
     
-    private final FeFileManagerMapper fileManagerMapper;
+    private final FileManagerRepository fileManagerRepository;
     private final FeFileManagerAuthMapper authMapper;
     private final RedisTemplate<String, Object> redisTemplate;
 
-    public FeFileInheritService(FeFileManagerMapper fileManagerMapper,
+    public FeFileInheritService(FileManagerRepository fileManagerRepository,
                                FeFileManagerAuthMapper authMapper,
                                @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
-        this.fileManagerMapper = fileManagerMapper;
+        this.fileManagerRepository = fileManagerRepository;
         this.authMapper = authMapper;
         this.redisTemplate = redisTemplate;
     }
@@ -39,7 +41,7 @@ public class FeFileInheritService {
     private static final int INHERIT_CACHE_HOURS = 24;
 
     /**
-     * 20260401-为文件/文件夹设置继承权限
+     * 20260904-为文件/文件夹设置继承权限
      * 将父文件夹的权限自动继承给子文件
      */
     @Transactional(rollbackFor = Exception.class)
@@ -54,7 +56,7 @@ public class FeFileInheritService {
         }
 
         // 查询所有子文件
-        List<Map<String, Object>> children = fileManagerMapper.selectFileList(
+        List<Map<String, Object>> children = fileManagerRepository.selectFileList(
             null, null, "0", null, parentId, null, 0, 10000);
         
         if (children == null || children.isEmpty()) {
@@ -110,13 +112,13 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-移除继承权限
+     * 20260904-移除继承权限
      * 当父文件夹权限变更时，可选择移除子文件的继承权限
      */
     @Transactional(rollbackFor = Exception.class)
     public int removeInheritedPermissions(Long parentId, String userId) {
         // 查询所有子文件
-        List<Map<String, Object>> children = fileManagerMapper.selectFileList(
+        List<Map<String, Object>> children = fileManagerRepository.selectFileList(
             null, null, "0", null, parentId, null, 0, 10000);
         
         if (children == null || children.isEmpty()) {
@@ -158,17 +160,17 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-获取继承链
+     * 20260904-获取继承链
      * 返回从根目录到指定文件的权限继承路径
      */
     public List<Long> getInheritChain(Long fileId) {
         List<Long> chain = new ArrayList<>();
         chain.add(fileId);
         
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        while (file != null && file.getFileParentId() != null) {
-            chain.add(0, file.getFileParentId()); // 添加到链首
-            file = fileManagerMapper.selectById(file.getFileParentId());
+        var file = fileManagerRepository.findById(fileId);
+        while (file.isPresent() && file.get().getFileParentId() != null) {
+            chain.add(0, file.get().getFileParentId()); // 添加到链首
+            file = fileManagerRepository.findById(file.get().getFileParentId());
         }
         
         return chain;
@@ -265,7 +267,7 @@ public class FeFileInheritService {
     }
 
     /**
-     * 20260401-检查权限（考虑继承）
+     * 20260904-检查权限（考虑继承）
      */
     public boolean checkInheritedPermission(Long fileId, String authType, String targetId, String permission) {
         // 先检查直接权限
@@ -281,9 +283,9 @@ public class FeFileInheritService {
         }
         
         // 再检查继承权限
-        FeFileManagerPO file = fileManagerMapper.selectById(fileId);
-        if (file != null && file.getFileParentId() != null) {
-            return checkInheritedPermission(file.getFileParentId(), authType, targetId, permission);
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isPresent() && file.get().getFileParentId() != null) {
+            return checkInheritedPermission(file.get().getFileParentId(), authType, targetId, permission);
         }
         
         return false;
