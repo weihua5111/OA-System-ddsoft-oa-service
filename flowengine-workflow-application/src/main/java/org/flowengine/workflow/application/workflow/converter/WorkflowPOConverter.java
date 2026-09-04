@@ -398,7 +398,7 @@ public interface WorkflowPOConverter {
         vo.setWorkNameExpression(processInstance.getWorkNameExpression());
         vo.setStepFormInfo(processInstance.getStepFormInfo());
         vo.setUrgency(processInstance.getUrgency());
-        // 忽略的复杂字段：deptName, curhandler, sn, userId, userName, num, processName, excelTotalAddress, excelMonthAddress, formId, frmVer
+        // 忽略的复杂字段：deptName, curhandler, userId, userName, num, processName, excelTotalAddress, excelMonthAddress, formId, frmVer, taskid, sn
         return vo;
     }
     

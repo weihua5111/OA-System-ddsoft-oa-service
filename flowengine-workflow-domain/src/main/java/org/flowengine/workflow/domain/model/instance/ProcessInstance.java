@@ -37,6 +37,8 @@ public class ProcessInstance {
     private String procKey;            // 流程定义Key
     private String currentStepId;      // 当前步骤ID
     private String currentStepName;    // 当前步骤名称
+    private String taskid;             // 当前任务ID
+    private String sn;                 // 流水号
     private String businessType;       // 业务类型
     private Integer holdUpStatus;      // 挂起状态
     private Integer timeOutStatus;     // 超时状态

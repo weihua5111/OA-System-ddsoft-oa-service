@@ -113,6 +113,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
                 .procKey(po.getProcKey())
                 .currentStepId(po.getCurrentStepId())
                 .currentStepName(po.getCurrentStepName())
+                .taskid(po.getTaskid())
+                .sn(po.getSn())
                 .businessKey(po.getBusinessKey())
                 .businessType(po.getBusinessType())
                 .status(po.getStatus() != null ? String.valueOf(po.getStatus()) : null)
@@ -145,6 +147,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
         po.setProcKey(instance.getProcKey());
         po.setCurrentStepId(instance.getCurrentStepId());
         po.setCurrentStepName(instance.getCurrentStepName());
+        po.setTaskid(instance.getTaskid());
+        po.setSn(instance.getSn());
         po.setBusinessKey(instance.getBusinessKey());
         po.setBusinessType(instance.getBusinessType());
         po.setStatus(instance.getStatus() != null ? Integer.parseInt(instance.getStatus()) : null);

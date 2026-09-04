@@ -919,7 +919,7 @@ public class ProcessInstanceApplicationService {
             // Lombok 生成的方法是 getStepid() / getCurrentStepId() / getTaskid()。
             // setStepid() 写的是 @TableField(exist=false) 的内存字段，但这次是从 DB 读，
             // 用 currentStepId（持久化字段）拿到的值更准确。
-            InstInfoPO refreshed = instInfoMapper.selectByInstId(instInfo.getInstId());
+            ProcessInstance refreshed = processInstanceRepository.findById(instInfo.getInstId()).orElse(null);
             if (refreshed != null) {
                 instInfo.setCurrentStepId(refreshed.getCurrentStepId());
                 instInfo.setCurrentStepName(refreshed.getCurrentStepName());
