@@ -151,8 +151,12 @@ class CleanModulesLayeredRulesTests {
     //   重构 Service:ConfigQueryApplicationService(5 Mapper→Repository)、
     //                ProcessVersionApplicationService(5 Mapper→Repository)、
     //                TimingSubmitRuleApplicationService(1 Mapper→Repository)
-    //   残留:FlowableEngineService（Flowable 原生不处理）、StepSettingLegacyRepository（application 层内部违规,后续处理）
-    @Disabled("workflow 应用层整改期:R4 仍有 8529 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // 2026-09-04 Phase 4 完成（StepSettingLegacyRepository 整改）:违规从 8529 降至 8143,减少 386 处
+    //   已消除:StepSettingLegacyMapper/StepSettingPO（StepSettingLegacyRepository 删除,新建 StepSetting 领域模型 +
+    //          StepSettingRepository 接口 + StepSettingRepositoryAdapter,19 个 application/api 层文件替换 PO→domain）
+    //   残留:FlowableEngineService（Flowable 原生不处理）、SubmitPostProcessService 中的 InstInfoMapper 等
+    //         非 StepSetting 类的 infrastructure 依赖（后续阶段范围）
+    @Disabled("workflow 应用层整改期:R4 仍有 8143 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
     void workflow_application_should_not_depend_on_infrastructure() {

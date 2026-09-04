@@ -1,4 +1,5 @@
 package org.flowengine.workflow.application.workflow.service;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 
 import lombok.RequiredArgsConstructor;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -1,4 +1,5 @@
 package org.flowengine.workflow.application.workflow.service;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
