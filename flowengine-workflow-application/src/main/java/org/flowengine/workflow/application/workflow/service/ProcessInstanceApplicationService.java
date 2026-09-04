@@ -2686,8 +2686,8 @@ public class ProcessInstanceApplicationService {
             return List.of();
         }
 
-        InstInfoPO inst = instInfoMapper.selectByInstId(instId);
-        if (inst == null) {
+        ProcessInstance instance = processInstanceRepository.findById(instId).orElse(null);
+        if (instance == null) {
             return List.of();
         }
 
@@ -2695,8 +2695,8 @@ public class ProcessInstanceApplicationService {
 
         Map<String, Object> start = new HashMap<>();
         start.put("type", "start");
-        start.put("time", inst.getStartime());
-        start.put("user", inst.getStarter());
+        start.put("time", instance.getStartime());
+        start.put("user", instance.getStarter());
         start.put("title", "流程发起");
         timeline.add(start);
 
@@ -2712,12 +2712,13 @@ public class ProcessInstanceApplicationService {
             timeline.add(item);
         }
 
-        if (inst.getStatus() != null && inst.getStatus() != 1) {
+        Integer status = instance.getStatus() != null ? Integer.parseInt(instance.getStatus()) : null;
+        if (status != null && status != 1) {
             // 迁移兼容：流程实例表当前无 endtime 字段，使用“非运行态(status!=1)”作为流程结束判定。
             Map<String, Object> end = new HashMap<>();
             end.put("type", "end");
-            end.put("time", inst.getUpdateTime());
-            end.put("status", inst.getStatus());
+            end.put("time", instance.getUpdateTime());
+            end.put("status", status);
             end.put("title", "流程结束");
             timeline.add(end);
         }
