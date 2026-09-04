@@ -100,14 +100,4 @@ public class EbookChapterRepositoryAdapter implements EbookChapterRepository {
         }
         return true;
     }
-
-    @Override
-    public Long sumWordCountByEbookId(Long ebookId) {
-        LambdaQueryWrapper<EbookChapterPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(EbookChapterPO::getEbookId, ebookId);
-        List<EbookChapterPO> chapters = ebookChapterMapper.selectList(wrapper);
-        return chapters.stream()
-                .mapToLong(ch -> ch.getWordCount() != null ? ch.getWordCount() : 0)
-                .sum();
-    }
 }

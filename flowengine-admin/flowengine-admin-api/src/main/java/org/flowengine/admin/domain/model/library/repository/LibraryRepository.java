@@ -1,7 +1,5 @@
 package org.flowengine.admin.domain.model.library.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.admin.domain.model.library.entity.LibraryPO;
 
 import java.util.List;
@@ -52,23 +50,6 @@ public interface LibraryRepository {
      * @return 知识库列表
      */
     List<LibraryPO> findByCategory(String category);
-
-    /**
-     * 分页查询知识库
-     * 
-     * @param page 分页对象
-     * @param libraryCode 知识库编码（可选）
-     * @param libraryName 知识库名称（模糊查询，可选）
-     * @param category 分类（可选）
-     * @param status 状态（可选）
-     * @param accessLevel 访问权限（可选）
-     * @param startTime 开始时间（可选）
-     * @param endTime 结束时间（可选）
-     * @return 分页结果
-     */
-    IPage<LibraryPO> queryPage(Page<LibraryPO> page, String libraryCode, String libraryName, 
-                               String category, String status, String accessLevel, 
-                               java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
 
     /**
      * 保存知识库
@@ -142,13 +123,4 @@ public interface LibraryRepository {
      * @return 是否更新成功
      */
     boolean updateDocumentCount(Long id, Integer count);
-
-    /**
-     * 检查知识库编码是否唯一
-     * 
-     * @param libraryCode 知识库编码
-     * @param excludeId 排除的ID（用于更新时检查）
-     * @return 是否唯一
-     */
-    boolean checkCodeUnique(String libraryCode, Long excludeId);
 }

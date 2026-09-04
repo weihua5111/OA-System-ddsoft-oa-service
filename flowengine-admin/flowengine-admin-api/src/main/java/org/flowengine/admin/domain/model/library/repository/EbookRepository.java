@@ -1,7 +1,5 @@
 package org.flowengine.admin.domain.model.library.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.admin.domain.model.library.entity.EbookPO;
 
 import java.util.List;
@@ -52,25 +50,6 @@ public interface EbookRepository {
      * @return 电子书列表
      */
     List<EbookPO> findByCategory(String category);
-
-    /**
-     * 分页查询电子书
-     * 
-     * @param page 分页对象
-     * @param ebookCode 电子书编码（可选）
-     * @param ebookName 电子书名称（模糊查询，可选）
-     * @param author 作者（模糊查询，可选）
-     * @param category 分类（可选）
-     * @param status 状态（可选）
-     * @param accessLevel 访问权限（可选）
-     * @param isFree 是否免费（可选）
-     * @param startTime 开始时间（可选）
-     * @param endTime 结束时间（可选）
-     * @return 分页结果
-     */
-    IPage<EbookPO> queryPage(Page<EbookPO> page, String ebookCode, String ebookName, String author,
-                             String category, String status, String accessLevel, Integer isFree,
-                             java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
 
     /**
      * 保存电子书
@@ -138,13 +117,4 @@ public interface EbookRepository {
      * @return 是否更新成功
      */
     boolean updateChapterCount(Long id, Integer chapterCount);
-
-    /**
-     * 检查电子书编码是否唯一
-     * 
-     * @param ebookCode 电子书编码
-     * @param excludeId 排除的ID（用于更新时检查）
-     * @return 是否唯一
-     */
-    boolean checkCodeUnique(String ebookCode, Long excludeId);
 }

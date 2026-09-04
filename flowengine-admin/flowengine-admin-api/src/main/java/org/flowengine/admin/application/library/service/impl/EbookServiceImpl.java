@@ -1,6 +1,7 @@
 package org.flowengine.admin.application.library.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -8,8 +9,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.flowengine.admin.application.library.service.IEbookService;
 import org.flowengine.admin.domain.model.library.entity.EbookChapterPO;
 import org.flowengine.admin.domain.model.library.entity.EbookPO;
-import org.flowengine.admin.domain.model.library.repository.EbookChapterRepository;
-import org.flowengine.admin.domain.model.library.repository.EbookRepository;
+import org.flowengine.admin.infrastructure.library.mapper.EbookChapterMapper;
+import org.flowengine.admin.infrastructure.library.mapper.EbookMapper;
 import org.flowengine.admin.web.library.dto.*;
 import org.flowengine.admin.web.library.vo.EbookChapterVO;
 import org.flowengine.admin.web.library.vo.EbookVO;
@@ -20,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -32,8 +35,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class EbookServiceImpl implements IEbookService {
 
-    private final EbookRepository ebookRepository;
-    private final EbookChapterRepository chapterRepository;
+    private final EbookMapper ebookMapper;
+    private final EbookChapterMapper chapterMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -72,7 +75,7 @@ public class EbookServiceImpl implements IEbookService {
         ebook.setCreateTime(LocalDateTime.now());
         ebook.setUpdateTime(LocalDateTime.now());
         ebook.setCreateBy(getLoginUserName());
-        ebookRepository.save(ebook);
+        ebookMapper.insert(ebook);
 
         return ebook.getId();
     }
@@ -80,8 +83,10 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(EbookUpdateDTO dto) {
-        EbookPO ebook = ebookRepository.findById(dto.getId())
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(dto.getId());
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
 
         if (StringUtils.isNotBlank(dto.getEbookName())) {
             ebook.setEbookName(dto.getEbookName());
@@ -143,32 +148,38 @@ public class EbookServiceImpl implements IEbookService {
         }
         ebook.setUpdateTime(LocalDateTime.now());
         ebook.setUpdateBy(getLoginUserName());
-        ebookRepository.updateById(ebook);
+        ebookMapper.updateById(ebook);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        EbookPO ebook = ebookRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(id);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
 
-        Long chapterCount = chapterRepository.countByEbookId(id);
+        LambdaQueryWrapper<EbookChapterPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EbookChapterPO::getEbookId, id);
+        long chapterCount = chapterMapper.selectCount(wrapper);
         if (chapterCount > 0) {
             throw new ServiceException("该电子书存在章节，无法删除，请先删除所有章节");
         }
 
-        ebookRepository.deleteById(id);
+        ebookMapper.deleteById(id);
     }
 
     @Override
     public EbookVO getById(Long id) {
-        EbookPO ebook = ebookRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(id);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
 
-        Long chapterCount = chapterRepository.countByEbookId(id);
-        ebook.setChapterCount(chapterCount.intValue());
+        Integer chapterCount = chapterMapper.countByEbookId(id);
+        ebook.setChapterCount(chapterCount);
 
-        Long wordCount = chapterRepository.sumWordCountByEbookId(id);
+        Long wordCount = chapterMapper.sumWordCountByEbookId(id);
         ebook.setWordCount(wordCount != null ? wordCount : 0L);
 
         return EbookVO.fromPO(ebook);
@@ -177,17 +188,22 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     public Page<EbookVO> queryPage(EbookQueryDTO dto) {
         Page<EbookPO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+        LambdaQueryWrapper<EbookPO> wrapper = new LambdaQueryWrapper<>();
 
-        LocalDateTime startTime = dto.getStartTime() != null ?
-            LocalDateTime.parse(dto.getStartTime() + " 00:00:00") : null;
-        LocalDateTime endTime = dto.getEndTime() != null ?
-            LocalDateTime.parse(dto.getEndTime() + " 23:59:59") : null;
+        wrapper.eq(StringUtils.isNotBlank(dto.getEbookCode()), EbookPO::getEbookCode, dto.getEbookCode())
+               .like(StringUtils.isNotBlank(dto.getEbookName()), EbookPO::getEbookName, dto.getEbookName())
+               .like(StringUtils.isNotBlank(dto.getAuthor()), EbookPO::getAuthor, dto.getAuthor())
+               .eq(StringUtils.isNotBlank(dto.getCategory()), EbookPO::getCategory, dto.getCategory())
+               .eq(StringUtils.isNotBlank(dto.getStatus()), EbookPO::getStatus, dto.getStatus())
+               .eq(StringUtils.isNotBlank(dto.getAccessLevel()), EbookPO::getAccessLevel, dto.getAccessLevel())
+               .eq(dto.getIsFree() != null, EbookPO::getIsFree, dto.getIsFree())
+               .ge(dto.getStartTime() != null, EbookPO::getCreateTime,
+                   dto.getStartTime() != null ? LocalDateTime.parse(dto.getStartTime() + " 00:00:00") : null)
+               .le(dto.getEndTime() != null, EbookPO::getCreateTime,
+                   dto.getEndTime() != null ? LocalDateTime.parse(dto.getEndTime() + " 23:59:59") : null)
+               .orderByDesc(EbookPO::getCreateTime);
 
-        Page<EbookPO> resultPage = (Page<EbookPO>) ebookRepository.queryPage(
-            page, dto.getEbookCode(), dto.getEbookName(), dto.getAuthor(),
-            dto.getCategory(), dto.getStatus(), dto.getAccessLevel(), dto.getIsFree(),
-            startTime, endTime
-        );
+        Page<EbookPO> resultPage = ebookMapper.selectPage(page, wrapper);
 
         Page<EbookVO> voPage = new Page<>(resultPage.getCurrent(), resultPage.getSize(), resultPage.getTotal());
         voPage.setRecords(resultPage.getRecords().stream().map(EbookVO::fromPO).collect(Collectors.toList()));
@@ -198,8 +214,10 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void publish(Long id) {
-        EbookPO ebook = ebookRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(id);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
         if (EbookPO.STATUS_PUBLISHED.equals(ebook.getStatus())) {
             throw new ServiceException("该电子书已发布");
         }
@@ -209,14 +227,16 @@ public class EbookServiceImpl implements IEbookService {
         ebook.setPublishTime(LocalDateTime.now());
         ebook.setUpdateTime(LocalDateTime.now());
         ebook.setUpdateBy(getLoginUserName());
-        ebookRepository.updateById(ebook);
+        ebookMapper.updateById(ebook);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void unpublish(Long id) {
-        EbookPO ebook = ebookRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(id);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
         if (EbookPO.STATUS_OFFLINE.equals(ebook.getStatus())) {
             throw new ServiceException("该电子书已下架");
         }
@@ -226,18 +246,20 @@ public class EbookServiceImpl implements IEbookService {
         ebook.setOfflineTime(LocalDateTime.now());
         ebook.setUpdateTime(LocalDateTime.now());
         ebook.setUpdateBy(getLoginUserName());
-        ebookRepository.updateById(ebook);
+        ebookMapper.updateById(ebook);
     }
 
     @Override
     public EbookVO read(Long id) {
-        EbookPO ebook = ebookRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(id);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
 
-        Long chapterCount = chapterRepository.countByEbookId(id);
-        ebook.setChapterCount(chapterCount.intValue());
+        Integer chapterCount = chapterMapper.countByEbookId(id);
+        ebook.setChapterCount(chapterCount);
 
-        Long wordCount = chapterRepository.sumWordCountByEbookId(id);
+        Long wordCount = chapterMapper.sumWordCountByEbookId(id);
         ebook.setWordCount(wordCount != null ? wordCount : 0L);
 
         return EbookVO.fromPO(ebook);
@@ -246,8 +268,10 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long addChapter(Long ebookId, ChapterCreateDTO dto) {
-        EbookPO ebook = ebookRepository.findById(ebookId)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(ebookId);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
 
         EbookChapterPO chapter = new EbookChapterPO();
         chapter.setEbookId(ebookId);
@@ -267,7 +291,7 @@ public class EbookServiceImpl implements IEbookService {
         chapter.setCreateTime(LocalDateTime.now());
         chapter.setUpdateTime(LocalDateTime.now());
         chapter.setCreateBy(getLoginUserName());
-        chapterRepository.save(chapter);
+        chapterMapper.insert(chapter);
 
         updateEbookStatistics(ebookId);
 
@@ -277,8 +301,10 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateChapter(ChapterUpdateDTO dto) {
-        EbookChapterPO chapter = chapterRepository.findById(dto.getId())
-                .orElseThrow(() -> new ServiceException("章节不存在"));
+        EbookChapterPO chapter = chapterMapper.selectById(dto.getId());
+        if (chapter == null) {
+            throw new ServiceException("章节不存在");
+        }
 
         if (dto.getEbookId() != null) {
             chapter.setEbookId(dto.getEbookId());
@@ -316,7 +342,7 @@ public class EbookServiceImpl implements IEbookService {
         }
         chapter.setUpdateTime(LocalDateTime.now());
         chapter.setUpdateBy(getLoginUserName());
-        chapterRepository.updateById(chapter);
+        chapterMapper.updateById(chapter);
 
         updateEbookStatistics(chapter.getEbookId());
     }
@@ -324,29 +350,34 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteChapter(Long id) {
-        EbookChapterPO chapter = chapterRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("章节不存在"));
+        EbookChapterPO chapter = chapterMapper.selectById(id);
+        if (chapter == null) {
+            throw new ServiceException("章节不存在");
+        }
 
         Long ebookId = chapter.getEbookId();
 
-        List<EbookChapterPO> childList = chapterRepository.findByParentId(id);
-        if (childList != null && !childList.isEmpty()) {
+        LambdaQueryWrapper<EbookChapterPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EbookChapterPO::getParentId, id);
+        long childCount = chapterMapper.selectCount(wrapper);
+        if (childCount > 0) {
             throw new ServiceException("该章节存在子章节，无法删除，请先删除所有子章节");
         }
 
-        chapterRepository.deleteById(id);
+        chapterMapper.deleteById(id);
 
         updateEbookStatistics(ebookId);
     }
 
     @Override
     public List<EbookChapterVO> getChapters(Long ebookId) {
-        List<EbookChapterPO> chapterList = chapterRepository.findByEbookId(ebookId);
-        if (chapterList == null) {
-            chapterList = new ArrayList<>();
-        }
+        LambdaQueryWrapper<EbookChapterPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EbookChapterPO::getEbookId, ebookId)
+               .orderByAsc(EbookChapterPO::getSort)
+               .orderByAsc(EbookChapterPO::getChapterNo);
+        List<EbookChapterPO> chapterList = chapterMapper.selectList(wrapper);
 
-        EbookPO ebook = ebookRepository.findById(ebookId).orElse(null);
+        EbookPO ebook = ebookMapper.selectById(ebookId);
         final String ebookName = ebook != null ? ebook.getEbookName() : "";
 
         return buildChapterTree(chapterList, 0L, ebookName);
@@ -354,12 +385,14 @@ public class EbookServiceImpl implements IEbookService {
 
     @Override
     public EbookChapterVO getChapterById(Long id) {
-        EbookChapterPO chapter = chapterRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("章节不存在"));
+        EbookChapterPO chapter = chapterMapper.selectById(id);
+        if (chapter == null) {
+            throw new ServiceException("章节不存在");
+        }
 
         EbookChapterVO vo = EbookChapterVO.fromPO(chapter);
 
-        EbookPO ebook = ebookRepository.findById(chapter.getEbookId()).orElse(null);
+        EbookPO ebook = ebookMapper.selectById(chapter.getEbookId());
         if (ebook != null) {
             vo.setEbookName(ebook.getEbookName());
         }
@@ -370,8 +403,10 @@ public class EbookServiceImpl implements IEbookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void score(Long id, ScoreDTO scoreDTO) {
-        EbookPO ebook = ebookRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("电子书不存在"));
+        EbookPO ebook = ebookMapper.selectById(id);
+        if (ebook == null) {
+            throw new ServiceException("电子书不存在");
+        }
 
         double totalScore = ebook.getScore() * ebook.getScoreCount() + scoreDTO.getScore();
         int newCount = ebook.getScoreCount() + 1;
@@ -380,35 +415,38 @@ public class EbookServiceImpl implements IEbookService {
         ebook.setScore(Math.round(newAvgScore * 10) / 10.0);
         ebook.setScoreCount(newCount);
         ebook.setUpdateTime(LocalDateTime.now());
-        ebookRepository.updateById(ebook);
+        ebookMapper.updateById(ebook);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementViewCount(Long id) {
-        ebookRepository.incrementViewCount(id);
+        ebookMapper.incrementViewCount(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementReadCount(Long id) {
-        ebookRepository.incrementReadCount(id);
+        ebookMapper.incrementReadCount(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementDownloadCount(Long id) {
-        ebookRepository.incrementDownloadCount(id);
+        ebookMapper.incrementDownloadCount(id);
     }
 
     @Override
     public boolean checkCodeUnique(String ebookCode, Long excludeId) {
-        return ebookRepository.checkCodeUnique(ebookCode, excludeId);
+        LambdaQueryWrapper<EbookPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(EbookPO::getEbookCode, ebookCode)
+               .ne(excludeId != null, EbookPO::getId, excludeId);
+        return ebookMapper.selectCount(wrapper) == 0;
     }
 
     private List<EbookChapterVO> buildChapterTree(List<EbookChapterPO> allList, Long parentId, String ebookName) {
         return allList.stream()
-                .filter(chapter -> (parentId == null ? chapter.getParentId() == null : parentId.equals(chapter.getParentId())))
+                .filter(chapter -> chapter.getParentId().equals(parentId))
                 .map(chapter -> {
                     EbookChapterVO vo = EbookChapterVO.fromPO(chapter);
                     vo.setEbookName(ebookName);
@@ -419,15 +457,15 @@ public class EbookServiceImpl implements IEbookService {
     }
 
     private void updateEbookStatistics(Long ebookId) {
-        Long chapterCount = chapterRepository.countByEbookId(ebookId);
-        Long wordCount = chapterRepository.sumWordCountByEbookId(ebookId);
+        Integer chapterCount = chapterMapper.countByEbookId(ebookId);
+        Long wordCount = chapterMapper.sumWordCountByEbookId(ebookId);
 
-        EbookPO ebook = ebookRepository.findById(ebookId).orElse(null);
+        EbookPO ebook = ebookMapper.selectById(ebookId);
         if (ebook != null) {
-            ebook.setChapterCount(chapterCount.intValue());
+            ebook.setChapterCount(chapterCount);
             ebook.setWordCount(wordCount != null ? wordCount : 0L);
             ebook.setUpdateTime(LocalDateTime.now());
-            ebookRepository.updateById(ebook);
+            ebookMapper.updateById(ebook);
         }
     }
 

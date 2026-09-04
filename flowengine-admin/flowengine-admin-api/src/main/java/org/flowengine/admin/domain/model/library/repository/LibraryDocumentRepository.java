@@ -1,7 +1,5 @@
 package org.flowengine.admin.domain.model.library.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.admin.domain.model.library.entity.LibraryDocumentPO;
 
 import java.util.List;
@@ -30,15 +28,6 @@ public interface LibraryDocumentRepository {
      * @return 文档列表
      */
     List<LibraryDocumentPO> findByLibraryId(Long libraryId);
-
-    /**
-     * 根据知识库ID和状态查询文档列表
-     * 
-     * @param libraryId 知识库ID
-     * @param status 状态
-     * @return 文档列表
-     */
-    List<LibraryDocumentPO> findByLibraryIdAndStatus(Long libraryId, String status);
 
     /**
      * 根据父文档ID查询子文档列表
@@ -119,43 +108,4 @@ public interface LibraryDocumentRepository {
      * @return 是否更新成功
      */
     boolean decrementLikeCount(Long id);
-
-    /**
-     * 分页查询文档
-     * 
-     * @param page 分页对象
-     * @param libraryId 知识库ID（可选）
-     * @param parentId 父文档ID（可选）
-     * @param documentType 文档类型（可选）
-     * @param status 状态（可选）
-     * @param isTop 是否置顶（可选）
-     * @param isRecommend 是否推荐（可选）
-     * @param title 标题（模糊查询，可选）
-     * @param startTime 开始时间（可选）
-     * @param endTime 结束时间（可选）
-     * @return 分页结果
-     */
-    IPage<LibraryDocumentPO> queryPage(Page<LibraryDocumentPO> page, Long libraryId, Long parentId,
-                                       String documentType, String status, String isTop, String isRecommend,
-                                       String title, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
-
-    /**
-     * 根据知识库ID和是否置顶查询文档列表
-     * 
-     * @param libraryId 知识库ID
-     * @param isTop 是否置顶
-     * @param status 状态
-     * @return 文档列表
-     */
-    List<LibraryDocumentPO> findByLibraryIdAndIsTop(Long libraryId, String isTop, String status);
-
-    /**
-     * 根据知识库ID和是否推荐查询文档列表
-     * 
-     * @param libraryId 知识库ID
-     * @param isRecommend 是否推荐
-     * @param status 状态
-     * @return 文档列表
-     */
-    List<LibraryDocumentPO> findByLibraryIdAndIsRecommend(Long libraryId, String isRecommend, String status);
 }
