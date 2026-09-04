@@ -141,7 +141,10 @@ class CleanModulesLayeredRulesTests {
 
     // workflow 域整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯
     // 2026-09-04 创建此测试以跟踪整改进度
-    @Disabled("workflow 应用层整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // 2026-09-04 Phase 1 完成（核心流程定义模块）:违规从 9590 降至 8770,减少 820 处
+    //   已消除:CategoryMapper/CategoryPO、ModelMapper/ModelPO、WorkflowModelMapper/WorkflowModelPO、ModelOpLogMapper/ModelOpLogPO
+    //   残留(Phase 2-5):ProcInfoMapper、SysUserMapper、InstInfoMapper、ProcessDefinitionMapper、FlowableEngineService 等
+    @Disabled("workflow 应用层整改期:R4 仍有 8770 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
     void workflow_application_should_not_depend_on_infrastructure() {

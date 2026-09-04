@@ -17,17 +17,17 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.model.definition.ModelOpLog;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.ModelOpLogRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ModelOpLogMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowWorkNameExpressionMapper;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ModelOpLogPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowWorkNameExpressionPO;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowable.engine.repository.Deployment;
@@ -78,9 +78,10 @@ public class FlowModelApplicationService {
     private static final org.flowengine.common.log.ConsoleLog log =
             org.flowengine.common.log.ConsoleLog.of(FlowModelApplicationService.class);
 
-    private final WorkflowModelMapper workflowModelMapper;
-    private final ModelOpLogMapper modelOpLogMapper;
-    private final CategoryMapper categoryMapper;
+    // 2026-09-04 DDD 分层整改：Mapper 替换为 Repository 接口
+    private final WorkflowModelRepository workflowModelRepository;
+    private final ModelOpLogRepository modelOpLogRepository;
+    private final CategoryRepository categoryRepository;
     private final ProcInfoMapper procInfoMapper;
     private final FlowableEngineService flowableEngineService;
     private final RepositoryService repositoryService;
@@ -116,11 +117,11 @@ public class FlowModelApplicationService {
      */
     public PageResult<FlowModelDTO> list(String name, Long categoryId, Integer page, Integer size) {
 
-        List<WorkflowModelPO> modelList;
+        List<WorkflowModel> modelList;
         if (categoryId != null) {
-            modelList = workflowModelMapper.selectByCategoryId(String.valueOf(categoryId));
+            modelList = workflowModelRepository.findByCategoryId(String.valueOf(categoryId));
         } else {
-            modelList = workflowModelMapper.selectAll();
+            modelList = workflowModelRepository.findAll();
         }
 
         // 过滤名称
@@ -142,11 +143,11 @@ public class FlowModelApplicationService {
 
         List<FlowModelDTO> rows = new ArrayList<>();
         if (start < total) {
-            for (WorkflowModelPO po : modelList.subList(start, end)) {
+            for (WorkflowModel po : modelList.subList(start, end)) {
                 FlowModelDTO dto = convertToDTO(po);
                 // 补充分类名称
                 if (po.getCategoryId() != null) {
-                    CategoryPO category = categoryMapper.selectByCategoryId(po.getCategoryId());
+                    Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
                     if (category != null) {
                         dto.setCategoryName(category.getCategoryName());
                     }
@@ -170,7 +171,7 @@ public class FlowModelApplicationService {
      */
     public FlowModelDTO getById(Long id) {
 
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -179,7 +180,7 @@ public class FlowModelApplicationService {
 
         // 获取分类名称（按业务ID categoryId 字符串查分类表）
         if (po.getCategoryId() != null) {
-            CategoryPO category = categoryMapper.selectByCategoryId(po.getCategoryId());
+            Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -208,7 +209,7 @@ public class FlowModelApplicationService {
      */
     public String getModelXml(Long id) {
 
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -227,24 +228,25 @@ public class FlowModelApplicationService {
     public String create(FlowModelCreateRequest request) {
 
         // 检查Key唯一性
-        WorkflowModelPO existing = workflowModelMapper.selectByModelKey(request.getKey());
+        WorkflowModel existing = workflowModelRepository.findByModelKey(request.getKey()).orElse(null);
         if (existing != null) {
             throw new WorkflowBusinessException("模型KEY已存在: " + request.getKey());
         }
 
-        WorkflowModelPO po = new WorkflowModelPO();
-        po.setModelName(request.getName());
-        po.setModelKey(request.getKey());
-        po.setDescription(request.getDescription());
-        po.setCategoryId(request.getCategoryId() != null ? String.valueOf(request.getCategoryId()) : null);
-        po.setStatus("draft"); // 草稿
-        po.setDelFlag(0);
-        po.setCreateTime(LocalDateTime.now());
-        po.setCreateBy("system");
+        // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
+        WorkflowModel model = WorkflowModel.builder()
+                .modelName(request.getName())
+                .modelKey(request.getKey())
+                .description(request.getDescription())
+                .categoryId(request.getCategoryId() != null ? String.valueOf(request.getCategoryId()) : null)
+                .status("draft")
+                .delFlag(0)
+                .createTime(LocalDateTime.now())
+                .createBy("system")
+                .build();
+        model = workflowModelRepository.save(model);
 
-        workflowModelMapper.insert(po);
-
-        return po.getId() != null ? po.getId().toString() : null;
+        return model.getId() != null ? model.getId().toString() : null;
     }
 
     /**
@@ -253,7 +255,7 @@ public class FlowModelApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void update(Long id, FlowModelUpdateRequest request) {
 
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -274,7 +276,7 @@ public class FlowModelApplicationService {
             po.setFormJson(request.getFormJson());
         }
 
-        workflowModelMapper.updateById(po);
+        workflowModelRepository.update(po);
     }
 
     /**
@@ -301,7 +303,7 @@ public class FlowModelApplicationService {
      */
     public void saveXml(Long id, FlowModelXmlRequest request) {
 
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -331,7 +333,7 @@ public class FlowModelApplicationService {
             if (xmlToWrite != null) po.setBpmnXml(xmlToWrite);
             if (editorJsonToWrite != null) po.setModelEditorJson(editorJsonToWrite);
             if (svgToWrite != null) po.setModelSvgXml(svgToWrite);
-            workflowModelMapper.updateById(po);
+            workflowModelRepository.update(po);
             return;
         }
 
@@ -345,12 +347,12 @@ public class FlowModelApplicationService {
             }
         }
 
-        int rows = workflowModelMapper.updateBpmnXmlWithRev(
+        int rows = workflowModelRepository.updateBpmnXmlWithRev(
                 id, clientRev, xmlToWrite, xmlHash, editorJsonToWrite, svgToWrite, request.getUpdateBy());
         if (rows == 0) {
             // 乐观锁失败：当前 rev 已变化
             // 重新读取当前 rev 拼到错误消息里，便于前端调差异
-            WorkflowModelPO current = workflowModelMapper.selectById(id);
+            WorkflowModel current = workflowModelRepository.findById(id).orElse(null);
             Integer currentRev = current == null ? null : current.getRev();
             throw new WorkflowBusinessException(
                     "BPMN 已被他人修改，请刷新后重试（您的版本=" + clientRev + "，当前版本=" + currentRev + "）");
@@ -385,7 +387,7 @@ public class FlowModelApplicationService {
      */
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public void saveStepsCache(Long modelId, String stepsJson) {
-        WorkflowModelPO po = workflowModelMapper.selectById(modelId);
+        WorkflowModel po = workflowModelRepository.findById(modelId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + modelId);
         }
@@ -395,7 +397,7 @@ public class FlowModelApplicationService {
         // 出现"步骤名显示成 Activity_xxx"。在写入前用 bpmn_xml 的真实 name 覆盖。
         String enriched = enrichStepNamesByBpmnXml(po.getBpmnXml(), stepsJson);
         po.setModelStepJson(enriched);
-        workflowModelMapper.updateById(po);
+        workflowModelRepository.update(po);
     }
 
     /**
@@ -479,7 +481,7 @@ public class FlowModelApplicationService {
      * ProcessDefSet 优先读取，避免重复解析 XML。返回 null 表示没有缓存，调用方应回退解析 XML。
      */
     public List<Map<String, Object>> getStepsCache(Long modelId) {
-        WorkflowModelPO po = workflowModelMapper.selectById(modelId);
+        WorkflowModel po = workflowModelRepository.findById(modelId).orElse(null);
         if (po == null || po.getModelStepJson() == null || po.getModelStepJson().isBlank()) {
             return null;
         }
@@ -582,7 +584,7 @@ public class FlowModelApplicationService {
         log.info("部署流程模型: id={}", id);
 
         // 1) 读取模型记录（前置无锁读，不持锁）
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -638,7 +640,7 @@ public class FlowModelApplicationService {
             log.info("【部署跳过】XML 内容无变化，hash={}，不触发 Flowable 部署，version 保持={}", newHash, po.getProcVersion());
             if (!"published".equals(po.getStatus())) {
                 po.setStatus("published");
-                workflowModelMapper.updateById(po);
+                workflowModelRepository.update(po);
             }
             result.put("deploymentId", po.getProcDeploymentId());
             result.put("newModelId", po.getId());
@@ -700,11 +702,11 @@ public class FlowModelApplicationService {
      *   5) 复制 step_setting（异步 / 同步均可）
      *   6) 写 proc_info
      */
-    private Map<String, Object> doDeployWithLock(WorkflowModelPO po, Long id, String bpmnXml, String newHash,
+    private Map<String, Object> doDeployWithLock(WorkflowModel po, Long id, String bpmnXml, String newHash,
                                                   Map<String, Object> result) {
         // 1) 取 MAX(proc_version)：草稿行 (is_draft=TRUE) 不参与，只算已部署版本。
         //    锁内读，无并发竞态（同一 modelKey 已被 Redisson 互斥）。
-        Integer currentMaxVersion = workflowModelMapper.selectMaxProcVersionByModelKey(po.getModelKey());
+        Integer currentMaxVersion = workflowModelRepository.findMaxProcVersionByModelKey(po.getModelKey());
         int newProcVersion = currentMaxVersion + 1;
 
         // 2) 调用 Flowable 引擎部署 —— 不删旧 deployment，保留历史
@@ -745,72 +747,70 @@ public class FlowModelApplicationService {
         // 4) 创建新版本 fe_wf_model 行
         //    注意：当前行 id=po.id 是"编辑行"，不是部署行。
         //    部署行必须是新 INSERT 的记录，proc_version=currentMaxVersion+1。
-        WorkflowModelPO newModelRow = new WorkflowModelPO();
-        // 复用 po 的所有非版本字段
-        newModelRow.setModelKey(po.getModelKey());
-        newModelRow.setModelName(po.getModelName());
-        newModelRow.setCategoryId(po.getCategoryId());
-        newModelRow.setDescription(po.getDescription());
-        newModelRow.setModelEditorJson(po.getModelEditorJson());
-        newModelRow.setBpmnXml(po.getBpmnXml());
-        newModelRow.setModelSvgXml(po.getModelSvgXml());
-        newModelRow.setFormJson(po.getFormJson());
-        newModelRow.setFormType(po.getFormType());
-        newModelRow.setModelStepJson(po.getModelStepJson());
-        newModelRow.setTenantId(po.getTenantId());
-        newModelRow.setRemark(po.getRemark());
-        newModelRow.setIntroduce(po.getIntroduce());
-        newModelRow.setCover(po.getCover());
-        newModelRow.setPreview(po.getPreview());
-        newModelRow.setCreateImage(po.getCreateImage());
-        newModelRow.setPricing(po.getPricing());
-        newModelRow.setPricingTime(po.getPricingTime());
-        newModelRow.setCanTry(po.getCanTry());
-        newModelRow.setExternalUse(po.getExternalUse());
-        newModelRow.setMarketGroup(po.getMarketGroup());
-        newModelRow.setIndustry(po.getIndustry());
-        newModelRow.setType(po.getType());
-        newModelRow.setShelvesMarket(po.getShelvesMarket());
-        newModelRow.setRecommend(po.getRecommend());
-        newModelRow.setBoutique(po.getBoutique());
-        newModelRow.setSelectedMark(po.getSelectedMark());
-        newModelRow.setUseMost(po.getUseMost());
-        newModelRow.setJustIn(po.getJustIn());
-        newModelRow.setDept(po.getDept());
-        newModelRow.setAutoBeginNumber(po.getAutoBeginNumber());
-        newModelRow.setAutoNumberLength(po.getAutoNumberLength());
-        newModelRow.setWorkNameExpression(po.getWorkNameExpression());
-        newModelRow.setMaxNumber(po.getMaxNumber());
-        // 关联 Flowable 资源
-        // procDefinitionDbId 存 Long → 取纯数字的 deployment.id（可 parseLong），
-        // 与 selectByProcDefinitionDbIdOrFallback 的解析逻辑保持一致（先尝试 Long 直接命中）。
-        // 不取 procdef.getId()：它是 "model_xxx:version:tenant" 格式，parseLong 会抛 NFE。
-        newModelRow.setProcDefinitionDbId(Long.parseLong(deployment.getId()));
-        newModelRow.setProcDeploymentId(deployment.getId());
-        // 版本链：parent_model_id 指向"上一版本"（注意：第一次部署时 currentMaxVersion=0，parent 为 null）
-        if (currentMaxVersion > 0) {
-            newModelRow.setParentModelId(po.getId());  // 编辑行（po）的 id 作为"上一版本"的代表
-        }
-        newModelRow.setLatestVersion(true);
-        newModelRow.setStatus("published");
-        newModelRow.setBpmnXmlHash(newHash);
-        newModelRow.setDelFlag(0);
-        // 20260801-bug-fix：修复"新部署版本创建人为空"。
-        //   - 之前 newModelRow 没有 setCreateBy，PO 字段为 null → 列表"创建人"显示空
-        //   - 正确做法：部署动作的发起人 = 当前登录用户
-        //   - 用 SaToken + LoginHelper 兜底（与 TaskApplicationService 一致）
-        //   - updateBy 同理：编辑行降级时该字段也会被 updateById 覆盖，但显式设一次更清晰
+        // 2026-09-04 DDD 分层整改：用 builder 构建领域模型，替代 new PO() + setter 链
+        // 先解析当前用户，避免 builder 内部条件分支
         String currentUserId = resolveCurrentUserId();
-        if (currentUserId != null) {
-            newModelRow.setCreateBy(currentUserId);
-            newModelRow.setUpdateBy(currentUserId);
-        } else {
-            // 兜底：拿不到用户（系统调用）就置 "system"，不让数据库存 NULL
-            newModelRow.setCreateBy("system");
-            newModelRow.setUpdateBy("system");
+        String effectiveUserId = currentUserId != null ? currentUserId : "system";
+        if (currentUserId == null) {
             log.warn("[deploy] 无法解析当前登录用户，新部署行的 createBy/updateBy 兜底设为 'system'");
         }
-        // procVersion / version / isDraft / rev 由重试循环内设置（避免重复声明变量）
+
+        WorkflowModel newModelRow = WorkflowModel.builder()
+                .modelKey(po.getModelKey())
+                .modelName(po.getModelName())
+                .categoryId(po.getCategoryId())
+                .description(po.getDescription())
+                .modelEditorJson(po.getModelEditorJson())
+                .bpmnXml(po.getBpmnXml())
+                .modelSvgXml(po.getModelSvgXml())
+                .formJson(po.getFormJson())
+                .formType(po.getFormType())
+                .modelStepJson(po.getModelStepJson())
+                .tenantId(po.getTenantId())
+                .remark(po.getRemark())
+                .introduce(po.getIntroduce())
+                .cover(po.getCover())
+                .preview(po.getPreview())
+                .createImage(po.getCreateImage())
+                .pricing(po.getPricing())
+                .pricingTime(po.getPricingTime())
+                .canTry(po.getCanTry())
+                .externalUse(po.getExternalUse())
+                .marketGroup(po.getMarketGroup())
+                .industry(po.getIndustry())
+                .type(po.getType())
+                .shelvesMarket(po.getShelvesMarket())
+                .recommend(po.getRecommend())
+                .boutique(po.getBoutique())
+                .selectedMark(po.getSelectedMark())
+                .useMost(po.getUseMost())
+                .justIn(po.getJustIn())
+                .dept(po.getDept())
+                .autoBeginNumber(po.getAutoBeginNumber())
+                .autoNumberLength(po.getAutoNumberLength())
+                .workNameExpression(po.getWorkNameExpression())
+                .maxNumber(po.getMaxNumber())
+                // 关联 Flowable 资源
+                // procDefinitionDbId 存 Long → 取纯数字的 deployment.id（可 parseLong），
+                // 与 selectByProcDefinitionDbIdOrFallback 的解析逻辑保持一致（先尝试 Long 直接命中）。
+                // 不取 procdef.getId()：它是 "model_xxx:version:tenant" 格式，parseLong 会抛 NFE。
+                .procDefinitionDbId(Long.parseLong(deployment.getId()))
+                .procDeploymentId(deployment.getId())
+                // 版本链：parent_model_id 指向"上一版本"（首次部署时 currentMaxVersion=0，parent 为 null）
+                .parentModelId(currentMaxVersion > 0 ? po.getId() : null)
+                .latestVersion(true)
+                .status("published")
+                .bpmnXmlHash(newHash)
+                .delFlag(0)
+                // 20260801-bug-fix：部署动作的发起人 = 当前登录用户
+                .createBy(effectiveUserId)
+                .updateBy(effectiveUserId)
+                // procVersion / version 在下方重试循环内通过 setter 覆盖
+                .procVersion(newProcVersion)
+                .version(newProcVersion)
+                .isDraft(false)
+                .rev(0)
+                .build();
 
         // 5) 把"当前编辑行"置为"非最新"（因为新版本已经接管）
         //    并清空它的 hash，确保下次前端编辑保存后再部署能产生新版本（而不是被 "xmlUnchanged" 跳过）
@@ -824,23 +824,21 @@ public class FlowModelApplicationService {
         //    - 注意：Flowable deploy() 已在 doDeployWithLock 上方执行完成，
         //      这里只重试 fe_wf_model 行号，不会重复创建 Flowable deployment
         //      （newFlowableVersion 用的是 procdef.getVersion()）。
-        newModelRow.setId(null);  // 主键由 PG 生成（IdType.ASSIGN_ID）
-        newModelRow.setIsDraft(false);  // 已部署版本
-        newModelRow.setRev(0);
+        // newModelRow.id 不在 builder 中设置，默认 null，由 PG 生成（IdType.ASSIGN_ID）
         boolean inserted = false;
         int retryCount = 0;
         int lastDuplicateMaxVersion = currentMaxVersion;
         while (!inserted && retryCount < 3) {
             newModelRow.setProcVersion(newProcVersion);
             newModelRow.setVersion(newProcVersion);
-            Long newId = workflowModelMapper.insertNewVersionIfAbsent(newModelRow);
+            Long newId = workflowModelRepository.insertNewVersionIfAbsent(newModelRow);
             if (newId != null) {
                 newModelRow.setId(newId);
                 inserted = true;
                 break;
             }
             retryCount++;
-            Integer retryMax = workflowModelMapper.selectMaxProcVersionByModelKey(po.getModelKey());
+            Integer retryMax = workflowModelRepository.findMaxProcVersionByModelKey(po.getModelKey());
             int retryVersion = (retryMax == null ? 0 : retryMax) + 1;
             if (retryVersion == lastDuplicateMaxVersion) {
                 log.error("【并发部署重试失败】ON CONFLICT 后 MAX 未变化: modelKey={}, max={}",
@@ -855,10 +853,10 @@ public class FlowModelApplicationService {
         if (!inserted) {
             throw new WorkflowBusinessException("并发部署版本冲突，超过最大重试次数（modelKey=" + po.getModelKey() + "）");
         }
-        workflowModelMapper.updateById(po);  // 编辑行：latest_version=false, hash=null
+        workflowModelRepository.update(po);  // 编辑行：latest_version=false, hash=null
 
         // 一条 SQL 把同 model_key 的其他行（编辑行之外的）都置 latest=false
-        workflowModelMapper.clearLatestVersion(po.getModelKey(), newModelRow.getId());
+        workflowModelRepository.clearLatestVersion(po.getModelKey(), newModelRow.getId());
 
         // 7) 复制 step_setting：从"编辑行（po）"或"老最新版本"复制到新版本
         //    优先级：po（同 model_key 多版本下，po 是设计中的"草稿行"，覆盖最新版本）> 老最新版本
@@ -866,7 +864,7 @@ public class FlowModelApplicationService {
         int sourceVersion = po.getProcVersion() != null ? po.getProcVersion() : 1;
         if (currentMaxVersion > 0) {
             // 取老最新版本作为配置源（po 自己只有它那一步的配置）
-            WorkflowModelPO oldLatest = workflowModelMapper.selectByModelKeyAndVersion(po.getModelKey(), currentMaxVersion);
+            WorkflowModel oldLatest = workflowModelRepository.findByModelKeyAndVersion(po.getModelKey(), currentMaxVersion).orElse(null);
             if (oldLatest != null && oldLatest.getProcVersion() != null) {
                 sourceModelId = String.valueOf(oldLatest.getId());
                 sourceVersion = oldLatest.getProcVersion();
@@ -994,10 +992,10 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateDeployStatus(Long id, String deploymentId) {
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po != null) {
             po.setStatus("published");
-            workflowModelMapper.updateById(po);
+            workflowModelRepository.update(po);
         }
     }
 
@@ -1009,7 +1007,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     @Transactional(rollbackFor = Exception.class)
     public void undeploy(Long id) {
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -1028,7 +1026,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
         // 清空哈希：确保下次部署时"内容无变化"判断不干扰重新创建 Flowable 记录
         // 用 Mapper 的直接 UPDATE 写 NULL，不依赖 updateById + po.setNull（MyBatis-Plus 默认忽略 null 字段）
-        workflowModelMapper.clearBpmnXmlHash(id);
+        workflowModelRepository.clearBpmnXmlHash(id);
 
         log.info("取消发布完成: id={}, modelKey={}", id, po.getModelKey());
     }
@@ -1036,14 +1034,14 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     /**
      * 删除模型（幂等：已删除的模型再次删除返回成功，不抛异常）
      *
-     * <p>注意：这里不依赖 workflowModelMapper.selectById（该方法有 del_flag=0 过滤），
-     * 而是用 selectByIdIncludeDeleted 直接查，再用 UPDATE SET del_flag=1 绕过过滤，
-     * 解决前端传 procdefId / modelKey 时找到的是已删除模型，但 selectById 查不到的问题。</p>
+     * <p>注意：这里不依赖 workflowModelRepository.findById（该方法有 del_flag=0 过滤），
+     * 而是用 findByIdIncludeDeleted 直接查，再用 UPDATE SET del_flag=1 绕过过滤，
+     * 解决前端传 procdefId / modelKey 时找到的是已删除模型，但 findById 查不到的问题。</p>
      */
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, Long operatorId, String operatorName, String operateIp) {
         // 先用不过滤 del_flag 的查询，确认记录存在
-        WorkflowModelPO po = workflowModelMapper.selectByIdIncludeDeleted(id);
+        WorkflowModel po = workflowModelRepository.findByIdIncludeDeleted(id).orElse(null);
         if (po == null) {
             log.warn("删除流程模型: id={} 不存在，幂等返回成功", id);
             return;
@@ -1057,12 +1055,12 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
         // 正常删除：直接 UPDATE del_flag=1，同时清空哈希避免恢复后哈希残留导致部署判断错误
         // （恢复后 del_flag=0，若哈希仍残留，deploy() 会错误认为"内容无变化"而走 SKIP 路径）
-        int rows = workflowModelMapper.logicDeleteById(id);
+        int rows = workflowModelRepository.logicDeleteById(id);
         if (rows == 0) {
             throw new WorkflowBusinessException("删除流程模型失败: " + id);
         }
         // 软删除时同步清哈希
-        workflowModelMapper.clearBpmnXmlHash(id);
+        workflowModelRepository.clearBpmnXmlHash(id);
 
         // 20260727-级联软删 fe_wf_proc_info（fe_wf_proc_info.key = fe_wf_model.model_key）：
         //   之前只软删 fe_wf_model 表，导致 ProcessInstanceApplicationService.startCore
@@ -1105,7 +1103,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     @Transactional(rollbackFor = Exception.class)
     public FlowModelDTO restoreModel(Long id, Long operatorId, String operatorName, String operateIp) {
-        WorkflowModelPO po = workflowModelMapper.selectByIdIncludeDeleted(id);
+        WorkflowModel po = workflowModelRepository.findByIdIncludeDeleted(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -1114,7 +1112,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
             throw new WorkflowBusinessException("模型未被删除，无需恢复: " + id);
         }
 
-        int rows = workflowModelMapper.restoreById(id);
+        int rows = workflowModelRepository.restoreById(id);
         if (rows == 0) {
             throw new WorkflowBusinessException("模型恢复失败: " + id);
         }
@@ -1133,11 +1131,11 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
             }
         }
 
-        po = workflowModelMapper.selectById(id);
+        po = workflowModelRepository.findById(id).orElse(null);
         FlowModelDTO dto = convertToDTO(po);
 
         if (po.getCategoryId() != null) {
-            CategoryPO category = categoryMapper.selectByCategoryId(po.getCategoryId());
+            Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -1299,17 +1297,19 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
                              String operation, Long operatorId, String operatorName,
                              String operateIp, String remark) {
         try {
-            ModelOpLogPO logPO = new ModelOpLogPO();
-            logPO.setModelId(modelId);
-            logPO.setModelKey(modelKey);
-            logPO.setModelName(modelName);
-            logPO.setOperation(operation);
-            logPO.setOperatorId(operatorId);
-            logPO.setOperatorName(operatorName);
-            logPO.setOperateIp(operateIp);
-            logPO.setOperateTime(LocalDateTime.now());
-            logPO.setRemark(remark);
-            modelOpLogMapper.insert(logPO);
+            // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
+            ModelOpLog opLog = ModelOpLog.builder()
+                    .modelId(modelId)
+                    .modelKey(modelKey)
+                    .modelName(modelName)
+                    .operation(operation)
+                    .operatorId(operatorId)
+                    .operatorName(operatorName)
+                    .operateIp(operateIp)
+                    .operateTime(LocalDateTime.now())
+                    .remark(remark)
+                    .build();
+            modelOpLogRepository.save(opLog);
         } catch (Exception e) {
             log.warn("记录模型操作日志失败: modelId={}, operation={}, error={}", modelId, operation, e.getMessage());
         }
@@ -1325,7 +1325,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     @Transactional(rollbackFor = Exception.class)
     public void purgeModel(Long id, Long operatorId, String operatorName, String operateIp) {
-        WorkflowModelPO po = workflowModelMapper.selectByIdIncludeDeleted(id);
+        WorkflowModel po = workflowModelRepository.findByIdIncludeDeleted(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -1355,7 +1355,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         }
 
         // 物理删除
-        workflowModelMapper.deleteById(id);
+        workflowModelRepository.deleteById(id);
     }
 
     /**
@@ -1365,11 +1365,11 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
                                                   LocalDateTime startTime, LocalDateTime endTime,
                                                   Integer page, Integer size) {
         int offset = (page - 1) * size;
-        List<ModelOpLogPO> list = modelOpLogMapper.selectPage(keyword, operation, startTime, endTime, offset, size);
-        long total = modelOpLogMapper.countPage(keyword, operation, startTime, endTime);
+        List<ModelOpLog> list = modelOpLogRepository.findPage(keyword, operation, startTime, endTime, offset, size);
+        long total = modelOpLogRepository.countPage(keyword, operation, startTime, endTime);
 
         List<ModelOpLogDTO> dtoList = new ArrayList<>();
-        for (ModelOpLogPO po : list) {
+        for (ModelOpLog po : list) {
             dtoList.add(convertToOpLogDTO(po));
         }
 
@@ -1381,15 +1381,15 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     public List<ModelOpLogDTO> exportOpLogs(String keyword, String operation,
                                               LocalDateTime startTime, LocalDateTime endTime) {
-        List<ModelOpLogPO> list = modelOpLogMapper.selectAllForExport(keyword, operation, startTime, endTime);
+        List<ModelOpLog> list = modelOpLogRepository.findAllForExport(keyword, operation, startTime, endTime);
         List<ModelOpLogDTO> dtoList = new ArrayList<>();
-        for (ModelOpLogPO po : list) {
+        for (ModelOpLog po : list) {
             dtoList.add(convertToOpLogDTO(po));
         }
         return dtoList;
     }
 
-    private ModelOpLogDTO convertToOpLogDTO(ModelOpLogPO po) {
+    private ModelOpLogDTO convertToOpLogDTO(ModelOpLog po) {
         ModelOpLogDTO dto = new ModelOpLogDTO();
         dto.setId(po.getId());
         dto.setModelId(po.getModelId());
@@ -1426,7 +1426,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      * @return 已删除模型分页列表
      */
     public PageResult<FlowModelDTO> listDeleted(String name, Integer page, Integer size) {
-        List<WorkflowModelPO> modelList = workflowModelMapper.selectDeletedList();
+        List<WorkflowModel> modelList = workflowModelRepository.findDeletedList();
 
         // 过滤名称
         if (name != null && !name.isBlank()) {
@@ -1442,7 +1442,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
         List<FlowModelDTO> rows = new ArrayList<>();
         if (start < total) {
-            for (WorkflowModelPO po : modelList.subList(start, end)) {
+            for (WorkflowModel po : modelList.subList(start, end)) {
                 rows.add(convertToDTO(po));
             }
         }
@@ -1456,7 +1456,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     public List<FlowModelVersionDTO> getVersions(Long id) {
         List<FlowModelVersionDTO> versions = new ArrayList<>();
 
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po != null) {
             FlowModelVersionDTO dto = new FlowModelVersionDTO();
             dto.setId(String.valueOf(po.getId()));
@@ -1475,7 +1475,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      * 导出模型
      */
     public void export(Long id, jakarta.servlet.http.HttpServletResponse response) throws IOException {
-        WorkflowModelPO po = workflowModelMapper.selectById(id);
+        WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
@@ -1508,30 +1508,31 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         }
 
         // 检查Key唯一性
-        WorkflowModelPO existing = workflowModelMapper.selectByModelKey(key);
+        WorkflowModel existing = workflowModelRepository.findByModelKey(key).orElse(null);
         if (existing != null) {
             throw new WorkflowBusinessException("模型KEY已存在: " + key);
         }
 
-        WorkflowModelPO po = new WorkflowModelPO();
-        po.setModelName(name);
-        po.setModelKey(key != null ? key : "imported_" + System.currentTimeMillis());
-        po.setModelEditorJson(xml);
-        po.setCategoryId(categoryId != null ? String.valueOf(categoryId) : null);
-        po.setStatus("draft");
-        po.setDelFlag(0);
-        po.setCreateTime(LocalDateTime.now());
-        po.setCreateBy("system");
-
-        workflowModelMapper.insert(po);
-        return String.valueOf(po.getId());
+        // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
+        WorkflowModel model = WorkflowModel.builder()
+                .modelName(name)
+                .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
+                .modelEditorJson(xml)
+                .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
+                .status("draft")
+                .delFlag(0)
+                .createTime(LocalDateTime.now())
+                .createBy("system")
+                .build();
+        model = workflowModelRepository.save(model);
+        return String.valueOf(model.getId());
     }
 
     /**
      * 获取分类列表
      */
     public List<FlowCategoryDTO> getCategoryList() {
-        List<CategoryPO> categories = categoryMapper.selectList(null);
+        List<Category> categories = categoryRepository.findAllActive();
         return categories.stream().map(this::convertToCategoryDTO).toList();
     }
 
@@ -1540,14 +1541,15 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     @Transactional(rollbackFor = Exception.class)
     public void createCategory(FlowCategoryCreateRequest request) {
-        CategoryPO po = new CategoryPO();
-        po.setCategoryName(request.getName());
-        po.setCategoryCode(request.getCode());
-        po.setParentId(request.getParentId());
-        po.setSort(request.getSort() != null ? request.getSort() : 0);
-        po.setStatus(request.getStatus() != null ? request.getStatus() : 0);
-
-        categoryMapper.insert(po);
+        // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
+        Category category = Category.builder()
+                .categoryName(request.getName())
+                .categoryCode(request.getCode())
+                .parentId(request.getParentId())
+                .sort(request.getSort() != null ? request.getSort() : 0)
+                .status(request.getStatus() != null ? request.getStatus() : 0)
+                .build();
+        categoryRepository.save(category);
     }
 
     // ========== 工作名称表达式方法 ==========
@@ -1657,7 +1659,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
     // ========== 私有方法 ==========
 
-    private FlowModelDTO convertToDTO(WorkflowModelPO po) {
+    private FlowModelDTO convertToDTO(WorkflowModel po) {
         FlowModelDTO dto = new FlowModelDTO();
         dto.setId(String.valueOf(po.getId()));
         dto.setName(po.getModelName());
@@ -1716,7 +1718,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         return dto;
     }
 
-    private FlowCategoryDTO convertToCategoryDTO(CategoryPO po) {
+    private FlowCategoryDTO convertToCategoryDTO(Category po) {
         FlowCategoryDTO dto = new FlowCategoryDTO();
         dto.setId(String.valueOf(po.getId()));
         dto.setName(po.getCategoryName());
@@ -1751,7 +1753,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         return null;
     }
 
-    private String generateDefaultBpmnXml(WorkflowModelPO po) {
+    private String generateDefaultBpmnXml(WorkflowModel po) {
         return """
             <?xml version="1.0" encoding="UTF-8"?>
             <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
@@ -1788,7 +1790,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     public org.flowengine.workflow.application.model.dto.FlowModelDTO saveAsNewVersion(
             Long modelId, String bpmnXml, String newName) {
-        WorkflowModelPO old = workflowModelMapper.selectById(modelId);
+        WorkflowModel old = workflowModelRepository.findById(modelId).orElse(null);
         if (old == null) {
             throw new WorkflowBusinessException("模型不存在: " + modelId);
         }
@@ -1798,20 +1800,21 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         }
 
         int nextVersion = (old.getVersion() == null ? 0 : old.getVersion()) + 1;
-        WorkflowModelPO nw = new WorkflowModelPO();
-        nw.setModelKey(old.getModelKey() + "_v" + nextVersion);
-        nw.setModelName(newName != null && !newName.isBlank() ? newName : old.getModelName());
-        nw.setVersion(nextVersion);
-        nw.setCategoryId(old.getCategoryId());
-        nw.setDescription(old.getDescription());
-        nw.setBpmnXml(bpmnXml);
-        nw.setFormJson(old.getFormJson());
-        nw.setStatus("draft");
-        nw.setDelFlag(0);
-        nw.setCreateBy(old.getCreateBy());
-        nw.setCreateTime(LocalDateTime.now());
-
-        workflowModelMapper.insert(nw);
+        // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
+        WorkflowModel nw = WorkflowModel.builder()
+                .modelKey(old.getModelKey() + "_v" + nextVersion)
+                .modelName(newName != null && !newName.isBlank() ? newName : old.getModelName())
+                .version(nextVersion)
+                .categoryId(old.getCategoryId())
+                .description(old.getDescription())
+                .bpmnXml(bpmnXml)
+                .formJson(old.getFormJson())
+                .status("draft")
+                .delFlag(0)
+                .createBy(old.getCreateBy())
+                .createTime(LocalDateTime.now())
+                .build();
+        nw = workflowModelRepository.save(nw);
         return convertToDTO(nw);
     }
 

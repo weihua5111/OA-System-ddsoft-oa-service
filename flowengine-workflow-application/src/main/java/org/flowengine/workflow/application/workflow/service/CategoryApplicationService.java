@@ -7,10 +7,10 @@ import org.flowengine.workflow.application.workflow.dto.CategoryTreeNodeVO;
 import org.flowengine.workflow.application.workflow.dto.CategoryTreeVO;
 import org.flowengine.workflow.application.workflow.dto.TreeTypeEnum;
 import org.flowengine.workflow.application.workflow.vo.CategoryVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -22,6 +22,10 @@ import java.util.stream.Collectors;
 
 /**
  * 流程分类应用服务 - 2.11 流程分类与统计
+ * <p>
+ * 20260904-DDD分层整改：将 CategoryMapper/CategoryPO 的直接依赖替换为
+ * CategoryRepository/Category 领域模型，消除 application 层对 infrastructure
+ * 层的反向依赖。ProcessDefinitionMapper 和 InstInfoMapper 暂不调整（第一阶段范围外）。
  *
  * @author ChenWeihua
  * @since JDK 25
@@ -32,7 +36,7 @@ public class CategoryApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CategoryApplicationService.class);
 
-    private final CategoryMapper categoryMapper;
+    private final CategoryRepository categoryRepository;
     private final ProcessDefinitionMapper processDefinitionMapper;
     private final InstInfoMapper instInfoMapper;
     // 20260719-新增：分类树"可发起流程数(含子分类)"需要走 processDefinitionApplicationService
@@ -48,12 +52,7 @@ public class CategoryApplicationService {
      */
     public List<Map<String, Object>> getCategoryTree() {
         log.info("获取分类树(适配格式)");
-        List<CategoryPO> allCategories = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
-
+        List<Category> allCategories = categoryRepository.findAllActive();
         return buildTreeMap(allCategories, null);
     }
 
@@ -63,44 +62,21 @@ public class CategoryApplicationService {
     public List<Map<String, Object>> getCategoryList(String name, String pid, Integer pageNo, Integer pageSize) {
         log.info("获取分类列表: name={}, pid={}, pageNo={}, pageSize={}", name, pid, pageNo, pageSize);
 
-        var wrapper = Wrappers.<CategoryPO>lambdaQuery()
-                .eq(CategoryPO::getDelFlag, 0);
-
-        if (name != null && !name.isBlank()) {
-            wrapper.like(CategoryPO::getCategoryName, name);
-        }
-
-        if (pid != null && !pid.isBlank()) {
-            wrapper.eq(CategoryPO::getParentId, pid);
-        }
-
-        wrapper.orderByAsc(CategoryPO::getSort).orderByAsc(CategoryPO::getId);
-
         int safePageNo = (pageNo == null || pageNo < 1) ? 1 : pageNo;
         int safePageSize = (pageSize == null || pageSize < 1) ? 20 : pageSize;
+        // 空白 pid 归一为 null,跟原来 QueryWrapper 的 isNotBlank 判断保持一致
+        String normalizedPid = (pid != null && !pid.isBlank()) ? pid : null;
 
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<CategoryPO> page =
-                categoryMapper.selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(safePageNo, safePageSize), wrapper);
-
-        return page.getRecords().stream().map(this::toMap).collect(Collectors.toList());
+        List<Category> records = categoryRepository.findPage(name, normalizedPid, safePageNo, safePageSize);
+        return records.stream().map(this::toMap).collect(Collectors.toList());
     }
 
     /**
      * 获取分类列表总数
      */
     public long countCategoryList(String name, String pid) {
-        var wrapper = Wrappers.<CategoryPO>lambdaQuery()
-                .eq(CategoryPO::getDelFlag, 0);
-
-        if (name != null && !name.isBlank()) {
-            wrapper.like(CategoryPO::getCategoryName, name);
-        }
-
-        if (pid != null && !pid.isBlank()) {
-            wrapper.eq(CategoryPO::getParentId, pid);
-        }
-
-        return categoryMapper.selectCount(wrapper);
+        String normalizedPid = (pid != null && !pid.isBlank()) ? pid : null;
+        return categoryRepository.count(name, normalizedPid);
     }
 
 
@@ -133,29 +109,29 @@ public class CategoryApplicationService {
             }
         }
         String businessId = params.get("categoryId") != null ? params.get("categoryId").toString() : null;
-        CategoryPO category;
+        Category category;
 
         if (id != null || (idStr != null && !idStr.isEmpty())) {
             if (id != null) {
-                category = categoryMapper.selectById(id);
+                category = categoryRepository.findById(id).orElse(null);
             } else {
                 category = null;
             }
             if (category == null) {
                 // 优先按前端给的 categoryId(UUID) 反查
                 if (businessId != null && !businessId.isBlank()) {
-                    category = categoryMapper.selectByCategoryId(businessId);
+                    category = categoryRepository.findByCategoryId(businessId).orElse(null);
                 }
             }
             if (category == null && idStr != null && !idStr.matches("^-?\\d+$")) {
                 // id 字段本身就是非数字,按 category_id 兜底
-                category = categoryMapper.selectByCategoryId(idStr);
+                category = categoryRepository.findByCategoryId(idStr).orElse(null);
             }
             if (category == null) {
                 throw new IllegalArgumentException("分类不存在: " + (id != null ? id : idStr));
             }
         } else {
-            category = new CategoryPO();
+            category = new Category();
             // 生成业务ID（数据库 category_id 是 NOT NULL）
             category.setCategoryId(java.util.UUID.randomUUID().toString().replace("-", ""));
             category.setDelFlag(0);
@@ -206,54 +182,19 @@ public class CategoryApplicationService {
             category.setRemark(params.get("remark").toString());
         }
 
+        // 20260904-DDD分层整改：原来用 UpdateWrapper 逐列显式 SET,绕开 MyBatis-Plus
+        // updateById 的 NOT_NULL 策略,以支持 parentId 显式置 null(改为顶级分类)。
+        // 现统一交给 categoryRepository.updateColumns 处理,等价但更简洁。
         // 20260801-修复：之前用 `id != null` 判断 update/insert,在 id 字段被前端误传为
         //          category_id (UUID) 时,id 为 null 但 category 已经被反查出,会走 insert
         //          导致重复插入/主键冲突。改为根据 category 自身是否有主键 id 来判断。
         if (category.getId() != null) {
-            // 20260801-健壮化：MyBatis-Plus 全局 updateStrategy=NOT_NULL,默认 updateById
-            //          会忽略 null 字段。这里需要保留"前端显式把 parentId 改为顶级"
-            //          的能力,所以用 UpdateWrapper 显式列举所有要更新的列,
-            //          绕开 setEntity 的 NOT_NULL 策略。
-            com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<CategoryPO> updateWrapper =
-                    new com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<>();
-            updateWrapper.eq("id", category.getId());
-            // parentId 单独处理：只有前端显式传了才 SET,
-            //   - 显式传 "0"/空 → 强制置 NULL(顶级)
-            //   - 显式传其它值 → 设为该值
-            //   - 未传 → 不动该字段(保留原 parentId)
-            if (parentIdExplicitlyProvided) {
-                // 显式把 parentId 设为目标值(可能为 null)。MyBatis-Plus 的 set(String, Object)
-                // 在值为 null 时会生成 `SET parent_id = NULL`,PostgreSQL 接受。
-                updateWrapper.set("parent_id", targetParentId);
-            }
-            // 其它字段：仅在 params 里有值时才 SET(等价于只更新本次显式修改的字段)
-            if (params.get("categoryName") != null) {
-                updateWrapper.set("category_name", category.getCategoryName());
-            }
-            if (params.get("categoryCode") != null) {
-                updateWrapper.set("category_code", category.getCategoryCode());
-            }
-            if (params.get("sort") != null) {
-                updateWrapper.set("sort", category.getSort());
-            }
-            if (params.get("icon") != null) {
-                updateWrapper.set("icon", category.getIcon());
-            }
-            if (params.get("color") != null) {
-                updateWrapper.set("color", category.getColor());
-            }
-            if (params.get("status") != null) {
-                updateWrapper.set("status", category.getStatus());
-            }
-            if (params.get("remark") != null) {
-                updateWrapper.set("remark", category.getRemark());
-            }
-            int rows = categoryMapper.update(null, updateWrapper);
+            int rows = categoryRepository.updateColumns(category, parentIdExplicitlyProvided);
             if (rows == 0) {
                 log.warn("更新分类影响行数为 0: id={}", category.getId());
             }
         } else {
-            categoryMapper.insert(category);
+            categoryRepository.save(category);
         }
 
         log.info("保存分类成功: id={}, parentIdExplicitlyProvided={}, targetParentId={}",
@@ -289,7 +230,7 @@ public class CategoryApplicationService {
             throw new IllegalArgumentException("分类ID不能为空");
         }
 
-        CategoryPO category = findCategoryByAnyId(id);
+        Category category = findCategoryByAnyId(id);
         if (category == null) {
             throw new IllegalArgumentException("分类不存在: " + id);
         }
@@ -299,14 +240,14 @@ public class CategoryApplicationService {
     /**
      * 兼容多种ID格式查找分类
      */
-    private CategoryPO findCategoryByAnyId(String id) {
+    private Category findCategoryByAnyId(String id) {
         if (id == null || id.isBlank()) {
             return null;
         }
         String trimmed = id.trim();
 
         // 1) 优先尝试按 category_id（UUID 业务 ID）查
-        CategoryPO byBusinessId = categoryMapper.selectByCategoryId(trimmed);
+        Category byBusinessId = categoryRepository.findByCategoryId(trimmed).orElse(null);
         if (byBusinessId != null) {
             return byBusinessId;
         }
@@ -315,17 +256,17 @@ public class CategoryApplicationService {
         if (trimmed.matches("^-?\\d+$")) {
             try {
                 Long numericId = Long.parseLong(trimmed);
-                CategoryPO byPrimaryKey = categoryMapper.selectById(numericId);
+                Category byPrimaryKey = categoryRepository.findById(numericId).orElse(null);
                 if (byPrimaryKey != null) {
                     return byPrimaryKey;
                 }
             } catch (NumberFormatException ignored) {
                 // 超出 Long 范围，跳过
             }
-            // 3) 兜底：纯数字但 selectById 找不到,说明前端传来的是被 JS Number 丢精度的 id
+            // 3) 兜底：纯数字但 findById 找不到,说明前端传来的是被 JS Number 丢精度的 id
             //    （末几位被截断/四舍五入）。这里按 CAST(id AS TEXT) 再查一次,
             //    即使数字本身错了,也希望 DB 中存在原值。绝大多数情况仍查不到,正常返回 null。
-            CategoryPO byIdAsString = categoryMapper.selectByIdAsString(trimmed);
+            Category byIdAsString = categoryRepository.findByIdAsString(trimmed).orElse(null);
             if (byIdAsString != null) {
                 return byIdAsString;
             }
@@ -342,7 +283,7 @@ public class CategoryApplicationService {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("分类ID不能为空");
         }
-        CategoryPO category = findCategoryByAnyId(id);
+        Category category = findCategoryByAnyId(id);
         if (category == null) {
             throw new IllegalArgumentException("分类不存在: " + id);
         }
@@ -381,10 +322,10 @@ public class CategoryApplicationService {
             }
 
             try {
-                CategoryPO category = lookupCategoryByStringId(idObj.toString());
+                Category category = lookupCategoryByStringId(idObj.toString());
                 if (category != null) {
                     category.setSort(sort);
-                    categoryMapper.updateById(category);
+                    categoryRepository.update(category);
                     updated++;
                 } else {
                     log.warn("排序参数 id 找不到分类: id={}", idObj);
@@ -405,11 +346,7 @@ public class CategoryApplicationService {
      */
     public List<Map<String, Object>> getInstCategoryTree() {
         log.info("获取实例分类树");
-        List<CategoryPO> allCategories = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
+        List<Category> allCategories = categoryRepository.findAllActive();
 
         Map<String, Object> instCounts = countInstByCategory();
         return buildTreeMapWithCount(allCategories, instCounts);
@@ -421,11 +358,7 @@ public class CategoryApplicationService {
      */
     public List<Map<String, Object>> getApplyCategoryTree() {
         log.info("获取申请分类树");
-        List<CategoryPO> allCategories = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
+        List<Category> allCategories = categoryRepository.findAllActive();
 
         Map<String, Object> deployCounts = countDeployByCategory();
         return buildTreeMapWithCount(allCategories, deployCounts);
@@ -436,11 +369,7 @@ public class CategoryApplicationService {
      */
     public List<Map<String, Object>> getAllFlowCategoryTree() {
         log.info("获取所有流程分类树");
-        List<CategoryPO> allCategories = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
+        List<Category> allCategories = categoryRepository.findAllActive();
 
         Map<String, Object> allCounts = countAllFlowByCategory();
         return buildTreeMapWithCount(allCategories, allCounts);
@@ -465,11 +394,7 @@ public class CategoryApplicationService {
      */
     public List<Map<String, Object>> getDeployCategoryTree(Long me, Long dept, boolean isAdmin) {
         log.info("获取已部署流程分类树(带真实流程数,含子分类): me={}, dept={}, admin={}", me, dept, isAdmin);
-        List<CategoryPO> allCategories = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
+        List<Category> allCategories = categoryRepository.findAllActive();
 
         // 数真实可发起流程(走 list(kind=query),跟发起列表口径一致)
         Map<String, Object> processCounts;
@@ -488,11 +413,7 @@ public class CategoryApplicationService {
      */
     public List<Map<String, Object>> getMonitorCategoryTree() {
         log.info("获取监控分类树");
-        List<CategoryPO> allCategories = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
+        List<Category> allCategories = categoryRepository.findAllActive();
 
         Map<String, Object> monitorCounts = countMonitorByCategory();
         return buildTreeMapWithCount(allCategories, monitorCounts);
@@ -503,7 +424,7 @@ public class CategoryApplicationService {
     /**
      * 构建树形结构（Map格式）
      */
-    private List<Map<String, Object>> buildTreeMap(List<CategoryPO> categories, String parentId) {
+    private List<Map<String, Object>> buildTreeMap(List<Category> categories, String parentId) {
         return categories.stream()
                 .filter(c -> (parentId == null && (c.getParentId() == null || c.getParentId().isEmpty() || "0".equals(c.getParentId())))
                         || (parentId != null && parentId.equals(c.getParentId())))
@@ -521,10 +442,10 @@ public class CategoryApplicationService {
     /**
      * 构建带数量的树形结构
      */
-    private List<Map<String, Object>> buildTreeMapWithCount(List<CategoryPO> categories, Map<String, Object> counts) {
-        List<CategoryPO> rootCategories = categories.stream()
+    private List<Map<String, Object>> buildTreeMapWithCount(List<Category> categories, Map<String, Object> counts) {
+        List<Category> rootCategories = categories.stream()
                 .filter(c -> c.getParentId() == null || c.getParentId().isEmpty() || "0".equals(c.getParentId()))
-                .sorted(Comparator.comparing(CategoryPO::getSort))
+                .sorted(Comparator.comparing(Category::getSort))
                 .collect(Collectors.toList());
 
         return rootCategories.stream()
@@ -532,7 +453,7 @@ public class CategoryApplicationService {
                 .collect(Collectors.toList());
     }
 
-    private Map<String, Object> buildNodeWithCount(CategoryPO category, List<CategoryPO> allCategories, Map<String, Object> counts) {
+    private Map<String, Object> buildNodeWithCount(Category category, List<Category> allCategories, Map<String, Object> counts) {
         Map<String, Object> node = toMap(category);
 
         Object count = counts.get(category.getId().toString());
@@ -542,9 +463,9 @@ public class CategoryApplicationService {
         // 20260719-数字显示为本分类 + 子分类的合计(用户口径选择)
         node.put("count", count);
 
-        List<CategoryPO> children = allCategories.stream()
+        List<Category> children = allCategories.stream()
                 .filter(c -> c.getParentId() != null && c.getParentId().equals(category.getId().toString()))
-                .sorted(Comparator.comparing(CategoryPO::getSort))
+                .sorted(Comparator.comparing(Category::getSort))
                 .collect(Collectors.toList());
 
         if (!children.isEmpty()) {
@@ -573,7 +494,7 @@ public class CategoryApplicationService {
      *          引发"前端用丢失精度的 id 请求后端 → 后端查不到记录 → 分类不存在"的问题。
      *          同时编辑时把 parentId 也一并转字符串,前端回传时不会丢精度。
      */
-    private Map<String, Object> toMap(CategoryPO category) {
+    private Map<String, Object> toMap(Category category) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", category.getId() == null ? null : String.valueOf(category.getId()));
         map.put("categoryId", category.getCategoryId());
@@ -598,12 +519,11 @@ public class CategoryApplicationService {
         if (parentId == null || parentId.isEmpty() || "0".equals(parentId)) {
             return;
         }
-        // 20260801-修复：parentId 形参是 String,但 BaseMapper.selectById 入参实际期望与主键
-        //          类型一致(id 为 Long)。直接传 String 会让 MyBatis 生成
-        //          `WHERE id = ?` 且把 String 绑定成 varchar,PostgreSQL 报
-        //          `operator does not exist: bigint = character varying`。
-        //          这里做一次显式转换,数字按 Long 走,UUID 等非数字走 category_id。
-        CategoryPO parent = lookupCategoryByStringId(parentId);
+        // 20260801-修复：parentId 形参是 String,但仓储按主键查需要 Long 类型。
+        // 直接传 String 会让 SQL 把 String 绑定成 varchar,PostgreSQL 报
+        // `operator does not exist: bigint = character varying`。
+        // 这里做一次显式转换,数字按 Long 走,UUID 等非数字走 category_id。
+        Category parent = lookupCategoryByStringId(parentId);
         if (parent == null) {
             throw new IllegalArgumentException("父级分类不存在: " + parentId);
         }
@@ -622,7 +542,7 @@ public class CategoryApplicationService {
             if (id.equals(cursor)) {
                 throw new IllegalStateException("父子层级冲突，不能形成循环关系");
             }
-            CategoryPO next = lookupCategoryByStringId(cursor);
+            Category next = lookupCategoryByStringId(cursor);
             if (next == null) {
                 break;
             }
@@ -640,9 +560,9 @@ public class CategoryApplicationService {
      *   <li>其它 → 先按 category_id 查,找不到再尝试按数字解析查</li>
      * </ul>
      * 此方法在 {@link #validateParentRelation} 等仅拿到 String 入参的场景下使用,
-     * 避免 MyBatis 把 String 直接绑定到 bigint 列引发类型不匹配。
+     * 避免把 String 直接绑定到 bigint 列引发类型不匹配。
      */
-    private CategoryPO lookupCategoryByStringId(String id) {
+    private Category lookupCategoryByStringId(String id) {
         if (id == null || id.isEmpty()) {
             return null;
         }
@@ -650,21 +570,20 @@ public class CategoryApplicationService {
         if (trimmed.isEmpty()) {
             return null;
         }
-        // 1) 数字：按主键查（避免 MyBatis 把 String 强绑 varchar）
+        // 1) 数字：按主键查（避免 String 强绑 varchar）
         if (trimmed.matches("^-?\\d+$")) {
             try {
                 Long numericId = Long.parseLong(trimmed);
-                CategoryPO po = categoryMapper.selectById(numericId);
-                if (po != null) {
-                    return po;
+                Category found = categoryRepository.findById(numericId).orElse(null);
+                if (found != null) {
+                    return found;
                 }
             } catch (NumberFormatException ignored) {
                 // 超出 Long 范围,降级走 category_id
             }
         }
         // 2) 非数字或数字未命中：按 category_id 查
-        CategoryPO byBusinessId = categoryMapper.selectByCategoryId(trimmed);
-        return byBusinessId;
+        return categoryRepository.findByCategoryId(trimmed).orElse(null);
     }
 
     /**
@@ -786,11 +705,11 @@ public class CategoryApplicationService {
     public CategoryTreeVO getCategoryTree(TreeTypeEnum type) {
         log.info("获取分类树: type={}", type);
 
-        List<CategoryPO> allCategories = categoryMapper.selectAll();
+        List<Category> allCategories = categoryRepository.findAllActive();
 
-        Map<String, List<CategoryPO>> childrenMap = allCategories.stream()
+        Map<String, List<Category>> childrenMap = allCategories.stream()
                 .filter(c -> c.getParentId() != null && !c.getParentId().isEmpty() && !"0".equals(c.getParentId()))
-                .collect(Collectors.groupingBy(CategoryPO::getParentId));
+                .collect(Collectors.groupingBy(Category::getParentId));
 
         List<CategoryTreeNodeVO> rootNodes = allCategories.stream()
                 .filter(c -> c.getParentId() == null || c.getParentId().isEmpty() || "0".equals(c.getParentId()))
@@ -801,10 +720,10 @@ public class CategoryApplicationService {
         return new CategoryTreeVO(type.name(), type.getDescription(), rootNodes);
     }
 
-    private CategoryTreeNodeVO buildTreeNode(CategoryPO category, Map<String, List<CategoryPO>> childrenMap, TreeTypeEnum type) {
+    private CategoryTreeNodeVO buildTreeNode(Category category, Map<String, List<Category>> childrenMap, TreeTypeEnum type) {
         List<CategoryTreeNodeVO> children = new ArrayList<>();
 
-        List<CategoryPO> childrenList = childrenMap.get(category.getId().toString());
+        List<Category> childrenList = childrenMap.get(category.getId().toString());
         if (childrenList != null && !childrenList.isEmpty()) {
             children = childrenList.stream()
                     .map(child -> buildTreeNode(child, childrenMap, type))
@@ -834,12 +753,12 @@ public class CategoryApplicationService {
     public void deleteCategory(Long categoryId) {
         log.info("删除分类: categoryId={}", categoryId);
 
-        CategoryPO category = categoryMapper.selectById(categoryId);
+        Category category = categoryRepository.findById(categoryId).orElse(null);
         if (category == null) {
             throw new IllegalArgumentException("分类不存在: " + categoryId);
         }
 
-        List<CategoryPO> children = categoryMapper.selectByParentId(String.valueOf(categoryId));
+        List<Category> children = categoryRepository.findByParentId(String.valueOf(categoryId));
         if (children != null && !children.isEmpty()) {
             throw new IllegalStateException("存在子分类，无法删除，请先删除子分类");
         }
@@ -853,8 +772,9 @@ public class CategoryApplicationService {
             throw new IllegalStateException("存在关联的流程定义，无法删除");
         }
 
-        category.setDelFlag(1);
-        categoryMapper.updateById(category);
+        // 20260904-DDD分层整改：原来 setDelFlag(1) + updateById 做逻辑删除,
+        // 现在直接调 categoryRepository.deleteById,由仓储统一处理 del_flag 置位。
+        categoryRepository.deleteById(categoryId);
 
         log.info("删除分类成功: categoryId={}", categoryId);
     }
@@ -864,9 +784,9 @@ public class CategoryApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
-    public CategoryPO createCategory(CategoryPO category) {
+    public Category createCategory(Category category) {
         log.info("创建分类: name={}", category.getCategoryName());
-        categoryMapper.insert(category);
+        categoryRepository.save(category);
         return category;
     }
 
@@ -875,48 +795,49 @@ public class CategoryApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
-    public void updateCategory(CategoryPO category) {
+    public void updateCategory(Category category) {
         log.info("更新分类: id={}", category.getId());
-        categoryMapper.updateById(category);
+        categoryRepository.update(category);
     }
 
     /**
      * 获取分类详情
      */
-    public CategoryPO getCategory(Long categoryId) {
-        return categoryMapper.selectById(categoryId);
+    public Category getCategory(Long categoryId) {
+        return categoryRepository.findById(categoryId).orElse(null);
     }
 
     /**
      * 根据父ID获取子分类列表 - 返回VO
      */
     public List<CategoryVO> getCategoriesByPid(Long parentId) {
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<CategoryPO>()
-                .eq("del_flag", 0)
-                .orderByAsc("sort");
+        // 20260904-DDD分层整改：原来用 QueryWrapper 拼 del_flag + parent_id 条件,
+        // 现在按 parentId 是否为空分别走 findByParentId / findAllActive。
+        List<Category> domainList;
         if (parentId != null) {
-            wrapper.eq("parent_id", String.valueOf(parentId));
+            domainList = categoryRepository.findByParentId(String.valueOf(parentId));
+        } else {
+            domainList = categoryRepository.findAllActive();
         }
-        List<CategoryPO> poList = categoryMapper.selectList(wrapper);
-        return WorkflowPOConverter.INSTANCE.toCategoryVOList(poList);
+        return WorkflowPOConverter.INSTANCE.toCategoryVOList(domainList);
     }
 
     /**
      * 根据ID获取分类详情 - 返回VO
      */
     public CategoryVO getCategoryById(Long categoryId) {
-        CategoryPO po = categoryMapper.selectById(categoryId);
-        if (po == null) {
+        Category domain = categoryRepository.findById(categoryId).orElse(null);
+        if (domain == null) {
             return null;
         }
-        return WorkflowPOConverter.INSTANCE.toCategoryVO(po);
+        return WorkflowPOConverter.INSTANCE.toCategoryVO(domain);
     }
 
     /**
      * 获取所有分类列表
      */
-    public List<CategoryPO> getAllCategories() {
-        return categoryMapper.selectAll();
+    public List<Category> getAllCategories() {
+        return categoryRepository.findAllActive();
     }
 
     // ==================== Controller迁移专用方法（返回VO，禁止返回PO） ====================
@@ -925,26 +846,21 @@ public class CategoryApplicationService {
      * 获取所有分类列表 - 返回VO（Controller迁移专用）
      */
     public List<CategoryVO> getAllCategoriesVO() {
-        List<CategoryPO> poList = categoryMapper.selectList(
-                Wrappers.<CategoryPO>lambdaQuery()
-                        .eq(CategoryPO::getDelFlag, 0)
-                        .orderByAsc(CategoryPO::getSort)
-        );
-        return WorkflowPOConverter.INSTANCE.toCategoryVOList(poList);
+        List<Category> domainList = categoryRepository.findAllActive();
+        return WorkflowPOConverter.INSTANCE.toCategoryVOList(domainList);
     }
 
     /**
      * 根据父ID获取子分类列表 - 返回VO（Controller迁移专用）
      */
     public List<CategoryVO> getCategoriesByPidVO(Long parentId) {
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<CategoryPO>()
-                .eq("del_flag", 0)
-                .orderByAsc("sort");
+        List<Category> domainList;
         if (parentId != null) {
-            wrapper.eq("parent_id", String.valueOf(parentId));
+            domainList = categoryRepository.findByParentId(String.valueOf(parentId));
+        } else {
+            domainList = categoryRepository.findAllActive();
         }
-        List<CategoryPO> poList = categoryMapper.selectList(wrapper);
-        return WorkflowPOConverter.INSTANCE.toCategoryVOList(poList);
+        return WorkflowPOConverter.INSTANCE.toCategoryVOList(domainList);
     }
 
     /**
@@ -963,28 +879,28 @@ public class CategoryApplicationService {
         log.info("保存分类(VO): id={}, name={}", vo.getId(), vo.getCategoryName());
 
         // 1) 反查要更新的分类(主键 id)
-        CategoryPO po = null;
+        Category domain = null;
         if (vo.getId() != null) {
-            po = categoryMapper.selectById(vo.getId());
+            domain = categoryRepository.findById(vo.getId()).orElse(null);
         }
 
-        if (po != null) {
+        if (domain != null) {
             // 更新分支
-            po.setCategoryName(vo.getCategoryName());
-            po.setCategoryCode(vo.getCategoryCode());
+            domain.setCategoryName(vo.getCategoryName());
+            domain.setCategoryCode(vo.getCategoryCode());
             // parentId 归一化: "0"/""/空白 → null,代表顶级
             String normalizedParent = normalizeParentId(vo.getParentId());
-            po.setParentId(normalizedParent);
+            domain.setParentId(normalizedParent);
             if (vo.getSort() != null) {
-                po.setSort(vo.getSort());
+                domain.setSort(vo.getSort());
             }
-            po.setIcon(vo.getIcon());
-            po.setColor(vo.getColor());
+            domain.setIcon(vo.getIcon());
+            domain.setColor(vo.getColor());
             if (vo.getStatus() != null) {
-                po.setStatus(vo.getStatus());
+                domain.setStatus(vo.getStatus());
             }
-            po.setRemark(vo.getRemark());
-            categoryMapper.updateById(po);
+            domain.setRemark(vo.getRemark());
+            categoryRepository.update(domain);
             return;
         }
 
@@ -993,15 +909,15 @@ public class CategoryApplicationService {
             // id 给出来了但查不到 → 报错,避免静默插入导致重复主键/外键漂移
             throw new IllegalArgumentException("分类不存在: " + vo.getId());
         }
-        CategoryPO newPo = WorkflowPOConverter.INSTANCE.toCategoryPO(vo);
-        newPo.setId(null); // 入参没 id,清掉防止 converter 误塞
+        Category newDomain = WorkflowPOConverter.INSTANCE.toCategory(vo);
+        newDomain.setId(null); // 入参没 id,清掉防止 converter 误塞
         // VO 不含 categoryId 字段,直接生成新 UUID
-        newPo.setCategoryId(java.util.UUID.randomUUID().toString().replace("-", ""));
-        newPo.setParentId(normalizeParentId(vo.getParentId()));
-        newPo.setDelFlag(0);
-        newPo.setSort(vo.getSort() != null ? vo.getSort() : 0);
-        newPo.setStatus(vo.getStatus() != null ? vo.getStatus() : 1);
-        categoryMapper.insert(newPo);
+        newDomain.setCategoryId(java.util.UUID.randomUUID().toString().replace("-", ""));
+        newDomain.setParentId(normalizeParentId(vo.getParentId()));
+        newDomain.setDelFlag(0);
+        newDomain.setSort(vo.getSort() != null ? vo.getSort() : 0);
+        newDomain.setStatus(vo.getStatus() != null ? vo.getStatus() : 1);
+        categoryRepository.save(newDomain);
     }
 
     /**
@@ -1029,7 +945,7 @@ public class CategoryApplicationService {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("分类ID不能为空");
         }
-        CategoryPO category = findCategoryByAnyId(id);
+        Category category = findCategoryByAnyId(id);
         if (category == null) {
             throw new IllegalArgumentException("分类不存在: " + id);
         }
@@ -1066,17 +982,17 @@ public class CategoryApplicationService {
     public void deleteCategoryById(Long categoryId) {
         log.info("删除分类: categoryId={}", categoryId);
 
-        CategoryPO category = categoryMapper.selectById(categoryId);
+        Category category = categoryRepository.findById(categoryId).orElse(null);
         if (category == null) {
             throw new IllegalArgumentException("分类不存在: " + categoryId);
         }
 
-        List<CategoryPO> children = categoryMapper.selectByParentId(String.valueOf(categoryId));
+        List<Category> children = categoryRepository.findByParentId(String.valueOf(categoryId));
         if (children != null && !children.isEmpty()) {
             throw new IllegalStateException("存在子分类，无法删除，请先删除子分类");
         }
 
-        category.setDelFlag(1);
-        categoryMapper.updateById(category);
+        // 20260904-DDD分层整改：逻辑删除统一走 categoryRepository.deleteById
+        categoryRepository.deleteById(categoryId);
     }
 }

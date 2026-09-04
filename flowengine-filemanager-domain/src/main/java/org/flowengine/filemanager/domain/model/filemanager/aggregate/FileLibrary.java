@@ -63,6 +63,9 @@ public class FileLibrary {
     /** 库ID */
     private Long libraryId;
 
+    /** 库类型 */
+    private String libraryType;
+
     /** 是否公开: 0-私有, 1-公开 */
     private String isPublic;
 
@@ -71,6 +74,9 @@ public class FileLibrary {
 
     /** 标签（JSON格式） */
     private String tags;
+
+    /** 排序顺序 */
+    private Integer sortOrder;
 
     /** 创建者 */
     private String createBy;
@@ -179,11 +185,17 @@ public class FileLibrary {
     public Long getLibraryId() { return libraryId; }
     public void setLibraryId(Long libraryId) { this.libraryId = libraryId; }
 
+    public String getLibraryType() { return libraryType; }
+    public void setLibraryType(String libraryType) { this.libraryType = libraryType; }
+
     public String getIsPublic() { return isPublic; }
 
     public String getDescription() { return description; }
 
     public String getTags() { return tags; }
+
+    public Integer getSortOrder() { return sortOrder; }
+    public void setSortOrder(Integer sortOrder) { this.sortOrder = sortOrder; }
 
     public String getCreateBy() { return createBy; }
     public void setCreateBy(String createBy) { this.createBy = createBy; }
@@ -262,9 +274,11 @@ public class FileLibrary {
         public Builder fileNum(String fileNum) { instance.fileNum = fileNum; return this; }
         public Builder libraryFlag(String libraryFlag) { instance.libraryFlag = libraryFlag; return this; }
         public Builder libraryId(Long libraryId) { instance.libraryId = libraryId; return this; }
+        public Builder libraryType(String libraryType) { instance.libraryType = libraryType; return this; }
         public Builder isPublic(String isPublic) { instance.isPublic = isPublic; return this; }
         public Builder description(String description) { instance.description = description; return this; }
         public Builder tags(String tags) { instance.tags = tags; return this; }
+        public Builder sortOrder(Integer sortOrder) { instance.sortOrder = sortOrder; return this; }
         public Builder createBy(String createBy) { instance.createBy = createBy; return this; }
         public Builder createTime(LocalDateTime createTime) { instance.createTime = createTime; return this; }
         public Builder updateBy(String updateBy) { instance.updateBy = updateBy; return this; }
@@ -294,11 +308,11 @@ public class FileLibrary {
                       String fileHref, String filePath, Long fileParentId, Integer fileFloor,
                       String fileParentPath, String fileOrigUrl, Integer versionNum, String delFlag,
                       String recycleFlag, String fileNum, String libraryFlag, Long libraryId,
-                      String isPublic, String description, String tags, String createBy,
-                      LocalDateTime createTime, String updateBy, LocalDateTime updateTime, String tenantCode,
-                      String remark, String cover, String title, Integer fontSize, String titleBackground,
-                      String backgroundColor, String backgroundImageUrl, String layout, Integer tabNum,
-                      String libraryCategory, String icon, String color, String status) {
+                      String libraryType, String isPublic, String description, String tags, Integer sortOrder,
+                      String createBy, LocalDateTime createTime, String updateBy, LocalDateTime updateTime,
+                      String tenantCode, String remark, String cover, String title, Integer fontSize,
+                      String titleBackground, String backgroundColor, String backgroundImageUrl, String layout,
+                      Integer tabNum, String libraryCategory, String icon, String color, String status) {
         this.id = id;
         this.fileName = fileName;
         this.fileSize = fileSize;
@@ -316,9 +330,11 @@ public class FileLibrary {
         this.fileNum = fileNum;
         this.libraryFlag = libraryFlag;
         this.libraryId = libraryId;
+        this.libraryType = libraryType;
         this.isPublic = isPublic;
         this.description = description;
         this.tags = tags;
+        this.sortOrder = sortOrder;
         this.createBy = createBy;
         this.createTime = createTime;
         this.updateBy = updateBy;

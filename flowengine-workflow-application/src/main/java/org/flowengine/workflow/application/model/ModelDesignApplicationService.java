@@ -6,12 +6,12 @@ import org.flowengine.common.result.PageResult;
 import org.flowengine.workflow.application.model.dto.*;
 import org.flowengine.workflow.application.model.request.*;
 import org.flowengine.workflow.application.model.util.BpmnValidationExceptionTranslator;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ModelPO;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.engine.repository.Deployment;
 import org.springframework.stereotype.Service;
@@ -31,6 +31,9 @@ import org.flowable.common.engine.api.io.InputStreamProvider;
  * 流程模型设计应用服务
  * 提供流程模型的CRUD、导入导出、部署等操作
  *
+ * 2026-09-04 DDD 整改：应用层改为通过 Repository 接口操作领域模型，
+ * 不再直接依赖 ModelMapper/CategoryMapper 和 ModelPO/CategoryPO
+ *
  * @author ChenWeihua
  * @since JDK 25
  */
@@ -40,8 +43,8 @@ public class ModelDesignApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ModelDesignApplicationService.class);
 
-    private final ModelMapper modelMapper;
-    private final CategoryMapper categoryMapper;
+    private final WorkflowModelRepository workflowModelRepository;
+    private final CategoryRepository categoryRepository;
     private final FlowableEngineService flowableEngineService;
 
     /**
@@ -55,17 +58,17 @@ public class ModelDesignApplicationService {
     public PageResult<ModelListDTO> list(String name, Long categoryId, Integer page, Integer size) {
         log.info("查询模型列表: name={}, categoryId={}, page={}, size={}", name, categoryId, page, size);
 
-        List<ModelPO> modelList;
+        List<WorkflowModel> modelList;
         if (categoryId != null) {
-            modelList = modelMapper.selectByCateid(categoryId);
+            modelList = workflowModelRepository.findByCategoryId(String.valueOf(categoryId));
         } else {
-            modelList = modelMapper.selectList(null);
+            modelList = workflowModelRepository.findAll();
         }
 
         // 过滤名称
         if (name != null && !name.isBlank()) {
             modelList = modelList.stream()
-                    .filter(m -> m.getName() != null && m.getName().contains(name))
+                    .filter(m -> m.getModelName() != null && m.getModelName().contains(name))
                     .toList();
         }
 
@@ -81,8 +84,8 @@ public class ModelDesignApplicationService {
 
         List<ModelListDTO> rows = new ArrayList<>();
         if (start < total) {
-            for (ModelPO po : modelList.subList(start, end)) {
-                rows.add(convertToListDTO(po));
+            for (WorkflowModel model : modelList.subList(start, end)) {
+                rows.add(convertToListDTO(model));
             }
         }
 
@@ -97,21 +100,21 @@ public class ModelDesignApplicationService {
     public ModelDetailDTO getById(Long id) {
         log.info("获取模型详情: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
         ModelDetailDTO dto = new ModelDetailDTO();
-        BeanUtil.copyProperties(po, dto);
-        dto.setId(po.getId());
-        dto.setName(po.getName());
-        dto.setKey(po.getKey());
-        dto.setCategoryId(po.getCateid() != null ? po.getCateid() : null);
+        BeanUtil.copyProperties(model, dto);
+        dto.setId(model.getId());
+        dto.setName(model.getModelName());
+        dto.setKey(model.getModelKey());
+        dto.setCategoryId(model.getCategoryId());
 
         // 获取分类名称（按业务ID categoryId 字符串查分类表）
-        if (po.getCateid() != null) {
-            CategoryPO category = categoryMapper.selectByCategoryId(po.getCateid());
+        if (model.getCategoryId() != null) {
+            Category category = categoryRepository.findByCategoryId(model.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -120,11 +123,11 @@ public class ModelDesignApplicationService {
         // 获取版本历史（当前版本）
         List<ModelVersionDTO> versions = new ArrayList<>();
         ModelVersionDTO versionDTO = new ModelVersionDTO();
-        versionDTO.setId(po.getId());
+        versionDTO.setId(model.getId());
         versionDTO.setVersion(1);
-        versionDTO.setXml(po.getModelEditorJson());
-        versionDTO.setCreateBy(po.getCreator() != null ? parseLong(po.getCreator()) : null);
-        versionDTO.setCreateTime(po.getCreatime());
+        versionDTO.setXml(model.getModelEditorJson());
+        versionDTO.setCreateBy(model.getCreateBy() != null ? parseLong(model.getCreateBy()) : null);
+        versionDTO.setCreateTime(model.getCreateTime());
         versions.add(versionDTO);
         dto.setVersions(versions);
 
@@ -139,14 +142,14 @@ public class ModelDesignApplicationService {
     public String getModelXml(Long id) {
         log.info("获取模型XML: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
-        String xml = po.getModelEditorJson();
+        String xml = model.getModelEditorJson();
         if (xml == null || xml.isBlank()) {
-            xml = generateDefaultBpmnXml(po);
+            xml = generateDefaultBpmnXml(model);
         }
 
         return xml;
@@ -162,26 +165,26 @@ public class ModelDesignApplicationService {
         log.info("创建模型: name={}, key={}", request.getName(), request.getKey());
 
         // 检查Key唯一性
-        ModelPO existing = modelMapper.selectByModelKey(request.getKey());
-        if (existing != null) {
+        if (workflowModelRepository.findByModelKey(request.getKey()).isPresent()) {
             throw new WorkflowBusinessException("模型KEY已存在 " + request.getKey());
         }
 
-        ModelPO po = new ModelPO();
-        po.setModelId(String.valueOf(System.currentTimeMillis()));
-        po.setName(request.getName());
-        po.setKey(request.getKey());
-        po.setDescription(request.getDescription());
-        po.setCateid(request.getCategoryId() != null ? parseLong(request.getCategoryId()) : null);
-        po.setStatus("draft"); // 草稿
-        po.setDelFlag(0);
-        po.setCreatime(LocalDateTime.now());
-        po.setCreator("system");
+        // 2026-09-04: WorkflowModel 只有 @Builder 没有无参构造，新建统一走 builder
+        WorkflowModel model = WorkflowModel.builder()
+                .modelName(request.getName())
+                .modelKey(request.getKey())
+                .description(request.getDescription())
+                .categoryId(request.getCategoryId())
+                .status("draft")
+                .delFlag(0)
+                .createTime(LocalDateTime.now())
+                .createBy("system")
+                .build();
 
-        modelMapper.insert(po);
+        WorkflowModel saved = workflowModelRepository.save(model);
 
-        log.info("创建模型成功: id={}", po.getId());
-        return po.getId();
+        log.info("创建模型成功: id={}", saved.getId());
+        return saved.getId();
     }
 
     /**
@@ -193,28 +196,28 @@ public class ModelDesignApplicationService {
     public void update(Long id, ModelUpdateRequest request) {
         log.info("更新模型: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
         if (request.getName() != null && !request.getName().isBlank()) {
-            po.setName(request.getName());
+            model.setModelName(request.getName());
         }
         if (request.getDescription() != null) {
-            po.setDescription(request.getDescription());
+            model.setDescription(request.getDescription());
         }
         if (request.getCategoryId() != null) {
-            po.setCateid(parseLong(request.getCategoryId()));
+            model.setCategoryId(request.getCategoryId());
         }
         if (request.getModelEditorJson() != null) {
-            po.setModelEditorJson(request.getModelEditorJson());
+            model.setModelEditorJson(request.getModelEditorJson());
         }
         if (request.getFormJson() != null) {
-            po.setFormJson(request.getFormJson());
+            model.setFormJson(request.getFormJson());
         }
 
-        modelMapper.updateById(po);
+        workflowModelRepository.update(model);
 
         log.info("更新模型成功: id={}", id);
     }
@@ -228,17 +231,17 @@ public class ModelDesignApplicationService {
     public void saveXml(Long id, ModelXmlSaveRequest request) {
         log.info("保存模型XML: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
-        po.setModelEditorJson(request.getXml());
+        model.setModelEditorJson(request.getXml());
         if (request.getSvgXml() != null) {
-            po.setSvgXml(request.getSvgXml());
+            model.setModelSvgXml(request.getSvgXml());
         }
 
-        modelMapper.updateById(po);
+        workflowModelRepository.update(model);
 
         log.info("保存模型XML成功: id={}", id);
     }
@@ -252,12 +255,12 @@ public class ModelDesignApplicationService {
     public String deploy(Long id) {
         log.info("部署模型: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
-        String xml = po.getModelEditorJson();
+        String xml = model.getModelEditorJson();
         if (xml == null || xml.isBlank()) {
             throw new WorkflowBusinessException("模型XML为空，无法部署");
         }
@@ -266,10 +269,10 @@ public class ModelDesignApplicationService {
         Deployment deployment;
         try {
             deployment = flowableEngineService.deployProcess(
-                    po.getKey(),
-                    po.getName(),
+                    model.getModelKey(),
+                    model.getModelName(),
                     xml,
-                    po.getVersion()
+                    model.getVersion()
             );
         } catch (Exception e) {
             log.error("部署模型失败: id={}", id, e);
@@ -281,9 +284,9 @@ public class ModelDesignApplicationService {
         }
 
         // 更新模型状态为已部署，并自增版本号（与 FlowModelApplicationService.deploy 行为一致）
-        po.setStatus("published");
-        po.setVersion(po.getVersion() == null || po.getVersion() < 1 ? 1 : po.getVersion() + 1);
-        modelMapper.updateById(po);
+        model.setStatus("published");
+        model.setVersion(model.getVersion() == null || model.getVersion() < 1 ? 1 : model.getVersion() + 1);
+        workflowModelRepository.update(model);
 
         log.info("部署模型成功: id={}, deploymentId={}", id, deployment.getId());
         return deployment.getId();
@@ -297,13 +300,13 @@ public class ModelDesignApplicationService {
     public void delete(Long id) {
         log.info("删除模型: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
-        po.setDelFlag(1);
-        modelMapper.updateById(po);
+        model.setDelFlag(1);
+        workflowModelRepository.update(model);
 
         log.info("删除模型成功: id={}", id);
     }
@@ -318,14 +321,14 @@ public class ModelDesignApplicationService {
 
         List<ModelVersionDTO> versions = new ArrayList<>();
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po != null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model != null) {
             ModelVersionDTO dto = new ModelVersionDTO();
-            dto.setId(po.getId());
+            dto.setId(model.getId());
             dto.setVersion(1);
-            dto.setXml(po.getModelEditorJson());
-            dto.setCreateBy(po.getCreator() != null ? parseLong(po.getCreator()) : null);
-            dto.setCreateTime(po.getCreatime());
+            dto.setXml(model.getModelEditorJson());
+            dto.setCreateBy(model.getCreateBy() != null ? parseLong(model.getCreateBy()) : null);
+            dto.setCreateTime(model.getCreateTime());
             versions.add(dto);
         }
 
@@ -341,18 +344,18 @@ public class ModelDesignApplicationService {
     public void export(Long id, jakarta.servlet.http.HttpServletResponse response) throws IOException {
         log.info("导出模型: id={}", id);
 
-        ModelPO po = modelMapper.selectById(id);
-        if (po == null) {
+        WorkflowModel model = workflowModelRepository.findById(id).orElse(null);
+        if (model == null) {
             throw new WorkflowBusinessException("模型不存在 " + id);
         }
 
-        String xml = po.getModelEditorJson();
+        String xml = model.getModelEditorJson();
         if (xml == null || xml.isBlank()) {
-            xml = generateDefaultBpmnXml(po);
+            xml = generateDefaultBpmnXml(model);
         }
 
         // 设置响应头
-        String fileName = po.getKey() + ".bpmn20.xml";
+        String fileName = model.getModelKey() + ".bpmn20.xml";
         response.setContentType("application/xml");
         response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
         response.getOutputStream().write(xml.getBytes(StandardCharsets.UTF_8));
@@ -382,26 +385,26 @@ public class ModelDesignApplicationService {
         }
 
         // 检查Key唯一性
-        ModelPO existing = modelMapper.selectByModelKey(key);
-        if (existing != null) {
+        if (workflowModelRepository.findByModelKey(key).isPresent()) {
             throw new WorkflowBusinessException("模型KEY已存在 " + key);
         }
 
-        ModelPO po = new ModelPO();
-        po.setModelId(String.valueOf(System.currentTimeMillis()));
-        po.setName(name);
-        po.setKey(key != null ? key : "imported_" + System.currentTimeMillis());
-        po.setModelEditorJson(xml);
-        po.setCateid(categoryId);
-        po.setStatus("draft");
-        po.setDelFlag(0);
-        po.setCreatime(LocalDateTime.now());
-        po.setCreator("system");
+        // 2026-09-04: categoryId 在领域模型中是 String，Long 入参需要转换
+        WorkflowModel model = WorkflowModel.builder()
+                .modelName(name)
+                .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
+                .modelEditorJson(xml)
+                .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
+                .status("draft")
+                .delFlag(0)
+                .createTime(LocalDateTime.now())
+                .createBy("system")
+                .build();
 
-        modelMapper.insert(po);
+        WorkflowModel saved = workflowModelRepository.save(model);
 
-        log.info("导入模型成功: id={}", po.getId());
-        return po.getId();
+        log.info("导入模型成功: id={}", saved.getId());
+        return saved.getId();
     }
 
     /**
@@ -411,7 +414,7 @@ public class ModelDesignApplicationService {
     public List<ModelCategoryDTO> getCategoryList() {
         log.info("获取分类列表");
 
-        List<CategoryPO> categories = categoryMapper.selectList(null);
+        List<Category> categories = categoryRepository.findAllActive();
         return categories.stream().map(this::convertToCategoryDTO).toList();
     }
 
@@ -424,17 +427,18 @@ public class ModelDesignApplicationService {
     public Long createCategory(CategoryCreateRequest request) {
         log.info("创建分类: name={}", request.getName());
 
-        CategoryPO po = new CategoryPO();
-        po.setCategoryName(request.getName());
-        po.setCategoryCode(request.getCode());
-        po.setParentId(request.getParentId());
-        po.setSort(request.getSort() != null ? request.getSort() : 0);
-        po.setStatus(request.getStatus() != null ? request.getStatus() : 0);
+        Category category = Category.builder()
+                .categoryName(request.getName())
+                .categoryCode(request.getCode())
+                .parentId(request.getParentId())
+                .sort(request.getSort() != null ? request.getSort() : 0)
+                .status(request.getStatus() != null ? request.getStatus() : 0)
+                .build();
 
-        categoryMapper.insert(po);
+        Category saved = categoryRepository.save(category);
 
-        log.info("创建分类成功: id={}", po.getId());
-        return po.getId();
+        log.info("创建分类成功: id={}", saved.getId());
+        return saved.getId();
     }
 
     /**
@@ -445,12 +449,12 @@ public class ModelDesignApplicationService {
     public void deleteCategory(Long id) {
         log.info("删除分类: id={}", id);
 
-        CategoryPO po = categoryMapper.selectById(id);
-        if (po == null) {
+        Category category = categoryRepository.findById(id).orElse(null);
+        if (category == null) {
             throw new WorkflowBusinessException("分类不存在 " + id);
         }
 
-        categoryMapper.deleteById(id);
+        categoryRepository.deleteById(id);
         log.info("删除分类成功: id={}", id);
     }
 
@@ -462,8 +466,7 @@ public class ModelDesignApplicationService {
     public boolean existsByKey(String key) {
         log.info("检查模型KEY: key={}", key);
 
-        ModelPO po = modelMapper.selectByModelKey(key);
-        return po != null;
+        return workflowModelRepository.findByModelKey(key).isPresent();
     }
 
     /**
@@ -515,23 +518,23 @@ public class ModelDesignApplicationService {
 
     // ========== 私有方法 ==========
 
-    private ModelListDTO convertToListDTO(ModelPO po) {
+    private ModelListDTO convertToListDTO(WorkflowModel model) {
         ModelListDTO dto = new ModelListDTO();
-        dto.setId(po.getId());
-        dto.setName(po.getName());
-        dto.setKey(po.getKey());
-        dto.setDescription(po.getDescription());
+        dto.setId(model.getId());
+        dto.setName(model.getModelName());
+        dto.setKey(model.getModelKey());
+        dto.setDescription(model.getDescription());
         dto.setVersion(1);
-        dto.setCategoryId(po.getCateid());
-        dto.setXml(po.getModelEditorJson());
-        dto.setThumbnail(po.getSvgXml());
-        dto.setStatus(po.getStatus());
-        dto.setCreateBy(po.getCreator() != null ? parseLong(po.getCreator()) : null);
-        dto.setCreateTime(po.getCreatime());
+        dto.setCategoryId(model.getCategoryId());
+        dto.setXml(model.getModelEditorJson());
+        dto.setThumbnail(model.getModelSvgXml());
+        dto.setStatus(model.getStatus());
+        dto.setCreateBy(model.getCreateBy() != null ? parseLong(model.getCreateBy()) : null);
+        dto.setCreateTime(model.getCreateTime());
 
         // 获取分类名称（按业务ID categoryId 字符串查分类表）
-        if (po.getCateid() != null) {
-            CategoryPO category = categoryMapper.selectByCategoryId(po.getCateid());
+        if (model.getCategoryId() != null) {
+            Category category = categoryRepository.findByCategoryId(model.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -540,18 +543,18 @@ public class ModelDesignApplicationService {
         return dto;
     }
 
-    private ModelCategoryDTO convertToCategoryDTO(CategoryPO po) {
+    private ModelCategoryDTO convertToCategoryDTO(Category category) {
         ModelCategoryDTO dto = new ModelCategoryDTO();
-        dto.setId(po.getId());
-        dto.setName(po.getCategoryName());
-        dto.setCode(po.getCategoryCode());
-        dto.setParentId(po.getParentId());
-        dto.setSort(po.getSort());
-        dto.setStatus(po.getStatus());
+        dto.setId(category.getId());
+        dto.setName(category.getCategoryName());
+        dto.setCode(category.getCategoryCode());
+        dto.setParentId(category.getParentId());
+        dto.setSort(category.getSort());
+        dto.setStatus(category.getStatus());
         return dto;
     }
 
-    private String generateDefaultBpmnXml(ModelPO po) {
+    private String generateDefaultBpmnXml(WorkflowModel model) {
         return """
             <?xml version="1.0" encoding="UTF-8"?>
             <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
@@ -562,7 +565,7 @@ public class ModelDesignApplicationService {
                 <startEvent id="startEvent1"/>
               </process>
             </definitions>
-            """.formatted(po.getKey(), po.getName());
+            """.formatted(model.getModelKey(), model.getModelName());
     }
 
     private String extractModelKey(String xml) {
