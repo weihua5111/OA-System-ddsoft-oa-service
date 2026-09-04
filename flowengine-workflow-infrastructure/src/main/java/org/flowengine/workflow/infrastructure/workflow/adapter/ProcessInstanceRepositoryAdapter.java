@@ -121,6 +121,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
                 .deleteStatus(po.getDeleteStatus())
                 .workNameExpression(po.getWorkNameExpression())
                 .stepFormInfo(po.getStepFormInfo())
+                .formId(po.getFormId())
+                .frmVer(po.getFrmVer())
                 .tenantId(po.getTenantId() != null ? String.valueOf(po.getTenantId()) : null)
                 .startime(po.getStartime())
                 .updateTime(po.getUpdateTime())
@@ -151,6 +153,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
         po.setDeleteStatus(instance.getDeleteStatus());
         po.setWorkNameExpression(instance.getWorkNameExpression());
         po.setStepFormInfo(instance.getStepFormInfo());
+        po.setFormId(instance.getFormId());
+        po.setFrmVer(instance.getFrmVer());
         po.setTenantId(instance.getTenantId() != null ? Long.parseLong(instance.getTenantId()) : null);
         po.setStartime(instance.getStartime());
         po.setUpdateTime(instance.getUpdateTime());

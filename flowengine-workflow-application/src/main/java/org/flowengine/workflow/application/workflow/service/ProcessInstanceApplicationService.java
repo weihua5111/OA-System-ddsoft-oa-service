@@ -1015,14 +1015,14 @@ public class ProcessInstanceApplicationService {
         log.info("获取流程发起表单: procKey={}", procKey);
         
         // 查询流程定义信息
-        InstInfoPO procInfo = instInfoMapper.selectByProcKey(procKey);
-        if (procInfo == null) {
+        ProcessInstance processInstance = processInstanceRepository.findByProcKey(procKey).orElse(null);
+        if (processInstance == null) {
             log.warn("流程不存在 procKey={}", procKey);
             return "{}";
         }
         
         // 从流程定义中获取表单ID（如果配置了的话）
-        String formId = procInfo.getFormId();
+        String formId = processInstance.getFormId();
         if (formId == null || formId.isBlank()) {
             log.info("流程未配置表单 procKey={}", procKey);
             return "{}";
@@ -4577,8 +4577,8 @@ public class ProcessInstanceApplicationService {
      */
     private String createDraftInstance(SaveDraftCallbackDTO dto) {
         // 查询流程定义信息
-        InstInfoPO procInfo = instInfoMapper.selectByProcKey(dto.getProcKey());
-        if (procInfo == null) {
+        ProcessInstance processInstance = processInstanceRepository.findByProcKey(dto.getProcKey()).orElse(null);
+        if (processInstance == null) {
             throw new WorkflowBusinessException("流程不存在 " + dto.getProcKey());
         }
 
@@ -4586,10 +4586,10 @@ public class ProcessInstanceApplicationService {
         InstInfoPO instInfo = new InstInfoPO();
         String draftInstId = flowableEngineService.generateInstId();
         instInfo.setInstId(draftInstId);
-        instInfo.setName(dto.getTitle() != null ? dto.getTitle() : procInfo.getName());
+        instInfo.setName(dto.getTitle() != null ? dto.getTitle() : processInstance.getName());
         instInfo.setStarter(dto.getUserId());
         instInfo.setUrgency(normalizeUrgency(dto.getUrgency()));
-        instInfo.setProcId(procInfo.getProcId());
+        instInfo.setProcId(processInstance.getProcId());
         instInfo.setProcKey(dto.getProcKey());
         instInfo.setStatus(-1); // -1=草稿状态
         instInfo.setHoldUpStatus(0);
@@ -4597,14 +4597,14 @@ public class ProcessInstanceApplicationService {
         instInfo.setDeleteStatus(0);
         instInfo.setBusinessKey(dto.getBusinessKey());
         instInfo.setBusinessType(dto.getBusinessType());
-        instInfo.setFormId(procInfo.getFormId());
-        instInfo.setFrmVer(procInfo.getFrmVer());
+        instInfo.setFormId(processInstance.getFormId());
+        instInfo.setFrmVer(processInstance.getFrmVer());
         instInfo.setStartime(LocalDateTime.now());
         instInfo.setCreateTime(LocalDateTime.now());
         // 20260801-修复：fe_wf_inst_info.num 是 NOT NULL，必须赋值
         instInfo.setNum("NUM" + System.currentTimeMillis());
         // 与 startCore 保持一致走流水号服务
-        instInfo.setSn(serialNumberApplicationService.generateSerialNumber(procInfo.getProcId(), draftInstId));
+        instInfo.setSn(serialNumberApplicationService.generateSerialNumber(processInstance.getProcId(), draftInstId));
 
         instInfoMapper.insert(instInfo);
         log.info("创建草稿实例成功: instId={}", instInfo.getInstId());
