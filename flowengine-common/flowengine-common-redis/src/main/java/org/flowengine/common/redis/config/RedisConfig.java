@@ -1,4 +1,4 @@
-﻿package org.flowengine.common.redis.config;
+package org.flowengine.common.redis.config;
 
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisURI;
