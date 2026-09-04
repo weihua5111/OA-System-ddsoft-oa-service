@@ -12,7 +12,11 @@ import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
 import org.flowengine.workflow.application.workflow.event.InstanceStartedEvent;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.domain.model.instance.InstFavorite;
+import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.FormDesignRepository;
+import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
+import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
@@ -28,10 +32,33 @@ import org.flowable.common.engine.api.io.InputStreamProvider;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.task.api.history.HistoricTaskInstance;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
+import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.flowable.bpmn.converter.BpmnXMLConverter;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.FlowElement;
+import org.flowable.bpmn.model.Process;
+import org.flowable.bpmn.model.SequenceFlow;
+import org.flowable.bpmn.model.StartEvent;
+import org.flowable.bpmn.model.UserTask;
+import org.flowable.common.engine.api.FlowableException;
+import org.flowable.common.engine.api.io.InputStreamProvider;
+import org.flowable.engine.ProcessEngine;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.task.api.history.HistoricTaskInstance;
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
+import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
@@ -72,7 +99,8 @@ public class ProcessInstanceApplicationService {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final InstInfoMapper instInfoMapper;
-    private final InstFavoriteMapper instFavoriteMapper;
+    private final InstFavoriteRepository instFavoriteRepository;
+    private final ProcessInstanceRepository processInstanceRepository;
     private final ProcInfoMapper procInfoMapper;
     private final WorkflowModelMapper workflowModelMapper;
     private final CategoryMapper categoryMapper;
@@ -2735,20 +2763,23 @@ public class ProcessInstanceApplicationService {
     public void favorite(String instId) {
         log.info("收藏流程: instId={}", instId);
         String userId = getCurrentUserId();
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-        int exists = instFavoriteMapper.existsByUserAndInst(userId, instId);
-        if (exists > 0) {
+        boolean exists = instFavoriteRepository.existsByUserAndInst(userId, instId);
+        if (exists) {
             log.info("已收藏，跳过: instId={}, userId={}", instId, userId);
             return;
         }
-        var InstFavoritePO = new InstFavoritePO();
-        InstFavoritePO.setUserId(userId);
-        InstFavoritePO.setInstId(instId);
-        InstFavoritePO.setCreateTime(LocalDateTime.now());
-        instFavoriteMapper.insert(InstFavoritePO);
+        
+        // 检查流程实例是否存在
+        processInstanceRepository.findById(instId).orElseThrow(() -> 
+            new WorkflowBusinessException("流程实例不存在 " + instId)
+        );
+        
+        InstFavorite instFavorite = InstFavorite.builder()
+                .userId(userId)
+                .instId(instId)
+                .createTime(LocalDateTime.now())
+                .build();
+        instFavoriteRepository.save(instFavorite);
         log.info("收藏成功: instId={}, userId={}", instId, userId);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
@@ -2771,7 +2802,7 @@ public class ProcessInstanceApplicationService {
     public void cancelFavorite(String instId) {
         log.info("取消收藏: instId={}", instId);
         String userId = getCurrentUserId();
-        instFavoriteMapper.deleteByUserAndInst(userId, instId);
+        instFavoriteRepository.delete(userId, instId);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -2801,11 +2832,9 @@ public class ProcessInstanceApplicationService {
      * 获取紧急程度
      */
     public String getUrgency(String instId) {
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-        return po.getUrgency() != null ? po.getUrgency() : "通用";
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
+        return instance.getUrgency() != null ? instance.getUrgency() : "通用";
     }
 
     /**
@@ -2815,13 +2844,11 @@ public class ProcessInstanceApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateUrgency(String instId, String urgency) {
         log.info("更新紧急程度 instId={}, urgency={}", instId, urgency);
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-        String oldUrgency = po.getUrgency();
-        po.setUrgency(urgency);
-        instInfoMapper.updateById(po);
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
+        String oldUrgency = instance.getUrgency();
+        instance.setUrgency(urgency);
+        processInstanceRepository.update(instance);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -2846,13 +2873,11 @@ public class ProcessInstanceApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateWorkName(String instId, String workName) {
         log.info("更新工作名称: instId={}, workName={}", instId, workName);
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-        String oldName = po.getName();
-        po.setName(workName);
-        instInfoMapper.updateById(po);
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
+        String oldName = instance.getName();
+        instance.setName(workName);
+        processInstanceRepository.update(instance);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -2876,10 +2901,9 @@ public class ProcessInstanceApplicationService {
     public String getTitle(String stepId, String procId, String instId) {
         log.info("获取关联标题: stepId={}, procId={}, instId={}", stepId, procId, instId);
         if (instId != null && !instId.isBlank()) {
-            InstInfoPO po = instInfoMapper.selectByInstId(instId);
-            if (po != null) {
-                return po.getName();
-            }
+            return processInstanceRepository.findById(instId)
+                    .map(ProcessInstance::getName)
+                    .orElse(null);
         }
         return "流程标题";
     }
