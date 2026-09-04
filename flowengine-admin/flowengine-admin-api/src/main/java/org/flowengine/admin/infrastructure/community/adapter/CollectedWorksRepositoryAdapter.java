@@ -1,6 +1,10 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.dto.CollectedWorksQueryDTO;
+import org.flowengine.admin.application.community.vo.CollectedWorksVO;
 import org.flowengine.admin.domain.model.community.entity.CollectedWorksEntity;
 import org.flowengine.admin.domain.model.community.repository.CollectedWorksRepository;
 import org.flowengine.admin.infrastructure.community.mapper.CollectedWorksMapper;
@@ -40,5 +44,17 @@ public class CollectedWorksRepositoryAdapter implements CollectedWorksRepository
     @Override
     public boolean deleteById(Long id) {
         return collectedWorksMapper.deleteById(id) > 0;
+    }
+
+    @Override
+    public IPage<CollectedWorksVO> findCollectedWorksPage(Integer pageNo, Integer pageSize, CollectedWorksQueryDTO dto) {
+        Page<CollectedWorksVO> page = new Page<>(pageNo, pageSize);
+        return collectedWorksMapper.selectCollectedWorksPage(page, dto);
+    }
+
+    @Override
+    public IPage<CollectedWorksVO> findMyCollectedWorksPage(Integer pageNo, Integer pageSize, Long userId, CollectedWorksQueryDTO dto) {
+        Page<CollectedWorksVO> page = new Page<>(pageNo, pageSize);
+        return collectedWorksMapper.selectMyCollectedWorksPage(page, userId, dto);
     }
 }
