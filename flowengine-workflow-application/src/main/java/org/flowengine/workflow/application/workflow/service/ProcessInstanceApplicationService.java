@@ -3271,7 +3271,7 @@ public class ProcessInstanceApplicationService {
                         //                这种假 taskId 喂给 /workflow/task/{taskId}/next-steps 会抛"任务不存在"。
                         //                这里做兜底：若 po.taskid 在 ACT_RU_TASK 查不到，则用 ACT_RU_TASK.PROC_INST_ID_=inst_id
                         //                反查后取当前 userTask 的真实 ID 替换返回给前端，并回填库。
-                        .curTaskId(resolveRealCurrentTaskId(po))
+                        .curTaskId(resolveRealCurrentTaskId(po, instId))
                         // 20260721-新增：挂起状态。前端 holdUpStatus===1 时禁用编辑按钮。
                         // InstInfoPO 没有 holdUpUserName 字段，留空给前端兜底。
                         .holdUpStatus(po.getHoldUpStatus() != null ? po.getHoldUpStatus() : 0);
@@ -3489,10 +3489,9 @@ public class ProcessInstanceApplicationService {
      *   <li>仍查不到（已结束/无任务）→ 返回原 po.taskid 不变（不影响历史已结束的实例）。</li>
      * </ol>
      */
-    private String resolveRealCurrentTaskId(InstInfoPO po) {
+    private String resolveRealCurrentTaskId(InstInfoPO po, String instId) {
         if (po == null) return null;
         String stored = po.getTaskid();
-        String instId = po.getInstId();
         if (stored == null || stored.isBlank()) return stored;
 
         // 1) 先用原值查 ACT_RU_TASK（命中 = 存的就是真 taskId，不需修复）
@@ -3550,10 +3549,13 @@ public class ProcessInstanceApplicationService {
 
         // 4) 异步回填库（不影响当前响应；即便失败下次还能再兜底）
         try {
-            po.setTaskid(resolved);
-            po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
-            log.info("[resolveRealCurrentTaskId] 已回填 fe_wf_inst_info.taskid: instId={}, newTaskId={}", instId, resolved);
+            ProcessInstance instance = processInstanceRepository.findById(instId).orElse(null);
+            if (instance != null) {
+                instance.setTaskid(resolved);
+                instance.setUpdateTime(LocalDateTime.now());
+                processInstanceRepository.update(instance);
+                log.info("[resolveRealCurrentTaskId] 已回填 fe_wf_inst_info.taskid: instId={}, newTaskId={}", instId, resolved);
+            }
         } catch (Exception e) {
             log.warn("[resolveRealCurrentTaskId] 回填 fe_wf_inst_info.taskid 失败: instId={}, err={}", instId, e.getMessage());
         }
