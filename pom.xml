@@ -1416,9 +1416,6 @@
         <module>flowengine-modules</module>
         <module>flowengine-extend</module>
 
-        <!-- ========== 第三方库统一管理模块（2026-09-04 陈伟华添加） ========== -->
-        <module>flowengine-thirdparty</module>
-
         <!-- ========== 业务模块（合并后，每个合并模块内部引用各自的拆分模块） ========== -->
         <!-- 领域基础模块 -->
         <module>flowengine-domain</module>
