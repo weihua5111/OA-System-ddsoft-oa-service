@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * 通用分页结果（领域层分页模型，替代 application 层对 MyBatis-Plus {@code IPage}/{@code Page} 的直接依赖）
- *
- * <p>本类型只承载业务关心的 4 个字段（records/total/current/size），刻意去除
+ * <p>
+ * 本类型只承载业务关心的 4 个字段（records/total/current/size），刻意去除
  * MyBatis-Plus 特有的 {@code pages/searchCount/optimizeCount/orders} 等框架元数据，
  * 让 application 不必关心底层分页实现细节。
  *

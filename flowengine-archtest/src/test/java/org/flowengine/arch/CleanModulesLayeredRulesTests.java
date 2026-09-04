@@ -111,8 +111,9 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(REPORT);
     }
 
-    // 整改期暂放开:topology application 直连 infrastructure(实测 164 处),先放开避免 CI 红灯
-    @Disabled("topology 应用层整改期:R4 仍有 164 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // topology 域 R4 整改完成(2026-09-04 TopologyApplicationServiceImpl 改用 3 个 Repository 端口:
+    // TopologyRepository / TopologyMemberRepository / TopologyShareInfoRepository),
+    // 实测 0 处反向依赖,纳入强校验
     @Test
     @Tag("dev")
     void topology_application_should_not_depend_on_infrastructure() {
