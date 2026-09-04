@@ -1,6 +1,8 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,11 +30,14 @@ import java.util.HexFormat;
  * - 支持从文件名提取流程名
  * - 调用flowsvc重建历史数据
  * - 避免重复重建相同流程
+ * 
+ * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileIntegrityService {
     
+    private final FileRecordRepository fileRecordRepository;
     private final FeFileManagerMapper fileManagerMapper;
     
     // ✅ 20260604-已对齐：flowsvc配置
@@ -45,7 +50,8 @@ public class FeFileIntegrityService {
     // RestTemplate用于调用flowsvc
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public FeFileIntegrityService(FeFileManagerMapper fileManagerMapper) {
+    public FeFileIntegrityService(FileRecordRepository fileRecordRepository, FeFileManagerMapper fileManagerMapper) {
+        this.fileRecordRepository = fileRecordRepository;
         this.fileManagerMapper = fileManagerMapper;
     }
 

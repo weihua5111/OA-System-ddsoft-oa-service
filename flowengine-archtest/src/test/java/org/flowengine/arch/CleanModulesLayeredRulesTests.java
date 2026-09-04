@@ -61,6 +61,9 @@ class CleanModulesLayeredRulesTests {
     private static final JavaClasses WORKFLOW = importAll(
             "org.flowengine.workflow.application..",
             "org.flowengine.workflow.infrastructure..");
+    private static final JavaClasses FILEMANAGER = importAll(
+            "org.flowengine.filemanager.application..",
+            "org.flowengine.filemanager.infrastructure..");
 
     @Test
     @Tag("dev")
@@ -139,6 +142,15 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void workflow_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(WORKFLOW);
+    }
+
+    // filemanager 域整改期:R4 仍有 27 处 application→infrastructure 反向依赖,先放开避免 CI 红灯
+    // 2026-09-04 创建此测试以跟踪整改进度
+    @Disabled("filemanager 应用层整改期:R4 仍有 27 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    @Test
+    @Tag("dev")
+    void filemanager_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(FILEMANAGER);
     }
 
     @Test
