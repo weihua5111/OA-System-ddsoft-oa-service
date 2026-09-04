@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -71,12 +72,12 @@ public class MarketAppServiceImpl implements IMarketAppService {
 
     @Override
     public MarketAppDetailVO getById(Long id) {
-        MarketAppEntity entity = appRepository.findById(id);
-        if (entity == null) {
+        var entity = appRepository.findById(id);
+        if (entity.isEmpty()) {
             return null;
         }
         List<Long> installedAppIds = getInstalledAppIds();
-        return toDetailVO(entity, installedAppIds);
+        return toDetailVO(entity.get(), installedAppIds);
     }
 
     @Override
@@ -112,38 +113,38 @@ public class MarketAppServiceImpl implements IMarketAppService {
     @Override
     @Transactional
     public boolean update(MarketAppUpdateDTO dto) {
-        MarketAppEntity entity = appRepository.findById(dto.getId());
-        if (entity == null) {
+        var entity = appRepository.findById(dto.getId());
+        if (entity.isEmpty()) {
             return false;
         }
 
-        entity.setAppName(dto.getAppName());
-        entity.setAppGroup(dto.getAppGroup());
-        entity.setAppGroupName(dto.getAppGroupName());
-        entity.setAppNoun(dto.getAppNoun());
-        entity.setWebIcon(dto.getWebIcon());
-        entity.setPrice(dto.getPrice());
-        entity.setTrialVersion(dto.getTrialVersion());
-        entity.setTwoLevelApp(dto.getTwoLevelApp());
-        entity.setRecommend(dto.getRecommend());
-        entity.setBoutique(dto.getBoutique());
-        entity.setSelected(dto.getSelected());
-        entity.setDescription(dto.getDescription());
-        entity.setDetailDescription(dto.getDetailDescription());
-        entity.setScreenshots(dto.getScreenshots());
-        entity.setVersion(dto.getVersion());
-        entity.setMinVersion(dto.getMinVersion());
-        entity.setDeveloper(dto.getDeveloper());
-        entity.setContact(dto.getContact());
-        entity.setWebsite(dto.getWebsite());
+        entity.get().setAppName(dto.getAppName());
+        entity.get().setAppGroup(dto.getAppGroup());
+        entity.get().setAppGroupName(dto.getAppGroupName());
+        entity.get().setAppNoun(dto.getAppNoun());
+        entity.get().setWebIcon(dto.getWebIcon());
+        entity.get().setPrice(dto.getPrice());
+        entity.get().setTrialVersion(dto.getTrialVersion());
+        entity.get().setTwoLevelApp(dto.getTwoLevelApp());
+        entity.get().setRecommend(dto.getRecommend());
+        entity.get().setBoutique(dto.getBoutique());
+        entity.get().setSelected(dto.getSelected());
+        entity.get().setDescription(dto.getDescription());
+        entity.get().setDetailDescription(dto.getDetailDescription());
+        entity.get().setScreenshots(dto.getScreenshots());
+        entity.get().setVersion(dto.getVersion());
+        entity.get().setMinVersion(dto.getMinVersion());
+        entity.get().setDeveloper(dto.getDeveloper());
+        entity.get().setContact(dto.getContact());
+        entity.get().setWebsite(dto.getWebsite());
         if (dto.getSort() != null) {
-            entity.setSort(dto.getSort());
+            entity.get().setSort(dto.getSort());
         }
         if (dto.getStatus() != null) {
-            entity.setStatus(dto.getStatus());
+            entity.get().setStatus(dto.getStatus());
         }
 
-        return appRepository.update(entity);
+        return appRepository.update(entity.get());
     }
 
     @Override
@@ -188,16 +189,16 @@ public class MarketAppServiceImpl implements IMarketAppService {
     @Override
     @Transactional
     public boolean install(Long appId) {
-        MarketAppEntity app = appRepository.findById(appId);
-        if (app == null) {
+        var app = appRepository.findById(appId);
+        if (app.isEmpty()) {
             log.warn("应用不存在: appId={}", appId);
             return false;
         }
 
         Long tenantId = getCurrentTenantId();
-        MarketAppInstallEntity existing = installRepository.findByAppIdAndTenantId(appId, tenantId);
+        var existing = installRepository.findByAppIdAndTenantId(appId, tenantId);
 
-        if (existing != null && MarketAppInstallEntity.STATUS_INSTALLED.equals(existing.getStatus())) {
+        if (existing.isPresent() && MarketAppInstallEntity.STATUS_INSTALLED.equals(existing.get().getStatus())) {
             log.info("应用已安装: appId={}, tenantId={}", appId, tenantId);
             return true;
         }
@@ -205,13 +206,13 @@ public class MarketAppServiceImpl implements IMarketAppService {
         MarketAppInstallEntity installRecord = new MarketAppInstallEntity();
         installRecord.setAppId(appId);
         installRecord.setTenantId(tenantId);
-        installRecord.setVersion(app.getVersion());
+        installRecord.setVersion(app.get().getVersion());
         installRecord.setStatus(MarketAppInstallEntity.STATUS_INSTALLED);
         installRecord.setInstallTime(LocalDateTime.now());
         installRecord.setCompleteTime(LocalDateTime.now());
 
-        if (existing != null) {
-            installRecord.setId(existing.getId());
+        if (existing.isPresent()) {
+            installRecord.setId(existing.get().getId());
             installRepository.update(installRecord);
         } else {
             installRepository.save(installRecord);
@@ -226,16 +227,16 @@ public class MarketAppServiceImpl implements IMarketAppService {
     @Transactional
     public boolean uninstall(Long appId) {
         Long tenantId = getCurrentTenantId();
-        MarketAppInstallEntity existing = installRepository.findByAppIdAndTenantId(appId, tenantId);
+        var existing = installRepository.findByAppIdAndTenantId(appId, tenantId);
 
-        if (existing == null || MarketAppInstallEntity.STATUS_UNINSTALLED.equals(existing.getStatus())) {
+        if (existing.isEmpty() || MarketAppInstallEntity.STATUS_UNINSTALLED.equals(existing.get().getStatus())) {
             log.info("应用未安装，无需卸载: appId={}, tenantId={}", appId, tenantId);
             return true;
         }
 
-        existing.setStatus(MarketAppInstallEntity.STATUS_UNINSTALLED);
-        existing.setUninstallTime(LocalDateTime.now());
-        installRepository.update(existing);
+        existing.get().setStatus(MarketAppInstallEntity.STATUS_UNINSTALLED);
+        existing.get().setUninstallTime(LocalDateTime.now());
+        installRepository.update(existing.get());
 
         log.info("应用卸载成功: appId={}, tenantId={}", appId, tenantId);
         return true;
@@ -261,7 +262,8 @@ public class MarketAppServiceImpl implements IMarketAppService {
 
         return appIds.stream()
                 .map(appRepository::findById)
-                .filter(app -> app != null)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
                 .map(app -> toSimpleVO(app, appIds))
                 .collect(Collectors.toList());
     }

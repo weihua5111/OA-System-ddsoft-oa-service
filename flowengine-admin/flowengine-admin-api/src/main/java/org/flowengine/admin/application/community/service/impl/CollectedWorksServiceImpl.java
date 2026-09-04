@@ -10,7 +10,9 @@ import org.flowengine.admin.application.community.service.ICollectedWorksService
 import org.flowengine.admin.application.community.vo.CollectedWorksItemVO;
 import org.flowengine.admin.application.community.vo.CollectedWorksVO;
 import org.flowengine.admin.domain.model.community.entity.*;
-import org.flowengine.admin.infrastructure.community.mapper.*;
+import org.flowengine.admin.domain.model.community.repository.*;
+import org.flowengine.admin.infrastructure.community.mapper.CollectedWorksMapper;
+import org.flowengine.admin.infrastructure.community.mapper.CollectedWorksItemMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.common.core.exception.ServiceException;
@@ -26,20 +28,26 @@ import java.util.List;
  * 作品集管理服务实现类
  *
  * @author 陈伟华
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class CollectedWorksServiceImpl implements ICollectedWorksService {
 
+    private final CollectedWorksRepository collectedWorksRepository;
+    private final CollectedWorksItemRepository itemRepository;
+    private final CollectedWorksLikeRepository likeRepository;
+    private final CollectedWorksCollectRepository collectRepository;
     private final CollectedWorksMapper collectedWorksMapper;
     private final CollectedWorksItemMapper itemMapper;
-    private final CollectedWorksLikeMapper likeMapper;
-    private final CollectedWorksCollectMapper collectMapper;
     private final org.flowengine.admin.infrastructure.mapper.SysUserMapper sysUserMapper;
 
     @Override
     public IPage<CollectedWorksVO> listPage(CollectedWorksQueryDTO dto, Long userId) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Page<CollectedWorksVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<CollectedWorksVO> result = collectedWorksMapper.selectCollectedWorksPage(page, dto);
         
@@ -54,10 +62,8 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
 
     @Override
     public CollectedWorksVO getDetail(Long id, Long userId) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(id);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
         
         CollectedWorksVO vo = convertToCollectedWorksVO(works);
         vo.setIsLiked(userId != null && checkIsLiked(id, userId));
@@ -66,7 +72,7 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
         // 增加浏览次数
         works.setViewCount(works.getViewCount() + 1);
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
         
         return vo;
     }
@@ -108,17 +114,15 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
         works.setDelFlag("0");
         works.setTenantCode("default");
         
-        collectedWorksMapper.insert(works);
+        collectedWorksRepository.save(works);
         return works.getId();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(Long id, CollectedWorksUpdateDTO dto) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(id);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!works.getUserId().equals(userId)) {
@@ -137,32 +141,28 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
         }
         works.setUpdateTime(LocalDateTime.now());
 
-        return collectedWorksMapper.updateById(works) > 0;
+        return collectedWorksRepository.updateById(works);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(id);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!works.getUserId().equals(userId)) {
             throw new ServiceException("无权限删除他人作品集");
         }
 
-        return collectedWorksMapper.deleteById(id) > 0;
+        return collectedWorksRepository.deleteById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long addItem(CollectedWorksItemCreateDTO dto) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(dto.getWorksId());
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(dto.getWorksId())
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!works.getUserId().equals(userId)) {
@@ -187,13 +187,13 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
         item.setDelFlag("0");
         item.setTenantCode("default");
         
-        itemMapper.insert(item);
+        itemRepository.save(item);
 
         // 更新作品集的统计信息
         works.setItemCount(works.getItemCount() + 1);
         works.setWordCount(works.getWordCount() + item.getWordCount());
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
 
         return item.getId();
     }
@@ -201,32 +201,30 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteItem(Long worksId, Long itemId) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(worksId);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(worksId)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!works.getUserId().equals(userId)) {
             throw new ServiceException("无权限删除他人作品集内容");
         }
 
-        CollectedWorksItemEntity item = itemMapper.selectById(itemId);
-        if (item == null) {
-            throw new ServiceException("作品集项不存在");
-        }
+        var item = itemRepository.findById(itemId)
+            .orElseThrow(() -> new ServiceException("作品集项不存在"));
 
         // 更新作品集的统计信息
         works.setItemCount(Math.max(0, works.getItemCount() - 1));
         works.setWordCount(Math.max(0, works.getWordCount() - (item.getWordCount() != null ? item.getWordCount() : 0)));
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
 
-        return itemMapper.deleteById(itemId) > 0;
+        return itemRepository.deleteById(itemId);
     }
 
     @Override
     public IPage<CollectedWorksItemVO> getItemList(Long worksId, int pageNo, int pageSize) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Page<CollectedWorksItemVO> page = new Page<>(pageNo, pageSize);
         return itemMapper.selectItemPage(page, worksId);
     }
@@ -234,10 +232,8 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean publish(Long id) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(id);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!works.getUserId().equals(userId)) {
@@ -250,16 +246,14 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
 
         works.setStatus(CollectedWorksEntity.STATUS_PUBLISHED);
         works.setUpdateTime(LocalDateTime.now());
-        return collectedWorksMapper.updateById(works) > 0;
+        return collectedWorksRepository.updateById(works);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean unpublish(Long id) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(id);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!works.getUserId().equals(userId)) {
@@ -268,22 +262,20 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
 
         works.setStatus(CollectedWorksEntity.STATUS_DRAFT);
         works.setUpdateTime(LocalDateTime.now());
-        return collectedWorksMapper.updateById(works) > 0;
+        return collectedWorksRepository.updateById(works);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean like(Long worksId) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(worksId);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(worksId)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经点赞
-        CollectedWorksLikeEntity existingLike = likeMapper.selectByWorksIdAndUserId(worksId, userId);
-        if (existingLike != null) {
+        var existingLike = likeRepository.findByWorksIdAndUserId(worksId, userId);
+        if (existingLike.isPresent()) {
             throw new ServiceException("已经点过赞了");
         }
 
@@ -297,7 +289,7 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
         like.setCreateTime(LocalDateTime.now());
         like.setDelFlag("0");
         like.setTenantCode("default");
-        likeMapper.insert(like);
+        likeRepository.save(like);
 
         // 更新作品集的点赞统计
         works.setLikeCount(works.getLikeCount() + 1);
@@ -306,7 +298,7 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
             (works.getScoreAvg().doubleValue() * works.getScoreCount() + 5) / works.getScoreCount()
         ));
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
 
         return true;
     }
@@ -314,21 +306,19 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean unlike(Long worksId) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(worksId);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(worksId)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经点赞
-        CollectedWorksLikeEntity existingLike = likeMapper.selectByWorksIdAndUserId(worksId, userId);
-        if (existingLike == null) {
+        var existingLike = likeRepository.findByWorksIdAndUserId(worksId, userId);
+        if (existingLike.isEmpty()) {
             throw new ServiceException("尚未点赞");
         }
 
         // 删除点赞记录
-        likeMapper.deleteById(existingLike.getId());
+        likeRepository.deleteByWorksIdAndUserId(worksId, userId);
 
         // 更新作品集的点赞统计
         works.setLikeCount(Math.max(0, works.getLikeCount() - 1));
@@ -341,7 +331,7 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
             works.setScoreAvg(BigDecimal.ZERO);
         }
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
 
         return true;
     }
@@ -349,16 +339,14 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean collect(Long worksId) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(worksId);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(worksId)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经收藏
-        CollectedWorksCollectEntity existingCollect = collectMapper.selectByWorksIdAndUserId(worksId, userId);
-        if (existingCollect != null) {
+        var existingCollect = collectRepository.findByWorksIdAndUserId(worksId, userId);
+        if (existingCollect.isPresent()) {
             throw new ServiceException("已经收藏过了");
         }
 
@@ -371,12 +359,12 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
         collect.setCreateTime(LocalDateTime.now());
         collect.setDelFlag("0");
         collect.setTenantCode("default");
-        collectMapper.insert(collect);
+        collectRepository.save(collect);
 
         // 更新作品集的收藏统计
         works.setCollectCount(works.getCollectCount() + 1);
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
 
         return true;
     }
@@ -384,32 +372,32 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean uncollect(Long worksId) {
-        CollectedWorksEntity works = collectedWorksMapper.selectById(worksId);
-        if (works == null) {
-            throw new ServiceException("作品集不存在");
-        }
+        var works = collectedWorksRepository.findById(worksId)
+            .orElseThrow(() -> new ServiceException("作品集不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经收藏
-        CollectedWorksCollectEntity existingCollect = collectMapper.selectByWorksIdAndUserId(worksId, userId);
-        if (existingCollect == null) {
+        var existingCollect = collectRepository.findByWorksIdAndUserId(worksId, userId);
+        if (existingCollect.isEmpty()) {
             throw new ServiceException("尚未收藏");
         }
 
         // 删除收藏记录
-        collectMapper.deleteById(existingCollect.getId());
+        collectRepository.deleteByWorksIdAndUserId(worksId, userId);
 
         // 更新作品集的收藏统计
         works.setCollectCount(Math.max(0, works.getCollectCount() - 1));
         works.setUpdateTime(LocalDateTime.now());
-        collectedWorksMapper.updateById(works);
+        collectedWorksRepository.updateById(works);
 
         return true;
     }
 
     @Override
     public IPage<CollectedWorksVO> getMyWorks(CollectedWorksQueryDTO dto) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
         Page<CollectedWorksVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
         IPage<CollectedWorksVO> result = collectedWorksMapper.selectMyCollectedWorksPage(page, userId, dto);
@@ -454,10 +442,10 @@ public class CollectedWorksServiceImpl implements ICollectedWorksService {
     }
 
     private boolean checkIsLiked(Long worksId, Long userId) {
-        return likeMapper.selectByWorksIdAndUserId(worksId, userId) != null;
+        return likeRepository.existsByWorksIdAndUserId(worksId, userId);
     }
 
     private boolean checkIsCollected(Long worksId, Long userId) {
-        return collectMapper.selectByWorksIdAndUserId(worksId, userId) != null;
+        return collectRepository.existsByWorksIdAndUserId(worksId, userId);
     }
 }

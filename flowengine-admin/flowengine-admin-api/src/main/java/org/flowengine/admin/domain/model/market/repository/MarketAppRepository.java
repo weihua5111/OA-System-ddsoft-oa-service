@@ -3,6 +3,7 @@ package org.flowengine.admin.domain.model.market.repository;
 import org.flowengine.admin.domain.model.market.entity.MarketAppEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 应用市场-应用仓储接口
@@ -14,7 +15,7 @@ public interface MarketAppRepository {
     /**
      * 根据ID查询
      */
-    MarketAppEntity findById(Long id);
+    Optional<MarketAppEntity> findById(Long id);
 
     /**
      * 分页查询

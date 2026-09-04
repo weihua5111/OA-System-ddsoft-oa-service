@@ -15,6 +15,7 @@ import org.flowengine.admin.application.community.service.IQuestionnaireAnswerSe
 import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireAnswerEntity;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireEntity;
+import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireAnswerMapper;
 import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireMapper;
@@ -30,6 +31,8 @@ import java.util.Map;
  * 问卷答案服务实现类
  *
  * @author 陈伟华
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
@@ -37,6 +40,7 @@ import java.util.Map;
 public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerService {
 
     private final QuestionnaireAnswerMapper answerMapper;
+    private final QuestionnaireRepository questionnaireRepository;
     private final QuestionnaireMapper questionnaireMapper;
     private final SysUserMapper sysUserMapper;
     private final ObjectMapper objectMapper;
@@ -45,10 +49,8 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
     @Transactional(rollbackFor = Exception.class)
     public Long submitAnswer(Long questionnaireId, AnswerSubmitDTO dto) {
         // 校验问卷
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(questionnaireId);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(questionnaireId)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         if (!"published".equals(questionnaire.getStatus())) {
             throw new ServiceException("问卷当前状态不允许提交");
@@ -109,7 +111,7 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
         // 更新问卷的回答数量
         questionnaire.setAnswerCount(questionnaire.getAnswerCount() + 1);
         questionnaire.setUpdateTime(now);
-        questionnaireMapper.updateById(questionnaire);
+        questionnaireRepository.updateById(questionnaire);
 
         return answer.getId();
     }
@@ -174,7 +176,7 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
         if (questionnaire != null && questionnaire.getAnswerCount() > 0) {
             questionnaire.setAnswerCount(questionnaire.getAnswerCount() - 1);
             questionnaire.setUpdateTime(LocalDateTime.now());
-            questionnaireMapper.updateById(questionnaire);
+            questionnaireRepository.updateById(questionnaire);
         }
 
         return answerMapper.deleteById(answerId) > 0;

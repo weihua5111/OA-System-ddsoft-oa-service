@@ -1,60 +1,78 @@
-package org.flowengine.admin.domain.model.market.repository.impl;
+package org.flowengine.admin.infrastructure.market.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.domain.model.market.entity.MarketAppEntity;
 import org.flowengine.admin.domain.model.market.repository.MarketAppRepository;
 import org.flowengine.admin.infrastructure.market.mapper.MarketAppMapper;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
- * 应用市场-应用仓储实现
- *
- * @author 陈伟华
+ * 应用市场-应用仓储适配器实现
+ * 
+ * 开发时间：2026-09-04
+ * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
-@Slf4j
-@Repository
+@Component
 @RequiredArgsConstructor
-public class MarketAppRepositoryImpl implements MarketAppRepository {
+public class MarketAppRepositoryAdapter implements MarketAppRepository {
 
     private final MarketAppMapper marketAppMapper;
 
     @Override
-    public MarketAppEntity findById(Long id) {
-        return marketAppMapper.selectById(id);
+    public Optional<MarketAppEntity> findById(Long id) {
+        MarketAppEntity entity = marketAppMapper.selectById(id);
+        return Optional.ofNullable(entity);
     }
 
     @Override
-    public List<MarketAppEntity> findPage(String appGroup, String boutique, String recommend,
-            String appName, String status, Integer pageNum, Integer pageSize) {
+    public List<MarketAppEntity> findPage(String appGroup, String boutique, String recommend, String appName, String status, Integer pageNum, Integer pageSize) {
         LambdaQueryWrapper<MarketAppEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(appGroup != null && !appGroup.isEmpty(), MarketAppEntity::getAppGroup, appGroup);
-        wrapper.eq(boutique != null && !boutique.isEmpty(), MarketAppEntity::getBoutique, boutique);
-        wrapper.eq(recommend != null && !recommend.isEmpty(), MarketAppEntity::getRecommend, recommend);
-        wrapper.like(appName != null && !appName.isEmpty(), MarketAppEntity::getAppName, appName);
-        wrapper.eq(status != null && !status.isEmpty(), MarketAppEntity::getStatus, status);
-        wrapper.eq(MarketAppEntity::getStatus, MarketAppEntity.STATUS_ENABLED);
-        wrapper.orderByAsc(MarketAppEntity::getSort);
-        wrapper.orderByDesc(MarketAppEntity::getCreateTime);
-
+        if (appGroup != null) {
+            wrapper.eq(MarketAppEntity::getAppGroup, appGroup);
+        }
+        if (boutique != null) {
+            wrapper.eq(MarketAppEntity::getBoutique, boutique);
+        }
+        if (recommend != null) {
+            wrapper.eq(MarketAppEntity::getRecommend, recommend);
+        }
+        if (appName != null) {
+            wrapper.like(MarketAppEntity::getAppName, appName);
+        }
+        if (status != null) {
+            wrapper.eq(MarketAppEntity::getStatus, status);
+        }
+        wrapper.orderByDesc(MarketAppEntity::getSort, MarketAppEntity::getCreateTime);
+        
         IPage<MarketAppEntity> page = new Page<>(pageNum, pageSize);
-        return marketAppMapper.selectPage(page, wrapper).getRecords();
+        IPage<MarketAppEntity> result = marketAppMapper.selectPage(page, wrapper);
+        return result.getRecords();
     }
 
     @Override
     public Long count(String appGroup, String boutique, String recommend, String appName, String status) {
         LambdaQueryWrapper<MarketAppEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(appGroup != null && !appGroup.isEmpty(), MarketAppEntity::getAppGroup, appGroup);
-        wrapper.eq(boutique != null && !boutique.isEmpty(), MarketAppEntity::getBoutique, boutique);
-        wrapper.eq(recommend != null && !recommend.isEmpty(), MarketAppEntity::getRecommend, recommend);
-        wrapper.like(appName != null && !appName.isEmpty(), MarketAppEntity::getAppName, appName);
-        wrapper.eq(status != null && !status.isEmpty(), MarketAppEntity::getStatus, status);
-        wrapper.eq(MarketAppEntity::getStatus, MarketAppEntity.STATUS_ENABLED);
+        if (appGroup != null) {
+            wrapper.eq(MarketAppEntity::getAppGroup, appGroup);
+        }
+        if (boutique != null) {
+            wrapper.eq(MarketAppEntity::getBoutique, boutique);
+        }
+        if (recommend != null) {
+            wrapper.eq(MarketAppEntity::getRecommend, recommend);
+        }
+        if (appName != null) {
+            wrapper.like(MarketAppEntity::getAppName, appName);
+        }
+        if (status != null) {
+            wrapper.eq(MarketAppEntity::getStatus, status);
+        }
         return marketAppMapper.selectCount(wrapper);
     }
 
@@ -63,7 +81,7 @@ public class MarketAppRepositoryImpl implements MarketAppRepository {
         LambdaQueryWrapper<MarketAppEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MarketAppEntity::getBoutique, MarketAppEntity.YES);
         wrapper.eq(MarketAppEntity::getStatus, MarketAppEntity.STATUS_ENABLED);
-        wrapper.orderByAsc(MarketAppEntity::getSort);
+        wrapper.orderByDesc(MarketAppEntity::getSort, MarketAppEntity::getCreateTime);
         wrapper.last("LIMIT " + limit);
         return marketAppMapper.selectList(wrapper);
     }
@@ -73,7 +91,7 @@ public class MarketAppRepositoryImpl implements MarketAppRepository {
         LambdaQueryWrapper<MarketAppEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MarketAppEntity::getRecommend, MarketAppEntity.YES);
         wrapper.eq(MarketAppEntity::getStatus, MarketAppEntity.STATUS_ENABLED);
-        wrapper.orderByAsc(MarketAppEntity::getSort);
+        wrapper.orderByDesc(MarketAppEntity::getSort, MarketAppEntity::getCreateTime);
         wrapper.last("LIMIT " + limit);
         return marketAppMapper.selectList(wrapper);
     }
@@ -106,10 +124,11 @@ public class MarketAppRepositoryImpl implements MarketAppRepository {
 
     @Override
     public boolean incrementInstallCount(Long id) {
-        MarketAppEntity entity = new MarketAppEntity();
-        entity.setId(id);
-        MarketAppEntity existing = marketAppMapper.selectById(id);
-        entity.setInstallCount(existing.getInstallCount() == null ? 1 : existing.getInstallCount() + 1);
+        MarketAppEntity entity = marketAppMapper.selectById(id);
+        if (entity == null) {
+            return false;
+        }
+        entity.setInstallCount(entity.getInstallCount() + 1);
         return marketAppMapper.updateById(entity) > 0;
     }
 }

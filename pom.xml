@@ -1420,7 +1420,7 @@
         <!-- 领域基础模块 -->
         <module>flowengine-domain</module>
 
-        <!-- 合并业务模块：form/report/im/library/community/home/oaproject/cms/workflow/cqrs/formanalysis/questionnaire/ebook/attendance/wiki/newscollect/note -->
+        <!-- 合并业务模块：form/report/im/library/community/home/oaproject/cms/workflow/cqrs/formanalysis/ebook/attendance/wiki/newscollect/note -->
         <module>flowengine-form</module>
         <module>flowengine-business</module>
         <module>flowengine-monitor</module>
@@ -1434,7 +1434,6 @@
         <module>flowengine-workflow</module>
         <module>flowengine-cqrs</module>
         <module>flowengine-formanalysis</module>
-        <module>flowengine-questionnaire</module>
         <module>flowengine-ebook</module>
         <module>flowengine-attendance</module>
         <module>flowengine-wiki</module>
@@ -1448,22 +1447,21 @@
         <module>flowengine-application</module>
         <module>flowengine-application-oa</module>
 
-        <!-- ========== API/工具模块（已被聚合 POM 整合） ========== -->
+        <!-- ========== 业务管理模块（已合并优化） ========== -->
+        <module>flowengine-lightweight</module>
+        <module>flowengine-config-manage</module>
+        <module>flowengine-interactive</module>
+        
+        <!-- ========== API/工具模块（保留独立模块） ========== -->
         <module>flowengine-admin</module>
         <module>flowengine-service</module>
-        <module>flowengine-notice</module>
         <module>flowengine-avue</module>
         <module>flowengine-market</module>
         <module>flowengine-tool</module>
         <module>flowengine-formtabledocument</module>
-        <module>flowengine-dynamic</module>
-        <module>flowengine-configuration</module>
-        <module>flowengine-carousel</module>
         <module>flowengine-topology</module>
-        <module>flowengine-vote</module>
         <module>flowengine-filemanager</module>
         <module>flowengine-search</module>
-        <module>flowengine-topic</module>
         <module>flowengine-portal</module>
         <module>flowengine-panel</module>
         <module>flowengine-database</module>
@@ -1496,6 +1494,7 @@
                 <configuration>
                     <release>${java.version}</release>
                     <encoding>${project.build.sourceEncoding}</encoding>
+                    <parallelCompilation>true</parallelCompilation>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -1525,8 +1524,12 @@
                     </annotationProcessorPaths>
                     <compilerArgs>
                         <arg>-parameters</arg>
+                        <arg>-J-Xmx1024m</arg>
                     </compilerArgs>
                     <proc>full</proc>
+                    <fork>true</fork>
+                    <meminitial>512m</meminitial>
+                    <maxmem>1024m</maxmem>
                 </configuration>
             </plugin>
                 <!-- 激活开发环境 -->

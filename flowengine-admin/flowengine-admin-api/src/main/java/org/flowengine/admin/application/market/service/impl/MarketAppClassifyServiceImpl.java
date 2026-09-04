@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -52,8 +53,8 @@ public class MarketAppClassifyServiceImpl implements IMarketAppClassifyService {
 
     @Override
     public MarketAppClassifyTreeVO getById(Long id) {
-        MarketAppClassifyEntity entity = classifyRepository.findById(id);
-        return entity != null ? toTreeVO(entity) : null;
+        var entity = classifyRepository.findById(id);
+        return entity.map(this::toTreeVO).orElse(null);
     }
 
     @Override
@@ -78,8 +79,8 @@ public class MarketAppClassifyServiceImpl implements IMarketAppClassifyService {
     @Override
     @Transactional
     public boolean update(MarketAppClassifyUpdateDTO dto) {
-        MarketAppClassifyEntity entity = classifyRepository.findById(dto.getId());
-        if (entity == null) {
+        var entity = classifyRepository.findById(dto.getId());
+        if (entity.isEmpty()) {
             return false;
         }
 
@@ -88,22 +89,22 @@ public class MarketAppClassifyServiceImpl implements IMarketAppClassifyService {
         }
 
         if (dto.getParentId() != null) {
-            entity.setParentId(dto.getParentId());
+            entity.get().setParentId(dto.getParentId());
         }
-        entity.setName(dto.getName());
-        entity.setCode(dto.getCode());
-        entity.setIcon(dto.getIcon());
+        entity.get().setName(dto.getName());
+        entity.get().setCode(dto.getCode());
+        entity.get().setIcon(dto.getIcon());
         if (dto.getSort() != null) {
-            entity.setSort(dto.getSort());
+            entity.get().setSort(dto.getSort());
         }
         if (dto.getStatus() != null) {
-            entity.setStatus(dto.getStatus());
+            entity.get().setStatus(dto.getStatus());
         }
         if (dto.getRemark() != null) {
-            entity.setRemark(dto.getRemark());
+            entity.get().setRemark(dto.getRemark());
         }
 
-        return classifyRepository.update(entity);
+        return classifyRepository.update(entity.get());
     }
 
     @Override

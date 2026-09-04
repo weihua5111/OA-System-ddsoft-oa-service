@@ -3,6 +3,7 @@ package org.flowengine.admin.domain.model.market.repository;
 import org.flowengine.admin.domain.model.market.entity.MarketAppInstallEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 应用市场-应用安装记录仓储接口
@@ -14,12 +15,12 @@ public interface MarketAppInstallRepository {
     /**
      * 根据ID查询
      */
-    MarketAppInstallEntity findById(Long id);
+    Optional<MarketAppInstallEntity> findById(Long id);
 
     /**
      * 根据应用ID和租户ID查询安装记录
      */
-    MarketAppInstallEntity findByAppIdAndTenantId(Long appId, Long tenantId);
+    Optional<MarketAppInstallEntity> findByAppIdAndTenantId(Long appId, Long tenantId);
 
     /**
      * 查询租户已安装的应用

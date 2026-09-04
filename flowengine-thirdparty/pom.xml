@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-thirdparty</artifactId>
+    <packaging>pom</packaging>
+    
+    <description>FlowEngine 第三方库统一管理模块 - 2026-09-04 陈伟华创建</description>
+
+    <modules>
+        <module>flowengine-thirdparty-editor</module>
+        <module>flowengine-thirdparty-design</module>
+        <module>flowengine-thirdparty-ui</module>
+        <module>flowengine-thirdparty-chart</module>
+        <module>flowengine-thirdparty-utils</module>
+    </modules>
+
+</project>

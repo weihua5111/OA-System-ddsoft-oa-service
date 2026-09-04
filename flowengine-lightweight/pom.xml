@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-lightweight</artifactId>
+    <packaging>pom</packaging>
+    
+    <description>FlowEngine 轻量功能模块聚合 - 2026-09-04 陈伟华创建</description>
+
+    <modules>
+        <!-- 轮播图模块的四个子模块 -->
+        <module>../flowengine-carousel-domain</module>
+        <module>../flowengine-carousel-infrastructure</module>
+        <module>../flowengine-carousel-application</module>
+        <module>../flowengine-carousel-api</module>
+        
+        <!-- 话题模块的四个子模块 -->
+        <module>../flowengine-topic-domain</module>
+        <module>../flowengine-topic-infrastructure</module>
+        <module>../flowengine-topic-application</module>
+        <module>../flowengine-topic-api</module>
+        
+        <!-- 通知公告模块的四个子模块 -->
+        <module>../flowengine-notice-domain</module>
+        <module>../flowengine-notice-infrastructure</module>
+        <module>../flowengine-notice-application</module>
+        <module>../flowengine-notice-api</module>
+    </modules>
+
+</project>

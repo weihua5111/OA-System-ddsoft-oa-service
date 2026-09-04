@@ -3,6 +3,7 @@ package org.flowengine.admin.domain.model.market.repository;
 import org.flowengine.admin.domain.model.market.entity.MarketAppClassifyEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 应用市场-应用分类仓储接口
@@ -14,7 +15,7 @@ public interface MarketAppClassifyRepository {
     /**
      * 根据ID查询
      */
-    MarketAppClassifyEntity findById(Long id);
+    Optional<MarketAppClassifyEntity> findById(Long id);
 
     /**
      * 查询所有启用的分类

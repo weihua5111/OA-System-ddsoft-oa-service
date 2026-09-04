@@ -12,7 +12,9 @@ import org.flowengine.admin.application.community.service.IQuestionService;
 import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.application.community.vo.QuestionVO;
 import org.flowengine.admin.domain.model.community.entity.*;
-import org.flowengine.admin.infrastructure.community.mapper.*;
+import org.flowengine.admin.domain.model.community.repository.*;
+import org.flowengine.admin.infrastructure.community.mapper.QuestionMapper;
+import org.flowengine.admin.infrastructure.community.mapper.AnswerMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.common.core.exception.ServiceException;
@@ -29,16 +31,20 @@ import java.util.stream.Collectors;
  * 问题管理服务实现类
  *
  * @author 陈伟华
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class QuestionServiceImpl implements IQuestionService {
 
+    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository;
+    private final QuestionLikeRepository questionLikeRepository;
+    private final QuestionCollectRepository questionCollectRepository;
     private final QuestionMapper questionMapper;
     private final AnswerMapper answerMapper;
-    private final QuestionLikeMapper questionLikeMapper;
-    private final QuestionCollectMapper questionCollectMapper;
     private final SysUserMapper sysUserMapper;
     private final org.flowengine.admin.application.community.service.IPointsService pointsService;
 
@@ -58,10 +64,8 @@ public class QuestionServiceImpl implements IQuestionService {
 
     @Override
     public QuestionVO getDetail(Long id, Long userId) {
-        QuestionEntity question = questionMapper.selectById(id);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
         
         QuestionVO vo = convertToQuestionVO(question);
         vo.setIsLiked(userId != null && checkIsLiked(id, userId));
@@ -70,7 +74,7 @@ public class QuestionServiceImpl implements IQuestionService {
         // 增加浏览次数
         question.setViewCount(question.getViewCount() + 1);
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
         
         return vo;
     }
@@ -109,7 +113,7 @@ public class QuestionServiceImpl implements IQuestionService {
         question.setDelFlag("0");
         question.setTenantCode("default");
 
-        questionMapper.insert(question);
+        questionRepository.save(question);
 
         // 有悬赏则冻结积分（在 question 已生成 ID 后，确保流水能带上 questionId）
         if (question.getRewardPoints() != null && question.getRewardPoints() > 0) {
@@ -122,10 +126,8 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(Long id, QuestionUpdateDTO dto) {
-        QuestionEntity question = questionMapper.selectById(id);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
         
         Long userId = LoginHelper.getUserId();
         if (!question.getUserId().equals(userId)) {
@@ -140,16 +142,14 @@ public class QuestionServiceImpl implements IQuestionService {
         }
         question.setUpdateTime(LocalDateTime.now());
         
-        return questionMapper.updateById(question) > 0;
+        return questionRepository.updateById(question);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        QuestionEntity question = questionMapper.selectById(id);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = LoginHelper.getUserId();
         if (!question.getUserId().equals(userId)) {
@@ -161,7 +161,7 @@ public class QuestionServiceImpl implements IQuestionService {
                 && question.getRewardPoints() > 0
                 && !QuestionEntity.HAS_ACCEPTED_YES.equals(question.getHasAccepted());
 
-        boolean removed = questionMapper.deleteById(id) > 0;
+        boolean removed = questionRepository.deleteById(id);
 
         if (removed && needRefund) {
             pointsService.refundReward(userId, id, question.getRewardPoints());
@@ -172,10 +172,8 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long answer(Long questionId, AnswerCreateDTO dto) {
-        QuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
@@ -197,18 +195,20 @@ public class QuestionServiceImpl implements IQuestionService {
         answer.setDelFlag("0");
         answer.setTenantCode("default");
         
-        answerMapper.insert(answer);
+        answerRepository.save(answer);
 
         // 更新问题的回答数量
         question.setAnswerCount(question.getAnswerCount() + 1);
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
 
         return answer.getId();
     }
 
     @Override
     public IPage<AnswerVO> getAnswerList(Long questionId, int pageNo, int pageSize) {
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         Page<AnswerVO> page = new Page<>(pageNo, pageSize);
         return answerMapper.selectAnswerPage(page, questionId);
     }
@@ -216,10 +216,8 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean acceptAnswer(Long questionId, Long answerId) {
-        QuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = LoginHelper.getUserId();
         if (!question.getUserId().equals(userId)) {
@@ -227,34 +225,20 @@ public class QuestionServiceImpl implements IQuestionService {
         }
 
         // 先确认回答存在且确实属于当前问题，避免跨问题采纳回答。
-        AnswerEntity answer = answerMapper.selectById(answerId);
-        if (answer == null) {
-            throw new ServiceException("回答不存在");
-        }
-        if (!questionId.equals(answer.getQuestionId())) {
+        var answer = answerRepository.findById(answerId)
+            .orElseThrow(() -> new ServiceException("回答不存在"));
+        if (!questionId.equals(answer.get().getQuestionId())) {
             throw new ServiceException("回答不属于当前问题");
         }
 
-        // 先取消之前采纳的回答
-        LambdaQueryWrapper<AnswerEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AnswerEntity::getQuestionId, questionId)
-               .eq(AnswerEntity::getIsAccepted, AnswerEntity.IS_ACCEPTED_YES);
-        List<AnswerEntity> acceptedAnswers = answerMapper.selectList(wrapper);
-        for (AnswerEntity a : acceptedAnswers) {
-            a.setIsAccepted(AnswerEntity.IS_ACCEPTED_NO);
-            answerMapper.updateById(a);
-        }
-
-        // 采纳新回答
-        answer.setIsAccepted(AnswerEntity.IS_ACCEPTED_YES);
-        answer.setUpdateTime(LocalDateTime.now());
-        answerMapper.updateById(answer);
+        // 采纳新回答（Repository会自动取消之前的采纳）
+        answerRepository.acceptAnswer(answerId);
 
         // 更新问题的采纳状态
         question.setStatus(QuestionEntity.STATUS_CLOSED);
         question.setHasAccepted(QuestionEntity.HAS_ACCEPTED_YES);
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
 
         // 悬赏积分结算：把冻结中的积分转给答主（自答自赏时直接退回）
         if (question.getRewardPoints() != null && question.getRewardPoints() > 0) {
@@ -268,16 +252,14 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean like(Long questionId) {
-        QuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
         // 检查是否已经点赞
-        QuestionLikeEntity existingLike = questionLikeMapper.selectByQuestionIdAndUserId(questionId, userId);
-        if (existingLike != null) {
+        var existingLike = questionLikeRepository.findByQuestionIdAndUserId(questionId, userId);
+        if (existingLike.isPresent()) {
             throw new ServiceException("已经点过赞了");
         }
 
@@ -290,12 +272,12 @@ public class QuestionServiceImpl implements IQuestionService {
         like.setCreateTime(LocalDateTime.now());
         like.setDelFlag("0");
         like.setTenantCode("default");
-        questionLikeMapper.insert(like);
+        questionLikeRepository.save(like);
 
         // 更新问题的点赞数
         question.setLikeCount(question.getLikeCount() + 1);
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
 
         return true;
     }
@@ -303,10 +285,8 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean unlike(Long questionId) {
-        QuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
@@ -322,7 +302,7 @@ public class QuestionServiceImpl implements IQuestionService {
         // 更新问题的点赞数
         question.setLikeCount(Math.max(0, question.getLikeCount() - 1));
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
 
         return true;
     }
@@ -330,10 +310,8 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean collect(Long questionId) {
-        QuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
@@ -357,7 +335,7 @@ public class QuestionServiceImpl implements IQuestionService {
         // 更新问题的收藏数
         question.setCollectCount(question.getCollectCount() + 1);
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
 
         return true;
     }
@@ -365,10 +343,8 @@ public class QuestionServiceImpl implements IQuestionService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean uncollect(Long questionId) {
-        QuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        var question = questionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         
@@ -384,7 +360,7 @@ public class QuestionServiceImpl implements IQuestionService {
         // 更新问题的收藏数
         question.setCollectCount(Math.max(0, question.getCollectCount() - 1));
         question.setUpdateTime(LocalDateTime.now());
-        questionMapper.updateById(question);
+        questionRepository.updateById(question);
 
         return true;
     }

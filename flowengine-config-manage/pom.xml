@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-config-manage</artifactId>
+    <packaging>pom</packaging>
+    
+    <description>FlowEngine 配置管理模块聚合 - 2026-09-04 陈伟华创建</description>
+
+    <modules>
+        <!-- 系统配置模块的四个子模块 -->
+        <module>../flowengine-configuration-domain</module>
+        <module>../flowengine-configuration-infrastructure</module>
+        <module>../flowengine-configuration-application</module>
+        <module>../flowengine-configuration-api</module>
+        
+        <!-- 动态配置模块的四个子模块 -->
+        <module>../flowengine-dynamic-domain</module>
+        <module>../flowengine-dynamic-infrastructure</module>
+        <module>../flowengine-dynamic-application</module>
+        <module>../flowengine-dynamic-api</module>
+    </modules>
+
+</project>

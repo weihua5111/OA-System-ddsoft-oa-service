@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.flowengine</groupId>
+        <artifactId>flowengine-vue-plus</artifactId>
+        <version>6.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flowengine-interactive</artifactId>
+    <packaging>pom</packaging>
+    
+    <description>FlowEngine 互动功能模块聚合 - 2026-09-04 陈伟华创建</description>
+
+    <modules>
+        <!-- 投票模块的四个子模块 -->
+        <module>../flowengine-vote-domain</module>
+        <module>../flowengine-vote-infrastructure</module>
+        <module>../flowengine-vote-application</module>
+        <module>../flowengine-vote-api</module>
+        
+        <!-- 问卷调查模块的四个子模块 -->
+        <module>../flowengine-questionnaire-domain</module>
+        <module>../flowengine-questionnaire-infrastructure</module>
+        <module>../flowengine-questionnaire-application</module>
+        <module>../flowengine-questionnaire-api</module>
+    </modules>
+
+</project>

@@ -13,6 +13,7 @@ import org.flowengine.admin.application.community.dto.*;
 import org.flowengine.admin.application.community.service.IQuestionnaireService;
 import org.flowengine.admin.application.community.vo.*;
 import org.flowengine.admin.domain.model.community.entity.*;
+import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.infrastructure.community.mapper.*;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
@@ -27,12 +28,15 @@ import java.util.*;
  * 问卷管理服务实现类
  *
  * @author 陈伟华
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class QuestionnaireServiceImpl implements IQuestionnaireService {
 
+    private final QuestionnaireRepository questionnaireRepository;
     private final QuestionnaireMapper questionnaireMapper;
     private final QuestionnaireQuestionMapper questionMapper;
     private final QuestionnaireAnswerMapper answerMapper;
@@ -47,10 +51,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
 
     @Override
     public QuestionnaireDetailVO getDetail(Long id) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         QuestionnaireDetailVO vo = new QuestionnaireDetailVO();
         vo.setId(questionnaire.getId());
@@ -79,7 +81,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         // 增加浏览次数
         questionnaire.setViewCount(questionnaire.getViewCount() + 1);
         questionnaire.setUpdateTime(LocalDateTime.now());
-        questionnaireMapper.updateById(questionnaire);
+        questionnaireRepository.updateById(questionnaire);
 
         return vo;
     }
@@ -112,7 +114,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         questionnaire.setDelFlag("0");
         questionnaire.setTenantCode("default");
 
-        questionnaireMapper.insert(questionnaire);
+        questionnaireRepository.save(questionnaire);
 
         // 创建问题
         if (dto.getQuestions() != null && !dto.getQuestions().isEmpty()) {
@@ -141,10 +143,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(Long id, QuestionnaireUpdateDTO dto) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!questionnaire.getUserId().equals(userId)) {
@@ -199,16 +199,14 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
             }
         }
 
-        return questionnaireMapper.updateById(questionnaire) > 0;
+        return questionnaireRepository.updateById(questionnaire);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!questionnaire.getUserId().equals(userId)) {
@@ -225,16 +223,14 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         answerWrapper.eq(QuestionnaireAnswerEntity::getQuestionnaireId, id);
         answerMapper.delete(answerWrapper);
 
-        return questionnaireMapper.deleteById(id) > 0;
+        return questionnaireRepository.deleteById(id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean publish(Long id) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         if (!QuestionnaireEntity.STATUS_DRAFT.equals(questionnaire.getStatus())) {
             throw new ServiceException("问卷当前状态不支持发布");
@@ -250,16 +246,14 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         questionnaire.setPublishTime(LocalDateTime.now());
         questionnaire.setUpdateTime(LocalDateTime.now());
 
-        return questionnaireMapper.updateById(questionnaire) > 0;
+        return questionnaireRepository.updateById(questionnaire);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean close(Long id) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         if (!QuestionnaireEntity.STATUS_PUBLISHED.equals(questionnaire.getStatus())) {
             throw new ServiceException("问卷当前状态不支持关闭");
@@ -269,16 +263,14 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         questionnaire.setCloseTime(LocalDateTime.now());
         questionnaire.setUpdateTime(LocalDateTime.now());
 
-        return questionnaireMapper.updateById(questionnaire) > 0;
+        return questionnaireRepository.updateById(questionnaire);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long addQuestion(Long questionnaireId, QuestionDTO dto) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(questionnaireId);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(questionnaireId)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!questionnaire.getUserId().equals(userId)) {
@@ -313,10 +305,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateQuestion(Long questionnaireId, Long questionId, QuestionDTO dto) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(questionnaireId);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(questionnaireId)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!questionnaire.getUserId().equals(userId)) {
@@ -351,10 +341,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteQuestion(Long questionnaireId, Long questionId) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(questionnaireId);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(questionnaireId)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!questionnaire.getUserId().equals(userId)) {
@@ -400,10 +388,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
 
     @Override
     public QuestionnaireStatisticsVO getStatistics(Long id) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire == null) {
-            throw new ServiceException("问卷不存在");
-        }
+        var questionnaire = questionnaireRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         QuestionnaireStatisticsVO vo = new QuestionnaireStatisticsVO();
         vo.setQuestionnaireId(id);
@@ -471,11 +457,10 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void incrementViewCount(Long id) {
-        QuestionnaireEntity questionnaire = questionnaireMapper.selectById(id);
-        if (questionnaire != null) {
+        questionnaireRepository.findById(id).ifPresent(questionnaire -> {
             questionnaire.setViewCount(questionnaire.getViewCount() + 1);
             questionnaire.setUpdateTime(LocalDateTime.now());
-            questionnaireMapper.updateById(questionnaire);
-        }
+            questionnaireRepository.updateById(questionnaire);
+        });
     }
 }

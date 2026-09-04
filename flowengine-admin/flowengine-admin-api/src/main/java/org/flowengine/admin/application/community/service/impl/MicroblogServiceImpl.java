@@ -10,6 +10,7 @@ import org.flowengine.admin.application.community.service.IMicroblogService;
 import org.flowengine.admin.application.community.vo.MicroblogCommentVO;
 import org.flowengine.admin.application.community.vo.MicroblogVO;
 import org.flowengine.admin.domain.model.community.entity.*;
+import org.flowengine.admin.domain.model.community.repository.MicroblogRepository;
 import org.flowengine.admin.infrastructure.community.mapper.*;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
@@ -26,12 +27,15 @@ import java.util.stream.Collectors;
  * 微博管理服务实现类
  *
  * @author 陈伟华
+ * 
+ * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class MicroblogServiceImpl implements IMicroblogService {
 
+    private final MicroblogRepository microblogRepository;
     private final MicroblogMapper microblogMapper;
     private final MicroblogCommentMapper commentMapper;
     private final MicroblogLikeMapper likeMapper;
@@ -53,10 +57,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public MicroblogVO getDetail(Long id, Long userId) {
-        MicroblogEntity microblog = microblogMapper.selectById(id);
-        if (microblog == null) {
-            throw new ServiceException("微博不存在");
-        }
+        var microblog = microblogRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("微博不存在"));
         
         MicroblogVO vo = convertToMicroblogVO(microblog);
         vo.setIsLiked(userId != null && checkIsLiked(id, userId));
@@ -64,7 +66,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         // 增加浏览次数
         microblog.setViewCount(microblog.getViewCount() + 1);
         microblog.setUpdateTime(LocalDateTime.now());
-        microblogMapper.updateById(microblog);
+        microblogRepository.updateById(microblog);
         
         return vo;
     }
@@ -103,15 +105,16 @@ public class MicroblogServiceImpl implements IMicroblogService {
         microblog.setDelFlag("0");
         microblog.setTenantCode("default");
         
-        microblogMapper.insert(microblog);
+        microblogRepository.save(microblog);
 
         // 如果是转发微博,则更新原微博的转发数
         if (dto.getForwardId() != null) {
-            MicroblogEntity original = microblogMapper.selectById(dto.getForwardId());
+            var original = microblogRepository.findById(dto.getForwardId())
+                .orElse(null);
             if (original != null) {
                 original.setForwardCount(original.getForwardCount() + 1);
                 original.setUpdateTime(LocalDateTime.now());
-                microblogMapper.updateById(original);
+                microblogRepository.updateById(original);
             }
         }
 
@@ -121,10 +124,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(Long id, MicroblogUpdateDTO dto) {
-        MicroblogEntity microblog = microblogMapper.selectById(id);
-        if (microblog == null) {
-            throw new ServiceException("微博不存在");
-        }
+        var microblog = microblogRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("微博不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!microblog.getUserId().equals(userId)) {
@@ -139,16 +140,14 @@ public class MicroblogServiceImpl implements IMicroblogService {
         microblog.setLocation(dto.getLocation());
         microblog.setUpdateTime(LocalDateTime.now());
 
-        return microblogMapper.updateById(microblog) > 0;
+        return microblogRepository.updateById(microblog);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        MicroblogEntity microblog = microblogMapper.selectById(id);
-        if (microblog == null) {
-            throw new ServiceException("微博不存在");
-        }
+        var microblog = microblogRepository.findById(id)
+            .orElseThrow(() -> new ServiceException("微博不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         if (!microblog.getUserId().equals(userId)) {
@@ -158,13 +157,14 @@ public class MicroblogServiceImpl implements IMicroblogService {
         // 软删除
         microblog.setStatus(MicroblogEntity.STATUS_DELETED);
         microblog.setUpdateTime(LocalDateTime.now());
-        return microblogMapper.updateById(microblog) > 0;
+        return microblogRepository.updateById(microblog);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long comment(Long microblogId, CommentCreateDTO dto) {
-        MicroblogEntity microblog = microblogMapper.selectById(microblogId);
+        var microblog = microblogRepository.findById(microblogId)
+            .orElseThrow(() -> new ServiceException("微博不存在"));
         if (microblog == null) {
             throw new ServiceException("微博不存在");
         }
@@ -192,7 +192,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         // 更新微博的评论数
         microblog.setCommentCount(microblog.getCommentCount() + 1);
         microblog.setUpdateTime(LocalDateTime.now());
-        microblogMapper.updateById(microblog);
+        microblogRepository.updateById(microblog);
 
         return comment.getId();
     }
@@ -206,7 +206,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean like(Long microblogId) {
-        MicroblogEntity microblog = microblogMapper.selectById(microblogId);
+        var microblog = microblogRepository.findById(microblogId)
+            .orElseThrow(() -> new ServiceException("微博不存在"));
         if (microblog == null) {
             throw new ServiceException("微博不存在");
         }
@@ -233,7 +234,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         // 更新微博的点赞数
         microblog.setLikeCount(microblog.getLikeCount() + 1);
         microblog.setUpdateTime(LocalDateTime.now());
-        microblogMapper.updateById(microblog);
+        microblogRepository.updateById(microblog);
 
         return true;
     }
@@ -241,7 +242,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean unlike(Long microblogId) {
-        MicroblogEntity microblog = microblogMapper.selectById(microblogId);
+        var microblog = microblogRepository.findById(microblogId)
+            .orElseThrow(() -> new ServiceException("微博不存在"));
         if (microblog == null) {
             throw new ServiceException("微博不存在");
         }
@@ -260,7 +262,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         // 更新微博的点赞数
         microblog.setLikeCount(Math.max(0, microblog.getLikeCount() - 1));
         microblog.setUpdateTime(LocalDateTime.now());
-        microblogMapper.updateById(microblog);
+        microblogRepository.updateById(microblog);
 
         return true;
     }
@@ -268,10 +270,8 @@ public class MicroblogServiceImpl implements IMicroblogService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long forward(Long microblogId, ForwardCreateDTO dto) {
-        MicroblogEntity original = microblogMapper.selectById(microblogId);
-        if (original == null) {
-            throw new ServiceException("原微博不存在");
-        }
+        var original = microblogRepository.findById(microblogId)
+            .orElseThrow(() -> new ServiceException("原微博不存在"));
 
         Long userId = StpUtil.getLoginIdAsLong();
         SysUserEntity user = sysUserMapper.selectById(userId);
@@ -300,7 +300,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         forward.setDelFlag("0");
         forward.setTenantCode("default");
         
-        microblogMapper.insert(forward);
+        microblogRepository.save(forward);
 
         // 创建转发记录
         MicroblogForwardEntity forwardRecord = new MicroblogForwardEntity();
@@ -317,7 +317,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
         // 更新原微博的转发数
         original.setForwardCount(original.getForwardCount() + 1);
         original.setUpdateTime(LocalDateTime.now());
-        microblogMapper.updateById(original);
+        microblogRepository.updateById(original);
 
         return forward.getId();
     }
