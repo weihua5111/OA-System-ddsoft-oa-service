@@ -1,5 +1,8 @@
 package org.flowengine.admin.domain.model.community.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.admin.application.community.dto.MicroblogQueryDTO;
+import org.flowengine.admin.application.community.vo.MicroblogVO;
 import org.flowengine.admin.domain.model.community.entity.MicroblogEntity;
 
 import java.util.Optional;
@@ -38,9 +41,41 @@ public interface MicroblogRepository {
 
     /**
      * 根据ID删除微博
-     * 
+     *
      * @param id 微博ID
      * @return 是否删除成功
      */
     boolean deleteById(Long id);
+
+    /**
+     * 分页查询微博列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param dto 查询条件
+     * @return 分页结果
+     */
+    IPage<MicroblogVO> findMicroblogPage(Integer pageNo, Integer pageSize, MicroblogQueryDTO dto);
+
+    /**
+     * 分页查询我的微博列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param userId 用户ID
+     * @param dto 查询条件
+     * @return 分页结果
+     */
+    IPage<MicroblogVO> findMyMicroblogPage(Integer pageNo, Integer pageSize, Long userId, MicroblogQueryDTO dto);
+
+    /**
+     * 分页查询关注用户的微博列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param userId 用户ID
+     * @param dto 查询条件
+     * @return 分页结果
+     */
+    IPage<MicroblogVO> findFollowMicroblogPage(Integer pageNo, Integer pageSize, Long userId, MicroblogQueryDTO dto);
 }

@@ -2,7 +2,6 @@ package org.flowengine.admin.application.community.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.community.dto.*;
@@ -11,8 +10,6 @@ import org.flowengine.admin.application.community.vo.MicroblogCommentVO;
 import org.flowengine.admin.application.community.vo.MicroblogVO;
 import org.flowengine.admin.domain.model.community.entity.*;
 import org.flowengine.admin.domain.model.community.repository.*;
-import org.flowengine.admin.infrastructure.community.mapper.MicroblogMapper;
-import org.flowengine.admin.infrastructure.community.mapper.MicroblogCommentMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.common.core.exception.ServiceException;
@@ -40,17 +37,12 @@ public class MicroblogServiceImpl implements IMicroblogService {
     private final MicroblogCommentRepository commentRepository;
     private final MicroblogLikeRepository likeRepository;
     private final MicroblogForwardRepository forwardRepository;
-    private final MicroblogMapper microblogMapper;
-    private final MicroblogCommentMapper commentMapper;
     private final SysUserMapper sysUserMapper;
 
     @Override
     public IPage<MicroblogVO> listPage(MicroblogQueryDTO dto, Long userId) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        Page<MicroblogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<MicroblogVO> result = microblogMapper.selectMicroblogPage(page, dto);
-        
+        IPage<MicroblogVO> result = microblogRepository.findMicroblogPage(dto.getPageNo(), dto.getPageSize(), dto);
+
         if (userId != null && result.getRecords() != null) {
             for (MicroblogVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));
@@ -203,10 +195,7 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public IPage<MicroblogCommentVO> getCommentList(Long microblogId, int pageNo, int pageSize) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
-        Page<MicroblogCommentVO> page = new Page<>(pageNo, pageSize);
-        return commentMapper.selectCommentPage(page, microblogId);
+        return commentRepository.findCommentPage(pageNo, pageSize, microblogId);
     }
 
     @Override
@@ -330,12 +319,9 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public IPage<MicroblogVO> getMyMicroblogs(MicroblogQueryDTO dto) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
-        Page<MicroblogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<MicroblogVO> result = microblogMapper.selectMyMicroblogPage(page, userId, dto);
-        
+        IPage<MicroblogVO> result = microblogRepository.findMyMicroblogPage(dto.getPageNo(), dto.getPageSize(), userId, dto);
+
         if (result.getRecords() != null) {
             for (MicroblogVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));
@@ -346,12 +332,9 @@ public class MicroblogServiceImpl implements IMicroblogService {
 
     @Override
     public IPage<MicroblogVO> getFollowMicroblogs(MicroblogQueryDTO dto) {
-        // TODO: 需要在Repository中添加分页查询方法
-        // 暂时使用Mapper，后续重构
         Long userId = StpUtil.getLoginIdAsLong();
-        Page<MicroblogVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        IPage<MicroblogVO> result = microblogMapper.selectFollowMicroblogPage(page, userId, dto);
-        
+        IPage<MicroblogVO> result = microblogRepository.findFollowMicroblogPage(dto.getPageNo(), dto.getPageSize(), userId, dto);
+
         if (result.getRecords() != null) {
             for (MicroblogVO vo : result.getRecords()) {
                 vo.setIsLiked(checkIsLiked(vo.getId(), userId));

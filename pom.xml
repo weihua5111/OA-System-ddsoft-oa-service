@@ -1425,7 +1425,7 @@
 
         <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/attendance/wiki/newscollect/note -->
         <module>flowengine-business-base</module>
-        <module>flowengine-monitor</module>
+        <module>flowengine-monitoring</module>
         <module>flowengine-collaboration</module>
         <module>flowengine-workflow-base</module>
         <module>flowengine-personal</module>
@@ -1463,13 +1463,6 @@
         <!-- ========== 架构测试模块(ArchUnit 门禁;独立测试模块,不被任何业务模块依赖) ========== -->
         <module>flowengine-archtest</module>
 
-        <!--
-            ========== Spring Boot Admin Server(独立部署进程) ==========
-            20260903-说明：故障域隔离，避免 Admin 与业务进程互相拖垮。
-            业务进程(flowengine-server)通过 spring-boot-admin-starter-client 主动注册到本服务。
-            默认端口 8848，与业务端口 8083 分离。
-        -->
-        <module>flowengine-monitor-admin</module>
     </modules>
     <packaging>pom</packaging>
 

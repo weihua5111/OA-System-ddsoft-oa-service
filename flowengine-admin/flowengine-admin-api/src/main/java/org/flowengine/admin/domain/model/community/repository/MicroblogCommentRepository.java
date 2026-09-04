@@ -1,5 +1,7 @@
 package org.flowengine.admin.domain.model.community.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.admin.application.community.vo.MicroblogCommentVO;
 import org.flowengine.admin.domain.model.community.entity.MicroblogCommentEntity;
 
 import java.util.List;
@@ -87,9 +89,19 @@ public interface MicroblogCommentRepository {
 
     /**
      * 根据微博ID删除所有评论
-     * 
+     *
      * @param microblogId 微博ID
      * @return 是否删除成功
      */
     boolean deleteByMicroblogId(Long microblogId);
+
+    /**
+     * 分页查询微博评论列表
+     *
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @param microblogId 微博ID
+     * @return 分页结果
+     */
+    IPage<MicroblogCommentVO> findCommentPage(Integer pageNo, Integer pageSize, Long microblogId);
 }

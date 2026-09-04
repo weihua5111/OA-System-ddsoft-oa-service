@@ -1,6 +1,10 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.dto.MicroblogQueryDTO;
+import org.flowengine.admin.application.community.vo.MicroblogVO;
 import org.flowengine.admin.domain.model.community.entity.MicroblogEntity;
 import org.flowengine.admin.domain.model.community.repository.MicroblogRepository;
 import org.flowengine.admin.infrastructure.community.mapper.MicroblogMapper;
@@ -40,5 +44,23 @@ public class MicroblogRepositoryAdapter implements MicroblogRepository {
     @Override
     public boolean deleteById(Long id) {
         return microblogMapper.deleteById(id) > 0;
+    }
+
+    @Override
+    public IPage<MicroblogVO> findMicroblogPage(Integer pageNo, Integer pageSize, MicroblogQueryDTO dto) {
+        Page<MicroblogVO> page = new Page<>(pageNo, pageSize);
+        return microblogMapper.selectMicroblogPage(page, dto);
+    }
+
+    @Override
+    public IPage<MicroblogVO> findMyMicroblogPage(Integer pageNo, Integer pageSize, Long userId, MicroblogQueryDTO dto) {
+        Page<MicroblogVO> page = new Page<>(pageNo, pageSize);
+        return microblogMapper.selectMyMicroblogPage(page, userId, dto);
+    }
+
+    @Override
+    public IPage<MicroblogVO> findFollowMicroblogPage(Integer pageNo, Integer pageSize, Long userId, MicroblogQueryDTO dto) {
+        Page<MicroblogVO> page = new Page<>(pageNo, pageSize);
+        return microblogMapper.selectFollowMicroblogPage(page, userId, dto);
     }
 }

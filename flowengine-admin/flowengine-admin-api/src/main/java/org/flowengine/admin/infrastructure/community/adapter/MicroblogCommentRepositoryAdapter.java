@@ -1,7 +1,10 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.vo.MicroblogCommentVO;
 import org.flowengine.admin.domain.model.community.entity.MicroblogCommentEntity;
 import org.flowengine.admin.domain.model.community.repository.MicroblogCommentRepository;
 import org.flowengine.admin.infrastructure.community.mapper.MicroblogCommentMapper;
@@ -89,5 +92,11 @@ public class MicroblogCommentRepositoryAdapter implements MicroblogCommentReposi
         LambdaQueryWrapper<MicroblogCommentEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MicroblogCommentEntity::getMicroblogId, microblogId);
         return microblogCommentMapper.delete(wrapper) > 0;
+    }
+
+    @Override
+    public IPage<MicroblogCommentVO> findCommentPage(Integer pageNo, Integer pageSize, Long microblogId) {
+        Page<MicroblogCommentVO> page = new Page<>(pageNo, pageSize);
+        return microblogCommentMapper.selectCommentPage(page, microblogId);
     }
 }
