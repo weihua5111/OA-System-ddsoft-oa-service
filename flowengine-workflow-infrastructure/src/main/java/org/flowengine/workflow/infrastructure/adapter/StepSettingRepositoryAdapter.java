@@ -173,7 +173,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     public int batchUpsert(List<StepSetting> stepSettings) {
         if (stepSettings == null || stepSettings.isEmpty()) return 0;
         try {
-            List<StepSettingPO> pos = stepSettings.stream().map(this::toPO).collect(Collectors.toList());
+            List<StepSettingPO> pos = stepSettings.stream().map(StepSettingRepositoryAdapter::toPO).collect(Collectors.toList());
             int n = mapper.batchUpsert(pos);
             log.debug("[StepSetting] batchUpsert: size={}, rows={}", stepSettings.size(), n);
             return n;

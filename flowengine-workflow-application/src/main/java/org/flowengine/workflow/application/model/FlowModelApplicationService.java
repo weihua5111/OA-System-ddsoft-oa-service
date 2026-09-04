@@ -95,7 +95,7 @@ public class FlowModelApplicationService {
  * PR #5 状态：所有 step setting 读写统一走 legacy repository
  * （{@code fe_wf_step_setting_legacy}）。
  */
-    private final org.flowengine.workflow.application.workflow.repo.StepSettingRepository stepSettingLegacyRepository;
+    private final org.flowengine.workflow.domain.repository.StepSettingRepository stepSettingLegacyRepository;
 
     /**
      * 20260730-best practice：Redisson 分布式锁客户端。

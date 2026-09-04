@@ -132,7 +132,7 @@ public class SubmitPostProcessService {
     private final InstInfoMapper instInfoMapper;
     private final InstStepMapper instStepMapper;
     private final StepSignUserMapper stepSignUserMapper;
-    private final org.flowengine.workflow.application.workflow.repo.StepSettingRepository stepSettingLegacyRepository;
+    private final org.flowengine.workflow.domain.repository.StepSettingRepository stepSettingLegacyRepository;
     private final ProcessOperateLogMapper processOperateLogMapper;
     private final InstCcApplicationService instCcApplicationService;
     private final UserResolveAppService userResolveAppService;
@@ -750,9 +750,9 @@ public class SubmitPostProcessService {
                 log.warn("[步骤附加操作] inst_info 不存在: instId={}", instId);
                 return;
             }
-            org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting fromSetting = selectStepSetting(
+            StepSetting fromSetting = selectStepSetting(
                     instId, instInfo.getProcId(), instInfo.getProcKey(), fromStepId);
-            org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting toSetting = toStepId != null
+            StepSetting toSetting = toStepId != null
                     ? selectStepSetting(instId, instInfo.getProcId(), instInfo.getProcKey(), toStepId)
                     : null;
 
@@ -828,7 +828,7 @@ public class SubmitPostProcessService {
      * @return true = 至少执行了一个事件（用于触发兜底通知），false = 无事件可执行
      */
     private boolean runAppendFunEvents(InstInfoPO instInfo,
-                                       org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting setting,
+                                       StepSetting setting,
                                        String appendFunType,
                                        String stepId, String stepName,
                                        String instId, String userId) {
@@ -1404,7 +1404,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
      *   <li>兜底：按 procKey + 模型最新版本查。</li>
      * </ol>
      */
-    private org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting selectStepSetting(String instId, String procId, String procKey, String stepId) {
+    private StepSetting selectStepSetting(String instId, String procId, String procKey, String stepId) {
         // PR #5 修复：v3 表已废弃（0 行），统一走 legacy 表（fe_wf_step_setting_legacy）。
         // 查 (model_id, proc_version, step_id) 三键：proc_version 从 inst_info 拿。
         if (instId == null || instId.isBlank() || stepId == null || stepId.isBlank()) {
@@ -1423,7 +1423,7 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                         instId, modelId, procVersion);
                 return null;
             }
-            org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting po =
+            StepSetting po =
                     stepSettingLegacyRepository.findOne(modelId, procVersion, stepId)
                             .orElse(null);
             if (po != null) {

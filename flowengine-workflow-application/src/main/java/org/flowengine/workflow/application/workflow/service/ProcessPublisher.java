@@ -24,7 +24,7 @@ import java.util.List;
  * <p>本类负责 publish / fork 流程版本，核心是"克隆 model + 复制 stepSetting + 写快照 + 旧行降级"的事务。
  *
  * <p>PR #5 起：stepSetting 复制走 legacy 表（fe_wf_step_setting_legacy）的
- * {@link org.flowengine.workflow.application.workflow.repo.StepSettingRepository#copyFromVersion}；
+ * {@link org.flowengine.workflow.domain.repository.StepSettingRepository#copyFromVersion}；
  * etag 通过内存版 {@link org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingEtagCalculator}
  * 计算（不再依赖 v3_etag 表）。
  *

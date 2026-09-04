@@ -14,8 +14,10 @@ import org.flowengine.admin.application.community.service.IQuestionnaireService;
 import org.flowengine.admin.application.community.vo.*;
 import org.flowengine.admin.domain.model.community.entity.*;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
+import org.flowengine.admin.domain.model.community.repository.QuestionnaireAnswerRepository;
 import org.flowengine.admin.domain.entity.SysUserEntity;
-import org.flowengine.admin.infrastructure.community.mapper.*;
+import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireMapper;
+import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireQuestionMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
@@ -37,9 +39,9 @@ import java.util.*;
 public class QuestionnaireServiceImpl implements IQuestionnaireService {
 
     private final QuestionnaireRepository questionnaireRepository;
+    private final QuestionnaireAnswerRepository questionnaireAnswerRepository;
     private final QuestionnaireMapper questionnaireMapper;
     private final QuestionnaireQuestionMapper questionMapper;
-    private final QuestionnaireAnswerMapper answerMapper;
     private final SysUserMapper sysUserMapper;
     private final ObjectMapper objectMapper;
 
@@ -214,14 +216,14 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         }
 
         // 删除关联问题
+        // TODO: 需要为QuestionnaireQuestion创建Repository
+        // 暂时使用Mapper，后续重构
         LambdaQueryWrapper<QuestionnaireQuestionEntity> questionWrapper = new LambdaQueryWrapper<>();
         questionWrapper.eq(QuestionnaireQuestionEntity::getQuestionnaireId, id);
         questionMapper.delete(questionWrapper);
 
         // 删除关联答案
-        LambdaQueryWrapper<QuestionnaireAnswerEntity> answerWrapper = new LambdaQueryWrapper<>();
-        answerWrapper.eq(QuestionnaireAnswerEntity::getQuestionnaireId, id);
-        answerMapper.delete(answerWrapper);
+        questionnaireAnswerRepository.deleteByQuestionnaireId(id);
 
         return questionnaireRepository.deleteById(id);
     }
@@ -405,10 +407,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         );
 
         List<QuestionStatisticsVO> questionStats = new ArrayList<>();
-        List<QuestionnaireAnswerEntity> answers = answerMapper.selectList(
-            new LambdaQueryWrapper<QuestionnaireAnswerEntity>()
-                .eq(QuestionnaireAnswerEntity::getQuestionnaireId, id)
-        );
+        List<QuestionnaireAnswerEntity> answers = questionnaireAnswerRepository.findByQuestionnaireId(id);
 
         for (QuestionnaireQuestionEntity question : questions) {
             QuestionStatisticsVO qStat = new QuestionStatisticsVO();

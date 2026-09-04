@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,9 +15,8 @@ import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireAnswerEntity;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireEntity;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
+import org.flowengine.admin.domain.model.community.repository.QuestionnaireAnswerRepository;
 import org.flowengine.admin.domain.entity.SysUserEntity;
-import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireAnswerMapper;
-import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.springframework.stereotype.Service;
@@ -39,9 +37,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerService {
 
-    private final QuestionnaireAnswerMapper answerMapper;
-    private final QuestionnaireRepository questionnaireRepository;
-    private final QuestionnaireMapper questionnaireMapper;
+    private final QuestionnaireAnswerRepository questionnaireAnswerRepository;
+    private final QuestionnaireRepository questionnaireRepo;
     private final SysUserMapper sysUserMapper;
     private final ObjectMapper objectMapper;
 
@@ -49,7 +46,7 @@ public class QuestionnaireAnswerServiceImpl implements IQuestionnaireAnswerServi
     @Transactional(rollbackFor = Exception.class)
     public Long submitAnswer(Long questionnaireId, AnswerSubmitDTO dto) {
         // 校验问卷
-        var questionnaire = questionnaireRepository.findById(questionnaireId)
+        var questionnaire = questionnaireRepo.findById(questionnaireId)
             .orElseThrow(() -> new ServiceException("问卷不存在"));
 
         if (!"published".equals(questionnaire.getStatus())) {

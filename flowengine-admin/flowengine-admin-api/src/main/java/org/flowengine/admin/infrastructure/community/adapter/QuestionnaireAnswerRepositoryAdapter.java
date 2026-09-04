@@ -1,7 +1,10 @@
 package org.flowengine.admin.infrastructure.community.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.vo.AnswerVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireAnswerEntity;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireAnswerRepository;
 import org.flowengine.admin.infrastructure.community.mapper.QuestionnaireAnswerMapper;
@@ -89,5 +92,17 @@ public class QuestionnaireAnswerRepositoryAdapter implements QuestionnaireAnswer
         LambdaQueryWrapper<QuestionnaireAnswerEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(QuestionnaireAnswerEntity::getQuestionnaireId, questionnaireId);
         return questionnaireAnswerMapper.delete(wrapper) > 0;
+    }
+
+    @Override
+    public IPage<AnswerVO> findAnswerPage(Integer pageNo, Integer pageSize, Long questionnaireId) {
+        Page<AnswerVO> page = new Page<>(pageNo, pageSize);
+        return questionnaireAnswerMapper.selectAnswerPage(page, questionnaireId);
+    }
+
+    @Override
+    public IPage<AnswerVO> findMyAnswerPage(Integer pageNo, Integer pageSize, Long userId) {
+        Page<AnswerVO> page = new Page<>(pageNo, pageSize);
+        return questionnaireAnswerMapper.selectMyAnswerPage(page, userId);
     }
 }

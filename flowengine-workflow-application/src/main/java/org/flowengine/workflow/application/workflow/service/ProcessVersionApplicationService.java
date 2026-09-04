@@ -66,7 +66,7 @@ public class ProcessVersionApplicationService {
 
     private final ProcessDefinitionVersionRepository processDefinitionVersionRepository;
     private final WorkflowModelRepository workflowModelRepository;
-    private final org.flowengine.workflow.application.workflow.repo.StepSettingRepository stepSettingLegacyRepository;
+    private final org.flowengine.workflow.domain.repository.StepSettingRepository stepSettingLegacyRepository;
     private final StepDefinitionRepository stepDefinitionRepository;
     private final ProcessAuthorityRepository processAuthorityRepository;
     private final TimingSubmitRuleRepository timingSubmitRuleRepository;

@@ -39,7 +39,7 @@ public class ModelApplicationService {
      * PR #5: v3 表已废弃，step setting 读改走 legacy 表（fe_wf_step_setting）。
      * v3 mapper 仅保留用于 {@code hardDeleteByVersion} 兜底（删除模型时清理 v3 残留）。
      */
-    private final org.flowengine.workflow.application.workflow.repo.StepSettingRepository stepSettingLegacyRepository;
+    private final org.flowengine.workflow.domain.repository.StepSettingRepository stepSettingLegacyRepository;
     /** PR #5：把 legacy PO 序列化为 JSON 字符串 */
     /** PR #5：把 legacy PO 序列化为 JSON 字符串 */
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
@@ -1211,7 +1211,7 @@ public class ModelApplicationService {
                 // PR #5: v3 表 selectByTuple 已废弃，改走 legacy 表（按 modelId 单维度）
                 try {
                     String legacyModelId = String.valueOf(model.getId());
-                    java.util.Optional<org.flowengine.workflow.infrastructure.workflow.persistence.StepSetting> legacyPoOpt =
+                    java.util.Optional<StepSetting> legacyPoOpt =
                             stepSettingLegacyRepository.findLatest(legacyModelId, stepId);
                     if (legacyPoOpt.isPresent()) {
                         // 复用 StepSettingPoAdapter 把 legacy PO 映射为 JsonNode，再序列化为字符串

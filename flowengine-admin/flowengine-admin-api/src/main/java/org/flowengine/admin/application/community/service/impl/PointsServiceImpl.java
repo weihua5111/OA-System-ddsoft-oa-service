@@ -13,7 +13,7 @@ import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.domain.model.community.entity.PointsAccountEntity;
 import org.flowengine.admin.domain.model.community.entity.PointsRecordEntity;
 import org.flowengine.admin.domain.model.community.repository.PointsAccountRepository;
-import org.flowengine.admin.infrastructure.community.mapper.PointsAccountMapper;
+import org.flowengine.admin.domain.model.community.repository.PointsRecordRepository;
 import org.flowengine.admin.infrastructure.community.mapper.PointsRecordMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
 import org.flowengine.common.core.exception.ServiceException;
@@ -45,8 +45,7 @@ import java.util.Map;
 public class PointsServiceImpl implements IPointsService {
 
     private final PointsAccountRepository pointsAccountRepository;
-    private final PointsAccountMapper pointsAccountMapper;
-    private final PointsRecordMapper pointsRecordMapper;
+    private final PointsRecordRepository pointsRecordRepository;
     private final SysUserMapper sysUserMapper;
 
     private static final Map<String, String> BIZ_TYPE_NAMES = new HashMap<>();
@@ -74,6 +73,8 @@ public class PointsServiceImpl implements IPointsService {
         LambdaQueryWrapper<PointsRecordEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(PointsRecordEntity::getUserId, userId)
                .orderByDesc(PointsRecordEntity::getCreateTime);
+        // TODO: 需要在Repository中添加分页查询方法
+        // 暂时使用Mapper，后续重构
         IPage<PointsRecordEntity> result = pointsRecordMapper.selectPage(page, wrapper);
 
         return result.convert(this::toRecordVO);
@@ -198,7 +199,7 @@ public class PointsServiceImpl implements IPointsService {
                 .setTenantCode("default")
                 .setCreateTime(LocalDateTime.now())
                 .setUpdateTime(LocalDateTime.now());
-        pointsRecordMapper.insert(record);
+        pointsRecordRepository.save(record);
     }
 
     /**

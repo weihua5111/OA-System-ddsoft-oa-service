@@ -1423,25 +1423,25 @@
         <!-- 领域基础模块 -->
         <module>flowengine-domain</module>
 
-        <!-- 合并业务模块：form/report/im/library/community/home/oaproject/cms/workflow/cqrs/formanalysis/ebook/attendance/wiki/newscollect/note -->
+        <!-- 合并业务模块：form/report/im/community/home/oaproject/workflow/cqrs/formanalysis/attendance/wiki/newscollect/note -->
         <module>flowengine-form</module>
         <module>flowengine-business</module>
         <module>flowengine-monitor</module>
         <module>flowengine-report</module>
         <module>flowengine-im</module>
-        <module>flowengine-library</module>
         <module>flowengine-community</module>
         <module>flowengine-home</module>
         <module>flowengine-oaproject</module>
-        <module>flowengine-cms</module>
         <module>flowengine-workflow</module>
         <module>flowengine-cqrs</module>
         <module>flowengine-formanalysis</module>
-        <module>flowengine-ebook</module>
         <module>flowengine-attendance</module>
         <module>flowengine-wiki</module>
         <module>flowengine-newscollect</module>
         <module>flowengine-note</module>
+        
+        <!-- 内容管理模块（已合并cms、ebook、library） -->
+        <module>flowengine-content</module>
 
         <!-- ========== 基础设施模块 ========== -->
         <module>flowengine-infrastructure</module>
@@ -1460,17 +1460,18 @@
         <module>flowengine-service</module>
         <module>flowengine-avue</module>
         <module>flowengine-market</module>
-        <module>flowengine-tool</module>
         <module>flowengine-formtabledocument</module>
-        <module>flowengine-topology</module>
         <module>flowengine-filemanager</module>
         <module>flowengine-search</module>
-        <module>flowengine-portal</module>
         <module>flowengine-panel</module>
         <module>flowengine-database</module>
         <module>flowengine-bi</module>
         <module>flowengine-adapter</module>
         <module>flowengine-app-admin</module>
+        
+        <!-- 工具展示模块（已合并tool、topology、portal） -->
+        <module>flowengine-utils</module>
+        <module>flowengine-display</module>
 
         <!-- ========== 入口模块（必须最后编译） ========== -->
         <module>flowengine-server</module>
