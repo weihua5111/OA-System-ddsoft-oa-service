@@ -8,7 +8,7 @@ import org.flowengine.workflow.domain.model.definition.ProcInfo;
  * 封装 fe_wf_proc_info 表的持久化操作，
  * 应用层通过此接口完成部署、级联删除和恢复，不直接依赖 Mapper/PO。
  *
- * @author Devin
+ * @author 陈伟华
  * @date 2026-09-04
  */
 public interface ProcInfoRepository {

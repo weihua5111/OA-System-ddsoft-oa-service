@@ -8,7 +8,7 @@ import org.flowengine.workflow.domain.model.user.SysUser;
  * workflow 域通过此端口查询 sys_user 表，避免 application 层直接依赖
  * infrastructure 的 SysUserMapper/SysUserPO。
  *
- * @author Devin
+ * @author 陈伟华
  * @date 2026-09-04
  */
 public interface SysUserRepository {

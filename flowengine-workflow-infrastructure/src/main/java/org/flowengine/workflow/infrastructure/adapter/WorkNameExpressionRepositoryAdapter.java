@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  * 将 WorkflowWorkNameExpressionPO 转换为领域模型 WorkNameExpression，
  * 通过 WorkflowWorkNameExpressionMapper 操作 fe_workflow_work_name_expression 表。
  *
- * @author Devin
+ * @author 陈伟华
  * @date 2026-09-04
  */
 @Component

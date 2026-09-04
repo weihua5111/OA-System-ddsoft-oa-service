@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * <p>
  * 仅包含分类统计场景所需的字段，后续阶段扩展实例管理时再补全。
  *
- * @author Devin
+ * @author 陈伟华
  * @date 2026-09-04
  */
 @Data
@@ -51,6 +51,44 @@ public class InstInfo {
     /** 流程键 */
     private String procKey;
 
+    /** 模型ID（fe_wf_model.id，对应 step_setting.model_id） */
+    private String modelid;
+
+    /** 当前步骤ID */
+    private String currentStepId;
+
+    /** 当前步骤名称 */
+    private String currentStepName;
+
     /** 创建时间 */
     private LocalDateTime createTime;
+
+    // ==================== ADR-0010 快照字段 ====================
+
+    /** 启动时引用的 fe_wf_process_definition.id */
+    private Long procDefinitionDbId;
+
+    /** 启动那一刻 step_settings 的 JSON 快照 */
+    private String snapshotStepSettings;
+
+    /** 启动那一刻 form_config 的 JSON 快照 */
+    private String snapshotFormConfig;
+
+    /** 启动那一刻 button_config 的 JSON 快照 */
+    private String snapshotButtonConfig;
+
+    /** 启动那一刻 人员规则的 JSON 快照 */
+    private String snapshotParticipantRules;
+
+    /** 启动那一刻 定时规则的 JSON 快照 */
+    private String snapshotTimingRules;
+
+    /** 启动那一刻 引导配置的 JSON 快照 */
+    private String snapshotGuideConfig;
+
+    /** 启动时的 BPMN XML 快照 */
+    private String bpmnXmlSnapshot;
+
+    /** 本实例启动时的快照 SHA-256 */
+    private String snapshotHash;
 }

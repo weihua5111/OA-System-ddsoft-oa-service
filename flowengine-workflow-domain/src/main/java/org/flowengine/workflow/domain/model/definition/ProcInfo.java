@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * 部署流程模型时写入此表，记录每个流程定义版本的部署信息，
  * 包括 proc_id、key、version、部署 ID、启动步骤等。
  *
- * @author Devin
+ * @author 陈伟华
  * @date 2026-09-04
  */
 @Data

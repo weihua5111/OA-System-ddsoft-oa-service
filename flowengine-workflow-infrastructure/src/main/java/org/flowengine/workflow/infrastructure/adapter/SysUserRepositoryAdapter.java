@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  * 将 SysUserPO 转换为领域模型 SysUser，
  * 隔断 application 层对 infrastructure 持久化对象的直接依赖。
  *
- * @author Devin
+ * @author weihua
  * @date 2026-09-04
  */
 @Component

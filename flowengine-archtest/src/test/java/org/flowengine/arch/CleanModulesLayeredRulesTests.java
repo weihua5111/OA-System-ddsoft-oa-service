@@ -145,9 +145,14 @@ class CleanModulesLayeredRulesTests {
     //   已消除:CategoryMapper/CategoryPO、ModelMapper/ModelPO、WorkflowModelMapper/WorkflowModelPO、ModelOpLogMapper/ModelOpLogPO
     // 2026-09-04 Phase 2 完成（自有功能模块）:违规从 8770 降至 8709,减少 61 处
     //   已消除:ProcInfoMapper/ProcInfoPO、SysUserMapper/SysUserPO、WorkNameExpressionMapper/WorkNameExpressionPO、InstInfoMapper/InstInfoPO
-    //   残留:FlowableEngineService、ProcessDefinitionMapper（Flowable 原生不处理）、
-    //         ConfigQueryApplicationService/ProcessVersionApplicationService/TimingSubmitRuleApplicationService 等其他 Service 的 Mapper 依赖（Phase 3+ 范围）
-    @Disabled("workflow 应用层整改期:R4 仍有 8709 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // 2026-09-04 Phase 3 完成（后续违规 Service 整改）:违规从 8709 降至 8529,减少 180 处
+    //   已消除:ProcessDefinitionMapper/ProcessDefinitionPO、ProcessAuthorityMapper/ProcessAuthorityPO、
+    //          TimingSubmitRuleMapper/TimingSubmitRulePO、StepDefinitionMapper/StepDefinitionPO
+    //   重构 Service:ConfigQueryApplicationService(5 Mapper→Repository)、
+    //                ProcessVersionApplicationService(5 Mapper→Repository)、
+    //                TimingSubmitRuleApplicationService(1 Mapper→Repository)
+    //   残留:FlowableEngineService（Flowable 原生不处理）、StepSettingLegacyRepository（application 层内部违规,后续处理）
+    @Disabled("workflow 应用层整改期:R4 仍有 8529 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
     void workflow_application_should_not_depend_on_infrastructure() {

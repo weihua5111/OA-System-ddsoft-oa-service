@@ -6,15 +6,21 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.workflow.application.workflow.repo.StepSettingLegacyRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
+import org.flowengine.workflow.domain.model.definition.ProcessAuthority;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
+import org.flowengine.workflow.domain.model.definition.TimingSubmitRule;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.ProcessAuthorityRepository;
+import org.flowengine.workflow.domain.repository.ProcessDefinitionVersionRepository;
+import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSettingPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -56,13 +62,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ConfigQueryApplicationService {
 
-    private final InstInfoMapper instInfoMapper;
-    private final ProcessDefinitionMapper processDefinitionMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final ProcessDefinitionVersionRepository processDefinitionVersionRepository;
     /** PR #4 替代 v3 表：所有 step setting 读改走 legacy 表（fe_wf_step_setting） */
     private final StepSettingLegacyRepository stepSettingLegacyRepository;
-    private final WorkflowModelMapper workflowModelMapper;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper processAuthorityMapper;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitRuleMapper timingSubmitRuleMapper;
+    private final WorkflowModelRepository workflowModelRepository;
+    private final ProcessAuthorityRepository processAuthorityRepository;
+    private final TimingSubmitRuleRepository timingSubmitRuleRepository;
     private final ObjectMapper objectMapper;
 
     /**
@@ -74,7 +80,7 @@ public class ConfigQueryApplicationService {
         if (instId == null || stepId == null) {
             return Optional.empty();
         }
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         // 第 1 优先：实例快照
         Optional<Map<String, Object>> hit = instOpt
@@ -87,9 +93,9 @@ public class ConfigQueryApplicationService {
 
         // 第 2 优先：版本表快照
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionPO::getStepSettingsSnapshot)))
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionVersion::getStepSettingsSnapshot)))
                 .flatMap(list -> findById(list, stepId, "stepId"));
         if (hit.isPresent()) {
             log.debug("[ConfigQuery] getStepSetting 命中 version 表快照: instId={}, stepId={}", instId, stepId);
@@ -98,11 +104,11 @@ public class ConfigQueryApplicationService {
 
         // 第 3 兜底：实时查 fe_wf_step_setting 表（PR #4 替代 v3 表）
         // PR #4: v3 表已 0 行，本兜底改走 legacy 表（fe_wf_step_setting），命中即返回
-        Optional<InstInfoPO> instAny = instOpt.isPresent()
+        Optional<InstInfo> instAny = instOpt.isPresent()
                 ? instOpt
-                : Optional.ofNullable(instInfoMapper.selectByInstId(instId));
+                : loadInst(instId);
         if (instAny.isPresent()) {
-            InstInfoPO inst = instAny.get();
+            InstInfo inst = instAny.get();
             String modelIdStr = inst.getModelid();
             if (modelIdStr != null && !modelIdStr.isBlank()) {
                 // legacy 表用 modelId 单维度定位，procVersion 由 step_setting.version 字段区分
@@ -124,7 +130,7 @@ public class ConfigQueryApplicationService {
      * 不透出审计字段（createBy/updateBy/updateTime 等），与 v3 doc 子字段语义对齐。
      */
     private Map<String, Object> poToConfigMap(StepSettingPO po) {
-        java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+        Map<String, Object> map = new LinkedHashMap<>();
         map.put("stepId", po.getStepId());
         map.put("modelId", po.getModelId());
         map.put("version", po.getVersion());
@@ -164,7 +170,7 @@ public class ConfigQueryApplicationService {
      */
     public Optional<List<Map<String, Object>>> getFormConfigs(String instId) {
         if (instId == null) return Optional.empty();
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         // 第 1 优先：实例快照
         Optional<List<Map<String, Object>>> hit = instOpt
@@ -175,22 +181,22 @@ public class ConfigQueryApplicationService {
 
         // 第 2 优先：版本表快照
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionPO::getFormConfigsSnapshot)));
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionVersion::getFormConfigsSnapshot)));
         if (hit.isPresent() && !hit.get().isEmpty()) {
             return hit;
         }
 
         // 第 3 兜底：从 model 表读 formJson
-        Optional<InstInfoPO> instAny = instOpt.isPresent()
+        Optional<InstInfo> instAny = instOpt.isPresent()
                 ? instOpt
-                : Optional.ofNullable(instInfoMapper.selectByInstId(instId));
+                : loadInst(instId);
         if (instAny.isPresent()) {
-            InstInfoPO inst = instAny.get();
+            InstInfo inst = instAny.get();
             String procKey = inst.getProcKey();
             if (procKey != null && !procKey.isBlank()) {
-                WorkflowModelPO model = workflowModelMapper.selectByModelKey(procKey);
+                WorkflowModel model = workflowModelRepository.findByModelKey(procKey).orElse(null);
                 if (model != null && model.getFormJson() != null && !model.getFormJson().isBlank()) {
                     try {
                         List<Map<String, Object>> list = objectMapper.readValue(
@@ -213,7 +219,7 @@ public class ConfigQueryApplicationService {
      */
     public Optional<List<Map<String, Object>>> getButtonConfigs(String instId) {
         if (instId == null) return Optional.empty();
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         Optional<List<Map<String, Object>>> hit = instOpt
                 .flatMap(inst -> readJsonArray(inst.getSnapshotButtonConfig()));
@@ -222,9 +228,9 @@ public class ConfigQueryApplicationService {
         }
 
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionPO::getButtonConfigsSnapshot)));
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionVersion::getButtonConfigsSnapshot)));
         if (hit.isPresent() && !hit.get().isEmpty()) {
             return hit;
         }
@@ -238,7 +244,7 @@ public class ConfigQueryApplicationService {
      */
     public Optional<List<Map<String, Object>>> getParticipantRules(String instId) {
         if (instId == null) return Optional.empty();
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         Optional<List<Map<String, Object>>> hit = instOpt
                 .flatMap(inst -> readJsonArray(inst.getSnapshotParticipantRules()));
@@ -247,21 +253,20 @@ public class ConfigQueryApplicationService {
         }
 
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionPO::getParticipantRulesSnapshot)));
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionVersion::getParticipantRulesSnapshot)));
         if (hit.isPresent()) {
             return hit;
         }
 
         // 第 3 兜底：实时查 process_authority 表
-        String procKey = loadInst(instId).map(InstInfoPO::getProcKey).orElse(null);
+        String procKey = loadInst(instId).map(InstInfo::getProcKey).orElse(null);
         if (procKey != null && !procKey.isBlank()) {
-            java.util.List<org.flowengine.workflow.infrastructure.workflow.persistence.ProcessAuthorityPO>
-                    live = processAuthorityMapper.selectByModelKey(procKey);
-            if (live != null && !live.isEmpty()) {
-                java.util.List<Map<String, Object>> maps = new java.util.ArrayList<>();
-                for (org.flowengine.workflow.infrastructure.workflow.persistence.ProcessAuthorityPO p : live) {
+            List<ProcessAuthority> live = processAuthorityRepository.findByModelKey(procKey);
+            if (!live.isEmpty()) {
+                List<Map<String, Object>> maps = new ArrayList<>();
+                for (ProcessAuthority p : live) {
                     maps.add(objectMapper.convertValue(p,
                             new TypeReference<Map<String, Object>>() {}));
                 }
@@ -276,7 +281,7 @@ public class ConfigQueryApplicationService {
      */
     public Optional<List<Map<String, Object>>> getTimingRules(String instId) {
         if (instId == null) return Optional.empty();
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         Optional<List<Map<String, Object>>> hit = instOpt
                 .flatMap(inst -> readJsonArray(inst.getSnapshotTimingRules()));
@@ -285,21 +290,20 @@ public class ConfigQueryApplicationService {
         }
 
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionPO::getTimingRulesSnapshot)));
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionVersion::getTimingRulesSnapshot)));
         if (hit.isPresent()) {
             return hit;
         }
 
         // 第 3 兜底：实时查 timing_submit_rule 表
-        String procKey = loadInst(instId).map(InstInfoPO::getProcKey).orElse(null);
+        String procKey = loadInst(instId).map(InstInfo::getProcKey).orElse(null);
         if (procKey != null && !procKey.isBlank()) {
-            java.util.List<org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitRulePO>
-                    live = timingSubmitRuleMapper.selectByModelKey(procKey);
-            if (live != null && !live.isEmpty()) {
-                java.util.List<Map<String, Object>> maps = new java.util.ArrayList<>();
-                for (org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitRulePO p : live) {
+            List<TimingSubmitRule> live = timingSubmitRuleRepository.findByModelKey(procKey);
+            if (!live.isEmpty()) {
+                List<Map<String, Object>> maps = new ArrayList<>();
+                for (TimingSubmitRule p : live) {
                     maps.add(objectMapper.convertValue(p,
                             new TypeReference<Map<String, Object>>() {}));
                 }
@@ -314,7 +318,7 @@ public class ConfigQueryApplicationService {
      */
     public Optional<List<Map<String, Object>>> getGuideConfig(String instId) {
         if (instId == null) return Optional.empty();
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         Optional<List<Map<String, Object>>> hit = instOpt
                 .flatMap(inst -> readJsonArray(inst.getSnapshotGuideConfig()));
@@ -323,9 +327,9 @@ public class ConfigQueryApplicationService {
         }
 
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionPO::getGuideConfigSnapshot)));
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .flatMap(v -> readJsonArray(safeGet(v, ProcessDefinitionVersion::getGuideConfigSnapshot)));
         if (hit.isPresent()) {
             return hit;
         }
@@ -338,10 +342,10 @@ public class ConfigQueryApplicationService {
      */
     public Optional<String> getBpmnXml(String instId) {
         if (instId == null) return Optional.empty();
-        Optional<InstInfoPO> instOpt = loadInst(instId);
+        Optional<InstInfo> instOpt = loadInst(instId);
 
         // 第 1 优先：实例快照
-        Optional<String> hit = instOpt.map(InstInfoPO::getBpmnXmlSnapshot)
+        Optional<String> hit = instOpt.map(InstInfo::getBpmnXmlSnapshot)
                 .filter(s -> !s.isBlank());
         if (hit.isPresent()) {
             return hit;
@@ -349,18 +353,18 @@ public class ConfigQueryApplicationService {
 
         // 第 2 优先：版本表快照
         hit = instOpt
-                .map(InstInfoPO::getProcDefinitionDbId)
-                .map(processDefinitionMapper::selectById)
-                .map(ProcessDefinitionPO::getBpmnXmlSnapshot)
+                .map(InstInfo::getProcDefinitionDbId)
+                .flatMap(processDefinitionVersionRepository::findById)
+                .map(ProcessDefinitionVersion::getBpmnXmlSnapshot)
                 .filter(s -> !s.isBlank());
         if (hit.isPresent()) {
             return hit;
         }
 
         // 第 3 兜底：从 model 表读 bpmnXml
-        String procKey = instOpt.map(InstInfoPO::getProcKey).orElse(null);
+        String procKey = instOpt.map(InstInfo::getProcKey).orElse(null);
         if (procKey != null && !procKey.isBlank()) {
-            WorkflowModelPO model = workflowModelMapper.selectByModelKey(procKey);
+            WorkflowModel model = workflowModelRepository.findByModelKey(procKey).orElse(null);
             if (model != null && model.getBpmnXml() != null && !model.getBpmnXml().isBlank()) {
                 return Optional.of(model.getBpmnXml());
             }
@@ -370,9 +374,9 @@ public class ConfigQueryApplicationService {
 
     // ==================== private helpers ====================
 
-    private Optional<InstInfoPO> loadInst(String instId) {
+    private Optional<InstInfo> loadInst(String instId) {
         if (instId == null) return Optional.empty();
-        return Optional.ofNullable(instInfoMapper.selectByInstId(instId));
+        return instInfoRepository.findByInstId(instId);
     }
 
     /**
@@ -411,18 +415,18 @@ public class ConfigQueryApplicationService {
 
     private Optional<List<Map<String, Object>>> stepSettingButtonFallback(String instId) {
         // PR #4: v3 表已 0 行，改走 legacy 表（fe_wf_step_setting）
-        InstInfoPO inst = loadInst(instId).orElse(null);
+        InstInfo inst = loadInst(instId).orElse(null);
         if (inst == null) return Optional.empty();
         String modelIdStr = inst.getModelid();
         if (modelIdStr == null || modelIdStr.isBlank()) return Optional.empty();
 
-        java.util.List<StepSettingPO> settings = stepSettingLegacyRepository.listActive(modelIdStr);
+        List<StepSettingPO> settings = stepSettingLegacyRepository.listActive(modelIdStr);
         if (settings == null || settings.isEmpty()) return Optional.empty();
-        java.util.List<Map<String, Object>> list = new java.util.ArrayList<>();
+        List<Map<String, Object>> list = new ArrayList<>();
         for (var s : settings) {
             String buttonConfig = s.getButtonConfig();
             if (buttonConfig != null && !buttonConfig.isBlank()) {
-                Map<String, Object> m = new java.util.HashMap<>();
+                Map<String, Object> m = new LinkedHashMap<>();
                 m.put("stepId", s.getStepId());
                 m.put("buttonConfig", buttonConfig);
                 m.put("modelId", String.valueOf(s.getModelId()));

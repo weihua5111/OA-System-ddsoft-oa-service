@@ -1,6 +1,5 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import cn.hutool.core.convert.Convert;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -9,10 +8,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitRuleMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitRulePO;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleRequest;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleResponse;
+import org.flowengine.workflow.domain.model.definition.TimingSubmitRule;
+import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,7 +33,7 @@ import java.util.UUID;
 @Slf4j
 public class TimingSubmitRuleApplicationService {
 
-    private final TimingSubmitRuleMapper timingSubmitRuleMapper;
+    private final TimingSubmitRuleRepository timingSubmitRuleRepository;
     private final ObjectMapper objectMapper;
 
     /**
@@ -46,13 +45,9 @@ public class TimingSubmitRuleApplicationService {
     public TimingSubmitRuleResponse getByDefinitionId(String definitionId) {
         log.info("查询定时提交规则配置: definitionId={}", definitionId);
 
-        TimingSubmitRulePO po = timingSubmitRuleMapper.selectOne(
-                new LambdaQueryWrapper<TimingSubmitRulePO>()
-                        .eq(TimingSubmitRulePO::getDefinitionId, definitionId)
-                        .eq(TimingSubmitRulePO::getDelFlag, 0)
-        );
+        TimingSubmitRule rule = timingSubmitRuleRepository.findByDefinitionId(definitionId).orElse(null);
 
-        if (po == null) {
+        if (rule == null) {
             // 返回空的配置
             return new TimingSubmitRuleResponse(
                     null, definitionId, 0,
@@ -61,7 +56,7 @@ public class TimingSubmitRuleApplicationService {
             );
         }
 
-        return convertToResponse(po);
+        return convertToResponse(rule);
     }
 
     /**
@@ -75,11 +70,7 @@ public class TimingSubmitRuleApplicationService {
         log.info("保存定时提交规则配置: definitionId={}, enabled={}", request.getDefinitionId(), request.getEnabled());
 
         // 1. 查询是否已存在
-        TimingSubmitRulePO existingPO = timingSubmitRuleMapper.selectOne(
-                new LambdaQueryWrapper<TimingSubmitRulePO>()
-                        .eq(TimingSubmitRulePO::getDefinitionId, request.getDefinitionId())
-                        .eq(TimingSubmitRulePO::getDelFlag, 0)
-        );
+        TimingSubmitRule existing = timingSubmitRuleRepository.findByDefinitionId(request.getDefinitionId()).orElse(null);
 
         // 2. 转换为JSON
         String rulesJson = null;
@@ -98,31 +89,31 @@ public class TimingSubmitRuleApplicationService {
         }
 
         // 3. 保存或更新
-        if (existingPO != null) {
+        if (existing != null) {
             // 更新
-            existingPO.setEnabled(request.getEnabled() != null ? request.getEnabled() : 0);
-            existingPO.setRulesJson(rulesJson);
-            existingPO.setStepDefaultsJson(stepDefaultsJson);
-            existingPO.setUpdateBy(SecurityUtils.getUsername());
-            existingPO.setUpdateTime(LocalDateTime.now());
-            timingSubmitRuleMapper.updateById(existingPO);
-            log.info("更新定时提交规则配置成功: id={}", existingPO.getId());
+            existing.setEnabled(request.getEnabled() != null ? request.getEnabled() : 0);
+            existing.setRulesJson(rulesJson);
+            existing.setStepDefaultsJson(stepDefaultsJson);
+            existing.setUpdateBy(SecurityUtils.getUsername());
+            existing.setUpdateTime(LocalDateTime.now());
+            timingSubmitRuleRepository.update(existing);
+            log.info("更新定时提交规则配置成功: id={}", existing.getId());
         } else {
             // 新增
-            TimingSubmitRulePO newPO = new TimingSubmitRulePO();
-            newPO.setId(UUID.randomUUID().toString().replace("-", ""));
-            newPO.setDefinitionId(request.getDefinitionId());
-            newPO.setEnabled(request.getEnabled() != null ? request.getEnabled() : 0);
-            newPO.setRulesJson(rulesJson);
-            newPO.setStepDefaultsJson(stepDefaultsJson);
-            newPO.setCreateBy(SecurityUtils.getUsername());
-            newPO.setCreateTime(LocalDateTime.now());
-            newPO.setUpdateBy(SecurityUtils.getUsername());
-            newPO.setUpdateTime(LocalDateTime.now());
-            newPO.setTenantId(Convert.toLong(LoginHelper.getTenantId()));
-            newPO.setDelFlag(0);
-            timingSubmitRuleMapper.insert(newPO);
-            log.info("新增定时提交规则配置成功: id={}", newPO.getId());
+            TimingSubmitRule newRule = new TimingSubmitRule();
+            newRule.setId(UUID.randomUUID().toString().replace("-", ""));
+            newRule.setDefinitionId(request.getDefinitionId());
+            newRule.setEnabled(request.getEnabled() != null ? request.getEnabled() : 0);
+            newRule.setRulesJson(rulesJson);
+            newRule.setStepDefaultsJson(stepDefaultsJson);
+            newRule.setCreateBy(SecurityUtils.getUsername());
+            newRule.setCreateTime(LocalDateTime.now());
+            newRule.setUpdateBy(SecurityUtils.getUsername());
+            newRule.setUpdateTime(LocalDateTime.now());
+            newRule.setTenantId(Convert.toLong(LoginHelper.getTenantId()));
+            newRule.setDelFlag(0);
+            timingSubmitRuleRepository.save(newRule);
+            log.info("新增定时提交规则配置成功: id={}", newRule.getId());
         }
     }
 
@@ -135,7 +126,7 @@ public class TimingSubmitRuleApplicationService {
     public void deleteByDefinitionId(String definitionId) {
         log.info("删除定时提交规则配置: definitionId={}", definitionId);
 
-        int rows = timingSubmitRuleMapper.deleteByDefinitionId(definitionId);
+        int rows = timingSubmitRuleRepository.deleteByDefinitionId(definitionId);
 
         log.info("删除定时提交规则配置完成: definitionId={}, 影响行数={}", definitionId, rows);
     }
@@ -150,21 +141,17 @@ public class TimingSubmitRuleApplicationService {
     public void toggleEnabled(String definitionId, Integer enabled) {
         log.info("切换定时提交状态: definitionId={}, enabled={}", definitionId, enabled);
 
-        TimingSubmitRulePO po = timingSubmitRuleMapper.selectOne(
-                new LambdaQueryWrapper<TimingSubmitRulePO>()
-                        .eq(TimingSubmitRulePO::getDefinitionId, definitionId)
-                        .eq(TimingSubmitRulePO::getDelFlag, 0)
-        );
+        TimingSubmitRule rule = timingSubmitRuleRepository.findByDefinitionId(definitionId).orElse(null);
 
-        if (po == null) {
+        if (rule == null) {
             log.warn("定时提交规则配置不存在: definitionId={}", definitionId);
             return;
         }
 
-        po.setEnabled(enabled != null ? enabled : 0);
-        po.setUpdateBy(SecurityUtils.getUsername());
-        po.setUpdateTime(LocalDateTime.now());
-        timingSubmitRuleMapper.updateById(po);
+        rule.setEnabled(enabled != null ? enabled : 0);
+        rule.setUpdateBy(SecurityUtils.getUsername());
+        rule.setUpdateTime(LocalDateTime.now());
+        timingSubmitRuleRepository.update(rule);
 
         log.info("切换定时提交状态成功: definitionId={}, enabled={}", definitionId, enabled);
     }
@@ -175,28 +162,24 @@ public class TimingSubmitRuleApplicationService {
      *
      * @return 已启用的定时规则配置列表
      */
-    public List<TimingSubmitRulePO> getAllEnabledRules() {
-        return timingSubmitRuleMapper.selectList(
-                new LambdaQueryWrapper<TimingSubmitRulePO>()
-                        .eq(TimingSubmitRulePO::getEnabled, 1)
-                        .eq(TimingSubmitRulePO::getDelFlag, 0)
-        );
+    public List<TimingSubmitRule> getAllEnabledRules() {
+        return timingSubmitRuleRepository.findAllEnabled();
     }
 
     /**
-     * 将PO转换为响应DTO
+     * 将领域模型转换为响应DTO
      */
-    private TimingSubmitRuleResponse convertToResponse(TimingSubmitRulePO po) {
+    private TimingSubmitRuleResponse convertToResponse(TimingSubmitRule rule) {
         List<TimingSubmitRuleResponse.TimingRuleDTO> rules = new ArrayList<>();
         List<TimingSubmitRuleResponse.StepDefaultDTO> stepDefaults = new ArrayList<>();
 
         try {
-            if (po.getRulesJson() != null && !po.getRulesJson().isEmpty()) {
-                rules = objectMapper.readValue(po.getRulesJson(),
+            if (rule.getRulesJson() != null && !rule.getRulesJson().isEmpty()) {
+                rules = objectMapper.readValue(rule.getRulesJson(),
                         new TypeReference<List<TimingSubmitRuleResponse.TimingRuleDTO>>() {});
             }
-            if (po.getStepDefaultsJson() != null && !po.getStepDefaultsJson().isEmpty()) {
-                stepDefaults = objectMapper.readValue(po.getStepDefaultsJson(),
+            if (rule.getStepDefaultsJson() != null && !rule.getStepDefaultsJson().isEmpty()) {
+                stepDefaults = objectMapper.readValue(rule.getStepDefaultsJson(),
                         new TypeReference<List<TimingSubmitRuleResponse.StepDefaultDTO>>() {});
             }
         } catch (JsonProcessingException e) {
@@ -204,15 +187,15 @@ public class TimingSubmitRuleApplicationService {
         }
 
         return new TimingSubmitRuleResponse(
-                po.getId(),
-                po.getDefinitionId(),
-                po.getEnabled(),
+                rule.getId(),
+                rule.getDefinitionId(),
+                rule.getEnabled(),
                 rules,
                 stepDefaults,
-                po.getCreateBy(),
-                po.getCreateTime(),
-                po.getUpdateBy(),
-                po.getUpdateTime()
+                rule.getCreateBy(),
+                rule.getCreateTime(),
+                rule.getUpdateBy(),
+                rule.getUpdateTime()
         );
     }
 }

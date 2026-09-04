@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  * 将领域模型 ProcInfo 与持久化对象 ProcInfoPO 互转，
  * 通过 ProcInfoMapper 操作 fe_wf_proc_info 表。
  *
- * @author Devin
+ * @author weihua
  * @date 2026-09-04
  */
 @Component

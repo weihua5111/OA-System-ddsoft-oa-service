@@ -1,18 +1,29 @@
 package org.flowengine.workflow.domain.repository;
 
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 流程实例信息仓储接口（DDD 端口）
  * <p>
- * 封装 fe_wf_inst_info 表的统计查询操作，
- * 应用层通过此接口完成分类角标和监控数据统计，不直接依赖 Mapper/PO。
+ * 封装 fe_wf_inst_info 表的查询操作，
+ * 应用层通过此接口访问实例数据，不直接依赖 Mapper/PO。
  *
- * @author Devin
+ * @author 陈伟华
  * @date 2026-09-04
  */
 public interface InstInfoRepository {
+
+    /**
+     * 按 instId 查询单条实例（含快照字段）
+     *
+     * @param instId 实例 ID
+     * @return 实例信息，不存在时返回空
+     */
+    Optional<InstInfo> findByInstId(String instId);
 
     /**
      * 统计未删除的流程实例总数
