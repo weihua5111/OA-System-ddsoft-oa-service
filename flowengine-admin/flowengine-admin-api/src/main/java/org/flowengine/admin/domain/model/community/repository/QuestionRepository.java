@@ -1,6 +1,7 @@
 package org.flowengine.admin.domain.model.community.repository;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.admin.application.community.dto.QuestionQueryDTO;
 import org.flowengine.admin.application.community.vo.QuestionVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionEntity;
 
@@ -54,7 +55,7 @@ public interface QuestionRepository {
      * @param dto 查询条件
      * @return 分页结果
      */
-    IPage<QuestionVO> findQuestionPage(Integer pageNo, Integer pageSize, Object dto);
+    IPage<QuestionVO> findQuestionPage(Integer pageNo, Integer pageSize, QuestionQueryDTO dto);
 
     /**
      * 分页查询我的问题列表
@@ -65,5 +66,5 @@ public interface QuestionRepository {
      * @param dto 查询条件
      * @return 分页结果
      */
-    IPage<QuestionVO> findMyQuestionPage(Integer pageNo, Integer pageSize, Long userId, Object dto);
+    IPage<QuestionVO> findMyQuestionPage(Integer pageNo, Integer pageSize, Long userId, QuestionQueryDTO dto);
 }

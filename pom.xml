@@ -1427,13 +1427,10 @@
         <module>flowengine-business-base</module>
         <module>flowengine-monitor</module>
         <module>flowengine-collaboration</module>
-        <module>flowengine-home</module>
-        <module>flowengine-oaproject</module>
-        <module>flowengine-workflow</module>
+        <module>flowengine-workflow-base</module>
+        <module>flowengine-personal</module>
+        <module>flowengine-enterprise</module>
         <module>flowengine-intelligence</module>
-        <module>flowengine-attendance</module>
-        <module>flowengine-newscollect</module>
-        <module>flowengine-note</module>
         
         <!-- 内容管理模块（已合并cms、ebook、library） -->
         <module>flowengine-content</module>

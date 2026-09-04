@@ -3,6 +3,7 @@ package org.flowengine.admin.infrastructure.community.adapter;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.dto.QuestionnaireQueryDTO;
 import org.flowengine.admin.application.community.vo.QuestionnaireVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionnaireEntity;
 import org.flowengine.admin.domain.model.community.repository.QuestionnaireRepository;
@@ -46,8 +47,14 @@ public class QuestionnaireRepositoryAdapter implements QuestionnaireRepository {
     }
 
     @Override
-    public IPage<QuestionnaireVO> findQuestionnairePage(Integer pageNo, Integer pageSize, Object dto) {
+    public IPage<QuestionnaireVO> findQuestionnairePage(Integer pageNo, Integer pageSize, QuestionnaireQueryDTO dto) {
         Page<QuestionnaireVO> page = new Page<>(pageNo, pageSize);
         return questionnaireMapper.selectQuestionnairePage(page, dto);
+    }
+
+    @Override
+    public IPage<QuestionnaireVO> findMyQuestionnairePage(Integer pageNo, Integer pageSize, Long userId, QuestionnaireQueryDTO dto) {
+        Page<QuestionnaireVO> page = new Page<>(pageNo, pageSize);
+        return questionnaireMapper.selectMyQuestionnairePage(page, userId, dto);
     }
 }

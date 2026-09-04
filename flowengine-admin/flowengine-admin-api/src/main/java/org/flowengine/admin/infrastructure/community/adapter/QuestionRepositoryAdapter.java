@@ -3,6 +3,7 @@ package org.flowengine.admin.infrastructure.community.adapter;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.admin.application.community.dto.QuestionQueryDTO;
 import org.flowengine.admin.application.community.vo.QuestionVO;
 import org.flowengine.admin.domain.model.community.entity.QuestionEntity;
 import org.flowengine.admin.domain.model.community.repository.QuestionRepository;
@@ -46,13 +47,13 @@ public class QuestionRepositoryAdapter implements QuestionRepository {
     }
 
     @Override
-    public IPage<QuestionVO> findQuestionPage(Integer pageNo, Integer pageSize, Object dto) {
+    public IPage<QuestionVO> findQuestionPage(Integer pageNo, Integer pageSize, QuestionQueryDTO dto) {
         Page<QuestionVO> page = new Page<>(pageNo, pageSize);
         return questionMapper.selectQuestionPage(page, dto);
     }
 
     @Override
-    public IPage<QuestionVO> findMyQuestionPage(Integer pageNo, Integer pageSize, Long userId, Object dto) {
+    public IPage<QuestionVO> findMyQuestionPage(Integer pageNo, Integer pageSize, Long userId, QuestionQueryDTO dto) {
         Page<QuestionVO> page = new Page<>(pageNo, pageSize);
         return questionMapper.selectMyQuestionPage(page, userId, dto);
     }

@@ -130,7 +130,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
                 question.setCreateTime(LocalDateTime.now());
                 question.setDelFlag("0");
                 question.setTenantCode("default");
-                questionMapper.insert(question);
+                questionnaireQuestionRepository.save(question);
             }
         }
 
@@ -173,9 +173,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
 
         // 更新问题列表,先删除子分类,再重新添加
         if (dto.getQuestions() != null) {
-            LambdaQueryWrapper<QuestionnaireQuestionEntity> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(QuestionnaireQuestionEntity::getQuestionnaireId, id);
-            questionMapper.delete(wrapper);
+            questionnaireQuestionRepository.deleteByQuestionnaireId(id);
 
             for (int i = 0; i < dto.getQuestions().size(); i++) {
                 QuestionDTO qdto = dto.getQuestions().get(i);
@@ -192,7 +190,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
                 question.setCreateTime(LocalDateTime.now());
                 question.setDelFlag("0");
                 question.setTenantCode("default");
-                questionMapper.insert(question);
+                questionnaireQuestionRepository.save(question);
             }
         }
 
@@ -271,11 +269,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         }
 
         // 获取当前最大问题序号
-        LambdaQueryWrapper<QuestionnaireQuestionEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(QuestionnaireQuestionEntity::getQuestionnaireId, questionnaireId)
-               .orderByDesc(QuestionnaireQuestionEntity::getQuestionNo);
-        List<QuestionnaireQuestionEntity> existingQuestions = questionMapper.selectList(wrapper);
-        int nextNo = existingQuestions.isEmpty() ? 1 : existingQuestions.get(0).getQuestionNo() + 1;
+        List<QuestionnaireQuestionEntity> existingQuestions = questionnaireQuestionRepository.findByQuestionnaireId(questionnaireId);
+        int nextNo = existingQuestions.isEmpty() ? 1 : existingQuestions.stream().mapToInt(QuestionnaireQuestionEntity::getQuestionNo).max().orElse(0) + 1;
 
         QuestionnaireQuestionEntity question = new QuestionnaireQuestionEntity();
         question.setQuestionnaireId(questionnaireId);
@@ -291,7 +286,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         question.setDelFlag("0");
         question.setTenantCode("default");
 
-        questionMapper.insert(question);
+        questionnaireQuestionRepository.save(question);
         return question.getId();
     }
 
@@ -306,10 +301,8 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
             throw new ServiceException("无权限修改他人问卷的问题");
         }
 
-        QuestionnaireQuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        QuestionnaireQuestionEntity question = questionnaireQuestionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         if (!question.getQuestionnaireId().equals(questionnaireId)) {
             throw new ServiceException("问题不属于该问卷");
@@ -328,7 +321,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
             question.setIsRequired(dto.getIsRequired());
         }
 
-        return questionMapper.updateById(question) > 0;
+        return questionnaireQuestionRepository.update(question);
     }
 
     @Override
@@ -342,24 +335,19 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
             throw new ServiceException("无权限删除他人问卷的问题");
         }
 
-        QuestionnaireQuestionEntity question = questionMapper.selectById(questionId);
-        if (question == null) {
-            throw new ServiceException("问题不存在");
-        }
+        QuestionnaireQuestionEntity question = questionnaireQuestionRepository.findById(questionId)
+            .orElseThrow(() -> new ServiceException("问题不存在"));
 
         if (!question.getQuestionnaireId().equals(questionnaireId)) {
             throw new ServiceException("问题不属于该问卷");
         }
 
-        return questionMapper.deleteById(questionId) > 0;
+        return questionnaireQuestionRepository.deleteById(questionId);
     }
 
     @Override
     public List<QuestionVO> getQuestions(Long questionnaireId) {
-        LambdaQueryWrapper<QuestionnaireQuestionEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(QuestionnaireQuestionEntity::getQuestionnaireId, questionnaireId)
-               .orderByAsc(QuestionnaireQuestionEntity::getSort);
-        List<QuestionnaireQuestionEntity> questions = questionMapper.selectList(wrapper);
+        List<QuestionnaireQuestionEntity> questions = questionnaireQuestionRepository.findByQuestionnaireId(questionnaireId);
 
         List<QuestionVO> voList = new ArrayList<>();
         for (QuestionnaireQuestionEntity q : questions) {
@@ -391,11 +379,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         vo.setViewCount(questionnaire.getViewCount());
 
         // 获取问题统计
-        List<QuestionnaireQuestionEntity> questions = questionMapper.selectList(
-            new LambdaQueryWrapper<QuestionnaireQuestionEntity>()
-                .eq(QuestionnaireQuestionEntity::getQuestionnaireId, id)
-                .orderByAsc(QuestionnaireQuestionEntity::getSort)
-        );
+        List<QuestionnaireQuestionEntity> questions = questionnaireQuestionRepository.findByQuestionnaireId(id);
 
         List<QuestionStatisticsVO> questionStats = new ArrayList<>();
         List<QuestionnaireAnswerEntity> answers = questionnaireAnswerRepository.findByQuestionnaireId(id);
@@ -440,8 +424,7 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
     @Override
     public IPage<QuestionnaireVO> getMyQuestionnaires(QuestionnaireQueryDTO dto) {
         Long userId = StpUtil.getLoginIdAsLong();
-        Page<QuestionnaireVO> page = new Page<>(dto.getPageNo(), dto.getPageSize());
-        return questionnaireMapper.selectMyQuestionnairePage(page, userId, dto);
+        return questionnaireRepository.findMyQuestionnairePage(dto.getPageNo(), dto.getPageSize(), userId, dto);
     }
 
     @Override
