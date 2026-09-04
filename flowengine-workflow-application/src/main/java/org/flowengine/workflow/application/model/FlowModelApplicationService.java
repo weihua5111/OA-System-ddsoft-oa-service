@@ -23,13 +23,13 @@ import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.domain.repository.ModelOpLogRepository;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.definition.WorkNameExpression;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.WorkNameExpressionRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowWorkNameExpressionMapper;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowWorkNameExpressionPO;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.DeploymentBuilder;
 import org.flowable.engine.RepositoryService;
@@ -82,11 +82,11 @@ public class FlowModelApplicationService {
     private final WorkflowModelRepository workflowModelRepository;
     private final ModelOpLogRepository modelOpLogRepository;
     private final CategoryRepository categoryRepository;
-    private final ProcInfoMapper procInfoMapper;
+    private final ProcInfoRepository procInfoRepository;
     private final FlowableEngineService flowableEngineService;
     private final RepositoryService repositoryService;
-    private final WorkflowWorkNameExpressionMapper workNameExpressionMapper;
-    private final SysUserMapper sysUserMapper;
+    private final WorkNameExpressionRepository workNameExpressionRepository;
+    private final SysUserRepository sysUserRepository;
     private final ObjectMapper objectMapper;
     /**
      * 20260729-版本化部署：复制 step_setting 时使用。
@@ -154,7 +154,7 @@ public class FlowModelApplicationService {
                 }
                 // 补充创建人姓名
                 if (po.getCreateBy() != null) {
-                    SysUserPO user = sysUserMapper.selectByUserId(parseLong(po.getCreateBy()));
+                    SysUser user = sysUserRepository.findByUserId(parseLong(po.getCreateBy()));
                     if (user != null) {
                         dto.setCreateByName(user.getNickName() != null ? user.getNickName() : user.getUserName());
                     }
@@ -878,29 +878,27 @@ public class FlowModelApplicationService {
 
         // 8) fe_wf_proc_info 也插一条新行（同 key + 新 version）
         try {
-            ProcInfoPO newProcInfo = new ProcInfoPO();
-            newProcInfo.setProcId(procdef.getId());
-            newProcInfo.setProcKey(po.getModelKey());
-            newProcInfo.setVersion(newFlowableVersion);
-            newProcInfo.setProcVersion(newProcVersion);
-            newProcInfo.setName(po.getModelName());
-            // cateid: String -> Long，兼容空值（业务上非空约束可能不合理，兜底给 0L）
-            if (po.getCategoryId() != null && !po.getCategoryId().isBlank()) {
-                newProcInfo.setCateid(Long.parseLong(po.getCategoryId()));
-            } else {
-                newProcInfo.setCateid(0L);
-            }
-            newProcInfo.setModelid(String.valueOf(newModelRow.getId()));
-            newProcInfo.setDeployid(deployment.getId());
-            // stepid 是 NOT NULL 字段：取 BPMN XML 中第一个 userTask 的 id 作为"启动步骤ID"
-            // 解析失败兜底为空串（不阻塞部署主流程）；启动流程时仍会按 Flowable 实际 userTask 动态解析
-            newProcInfo.setStepid(extractFirstUserTaskIdFromXml(bpmnXml));
-            newProcInfo.setLatest(1);
-            newProcInfo.setStatus(1);
-            newProcInfo.setDelFlag(0);
+            ProcInfo newProcInfo = ProcInfo.builder()
+                    .procId(procdef.getId())
+                    .procKey(po.getModelKey())
+                    .version(newFlowableVersion)
+                    .procVersion(newProcVersion)
+                    .name(po.getModelName())
+                    // cateid: String -> Long，兼容空值（业务上非空约束可能不合理，兜底给 0L）
+                    .cateid(po.getCategoryId() != null && !po.getCategoryId().isBlank()
+                            ? Long.parseLong(po.getCategoryId()) : 0L)
+                    .modelid(String.valueOf(newModelRow.getId()))
+                    .deployid(deployment.getId())
+                    // stepid 是 NOT NULL 字段：取 BPMN XML 中第一个 userTask 的 id 作为"启动步骤ID"
+                    // 解析失败兜底为空串（不阻塞部署主流程）；启动流程时仍会按 Flowable 实际 userTask 动态解析
+                    .stepid(extractFirstUserTaskIdFromXml(bpmnXml))
+                    .latest(1)
+                    .status(1)
+                    .delFlag(0)
+                    .build();
             // 把老 latest=1 的行降级
-            procInfoMapper.clearLatest(po.getModelKey());
-            procInfoMapper.insert(newProcInfo);
+            procInfoRepository.clearLatest(po.getModelKey());
+            procInfoRepository.insert(newProcInfo);
         } catch (Exception e) {
             log.warn("插入 fe_wf_proc_info 新版本失败: {}", e.getMessage());
         }
@@ -1064,14 +1062,14 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
         // 20260727-级联软删 fe_wf_proc_info（fe_wf_proc_info.key = fe_wf_model.model_key）：
         //   之前只软删 fe_wf_model 表，导致 ProcessInstanceApplicationService.startCore
-        //   通过 procInfoMapper.selectLatestByKey（WHERE key=? AND del_flag=0）还能查到记录，
+        //   通过 procInfoRepository 查询（WHERE key=? AND del_flag=0）还能查到记录，
         //   流程发起页能继续发起已被删除的流程。新增的 logicDeleteByModelKey 把同一 modelKey
         //   的所有版本 fe_wf_proc_info 都置 del_flag=1，startCore 拿不到就抛"流程不存在"。
         //   注意：fe_wf_inst_info / fe_wf_inst_step 等运行中实例数据未动，不影响已发起流程继续流转。
         //   Flowable 端 deployment 也不删，避免 cascade 删除运行时实例造成业务中断。
         if (po.getModelKey() != null && !po.getModelKey().isBlank()) {
             try {
-                int procInfoRows = procInfoMapper.logicDeleteByModelKey(po.getModelKey());
+                int procInfoRows = procInfoRepository.logicDeleteByModelKey(po.getModelKey());
                 log.info("删除流程定义级联软删 fe_wf_proc_info: modelId={}, modelKey={}, rows={}",
                         id, po.getModelKey(), procInfoRows);
             } catch (Exception e) {
@@ -1122,7 +1120,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         // 否则模型恢复了但 proc_info 仍是 del_flag=1，流程发起页仍会提示"流程不存在"。
         if (po.getModelKey() != null && !po.getModelKey().isBlank()) {
             try {
-                int procInfoRows = procInfoMapper.restoreByModelKey(po.getModelKey());
+                int procInfoRows = procInfoRepository.restoreByModelKey(po.getModelKey());
                 log.info("恢复流程定义级联恢复 fe_wf_proc_info: modelId={}, modelKey={}, rows={}",
                         id, po.getModelKey(), procInfoRows);
             } catch (Exception e) {
@@ -1345,7 +1343,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         //   才能保证"不管软删还是真删都不能发起新实例"。
         if (po.getModelKey() != null && !po.getModelKey().isBlank()) {
             try {
-                int procInfoRows = procInfoMapper.deleteByModelKey(po.getModelKey());
+                int procInfoRows = procInfoRepository.deleteByModelKey(po.getModelKey());
                 log.info("彻底删除流程定义级联物理删除 fe_wf_proc_info: modelId={}, modelKey={}, rows={}",
                         id, po.getModelKey(), procInfoRows);
             } catch (Exception e) {
@@ -1561,7 +1559,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      * @return 工作名称表达式DTO列表
      */
     public List<WorkflowWorkNameExpressionDTO> getWorkNameExpressions(String procId) {
-        List<WorkflowWorkNameExpressionPO> poList = workNameExpressionMapper.selectByProcId(procId);
+        List<WorkNameExpression> poList = workNameExpressionRepository.findByProcId(procId);
         return poList.stream()
             .map(po -> new WorkflowWorkNameExpressionDTO(
                 po.getId(),
@@ -1583,8 +1581,8 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      * @return 默认工作名称表达式DTO
      */
     public WorkflowWorkNameExpressionDTO getDefaultWorkNameExpression(String procId) {
-        List<WorkflowWorkNameExpressionPO> poList = workNameExpressionMapper.selectByProcId(procId);
-        WorkflowWorkNameExpressionPO defaultExpr = poList.stream()
+        List<WorkNameExpression> poList = workNameExpressionRepository.findByProcId(procId);
+        WorkNameExpression defaultExpr = poList.stream()
             .filter(po -> Boolean.TRUE.equals(po.getIsDefault()))
             .findFirst()
             .orElse(null);
@@ -1620,9 +1618,9 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         if (request.getId() != null) {
             // 更新
             if (Boolean.TRUE.equals(request.getIsDefault())) {
-                workNameExpressionMapper.clearDefaultByProcId(request.getProcId());
+                workNameExpressionRepository.clearDefaultByProcId(request.getProcId());
             }
-            workNameExpressionMapper.updateExpression(
+            workNameExpressionRepository.updateExpression(
                 request.getId(),
                 request.getExpressionText(),
                 request.getExpressionName(),
@@ -1632,9 +1630,9 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         } else {
             // 新增
             if (Boolean.TRUE.equals(request.getIsDefault())) {
-                workNameExpressionMapper.clearDefaultByProcId(request.getProcId());
+                workNameExpressionRepository.clearDefaultByProcId(request.getProcId());
             }
-            workNameExpressionMapper.insertExpression(
+            workNameExpressionRepository.insertExpression(
                 request.getProcId(),
                 request.getExpressionText(),
                 request.getExpressionName(),
@@ -1642,7 +1640,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
                 createUser
             );
             // 获取刚插入的记录ID
-            List<WorkflowWorkNameExpressionPO> list = workNameExpressionMapper.selectByProcId(request.getProcId());
+            List<WorkNameExpression> list = workNameExpressionRepository.findByProcId(request.getProcId());
             return list.isEmpty() ? null : list.get(list.size() - 1).getId();
         }
     }
@@ -1654,7 +1652,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteWorkNameExpression(Long id) {
-        workNameExpressionMapper.deleteById(id);
+        workNameExpressionRepository.deleteById(id);
     }
 
     // ========== 私有方法 ==========

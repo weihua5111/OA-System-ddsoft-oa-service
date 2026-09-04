@@ -9,7 +9,7 @@ import org.flowengine.workflow.application.workflow.dto.TreeTypeEnum;
 import org.flowengine.workflow.application.workflow.vo.CategoryVO;
 import org.flowengine.workflow.domain.model.definition.Category;
 import org.flowengine.workflow.domain.repository.CategoryRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
 import org.springframework.cache.annotation.CacheEvict;
@@ -25,7 +25,8 @@ import java.util.stream.Collectors;
  * <p>
  * 20260904-DDD分层整改：将 CategoryMapper/CategoryPO 的直接依赖替换为
  * CategoryRepository/Category 领域模型，消除 application 层对 infrastructure
- * 层的反向依赖。ProcessDefinitionMapper 和 InstInfoMapper 暂不调整（第一阶段范围外）。
+ * 层的反向依赖。InstInfoMapper 替换为 InstInfoRepository。ProcessDefinitionMapper
+ * 属 Flowable 原生流程定义范畴，暂不调整。
  *
  * @author ChenWeihua
  * @since JDK 25
@@ -38,7 +39,7 @@ public class CategoryApplicationService {
 
     private final CategoryRepository categoryRepository;
     private final ProcessDefinitionMapper processDefinitionMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
     // 20260719-新增：分类树"可发起流程数(含子分类)"需要走 processDefinitionApplicationService
     //          复用 list(kind=query) 的权限过滤/草稿过滤/收藏过滤口径,而不是裸表数流程定义。
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
@@ -604,7 +605,7 @@ public class CategoryApplicationService {
             if (currentUserId == null || currentUserId.isBlank()) {
                 return counts;
             }
-            List<Map<String, Object>> rows = instInfoMapper.countActiveByStarterGroupedByCategory(currentUserId);
+            List<Map<String, Object>> rows = instInfoRepository.countActiveByStarterGroupedByCategory(currentUserId);
             if (rows != null) {
                 for (Map<String, Object> row : rows) {
                     Object catId = row.get("category_id");
@@ -683,10 +684,7 @@ public class CategoryApplicationService {
             for (ProcessDefinitionPO procDef : procDefs) {
                 if (procDef.getCategoryId() != null) {
                     String catId = procDef.getCategoryId().toString();
-                    long instCount = instInfoMapper.selectCount(
-                            Wrappers.<org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO>lambdaQuery()
-                                    .eq(org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO::getDeleteStatus, 0)
-                    );
+                    long instCount = instInfoRepository.countNotDeleted();
                     counts.put(catId, instCount);
                 }
             }
