@@ -4218,11 +4218,9 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException(
-                WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage());
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
         try {
             flowableEngineService.deleteProcessInstance(instId, reason);
@@ -4231,9 +4229,9 @@ public class ProcessInstanceApplicationService {
         }
 
         try {
-            po.setDeleteStatus(1);
-            po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instance.setDeleteStatus(1); // 1=已删除
+            instance.setUpdateTime(LocalDateTime.now());
+            processInstanceRepository.update(instance);
             log.info("20260522-删除流程实例成功（逻辑删除）: instId={}, deleteStatus=1", instId);
         } catch (Exception e) {
             log.error("20260522-标记逻辑删除失败: instId={}", instId, e);
@@ -4270,19 +4268,18 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        wrapper.eq(InstInfoPO::getInstId, instId)
-                .eq(InstInfoPO::getDeleteStatus, 1);
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage() + "或未删除"));
 
-        InstInfoPO po = instInfoMapper.selectOne(wrapper);
-        if (po == null) {
+        if (instance.getDeleteStatus() == null || instance.getDeleteStatus() != 1) {
             throw new WorkflowBusinessException(
                 WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage() + "或未删除");
         }
 
-        po.setDeleteStatus(0);
-        po.setUpdateTime(LocalDateTime.now());
-        instInfoMapper.updateById(po);
+        instance.setDeleteStatus(0);
+        instance.setUpdateTime(LocalDateTime.now());
+        processInstanceRepository.update(instance);
 
         try {
             flowableEngineService.activateProcessInstance(instId);
@@ -4324,11 +4321,9 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException(
-                WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage());
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
         // 先检查 Flowable 引擎中是否存在该实例
         boolean engineHasInstance = false;
@@ -4349,9 +4344,9 @@ public class ProcessInstanceApplicationService {
                 // 引擎中不存在（可能已完成或历史数据），仅记录警告
                 log.warn("20260522-流程实例在Flowable引擎中不存在，仅更新本地状态: instId={}", instId);
             }
-            po.setStatus(9);
-            po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instance.setStatus("9"); // 9=已终止
+            instance.setUpdateTime(LocalDateTime.now());
+            processInstanceRepository.update(instance);
             log.info("20260522-停止流程成功: instId={}, status=9, engineExists={}", instId, engineHasInstance);
         } catch (Exception e) {
             log.error("20260522-停止流程失败: instId={}", instId, e);
@@ -4379,20 +4374,18 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException(
-                WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage());
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
         // 仅允许从"已终止(9)"恢复到"办理中(2)"，避免误改其它状态的实例
-        if (po.getStatus() == null || po.getStatus() != 9) {
+        if (instance.getStatus() == null || !instance.getStatus().equals("9")) {
             throw new WorkflowBusinessException(
-                "当前流程实例状态不是已终止，无法恢复: instId=" + instId + ", status=" + po.getStatus());
+                "当前流程实例状态不是已终止，无法恢复: instId=" + instId + ", status=" + instance.getStatus());
         }
 
-        po.setStatus(2);
-        po.setUpdateTime(LocalDateTime.now());
-        instInfoMapper.updateById(po);
+        instance.setStatus("2"); // 2=办理中
+        instance.setUpdateTime(LocalDateTime.now());
+        processInstanceRepository.update(instance);
         log.info("20260718-恢复已终止流程成功: instId={}, status=2", instId);
     }
 
