@@ -1117,13 +1117,11 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException(
-                WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage());
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        if (po.getHoldUpStatus() != null && po.getHoldUpStatus() == 1) {
+        if (instance.getHoldUpStatus() != null && instance.getHoldUpStatus() == 1) {
             log.warn("20260522-流程实例已挂起: instId={}", instId);
             throw new WorkflowBusinessException(
                 WorkflowErrorCode.FLOW_INST_HOLD_UP.getMessage()
@@ -1132,9 +1130,8 @@ public class ProcessInstanceApplicationService {
 
         try {
             flowableEngineService.suspendProcessInstance(instId);
-            po.setHoldUpStatus(1);
-            po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instance.setHoldUpStatus(1);
+            processInstanceRepository.update(instance);
             log.info("20260522-挂起流程实例成功: instId={}, holdUpStatus=1", instId);
         } catch (Exception e) {
             log.error("20260522-挂起流程实例失败: instId={}", instId, e);
@@ -1170,17 +1167,14 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException(
-                WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage());
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
         try {
             flowableEngineService.activateProcessInstance(instId);
-            po.setHoldUpStatus(0);
-            po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instance.setHoldUpStatus(0);
+            processInstanceRepository.update(instance);
             log.info("20260522-激活流程实例成功: instId={}, holdUpStatus=0", instId);
         } catch (Exception e) {
             log.error("20260522-激活流程实例失败: instId={}", instId, e);
@@ -1196,14 +1190,12 @@ public class ProcessInstanceApplicationService {
     public void delete(String instId, String userId) {
         log.info("删除流程实例: instId={}, userId={}", instId, userId);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
 
         // 标记删除
-        po.setDeleteStatus(1);
-        instInfoMapper.updateById(po);
+        instance.setDeleteStatus(1);
+        processInstanceRepository.update(instance);
 
         log.info("删除流程实例成功: instId={}", instId);
     }
@@ -1216,16 +1208,14 @@ public class ProcessInstanceApplicationService {
     public void cancel(String instId, String reason, String userId) {
         log.info("取消流程实例: instId={}, reason={}, userId={}", instId, reason, userId);
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
 
         flowableEngineService.deleteProcessInstance(instId, reason);
 
-        po.setStatus(0); // 已取消
-        po.setDeleteStatus(1);
-        instInfoMapper.updateById(po);
+        instance.setStatus("0"); // 已取消
+        instance.setDeleteStatus(1);
+        processInstanceRepository.update(instance);
 
         log.info("取消流程实例成功: instId={}", instId);
     }
@@ -2943,12 +2933,10 @@ public class ProcessInstanceApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void terminate(String instId, String stepId) {
         log.info("终止流程: instId={}, stepId={}", instId, stepId);
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-        po.setStatus(9); // 9=已终止
-        instInfoMapper.updateById(po);
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
+        instance.setStatus("9"); // 9=已终止
+        processInstanceRepository.update(instance);
     }
 
     /**
@@ -2959,12 +2947,10 @@ public class ProcessInstanceApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void restore(String instId) {
         log.info("恢复流程: instId={}", instId);
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException("流程实例不存在 " + instId);
-        }
-        po.setDeleteStatus(0);
-        instInfoMapper.updateById(po);
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
+        instance.setDeleteStatus(0);
+        processInstanceRepository.update(instance);
     }
 
     /**
@@ -2995,16 +2981,13 @@ public class ProcessInstanceApplicationService {
                 WorkflowErrorCode.FLOW_INST_CHANGE_URGENCY_ID_NULL.getMessage());
         }
 
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
-        if (po == null) {
-            throw new WorkflowBusinessException(
-                WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage());
-        }
+        ProcessInstance instance = processInstanceRepository.findById(instId)
+                .orElseThrow(() -> new WorkflowBusinessException(
+                    WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
         try {
-            po.setDeleteStatus(2);
-            po.setUpdateTime(LocalDateTime.now());
-            instInfoMapper.updateById(po);
+            instance.setDeleteStatus(2);
+            processInstanceRepository.update(instance);
             log.info("20260522-彻底删除流程实例成功: instId={}, deleteStatus=2", instId);
         } catch (Exception e) {
             log.error("20260522-彻底删除流程实例失败: instId={}", instId, e);

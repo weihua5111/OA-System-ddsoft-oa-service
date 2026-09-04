@@ -102,6 +102,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
                 .workNameExpression(po.getWorkNameExpression())
                 .stepFormInfo(po.getStepFormInfo())
                 .tenantId(po.getTenantId() != null ? String.valueOf(po.getTenantId()) : null)
+                .startime(po.getStartime())
+                .updateTime(po.getUpdateTime())
                 .build();
     }
 
@@ -130,6 +132,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
         po.setWorkNameExpression(instance.getWorkNameExpression());
         po.setStepFormInfo(instance.getStepFormInfo());
         po.setTenantId(instance.getTenantId() != null ? Long.parseLong(instance.getTenantId()) : null);
+        po.setStartime(instance.getStartime());
+        po.setUpdateTime(instance.getUpdateTime());
         return po;
     }
 }

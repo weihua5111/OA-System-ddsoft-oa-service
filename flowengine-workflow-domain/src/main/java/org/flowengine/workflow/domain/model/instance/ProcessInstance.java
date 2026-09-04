@@ -43,6 +43,8 @@ public class ProcessInstance {
     private Integer deleteStatus;      // 删除状态
     private String workNameExpression; // 工作名称表达式
     private String stepFormInfo;       // 步骤表单信息
+    private LocalDateTime startime;    // 发起时间
+    private LocalDateTime updateTime;   // 更新时间
 
     public static final String STATUS_RUNNING = "RUNNING";
     public static final String STATUS_COMPLETED = "COMPLETED";
