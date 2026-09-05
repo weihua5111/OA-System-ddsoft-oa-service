@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceCreateDTO;
+import org.flowengine.workflow.application.workflow.dto.StartStepInitContext;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
@@ -82,8 +83,8 @@ public class ProcessInstanceLifecycleService {
         // 初始化第一个步骤
         Set<String> assigneeUsers = new HashSet<>();
         try {
-            WorkflowStartStepApplicationService.StartStepInitContext stepCtx = 
-                    WorkflowStartStepApplicationService.StartStepInitContext.builder()
+            StartStepInitContext stepCtx = 
+                    StartStepInitContext.builder()
                             .instId(instance.getId())
                             .procId(dto.getProcId())
                             .procKey(dto.getProcKey())
@@ -433,9 +434,8 @@ public class ProcessInstanceLifecycleService {
         // 检查 Flowable 引擎中是否存在该实例
         boolean engineHasInstance = false;
         try {
-            var runtimeService = flowableEngineService.getProcessEngine().getRuntimeService();
-            var engineInst = runtimeService.createProcessInstanceQuery().processInstanceId(instId).singleResult();
-            engineHasInstance = (engineInst != null);
+            var histInst = flowableEngineService.getHistoricProcessInstance(instId);
+            engineHasInstance = (histInst != null && histInst.getEndTime() == null);
         } catch (Exception e) {
             log.warn("检查Flowable引擎实例失败: instId={}, error={}", instId, e.getMessage());
         }

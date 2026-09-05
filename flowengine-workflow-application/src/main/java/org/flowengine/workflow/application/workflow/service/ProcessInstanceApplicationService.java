@@ -4,8 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
-import org.flowengine.workflow.application.workflow.vo.MyRelatedInstanceVO;
-import org.flowengine.workflow.application.workflow.vo.ProcessInstanceProfileVO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -238,8 +236,8 @@ public class ProcessInstanceApplicationService {
     /**
      * 获取流程详情
      */
-    public ProcessInstanceProfileVO getProfileDetail(String procId, String instId, String stepId, String taskId) {
-        return configService.getProfileDetail(procId, instId, stepId, taskId);
+    public ProcessInstanceProfileVO getProfileDetail(String procId, String instId, String stepId, String taskId, String activeStepId) {
+        return configService.getProfileDetail(procId, instId, stepId, taskId, activeStepId);
     }
 
     /**

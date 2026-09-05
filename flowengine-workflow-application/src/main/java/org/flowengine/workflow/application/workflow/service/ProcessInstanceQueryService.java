@@ -433,7 +433,7 @@ public class ProcessInstanceQueryService {
      * @param pageSize 每页数量
      * @return 相关实例列表
      */
-    public List<org.flowengine.workflow.application.workflow.vo.MyRelatedInstanceVO> getMyRelateInstList(
+    public List<org.flowengine.workflow.application.workflow.dto.MyRelatedInstanceVO> getMyRelateInstList(
             String userId, String keyword, String relateType, int pageNum, int pageSize) {
         log.info("获取我的相关实例: userId={}, keyword={}, relateType={}, pageNum={}, pageSize={}",
                 userId, keyword, relateType, pageNum, pageSize);
@@ -496,7 +496,7 @@ public class ProcessInstanceQueryService {
         List<InstInfoPO> pagedList = instances.subList(start, end);
 
         return pagedList.stream()
-                .map(po -> new org.flowengine.workflow.application.workflow.vo.MyRelatedInstanceVO(
+                .map(po -> new org.flowengine.workflow.application.workflow.dto.MyRelatedInstanceVO(
                         po.getInstId(),
                         po.getName(),
                         po.getSn(),

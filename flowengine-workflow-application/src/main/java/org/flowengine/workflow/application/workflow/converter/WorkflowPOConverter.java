@@ -65,6 +65,7 @@ public interface WorkflowPOConverter {
 
     // ========== Opinion PO/VO ==========
     @Mappings({
+        @Mapping(target = "attachmentUrl", ignore = true),
         @Mapping(target = "department", ignore = true),
         @Mapping(target = "startTime", ignore = true),
         @Mapping(target = "postTime", source = "createTime"),
@@ -77,6 +78,19 @@ public interface WorkflowPOConverter {
     List<OpinionVO> toOpinionVOList(List<OpinionPO> poList);
 
     // ========== ProcOpinion PO/VO ==========
+    @Mappings({
+        @Mapping(target = "opinionId", ignore = true),
+        @Mapping(target = "content", ignore = true),
+        @Mapping(target = "opinionType", ignore = true),
+        @Mapping(target = "loginName", ignore = true),
+        @Mapping(target = "department", ignore = true),
+        @Mapping(target = "startTime", ignore = true),
+        @Mapping(target = "postTime", ignore = true),
+        @Mapping(target = "progress", ignore = true),
+        @Mapping(target = "efficiency", ignore = true),
+        @Mapping(target = "delFlag", ignore = true),
+        @Mapping(target = "score", ignore = true)
+    })
     ProcOpinionVO toProcOpinionVO(ProcOpinionPO po);
     List<ProcOpinionVO> toProcOpinionVOList(List<ProcOpinionPO> poList);
 
@@ -229,10 +243,16 @@ public interface WorkflowPOConverter {
     })
     CategoryVO toCategoryVO(org.flowengine.workflow.domain.model.definition.Category po);
     List<CategoryVO> toCategoryVOList(List<org.flowengine.workflow.domain.model.definition.Category> poList);
+    @Mappings({
+        @Mapping(target = "categoryId", ignore = true)
+    })
     org.flowengine.workflow.domain.model.definition.Category toCategory(CategoryVO vo);
     List<org.flowengine.workflow.domain.model.definition.Category> toCategoryList(List<CategoryVO> voList);
 
     // ========== Comment PO/VO ==========
+    @Mappings({
+        @Mapping(target = "userId", ignore = true)
+    })
     CommentVO toCommentVO(CommentPO po);
     List<CommentVO> toCommentVOList(List<CommentPO> poList);
 
@@ -263,7 +283,19 @@ public interface WorkflowPOConverter {
     // ========== ProcessDefinition (ProcInfo) PO/DTO ==========
     @Mappings({
         @Mapping(target = "instanceCount", ignore = true),
-        @Mapping(target = "categoryName", ignore = true)
+        @Mapping(target = "categoryName", ignore = true),
+        @Mapping(target = "key", ignore = true),
+        @Mapping(target = "category", ignore = true),
+        @Mapping(target = "deptId", ignore = true),
+        @Mapping(target = "deptName", ignore = true),
+        @Mapping(target = "deploymentId", ignore = true),
+        @Mapping(target = "suspended", ignore = true),
+        @Mapping(target = "resourceName", ignore = true),
+        @Mapping(target = "diagramResourceName", ignore = true),
+        @Mapping(target = "createTime", ignore = true),
+        @Mapping(target = "isDeleted", ignore = true),
+        @Mapping(target = "collection", ignore = true),
+        @Mapping(target = "source", ignore = true)
     })
     ProcessDefinitionDTO toProcessDefinitionDTO(ProcInfoPO po);
     List<ProcessDefinitionDTO> toProcessDefinitionDTOList(List<ProcInfoPO> poList);
@@ -276,6 +308,10 @@ public interface WorkflowPOConverter {
         @Mapping(target = "modelType", ignore = true),
         @Mapping(target = "modelContent", ignore = true),
         @Mapping(target = "diagramData", ignore = true),
+        @Mapping(target = "deptName", ignore = true),
+        @Mapping(target = "catename", ignore = true),
+        @Mapping(target = "creatorName", ignore = true),
+        @Mapping(target = "creatime", ignore = true),
         // 【修复20250622】将 id 转为字符串，避免 JavaScript 精度丢失
         @Mapping(target = "id", expression = "java(String.valueOf(po.getId()))"),
         // 【修复20260724】createBy 字段为 SaToken 风格字符串（如 "sys_user:1"），

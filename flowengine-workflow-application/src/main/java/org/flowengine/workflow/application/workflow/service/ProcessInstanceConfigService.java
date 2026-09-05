@@ -3,7 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.application.workflow.vo.ProcessInstanceProfileVO;
+import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
@@ -85,16 +85,19 @@ public class ProcessInstanceConfigService {
      * @param taskId 任务ID
      * @return 流程详情VO
      */
-    public ProcessInstanceProfileVO getProfileDetail(String procId, String instId, String stepId, String taskId) {
-        log.info("获取流程详情: procId={}, instId={}, stepId={}, taskId={}", 
-                procId, instId, stepId, taskId);
+    public ProcessInstanceProfileVO getProfileDetail(String procId, String instId, String stepId, String taskId, String activeStepId) {
+        log.info("获取流程详情: procId={}, instId={}, stepId={}, taskId={}, activeStepId={}", 
+                procId, instId, stepId, taskId, activeStepId);
+        
+        // activeStepId 不为空时优先使用，用于详情页步骤条切换
+        String effectiveStepId = (activeStepId != null && !activeStepId.isBlank()) ? activeStepId : stepId;
         
         // 构建基本信息
         ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder = 
                 ProcessInstanceProfileVO.builder()
                         .procId(procId)
                         .instId(instId)
-                        .stepId(stepId)
+                        .stepId(effectiveStepId)
                         .taskId(taskId)
                         .variables(new HashMap<>());
         
@@ -466,17 +469,10 @@ public class ProcessInstanceConfigService {
             }
             
             if (!validData.isEmpty()) {
-                try {
-                    lifecycleService.getFlowableEngineService().setVariables(instId, validData);
-                    log.info("表单数据批量保存成功: instId={}, validFields={}", instId, validData.size());
-                } catch (NoSuchMethodError e) {
-                    // 如果 Flowable 引擎不支持批量设置，回退到逐个设置
-                    log.warn("Flowable 引擎不支持批量设置，回退到逐个设置: instId={}", instId);
-                    for (Map.Entry<String, Object> entry : validData.entrySet()) {
-                        lifecycleService.getFlowableEngineService().setVariable(instId, entry.getKey(), entry.getValue());
-                    }
-                    log.info("表单数据逐个保存成功: instId={}, validFields={}", instId, validData.size());
+                for (Map.Entry<String, Object> entry : validData.entrySet()) {
+                    lifecycleService.getFlowableEngineService().setVariable(instId, entry.getKey(), entry.getValue());
                 }
+                log.info("表单数据保存成功: instId={}, validFields={}", instId, validData.size());
             }
         } catch (Exception e) {
             log.error("保存表单数据失败: instId={}", instId, e);
