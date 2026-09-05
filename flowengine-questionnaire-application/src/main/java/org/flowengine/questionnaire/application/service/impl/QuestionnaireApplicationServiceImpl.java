@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.domain.R;
+import org.flowengine.common.result.R;
 import org.flowengine.questionnaire.application.dto.*;
 import org.flowengine.questionnaire.application.service.QuestionnaireApplicationService;
 import org.flowengine.questionnaire.domain.model.questionnaire.aggregate.*;

@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.core.domain.R;
+import org.flowengine.common.result.R;
 import org.flowengine.questionnaire.application.dto.*;
 import org.flowengine.questionnaire.application.service.QuestionnaireApplicationService;
 import org.springframework.validation.annotation.Validated;
