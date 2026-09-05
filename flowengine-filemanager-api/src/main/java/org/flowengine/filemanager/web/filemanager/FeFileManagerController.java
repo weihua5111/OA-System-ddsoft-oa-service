@@ -345,29 +345,33 @@ public class FeFileManagerController {
     @GetMapping("/delete/progress")
     public R<?> getDeleteProgress(@RequestParam String taskId) {
         try {
-            FeAsyncTaskPO task = operationService.getDeleteProgress(taskId);
+            Map<String, Object> task = operationService.getDeleteProgress(taskId);
 
             if (task == null) {
                 return R.fail("任务不存在");
             }
 
             Map<String, Object> result = new HashMap<>();
-            result.put("taskId", task.getTaskId());
-            result.put("status", task.getStatus());
-            result.put("total", task.getTotalCount());
-            result.put("processed", task.getProcessedCount());
-            result.put("failed", task.getFailedCount());
-            result.put("startTime", task.getStartTime());
-            result.put("endTime", task.getEndTime());
-            result.put("errorMsg", task.getErrorMsg());
+            result.put("taskId", task.get("taskId"));
+            result.put("status", task.get("status"));
+            result.put("total", task.get("totalCount"));
+            result.put("processed", task.get("processedCount"));
+            result.put("failed", task.get("failedCount"));
+            result.put("startTime", task.get("startTime"));
+            result.put("endTime", task.get("endTime"));
+            result.put("errorMsg", task.get("errorMsg"));
 
             // 计算预计剩余时间
-            if ("processing".equals(task.getStatus()) && task.getProcessedCount() != null && task.getProcessedCount() > 0) {
-                if (task.getStartTime() != null && task.getTotalCount() != null) {
-                    long elapsed = System.currentTimeMillis() - task.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
-                    int remaining = task.getTotalCount() - task.getProcessedCount();
-                    if (remaining > 0 && task.getProcessedCount() > 0) {
-                        long estimatedTime = (elapsed / task.getProcessedCount()) * remaining / 1000;
+            if ("processing".equals(task.get("status")) && task.get("processedCount") != null && ((Number) task.get("processedCount")).intValue() > 0) {
+                if (task.get("startTime") != null && task.get("totalCount") != null) {
+                    Object startTimeObj = task.get("startTime");
+                    long startTimeMillis = startTimeObj instanceof java.time.LocalDateTime ?
+                        ((java.time.LocalDateTime) startTimeObj).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() :
+                        System.currentTimeMillis();
+                    long elapsed = System.currentTimeMillis() - startTimeMillis;
+                    int remaining = ((Number) task.get("totalCount")).intValue() - ((Number) task.get("processedCount")).intValue();
+                    if (remaining > 0 && ((Number) task.get("processedCount")).intValue() > 0) {
+                        long estimatedTime = (elapsed / ((Number) task.get("processedCount")).intValue()) * remaining / 1000;
                         result.put("estimatedTime", estimatedTime);
                     }
                 }

@@ -32,9 +32,9 @@ public class FileLogController {
     @GetMapping("/file-path")
     public R<?>  getFileShowNameUrl(@RequestParam Long fileId) {
         try {
-            List<FeFileRecordPO> logs = fileLogService.getFileLogs(fileId, null, String.valueOf(LoginHelper.getUserId()));
+            List<Map<String, Object>> logs = fileLogService.getFileLogs(fileId, null, String.valueOf(LoginHelper.getUserId()));
             if (logs != null && !logs.isEmpty()) {
-                return R.ok(logs.get(0).getFileFullPath());
+                return R.ok(logs.get(0).get("fileFullPath"));
             }
             return R.ok("");
         } catch (Exception e) {
@@ -54,10 +54,10 @@ public class FileLogController {
             @RequestParam(required = false) Integer type) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            List<FeFileRecordPO> logs = fileId != null
+            List<Map<String, Object>> logs = fileId != null
                 ? fileLogService.getFolderLogs(fileId, type, userId)
                 : fileLogService.getRootLogs(type, userId);
-            return R.<List<FeFileRecordPO>>ok(logs);
+            return R.<List<Map<String, Object>>>ok(logs);
         } catch (Exception e) {
             log.error("获取文件夹日志失败", e);
             return R.fail("获取日志失败: " + e.getMessage());
@@ -75,8 +75,8 @@ public class FileLogController {
             @RequestParam Integer type) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            List<FeFileRecordPO> logs = fileLogService.getFileLogs(fileId, type, userId);
-            return R.<List<FeFileRecordPO>>ok(logs);
+            List<Map<String, Object>> logs = fileLogService.getFileLogs(fileId, type, userId);
+            return R.<List<Map<String, Object>>>ok(logs);
         } catch (Exception e) {
             log.error("获取文件日志失败", e);
             return R.fail("获取日志失败: " + e.getMessage());
@@ -155,12 +155,12 @@ public class FileLogController {
             @RequestParam(required = false) String startTime,
             @RequestParam(required = false) String endTime) {
         try {
-            java.time.LocalDateTime start = startTime != null 
+            java.time.LocalDateTime start = startTime != null
                 ? java.time.LocalDateTime.parse(startTime) : null;
-            java.time.LocalDateTime end = endTime != null 
+            java.time.LocalDateTime end = endTime != null
                 ? java.time.LocalDateTime.parse(endTime) : null;
-            
-            List<FeFileRecordPO> hotFiles = fileLogService.getHotFiles(limit, start, end);
+
+            List<Map<String, Object>> hotFiles = fileLogService.getHotFiles(limit, start, end);
             return R.ok(hotFiles);
         } catch (Exception e) {
             log.error("获取热门文件失败", e);

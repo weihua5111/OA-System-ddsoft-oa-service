@@ -55,7 +55,7 @@ public class AdminFileLogController {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
             // ✅ 20260604-100%对齐：传递type参数进行过滤
-            List<FeFileRecordPO> logs = logService.findFileLogs(Long.parseLong(fileId), userId, type, pageNo, pageSize);
+            List<Map<String, Object>> logs = logService.findFileLogs(Long.parseLong(fileId), userId, type, pageNo, pageSize);
 
             // ✅ 20260604-100%对齐：直接返回数组（与j系统一致，不返回分页结构）
             return R.ok(logs);
@@ -78,7 +78,7 @@ public class AdminFileLogController {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
 
-            List<FeFileRecordPO> logs;
+            List<Map<String, Object>> logs;
             if (fileId == null || fileId.isEmpty()) {
                 // ✅ 20260604-100%对齐：查询根目录日志
                 logs = logService.findRootLogs(type, userId);
