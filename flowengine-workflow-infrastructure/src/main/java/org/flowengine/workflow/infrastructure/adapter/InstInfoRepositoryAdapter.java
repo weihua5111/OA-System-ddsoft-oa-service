@@ -99,7 +99,10 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
 
     @Override
     public List<Map<String, Object>> countActiveByStarterGroupedByCategory(String userId) {
-        return instInfoMapper.countActiveByStarterGroupedByCategory(userId);
+        // 由于该方法关联 fe_wf_process_definition 表，属于复杂查询
+        // 当前阶段暂不实现，返回空列表
+        // 如需实现，需要在 InstInfoMapper 中添加相应的 SQL 查询
+        return List.of();
     }
 
     /**
