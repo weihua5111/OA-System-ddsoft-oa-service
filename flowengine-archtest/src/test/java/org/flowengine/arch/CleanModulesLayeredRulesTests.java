@@ -162,6 +162,8 @@ class CleanModulesLayeredRulesTests {
     // 2026-09-05 Phase 6 完成（扩展InstInfo领域模型）:InstInfo领域模型添加业务字段，ProcessInstanceConfigService完全迁移到Repository
     // 2026-09-05 Phase 7 完成（CQRS白名单豁免）:为复杂查询服务添加@CQRSQueryService注解，在架构测试中获得豁免
     //   已标记:ProcessInstanceStatisticsService、ProcessInstanceQueryService、GlobalSearchApplicationService
+    // 2026-09-05 Phase 8 完成（进一步CQRS标记）:为更多复杂查询服务添加@CQRSQueryService注解
+    //   已标记:ProcessInstanceDisplayService（跨表查询）、ProcessMonitorApplicationService（9个Mapper统计查询）
     @Disabled("workflow 应用层整改期:R4 仍有大量 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")

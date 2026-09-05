@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
@@ -21,11 +22,14 @@ import java.util.*;
  * 负责流程实例的展示相关功能
  * 
  * 开发时间：2026-09-05
- * 作者：陈伟华
+ * 作者：chenweihua
+ * 说明：此服务使用 CQRS 模式，包含跨表查询（InstStepMapper），
+ *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@CQRSQueryService(reason = "包含跨表查询（InstStepMapper），用于流程时间线展示，不适合简单的Repository端口抽象")
 public class ProcessInstanceDisplayService {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");

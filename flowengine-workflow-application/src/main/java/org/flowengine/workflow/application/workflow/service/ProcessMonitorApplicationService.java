@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
+import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.workflow.application.workflow.dto.ProcessMonitorQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessMonitorVO;
@@ -45,12 +46,18 @@ import java.util.UUID;
 
 /**
  * 流程监控应用服务
+ * 
+ * 开发时间：2026-09-05
+ * 作者：chenweihua
+ * 说明：此服务使用 CQRS 模式，包含大量跨表统计查询（9个Mapper），
+ *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  *
  * @author ChenWeihua
  * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
+@CQRSQueryService(reason = "包含大量跨表统计查询（9个Mapper），用于流程监控和数据分析，不适合简单的Repository端口抽象")
 public class ProcessMonitorApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessMonitorApplicationService.class);
