@@ -6,8 +6,8 @@ import org.flowengine.workflow.application.step.dto.CustomButtonDTO;
 import org.flowengine.workflow.application.step.dto.FlowButtonConfigDTO;
 import org.flowengine.workflow.application.step.dto.FlowButtonConfigSaveRequest;
 import org.flowengine.workflow.application.step.dto.NormalButtonDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowButtonConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowButtonConfigPO;
+import org.flowengine.workflow.domain.model.definition.FlowButtonConfig;
+import org.flowengine.workflow.domain.repository.FlowButtonConfigRepository;
 import org.flowengine.common.exception.BusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
  *
  * @author ChenWeihua
  * @since JDK 25
+ * @update 2026-09-05 重构为使用FlowButtonConfigRepository替代FlowButtonConfigMapper
  */
 @Service
 @RequiredArgsConstructor
@@ -28,7 +29,7 @@ public class FlowButtonConfigApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowButtonConfigApplicationService.class);
 
-    private final FlowButtonConfigMapper flowButtonConfigMapper;
+    private final FlowButtonConfigRepository flowButtonConfigRepository;
     private final ObjectMapper objectMapper;
 
     /**
@@ -39,8 +40,8 @@ public class FlowButtonConfigApplicationService {
      */
     public List<FlowButtonConfigDTO> getButtonConfig(String definitionId) {
         log.info("Query flow button config list: definitionId={}", definitionId);
-        List<FlowButtonConfigPO> poList = flowButtonConfigMapper.selectByDefinitionId(definitionId);
-        return poList.stream()
+        List<FlowButtonConfig> configs = flowButtonConfigRepository.findByDefinitionId(definitionId);
+        return configs.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -53,8 +54,9 @@ public class FlowButtonConfigApplicationService {
      */
     public FlowButtonConfigDTO getButtonConfigOne(String definitionId) {
         log.info("Query single flow button config: definitionId={}", definitionId);
-        FlowButtonConfigPO po = flowButtonConfigMapper.selectOneByDefinitionId(definitionId);
-        return convertToDTO(po);
+        return flowButtonConfigRepository.findOneByDefinitionId(definitionId)
+                .map(this::convertToDTO)
+                .orElse(null);
     }
 
     /**
@@ -66,30 +68,35 @@ public class FlowButtonConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void saveButtonConfig(FlowButtonConfigSaveRequest request, Long userId) {
         log.info("Save flow button config: definitionId={}, userId={}", request.getDefinitionId(), userId);
-        FlowButtonConfigPO existingPO = flowButtonConfigMapper.selectOneByDefinitionId(request.getDefinitionId());
-        FlowButtonConfigPO po = new FlowButtonConfigPO();
-        po.setDefinitionId(request.getDefinitionId());
+        
+        FlowButtonConfig existingConfig = flowButtonConfigRepository.findOneByDefinitionId(request.getDefinitionId())
+                .orElse(null);
+        
+        FlowButtonConfig config = FlowButtonConfig.builder()
+                .definitionId(request.getDefinitionId())
+                .build();
+        
         try {
-            po.setConfig(request.getConfig() != null ? objectMapper.writeValueAsString(request.getConfig()) : null);
+            config.setConfig(request.getConfig() != null ? objectMapper.writeValueAsString(request.getConfig()) : null);
         } catch (Exception e) {
             log.error("Serialize button config failed", e);
             throw new ButtonConfigBusinessException("Serialize button config failed");
         }
 
-        if (existingPO != null) {
-            po.setId(existingPO.getId());
-            po.setUpdateBy(String.valueOf(userId));
-            po.setUpdateTime(LocalDateTime.now());
-            flowButtonConfigMapper.updateById(po);
-            log.info("Update button config successfully: id={}", existingPO.getId());
+        if (existingConfig != null) {
+            config.setId(existingConfig.getId());
+            config.setUpdateBy(String.valueOf(userId));
+            config.setUpdateTime(LocalDateTime.now());
+            flowButtonConfigRepository.update(config);
+            log.info("Update button config successfully: id={}", existingConfig.getId());
         } else {
-            po.setCreateBy(String.valueOf(userId));
-            po.setCreateTime(LocalDateTime.now());
-            po.setUpdateBy(String.valueOf(userId));
-            po.setUpdateTime(LocalDateTime.now());
-            po.setDelFlag(0);
-            flowButtonConfigMapper.insert(po);
-            log.info("Create button config successfully: id={}", po.getId());
+            config.setCreateBy(String.valueOf(userId));
+            config.setCreateTime(LocalDateTime.now());
+            config.setUpdateBy(String.valueOf(userId));
+            config.setUpdateTime(LocalDateTime.now());
+            config.setDelFlag(0);
+            flowButtonConfigRepository.save(config);
+            log.info("Create button config successfully: id={}", config.getId());
         }
     }
 
@@ -102,16 +109,8 @@ public class FlowButtonConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteButtonConfig(Long buttonId, Long userId) {
         log.info("Delete button config: buttonId={}, userId={}", buttonId, userId);
-        FlowButtonConfigPO po = flowButtonConfigMapper.selectByButtonId(buttonId);
-        if (po != null) {
-            po.setDelFlag(1);
-            po.setUpdateBy(String.valueOf(userId));
-            po.setUpdateTime(LocalDateTime.now());
-            flowButtonConfigMapper.updateById(po);
-            log.info("Logical delete button config successfully: id={}", po.getId());
-        } else {
-            log.warn("Button config not found: buttonId={}", buttonId);
-        }
+        flowButtonConfigRepository.delete(buttonId);
+        log.info("Logical delete button config successfully: buttonId={}", buttonId);
     }
 
     /**
@@ -123,8 +122,8 @@ public class FlowButtonConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteAllByDefinitionId(String definitionId, Long userId) {
         log.info("Delete all button configs under flow definition: definitionId={}, userId={}", definitionId, userId);
-        int count = flowButtonConfigMapper.deleteByDefinitionId(definitionId, String.valueOf(userId));
-        log.info("Batch delete button configs successfully: count={}", count);
+        flowButtonConfigRepository.deleteByDefinitionId(definitionId);
+        log.info("Batch delete button configs successfully");
     }
 
     /**
@@ -135,8 +134,8 @@ public class FlowButtonConfigApplicationService {
      */
     public List<FlowButtonConfigDTO> listByStepId(Long stepId) {
         log.info("Query button list by step ID: stepId={}", stepId);
-        List<FlowButtonConfigPO> poList = flowButtonConfigMapper.selectByStepId(stepId);
-        return poList.stream()
+        List<FlowButtonConfig> configs = flowButtonConfigRepository.findByStepId(stepId);
+        return configs.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -149,8 +148,8 @@ public class FlowButtonConfigApplicationService {
      */
     public List<FlowButtonConfigDTO> listByProcId(String procId) {
         log.info("Query button config by process instance ID: procId={}", procId);
-        List<FlowButtonConfigPO> poList = flowButtonConfigMapper.selectByProcId(procId);
-        return poList.stream()
+        List<FlowButtonConfig> configs = flowButtonConfigRepository.findByProcId(procId);
+        return configs.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -163,8 +162,8 @@ public class FlowButtonConfigApplicationService {
      */
     public List<FlowButtonConfigDTO> listVisibleButtons(String definitionId) {
         log.info("Get visible button configs: definitionId={}", definitionId);
-        List<FlowButtonConfigPO> poList = flowButtonConfigMapper.selectVisibleByDefinitionId(definitionId);
-        return poList.stream()
+        List<FlowButtonConfig> configs = flowButtonConfigRepository.findVisibleByDefinitionId(definitionId);
+        return configs.stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -176,25 +175,25 @@ public class FlowButtonConfigApplicationService {
      * @return button count
      */
     public int countButtons(String definitionId) {
-        return flowButtonConfigMapper.countByDefinitionId(definitionId);
+        return flowButtonConfigRepository.countByDefinitionId(definitionId);
     }
 
     /**
-     * PO to DTO
+     * Domain model to DTO
      */
-    private FlowButtonConfigDTO convertToDTO(FlowButtonConfigPO po) {
-        if (po == null) {
+    private FlowButtonConfigDTO convertToDTO(FlowButtonConfig config) {
+        if (config == null) {
             return null;
         }
         FlowButtonConfigDTO dto = new FlowButtonConfigDTO();
-        dto.setId(po.getId());
-        dto.setDefinitionId(po.getDefinitionId());
-        if (po.getConfig() != null) {
+        dto.setId(config.getId());
+        dto.setDefinitionId(config.getDefinitionId());
+        if (config.getConfig() != null) {
             try {
                 // Set raw JSON string first
-                dto.setConfig(po.getConfig());
+                dto.setConfig(config.getConfig());
                 // Then parse button config properties from JSON
-                ButtonConfigJson configJson = objectMapper.readValue(po.getConfig(), ButtonConfigJson.class);
+                ButtonConfigJson configJson = objectMapper.readValue(config.getConfig(), ButtonConfigJson.class);
                 dto.setStartFlowAppButton(configJson.getStartFlowAppButton());
                 dto.setHideInTodo(configJson.getHideInTodo());
                 dto.setNormalButtons(configJson.getNormalButtons() != null
@@ -227,14 +226,14 @@ public class FlowButtonConfigApplicationService {
                 dto.setUpAndDownSpacing(configJson.getUpAndDownSpacing());
                 dto.setOriginalAngle(configJson.getOriginalAngle());
             } catch (Exception e) {
-                log.warn("Parse button config JSON failed: {}", po.getConfig(), e);
+                log.warn("Parse button config JSON failed: {}", config.getConfig(), e);
             }
         }
-        if (po.getCreateTime() != null) {
-            dto.setCreateTime(po.getCreateTime().toString());
+        if (config.getCreateTime() != null) {
+            dto.setCreateTime(config.getCreateTime().toString());
         }
-        if (po.getUpdateTime() != null) {
-            dto.setUpdateTime(po.getUpdateTime().toString());
+        if (config.getUpdateTime() != null) {
+            dto.setUpdateTime(config.getUpdateTime().toString());
         }
         return dto;
     }
