@@ -106,7 +106,9 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
      * PO 转领域模型
      * 
      * 开发时间：2026-09-05
+     * 作者：chenweihua
      * 更新：添加业务字段映射（urgency/businessType/businessKey/formId/frmVer/taskid）
+     * 说明：将 InstInfoPO 转换为 InstInfo 领域模型，包含所有业务字段
      */
     private InstInfo toDomain(InstInfoPO po) {
         if (po == null) {

@@ -19,7 +19,9 @@ import java.util.*;
  * 负责流程实例的配置管理，包括表单配置、按钮配置、步骤配置等
  * 
  * 开发时间：2026-09-05
- * 作者：陈伟华
+ * 作者：chenweihua
+ * 更新：2026-09-05 改造为使用 InstInfoRepository 替代 InstInfoMapper
+ * 说明：通过领域模型端口访问数据，符合DDD分层架构原则
  */
 @Slf4j
 @Service

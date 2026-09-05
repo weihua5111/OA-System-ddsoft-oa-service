@@ -448,6 +448,9 @@ public interface WorkflowPOConverter {
     }
 
     // InstInfo领域模型转换方法（2026-09-05新增）
+    // 开发时间：2026-09-05
+    // 作者：chenweihua
+    // 说明：将 InstInfo 领域模型转换为 InstInfoVO，用于应用层数据传输
     default InstInfoVO toInstInfoVOFromInstInfo(org.flowengine.workflow.domain.model.instance.InstInfo instInfo) {
         if (instInfo == null) {
             return null;

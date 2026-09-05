@@ -64,23 +64,27 @@ public class InstInfo {
     private LocalDateTime createTime;
 
     // ==================== 业务字段（2026-09-05 扩展） ====================
+    // 开发时间：2026-09-05
+    // 作者：chenweihua
+    // 说明：为支持应用层业务查询，扩展以下业务字段
+    // 这些字段对应 fe_wf_inst_info 表中的业务字段，用于流程实例的业务属性管理
 
-    /** 紧急程度 */
+    /** 紧急程度：普通/紧急/非常紧急 */
     private String urgency;
 
-    /** 业务类型 */
+    /** 业务类型：标识流程实例所属的业务分类 */
     private String businessType;
 
-    /** 业务键 */
+    /** 业务键：关联业务系统的唯一标识 */
     private String businessKey;
 
-    /** 表单ID */
+    /** 表单ID：流程实例关联的表单标识 */
     private String formId;
 
-    /** 表单版本 */
+    /** 表单版本：流程实例关联的表单版本号 */
     private String frmVer;
 
-    /** 任务ID */
+    /** 任务ID：流程实例关联的任务标识 */
     private String taskid;
 
     // ==================== ADR-0010 快照字段 ====================
