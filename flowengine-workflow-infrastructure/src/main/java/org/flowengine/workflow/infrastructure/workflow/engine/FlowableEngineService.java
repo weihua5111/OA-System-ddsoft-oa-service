@@ -1180,30 +1180,6 @@ public class FlowableEngineService {
     }
 
     /**
-     * 获取可拒绝的步骤
-     */
-    public List<String> getRejectableSteps(String taskId) {
-        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
-        if (task == null) {
-            return List.of();
-        }
-        List<HistoricTaskInstance> historicTasks = processEngine.getHistoryService()
-                .createHistoricTaskInstanceQuery()
-                .processInstanceId(task.getProcessInstanceId())
-                .finished()
-                .orderByHistoricTaskInstanceEndTime()
-                .desc()
-                .list();
-        Set<String> stepIds = new LinkedHashSet<>();
-        for (HistoricTaskInstance hTask : historicTasks) {
-            if (hTask.getTaskDefinitionKey() != null) {
-                stepIds.add(hTask.getTaskDefinitionKey());
-            }
-        }
-        return new ArrayList<>(stepIds);
-    }
-
-    /**
      * 退回任务
      */
     public void backTask(String taskId, String reason) {
@@ -1221,25 +1197,6 @@ public class FlowableEngineService {
      */
     public void transferTask(String taskId, String targetUserId) {
         taskService.setAssignee(taskId, targetUserId);
-    }
-
-    /**
-     * 获取待办任务（按流程实例）
-     */
-    public List<Task> getPendingTasksByInstanceId(String processInstanceId) {
-        return taskService.createTaskQuery()
-                .processInstanceId(processInstanceId)
-                .list();
-    }
-
-    /**
-     * 获取待办任务（按流程实例和用户）
-     */
-    public List<Task> getPendingTasksByInstanceAndUser(String processInstanceId, String userId) {
-        return taskService.createTaskQuery()
-                .processInstanceId(processInstanceId)
-                .taskAssignee(userId)
-                .list();
     }
 
     /**
