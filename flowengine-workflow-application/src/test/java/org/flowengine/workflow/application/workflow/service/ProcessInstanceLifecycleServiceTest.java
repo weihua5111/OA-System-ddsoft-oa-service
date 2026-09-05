@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 /**
  * ProcessInstanceLifecycleService 单元测试
  * <p>
- * 开发时间: 2025-01-21
+ * 开发时间: 2026-09-05
  * 作者: chenweihua
  * <p>
  * 测试流程实例启动功能
