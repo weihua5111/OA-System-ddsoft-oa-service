@@ -2,13 +2,16 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.AttachmentMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.AttachmentPO;
+import org.flowengine.workflow.domain.repository.AttachmentRepository;
+import org.flowengine.workflow.domain.model.attachment.Attachment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 附件应用服务 - 兼容oa-jees…系统接口
+ * 
+ * @update 2026-09-05 重构为使用AttachmentRepository替代AttachmentMapper
  */
 @Service
 @RequiredArgsConstructor
@@ -16,7 +19,7 @@ public class AttachmentApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AttachmentApplicationService.class);
 
-    private final AttachmentMapper attachmentMapper;
+    private final AttachmentRepository attachmentRepository;
     private final IOssUploadService ossUploadService;
 
     /**
@@ -28,7 +31,7 @@ public class AttachmentApplicationService {
 
         try {
             // 1. 查询附件信息
-            AttachmentPO attachment = attachmentMapper.selectById(attachmentId);
+            Attachment attachment = attachmentRepository.findById(attachmentId).orElse(null);
             if (attachment == null) {
                 log.warn("附件不存在: attachmentId={}", attachmentId);
                 return false;
@@ -43,7 +46,7 @@ public class AttachmentApplicationService {
             }
 
             // 3. 软删除附件记录
-            attachmentMapper.deleteById(attachmentId);
+            attachmentRepository.delete(attachment.getFileId());
 
             log.info("删除附件成功: attachmentId={}", attachmentId);
             return true;
@@ -69,7 +72,7 @@ public class AttachmentApplicationService {
             }
 
             // 2. 查询附件记录
-            AttachmentPO attachment = attachmentMapper.selectByFileUrl(filePath);
+            Attachment attachment = attachmentRepository.findByFileUrl(filePath).orElse(null);
             if (attachment == null) {
                 log.warn("附件记录不存在: filePath={}", filePath);
                 // 文件可能存在但记录不存在，仍然尝试删除
@@ -85,7 +88,7 @@ public class AttachmentApplicationService {
 
             // 4. 如果有附件记录，软删除
             if (attachment != null) {
-                attachmentMapper.deleteById(attachment.getId());
+                attachmentRepository.delete(attachment.getFileId());
                 log.info("附件记录删除成功: id={}", attachment.getId());
             }
 
