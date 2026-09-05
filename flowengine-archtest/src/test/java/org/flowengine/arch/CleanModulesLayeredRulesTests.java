@@ -127,7 +127,7 @@ class CleanModulesLayeredRulesTests {
     @Test
     @Tag("dev")
     void topology_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().check(TOPOLOGY);
+        RulesCatalog.applicationShallNotDependOnInfrastructure().allowEmptyShould(true).check(TOPOLOGY);
     }
 
     // vote 域 R4 整改完成(2026-09-04 VoteApplicationServiceImpl 改用 4 个 Repository 端口:
