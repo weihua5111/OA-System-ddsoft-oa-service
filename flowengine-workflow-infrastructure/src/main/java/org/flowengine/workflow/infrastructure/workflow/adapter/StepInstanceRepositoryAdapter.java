@@ -51,13 +51,13 @@ public class StepInstanceRepositoryAdapter implements StepInstanceRepository {
 
     @Override
     public List<StepInstance> findByAssignee(String assignee) {
-        // 暂时返回空列表，需要添加对应方法到 StepInstanceMapper
+        // 未被调用，如需使用请补全实现
         return List.of();
     }
 
     @Override
     public List<StepInstance> findByProcessInstanceIdAndStatus(String processInstanceId, String status) {
-        // 暂时返回空列表，需要添加对应方法到 StepInstanceMapper
+        // 未被调用，如需使用请补全实现
         return List.of();
     }
 
@@ -68,8 +68,7 @@ public class StepInstanceRepositoryAdapter implements StepInstanceRepository {
 
     @Override
     public void deleteByProcessInstanceId(String processInstanceId) {
-        // 需要添加批量删除方法到 StepInstanceMapper
-        // 暂时不实现
+        // 未被调用，如需使用请补全实现
     }
 
     /**

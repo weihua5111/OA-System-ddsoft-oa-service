@@ -51,9 +51,8 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
 
     @Override
     public Optional<ProcessInstance> findByTaskId(String taskId) {
-        // 需要通过 InstInfoMapper 的 taskId 字段查询
-        // 暂时返回空，需要添加对应方法
-        return Optional.empty();
+        InstInfoPO po = instInfoMapper.selectByTaskId(taskId);
+        return Optional.ofNullable(po).map(this::convertToDomain);
     }
 
     @Override

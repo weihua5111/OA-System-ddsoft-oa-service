@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.EventCcApplicationService;
 import org.flowengine.workflow.application.workflow.service.NotificationApplicationService;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -45,7 +45,7 @@ public class InstanceStartedEventListener {
 
     private final NotificationApplicationService notificationApplicationService;
     private final EventCcApplicationService eventCcApplicationService;
-    private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
 
     /**
      * 处理 L3 副作用：通知 / 抄送。
@@ -84,15 +84,15 @@ public class InstanceStartedEventListener {
         }
 
         // 查询实例拿到 process_name 作为通知标题
-        InstInfoPO instPo = null;
+        InstInfo instInfo = null;
         try {
-            instPo = instInfoMapper.selectByInstId(event.getInstId());
+            instInfo = instInfoRepository.findByInstId(event.getInstId()).orElse(null);
         } catch (Exception e) {
             log.warn("[L3] 查 instInfo 失败: instId={}, err={}", event.getInstId(), e.getMessage());
         }
-        String processName = (instPo != null && instPo.getProcessName() != null && !instPo.getProcessName().isBlank())
-                ? instPo.getProcessName()
-                : (instPo != null && instPo.getName() != null ? instPo.getName() : event.getFirstStepName());
+        String processName = (instInfo != null && instInfo.getName() != null && !instInfo.getName().isBlank())
+                ? instInfo.getName()
+                : event.getFirstStepName();
         String title = "您有一条【" + processName + "】业务需要办理";
         String content = "当前节点:" + event.getFirstStepName() + ",请尽快处理";
 

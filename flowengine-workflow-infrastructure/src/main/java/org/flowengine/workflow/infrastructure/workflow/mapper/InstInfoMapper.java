@@ -124,6 +124,17 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "update_time, del_flag FROM fe_wf_inst_info WHERE business_key = #{businessKey} AND del_flag = 0")
     InstInfoPO selectByBusinessKey(@Param("businessKey") String businessKey);
 
+    /**
+     * 根据任务ID查询流程实例
+     * 开发时间：2026-09-05
+     */
+    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
+            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
+            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
+            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
+            "update_time, del_flag FROM fe_wf_inst_info WHERE taskid = #{taskId} AND (del_flag = 0 OR del_flag IS NULL)")
+    InstInfoPO selectByTaskId(@Param("taskId") String taskId);
+
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info WHERE proc_id = #{procId} AND (del_flag = 0 OR del_flag IS NULL)")
     long countByProcId(@Param("procId") String procId);
 

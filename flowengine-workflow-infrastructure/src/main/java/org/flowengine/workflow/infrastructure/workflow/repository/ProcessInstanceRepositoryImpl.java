@@ -54,6 +54,7 @@ public class ProcessInstanceRepositoryImpl implements ProcessInstanceRepository 
 
     @Override
     public Optional<ProcessInstance> findByTaskId(String taskId) {
+        // 未被调用，如需使用请补全实现
         return Optional.empty();
     }
 
@@ -71,13 +72,13 @@ public class ProcessInstanceRepositoryImpl implements ProcessInstanceRepository 
 
     @Override
     public Optional<ProcessInstance> findByProcKey(String procKey) {
-        // 这个方法在当前实现中不适用，返回空
+        // 未被调用，如需使用请补全实现
         return Optional.empty();
     }
 
     @Override
     public List<ProcessInstance> findByStarterAndProcKey(String starter, String procKey, int limit) {
-        // 这个方法在当前实现中不适用，返回空列表
+        // 未被调用，如需使用请补全实现
         return List.of();
     }
 
