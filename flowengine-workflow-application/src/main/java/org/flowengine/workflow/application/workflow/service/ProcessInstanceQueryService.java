@@ -9,6 +9,8 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorVO;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ public class ProcessInstanceQueryService {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     
     private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper workflowSysUserMapper;
     private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
     private final ProcessInstanceLifecycleService lifecycleService;

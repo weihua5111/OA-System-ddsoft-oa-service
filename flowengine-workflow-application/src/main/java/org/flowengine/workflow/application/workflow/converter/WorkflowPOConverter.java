@@ -437,6 +437,42 @@ public interface WorkflowPOConverter {
         // 忽略的复杂字段：deptName, curhandler, userId, userName, num, processName, excelTotalAddress, excelMonthAddress, formId, frmVer, taskid, sn
         return vo;
     }
+
+    // InstInfo领域模型转换方法（新增）
+    default InstInfoVO toInstInfoVOFromInstInfo(org.flowengine.workflow.domain.model.instance.InstInfo instInfo) {
+        if (instInfo == null) {
+            return null;
+        }
+        InstInfoVO vo = new InstInfoVO();
+        vo.setInstId(instInfo.getInstId());
+        vo.setProcId(instInfo.getProcId());
+        vo.setProcKey(instInfo.getProcKey());
+        vo.setStarter(instInfo.getStarter());
+        vo.setStartime(instInfo.getCreateTime());
+        vo.setName(instInfo.getName());
+        vo.setStatus(instInfo.getStatus());
+        vo.setHoldUpStatus(instInfo.getHoldUpStatus());
+        vo.setTimeOutStatus(instInfo.getTimeOutStatus());
+        vo.setDeleteStatus(instInfo.getDeleteStatus());
+        vo.setWorkNameExpression(instInfo.getWorkNameExpression());
+        vo.setStepFormInfo(instInfo.getSnapshotFormConfig());
+        vo.setUrgency(instInfo.getUrgency());
+        vo.setSn(instInfo.getSn());
+        vo.setProcessName(instInfo.getName());
+        vo.setFormId(instInfo.getFormId());
+        vo.setFrmVer(instInfo.getFrmVer());
+        vo.setTaskid(instInfo.getTaskid());
+        return vo;
+    }
+
+    default List<InstInfoVO> toInstInfoVOListFromInstInfo(List<org.flowengine.workflow.domain.model.instance.InstInfo> instInfoList) {
+        if (instInfoList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return instInfoList.stream()
+                .map(this::toInstInfoVOFromInstInfo)
+                .collect(java.util.stream.Collectors.toList());
+    }
     
     default List<InstInfoVO> toInstInfoVOListFromDomain(List<ProcessInstance> processInstances) {
         if (processInstances == null) {
