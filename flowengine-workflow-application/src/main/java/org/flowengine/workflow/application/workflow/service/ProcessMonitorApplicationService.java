@@ -14,22 +14,15 @@ import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverte
 import org.flowengine.workflow.application.workflow.vo.*;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstTimingSubmitPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FormDesignMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FormDesignPO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -65,13 +58,13 @@ public class ProcessMonitorApplicationService {
     private final ProcessCategoryTreeService categoryService;
     private final ProcessMonitorReportService reportService;
     private final ProcessMonitorLegacyService legacyService;
+    private final ProcessFormDesignStatsService formDesignStatsService;
+    private final ProcessTimingSubmitService timingSubmitService;
 
-    // 保留的必要依赖（用于复杂功能和定时提交）
+    // 保留的必要依赖（用于复杂功能）
     private final InstInfoMapper instInfoMapper;
     private final InstStepMapper instStepMapper;
-    private final InstTimingSubmitMapper instTimingSubmitMapper;
     private final ProcessOperateLogMapper processOperateLogMapper;
-    private final FormDesignMapper formDesignMapper;
     private final RedisTemplate<String, Object> redisTemplate;
     private final FlowMetrics flowMetrics;
     private final TraceContext traceContext;
@@ -81,8 +74,6 @@ public class ProcessMonitorApplicationService {
     private static final String CACHE_KEY_APPLICATION_DO = "flowengine:monitor:application:do:";
     private static final String CACHE_KEY_STEP_DEAL = "flowengine:monitor:step:deal:";
     private static final String CACHE_KEY_TYPE_DEAL = "flowengine:monitor:type:deal:";
-    private static final String TIMING_SUBMIT_KEY = "flowengine:timing:submit:";
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     // ==================== 监控统计查询（委托给ProcessMonitorStatService）====================
 
@@ -499,277 +490,51 @@ public class ProcessMonitorApplicationService {
         return legacyService.normalizeCountDoAndDeal(source);
     }
 
-    // ==================== 保留的复杂功能（待进一步拆分）====================
+    // ==================== 表单设计统计服务（委托给ProcessFormDesignStatsService）====================
 
     /**
      * 获取表单设计统计数据
      */
     public Map<String, Object> getFormDesignStats() {
-        log.info("获取表单设计统计数据");
-        Map<String, Object> result = new HashMap<>();
-
-        try {
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FormDesignPO>();
-            wrapper.eq(FormDesignPO::getDelFlag, 0);
-            List<FormDesignPO> forms = formDesignMapper.selectList(wrapper);
-
-            long totalForms = forms.size();
-            long publishedForms = forms.stream()
-                    .filter(form -> form.getStatus() != null && form.getStatus() == 1)
-                    .count();
-            long draftForms = forms.stream()
-                    .filter(form -> form.getStatus() == null || form.getStatus() == 0)
-                    .count();
-
-            // 兼容旧端统计口径：字段总数来自表单json根节点components/fields长度，解析失败按0处理避免污染总数。
-            long totalFields = forms.stream()
-                    .mapToLong(this::countFormFields)
-                    .sum();
-
-            result.put("totalForms", totalForms);
-            result.put("publishedForms", publishedForms);
-            result.put("draftForms", draftForms);
-            result.put("totalFields", totalFields);
-        } catch (Exception e) {
-            log.error("获取表单设计统计异常", e);
-            result.put("totalForms", 0);
-            result.put("publishedForms", 0);
-            result.put("draftForms", 0);
-            result.put("totalFields", 0);
-        }
-
-        return result;
-    }
-
-    /**
-     * 统计表单字段数量
-     */
-    private long countFormFields(FormDesignPO form) {
-        try {
-            if (form.getJson() == null || form.getJson().isBlank()) {
-                return 0;
-            }
-            JsonNode root = OBJECT_MAPPER.readTree(form.getJson());
-            JsonNode components = root.path("components");
-            if (components.isArray()) {
-                return components.size();
-            }
-            JsonNode fields = root.path("fields");
-            if (fields.isArray()) {
-                return fields.size();
-            }
-            return 0;
-        } catch (Exception e) {
-            log.warn("解析表单字段数量失败: formId={}", form.getId(), e);
-            return 0;
-        }
-    }
-
-    /**
-     * 删除定时提交
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public boolean deleteInstTimingSubmit(String instId, String me) {
-        log.info("删除定时提交: instId={}, me={}", instId, me);
-
-        if (instId == null || instId.isBlank()) {
-            throw new IllegalArgumentException("流程实例ID不能为空");
-        }
-
-        String redisKey = TIMING_SUBMIT_KEY + instId;
-        Boolean redisDeleted = redisTemplate.delete(redisKey);
-        log.debug("[定时提交] 删除Redis缓存: key={}, success={}", redisKey, redisDeleted);
-
-        int dbDeleted = instTimingSubmitMapper.deleteByInstId(instId);
-        log.debug("[定时提交] 删除数据库记录: instId={}, count={}", instId, dbDeleted);
-
-        int cancelled = instTimingSubmitMapper.cancelByInstId(instId);
-        log.debug("[定时提交] 取消待执行任务: instId={}, count={}", instId, cancelled);
-
-        // 兼容旧端删除语义：缓存或数据库任一层删除/取消成功即视为成功，双0时按"记录不存在"失败处理。
-        boolean success = Boolean.TRUE.equals(redisDeleted) || dbDeleted > 0 || cancelled > 0;
-        if (!success) {
-            throw new IllegalStateException("未找到可删除的定时提交记录");
-        }
-
-        log.info("[定时提交] 删除定时提交成功: instId={}, redisDeleted={}, dbDeleted={}, cancelled={}",
-                instId, redisDeleted, dbDeleted, cancelled);
-        return true;
-    }
-
-    /**
-     * 查询定时提交记录
-     */
-    public List<InstTimingSubmitVO> getTimingSubmitByInstId(String instId) {
-        log.info("查询定时提交记录: instId={}", instId);
-
-        try {
-            List<InstTimingSubmitPO> poList = instTimingSubmitMapper.selectByInstId(instId);
-            return WorkflowPOConverter.INSTANCE.toInstTimingSubmitVOList(poList);
-        } catch (Exception e) {
-            log.error("查询定时提交记录异常: instId={}", instId, e);
-            return List.of();
-        }
-    }
-
-    /**
-     * 获取待执行的定时提交列表
-     */
-    public List<InstTimingSubmitVO> getPendingTimingSubmitList() {
-        log.info("获取待执行的定时提交列表");
-
-        try {
-            List<InstTimingSubmitPO> poList = instTimingSubmitMapper.selectPendingSubmit();
-            return WorkflowPOConverter.INSTANCE.toInstTimingSubmitVOList(poList);
-        } catch (Exception e) {
-            log.error("获取待执行定时提交列表异常", e);
-            return List.of();
-        }
+        return formDesignStatsService.getFormDesignStats();
     }
 
     /**
      * 获取表单设计统计图表
      */
     public Map<String, Object> getFormDesignChart(String startDate, String endDate) {
-        log.info("获取表单设计统计数据: startDate={}, endDate={}", startDate, endDate);
-
-        Map<String, Object> result = new HashMap<>();
-
-        try {
-            // 查询所有未删除的表单
-            var formWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FormDesignPO>();
-            formWrapper.eq(FormDesignPO::getDelFlag, 0);
-
-            List<FormDesignPO> allForms = formDesignMapper.selectList(formWrapper);
-
-            // 统计总数
-            long totalForms = allForms.size();
-
-            // 统计已部署数量
-            long deployedForms = allForms.stream()
-                    .filter(f -> f.getStatus() != null && f.getStatus() == 1)
-                    .count();
-
-            // 统计草稿数量
-            long draftForms = allForms.stream()
-                    .filter(f -> f.getStatus() != null && f.getStatus() == 0)
-                    .count();
-
-            // 按版本统计
-            Map<Integer, Long> versionCount = allForms.stream()
-                    .filter(f -> f.getVersion() != null)
-                    .collect(Collectors.groupingBy(FormDesignPO::getVersion, Collectors.counting()));
-
-            // 按月份统计新增表单
-            Map<String, Long> monthlyCount = allForms.stream()
-                    .filter(f -> f.getCreateTime() != null)
-                    .collect(Collectors.groupingBy(
-                            f -> f.getCreateTime().format(DateTimeFormatter.ofPattern("yyyy-MM")),
-                            Collectors.counting()
-                    ));
-
-            // 图表数据 - 表单使用趋势（近6个月）
-            List<Map<String, Object>> usageTrend = new ArrayList<>();
-            LocalDate today = LocalDate.now();
-            for (int i = 5; i >= 0; i--) {
-                String monthKey = today.minusMonths(i).format(DateTimeFormatter.ofPattern("yyyy-MM"));
-                Map<String, Object> monthData = new HashMap<>();
-                monthData.put("month", monthKey);
-                monthData.put("count", monthlyCount.getOrDefault(monthKey, 0L));
-                usageTrend.add(monthData);
-            }
-
-            // 图表数据 - 表单状态分布（饼图数据）
-            List<Map<String, Object>> statusDistribution = new ArrayList<>();
-            Map<Integer, String> statusNames = Map.of(0, "草稿", 1, "已部署");
-            for (Map.Entry<Integer, Long> entry : Map.of(0, draftForms, 1, deployedForms).entrySet()) {
-                Map<String, Object> statusData = new HashMap<>();
-                statusData.put("status", entry.getKey());
-                statusData.put("statusName", statusNames.getOrDefault(entry.getKey(), "未知"));
-                statusData.put("count", entry.getValue());
-                statusData.put("percentage", totalForms > 0 ? Math.round(entry.getValue() * 100.0 / totalForms * 100) / 100.0 : 0.0);
-                statusDistribution.add(statusData);
-            }
-
-            // 图表数据 - 版本分布（柱状图数据）
-            List<Map<String, Object>> versionDistribution = new ArrayList<>();
-            for (Map.Entry<Integer, Long> entry : versionCount.entrySet()) {
-                Map<String, Object> versionData = new HashMap<>();
-                versionData.put("version", "V" + entry.getKey());
-                versionData.put("count", entry.getValue());
-                versionDistribution.add(versionData);
-            }
-
-            // 组装结果
-            result.put("totalForms", totalForms);
-            result.put("deployedForms", deployedForms);
-            result.put("draftForms", draftForms);
-            result.put("versionCount", versionCount);
-            result.put("usageTrend", usageTrend);
-            result.put("statusDistribution", statusDistribution);
-            result.put("versionDistribution", versionDistribution);
-            result.put("success", true);
-
-            log.info("获取表单设计统计图表完成: totalForms={}, deployedForms={}, draftForms={}",
-                    totalForms, deployedForms, draftForms);
-        } catch (Exception e) {
-            log.error("获取表单设计统计图表异常", e);
-            result.put("totalForms", 0);
-            result.put("deployedForms", 0);
-            result.put("draftForms", 0);
-            result.put("versionCount", new HashMap<>());
-            result.put("usageTrend", List.of());
-            result.put("statusDistribution", List.of());
-            result.put("versionDistribution", List.of());
-            result.put("success", false);
-            result.put("error", e.getMessage());
-        }
-
-        return result;
+        return formDesignStatsService.getFormDesignChart(startDate, endDate);
     }
 
     /**
      * 获取表单使用统计
      */
     public Map<String, Object> getFormUsageStats(String formId) {
-        log.info("获取表单使用统计: formId={}", formId);
+        return formDesignStatsService.getFormUsageStats(formId);
+    }
 
-        Map<String, Object> result = new HashMap<>();
+    // ==================== 定时提交服务（委托给ProcessTimingSubmitService）====================
 
-        try {
-            // 查询使用该表单的流程实例数量
-            var instWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-            instWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-            if (formId != null && !formId.isBlank()) {
-                instWrapper.eq(InstInfoPO::getFormId, formId);
-            }
-            long usedInInstCount = instInfoMapper.selectCount(instWrapper);
+    /**
+     * 删除定时提交
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteInstTimingSubmit(String instId, String me) {
+        return timingSubmitService.deleteInstTimingSubmit(instId, me);
+    }
 
-            // 查询该表单的版本数量
-            long versionCount = 0;
-            if (formId != null && !formId.isBlank()) {
-                var versionWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FormDesignPO>();
-                versionWrapper.eq(FormDesignPO::getDelFlag, 0);
-                versionWrapper.eq(FormDesignPO::getId, Long.parseLong(formId));
-                versionCount = formDesignMapper.selectCount(versionWrapper);
-            }
+    /**
+     * 查询定时提交记录
+     */
+    public List<InstTimingSubmitVO> getTimingSubmitByInstId(String instId) {
+        return timingSubmitService.getTimingSubmitByInstId(instId);
+    }
 
-            result.put("formId", formId);
-            result.put("usedInInstCount", usedInInstCount);
-            result.put("versionCount", versionCount);
-            result.put("success", true);
-
-            log.info("获取表单使用统计完成: formId={}, usedInInstCount={}", formId, usedInInstCount);
-        } catch (Exception e) {
-            log.error("获取表单使用统计异常: formId={}", formId, e);
-            result.put("formId", formId);
-            result.put("usedInInstCount", 0);
-            result.put("versionCount", 0);
-            result.put("success", false);
-            result.put("error", e.getMessage());
-        }
-
-        return result;
+    /**
+     * 获取待执行的定时提交列表
+     */
+    public List<InstTimingSubmitVO> getPendingTimingSubmitList() {
+        return timingSubmitService.getPendingTimingSubmitList();
     }
 
     // ==================== 辅助方法 ====================
