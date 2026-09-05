@@ -90,7 +90,7 @@ class ProcessInstanceDraftServiceTest {
         // Then
         assertNotNull(result);
         assertEquals("test-inst-001", result.getInstId());
-        assertTrue(result.isSuccess());
+        assertTrue(result.getSuccess());
         verify(instInfoMapper, times(1)).selectByInstId("test-inst-001");
     }
 
@@ -111,7 +111,7 @@ class ProcessInstanceDraftServiceTest {
         // Then
         assertNotNull(result);
         assertEquals("new-inst-001", result.getInstId());
-        assertTrue(result.isSuccess());
+        assertTrue(result.getSuccess());
         verify(processInstanceRepository, times(1)).findByProcKey("test-process");
         verify(instInfoMapper, times(1)).insert(any(InstInfoPO.class));
     }

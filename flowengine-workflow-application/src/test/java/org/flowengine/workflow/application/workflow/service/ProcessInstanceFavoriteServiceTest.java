@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,7 +60,7 @@ class ProcessInstanceFavoriteServiceTest {
         // Given
         when(instFavoriteRepository.existsByUserAndInst("user-001", "test-inst-001")).thenReturn(false);
         when(processInstanceRepository.findById("test-inst-001")).thenReturn(Optional.of(testInstance));
-        when(instFavoriteRepository.save(any(InstFavorite.class))).thenReturn(new InstFavorite());
+        when(instFavoriteRepository.save(any(InstFavorite.class))).thenReturn(InstFavorite.builder().id(1L).userId("user-001").instId("test-inst-001").createTime(LocalDateTime.now()).build());
 
         // When
         favoriteService.favorite("test-inst-001");
