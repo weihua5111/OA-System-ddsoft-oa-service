@@ -1181,10 +1181,7 @@
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-domain</artifactId><version>6.0.0</version></dependency>
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-infrastructure</artifactId><version>6.0.0</version></dependency>
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-application</artifactId><version>6.0.0</version></dependency>
-            <!-- topology -->
-            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-domain</artifactId><version>6.0.0</version></dependency>
-            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-infrastructure</artifactId><version>6.0.0</version></dependency>
-            <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-application</artifactId><version>6.0.0</version></dependency>
+
             <!-- carousel -->
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-domain</artifactId><version>6.0.0</version></dependency>
             <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-infrastructure</artifactId><version>6.0.0</version></dependency>

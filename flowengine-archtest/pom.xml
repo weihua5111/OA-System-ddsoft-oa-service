@@ -102,11 +102,6 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-report-api</artifactId><version>${project.version}</version></dependency>
 
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-domain</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-infrastructure</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-application</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-topology-api</artifactId><version>${project.version}</version></dependency>
-
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-infrastructure</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-application</artifactId><version>${project.version}</version></dependency>

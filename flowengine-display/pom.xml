@@ -17,12 +17,6 @@
     <description>FlowEngine 展示模块聚合 - 2026-09-04 陈伟华创建</description>
 
     <modules>
-        <!-- 拓扑模块的四个子模块 -->
-        <module>../flowengine-topology-domain</module>
-        <module>../flowengine-topology-infrastructure</module>
-        <module>../flowengine-topology-application</module>
-        <module>../flowengine-topology-api</module>
-        
         <!-- 门户模块的四个子模块 -->
         <module>../flowengine-portal-domain</module>
         <module>../flowengine-portal-infrastructure</module>
