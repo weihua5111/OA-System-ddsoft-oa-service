@@ -1060,8 +1060,8 @@ public class FlowableEngineService {
     /**
      * 拒绝到上一步骤
      */
-    public void rejectToPreviousStep(String taskId) {
-        rejectTask(taskId, "拒绝", null);
+    public void rejectToPreviousStep(String taskId, String reason) {
+        rejectTask(taskId, reason, null);
     }
 
     /**
@@ -1240,5 +1240,350 @@ public class FlowableEngineService {
                 .processInstanceId(processInstanceId)
                 .taskAssignee(userId)
                 .list();
+    }
+
+    /**
+     * 获取上一步骤源节点
+     */
+    public String getPreviousSourceStep(String taskId) {
+        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
+        if (task == null) {
+            return null;
+        }
+        List<HistoricTaskInstance> historicTasks = processEngine.getHistoryService()
+                .createHistoricTaskInstanceQuery()
+                .processInstanceId(task.getProcessInstanceId())
+                .finished()
+                .orderByHistoricTaskInstanceEndTime()
+                .desc()
+                .list();
+        if (historicTasks == null || historicTasks.isEmpty()) {
+            return null;
+        }
+        return historicTasks.get(0).getTaskDefinitionKey();
+    }
+
+    /**
+     * 获取流程的所有用户任务
+     */
+    public List<String> getAllUserTasksOfProcess(String processInstanceId) {
+        List<HistoricTaskInstance> tasks = processEngine.getHistoryService()
+                .createHistoricTaskInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .list();
+        Set<String> taskIds = new LinkedHashSet<>();
+        for (HistoricTaskInstance task : tasks) {
+            if (task.getTaskDefinitionKey() != null) {
+                taskIds.add(task.getTaskDefinitionKey());
+            }
+        }
+        return new ArrayList<>(taskIds);
+    }
+
+    /**
+     * 获取候选用户
+     */
+    public List<String> getCandidateUsers(String stepId, String procKey) {
+        if (stepId == null || stepId.isBlank() || procKey == null || procKey.isBlank()) {
+            return List.of();
+        }
+
+        var definition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionKey(procKey)
+                .latestVersion()
+                .singleResult();
+        if (definition == null) {
+            return List.of();
+        }
+
+        BpmnModel model = repositoryService.getBpmnModel(definition.getId());
+        if (model == null || model.getMainProcess() == null) {
+            return List.of();
+        }
+
+        var flowElement = model.getMainProcess().getFlowElement(stepId);
+        if (!(flowElement instanceof org.flowable.bpmn.model.UserTask userTask)) {
+            return List.of();
+        }
+
+        Set<String> candidates = new HashSet<>();
+        if (userTask.getCandidateUsers() != null) {
+            candidates.addAll(userTask.getCandidateUsers());
+        }
+        if (userTask.getCandidateGroups() != null) {
+            candidates.addAll(userTask.getCandidateGroups());
+        }
+        if (userTask.getAssignee() != null && !userTask.getAssignee().isBlank()) {
+            candidates.add(userTask.getAssignee());
+        }
+        return new ArrayList<>(candidates);
+    }
+
+    /**
+     * 获取会签进度
+     */
+    public Map<String, Object> getSignProgress(String instId, String stepId) {
+        if (instId == null || instId.isBlank()) {
+            return new HashMap<>();
+        }
+        if (stepId == null || stepId.isBlank()) {
+            return new HashMap<>();
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("stepId", stepId);
+
+        Object nrInstances = runtimeService.getVariable(instId, "nrOfInstances");
+        Object nrCompleted = runtimeService.getVariable(instId, "nrOfCompletedInstances");
+
+        if (nrInstances != null && nrCompleted != null) {
+            int total = ((Number) nrInstances).intValue();
+            int completed = ((Number) nrCompleted).intValue();
+            result.put("totalCount", total);
+            result.put("completedCount", completed);
+            result.put("pendingCount", total - completed);
+            result.put("progress", total > 0 ? (completed * 100 / total) : 0);
+        } else {
+            long pending = taskService.createTaskQuery()
+                    .processInstanceId(instId)
+                    .taskDefinitionKey(stepId)
+                    .count();
+
+            long finished = processEngine.getHistoryService()
+                    .createHistoricTaskInstanceQuery()
+                    .processInstanceId(instId)
+                    .taskDefinitionKey(stepId)
+                    .finished()
+                    .count();
+
+            result.put("pendingCount", pending);
+            result.put("finishedCount", finished);
+            result.put("totalCount", pending + finished);
+        }
+        return result;
+    }
+
+    /**
+     * 加签
+     */
+    public void addSign(String instId, String stepId, String targetUserId, String signType) {
+        if (instId == null || instId.isBlank()) {
+            throw new IllegalArgumentException("流程实例ID不能为空");
+        }
+        if (targetUserId == null || targetUserId.isBlank()) {
+            throw new IllegalArgumentException("目标用户不能为空");
+        }
+
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(instId)
+                .list();
+        if (tasks == null || tasks.isEmpty()) {
+            throw new FlowableObjectNotFoundException("流程实例无可操作任务: " + instId);
+        }
+
+        boolean added = false;
+        for (Task task : tasks) {
+            if (stepId != null && !stepId.isBlank() && !stepId.equals(task.getTaskDefinitionKey())) {
+                continue;
+            }
+            taskService.addCandidateUser(task.getId(), targetUserId);
+            added = true;
+        }
+
+        if (!added) {
+            throw new FlowableObjectNotFoundException("未找到指定步骤任务: " + stepId);
+        }
+    }
+
+    /**
+     * 移除加签
+     */
+    public void removeSign(String instId, String stepId, String targetUserId) {
+        if (instId == null || instId.isBlank()) {
+            throw new IllegalArgumentException("流程实例ID不能为空");
+        }
+        if (targetUserId == null || targetUserId.isBlank()) {
+            throw new IllegalArgumentException("目标用户不能为空");
+        }
+
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(instId)
+                .list();
+        if (tasks == null || tasks.isEmpty()) {
+            throw new FlowableObjectNotFoundException("流程实例无可操作任务: " + instId);
+        }
+
+        boolean removed = false;
+        for (Task task : tasks) {
+            if (stepId != null && !stepId.isBlank() && !stepId.equals(task.getTaskDefinitionKey())) {
+                continue;
+            }
+            taskService.deleteCandidateUser(task.getId(), targetUserId);
+            removed = true;
+        }
+
+        if (!removed) {
+            throw new FlowableObjectNotFoundException("未找到指定步骤任务: " + stepId);
+        }
+    }
+
+    /**
+     * 根据流程实例ID查找业务实例ID
+     */
+    public String findInstIdByProcInstId(String procInstId) {
+        ProcessInstance pi = runtimeService.createProcessInstanceQuery()
+                .processInstanceId(procInstId)
+                .singleResult();
+        return pi != null ? pi.getBusinessKey() : null;
+    }
+
+    /**
+     * 获取流程定义
+     */
+    public ProcessDefinition getProcessDefinition(String processDefinitionId) {
+        return repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(processDefinitionId)
+                .singleResult();
+    }
+
+    /**
+     * 获取下一步骤信息
+     */
+    public List<Map<String, Object>> getNextStepInfos(String taskId, Map<String, Object> variables) {
+        Task currentTask = taskService.createTaskQuery().taskId(taskId).singleResult();
+        if (currentTask == null) {
+            return List.of();
+        }
+
+        ProcessDefinition pd = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(currentTask.getProcessDefinitionId())
+                .singleResult();
+        if (pd == null) {
+            return List.of();
+        }
+
+        BpmnModel model = repositoryService.getBpmnModel(pd.getId());
+        if (model == null || model.getMainProcess() == null) {
+            return List.of();
+        }
+
+        FlowElement currentElement = model.getMainProcess().getFlowElement(currentTask.getTaskDefinitionKey());
+        if (!(currentElement instanceof UserTask currentUserTask)) {
+            return List.of();
+        }
+
+        Set<String> visited = new HashSet<>();
+        Map<String, UserTask> nextUserTasks = new LinkedHashMap<>();
+        findNextUserTasks(currentUserTask, visited, variables, nextUserTasks);
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (UserTask ut : nextUserTasks.values()) {
+            Map<String, Object> info = new HashMap<>();
+            info.put("stepId", ut.getId());
+            info.put("stepName", ut.getName() != null && !ut.getName().isBlank() ? ut.getName() : ut.getId());
+            info.put("activityId", ut.getId());
+            info.put("activityName", ut.getName());
+            result.add(info);
+        }
+        return result;
+    }
+
+    private void findNextUserTasks(FlowElement current,
+                                   Set<String> visited,
+                                   Map<String, Object> variables,
+                                   Map<String, UserTask> result) {
+        if (current == null || current.getId() == null || !visited.add(current.getId())) {
+            return;
+        }
+        if (!(current instanceof org.flowable.bpmn.model.Activity activity)) {
+            return;
+        }
+        List<SequenceFlow> outgoing = activity.getOutgoingFlows();
+        if (outgoing == null || outgoing.isEmpty()) {
+            return;
+        }
+        for (SequenceFlow flow : outgoing) {
+            FlowElement target = flow.getTargetFlowElement();
+            if (target == null) continue;
+            if (target instanceof UserTask ut) {
+                result.putIfAbsent(ut.getId(), ut);
+            } else if (target instanceof ExclusiveGateway
+                    || target instanceof InclusiveGateway
+                    || target instanceof ParallelGateway) {
+                findNextUserTasks(target, visited, variables, result);
+            } else if (target instanceof EndEvent) {
+                // 流程结束，停止追踪
+            } else {
+                findNextUserTasks(target, visited, variables, result);
+            }
+        }
+    }
+
+    /**
+     * 获取可拒绝的步骤（返回详细信息）
+     */
+    public List<Map<String, Object>> getRejectableSteps(String taskId) {
+        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
+        if (task == null) {
+            return List.of();
+        }
+        List<HistoricTaskInstance> historicTasks = processEngine.getHistoryService()
+                .createHistoricTaskInstanceQuery()
+                .processInstanceId(task.getProcessInstanceId())
+                .finished()
+                .orderByHistoricTaskInstanceEndTime()
+                .desc()
+                .list();
+        List<Map<String, Object>> result = new ArrayList<>();
+        Set<String> stepIds = new LinkedHashSet<>();
+        for (HistoricTaskInstance hTask : historicTasks) {
+            if (hTask.getTaskDefinitionKey() != null && stepIds.add(hTask.getTaskDefinitionKey())) {
+                Map<String, Object> info = new HashMap<>();
+                info.put("stepId", hTask.getTaskDefinitionKey());
+                info.put("stepName", hTask.getName());
+                info.put("assignee", hTask.getAssignee());
+                result.add(info);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 获取待办任务详细信息（按流程实例）
+     */
+    public List<Map<String, Object>> getPendingTasksByInstanceId(String processInstanceId) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .list();
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Task task : tasks) {
+            Map<String, Object> info = new HashMap<>();
+            info.put("taskId", task.getId());
+            info.put("taskName", task.getName());
+            info.put("assignee", task.getAssignee());
+            info.put("createTime", task.getCreateTime());
+            result.add(info);
+        }
+        return result;
+    }
+
+    /**
+     * 获取待办任务详细信息（按流程实例和用户）
+     */
+    public List<Map<String, Object>> getPendingTasksByInstanceAndUser(String processInstanceId, String userId) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .taskAssignee(userId)
+                .list();
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Task task : tasks) {
+            Map<String, Object> info = new HashMap<>();
+            info.put("taskId", task.getId());
+            info.put("taskName", task.getName());
+            info.put("assignee", task.getAssignee());
+            info.put("createTime", task.getCreateTime());
+            result.add(info);
+        }
+        return result;
     }
 }
