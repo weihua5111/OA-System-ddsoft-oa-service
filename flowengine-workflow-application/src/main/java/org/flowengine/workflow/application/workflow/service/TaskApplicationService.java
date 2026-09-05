@@ -947,6 +947,11 @@ public class TaskApplicationService {
     /**
      * 撤回流程 - 发起人撤回自己发起的流程
      * 只能撤回尚未办结的、自己发起的流程
+     * <p>
+     * 开发时间: 2026-09-05
+     * 作者: chenweihua
+     * <p>
+     * 调用引擎层的撤回方法，通过 Flowable 动态节点迁移机制实现真正的流程回退。
      *
      * @param instId 流程实例ID
      * @param userId 撤回操作人ID（必须是发起人）
@@ -962,9 +967,8 @@ public class TaskApplicationService {
             throw new WorkflowBusinessException("流程实例不存在: " + instId);
         }
 
-        // 功能暂未实现：撤回流程需要特殊的流程回退逻辑
-        // 当前方案：使用 deleteProcessInstance 终止流程并记录意见
-        log.warn("withdrawProcess 功能暂未实现，使用临时方案终止流程: instId={}", instId);
+        // 调用引擎层的撤回方法
+        flowableEngineService.withdrawProcess(instId, userId, opinion);
 
         // 记录撤回意见
         OpinionPO opinionRecord = new OpinionPO();
@@ -978,7 +982,7 @@ public class TaskApplicationService {
         // 更新统计计数器
         statsCounterService.onTaskReturned(userId, instInfo.getProcKey());
 
-        log.info("撤回流程成功(临时方案): instId={}", instId);
+        log.info("撤回流程成功: instId={}", instId);
     }
 
     /**
