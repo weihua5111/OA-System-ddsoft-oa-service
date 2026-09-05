@@ -204,60 +204,7 @@ public class ProcessMonitorApplicationService {
      * 获取操作日志列表
      */
     public List<Map<String, Object>> getOperateLogList(String instId, String stepId) {
-        log.info("获取操作日志列表: instId={}, stepId={}", instId, stepId);
-
-        List<Map<String, Object>> result = new ArrayList<>();
-
-        try {
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-
-            // 流程实例ID必须
-            if (instId != null && !instId.isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
-            } else {
-                log.warn("流程实例ID不能为空");
-                return result;
-            }
-
-            // 步骤ID过滤（可选）
-            if (stepId != null && !stepId.isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
-            }
-
-            // 20260718-修复：fe_wf_operate_log 表无 del_flag 列，移除过滤
-            wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
-
-            List<ProcessOperateLogPO> logList = processOperateLogMapper.selectList(wrapper);
-
-            for (ProcessOperateLogPO log : logList) {
-                Map<String, Object> logMap = new HashMap<>();
-                logMap.put("id", log.getId());
-                logMap.put("logId", log.getLogId());
-                logMap.put("processInstanceId", log.getProcessInstanceId());
-                logMap.put("stepInstanceId", log.getStepInstanceId());
-                logMap.put("taskId", log.getTaskId());
-                logMap.put("operator", log.getOperator());
-                logMap.put("operateType", log.getAction());
-                logMap.put("operateContent", log.getComment());
-                logMap.put("comment", log.getComment());
-                logMap.put("action", log.getAction());
-                logMap.put("approvalResult", log.getApprovalResult());
-                logMap.put("beforeStatus", log.getBeforeStatus());
-                logMap.put("afterStatus", log.getAfterStatus());
-                logMap.put("ipAddress", log.getIpAddress());
-                logMap.put("userAgent", log.getUserAgent());
-                logMap.put("operateTime", log.getOperateTime());
-                logMap.put("createTime", log.getCreateTime());
-                logMap.put("createBy", log.getCreateBy());
-                result.add(logMap);
-            }
-
-            log.info("获取操作日志列表完成: 共{}条", result.size());
-        } catch (Exception e) {
-            log.error("获取操作日志列表异常", e);
-        }
-
-        return result;
+        return logService.getOperateLogListMap(instId, stepId);
     }
 
     /**
@@ -265,88 +212,7 @@ public class ProcessMonitorApplicationService {
      */
     public Map<String, Object> getFlowLogList(String userName, String content, String startDate,
                                               String endDate, int pageNo, int pageSize) {
-        log.info("获取流程日志列表: userName={}, content={}, startDate={}, endDate={}, pageNo={}, pageSize={}",
-                userName, content, startDate, endDate, pageNo, pageSize);
-
-        Map<String, Object> result = new HashMap<>();
-
-        try {
-            // 20260718-修复：fe_wf_operate_log 表无 del_flag/operator_name/operate_content 列
-            // - 删除 del_flag 过滤
-            // - 操作人模糊查询用 operator（账号）
-            // - 内容模糊查询用 comment
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-
-            if (userName != null && !userName.isBlank()) {
-                wrapper.like(ProcessOperateLogPO::getOperator, userName);
-            }
-
-            if (content != null && !content.isBlank()) {
-                wrapper.like(ProcessOperateLogPO::getComment, content);
-            }
-
-            if (startDate != null && !startDate.isBlank()) {
-                LocalDateTime startDateTime = parseDate(startDate);
-                wrapper.ge(ProcessOperateLogPO::getOperateTime, startDateTime);
-            }
-            if (endDate != null && !endDate.isBlank()) {
-                LocalDateTime endDateTime = parseDateEnd(endDate);
-                wrapper.le(ProcessOperateLogPO::getOperateTime, endDateTime);
-            }
-
-            wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
-
-            Page<ProcessOperateLogPO> page = new Page<>(pageNo, pageSize);
-            Page<ProcessOperateLogPO> resultPage = processOperateLogMapper.selectPage(page, wrapper);
-
-            List<Map<String, Object>> records = resultPage.getRecords().stream()
-                    .map(log -> {
-                        // 20260718-修复：返回字段对齐 fe_wf_operate_log 真实列
-                        Map<String, Object> record = new HashMap<>();
-                        record.put("id", log.getId());
-                        record.put("logId", log.getLogId());
-                        record.put("processInstanceId", log.getProcessInstanceId());
-                        record.put("stepInstanceId", log.getStepInstanceId());
-                        record.put("taskId", log.getTaskId());
-                        record.put("operator", log.getOperator());
-                        record.put("operatorName", log.getOperator());
-                        record.put("operateType", log.getAction());
-                        record.put("operateContent", log.getComment());
-                        record.put("comment", log.getComment());
-                        record.put("action", log.getAction());
-                        record.put("approvalResult", log.getApprovalResult());
-                        record.put("beforeStatus", log.getBeforeStatus());
-                        record.put("afterStatus", log.getAfterStatus());
-                        record.put("ipAddress", log.getIpAddress());
-                        record.put("userAgent", log.getUserAgent());
-                        record.put("operateTime", log.getOperateTime());
-                        record.put("createTime", log.getCreateTime());
-                        record.put("createBy", log.getCreateBy());
-                        return record;
-                    })
-                    .toList();
-
-            result.put("data", records);
-            result.put("list", records);
-            result.put("totalCount", resultPage.getTotal());
-            result.put("total", resultPage.getTotal());
-            result.put("pageNo", pageNo);
-            result.put("pageNum", pageNo);
-            result.put("pageSize", pageSize);
-
-            log.info("获取流程日志列表完成: 共{}条", records.size());
-        } catch (Exception e) {
-            log.error("获取流程日志列表异常", e);
-            result.put("data", List.of());
-            result.put("list", List.of());
-            result.put("totalCount", 0);
-            result.put("total", 0);
-            result.put("pageNo", pageNo);
-            result.put("pageNum", pageNo);
-            result.put("pageSize", pageSize);
-        }
-
-        return result;
+        return logService.getFlowLogListPage(userName, content, startDate, endDate, pageNo, pageSize);
     }
 
     // ==================== 监控数据服务（委托给ProcessMonitorDataService）====================
@@ -537,35 +403,4 @@ public class ProcessMonitorApplicationService {
         return timingSubmitService.getPendingTimingSubmitList();
     }
 
-    // ==================== 辅助方法 ====================
-
-    /**
-     * 解析日期字符串为开始时间（00:00:00）
-     */
-    private LocalDateTime parseDate(String dateStr) {
-        if (dateStr == null || dateStr.isBlank()) {
-            return LocalDateTime.now().minusMonths(12);
-        }
-        try {
-            return LocalDateTime.parse(dateStr + " 00:00:00",
-                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        } catch (Exception e) {
-            return LocalDateTime.now().minusMonths(12);
-        }
-    }
-
-    /**
-     * 解析日期字符串为结束时间（23:59:59）
-     */
-    private LocalDateTime parseDateEnd(String dateStr) {
-        if (dateStr == null || dateStr.isBlank()) {
-            return LocalDateTime.now();
-        }
-        try {
-            return LocalDateTime.parse(dateStr + " 23:59:59",
-                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        } catch (Exception e) {
-            return LocalDateTime.now();
-        }
-    }
 }
