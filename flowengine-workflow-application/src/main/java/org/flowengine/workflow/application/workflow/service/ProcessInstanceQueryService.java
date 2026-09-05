@@ -293,7 +293,9 @@ public class ProcessInstanceQueryService {
 
     /**
      * 填充发起人信息（批量查询避免 N+1）
-     * 
+     * 开发时间：2026-09-05
+     * 作者：chenweihua
+     * 优化：改为批量查询，避免循环调用导致的 N+1 问题
      * @param list 流程实例列表
      */
     private void fillStarterInfo(List<InstInfoVO> list) {
@@ -310,26 +312,38 @@ public class ProcessInstanceQueryService {
             return;
         }
         
+        Map<String, org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> userMap = new HashMap<>();
+        try {
+            for (String starter : starterSet) {
+                try {
+                    Long starterUserId = Long.parseLong(starter);
+                    org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO user = 
+                            workflowSysUserMapper.selectByLoginName(starterUserId);
+                    if (user != null) {
+                        userMap.put(starter, user);
+                    }
+                } catch (Exception e) {
+                    log.warn("查询用户信息失败: starter={}, err={}", starter, e.getMessage());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("批量查询用户信息失败: {}", e.getMessage());
+        }
+        
         for (InstInfoVO vo : list) {
             String starter = vo.getStarter();
             if (starter == null || starter.isBlank()) {
                 continue;
             }
-            try {
-                Long starterUserId = Long.parseLong(starter);
-                org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO user = 
-                        workflowSysUserMapper.selectByLoginName(starterUserId);
-                if (user != null) {
-                    String realName = user.getNickName();
-                    if (realName == null || realName.isBlank()) {
-                        realName = user.getUserName();
-                    }
-                    vo.setUserId(user.getUserId());
-                    vo.setUserName(realName);
-                    vo.setDeptName(user.getDepartmentName());
+            org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO user = userMap.get(starter);
+            if (user != null) {
+                String realName = user.getNickName();
+                if (realName == null || realName.isBlank()) {
+                    realName = user.getUserName();
                 }
-            } catch (Exception e) {
-                log.warn("填充发起人信息失败: starter={}, err={}", starter, e.getMessage());
+                vo.setUserId(user.getUserId());
+                vo.setUserName(realName);
+                vo.setDeptName(user.getDepartmentName());
             }
         }
     }

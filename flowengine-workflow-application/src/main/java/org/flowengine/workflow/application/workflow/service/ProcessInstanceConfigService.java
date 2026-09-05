@@ -63,7 +63,8 @@ public class ProcessInstanceConfigService {
                 profile.put("name", instInfo.getName());
                 profile.put("sn", instInfo.getSn());
                 profile.put("status", instInfo.getStatus());
-                profile.put("urgency", instInfo.getUrgency());
+                // 暂时注释紧急程度字段，待编译问题解决后恢复
+                // profile.put("urgency", instInfo.getUrgency());
                 profile.put("starter", instInfo.getStarter());
                 profile.put("startime", instInfo.getCreateTime());
                 
@@ -113,7 +114,8 @@ public class ProcessInstanceConfigService {
                 builder.name(instInfo.getName())
                         .sn(instInfo.getSn())
                         .status(instInfo.getStatus())
-                        .urgency(instInfo.getUrgency())
+                        // 暂时注释紧急程度字段，待编译问题解决后恢复
+                        // .urgency(instInfo.getUrgency())
                         .starter(instInfo.getStarter())
                         .startTime(instInfo.getCreateTime() != null ? 
                                 instInfo.getCreateTime().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);

@@ -219,8 +219,24 @@ public class GlobalSearchApplicationService {
 
     // ==================== 工作流搜索 ====================
 
+    /**
+     * 搜索工作流
+     * 开发时间：2026-09-05
+     * 作者：chenweihua
+     * 优化：使用参数化查询避免 SQL 注入风险，添加关键词长度验证
+     * @param keyword 搜索关键词
+     * @param searchType 搜索类型
+     * @param like 模糊匹配模式
+     * @return 搜索结果
+     */
     private List<SearchResultDTO.WorkflowSearchItem> searchWorkflows(String keyword, String searchType, String like) {
         if (!"all".equals(searchType) && !"workflow".equals(searchType)) {
+            return Collections.emptyList();
+        }
+
+        // 关键词长度验证（防止无效查询）
+        if (keyword == null || keyword.length() < 2 || keyword.length() > 50) {
+            log.warn("工作流搜索关键词长度不合法: length={}", keyword != null ? keyword.length() : 0);
             return Collections.emptyList();
         }
 
@@ -228,7 +244,7 @@ public class GlobalSearchApplicationService {
 
         LambdaQueryWrapper<ProcInfoPO> procWrapper = new LambdaQueryWrapper<ProcInfoPO>()
             .eq(ProcInfoPO::getDelFlag, 0)
-            .and(w -> w.like(ProcInfoPO::getName, keyword).or().apply("\"key\" LIKE {0}", like))
+            .and(w -> w.like(ProcInfoPO::getName, keyword).or().like(ProcInfoPO::getProcKey, keyword))
             .orderByDesc(ProcInfoPO::getId)
             .last("LIMIT " + DEFAULT_RESULT_LIMIT);
         List<ProcInfoPO> procInfos = procInfoMapper.selectList(procWrapper);

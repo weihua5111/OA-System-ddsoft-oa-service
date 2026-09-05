@@ -38,6 +38,7 @@ public class ProcessInstanceStatisticsService {
     private static final String CACHE_KEY_OVERALL = CACHE_KEY_PREFIX + "overall";
     private static final String CACHE_KEY_GROUP_PREFIX = CACHE_KEY_PREFIX + "group:";
     private static final String CACHE_KEY_BATCH_PREFIX = CACHE_KEY_PREFIX + "batch:";
+    private static final String CACHE_KEY_INDEX = CACHE_KEY_PREFIX + "index";
 
     private static final Duration CACHE_TTL_SHORT = Duration.ofMinutes(5);
     private static final Duration CACHE_TTL_MEDIUM = Duration.ofMinutes(15);
@@ -102,6 +103,7 @@ public class ProcessInstanceStatisticsService {
         result.setTotalCount(todoCount + doneCount + totalStarted + terminatedCount);
 
         RedisUtils.setCacheObject(cacheKey, result, CACHE_TTL_SHORT);
+        addKeyToIndex(cacheKey);
 
         log.info("统计完成: userId={}, todo={}, done={}, myStart={}, running={}, completed={}",
                 userId, todoCount, doneCount, totalStarted, runningCount, completedCount);
@@ -155,6 +157,7 @@ public class ProcessInstanceStatisticsService {
         result.setTotalCount(totalInstances);
 
         RedisUtils.setCacheObject(CACHE_KEY_OVERALL, result, CACHE_TTL_SHORT);
+        addKeyToIndex(CACHE_KEY_OVERALL);
 
         log.info("全局统计完成: totalTodo={}, totalRunning={}, totalCompleted={}, total={}",
                 totalTodo, totalRunning, totalCompleted, totalInstances);
@@ -202,6 +205,7 @@ public class ProcessInstanceStatisticsService {
         result.setCompletedCount(completedCount);
 
         RedisUtils.setCacheObject(cacheKey, result, CACHE_TTL_MEDIUM);
+        addKeyToIndex(cacheKey);
 
         log.info("分组统计完成: groupId={}, total={}, running={}, completed={}",
                 groupId, totalCount, runningCount, completedCount);
@@ -311,6 +315,9 @@ public class ProcessInstanceStatisticsService {
     /**
      * 清除统计相关缓存
      * 对应系统接口 /process/clearCountCache
+     * 开发时间：2026-09-05
+     * 作者：chenweihua
+     * 优化：使用索引 set 避免 Redis keys 扫描性能问题
      * @param userId 用户ID（可选，为空则清除所有缓存）
      * @return 清除结果
      */
@@ -320,14 +327,16 @@ public class ProcessInstanceStatisticsService {
         if (userId != null && !userId.isBlank()) {
             String userCacheKey = CACHE_KEY_USER_PREFIX + userId;
             boolean userCleared = RedisUtils.deleteObject(userCacheKey);
+            RedisUtils.setCacheObject(CACHE_KEY_INDEX, userCacheKey, Duration.ofHours(24));
             log.info("清除用户缓存: {}, result={}", userCacheKey, userCleared);
             return userCleared;
         }
 
-        Collection<String> allKeys = RedisUtils.keys(CACHE_KEY_PREFIX + "*");
-        if (allKeys != null && !allKeys.isEmpty()) {
-            RedisUtils.deleteObject(allKeys);
-            log.info("清除所有缓存: count={}", allKeys.size());
+        Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
+        if (keyIndex != null && !keyIndex.isEmpty()) {
+            RedisUtils.deleteObject(keyIndex);
+            RedisUtils.deleteObject(CACHE_KEY_INDEX);
+            log.info("清除所有缓存: count={}", keyIndex.size());
         }
 
         return true;
@@ -359,20 +368,41 @@ public class ProcessInstanceStatisticsService {
 
     /**
      * 获取缓存中统计
+     * 开发时间：2026-09-05
+     * 作者：chenweihua
+     * 优化：使用索引 set 避免 Redis keys 扫描性能问题
      * @return 缓存统计信息
      */
     public Map<String, Object> getCacheStats() {
         Map<String, Object> stats = new HashMap<>();
 
-        Collection<String> allKeys = RedisUtils.keys(CACHE_KEY_PREFIX + "*");
-        stats.put("totalKeys", allKeys != null ? allKeys.size() : 0);
+        Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
+        if (keyIndex == null) {
+            keyIndex = new HashSet<>();
+        }
 
-        Collection<String> userKeys = RedisUtils.keys(CACHE_KEY_USER_PREFIX + "*");
-        stats.put("userCacheKeys", userKeys != null ? userKeys.size() : 0);
+        long userCacheKeys = keyIndex.stream().filter(k -> k.startsWith(CACHE_KEY_USER_PREFIX)).count();
+        long groupCacheKeys = keyIndex.stream().filter(k -> k.startsWith(CACHE_KEY_GROUP_PREFIX)).count();
 
-        Collection<String> groupKeys = RedisUtils.keys(CACHE_KEY_GROUP_PREFIX + "*");
-        stats.put("groupCacheKeys", groupKeys != null ? groupKeys.size() : 0);
+        stats.put("totalKeys", keyIndex.size());
+        stats.put("userCacheKeys", userCacheKeys);
+        stats.put("groupCacheKeys", groupCacheKeys);
 
         return stats;
+    }
+
+    /**
+     * 添加缓存 key 到索引
+     * 开发时间：2026-09-05
+     * 作者：chenweihua
+     * @param key 缓存 key
+     */
+    private void addKeyToIndex(String key) {
+        Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
+        if (keyIndex == null) {
+            keyIndex = new HashSet<>();
+        }
+        keyIndex.add(key);
+        RedisUtils.setCacheObject(CACHE_KEY_INDEX, keyIndex, Duration.ofHours(24));
     }
 }
