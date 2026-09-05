@@ -83,6 +83,9 @@ class FlowableEngineServiceWithdrawTest {
     @Test
     void testWithdrawProcess_Success() {
         // Given: 正常撤回场景
+        when(mockActiveTask.getTaskDefinitionKey()).thenReturn("current-step");
+        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
+
         when(runtimeService.createProcessInstanceQuery()
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
@@ -117,9 +120,9 @@ class FlowableEngineServiceWithdrawTest {
         verify(taskService).createTaskQuery();
         verify(processEngine).getHistoryService();
         verify(taskService).deleteTask("active-task-001", "撤回流程删除当前任务");
-        verify(runtimeService).setVariable(eq("test-inst-001"), eq("withdrawReason"), anyString());
-        verify(runtimeService).setVariable(eq("test-inst-001"), eq("withdrawUserId"), eq("user-001"));
-        verify(runtimeService).setVariable(eq("test-inst-001"), eq("withdrawTime"), any(LocalDateTime.class));
+        verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_reason"), anyString());
+        verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_userId"), eq("user-001"));
+        verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_time"), any(LocalDateTime.class));
     }
 
     @Test
@@ -190,6 +193,9 @@ class FlowableEngineServiceWithdrawTest {
     @Test
     void testWithdrawProcess_WithEmptyOpinion() {
         // Given: 撤回意见为空
+        when(mockActiveTask.getTaskDefinitionKey()).thenReturn("current-step");
+        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
+
         when(runtimeService.createProcessInstanceQuery()
                 .processInstanceId("test-inst-001")
                 .singleResult()).thenReturn(mockProcessInstance);
@@ -220,7 +226,7 @@ class FlowableEngineServiceWithdrawTest {
         flowableEngineService.withdrawProcess("test-inst-001", "user-001", null);
 
         // Then: 验证使用默认意见
-        verify(runtimeService).setVariable(eq("test-inst-001"), eq("withdrawReason"), eq("用户撤回"));
+        verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_reason"), eq("用户撤回"));
     }
 
     @Test
@@ -229,6 +235,9 @@ class FlowableEngineServiceWithdrawTest {
         Task mockActiveTask2 = mock(Task.class);
         when(mockActiveTask2.getId()).thenReturn("active-task-002");
         when(mockActiveTask2.getProcessInstanceId()).thenReturn("test-inst-001");
+        when(mockActiveTask.getTaskDefinitionKey()).thenReturn("current-step");
+        when(mockActiveTask2.getTaskDefinitionKey()).thenReturn("current-step");
+        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
 
         when(runtimeService.createProcessInstanceQuery()
                 .processInstanceId("test-inst-001")
@@ -269,6 +278,8 @@ class FlowableEngineServiceWithdrawTest {
         // Given: 恢复后的任务需要设置办理人
         Task mockRestoredTask = mock(Task.class);
         when(mockRestoredTask.getId()).thenReturn("restored-task-001");
+        when(mockActiveTask.getTaskDefinitionKey()).thenReturn("current-step");
+        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
 
         when(runtimeService.createProcessInstanceQuery()
                 .processInstanceId("test-inst-001")
@@ -307,6 +318,8 @@ class FlowableEngineServiceWithdrawTest {
     void testWithdrawProcess_WithNullAssignee() {
         // Given: 历史任务办理人为空
         when(mockHistoricTask.getAssignee()).thenReturn(null);
+        when(mockActiveTask.getTaskDefinitionKey()).thenReturn("current-step");
+        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
 
         when(runtimeService.createProcessInstanceQuery()
                 .processInstanceId("test-inst-001")
@@ -339,5 +352,33 @@ class FlowableEngineServiceWithdrawTest {
 
         // Then: 验证不设置办理人
         verify(taskService, never()).setAssignee(anyString(), anyString());
+    }
+
+    @Test
+    void testWithdrawProcess_SameCurrentAndPreviousTask() {
+        // Given: 当前任务与上一步骤相同
+        when(mockActiveTask.getTaskDefinitionKey()).thenReturn("same-step");
+        when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("same-step");
+
+        when(runtimeService.createProcessInstanceQuery()
+                .processInstanceId("test-inst-001")
+                .singleResult()).thenReturn(mockProcessInstance);
+
+        when(taskService.createTaskQuery()
+                .processInstanceId("test-inst-001")
+                .active()
+                .list()).thenReturn(Arrays.asList(mockActiveTask));
+
+        when(processEngine.getHistoryService()
+                .createHistoricTaskInstanceQuery()
+                .processInstanceId("test-inst-001")
+                .finished()
+                .orderByHistoricTaskInstanceEndTime()
+                .desc()
+                .list()).thenReturn(Arrays.asList(mockHistoricTask));
+
+        // When & Then: 抛出异常
+        assertThrows(IllegalStateException.class, () ->
+                flowableEngineService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
     }
 }

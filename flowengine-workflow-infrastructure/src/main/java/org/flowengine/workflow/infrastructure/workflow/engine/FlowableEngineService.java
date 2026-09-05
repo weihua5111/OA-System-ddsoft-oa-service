@@ -619,9 +619,11 @@ public class FlowableEngineService {
      * 功能说明:
      * 1. 查询流程实例当前活动任务
      * 2. 查询历史任务，找到上一步骤
-     * 3. 删除当前活动任务
-     * 4. 恢复上一步骤的待办任务
-     * 5. 记录撤回操作日志
+     * 3. 验证当前任务与上一步骤不同
+     * 4. 删除当前活动任务
+     * 5. 使用动态节点迁移恢复上一步骤的待办任务
+     * 6. 恢复上一步骤的办理人
+     * 7. 记录撤回操作日志
      *
      * @param instId  流程实例ID
      * @param userId  发起撤回的用户ID
@@ -649,6 +651,9 @@ public class FlowableEngineService {
             throw new IllegalStateException("流程实例没有待办任务，无法撤回");
         }
 
+        // 获取当前活动任务的definitionKey（作为迁移源）
+        String currentTaskDefinitionKey = activeTasks.get(0).getTaskDefinitionKey();
+
         // 查询历史任务，找到上一步骤
         List<HistoricTaskInstance> historicTasks = processEngine.getHistoryService()
                 .createHistoricTaskInstanceQuery()
@@ -664,12 +669,16 @@ public class FlowableEngineService {
 
         // 获取上一步骤（最后一个已完成的任务）
         HistoricTaskInstance previousTask = historicTasks.get(0);
-        String previousTaskId = previousTask.getId();
         String previousTaskDefinitionKey = previousTask.getTaskDefinitionKey();
         String previousAssignee = previousTask.getAssignee();
 
-        log.info("[withdrawProcess] 开始撤回流程: instId={}, previousTaskId={}, previousTaskDefinitionKey={}, previousAssignee={}",
-                instId, previousTaskId, previousTaskDefinitionKey, previousAssignee);
+        // 边界条件检查：当前任务与上一步骤不能相同
+        if (currentTaskDefinitionKey.equals(previousTaskDefinitionKey)) {
+            throw new IllegalStateException("当前任务与上一步骤相同，无法撤回");
+        }
+
+        log.info("[withdrawProcess] 开始撤回流程: instId={}, currentTask={}, previousTask={}, previousAssignee={}",
+                instId, currentTaskDefinitionKey, previousTaskDefinitionKey, previousAssignee);
 
         // 删除当前活动任务
         for (Task activeTask : activeTasks) {
@@ -677,11 +686,11 @@ public class FlowableEngineService {
         }
 
         // 恢复上一步骤的待办任务
-        // 使用动态节点迁移，将流程回退到上一步骤
+        // 使用动态节点迁移，从当前节点迁移到上一步骤节点
         processEngine.getRuntimeService()
                 .createChangeActivityStateBuilder()
                 .processInstanceId(instId)
-                .moveActivityIdTo(previousTaskDefinitionKey, previousTaskDefinitionKey)
+                .moveActivityIdTo(currentTaskDefinitionKey, previousTaskDefinitionKey)
                 .changeState();
 
         // 查询恢复后的任务并设置办理人
@@ -695,11 +704,11 @@ public class FlowableEngineService {
             }
         }
 
-        // 设置撤回意见到流程变量
+        // 设置撤回意见到流程变量（使用命名空间避免冲突）
         String reason = (opinion != null && !opinion.isBlank()) ? opinion : "用户撤回";
-        runtimeService.setVariable(instId, "withdrawReason", reason);
-        runtimeService.setVariable(instId, "withdrawUserId", userId);
-        runtimeService.setVariable(instId, "withdrawTime", java.time.LocalDateTime.now());
+        runtimeService.setVariable(instId, "__withdraw_reason", reason);
+        runtimeService.setVariable(instId, "__withdraw_userId", userId);
+        runtimeService.setVariable(instId, "__withdraw_time", java.time.LocalDateTime.now());
 
         log.info("[withdrawProcess] 撤回流程成功: instId={}, previousTaskDefinitionKey={}", instId, previousTaskDefinitionKey);
     }

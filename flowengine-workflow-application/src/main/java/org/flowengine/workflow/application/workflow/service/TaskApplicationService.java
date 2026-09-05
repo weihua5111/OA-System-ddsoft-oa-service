@@ -967,6 +967,11 @@ public class TaskApplicationService {
             throw new WorkflowBusinessException("流程实例不存在: " + instId);
         }
 
+        // 验证撤回操作人是否是流程发起人
+        if (instInfo.getStarter() == null || !instInfo.getStarter().equals(userId)) {
+            throw new WorkflowBusinessException("只有流程发起人才能撤回流程");
+        }
+
         // 调用引擎层的撤回方法
         flowableEngineService.withdrawProcess(instId, userId, opinion);
 
