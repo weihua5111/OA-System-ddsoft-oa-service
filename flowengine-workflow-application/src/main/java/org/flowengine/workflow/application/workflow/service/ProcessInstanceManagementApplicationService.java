@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.IProcessInstanceManagementDomainService;
 import org.flowengine.workflow.infrastructure.service.WorkflowStatisticsInfraService;
@@ -35,6 +37,7 @@ public class ProcessInstanceManagementApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessInstanceManagementApplicationService.class);
 
     private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
     private final DraftMapper draftMapper;
     private final IProcessInstanceManagementDomainService managementDomainService;
     private final ProcessInstanceRepository processInstanceRepository;
@@ -375,14 +378,11 @@ public class ProcessInstanceManagementApplicationService {
         if (instanceIds == null || instanceIds.isEmpty()) {
             return Collections.emptyList();
         }
-        List<InstInfoPO> poList = new java.util.ArrayList<>();
+        List<InstInfo> instInfoList = new java.util.ArrayList<>();
         for (String id : instanceIds) {
-            InstInfoPO po = instInfoMapper.selectByInstId(id);
-            if (po != null) {
-                poList.add(po);
-            }
+            instInfoRepository.findByInstId(id).ifPresent(instInfoList::add);
         }
-        return WorkflowPOConverter.INSTANCE.toInstInfoVOList(poList);
+        return WorkflowPOConverter.INSTANCE.toInstInfoVOListFromInstInfo(instInfoList);
     }
 
     /**

@@ -63,6 +63,26 @@ public class InstInfo {
     /** 创建时间 */
     private LocalDateTime createTime;
 
+    // ==================== 业务字段（2026-09-05 扩展） ====================
+
+    /** 紧急程度 */
+    private String urgency;
+
+    /** 业务类型 */
+    private String businessType;
+
+    /** 业务键 */
+    private String businessKey;
+
+    /** 表单ID */
+    private String formId;
+
+    /** 表单版本 */
+    private String frmVer;
+
+    /** 任务ID */
+    private String taskid;
+
     // ==================== ADR-0010 快照字段 ====================
 
     /** 启动时引用的 fe_wf_process_definition.id */

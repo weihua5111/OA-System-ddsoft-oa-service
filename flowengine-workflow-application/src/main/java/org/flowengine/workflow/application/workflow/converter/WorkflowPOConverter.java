@@ -447,6 +447,45 @@ public interface WorkflowPOConverter {
                 .collect(java.util.stream.Collectors.toList());
     }
 
+    // InstInfo领域模型转换方法（2026-09-05新增）
+    default InstInfoVO toInstInfoVOFromInstInfo(org.flowengine.workflow.domain.model.instance.InstInfo instInfo) {
+        if (instInfo == null) {
+            return null;
+        }
+        InstInfoVO vo = new InstInfoVO();
+        vo.setInstId(instInfo.getInstId());
+        vo.setProcId(instInfo.getProcId());
+        vo.setProcKey(instInfo.getProcKey());
+        vo.setStarter(instInfo.getStarter());
+        vo.setStartime(instInfo.getCreateTime());
+        vo.setName(instInfo.getName());
+        vo.setStatus(instInfo.getStatus());
+        vo.setDeleteStatus(instInfo.getDeleteStatus());
+        vo.setDelFlag(instInfo.getDelFlag());
+        vo.setSn(instInfo.getSn());
+        vo.setProcessName(instInfo.getName());
+        vo.setFormId(instInfo.getFormId());
+        vo.setFrmVer(instInfo.getFrmVer());
+        vo.setTaskid(instInfo.getTaskid());
+        vo.setUrgency(instInfo.getUrgency());
+        vo.setBusinessType(instInfo.getBusinessType());
+        vo.setBusinessKey(instInfo.getBusinessKey());
+        // InstInfo领域模型暂不包含以下字段，保留默认值
+        vo.setHoldUpStatus(null);
+        vo.setTimeOutStatus(null);
+        vo.setWorkNameExpression(null);
+        return vo;
+    }
+
+    default List<InstInfoVO> toInstInfoVOListFromInstInfo(List<org.flowengine.workflow.domain.model.instance.InstInfo> instInfoList) {
+        if (instInfoList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return instInfoList.stream()
+                .map(this::toInstInfoVOFromInstInfo)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     default Integer booleanToInteger(Boolean value) {
         if (value == null) {
             return null;

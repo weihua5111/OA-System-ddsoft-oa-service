@@ -14,6 +14,7 @@ import java.util.Optional;
  *
  * @author 陈伟华
  * @date 2026-09-04
+ * @update 2026-09-05 扩展业务字段查询方法
  */
 public interface InstInfoRepository {
 
@@ -24,6 +25,38 @@ public interface InstInfoRepository {
      * @return 实例信息，不存在时返回空
      */
     Optional<InstInfo> findByInstId(String instId);
+
+    /**
+     * 按 taskid 查询流程实例
+     *
+     * @param taskid 任务 ID
+     * @return 实例信息，不存在时返回空
+     */
+    Optional<InstInfo> findByTaskid(String taskid);
+
+    /**
+     * 按 procKey 查询流程实例列表
+     *
+     * @param procKey 流程键
+     * @return 实例列表
+     */
+    List<InstInfo> findByProcKey(String procKey);
+
+    /**
+     * 按 businessKey 查询流程实例
+     *
+     * @param businessKey 业务键
+     * @return 实例信息，不存在时返回空
+     */
+    Optional<InstInfo> findByBusinessKey(String businessKey);
+
+    /**
+     * 按 formId 查询流程实例列表
+     *
+     * @param formId 表单 ID
+     * @return 实例列表
+     */
+    List<InstInfo> findByFormId(String formId);
 
     /**
      * 统计未删除的流程实例总数

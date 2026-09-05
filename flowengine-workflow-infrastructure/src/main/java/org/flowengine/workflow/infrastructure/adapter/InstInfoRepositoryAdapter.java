@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 流程实例信息仓储适配器（DDD Infrastructure 层）
@@ -18,6 +19,7 @@ import java.util.Optional;
  *
  * @author 陈伟华
  * @date 2026-09-04
+ * @update 2026-09-05 扩展业务字段查询方法实现
  */
 @Component
 @RequiredArgsConstructor
@@ -31,6 +33,60 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
             return Optional.empty();
         }
         return Optional.ofNullable(toDomain(instInfoMapper.selectByInstId(instId)));
+    }
+
+    @Override
+    public Optional<InstInfo> findByTaskid(String taskid) {
+        if (taskid == null || taskid.isBlank()) {
+            return Optional.empty();
+        }
+        InstInfoPO po = instInfoMapper.selectOne(
+                Wrappers.<InstInfoPO>lambdaQuery()
+                        .eq(InstInfoPO::getTaskid, taskid)
+                        .last("LIMIT 1")
+        );
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public List<InstInfo> findByProcKey(String procKey) {
+        if (procKey == null || procKey.isBlank()) {
+            return List.of();
+        }
+        List<InstInfoPO> poList = instInfoMapper.selectList(
+                Wrappers.<InstInfoPO>lambdaQuery()
+                        .eq(InstInfoPO::getProcKey, procKey)
+        );
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<InstInfo> findByBusinessKey(String businessKey) {
+        if (businessKey == null || businessKey.isBlank()) {
+            return Optional.empty();
+        }
+        InstInfoPO po = instInfoMapper.selectOne(
+                Wrappers.<InstInfoPO>lambdaQuery()
+                        .eq(InstInfoPO::getBusinessKey, businessKey)
+                        .last("LIMIT 1")
+        );
+        return Optional.ofNullable(toDomain(po));
+    }
+
+    @Override
+    public List<InstInfo> findByFormId(String formId) {
+        if (formId == null || formId.isBlank()) {
+            return List.of();
+        }
+        List<InstInfoPO> poList = instInfoMapper.selectList(
+                Wrappers.<InstInfoPO>lambdaQuery()
+                        .eq(InstInfoPO::getFormId, formId)
+        );
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -48,6 +104,9 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
 
     /**
      * PO 转领域模型
+     * 
+     * 开发时间：2026-09-05
+     * 更新：添加业务字段映射（urgency/businessType/businessKey/formId/frmVer/taskid）
      */
     private InstInfo toDomain(InstInfoPO po) {
         if (po == null) {
@@ -68,6 +127,12 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
                 .currentStepId(po.getCurrentStepId())
                 .currentStepName(po.getCurrentStepName())
                 .createTime(po.getCreateTime())
+                .urgency(po.getUrgency())
+                .businessType(po.getBusinessType())
+                .businessKey(po.getBusinessKey())
+                .formId(po.getFormId())
+                .frmVer(po.getFrmVer())
+                .taskid(po.getTaskid())
                 .procDefinitionDbId(po.getProcDefinitionDbId())
                 .snapshotStepSettings(po.getSnapshotStepSettings())
                 .snapshotFormConfig(po.getSnapshotFormConfig())
