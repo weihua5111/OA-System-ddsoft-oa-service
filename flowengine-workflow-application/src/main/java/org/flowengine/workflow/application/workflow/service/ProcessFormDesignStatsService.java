@@ -4,10 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FormDesignMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FormDesignPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.repository.FormDesignRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.model.form.FormDesignVO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -20,9 +20,10 @@ import java.util.stream.Collectors;
  * 职责：表单设计相关的统计和图表功能
  * 开发时间：2026-09-05
  * 作者：chenweihua
- *
+ * 
  * @author ChenWeihua
  * @since JDK 25
+ * @update 2026-09-05 重构为使用FormDesignRepository替代FormDesignMapper
  */
 @Service
 @RequiredArgsConstructor
@@ -32,8 +33,8 @@ public class ProcessFormDesignStatsService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessFormDesignStatsService.class);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    private final FormDesignMapper formDesignMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final FormDesignRepository formDesignRepository;
+    private final InstInfoRepository instInfoRepository;
 
     /**
      * 获取表单设计统计数据
@@ -43,9 +44,7 @@ public class ProcessFormDesignStatsService {
         Map<String, Object> result = new HashMap<>();
 
         try {
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FormDesignPO>();
-            wrapper.eq(FormDesignPO::getDelFlag, 0);
-            List<FormDesignPO> forms = formDesignMapper.selectList(wrapper);
+            List<FormDesignVO> forms = formDesignRepository.getDeployedList();
 
             long totalForms = forms.size();
             long publishedForms = forms.stream()
@@ -84,11 +83,8 @@ public class ProcessFormDesignStatsService {
         Map<String, Object> result = new HashMap<>();
 
         try {
-            // 查询所有未删除的表单
-            var formWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FormDesignPO>();
-            formWrapper.eq(FormDesignPO::getDelFlag, 0);
-
-            List<FormDesignPO> allForms = formDesignMapper.selectList(formWrapper);
+            // 查询所有已部署的表单
+            List<FormDesignVO> allForms = formDesignRepository.getDeployedList();
 
             // 统计总数
             long totalForms = allForms.size();
@@ -106,7 +102,7 @@ public class ProcessFormDesignStatsService {
             // 按版本统计
             Map<Integer, Long> versionCount = allForms.stream()
                     .filter(f -> f.getVersion() != null)
-                    .collect(Collectors.groupingBy(FormDesignPO::getVersion, Collectors.counting()));
+                    .collect(Collectors.groupingBy(FormDesignVO::getVersion, Collectors.counting()));
 
             // 按月份统计新增表单
             Map<String, Long> monthlyCount = allForms.stream()
@@ -186,20 +182,24 @@ public class ProcessFormDesignStatsService {
 
         try {
             // 查询使用该表单的流程实例数量
-            var instWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-            instWrapper.eq(InstInfoPO::getDeleteStatus, 0);
+            long usedInInstCount = 0;
             if (formId != null && !formId.isBlank()) {
-                instWrapper.eq(InstInfoPO::getFormId, formId);
+                List<InstInfo> instances = instInfoRepository.findByFormId(formId);
+                usedInInstCount = instances.size();
             }
-            long usedInInstCount = instInfoMapper.selectCount(instWrapper);
 
             // 查询该表单的版本数量
             long versionCount = 0;
             if (formId != null && !formId.isBlank()) {
-                var versionWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FormDesignPO>();
-                versionWrapper.eq(FormDesignPO::getDelFlag, 0);
-                versionWrapper.eq(FormDesignPO::getId, Long.parseLong(formId));
-                versionCount = formDesignMapper.selectCount(versionWrapper);
+                try {
+                    FormDesignVO form = formDesignRepository.getById(Long.parseLong(formId))
+                            .orElse(null);
+                    if (form != null) {
+                        versionCount = form.getVersion() != null ? form.getVersion() : 1;
+                    }
+                } catch (NumberFormatException e) {
+                    log.warn("无效的表单ID格式: formId={}", formId);
+                }
             }
 
             result.put("formId", formId);
@@ -223,7 +223,7 @@ public class ProcessFormDesignStatsService {
     /**
      * 统计表单字段数量
      */
-    private long countFormFields(FormDesignPO form) {
+    private long countFormFields(FormDesignVO form) {
         try {
             if (form.getJson() == null || form.getJson().isBlank()) {
                 return 0;
