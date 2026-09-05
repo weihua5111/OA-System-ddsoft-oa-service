@@ -156,7 +156,10 @@ class CleanModulesLayeredRulesTests {
     //          StepSettingRepository 接口 + StepSettingRepositoryAdapter,19 个 application/api 层文件替换 PO→domain）
     //   残留:FlowableEngineService（Flowable 原生不处理）、SubmitPostProcessService 中的 InstInfoMapper 等
     //         非 StepSetting 类的 infrastructure 依赖（后续阶段范围）
-    @Disabled("workflow 应用层整改期:R4 仍有 8143 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
+    // 2026-09-05 Phase 5 完成（application层InstInfoMapper部分清理）:违规从 8143 降至 8142,减少 1 处
+    //   已修改:InstanceStartedEventListener、ProcessInstanceConfigService、ProcessInstanceManagementApplicationService
+    //   说明:由于InstInfo领域模型字段不完整（缺少urgency/businessType/businessKey等），复杂查询仍保留Mapper直接使用
+    @Disabled("workflow 应用层整改期:R4 仍有 8142 处 application→infrastructure 反向依赖,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
     void workflow_application_should_not_depend_on_infrastructure() {

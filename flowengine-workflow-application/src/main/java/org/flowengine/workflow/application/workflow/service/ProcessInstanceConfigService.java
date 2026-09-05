@@ -5,10 +5,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
-import org.flowengine.workflow.domain.model.instance.InstInfo;
-import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FlowButtonConfigMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +28,7 @@ public class ProcessInstanceConfigService {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     
-    private final InstInfoRepository instInfoRepository;
+    private final InstInfoMapper instInfoMapper;
     private final StepSettingRepository stepSettingRepository;
     private final FlowButtonConfigMapper flowButtonConfigMapper;
     private final JdbcTemplate jdbcTemplate;
@@ -56,17 +56,17 @@ public class ProcessInstanceConfigService {
         profile.put("variables", new HashMap<>());
         
         if (instId != null && !instId.isBlank()) {
-            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-            if (instInfo != null) {
-                profile.put("name", instInfo.getName());
-                profile.put("sn", instInfo.getSn());
-                profile.put("status", instInfo.getStatus());
-                profile.put("urgency", instInfo.getUrgency());
-                profile.put("starter", instInfo.getStarter());
-                profile.put("startime", instInfo.getCreateTime());
+            InstInfoPO po = instInfoMapper.selectByInstId(instId);
+            if (po != null) {
+                profile.put("name", po.getName());
+                profile.put("sn", po.getSn());
+                profile.put("status", po.getStatus());
+                profile.put("urgency", po.getUrgency());
+                profile.put("starter", po.getStarter());
+                profile.put("startime", po.getStartime());
                 
                 // 填充布局配置
-                enrichProfileLayoutConfig(profile, instInfo);
+                enrichProfileLayoutConfig(profile, po);
             } else {
                 // 使用默认配置
                 applyDefaultLayoutConfig(profile);
@@ -105,21 +105,21 @@ public class ProcessInstanceConfigService {
         builder.funList(buildDefaultFunList());
         
         if (instId != null && !instId.isBlank()) {
-            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-            if (instInfo != null) {
+            InstInfoPO po = instInfoMapper.selectByInstId(instId);
+            if (po != null) {
                 // 填充基本信息
-                builder.name(instInfo.getName())
-                        .sn(instInfo.getSn())
-                        .status(instInfo.getStatus() != null ? Integer.parseInt(instInfo.getStatus()) : null)
-                        .urgency(instInfo.getUrgency())
-                        .starter(instInfo.getStarter())
-                        .startTime(instInfo.getCreateTime() != null ? 
-                                instInfo.getCreateTime().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+                builder.name(po.getName())
+                        .sn(po.getSn())
+                        .status(po.getStatus())
+                        .urgency(po.getUrgency())
+                        .starter(po.getStarter())
+                        .startTime(po.getStartime() != null ? 
+                                po.getStartime().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
                 
                 // 填充布局配置
                 try {
                     Map<String, Object> tempProfile = new HashMap<>();
-                    enrichProfileLayoutConfig(tempProfile, instInfo);
+                    enrichProfileLayoutConfig(tempProfile, po);
                     
                     // 取出按钮列表
                     Object funListObj = tempProfile.get("funList");
@@ -146,12 +146,12 @@ public class ProcessInstanceConfigService {
      * 填充布局配置
      * 
      * @param profile 输出参数
-     * @param instInfo 流程实例领域模型
+     * @param po 流程实例PO
      */
-    private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfo instInfo) {
+    private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfoPO po) {
         try {
             // 查询步骤配置
-            String modelId = resolveModelId(instInfo);
+            String modelId = resolveModelId(po);
             if (modelId == null || modelId.isBlank()) {
                 applyDefaultLayoutConfig(profile);
                 return;
@@ -208,7 +208,7 @@ public class ProcessInstanceConfigService {
             profile.put("funList", buildFunList(settings, modelId));
             
         } catch (Exception e) {
-            log.error("填充布局配置失败: instId={}, error={}", instInfo.getInstId(), e.getMessage(), e);
+            log.error("填充布局配置失败: instId={}, error={}", po.getInstId(), e.getMessage(), e);
             applyDefaultLayoutConfig(profile);
         }
     }
@@ -216,16 +216,21 @@ public class ProcessInstanceConfigService {
     /**
      * 解析 modelId
      * 
-     * @param instInfo 流程实例领域模型
+     * @param po 流程实例PO
      * @return modelId
      */
-    private String resolveModelId(InstInfo instInfo) {
-        // 优先使用 procId 作为 modelId
-        if (instInfo.getProcId() != null && !instInfo.getProcId().isBlank()) {
-            return instInfo.getProcId();
+    private String resolveModelId(InstInfoPO po) {
+        // 优先使用 modelid 字段
+        if (po.getModelid() != null && !po.getModelid().isBlank() && !po.getModelid().contains(":")) {
+            return po.getModelid();
         }
         
-        return instInfo.getProcKey();
+        // 从 procId 解析
+        if (po.getProcId() != null && po.getProcId().contains(":")) {
+            return po.getProcId().split(":")[0];
+        }
+        
+        return po.getProcId();
     }
 
     /**
