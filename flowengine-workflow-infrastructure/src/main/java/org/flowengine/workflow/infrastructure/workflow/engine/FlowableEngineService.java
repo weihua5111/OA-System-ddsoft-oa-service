@@ -36,16 +36,15 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -1202,7 +1201,7 @@ public class FlowableEngineService {
     /**
      * 获取上一步骤源节点
      */
-    public String getPreviousSourceStep(String taskId) {
+    public Map<String, Object> getPreviousSourceStep(String taskId) {
         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
         if (task == null) {
             return null;
@@ -1217,24 +1216,33 @@ public class FlowableEngineService {
         if (historicTasks == null || historicTasks.isEmpty()) {
             return null;
         }
-        return historicTasks.get(0).getTaskDefinitionKey();
+        HistoricTaskInstance previousTask = historicTasks.get(0);
+        Map<String, Object> result = new HashMap<>();
+        result.put("stepId", previousTask.getTaskDefinitionKey());
+        result.put("stepName", previousTask.getName());
+        result.put("assignee", previousTask.getAssignee());
+        return result;
     }
 
     /**
      * 获取流程的所有用户任务
      */
-    public List<String> getAllUserTasksOfProcess(String processInstanceId) {
+    public List<Map<String, Object>> getAllUserTasksOfProcess(String processInstanceId) {
         List<HistoricTaskInstance> tasks = processEngine.getHistoryService()
                 .createHistoricTaskInstanceQuery()
                 .processInstanceId(processInstanceId)
                 .list();
-        Set<String> taskIds = new LinkedHashSet<>();
+        Set<String> seen = new LinkedHashSet<>();
+        List<Map<String, Object>> result = new ArrayList<>();
         for (HistoricTaskInstance task : tasks) {
-            if (task.getTaskDefinitionKey() != null) {
-                taskIds.add(task.getTaskDefinitionKey());
+            if (task.getTaskDefinitionKey() != null && seen.add(task.getTaskDefinitionKey())) {
+                Map<String, Object> info = new HashMap<>();
+                info.put("stepId", task.getTaskDefinitionKey());
+                info.put("stepName", task.getName());
+                result.add(info);
             }
         }
-        return new ArrayList<>(taskIds);
+        return result;
     }
 
     /**
@@ -1406,14 +1414,9 @@ public class FlowableEngineService {
     /**
      * 获取下一步骤信息
      */
-    public List<Map<String, Object>> getNextStepInfos(String taskId, Map<String, Object> variables) {
-        Task currentTask = taskService.createTaskQuery().taskId(taskId).singleResult();
-        if (currentTask == null) {
-            return List.of();
-        }
-
+    public List<Map<String, Object>> getNextStepInfos(String processDefinitionId, Map<String, Object> variables) {
         ProcessDefinition pd = repositoryService.createProcessDefinitionQuery()
-                .processDefinitionId(currentTask.getProcessDefinitionId())
+                .processDefinitionId(processDefinitionId)
                 .singleResult();
         if (pd == null) {
             return List.of();
@@ -1424,56 +1427,17 @@ public class FlowableEngineService {
             return List.of();
         }
 
-        FlowElement currentElement = model.getMainProcess().getFlowElement(currentTask.getTaskDefinitionKey());
-        if (!(currentElement instanceof UserTask currentUserTask)) {
-            return List.of();
-        }
-
-        Set<String> visited = new HashSet<>();
-        Map<String, UserTask> nextUserTasks = new LinkedHashMap<>();
-        findNextUserTasks(currentUserTask, visited, variables, nextUserTasks);
-
+        Collection<FlowElement> elements = model.getMainProcess().getFlowElements();
         List<Map<String, Object>> result = new ArrayList<>();
-        for (UserTask ut : nextUserTasks.values()) {
-            Map<String, Object> info = new HashMap<>();
-            info.put("stepId", ut.getId());
-            info.put("stepName", ut.getName() != null && !ut.getName().isBlank() ? ut.getName() : ut.getId());
-            info.put("activityId", ut.getId());
-            info.put("activityName", ut.getName());
-            result.add(info);
-        }
-        return result;
-    }
-
-    private void findNextUserTasks(FlowElement current,
-                                   Set<String> visited,
-                                   Map<String, Object> variables,
-                                   Map<String, UserTask> result) {
-        if (current == null || current.getId() == null || !visited.add(current.getId())) {
-            return;
-        }
-        if (!(current instanceof org.flowable.bpmn.model.Activity activity)) {
-            return;
-        }
-        List<SequenceFlow> outgoing = activity.getOutgoingFlows();
-        if (outgoing == null || outgoing.isEmpty()) {
-            return;
-        }
-        for (SequenceFlow flow : outgoing) {
-            FlowElement target = flow.getTargetFlowElement();
-            if (target == null) continue;
-            if (target instanceof UserTask ut) {
-                result.putIfAbsent(ut.getId(), ut);
-            } else if (target instanceof ExclusiveGateway
-                    || target instanceof InclusiveGateway
-                    || target instanceof ParallelGateway) {
-                findNextUserTasks(target, visited, variables, result);
-            } else if (target instanceof EndEvent) {
-                // 流程结束，停止追踪
-            } else {
-                findNextUserTasks(target, visited, variables, result);
+        for (FlowElement element : elements) {
+            if (element instanceof UserTask ut) {
+                Map<String, Object> info = new HashMap<>();
+                info.put("stepId", ut.getId());
+                info.put("stepName", ut.getName() != null && !ut.getName().isBlank() ? ut.getName() : ut.getId());
+                result.add(info);
             }
         }
+        return result;
     }
 
     /**
