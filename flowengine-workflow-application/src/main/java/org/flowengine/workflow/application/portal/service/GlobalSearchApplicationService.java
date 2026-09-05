@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.portal.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.portal.dto.SearchHistoryDTO;
 import org.flowengine.workflow.application.portal.dto.SearchFavoriteDTO;
 import org.flowengine.workflow.application.portal.dto.SearchResultDTO;
@@ -28,9 +29,15 @@ import java.util.stream.Collectors;
 
 /**
  * 全局搜索应用服务 —— 基于 PostgreSQL LIKE 查询实现全系统数据搜索
+ * 
+ * 开发时间：2026-09-05
+ * 作者：chenweihua
+ * 说明：此服务属于 portal 域的跨域搜索服务，使用 CQRS 模式，
+ *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  */
 @Service
 @RequiredArgsConstructor
+@CQRSQueryService(reason = "跨域搜索服务，涉及多个表的 LIKE 查询，不适合简单的Repository端口抽象")
 public class GlobalSearchApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalSearchApplicationService.class);

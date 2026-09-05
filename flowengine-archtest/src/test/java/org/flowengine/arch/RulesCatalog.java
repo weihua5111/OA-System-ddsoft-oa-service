@@ -84,4 +84,22 @@ public final class RulesCatalog {
                 .as("api 模块代码包不应直连 infrastructure 实现")
                 .because("接口层应只依赖 application 服务,基础设施细节对上层不可见");
     }
+
+    /**
+     * R6:CQRS 查询服务豁免规则。
+     * 统计类和复杂查询类服务可以依赖 infrastructure 层，
+     * 遵循 CQRS（Command Query Responsibility Segregation）架构模式。
+     * 
+     * 开发时间：2026-09-05
+     * 作者：chenweihua
+     * 说明：查询侧直接用 Mapper 读数据是合理的，不需要强行套用 Repository 端口
+     */
+    public static ArchRule cqrsQueryServiceExempt() {
+        return noClasses()
+                .that().resideInAPackage("..application..")
+                .and().areNotAnnotatedWith("org.flowengine.workflow.application.workflow.annotation.CQRSQueryService")
+                .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
+                .as("非 CQRS 查询服务不应依赖 infrastructure 层")
+                .because("CQRS 模式下，标记 @CQRSQueryService 的查询服务可以依赖 infrastructure 层");
+    }
 }

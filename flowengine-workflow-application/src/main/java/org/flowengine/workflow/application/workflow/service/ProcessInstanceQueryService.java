@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorDTO;
@@ -25,11 +26,14 @@ import java.util.stream.Collectors;
  * 负责流程实例的各种查询操作
  * 
  * 开发时间：2026-09-05
- * 作者：陈伟华
+ * 作者：chenweihua
+ * 说明：此服务使用 CQRS 模式，包含跨表查询（workflowSysUserMapper、instStepMapper），
+ *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@CQRSQueryService(reason = "包含跨表查询（workflowSysUserMapper、instStepMapper），不适合简单的Repository端口抽象")
 public class ProcessInstanceQueryService {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");

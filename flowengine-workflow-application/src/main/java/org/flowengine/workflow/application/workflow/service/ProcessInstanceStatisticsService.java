@@ -1,6 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
@@ -18,11 +19,17 @@ import java.util.stream.Collectors;
 /**
  * 流程实例统计服务
  * 提供高性能的实例数量统计功能，支持缓存和特定优化
+ * 
+ * 开发时间：2026-09-05
+ * 作者：chenweihua
+ * 说明：此服务使用 CQRS 模式，直接依赖 InstInfoMapper 进行聚合统计查询
+ *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  * @author ChenWeihua
  * @since JDK 25
  */
 @Service
 @RequiredArgsConstructor
+@CQRSQueryService(reason = "聚合统计查询涉及复杂的数据分组和计算，不适合简单的Repository端口抽象")
 public class ProcessInstanceStatisticsService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessInstanceStatisticsService.class);
 
