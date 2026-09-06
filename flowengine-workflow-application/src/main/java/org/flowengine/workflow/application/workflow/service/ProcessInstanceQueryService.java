@@ -295,7 +295,7 @@ public class ProcessInstanceQueryService {
      * 填充发起人信息（批量查询避免 N+1）
      * 开发时间：2026-09-05
      * 作者：chenweihua
-     * 优化：改为批量查询，避免循环调用导致的 N+1 问题
+     * 优化：使用批量查询接口 selectByUserIds 替代循环查询，彻底解决 N+1 问题
      * @param list 流程实例列表
      */
     private void fillStarterInfo(List<InstInfoVO> list) {
@@ -314,17 +314,17 @@ public class ProcessInstanceQueryService {
         
         Map<String, org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> userMap = new HashMap<>();
         try {
-            for (String starter : starterSet) {
-                try {
-                    Long starterUserId = Long.parseLong(starter);
-                    org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO user = 
-                            workflowSysUserMapper.selectByLoginName(starterUserId);
-                    if (user != null) {
-                        userMap.put(starter, user);
-                    }
-                } catch (Exception e) {
-                    log.warn("查询用户信息失败: starter={}, err={}", starter, e.getMessage());
-                }
+            // 彻底优化：使用批量查询接口替代循环查询
+            List<String> userIdList = new ArrayList<>(starterSet);
+            List<org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> users = 
+                    workflowSysUserMapper.selectByUserIds(userIdList);
+            
+            if (users != null) {
+                userMap = users.stream().collect(Collectors.toMap(
+                        user -> String.valueOf(user.getUserId()),
+                        user -> user,
+                        (v1, v2) -> v1 // 保留第一个值，处理重复key
+                ));
             }
         } catch (Exception e) {
             log.warn("批量查询用户信息失败: {}", e.getMessage());

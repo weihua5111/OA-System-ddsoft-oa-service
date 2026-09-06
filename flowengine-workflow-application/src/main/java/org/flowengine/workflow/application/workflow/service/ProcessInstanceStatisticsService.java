@@ -327,7 +327,14 @@ public class ProcessInstanceStatisticsService {
         if (userId != null && !userId.isBlank()) {
             String userCacheKey = CACHE_KEY_USER_PREFIX + userId;
             boolean userCleared = RedisUtils.deleteObject(userCacheKey);
-            RedisUtils.setCacheObject(CACHE_KEY_INDEX, userCacheKey, Duration.ofHours(24));
+            
+            // 从索引中移除该key
+            Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
+            if (keyIndex != null) {
+                keyIndex.remove(userCacheKey);
+                RedisUtils.setCacheObject(CACHE_KEY_INDEX, keyIndex, Duration.ofHours(24));
+            }
+            
             log.info("清除用户缓存: {}, result={}", userCacheKey, userCleared);
             return userCleared;
         }
