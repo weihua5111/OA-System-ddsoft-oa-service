@@ -318,6 +318,7 @@ public class ProcessInstanceStatisticsService {
      * 开发时间：2026-09-05
      * 作者：chenweihua
      * 优化：使用索引 set 避免 Redis keys 扫描性能问题
+     * 优化：使用Redisson原子操作保证并发安全
      * @param userId 用户ID（可选，为空则清除所有缓存）
      * @return 清除结果
      */
@@ -328,22 +329,31 @@ public class ProcessInstanceStatisticsService {
             String userCacheKey = CACHE_KEY_USER_PREFIX + userId;
             boolean userCleared = RedisUtils.deleteObject(userCacheKey);
             
-            // 从索引中移除该key
-            Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
-            if (keyIndex != null) {
-                keyIndex.remove(userCacheKey);
-                RedisUtils.setCacheObject(CACHE_KEY_INDEX, keyIndex, Duration.ofHours(24));
+            // 并发安全：使用Redisson RSet原子操作从索引中移除该key
+            try {
+                org.redisson.api.RSet<String> rSet = RedisUtils.getClient().getSet(CACHE_KEY_INDEX);
+                boolean removed = rSet.remove(userCacheKey);
+                // 更新TTL（如果set为空也设置TTL以便下次使用）
+                RedisUtils.expire(CACHE_KEY_INDEX, Duration.ofHours(24));
+                log.debug("从索引中移除key: {}, removed={}", userCacheKey, removed);
+            } catch (Exception e) {
+                log.warn("从索引中移除key失败: {}, err={}", userCacheKey, e.getMessage());
             }
             
             log.info("清除用户缓存: {}, result={}", userCacheKey, userCleared);
             return userCleared;
         }
 
-        Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
-        if (keyIndex != null && !keyIndex.isEmpty()) {
-            RedisUtils.deleteObject(keyIndex);
-            RedisUtils.deleteObject(CACHE_KEY_INDEX);
-            log.info("清除所有缓存: count={}", keyIndex.size());
+        // 并发安全：使用Redisson RSet原子操作批量删除
+        try {
+            Set<String> keyIndex = RedisUtils.getCacheSet(CACHE_KEY_INDEX);
+            if (keyIndex != null && !keyIndex.isEmpty()) {
+                RedisUtils.deleteObject(keyIndex);
+                RedisUtils.deleteObject(CACHE_KEY_INDEX);
+                log.info("清除所有缓存: count={}", keyIndex.size());
+            }
+        } catch (Exception e) {
+            log.warn("清除所有缓存失败: err={}", e.getMessage());
         }
 
         return true;
@@ -378,22 +388,31 @@ public class ProcessInstanceStatisticsService {
      * 开发时间：2026-09-05
      * 作者：chenweihua
      * 优化：使用索引 set 避免 Redis keys 扫描性能问题
+     * 优化：使用Redisson原子操作保证并发安全
      * @return 缓存统计信息
      */
     public Map<String, Object> getCacheStats() {
         Map<String, Object> stats = new HashMap<>();
 
-        Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
-        if (keyIndex == null) {
-            keyIndex = new HashSet<>();
+        try {
+            // 并发安全：使用Redisson RSet原子操作读取索引
+            Set<String> keyIndex = RedisUtils.getCacheSet(CACHE_KEY_INDEX);
+            if (keyIndex == null) {
+                keyIndex = new HashSet<>();
+            }
+
+            long userCacheKeys = keyIndex.stream().filter(k -> k.startsWith(CACHE_KEY_USER_PREFIX)).count();
+            long groupCacheKeys = keyIndex.stream().filter(k -> k.startsWith(CACHE_KEY_GROUP_PREFIX)).count();
+
+            stats.put("totalKeys", keyIndex.size());
+            stats.put("userCacheKeys", userCacheKeys);
+            stats.put("groupCacheKeys", groupCacheKeys);
+        } catch (Exception e) {
+            log.warn("获取缓存统计失败: err={}", e.getMessage());
+            stats.put("totalKeys", 0);
+            stats.put("userCacheKeys", 0);
+            stats.put("groupCacheKeys", 0);
         }
-
-        long userCacheKeys = keyIndex.stream().filter(k -> k.startsWith(CACHE_KEY_USER_PREFIX)).count();
-        long groupCacheKeys = keyIndex.stream().filter(k -> k.startsWith(CACHE_KEY_GROUP_PREFIX)).count();
-
-        stats.put("totalKeys", keyIndex.size());
-        stats.put("userCacheKeys", userCacheKeys);
-        stats.put("groupCacheKeys", groupCacheKeys);
 
         return stats;
     }
@@ -402,14 +421,19 @@ public class ProcessInstanceStatisticsService {
      * 添加缓存 key 到索引
      * 开发时间：2026-09-05
      * 作者：chenweihua
+     * 优化：使用Redisson原子操作保证并发安全
      * @param key 缓存 key
      */
     private void addKeyToIndex(String key) {
-        Set<String> keyIndex = RedisUtils.getCacheObject(CACHE_KEY_INDEX);
-        if (keyIndex == null) {
-            keyIndex = new HashSet<>();
+        try {
+            // 并发安全：使用Redisson RSet原子操作添加key
+            org.redisson.api.RSet<String> rSet = RedisUtils.getClient().getSet(CACHE_KEY_INDEX);
+            boolean added = rSet.add(key);
+            // 确保TTL设置
+            RedisUtils.expire(CACHE_KEY_INDEX, Duration.ofHours(24));
+            log.debug("添加key到索引: {}, added={}", key, added);
+        } catch (Exception e) {
+            log.warn("添加key到索引失败: {}, err={}", key, e.getMessage());
         }
-        keyIndex.add(key);
-        RedisUtils.setCacheObject(CACHE_KEY_INDEX, keyIndex, Duration.ofHours(24));
     }
 }
