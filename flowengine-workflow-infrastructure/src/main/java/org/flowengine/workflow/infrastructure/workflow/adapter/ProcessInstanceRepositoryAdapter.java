@@ -5,6 +5,7 @@ import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
 @Component
+@Primary
 @RequiredArgsConstructor
 public class ProcessInstanceRepositoryAdapter implements ProcessInstanceRepository {
 

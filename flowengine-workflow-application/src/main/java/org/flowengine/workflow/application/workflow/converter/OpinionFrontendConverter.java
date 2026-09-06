@@ -29,7 +29,6 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-@ConditionalOnBean(JdbcTemplate.class)
 public class OpinionFrontendConverter {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();

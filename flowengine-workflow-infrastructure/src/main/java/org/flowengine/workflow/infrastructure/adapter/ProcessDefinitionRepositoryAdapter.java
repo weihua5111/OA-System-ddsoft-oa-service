@@ -5,6 +5,7 @@ import org.flowengine.workflow.domain.model.definition.ProcessDefinition;
 import org.flowengine.workflow.domain.repository.ProcessDefinitionRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
  * 职责：将流程定义领域模型与流程模型持久化对象互转，通过 WorkflowModelMapper 操作数据库
  */
 @Component
+@Primary
 @RequiredArgsConstructor
 public class ProcessDefinitionRepositoryAdapter implements ProcessDefinitionRepository {
 
