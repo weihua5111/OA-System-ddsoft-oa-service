@@ -262,11 +262,29 @@ public class InstStepController {
         query.setPageSize(resolvedPageSize);
 
         var poPage = processOperateLogService.queryPage(query);
-        List<OperateLogVO> list = poPage.getRecords().stream()
-                .map(this::convertToOperateLogVO)
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> records = (List<Map<String, Object>>) poPage.get("data");
+        Long total = (Long) poPage.get("totalCount");
+        
+        List<OperateLogVO> list = records.stream()
+                .map(this::convertMapToOperateLogVO)
                 .toList();
 
-        return R.ok(PageResult.of(list, poPage.getTotal(), (int) poPage.getCurrent(), (int) poPage.getSize()));
+        return R.ok(PageResult.of(list, total, resolvedPageNum, resolvedPageSize));
+    }
+
+    private OperateLogVO convertMapToOperateLogVO(Map<String, Object> map) {
+        OperateLogVO vo = new OperateLogVO();
+        vo.setId((Long) map.get("id"));
+        vo.setLogId((String) map.get("logId"));
+        vo.setProcessInstanceId((String) map.get("processInstanceId"));
+        vo.setStepInstanceId((String) map.get("stepInstanceId"));
+        vo.setTaskId((String) map.get("taskId"));
+        vo.setOperator((String) map.get("operator"));
+        vo.setOperateType((String) map.get("operateType"));
+        vo.setOperateContent((String) map.get("operateContent"));
+        vo.setOperateTime((java.time.LocalDateTime) map.get("operateTime"));
+        return vo;
     }
 
     private OperateLogVO convertToOperateLogVO(org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO po) {

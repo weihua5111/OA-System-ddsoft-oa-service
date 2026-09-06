@@ -403,4 +403,192 @@ public class ProcessMonitorApplicationService {
         return timingSubmitService.getPendingTimingSubmitList();
     }
 
+    // ==================== 监控流程统计（新增方法）====================
+
+    /**
+     * 监控流程启动
+     */
+    public Map<String, Object> monitorStartProcess(String procDefKey, String procDefName, String startUser, String businessKey) {
+        log.info("监控流程启动: procDefKey={}, procDefName={}, startUser={}, businessKey={}", 
+                procDefKey, procDefName, startUser, businessKey);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("procDefKey", procDefKey);
+        result.put("procDefName", procDefName);
+        result.put("startUser", startUser);
+        result.put("businessKey", businessKey);
+        result.put("startTime", LocalDateTime.now());
+        result.put("status", "STARTED");
+        
+        // 缓存监控信息
+        String cacheKey = CACHE_KEY_MONITOR_START + businessKey;
+        redisTemplate.opsForValue().set(cacheKey, result, 24, TimeUnit.HOURS);
+        
+        return result;
+    }
+
+    /**
+     * 统计实例步骤办理数量
+     */
+    public Map<String, Object> countInstStepDealNum(String instId, String stepId, String userId, String procDefKey) {
+        log.info("统计实例步骤办理数量: instId={}, stepId={}, userId={}, procDefKey={}", 
+                instId, stepId, userId, procDefKey);
+        
+        Map<String, Object> result = new HashMap<>();
+        
+        // 统计指定步骤的办理数量
+        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
+        }
+        if (userId != null && !userId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getOperator, userId);
+        }
+        
+        long count = processOperateLogMapper.selectCount(wrapper);
+        result.put("count", count);
+        result.put("instId", instId);
+        result.put("stepId", stepId);
+        result.put("userId", userId);
+        result.put("procDefKey", procDefKey);
+        
+        // 缓存统计结果
+        String cacheKey = CACHE_KEY_STEP_DEAL + instId + ":" + stepId;
+        redisTemplate.opsForValue().set(cacheKey, result, 1, TimeUnit.HOURS);
+        
+        return result;
+    }
+
+    /**
+     * 获取实例类型办理列表
+     */
+    public List<Map<String, Object>> getInstTypeDealList(String procDefKey, String startTime, String endTime, String status) {
+        log.info("获取实例类型办理列表: procDefKey={}, startTime={}, endTime={}, status={}", 
+                procDefKey, startTime, endTime, status);
+        
+        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
+        if (procDefKey != null && !procDefKey.isBlank()) {
+            wrapper.eq(InstInfoPO::getProcKey, procDefKey);
+        }
+        if (startTime != null && !startTime.isBlank()) {
+            wrapper.ge(InstInfoPO::getStartime, parseDateTime(startTime));
+        }
+        if (endTime != null && !endTime.isBlank()) {
+            wrapper.le(InstInfoPO::getStartime, parseDateTime(endTime));
+        }
+        
+        wrapper.orderByDesc(InstInfoPO::getStartime);
+        
+        List<InstInfoPO> instList = instInfoMapper.selectList(wrapper);
+        
+        return instList.stream().map(inst -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("instId", inst.getInstId());
+            map.put("procKey", inst.getProcKey());
+            map.put("procName", inst.getProcessName());
+            map.put("starter", inst.getStarter());
+            map.put("startTime", inst.getStartime());
+            map.put("status", inst.getStatus());
+            return map;
+        }).toList();
+    }
+
+    /**
+     * 获取实例步骤办理信息
+     */
+    public Map<String, Object> getInstStepDealInfo(String instId, String stepId, String userId, String procDefKey) {
+        log.info("获取实例步骤办理信息: instId={}, stepId={}, userId={}, procDefKey={}", 
+                instId, stepId, userId, procDefKey);
+        
+        Map<String, Object> result = new HashMap<>();
+        
+        // 获取步骤信息
+        var stepWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstStepPO>();
+        if (instId != null && !instId.isBlank()) {
+            stepWrapper.eq(InstStepPO::getInstId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            stepWrapper.eq(InstStepPO::getStepId, stepId);
+        }
+        
+        List<InstStepPO> steps = instStepMapper.selectList(stepWrapper);
+        result.put("stepCount", steps.size());
+        result.put("steps", steps);
+        
+        // 获取办理日志
+        var logWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
+        if (instId != null && !instId.isBlank()) {
+            logWrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            logWrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
+        }
+        if (userId != null && !userId.isBlank()) {
+            logWrapper.eq(ProcessOperateLogPO::getOperator, userId);
+        }
+        
+        List<ProcessOperateLogPO> logs = processOperateLogMapper.selectList(logWrapper);
+        result.put("logCount", logs.size());
+        result.put("logs", logs);
+        
+        return result;
+    }
+
+    /**
+     * 获取柱状图数据（重载方法）
+     */
+    public List<Map<String, Object>> getHistogramData(String startDate, String endDate, String userId) {
+        log.info("获取柱状图数据: startDate={}, endDate={}, userId={}", startDate, endDate, userId);
+        
+        List<HistogramDataVO> voList = reportService.getHistogramData(startDate, endDate, userId);
+        return voList.stream()
+                .map(vo -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("procDefId", vo.getProcDefId());
+                    map.put("procDefName", vo.getProcDefName());
+                    map.put("count", vo.getCount());
+                    return map;
+                })
+                .toList();
+    }
+
+    /**
+     * 获取饼图数据（重载方法）
+     */
+    public List<Map<String, Object>> getPieChartData(String startDate, String endDate, String userId) {
+        log.info("获取饼图数据: startDate={}, endDate={}, userId={}", startDate, endDate, userId);
+        
+        List<PieChartDataVO> voList = reportService.getPieChartData(startDate, endDate, userId);
+        return voList.stream()
+                .map(vo -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("status", vo.getStatus());
+                    map.put("statusName", vo.getStatusName());
+                    map.put("count", vo.getCount());
+                    map.put("percentage", vo.getPercentage());
+                    return map;
+                })
+                .toList();
+    }
+
+    /**
+     * 解析日期时间字符串
+     */
+    private LocalDateTime parseDateTime(String dateTimeStr) {
+        if (dateTimeStr == null || dateTimeStr.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        } catch (Exception e) {
+            try {
+                return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            } catch (Exception ex) {
+                return null;
+            }
+        }
+    }
 }

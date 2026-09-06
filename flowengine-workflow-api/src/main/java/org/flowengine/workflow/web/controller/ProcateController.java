@@ -46,6 +46,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @RequestMapping("/procate")
 @Tag(name = "流程分类旧接口", description = "兼容 flowsvc 的流程分类接口")
+@Deprecated(since = "6.0.0", forRemoval = true)
 public class ProcateController {
 
     private final CategoryApplicationService categoryApplicationService;

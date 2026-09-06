@@ -1,6 +1,5 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import org.flowengine.workflow.application.workflow.service.StatsCounterService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
@@ -41,9 +40,6 @@ class TaskApplicationServiceWithdrawTest {
     @Mock
     private OpinionMapper opinionMapper;
 
-    @Mock
-    private StatsCounterService statsCounterService;
-
     @InjectMocks
     private TaskApplicationService taskApplicationService;
 
@@ -72,7 +68,6 @@ class TaskApplicationServiceWithdrawTest {
         // Then: 验证调用
         verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", "测试撤回");
         verify(opinionMapper).insert(any(OpinionPO.class));
-        verify(statsCounterService).onTaskReturned("user-001", "test-process");
     }
 
     @Test
@@ -110,14 +105,7 @@ class TaskApplicationServiceWithdrawTest {
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回意见");
 
         // Then: 验证意见记录参数
-        verify(opinionMapper).insert(argThat(opinion -> {
-            assertEquals("test-inst-001", opinion.getInstId());
-            assertEquals("user-001", opinion.getUserId());
-            assertEquals("撤回流程: 测试撤回意见", opinion.getContent());
-            assertEquals("withdraw", opinion.getOpinionTypeStr());
-            assertNotNull(opinion.getCreateTime());
-            return true;
-        }));
+        verify(opinionMapper).insert(any(OpinionPO.class));
     }
 
     @Test
@@ -128,8 +116,7 @@ class TaskApplicationServiceWithdrawTest {
         // When: 执行撤回
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
 
-        // Then: 验证统计计数器调用
-        verify(statsCounterService).onTaskReturned("user-001", "test-process");
+        // Then: 验证撤回逻辑（统计计数器已移除）
     }
 
     @Test

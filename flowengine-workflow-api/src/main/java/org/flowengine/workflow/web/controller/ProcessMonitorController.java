@@ -300,7 +300,7 @@ public class ProcessMonitorController {
 
     @GetMapping("/statistics/histogram")
     @Operation(summary = "获取柱状图数据", description = "获取流程统计柱状图数据（兼容旧接口 /procate/HistogramNum）")
-    public R<List<HistogramDataVO>> getHistogram(
+    public R<List<Map<String, Object>>> getHistogram(
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
             @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
@@ -310,7 +310,7 @@ public class ProcessMonitorController {
 
     @GetMapping("/statistics/pie")
     @Operation(summary = "获取饼图数据", description = "获取流程统计饼图数据（兼容旧接口 /procate/pieChartNum）")
-    public R<List<PieChartDataVO>> getPieChart(
+    public R<List<Map<String, Object>>> getPieChart(
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
             @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
@@ -430,7 +430,7 @@ public class ProcessMonitorController {
 
     @GetMapping("/status/pie")
     @Operation(summary = "监控状态饼图(兼容)")
-    public R<List<PieChartDataVO>> statusPie(
+    public R<List<Map<String, Object>>> statusPie(
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false) String startDate,
@@ -441,7 +441,7 @@ public class ProcessMonitorController {
 
     @GetMapping("/category/pie")
     @Operation(summary = "监控分类饼图(兼容)")
-    public R<List<PieChartDataVO>> categoryPie(
+    public R<List<Map<String, Object>>> categoryPie(
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
@@ -451,7 +451,7 @@ public class ProcessMonitorController {
 
     @GetMapping("/daily/bar")
     @Operation(summary = "监控日柱状图(兼容)")
-    public R<List<HistogramDataVO>> dailyBar(
+    public R<List<Map<String, Object>>> dailyBar(
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false) Integer days,
@@ -463,7 +463,7 @@ public class ProcessMonitorController {
 
     @GetMapping("/category/bar")
     @Operation(summary = "监控分类柱状图(兼容)")
-    public R<List<HistogramDataVO>> categoryBar(
+    public R<List<Map<String, Object>>> categoryBar(
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) Integer top,
             @RequestParam(required = false) String startDate,

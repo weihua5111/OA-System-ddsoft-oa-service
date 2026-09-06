@@ -6,7 +6,7 @@ import org.flowable.engine.RepositoryService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.IdentityService;
-import org.flowable.engine.history.HistoricTaskInstance;
+import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,7 +77,7 @@ class FlowableEngineServiceWithdrawTest {
         when(mockHistoricTask.getId()).thenReturn("historic-task-001");
         when(mockHistoricTask.getTaskDefinitionKey()).thenReturn("previous-step");
         when(mockHistoricTask.getAssignee()).thenReturn("user-001");
-        when(mockHistoricTask.getEndTime()).thenReturn(LocalDateTime.now());
+        when(mockHistoricTask.getEndTime()).thenReturn(new java.util.Date());
     }
 
     @Test

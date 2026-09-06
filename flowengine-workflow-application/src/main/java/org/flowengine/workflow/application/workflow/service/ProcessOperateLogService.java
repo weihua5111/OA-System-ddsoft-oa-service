@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
+import org.flowengine.workflow.application.workflow.dto.OperateLogQueryDTO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
 import org.springframework.stereotype.Service;
@@ -351,5 +352,91 @@ public class ProcessOperateLogService {
         }
         wrapper.orderByDesc(ProcessOperateLogPO::getCreateTime);
         return processOperateLogMapper.selectList(wrapper);
+    }
+
+    /**
+     * 分页查询操作日志
+     */
+    public Map<String, Object> queryPage(OperateLogQueryDTO queryDTO) {
+        log.info("分页查询操作日志: queryDTO={}", queryDTO);
+
+        Map<String, Object> result = new HashMap<>();
+
+        try {
+            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
+
+            if (queryDTO.getInstId() != null && !queryDTO.getInstId().isBlank()) {
+                wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, queryDTO.getInstId());
+            }
+            if (queryDTO.getStepId() != null && !queryDTO.getStepId().isBlank()) {
+                wrapper.eq(ProcessOperateLogPO::getStepInstanceId, queryDTO.getStepId());
+            }
+            if (queryDTO.getTaskId() != null && !queryDTO.getTaskId().isBlank()) {
+                wrapper.eq(ProcessOperateLogPO::getTaskId, queryDTO.getTaskId());
+            }
+            if (queryDTO.getOperator() != null && !queryDTO.getOperator().isBlank()) {
+                wrapper.like(ProcessOperateLogPO::getOperator, queryDTO.getOperator());
+            }
+            if (queryDTO.getOperateType() != null && !queryDTO.getOperateType().isBlank()) {
+                wrapper.eq(ProcessOperateLogPO::getAction, queryDTO.getOperateType());
+            }
+            if (queryDTO.getStartTime() != null) {
+                wrapper.ge(ProcessOperateLogPO::getOperateTime, queryDTO.getStartTime());
+            }
+            if (queryDTO.getEndTime() != null) {
+                wrapper.le(ProcessOperateLogPO::getOperateTime, queryDTO.getEndTime());
+            }
+
+            wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
+
+            Page<ProcessOperateLogPO> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
+            Page<ProcessOperateLogPO> resultPage = processOperateLogMapper.selectPage(page, wrapper);
+
+            List<Map<String, Object>> records = resultPage.getRecords().stream()
+                    .map(log -> {
+                        Map<String, Object> record = new HashMap<>();
+                        record.put("id", log.getId());
+                        record.put("logId", log.getLogId());
+                        record.put("processInstanceId", log.getProcessInstanceId());
+                        record.put("stepInstanceId", log.getStepInstanceId());
+                        record.put("taskId", log.getTaskId());
+                        record.put("operator", log.getOperator());
+                        record.put("operateType", log.getAction());
+                        record.put("operateContent", log.getComment());
+                        record.put("comment", log.getComment());
+                        record.put("action", log.getAction());
+                        record.put("approvalResult", log.getApprovalResult());
+                        record.put("beforeStatus", log.getBeforeStatus());
+                        record.put("afterStatus", log.getAfterStatus());
+                        record.put("ipAddress", log.getIpAddress());
+                        record.put("userAgent", log.getUserAgent());
+                        record.put("operateTime", log.getOperateTime());
+                        record.put("createTime", log.getCreateTime());
+                        record.put("createBy", log.getCreateBy());
+                        return record;
+                    })
+                    .toList();
+
+            result.put("data", records);
+            result.put("list", records);
+            result.put("totalCount", resultPage.getTotal());
+            result.put("total", resultPage.getTotal());
+            result.put("pageNo", queryDTO.getPageNum());
+            result.put("pageNum", queryDTO.getPageNum());
+            result.put("pageSize", queryDTO.getPageSize());
+
+            log.info("分页查询操作日志完成: 共{}条", records.size());
+        } catch (Exception e) {
+            log.error("分页查询操作日志异常", e);
+            result.put("data", List.of());
+            result.put("list", List.of());
+            result.put("totalCount", 0);
+            result.put("total", 0);
+            result.put("pageNo", queryDTO.getPageNum());
+            result.put("pageNum", queryDTO.getPageNum());
+            result.put("pageSize", queryDTO.getPageSize());
+        }
+
+        return result;
     }
 }

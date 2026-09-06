@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.JdkSerializationRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 /**
@@ -41,10 +41,10 @@ public class WorkflowRedisConfig {
         template.setKeySerializer(stringSerializer);
         template.setHashKeySerializer(stringSerializer);
         
-        // 使用Jackson2JsonRedisSerializer作为value的序列化器
-        Jackson2JsonRedisSerializer<Object> jackson2JsonRedisSerializer = new Jackson2JsonRedisSerializer<>(objectMapper, Object.class);
-        template.setValueSerializer(jackson2JsonRedisSerializer);
-        template.setHashValueSerializer(jackson2JsonRedisSerializer);
+        // 使用JdkSerializationRedisSerializer作为value的序列化器
+        JdkSerializationRedisSerializer jdkSerializer = new JdkSerializationRedisSerializer();
+        template.setValueSerializer(jdkSerializer);
+        template.setHashValueSerializer(jdkSerializer);
         
         template.afterPropertiesSet();
         return template;

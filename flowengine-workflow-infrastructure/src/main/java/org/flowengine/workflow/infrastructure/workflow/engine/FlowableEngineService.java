@@ -1507,4 +1507,18 @@ public class FlowableEngineService {
         }
         return result;
     }
+
+    /**
+     * 获取历史活动节点
+     */
+    public List<HistoricActivityInstance> getHistoricActiveActivities(String processInstanceId) {
+        return processEngine.getHistoryService()
+                .createHistoricActivityInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .activityType("userTask")
+                .finished()
+                .orderByHistoricActivityInstanceEndTime()
+                .desc()
+                .list();
+    }
 }

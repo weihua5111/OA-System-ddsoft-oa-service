@@ -244,9 +244,12 @@ public class ProcessDefinitionController {
             return R.fail("流程定义ID为空");
         }
 
-        List<String> historicActivities = instId == null || instId.isBlank()
+        List<org.flowable.engine.history.HistoricActivityInstance> historicActivitiesList = instId == null || instId.isBlank()
                 ? List.of()
                 : flowableEngineService.getHistoricActiveActivities(instId);
+        List<String> historicActivities = historicActivitiesList.stream()
+                .map(org.flowable.engine.history.HistoricActivityInstance::getActivityId)
+                .toList();
         List<String> runningActivities = instId == null || instId.isBlank()
                 ? List.of()
                 : flowableEngineService.getRunningActiveActivities(instId);
