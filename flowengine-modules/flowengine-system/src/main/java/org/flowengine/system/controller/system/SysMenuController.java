@@ -6,6 +6,7 @@ import cn.dev33.satoken.annotation.SaMode;
 import cn.hutool.core.lang.tree.Tree;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.flowengine.common.core.constant.SystemConstants;
 import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.core.domain.R;
@@ -44,6 +45,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/menu")
+@Lazy(false)  // 关键菜单Controller，立即初始化确保前端连接时立即可用
 public class SysMenuController extends BaseController {
 
     private final ISysMenuService menuService;

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.flowengine.workflow.application.workflow.dto.NextStepVO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
@@ -28,6 +29,7 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/process")
+@Lazy(false)  // 关键工作流Controller，立即初始化确保前端连接时立即可用
 @Tag(name = "流程任务(前端适配)", description = "URL与前端保持一致，高性能支持高并发")
 public class ProcessFrontendController {
 

@@ -7,6 +7,7 @@ import cn.hutool.core.lang.Opt;
 import cn.hutool.core.util.ObjectUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import me.zhyd.oauth.model.AuthUser;
 import org.flowengine.common.core.constant.CacheConstants;
 import org.flowengine.common.core.constant.Constants;
@@ -56,6 +57,7 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 @Slf4j
 @Service
+@Lazy(false)  // 关键登录Service，立即初始化确保前端连接时立即可用
 public class SysLoginService {
 
     @Value("${user.password.maxRetryCount}")

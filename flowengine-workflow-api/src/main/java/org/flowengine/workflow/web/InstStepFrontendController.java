@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.flowengine.workflow.application.workflow.converter.OpinionFrontendConverter;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.service.AttachmentService;
@@ -27,6 +28,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 @RequestMapping({"/workflow/inststep", "/inststep"})
 @Tag(name = "实例步骤操作(前端)")
+@Lazy(false)  // 关键工作流Controller，立即初始化确保前端连接时立即可用
 public class InstStepFrontendController {
 
     private final AttachmentService attachmentService;

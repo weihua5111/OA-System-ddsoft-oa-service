@@ -91,6 +91,7 @@ spring:
     proxy-target-class: true
     expose-proxy: true
     # 启用延迟初始化，提升启动速度（Bean在首次使用时才初始化）
+    # 关键Bean通过@Lazy(false)强制立即初始化，确保前端连接时立即可用
     lazy-initialization: true
   # Web 配置：禁用 NoHandlerFoundException 抛出，避免前端调用不存在接口时后端报错
   web:
