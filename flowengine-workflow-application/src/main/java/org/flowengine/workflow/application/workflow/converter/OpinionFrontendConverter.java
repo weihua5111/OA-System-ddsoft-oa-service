@@ -2,12 +2,13 @@ package org.flowengine.workflow.application.workflow.converter;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -28,13 +29,19 @@ import java.util.Map;
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
+@ConditionalOnBean(JdbcTemplate.class)
 public class OpinionFrontendConverter {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final JdbcTemplate jdbcTemplate;
-    private final ISysOssService ossService;
+    
+    @Autowired(required = false)
+    private ISysOssService ossService;
+
+    public OpinionFrontendConverter(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     /**
      * 用户资料缓存（避免同一批意见列表重复查询 sys_user）
@@ -211,13 +218,19 @@ public class OpinionFrontendConverter {
     // ============================================================
     @Deprecated
     public static OpinionFrontendVO toFrontendVOStatic(OpinionPO po) {
-        return new OpinionFrontendConverter(null, null).toFrontendVO(po);
+        // 静态方法无依赖注入，返回简化版本的VO
+        if (po == null) return null;
+        OpinionFrontendVO vo = new OpinionFrontendVO();
+        vo.setId(po.getId() != null ? po.getId().toString() : null);
+        vo.setUsername(po.getUserId());
+        vo.setContent(po.getContent());
+        vo.setPostime(po.getCreateTime());
+        return vo;
     }
 
     @Deprecated
     public static List<OpinionFrontendVO> toFrontendVOListStatic(List<OpinionPO> poList) {
-        OpinionFrontendConverter c = new OpinionFrontendConverter(null, null);
         if (poList == null) return Collections.emptyList();
-        return poList.stream().map(c::toFrontendVO).toList();
+        return poList.stream().map(OpinionFrontendConverter::toFrontendVOStatic).toList();
     }
 }

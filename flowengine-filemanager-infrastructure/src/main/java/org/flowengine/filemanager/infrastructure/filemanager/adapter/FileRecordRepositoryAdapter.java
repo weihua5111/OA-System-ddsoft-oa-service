@@ -5,6 +5,7 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileRecordMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileRecordPO;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
 @Component
+@Primary
 @RequiredArgsConstructor
 public class FileRecordRepositoryAdapter implements FileRecordRepository {
 
