@@ -37,71 +37,16 @@ public class PreviewFallbackService {
         }
 
         var fileLibrary = file.get();
-        String fileSuffix = fileLibrary.getFileSuffix();
         String fileHref = fileLibrary.getFileHref();
 
-        // 根据文件类型返回不同的兜底配置
+        // 所有文件都尝试使用kkFileView预览
         FilePreviewService.FallbackConfig config = new FilePreviewService.FallbackConfig();
-        
-        if (isOfficeFile(fileSuffix)) {
-            // Office文件使用OnlyOffice预览
-            config.setMode("view");
-            config.setPreviewType("onlyoffice");
-            Map<String, Object> options = new HashMap<>();
-            options.put("fileUrl", fileHref);
-            options.put("fileType", fileSuffix);
-            config.setOptions(options);
-        } else if (isPdfFile(fileSuffix)) {
-            // PDF文件使用浏览器原生预览
-            config.setMode("view");
-            config.setPreviewType("native");
-            Map<String, Object> options = new HashMap<>();
-            options.put("fileUrl", fileHref);
-            config.setOptions(options);
-        } else if (isImageFile(fileSuffix)) {
-            // 图片文件使用原生预览
-            config.setMode("view");
-            config.setPreviewType("image");
-            Map<String, Object> options = new HashMap<>();
-            options.put("fileUrl", fileHref);
-            config.setOptions(options);
-        } else {
-            // 其他文件类型，提示下载
-            config.setMode("download");
-            config.setPreviewType("none");
-            Map<String, Object> options = new HashMap<>();
-            options.put("fileUrl", fileHref);
-            config.setOptions(options);
-        }
+        config.setMode("view");
+        config.setPreviewType("kkfileview");
+        Map<String, Object> options = new HashMap<>();
+        options.put("fileUrl", fileHref);
+        config.setOptions(options);
 
         return config;
-    }
-
-    /**
-     * 判断是否为Office文件
-     */
-    private boolean isOfficeFile(String suffix) {
-        if (suffix == null) return false;
-        String s = suffix.toLowerCase();
-        return s.equals("doc") || s.equals("docx") || s.equals("xls") || 
-               s.equals("xlsx") || s.equals("ppt") || s.equals("pptx");
-    }
-
-    /**
-     * 判断是否为PDF文件
-     */
-    private boolean isPdfFile(String suffix) {
-        if (suffix == null) return false;
-        return suffix.toLowerCase().equals("pdf");
-    }
-
-    /**
-     * 判断是否为图片文件
-     */
-    private boolean isImageFile(String suffix) {
-        if (suffix == null) return false;
-        String s = suffix.toLowerCase();
-        return s.equals("jpg") || s.equals("jpeg") || s.equals("png") || 
-               s.equals("gif") || s.equals("bmp");
     }
 }

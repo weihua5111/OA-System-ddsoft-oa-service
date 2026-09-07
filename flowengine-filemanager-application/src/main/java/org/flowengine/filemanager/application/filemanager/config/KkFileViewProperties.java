@@ -54,6 +54,11 @@ public class KkFileViewProperties {
     private LoadControlConfig loadControl = new LoadControlConfig();
 
     /**
+     * 预览配置
+     */
+    private PreviewConfig preview = new PreviewConfig();
+
+    /**
      * 支持的文件格式
      */
     private List<String> supportedFormats = List.of(
@@ -111,5 +116,16 @@ public class KkFileViewProperties {
          * 立即转换文件大小阈值（字节）
          */
         private long immediateFileSize = 10485760L; // 10MB
+    }
+
+    /**
+     * 预览配置
+     */
+    @Data
+    public static class PreviewConfig {
+        /**
+         * 最大预览文件大小（字节）
+         */
+        private long maxFileSize = 104857600L; // 100MB
     }
 }

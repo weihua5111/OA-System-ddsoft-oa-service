@@ -596,6 +596,10 @@ kkfileview:
     queue-threshold: 5
     # 立即转换文件大小阈值（字节）
     immediate-file-size: 10485760
+  # 预览配置
+  preview:
+    # 最大预览文件大小（字节）
+    max-file-size: 104857600
   # 支持的文件格式
   supported-formats:
     - pdf
