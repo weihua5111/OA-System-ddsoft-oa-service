@@ -272,10 +272,19 @@ security:
     - /fe/im/transport/**
     # Redis WebSocket CLI（无需 Sa-Token 认证）
     - /ws-redis/**
-    # 20260727-陈伟华-统一文件上传：静态资源文件无需登录认证
-    - /common/**
-    - /workflow/**
-    - /filemanager/**
+    # 开发时间：2026-09-07
+    # 作者：chenweihua
+    # 安全加固：移除/common/**路径排除（统一文件上传接口）
+    # 原因：文件上传接口无认证可上传任意文件，存在安全隐患
+    # 影响：所有文件上传操作现在需要登录认证
+    # - /common/**
+    # 开发时间：2026-09-07
+    # 作者：chenweihua
+    # 安全加固：移除/workflow/**路径排除（工作流业务接口）
+    # 原因：结合JsEvaluator RCE漏洞可形成远程代码执行攻击链
+    # 影响：所有工作流业务接口现在需要登录认证
+    # 例外：流程图图片接口仍需排除（<img>标签无法携带token）
+    # - /workflow/**
     - /avatar/**
     - /pdf/**
     - /carousel/**
@@ -304,8 +313,11 @@ security:
     - /flowable-api/*
     # 20260706-陈伟华-阶段 3.3 验证：临时放行 community / OA 业务接口，便于联调验证 delegate 真实数据通路
     - /fe/oa-c/**
-    # 20260719-陈伟华-修复：流程图接口（/workflow/model/image/modelImage）无需登录认证，
-    #   <img> 标签发起请求无法携带 Authorization 头，后端无需强制登录即可返回 PNG 图片。
+    # 开发时间：2026-09-07
+    # 作者：chenweihua
+    # 安全加固：保留流程图图片接口排除
+    # 原因：<img>标签发起请求无法携带 Authorization 头，后端无需强制登录即可返回 PNG 图片
+    # - /workflow/model/image/**
     - /workflow/model/image/**
     # 登录页面设置（无需鉴权，登录页渲染时调用）
     - /system/loginSettings
