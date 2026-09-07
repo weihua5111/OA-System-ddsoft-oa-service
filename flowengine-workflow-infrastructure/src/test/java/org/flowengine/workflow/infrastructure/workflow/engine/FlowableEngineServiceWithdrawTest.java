@@ -110,7 +110,7 @@ class FlowableEngineServiceWithdrawTest {
                 .thenReturn(mockBuilder);
         when(mockBuilder.processInstanceId("test-inst-001")).thenReturn(mockBuilder);
         when(mockBuilder.moveActivityIdTo("current-step", "previous-step")).thenReturn(mockBuilder);
-        when(mockBuilder.changeState()).thenReturn(null);
+        when(mockBuilder.changeState()).thenReturn(mockBuilder);
 
         when(taskService.createTaskQuery()
                 .processInstanceId("test-inst-001")
