@@ -56,7 +56,9 @@ public class OfficePluginManager {
     public void startOfficeManager() throws OfficeException {
         File officeHome = LocalOfficeUtils.getDefaultOfficeHome();
         if (officeHome == null) {
-            throw new RuntimeException("找不到office组件，请确认'office.home'配置是否有误");
+            logger.warn("找不到office组件，Office预览功能将不可用，请确认'office.home'配置是否有误");
+            logger.warn("不影响其他格式（PDF、图片、压缩包等）的预览功能");
+            return;
         }
         boolean killOffice = killProcess();
         if (killOffice) {

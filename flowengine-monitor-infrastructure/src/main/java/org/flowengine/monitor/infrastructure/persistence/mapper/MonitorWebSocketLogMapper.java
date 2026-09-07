@@ -45,7 +45,7 @@ public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLo
      * 清理过期数据
      */
     @Select("DELETE FROM sys_websocket_connection_log WHERE connect_time < #{beforeTime}")
-    int deleteOldLogs(@Param("beforeTime") Date beforeTime);
+    Integer deleteOldLogs(@Param("beforeTime") Date beforeTime);
 
     /**
      * 统计在线用户数

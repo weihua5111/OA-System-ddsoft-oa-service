@@ -17,6 +17,20 @@ if not exist "kkFileView-5.0.2.jar" (
     exit /b 1
 )
 
+REM Check if LibreOffice is installed
+echo Checking LibreOffice installation...
+if exist "C:\Program Files\LibreOffice\program\soffice.exe" (
+    echo LibreOffice found at: C:\Program Files\LibreOffice
+) else if exist "C:\Program Files (x86)\LibreOffice\program\soffice.exe" (
+    echo LibreOffice found at: C:\Program Files (x86)\LibreOffice
+) else (
+    echo WARNING: LibreOffice not found in standard locations
+    echo kkFileView will try to use default Office preview (PDF mode)
+    echo Office preview may not work properly
+    echo.
+    echo To enable full Office preview, install LibreOffice from: https://www.libreoffice.org/
+)
+
 REM Check if port 8012 is already in use
 netstat -ano | findstr ":8012" >nul
 if %errorlevel% equ 0 (
