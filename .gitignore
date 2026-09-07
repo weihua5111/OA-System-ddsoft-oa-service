@@ -152,3 +152,4 @@ kkfileview/.workflow/
 kkfileview/tests/
 kkfileview/docker/
 kkfileview/doc/
+kkfileview/server/src/test/
