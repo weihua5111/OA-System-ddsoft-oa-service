@@ -40,6 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
                 // Exclude reactive Redis auto-configuration (redisson and lettuce both define RedisConnectionFactory)
                 // Spring Boot 4: RedisReactiveAutoConfiguration has been removed, use RedisAutoConfiguration only
         })
+@Import(org.flowengine.filemanager.config.FileManagerAutoConfiguration.class)
 public class DromaraApplication {
 
     private static final String GREEN = "\033[32m";

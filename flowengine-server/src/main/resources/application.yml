@@ -93,9 +93,6 @@ user:
 spring:
   application:
     name: FlowEngine
-  autoconfigure:
-    include:
-      - org.flowengine.filemanager.config.FileManagerAutoConfiguration
   # AOP 代理配置
   main:
     allow-bean-definition-overriding: true
