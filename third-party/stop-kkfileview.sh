@@ -7,6 +7,16 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 echo "当前目录: $SCRIPT_DIR"
 echo "正在停止kkFileView服务..."
 
+# 检查官方发行包是否存在
+if [ -f "$SCRIPT_DIR/kkfileview-release/bin/stop.sh" ]; then
+    echo "使用官方停止脚本..."
+    cd "$SCRIPT_DIR/kkfileview-release/bin"
+    ./stop.sh
+    cd "$SCRIPT_DIR"
+else
+    echo "未找到官方停止脚本，使用端口检查方式停止"
+fi
+
 # 检查8012端口是否被占用
 if ! netstat -tuln 2>/dev/null | grep -q ":8012 "; then
     echo "8012端口未被占用，kkFileView可能未运行"
