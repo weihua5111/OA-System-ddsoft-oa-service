@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.security;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -89,7 +90,8 @@ public class GuestTokenService {
         // 记录活跃会话
         activeSessions.put(token, session);
 
-        log.info("[访客] Token生成成功: guestId={}, token={}", tokenInfo.getGuestId(), token);
+        // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+        log.info("[访客] Token生成成功: guestId={}, token={}***", tokenInfo.getGuestId(), StrUtil.sub(token, 0, Math.min(10, token.length())));
         return tokenInfo;
     }
 
@@ -113,7 +115,8 @@ public class GuestTokenService {
             return true;
         }
 
-        log.debug("[访客] Token验证失败: token={}", token);
+        // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+        log.debug("[访客] Token验证失败: token={}***", StrUtil.sub(token, 0, Math.min(10, token.length())));
         return false;
     }
 

@@ -29,14 +29,15 @@ public class CommunityIdempotentService {
      * @param token    幂等Token
      * @return true-验证通过（首次请求），false-重复请求
      */
+    // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
     public boolean validateAndConsumeToken(String token) {
         String key = TOKEN_PREFIX + token;
         Boolean result = communityStringRedisTemplate.opsForValue().setIfAbsent(key, "1", TOKEN_TTL);
         if (Boolean.TRUE.equals(result)) {
-            log.debug("[Community] 幂等Token验证通过: {}", token);
+            log.debug("[Community] 幂等Token验证通过: {}***", cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
             return true;
         }
-        log.warn("[Community] 幂等Token重复请求: {}", token);
+        log.warn("[Community] 幂等Token重复请求: {}***", cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
         return false;
     }
 

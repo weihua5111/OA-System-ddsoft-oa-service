@@ -59,7 +59,8 @@ public class SysUserOnlineController extends BaseController {
                 userOnlineDTOList.add(RedisUtils.getCacheObject(prefix + token));
             } catch (Exception e) {
                 // 数据损坏，自动清理
-                log.warn("在线用户数据损坏，已自动清理: {}", token);
+                // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+                log.warn("在线用户数据损坏，已自动清理: {}***", cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
                 RedisUtils.deleteObject(key);
             }
         }
@@ -97,13 +98,14 @@ public class SysUserOnlineController extends BaseController {
             StpUtil.kickoutByTokenValue(tokenId);
         } catch (Exception e) {
             // API禁用或token无效时，直接删除Redis中的损坏数据
-            log.warn("踢出用户失败（可能数据损坏），尝试清理: {}", tokenId);
+            // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+            log.warn("踢出用户失败（可能数据损坏），尝试清理: {}***", cn.hutool.core.util.StrUtil.sub(tokenId, 0, Math.min(10, tokenId.length())));
             String key = org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + tokenId;
             try {
                 RedisUtils.deleteObject(key);
-                log.info("已清理损坏的在线用户数据: {}", tokenId);
+                log.info("已清理损坏的在线用户数据: {}***", cn.hutool.core.util.StrUtil.sub(tokenId, 0, Math.min(10, tokenId.length())));
             } catch (Exception ex) {
-                log.error("清理失败: {}", tokenId, ex);
+                log.error("清理失败: {}***", cn.hutool.core.util.StrUtil.sub(tokenId, 0, Math.min(10, tokenId.length())), ex);
             }
         }
         return R.ok();
@@ -122,7 +124,8 @@ public class SysUserOnlineController extends BaseController {
                 try {
                     return (org.flowengine.common.core.domain.dto.UserOnlineDTO) RedisUtils.getCacheObject(org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
                 } catch (Exception e) {
-                    log.warn("在线用户数据损坏，已自动清理: {}", token);
+                    // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+                    log.warn("在线用户数据损坏，已自动清理: {}***", cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
                     RedisUtils.deleteObject(org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + token);
                     return null;
                 }
@@ -155,13 +158,14 @@ public class SysUserOnlineController extends BaseController {
                 .ifPresent(key -> StpUtil.kickoutByTokenValue(tokenId));
         } catch (Exception e) {
             // API禁用或token无效时，直接删除Redis中的损坏数据
-            log.warn("强退设备失败（可能数据损坏），尝试清理: {}", tokenId);
+            // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
+            log.warn("强退设备失败（可能数据损坏），尝试清理: {}***", cn.hutool.core.util.StrUtil.sub(tokenId, 0, Math.min(10, tokenId.length())));
             String key = org.flowengine.common.core.constant.CacheConstants.ONLINE_TOKEN_KEY + tokenId;
             try {
                 RedisUtils.deleteObject(key);
-                log.info("已清理损坏的在线用户数据: {}", tokenId);
+                log.info("已清理损坏的在线用户数据: {}***", cn.hutool.core.util.StrUtil.sub(tokenId, 0, Math.min(10, tokenId.length())));
             } catch (Exception ex) {
-                log.error("清理失败: {}", tokenId, ex);
+                log.error("清理失败: {}***", cn.hutool.core.util.StrUtil.sub(tokenId, 0, Math.min(10, tokenId.length())), ex);
             }
         }
         return R.ok();

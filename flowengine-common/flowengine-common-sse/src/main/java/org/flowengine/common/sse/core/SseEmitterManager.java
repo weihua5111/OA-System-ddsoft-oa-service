@@ -44,9 +44,10 @@ public class SseEmitterManager {
      * @param token  用户的唯一令牌，用于识别具体的连接
      * @return 返回一个 SseEmitter 实例，客户端可以通过该实例接收 SSE 事件
      */
+    // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
     public SseEmitter connect(Long userId, String token) {
         if (userId == null || token == null) {
-            log.warn("SSE连接失败: userId或token为空, userId={}, token={}", userId, token);
+            log.warn("SSE连接失败: userId或token为空, userId={}, token={}***", userId, cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
             return null;
         }
         // 从 USER_TOKEN_EMITTERS 中获取或创建当前用户的 SseEmitter 映射表（ConcurrentHashMap）
