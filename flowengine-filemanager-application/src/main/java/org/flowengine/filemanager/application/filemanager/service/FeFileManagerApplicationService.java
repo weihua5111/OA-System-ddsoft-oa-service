@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.application.filemanager.converter.FileConverterService;
 import org.flowengine.filemanager.application.filemanager.dto.*;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -34,19 +35,22 @@ public class FeFileManagerApplicationService {
     private final FileRecycleRepository recycleRepository;
     private final FileShareUserRepository shareUserRepository;
     private final AsyncTaskRepository asyncTaskRepository;
+    private final FileConverterService fileConverterService;
 
     public FeFileManagerApplicationService(FileManagerRepository fileManagerRepository,
                                            FileAuthRepository fileAuthRepository,
                                            FileShareRepository fileShareRepository,
                                            FileRecycleRepository recycleRepository,
                                            FileShareUserRepository shareUserRepository,
-                                           AsyncTaskRepository asyncTaskRepository) {
+                                           AsyncTaskRepository asyncTaskRepository,
+                                           FileConverterService fileConverterService) {
         this.fileManagerRepository = fileManagerRepository;
         this.fileAuthRepository = fileAuthRepository;
         this.fileShareRepository = fileShareRepository;
         this.recycleRepository = recycleRepository;
         this.shareUserRepository = shareUserRepository;
         this.asyncTaskRepository = asyncTaskRepository;
+        this.fileConverterService = fileConverterService;
     }
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -207,6 +211,9 @@ public class FeFileManagerApplicationService {
                 .toList();
             fileAuthRepository.insertBatch(authList);
         }
+        
+        // 触发文件转换
+        fileConverterService.triggerConversion(savedFile.getId(), filePath, dto.getFileSize());
         
         return savedFile.getId();
     }

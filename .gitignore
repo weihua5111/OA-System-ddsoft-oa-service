@@ -141,3 +141,6 @@ Thumbs.db
 /analyze_startup.py
 /fix_category_c_nested.py
 /fix_swagger_deps.py
+
+# kkFileView源码（独立服务，不提交到仓库）
+kkfileview/

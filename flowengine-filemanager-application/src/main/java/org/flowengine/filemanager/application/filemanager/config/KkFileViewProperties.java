@@ -24,6 +24,11 @@ public class KkFileViewProperties {
     private boolean enabled = true;
 
     /**
+     * kkFileView服务地址
+     */
+    private String serverUrl = "http://localhost:8012";
+
+    /**
      * 是否启用缓存
      */
     private boolean cacheEnabled = true;
