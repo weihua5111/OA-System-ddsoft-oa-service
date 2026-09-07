@@ -155,66 +155,24 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
      * 构建Windows启动命令
      */
     private ProcessBuilder buildWindowsCommand() {
-        // 使用Maven启动（需要先编译kkFileView）
-        String mvnCmd = findMavenCommand();
-        String kkfileviewPath = getKkFileViewPath();
+        String userDir = System.getProperty("user.dir");
+        String startBat = userDir + java.io.File.separator + "start-kkfileview.bat";
         
-        log.info("kkFileView路径: {}", kkfileviewPath);
-        log.info("Maven命令: {}", mvnCmd);
+        log.info("kkFileView启动脚本: {}", startBat);
         
-        return new ProcessBuilder(
-            mvnCmd,
-            "spring-boot:run",
-            "-pl", "server",
-            "-Dspring-boot.run.addResources=true"
-        ).directory(new java.io.File(kkfileviewPath));
+        return new ProcessBuilder("cmd", "/c", startBat);
     }
 
     /**
      * 构建Unix启动命令
      */
     private ProcessBuilder buildUnixCommand() {
-        String mvnCmd = findMavenCommand();
-        String kkfileviewPath = getKkFileViewPath();
+        String userDir = System.getProperty("user.dir");
+        String startSh = userDir + java.io.File.separator + "start-kkfileview.sh";
         
-        log.info("kkFileView路径: {}", kkfileviewPath);
-        log.info("Maven命令: {}", mvnCmd);
+        log.info("kkFileView启动脚本: {}", startSh);
         
-        return new ProcessBuilder(
-            mvnCmd,
-            "spring-boot:run",
-            "-pl", "server",
-            "-Dspring-boot.run.addResources=true"
-        ).directory(new java.io.File(kkfileviewPath));
-    }
-
-    /**
-     * 查找Maven命令
-     */
-    private String findMavenCommand() {
-        String osName = System.getProperty("os.name").toLowerCase();
-        if (osName.contains("win")) {
-            // Windows优先使用mvn.cmd，其次使用mvn
-            if (isCommandAvailable("mvn.cmd")) {
-                return "mvn.cmd";
-            }
-            return "mvn";
-        } else {
-            // Unix系统使用mvn
-            return "mvn";
-        }
-    }
-
-    /**
-     * 检查命令是否可用
-     */
-    private boolean isCommandAvailable(String command) {
-        try {
-            Process process = new ProcessBuilder(command, "--version").start();
-            return process.waitFor(5, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            return false;
-        }
+        return new ProcessBuilder("bash", startSh);
     }
 
     /**

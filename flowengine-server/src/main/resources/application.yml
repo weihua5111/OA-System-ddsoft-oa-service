@@ -565,9 +565,6 @@ websocket:
 # kkFileView文件预览配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-flowengine:
-  filemanager:
-    enabled: true
 kkfileview:
   # 是否启用kkFileView
   enabled: true
