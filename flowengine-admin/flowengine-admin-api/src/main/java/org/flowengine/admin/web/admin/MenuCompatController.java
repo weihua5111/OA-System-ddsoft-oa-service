@@ -339,8 +339,8 @@ public class MenuCompatController {
         }
 
         try {
-            // 20260527-陈伟华-直接拼接ID，避免参数绑定问题
-            int rows = jdbcTemplate.update("DELETE FROM sys_menu_type WHERE type_id = " + validatedId);
+            // 20260907-chenweihua-安全加固：参数化查询防止SQL注入，修复CODE-C4
+            int rows = jdbcTemplate.update("DELETE FROM sys_menu_type WHERE type_id = ?", validatedId);
             log.debug("[CompatAPI] Delete affected rows: {}", rows);
             if (rows > 0) {
                 // 20260811-重构为 L1+L2：清指定 type 的缓存 + 全菜单缓存
@@ -396,8 +396,9 @@ public class MenuCompatController {
             // 先清空所有（PostgreSQL使用双引号包裹关键字避免冲突）
             int resetRows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '0' WHERE \"is_default\" = '1'");
             log.debug("[CompatAPI] Reset {} rows", resetRows);
-            // 再设置新的默认（直接拼接ID，避免参数绑定问题）
-            int rows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '1' WHERE type_id = " + validatedId);
+            // 20260907-chenweihua-安全加固：参数化查询防止SQL注入，修复CODE-C4
+            // 再设置新的默认
+            int rows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '1' WHERE type_id = ?", validatedId);
             log.debug("[CompatAPI] SQL update affected rows: {}", rows);
             if (rows > 0) {
                 log.debug("[CompatAPI] Return R.ok()");
@@ -1221,8 +1222,8 @@ public class MenuCompatController {
         Long typeIdForEvict = existing != null ? existing.getTypeId() : null;
 
         try {
-            // 20260527-陈伟华-直接拼接ID，避免参数绑定问题
-            int rows = jdbcTemplate.update("UPDATE sys_menu SET del_flag = '1' WHERE menu_id = " + menuId);
+            // 20260907-chenweihua-安全加固：参数化查询防止SQL注入，修复CODE-C4
+            int rows = jdbcTemplate.update("UPDATE sys_menu SET del_flag = '1' WHERE menu_id = ?", menuId);
             log.debug("[CompatAPI] Delete menu affected rows: {}", rows);
 
             // 20260811-重构为 L1+L2：删除后使该 type 的列表缓存失效 + 全菜单缓存
