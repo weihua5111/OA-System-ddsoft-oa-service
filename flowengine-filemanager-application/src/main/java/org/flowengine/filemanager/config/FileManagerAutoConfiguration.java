@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,6 +18,7 @@ import org.springframework.context.annotation.ComponentScan;
  * @author 陈伟华
  * @date 2026-04-07
  */
+@Slf4j
 @AutoConfiguration
 @EnableConfigurationProperties(FileManagerProperties.class)
 @ComponentScan("org.flowengine.filemanager")
@@ -27,5 +29,12 @@ import org.springframework.context.annotation.ComponentScan;
     matchIfMissing = true
 )
 public class FileManagerAutoConfiguration {
+
+    public FileManagerAutoConfiguration() {
+        log.info("===========================================");
+        log.info("FileManagerAutoConfiguration 已加载");
+        log.info("开始扫描 org.flowengine.filemanager 包");
+        log.info("===========================================");
+    }
 
 }

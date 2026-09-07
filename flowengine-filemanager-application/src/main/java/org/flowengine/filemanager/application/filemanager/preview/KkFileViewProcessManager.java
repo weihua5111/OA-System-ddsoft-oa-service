@@ -1,12 +1,13 @@
 package org.flowengine.filemanager.application.filemanager.preview;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.config.KkFileViewProperties;
 import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import jakarta.annotation.PostConstruct;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -25,15 +26,28 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class KkFileViewProcessManager implements CommandLineRunner, DisposableBean {
 
-    private final KkFileViewProperties properties;
-    private final KkFileViewHealthCheck healthCheck;
+    @Autowired
+    private KkFileViewProperties properties;
+
+    @Autowired
+    private KkFileViewHealthCheck healthCheck;
 
     private Process kkFileViewProcess;
     private static final int KKFILEVIEW_PORT = 8012;
     private static final int STARTUP_TIMEOUT = 60; // 启动超时时间（秒）
+
+    @PostConstruct
+    public void init() {
+        log.info("===========================================");
+        log.info("KkFileViewProcessManager @PostConstruct 已调用");
+        log.info("kkFileView启用状态: {}", properties.isEnabled());
+        log.info("kkFileView自动启动状态: {}", properties.isAutoStart());
+        log.info("kkFileView服务地址: {}", properties.getServerUrl());
+        log.info("组件已完全初始化");
+        log.info("===========================================");
+    }
 
     @Override
     public void run(String... args) {
