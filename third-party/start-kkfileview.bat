@@ -9,10 +9,10 @@ echo Current directory: %CD%
 echo Starting kkFileView service...
 
 REM Check if jar exists
-if not exist "lib\kkFileView-5.0.2.jar" (
-    echo ERROR: lib\kkFileView-5.0.2.jar not found
+if not exist "kkFileView-5.0.2.jar" (
+    echo ERROR: kkFileView-5.0.2.jar not found
     echo Please build kkFileView first: cd ..\kkfileview\server ^&^& mvn -q -DskipTests package
-    echo Then copy kkfileview\server\target\kkFileView-5.0.2.jar to third-party\lib\
+    echo Then copy kkfileview\server\target\kkFileView-5.0.2.jar to third-party\
     exit /b 1
 )
 
@@ -25,8 +25,8 @@ if %errorlevel% equ 0 (
 )
 
 REM Start kkFileView
-echo Starting: java -jar lib\kkFileView-5.0.2.jar
-start "kkFileView" java -jar "%SCRIPT_DIR%lib\kkFileView-5.0.2.jar"
+echo Starting: java -jar kkFileView-5.0.2.jar
+start "kkFileView" java -jar "%SCRIPT_DIR%kkFileView-5.0.2.jar"
 echo kkFileView service startup command executed
 
 REM Wait and check if service started successfully

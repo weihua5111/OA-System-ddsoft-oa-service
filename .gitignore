@@ -155,5 +155,6 @@ kkfileview/doc/
 kkfileview/server/src/test/
 
 # third-party目录中的jar包（通过编译生成，不入库）
+third-party/*.jar
 third-party/lib/*.jar
 third-party/*.log

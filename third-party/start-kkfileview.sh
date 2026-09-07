@@ -1,39 +1,40 @@
 #!/bin/bash
-# 启动kkFileView服务
-# 开发时间：2026-09-07
-# 作者：chenweihua
+# Start kkFileView service
+# Development date: 2026-09-07
+# Author: chenweihua
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-echo "当前目录: $SCRIPT_DIR"
-echo "正在启动kkFileView服务..."
+cd "$SCRIPT_DIR"
+echo "Current directory: $PWD"
+echo "Starting kkFileView service..."
 
-# 检查jar包是否存在
-if [ ! -f "$SCRIPT_DIR/lib/kkFileView-5.0.2.jar" ]; then
-    echo "错误: lib/kkFileView-5.0.2.jar 不存在"
-    echo "请先编译kkFileView: cd ../kkfileview/server && mvn -q -DskipTests package"
-    echo "然后将kkfileview/server/target/kkFileView-5.0.2.jar 复制到 third-party/lib/ 目录"
+# Check if jar exists
+if [ ! -f "kkFileView-5.0.2.jar" ]; then
+    echo "ERROR: kkFileView-5.0.2.jar not found"
+    echo "Please build kkFileView first: cd ../kkfileview/server && mvn -q -DskipTests package"
+    echo "Then copy kkfileview/server/target/kkFileView-5.0.2.jar to third-party/"
     exit 1
 fi
 
-# 检查8012端口是否已被占用
+# Check if port 8012 is already in use
 if netstat -tuln 2>/dev/null | grep -q ":8012 "; then
-    echo "警告: 8012端口已被占用，kkFileView可能已在运行"
-    echo "如需重启，请先运行 stop-kkfileview.sh"
+    echo "WARNING: Port 8012 is already in use, kkFileView may be running"
+    echo "To restart, please run stop-kkfileview.sh first"
     exit 1
 fi
 
-# 启动kkFileView
-echo "启动命令: java -jar lib/kkFileView-5.0.2.jar"
-nohup java -jar "$SCRIPT_DIR/lib/kkFileView-5.0.2.jar" > "$SCRIPT_DIR/kkfileview.log" 2>&1 &
-echo "kkFileView服务启动命令已执行"
+# Start kkFileView
+echo "Starting: java -jar kkFileView-5.0.2.jar"
+nohup java -jar "$SCRIPT_DIR/kkFileView-5.0.2.jar" > "$SCRIPT_DIR/kkfileview.log" 2>&1 &
+echo "kkFileView service startup command executed"
 
-# 等待并检查服务是否启动成功
-echo "等待kkFileView服务启动..."
+# Wait and check if service started successfully
+echo "Waiting for kkFileView service to start..."
 sleep 10
 
-# 检查8012端口是否已启动
+# Check if port 8012 is listening
 if netstat -tuln 2>/dev/null | grep -q ":8012 "; then
-    echo "kkFileView服务启动成功，端口8012已监听"
+    echo "kkFileView service started successfully, port 8012 is listening"
 else
-    echo "警告: kkFileView服务可能启动失败，请检查日志: $SCRIPT_DIR/kkfileview.log"
+    echo "WARNING: kkFileView service may have failed to start, please check logs: $SCRIPT_DIR/kkfileview.log"
 fi
