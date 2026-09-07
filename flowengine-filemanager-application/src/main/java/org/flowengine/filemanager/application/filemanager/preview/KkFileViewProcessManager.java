@@ -122,7 +122,13 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
             return jarPath;
         }
 
-        log.info("未找到已编译的JAR包，开始编译kkFileView...");
+        log.warn("========================================");
+        log.warn("kkFileView未编译，开始自动编译...");
+        log.warn("首次编译需要2-5分钟，请耐心等待");
+        log.warn("编译完成后会自动启动kkFileView服务");
+        log.warn("如需跳过编译，请手动执行：cd kkfileview && mvn -q -pl server -DskipTests package");
+        log.warn("========================================");
+        
         compileKkFileView();
         
         jarPath = findCompiledJar();
