@@ -56,8 +56,18 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
 
             log.info("kkFileView服务未运行，开始自动启动...");
             startKkFileView();
+        } catch (IOException e) {
+            log.error("kkFileView自动启动失败（IO异常）", e);
+            log.error("可能的原因：");
+            log.error("1. kkFileView启动脚本不存在或路径错误");
+            log.error("2. Java环境未正确配置");
+            log.error("3. kkFileView配置文件有误");
+            log.error("请检查项目根目录下的kkfileview文件夹");
+        } catch (InterruptedException e) {
+            log.error("kkFileView自动启动被中断", e);
+            Thread.currentThread().interrupt();
         } catch (Exception e) {
-            log.error("kkFileView自动启动失败", e);
+            log.error("kkFileView自动启动失败（未知异常）", e);
         }
     }
 
@@ -107,14 +117,32 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
 
         log.info("启动kkFileView命令: {}", String.join(" ", processBuilder.command()));
 
-        // 启动进程
-        kkFileViewProcess = processBuilder.start();
+        // 检查启动脚本是否存在
+        String scriptPath = processBuilder.command().get(processBuilder.command().size() - 1);
+        java.io.File scriptFile = new java.io.File(scriptPath);
+        if (!scriptFile.exists()) {
+            log.error("kkFileView启动脚本不存在: {}", scriptPath);
+            log.error("请检查kkFileView源码是否正确复制到项目目录");
+            throw new IOException("kkFileView启动脚本不存在: " + scriptPath);
+        }
 
-        // 启动日志线程
-        startLogThread(kkFileViewProcess);
+        try {
+            // 启动进程
+            kkFileViewProcess = processBuilder.start();
+            log.info("kkFileView进程已启动，PID: {}", kkFileViewProcess.pid());
 
-        // 等待服务启动
-        waitForServiceStartup();
+            // 启动日志线程
+            startLogThread(kkFileViewProcess);
+
+            // 启动进程监控线程
+            startProcessMonitorThread(kkFileViewProcess);
+
+            // 等待服务启动
+            waitForServiceStartup();
+        } catch (IOException e) {
+            log.error("启动kkFileView进程失败", e);
+            throw e;
+        }
     }
 
     /**
@@ -170,6 +198,29 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
         logThread.setDaemon(true);
         logThread.setName("kkFileView-Log-Thread");
         logThread.start();
+    }
+
+    /**
+     * 启动进程监控线程
+     */
+    private void startProcessMonitorThread(Process process) {
+        Thread monitorThread = new Thread(() -> {
+            try {
+                int exitCode = process.waitFor();
+                if (exitCode != 0) {
+                    log.error("kkFileView进程异常退出，退出码: {}", exitCode);
+                    log.error("请检查kkFileView日志和配置");
+                } else {
+                    log.info("kkFileView进程正常退出");
+                }
+            } catch (InterruptedException e) {
+                log.error("等待kkFileView进程退出时被中断", e);
+                Thread.currentThread().interrupt();
+            }
+        });
+        monitorThread.setDaemon(true);
+        monitorThread.setName("kkFileView-Monitor-Thread");
+        monitorThread.start();
     }
 
     /**
