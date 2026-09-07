@@ -190,6 +190,10 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-filemanager-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
             <artifactId>flowengine-notice-api</artifactId>
             <type>jar</type>
         </dependency>

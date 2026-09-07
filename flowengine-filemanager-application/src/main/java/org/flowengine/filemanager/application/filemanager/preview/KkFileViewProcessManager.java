@@ -31,9 +31,6 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
     @Autowired
     private KkFileViewProperties properties;
 
-    @Autowired
-    private KkFileViewHealthCheck healthCheck;
-
     private Process kkFileViewProcess;
     private static final int KKFILEVIEW_PORT = 8012;
     private static final int STARTUP_TIMEOUT = 60; // 启动超时时间（秒）
@@ -70,6 +67,11 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
 
             log.info("kkFileView服务未运行，开始自动启动...");
             startKkFileView();
+            
+            // 启动后主动检查kkFileView服务是否可用
+            log.info("等待kkFileView服务完全启动...");
+            Thread.sleep(5000); // 等待5秒
+            checkKkFileViewHealth();
         } catch (IOException e) {
             log.error("kkFileView自动启动失败（IO异常）", e);
             log.error("可能的原因：");
@@ -300,6 +302,31 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
             return socket.isConnected();
         } catch (IOException e) {
             return false;
+        }
+    }
+
+    /**
+     * 检查kkFileView服务健康状态
+     */
+    private void checkKkFileViewHealth() {
+        String serverUrl = properties.getServerUrl();
+        log.info("正在检查kkFileView服务健康状态: {}", serverUrl);
+        
+        try {
+            // 检查端口是否在监听
+            if (isPortInUse(KKFILEVIEW_PORT)) {
+                log.info("✓ kkFileView服务连接成功，端口{}已监听", KKFILEVIEW_PORT);
+                log.info("kkFileView服务地址: {}", serverUrl);
+            } else {
+                log.warn("✗ kkFileView服务连接失败，端口{}未监听", KKFILEVIEW_PORT);
+                log.warn("可能的原因：");
+                log.warn("1. kkFileView进程启动失败");
+                log.warn("2. kkFileView进程异常退出");
+                log.warn("3. 端口{}被其他程序占用", KKFILEVIEW_PORT);
+                log.warn("请检查: third-party/kkfileview.log");
+            }
+        } catch (Exception e) {
+            log.error("检查kkFileView服务健康状态时发生异常", e);
         }
     }
 }
