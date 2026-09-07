@@ -1,6 +1,11 @@
 package me.zhyd.oauth.request;
 
-import com.alibaba.fastjson.JSONObject;
+// 开发时间：2026-09-07
+// 作者：chenweihua
+// 安全加固：迁移fastjson v1到fastjson2，修复SEC-C5反序列化漏洞
+// 变更内容：import com.alibaba.fastjson.JSONObject; -> import com.alibaba.fastjson2.JSONObject;
+// API变化：fastjson2的API与v1基本兼容，主要区别在于autoType默认关闭
+import com.alibaba.fastjson2.JSONObject;
 import com.xkcoding.http.support.HttpHeader;
 import me.zhyd.oauth.cache.AuthStateCache;
 import me.zhyd.oauth.config.AuthConfig;
@@ -57,6 +62,10 @@ public class AuthDingTalkV2Request extends AuthDefaultRequest {
         params.put("clientId", config.getClientId());
         params.put("clientSecret", config.getClientSecret());
         params.put("code", authCallback.getCode());
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：fastjson2 API兼容性调整
+        // 变更内容：JSONObject.toJSONString 和 JSONObject.parseObject 在fastjson2中行为一致，无需修改
         String response = new HttpUtils(config.getHttpConfig()).post(this.source.accessToken(), JSONObject.toJSONString(params)).getBody();
         JSONObject accessTokenObject = JSONObject.parseObject(response);
         if (!accessTokenObject.containsKey("accessToken")) {
@@ -75,6 +84,10 @@ public class AuthDingTalkV2Request extends AuthDefaultRequest {
         HttpHeader header = new HttpHeader();
         header.add("x-acs-dingtalk-access-token", authToken.getAccessToken());
 
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：fastjson2 API兼容性调整
+        // 变更内容：JSONObject.parseObject 在fastjson2中行为一致，无需修改
         String response = new HttpUtils(config.getHttpConfig()).get(this.source.userInfo(), null, header, false).getBody();
         JSONObject object = JSONObject.parseObject(response);
 

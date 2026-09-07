@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -20,6 +21,12 @@ import java.util.stream.Collectors;
  * 迁移自 jeespring-formdesign 中的报表相关功能
  * 
  * 20260605-实现100%功能对齐：组成分析功能
+ * 
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
+ * 安全加固：添加SQL注入防护输入验证
+ * 原因：防止SQL注入攻击，缓解SEC-C3风险
+ * 实现：验证表名、字段名等输入，拒绝可疑输入
  */
 @Slf4j
 @Service
@@ -33,6 +40,128 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     // 20260605-陈伟华-数据库名称，从配置读取
     @Value("${spring.datasource.name:}")
     private String databaseName;
+
+    /**
+     * SQL注入检测模式
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
+     */
+    private static final Pattern SQL_INJECTION_PATTERN = Pattern.compile(
+        "('.+--)|(;)|(\\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|UNION|OR|AND)\\b.*\\b(WHERE|FROM|INTO|SET|VALUES)\\b)",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    /**
+     * 表名白名单模式（仅允许form_data_开头的表名）
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
+     */
+    private static final Pattern TABLE_NAME_PATTERN = Pattern.compile("^form_data_[a-zA-Z0-9_]{1,50}$");
+
+    /**
+     * 字段名白名单模式（仅允许字母、数字、下划线）
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
+     */
+    private static final Pattern FIELD_NAME_PATTERN = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]{0,49}$");
+
+    /**
+     * 验证表名是否安全
+     * 
+     * @param tableName 表名
+     * @return true表示安全，false表示包含非法字符
+     */
+    private boolean isTableNameSafe(String tableName) {
+        if (tableName == null || tableName.trim().isEmpty()) {
+            return false;
+        }
+        
+        if (!TABLE_NAME_PATTERN.matcher(tableName).matches()) {
+            log.warn("[Security] 表名不符合规范: tableName={}", tableName);
+            return false;
+        }
+        
+        if (!isSqlInjectionSafe(tableName)) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    /**
+     * 验证字段名是否安全
+     * 
+     * @param fieldName 字段名
+     * @return true表示安全，false表示包含非法字符
+     */
+    private boolean isFieldNameSafe(String fieldName) {
+        if (fieldName == null || fieldName.trim().isEmpty()) {
+            return false;
+        }
+        
+        if (!FIELD_NAME_PATTERN.matcher(fieldName).matches()) {
+            log.warn("[Security] 字段名不符合规范: fieldName={}", fieldName);
+            return false;
+        }
+        
+        if (!isSqlInjectionSafe(fieldName)) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    /**
+     * 验证字段列表是否安全
+     * 
+     * @param selectFields 字段列表（逗号分隔）
+     * @return true表示安全，false表示包含非法字段
+     */
+    private boolean isSelectFieldsSafe(String selectFields) {
+        if (selectFields == null || selectFields.trim().isEmpty()) {
+            return false;
+        }
+        
+        String[] fields = selectFields.split(",");
+        for (String field : fields) {
+            String trimmedField = field.trim();
+            if (!isFieldNameSafe(trimmedField)) {
+                log.warn("[Security] 字段列表包含非法字段: field={}", trimmedField);
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    /**
+     * SQL注入基础检测
+     * 
+     * @param input 待验证的输入字符串
+     * @return true表示安全，false表示包含SQL注入特征
+     */
+    private boolean isSqlInjectionSafe(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return false;
+        }
+        
+        // 检查SQL注入模式
+        if (SQL_INJECTION_PATTERN.matcher(input).find()) {
+            log.warn("[Security] 检测到潜在SQL注入输入: input={}", input);
+            return false;
+        }
+        
+        // 检查特殊字符
+        String[] dangerousChars = {"'", ";", "--", "/*", "*/", "xp_", "sp_"};
+        for (String danger : dangerousChars) {
+            if (input.contains(danger)) {
+                log.warn("[Security] 检测到危险字符: char={}, input={}", danger, input);
+                return false;
+            }
+        }
+        
+        return true;
+    }
 
     @Override
     public List<Map<String, Object>> listReports(FormDataReportRequestDTO request, String userId) {
@@ -407,7 +536,17 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             StringBuilder selectFields = new StringBuilder();
             for (int i = 0; i < fieldArray.length; i++) {
                 if (i > 0) selectFields.append(", ");
-                selectFields.append(fieldArray[i].replace("\"", "").trim());
+                String fieldName = fieldArray[i].replace("\"", "").trim();
+                
+                // 开发时间：2026-09-07
+                // 作者：chenweihua
+                // 安全加固：验证字段名安全性
+                if (!isFieldNameSafe(fieldName)) {
+                    log.warn("[Security] 字段名包含非法字符，拒绝查询: fieldName={}", fieldName);
+                    return result;
+                }
+                
+                selectFields.append(fieldName);
             }
 
             // 查询该表单对应的所有数据表
@@ -417,6 +556,16 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             if (tables == null || tables.isEmpty()) {
                 log.info("表单明细数据查询: 未找到表单数据表, pattern={}", tableNamePattern);
                 return result;
+            }
+
+            // 开发时间：2026-09-07
+            // 作者：chenweihua
+            // 安全加固：验证表名安全性
+            for (String tableName : tables) {
+                if (!isTableNameSafe(tableName)) {
+                    log.warn("[Security] 表名包含非法字符，拒绝查询: tableName={}", tableName);
+                    return result;
+                }
             }
 
             // 构建SQL查询 - UNION ALL 合并所有表的数据
@@ -583,8 +732,31 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
 
     /**
      * 20260605-陈伟华-执行明细数据SQL查询
+     * 
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
+     * 安全加固：添加SQL执行前的验证
+     * 原因：防止SQL注入攻击，缓解SEC-C3风险
      */
     private List<Map<String, Object>> executeDetailQuery(String sql) {
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：验证SQL安全性
+        if (!isSqlInjectionSafe(sql)) {
+            log.error("[Security] SQL包含注入特征，拒绝执行: sql={}", sql);
+            return Collections.emptyList();
+        }
+        
+        // 验证SQL只包含安全操作
+        String upperSql = sql.toUpperCase();
+        if (upperSql.contains("DROP ") || upperSql.contains("DELETE ") || 
+            upperSql.contains("TRUNCATE ") || upperSql.contains("ALTER ") ||
+            upperSql.contains("CREATE ") || upperSql.contains("INSERT ") ||
+            upperSql.contains("UPDATE ") || upperSql.contains("EXEC ")) {
+            log.error("[Security] SQL包含危险操作，拒绝执行: sql={}", sql);
+            return Collections.emptyList();
+        }
+        
         try {
             return formDesignMapper.selectFormDataTablesBySql(sql);
         } catch (Exception e) {
