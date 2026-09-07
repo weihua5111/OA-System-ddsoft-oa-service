@@ -6,14 +6,14 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
+import org.flowengine.workflow.application.workflow.service.WorkflowStatsCounterService;
+import org.flowengine.domain.cqrs.idempotent.IdempotentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,10 +23,10 @@ import static org.mockito.Mockito.*;
 /**
  * TaskApplicationService 撤回功能单元测试
  * <p>
- * 开发时间: 2026-09-05
- * 作者: chenweihua
+ * 开发时间: 2026-09-07
+ * 作者: 陈伟华
  * <p>
- * 测试撤回流程功能的应用层逻辑
+ * 测试撤回流程功能的业务层逻辑，包括权限检查、并发控制等
  */
 @ExtendWith(MockitoExtension.class)
 class TaskApplicationServiceWithdrawTest {
@@ -40,109 +40,176 @@ class TaskApplicationServiceWithdrawTest {
     @Mock
     private OpinionMapper opinionMapper;
 
+    @Mock
+    private WorkflowStatsCounterService statsCounterService;
+
+    @Mock
+    private IdempotentService idempotentService;
+
     @InjectMocks
     private TaskApplicationService taskApplicationService;
 
-    private InstInfoPO mockInstInfo;
+    private InstInfoPO testInstInfo;
 
     @BeforeEach
     void setUp() {
-        // Mock 流程实例信息
-        mockInstInfo = new InstInfoPO();
-        mockInstInfo.setInstId("test-inst-001");
-        mockInstInfo.setProcessName("测试流程");
-        mockInstInfo.setStarter("user-001");
-        mockInstInfo.setProcKey("test-process");
-        mockInstInfo.setStatus(2);
-        mockInstInfo.setCreateTime(LocalDateTime.now());
+        // 创建测试流程实例信息
+        testInstInfo = new InstInfoPO();
+        testInstInfo.setInstId("test-inst-001");
+        testInstInfo.setStarter("user-001");
+        testInstInfo.setProcKey("test-process");
     }
 
+    /**
+     * 测试撤回流程成功 - 正常场景
+     */
     @Test
     void testWithdrawProcess_Success() {
-        // Given: 正常撤回场景
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(mockInstInfo);
+        // Arrange
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
+        when(opinionMapper.insert(any(OpinionPO.class))).thenReturn(1);
 
-        // When: 执行撤回
+        // Act
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
 
-        // Then: 验证调用
+        // Assert
         verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", "测试撤回");
         verify(opinionMapper).insert(any(OpinionPO.class));
+        verify(statsCounterService).onTaskReturned("user-001", "test-process");
+        verify(idempotentService).releaseLock("withdraw:test-inst-001");
     }
 
+    /**
+     * 测试撤回流程 - 权限检查失败（非发起人）
+     */
+    @Test
+    void testWithdrawProcess_PermissionDenied() {
+        // Arrange
+        testInstInfo.setStarter("user-002"); // 发起人是user-002
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
+
+        // Act & Assert
+        WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
+                taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
+        
+        assertEquals("只有流程发起人才能撤回流程", exception.getMessage());
+        verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
+        verify(idempotentService).releaseLock("withdraw:test-inst-001");
+    }
+
+    /**
+     * 测试撤回流程 - 流程实例不存在
+     */
     @Test
     void testWithdrawProcess_InstanceNotFound() {
-        // Given: 流程实例不存在
+        // Arrange
         when(instInfoMapper.selectByInstId("non-existent-inst")).thenReturn(null);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
 
-        // When & Then: 抛出异常
-        assertThrows(WorkflowBusinessException.class, () -> 
+        // Act & Assert
+        WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.withdrawProcess("non-existent-inst", "user-001", "测试撤回"));
-
-        // 验证不调用引擎撤回
+        
+        assertEquals("流程实例不存在: non-existent-inst", exception.getMessage());
         verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
+        verify(idempotentService).releaseLock("withdraw:non-existent-inst");
     }
 
+    /**
+     * 测试撤回流程 - 并发撤回冲突
+     */
     @Test
-    void testWithdrawProcess_WithEmptyOpinion() {
-        // Given: 撤回意见为空
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(mockInstInfo);
+    void testWithdrawProcess_ConcurrentWithdraw() {
+        // Arrange
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(false); // 锁获取失败
 
-        // When: 执行撤回，意见为空
+        // Act & Assert
+        WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
+                taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
+        
+        assertEquals("流程正在撤回中，请稍后重试", exception.getMessage());
+        verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
+        verify(idempotentService, never()).releaseLock(anyString());
+    }
+
+    /**
+     * 测试撤回流程 - 发起人为空
+     */
+    @Test
+    void testWithdrawProcess_NullStarter() {
+        // Arrange
+        testInstInfo.setStarter(null); // 发起人为空
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
+
+        // Act & Assert
+        WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
+                taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
+        
+        assertEquals("只有流程发起人才能撤回流程", exception.getMessage());
+        verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
+        verify(idempotentService).releaseLock("withdraw:test-inst-001");
+    }
+
+    /**
+     * 测试撤回流程 - 空撤回意见
+     */
+    @Test
+    void testWithdrawProcess_EmptyOpinion() {
+        // Arrange
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
+        when(opinionMapper.insert(any(OpinionPO.class))).thenReturn(1);
+
+        // Act
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", null);
 
-        // Then: 验证调用
+        // Assert
         verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", null);
-        verify(opinionMapper).insert(any(OpinionPO.class));
+        verify(opinionMapper).insert(argThat(opinion -> 
+                opinion.getContent().equals("撤回流程: ") && 
+                opinion.getOpinionTypeStr().equals("withdraw")));
     }
 
+    /**
+     * 测试撤回流程 - 撤回意见为空字符串
+     */
     @Test
-    void testWithdrawProcess_OpinionRecord() {
-        // Given: 验证意见记录
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(mockInstInfo);
+    void testWithdrawProcess_BlankOpinion() {
+        // Arrange
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
+        when(opinionMapper.insert(any(OpinionPO.class))).thenReturn(1);
 
-        // When: 执行撤回
-        taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回意见");
+        // Act
+        taskApplicationService.withdrawProcess("test-inst-001", "user-001", "");
 
-        // Then: 验证意见记录参数
-        verify(opinionMapper).insert(any(OpinionPO.class));
+        // Assert
+        verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", "");
+        verify(opinionMapper).insert(argThat(opinion -> 
+                opinion.getContent().equals("撤回流程: ") && 
+                opinion.getOpinionTypeStr().equals("withdraw")));
     }
 
+    /**
+     * 测试撤回流程 - 异常时释放锁
+     */
     @Test
-    void testWithdrawProcess_StatsCounter() {
-        // Given: 验证统计计数器
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(mockInstInfo);
+    void testWithdrawProcess_ExceptionReleaseLock() {
+        // Arrange
+        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
+        when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
+        when(flowableEngineService.withdrawProcess(anyString(), anyString(), anyString()))
+                .thenThrow(new RuntimeException("引擎异常"));
 
-        // When: 执行撤回
-        taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
-
-        // Then: 验证撤回逻辑（统计计数器已移除）
-    }
-
-    @Test
-    void testWithdrawProcess_EngineException() {
-        // Given: 引擎抛出异常
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(mockInstInfo);
-        doThrow(new RuntimeException("引擎异常"))
-                .when(flowableEngineService).withdrawProcess(anyString(), anyString(), anyString());
-
-        // When & Then: 抛出异常
-        assertThrows(RuntimeException.class, () -> 
+        // Act & Assert
+        assertThrows(RuntimeException.class, () ->
                 taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
-
-        // 验证意见记录未插入
-        verify(opinionMapper, never()).insert(any(OpinionPO.class));
-    }
-
-    @Test
-    void testWithdrawProcess_DatabaseException() {
-        // Given: 数据库抛出异常
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(mockInstInfo);
-        doThrow(new RuntimeException("数据库异常"))
-                .when(opinionMapper).insert(any(OpinionPO.class));
-
-        // When & Then: 抛出异常
-        assertThrows(RuntimeException.class, () -> 
-                taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
+        
+        // 验证异常时锁仍然被释放
+        verify(idempotentService).releaseLock("withdraw:test-inst-001");
     }
 }

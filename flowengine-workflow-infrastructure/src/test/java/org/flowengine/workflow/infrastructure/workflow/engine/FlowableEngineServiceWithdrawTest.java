@@ -103,9 +103,14 @@ class FlowableEngineServiceWithdrawTest {
                 .desc()
                 .list()).thenReturn(Arrays.asList(mockHistoricTask));
 
+        org.flowable.engine.runtime.ChangeActivityStateBuilder mockBuilder = 
+                mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class);
         when(processEngine.getRuntimeService()
                 .createChangeActivityStateBuilder())
-                .thenReturn(mock(org.flowable.engine.runtime.ChangeActivityStateBuilder.class));
+                .thenReturn(mockBuilder);
+        when(mockBuilder.processInstanceId("test-inst-001")).thenReturn(mockBuilder);
+        when(mockBuilder.moveActivityIdTo("current-step", "previous-step")).thenReturn(mockBuilder);
+        when(mockBuilder.changeState()).thenReturn(null);
 
         when(taskService.createTaskQuery()
                 .processInstanceId("test-inst-001")
@@ -120,6 +125,12 @@ class FlowableEngineServiceWithdrawTest {
         verify(taskService).createTaskQuery();
         verify(processEngine).getHistoryService();
         verify(taskService).deleteTask("active-task-001", "撤回流程删除当前任务");
+        
+        // 验证动态节点迁移API调用正确 - 关键验证点
+        verify(mockBuilder).processInstanceId("test-inst-001");
+        verify(mockBuilder).moveActivityIdTo("current-step", "previous-step");
+        verify(mockBuilder).changeState();
+        
         verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_reason"), anyString());
         verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_userId"), eq("user-001"));
         verify(runtimeService).setVariable(eq("test-inst-001"), eq("__withdraw_time"), any(LocalDateTime.class));

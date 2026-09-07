@@ -28,6 +28,7 @@ import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
+import org.flowengine.domain.cqrs.idempotent.IdempotentService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
@@ -220,6 +221,7 @@ public class TaskApplicationService {
     private final TraceContext traceContext;
     private final NextStepUserService nextStepUserService;
     private final ObjectMapper objectMapper;
+    private final IdempotentService idempotentService;
     /**
          * 提交后流程处理器（对齐 fc SubmitProcessComponent.submitProcess 后的所有动作）。
      * 直接注入，比 SpringUtil.getBean 更稳健（启动期校验，启动失败立即暴露）。
@@ -950,8 +952,10 @@ public class TaskApplicationService {
      * <p>
      * 开发时间: 2026-09-05
      * 作者: chenweihua
+     * 更新时间: 2026-09-07 添加并发控制
      * <p>
      * 调用引擎层的撤回方法，通过 Flowable 动态节点迁移机制实现真正的流程回退。
+     * 使用幂等性服务防止并发撤回。
      *
      * @param instId 流程实例ID
      * @param userId 撤回操作人ID（必须是发起人）
@@ -961,33 +965,45 @@ public class TaskApplicationService {
     public void withdrawProcess(String instId, String userId, String opinion) {
         log.info("撤回流程: instId={}, userId={}, opinion={}", instId, userId, opinion);
 
-        // 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-        if (instInfo == null) {
-            throw new WorkflowBusinessException("流程实例不存在: " + instId);
+        // 使用幂等性服务防止并发撤回（锁30秒）
+        String idempotentKey = "withdraw:" + instId;
+        boolean locked = idempotentService.tryLock(idempotentKey, 30);
+        if (!locked) {
+            throw new WorkflowBusinessException("流程正在撤回中，请稍后重试");
         }
 
-        // 验证撤回操作人是否是流程发起人
-        if (instInfo.getStarter() == null || !instInfo.getStarter().equals(userId)) {
-            throw new WorkflowBusinessException("只有流程发起人才能撤回流程");
+        try {
+            // 获取流程实例信息
+            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            if (instInfo == null) {
+                throw new WorkflowBusinessException("流程实例不存在: " + instId);
+            }
+
+            // 验证撤回操作人是否是流程发起人
+            if (instInfo.getStarter() == null || !instInfo.getStarter().equals(userId)) {
+                throw new WorkflowBusinessException("只有流程发起人才能撤回流程");
+            }
+
+            // 调用引擎层的撤回方法
+            flowableEngineService.withdrawProcess(instId, userId, opinion);
+
+            // 记录撤回意见
+            OpinionPO opinionRecord = new OpinionPO();
+            opinionRecord.setInstId(instId);
+            opinionRecord.setUserId(userId);
+            opinionRecord.setContent("撤回流程: " + (opinion != null ? opinion : ""));
+            opinionRecord.setOpinionTypeStr("withdraw");
+            opinionRecord.setCreateTime(java.time.LocalDateTime.now());
+            opinionMapper.insert(opinionRecord);
+
+            // 更新统计计数器
+            statsCounterService.onTaskReturned(userId, instInfo.getProcKey());
+
+            log.info("撤回流程成功: instId={}", instId);
+        } finally {
+            // 释放幂等性锁
+            idempotentService.releaseLock(idempotentKey);
         }
-
-        // 调用引擎层的撤回方法
-        flowableEngineService.withdrawProcess(instId, userId, opinion);
-
-        // 记录撤回意见
-        OpinionPO opinionRecord = new OpinionPO();
-        opinionRecord.setInstId(instId);
-        opinionRecord.setUserId(userId);
-        opinionRecord.setContent("撤回流程: " + (opinion != null ? opinion : ""));
-        opinionRecord.setOpinionTypeStr("withdraw");
-        opinionRecord.setCreateTime(java.time.LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
-
-        // 更新统计计数器
-        statsCounterService.onTaskReturned(userId, instInfo.getProcKey());
-
-        log.info("撤回流程成功: instId={}", instId);
     }
 
     /**
