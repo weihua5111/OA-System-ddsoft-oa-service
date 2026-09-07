@@ -92,21 +92,11 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
         String osName = System.getProperty("os.name").toLowerCase();
         ProcessBuilder processBuilder;
 
-        // 优先使用已编译的JAR包启动，避免每次都重新编译
-        String jarPath = findCompiledJar();
-        if (jarPath != null) {
-            log.info("使用已编译的JAR包启动kkFileView: {}", jarPath);
-            processBuilder = buildJarCommand(jarPath);
-        } else {
-            log.info("未找到已编译的JAR包，使用Maven启动kkFileView");
-            if (osName.contains("win")) {
-                processBuilder = buildWindowsCommand();
-            } else if (osName.contains("nix") || osName.contains("nux") || osName.contains("mac")) {
-                processBuilder = buildUnixCommand();
-            } else {
-                throw new UnsupportedOperationException("不支持的操作系统: " + osName);
-            }
-        }
+        // 查找或编译JAR包
+        String jarPath = findOrCompileJar();
+        
+        log.info("使用JAR包启动kkFileView: {}", jarPath);
+        processBuilder = buildJarCommand(jarPath);
 
         // 重定向错误流到输出流
         processBuilder.redirectErrorStream(true);
@@ -121,6 +111,77 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
 
         // 等待服务启动
         waitForServiceStartup();
+    }
+
+    /**
+     * 查找或编译JAR包
+     */
+    private String findOrCompileJar() throws IOException, InterruptedException {
+        String jarPath = findCompiledJar();
+        if (jarPath != null) {
+            return jarPath;
+        }
+
+        log.info("未找到已编译的JAR包，开始编译kkFileView...");
+        compileKkFileView();
+        
+        jarPath = findCompiledJar();
+        if (jarPath == null) {
+            throw new RuntimeException("kkFileView编译失败，未找到JAR包");
+        }
+        
+        log.info("kkFileView编译成功: {}", jarPath);
+        return jarPath;
+    }
+
+    /**
+     * 编译kkFileView
+     */
+    private void compileKkFileView() throws IOException, InterruptedException {
+        String mvnCmd = findMavenCommand();
+        String kkfileviewPath = getKkFileViewPath();
+        
+        ProcessBuilder compileBuilder = new ProcessBuilder(
+            mvnCmd,
+            "-q",
+            "-pl", "server",
+            "-DskipTests",
+            "package"
+        ).directory(new java.io.File(kkfileviewPath));
+        
+        compileBuilder.redirectErrorStream(true);
+        
+        log.info("编译kkFileView命令: {}", String.join(" ", compileBuilder.command()));
+        
+        Process compileProcess = compileBuilder.start();
+        
+        // 启动编译日志线程
+        Thread compileLogThread = new Thread(() -> {
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(compileProcess.getInputStream()))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    log.info("[kkFileView-Compile] {}", line);
+                }
+            } catch (IOException e) {
+                log.error("读取kkFileView编译输出失败", e);
+            }
+        });
+        compileLogThread.setDaemon(true);
+        compileLogThread.setName("kkFileView-Compile-Log-Thread");
+        compileLogThread.start();
+        
+        // 等待编译完成，最多等待5分钟
+        if (!compileProcess.waitFor(5, TimeUnit.MINUTES)) {
+            log.error("kkFileView编译超时");
+            compileProcess.destroyForcibly();
+            throw new RuntimeException("kkFileView编译超时");
+        }
+        
+        int exitCode = compileProcess.exitValue();
+        if (exitCode != 0) {
+            throw new RuntimeException("kkFileView编译失败，退出码: " + exitCode);
+        }
     }
 
     /**
@@ -179,37 +240,6 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
         } else {
             return javaHome + "/bin/java";
         }
-    }
-
-    /**
-     * 构建Windows启动命令
-     */
-    private ProcessBuilder buildWindowsCommand() {
-        // 使用Maven启动，避免IDE依赖问题
-        String mvnCmd = findMavenCommand();
-        String kkfileviewPath = getKkFileViewPath();
-        
-        return new ProcessBuilder(
-            mvnCmd,
-            "spring-boot:run",
-            "-pl", "server",
-            "-Dspring-boot.run.addResources=true"
-        ).directory(new java.io.File(kkfileviewPath));
-    }
-
-    /**
-     * 构建Unix启动命令
-     */
-    private ProcessBuilder buildUnixCommand() {
-        String mvnCmd = findMavenCommand();
-        String kkfileviewPath = getKkFileViewPath();
-        
-        return new ProcessBuilder(
-            mvnCmd,
-            "spring-boot:run",
-            "-pl", "server",
-            "-Dspring-boot.run.addResources=true"
-        ).directory(new java.io.File(kkfileviewPath));
     }
 
     /**
