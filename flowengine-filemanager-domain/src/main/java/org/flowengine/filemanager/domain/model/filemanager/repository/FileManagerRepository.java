@@ -42,34 +42,6 @@ public interface FileManagerRepository {
     void deleteById(Long id);
 
     /**
-     * 根据文件路径查询文件
-     * @param filePath 文件路径
-     * @return 文件库实体，不存在时返回空
-     */
-    Optional<FileLibrary> findByPath(String filePath);
-
-    /**
-     * 根据父目录ID查询文件列表
-     * @param parentId 父目录ID
-     * @return 文件列表
-     */
-    List<FileLibrary> findByParentId(Long parentId);
-
-    /**
-     * 根据文件名查询文件
-     * @param fileName 文件名
-     * @return 文件列表
-     */
-    List<FileLibrary> findByName(String fileName);
-
-    /**
-     * 检查文件是否存在
-     * @param filePath 文件路径
-     * @return 是否存在
-     */
-    boolean existsByPath(String filePath);
-
-    /**
      * 查询文库列表
      * @param userId 用户ID
      * @return 文库列表

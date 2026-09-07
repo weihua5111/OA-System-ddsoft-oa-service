@@ -69,28 +69,6 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
     }
 
     @Override
-    public List<FileRecord> findRecentByFileId(Long fileId, int limit) {
-        // 简化实现，返回最近的记录
-        List<FeFileRecordPO> pos = fileRecordMapper.selectByFileId(fileId);
-        return pos.stream()
-                .limit(limit)
-                .map(this::convertToDomain)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<FileRecord> findByOperatorId(String userId, int limit) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
-    public List<FileRecord> findByRecordType(String recordType) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
     public List<FileRecord> findByParentId(Long parentId) {
         List<FeFileRecordPO> pos = fileRecordMapper.selectByFolderId(parentId);
         return pos.stream()
@@ -99,26 +77,8 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
     }
 
     @Override
-    public List<FileRecord> findUnreadByUserId(String userId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
-    public long countUnreadByUserId(String userId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return 0;
-    }
-
-    @Override
     public long countByFileId(Long fileId) {
         return fileRecordMapper.countByFileId(fileId, null);
-    }
-
-    @Override
-    public long countByOperatorId(String userId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return 0;
     }
 
     @Override
@@ -129,30 +89,6 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
     @Override
     public long countDownloadByFileId(Long fileId) {
         return fileRecordMapper.countByFileId(fileId, Integer.parseInt(FileRecord.RECORD_TYPE_DOWNLOAD));
-    }
-
-    @Override
-    public List<FileRecord> findByTimeRange(String userId, LocalDateTime startTime, LocalDateTime endTime) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
-    public List<FileRecord> findRecentDays(String userId, int days) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
-    public int cleanExpiredRecords(int days) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return 0;
-    }
-
-    @Override
-    public int cleanByFileId(Long fileId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return 0;
     }
 
     // ==================== FeFileLogService 需要的扩展方法实现 ====================

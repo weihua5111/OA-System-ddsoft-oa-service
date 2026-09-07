@@ -50,30 +50,6 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
-    public Optional<FileLibrary> findByPath(String filePath) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return Optional.empty();
-    }
-
-    @Override
-    public List<FileLibrary> findByParentId(Long parentId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
-    public List<FileLibrary> findByName(String fileName) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
-    }
-
-    @Override
-    public boolean existsByPath(String filePath) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return false;
-    }
-
-    @Override
     public List<Map<String, Object>> selectLibraryList(String userId) {
         return fileManagerMapper.selectLibraryList(userId);
     }

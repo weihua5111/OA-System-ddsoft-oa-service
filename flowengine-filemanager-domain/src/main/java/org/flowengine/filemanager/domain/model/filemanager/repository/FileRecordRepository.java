@@ -69,56 +69,12 @@ public interface FileRecordRepository {
     List<FileRecord> findByFileId(Long fileId);
 
     /**
-     * 20260402-根据文件ID查询最近的操作记录
-     *
-     * @param fileId 文件ID
-     * @param limit 返回数量
-     * @return 最近的记录列表
-     */
-    List<FileRecord> findRecentByFileId(Long fileId, int limit);
-
-    /**
-     * 20260402-根据操作人ID查询操作记录
-     *
-     * @param userId 操作人ID
-     * @param limit 返回数量
-     * @return 操作记录列表
-     */
-    List<FileRecord> findByOperatorId(String userId, int limit);
-
-    /**
-     * 20260402-根据记录类型查询
-     *
-     * @param recordType 记录类型
-     * @return 操作记录列表
-     */
-    List<FileRecord> findByRecordType(String recordType);
-
-    /**
      * 20260402-根据父目录ID查询操作记录
      *
      * @param parentId 父文件ID
      * @return 操作记录列表
      */
     List<FileRecord> findByParentId(Long parentId);
-
-    // ==================== 未读记录查询 ====================
-
-    /**
-     * 20260402-查询未读记录
-     *
-     * @param userId 用户ID
-     * @return 未读记录列表
-     */
-    List<FileRecord> findUnreadByUserId(String userId);
-
-    /**
-     * 20260402-统计未读记录数量
-     *
-     * @param userId 用户ID
-     * @return 未读记录数量
-     */
-    long countUnreadByUserId(String userId);
 
     // ==================== 统计查询 ====================
 
@@ -129,14 +85,6 @@ public interface FileRecordRepository {
      * @return 记录数量
      */
     long countByFileId(Long fileId);
-
-    /**
-     * 20260402-统计用户操作记录数量
-     *
-     * @param userId 用户ID
-     * @return 记录数量
-     */
-    long countByOperatorId(String userId);
 
     /**
      * 20260402-查询文件访问次数
@@ -153,45 +101,6 @@ public interface FileRecordRepository {
      * @return 下载次数
      */
     long countDownloadByFileId(Long fileId);
-
-    // ==================== 时间范围查询 ====================
-
-    /**
-     * 20260402-查询时间范围内的记录
-     *
-     * @param userId 用户ID
-     * @param startTime 开始时间
-     * @param endTime 结束时间
-     * @return 记录列表
-     */
-    List<FileRecord> findByTimeRange(String userId, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
-
-    /**
-     * 20260402-查询指定天数内的记录
-     *
-     * @param userId 用户ID
-     * @param days 天数
-     * @return 记录列表
-     */
-    List<FileRecord> findRecentDays(String userId, int days);
-
-    // ==================== 清理操作 ====================
-
-    /**
-     * 20260402-清理过期记录
-     *
-     * @param days 保留天数
-     * @return 删除数量
-     */
-    int cleanExpiredRecords(int days);
-
-    /**
-     * 20260402-清理指定文件的所有记录
-     *
-     * @param fileId 文件ID
-     * @return 删除数量
-     */
-    int cleanByFileId(Long fileId);
 
     // ==================== FeFileLogService 需要的扩展方法 ====================
 
