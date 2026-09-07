@@ -216,4 +216,36 @@ public interface FeFileRecordMapper {
             "</foreach>" +
             "</script>")
     int deleteByIds(@Param("ids") List<Long> ids);
+
+    // ==================== EmbedPreviewService 需要的扩展方法 ====================
+
+    /**
+     * 20260907-chenweihua-根据文件ID查询最近的记录
+     */
+    @Select("SELECT * FROM fe_file_record WHERE file_id = #{fileId} AND del_flag = '0' ORDER BY create_time DESC LIMIT #{limit}")
+    List<FeFileRecordPO> findRecentByFileId(@Param("fileId") Long fileId, @Param("limit") int limit);
+
+    /**
+     * 20260907-chenweihua-根据用户ID查询未读记录
+     */
+    @Select("SELECT * FROM fe_file_record WHERE operation_user_id = #{userId} AND read_flag = '0' AND del_flag = '0' ORDER BY create_time DESC")
+    List<FeFileRecordPO> findUnreadByUserId(@Param("userId") String userId);
+
+    /**
+     * 20260907-chenweihua-统计用户未读记录数量
+     */
+    @Select("SELECT COUNT(*) FROM fe_file_record WHERE operation_user_id = #{userId} AND read_flag = '0' AND del_flag = '0'")
+    long countUnreadByUserId(@Param("userId") String userId);
+
+    /**
+     * 20260907-chenweihua-根据创建者查询最近的记录
+     */
+    @Select("SELECT * FROM fe_file_record WHERE create_by = #{createBy} AND del_flag = '0' ORDER BY create_time DESC LIMIT #{limit}")
+    List<FeFileRecordPO> findRecentByCreateBy(@Param("createBy") String createBy, @Param("limit") int limit);
+
+    /**
+     * 20260907-chenweihua-根据创建者查询最近几天的记录
+     */
+    @Select("SELECT * FROM fe_file_record WHERE create_by = #{createBy} AND del_flag = '0' AND create_time >= CURRENT_DATE - INTERVAL '#{days} days' ORDER BY create_time DESC")
+    List<FeFileRecordPO> findRecentDays(@Param("createBy") String createBy, @Param("days") int days);
 }

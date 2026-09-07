@@ -107,4 +107,34 @@ public interface FileShareRepository {
      * @return 唯一的分享码
      */
     String generateUniqueShareCode();
+
+    // ==================== EmbedPreviewService 需要的扩展方法 ====================
+
+    /**
+     * 20260907-更新分享权限
+     *
+     * @param id 分享ID
+     * @param readAuth 读权限
+     * @param downloadAuth 下载权限
+     * @param editAuth 编辑权限
+     * @return 更新数量
+     */
+    int updatePermissions(Long id, String readAuth, String downloadAuth, String editAuth);
+
+    /**
+     * 20260907-根据创建者查询最近的分享
+     *
+     * @param createBy 创建者
+     * @param limit 限制数量
+     * @return 分享列表
+     */
+    List<FileShare> findRecentByCreateBy(String createBy, int limit);
+
+    /**
+     * 20260907-查询文件的有效分享
+     *
+     * @param fileId 文件ID
+     * @return 有效分享列表
+     */
+    List<FileShare> findValidByFileId(Long fileId);
 }

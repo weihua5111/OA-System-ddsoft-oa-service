@@ -233,4 +233,49 @@ public interface FileRecordRepository {
      * @return 日志记录（返回 Map 用于兼容现有应用层）
      */
     Map<String, Object> selectById(Long id);
+
+    // ==================== EmbedPreviewService 需要的扩展方法 ====================
+
+    /**
+     * 20260907-根据文件ID查询最近的记录
+     *
+     * @param fileId 文件ID
+     * @param limit 限制数量
+     * @return 记录列表
+     */
+    List<FileRecord> findRecentByFileId(Long fileId, int limit);
+
+    /**
+     * 20260907-根据用户ID查询未读记录
+     *
+     * @param userId 用户ID
+     * @return 未读记录列表
+     */
+    List<FileRecord> findUnreadByUserId(String userId);
+
+    /**
+     * 20260907-统计用户未读记录数量
+     *
+     * @param userId 用户ID
+     * @return 未读数量
+     */
+    long countUnreadByUserId(String userId);
+
+    /**
+     * 20260907-根据创建者查询最近的记录
+     *
+     * @param createBy 创建者
+     * @param limit 限制数量
+     * @return 记录列表
+     */
+    List<FileRecord> findRecentByCreateBy(String createBy, int limit);
+
+    /**
+     * 20260907-根据创建者查询最近几天的记录
+     *
+     * @param createBy 创建者
+     * @param days 天数
+     * @return 记录列表
+     */
+    List<FileRecord> findRecentDays(String createBy, int days);
 }

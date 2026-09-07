@@ -2,6 +2,8 @@ package org.flowengine.filemanager.infrastructure.filemanager.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
 
 import java.util.List;
@@ -101,4 +103,25 @@ public interface FeFileManagerShareMapper {
      * 20260603-统计文件已删除的分享数量
      */
     int countByFileNotExists();
+
+    // ==================== EmbedPreviewService 需要的扩展方法 ====================
+
+    /**
+     * 20260907-chenweihua-更新分享权限
+     */
+    @Update("UPDATE fe_file_manager_share SET btn_down = #{readAuth}, btn_edit = #{editAuth} WHERE id = #{id}")
+    int updatePermissions(@Param("id") Long id, @Param("readAuth") String readAuth, 
+                         @Param("downloadAuth") String downloadAuth, @Param("editAuth") String editAuth);
+
+    /**
+     * 20260907-chenweihua-根据创建者查询最近的分享
+     */
+    @Select("SELECT * FROM fe_file_manager_share WHERE create_by = #{createBy} AND del_flag = '0' ORDER BY create_time DESC LIMIT #{limit}")
+    List<FeFileManagerSharePO> findRecentByCreateBy(@Param("createBy") String createBy, @Param("limit") int limit);
+
+    /**
+     * 20260907-chenweihua-查询文件的有效分享
+     */
+    @Select("SELECT * FROM fe_file_manager_share WHERE file_id = #{fileId} AND del_flag = '0' AND (expire_time IS NULL OR expire_time > CURRENT_TIMESTAMP)")
+    List<FeFileManagerSharePO> findValidByFileId(@Param("fileId") Long fileId);
 }

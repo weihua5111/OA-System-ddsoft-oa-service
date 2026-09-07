@@ -207,6 +207,45 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
         return po != null ? convertToMap(po) : null;
     }
 
+    // ==================== EmbedPreviewService 需要的扩展方法实现 ====================
+
+    @Override
+    public List<FileRecord> findRecentByFileId(Long fileId, int limit) {
+        List<FeFileRecordPO> pos = fileRecordMapper.findRecentByFileId(fileId, limit);
+        return pos.stream()
+                .map(this::convertToDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<FileRecord> findUnreadByUserId(String userId) {
+        List<FeFileRecordPO> pos = fileRecordMapper.findUnreadByUserId(userId);
+        return pos.stream()
+                .map(this::convertToDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long countUnreadByUserId(String userId) {
+        return fileRecordMapper.countUnreadByUserId(userId);
+    }
+
+    @Override
+    public List<FileRecord> findRecentByCreateBy(String createBy, int limit) {
+        List<FeFileRecordPO> pos = fileRecordMapper.findRecentByCreateBy(createBy, limit);
+        return pos.stream()
+                .map(this::convertToDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<FileRecord> findRecentDays(String createBy, int days) {
+        List<FeFileRecordPO> pos = fileRecordMapper.findRecentDays(createBy, days);
+        return pos.stream()
+                .map(this::convertToDomain)
+                .collect(Collectors.toList());
+    }
+
     /**
      * 将领域模型转换为持久化模型
      * @param fileRecord 领域模型

@@ -93,6 +93,25 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 12);
     }
 
+    // ==================== EmbedPreviewService 需要的扩展方法实现 ====================
+
+    @Override
+    public int updatePermissions(Long id, String readAuth, String downloadAuth, String editAuth) {
+        return shareMapper.updatePermissions(id, readAuth, downloadAuth, editAuth);
+    }
+
+    @Override
+    public java.util.List<FileShare> findRecentByCreateBy(String createBy, int limit) {
+        java.util.List<FeFileManagerSharePO> pos = shareMapper.findRecentByCreateBy(createBy, limit);
+        return pos.stream().map(this::toEntity).collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
+    public java.util.List<FileShare> findValidByFileId(Long fileId) {
+        java.util.List<FeFileManagerSharePO> pos = shareMapper.findValidByFileId(fileId);
+        return pos.stream().map(this::toEntity).collect(java.util.stream.Collectors.toList());
+    }
+
     private FileShare toEntity(FeFileManagerSharePO po) {
         if (po == null) return null;
         return FileShare.builder()
