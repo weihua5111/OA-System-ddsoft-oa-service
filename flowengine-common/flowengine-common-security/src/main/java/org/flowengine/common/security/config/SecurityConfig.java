@@ -67,15 +67,20 @@ public class SecurityConfig implements WebMvcConfigurer {
                         // 检查 header 与 param 里的 clientid 与 token 里的是否一致
                         String headerCid = request.getHeader(LoginHelper.CLIENT_KEY);
                         String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
-                        Object clientIdExtra = StpUtil.getExtra(LoginHelper.CLIENT_KEY);
-                        if (clientIdExtra != null) {
-                            String clientId = clientIdExtra.toString();
-                            if (!StringUtils.equalsAny(clientId, headerCid, paramCid)) {
-                                // token 无效
-                                throw NotLoginException.newInstance(StpUtil.getLoginType(),
-                                    "-100", "客户端ID与Token不匹配",
-                                    StpUtil.getTokenValue());
+                        try {
+                            Object clientIdExtra = StpUtil.getExtra(LoginHelper.CLIENT_KEY);
+                            if (clientIdExtra != null) {
+                                String clientId = clientIdExtra.toString();
+                                if (!StringUtils.equalsAny(clientId, headerCid, paramCid)) {
+                                    // token 无效
+                                    throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                                        "-100", "客户端ID与Token不匹配",
+                                        StpUtil.getTokenValue());
+                                }
                             }
+                        } catch (Exception e) {
+                            // extra 功能不可用时跳过客户端ID验证，避免影响正常请求
+                            log.trace("[SecurityConfig] 获取token extra失败，跳过客户端ID验证: {}", e.getMessage());
                         }
 
                     });

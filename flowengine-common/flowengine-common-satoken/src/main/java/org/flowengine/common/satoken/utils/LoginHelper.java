@@ -97,6 +97,7 @@ public class LoginHelper {
                 .setExtra(DEPT_KEY, loginUser.getDeptId())
                 .setExtra(DEPT_NAME_KEY, loginUser.getDeptName())
                 .setExtra(DEPT_CATEGORY_KEY, loginUser.getDeptCategory())
+                .setExtra(CLIENT_KEY, loginUser.getClientKey())
                 // 20260609-新增：存储浏览器、操作系统、登录IP、登录地点、设备类型
                 .setExtra(BROWSER_KEY, loginUser.getBrowser())
                 .setExtra(OS_KEY, loginUser.getOs())
