@@ -65,7 +65,7 @@ public class HomeScheduledTask {
             long count = onlineKeys != null ? onlineKeys.size() : 0;
             
             // 缓存在线用户数，10分钟有效期
-            redisTemplate.opsForValue().set("online:users:count", count, 10, TimeUnit.MINUTES);
+            redisTemplate.opsForValue().set("online:users:count", String.valueOf(count), 10, TimeUnit.MINUTES);
             
             if (count > 0) {
                 log.debug("[HomeTask] 在线用户数统计: {}", count);
