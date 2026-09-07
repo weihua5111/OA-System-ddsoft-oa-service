@@ -1,13 +1,10 @@
 package org.flowengine.filemanager.web.office;
 
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeCallbackDTO;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeService;
@@ -16,7 +13,10 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.*;
+import java.io.Closeable;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
@@ -51,47 +51,12 @@ public class OfficeEditorCallbackController {
     }
 
     /**
-     * 20260405-OnlyOffice 回调处理
-     */
-    @RequestMapping
-    @Operation(summary = "OnlyOffice回调接口", description = "文档服务器保存文档时回调此接口")
-    public void callback(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        PrintWriter writer = response.getWriter();
-
-        try {
-            // 读取请求体
-            String body = readRequestBody(request);
-            log.info("OnlyOffice回调请求: {}", body);
-
-            // 解析回调数据
-            OfficeCallbackDTO callbackData = parseCallbackData(body, request);
-
-            // 处理回调
-            int resultCode = processCallback(callbackData);
-
-            // 返回响应
-            writer.write("{\"error\":" + resultCode + "}");
-            writer.flush();
-
-            log.info("OnlyOffice回调处理完成: status={}, resultCode={}", callbackData.getStatus(), resultCode);
-
-        } catch (Exception e) {
-            log.error("OnlyOffice回调处理异常", e);
-            writer.write("{\"error\":1}");
-            writer.flush();
-        } finally {
-            if (writer != null) {
-                writer.close();
-            }
-        }
-    }
-
-    /**
      * 20260405-回调处理(POST方式)
+     * 20260907-chenweihua-安全加固：修复CODE-H5，删除重复的callback方法，保留现代的callbackPost方法
      */
     @PostMapping
-    @Operation(summary = "OnlyOffice回调接口(POST)", description = "文档服务器保存文档时回调此接口")
-    public Map<String, Object> callbackPost(@RequestBody Map<String, Object> requestData,
+    @Operation(summary = "OnlyOffice回调接口", description = "文档服务器保存文档时回调此接口")
+    public Map<String, Object> callback(@RequestBody Map<String, Object> requestData,
                                             @RequestParam(required = false) String key,
                                             @RequestParam(required = false) String fileId,
                                             @RequestParam(required = false) String fileName,
@@ -371,50 +336,6 @@ public class OfficeEditorCallbackController {
 
         } catch (Exception e) {
             log.error("清理缓存异常", e);
-        }
-    }
-
-    /**
-     * 读取请求体
-     */
-    private String readRequestBody(HttpServletRequest request) throws IOException {
-        StringBuilder body = new StringBuilder();
-        BufferedReader reader = request.getReader();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            body.append(line);
-        }
-        return body.toString();
-    }
-
-    /**
-     * 解析回调数据
-     */
-    private OfficeCallbackDTO parseCallbackData(String body, HttpServletRequest request) {
-        try {
-            JSONObject json = JSON.parseObject(body);
-            if (json == null) {
-                return null;
-            }
-
-            return OfficeCallbackDTO.builder()
-                    .status(json.getInteger("status"))
-                    .key(json.getString("key"))
-                    .url(json.getString("url"))
-                    .fileId(request.getParameter("fileId"))
-                    .fileName(request.getParameter("fileName"))
-                    .fileType(request.getParameter("fileType"))
-                    .userAccessToken(request.getParameter("userAccessToken"))
-                    .userAuthToken(request.getParameter("userAuthToken"))
-                    .tempFileType(request.getParameter("tempFileType") != null
-                            ? Integer.parseInt(request.getParameter("tempFileType")) : null)
-                    .callbackMethod(request.getParameter("callbackMethod"))
-                    .userAddress(request.getParameter("userAddress"))
-                    .build();
-
-        } catch (Exception e) {
-            log.error("解析回调数据异常", e);
-            return null;
         }
     }
 
