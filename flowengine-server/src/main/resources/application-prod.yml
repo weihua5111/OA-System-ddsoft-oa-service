@@ -1,0 +1,107 @@
+--- # 生产环境配置
+spring:
+  # 优雅停机超时时间（生产环境可以设置更长一些）
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+--- # Sa-Token JWT 配置
+# 开发时间：2026-09-07
+# 作者：chenweihua
+# 安全加固：JWT密钥支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
+# 生产环境建议：必须通过环境变量设置强密钥，不要使用默认值
+# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 覆盖默认值
+sa-token:
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:prod-jwt-secret-key-change-in-production}
+
+--- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
+# 开发时间：2026-09-07
+# 作者：chenweihua
+# 安全加固：监控中心密码支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
+# 生产环境建议：必须通过环境变量设置强密码，不要使用默认值
+# 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
+# spring.boot.admin.client:
+#   # 增加客户端开关
+#   enabled: true
+#   url: http://localhost:9090/admin
+#   instance:
+#     service-host-type: IP
+#     metadata:
+#       username: ${spring.boot.admin.client.username}
+#       userpassword: ${spring.boot.admin.client.password}
+#   username: admin
+#   password: ${SPRING_BOOT_ADMIN_PASSWORD:prod-monitor-password-change-in-production}
+
+--- # snail-job 配置
+# 开发时间：2026-09-07
+# 作者：chenweihua
+# 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
+# 生产环境建议：必须通过环境变量设置强令牌，不要使用默认值
+# 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
+snail-job:
+  enabled: true
+  # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
+  group: "flowengine_group"
+  # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
+  token: ${SNAIL_JOB_TOKEN:SJ_prod_token_change_in_production}
+  server:
+    host: ${SNAIL_JOB_HOST:127.0.0.1}
+    port: ${SNAIL_JOB_PORT:17888}
+    # HTTP API 调用地址（包含 context-path）
+    http-url: ${SNAIL_JOB_HTTP_URL:http://127.0.0.1:17888}
+  # 命名空间UUID 详见 script/sql/ry_job.sql `sj_namespace`表`unique_id`字段
+  namespace: ${spring.profiles.active}
+  # 随主应用端口漂移
+  port: 2${server.port}
+  # 客户端ip指定
+  host:
+  # HTTP Client 配置
+  client:
+    # 是否启用 HTTP Client
+    http-enabled: true
+
+--- # 数据源配置
+# 开发时间：2026-09-07
+# 作者：chenweihua
+# 安全加固：数据库密码支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
+# 生产环境建议：必须通过环境变量设置强密码，不要使用默认值
+# 使用方式：设置环境变量 SPRING_DATASOURCE_PASSWORD 覆盖默认值
+spring:
+  # 关闭启动 Banner，避免控制台 ASCII 艺术乱码
+  main:
+    banner-mode: off
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    # 动态数据源文档 https://www.kancloud.cn/tracy5546/dynamic-datasource/content
+    dynamic:
+      # 性能分析插件(有性能损耗 不建议生产环境使用)
+      p6spy: false
+      # 设置默认的数据源或者数据源组,默认值即为 master
+      primary: master
+      # 严格模式 匹配不到数据源则报错
+      strict: true
+      datasource:
+        # 主库数据源
+        master:
+          type: ${spring.datasource.type}
+          driverClassName: org.postgresql.Driver
+          url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true}
+          username: ${SPRING_DATASOURCE_USERNAME:postgres}
+          password: ${SPRING_DATASOURCE_PASSWORD:prod-db-password-change-in-production}
+      hikari:
+        # 生产环境连接池配置优化
+        # 最大连接池数量（根据服务器配置调整）
+        maxPoolSize: ${DATASOURCE_MAX_POOL_SIZE:50}
+        # 最小空闲连接数
+        minIdle: ${DATASOURCE_MIN_IDLE:10}
+        # 连接超时时间（秒）
+        connectionTimeout: ${DATASOURCE_CONNECTION_TIMEOUT:30}
+        # 空闲连接超时时间（秒）
+        idleTimeout: ${DATASOURCE_IDLE_TIMEOUT:600}
+        # 最大生命周期（毫秒）
+        maxLifetime: ${DATASOURCE_MAX_LIFETIME:1800000}
+        # 连接测试查询
+        connectionTestQuery: SELECT 1
