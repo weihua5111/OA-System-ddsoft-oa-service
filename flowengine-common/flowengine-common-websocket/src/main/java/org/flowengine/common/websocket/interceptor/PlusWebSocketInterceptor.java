@@ -53,8 +53,15 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
             // 检查 header 与 param 里的 clientid 与 token 里的是否一致
             String headerCid = ServletUtils.getRequest().getHeader(LoginHelper.CLIENT_KEY);
             String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
-            String clientId = StpUtil.getExtra(LoginHelper.CLIENT_KEY).toString();
-            if (!clientId.equals(headerCid) && !clientId.equals(paramCid)) {
+            String clientId = null;
+            try {
+                clientId = StpUtil.getExtra(LoginHelper.CLIENT_KEY).toString();
+            } catch (cn.dev33.satoken.exception.ApiDisabledException e) {
+                // extra扩展不可用，跳过clientID验证
+                log.trace("Sa-Token extra扩展不可用，跳过clientID验证: {}", e.getMessage());
+            }
+            
+            if (clientId != null && !clientId.equals(headerCid) && !clientId.equals(paramCid)) {
                 // token 无效
                 throw NotLoginException.newInstance(StpUtil.getLoginType(),
                     "-100", "客户端ID与Token不匹配",
