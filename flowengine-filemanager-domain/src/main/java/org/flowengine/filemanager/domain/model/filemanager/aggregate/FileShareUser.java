@@ -39,35 +39,10 @@ public class FileShareUser {
     /**
      * 阅读标记（0-未读，1-已读）
      */
-    private Integer readFlag;
+    private String readFlag;
 
     /**
      * 租户编码
      */
     private String tenantCode;
-
-    /**
-     * 创建人
-     */
-    private String createBy;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createTime;
-
-    /**
-     * 更新人
-     */
-    private String updateBy;
-
-    /**
-     * 更新时间
-     */
-    private LocalDateTime updateTime;
-
-    /**
-     * 删除标记（0-正常，1-删除）
-     */
-    private String delFlag;
 }

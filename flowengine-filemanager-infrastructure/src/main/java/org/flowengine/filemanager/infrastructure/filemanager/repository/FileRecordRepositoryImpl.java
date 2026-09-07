@@ -193,4 +193,9 @@ public class FileRecordRepositoryImpl implements FileRecordRepository {
     public Map<String, Object> selectById(Long id) {
         throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
+
+    @Override
+    public List<FileRecord> findRecentByCreateBy(String createBy, int limit) {
+        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
+    }
 }

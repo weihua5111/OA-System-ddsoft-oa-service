@@ -82,11 +82,6 @@ public class FileShareUserRepositoryAdapter implements FileShareUserRepository {
                 .userName(po.getUserName())
                 .readFlag(po.getReadFlag())
                 .tenantCode(po.getTenantCode())
-                .createBy(po.getCreateBy())
-                .createTime(po.getCreateTime())
-                .updateBy(po.getUpdateBy())
-                .updateTime(po.getUpdateTime())
-                .delFlag(po.getDelFlag())
                 .build();
     }
 
@@ -104,11 +99,6 @@ public class FileShareUserRepositoryAdapter implements FileShareUserRepository {
         po.setUserName(shareUser.getUserName());
         po.setReadFlag(shareUser.getReadFlag());
         po.setTenantCode(shareUser.getTenantCode());
-        po.setCreateBy(shareUser.getCreateBy());
-        po.setCreateTime(shareUser.getCreateTime());
-        po.setUpdateBy(shareUser.getUpdateBy());
-        po.setUpdateTime(shareUser.getUpdateTime());
-        po.setDelFlag(shareUser.getDelFlag());
         return po;
     }
 }
