@@ -1,0 +1,110 @@
+package org.flowengine.filemanager.application.filemanager.config;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * kkFileView配置属性类
+ * 
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
+ * 职责：管理kkFileView预览服务的配置参数
+ */
+@Data
+@Component
+@ConfigurationProperties(prefix = "kkfileview")
+public class KkFileViewProperties {
+
+    /**
+     * 是否启用kkFileView
+     */
+    private boolean enabled = true;
+
+    /**
+     * 是否启用缓存
+     */
+    private boolean cacheEnabled = true;
+
+    /**
+     * 缓存目录
+     */
+    private String cacheDir = "/tmp/flowengine/kkfileview";
+
+    /**
+     * 缓存过期天数
+     */
+    private int cacheExpireDays = 7;
+
+    /**
+     * 转换配置
+     */
+    private ConvertConfig convert = new ConvertConfig();
+
+    /**
+     * 负载控制配置
+     */
+    private LoadControlConfig loadControl = new LoadControlConfig();
+
+    /**
+     * 支持的文件格式
+     */
+    private List<String> supportedFormats = List.of(
+        "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", 
+        "txt", "jpg", "jpeg", "png", "gif", "bmp"
+    );
+
+    /**
+     * 转换配置
+     */
+    @Data
+    public static class ConvertConfig {
+        /**
+         * 最大转换文件大小（字节）
+         */
+        private long maxFileSize = 52428800L; // 50MB
+
+        /**
+         * PDF最大转换页数
+         */
+        private int maxPages = 20;
+
+        /**
+         * 转换超时时间（毫秒）
+         */
+        private long timeout = 60000L;
+    }
+
+    /**
+     * 负载控制配置
+     */
+    @Data
+    public static class LoadControlConfig {
+        /**
+         * 是否启用负载控制
+         */
+        private boolean enabled = true;
+
+        /**
+         * CPU使用率阈值（%）
+         */
+        private int cpuThreshold = 60;
+
+        /**
+         * 内存使用率阈值（%）
+         */
+        private int memoryThreshold = 70;
+
+        /**
+         * 队列长度阈值
+         */
+        private int queueThreshold = 5;
+
+        /**
+         * 立即转换文件大小阈值（字节）
+         */
+        private long immediateFileSize = 10485760L; // 10MB
+    }
+}

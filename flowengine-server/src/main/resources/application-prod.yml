@@ -105,3 +105,51 @@ spring:
         maxLifetime: ${DATASOURCE_MAX_LIFETIME:1800000}
         # 连接测试查询
         connectionTestQuery: SELECT 1
+
+--- # kkFileView文件预览配置
+# 开发时间：2026-09-07
+# 作者：chenweihua
+kkfileview:
+  # 是否启用kkFileView
+  enabled: true
+  # 是否启用缓存
+  cache-enabled: true
+  # 缓存目录
+  cache-dir: /opt/flowengine/kkfileview
+  # 缓存过期天数
+  cache-expire-days: 7
+  # 转换配置
+  convert:
+    # 最大转换文件大小（字节）
+    max-file-size: 52428800
+    # PDF最大转换页数
+    max-pages: 20
+    # 转换超时时间（毫秒）
+    timeout: 60000
+  # 负载控制配置
+  load-control:
+    # 是否启用负载控制
+    enabled: true
+    # CPU使用率阈值（%）
+    cpu-threshold: 60
+    # 内存使用率阈值（%）
+    memory-threshold: 70
+    # 队列长度阈值
+    queue-threshold: 5
+    # 立即转换文件大小阈值（字节）
+    immediate-file-size: 10485760
+  # 支持的文件格式
+  supported-formats:
+    - pdf
+    - doc
+    - docx
+    - xls
+    - xlsx
+    - ppt
+    - pptx
+    - txt
+    - jpg
+    - jpeg
+    - png
+    - gif
+    - bmp
