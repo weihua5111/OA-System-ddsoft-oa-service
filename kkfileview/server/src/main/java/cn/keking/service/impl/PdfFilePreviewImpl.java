@@ -238,7 +238,7 @@ public class PdfFilePreviewImpl implements FilePreview {
             }
 
             model.addAttribute("imgUrls", imageUrls);
-            model.addAttribute("currentUrl", imageUrls.getFirst());
+            model.addAttribute("currentUrl", imageUrls.get(0));
 
             if (OfficeFilePreviewImpl.OFFICE_PREVIEW_TYPE_IMAGE.equals(officePreviewType)) {
                 return OFFICE_PICTURE_FILE_PREVIEW_PAGE;

@@ -239,7 +239,7 @@ public class OfficeFilePreviewImpl implements FilePreview {
             }
 
             model.addAttribute("imgUrls", imageUrls);
-            model.addAttribute("currentUrl", imageUrls.getFirst());
+            model.addAttribute("currentUrl", imageUrls.get(0));
 
             if (OFFICE_PREVIEW_TYPE_IMAGE.equals(officePreviewType)) {
                 // PPT 图片模式使用专用预览页面

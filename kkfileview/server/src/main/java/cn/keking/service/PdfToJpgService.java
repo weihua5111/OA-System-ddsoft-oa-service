@@ -18,6 +18,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -82,10 +87,16 @@ public class PdfToJpgService {
     }
 
     public PdfToJpgService(FileHandlerService fileHandlerService) {
-        // JDK 21: 创建使用虚拟线程的调度器
+        // 改用普通线程（兼容JDK 8+）
         this.fileHandlerService = fileHandlerService;
         this.virtualCacheCleanupScheduler = Executors.newSingleThreadScheduledExecutor(
-                Thread.ofVirtual().name("pdf-cache-cleaner-", 0).factory()
+                new ThreadFactory() {
+                    private final AtomicInteger counter = new AtomicInteger(0);
+                    @Override
+                    public Thread newThread(Runnable r) {
+                        return new Thread(r, "pdf-cache-cleaner-" + counter.getAndIncrement());
+                    }
+                }
         );
         // 设置最大并发任务数为50（可根据配置调整）
         int maxConcurrentTasks = ConfigConstants.getPdfMaxThreads();
@@ -97,11 +108,17 @@ public class PdfToJpgService {
         refreshImageIoPlugins();
 
         int maxThreads = ConfigConstants.getPdfMaxThreads();
-        // 使用固定大小的虚拟线程池
+        // 改用普通线程池（兼容JDK 8+）
         this.virtualThreadExecutor = Executors.newFixedThreadPool(maxThreads,
-                Thread.ofVirtual().name("pdf-converter-", 0).factory());
+                new ThreadFactory() {
+                    private final AtomicInteger counter = new AtomicInteger(0);
+                    @Override
+                    public Thread newThread(Runnable r) {
+                        return new Thread(r, "pdf-converter-" + counter.getAndIncrement());
+                    }
+                });
 
-        logger.info("PDF转换虚拟线程池初始化完成，最大线程数: {}", maxThreads);
+        logger.info("PDF转换线程池初始化完成，最大线程数: {}", maxThreads);
 
         // 启动缓存清理任务
         scheduleCacheCleanup();

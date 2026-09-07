@@ -7,16 +7,6 @@ cd /d "%~dp0"
 echo 当前目录: %CD%
 echo 正在停止kkFileView服务...
 
-REM 检查官方发行包是否存在
-if exist "kkfileview-release\bin\stop.sh" (
-    echo 使用官方停止脚本...
-    cd kkfileview-release\bin
-    call stop.sh
-    cd ..\..
-) else (
-    echo 未找到官方停止脚本，使用端口检查方式停止
-)
-
 REM 检查8012端口是否被占用
 netstat -ano | findstr ":8012" >nul
 if %errorlevel% neq 0 (
