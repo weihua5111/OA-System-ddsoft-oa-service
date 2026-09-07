@@ -13,7 +13,8 @@ import java.util.Map;
 /**
  * 文件回收站仓储适配器实现
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
 @Component
@@ -21,13 +22,6 @@ import java.util.Map;
 public class FileRecycleRepositoryAdapter implements FileRecycleRepository {
 
     private final FeFileManagerRecycleMapper recycleMapper;
-
-    @Override
-    public int insert(Map<String, Object> record) {
-        // 需要转换 Map 为 PO 对象
-        // 暂时简化实现，直接返回 0
-        return 0;
-    }
 
     @Override
     public int deleteByFileId(Long fileId) {

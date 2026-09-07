@@ -8,7 +8,8 @@ import java.util.Optional;
 /**
  * 用户文件记录仓储接口
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：用户文件记录的持久化操作（最近访问、常用文件、收藏）
  */
 public interface FileUserRecordRepository {

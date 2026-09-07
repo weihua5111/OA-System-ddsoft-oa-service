@@ -8,11 +8,11 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 20260402-文件记录仓储接口
- *
+ * 文件记录仓储接口
+ * 
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 定义文件操作记录的领域仓储操作规范
- *
- * @author 陈伟华
  */
 public interface FileRecordRepository {
 

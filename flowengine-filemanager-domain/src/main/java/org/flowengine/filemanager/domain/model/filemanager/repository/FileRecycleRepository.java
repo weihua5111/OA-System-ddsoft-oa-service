@@ -6,17 +6,11 @@ import java.util.Map;
 /**
  * 文件回收站仓储接口
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：文件回收站的持久化操作，不包含业务逻辑
  */
 public interface FileRecycleRepository {
-
-    /**
-     * 插入回收站记录
-     * @param record 回收站记录数据
-     * @return 插入的记录数
-     */
-    int insert(Map<String, Object> record);
 
     /**
      * 根据文件ID删除回收站记录

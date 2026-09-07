@@ -70,10 +70,4 @@ public interface FileAuthRepository {
      * @param id 权限ID
      */
     void deleteById(Long id);
-
-    /**
-     * 批量删除权限
-     * @param ids 权限ID列表
-     */
-    void deleteByIds(List<Long> ids);
 }

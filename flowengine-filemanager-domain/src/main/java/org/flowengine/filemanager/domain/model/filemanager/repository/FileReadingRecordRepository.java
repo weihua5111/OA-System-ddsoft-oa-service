@@ -9,7 +9,8 @@ import java.util.Optional;
 /**
  * 文件阅读记录仓储接口
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：文件阅读记录的持久化操作
  */
 public interface FileReadingRecordRepository {

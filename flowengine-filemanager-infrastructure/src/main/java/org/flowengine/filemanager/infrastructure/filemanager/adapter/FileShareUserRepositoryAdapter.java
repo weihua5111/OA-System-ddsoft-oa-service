@@ -8,7 +8,8 @@ import org.springframework.stereotype.Component;
 /**
  * 文件分享用户仓储适配器实现
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
 @Component

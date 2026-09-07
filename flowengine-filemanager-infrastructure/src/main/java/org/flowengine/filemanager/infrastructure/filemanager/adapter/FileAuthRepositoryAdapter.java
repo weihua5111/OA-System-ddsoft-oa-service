@@ -72,11 +72,6 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
         // 简化实现，实际应该根据 Mapper 的具体方法实现
     }
 
-    @Override
-    public void deleteByIds(List<Long> ids) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-    }
-
     /**
      * 将领域模型转换为持久化模型
      * @param auth 领域模型

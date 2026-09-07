@@ -9,7 +9,8 @@ import java.util.Optional;
 /**
  * 文件管理仓储接口
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：文件管理的持久化操作，不包含业务逻辑
  */
 public interface FileManagerRepository {
