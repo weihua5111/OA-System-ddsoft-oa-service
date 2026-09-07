@@ -69,7 +69,7 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
 
     @Override
     public void deleteById(Long id) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
+        fileManagerAuthMapper.deleteById(id);
     }
 
     /**

@@ -57,4 +57,9 @@
         DELETE FROM fe_file_manager_auth WHERE auth_type IS NULL
     </delete>
 
+    <!-- 20260907-chenweihua-根据ID删除权限 -->
+    <delete id="deleteById">
+        DELETE FROM fe_file_manager_auth WHERE id = #{id}
+    </delete>
+
 </mapper>

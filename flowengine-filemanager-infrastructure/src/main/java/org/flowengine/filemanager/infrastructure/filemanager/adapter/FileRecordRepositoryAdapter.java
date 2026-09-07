@@ -51,14 +51,12 @@ public class FileRecordRepositoryAdapter implements FileRecordRepository {
 
     @Override
     public boolean deleteById(Long id) {
-        // 简化实现，实际应该设置 del_flag
-        return fileRecordMapper.markAsRead(id) > 0;
+        return fileRecordMapper.deleteById(id) > 0;
     }
 
     @Override
     public int deleteByIds(List<Long> ids) {
-        // 简化实现
-        return fileRecordMapper.batchMarkAsRead(ids);
+        return fileRecordMapper.deleteByIds(ids);
     }
 
     @Override

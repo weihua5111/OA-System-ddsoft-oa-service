@@ -60,6 +60,11 @@ public interface FeFileManagerAuthMapper {
     int updateById(FeFileManagerAuthPO po);
 
     /**
+     * 20260907-chenweihua-根据ID删除权限
+     */
+    int deleteById(@Param("id") Long id);
+
+    /**
      * 20260401-查询指定权限类型的权限列表
      */
     @org.apache.ibatis.annotations.Select("SELECT * FROM fe_file_manager_auth WHERE file_id = #{fileId} AND del_flag = '0'")

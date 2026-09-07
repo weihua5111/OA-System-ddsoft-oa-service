@@ -198,4 +198,22 @@ public interface FeFileRecordMapper {
      */
     @Select("SELECT * FROM fe_file_record WHERE id = #{id}")
     FeFileRecordPO selectById(@Param("id") Long id);
+
+    /**
+     * 20260907-chenweihua-根据ID删除记录（设置del_flag）
+     */
+    @Update("UPDATE fe_file_record SET del_flag = '1' WHERE id = #{id}")
+    int deleteById(@Param("id") Long id);
+
+    /**
+     * 20260907-chenweihua-批量删除记录（设置del_flag）
+     */
+    @Update("<script>" +
+            "UPDATE fe_file_record SET del_flag = '1' " +
+            "WHERE id IN " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>" +
+            "#{id}" +
+            "</foreach>" +
+            "</script>")
+    int deleteByIds(@Param("ids") List<Long> ids);
 }
