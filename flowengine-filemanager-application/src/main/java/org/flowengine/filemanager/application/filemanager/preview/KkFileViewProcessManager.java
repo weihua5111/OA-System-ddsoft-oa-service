@@ -121,60 +121,26 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
      * 构建Windows启动命令
      */
     private ProcessBuilder buildWindowsCommand() {
-        // 使用Maven启动
-        String mvnCmd = findMavenCommand();
         String kkfileviewPath = getKkFileViewPath();
+        String startupBat = kkfileviewPath + java.io.File.separator + "server" + java.io.File.separator + "src" + java.io.File.separator + "main" + java.io.File.separator + "bin" + java.io.File.separator + "startup.bat";
         
-        return new ProcessBuilder(
-            mvnCmd,
-            "spring-boot:run",
-            "-pl", "server",
-            "-Dspring-boot.run.addResources=true"
-        ).directory(new java.io.File(kkfileviewPath));
+        log.info("kkFileView路径: {}", kkfileviewPath);
+        log.info("启动脚本: {}", startupBat);
+        
+        return new ProcessBuilder("cmd", "/c", startupBat);
     }
 
     /**
      * 构建Unix启动命令
      */
     private ProcessBuilder buildUnixCommand() {
-        String mvnCmd = findMavenCommand();
         String kkfileviewPath = getKkFileViewPath();
+        String startupSh = kkfileviewPath + java.io.File.separator + "server" + java.io.File.separator + "src" + java.io.File.separator + "main" + java.io.File.separator + "bin" + java.io.File.separator + "startup.sh";
         
-        return new ProcessBuilder(
-            mvnCmd,
-            "spring-boot:run",
-            "-pl", "server",
-            "-Dspring-boot.run.addResources=true"
-        ).directory(new java.io.File(kkfileviewPath));
-    }
-
-    /**
-     * 查找Maven命令
-     */
-    private String findMavenCommand() {
-        String osName = System.getProperty("os.name").toLowerCase();
-        if (osName.contains("win")) {
-            // Windows优先使用mvn.cmd，其次使用mvn
-            if (isCommandAvailable("mvn.cmd")) {
-                return "mvn.cmd";
-            }
-            return "mvn";
-        } else {
-            // Unix系统使用mvn
-            return "mvn";
-        }
-    }
-
-    /**
-     * 检查命令是否可用
-     */
-    private boolean isCommandAvailable(String command) {
-        try {
-            Process process = new ProcessBuilder(command, "--version").start();
-            return process.waitFor(5, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            return false;
-        }
+        log.info("kkFileView路径: {}", kkfileviewPath);
+        log.info("启动脚本: {}", startupSh);
+        
+        return new ProcessBuilder("bash", startupSh);
     }
 
     /**
