@@ -4,15 +4,15 @@
 # Author: chenweihua
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-cd "$SCRIPT_DIR"
+KKFILEVIEW_DIR="$SCRIPT_DIR/third-party"
+cd "$KKFILEVIEW_DIR"
 echo "Current directory: $PWD"
 echo "Starting kkFileView service..."
 
 # Check if jar exists
 if [ ! -f "kkFileView-5.0.2.jar" ]; then
     echo "ERROR: kkFileView-5.0.2.jar not found"
-    echo "Please build kkFileView first: cd ../kkfileview/server && mvn -q -DskipTests package"
-    echo "Then copy kkfileview/server/target/kkFileView-5.0.2.jar to third-party/"
+    echo "Please build kkFileView first: cd .. && ./build-kkfileview.sh"
     exit 1
 fi
 
@@ -25,7 +25,7 @@ fi
 
 # Start kkFileView
 echo "Starting: java -jar kkFileView-5.0.2.jar"
-nohup java -jar "$SCRIPT_DIR/kkFileView-5.0.2.jar" > "$SCRIPT_DIR/kkfileview.log" 2>&1 &
+nohup java -jar "$KKFILEVIEW_DIR/kkFileView-5.0.2.jar" > "$KKFILEVIEW_DIR/kkfileview.log" 2>&1 &
 echo "kkFileView service startup command executed"
 
 # Wait and check if service started successfully
@@ -36,5 +36,5 @@ sleep 10
 if netstat -tuln 2>/dev/null | grep -q ":8012 "; then
     echo "kkFileView service started successfully, port 8012 is listening"
 else
-    echo "WARNING: kkFileView service may have failed to start, please check logs: $SCRIPT_DIR/kkfileview.log"
+    echo "WARNING: kkFileView service may have failed to start, please check logs: $KKFILEVIEW_DIR/kkfileview.log"
 fi

@@ -4,15 +4,15 @@ REM Development date: 2026-09-07
 REM Author: chenweihua
 
 set SCRIPT_DIR=%~dp0
-cd /d "%SCRIPT_DIR%"
+set KKFILEVIEW_DIR=%SCRIPT_DIR%third-party
+cd /d "%KKFILEVIEW_DIR%"
 echo Current directory: %CD%
 echo Starting kkFileView service...
 
 REM Check if jar exists
 if not exist "kkFileView-5.0.2.jar" (
     echo ERROR: kkFileView-5.0.2.jar not found
-    echo Please build kkFileView first: cd ..\kkfileview\server ^&^& mvn -q -DskipTests package
-    echo Then copy kkfileview\server\target\kkFileView-5.0.2.jar to third-party\
+    echo Please build kkFileView first: cd .. && build-kkfileview.bat
     exit /b 1
 )
 
@@ -26,7 +26,7 @@ if %errorlevel% equ 0 (
 
 REM Start kkFileView
 echo Starting: java -jar kkFileView-5.0.2.jar
-start "kkFileView" java -jar "%SCRIPT_DIR%kkFileView-5.0.2.jar"
+start "kkFileView" java -jar "%KKFILEVIEW_DIR%kkFileView-5.0.2.jar"
 echo kkFileView service startup command executed
 
 REM Wait and check if service started successfully

@@ -10,9 +10,9 @@ echo Building kkFileView...
 REM Enter kkfileview/server directory
 cd kkfileview\server
 
-REM Execute Maven package
+REM Execute Maven package (use absolute path to Maven)
 echo Executing Maven package command...
-call mvn -q -DskipTests package
+call "C:\Users\45113\.m2\wrapper\dists\apache-maven-3.6.3-bin\3j391n2rd0vgi416u9ldio1h2h\apache-maven-3.6.3\bin\mvn.cmd" -q -DskipTests package
 
 if %errorlevel% neq 0 (
     echo ERROR: Maven package failed

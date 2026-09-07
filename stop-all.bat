@@ -1,20 +1,20 @@
 @echo off
-REM 统一停止脚本：先关闭OA项目，再关闭kkFileView
-REM 开发时间：2026-09-07
-REM 作者：chenweihua
+REM Unified stop script: stop kkFileView
+REM Development date: 2026-09-07
+REM Author: chenweihua
 
 cd /d "%~dp0"
 echo ========================================
-echo OA系统统一停止脚本
+echo OA System Unified Stop Script
 echo ========================================
 echo.
 
-REM 1. 停止kkFileView
-echo [1/2] 停止kkFileView服务...
-call third-party\stop-kkfileview.bat
+REM 1. Stop kkFileView
+echo [1/1] Stopping kkFileView service...
+call stop-kkfileview.bat
 echo.
 
-REM 2. 完成
-echo 所有服务已停止
+REM 2. Done
+echo All services stopped
 echo.
 pause

@@ -3,9 +3,6 @@ REM Stop kkFileView service
 REM Development date: 2026-09-07
 REM Author: chenweihua
 
-set SCRIPT_DIR=%~dp0
-cd /d "%SCRIPT_DIR%"
-echo Current directory: %CD%
 echo Stopping kkFileView service...
 
 REM Check if port 8012 is in use

@@ -11,9 +11,7 @@ echo.
 
 REM 1. Start kkFileView
 echo [1/2] Starting kkFileView service...
-cd third-party
 call start-kkfileview.bat
-cd ..
 if %errorlevel% neq 0 (
     echo ERROR: kkFileView startup failed
     pause
