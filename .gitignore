@@ -141,3 +141,14 @@ Thumbs.db
 /analyze_startup.py
 /fix_category_c_nested.py
 /fix_swagger_deps.py
+
+# kkFileView大文件忽略
+kkfileview/server/LibreOfficePortable/
+kkfileview/server/target/
+kkfileview/server/lib/
+kkfileview/.git/
+kkfileview/.github/
+kkfileview/.workflow/
+kkfileview/tests/
+kkfileview/docker/
+kkfileview/doc/

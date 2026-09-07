@@ -24,13 +24,6 @@ public class KkFileViewProperties {
     private boolean enabled = true;
 
     /**
-     * 是否自动启动kkFileView进程
-     * true: 主项目启动时自动启动kkFileView，关闭时自动关闭
-     * false: kkFileView需要手动启动
-     */
-    private boolean autoStart = false;
-
-    /**
      * kkFileView服务地址
      */
     private String serverUrl = "http://localhost:8012";
