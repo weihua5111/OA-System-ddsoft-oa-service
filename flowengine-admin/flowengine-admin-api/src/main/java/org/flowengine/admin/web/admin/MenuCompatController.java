@@ -24,28 +24,35 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 import java.sql.ResultSetMetaData;
+import java.util.regex.Pattern;
 
 /**
  * MenuCompatController
- *
+ * 
  * <p><b>OA 菜单体系的真实入口 Controller。前端 {@code /menu-admin/home}（菜单管理首页）以及侧栏菜单渲染，
  * 全部走本 Controller 的 {@code /fe/sys/menu/*} 接口。</b>
- *
+ * 
  * <p>dromara 原生的 {@code SysMenuController}（{@code /system/menu/*}）在本项目中<b>未被前端调用</b>，
  * 所有菜单相关请求（加载、查询、增删改、排序、密码验证、复制菜单类型等）都集中在本 Controller 内，
  * 通过 {@link JdbcTemplate} 直接拼 SQL 操作 {@code sys_menu} / {@code sys_menu_type} / {@code sys_menu_extend}。
- *
+ * 
  * <p>配套的领域模型与缓存层在：
  * <ul>
  *   <li>{@code org.flowengine.domain.model.oa.menu.aggregate.OaMenu} / {@code OaMenuType}</li>
  *   <li>{@code org.flowengine.infrastructure.cache.oa.menu.OaMenuCacheService}
  *       （L1 Caffeine + L2 Redis 多级缓存）</li>
  * </ul>
- *
+ * 
  * <p>菜单性能优化的方向：把本 Controller 中无脑 {@code SELECT *} 的读接口（{@link #getMenuByMenuType} /
  * {@link #getAllMenus} 等）改走 {@code OaMenuCacheService} 缓存层，并配合写入侧（{@link #saveMenu} /
  * {@link #delMenu} / {@link #updateSort}）做缓存失效。
- *
+ * 
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
+ * 安全加固：添加SQL注入防护输入验证
+ * 原因：防止SQL注入攻击，缓解CODE-C4风险
+ * 实现：验证输入是否包含SQL注入特征，拒绝可疑输入
+ * 
  * Purpose: Enable new frontend (ruoyi-plus-soybean-master) to call new backend (RuoYi-Vue-Plus-5.X)
  *
  * Compatible API endpoints:
@@ -82,6 +89,68 @@ public class MenuCompatController {
     private final ObjectMapper objectMapper;
     private final JdbcTemplate jdbcTemplate;
     private final MenuCompatCache menuCompatCache;
+
+    /**
+     * SQL注入检测模式
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
+     */
+    private static final Pattern SQL_INJECTION_PATTERN = Pattern.compile(
+        "('.+--)|(;)|(\\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|EXEC|UNION|OR|AND)\\b.*\\b(WHERE|FROM|INTO|SET|VALUES)\\b)",
+        Pattern.CASE_INSENSITIVE
+    );
+
+    /**
+     * 验证输入是否包含SQL注入特征
+     * 
+     * @param input 待验证的输入字符串
+     * @return true表示安全，false表示包含SQL注入特征
+     */
+    private boolean isSqlInjectionSafe(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return false;
+        }
+        
+        // 检查SQL注入模式
+        if (SQL_INJECTION_PATTERN.matcher(input).find()) {
+            log.warn("[Security] 检测到潜在SQL注入输入: input={}", input);
+            return false;
+        }
+        
+        // 检查特殊字符
+        String[] dangerousChars = {"'", ";", "--", "/*", "*/", "xp_", "sp_"};
+        for (String danger : dangerousChars) {
+            if (input.contains(danger)) {
+                log.warn("[Security] 检测到危险字符: char={}, input={}", danger, input);
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    /**
+     * 验证数字输入安全性
+     * 
+     * @param input 待验证的输入字符串
+     * @return 转换后的Long值，如果输入不安全则返回null
+     */
+    private Long validateNumericInput(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return null;
+        }
+        
+        if (!isSqlInjectionSafe(input)) {
+            return null;
+        }
+        
+        try {
+            return Long.parseLong(input.trim());
+        } catch (NumberFormatException e) {
+            log.warn("[Security] 数字格式验证失败: input={}", input);
+            return null;
+        }
+    }
 
     // ==================== Menu Type API ====================
 
@@ -260,20 +329,24 @@ public class MenuCompatController {
         }
         log.debug("[CompatAPI] typeIdStr={}", typeIdStr);
 
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：验证输入防止SQL注入
+        Long validatedId = validateNumericInput(typeIdStr);
+        if (validatedId == null) {
+            log.warn("[Security] type_id包含非法字符或格式错误: typeIdStr={}", typeIdStr);
+            return R.fail("Invalid type_id format");
+        }
+
         try {
             // 20260527-陈伟华-直接拼接ID，避免参数绑定问题
-            int rows = jdbcTemplate.update("DELETE FROM sys_menu_type WHERE type_id = " + typeIdStr);
+            int rows = jdbcTemplate.update("DELETE FROM sys_menu_type WHERE type_id = " + validatedId);
             log.debug("[CompatAPI] Delete affected rows: {}", rows);
             if (rows > 0) {
                 // 20260811-重构为 L1+L2：清指定 type 的缓存 + 全菜单缓存
-                try {
-                    Long typeIdLong = Long.parseLong(typeIdStr);
-                    menuCompatCache.evictMenuList(typeIdLong);
-                    menuCompatCache.evictAllMenus();
-                } catch (NumberFormatException ex) {
-                    menuCompatCache.evict(null);
-                }
-                log.debug("[MenuCompatCache] delMenuType evict typeId={}", typeIdStr);
+                menuCompatCache.evictMenuList(validatedId);
+                menuCompatCache.evictAllMenus();
+                log.debug("[MenuCompatCache] delMenuType evict typeId={}", validatedId);
                 return R.ok();
             } else {
                 return R.fail("Menu type not found");
@@ -308,6 +381,15 @@ public class MenuCompatController {
         }
         log.debug("[CompatAPI] typeIdStr={}", typeIdStr);
 
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：验证输入防止SQL注入
+        Long validatedId = validateNumericInput(typeIdStr);
+        if (validatedId == null) {
+            log.warn("[Security] type_id包含非法字符或格式错误: typeIdStr={}", typeIdStr);
+            return R.fail("Invalid type_id format");
+        }
+
         // 20260527-陈伟华-直接用JdbcTemplate原生SQL更新，避免MyBatis-Plus字段映射问题
         log.debug("[CompatAPI] Executing raw SQL update with JdbcTemplate");
         try {
@@ -315,7 +397,7 @@ public class MenuCompatController {
             int resetRows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '0' WHERE \"is_default\" = '1'");
             log.debug("[CompatAPI] Reset {} rows", resetRows);
             // 再设置新的默认（直接拼接ID，避免参数绑定问题）
-            int rows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '1' WHERE type_id = " + typeIdStr);
+            int rows = jdbcTemplate.update("UPDATE sys_menu_type SET \"is_default\" = '1' WHERE type_id = " + validatedId);
             log.debug("[CompatAPI] SQL update affected rows: {}", rows);
             if (rows > 0) {
                 log.debug("[CompatAPI] Return R.ok()");

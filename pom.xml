@@ -91,8 +91,13 @@
                 <!-- 开发环境配置 -->
                 <profiles.active>local</profiles.active>
                 <logging.level>info</logging.level>
+                <!-- 开发时间：2026-09-07 -->
+                <!-- 作者：chenweihua -->
+                <!-- 安全加固：监控密码改为环境变量注入 -->
+                <!-- 原因：防止敏感凭据泄露到代码仓库 -->
+                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD -->
                 <monitor.username>admin</monitor.username>
-                <monitor.password>flowengine123</monitor.password>
+                <monitor.password>${env.MONITOR_PASSWORD}</monitor.password>
             </properties>
         </profile>
         <profile>
@@ -101,8 +106,13 @@
                 <!-- 测试环境配置 -->
                 <profiles.active>dev</profiles.active>
                 <logging.level>info</logging.level>
+                <!-- 开发时间：2026-09-07 -->
+                <!-- 作者：chenweihua -->
+                <!-- 安全加固：监控密码改为环境变量注入 -->
+                <!-- 原因：防止敏感凭据泄露到代码仓库 -->
+                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD -->
                 <monitor.username>admin</monitor.username>
-                <monitor.password>flowengine123</monitor.password>
+                <monitor.password>${env.MONITOR_PASSWORD}</monitor.password>
             </properties>
             <activation>
                 <!-- 设为默认环境 -->
@@ -114,8 +124,13 @@
             <properties>
                 <profiles.active>prod</profiles.active>
                 <logging.level>warn</logging.level>
+                <!-- 开发时间：2026-09-07 -->
+                <!-- 作者：chenweihua -->
+                <!-- 安全加固：监控密码改为环境变量注入 -->
+                <!-- 原因：防止敏感凭据泄露到代码仓库 -->
+                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD -->
                 <monitor.username>admin</monitor.username>
-                <monitor.password>flowengine123</monitor.password>
+                <monitor.password>${env.MONITOR_PASSWORD}</monitor.password>
             </properties>
         </profile>
 
