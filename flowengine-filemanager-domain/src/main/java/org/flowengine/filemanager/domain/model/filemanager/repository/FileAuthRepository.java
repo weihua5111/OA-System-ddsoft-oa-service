@@ -8,7 +8,8 @@ import java.util.Optional;
 /**
  * 文件权限仓储接口
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：文件权限的持久化操作，不包含业务逻辑
  */
 public interface FileAuthRepository {
@@ -19,13 +20,6 @@ public interface FileAuthRepository {
      * @return 权限记录，不存在时返回空
      */
     Optional<FileAuth> findAuthByFileId(Long fileId);
-
-    /**
-     * 根据用户ID查询权限
-     * @param userId 用户ID
-     * @return 权限列表
-     */
-    List<FileAuth> findAuthByUserId(String userId);
 
     /**
      * 查询文件的所有权限记录

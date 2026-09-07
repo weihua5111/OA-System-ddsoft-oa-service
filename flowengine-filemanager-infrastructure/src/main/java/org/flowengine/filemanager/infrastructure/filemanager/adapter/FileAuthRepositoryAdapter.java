@@ -14,7 +14,8 @@ import java.util.stream.Collectors;
 /**
  * 文件权限仓储适配器实现
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
 @Component
@@ -27,12 +28,6 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
     public Optional<FileAuth> findAuthByFileId(Long fileId) {
         List<FeFileManagerAuthPO> pos = fileManagerAuthMapper.selectByFileId(fileId);
         return pos.stream().findFirst().map(this::convertToDomain);
-    }
-
-    @Override
-    public List<FileAuth> findAuthByUserId(String userId) {
-        // 简化实现，实际应该根据 Mapper 的具体方法实现
-        return List.of();
     }
 
     @Override

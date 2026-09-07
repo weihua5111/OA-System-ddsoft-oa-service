@@ -5,20 +5,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerShareUserMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
- * 20260904-文件分享仓储适配器实现
+ * 文件分享仓储适配器实现
  * 
- * 开发时间：2026-09-04
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
  * 职责：将领域模型转换为持久化模型，通过 Mapper 操作数据库
  */
 @Slf4j
@@ -27,12 +24,6 @@ import java.util.stream.Collectors;
 public class FileShareRepositoryAdapter implements FileShareRepository {
 
     private final FeFileManagerShareMapper shareMapper;
-    private final FeFileManagerShareUserMapper shareUserMapper;
-
-    @Override
-    public Optional<FileShare> findById(Long id) {
-        return Optional.empty();
-    }
 
     @Override
     public Optional<FileShare> findByShareCode(String shareCode) {
@@ -53,113 +44,8 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     @Override
-    public boolean deleteById(Long id) {
-        return false;
-    }
-
-    @Override
-    public int deleteByIds(List<Long> ids) {
-        return 0;
-    }
-
-    @Override
-    public List<FileShare> findByFileId(Long fileId) {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findValidByFileId(Long fileId) {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findByCreateBy(String createBy) {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findRecentByCreateBy(String createBy, int limit) {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findByShareType(String shareType) {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findByShareRange(String shareRange) {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findAllValid() {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findExpired() {
-        return List.of();
-    }
-
-    @Override
-    public List<FileShare> findExpiringSoon(int days) {
-        return List.of();
-    }
-
-    @Override
-    public long countByFileId(Long fileId) {
-        return 0;
-    }
-
-    @Override
-    public long countValidByFileId(Long fileId) {
-        return 0;
-    }
-
-    @Override
-    public long countByCreateBy(String createBy) {
-        return 0;
-    }
-
-    @Override
-    public long countAll() {
-        return 0;
-    }
-
-    @Override
-    public boolean incrementViewCount(Long id) {
-        return false;
-    }
-
-    @Override
-    public boolean updatePermissions(Long id, String btnDown, String btnEdit, String btnSaveas) {
-        return false;
-    }
-
-    @Override
-    public boolean updateExpireTime(Long id, LocalDateTime expireTime) {
-        return false;
-    }
-
-    @Override
-    public boolean updatePassword(Long id, String password) {
-        return false;
-    }
-
-    @Override
-    public boolean removePassword(Long id) {
-        return false;
-    }
-
-    @Override
     public int cleanExpired() {
         return shareMapper.deleteExpired();
-    }
-
-    @Override
-    public int cleanByFileId(Long fileId) {
-        return 0;
     }
 
     @Override
