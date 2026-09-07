@@ -59,10 +59,11 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
         } catch (IOException e) {
             log.error("kkFileView自动启动失败（IO异常）", e);
             log.error("可能的原因：");
-            log.error("1. kkFileView启动脚本不存在或路径错误");
-            log.error("2. Java环境未正确配置");
-            log.error("3. kkFileView配置文件有误");
-            log.error("请检查项目根目录下的kkfileview文件夹");
+            log.error("1. Maven命令未正确配置");
+            log.error("2. kkFileView目录不存在或路径错误");
+            log.error("3. Java环境未正确配置");
+            log.error("4. kkFileView依赖下载失败");
+            log.error("建议：手动在kkfileview目录下执行 mvn spring-boot:run -pl server 进行调试");
         } catch (InterruptedException e) {
             log.error("kkFileView自动启动被中断", e);
             Thread.currentThread().interrupt();
@@ -117,15 +118,6 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
 
         log.info("启动kkFileView命令: {}", String.join(" ", processBuilder.command()));
 
-        // 检查启动脚本是否存在
-        String scriptPath = processBuilder.command().get(processBuilder.command().size() - 1);
-        java.io.File scriptFile = new java.io.File(scriptPath);
-        if (!scriptFile.exists()) {
-            log.error("kkFileView启动脚本不存在: {}", scriptPath);
-            log.error("请检查kkFileView源码是否正确复制到项目目录");
-            throw new IOException("kkFileView启动脚本不存在: " + scriptPath);
-        }
-
         try {
             // 启动进程
             kkFileViewProcess = processBuilder.start();
@@ -149,26 +141,66 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
      * 构建Windows启动命令
      */
     private ProcessBuilder buildWindowsCommand() {
+        // 使用Maven启动（需要先编译kkFileView）
+        String mvnCmd = findMavenCommand();
         String kkfileviewPath = getKkFileViewPath();
-        String startupBat = kkfileviewPath + java.io.File.separator + "server" + java.io.File.separator + "src" + java.io.File.separator + "main" + java.io.File.separator + "bin" + java.io.File.separator + "startup.bat";
         
         log.info("kkFileView路径: {}", kkfileviewPath);
-        log.info("启动脚本: {}", startupBat);
+        log.info("Maven命令: {}", mvnCmd);
         
-        return new ProcessBuilder("cmd", "/c", startupBat);
+        return new ProcessBuilder(
+            mvnCmd,
+            "spring-boot:run",
+            "-pl", "server",
+            "-Dspring-boot.run.addResources=true"
+        ).directory(new java.io.File(kkfileviewPath));
     }
 
     /**
      * 构建Unix启动命令
      */
     private ProcessBuilder buildUnixCommand() {
+        String mvnCmd = findMavenCommand();
         String kkfileviewPath = getKkFileViewPath();
-        String startupSh = kkfileviewPath + java.io.File.separator + "server" + java.io.File.separator + "src" + java.io.File.separator + "main" + java.io.File.separator + "bin" + java.io.File.separator + "startup.sh";
         
         log.info("kkFileView路径: {}", kkfileviewPath);
-        log.info("启动脚本: {}", startupSh);
+        log.info("Maven命令: {}", mvnCmd);
         
-        return new ProcessBuilder("bash", startupSh);
+        return new ProcessBuilder(
+            mvnCmd,
+            "spring-boot:run",
+            "-pl", "server",
+            "-Dspring-boot.run.addResources=true"
+        ).directory(new java.io.File(kkfileviewPath));
+    }
+
+    /**
+     * 查找Maven命令
+     */
+    private String findMavenCommand() {
+        String osName = System.getProperty("os.name").toLowerCase();
+        if (osName.contains("win")) {
+            // Windows优先使用mvn.cmd，其次使用mvn
+            if (isCommandAvailable("mvn.cmd")) {
+                return "mvn.cmd";
+            }
+            return "mvn";
+        } else {
+            // Unix系统使用mvn
+            return "mvn";
+        }
+    }
+
+    /**
+     * 检查命令是否可用
+     */
+    private boolean isCommandAvailable(String command) {
+        try {
+            Process process = new ProcessBuilder(command, "--version").start();
+            return process.waitFor(5, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /**
