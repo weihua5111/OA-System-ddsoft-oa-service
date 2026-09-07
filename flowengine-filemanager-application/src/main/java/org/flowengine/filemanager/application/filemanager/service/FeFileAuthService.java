@@ -393,9 +393,8 @@ public class FeFileAuthService {
         if (fileHref == null || fileHref.isEmpty()) {
             return null;
         }
-        // 简化实现：需要在 Repository 中添加 selectByFileHref 方法
-        // 暂时返回 null
-        return null;
+        var file = fileManagerRepository.selectByFileHref(fileHref);
+        return file.map(org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary::getId).orElse(null);
     }
 
     /**

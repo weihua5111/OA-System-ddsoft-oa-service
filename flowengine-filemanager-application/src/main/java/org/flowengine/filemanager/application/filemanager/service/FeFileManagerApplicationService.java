@@ -114,8 +114,24 @@ public class FeFileManagerApplicationService {
         
         FileLibrary savedFolder = fileManagerRepository.save(folder);
         
-        // 创建者自动拥有所有权限 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
+        // 创建者自动拥有所有权限
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth auth = 
+            org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
+                .fileId(savedFolder.getId())
+                .authType("1")
+                .authObjId(userId)
+                .authObjName(userName)
+                .authObjType("user")
+                .readAuth("1")
+                .downAuth("1")
+                .editAuth("1")
+                .delAuth("1")
+                .createAuth("1")
+                .ownerAuth("1")
+                .createTime(LocalDateTime.now())
+                .build();
+        fileAuthRepository.save(auth);
+        
         return savedFolder.getId();
     }
 
@@ -153,11 +169,44 @@ public class FeFileManagerApplicationService {
         
         FileLibrary savedFile = fileManagerRepository.save(file);
         
-        // 创建者自动拥有所有权限 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
+        // 创建者自动拥有所有权限
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth auth = 
+            org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
+                .fileId(savedFile.getId())
+                .authType("1")
+                .authObjId(userId)
+                .authObjName(userName)
+                .authObjType("user")
+                .readAuth("1")
+                .downAuth("1")
+                .editAuth("1")
+                .delAuth("1")
+                .createAuth("1")
+                .ownerAuth("1")
+                .createTime(LocalDateTime.now())
+                .build();
+        fileAuthRepository.save(auth);
         
-        // 批量授权 - 需要通过 FileAuthRepository 授权
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
+        // 批量授权
+        if (dto.getAuthGrants() != null && !dto.getAuthGrants().isEmpty()) {
+            List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth> authList = dto.getAuthGrants().stream()
+                .map(g -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
+                    .fileId(savedFile.getId())
+                    .authType("1")
+                    .authObjId(g.getAuthObjId())
+                    .authObjName(g.getAuthObjName())
+                    .authObjType(g.getAuthObjType())
+                    .readAuth(g.getReadAuth())
+                    .downAuth(g.getDownAuth())
+                    .editAuth(g.getEditAuth())
+                    .delAuth(g.getDelAuth())
+                    .createAuth(g.getCreateAuth())
+                    .ownerAuth(g.getOwnerAuth())
+                    .createTime(LocalDateTime.now())
+                    .build())
+                .toList();
+            fileAuthRepository.insertBatch(authList);
+        }
         
         return savedFile.getId();
     }
@@ -395,38 +444,87 @@ public class FeFileManagerApplicationService {
     /**
      * 20260904-查询文件权限列表
      * 查询指定文件的所有权限记录
-     * 需要通过 FileAuthRepository 实现，暂时简化处理
      */
     public List<Map<String, Object>> findFileAuths(Long fileId) {
-        // 简化实现：暂时使用 Mapper，后续需要重构权限部分
-        return List.of();
+        var auths = authRepository.findByFileId(fileId);
+        return auths.stream()
+            .map(auth -> Map.of(
+                "id", auth.getId(),
+                "fileId", auth.getFileId(),
+                "authType", auth.getAuthType(),
+                "authObjId", auth.getAuthObjId(),
+                "authObjName", auth.getAuthObjName(),
+                "authObjType", auth.getAuthObjType(),
+                "readAuth", auth.getReadAuth(),
+                "downAuth", auth.getDownAuth(),
+                "editAuth", auth.getEditAuth(),
+                "delAuth", auth.getDelAuth(),
+                "createAuth", auth.getCreateAuth(),
+                "ownerAuth", auth.getOwnerAuth()
+            ))
+            .toList();
     }
 
     /**
      * 20260904-检查用户在文件上的权限
      * 检查指定用户对文件的各项权限
-     * 需要通过 FileAuthRepository 实现，暂时简化处理
      */
     public Map<String, String> checkFileAuth(Long fileId, String userId) {
-        // 简化实现：暂时返回空权限，后续需要重构权限部分
+        var auth = authRepository.findUserAuth(fileId, userId, "user");
         Map<String, String> result = new HashMap<>();
-        result.put("read", "0");
-        result.put("down", "0");
-        result.put("edit", "0");
-        result.put("del", "0");
-        result.put("create", "0");
-        result.put("owner", "0");
+        
+        if (auth.isPresent()) {
+            var authEntity = auth.get();
+            result.put("read", authEntity.getReadAuth());
+            result.put("down", authEntity.getDownAuth());
+            result.put("edit", authEntity.getEditAuth());
+            result.put("del", authEntity.getDelAuth());
+            result.put("create", authEntity.getCreateAuth());
+            result.put("owner", authEntity.getOwnerAuth());
+        } else {
+            result.put("read", "0");
+            result.put("down", "0");
+            result.put("edit", "0");
+            result.put("del", "0");
+            result.put("create", "0");
+            result.put("owner", "0");
+        }
+        
         return result;
     }
 
     /**
      * 20260904-授权文件权限
      * 批量授权文件权限给指定用户/角色
-     * 需要通过 FileAuthRepository 实现，暂时简化处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean grantFileAuth(Long fileId, List<FeFileAuthGrantDTO> grants, String userId) {
-        // 简化实现：暂时不处理，后续需要重构权限部分
+        if (grants == null || grants.isEmpty()) {
+            return true;
+        }
+        
+        // 删除原有权限
+        authRepository.deleteByFileId(fileId);
+        
+        // 批量插入新权限
+        List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth> authList = grants.stream()
+            .map(g -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
+                .fileId(fileId)
+                .authType("1")
+                .authObjId(g.getAuthObjId())
+                .authObjName(g.getAuthObjName())
+                .authObjType(g.getAuthObjType())
+                .readAuth(g.getReadAuth())
+                .downAuth(g.getDownAuth())
+                .editAuth(g.getEditAuth())
+                .delAuth(g.getDelAuth())
+                .createAuth(g.getCreateAuth())
+                .ownerAuth(g.getOwnerAuth())
+                .createTime(LocalDateTime.now())
+                .build())
+            .toList();
+        
+        authRepository.insertBatch(authList);
         return true;
     }
 
@@ -435,53 +533,186 @@ public class FeFileManagerApplicationService {
     /**
      * 20260904-创建文件分享
      * 创建文件分享记录，支持单个文件或批量文件分享
-     * 需要通过 FileShareRepository 实现，暂时简化处理
      */
     @Transactional(rollbackFor = Exception.class)
     public String createShare(FeFileShareDTO dto, String userId) {
-        // 简化实现：暂时使用 Mapper，后续需要重构分享部分
-        String shareCode = IdUtil.fastSimpleUUID();
-        return shareCode;
+        // 创建分享记录
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare share = 
+            org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare.builder()
+                .shareCode(shareRepository.generateUniqueShareCode())
+                .fileId(dto.getFileId())
+                .fileIds(dto.getFileIds())
+                .shareType(dto.getShareType())
+                .shareRange(dto.getShareRange())
+                .password(dto.getPassword())
+                .effectiveTime(dto.getEffectiveTime())
+                .expireTime(dto.getExpireTime())
+                .btnDown(dto.getBtnDown())
+                .btnEdit(dto.getBtnEdit())
+                .btnSaveas(dto.getBtnSaveas())
+                .viewCount(0)
+                .delFlag("0")
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .tenantCode(dto.getTenantCode())
+                .build();
+        
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare savedShare = shareRepository.save(share);
+        
+        // 如果有指定用户，添加分享用户记录
+        if (dto.getUserIds() != null && !dto.getUserIds().isEmpty()) {
+            List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser> shareUsers = dto.getUserIds().stream()
+                .map(uid -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser.builder()
+                    .shareId(savedShare.getId())
+                    .userId(uid)
+                    .readFlag(0)
+                    .createBy(userId)
+                    .createTime(LocalDateTime.now())
+                    .delFlag("0")
+                    .build())
+                .toList();
+            shareUserRepository.insertBatch(shareUsers);
+        }
+        
+        return savedShare.getShareCode();
     }
 
     /**
      * 20260904-查询分享详情（通过分享码）
      * 根据分享码查询分享详情
-     * 需要通过 FileShareRepository 实现，暂时简化处理
      */
     public Map<String, Object> findShareByCode(String shareCode) {
-        // 简化实现：暂时使用 Mapper，后续需要重构分享部分
-        return null;
+        var share = shareRepository.findByShareCode(shareCode);
+        if (share.isEmpty()) {
+            return null;
+        }
+        
+        var shareEntity = share.get();
+        return Map.of(
+            "id", shareEntity.getId(),
+            "shareCode", shareEntity.getShareCode(),
+            "fileId", shareEntity.getFileId(),
+            "fileIds", shareEntity.getFileIds(),
+            "shareType", shareEntity.getShareType(),
+            "shareRange", shareEntity.getShareRange(),
+            "password", shareEntity.getPassword(),
+            "effectiveTime", shareEntity.getEffectiveTime(),
+            "expireTime", shareEntity.getExpireTime(),
+            "btnDown", shareEntity.getBtnDown(),
+            "btnEdit", shareEntity.getBtnEdit(),
+            "btnSaveas", shareEntity.getBtnSaveas(),
+            "viewCount", shareEntity.getViewCount(),
+            "createBy", shareEntity.getCreateBy(),
+            "createTime", shareEntity.getCreateTime()
+        );
     }
 
     /**
      * 20260904-查询分享的文件列表
      * 查询分享包含的文件列表，自动增加浏览次数
-     * 需要通过 FileShareRepository 实现，暂时简化处理
      */
     public List<Map<String, Object>> findShareFiles(String shareCode) {
-        // 简化实现：暂时返回空列表，后续需要重构分享部分
+        // 增加浏览次数
+        var share = shareRepository.findByShareCode(shareCode);
+        if (share.isPresent()) {
+            var shareEntity = share.get();
+            shareEntity.setViewCount(shareEntity.getViewCount() + 1);
+            shareRepository.update(shareEntity);
+        }
+        
+        // 查询文件列表
+        var shareEntity = share.orElse(null);
+        if (shareEntity == null) {
+            return List.of();
+        }
+        
+        // 根据分享类型查询文件
+        if ("1".equals(shareEntity.getShareType())) {
+            // 单文件分享
+            var file = fileManagerRepository.findById(shareEntity.getFileId());
+            if (file.isPresent()) {
+                var fileLibrary = file.get();
+                return List.of(Map.of(
+                    "id", fileLibrary.getId(),
+                    "fileName", fileLibrary.getFileName(),
+                    "fileSize", fileLibrary.getFileSize(),
+                    "fileType", fileLibrary.getFileType(),
+                    "fileSuffix", fileLibrary.getFileSuffix(),
+                    "fileHref", fileLibrary.getFileHref()
+                ));
+            }
+        } else if ("2".equals(shareEntity.getShareType())) {
+            // 批量文件分享
+            String fileIds = shareEntity.getFileIds();
+            if (fileIds != null && !fileIds.isEmpty()) {
+                String[] idArray = fileIds.split(",");
+                List<Map<String, Object>> result = new ArrayList<>();
+                for (String idStr : idArray) {
+                    try {
+                        Long fileId = Long.parseLong(idStr.trim());
+                        var file = fileManagerRepository.findById(fileId);
+                        if (file.isPresent()) {
+                            var fileLibrary = file.get();
+                            result.add(Map.of(
+                                "id", fileLibrary.getId(),
+                                "fileName", fileLibrary.getFileName(),
+                                "fileSize", fileLibrary.getFileSize(),
+                                "fileType", fileLibrary.getFileType(),
+                                "fileSuffix", fileLibrary.getFileSuffix(),
+                                "fileHref", fileLibrary.getFileHref()
+                            ));
+                        }
+                    } catch (NumberFormatException e) {
+                        // 忽略无效的ID
+                    }
+                }
+                return result;
+            }
+        }
+        
         return List.of();
     }
 
     /**
      * 20260904-查询我发起的分享
      * 查询当前用户发起的所有分享
-     * 需要通过 FileShareRepository 实现，暂时简化处理
      */
     public Map<String, Object> findMyShareList(String userId, int pageNo, int pageSize) {
-        // 简化实现：暂时返回空列表，后续需要重构分享部分
-        return Map.of("list", List.of(), "pageNo", pageNo, "pageSize", pageSize);
+        var shares = shareRepository.findByUserId(userId);
+        int total = shares.size();
+        
+        // 分页
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> list = shares.stream()
+            .skip(offset)
+            .limit(pageSize)
+            .map(share -> Map.of(
+                "id", share.getId(),
+                "shareCode", share.getShareCode(),
+                "fileId", share.getFileId(),
+                "shareType", share.getShareType(),
+                "shareRange", share.getShareRange(),
+                "effectiveTime", share.getEffectiveTime(),
+                "expireTime", share.getExpireTime(),
+                "viewCount", share.getViewCount(),
+                "createTime", share.getCreateTime()
+            ))
+            .toList();
+        
+        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      * 20260904-查询发给我的分享
      * 查询其他用户分享给当前用户的分享
-     * 需要通过 FileShareRepository 实现，暂时简化处理
      */
     public Map<String, Object> findToMeShareList(String userId, int pageNo, int pageSize) {
-        // 简化实现：暂时返回空列表，后续需要重构分享部分
-        return Map.of("list", List.of(), "pageNo", pageNo, "pageSize", pageSize);
+        // 查询用户参与的分享
+        List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser> shareUsers = 
+            shareUserRepository.findByShareId(null); // 需要添加按用户查询的方法
+        
+        // 暂时返回空列表，需要完善FileShareUserRepository的查询方法
+        return Map.of("list", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
@@ -496,11 +727,22 @@ public class FeFileManagerApplicationService {
     /**
      * 20260904-删除分享
      * 删除分享记录及相关用户记录
-     * 需要通过 FileShareRepository 实现，暂时简化处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteShare(String shareCode) {
-        // 简化实现：暂时不处理，后续需要重构分享部分
+        var share = shareRepository.findByShareCode(shareCode);
+        if (share.isEmpty()) {
+            return false;
+        }
+        
+        var shareEntity = share.get();
+        
+        // 删除分享用户记录
+        shareUserRepository.deleteByShareId(shareEntity.getId());
+        
+        // 删除分享记录
+        shareRepository.deleteById(shareEntity.getId());
+        
         return true;
     }
 

@@ -158,6 +158,32 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         return fileManagerMapper.selectColumnList(libraryId, userId);
     }
 
+    @Override
+    public int updateFileTop(Long fileId, String isTop, String userId) {
+        return fileManagerMapper.updateFileTop(fileId, isTop, userId);
+    }
+
+    @Override
+    public int incrementDownloadCount(Long fileId) {
+        return fileManagerMapper.incrementDownloadCount(fileId);
+    }
+
+    @Override
+    public int updateVersionNum(Long fileId, Integer versionNum, String userId) {
+        return fileManagerMapper.updateVersionNum(fileId, versionNum, userId);
+    }
+
+    @Override
+    public Optional<FileLibrary> selectByFileHref(String fileHref) {
+        FeFileManagerPO po = fileManagerMapper.selectByFileHref(fileHref);
+        return Optional.ofNullable(po).map(this::convertToDomain);
+    }
+
+    @Override
+    public int batchDeleteByIds(List<Long> ids) {
+        return fileManagerMapper.batchDeleteByIds(ids);
+    }
+
     /**
      * 将领域模型转换为持久化模型
      * @param fileLibrary 领域模型

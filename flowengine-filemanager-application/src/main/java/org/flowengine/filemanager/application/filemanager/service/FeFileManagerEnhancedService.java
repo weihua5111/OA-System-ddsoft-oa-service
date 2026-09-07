@@ -4,9 +4,11 @@ import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.*;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileVersion;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileVersionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +36,16 @@ public class FeFileManagerEnhancedService {
     private final FileUserRecordRepository userRecordRepository;
     private final FileUploadSliceRepository uploadSliceRepository;
     private final FileManagerRepository fileManagerRepository;
+    private final FileVersionRepository fileVersionRepository;
 
     public FeFileManagerEnhancedService(FileUserRecordRepository userRecordRepository,
                                        FileUploadSliceRepository uploadSliceRepository,
-                                       FileManagerRepository fileManagerRepository) {
+                                       FileManagerRepository fileManagerRepository,
+                                       FileVersionRepository fileVersionRepository) {
         this.userRecordRepository = userRecordRepository;
         this.uploadSliceRepository = uploadSliceRepository;
         this.fileManagerRepository = fileManagerRepository;
+        this.fileVersionRepository = fileVersionRepository;
     }
 
     // ==================== 最近访问 ====================
@@ -169,36 +174,161 @@ public class FeFileManagerEnhancedService {
 
     /**
      * 20260330-创建新版本记录
-     * TODO: 需要实现 FileVersionRepository 后再完成此方法
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createVersion(Long fileId, String fileName, Long fileSize, String fileSuffix,
                               String filePath, String fileHref, String versionType,
                               String changeDesc, String createBy) {
-        // 暂时返回空实现，需要 FileVersionRepository 支持
-        log.warn("createVersion 方法暂未实现，需要 FileVersionRepository 支持");
-        return null;
+        // 查询当前最大版本号
+        Integer maxVersionNum = fileVersionRepository.findMaxVersionNum(fileId);
+        int newVersionNum = (maxVersionNum != null ? maxVersionNum : 0) + 1;
+        
+        // 清除当前版本标记
+        fileVersionRepository.clearCurrentVersion(fileId);
+        
+        // 创建新版本
+        FileVersion version = FileVersion.builder()
+            .fileId(fileId)
+            .versionNum(newVersionNum)
+            .fileName(fileName)
+            .fileSize(fileSize)
+            .fileSuffix(fileSuffix)
+            .filePath(filePath)
+            .fileHref(fileHref)
+            .versionType(versionType)
+            .changeDesc(changeDesc)
+            .createBy(createBy)
+            .createTime(LocalDateTime.now())
+            .isCurrent(1)
+            .build();
+        
+        FileVersion savedVersion = fileVersionRepository.save(version);
+        
+        // 设置为当前版本
+        fileVersionRepository.setCurrentVersion(savedVersion.getId());
+        
+        log.info("创建版本成功: fileId={}, versionNum={}", fileId, newVersionNum);
+        return savedVersion.getId();
     }
 
     /**
      * 20260330-获取文件版本列表
-     * TODO: 需要实现 FileVersionRepository 后再完成此方法
      */
     public Map<String, Object> getVersionList(Long fileId, int pageNo, int pageSize) {
-        // 暂时返回空实现，需要 FileVersionRepository 支持
-        log.warn("getVersionList 方法暂未实现，需要 FileVersionRepository 支持");
-        return Map.of("current", null, "history", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize);
+        int offset = (pageNo - 1) * pageSize;
+        
+        // 查询历史版本
+        List<FileVersion> versions = fileVersionRepository.findHistoryVersions(fileId, offset, pageSize);
+        
+        // 查询当前版本
+        FileVersion currentVersion = fileVersionRepository.findCurrentVersion(fileId);
+        
+        // 查询总数
+        int total = fileVersionRepository.countHistoryVersions(fileId);
+        
+        List<Map<String, Object>> history = versions.stream()
+            .map(v -> Map.of(
+                "id", v.getId(),
+                "fileId", v.getFileId(),
+                "versionNum", v.getVersionNum(),
+                "fileName", v.getFileName(),
+                "fileSize", v.getFileSize(),
+                "fileSuffix", v.getFileSuffix(),
+                "filePath", v.getFilePath(),
+                "fileHref", v.getFileHref(),
+                "versionType", v.getVersionType(),
+                "changeDesc", v.getChangeDesc(),
+                "createBy", v.getCreateBy(),
+                "createTime", v.getCreateTime(),
+                "isCurrent", v.getIsCurrent()
+            ))
+            .toList();
+        
+        Map<String, Object> current = null;
+        if (currentVersion != null) {
+            current = Map.of(
+                "id", currentVersion.getId(),
+                "versionNum", currentVersion.getVersionNum(),
+                "fileName", currentVersion.getFileName(),
+                "createTime", currentVersion.getCreateTime()
+            );
+        }
+        
+        return Map.of("current", current, "history", history, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      * 20260330-恢复历史版本
-     * TODO: 需要实现 FileVersionRepository 后再完成此方法
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean restoreVersion(Long historyVersionId) {
-        // 暂时返回空实现，需要 FileVersionRepository 支持
-        log.warn("restoreVersion 方法暂未实现，需要 FileVersionRepository 支持");
-        return false;
+        var version = fileVersionRepository.findById(historyVersionId);
+        if (version.isEmpty()) {
+            log.warn("版本不存在: versionId={}", historyVersionId);
+            return false;
+        }
+        
+        var v = version.get();
+        Long fileId = v.getFileId();
+        
+        // 清除当前版本标记
+        fileVersionRepository.clearCurrentVersion(fileId);
+        
+        // 设置恢复的版本为当前版本
+        fileVersionRepository.setCurrentVersion(historyVersionId);
+        
+        // 更新主文件的版本信息
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isPresent()) {
+            var fileLibrary = file.get();
+            var updatedFile = FileLibrary.builder()
+                .id(fileLibrary.getId())
+                .fileName(fileLibrary.getFileName())
+                .fileSize(fileLibrary.getFileSize())
+                .fileType(fileLibrary.getFileType())
+                .fileSuffix(fileLibrary.getFileSuffix())
+                .fileHref(v.getFileHref())
+                .filePath(v.getFilePath())
+                .fileParentId(fileLibrary.getFileParentId())
+                .fileFloor(fileLibrary.getFileFloor())
+                .fileParentPath(fileLibrary.getFileParentPath())
+                .fileOrigUrl(fileLibrary.getFileOrigUrl())
+                .versionNum(v.getVersionNum())
+                .delFlag(fileLibrary.getDelFlag())
+                .recycleFlag(fileLibrary.getRecycleFlag())
+                .fileNum(fileLibrary.getFileNum())
+                .libraryFlag(fileLibrary.getLibraryFlag())
+                .libraryId(fileLibrary.getLibraryId())
+                .libraryType(fileLibrary.getLibraryType())
+                .isPublic(fileLibrary.getIsPublic())
+                .description(fileLibrary.getDescription())
+                .tags(fileLibrary.getTags())
+                .sortOrder(fileLibrary.getSortOrder())
+                .createBy(fileLibrary.getCreateBy())
+                .createTime(fileLibrary.getCreateTime())
+                .updateBy(v.getCreateBy())
+                .updateTime(LocalDateTime.now())
+                .tenantCode(fileLibrary.getTenantCode())
+                .remark(fileLibrary.getRemark())
+                .cover(fileLibrary.getCover())
+                .title(fileLibrary.getTitle())
+                .fontSize(fileLibrary.getFontSize())
+                .titleBackground(fileLibrary.getTitleBackground())
+                .backgroundColor(fileLibrary.getBackgroundColor())
+                .backgroundImageUrl(fileLibrary.getBackgroundImageUrl())
+                .layout(fileLibrary.getLayout())
+                .tabNum(fileLibrary.getTabNum())
+                .libraryCategory(fileLibrary.getLibraryCategory())
+                .icon(fileLibrary.getIcon())
+                .color(fileLibrary.getColor())
+                .status(fileLibrary.getStatus())
+                .build();
+            
+            fileManagerRepository.update(updatedFile);
+        }
+        
+        log.info("恢复版本成功: versionId={}, fileId={}", historyVersionId, fileId);
+        return true;
     }
 
     // ==================== 分片上传 ====================
@@ -263,14 +393,13 @@ public class FeFileManagerEnhancedService {
      * 20260330-检查是否所有分片都已上传
      */
     public boolean isAllSlicesUploaded(String uploadId) {
-        Optional<FileUploadSlice> first = uploadSliceRepository.findFirstByUploadId(uploadId);
-        if (first.isEmpty()) {
+        List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
+        if (slices.isEmpty()) {
             return false;
         }
-        List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
-        // 需要检查是否所有分片都已上传
-        // 暂时返回 false
-        return false;
+        
+        // 检查是否所有分片都已上传
+        return slices.stream().allMatch(slice -> "1".equals(slice.getStatus()));
     }
 
     /**

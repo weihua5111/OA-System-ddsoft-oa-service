@@ -227,4 +227,43 @@ public interface FileManagerRepository {
      * @return 影响行数
      */
     int batchUpdateRecycleFlag(List<Long> ids, String recycleFlag);
+
+    /**
+     * 更新文件置顶状态
+     * @param fileId 文件ID
+     * @param isTop 是否置顶 (0=取消置顶, 1=置顶)
+     * @param userId 操作者ID
+     * @return 影响行数
+     */
+    int updateFileTop(Long fileId, String isTop, String userId);
+
+    /**
+     * 增加下载次数
+     * @param fileId 文件ID
+     * @return 影响行数
+     */
+    int incrementDownloadCount(Long fileId);
+
+    /**
+     * 更新版本号
+     * @param fileId 文件ID
+     * @param versionNum 新版本号
+     * @param userId 操作者ID
+     * @return 影响行数
+     */
+    int updateVersionNum(Long fileId, Integer versionNum, String userId);
+
+    /**
+     * 根据文件路径查询
+     * @param fileHref 文件路径
+     * @return 文件库实体
+     */
+    Optional<FileLibrary> selectByFileHref(String fileHref);
+
+    /**
+     * 批量删除文件
+     * @param ids 文件ID列表
+     * @return 影响行数
+     */
+    int batchDeleteByIds(List<Long> ids);
 }

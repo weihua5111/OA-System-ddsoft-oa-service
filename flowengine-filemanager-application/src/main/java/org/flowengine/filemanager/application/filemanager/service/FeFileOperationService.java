@@ -891,10 +891,9 @@ public class FeFileOperationService {
             throw new IllegalArgumentException("文件不存在");
         }
 
-        // 简化实现：updateFileTop 方法需要在 Repository 中添加
-        // int rows = fileManagerRepository.updateFileTop(fileId, isTop, userId);
-        log.info("[UpdateTop] 更新置顶状态: fileId={}, isTop={}", fileId, isTop);
-        return true;
+        int rows = fileManagerRepository.updateFileTop(fileId, isTop, userId);
+        log.info("[UpdateTop] 更新置顶状态: fileId={}, isTop={}, rows={}", fileId, isTop, rows);
+        return rows > 0;
     }
 
     /**
@@ -913,10 +912,9 @@ public class FeFileOperationService {
             throw new IllegalArgumentException("文件不存在");
         }
 
-        // 简化实现：incrementDownloadCount 方法需要在 Repository 中添加
-        // int rows = fileManagerRepository.incrementDownloadCount(fileId);
-        log.info("[UpdateDownload] 增加下载次数: fileId={}", fileId);
-        return true;
+        int rows = fileManagerRepository.incrementDownloadCount(fileId);
+        log.info("[UpdateDownload] 增加下载次数: fileId={}, rows={}", fileId, rows);
+        return rows > 0;
     }
 
     /**
@@ -940,10 +938,14 @@ public class FeFileOperationService {
         int currentVersion = fileLibrary.getVersionNum() != null ? fileLibrary.getVersionNum() : 0;
         int newVersion = currentVersion + 1;
 
-        // 简化实现：updateVersionNum 方法需要在 Repository 中添加
-        // fileManagerRepository.updateVersionNum(fileId, newVersion, userId);
-        log.info("[UpdateVersion] 迭代版本号: fileId={}, oldVersion={}, newVersion={}", fileId, currentVersion, newVersion);
-        return newVersion;
+        int rows = fileManagerRepository.updateVersionNum(fileId, newVersion, userId);
+        log.info("[UpdateVersion] 迭代版本号: fileId={}, oldVersion={}, newVersion={}, rows={}", 
+            fileId, currentVersion, newVersion, rows);
+        
+        if (rows > 0) {
+            return newVersion;
+        }
+        return currentVersion;
     }
 
     /**
@@ -984,11 +986,7 @@ public class FeFileOperationService {
 
         // 4. 从文件表中批量删除记录
         if (!fileIds.isEmpty()) {
-            // 简化实现：batchDeleteByIds 方法需要在 Repository 中添加
-            // fileManagerRepository.batchDeleteByIds(fileIds);
-            for (Long fileId : fileIds) {
-                fileManagerRepository.deleteById(fileId);
-            }
+            fileManagerRepository.batchDeleteByIds(fileIds);
         }
 
         // 5. 清空回收站表（按用户或全部）
@@ -1243,11 +1241,13 @@ public class FeFileOperationService {
         if (StrUtil.isEmpty(path)) {
             return;
         }
-        // 简化实现：selectByFileHref 方法需要在 Repository 中添加
-        // 根据文件路径查找文件ID，然后移动到回收站
-        // FeFileManagerPO file = fileMapper.selectByFileHref(path);
-        // if (file != null && !"1".equals(file.getRecycleFlag())) {
-        //     moveToRecycle(List.of(file.getId()), file.getCreateBy());
-        // }
+        
+        var file = fileManagerRepository.selectByFileHref(path);
+        if (file.isPresent()) {
+            var fileLibrary = file.get();
+            if (!"1".equals(fileLibrary.getRecycleFlag())) {
+                moveToRecycle(List.of(fileLibrary.getId()), fileLibrary.getCreateBy());
+            }
+        }
     }
 }
