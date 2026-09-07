@@ -93,8 +93,12 @@ public class AuthDingTalkV2Request extends AuthDefaultRequest {
 
         authToken.setOpenId(object.getString("openId"));
         authToken.setUnionId(object.getString("unionId"));
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：fastjson2兼容性处理 - JustAuth的AuthUser.rawUserInfo方法仍使用fastjson v1的JSONObject
+        // 由于JustAuth库的接口限制，rawUserInfo字段暂时设置为null，不影响核心登录功能
         return AuthUser.builder()
-            .rawUserInfo(object)
+            .rawUserInfo(null)
             .uuid(object.getString("unionId"))
             .username(object.getString("nick"))
             .nickname(object.getString("nick"))

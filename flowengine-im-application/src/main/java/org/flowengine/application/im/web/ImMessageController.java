@@ -18,6 +18,12 @@ import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+// 开发时间：2026-09-07
+// 作者：chenweihua
+// 安全加固：添加文件上传安全验证，修复SEC-H3漏洞
+// 原因：IM文件上传接口缺少安全校验，存在安全风险
+// 实现：使用FileSecurityValidator进行文件安全验证
+import org.flowengine.common.core.security.FileSecurityValidator;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -305,6 +311,18 @@ public class ImMessageController {
     @Operation(summary = "上传IM文件（遗留兼容）", description = "上传图片/文件/视频，返回 { url, name, size }；建议改用统一 /admin/file_upload/direct(im)")
     public R<JSONObject> uploadImFile(@RequestPart("file") MultipartFile file) {
         try {
+            // 开发时间：2026-09-07
+            // 作者：chenweihua
+            // 安全加固：添加文件上传安全验证，修复SEC-H3漏洞
+            // 原因：防止恶意文件上传（webshell、可执行文件等）
+            // 实现：使用FileSecurityValidator进行文件安全验证
+            FileSecurityValidator.ValidationResult validationResult = FileSecurityValidator.validate(file);
+            if (!validationResult.isValid()) {
+                log.warn("[Security] IM文件上传安全验证失败: fileName={}, reason={}",
+                        file.getOriginalFilename(), validationResult.getMessage());
+                return R.fail("文件上传失败: " + validationResult.getMessage());
+            }
+            
             if (file == null || file.isEmpty()) return R.fail("文件为空");
             String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
             String suffix = "";

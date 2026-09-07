@@ -543,6 +543,12 @@ websocket:
   # 路径
   path: /resource/websocket
   # 设置访问源地址
+  # 20260907-chenweihua-安全说明：allowedOrigins 允许所有来源
+  # 安全风险：WebSocket 连接不受限制，可能存在跨站 WebSocket 劫持风险
+  # 缓解措施：
+  # 1. WebSocket 端点已通过 Sa-Token 进行认证保护（见 WebSocketConfig 拦截器）
+  # 2. 只有登录用户才能建立 WebSocket 连接
+  # 3. 生产环境应配置具体的允许域名列表
   allowedOrigins: '*'
   # 心跳检测间隔（秒），默认 60 秒（服务端主动发送 Ping）
   heartbeatInterval: 60

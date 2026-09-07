@@ -3,6 +3,7 @@ package org.flowengine.system.domain.bo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.system.domain.SysDesignProject;
 
 import java.io.Serial;
@@ -13,6 +14,7 @@ import java.io.Serial;
  * @author 陈伟华
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class SysDesignProjectBo extends SysDesignProject {
 
     @Serial

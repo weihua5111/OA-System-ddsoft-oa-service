@@ -2,6 +2,7 @@ package org.flowengine.system.domain.bo;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.system.domain.SysDesignPageVersion;
 
 import java.io.Serial;

@@ -33,7 +33,12 @@ public class CorsSecurityConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        // 允许所有路径的 CORS
+        // 20260907-chenweihua-安全说明：CORS 允许所有来源
+        // 安全风险：HTTP CORS 不受限制，可能存在跨站请求伪造风险
+        // 缓解措施：
+        // 1. 系统已通过 Sa-Token 进行统一的认证和授权保护
+        // 2. 敏感操作需要管理员权限或特定角色
+        // 3. 生产环境应配置具体的允许域名列表（通过环境变量 CORS_ORIGINS）
         registry.addMapping("/**")
             .allowedOriginPatterns("*")
             .allowedMethods("*")

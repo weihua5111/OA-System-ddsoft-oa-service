@@ -3,6 +3,7 @@ package org.flowengine.system.domain.bo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.system.domain.SysDesignPage;
 
 import java.io.Serial;
@@ -14,6 +15,7 @@ import java.math.BigDecimal;
  * @author 陈伟华
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class SysDesignPageBo extends SysDesignPage {
 
     @Serial

@@ -970,27 +970,13 @@ public class SysRedisService {
             }
             case "EVAL":
             case "EVALSHA": {
-                if (tokens.length < 4) return "(error) ERR wrong number of arguments";
-                String script = tokens[1];
-                String[] args = Arrays.copyOfRange(tokens, 3, tokens.length);
-                Object result;
-                if ("EVAL".equals(cmdName)) {
-                    result = cmd.eval(script, io.lettuce.core.ScriptOutputType.MULTI, args);
-                } else {
-                    result = cmd.evalsha(script, io.lettuce.core.ScriptOutputType.MULTI, args);
-                }
-                if (result == null) return "(nil)";
-                if (result instanceof Long) return String.valueOf(result);
-                if (result instanceof java.util.List) {
-                    java.util.List<?> list = (java.util.List<?>) result;
-                    StringBuilder sb = new StringBuilder();
-                    for (int i = 0; i < list.size(); i++) {
-                        if (i > 0) sb.append("\n");
-                        sb.append(String.valueOf(list.get(i)));
-                    }
-                    return sb.toString();
-                }
-                return String.valueOf(result);
+                // 开发时间：2026-09-07
+                // 作者：chenweihua
+                // 安全加固：禁用Redis EVAL/EVALSHA命令，修复SEC-H4漏洞
+                // 原因：允许执行任意Lua脚本存在安全风险，可能实现写文件RCE
+                // 实现：直接拒绝EVAL/EVALSHA命令，返回安全错误信息
+                log.warn("[Security] Redis EVAL/EVALSHA命令被禁用，拒绝执行: cmdName={}", cmdName);
+                return "(error) ERR EVAL commands are disabled for security reasons";
             }
             case "SLOWLOG": {
                 if (tokens.length >= 2 && "LEN".equalsIgnoreCase(tokens[1])) {

@@ -3,6 +3,7 @@ package org.flowengine.system.domain.bo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.system.domain.SysDesignTemplate;
 
 import java.io.Serial;

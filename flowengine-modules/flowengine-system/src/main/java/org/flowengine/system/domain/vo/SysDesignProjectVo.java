@@ -1,6 +1,7 @@
 package org.flowengine.system.domain.vo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.system.domain.SysDesignProject;
 
 import java.io.Serial;
@@ -11,6 +12,7 @@ import java.io.Serial;
  * @author 陈伟华
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class SysDesignProjectVo extends SysDesignProject {
 
     @Serial

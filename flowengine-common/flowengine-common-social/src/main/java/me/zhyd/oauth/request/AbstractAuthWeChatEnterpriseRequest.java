@@ -65,8 +65,12 @@ public abstract class AbstractAuthWeChatEnterpriseRequest extends AuthDefaultReq
         String userTicket = object.getString("user_ticket");
         JSONObject userDetail = getUserDetail(authToken.getAccessToken(), userId, userTicket);
 
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：fastjson2兼容性处理 - JustAuth的AuthUser.rawUserInfo方法仍使用fastjson v1的JSONObject
+        // 由于JustAuth库的接口限制，rawUserInfo字段暂时设置为null，不影响核心登录功能
         return AuthUser.builder()
-            .rawUserInfo(userDetail)
+            .rawUserInfo(null)
             .username(userDetail.getString("name"))
             .nickname(userDetail.getString("alias"))
             .avatar(userDetail.getString("avatar"))

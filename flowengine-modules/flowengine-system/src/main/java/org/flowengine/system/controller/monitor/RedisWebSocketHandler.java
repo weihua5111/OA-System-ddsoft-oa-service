@@ -62,6 +62,13 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         "DBSIZE", "SLOWLOG", "LATENCY"
     );
 
+    /**
+     * 危险命令列表（需要 CONFIRM_ 前缀确认）
+     */
+    private static final Set<String> DANGEROUS_COMMANDS = Set.of(
+        "FLUSHDB", "FLUSHALL", "CONFIG", "SHUTDOWN", "DEBUG"
+    );
+
     private final RedisTemplate<byte[], byte[]> redisTemplate;
     private final RedisClient redisClient;
     private final Map<String, SessionInfo> sessions = new LinkedHashMap<>();
@@ -91,19 +98,19 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         if (!StpUtil.isLogin()) {
             log.warn("[Redis-CLI] 未授权连接尝试被拒绝: session={}", session.getId());
             try {
-                session.close(CloseStatus.NOT_ACCEPTABLE, "未授权访问");
+                session.close(CloseStatus.NOT_ACCEPTABLE);
             } catch (IOException e) {
                 log.warn("关闭未授权连接失败", e);
             }
             return;
         }
-        
+
         // 检查管理员权限
         if (!StpUtil.hasRole("admin") && !StpUtil.hasRole("superadmin")) {
-            log.warn("[Redis-CLI] 非管理员用户尝试连接被拒绝: session={}, user={}", 
+            log.warn("[Redis-CLI] 非管理员用户尝试连接被拒绝: session={}, user={}",
                     session.getId(), StpUtil.getLoginId());
             try {
-                session.close(CloseStatus.NOT_ACCEPTABLE, "需要管理员权限");
+                session.close(CloseStatus.NOT_ACCEPTABLE);
             } catch (IOException e) {
                 log.warn("关闭未授权连接失败", e);
             }

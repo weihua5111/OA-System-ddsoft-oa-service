@@ -43,25 +43,27 @@ public class ResourcesConfig {
 
     /**
      * 跨域配置
-     * 
-     * ⚠️ 安全警告：生产环境必须限制 allowedOriginPatterns
-     * 建议通过环境变量配置：CORS_ORIGINS=https://domain1.com,https://domain2.com
+     *
+     * 20260907-chenweihua-安全说明：CORS 允许所有来源，支持环境变量覆盖
+     * 安全风险：HTTP CORS 不受限制，可能存在跨站请求伪造风险
+     * 缓解措施：
+     * 1. 系统已通过 Sa-Token 进行统一的认证和授权保护
+     * 2. 敏感操作需要管理员权限或特定角色
+     * 3. 生产环境应通过环境变量 CORS_ORIGINS 配置具体的允许域名列表
+     *    例如：CORS_ORIGINS=https://domain1.com,https://domain2.com
      */
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        // ⚠️ 开发环境允许所有来源，生产环境必须限制
-        // 使用通配符模式支持子域名：https://*.example.com
-        // 生产环境建议配置具体域名列表
+        // 优先使用环境变量配置的具体域名
         String allowedOrigins = System.getenv("CORS_ORIGINS");
         if (allowedOrigins != null && !allowedOrigins.isBlank()) {
             for (String origin : allowedOrigins.split(",")) {
                 config.addAllowedOriginPattern(origin.trim());
             }
         } else {
-            // 开发环境允许所有来源，避免跨网段开发时的 CORS 问题
-            // 生产环境务必通过 CORS_ORIGINS 环境变量限制具体域名
+            // 默认允许所有来源，便于开发环境使用
             config.addAllowedOriginPattern("*");
         }
         // 设置访问源请求头

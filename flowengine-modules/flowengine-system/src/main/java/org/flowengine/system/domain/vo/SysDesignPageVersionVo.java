@@ -1,6 +1,7 @@
 package org.flowengine.system.domain.vo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.system.domain.SysDesignPageVersion;
 
 import java.io.Serial;
@@ -12,6 +13,7 @@ import java.util.Date;
  * @author 陈伟华
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class SysDesignPageVersionVo extends SysDesignPageVersion {
 
     @Serial

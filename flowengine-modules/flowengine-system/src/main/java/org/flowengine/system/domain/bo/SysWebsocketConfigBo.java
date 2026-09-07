@@ -1,6 +1,7 @@
 package org.flowengine.system.domain.bo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.flowengine.common.mybatis.core.domain.BaseEntity;
 
 /**
@@ -9,6 +10,7 @@ import org.flowengine.common.mybatis.core.domain.BaseEntity;
  * @author 陈伟华
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class SysWebsocketConfigBo extends BaseEntity {
 
     /**
