@@ -344,7 +344,8 @@ public class FileManagerDomainService {
         String btnEdit = allowEdit ? FileShare.FLAG_YES : FileShare.FLAG_NO;
         String btnSaveas = allowSaveAs ? FileShare.FLAG_YES : FileShare.FLAG_NO;
 
-        return fileShareRepository.updatePermissions(shareId, btnDown, btnEdit, btnSaveas);
+        int updated = fileShareRepository.updatePermissions(shareId, btnDown, btnEdit, btnSaveas);
+        return updated > 0;
     }
 
     /**

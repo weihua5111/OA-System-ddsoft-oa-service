@@ -330,6 +330,10 @@ justauth:
 kkfileview:
   # 是否启用kkFileView
   enabled: true
+  # 是否自动启动kkFileView进程
+  # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
+  # false: kkFileView需要手动启动
+  auto-start: false
   # kkFileView服务地址
   server-url: http://localhost:8012
   # 是否启用缓存
