@@ -92,14 +92,20 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
         String osName = System.getProperty("os.name").toLowerCase();
         ProcessBuilder processBuilder;
 
-        if (osName.contains("win")) {
-            // Windows环境
-            processBuilder = buildWindowsCommand();
-        } else if (osName.contains("nix") || osName.contains("nux") || osName.contains("mac")) {
-            // Linux/Mac环境
-            processBuilder = buildUnixCommand();
+        // 优先使用已编译的JAR包启动，避免每次都重新编译
+        String jarPath = findCompiledJar();
+        if (jarPath != null) {
+            log.info("使用已编译的JAR包启动kkFileView: {}", jarPath);
+            processBuilder = buildJarCommand(jarPath);
         } else {
-            throw new UnsupportedOperationException("不支持的操作系统: " + osName);
+            log.info("未找到已编译的JAR包，使用Maven启动kkFileView");
+            if (osName.contains("win")) {
+                processBuilder = buildWindowsCommand();
+            } else if (osName.contains("nix") || osName.contains("nux") || osName.contains("mac")) {
+                processBuilder = buildUnixCommand();
+            } else {
+                throw new UnsupportedOperationException("不支持的操作系统: " + osName);
+            }
         }
 
         // 重定向错误流到输出流
@@ -115,6 +121,64 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
 
         // 等待服务启动
         waitForServiceStartup();
+    }
+
+    /**
+     * 查找已编译的JAR包
+     */
+    private String findCompiledJar() {
+        String kkfileviewPath = getKkFileViewPath();
+        java.io.File targetDir = new java.io.File(kkfileviewPath, "server/target");
+        
+        if (!targetDir.exists() || !targetDir.isDirectory()) {
+            return null;
+        }
+
+        // 查找server-*.jar文件
+        java.io.File[] jarFiles = targetDir.listFiles((dir, name) -> 
+            name.startsWith("server-") && name.endsWith(".jar") && !name.endsWith("-sources.jar")
+        );
+
+        if (jarFiles == null || jarFiles.length == 0) {
+            return null;
+        }
+
+        // 返回最新的JAR文件
+        java.io.File latestJar = jarFiles[0];
+        for (java.io.File jar : jarFiles) {
+            if (jar.lastModified() > latestJar.lastModified()) {
+                latestJar = jar;
+            }
+        }
+
+        return latestJar.getAbsolutePath();
+    }
+
+    /**
+     * 构建JAR包启动命令
+     */
+    private ProcessBuilder buildJarCommand(String jarPath) {
+        String javaCmd = findJavaCommand();
+        
+        return new ProcessBuilder(
+            javaCmd,
+            "-jar",
+            jarPath
+        );
+    }
+
+    /**
+     * 查找Java命令
+     */
+    private String findJavaCommand() {
+        String javaHome = System.getProperty("java.home");
+        String osName = System.getProperty("os.name").toLowerCase();
+        
+        if (osName.contains("win")) {
+            return javaHome + "\\bin\\java.exe";
+        } else {
+            return javaHome + "/bin/java";
+        }
     }
 
     /**
