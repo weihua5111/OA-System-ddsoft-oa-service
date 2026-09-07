@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;
 import org.flowengine.workflow.application.workflow.service.ModelApplicationService;
@@ -27,6 +28,7 @@ import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
+@Slf4j
 @Tag(name = "流程模型管理")
 @RequestMapping({"/workflow/model", "/workflow/workflow/bpmn-editor", "/workflow/workflow/work-name-expression"})
 public class ModelController {
@@ -156,8 +158,8 @@ public class ModelController {
 
             return R.ok(model);
         } catch (Exception e) {
-
-            e.printStackTrace();
+            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            log.error("创建模型异常", e);
             throw e;
         }
     }
@@ -181,8 +183,8 @@ public class ModelController {
 
             return R.ok(model);
         } catch (Exception e) {
-
-            e.printStackTrace();
+            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            log.error("更新模型异常", e);
             throw e;
         }
     }
@@ -259,9 +261,8 @@ public class ModelController {
 
             return R.ok(payload);
         } catch (Exception e) {
-
-            e.printStackTrace();
-
+            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            log.error("查询模型列表异常", e);
             throw e;
         }
     }

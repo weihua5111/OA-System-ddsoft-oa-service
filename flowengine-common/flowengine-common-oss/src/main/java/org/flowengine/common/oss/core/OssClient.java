@@ -157,12 +157,11 @@ public class OssClient {
             );
             CompletedFileUpload uploadResult = fileUpload.completionFuture().join();
             String eTag = uploadResult.response().eTag();
-            System.out.println("[OssClient.upload(Path)] 上传成功，eTag=" + eTag + ", url=" + getUrl() + "/" + key);
-            System.out.println("[OssClient.upload(Path)] ========== 上传结束 ==========");
+            log.info("[OssClient.upload(Path)] 上传成功，eTag={}, url={}", eTag, getUrl() + "/" + key);
             return UploadResult.builder().url(getUrl() + StringUtils.SLASH + key).filename(key).eTag(eTag).build();
         } catch (Exception e) {
-            System.out.println("[OssClient.upload(Path)] 上传异常: " + e.getMessage());
-            e.printStackTrace();
+            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            log.error("[OssClient.upload(Path)] 上传异常", e);
             throw new OssException("上传文件失败，请检查配置信息:[" + e.getMessage() + "]");
         }
     }
@@ -206,12 +205,11 @@ public class OssClient {
             body.writeInputStream(inputStream);
             CompletedUpload uploadResult = upload.completionFuture().join();
             String eTag = uploadResult.response().eTag();
-            System.out.println("[OssClient.upload(InputStream)] 上传成功，eTag=" + eTag + ", url=" + getUrl() + "/" + key);
-            System.out.println("[OssClient.upload(InputStream)] ========== 上传结束 ==========");
+            log.info("[OssClient.upload(InputStream)] 上传成功，eTag={}, url={}", eTag, getUrl() + "/" + key);
             return UploadResult.builder().url(getUrl() + StringUtils.SLASH + key).filename(key).eTag(eTag).build();
         } catch (Exception e) {
-            System.out.println("[OssClient.upload(InputStream)] 上传异常: " + e.getMessage());
-            e.printStackTrace();
+            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            log.error("[OssClient.upload(InputStream)] 上传异常", e);
             throw new OssException("上传文件失败，请检查配置信息:[" + e.getMessage() + "]");
         }
     }

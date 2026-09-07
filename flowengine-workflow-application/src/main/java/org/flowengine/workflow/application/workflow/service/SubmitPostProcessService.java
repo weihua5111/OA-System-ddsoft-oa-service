@@ -230,10 +230,6 @@ public class SubmitPostProcessService {
 
         log.info("[提交后处理] 开始: taskId={}, instId={}, fromStep={}, userId={}, result={}",
                 taskId, instId, fromStepId, userId, approvalResultStr);
-        System.out.println(">>>> [提交后处理] processAfterSubmit 开始: taskId=" + taskId
-                + ", instId=" + instId + ", fromStepId=" + fromStepId
-                + ", fromStepName=" + fromStepName + ", userId=" + userId
-                + ", approvalResult=" + approvalResultStr + ", opinion=" + opinion);
 
         if (instId == null || instId.isBlank()) {
             log.warn("[提交后处理] 跳过：无法解析 instId，taskId={}", taskId);
@@ -640,10 +636,6 @@ public class SubmitPostProcessService {
             log.debug("[提交后处理] fe_wf_operate_log 跳过：instId 为空");
             return;
         }
-        System.out.println(">>>> [recordOperateLogToProcessTable] 开始: instId=" + instId
-                + ", stepId=" + stepId + ", stepName=" + stepName
-                + ", userId=" + userId + ", opinion=" + opinion
-                + ", approvalResult=" + approvalResult);
         try {
             ProcessOperateLogPO po = new ProcessOperateLogPO();
             po.setId(IdWorker.getId());
@@ -692,15 +684,12 @@ public class SubmitPostProcessService {
             int rows = processOperateLogMapper.insertSafe(po);
             if (rows > 0) {
                 log.info("[提交后处理] fe_wf_operate_log 写入成功: instId={}, rows={}", instId, rows);
-                System.out.println(">>>> [recordOperateLogToProcessTable] ✅ 写入成功: instId=" + instId + ", action=SUBMIT, rows=" + rows);
             } else {
                 log.warn("[提交后处理] fe_wf_operate_log 写入失败(rows=0): instId={}", instId);
-                System.out.println(">>>> [recordOperateLogToProcessTable] ❌ 写入失败 rows=0: instId=" + instId);
             }
         } catch (Exception e) {
-            log.warn("[提交后处理] fe_wf_operate_log 写入异常: instId={}, err={}", instId, e.getMessage());
-            System.out.println(">>>> [recordOperateLogToProcessTable] ❌ 异常: instId=" + instId + ", err=" + e.getMessage());
-            e.printStackTrace();
+            // 20260907-chenweihua-代码规范：替换printStackTrace为logger，修复CODE-H2
+            log.error("[提交后处理] fe_wf_operate_log 写入异常: instId={}", instId, e);
         }
     }
 
