@@ -1,20 +1,21 @@
 @echo off
-REM 停止kkFileView服务
-REM 开发时间：2026-09-07
-REM 作者：chenweihua
+REM Stop kkFileView service
+REM Development date: 2026-09-07
+REM Author: chenweihua
 
-cd /d "%~dp0"
-echo 当前目录: %CD%
-echo 正在停止kkFileView服务...
+set SCRIPT_DIR=%~dp0
+cd /d "%SCRIPT_DIR%"
+echo Current directory: %CD%
+echo Stopping kkFileView service...
 
-REM 检查8012端口是否被占用
+REM Check if port 8012 is in use
 netstat -ano | findstr ":8012" >nul
 if %errorlevel% neq 0 (
-    echo 8012端口未被占用，kkFileView可能未运行
+    echo Port 8012 is not in use, kkFileView may not be running
     exit /b 0
 )
 
-REM 查找占用8012端口的进程ID
+REM Find process ID using port 8012
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8012"') do (
     set PID=%%a
     goto :found_pid
@@ -22,22 +23,22 @@ for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8012"') do (
 
 :found_pid
 if defined PID (
-    echo 找到占用8012端口的进程ID: %PID%
+    echo Found process using port 8012: %PID%
     taskkill /F /PID %PID%
     if %errorlevel% equ 0 (
-        echo kkFileView服务已停止 (PID: %PID%)
+        echo kkFileView service stopped (PID: %PID%)
     ) else (
-        echo 错误: 无法终止进程 %PID%
+        echo ERROR: Cannot terminate process %PID%
     )
 ) else (
-    echo 未找到占用8012端口的进程
+    echo No process found using port 8012
 )
 
-REM 再次检查端口是否已释放
+REM Check if port is released
 timeout /t 2 /nobreak >nul
 netstat -ano | findstr ":8012" >nul
 if %errorlevel% neq 0 (
-    echo 端口8012已释放
+    echo Port 8012 has been released
 ) else (
-    echo 警告: 端口8012可能仍未释放
+    echo WARNING: Port 8012 may still be in use
 )
