@@ -6,6 +6,7 @@ import org.flowengine.filemanager.application.filemanager.config.KkFileViewPrope
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 

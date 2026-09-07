@@ -453,22 +453,24 @@ public class FeFileManagerApplicationService {
      * 查询指定文件的所有权限记录
      */
     public List<Map<String, Object>> findFileAuths(Long fileId) {
-        var auths = authRepository.findByFileId(fileId);
+        var auths = fileAuthRepository.findByFileId(fileId);
         return auths.stream()
-            .map(auth -> Map.of(
-                "id", auth.getId(),
-                "fileId", auth.getFileId(),
-                "authType", auth.getAuthType(),
-                "authObjId", auth.getAuthObjId(),
-                "authObjName", auth.getAuthObjName(),
-                "authObjType", auth.getAuthObjType(),
-                "readAuth", auth.getReadAuth(),
-                "downAuth", auth.getDownAuth(),
-                "editAuth", auth.getEditAuth(),
-                "delAuth", auth.getDelAuth(),
-                "createAuth", auth.getCreateAuth(),
-                "ownerAuth", auth.getOwnerAuth()
-            ))
+            .map(auth -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", auth.getId());
+                map.put("fileId", auth.getFileId());
+                map.put("authType", auth.getAuthType());
+                map.put("authObjId", auth.getAuthObjId());
+                map.put("authObjName", auth.getAuthObjName());
+                map.put("authObjType", auth.getAuthObjType());
+                map.put("readAuth", auth.getReadAuth());
+                map.put("downAuth", auth.getDownAuth());
+                map.put("editAuth", auth.getEditAuth());
+                map.put("delAuth", auth.getDelAuth());
+                map.put("createAuth", auth.getCreateAuth());
+                map.put("ownerAuth", auth.getOwnerAuth());
+                return map;
+            })
             .toList();
     }
 
@@ -477,7 +479,7 @@ public class FeFileManagerApplicationService {
      * 检查指定用户对文件的各项权限
      */
     public Map<String, String> checkFileAuth(Long fileId, String userId) {
-        var auth = authRepository.findUserAuth(fileId, userId, "user");
+        var auth = fileAuthRepository.findUserAuth(fileId, userId, "user");
         Map<String, String> result = new HashMap<>();
         
         if (auth.isPresent()) {
@@ -511,7 +513,7 @@ public class FeFileManagerApplicationService {
         }
         
         // 删除原有权限
-        authRepository.deleteByFileId(fileId);
+        fileAuthRepository.deleteByFileId(fileId);
         
         // 批量插入新权限
         List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth> authList = grants.stream()
@@ -531,7 +533,7 @@ public class FeFileManagerApplicationService {
                 .build())
             .toList();
         
-        authRepository.insertBatch(authList);
+        fileAuthRepository.insertBatch(authList);
         return true;
     }
 
@@ -544,16 +546,29 @@ public class FeFileManagerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public String createShare(FeFileShareDTO dto, String userId) {
         // 创建分享记录
-        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare share = 
+        String fileIdsStr = (dto.getFileIds() != null && !dto.getFileIds().isEmpty())
+            ? dto.getFileIds().stream().map(String::valueOf).collect(Collectors.joining(","))
+            : null;
+
+        LocalDateTime effectiveTime = null;
+        LocalDateTime expireTime = null;
+        if (dto.getEffectiveTime() != null && !dto.getEffectiveTime().isEmpty()) {
+            effectiveTime = LocalDateTime.parse(dto.getEffectiveTime(), DT);
+        }
+        if (dto.getExpireTime() != null && !dto.getExpireTime().isEmpty()) {
+            expireTime = LocalDateTime.parse(dto.getExpireTime(), DT);
+        }
+
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare share =
             org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare.builder()
-                .shareCode(shareRepository.generateUniqueShareCode())
+                .shareCode(fileShareRepository.generateUniqueShareCode())
                 .fileId(dto.getFileId())
-                .fileIds(dto.getFileIds())
+                .fileIds(fileIdsStr)
                 .shareType(dto.getShareType())
                 .shareRange(dto.getShareRange())
                 .password(dto.getPassword())
-                .effectiveTime(dto.getEffectiveTime())
-                .expireTime(dto.getExpireTime())
+                .effectiveTime(effectiveTime)
+                .expireTime(expireTime)
                 .btnDown(dto.getBtnDown())
                 .btnEdit(dto.getBtnEdit())
                 .btnSaveas(dto.getBtnSaveas())
@@ -561,21 +576,19 @@ public class FeFileManagerApplicationService {
                 .delFlag("0")
                 .createBy(userId)
                 .createTime(LocalDateTime.now())
-                .tenantCode(dto.getTenantCode())
+                .tenantCode("")
                 .build();
-        
-        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare savedShare = shareRepository.save(share);
-        
+
+        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare savedShare = fileShareRepository.save(share);
+
         // 如果有指定用户，添加分享用户记录
-        if (dto.getUserIds() != null && !dto.getUserIds().isEmpty()) {
-            List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser> shareUsers = dto.getUserIds().stream()
-                .map(uid -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser.builder()
+        if (dto.getShareUsers() != null && !dto.getShareUsers().isEmpty()) {
+            List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser> shareUsers = dto.getShareUsers().stream()
+                .map(shareUser -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser.builder()
                     .shareId(savedShare.getId())
-                    .userId(uid)
-                    .readFlag(0)
-                    .createBy(userId)
-                    .createTime(LocalDateTime.now())
-                    .delFlag("0")
+                    .userId(shareUser.getUserId())
+                    .userName(shareUser.getUserName())
+                    .readFlag("0")
                     .build())
                 .toList();
             shareUserRepository.insertBatch(shareUsers);
@@ -589,29 +602,29 @@ public class FeFileManagerApplicationService {
      * 根据分享码查询分享详情
      */
     public Map<String, Object> findShareByCode(String shareCode) {
-        var share = shareRepository.findByShareCode(shareCode);
+        var share = fileShareRepository.findByShareCode(shareCode);
         if (share.isEmpty()) {
             return null;
         }
         
         var shareEntity = share.get();
-        return Map.of(
-            "id", shareEntity.getId(),
-            "shareCode", shareEntity.getShareCode(),
-            "fileId", shareEntity.getFileId(),
-            "fileIds", shareEntity.getFileIds(),
-            "shareType", shareEntity.getShareType(),
-            "shareRange", shareEntity.getShareRange(),
-            "password", shareEntity.getPassword(),
-            "effectiveTime", shareEntity.getEffectiveTime(),
-            "expireTime", shareEntity.getExpireTime(),
-            "btnDown", shareEntity.getBtnDown(),
-            "btnEdit", shareEntity.getBtnEdit(),
-            "btnSaveas", shareEntity.getBtnSaveas(),
-            "viewCount", shareEntity.getViewCount(),
-            "createBy", shareEntity.getCreateBy(),
-            "createTime", shareEntity.getCreateTime()
-        );
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", shareEntity.getId());
+        result.put("shareCode", shareEntity.getShareCode());
+        result.put("fileId", shareEntity.getFileId());
+        result.put("fileIds", shareEntity.getFileIds());
+        result.put("shareType", shareEntity.getShareType());
+        result.put("shareRange", shareEntity.getShareRange());
+        result.put("password", shareEntity.getPassword());
+        result.put("effectiveTime", shareEntity.getEffectiveTime());
+        result.put("expireTime", shareEntity.getExpireTime());
+        result.put("btnDown", shareEntity.getBtnDown());
+        result.put("btnEdit", shareEntity.getBtnEdit());
+        result.put("btnSaveas", shareEntity.getBtnSaveas());
+        result.put("viewCount", shareEntity.getViewCount());
+        result.put("createBy", shareEntity.getCreateBy());
+        result.put("createTime", shareEntity.getCreateTime());
+        return result;
     }
 
     /**
@@ -620,11 +633,11 @@ public class FeFileManagerApplicationService {
      */
     public List<Map<String, Object>> findShareFiles(String shareCode) {
         // 增加浏览次数
-        var share = shareRepository.findByShareCode(shareCode);
+        var share = fileShareRepository.findByShareCode(shareCode);
         if (share.isPresent()) {
             var shareEntity = share.get();
             shareEntity.setViewCount(shareEntity.getViewCount() + 1);
-            shareRepository.update(shareEntity);
+            fileShareRepository.update(shareEntity);
         }
         
         // 查询文件列表
@@ -639,14 +652,14 @@ public class FeFileManagerApplicationService {
             var file = fileManagerRepository.findById(shareEntity.getFileId());
             if (file.isPresent()) {
                 var fileLibrary = file.get();
-                return List.of(Map.of(
-                    "id", fileLibrary.getId(),
-                    "fileName", fileLibrary.getFileName(),
-                    "fileSize", fileLibrary.getFileSize(),
-                    "fileType", fileLibrary.getFileType(),
-                    "fileSuffix", fileLibrary.getFileSuffix(),
-                    "fileHref", fileLibrary.getFileHref()
-                ));
+                Map<String, Object> fileMap = new HashMap<>();
+                fileMap.put("id", fileLibrary.getId());
+                fileMap.put("fileName", fileLibrary.getFileName());
+                fileMap.put("fileSize", fileLibrary.getFileSize());
+                fileMap.put("fileType", fileLibrary.getFileType());
+                fileMap.put("fileSuffix", fileLibrary.getFileSuffix());
+                fileMap.put("fileHref", fileLibrary.getFileHref());
+                return List.of(fileMap);
             }
         } else if ("2".equals(shareEntity.getShareType())) {
             // 批量文件分享
@@ -660,14 +673,14 @@ public class FeFileManagerApplicationService {
                         var file = fileManagerRepository.findById(fileId);
                         if (file.isPresent()) {
                             var fileLibrary = file.get();
-                            result.add(Map.of(
-                                "id", fileLibrary.getId(),
-                                "fileName", fileLibrary.getFileName(),
-                                "fileSize", fileLibrary.getFileSize(),
-                                "fileType", fileLibrary.getFileType(),
-                                "fileSuffix", fileLibrary.getFileSuffix(),
-                                "fileHref", fileLibrary.getFileHref()
-                            ));
+                            Map<String, Object> fileMap = new HashMap<>();
+                            fileMap.put("id", fileLibrary.getId());
+                            fileMap.put("fileName", fileLibrary.getFileName());
+                            fileMap.put("fileSize", fileLibrary.getFileSize());
+                            fileMap.put("fileType", fileLibrary.getFileType());
+                            fileMap.put("fileSuffix", fileLibrary.getFileSuffix());
+                            fileMap.put("fileHref", fileLibrary.getFileHref());
+                            result.add(fileMap);
                         }
                     } catch (NumberFormatException e) {
                         // 忽略无效的ID
@@ -685,7 +698,7 @@ public class FeFileManagerApplicationService {
      * 查询当前用户发起的所有分享
      */
     public Map<String, Object> findMyShareList(String userId, int pageNo, int pageSize) {
-        var shares = shareRepository.findByUserId(userId);
+        var shares = fileShareRepository.findByUserId(userId);
         int total = shares.size();
         
         // 分页
@@ -693,17 +706,19 @@ public class FeFileManagerApplicationService {
         List<Map<String, Object>> list = shares.stream()
             .skip(offset)
             .limit(pageSize)
-            .map(share -> Map.of(
-                "id", share.getId(),
-                "shareCode", share.getShareCode(),
-                "fileId", share.getFileId(),
-                "shareType", share.getShareType(),
-                "shareRange", share.getShareRange(),
-                "effectiveTime", share.getEffectiveTime(),
-                "expireTime", share.getExpireTime(),
-                "viewCount", share.getViewCount(),
-                "createTime", share.getCreateTime()
-            ))
+            .map(share -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", share.getId());
+                map.put("shareCode", share.getShareCode());
+                map.put("fileId", share.getFileId());
+                map.put("shareType", share.getShareType());
+                map.put("shareRange", share.getShareRange());
+                map.put("effectiveTime", share.getEffectiveTime());
+                map.put("expireTime", share.getExpireTime());
+                map.put("viewCount", share.getViewCount());
+                map.put("createTime", share.getCreateTime());
+                return map;
+            })
             .toList();
         
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
@@ -737,7 +752,7 @@ public class FeFileManagerApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteShare(String shareCode) {
-        var share = shareRepository.findByShareCode(shareCode);
+        var share = fileShareRepository.findByShareCode(shareCode);
         if (share.isEmpty()) {
             return false;
         }
@@ -748,7 +763,7 @@ public class FeFileManagerApplicationService {
         shareUserRepository.deleteByShareId(shareEntity.getId());
         
         // 删除分享记录
-        shareRepository.deleteById(shareEntity.getId());
+        fileShareRepository.deleteById(shareEntity.getId());
         
         return true;
     }

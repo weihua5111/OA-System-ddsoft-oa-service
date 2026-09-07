@@ -60,16 +60,6 @@ public class FileRecordRepositoryImpl implements FileRecordRepository {
     }
 
     @Override
-    public List<FileRecord> findByOperatorId(String userId, int limit) {
-        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
-    }
-
-    @Override
-    public List<FileRecord> findByRecordType(String recordType) {
-        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
-    }
-
-    @Override
     public List<FileRecord> findByParentId(Long parentId) {
         throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
@@ -100,11 +90,6 @@ public class FileRecordRepositoryImpl implements FileRecordRepository {
     }
 
     @Override
-    public long countByOperatorId(String userId) {
-        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
-    }
-
-    @Override
     public long countAccessByFileId(Long fileId) {
         throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
@@ -115,22 +100,7 @@ public class FileRecordRepositoryImpl implements FileRecordRepository {
     }
 
     @Override
-    public List<FileRecord> findByTimeRange(String userId, LocalDateTime startTime, LocalDateTime endTime) {
-        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
-    }
-
-    @Override
-    public List<FileRecord> findRecentDays(String userId, int days) {
-        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
-    }
-
-    @Override
-    public int cleanExpiredRecords(int days) {
-        throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
-    }
-
-    @Override
-    public int cleanByFileId(Long fileId) {
+    public List<FileRecord> findRecentDays(String createBy, int days) {
         throw new UnsupportedOperationException("此实现已被废弃，请使用 FileRecordRepositoryAdapter");
     }
 

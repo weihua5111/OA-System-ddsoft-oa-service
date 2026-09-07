@@ -3,6 +3,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.dto.*;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileVersion;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.Optional;
 
 /**
  * 20260330-文件管理-增强服务
@@ -221,36 +223,39 @@ public class FeFileManagerEnhancedService {
         List<FileVersion> versions = fileVersionRepository.findHistoryVersions(fileId, offset, pageSize);
         
         // 查询当前版本
-        FileVersion currentVersion = fileVersionRepository.findCurrentVersion(fileId);
+        Optional<FileVersion> currentVersion = fileVersionRepository.findCurrentVersion(fileId);
         
         // 查询总数
         int total = fileVersionRepository.countHistoryVersions(fileId);
         
         List<Map<String, Object>> history = versions.stream()
-            .map(v -> Map.of(
-                "id", v.getId(),
-                "fileId", v.getFileId(),
-                "versionNum", v.getVersionNum(),
-                "fileName", v.getFileName(),
-                "fileSize", v.getFileSize(),
-                "fileSuffix", v.getFileSuffix(),
-                "filePath", v.getFilePath(),
-                "fileHref", v.getFileHref(),
-                "versionType", v.getVersionType(),
-                "changeDesc", v.getChangeDesc(),
-                "createBy", v.getCreateBy(),
-                "createTime", v.getCreateTime(),
-                "isCurrent", v.getIsCurrent()
-            ))
+            .map(v -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", v.getId());
+                map.put("fileId", v.getFileId());
+                map.put("versionNum", v.getVersionNum());
+                map.put("fileName", v.getFileName());
+                map.put("fileSize", v.getFileSize());
+                map.put("fileSuffix", v.getFileSuffix());
+                map.put("filePath", v.getFilePath());
+                map.put("fileHref", v.getFileHref());
+                map.put("versionType", v.getVersionType());
+                map.put("changeDesc", v.getChangeDesc());
+                map.put("createBy", v.getCreateBy());
+                map.put("createTime", v.getCreateTime());
+                map.put("isCurrent", v.getIsCurrent());
+                return map;
+            })
             .toList();
         
         Map<String, Object> current = null;
-        if (currentVersion != null) {
+        if (currentVersion.isPresent()) {
+            var cv = currentVersion.get();
             current = Map.of(
-                "id", currentVersion.getId(),
-                "versionNum", currentVersion.getVersionNum(),
-                "fileName", currentVersion.getFileName(),
-                "createTime", currentVersion.getCreateTime()
+                "id", cv.getId(),
+                "versionNum", cv.getVersionNum(),
+                "fileName", cv.getFileName(),
+                "createTime", cv.getCreateTime()
             );
         }
         
