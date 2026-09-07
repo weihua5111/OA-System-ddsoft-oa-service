@@ -4,10 +4,40 @@ REM 开发时间：2026-09-07
 REM 作者：chenweihua
 
 cd /d "%~dp0"
+echo 当前目录: %CD%
 echo 正在停止kkFileView服务...
-taskkill /F /IM java.exe /FI "WINDOWTITLE eq mvn spring-boot:run*" 2>nul
-if %errorlevel% equ 0 (
-    echo kkFileView服务已停止
+
+REM 检查8012端口是否被占用
+netstat -ano | findstr ":8012" >nul
+if %errorlevel% neq 0 (
+    echo 8012端口未被占用，kkFileView可能未运行
+    exit /b 0
+)
+
+REM 查找占用8012端口的进程ID
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":8012"') do (
+    set PID=%%a
+    goto :found_pid
+)
+
+:found_pid
+if defined PID (
+    echo 找到占用8012端口的进程ID: %PID%
+    taskkill /F /PID %PID%
+    if %errorlevel% equ 0 (
+        echo kkFileView服务已停止 (PID: %PID%)
+    ) else (
+        echo 错误: 无法终止进程 %PID%
+    )
 ) else (
-    echo 未找到kkFileView进程
+    echo 未找到占用8012端口的进程
+)
+
+REM 再次检查端口是否已释放
+timeout /t 2 /nobreak >nul
+netstat -ano | findstr ":8012" >nul
+if %errorlevel% neq 0 (
+    echo 端口8012已释放
+) else (
+    echo 警告: 端口8012可能仍未释放
 )
