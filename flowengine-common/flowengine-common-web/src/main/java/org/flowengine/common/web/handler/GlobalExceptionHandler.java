@@ -1,6 +1,7 @@
 package org.flowengine.common.web.handler;
 
 import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.NotPermissionException;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.HttpStatus;
 import com.fasterxml.jackson.core.JsonParseException;
@@ -116,6 +117,23 @@ public class GlobalExceptionHandler {
         String requestURI = request.getRequestURI();
         log.debug("请求地址'{}',认证失败'{}',无法访问系统资源", requestURI, e.getMessage());
         return R.fail(HttpStatus.HTTP_UNAUTHORIZED, "认证失败，无法访问系统资源");
+    }
+
+    /**
+     * 权限不足异常
+     * 
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
+     * 说明：权限异常由于角色/权限配置问题导致，非代码实现问题
+     * 需要检查用户角色分配、权限配置、菜单权限配置是否正确
+     */
+    @ResponseStatus(org.springframework.http.HttpStatus.FORBIDDEN)
+    @ExceptionHandler(NotPermissionException.class)
+    public R<Void> handleNotPermissionException(NotPermissionException e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        // 记录为info级别，因为这是正常的权限控制行为
+        log.info("请求地址'{}',权限不足: {}", requestURI, e.getMessage());
+        return R.fail(HttpStatus.HTTP_FORBIDDEN, "权限不足：" + e.getMessage());
     }
 
     /**
