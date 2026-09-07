@@ -10,6 +10,27 @@
         LIMIT 1
     </select>
 
+    <!-- 根据ID查询分享 -->
+    <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO">
+        SELECT * FROM fe_file_manager_share
+        WHERE id = #{id} AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <!-- 查询用户的分享列表 -->
+    <select id="selectByUserId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO">
+        SELECT * FROM fe_file_manager_share
+        WHERE create_by = #{createBy} AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询文件的分享列表 -->
+    <select id="selectByFileId" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO">
+        SELECT * FROM fe_file_manager_share
+        WHERE file_id = #{fileId} AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
     <!-- 20260328-陈伟华-查询用户的分享列表 -->
     <select id="selectMyShareList" resultType="java.util.Map">
         SELECT
@@ -130,6 +151,18 @@
     <update id="deleteByShareCode">
         UPDATE fe_file_manager_share SET del_flag = '1'
         WHERE share_code = #{shareCode}
+    </update>
+
+    <!-- 根据ID删除分享 -->
+    <update id="deleteById">
+        UPDATE fe_file_manager_share SET del_flag = '1'
+        WHERE id = #{id}
+    </update>
+
+    <!-- 根据文件ID删除分享 -->
+    <update id="deleteByFileId">
+        UPDATE fe_file_manager_share SET del_flag = '1'
+        WHERE file_id = #{fileId}
     </update>
 
     <!-- 20260328-陈伟华-删除过期分享 -->

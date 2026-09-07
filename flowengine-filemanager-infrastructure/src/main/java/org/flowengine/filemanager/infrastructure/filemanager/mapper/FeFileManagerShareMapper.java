@@ -19,6 +19,21 @@ public interface FeFileManagerShareMapper {
     FeFileManagerSharePO selectByShareCode(@Param("shareCode") String shareCode);
 
     /**
+     * 根据ID查询分享
+     */
+    FeFileManagerSharePO selectById(@Param("id") Long id);
+
+    /**
+     * 20260328-陈伟华-查询用户的分享列表
+     */
+    List<FeFileManagerSharePO> selectByUserId(@Param("createBy") String createBy);
+
+    /**
+     * 查询文件的分享列表
+     */
+    List<FeFileManagerSharePO> selectByFileId(@Param("fileId") Long fileId);
+
+    /**
      * 20260328-陈伟华-查询用户的分享列表
      */
     List<Map<String, Object>> selectMyShareList(@Param("createBy") String createBy,
@@ -51,6 +66,16 @@ public interface FeFileManagerShareMapper {
      * 20260328-陈伟华-删除分享
      */
     int deleteByShareCode(@Param("shareCode") String shareCode);
+
+    /**
+     * 根据ID删除分享
+     */
+    int deleteById(@Param("id") Long id);
+
+    /**
+     * 根据文件ID删除分享
+     */
+    int deleteByFileId(@Param("fileId") Long fileId);
 
     /**
      * 20260328-陈伟华-删除过期分享

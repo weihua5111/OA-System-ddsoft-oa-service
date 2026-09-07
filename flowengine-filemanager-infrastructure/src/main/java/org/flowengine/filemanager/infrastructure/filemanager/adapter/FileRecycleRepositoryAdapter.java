@@ -50,13 +50,13 @@ public class FileRecycleRepositoryAdapter implements FileRecycleRepository {
     }
 
     @Override
-    public List<Map<String, Object>> selectRecycleList(String userId, int offset, int pageSize) {
-        return recycleMapper.selectRecycleList(userId, offset, pageSize);
+    public List<Map<String, Object>> selectRecycleList(String deleteBy, int offset, int pageSize) {
+        return recycleMapper.selectRecycleList(deleteBy, offset, pageSize);
     }
 
     @Override
-    public int selectRecycleCount(String userId) {
-        return recycleMapper.selectRecycleCount(userId);
+    public int selectRecycleCount(String deleteBy) {
+        return recycleMapper.selectRecycleCount(deleteBy);
     }
 
     @Override
@@ -66,8 +66,8 @@ public class FileRecycleRepositoryAdapter implements FileRecycleRepository {
     }
 
     @Override
-    public List<Map<String, Object>> selectRecycleListByUser(String userId, int offset, int pageSize) {
-        List<FeFileManagerRecyclePO> pos = recycleMapper.selectRecycleListByUser(userId, offset, pageSize);
+    public List<Map<String, Object>> selectRecycleListByUser(String deleteBy, int offset, int pageSize) {
+        List<FeFileManagerRecyclePO> pos = recycleMapper.selectRecycleListByUser(deleteBy, offset, pageSize);
         return pos.stream().map(this::convertToMap).collect(java.util.stream.Collectors.toList());
     }
 
@@ -93,7 +93,52 @@ public class FileRecycleRepositoryAdapter implements FileRecycleRepository {
     }
 
     @Override
-    public int deleteAllByUserId(String userId) {
-        return recycleMapper.deleteAllByUserId(userId);
+    public int deleteAllByUserId(String deleteBy) {
+        return recycleMapper.deleteAllByUserId(deleteBy);
+    }
+
+    @Override
+    public int insert(Map<String, Object> record) {
+        FeFileManagerRecyclePO po = new FeFileManagerRecyclePO();
+        po.setFileId((Long) record.get("fileId"));
+        po.setFileName((String) record.get("fileName"));
+        po.setFileSize((Long) record.get("fileSize"));
+        po.setFileType((String) record.get("fileType"));
+        po.setFileHref((String) record.get("fileHref"));
+        po.setFileFloor((Integer) record.get("fileFloor"));
+        po.setFilePath((String) record.get("filePath"));
+        po.setRecycleTime((java.time.LocalDateTime) record.get("recycleTime"));
+        po.setExpireTime((java.time.LocalDateTime) record.get("expireTime"));
+        po.setDeleteBy((String) record.get("deleteBy"));
+        return recycleMapper.insert(po);
+    }
+
+    @Override
+    public int insertBatch(List<Map<String, Object>> records) {
+        List<FeFileManagerRecyclePO> pos = records.stream().map(record -> {
+            FeFileManagerRecyclePO po = new FeFileManagerRecyclePO();
+            po.setFileId((Long) record.get("fileId"));
+            po.setFileName((String) record.get("fileName"));
+            po.setFileSize((Long) record.get("fileSize"));
+            po.setFileType((String) record.get("fileType"));
+            po.setFileHref((String) record.get("fileHref"));
+            po.setFileFloor((Integer) record.get("fileFloor"));
+            po.setFilePath((String) record.get("filePath"));
+            po.setRecycleTime((java.time.LocalDateTime) record.get("recycleTime"));
+            po.setExpireTime((java.time.LocalDateTime) record.get("expireTime"));
+            po.setDeleteBy((String) record.get("deleteBy"));
+            return po;
+        }).collect(java.util.stream.Collectors.toList());
+        return recycleMapper.insertBatch(pos);
+    }
+
+    @Override
+    public int deleteExpired() {
+        return recycleMapper.deleteExpired();
+    }
+
+    @Override
+    public int deleteById(Long id) {
+        return recycleMapper.deleteById(id);
     }
 }

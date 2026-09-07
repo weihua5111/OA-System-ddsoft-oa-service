@@ -28,19 +28,19 @@ public interface FileRecycleRepository {
 
     /**
      * 查询回收站列表
-     * @param userId 用户ID
+     * @param deleteBy 删除者
      * @param offset 偏移量
      * @param pageSize 页面大小
      * @return 回收站记录列表
      */
-    List<Map<String, Object>> selectRecycleList(String userId, int offset, int pageSize);
+    List<Map<String, Object>> selectRecycleList(String deleteBy, int offset, int pageSize);
 
     /**
      * 查询回收站记录总数
-     * @param userId 用户ID
+     * @param deleteBy 删除者
      * @return 记录总数
      */
-    int selectRecycleCount(String userId);
+    int selectRecycleCount(String deleteBy);
 
     /**
      * 查询所有回收站记录
@@ -50,12 +50,12 @@ public interface FileRecycleRepository {
 
     /**
      * 查询用户的回收站记录
-     * @param userId 用户ID
+     * @param deleteBy 删除者
      * @param offset 偏移量
      * @param pageSize 页面大小
      * @return 回收站记录列表
      */
-    List<Map<String, Object>> selectRecycleListByUser(String userId, int offset, int pageSize);
+    List<Map<String, Object>> selectRecycleListByUser(String deleteBy, int offset, int pageSize);
 
     /**
      * 删除所有回收站记录
@@ -65,8 +65,35 @@ public interface FileRecycleRepository {
 
     /**
      * 删除指定用户的所有回收站记录
-     * @param userId 用户ID
+     * @param deleteBy 删除者
      * @return 删除的记录数
      */
-    int deleteAllByUserId(String userId);
+    int deleteAllByUserId(String deleteBy);
+
+    /**
+     * 插入回收站记录
+     * @param record 回收站记录
+     * @return 插入的记录数
+     */
+    int insert(Map<String, Object> record);
+
+    /**
+     * 批量插入回收站记录
+     * @param records 回收站记录列表
+     * @return 插入的记录数
+     */
+    int insertBatch(List<Map<String, Object>> records);
+
+    /**
+     * 删除过期记录
+     * @return 删除的记录数
+     */
+    int deleteExpired();
+
+    /**
+     * 根据ID删除回收站记录
+     * @param id 记录ID
+     * @return 删除的记录数
+     */
+    int deleteById(Long id);
 }

@@ -2,7 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerRecycleMapper;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,19 +12,19 @@ import java.util.Map;
  * 20260401-文件查询服务
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
  * 
- * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 2026-09-07-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  */
 @Slf4j
 @Service
 public class FeFileQueryService {
 
     private final FileManagerRepository fileManagerRepository;
-    private final FeFileManagerRecycleMapper recycleMapper;
+    private final FileRecycleRepository recycleRepository;
 
     public FeFileQueryService(FileManagerRepository fileManagerRepository,
-                             FeFileManagerRecycleMapper recycleMapper) {
+                             FileRecycleRepository recycleRepository) {
         this.fileManagerRepository = fileManagerRepository;
-        this.recycleMapper = recycleMapper;
+        this.recycleRepository = recycleRepository;
     }
 
     /**
@@ -82,8 +82,8 @@ public class FeFileQueryService {
      */
     public Map<String, Object> findRecycleList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> list = recycleMapper.selectRecycleList(userId, offset, pageSize);
-        Integer total = recycleMapper.selectRecycleCount(userId);
+        List<Map<String, Object>> list = recycleRepository.selectRecycleList(userId, offset, pageSize);
+        Integer total = recycleRepository.selectRecycleCount(userId);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 

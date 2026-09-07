@@ -25,12 +25,62 @@ public interface FileShareRepository {
     Optional<FileShare> findByShareCode(String shareCode);
 
     /**
+     * 根据ID查询分享
+     *
+     * @param id 分享ID
+     * @return 文件分享
+     */
+    Optional<FileShare> findById(Long id);
+
+    /**
      * 20260402-保存文件分享
      *
      * @param fileShare 文件分享聚合根
      * @return 保存后的文件分享
      */
     FileShare save(FileShare fileShare);
+
+    /**
+     * 更新文件分享
+     *
+     * @param fileShare 文件分享聚合根
+     * @return 更新后的文件分享
+     */
+    FileShare update(FileShare fileShare);
+
+    /**
+     * 根据ID删除分享
+     *
+     * @param id 分享ID
+     * @return 删除的记录数
+     */
+    int deleteById(Long id);
+
+    /**
+     * 根据文件ID删除分享
+     *
+     * @param fileId 文件ID
+     * @return 删除的记录数
+     */
+    int deleteByFileId(Long fileId);
+
+    // ==================== 查询操作 ====================
+
+    /**
+     * 查询用户创建的分享列表
+     *
+     * @param userId 用户ID
+     * @return 分享列表
+     */
+    List<FileShare> findByUserId(String userId);
+
+    /**
+     * 查询文件的分享列表
+     *
+     * @param fileId 文件ID
+     * @return 分享列表
+     */
+    List<FileShare> findByFileId(Long fileId);
 
     // ==================== 清理操作 ====================
 

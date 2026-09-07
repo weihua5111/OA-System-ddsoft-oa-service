@@ -32,6 +32,12 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     @Override
+    public Optional<FileShare> findById(Long id) {
+        FeFileManagerSharePO po = shareMapper.selectById(id);
+        return Optional.ofNullable(po).map(this::toEntity);
+    }
+
+    @Override
     public FileShare save(FileShare fileShare) {
         FeFileManagerSharePO po = toPO(fileShare);
         if (fileShare.getId() == null) {
@@ -41,6 +47,35 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
             shareMapper.updateById(po);
         }
         return fileShare;
+    }
+
+    @Override
+    public FileShare update(FileShare fileShare) {
+        FeFileManagerSharePO po = toPO(fileShare);
+        shareMapper.updateById(po);
+        return fileShare;
+    }
+
+    @Override
+    public int deleteById(Long id) {
+        return shareMapper.deleteById(id);
+    }
+
+    @Override
+    public int deleteByFileId(Long fileId) {
+        return shareMapper.deleteByFileId(fileId);
+    }
+
+    @Override
+    public java.util.List<FileShare> findByUserId(String userId) {
+        java.util.List<FeFileManagerSharePO> pos = shareMapper.selectByUserId(userId);
+        return pos.stream().map(this::toEntity).collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
+    public java.util.List<FileShare> findByFileId(Long fileId) {
+        java.util.List<FeFileManagerSharePO> pos = shareMapper.selectByFileId(fileId);
+        return pos.stream().map(this::toEntity).collect(java.util.stream.Collectors.toList());
     }
 
     @Override
