@@ -1,5 +1,5 @@
 #!/bin/bash
-# 构建kkFileView并复制到lib目录
+# 构建kkFileView并复制到third-party/lib目录
 # 开发时间：2026-09-07
 # 作者：chenweihua
 
@@ -25,18 +25,21 @@ if [ ! -f "server/target/kkFileView-5.0.2.jar" ]; then
     exit 1
 fi
 
-# 创建lib目录
+# 创建third-party/lib目录
 cd "$SCRIPT_DIR"
-if [ ! -d "lib" ]; then
-    mkdir lib
+if [ ! -d "third-party" ]; then
+    mkdir third-party
+fi
+if [ ! -d "third-party/lib" ]; then
+    mkdir third-party/lib
 fi
 
-# 复制jar包到lib目录
-echo "复制jar包到lib目录..."
-cp -f "kkfileview/server/target/kkFileView-5.0.2.jar" "lib/kkFileView-5.0.2.jar"
+# 复制jar包到third-party/lib目录
+echo "复制jar包到third-party/lib目录..."
+cp -f "kkfileview/server/target/kkFileView-5.0.2.jar" "third-party/lib/kkFileView-5.0.2.jar"
 
 if [ $? -eq 0 ]; then
-    echo "构建成功: lib/kkFileView-5.0.2.jar"
+    echo "构建成功: third-party/lib/kkFileView-5.0.2.jar"
 else
     echo "错误: 复制jar包失败"
     exit 1

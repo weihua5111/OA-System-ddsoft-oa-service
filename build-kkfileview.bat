@@ -1,5 +1,5 @@
 @echo off
-REM 构建kkFileView并复制到lib目录
+REM 构建kkFileView并复制到third-party/lib目录
 REM 开发时间：2026-09-07
 REM 作者：chenweihua
 
@@ -25,16 +25,17 @@ if not exist "server\target\kkFileView-5.0.2.jar" (
     exit /b 1
 )
 
-REM 创建lib目录
+REM 创建third-party/lib目录
 cd ..
-if not exist "lib" mkdir lib
+if not exist "third-party" mkdir third-party
+if not exist "third-party\lib" mkdir third-party\lib
 
-REM 复制jar包到lib目录
-echo 复制jar包到lib目录...
-copy /Y "kkfileview\server\target\kkFileView-5.0.2.jar" "lib\kkFileView-5.0.2.jar"
+REM 复制jar包到third-party/lib目录
+echo 复制jar包到third-party/lib目录...
+copy /Y "kkfileview\server\target\kkFileView-5.0.2.jar" "third-party\lib\kkFileView-5.0.2.jar"
 
 if %errorlevel% equ 0 (
-    echo 构建成功: lib\kkFileView-5.0.2.jar
+    echo 构建成功: third-party\lib\kkFileView-5.0.2.jar
 ) else (
     echo 错误: 复制jar包失败
     exit /b 1

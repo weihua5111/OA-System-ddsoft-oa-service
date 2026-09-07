@@ -92,6 +92,51 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
             return;
         }
 
+        log.info("正在关闭kkFileView服务...");
+        
+        // 调用停止脚本
+        try {
+            String osName = System.getProperty("os.name").toLowerCase();
+            String userDir = System.getProperty("user.dir");
+            String stopScript;
+            
+            if (osName.contains("win")) {
+                stopScript = userDir + java.io.File.separator + "third-party" + java.io.File.separator + "stop-kkfileview.bat";
+                ProcessBuilder pb = new ProcessBuilder("cmd", "/c", stopScript);
+                pb.redirectErrorStream(true);
+                Process stopProcess = pb.start();
+                
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stopProcess.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        log.info("[kkFileView停止] {}", line);
+                    }
+                }
+                
+                stopProcess.waitFor(15, TimeUnit.SECONDS);
+            } else if (osName.contains("nix") || osName.contains("nux") || osName.contains("mac")) {
+                stopScript = userDir + java.io.File.separator + "third-party" + java.io.File.separator + "stop-kkfileview.sh";
+                ProcessBuilder pb = new ProcessBuilder("bash", stopScript);
+                pb.redirectErrorStream(true);
+                Process stopProcess = pb.start();
+                
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stopProcess.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        log.info("[kkFileView停止] {}", line);
+                    }
+                }
+                
+                stopProcess.waitFor(15, TimeUnit.SECONDS);
+            }
+            
+            log.info("kkFileView服务关闭脚本已执行");
+        } catch (Exception e) {
+            log.error("执行kkFileView停止脚本失败", e);
+        }
+
         if (kkFileViewProcess != null && kkFileViewProcess.isAlive()) {
             log.info("正在关闭kkFileView进程...");
             kkFileViewProcess.destroy();
@@ -156,7 +201,7 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
      */
     private ProcessBuilder buildWindowsCommand() {
         String userDir = System.getProperty("user.dir");
-        String startBat = userDir + java.io.File.separator + "start-kkfileview.bat";
+        String startBat = userDir + java.io.File.separator + "third-party" + java.io.File.separator + "start-kkfileview.bat";
         
         log.info("kkFileView启动脚本: {}", startBat);
         
@@ -168,7 +213,7 @@ public class KkFileViewProcessManager implements CommandLineRunner, DisposableBe
      */
     private ProcessBuilder buildUnixCommand() {
         String userDir = System.getProperty("user.dir");
-        String startSh = userDir + java.io.File.separator + "start-kkfileview.sh";
+        String startSh = userDir + java.io.File.separator + "third-party" + java.io.File.separator + "start-kkfileview.sh";
         
         log.info("kkFileView启动脚本: {}", startSh);
         

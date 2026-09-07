@@ -153,3 +153,7 @@ kkfileview/tests/
 kkfileview/docker/
 kkfileview/doc/
 kkfileview/server/src/test/
+
+# third-party目录中的jar包（通过build-kkfileview.bat构建，不入库）
+third-party/lib/*.jar
+third-party/*.log

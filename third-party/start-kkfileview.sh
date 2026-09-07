@@ -10,8 +10,8 @@ echo "正在启动kkFileView服务..."
 # 检查jar包是否存在
 if [ ! -f "$SCRIPT_DIR/lib/kkFileView-5.0.2.jar" ]; then
     echo "错误: lib/kkFileView-5.0.2.jar 不存在"
-    echo "请先编译kkFileView: cd kkfileview && mvn -q -pl server -DskipTests package"
-    echo "然后将kkfileview/server/target/kkFileView-5.0.2.jar 复制到 lib/ 目录"
+    echo "请先编译kkFileView: cd ../kkfileview && mvn -q -pl server -DskipTests package"
+    echo "然后将kkfileview/server/target/kkFileView-5.0.2.jar 复制到 third-party/lib/ 目录"
     exit 1
 fi
 
