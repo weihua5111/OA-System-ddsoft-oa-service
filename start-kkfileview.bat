@@ -13,6 +13,7 @@ REM Check if jar exists
 if not exist "kkFileView-5.0.2.jar" (
     echo ERROR: kkFileView-5.0.2.jar not found
     echo Please build kkFileView first: cd .. && build-kkfileview.bat
+    pause
     exit /b 1
 )
 
@@ -21,6 +22,7 @@ netstat -ano | findstr ":8012" >nul
 if %errorlevel% equ 0 (
     echo WARNING: Port 8012 is already in use, kkFileView may be running
     echo To restart, please run stop-kkfileview.bat first
+    pause
     exit /b 1
 )
 
@@ -40,3 +42,5 @@ if %errorlevel% equ 0 (
 ) else (
     echo WARNING: kkFileView service may have failed to start, please check logs
 )
+
+pause
