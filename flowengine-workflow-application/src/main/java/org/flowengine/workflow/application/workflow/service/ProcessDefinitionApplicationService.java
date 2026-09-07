@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ModelCategoryDTO;
@@ -43,18 +44,8 @@ import java.util.stream.Collectors;
 
     @Service
     @RequiredArgsConstructor
+    @Slf4j
     public class ProcessDefinitionApplicationService {
-
-    /**
-     * 调试日志：所有日志直接走 System.out.println/System.err.println，
-     * 输出到控制台（Spring Boot 默认的 stdout），便于直接看。
-     * 临时排障用，后续可还原回 slf4j。
-     *
-     * 实现说明：保留 slf4j Logger 接口的形态（info/warn/error 重载），让原代码里
-     * log.info(msg, args...) 调用不用改；但内部直接走 System.out/System.err。
-     */
-    private static final org.flowengine.common.log.ConsoleLog log =
-            org.flowengine.common.log.ConsoleLog.of(ProcessDefinitionApplicationService.class);
 
     private final RepositoryService repositoryService;
     private final ProcessEngine processEngine;

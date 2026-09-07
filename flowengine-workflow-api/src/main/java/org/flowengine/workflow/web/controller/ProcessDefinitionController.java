@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
+@Slf4j
 @RequestMapping({"/workflow/definition", "/workflow/workflow/business-diagram", "/workflow/workflow/highlight", "/workflow/workflow/process-app", "/workflow/workflow/process-app/home"})
 @Tag(name = "流程定义管理", description = "流程定义相关接口")
 public class ProcessDefinitionController {
@@ -37,12 +38,6 @@ public class ProcessDefinitionController {
     private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
     private final RepositoryService processDefinitionRepositoryService;
     private final ModelIdResolver modelIdResolver;
-
-    /**
-     * 调试用：所有日志直接走 System.out.println/System.err.println 输出到控制台。
-     */
-    private static final org.flowengine.common.log.ConsoleLog log =
-            org.flowengine.common.log.ConsoleLog.of(ProcessDefinitionController.class);
 
     @GetMapping("/list")
     @Operation(summary = "获取流程定义列表", description = "兼容前端分页/非分页查询")

@@ -1,6 +1,7 @@
 package org.flowengine.workflow.application.model;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.workflow.application.model.dto.FlowCategoryDTO;
 import org.flowengine.workflow.application.model.dto.FlowModelDTO;
@@ -73,10 +74,8 @@ import org.w3c.dom.NodeList;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FlowModelApplicationService {
-
-    private static final org.flowengine.common.log.ConsoleLog log =
-            org.flowengine.common.log.ConsoleLog.of(FlowModelApplicationService.class);
 
     // 2026-09-04 DDD 分层整改：Mapper 替换为 Repository 接口
     private final WorkflowModelRepository workflowModelRepository;
