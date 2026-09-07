@@ -1,5 +1,6 @@
 package org.flowengine.system.controller.monitor;
 
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +24,11 @@ import java.util.*;
 
 /**
  * Redis WebSocket CLI 终端
- *
- * @author 陈伟华
+ * 
+ * 开发时间：2026-09-07
+ * 作者：chenweihua
+ * 
+ * 安全加固：添加登录认证检查，移除危险命令
  */
 @Slf4j
 @Component
@@ -36,6 +40,10 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     private static final String CLR_CYAN = ESC + "[36m";
     private static final String CLR_RESET = ESC + "[0m";
 
+    /**
+     * 安全命令白名单（移除危险命令）
+     * 移除：CONFIG（可修改配置写文件）、FLUSHDB（清空数据库）、FLUSHALL（清空所有数据库）
+     */
     private static final Set<String> ALLOWED_COMMANDS = Set.of(
         "GET", "SET", "DEL", "EXISTS", "EXPIRE", "PEXPIRE", "TTL", "PTTL",
         "RENAME", "RENAMENX", "TYPE", "KEYS", "SCAN", "DUMP", "RESTORE",
@@ -50,15 +58,8 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         "ZRANK", "ZREVRANK", "ZINCRBY", "ZCOUNT", "ZUNIONSTORE",
         "HSET", "HGET", "HDEL", "HEXISTS", "HLEN", "HKEYS", "HVALS", "HGETALL",
         "HMGET", "HMSET", "HSETNX", "HINCRBY", "HINCRBYFLOAT",
-        "INFO", "PING", "ECHO", "TIME", "CLIENT", "CONFIG",
-        "DBSIZE", "FLUSHDB", "FLUSHALL",
-        "SLOWLOG", "LATENCY",
-        "MULTI", "EXEC", "DISCARD", "WATCH", "UNWATCH"
-    );
-
-    private static final Set<String> DANGEROUS_COMMANDS = Set.of(
-        "FLUSHDB", "FLUSHALL", "SHUTDOWN", "BGREWRITEAOF", "BGSAVE",
-        "SAVE", "MONITOR", "SLAVEOF", "REPLICAOF", "DEBUG"
+        "INFO", "PING", "ECHO", "TIME", "CLIENT",
+        "DBSIZE", "SLOWLOG", "LATENCY"
     );
 
     private final RedisTemplate<byte[], byte[]> redisTemplate;
@@ -84,8 +85,34 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
+        // 开发时间：2026-09-07
+        // 作者：chenweihua
+        // 安全加固：添加登录认证检查
+        if (!StpUtil.isLogin()) {
+            log.warn("[Redis-CLI] 未授权连接尝试被拒绝: session={}", session.getId());
+            try {
+                session.close(CloseStatus.NOT_ACCEPTABLE, "未授权访问");
+            } catch (IOException e) {
+                log.warn("关闭未授权连接失败", e);
+            }
+            return;
+        }
+        
+        // 检查管理员权限
+        if (!StpUtil.hasRole("admin") && !StpUtil.hasRole("superadmin")) {
+            log.warn("[Redis-CLI] 非管理员用户尝试连接被拒绝: session={}, user={}", 
+                    session.getId(), StpUtil.getLoginId());
+            try {
+                session.close(CloseStatus.NOT_ACCEPTABLE, "需要管理员权限");
+            } catch (IOException e) {
+                log.warn("关闭未授权连接失败", e);
+            }
+            return;
+        }
+
         sessions.put(session.getId(), new SessionInfo(session, new ArrayList<>()));
-        log.info("[Redis-CLI] 连接已建立: {}", session.getId());
+        log.info("[Redis-CLI] 管理员连接已建立: session={}, user={}", 
+                session.getId(), StpUtil.getLoginId());
         sendMessage(session,
             CLR_GREEN + "=== FlowEngine Redis CLI ===" + CLR_RESET + "\r\n" +
             "连接成功！输入 Redis 命令执行\r\n" +
