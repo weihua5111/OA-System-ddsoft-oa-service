@@ -1,0 +1,3 @@
+[submodule "kkfileview"]
+	path = kkfileview
+	url = https://gitee.com/kekingcn/file-online-preview.git
