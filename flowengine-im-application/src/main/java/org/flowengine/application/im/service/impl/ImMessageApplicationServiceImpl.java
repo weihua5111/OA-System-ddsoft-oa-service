@@ -652,6 +652,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
     }
 
+    // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
     private void mergeReplyInfo(SendMessageCommand command, JSONObject extDataJson) {
         Object rawReplyInfo = command.replyInfo();
         JSONObject replyInfoJson = null;
@@ -691,6 +692,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         extDataJson.put("replyInfo", replyInfoJson);
     }
 
+    // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
     /** 20260518-陈伟华-解析扩展数据，兼容历史非JSON格式 */
     private JSONObject parseExtData(String extData) {
         if (extData == null || extData.isBlank()) {

@@ -92,12 +92,21 @@
             AND (del_flag = 0 OR del_flag IS NULL)
         </where>
         ORDER BY
+            <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
             <choose>
                 <when test="sortField == 'triggerTime'">
-                    trigger_time ${sortOrder}
+                    trigger_time
+                    <choose>
+                        <when test="sortOrder == 'asc'">ASC</when>
+                        <otherwise>DESC</otherwise>
+                    </choose>
                 </when>
                 <when test="sortField == 'signalName'">
-                    signal_name ${sortOrder}
+                    signal_name
+                    <choose>
+                        <when test="sortOrder == 'asc'">ASC</when>
+                        <otherwise>DESC</otherwise>
+                    </choose>
                 </when>
                 <otherwise>
                     trigger_time DESC

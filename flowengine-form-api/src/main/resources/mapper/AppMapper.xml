@@ -101,8 +101,21 @@
         SELECT <include refid="Base_Column_List"/>
         FROM fe_app
         WHERE del_flag = '0'
+        <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
         <if test="order != null and order != ''">
-            ORDER BY ${order}
+            ORDER BY
+            <choose>
+                <when test="order == 'createTime'">create_time</when>
+                <when test="order == 'updateTime'">update_time</when>
+                <when test="order == 'appName'">app_name</when>
+                <when test="order == 'sortNo'">sort_no</when>
+                <when test="order == 'ranking'">ranking</when>
+                <otherwise>create_time</otherwise>
+            </choose>
+            DESC
+        </if>
+        <if test="order == null or order == ''">
+            ORDER BY create_time DESC
         </if>
     </select>
 
@@ -120,8 +133,21 @@
         <if test="appShowStatus != null">
             AND app_show_status = #{appShowStatus}
         </if>
+        <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
         <if test="order != null and order != ''">
-            ORDER BY ${order}
+            ORDER BY
+            <choose>
+                <when test="order == 'createTime'">create_time</when>
+                <when test="order == 'updateTime'">update_time</when>
+                <when test="order == 'appName'">app_name</when>
+                <when test="order == 'sortNo'">sort_no</when>
+                <when test="order == 'ranking'">ranking</when>
+                <otherwise>create_time</otherwise>
+            </choose>
+            DESC
+        </if>
+        <if test="order == null or order == ''">
+            ORDER BY create_time DESC
         </if>
     </select>
 
@@ -157,8 +183,21 @@
         <if test="recommend != null and recommend != ''">
             AND recommend = #{recommend}
         </if>
+        <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
         <if test="order != null and order != ''">
-            ORDER BY ${order}
+            ORDER BY
+            <choose>
+                <when test="order == 'createTime'">create_time</when>
+                <when test="order == 'updateTime'">update_time</when>
+                <when test="order == 'appName'">app_name</when>
+                <when test="order == 'sortNo'">sort_no</when>
+                <when test="order == 'ranking'">ranking</when>
+                <otherwise>create_time</otherwise>
+            </choose>
+            DESC
+        </if>
+        <if test="order == null or order == ''">
+            ORDER BY create_time DESC
         </if>
         LIMIT #{limit} OFFSET #{offset}
     </select>

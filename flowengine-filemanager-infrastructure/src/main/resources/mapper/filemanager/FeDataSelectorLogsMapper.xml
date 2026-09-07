@@ -88,9 +88,10 @@
     </delete>
 
     <!-- 20260603-根据时间范围删除旧日志 -->
+    <!-- 20260907-chenweihua-安全加固：参数化绑定防止SQL注入，修复SEC-H1漏洞 -->
     <delete id="deleteOldLogs">
         UPDATE fe_data_selector_logs SET del_flag = '1', update_time = CURRENT_TIMESTAMP
-        WHERE query_time &lt; CURRENT_TIMESTAMP - INTERVAL '${days}' DAY AND del_flag = '0'
+        WHERE query_time &lt; CURRENT_TIMESTAMP - INTERVAL #{days} DAY AND del_flag = '0'
     </delete>
 
 </mapper>

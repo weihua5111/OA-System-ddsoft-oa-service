@@ -128,7 +128,8 @@
         FROM fe_file_reading_record
         WHERE user_id = #{userId}
           AND del_flag = '0'
-          AND read_start_time &gt;= CURRENT_TIMESTAMP - INTERVAL '${days} days'
+          <!-- 20260907-chenweihua-安全加固：参数化绑定防止SQL注入，修复SEC-H1漏洞 -->
+          AND read_start_time &gt;= CURRENT_TIMESTAMP - INTERVAL #{days} days
         GROUP BY TO_CHAR(read_start_time, 'YYYY-MM-DD')
         ORDER BY date DESC
     </select>

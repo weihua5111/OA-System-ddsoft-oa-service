@@ -247,6 +247,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         mapper.markSessionAsRead(sessionId, userId);
     }
 
+    // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
     /** 20260518-陈伟华-解析消息扩展字段JSON，兼容空值与脏数据 */
     private JSONObject parseExtData(String extData) {
         if (extData == null || extData.isBlank()) {

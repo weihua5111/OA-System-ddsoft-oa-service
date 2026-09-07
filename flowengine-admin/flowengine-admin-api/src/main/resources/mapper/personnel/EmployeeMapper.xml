@@ -82,14 +82,18 @@
         <if test="query.entryDateEnd != null and query.entryDateEnd != ''">
             AND entry_date &lt;= #{query.entryDateEnd}
         </if>
-        ORDER BY 
+        ORDER BY
+            <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
             <choose>
-                <when test="query.orderBy != null and query.orderBy != ''">
-                    ${query.orderBy}
-                </when>
-                <otherwise>
-                    create_time
-                </otherwise>
+                <when test="query.orderBy == 'createTime'">create_time</when>
+                <when test="query.orderBy == 'updateTime'">update_time</when>
+                <when test="query.orderBy == 'entryDate'">entry_date</when>
+                <when test="query.orderBy == 'personnelName'">personnel_name</when>
+                <when test="query.orderBy == 'no'">no</when>
+                <when test="query.orderBy == 'departmentName'">department_name</when>
+                <when test="query.orderBy == 'postName'">post_name</when>
+                <when test="query.orderBy == 'onJobStatus'">on_job_status</when>
+                <otherwise>create_time</otherwise>
             </choose>
             <choose>
                 <when test="query.sortDirection != null and query.sortDirection == 'asc'">

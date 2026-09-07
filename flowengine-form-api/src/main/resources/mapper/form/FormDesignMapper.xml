@@ -190,8 +190,21 @@
         <if test="responsibleDepartment != null and responsibleDepartment != ''">
             AND fd.responsible_department = #{responsibleDepartment}
         </if>
+        <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
         <if test="orderBy != null and orderBy != ''">
-            ORDER BY ${orderBy}
+            ORDER BY
+            <choose>
+                <when test="orderBy == 'createTime'">fd.create_time</when>
+                <when test="orderBy == 'updateTime'">fd.update_time</when>
+                <when test="orderBy == 'formName'">fd.form_name</when>
+                <when test="orderBy == 'formGroup'">fd.form_group</when>
+                <when test="orderBy == 'formStatus'">fd.form_status</when>
+                <otherwise>fd.create_time</otherwise>
+            </choose>
+            DESC
+        </if>
+        <if test="orderBy == null or orderBy == ''">
+            ORDER BY fd.create_time DESC
         </if>
         <if test="offset != null and limit != null">
             LIMIT #{limit} OFFSET #{offset}

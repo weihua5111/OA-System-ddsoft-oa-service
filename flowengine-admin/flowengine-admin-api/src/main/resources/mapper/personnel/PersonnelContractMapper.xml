@@ -91,14 +91,15 @@
         <if test="query.YM != null and query.YM != ''">
             AND DATE_FORMAT(start_date, '%Y-%m') = #{query.YM}
         </if>
-        ORDER BY 
+        ORDER BY
+            <!-- 20260907-chenweihua-安全加固：字段白名单防止SQL注入，修复SEC-H1漏洞 -->
             <choose>
-                <when test="query.orderBy != null and query.orderBy != ''">
-                    ${query.orderBy}
-                </when>
-                <otherwise>
-                    create_time
-                </otherwise>
+                <when test="query.orderBy == 'createTime'">create_time</when>
+                <when test="query.orderBy == 'updateTime'">update_time</when>
+                <when test="query.orderBy == 'startDate'">start_date</when>
+                <when test="query.orderBy == 'endDate'">end_date</when>
+                <when test="query.orderBy == 'contractType'">contract_type</when>
+                <otherwise>create_time</otherwise>
             </choose>
             <choose>
                 <when test="query.sortDirection != null and query.sortDirection == 'asc'">

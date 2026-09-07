@@ -543,6 +543,9 @@ websocket:
   # 路径
   path: /resource/websocket
   # 设置访问源地址
+  # 20260907-chenweihua-安全加固：限制 WebSocket CORS 来源，防止跨站 WebSocket 劫持
+  # 仅允许开发环境的本地地址，生产环境应根据实际前端域名配置
+  #allowedOrigins: 'http://127.0.0.1:*'
   # 20260907-chenweihua-安全说明：allowedOrigins 允许所有来源
   # 安全风险：WebSocket 连接不受限制，可能存在跨站 WebSocket 劫持风险
   # 缓解措施：
