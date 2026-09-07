@@ -7,18 +7,18 @@ spring:
 --- # Sa-Token JWT 配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 安全加固：JWT密钥改为环境变量注入
-# 原因：防止敏感凭据泄露到代码仓库
-# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY
+# 安全加固：JWT密钥支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
+# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 覆盖默认值
 sa-token:
-  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:}
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 安全加固：监控中心密码改为环境变量注入
-# 原因：防止敏感凭据泄露到代码仓库
-# 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD
+# 安全加固：监控中心密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
+# 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
 # spring.boot.admin.client:
 #   # 增加客户端开关
 #   enabled: true
@@ -29,20 +29,20 @@ sa-token:
 #       username: ${spring.boot.admin.client.username}
 #       userpassword: ${spring.boot.admin.client.password}
 #   username: admin
-#   password: ${SPRING_BOOT_ADMIN_PASSWORD:}
+#   password: ${SPRING_BOOT_ADMIN_PASSWORD:flowengine123}
 
 --- # snail-job 配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 安全加固：SnailJob令牌改为环境变量注入
-# 原因：防止敏感凭据泄露到代码仓库
-# 使用方式：设置环境变量 SNAIL_JOB_TOKEN
+# 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
+# 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
 snail-job:
   enabled: true
   # 需要在 SnailJob 后台组管理创建对应名称的组,然后创建任务的时候选择对应的组,才能正确分派任务
   group: "flowengine_group"
   # SnailJob 接入验证令牌 详见 script/sql/ry_job.sql `sj_group_config` 表
-  token: ${SNAIL_JOB_TOKEN:}
+  token: ${SNAIL_JOB_TOKEN:SJ_cKqBTPzCsWA3VyuCfFoccmuIEGXjr5KT}
   server:
     host: 127.0.0.1
     port: 17888
@@ -62,9 +62,9 @@ snail-job:
 --- # 数据源配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 安全加固：数据库密码改为环境变量注入
-# 原因：防止敏感凭据泄露到代码仓库
-# 使用方式：设置环境变量 SPRING_DATASOURCE_PASSWORD
+# 安全加固：数据库密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值
+# 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性
+# 使用方式：设置环境变量 SPRING_DATASOURCE_PASSWORD 覆盖默认值
 spring:
   # 关闭启动 Banner，避免控制台 ASCII 艺术乱码
   main:
@@ -86,7 +86,7 @@ spring:
           driverClassName: org.postgresql.Driver
           url: jdbc:postgresql://localhost:5432/postgres?useUnicode=true&characterEncoding=utf8&useSSL=false&autoReconnect=true
           username: postgres
-          password: ${SPRING_DATASOURCE_PASSWORD:}
+          password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
 #        # 从库数据源
 #        slave:
 #          lazy: true

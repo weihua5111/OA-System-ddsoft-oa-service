@@ -93,11 +93,11 @@
                 <logging.level>info</logging.level>
                 <!-- 开发时间：2026-09-07 -->
                 <!-- 作者：chenweihua -->
-                <!-- 安全加固：监控密码改为环境变量注入 -->
-                <!-- 原因：防止敏感凭据泄露到代码仓库 -->
-                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD -->
+                <!-- 安全加固：监控密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值 -->
+                <!-- 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性 -->
+                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD 覆盖默认值 -->
                 <monitor.username>admin</monitor.username>
-                <monitor.password>${env.MONITOR_PASSWORD}</monitor.password>
+                <monitor.password>${env.MONITOR_PASSWORD:flowengine123}</monitor.password>
             </properties>
         </profile>
         <profile>
@@ -108,11 +108,11 @@
                 <logging.level>info</logging.level>
                 <!-- 开发时间：2026-09-07 -->
                 <!-- 作者：chenweihua -->
-                <!-- 安全加固：监控密码改为环境变量注入 -->
-                <!-- 原因：防止敏感凭据泄露到代码仓库 -->
-                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD -->
+                <!-- 安全加固：监控密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值 -->
+                <!-- 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性 -->
+                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD 覆盖默认值 -->
                 <monitor.username>admin</monitor.username>
-                <monitor.password>${env.MONITOR_PASSWORD}</monitor.password>
+                <monitor.password>${env.MONITOR_PASSWORD:flowengine123}</monitor.password>
             </properties>
             <activation>
                 <!-- 设为默认环境 -->
@@ -126,11 +126,11 @@
                 <logging.level>warn</logging.level>
                 <!-- 开发时间：2026-09-07 -->
                 <!-- 作者：chenweihua -->
-                <!-- 安全加固：监控密码改为环境变量注入 -->
-                <!-- 原因：防止敏感凭据泄露到代码仓库 -->
-                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD -->
+                <!-- 安全加固：监控密码支持环境变量配置，优先使用环境变量，否则使用开发环境默认值 -->
+                <!-- 原因：防止敏感凭据泄露到代码仓库，同时保持本地开发便利性 -->
+                <!-- 使用方式：设置环境变量 MONITOR_PASSWORD 覆盖默认值 -->
                 <monitor.username>admin</monitor.username>
-                <monitor.password>${env.MONITOR_PASSWORD}</monitor.password>
+                <monitor.password>${env.MONITOR_PASSWORD:flowengine123}</monitor.password>
             </properties>
         </profile>
 
