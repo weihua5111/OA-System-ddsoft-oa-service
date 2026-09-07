@@ -1,7 +1,12 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
-import com.alibaba.fastjson.JSONObject;
+// 开发时间：2026-09-07
+// 作者：chenweihua
+// 安全加固：迁移fastjson v1到fastjson2，修复SEC-C5反序列化漏洞
+// 变更内容：import com.alibaba.fastjson.JSONObject; -> import com.alibaba.fastjson2.JSONObject;
+// API变化：fastjson2的API与v1基本兼容，主要区别在于autoType默认关闭
+import com.alibaba.fastjson2.JSONObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
