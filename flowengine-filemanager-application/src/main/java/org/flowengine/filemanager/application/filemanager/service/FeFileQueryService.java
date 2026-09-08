@@ -5,6 +5,7 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.util.List;
 import java.util.Map;
 
@@ -45,14 +46,18 @@ public class FeFileQueryService {
      * 20260401-查询根目录文件
      */
     public List<Map<String, Object>> findRootFiles(String userId, String recycleFlag) {
-        return fileManagerRepository.selectRootFiles(userId, recycleFlag);
+        List<Map<String, Object>> files = fileManagerRepository.selectRootFiles(userId, recycleFlag);
+        // 添加文件存在状态
+        return addFileExistsStatus(files);
     }
 
     /**
      * 20260401-查询子目录文件
      */
     public List<Map<String, Object>> findChildFiles(Long parentId, String userId, String recycleFlag) {
-        return fileManagerRepository.selectChildFiles(parentId, userId, recycleFlag);
+        List<Map<String, Object>> files = fileManagerRepository.selectChildFiles(parentId, userId, recycleFlag);
+        // 添加文件存在状态
+        return addFileExistsStatus(files);
     }
 
     /**
@@ -187,5 +192,41 @@ public class FeFileQueryService {
         List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(keyword, fileType, userId, offset, pageSize);
         Integer total = fileManagerRepository.searchAllFilesCount(keyword, fileType, userId);
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+    }
+
+    /**
+     * 为文件列表添加文件存在状态
+     * 只对文件类型检查物理文件是否存在，文件夹跳过检查
+     */
+    private List<Map<String, Object>> addFileExistsStatus(List<Map<String, Object>> files) {
+        if (files == null || files.isEmpty()) {
+            return files;
+        }
+
+        for (Map<String, Object> file : files) {
+            String fileType = (String) file.get("file_type");
+            // 只对文件类型进行检查，文件夹跳过
+            if (fileType != null && !fileType.equals("dir") && !fileType.equals("folder")) {
+                String filePath = (String) file.get("file_path");
+                String fileHref = (String) file.get("file_href");
+                // 检查物理文件是否存在
+                boolean fileExists = false;
+                if (filePath != null && !filePath.isEmpty()) {
+                    fileExists = new File(filePath).exists();
+                } else if (fileHref != null && !fileHref.isEmpty()) {
+                    // 如果filePath为空，尝试使用fileHref
+                    fileExists = new File(fileHref).exists();
+                }
+
+                file.put("fileExists", fileExists);
+                log.info("文件存在检查: id={}, fileName={}, fileType={}, filePath={}, fileHref={}, exists={}",
+                    file.get("id"), file.get("file_name"), fileType, filePath, fileHref, fileExists);
+            } else {
+                // 文件夹默认存在
+                file.put("fileExists", true);
+            }
+        }
+
+        return files;
     }
 }
