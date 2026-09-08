@@ -31,16 +31,10 @@ public class ImPushBackPressureService {
 
     private final MeterRegistry registry;
 
+    /** 20260908-新增：动态配置服务 */
+    private final ImDynamicConfigService dynamicConfigService;
+
     // ==================== 背压配置常量 ====================
-
-    /** 单用户最大待推送消息数 */
-    private static final int MAX_PENDING_PER_USER = 100;
-
-    /** 全局最大待推送消息数 */
-    private static final int MAX_TOTAL_PENDING = 10000;
-
-    /** 单用户每秒最大推送次数 */
-    private static final int MAX_PUSHES_PER_USER_PER_SECOND = 10;
 
     /** 背压检查间隔（秒） */
     private static final int BACKPRESSURE_CHECK_INTERVAL_SECONDS = 5;
@@ -95,8 +89,9 @@ public class ImPushBackPressureService {
             .description("全局待推送消息总数")
             .register(registry);
 
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         log.info("[IM-BackPressure] 背压服务初始化完成，单用户最大积压: {}，全局最大积压: {}",
-            MAX_PENDING_PER_USER, MAX_TOTAL_PENDING);
+            config.getMaxPendingPerUser(), config.getMaxTotalPending());
     }
 
     // ==================== 推送能力检查方法 ====================
@@ -114,9 +109,10 @@ public class ImPushBackPressureService {
             return false;
         }
 
-        // 检查全局积压
+        // 检查全局积压（使用动态配置）
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         long currentTotal = totalPending.get();
-        if (currentTotal >= MAX_TOTAL_PENDING) {
+        if (currentTotal >= config.getMaxTotalPending()) {
             log.warn("[IM-BackPressure] 全局积压已满，禁止推送，totalPending: {}", currentTotal);
             return false;
         }
@@ -132,9 +128,12 @@ public class ImPushBackPressureService {
      * @return true=允许推送 false=禁止推送
      */
     public boolean canPushAndIncrement(String userId, int count) {
+        // 使用动态配置
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+
         // 检查用户积压
         long userPending = userPendingMap.computeIfAbsent(userId, k -> new AtomicLong(0)).get();
-        if (userPending >= MAX_PENDING_PER_USER) {
+        if (userPending >= config.getMaxPendingPerUser()) {
             log.warn("[IM-BackPressure] 用户积压过多，阻塞用户，userId: {}，pending: {}", userId, userPending);
             blockUser(userId, "用户积压过多");
             backPressureRejectionCounter.increment();
@@ -144,9 +143,9 @@ public class ImPushBackPressureService {
 
         // 检查全局积压
         long currentTotal = totalPending.get();
-        long threshold = (long) (MAX_TOTAL_PENDING * BACKPRESSURE_THRESHOLD);
+        long threshold = (long) (config.getMaxTotalPending() * BACKPRESSURE_THRESHOLD);
 
-        if (currentTotal >= MAX_TOTAL_PENDING) {
+        if (currentTotal >= config.getMaxTotalPending()) {
             log.warn("[IM-BackPressure] 全局积压已满，触发背压，totalPending: {}", currentTotal);
             blockUser(userId, "全局积压已满");
             backPressureRejectionCounter.increment();
@@ -157,7 +156,7 @@ public class ImPushBackPressureService {
         // 接近阈值时记录警告
         if (currentTotal >= threshold) {
             log.warn("[IM-BackPressure] 全局积压接近阈值，totalPending: {}/{} ({}%)",
-                currentTotal, MAX_TOTAL_PENDING, (currentTotal * 100) / MAX_TOTAL_PENDING);
+                currentTotal, config.getMaxTotalPending(), (currentTotal * 100) / config.getMaxTotalPending());
         }
 
         // 增加积压计数
@@ -173,10 +172,11 @@ public class ImPushBackPressureService {
      * @return true=允许 false=频率超限
      */
     public boolean checkPushRate(String userId) {
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         AtomicLong rateCounter = userPushRateMap.computeIfAbsent(userId, k -> new AtomicLong(0));
         long currentRate = rateCounter.get();
 
-        if (currentRate >= MAX_PUSHES_PER_USER_PER_SECOND) {
+        if (currentRate >= config.getMaxPushesPerUserPerSecond()) {
             log.debug("[IM-BackPressure] 用户推送频率超限，userId: {}，rate: {}", userId, currentRate);
             return false;
         }
@@ -216,10 +216,11 @@ public class ImPushBackPressureService {
     public void onPushComplete(String userId, int count) {
         decrementPending(userId, count);
 
-        // 检查是否需要解除阻塞
+        // 检查是否需要解除阻塞（使用动态配置）
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         if (isUserBlocked(userId)) {
             long userPending = getUserPendingCount(userId);
-            if (userPending < MAX_PENDING_PER_USER / 2) {
+            if (userPending < config.getMaxPendingPerUser() / 2) {
                 unblockUser(userId);
                 backPressureRecoveryCounter.increment();
                 log.info("[IM-BackPressure] 用户背压恢复，userId: {}，pending: {}", userId, userPending);
@@ -334,17 +335,19 @@ public class ImPushBackPressureService {
      * 获取积压使用百分比
      */
     public double getBacklogUsagePercent() {
-        return (totalPending.get() * 100.0) / MAX_TOTAL_PENDING;
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        return (totalPending.get() * 100.0) / config.getMaxTotalPending();
     }
 
     /**
      * 获取背压统计
      */
     public BackPressureStats getStats() {
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         return new BackPressureStats(
             totalPending.get(),
             peakTotalPending.get(),
-            MAX_TOTAL_PENDING,
+            config.getMaxTotalPending(),
             blockedUsers.size(),
             backPressureTriggerCount.get(),
             getBacklogUsagePercent(),
@@ -369,5 +372,20 @@ public class ImPushBackPressureService {
     @PreDestroy
     public void destroy() {
         log.info("[IM-BackPressure] 背压服务已关闭，被阻塞用户数: {}", blockedUsers.size());
+    }
+
+    /**
+     * 20260908-新增：响应动态配置变更
+     */
+    public void onDynamicConfigChanged() {
+        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        log.info("[IM-BackPressure] 响应动态配置变更: 新配置={}", newConfig);
+
+        // 检查当前积压是否超过新配置限制
+        long currentTotal = totalPending.get();
+        if (currentTotal > newConfig.getMaxTotalPending()) {
+            log.warn("[IM-BackPressure] 当前积压({})超过新配置上限({})，可能需要清理积压",
+                    currentTotal, newConfig.getMaxTotalPending());
+        }
     }
 }

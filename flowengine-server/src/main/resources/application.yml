@@ -374,6 +374,98 @@ flowengine:
     # 关闭期间：在线消息走 Pub/Sub（RedisTemplate.convertAndSend）+ 离线消息走 ImPushService 降级路径，
     # 仅丢失"用户离线期间入队但未推"的离线消息兜底（不影响实时消息）。
     stream-enabled: false
+    # 【MQTT 总开关】20260908-新增：支持MQTT over WebSocket用于移动端和弱网环境
+    # 需要先部署EMQX Broker：docker run -d --name emqx -p 1883:1883 -p 8083:8083 -p 18083:18083 emqx/emqx:latest
+    mqtt-enabled: false  # 默认关闭，部署EMQX后设为true
+    mqtt:
+      broker-url: tcp://localhost:1883  # MQTT Broker地址
+      username: admin  # EMQX默认用户名
+      password: public  # EMQX默认密码
+      client-id-prefix: flowengine-im-server
+      topic-prefix: im
+      qos: 1  # 质量保证：0=最多一次, 1=至少一次, 2=恰好一次
+      clean-session: false  # false=保留离线消息
+      connection-timeout: 30  # 连接超时(秒)
+      keep-alive-interval: 60  # 心跳间隔(秒)
+      automatic-reconnect: true  # 自动重连
+      max-inflight: 10  # 最大飞行窗口
+    # 【WebTransport 总开关】20260908-新增：支持WebTransport（下一代实时协议）
+    # 注意：WebTransport为实验性技术，浏览器支持有限，默认关闭
+    webtransport-enabled: false  # 默认关闭，等待浏览器和Java生态成熟
+    # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
+    dynamic-config-enabled: true  # 默认开启动态配置
+    dynamic-config:
+      # 配置调整模式：auto（自动）、manual（手动）
+      mode: auto
+      # 在线用户数监控间隔（秒）
+      monitor-interval: 30
+      # 配置调整的滞后因子（0-1），避免频繁调整
+      adjustment-lag: 0.1
+      # 自定义配置阶梯（可选，默认使用内置阶梯）
+      custom-tiers:
+        tiny:
+          min-users: 0
+          max-users: 100
+          max-sse-connections: 1000
+          max-websocket-connections: 1000
+          db-max-pool-size: 20
+          redis-lettuce-max-active: 5
+        small:
+          min-users: 100
+          max-users: 500
+          max-sse-connections: 5000
+          max-websocket-connections: 5000
+          db-max-pool-size: 50
+          redis-lettuce-max-active: 10
+        medium-small:
+          min-users: 500
+          max-users: 1000
+          max-sse-connections: 10000
+          max-websocket-connections: 10000
+          db-max-pool-size: 100
+          redis-lettuce-max-active: 20
+        medium:
+          min-users: 1000
+          max-users: 2500
+          max-sse-connections: 20000
+          max-websocket-connections: 20000
+          db-max-pool-size: 150
+          redis-lettuce-max-active: 35
+        medium-large:
+          min-users: 2500
+          max-users: 5000
+          max-sse-connections: 35000
+          max-websocket-connections: 35000
+          db-max-pool-size: 250
+          redis-lettuce-max-active: 50
+        large:
+          min-users: 5000
+          max-users: 7500
+          max-sse-connections: 50000
+          max-websocket-connections: 50000
+          db-max-pool-size: 350
+          redis-lettuce-max-active: 80
+        extra-large:
+          min-users: 7500
+          max-users: 10000
+          max-sse-connections: 75000
+          max-websocket-connections: 75000
+          db-max-pool-size: 450
+          redis-lettuce-max-active: 120
+        huge:
+          min-users: 10000
+          max-users: 20000
+          max-sse-connections: 100000
+          max-websocket-connections: 100000
+          db-max-pool-size: 600
+          redis-lettuce-max-active: 200
+        massive:
+          min-users: 20000
+          max-users: 999999
+          max-sse-connections: 200000
+          max-websocket-connections: 200000
+          db-max-pool-size: 1000
+          redis-lettuce-max-active: 400
 
 # v3.0 步骤配置已物理删除旧端点（StepSettingController/WorkflowStepSettingCompatController），
 # v3.0 (单 JSONB + JSON Patch) 是唯一切流方案，无需再配置 useV3 切流开关。
@@ -554,10 +646,10 @@ websocket:
   # 2. 只有登录用户才能建立 WebSocket 连接
   # 3. 生产环境应配置具体的允许域名列表
   allowedOrigins: '*'
-  # 心跳检测间隔（秒），默认 60 秒（服务端主动发送 Ping）
-  heartbeatInterval: 60
-  # 连接超时阈值（秒），超过此时间未收到心跳则清理，默认 180 秒
-  connectionTimeout: 180
+  # 20260908-优化：心跳检测间隔（秒），默认 30 秒（服务端主动发送 Ping）
+  heartbeatInterval: 30
+  # 20260908-优化：连接超时阈值（秒），超过此时间未收到心跳则清理，默认 90 秒
+  connectionTimeout: 90
   # 是否强制要求客户端传入 instanceId，默认 false（服务端自动生成）
   # 设为 true 时，客户端未传 instanceId 会拒绝握手
   requireInstanceId: false

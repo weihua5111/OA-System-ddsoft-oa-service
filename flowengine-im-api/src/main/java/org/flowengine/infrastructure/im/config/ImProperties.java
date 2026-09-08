@@ -18,10 +18,18 @@ public record ImProperties(
     boolean sseEnabled,
     /** 启用Redis Stream消息队列（需要Redis 5.0+，否则设为false） */
     boolean streamEnabled,
+    /** 20260908-新增：启用MQTT传输通道（需要EMQX Broker） */
+    boolean mqttEnabled,
+    /** 20260908-新增：启用WebTransport传输通道（实验性技术） */
+    boolean webtransportEnabled,
     /** SSE 连接超时时间配置（分钟）*/
     int sseTimeoutMinutes,
     /** SSE 心跳检测间隔时间配置（秒）*/
-    int sseHeartbeatSeconds
+    int sseHeartbeatSeconds,
+    /** 20260908-新增：启用动态配置 */
+    boolean dynamicConfigEnabled,
+    /** 20260908-新增：动态配置配置 */
+    DynamicConfigProperties dynamicConfig
 ) {
     public ImProperties {
         if (sseTimeoutMinutes <= 0) {
@@ -33,6 +41,30 @@ public record ImProperties(
     }
 
     public static ImProperties defaults() {
-        return new ImProperties(true, true, true, true, 30, 30);
+        return new ImProperties(true, true, true, true, false, false, 30, 30, true, new DynamicConfigProperties());
+    }
+
+    /**
+     * 20260908-新增：动态配置属性
+     */
+    public record DynamicConfigProperties(
+        /** 配置调整模式：auto（自动）、manual（手动） */
+        String mode,
+        /** 在线用户数监控间隔（秒） */
+        long monitorInterval,
+        /** 配置调整的滞后因子（0-1），避免频繁调整 */
+        double adjustmentLag
+    ) {
+        public DynamicConfigProperties {
+            if (mode == null || mode.isBlank()) {
+                mode = "auto";
+            }
+            if (monitorInterval <= 0) {
+                monitorInterval = 30;
+            }
+            if (adjustmentLag < 0 || adjustmentLag > 1) {
+                adjustmentLag = 0.1;
+            }
+        }
     }
 }

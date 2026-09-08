@@ -9,6 +9,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 20260902-新增：IM 实时推送统一门面。
@@ -27,7 +29,6 @@ import java.util.Set;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class ImRealtimePushService {
 
     private final ImWebSocketSessionRegistry wsRegistry;
@@ -35,13 +36,51 @@ public class ImRealtimePushService {
     private final ImTransportService transportService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** 20260908-新增：动态配置服务 */
+    private final ImDynamicConfigService dynamicConfigService;
+
+    /** 20260908-优化：背压机制，动态限流器 */
+    private volatile Semaphore sendRateLimiter;
+
+    /**
+     * 初始化动态限流器
+     */
+    public ImRealtimePushService(ImWebSocketSessionRegistry wsRegistry, ImSseService sseService,
+                                ImTransportService transportService, ImDynamicConfigService dynamicConfigService) {
+        this.wsRegistry = wsRegistry;
+        this.sseService = sseService;
+        this.transportService = transportService;
+        this.dynamicConfigService = dynamicConfigService;
+        this.objectMapper = new ObjectMapper();
+
+        // 初始化限流器
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        this.sendRateLimiter = new Semaphore(config.getSendRateLimiterPermits());
+
+        log.info("[Push] 动态限流器初始化完成，每秒限制: {} 条", config.getSendRateLimiterPermits());
+    }
+
     /**
      * 推送给单个用户（三通道兜底）。
+     * 20260908-优化：添加背压机制，限制发送速率
      *
      * @return true=用户至少有一条实时通道在线并投递成功；false=全部离线，仅落入轮询队列
      */
     public boolean pushToUser(String userId, Map<String, Object> message) {
         if (userId == null || userId.isBlank() || message == null) return false;
+
+        // 20260908-优化：背压机制，限流保护（使用动态配置）
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        try {
+            if (!sendRateLimiter.tryAcquire(config.getRateLimitTimeoutMs(), TimeUnit.MILLISECONDS)) {
+                log.warn("[Push] 发送速率过快，触发限流: userId={}, type={}", userId, message.get("type"));
+                return false;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("[Push] 限流等待被中断: userId={}", userId);
+            return false;
+        }
 
         String json;
         try {
@@ -119,5 +158,36 @@ public class ImRealtimePushService {
             if (pushToUser(userId, message)) delivered++;
         }
         return delivered;
+    }
+
+    /**
+     * 20260908-新增：响应动态配置变更
+     */
+    public synchronized void onDynamicConfigChanged() {
+        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        log.info("[Push] 响应动态配置变更: 新配置={}", newConfig);
+
+        // 重新创建限流器
+        int oldPermits = sendRateLimiter.availablePermits() + sendRateLimiter.getQueueLength();
+        int newPermits = newConfig.getSendRateLimiterPermits();
+
+        if (oldPermits != newPermits) {
+            sendRateLimiter = new Semaphore(newPermits);
+            log.info("[Push] 限流器已更新: {} -> {} permits/second", oldPermits, newPermits);
+        }
+    }
+
+    /**
+     * 获取统计信息
+     */
+    public Map<String, Object> getStats() {
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        return Map.of(
+                "rateLimiterPermits", config.getSendRateLimiterPermits(),
+                "rateLimitTimeoutMs", config.getRateLimitTimeoutMs(),
+                "currentScale", dynamicConfigService.getCurrentScale().name(),
+                "availablePermits", sendRateLimiter.availablePermits(),
+                "queueLength", sendRateLimiter.getQueueLength()
+        );
     }
 }

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Executors;
@@ -32,23 +32,23 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class ImSseService {
 
-    /** 每用户最大SSE连接数 */
-    private static final int MAX_CONNECTIONS_PER_USER = 3;
+    /** 20260908-优化：SSE超时时间（毫秒）：60分钟（支持长时间连接） */
+    private static final long SSE_TIMEOUT_MS = 60 * 60 * 1000L;
 
-    /** SSE超时时间（毫秒）：30分钟 */
-    private static final long SSE_TIMEOUT_MS = 30 * 60 * 1000L;
+    /** 20260908-优化：心跳间隔（毫秒）：20秒（更频繁的心跳，更快检测断线） */
+    private static final long HEARTBEAT_INTERVAL_MS = 20 * 1000L;
 
-    /** 心跳间隔（毫秒）：30秒 */
-    private static final long HEARTBEAT_INTERVAL_MS = 30 * 1000L;
+    /** 20260908-优化：心跳超时（毫秒）：60秒无心跳则判定为断线 */
+    private static final long HEARTBEAT_TIMEOUT_MS = 60 * 1000L;
 
-    /** 心跳超时（毫秒）：90秒无心跳则判定为断线 */
-    private static final long HEARTBEAT_TIMEOUT_MS = 90 * 1000L;
+    /** 20260908-新增：动态配置服务 */
+    private final ImDynamicConfigService dynamicConfigService;
 
-    /** 用户连接映射：userId -> 连接列表 */
-    private final ConcurrentHashMap<String, CopyOnWriteArrayList<UserSseConnection>> userConnections = new ConcurrentHashMap<>();
+    /** 20260908-优化：用户连接映射：userId -> 连接列表（使用ConcurrentLinkedQueue，写多读少场景性能更好） */
+    private final ConcurrentHashMap<String, ConcurrentLinkedQueue<UserSseConnection>> userConnections = new ConcurrentHashMap<>();
 
-    /** 20260807-新增：群组成员映射：groupId -> 成员 userId 列表 */
-    private final ConcurrentHashMap<String, CopyOnWriteArrayList<String>> groupMembers = new ConcurrentHashMap<>();
+    /** 20260908-优化：群组成员映射：groupId -> 成员 userId 列表（使用ConcurrentLinkedQueue） */
+    private final ConcurrentHashMap<String, ConcurrentLinkedQueue<String>> groupMembers = new ConcurrentHashMap<>();
 
     /** ObjectMapper for JSON serialization */
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -62,11 +62,15 @@ public class ImSseService {
     /** 20260526-新增：连接清理定时任务执行器 */
     private ScheduledExecutorService cleanupExecutor;
 
+    /** 20260908-优化：异步发送执行器，避免阻塞主线程 */
+    private ScheduledExecutorService asyncSendExecutor;
+
     /** 20260526-新增：事件发布器（用于通知 WebSocket 用户上下线） */
     private ApplicationEventPublisher eventPublisher;
 
-    public ImSseService(ApplicationEventPublisher eventPublisher) {
+    public ImSseService(ApplicationEventPublisher eventPublisher, ImDynamicConfigService dynamicConfigService) {
         this.eventPublisher = eventPublisher;
+        this.dynamicConfigService = dynamicConfigService;
     }
 
     // ========== 生命周期管理 ==========
@@ -97,6 +101,15 @@ public class ImSseService {
         // 每 5 分钟清理一次超时连接
         cleanupExecutor.scheduleAtFixedRate(this::cleanupStaleConnections, 5, 5, TimeUnit.MINUTES);
         log.info("[SSE] 连接清理任务已启动，间隔: 5分钟");
+
+        // 20260908-优化：创建异步发送执行器（使用动态配置）
+        int asyncSendThreads = dynamicConfigService.getCurrentConfig().getSseAsyncSendThreads();
+        asyncSendExecutor = Executors.newScheduledThreadPool(asyncSendThreads, r -> {
+            Thread t = new Thread(r, "im-sse-async-send");
+            t.setDaemon(true);
+            return t;
+        });
+        log.info("[SSE] 异步发送执行器已启动，线程数: {}", asyncSendThreads);
     }
 
     /**
@@ -130,7 +143,20 @@ public class ImSseService {
             }
         }
 
-        log.info("[SSE] 心跳和清理任务已关闭");
+        // 20260908-优化：关闭异步发送执行器
+        if (asyncSendExecutor != null && !asyncSendExecutor.isShutdown()) {
+            asyncSendExecutor.shutdown();
+            try {
+                if (!asyncSendExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                    asyncSendExecutor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                asyncSendExecutor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        log.info("[SSE] 心跳、清理和异步发送任务已关闭");
     }
 
     /**
@@ -143,11 +169,11 @@ public class ImSseService {
             long now = System.currentTimeMillis();
             int cleanedCount = 0;
 
-            for (Map.Entry<String, CopyOnWriteArrayList<UserSseConnection>> entry : userConnections.entrySet()) {
+            for (Map.Entry<String, ConcurrentLinkedQueue<UserSseConnection>> entry : userConnections.entrySet()) {
                 String userId = entry.getKey();
-                List<UserSseConnection> connections = entry.getValue();
+                ConcurrentLinkedQueue<UserSseConnection> connections = entry.getValue();
 
-                List<UserSseConnection> toRemove = new CopyOnWriteArrayList<>();
+                List<UserSseConnection> toRemove = new ArrayList<>();
                 for (UserSseConnection conn : connections) {
                     // 检查心跳超时
                     if (conn.lastHeartbeat > 0 && now - conn.lastHeartbeat > HEARTBEAT_TIMEOUT_MS) {
@@ -203,13 +229,14 @@ public class ImSseService {
         String userId = sessionId.trim();
 
         // 获取或创建用户的连接列表
-        List<UserSseConnection> connections = userConnections.computeIfAbsent(
-                userId, k -> new CopyOnWriteArrayList<>()
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.computeIfAbsent(
+                userId, k -> new ConcurrentLinkedQueue<>()
         );
 
-        // 检查用户连接数限制
-        if (connections.size() >= MAX_CONNECTIONS_PER_USER) {
-            log.warn("[SSE] 用户{}连接数已达上限({})，拒绝新连接", userId, MAX_CONNECTIONS_PER_USER);
+        // 检查用户连接数限制（使用动态配置）
+        int maxConnectionsPerUser = dynamicConfigService.getCurrentConfig().getMaxSseConnectionsPerUser();
+        if (connections.size() >= maxConnectionsPerUser) {
+            log.warn("[SSE] 用户{}连接数已达上限({})，拒绝新连接", userId, maxConnectionsPerUser);
             throw new IllegalStateException("连接数已达上限");
         }
 
@@ -291,11 +318,11 @@ public class ImSseService {
                     "content", status
             );
             // 遍历所有在线用户，发送消息（除自己外）
-            for (Map.Entry<String, CopyOnWriteArrayList<UserSseConnection>> entry : userConnections.entrySet()) {
+            for (Map.Entry<String, ConcurrentLinkedQueue<UserSseConnection>> entry : userConnections.entrySet()) {
                 String targetUserId = entry.getKey();
                 if (targetUserId.equals(userId)) continue; // 不发给自己
 
-                List<UserSseConnection> connections = entry.getValue();
+                ConcurrentLinkedQueue<UserSseConnection> connections = entry.getValue();
                 for (UserSseConnection conn : connections) {
                     try {
                         // 不设置事件名称，让前端 onmessage 能接收到
@@ -326,7 +353,7 @@ public class ImSseService {
      */
     private void removeConnection(String userId, UserSseConnection connection) {
         try {
-            List<UserSseConnection> connections = userConnections.get(userId);
+            ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
             if (connections != null) {
                 connections.remove(connection);
                 totalConnections.decrementAndGet();
@@ -434,9 +461,10 @@ public class ImSseService {
     /**
      * 通用消息推送（推送给指定用户的所有连接）
      * 20260526-修复：增强异常处理，防止 IOException 传播
+     * 20260908-优化：改为异步发送，避免阻塞主线程
      */
     public void pushMessage(String userId, Map<String, Object> message) {
-        List<UserSseConnection> connections = userConnections.get(userId);
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
         if (connections == null || connections.isEmpty()) {
             log.debug("[SSE] 用户{}无在线连接，消息已丢弃", userId);
             return;
@@ -452,17 +480,20 @@ public class ImSseService {
 
         String eventName = message.getOrDefault("type", "message").toString();
         for (UserSseConnection conn : connections) {
-            try {
-                // 不设置事件名称，让前端 onmessage 能接收到
-                conn.emitter.send(SseEmitter.event().data(json));
-                log.debug("[SSE] 推送消息到用户{}: type={}", userId, message.get("type"));
-            } catch (IOException e) {
-                // 客户端已断开，移除连接（这是正常的网络行为）
-                log.debug("[SSE] 用户{}连接已断开，移除连接: {}", userId, e.getMessage());
-                removeConnection(userId, conn);
-            } catch (Exception e) {
-                log.debug("[SSE] 推送消息异常: userId={}, error={}", userId, e.getMessage());
-            }
+            // 20260908-优化：异步发送，避免阻塞
+            asyncSendExecutor.submit(() -> {
+                try {
+                    // 不设置事件名称，让前端 onmessage 能接收到
+                    conn.emitter.send(SseEmitter.event().data(json));
+                    log.debug("[SSE] 推送消息到用户{}: type={}", userId, message.get("type"));
+                } catch (IOException e) {
+                    // 客户端已断开，移除连接（这是正常的网络行为）
+                    log.debug("[SSE] 用户{}连接已断开，移除连接: {}", userId, e.getMessage());
+                    removeConnection(userId, conn);
+                } catch (Exception e) {
+                    log.debug("[SSE] 推送消息异常: userId={}, error={}", userId, e.getMessage());
+                }
+            });
         }
     }
 
@@ -471,7 +502,7 @@ public class ImSseService {
      * 20260526-修复：去掉事件名称让前端 onmessage 能接收
      */
     public void pushMessage(String userId, String event, Object data) {
-        List<UserSseConnection> connections = userConnections.get(userId);
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
         if (connections == null || connections.isEmpty()) {
             return;
         }
@@ -499,7 +530,7 @@ public class ImSseService {
      * 20260526-修复：增强异常处理，去掉事件名称让前端 onmessage 能接收
      */
     public void sendEvent(String userId, String eventName, Object data) {
-        List<UserSseConnection> connections = userConnections.get(userId);
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
         if (connections == null) return;
 
         String json;
@@ -565,7 +596,7 @@ public class ImSseService {
         }
 
         // 获取群成员列表
-        List<String> members = groupMembers.get(groupId);
+        ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
         if (members == null || members.isEmpty()) {
             log.debug("[SSE] 群组无成员或成员列表未初始化: groupId={}", groupId);
             // 降级：广播给所有人
@@ -575,7 +606,7 @@ public class ImSseService {
 
         int pushedCount = 0;
         for (String memberId : members) {
-            List<UserSseConnection> connections = userConnections.get(memberId);
+            ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(memberId);
             if (connections == null || connections.isEmpty()) {
                 continue; // 成员不在线，跳过
             }
@@ -601,8 +632,10 @@ public class ImSseService {
      * 20260807-新增：添加用户到群组
      */
     public void addUserToGroup(String groupId, String userId) {
-        groupMembers.computeIfAbsent(groupId, k -> new CopyOnWriteArrayList<>())
-                    .addIfAbsent(userId);
+        ConcurrentLinkedQueue<String> members = groupMembers.computeIfAbsent(groupId, k -> new ConcurrentLinkedQueue<>());
+        if (!members.contains(userId)) {
+            members.add(userId);
+        }
         log.debug("[SSE] 用户已加入群组: groupId={}, userId={}", groupId, userId);
     }
 
@@ -610,7 +643,7 @@ public class ImSseService {
      * 20260807-新增：从群组移除用户
      */
     public void removeUserFromGroup(String groupId, String userId) {
-        List<String> members = groupMembers.get(groupId);
+        ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
         if (members != null) {
             members.remove(userId);
             log.debug("[SSE] 用户已离开群组: groupId={}, userId={}", groupId, userId);
@@ -623,7 +656,7 @@ public class ImSseService {
      * @param memberIds 成员ID列表
      */
     public void syncGroupMembers(String groupId, List<String> memberIds) {
-        CopyOnWriteArrayList<String> members = new CopyOnWriteArrayList<>(memberIds);
+        ConcurrentLinkedQueue<String> members = new ConcurrentLinkedQueue<>(memberIds);
         groupMembers.put(groupId, members);
         log.info("[SSE] 群组成员已同步: groupId={}, memberCount={}", groupId, memberIds.size());
     }
@@ -632,7 +665,7 @@ public class ImSseService {
      * 20260807-新增：获取群组成员数（在线）
      */
     public int getOnlineGroupMemberCount(String groupId) {
-        List<String> members = groupMembers.get(groupId);
+        ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
         if (members == null) return 0;
         return (int) members.stream()
                 .filter(this::isUserOnline)
@@ -645,7 +678,7 @@ public class ImSseService {
      * 检查用户是否在线
      */
     public boolean isUserOnline(String userId) {
-        List<UserSseConnection> connections = userConnections.get(userId);
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
         return connections != null && !connections.isEmpty();
     }
 
@@ -661,7 +694,7 @@ public class ImSseService {
      * 获取用户连接数
      */
     public int getUserConnectionCount(String userId) {
-        List<UserSseConnection> connections = userConnections.get(userId);
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.get(userId);
         return connections != null ? connections.size() : 0;
     }
 
@@ -669,7 +702,7 @@ public class ImSseService {
      * 强制断开用户的所有连接
      */
     public void disconnectUser(String userId) {
-        List<UserSseConnection> connections = userConnections.remove(userId);
+        ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.remove(userId);
         if (connections != null) {
             for (UserSseConnection conn : connections) {
                 try {
@@ -689,11 +722,13 @@ public class ImSseService {
      * 获取SSE统计信息
      */
     public Map<String, Object> getStats() {
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         return Map.of(
                 "activeConnections", totalConnections.get(),
                 "onlineUsers", userConnections.size(),
-                "maxConnections", 10000,
-                "maxPerUser", MAX_CONNECTIONS_PER_USER
+                "maxConnections", config.getMaxSseConnections(),
+                "maxPerUser", config.getMaxSseConnectionsPerUser(),
+                "currentScale", dynamicConfigService.getCurrentScale().name()
         );
     }
 
@@ -701,13 +736,35 @@ public class ImSseService {
      * 获取详细统计
      */
     public Map<String, Object> getDetailedStats() {
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         return Map.of(
                 "activeConnections", totalConnections.get(),
                 "onlineUsers", userConnections.size(),
-                "maxConnections", 10000,
-                "maxPerUser", MAX_CONNECTIONS_PER_USER,
-                "userDistribution", getUserDistribution()
+                "maxConnections", config.getMaxSseConnections(),
+                "maxPerUser", config.getMaxSseConnectionsPerUser(),
+                "userDistribution", getUserDistribution(),
+                "currentScale", dynamicConfigService.getCurrentScale().name()
         );
+    }
+
+    /**
+     * 20260908-新增：响应动态配置变更
+     */
+    public void onDynamicConfigChanged() {
+        ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
+        log.info("[SSE] 响应动态配置变更: 新配置={}", newConfig);
+
+        // 重新调整异步发送执行器线程数（如果需要）
+        int currentThreads = asyncSendExecutor.isShutdown() ? 0 : 
+            (asyncSendExecutor instanceof java.util.concurrent.ScheduledThreadPoolExecutor ? 
+                ((java.util.concurrent.ScheduledThreadPoolExecutor) asyncSendExecutor).getCorePoolSize() : 10);
+        int targetThreads = newConfig.getSseAsyncSendThreads();
+
+        if (currentThreads != targetThreads) {
+            log.info("[SSE] 异步发送执行器线程数调整: {} -> {}", currentThreads, targetThreads);
+            // 注意：实际生产环境可能需要更复杂的线程池动态调整逻辑
+            // 这里仅记录日志，实际调整需要关闭现有线程池并重新创建
+        }
     }
 
     private Map<String, Integer> getUserDistribution() {
@@ -724,9 +781,9 @@ public class ImSseService {
      */
     private void sendHeartbeat() {
         long now = System.currentTimeMillis();
-        for (Map.Entry<String, CopyOnWriteArrayList<UserSseConnection>> entry : userConnections.entrySet()) {
+        for (Map.Entry<String, ConcurrentLinkedQueue<UserSseConnection>> entry : userConnections.entrySet()) {
             String userId = entry.getKey();
-            List<UserSseConnection> connections = entry.getValue();
+            ConcurrentLinkedQueue<UserSseConnection> connections = entry.getValue();
 
             for (UserSseConnection conn : connections) {
                 try {
