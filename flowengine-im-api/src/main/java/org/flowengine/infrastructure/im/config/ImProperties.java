@@ -38,33 +38,51 @@ public record ImProperties(
         if (sseHeartbeatSeconds <= 0) {
             sseHeartbeatSeconds = 30;
         }
+        if (dynamicConfig == null) {
+            dynamicConfig = new DynamicConfigProperties();
+        }
     }
 
     public static ImProperties defaults() {
         return new ImProperties(true, true, true, true, false, false, 30, 30, true, new DynamicConfigProperties());
     }
+}
 
-    /**
-     * 20260908-新增：动态配置属性
-     */
-    public record DynamicConfigProperties(
-        /** 配置调整模式：auto（自动）、manual（手动） */
-        String mode,
-        /** 在线用户数监控间隔（秒） */
-        long monitorInterval,
-        /** 配置调整的滞后因子（0-1），避免频繁调整 */
-        double adjustmentLag
-    ) {
-        public DynamicConfigProperties {
-            if (mode == null || mode.isBlank()) {
-                mode = "auto";
-            }
-            if (monitorInterval <= 0) {
-                monitorInterval = 30;
-            }
-            if (adjustmentLag < 0 || adjustmentLag > 1) {
-                adjustmentLag = 0.1;
-            }
-        }
+/**
+ * 20260908-新增：动态配置属性
+ */
+class DynamicConfigProperties {
+    /** 配置调整模式：auto（自动）、manual（手动） */
+    private String mode = "auto";
+    /** 在线用户数监控间隔（秒） */
+    private long monitorInterval = 30;
+    /** 配置调整的滞后因子（0-1），避免频繁调整 */
+    private double adjustmentLag = 0.1;
+
+    public DynamicConfigProperties() {
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
+    }
+
+    public long getMonitorInterval() {
+        return monitorInterval;
+    }
+
+    public void setMonitorInterval(long monitorInterval) {
+        this.monitorInterval = monitorInterval;
+    }
+
+    public double getAdjustmentLag() {
+        return adjustmentLag;
+    }
+
+    public void setAdjustmentLag(double adjustmentLag) {
+        this.adjustmentLag = adjustmentLag;
     }
 }

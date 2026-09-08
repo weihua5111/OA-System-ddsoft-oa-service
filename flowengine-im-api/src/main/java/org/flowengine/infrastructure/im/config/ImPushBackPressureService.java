@@ -293,8 +293,9 @@ public class ImPushBackPressureService {
      * 全局恢复
      */
     public void globalRecovery() {
+        ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         long currentTotal = totalPending.get();
-        if (currentTotal < MAX_TOTAL_PENDING * BACKPRESSURE_THRESHOLD) {
+        if (currentTotal < config.getMaxTotalPending() * BACKPRESSURE_THRESHOLD) {
             blockedUsers.clear();
             log.info("[IM-BackPressure] 全局背压恢复，totalPending: {}", currentTotal);
         }

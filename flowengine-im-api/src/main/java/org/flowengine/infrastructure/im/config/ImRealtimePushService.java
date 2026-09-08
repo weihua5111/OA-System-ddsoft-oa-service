@@ -34,7 +34,7 @@ public class ImRealtimePushService {
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImSseService sseService;
     private final ImTransportService transportService;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     /** 20260908-新增：动态配置服务 */
     private final ImDynamicConfigService dynamicConfigService;

@@ -47,8 +47,8 @@ public class ImDynamicConfigService {
         MASSIVE("海量规模", 20000, Integer.MAX_VALUE);
 
         private final String name;
-        private final int minUsers;
-        private final int maxUsers;
+        public final int minUsers;
+        public final int maxUsers;
 
         UserScale(String name, int minUsers, int maxUsers) {
             this.name = name;
