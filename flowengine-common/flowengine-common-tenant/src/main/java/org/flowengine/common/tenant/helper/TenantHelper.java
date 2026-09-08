@@ -2,6 +2,7 @@ package org.flowengine.common.tenant.helper;
 
 import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.context.model.SaStorage;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
@@ -231,16 +232,45 @@ public class TenantHelper {
 
     /**
      * 获取当前租户id(动态租户优先)
+     * 20260908-陈伟华-添加详细日志诊断租户ID获取失败问题
+     * 20260908-陈伟华-修复：增加从SaToken extra直接获取租户ID的兜底逻辑
      */
     public static String getTenantId() {
         if (!isEnable()) {
+            log.debug("租户功能未启用");
             return null;
         }
+        
+        // 1. 优先从动态租户获取
         String tenantId = TenantHelper.getDynamic();
-        if (StringUtils.isBlank(tenantId)) {
-            tenantId = LoginHelper.getTenantId();
+        if (StringUtils.isNotBlank(tenantId)) {
+            log.debug("从动态租户获取到租户ID: {}", tenantId);
+            return tenantId;
         }
-        return tenantId;
+        
+        // 2. 从LoginHelper获取
+        tenantId = LoginHelper.getTenantId();
+        if (StringUtils.isNotBlank(tenantId)) {
+            log.debug("从LoginHelper获取到租户ID: {}", tenantId);
+            return tenantId;
+        }
+        
+        // 3. 兜底：直接从SaToken extra获取（修复LoginHelper.getTenantId()失败的情况）
+        if (LoginHelper.isLogin()) {
+            try {
+                Object tenantIdObj = StpUtil.getExtra(LoginHelper.TENANT_KEY);
+                if (tenantIdObj != null) {
+                    tenantId = String.valueOf(tenantIdObj);
+                    log.warn("从SaToken extra兜底获取到租户ID: {}, 登录状态: true", tenantId);
+                    return tenantId;
+                }
+            } catch (Exception e) {
+                log.warn("从SaToken extra获取租户ID失败: {}", e.getMessage());
+            }
+        }
+        
+        log.warn("租户ID获取失败 - 动态租户为空, LoginHelper.getTenantId()也为空, SaToken extra也为空, 登录状态: {}", LoginHelper.isLogin());
+        return null;
     }
 
 }
