@@ -257,4 +257,18 @@ public interface FeFileManagerMapper {
      * 20260603-获取热门文件总数
      */
     Integer selectHotFilesCount();
+
+    // ==================== 20260909 文件存在状态检查 ====================
+
+    /**
+     * 20260909-查询所有文件（用于定时任务全量检查）
+     */
+    List<Map<String, Object>> selectAllFiles();
+
+    /**
+     * 20260909-更新文件存在状态
+     */
+    int updateFileExists(@Param("fileId") Long fileId, 
+                        @Param("fileExists") int fileExists, 
+                        @Param("checkTime") java.time.LocalDateTime checkTime);
 }

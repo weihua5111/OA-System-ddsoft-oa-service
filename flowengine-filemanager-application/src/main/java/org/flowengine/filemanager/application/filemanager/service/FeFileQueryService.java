@@ -30,7 +30,7 @@ public class FeFileQueryService {
 
     /**
      * 20260401-查询文件列表（分页）
-     * ✅ 20260909-添加物理文件存在检查，过滤掉不存在的记录
+     * ✅ 20260909-使用数据库file_exists字段过滤物理文件不存在的记录
      */
     public Map<String, Object> findFileList(String fileName, String fileType, String recycleFlag,
                                             String userId, Long libraryId, Long parentId,
@@ -38,13 +38,24 @@ public class FeFileQueryService {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = fileManagerRepository.selectFileList(
                 fileName, fileType, recycleFlag, userId, libraryId, parentId, offset, pageSize);
-        Integer total = fileManagerRepository.selectFileListCount(
-                fileName, fileType, recycleFlag, userId, libraryId, parentId);
         
-        // 添加文件存在状态，过滤掉物理文件不存在的记录
-        list = addFileExistsStatusWithFilter(list, true);
+        // 从数据库读取file_exists字段，过滤掉不存在的记录
+        List<Map<String, Object>> filteredList = new java.util.ArrayList<>();
+        for (Map<String, Object> file : list) {
+            Object fileExists = file.get("file_exists");
+            // file_exists=1表示存在，=0表示不存在，null表示未检查（默认视为存在）
+            if (fileExists == null || "1".equals(String.valueOf(fileExists))) {
+                filteredList.add(file);
+            } else {
+                log.debug("过滤物理文件不存在的记录: id={}, fileName={}, file_exists={}",
+                    file.get("id"), file.get("file_name"), fileExists);
+            }
+        }
         
-        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+        // 更新总数为过滤后的数量
+        Integer total = filteredList.size();
+        
+        return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**

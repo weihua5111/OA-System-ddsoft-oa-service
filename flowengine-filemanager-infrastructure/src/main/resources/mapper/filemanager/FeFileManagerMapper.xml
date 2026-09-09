@@ -604,4 +604,25 @@
           AND browse_count > 0
     </select>
 
+    <!-- 20260909-查询所有文件（用于定时任务全量检查） -->
+    <select id="selectAllFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_type AS "fileType",
+            file_path AS "filePath",
+            file_href AS "fileHref"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+    </select>
+
+    <!-- 20260909-更新文件存在状态 -->
+    <update id="updateFileExists">
+        UPDATE fe_file_manager
+        SET file_exists = #{fileExists},
+            file_exists_check_time = #{checkTime},
+            update_time = CURRENT_TIMESTAMP
+        WHERE id = #{fileId}
+    </update>
+
 </mapper>

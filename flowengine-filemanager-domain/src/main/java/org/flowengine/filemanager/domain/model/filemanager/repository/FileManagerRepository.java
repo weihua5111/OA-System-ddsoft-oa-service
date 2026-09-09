@@ -2,6 +2,7 @@ package org.flowengine.filemanager.domain.model.filemanager.repository;
 
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -266,4 +267,19 @@ public interface FileManagerRepository {
      * @return 影响行数
      */
     int batchDeleteByIds(List<Long> ids);
+
+    /**
+     * 查询所有文件（用于定时任务全量检查）
+     * @return 所有文件列表
+     */
+    List<Map<String, Object>> selectAllFiles();
+
+    /**
+     * 更新文件存在状态
+     * @param fileId 文件ID
+     * @param fileExists 文件是否存在 (1=存在, 0=不存在)
+     * @param checkTime 检查时间
+     * @return 影响行数
+     */
+    int updateFileExists(Long fileId, int fileExists, LocalDateTime checkTime);
 }

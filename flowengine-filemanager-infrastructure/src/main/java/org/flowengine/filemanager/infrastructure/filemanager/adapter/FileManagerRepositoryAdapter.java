@@ -292,4 +292,14 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
                 .status(po.getStatus())
                 .build();
     }
+
+    @Override
+    public List<Map<String, Object>> selectAllFiles() {
+        return fileManagerMapper.selectAllFiles();
+    }
+
+    @Override
+    public int updateFileExists(Long fileId, int fileExists, java.time.LocalDateTime checkTime) {
+        return fileManagerMapper.updateFileExists(fileId, fileExists, checkTime);
+    }
 }
