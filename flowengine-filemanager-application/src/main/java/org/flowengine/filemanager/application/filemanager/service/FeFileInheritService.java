@@ -287,8 +287,11 @@ public class FeFileInheritService {
         
         // 再检查继承权限
         var file = fileManagerRepository.findById(fileId);
-        if (file.isPresent() && file.get().getFileParentId() != null) {
-            return checkInheritedPermission(file.get().getFileParentId(), authType, targetId, permission);
+        if (file.isPresent()) {
+            var fileLibrary = file.get();
+            if (fileLibrary.getFileParentId() != null) {
+                return checkInheritedPermission(fileLibrary.getFileParentId(), authType, targetId, permission);
+            }
         }
         
         return false;

@@ -113,15 +113,22 @@ public class FeFileAuthService {
 
     /**
      * 20260904-更新父目录的读权限
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：修复NPE风险
      */
     private void updateParentPermissions(Long fileId, String authType, String targetId, 
                                         String permission, boolean granted, String userId) {
         var file = fileManagerRepository.findById(fileId);
-        if (file.isEmpty() || file.get().getFileParentId() == null) {
+        if (file.isEmpty()) {
             return;
         }
-
+        
         var fileLibrary = file.get();
+        if (fileLibrary.getFileParentId() == null) {
+            return;
+        }
 
         // 只有读权限和所有者权限才更新父目录
         if (!"read".equals(permission) && !"owner".equals(permission)) {
@@ -139,10 +146,19 @@ public class FeFileAuthService {
 
     /**
      * 20260904-开通父级读权限
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：修复NPE风险
      */
     private void addParentReadAuth(Long parentId, String authType, String targetId, String userId) {
         var parent = fileManagerRepository.findById(parentId);
-        if (parent.isEmpty() || parent.get().getFileFloor() == null || parent.get().getFileFloor() <= 1) {
+        if (parent.isEmpty()) {
+            return;
+        }
+        
+        var parentLibrary = parent.get();
+        if (parentLibrary.getFileFloor() == null || parentLibrary.getFileFloor() <= 1) {
             return;
         }
 
@@ -173,15 +189,21 @@ public class FeFileAuthService {
 
         if (!hasOtherReadable) {
             var parent = fileManagerRepository.findById(parentId);
-            if (parent.isPresent() && parent.get().getFileFloor() != null && parent.get().getFileFloor() >= 2) {
-                var parentLibrary = parent.get();
-                // 移除父目录读权限
-                setPermissionToFile(parentId, authType, targetId, "read", "0", userId);
+            if (parent.isEmpty()) {
+                return;
+            }
+            
+            var parentLibrary = parent.get();
+            if (parentLibrary.getFileFloor() == null || parentLibrary.getFileFloor() < 2) {
+                return;
+            }
+            
+            // 移除父目录读权限
+            setPermissionToFile(parentId, authType, targetId, "read", "0", userId);
 
-                // 递归上级
-                if (parentLibrary.getFileParentId() != null && parentLibrary.getFileFloor() > 2) {
-                    delParentReadAuth(parentLibrary.getFileParentId(), authType, targetId, userId);
-                }
+            // 递归上级
+            if (parentLibrary.getFileParentId() != null && parentLibrary.getFileFloor() > 2) {
+                delParentReadAuth(parentLibrary.getFileParentId(), authType, targetId, userId);
             }
         }
     }
@@ -331,15 +353,23 @@ public class FeFileAuthService {
 
     /**
      * 20260904-获取权限继承链
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：修复NPE风险
      */
     public List<Long> getInheritChain(Long fileId) {
         List<Long> chain = new ArrayList<>();
         chain.add(fileId);
 
         var file = fileManagerRepository.findById(fileId);
-        while (file.isPresent() && file.get().getFileParentId() != null) {
-            chain.add(0, file.get().getFileParentId());
-            file = fileManagerRepository.findById(file.get().getFileParentId());
+        while (file.isPresent()) {
+            var fileLibrary = file.get();
+            if (fileLibrary.getFileParentId() == null) {
+                break;
+            }
+            chain.add(0, fileLibrary.getFileParentId());
+            file = fileManagerRepository.findById(fileLibrary.getFileParentId());
         }
 
         return chain;

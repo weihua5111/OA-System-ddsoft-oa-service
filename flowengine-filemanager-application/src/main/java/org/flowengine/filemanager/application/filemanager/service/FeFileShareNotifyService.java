@@ -33,6 +33,10 @@ public class FeFileShareNotifyService {
 
     /**
      * 20260904-发送分享通知
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：修复NPE风险
      */
     public void sendShareNotification(Long shareId, String shareUserId, String shareUserName,
                                      String shareTitle, List<String> targetUserIds, Long fileId) {
