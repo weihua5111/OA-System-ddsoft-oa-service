@@ -50,6 +50,8 @@ public class FeFileManagerController {
     private final FeFilePreviewService previewService;
     // ✅ 20260604-已对齐：注入日志服务
     private final org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService;
+    // ✅ 20260910-陈伟华：注入用户记录服务
+    private final org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService;
 
     public FeFileManagerController(FeFileQueryService queryService,
                                  FeFileOperationService operationService,
@@ -57,13 +59,16 @@ public class FeFileManagerController {
                                  FeFileManagerEnhancedService enhancedService,
                                  FeFilePreviewService previewService,
                                  // ✅ 20260604-已对齐：日志服务注入
-                                 org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService) {
+                                 org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService,
+                                 // ✅ 20260910-陈伟华：用户记录服务注入
+                                 org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService) {
         this.queryService = queryService;
         this.operationService = operationService;
         this.authShareService = authShareService;
         this.enhancedService = enhancedService;
         this.previewService = previewService;
         this.logService = logService;
+        this.userRecordService = userRecordService;
     }
 
     private static final String UPLOAD_DIR = FileStorageUtils.getBasePath();
@@ -612,7 +617,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(enhancedService.getRecentAccessList(userId, pageNo, pageSize));
+            return R.ok(queryService.findRecentFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取最近访问列表失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -623,7 +628,7 @@ public class FeFileManagerController {
     public R<?>  recordRecentAccess(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            enhancedService.recordRecentAccess(userId, fileId, null, null);
+            queryService.recordRecentAccess(userId, fileId);
             return R.ok();
         } catch (Exception e) {
             log.error("记录最近访问失败", e);
@@ -634,8 +639,9 @@ public class FeFileManagerController {
     // ==================== 20260603 文件浏览次数统计 ====================
 
     /**
-     * 20260603-增加文件浏览次数
+     * 20260603-增加文件浏览次数（待实现）
      */
+    /*
     @PostMapping("/browse/increment")
     public R<?>  incrementBrowseCount(@RequestParam Long fileId) {
         try {
@@ -646,10 +652,12 @@ public class FeFileManagerController {
             return R.fail("操作失败: " + e.getMessage());
         }
     }
+    */
 
     /**
-     * 20260603-获取文件浏览次数
+     * 20260603-获取文件浏览次数（待实现）
      */
+    /*
     @GetMapping("/browse/count")
     public R<?>  getBrowseCount(@RequestParam Long fileId) {
         try {
@@ -660,10 +668,12 @@ public class FeFileManagerController {
             return R.fail("查询失败: " + e.getMessage());
         }
     }
+    */
 
     /**
-     * 20260603-获取热门文件列表（按浏览次数排序）
+     * 20260603-获取热门文件列表（按浏览次数排序）（待实现）
      */
+    /*
     @GetMapping("/browse/hot")
     public R<?>  getHotFiles(
             @RequestParam(defaultValue = "1") int pageNo,
@@ -675,10 +685,12 @@ public class FeFileManagerController {
             return R.fail("查询失败: " + e.getMessage());
         }
     }
+    */
 
     /**
-     * 20260603-重置文件浏览次数
+     * 20260603-重置文件浏览次数（待实现）
      */
+    /*
     @PostMapping("/browse/reset")
     public R<?>  resetBrowseCount(@RequestParam Long fileId) {
         try {
@@ -689,6 +701,7 @@ public class FeFileManagerController {
             return R.fail("操作失败: " + e.getMessage());
         }
     }
+    */
 
     @GetMapping("/common-use")
     public R<?>  getCommonUseFiles(
@@ -696,8 +709,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            // ✅ 20260604-已对齐：修复common-use接口调用，改为调用enhancedService的getCommonUseList方法
-            return R.ok(enhancedService.getCommonUseList(userId, pageNo, pageSize));
+            return R.ok(queryService.findFavoriteFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取常用文件失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -709,7 +721,7 @@ public class FeFileManagerController {
     public R<?>  removeFromCommonUse(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            enhancedService.removeFromCommonUse(userId, fileId);
+            userRecordService.removeFromCommonUse(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
             log.error("从常用文件移除失败", e);
@@ -717,12 +729,11 @@ public class FeFileManagerController {
         }
     }
 
-    // ✅ 20260604-已对齐：添加常用文件批量移除接口
     @PostMapping("/common-use/batch-remove")
     public R<?>  batchRemoveFromCommonUse(@RequestBody List<Long> fileIds) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            enhancedService.batchRemoveFromCommonUse(userId, fileIds);
+            userRecordService.batchRemoveFromCommonUse(userId, fileIds);
             return R.ok(true);
         } catch (Exception e) {
             log.error("批量从常用文件移除失败", e);
@@ -746,7 +757,7 @@ public class FeFileManagerController {
     public R<?>  checkCommonUse(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(authShareService.isFavorited(userId, fileId));
+            return R.ok(userRecordService.isCommonUse(userId, fileId));
         } catch (Exception e) {
             log.error("检查常用文件状态失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -758,7 +769,7 @@ public class FeFileManagerController {
     public R<?>  getFavoriteIds() {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(enhancedService.getFavoriteFileIds(userId));
+            return R.ok(userRecordService.findFavoriteFileIds(userId));
         } catch (Exception e) {
             log.error("获取收藏文件ID列表失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -771,7 +782,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(enhancedService.getFavoriteList(userId, pageNo, pageSize));
+            return R.ok(userRecordService.findFavoriteFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取收藏列表失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -782,7 +793,7 @@ public class FeFileManagerController {
     public R<?>  addToFavorite(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            enhancedService.toggleFavorite(userId, fileId, 1);
+            userRecordService.addToFavorite(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
             log.error("添加收藏失败", e);
@@ -794,7 +805,7 @@ public class FeFileManagerController {
     public R<?>  removeFromFavorite(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            enhancedService.toggleFavorite(userId, fileId, 0);
+            userRecordService.removeFromFavorite(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
             log.error("取消收藏失败", e);
@@ -806,7 +817,7 @@ public class FeFileManagerController {
     public R<?>  checkFavorite(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(enhancedService.isFavorited(userId, fileId));
+            return R.ok(userRecordService.isFavorite(userId, fileId));
         } catch (Exception e) {
             log.error("检查收藏状态失败", e);
             return R.fail("查询失败: " + e.getMessage());

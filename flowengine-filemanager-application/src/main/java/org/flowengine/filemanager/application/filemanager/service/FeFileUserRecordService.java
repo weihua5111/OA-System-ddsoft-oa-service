@@ -310,6 +310,13 @@ public class FeFileUserRecordService {
     }
 
     /**
+     * ✅ 20260910-陈伟华：检查是否已设为常用
+     */
+    public boolean isCommonUse(String userId, Long fileId) {
+        return userRecordRepository.existsByUserAndFileAndType(userId, fileId, FileUserRecord.TYPE_COMMON);
+    }
+
+    /**
      * ✅ 20260604-100%对齐：批量查询用户收藏文件ID
      */
     public List<Long> findFavoriteFileIds(String userId) {
