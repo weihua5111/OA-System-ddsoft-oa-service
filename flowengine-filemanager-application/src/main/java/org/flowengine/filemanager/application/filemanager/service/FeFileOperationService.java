@@ -130,8 +130,30 @@ public class FeFileOperationService {
         
         FileLibrary savedFile = fileManagerRepository.save(file);
         
-        // 预填充缓存
-        Map<String, Object> fileDetail = Map.of("id", savedFile.getId(), "fileName", savedFile.getFileName());
+        // 预填充缓存 - 缓存完整的文件信息
+        Map<String, Object> fileDetail = new HashMap<>();
+        fileDetail.put("id", savedFile.getId());
+        fileDetail.put("fileName", savedFile.getFileName());
+        fileDetail.put("fileSize", savedFile.getFileSize());
+        fileDetail.put("fileType", savedFile.getFileType());
+        fileDetail.put("fileSuffix", savedFile.getFileSuffix());
+        fileDetail.put("fileHref", savedFile.getFileHref());
+        fileDetail.put("filePath", savedFile.getFilePath());
+        fileDetail.put("fileParentId", savedFile.getFileParentId());
+        fileDetail.put("fileFloor", savedFile.getFileFloor());
+        fileDetail.put("versionNum", savedFile.getVersionNum());
+        fileDetail.put("recycleFlag", savedFile.getRecycleFlag());
+        fileDetail.put("fileNum", savedFile.getFileNum());
+        fileDetail.put("libraryFlag", savedFile.getLibraryFlag());
+        fileDetail.put("libraryId", savedFile.getLibraryId());
+        fileDetail.put("isPublic", savedFile.getIsPublic());
+        fileDetail.put("description", savedFile.getDescription());
+        fileDetail.put("tags", savedFile.getTags());
+        fileDetail.put("delFlag", savedFile.getDelFlag());
+        fileDetail.put("createBy", savedFile.getCreateBy());
+        fileDetail.put("createTime", savedFile.getCreateTime());
+        fileDetail.put("updateBy", savedFile.getUpdateBy());
+        fileDetail.put("updateTime", savedFile.getUpdateTime());
         cacheService.cacheFileDetail(savedFile.getId(), fileDetail);
         
         // 创建者自动拥有所有权限
@@ -709,6 +731,7 @@ public class FeFileOperationService {
 
     /**
      * 20260909-创建新文件记录
+     * 20260909-chenweihua-增加缓存失效：复制文件后预填充缓存
      */
     private FileLibrary createNewFileRecord(FileLibrary sourceFile, String newFilePath, Long targetParentId, String userId) {
         // 生成新的文件名（解决重名问题）
@@ -750,7 +773,35 @@ public class FeFileOperationService {
                 .updateTime(LocalDateTime.now())
                 .build();
         
-        return fileManagerRepository.save(newFile);
+        FileLibrary savedNewFile = fileManagerRepository.save(newFile);
+        
+        // 预填充缓存 - 缓存完整的文件信息
+        Map<String, Object> fileDetail = new HashMap<>();
+        fileDetail.put("id", savedNewFile.getId());
+        fileDetail.put("fileName", savedNewFile.getFileName());
+        fileDetail.put("fileSize", savedNewFile.getFileSize());
+        fileDetail.put("fileType", savedNewFile.getFileType());
+        fileDetail.put("fileSuffix", savedNewFile.getFileSuffix());
+        fileDetail.put("fileHref", savedNewFile.getFileHref());
+        fileDetail.put("filePath", savedNewFile.getFilePath());
+        fileDetail.put("fileParentId", savedNewFile.getFileParentId());
+        fileDetail.put("fileFloor", savedNewFile.getFileFloor());
+        fileDetail.put("versionNum", savedNewFile.getVersionNum());
+        fileDetail.put("recycleFlag", savedNewFile.getRecycleFlag());
+        fileDetail.put("fileNum", savedNewFile.getFileNum());
+        fileDetail.put("libraryFlag", savedNewFile.getLibraryFlag());
+        fileDetail.put("libraryId", savedNewFile.getLibraryId());
+        fileDetail.put("isPublic", savedNewFile.getIsPublic());
+        fileDetail.put("description", savedNewFile.getDescription());
+        fileDetail.put("tags", savedNewFile.getTags());
+        fileDetail.put("delFlag", savedNewFile.getDelFlag());
+        fileDetail.put("createBy", savedNewFile.getCreateBy());
+        fileDetail.put("createTime", savedNewFile.getCreateTime());
+        fileDetail.put("updateBy", savedNewFile.getUpdateBy());
+        fileDetail.put("updateTime", savedNewFile.getUpdateTime());
+        cacheService.cacheFileDetail(savedNewFile.getId(), fileDetail);
+        
+        return savedNewFile;
     }
 
     /**

@@ -6,6 +6,7 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycl
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,11 +36,17 @@ public class FeFileQueryService {
     /**
      * 20260401-查询文件列表（分页）
      * ✅ 20260909-使用数据库file_exists字段过滤物理文件不存在的记录
+     * 20260909-chenweihua-修复分页bug：total应该为数据库总记录数，而非当前页记录数
      */
     public Map<String, Object> findFileList(String fileName, String fileType, String recycleFlag,
                                             String userId, Long libraryId, Long parentId,
                                             int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
+        
+        // 先获取总记录数
+        Integer total = fileManagerRepository.selectFileListCount(
+                fileName, fileType, recycleFlag, userId, libraryId, parentId);
+        
         List<Map<String, Object>> list = fileManagerRepository.selectFileList(
                 fileName, fileType, recycleFlag, userId, libraryId, parentId, offset, pageSize);
         
@@ -55,9 +62,6 @@ public class FeFileQueryService {
                     file.get("id"), file.get("file_name"), fileExists);
             }
         }
-        
-        // 更新总数为过滤后的数量
-        Integer total = filteredList.size();
         
         return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -84,6 +88,7 @@ public class FeFileQueryService {
      * 20260401-根据文件ID查询
      * 20260603-增加浏览时自动计数
      * 20260909-chenweihua-增加缓存：先从缓存获取，缓存未命中再查询数据库
+     * 20260909-chenweihua-修复缓存数据完整性：缓存应该包含完整的文件信息
      */
     public Map<String, Object> findById(Long fileId) {
         // 先从缓存获取
@@ -96,9 +101,35 @@ public class FeFileQueryService {
         // 缓存未命中，查询数据库
         var file = fileManagerRepository.findById(fileId);
         if (file.isPresent()) {
+            var fileLibrary = file.get();
+            
             // 自动增加浏览次数
             fileManagerRepository.incrementBrowseCount(fileId);
-            Map<String, Object> result = Map.of("id", file.get().getId(), "fileName", file.get().getFileName());
+            
+            // 构建完整的文件详情缓存数据
+            Map<String, Object> result = new HashMap<>();
+            result.put("id", fileLibrary.getId());
+            result.put("fileName", fileLibrary.getFileName());
+            result.put("fileSize", fileLibrary.getFileSize());
+            result.put("fileType", fileLibrary.getFileType());
+            result.put("fileSuffix", fileLibrary.getFileSuffix());
+            result.put("fileHref", fileLibrary.getFileHref());
+            result.put("filePath", fileLibrary.getFilePath());
+            result.put("fileParentId", fileLibrary.getFileParentId());
+            result.put("fileFloor", fileLibrary.getFileFloor());
+            result.put("versionNum", fileLibrary.getVersionNum());
+            result.put("recycleFlag", fileLibrary.getRecycleFlag());
+            result.put("fileNum", fileLibrary.getFileNum());
+            result.put("libraryFlag", fileLibrary.getLibraryFlag());
+            result.put("libraryId", fileLibrary.getLibraryId());
+            result.put("isPublic", fileLibrary.getIsPublic());
+            result.put("description", fileLibrary.getDescription());
+            result.put("tags", fileLibrary.getTags());
+            result.put("delFlag", fileLibrary.getDelFlag());
+            result.put("createBy", fileLibrary.getCreateBy());
+            result.put("createTime", fileLibrary.getCreateTime());
+            result.put("updateBy", fileLibrary.getUpdateBy());
+            result.put("updateTime", fileLibrary.getUpdateTime());
             
             // 缓存结果
             cacheService.cacheFileDetail(fileId, result);
