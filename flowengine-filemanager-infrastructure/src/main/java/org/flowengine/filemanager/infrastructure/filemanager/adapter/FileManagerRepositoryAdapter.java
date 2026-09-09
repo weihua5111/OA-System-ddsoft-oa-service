@@ -149,6 +149,22 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public Integer getBrowseCount(Long fileId) {
+        return fileManagerMapper.getBrowseCount(fileId);
+    }
+
+    @Override
+    public int resetBrowseCount(Long fileId) {
+        return fileManagerMapper.resetBrowseCount(fileId);
+    }
+
+    @Override
+    public List<Map<String, Object>> getHotFiles(int pageNo, int pageSize) {
+        int offset = (pageNo - 1) * pageSize;
+        return fileManagerMapper.getHotFiles(offset, pageSize);
+    }
+
+    @Override
     public int batchUpdateRecycleFlag(List<Long> ids, String recycleFlag) {
         return fileManagerMapper.batchUpdateRecycleFlag(ids, recycleFlag);
     }

@@ -52,6 +52,8 @@ public class FeFileManagerController {
     private final org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService;
     // ✅ 20260910-陈伟华：注入用户记录服务
     private final org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService;
+    // ✅ 20260910-陈伟华：注入文件管理仓储
+    private final org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository;
 
     public FeFileManagerController(FeFileQueryService queryService,
                                  FeFileOperationService operationService,
@@ -61,7 +63,9 @@ public class FeFileManagerController {
                                  // ✅ 20260604-已对齐：日志服务注入
                                  org.flowengine.filemanager.application.filemanager.service.FeFileLogService logService,
                                  // ✅ 20260910-陈伟华：用户记录服务注入
-                                 org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService) {
+                                 org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService,
+                                 // ✅ 20260910-陈伟华：文件管理仓储注入
+                                 org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository) {
         this.queryService = queryService;
         this.operationService = operationService;
         this.authShareService = authShareService;
@@ -69,6 +73,7 @@ public class FeFileManagerController {
         this.previewService = previewService;
         this.logService = logService;
         this.userRecordService = userRecordService;
+        this.fileManagerRepository = fileManagerRepository;
     }
 
     private static final String UPLOAD_DIR = FileStorageUtils.getBasePath();
@@ -639,69 +644,63 @@ public class FeFileManagerController {
     // ==================== 20260603 文件浏览次数统计 ====================
 
     /**
-     * 20260603-增加文件浏览次数（待实现）
+     * 20260603-增加文件浏览次数
      */
-    /*
     @PostMapping("/browse/increment")
     public R<?>  incrementBrowseCount(@RequestParam Long fileId) {
         try {
-            enhancedService.incrementBrowseCount(fileId);
+            fileManagerRepository.incrementBrowseCount(fileId);
             return R.ok();
         } catch (Exception e) {
             log.error("增加浏览次数失败", e);
             return R.fail("操作失败: " + e.getMessage());
         }
     }
-    */
 
     /**
-     * 20260603-获取文件浏览次数（待实现）
+     * 20260603-获取文件浏览次数
      */
-    /*
     @GetMapping("/browse/count")
     public R<?>  getBrowseCount(@RequestParam Long fileId) {
         try {
-            Integer count = enhancedService.getBrowseCount(fileId);
+            Integer count = fileManagerRepository.getBrowseCount(fileId);
             return R.ok(count != null ? count : 0);
         } catch (Exception e) {
             log.error("获取浏览次数失败", e);
             return R.fail("查询失败: " + e.getMessage());
         }
     }
-    */
 
     /**
-     * 20260603-获取热门文件列表（按浏览次数排序）（待实现）
+     * 20260603-获取热门文件列表（按浏览次数排序）
      */
-    /*
     @GetMapping("/browse/hot")
     public R<?>  getHotFiles(
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            return R.ok(enhancedService.getHotFiles(pageNo, pageSize));
+            int offset = (pageNo - 1) * pageSize;
+            List<Map<String, Object>> list = fileManagerRepository.getHotFiles(offset, pageSize);
+            return R.ok(list);
         } catch (Exception e) {
             log.error("获取热门文件失败", e);
             return R.fail("查询失败: " + e.getMessage());
         }
     }
-    */
 
     /**
-     * 20260603-重置文件浏览次数（待实现）
+     * 20260603-重置文件浏览次数
      */
-    /*
     @PostMapping("/browse/reset")
     public R<?>  resetBrowseCount(@RequestParam Long fileId) {
         try {
-            enhancedService.resetBrowseCount(fileId);
+            fileManagerRepository.resetBrowseCount(fileId);
             return R.ok();
         } catch (Exception e) {
             log.error("重置浏览次数失败", e);
             return R.fail("操作失败: " + e.getMessage());
         }
     }
-    */
 
     @GetMapping("/common-use")
     public R<?>  getCommonUseFiles(
@@ -709,7 +708,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(queryService.findFavoriteFiles(userId, pageNo, pageSize));
+            return R.ok(userRecordService.findCommonUseFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取常用文件失败", e);
             return R.fail("查询失败: " + e.getMessage());

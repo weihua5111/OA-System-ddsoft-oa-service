@@ -595,6 +595,39 @@
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
+    <!-- 20260910-陈伟华：获取热门文件列表（重命名，适配Repository接口） -->
+    <select id="getHotFiles" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_parent_id AS "fileParentId",
+            file_parent_path AS "fileParentPath",
+            version_num AS "versionNum",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            library_id AS "libraryId",
+            description,
+            tags,
+            cover_url AS "coverUrl",
+            browse_count AS "browseCount",
+            download,
+            create_by AS "createBy",
+            create_time AS "createTime",
+            update_time AS "updateTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND browse_count IS NOT NULL
+          AND browse_count > 0
+        ORDER BY browse_count DESC, update_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
     <!-- 20260603-获取热门文件总数 -->
     <select id="selectHotFilesCount" resultType="java.lang.Integer">
         SELECT COUNT(*) FROM fe_file_manager

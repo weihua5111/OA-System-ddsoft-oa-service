@@ -222,6 +222,28 @@ public interface FileManagerRepository {
     void incrementBrowseCount(Long fileId);
 
     /**
+     * 获取文件浏览次数
+     * @param fileId 文件ID
+     * @return 浏览次数
+     */
+    Integer getBrowseCount(Long fileId);
+
+    /**
+     * 重置文件浏览次数
+     * @param fileId 文件ID
+     * @return 影响行数
+     */
+    int resetBrowseCount(Long fileId);
+
+    /**
+     * 获取热门文件列表（按浏览次数排序）
+     * @param pageNo 页码
+     * @param pageSize 每页大小
+     * @return 热门文件列表
+     */
+    List<Map<String, Object>> getHotFiles(int pageNo, int pageSize);
+
+    /**
      * 批量更新回收标识
      * @param ids 文件ID列表
      * @param recycleFlag 回收站标志

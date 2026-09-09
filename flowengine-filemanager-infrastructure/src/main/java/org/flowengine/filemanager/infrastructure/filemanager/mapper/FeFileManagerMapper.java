@@ -254,6 +254,13 @@ public interface FeFileManagerMapper {
     List<Map<String, Object>> selectHotFiles(@Param("limit") int limit, @Param("offset") int offset);
 
     /**
+     * 20260910-陈伟华：获取热门文件列表（重命名，适配Repository接口）
+     * @param offset 偏移量
+     * @param limit 每页大小
+     */
+    List<Map<String, Object>> getHotFiles(@Param("offset") int offset, @Param("limit") int limit);
+
+    /**
      * 20260603-获取热门文件总数
      */
     Integer selectHotFilesCount();
