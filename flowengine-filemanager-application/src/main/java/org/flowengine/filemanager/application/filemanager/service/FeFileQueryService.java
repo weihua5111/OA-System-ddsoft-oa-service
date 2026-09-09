@@ -30,6 +30,7 @@ public class FeFileQueryService {
 
     /**
      * 20260401-查询文件列表（分页）
+     * ✅ 20260909-添加物理文件存在检查，过滤掉不存在的记录
      */
     public Map<String, Object> findFileList(String fileName, String fileType, String recycleFlag,
                                             String userId, Long libraryId, Long parentId,
@@ -39,6 +40,10 @@ public class FeFileQueryService {
                 fileName, fileType, recycleFlag, userId, libraryId, parentId, offset, pageSize);
         Integer total = fileManagerRepository.selectFileListCount(
                 fileName, fileType, recycleFlag, userId, libraryId, parentId);
+        
+        // 添加文件存在状态，过滤掉物理文件不存在的记录
+        list = addFileExistsStatusWithFilter(list, true);
+        
         return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
@@ -219,7 +224,7 @@ public class FeFileQueryService {
                 }
 
                 file.put("fileExists", fileExists);
-                log.info("文件存在检查: id={}, fileName={}, fileType={}, filePath={}, fileHref={}, exists={}",
+                log.debug("文件存在检查: id={}, fileName={}, fileType={}, filePath={}, fileHref={}, exists={}",
                     file.get("id"), file.get("file_name"), fileType, filePath, fileHref, fileExists);
             } else {
                 // 文件夹默认存在
@@ -228,5 +233,60 @@ public class FeFileQueryService {
         }
 
         return files;
+    }
+    
+    /**
+     * 为文件列表添加文件存在状态（带过滤功能）
+     * ✅ 20260909-添加过滤功能：可以过滤掉物理文件不存在的记录
+     * 
+     * @param files 文件列表
+     * @param filterMissing 是否过滤掉物理文件不存在的记录
+     * @return 处理后的文件列表
+     */
+    private List<Map<String, Object>> addFileExistsStatusWithFilter(List<Map<String, Object>> files, boolean filterMissing) {
+        if (files == null || files.isEmpty()) {
+            return files;
+        }
+
+        List<Map<String, Object>> result = new java.util.ArrayList<>();
+
+        for (Map<String, Object> file : files) {
+            String fileType = (String) file.get("file_type");
+            // 只对文件类型进行检查，文件夹跳过检查
+            if (fileType != null && !fileType.equals("dir") && !fileType.equals("folder")) {
+                String filePath = (String) file.get("file_path");
+                String fileHref = (String) file.get("file_href");
+                // 检查物理文件是否存在
+                boolean fileExists = false;
+                if (filePath != null && !filePath.isEmpty()) {
+                    fileExists = new File(filePath).exists();
+                } else if (fileHref != null && !fileHref.isEmpty()) {
+                    // 如果filePath为空，尝试使用fileHref
+                    fileExists = new File(fileHref).exists();
+                }
+
+                file.put("fileExists", fileExists);
+                
+                // 如果启用过滤且文件不存在，则跳过该记录
+                if (filterMissing && !fileExists) {
+                    log.warn("过滤物理文件不存在的记录: id={}, fileName={}, filePath={}, fileHref={}",
+                        file.get("id"), file.get("file_name"), filePath, fileHref);
+                    continue;
+                }
+                
+                log.debug("文件存在检查: id={}, fileName={}, fileType={}, filePath={}, fileHref={}, exists={}",
+                    file.get("id"), file.get("file_name"), fileType, filePath, fileHref, fileExists);
+            } else {
+                // 文件夹默认存在
+                file.put("fileExists", true);
+            }
+            
+            result.add(file);
+        }
+
+        return result;
+    }
+    private List<Map<String, Object>> addFileExistsStatus(List<Map<String, Object>> files) {
+        return addFileExistsStatus(files, false);
     }
 }
