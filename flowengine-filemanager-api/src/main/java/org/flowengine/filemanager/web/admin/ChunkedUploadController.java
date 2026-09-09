@@ -37,9 +37,11 @@ public class ChunkedUploadController {
      */
     @PostMapping("/check-exists")
     public R<Map<String, Object>> checkFileExists(
-            @RequestParam String fileHash,
-            @RequestParam String fileName) {
+            @RequestBody Map<String, Object> params) {
         try {
+            String fileHash = (String) params.get("fileHash");
+            String fileName = (String) params.get("fileName");
+            
             log.info("[分片上传] 检查文件是否存在: fileHash={}, fileName={}", fileHash, fileName);
 
             // 检查数据库中是否已存在相同hash的文件
@@ -60,9 +62,11 @@ public class ChunkedUploadController {
      */
     @PostMapping("/check-resume")
     public R<Map<String, Object>> checkResume(
-            @RequestParam String fileHash,
-            @RequestParam String fileName) {
+            @RequestBody Map<String, Object> params) {
         try {
+            String fileHash = (String) params.get("fileHash");
+            String fileName = (String) params.get("fileName");
+            
             log.info("[分片上传] 检查断点续传: fileHash={}, fileName={}", fileHash, fileName);
 
             // 检查已上传的分片
@@ -209,9 +213,10 @@ public class ChunkedUploadController {
             // 持久化文件记录
             String userId = String.valueOf(LoginHelper.getUserId());
             String userName = LoginHelper.getUsername();
+            Long parentIdLong = parentId != null && !parentId.isEmpty() ? Long.parseLong(parentId) : null;
             Long fileId = operationService.saveUploadedFile(
                 fileName, mergedFile.length(), fileType, suffix,
-                fileHref, savePath, parentId, userId, userName
+                fileHref, savePath, parentIdLong, userId, userName
             );
 
             // 清理上传记录
