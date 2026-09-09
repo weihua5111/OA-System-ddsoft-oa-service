@@ -625,6 +625,7 @@ public class FeFileOperationService {
      * @param userId 用户ID
      * @param userName 用户名
      * @return 复制结果列表
+     * 20260909-chenweihua-重构长方法：拆分copyFiles方法，提取职责到单独方法
      */
     @Transactional(rollbackFor = Exception.class)
     public List<CopyFileResultDTO> copyFiles(CopyFileRequest request, String userId, String userName) {
@@ -637,6 +638,20 @@ public class FeFileOperationService {
         }
 
         // 验证目标目录存在
+        validateTargetDirectory(targetParentId);
+
+        for (Long sourceId : sourceIds) {
+            CopyFileResultDTO result = copySingleFile(sourceId, targetParentId, userId, userName);
+            results.add(result);
+        }
+
+        return results;
+    }
+
+    /**
+     * 20260909-验证目标目录
+     */
+    private void validateTargetDirectory(Long targetParentId) {
         var targetParent = fileManagerRepository.findById(targetParentId);
         if (targetParent.isEmpty()) {
             throw new IllegalArgumentException("目标目录不存在");
@@ -644,96 +659,127 @@ public class FeFileOperationService {
         if (!"folder".equals(targetParent.get().getFileType())) {
             throw new IllegalArgumentException("目标必须是文件夹");
         }
+    }
 
-        for (Long sourceId : sourceIds) {
-            CopyFileResultDTO result = new CopyFileResultDTO();
-            result.setSourceFileId(sourceId);
-            
-            try {
-                var sourceFile = fileManagerRepository.findById(sourceId);
-                if (sourceFile.isEmpty()) {
-                    result.setSuccess(false);
-                    result.setErrorMessage("源文件不存在");
-                    results.add(result);
-                    continue;
-                }
-
-                var sourceFileLibrary = sourceFile.get();
-
-                // 复制物理文件
-                String newFilePath = copyPhysicalFile(sourceFileLibrary.getFilePath());
-                if (newFilePath == null) {
-                    result.setSuccess(false);
-                    result.setErrorMessage("复制物理文件失败");
-                    results.add(result);
-                    continue;
-                }
-
-                // 生成新的文件名（解决重名问题）
-                String newFileName = resolveFileNameConflict(targetParentId, sourceFileLibrary.getFileName());
-
-                // 生成访问路径
-                String dateDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-                String physicalName = Paths.get(newFilePath).getFileName().toString();
-                String fileHref = "/fe/file/download/" + dateDir + "/" + physicalName;
-
-                // 获取文件大小
-                long fileSize = 0;
-                try {
-                    fileSize = Files.size(Paths.get(newFilePath));
-                } catch (IOException e) {
-                    log.warn("获取文件大小失败: {}", newFilePath, e);
-                }
-
-                // 创建新文件记录
-                FileLibrary newFile = FileLibrary.builder()
-                        .fileName(newFileName)
-                        .fileSize(fileSize)
-                        .fileType(sourceFileLibrary.getFileType())
-                        .fileSuffix(sourceFileLibrary.getFileSuffix())
-                        .fileHref(fileHref)
-                        .filePath(newFilePath)
-                        .fileParentId(targetParentId)
-                        .fileFloor(1)
-                        .versionNum(1)
-                        .recycleFlag("0")
-                        .fileNum(generateFileNum())
-                        .isPublic(sourceFileLibrary.getIsPublic())
-                        .description(sourceFileLibrary.getDescription())
-                        .tags(sourceFileLibrary.getTags())
-                        .delFlag("0")
-                        .createBy(userId)
-                        .createTime(LocalDateTime.now())
-                        .updateBy(userId)
-                        .updateTime(LocalDateTime.now())
-                        .build();
-                
-                FileLibrary savedNewFile = fileManagerRepository.save(newFile);
-
-                // 创建者自动拥有所有权限
-                FileAuth auth = fileOperationHelper.createOwnerAuth(savedNewFile.getId(), userId, userName);
-                authRepository.save(auth);
-
-                // 复制权限（可选：如果需要保留原权限）
-                copyAuthRecords(sourceFileLibrary.getId(), savedNewFile.getId());
-
-                result.setSuccess(true);
-                result.setNewFileId(savedNewFile.getId());
-                result.setNewFileName(newFileName);
-                result.setFileType(sourceFileLibrary.getFileType());
-                result.setFileSize(fileSize);
-                result.setCreateTime(savedNewFile.getCreateTime());
-
-                log.info("[CopyFile] 复制成功: sourceId={}, newId={}, name={}", sourceId, savedNewFile.getId(), newFileName);
-            } catch (Exception e) {
-                log.error("[CopyFile] 复制文件失败: sourceId={}", sourceId, e);
+    /**
+     * 20260909-复制单个文件
+     */
+    private CopyFileResultDTO copySingleFile(Long sourceId, Long targetParentId, String userId, String userName) {
+        CopyFileResultDTO result = new CopyFileResultDTO();
+        result.setSourceFileId(sourceId);
+        
+        try {
+            var sourceFile = fileManagerRepository.findById(sourceId);
+            if (sourceFile.isEmpty()) {
                 result.setSuccess(false);
-                result.setErrorMessage("复制失败: " + e.getMessage());
+                result.setErrorMessage("源文件不存在");
+                return result;
             }
-            results.add(result);
+
+            var sourceFileLibrary = sourceFile.get();
+
+            // 复制物理文件
+            String newFilePath = copyPhysicalFile(sourceFileLibrary.getFilePath());
+            if (newFilePath == null) {
+                result.setSuccess(false);
+                result.setErrorMessage("复制物理文件失败");
+                return result;
+            }
+
+            // 创建新文件记录
+            FileLibrary savedNewFile = createNewFileRecord(sourceFileLibrary, newFilePath, targetParentId, userId);
+
+            // 设置权限
+            setupFilePermissions(savedNewFile.getId(), sourceFileLibrary.getId(), userId, userName);
+
+            // 设置结果
+            setCopyResult(result, savedNewFile, sourceFileLibrary, newFilePath);
+
+            log.info("[CopyFile] 复制成功: sourceId={}, newId={}, name={}", sourceId, savedNewFile.getId(), savedNewFile.getFileName());
+        } catch (Exception e) {
+            log.error("[CopyFile] 复制文件失败: sourceId={}", sourceId, e);
+            result.setSuccess(false);
+            result.setErrorMessage("复制失败: " + e.getMessage());
+        }
+        
+        return result;
+    }
+
+    /**
+     * 20260909-创建新文件记录
+     */
+    private FileLibrary createNewFileRecord(FileLibrary sourceFile, String newFilePath, Long targetParentId, String userId) {
+        // 生成新的文件名（解决重名问题）
+        String newFileName = resolveFileNameConflict(targetParentId, sourceFile.getFileName());
+
+        // 生成访问路径
+        String dateDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String physicalName = Paths.get(newFilePath).getFileName().toString();
+        String fileHref = "/fe/file/download/" + dateDir + "/" + physicalName;
+
+        // 获取文件大小
+        long fileSize = 0;
+        try {
+            fileSize = Files.size(Paths.get(newFilePath));
+        } catch (IOException e) {
+            log.warn("获取文件大小失败: {}", newFilePath, e);
         }
 
-        return results;
+        // 创建新文件记录
+        FileLibrary newFile = FileLibrary.builder()
+                .fileName(newFileName)
+                .fileSize(fileSize)
+                .fileType(sourceFile.getFileType())
+                .fileSuffix(sourceFile.getFileSuffix())
+                .fileHref(fileHref)
+                .filePath(newFilePath)
+                .fileParentId(targetParentId)
+                .fileFloor(1)
+                .versionNum(1)
+                .recycleFlag("0")
+                .fileNum(generateFileNum())
+                .isPublic(sourceFile.getIsPublic())
+                .description(sourceFile.getDescription())
+                .tags(sourceFile.getTags())
+                .delFlag("0")
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .build();
+        
+        return fileManagerRepository.save(newFile);
+    }
+
+    /**
+     * 20260909-设置文件权限
+     */
+    private void setupFilePermissions(Long newFileId, Long sourceFileId, String userId, String userName) {
+        // 创建者自动拥有所有权限
+        FileAuth auth = fileOperationHelper.createOwnerAuth(newFileId, userId, userName);
+        authRepository.save(auth);
+
+        // 复制权限（可选：如果需要保留原权限）
+        copyAuthRecords(sourceFileId, newFileId);
+    }
+
+    /**
+     * 20260909-设置复制结果
+     */
+    private void setCopyResult(CopyFileResultDTO result, FileLibrary newFile, FileLibrary sourceFile, String newFilePath) {
+        result.setSuccess(true);
+        result.setNewFileId(newFile.getId());
+        result.setNewFileName(newFile.getFileName());
+        result.setFileType(sourceFile.getFileType());
+        
+        long fileSize = 0;
+        try {
+            fileSize = Files.size(Paths.get(newFilePath));
+        } catch (IOException e) {
+            log.warn("获取文件大小失败: {}", newFilePath, e);
+        }
+        result.setFileSize(fileSize);
+        result.setCreateTime(newFile.getCreateTime());
     }
 
     /**
@@ -932,13 +978,12 @@ public class FeFileOperationService {
      * @param userId 用户ID
      * @param isAdmin 是否为管理员（管理员可清空所有用户的回收站）
      * @return 清空的文件数量
+     * 20260909-chenweihua-重构长方法：拆分emptyRecycle方法，提取职责到单独方法
      */
     @Transactional(rollbackFor = Exception.class)
     public int emptyRecycle(String userId, boolean isAdmin) {
         // 1. 查询回收站中的所有文件
-        List<Map<String, Object>> recycleList = isAdmin
-            ? recycleRepository.selectAllRecycleRecords()
-            : recycleRepository.selectRecycleListByUser(userId, 0, Integer.MAX_VALUE);
+        List<Map<String, Object>> recycleList = getRecycleList(userId, isAdmin);
 
         if (recycleList == null || recycleList.isEmpty()) {
             log.info("[EmptyRecycle] 回收站为空，无需清空: userId={}, isAdmin={}", userId, isAdmin);
@@ -946,6 +991,38 @@ public class FeFileOperationService {
         }
 
         // 2. 批量删除物理文件
+        int deletedPhysicalCount = deletePhysicalFilesFromRecycle(recycleList);
+
+        // 3. 收集所有文件ID
+        List<Long> fileIds = extractFileIds(recycleList);
+
+        // 4. 从文件表中批量删除记录
+        if (!fileIds.isEmpty()) {
+            fileManagerRepository.batchDeleteByIds(fileIds);
+        }
+
+        // 5. 清空回收站表（按用户或全部）
+        clearRecycleRecords(userId, isAdmin);
+
+        log.info("[EmptyRecycle] 清空回收站完成: userId={}, isAdmin={}, 物理文件数={}, 数据库记录数={}",
+            userId, isAdmin, deletedPhysicalCount, recycleList.size());
+
+        return recycleList.size();
+    }
+
+    /**
+     * 20260909-获取回收站文件列表
+     */
+    private List<Map<String, Object>> getRecycleList(String userId, boolean isAdmin) {
+        return isAdmin
+            ? recycleRepository.selectAllRecycleRecords()
+            : recycleRepository.selectRecycleListByUser(userId, 0, Integer.MAX_VALUE);
+    }
+
+    /**
+     * 20260909-删除回收站中的物理文件
+     */
+    private int deletePhysicalFilesFromRecycle(List<Map<String, Object>> recycleList) {
         int deletedPhysicalCount = 0;
         for (Map<String, Object> recycle : recycleList) {
             String filePath = (String) recycle.get("filePath");
@@ -956,29 +1033,28 @@ public class FeFileOperationService {
                 }
             }
         }
+        return deletedPhysicalCount;
+    }
 
-        // 3. 收集所有文件ID
-        List<Long> fileIds = recycleList.stream()
+    /**
+     * 20260909-提取文件ID列表
+     */
+    private List<Long> extractFileIds(List<Map<String, Object>> recycleList) {
+        return recycleList.stream()
             .map(r -> r.get("fileId") != null ? ((Number) r.get("fileId")).longValue() : null)
             .filter(id -> id != null)
             .toList();
+    }
 
-        // 4. 从文件表中批量删除记录
-        if (!fileIds.isEmpty()) {
-            fileManagerRepository.batchDeleteByIds(fileIds);
-        }
-
-        // 5. 清空回收站表（按用户或全部）
+    /**
+     * 20260909-清空回收站记录
+     */
+    private void clearRecycleRecords(String userId, boolean isAdmin) {
         if (isAdmin) {
             recycleRepository.deleteAllRecycleRecords();
         } else {
             recycleRepository.deleteAllByUserId(userId);
         }
-
-        log.info("[EmptyRecycle] 清空回收站完成: userId={}, isAdmin={}, 物理文件数={}, 数据库记录数={}",
-            userId, isAdmin, deletedPhysicalCount, recycleList.size());
-
-        return recycleList.size();
     }
 
     /**
