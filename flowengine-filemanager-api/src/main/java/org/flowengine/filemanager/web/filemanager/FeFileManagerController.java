@@ -505,6 +505,23 @@ public class FeFileManagerController {
         }
     }
 
+    // ==================== 文件预览 ====================
+
+    /**
+     * 获取文件预览URL
+     * @param fileId 文件ID
+     * @return 预览结果，包含预览URL、类型等信息
+     */
+    @GetMapping("/preview")
+    public R<?> getFilePreview(@RequestParam Long fileId) {
+        try {
+            return R.ok(previewService.getPreviewUrl(fileId));
+        } catch (Exception e) {
+            log.error("获取文件预览失败", e);
+            return R.fail("获取预览失败: " + e.getMessage());
+        }
+    }
+
     @GetMapping("/auth/check")
     public R<?>  checkFileAuth(@RequestParam Long fileId) {
         try {
