@@ -744,7 +744,7 @@ public class FeFileManagerController {
     public R<?>  addToCommonUse(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            authShareService.toggleFavorite(userId, fileId, 1);
+            userRecordService.addToCommonUse(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
             log.error("添加到常用文件失败", e);
