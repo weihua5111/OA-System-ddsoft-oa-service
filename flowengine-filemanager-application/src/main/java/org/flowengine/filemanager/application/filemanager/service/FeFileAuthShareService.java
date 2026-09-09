@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
  * 
  * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 20260909-chenweihua-统一异常处理：使用ServiceException替代IllegalArgumentException
  */
 @Slf4j
 @Service
@@ -221,10 +223,10 @@ public class FeFileAuthShareService {
     public Map<String, Object> shareToUsers(Long fileId, List<Long> userIds, Integer permission,
                                            String operatorUserId, String operatorUserName) {
         if (fileId == null) {
-            throw new IllegalArgumentException("文件ID不能为空");
+            throw new ServiceException("文件ID不能为空");
         }
         if (userIds == null || userIds.isEmpty()) {
-            throw new IllegalArgumentException("用户ID列表不能为空");
+            throw new ServiceException("用户ID列表不能为空");
         }
 
         log.info("[分享给用户] fileId={}, userIds={}, permission={}, operator={}",
@@ -391,10 +393,10 @@ public class FeFileAuthShareService {
                                                    String pcAccessUrl, String appAccessUrl,
                                                    String operatorUserId, String operatorUserName) {
         if (fileId == null) {
-            throw new IllegalArgumentException("文件ID不能为空");
+            throw new ServiceException("文件ID不能为空");
         }
         if (userIds == null || userIds.isEmpty()) {
-            throw new IllegalArgumentException("用户不能为空");
+            throw new ServiceException("用户不能为空");
         }
 
         log.info("[分享给用户-j系统兼容] fileId={}, users={}, pcAccessUrl={}, appAccessUrl={}, operator={}",

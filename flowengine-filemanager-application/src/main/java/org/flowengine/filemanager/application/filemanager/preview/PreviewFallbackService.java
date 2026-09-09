@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.preview;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.util.Optional;
  * 开发时间：2026-09-07
  * 作者：chenweihua
  * 职责：当kkFileView预览失败时，提供前端预览配置作为兜底方案
+ * 20260909-chenweihua-统一异常处理：使用ServiceException替代ServiceException
  */
 @Slf4j
 @Service
@@ -33,7 +35,7 @@ public class PreviewFallbackService {
         // 查询文件信息
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {
-            throw new RuntimeException("文件不存在: " + fileId);
+            throw new ServiceException("文件不存在: " + fileId);
         }
 
         var fileLibrary = file.get();

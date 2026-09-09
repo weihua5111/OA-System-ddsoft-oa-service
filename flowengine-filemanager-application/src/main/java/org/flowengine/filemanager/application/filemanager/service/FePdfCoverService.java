@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.FePdfCoverResultDTO;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -33,6 +34,7 @@ import java.util.concurrent.CompletableFuture;
  * 使用Apache PDFBox渲染PDF第一页为封面图
  *
  * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 20260909-chenweihua-统一异常处理：使用ServiceException替代RuntimeException
  * @author weihua
  */
 @Slf4j
@@ -146,7 +148,7 @@ public class FePdfCoverService {
                                    float quality, int dpi) throws Exception {
         try (PDDocument document = Loader.loadPDF(pdfFile)) {
             if (document.getNumberOfPages() == 0) {
-                throw new RuntimeException("PDF文件页数为0");
+                throw new ServiceException("PDF文件页数为0");
             }
 
             PDFRenderer renderer = new PDFRenderer(document);
@@ -198,7 +200,7 @@ public class FePdfCoverService {
 
         Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
         if (!writers.hasNext()) {
-            throw new RuntimeException("不支持JPEG格式");
+            throw new ServiceException("不支持JPEG格式");
         }
 
         ImageWriter writer = writers.next();

@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.BatchRestoreResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileRequest;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileResultDTO;
@@ -39,6 +40,7 @@ import java.util.Set;
  * 
  * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
  * 20260909-chenweihua-增加缓存使用：集成FeFileManagerCacheService，操作时失效缓存
+ * 20260909-chenweihua-统一异常处理：使用ServiceException替代IllegalArgumentException和RuntimeException
  */
 @Slf4j
 @Service
@@ -451,22 +453,22 @@ public class FeFileOperationService {
 
         // 验证文件名合法性
         if (fileName == null || fileName.trim().isEmpty()) {
-            throw new IllegalArgumentException("文件名不能为空");
+            throw new ServiceException("文件名不能为空");
         }
         // 移除非法字符
         fileName = fileName.replaceAll("[/\\\\:*?\"<>|]", "").trim();
         if (fileName.isEmpty()) {
-            throw new IllegalArgumentException("文件名包含非法字符");
+            throw new ServiceException("文件名包含非法字符");
         }
 
         // 验证文件类型
         if (fileType == null || fileType.trim().isEmpty()) {
-            throw new IllegalArgumentException("文件类型不能为空");
+            throw new ServiceException("文件类型不能为空");
         }
         String suffix = fileType.startsWith(".") ? fileType.substring(1) : fileType;
         suffix = suffix.toLowerCase();
         if (!suffix.matches("^(docx|xlsx|pptx|txt)$")) {
-            throw new IllegalArgumentException("不支持的文件类型，仅支持docx/xlsx/pptx/txt");
+            throw new ServiceException("不支持的文件类型，仅支持docx/xlsx/pptx/txt");
         }
 
         // 完整文件名
@@ -478,7 +480,7 @@ public class FeFileOperationService {
         try {
             Files.createDirectories(Paths.get(saveDir));
         } catch (IOException e) {
-            throw new RuntimeException("创建目录失败: " + e.getMessage(), e);
+            throw new ServiceException("创建目录失败: " + e.getMessage(), e);
         }
 
         // 生成物理文件名（防止重名）
@@ -488,7 +490,7 @@ public class FeFileOperationService {
         // 复制模板文件
         boolean copied = copyTemplate(suffix, savePath);
         if (!copied) {
-            throw new RuntimeException("复制模板失败");
+            throw new ServiceException("复制模板失败");
         }
 
         // 获取文件大小
@@ -634,7 +636,7 @@ public class FeFileOperationService {
         Long targetParentId = request.getTargetParentId();
 
         if (sourceIds == null || sourceIds.isEmpty()) {
-            throw new IllegalArgumentException("源文件ID列表不能为空");
+            throw new ServiceException("源文件ID列表不能为空");
         }
 
         // 验证目标目录存在
@@ -654,10 +656,10 @@ public class FeFileOperationService {
     private void validateTargetDirectory(Long targetParentId) {
         var targetParent = fileManagerRepository.findById(targetParentId);
         if (targetParent.isEmpty()) {
-            throw new IllegalArgumentException("目标目录不存在");
+            throw new ServiceException("目标目录不存在");
         }
         if (!"folder".equals(targetParent.get().getFileType())) {
-            throw new IllegalArgumentException("目标必须是文件夹");
+            throw new ServiceException("目标必须是文件夹");
         }
     }
 
@@ -905,15 +907,15 @@ public class FeFileOperationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean updateFileTop(Long fileId, String isTop, String userId) {
         if (fileId == null) {
-            throw new IllegalArgumentException("文件ID不能为空");
+            throw new ServiceException("文件ID不能为空");
         }
         if (!"0".equals(isTop) && !"1".equals(isTop)) {
-            throw new IllegalArgumentException("isTop参数无效，只支持0或1");
+            throw new ServiceException("isTop参数无效，只支持0或1");
         }
 
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {
-            throw new IllegalArgumentException("文件不存在");
+            throw new ServiceException("文件不存在");
         }
 
         int rows = fileManagerRepository.updateFileTop(fileId, isTop, userId);
@@ -929,12 +931,12 @@ public class FeFileOperationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean incrementDownloadCount(Long fileId) {
         if (fileId == null) {
-            throw new IllegalArgumentException("文件ID不能为空");
+            throw new ServiceException("文件ID不能为空");
         }
 
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {
-            throw new IllegalArgumentException("文件不存在");
+            throw new ServiceException("文件不存在");
         }
 
         int rows = fileManagerRepository.incrementDownloadCount(fileId);
@@ -951,12 +953,12 @@ public class FeFileOperationService {
     @Transactional(rollbackFor = Exception.class)
     public Integer iterationFileVersionNum(Long fileId, String userId) {
         if (fileId == null) {
-            throw new IllegalArgumentException("文件ID不能为空");
+            throw new ServiceException("文件ID不能为空");
         }
 
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {
-            throw new IllegalArgumentException("文件不存在");
+            throw new ServiceException("文件不存在");
         }
 
         var fileLibrary = file.get();
@@ -1090,7 +1092,7 @@ public class FeFileOperationService {
      */
     public Map<String, Object> getFileForPreview(Long fileId) {
         if (fileId == null) {
-            throw new IllegalArgumentException("文件ID不能为空");
+            throw new ServiceException("文件ID不能为空");
         }
         
         var file = fileManagerRepository.findById(fileId);

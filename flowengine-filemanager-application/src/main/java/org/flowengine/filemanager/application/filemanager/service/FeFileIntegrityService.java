@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -31,6 +32,7 @@ import java.util.HexFormat;
  * - 避免重复重建相同流程
  * 
  * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 20260909-chenweihua-统一异常处理：使用ServiceException替代RuntimeException
  */
 @Slf4j
 @Service
@@ -468,7 +470,7 @@ public class FeFileIntegrityService {
             log.info("流程 {} 历史数据重建成功", processName);
         } catch (Exception e) {
             log.error("流程 {} 历史数据重建失败: {}", processName, e.getMessage());
-            throw new RuntimeException("flowsvc调用失败: " + e.getMessage());
+            throw new ServiceException("flowsvc调用失败: " + e.getMessage());
         }
     }
     
