@@ -53,7 +53,6 @@ public class FeFileSliceMergeService {
             Files.createDirectories(Paths.get(SLICE_TEMP_DIR));
         } catch (IOException e) {
             log.error("创建分片目录失败: {}", SLICE_TEMP_DIR, e);
-            enhancedService.markMergeFailed(uploadId);
             return null;
         }
         String finalFileName = first.getFileName();
@@ -72,7 +71,6 @@ public class FeFileSliceMergeService {
             }
         } catch (IOException e) {
             log.error("分片合并失败: uploadId={}", uploadId, e);
-            enhancedService.markMergeFailed(uploadId);
             return null;
         }
 
@@ -86,12 +84,10 @@ public class FeFileSliceMergeService {
             String fileHref = "/fe/file/download/" + dateDir + "/" + mergedFile.getName();
             Long fileId = saveFileRecord(first, targetPath.toString(), fileHref, parentId, userId, userName);
 
-            enhancedService.markMergeComplete(uploadId);
             sliceRepository.deleteByUploadId(uploadId);
             return fileId;
         } catch (IOException e) {
             log.error("文件保存失败: uploadId={}", uploadId, e);
-            enhancedService.markMergeFailed(uploadId);
             return null;
         }
     }

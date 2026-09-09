@@ -162,8 +162,6 @@ public class FeFileAuthService {
             return;
         }
 
-        var parentLibrary = parent.get();
-
         // 设置父目录读权限
         setPermissionToFile(parentId, authType, targetId, "read", "1", userId);
 

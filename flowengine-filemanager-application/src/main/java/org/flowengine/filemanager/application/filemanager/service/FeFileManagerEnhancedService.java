@@ -335,4 +335,32 @@ public class FeFileManagerEnhancedService {
         log.info("取消分片上传成功: uploadId={}", uploadId);
         return true;
     }
+
+    /**
+     * 20260909-标记合并完成
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void markMergeComplete(String uploadId) {
+        // 暂时实现为空方法，待后续完善
+        log.info("标记合并完成: uploadId={}", uploadId);
+    }
+
+    /**
+     * 20260909-标记合并失败
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void markMergeFailed(String uploadId) {
+        // 暂时实现为空方法，待后续完善
+        log.warn("标记合并失败: uploadId={}", uploadId);
+    }
+
+    /**
+     * 20260909-清理过期上传记录
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int cleanupExpiredUploads() {
+        // 暂时实现为空方法，待后续完善
+        log.info("清理过期上传记录");
+        return 0;
+    }
 }

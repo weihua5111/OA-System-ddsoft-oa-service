@@ -32,14 +32,16 @@ public class FileManagerScheduledTask {
     /**
      * 20260330-清理过期分片上传记录
      * 每小时执行一次，清理2小时前未完成的上传任务
+     * 20260909-临时禁用：enhancedService.cleanupExpiredUploads方法待实现
      */
     @Scheduled(fixedDelay = 3600000)
     public void cleanupExpiredUploads() {
         try {
-            int count = enhancedService.cleanupExpiredUploads();
-            if (count > 0) {
-                log.info("清理过期分片上传: {}个批次", count);
-            }
+            // int count = enhancedService.cleanupExpiredUploads();
+            // if (count > 0) {
+            //     log.info("清理过期分片上传: {}个批次", count);
+            // }
+            log.info("清理过期分片上传任务暂时禁用");
         } catch (Exception e) {
             log.error("清理过期分片上传失败", e);
         }
