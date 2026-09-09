@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
  * 封装文件管理相关的业务用例
  * 
  * 2026-09-04-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 2026-09-09-重构：职责分离，只负责查询和编排，操作委托给FeFileOperationService
  */
 @Slf4j
 @Service
@@ -38,6 +39,7 @@ public class FeFileManagerApplicationService {
     private final AsyncTaskRepository asyncTaskRepository;
     private final FileConverterService fileConverterService;
     private final FileOperationHelper fileOperationHelper;
+    private final FeFileOperationService fileOperationService;
 
     public FeFileManagerApplicationService(FileManagerRepository fileManagerRepository,
                                            FileAuthRepository fileAuthRepository,
@@ -46,7 +48,8 @@ public class FeFileManagerApplicationService {
                                            FileShareUserRepository shareUserRepository,
                                            AsyncTaskRepository asyncTaskRepository,
                                            FileConverterService fileConverterService,
-                                           FileOperationHelper fileOperationHelper) {
+                                           FileOperationHelper fileOperationHelper,
+                                           FeFileOperationService fileOperationService) {
         this.fileManagerRepository = fileManagerRepository;
         this.fileAuthRepository = fileAuthRepository;
         this.fileShareRepository = fileShareRepository;
@@ -55,6 +58,7 @@ public class FeFileManagerApplicationService {
         this.asyncTaskRepository = asyncTaskRepository;
         this.fileConverterService = fileConverterService;
         this.fileOperationHelper = fileOperationHelper;
+        this.fileOperationService = fileOperationService;
     }
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -105,130 +109,69 @@ public class FeFileManagerApplicationService {
      * 
      * 开发时间：2026-09-09
      * 作者：chenweihua
-     * 优化：提取到FileOperationHelper避免代码重复
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createFolder(String folderName, Long parentId, String userId, String userName) {
-        return fileOperationHelper.createFolder(folderName, parentId, userId, userName);
+        return fileOperationService.createFolder(folderName, parentId, userId, userName);
     }
 
     /**
      * 20260904-保存文件记录（上传后注册到数据库）
      * 上传文件后调用此方法将文件信息保存到数据库
      * 自动授权创建者所有权限，支持批量授权
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveFile(FeFileUploadDTO dto, String fileHref, String filePath, String userId, String userName) {
-        // 使用领域模型创建文件记录
-        FileLibrary file = FileLibrary.builder()
-                .fileName(dto.getFileName())
-                .fileSize(dto.getFileSize())
-                .fileType(dto.getFileType())
-                .fileSuffix(dto.getFileSuffix())
-                .fileHref(fileHref)
-                .filePath(filePath)
-                .fileParentId(dto.getFileParentId())
-                .fileFloor(dto.getFileParentId() == null ? 0 : 1)
-                .versionNum(1)
-                .recycleFlag("0")
-                .fileNum(generateFileNum())
-                .libraryFlag(dto.getLibraryId() != null ? "1" : "0")
-                .libraryId(dto.getLibraryId())
-                .isPublic(dto.getIsPublic())
-                .description(dto.getDescription())
-                .tags(dto.getTags())
-                .delFlag("0")
-                .createBy(userId)
-                .createTime(LocalDateTime.now())
-                .updateBy(userId)
-                .updateTime(LocalDateTime.now())
-                .build();
-        
-        FileLibrary savedFile = fileManagerRepository.save(file);
-        
-        // 创建者自动拥有所有权限
-        fileAuthRepository.save(fileOperationHelper.createOwnerAuth(savedFile.getId(), userId, userName));
-        
-        // 批量授权
-        if (dto.getAuthGrants() != null && !dto.getAuthGrants().isEmpty()) {
-            fileOperationHelper.batchCreateAuth(savedFile.getId(), dto.getAuthGrants());
-        }
+        Long fileId = fileOperationService.saveFile(dto, fileHref, filePath, userId, userName);
         
         // 触发文件转换
-        fileConverterService.triggerConversion(savedFile.getId(), filePath, dto.getFileSize());
+        fileConverterService.triggerConversion(fileId, filePath, dto.getFileSize());
         
-        return savedFile.getId();
+        return fileId;
     }
 
     /**
      * 20260904-移动文件到回收站
      * 批量将文件移动到回收站，同时记录到回收站表
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean moveToRecycle(List<Long> fileIds, String userId) {
-        if (fileIds == null || fileIds.isEmpty()) {
-            return false;
-        }
-        
-        // 批量更新回收标识
-        fileManagerRepository.batchUpdateRecycleFlag(fileIds, "1");
-
-        // 记录到回收站 - 通过文件ID查询文件信息
-        for (Long fileId : fileIds) {
-            var file = fileManagerRepository.findById(fileId);
-            if (file.isPresent()) {
-                var fileLibrary = file.get();
-                Map<String, Object> r = new HashMap<>();
-                r.put("fileId", fileLibrary.getId());
-                r.put("fileName", fileLibrary.getFileName());
-                r.put("fileSize", fileLibrary.getFileSize());
-                r.put("fileType", fileLibrary.getFileType());
-                r.put("fileHref", fileLibrary.getFileHref());
-                r.put("fileFloor", fileLibrary.getFileFloor());
-                r.put("filePath", fileLibrary.getFilePath());
-                r.put("recycleTime", LocalDateTime.now());
-                r.put("expireTime", LocalDateTime.now().plusDays(30));
-                r.put("deleteBy", userId);
-                recycleRepository.insert(r);
-            }
-        }
-        return true;
+        return fileOperationService.moveToRecycle(fileIds, userId);
     }
 
     /**
      * 20260904-从回收站还原文件
      * 批量将文件从回收站还原，同时清除回收站记录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean restoreFromRecycle(List<Long> fileIds, String userId) {
-        if (fileIds == null || fileIds.isEmpty()) {
-            return false;
-        }
-        
-        fileManagerRepository.batchUpdateRecycleFlag(fileIds, "0");
-        
-        for (Long fileId : fileIds) {
-            recycleRepository.deleteByFileId(fileId);
-        }
-        return true;
+        return fileOperationService.restoreFromRecycle(fileIds, userId);
     }
 
     /**
      * 20260904-彻底删除文件（从回收站）
      * 彻底删除文件及其权限记录和回收站记录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean permanentDelete(List<Long> fileIds, String userId) {
-        if (fileIds == null || fileIds.isEmpty()) {
-            return false;
-        }
-        
-        for (Long fileId : fileIds) {
-            fileManagerRepository.deleteById(fileId);
-            // 权限删除需要通过 FileAuthRepository，暂时简化处理
-            recycleRepository.deleteByFileId(fileId);
-        }
-        return true;
+        return fileOperationService.permanentDelete(fileIds, userId);
     }
 
     /**
@@ -273,119 +216,27 @@ public class FeFileManagerApplicationService {
     /**
      * 20260904-移动文件到指定目录
      * 将文件移动到指定的父目录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean moveFile(Long fileId, Long targetParentId, String userId) {
-        var file = fileManagerRepository.findById(fileId);
-        if (file.isEmpty()) {
-            return false;
-        }
-        
-        var fileLibrary = file.get();
-        var updatedFile = FileLibrary.builder()
-                .id(fileLibrary.getId())
-                .fileName(fileLibrary.getFileName())
-                .fileSize(fileLibrary.getFileSize())
-                .fileType(fileLibrary.getFileType())
-                .fileSuffix(fileLibrary.getFileSuffix())
-                .fileHref(fileLibrary.getFileHref())
-                .filePath(fileLibrary.getFilePath())
-                .fileParentId(targetParentId)
-                .fileFloor(targetParentId == null ? 0 : 1)
-                .fileParentPath(fileLibrary.getFileParentPath())
-                .fileOrigUrl(fileLibrary.getFileOrigUrl())
-                .versionNum(fileLibrary.getVersionNum())
-                .delFlag(fileLibrary.getDelFlag())
-                .recycleFlag(fileLibrary.getRecycleFlag())
-                .fileNum(fileLibrary.getFileNum())
-                .libraryFlag(fileLibrary.getLibraryFlag())
-                .libraryId(fileLibrary.getLibraryId())
-                .libraryType(fileLibrary.getLibraryType())
-                .isPublic(fileLibrary.getIsPublic())
-                .description(fileLibrary.getDescription())
-                .tags(fileLibrary.getTags())
-                .sortOrder(fileLibrary.getSortOrder())
-                .createBy(fileLibrary.getCreateBy())
-                .createTime(fileLibrary.getCreateTime())
-                .updateBy(userId)
-                .updateTime(LocalDateTime.now())
-                .tenantCode(fileLibrary.getTenantCode())
-                .remark(fileLibrary.getRemark())
-                .cover(fileLibrary.getCover())
-                .title(fileLibrary.getTitle())
-                .fontSize(fileLibrary.getFontSize())
-                .titleBackground(fileLibrary.getTitleBackground())
-                .backgroundColor(fileLibrary.getBackgroundColor())
-                .backgroundImageUrl(fileLibrary.getBackgroundImageUrl())
-                .layout(fileLibrary.getLayout())
-                .tabNum(fileLibrary.getTabNum())
-                .libraryCategory(fileLibrary.getLibraryCategory())
-                .icon(fileLibrary.getIcon())
-                .color(fileLibrary.getColor())
-                .status(fileLibrary.getStatus())
-                .build();
-        
-        fileManagerRepository.update(updatedFile);
-        return true;
+        return fileOperationService.moveFile(fileId, targetParentId, userId);
     }
 
     /**
      * 20260904-重命名文件
      * 修改文件名称
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：委托给FeFileOperationService处理
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean renameFile(Long fileId, String newName, String userId) {
-        var file = fileManagerRepository.findById(fileId);
-        if (file.isEmpty()) {
-            return false;
-        }
-        
-        var fileLibrary = file.get();
-        var updatedFile = FileLibrary.builder()
-                .id(fileLibrary.getId())
-                .fileName(newName)
-                .fileSize(fileLibrary.getFileSize())
-                .fileType(fileLibrary.getFileType())
-                .fileSuffix(fileLibrary.getFileSuffix())
-                .fileHref(fileLibrary.getFileHref())
-                .filePath(fileLibrary.getFilePath())
-                .fileParentId(fileLibrary.getFileParentId())
-                .fileFloor(fileLibrary.getFileFloor())
-                .fileParentPath(fileLibrary.getFileParentPath())
-                .fileOrigUrl(fileLibrary.getFileOrigUrl())
-                .versionNum(fileLibrary.getVersionNum())
-                .delFlag(fileLibrary.getDelFlag())
-                .recycleFlag(fileLibrary.getRecycleFlag())
-                .fileNum(fileLibrary.getFileNum())
-                .libraryFlag(fileLibrary.getLibraryFlag())
-                .libraryId(fileLibrary.getLibraryId())
-                .libraryType(fileLibrary.getLibraryType())
-                .isPublic(fileLibrary.getIsPublic())
-                .description(fileLibrary.getDescription())
-                .tags(fileLibrary.getTags())
-                .sortOrder(fileLibrary.getSortOrder())
-                .createBy(fileLibrary.getCreateBy())
-                .createTime(fileLibrary.getCreateTime())
-                .updateBy(userId)
-                .updateTime(LocalDateTime.now())
-                .tenantCode(fileLibrary.getTenantCode())
-                .remark(fileLibrary.getRemark())
-                .cover(fileLibrary.getCover())
-                .title(fileLibrary.getTitle())
-                .fontSize(fileLibrary.getFontSize())
-                .titleBackground(fileLibrary.getTitleBackground())
-                .backgroundColor(fileLibrary.getBackgroundColor())
-                .backgroundImageUrl(fileLibrary.getBackgroundImageUrl())
-                .layout(fileLibrary.getLayout())
-                .tabNum(fileLibrary.getTabNum())
-                .libraryCategory(fileLibrary.getLibraryCategory())
-                .icon(fileLibrary.getIcon())
-                .color(fileLibrary.getColor())
-                .status(fileLibrary.getStatus())
-                .build();
-        
-        fileManagerRepository.update(updatedFile);
-        return true;
+        return fileOperationService.renameFile(fileId, newName, userId);
     }
 
     // ==================== 文件权限 ====================
