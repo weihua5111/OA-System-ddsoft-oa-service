@@ -9,6 +9,7 @@ import org.flowengine.filemanager.application.filemanager.dto.CopyFileRequest;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.CreateDocRequest;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileUploadDTO;
+import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -47,46 +48,33 @@ public class FeFileOperationService {
     private final FileRecycleRepository recycleRepository;
     private final AsyncTaskRepository asyncTaskRepository;
     private final ObjectMapper objectMapper;
+    private final FileOperationHelper fileOperationHelper;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
                                   FileAuthRepository authRepository,
                                   FileRecycleRepository recycleRepository,
                                   AsyncTaskRepository asyncTaskRepository,
-                                  ObjectMapper objectMapper) {
+                                  ObjectMapper objectMapper,
+                                  FileOperationHelper fileOperationHelper) {
         this.fileManagerRepository = fileManagerRepository;
         this.authRepository = authRepository;
         this.recycleRepository = recycleRepository;
         this.asyncTaskRepository = asyncTaskRepository;
         this.objectMapper = objectMapper;
+        this.fileOperationHelper = fileOperationHelper;
     }
 
     /**
      * 20260904-创建文件夹
      * 使用领域模型创建文件夹，自动授权创建者所有权限
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：提取到FileOperationHelper避免代码重复
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createFolder(String folderName, Long parentId, String userId, String userName) {
-        FileLibrary folder = FileLibrary.builder()
-                .fileName(folderName)
-                .fileType("folder")
-                .fileParentId(parentId)
-                .fileFloor(parentId == null ? 0 : 1)
-                .isPublic("0")
-                .recycleFlag("0")
-                .delFlag("0")
-                .createBy(userId)
-                .createTime(LocalDateTime.now())
-                .updateBy(userId)
-                .updateTime(LocalDateTime.now())
-                .build();
-        
-        FileLibrary savedFolder = fileManagerRepository.save(folder);
-        
-        // 创建者自动拥有所有权限
-        FileAuth auth = createOwnerAuth(savedFolder.getId(), userId, userName);
-        authRepository.save(auth);
-        
-        return savedFolder.getId();
+        return fileOperationHelper.createFolder(folderName, parentId, userId, userName);
     }
 
     /**
@@ -136,15 +124,12 @@ public class FeFileOperationService {
         FileLibrary savedFile = fileManagerRepository.save(file);
         
         // 创建者自动拥有所有权限
-        FileAuth auth = createOwnerAuth(savedFile.getId(), userId, userName);
+        FileAuth auth = fileOperationHelper.createOwnerAuth(savedFile.getId(), userId, userName);
         authRepository.save(auth);
         
         // 批量授权
         if (dto.getAuthGrants() != null && !dto.getAuthGrants().isEmpty()) {
-            List<FileAuth> authList = dto.getAuthGrants().stream()
-                .map(g -> createAuthFromGrant(savedFile.getId(), g))
-                .toList();
-            authRepository.insertBatch(authList);
+            fileOperationHelper.batchCreateAuth(savedFile.getId(), dto.getAuthGrants());
         }
         
         return savedFile.getId();
@@ -518,7 +503,7 @@ public class FeFileOperationService {
         FileLibrary savedFile = fileManagerRepository.save(file);
 
         // 创建者自动拥有所有权限
-        FileAuth auth = createOwnerAuth(savedFile.getId(), userId, userName);
+        FileAuth auth = fileOperationHelper.createOwnerAuth(savedFile.getId(), userId, userName);
         authRepository.save(auth);
 
         log.info("[CreateDoc] 创建文档成功: id={}, name={}, type={}, parentId={}", savedFile.getId(), fullFileName, suffix, parentId);
@@ -695,7 +680,7 @@ public class FeFileOperationService {
                 FileLibrary savedNewFile = fileManagerRepository.save(newFile);
 
                 // 创建者自动拥有所有权限
-                FileAuth auth = createOwnerAuth(savedNewFile.getId(), userId, userName);
+                FileAuth auth = fileOperationHelper.createOwnerAuth(savedNewFile.getId(), userId, userName);
                 authRepository.save(auth);
 
                 // 复制权限（可选：如果需要保留原权限）
@@ -810,43 +795,6 @@ public class FeFileOperationService {
     private void copyAuthRecords(Long sourceFileId, Long newFileId) {
         // 这里可以实现从源文件复制权限到新文件的逻辑
         // 目前只给创建者添加权限，其他权限暂不复制
-    }
-
-    // ==================== 私有工具方法 ====================
-
-    private FileAuth createOwnerAuth(Long fileId, String userId, String userName) {
-        return FileAuth.builder()
-                .fileId(fileId)
-                .authType("1")
-                .authObjId(userId)
-                .authObjName(userName)
-                .authObjType("user")
-                .readAuth("1")
-                .downAuth("1")
-                .editAuth("1")
-                .delAuth("1")
-                .createAuth("1")
-                .ownerAuth("1")
-                .createTime(LocalDateTime.now())
-                .build();
-    }
-
-    private FileAuth createAuthFromGrant(Long fileId,
-            org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO g) {
-        return FileAuth.builder()
-                .fileId(fileId)
-                .authType("1")
-                .authObjId(g.getAuthObjId())
-                .authObjName(g.getAuthObjName())
-                .authObjType(g.getAuthObjType())
-                .readAuth(g.getReadAuth())
-                .downAuth(g.getDownAuth())
-                .editAuth(g.getEditAuth())
-                .delAuth(g.getDelAuth())
-                .createAuth(g.getCreateAuth())
-                .ownerAuth(g.getOwnerAuth())
-                .createTime(LocalDateTime.now())
-                .build();
     }
 
     private Map<String, Object> createRecycleRecord(Map<String, Object> f, String userId) {

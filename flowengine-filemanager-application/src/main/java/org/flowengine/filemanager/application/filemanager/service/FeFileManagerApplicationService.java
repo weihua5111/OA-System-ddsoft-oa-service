@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.converter.FileConverterService;
 import org.flowengine.filemanager.application.filemanager.dto.*;
+import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
@@ -36,6 +37,7 @@ public class FeFileManagerApplicationService {
     private final FileShareUserRepository shareUserRepository;
     private final AsyncTaskRepository asyncTaskRepository;
     private final FileConverterService fileConverterService;
+    private final FileOperationHelper fileOperationHelper;
 
     public FeFileManagerApplicationService(FileManagerRepository fileManagerRepository,
                                            FileAuthRepository fileAuthRepository,
@@ -43,7 +45,8 @@ public class FeFileManagerApplicationService {
                                            FileRecycleRepository recycleRepository,
                                            FileShareUserRepository shareUserRepository,
                                            AsyncTaskRepository asyncTaskRepository,
-                                           FileConverterService fileConverterService) {
+                                           FileConverterService fileConverterService,
+                                           FileOperationHelper fileOperationHelper) {
         this.fileManagerRepository = fileManagerRepository;
         this.fileAuthRepository = fileAuthRepository;
         this.fileShareRepository = fileShareRepository;
@@ -51,6 +54,7 @@ public class FeFileManagerApplicationService {
         this.shareUserRepository = shareUserRepository;
         this.asyncTaskRepository = asyncTaskRepository;
         this.fileConverterService = fileConverterService;
+        this.fileOperationHelper = fileOperationHelper;
     }
 
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -98,45 +102,14 @@ public class FeFileManagerApplicationService {
      * 20260904-创建文件夹
      * 创建新文件夹并自动授权创建者所有权限
      * 返回新创建的文件夹ID
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：提取到FileOperationHelper避免代码重复
      */
     @Transactional(rollbackFor = Exception.class)
     public Long createFolder(String folderName, Long parentId, String userId, String userName) {
-        // 使用领域模型创建文件夹
-        FileLibrary folder = FileLibrary.builder()
-                .fileName(folderName)
-                .fileType("folder")
-                .fileParentId(parentId)
-                .fileFloor(parentId == null ? 0 : 1)
-                .isPublic("0")
-                .recycleFlag("0")
-                .delFlag("0")
-                .createBy(userId)
-                .createTime(LocalDateTime.now())
-                .updateBy(userId)
-                .updateTime(LocalDateTime.now())
-                .build();
-        
-        FileLibrary savedFolder = fileManagerRepository.save(folder);
-        
-        // 创建者自动拥有所有权限
-        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth auth = 
-            org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
-                .fileId(savedFolder.getId())
-                .authType("1")
-                .authObjId(userId)
-                .authObjName(userName)
-                .authObjType("user")
-                .readAuth("1")
-                .downAuth("1")
-                .editAuth("1")
-                .delAuth("1")
-                .createAuth("1")
-                .ownerAuth("1")
-                .createTime(LocalDateTime.now())
-                .build();
-        fileAuthRepository.save(auth);
-        
-        return savedFolder.getId();
+        return fileOperationHelper.createFolder(folderName, parentId, userId, userName);
     }
 
     /**
@@ -174,42 +147,11 @@ public class FeFileManagerApplicationService {
         FileLibrary savedFile = fileManagerRepository.save(file);
         
         // 创建者自动拥有所有权限
-        org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth auth = 
-            org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
-                .fileId(savedFile.getId())
-                .authType("1")
-                .authObjId(userId)
-                .authObjName(userName)
-                .authObjType("user")
-                .readAuth("1")
-                .downAuth("1")
-                .editAuth("1")
-                .delAuth("1")
-                .createAuth("1")
-                .ownerAuth("1")
-                .createTime(LocalDateTime.now())
-                .build();
-        fileAuthRepository.save(auth);
+        fileAuthRepository.save(fileOperationHelper.createOwnerAuth(savedFile.getId(), userId, userName));
         
         // 批量授权
         if (dto.getAuthGrants() != null && !dto.getAuthGrants().isEmpty()) {
-            List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth> authList = dto.getAuthGrants().stream()
-                .map(g -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.builder()
-                    .fileId(savedFile.getId())
-                    .authType("1")
-                    .authObjId(g.getAuthObjId())
-                    .authObjName(g.getAuthObjName())
-                    .authObjType(g.getAuthObjType())
-                    .readAuth(g.getReadAuth())
-                    .downAuth(g.getDownAuth())
-                    .editAuth(g.getEditAuth())
-                    .delAuth(g.getDelAuth())
-                    .createAuth(g.getCreateAuth())
-                    .ownerAuth(g.getOwnerAuth())
-                    .createTime(LocalDateTime.now())
-                    .build())
-                .toList();
-            fileAuthRepository.insertBatch(authList);
+            fileOperationHelper.batchCreateAuth(savedFile.getId(), dto.getAuthGrants());
         }
         
         // 触发文件转换
