@@ -1250,4 +1250,82 @@ public class FeFileOperationService {
             }
         }
     }
+
+    /**
+     * 20260909-更新文件排序
+     * 更新文件的排序值
+     * 
+     * TODO: 优化建议 - 可以改为只更新sortOrder、updateBy、updateTime字段以提高效率
+     * 当前使用builder模式重建所有字段保证数据完整性，但效率较低
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateSortOrder(Long fileId, Integer sortOrder, String userId) {
+        // 输入验证
+        if (fileId == null || fileId <= 0) {
+            log.warn("[UpdateSortOrder] 无效的文件ID: {}", fileId);
+            return false;
+        }
+        if (sortOrder == null || sortOrder < 0) {
+            log.warn("[UpdateSortOrder] 无效的排序值: {}, fileId: {}", sortOrder, fileId);
+            return false;
+        }
+        if (StrUtil.isEmpty(userId)) {
+            log.warn("[UpdateSortOrder] 用户ID为空");
+            return false;
+        }
+        
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
+            log.warn("[UpdateSortOrder] 文件不存在: fileId={}", fileId);
+            return false;
+        }
+        
+        var fileLibrary = file.get();
+        var updatedFile = FileLibrary.builder()
+                .id(fileLibrary.getId())
+                .fileName(fileLibrary.getFileName())
+                .fileSize(fileLibrary.getFileSize())
+                .fileType(fileLibrary.getFileType())
+                .fileSuffix(fileLibrary.getFileSuffix())
+                .fileHref(fileLibrary.getFileHref())
+                .filePath(fileLibrary.getFilePath())
+                .fileParentId(fileLibrary.getFileParentId())
+                .fileFloor(fileLibrary.getFileFloor())
+                .fileParentPath(fileLibrary.getFileParentPath())
+                .fileOrigUrl(fileLibrary.getFileOrigUrl())
+                .versionNum(fileLibrary.getVersionNum())
+                .delFlag(fileLibrary.getDelFlag())
+                .recycleFlag(fileLibrary.getRecycleFlag())
+                .fileNum(fileLibrary.getFileNum())
+                .libraryFlag(fileLibrary.getLibraryFlag())
+                .libraryId(fileLibrary.getLibraryId())
+                .libraryType(fileLibrary.getLibraryType())
+                .isPublic(fileLibrary.getIsPublic())
+                .description(fileLibrary.getDescription())
+                .tags(fileLibrary.getTags())
+                .sortOrder(sortOrder)
+                .createBy(fileLibrary.getCreateBy())
+                .createTime(fileLibrary.getCreateTime())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .tenantCode(fileLibrary.getTenantCode())
+                .remark(fileLibrary.getRemark())
+                .cover(fileLibrary.getCover())
+                .title(fileLibrary.getTitle())
+                .fontSize(fileLibrary.getFontSize())
+                .titleBackground(fileLibrary.getTitleBackground())
+                .backgroundColor(fileLibrary.getBackgroundColor())
+                .backgroundImageUrl(fileLibrary.getBackgroundImageUrl())
+                .layout(fileLibrary.getLayout())
+                .tabNum(fileLibrary.getTabNum())
+                .libraryCategory(fileLibrary.getLibraryCategory())
+                .icon(fileLibrary.getIcon())
+                .color(fileLibrary.getColor())
+                .status(fileLibrary.getStatus())
+                .build();
+        
+        fileManagerRepository.update(updatedFile);
+        log.info("[UpdateSortOrder] 更新排序成功: fileId={}, sortOrder={}, operator={}", fileId, sortOrder, userId);
+        return true;
+    }
 }

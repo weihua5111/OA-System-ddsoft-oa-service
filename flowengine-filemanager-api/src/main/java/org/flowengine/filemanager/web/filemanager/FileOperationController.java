@@ -164,6 +164,19 @@ public class FileOperationController {
         }
     }
 
+    @PostMapping("/update-sort-order")
+    @Operation(summary = "更新文件排序", description = "更新文件的排序值")
+    public R<Boolean> updateSortOrder(@RequestParam Long fileId, @RequestParam Integer sortOrder) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            operationService.updateSortOrder(fileId, sortOrder, userId);
+            return R.ok(true);
+        } catch (Exception e) {
+            log.error("更新排序失败", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
     @PostMapping("/rename")
     @Operation(summary = "重命名文件", description = "重命名指定ID的文件")
     public R<Boolean> renameFile(@RequestParam Long fileId, @RequestParam String newName) {
