@@ -14,6 +14,7 @@ import java.util.Map;
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
  * 
  * 2026-09-07-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 2026-09-09-chenweihua-增加缓存使用：集成FeFileManagerCacheService
  */
 @Slf4j
 @Service
@@ -21,11 +22,14 @@ public class FeFileQueryService {
 
     private final FileManagerRepository fileManagerRepository;
     private final FileRecycleRepository recycleRepository;
+    private final FeFileManagerCacheService cacheService;
 
     public FeFileQueryService(FileManagerRepository fileManagerRepository,
-                             FileRecycleRepository recycleRepository) {
+                             FileRecycleRepository recycleRepository,
+                             FeFileManagerCacheService cacheService) {
         this.fileManagerRepository = fileManagerRepository;
         this.recycleRepository = recycleRepository;
+        this.cacheService = cacheService;
     }
 
     /**
@@ -79,13 +83,27 @@ public class FeFileQueryService {
     /**
      * 20260401-根据文件ID查询
      * 20260603-增加浏览时自动计数
+     * 20260909-chenweihua-增加缓存：先从缓存获取，缓存未命中再查询数据库
      */
     public Map<String, Object> findById(Long fileId) {
+        // 先从缓存获取
+        Object cached = cacheService.getCachedFileDetail(fileId);
+        if (cached != null) {
+            log.debug("缓存命中文件详情: fileId={}", fileId);
+            return (Map<String, Object>) cached;
+        }
+        
+        // 缓存未命中，查询数据库
         var file = fileManagerRepository.findById(fileId);
         if (file.isPresent()) {
             // 自动增加浏览次数
             fileManagerRepository.incrementBrowseCount(fileId);
-            return Map.of("id", file.get().getId(), "fileName", file.get().getFileName());
+            Map<String, Object> result = Map.of("id", file.get().getId(), "fileName", file.get().getFileName());
+            
+            // 缓存结果
+            cacheService.cacheFileDetail(fileId, result);
+            
+            return result;
         }
         return null;
     }
@@ -296,8 +314,5 @@ public class FeFileQueryService {
         }
 
         return result;
-    }
-    private List<Map<String, Object>> addFileExistsStatus(List<Map<String, Object>> files) {
-        return addFileExistsStatus(files, false);
     }
 }

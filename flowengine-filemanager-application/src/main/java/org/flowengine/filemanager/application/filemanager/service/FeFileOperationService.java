@@ -38,6 +38,7 @@ import java.util.Set;
  * 高性能拆分：按业务域拆分Service，单类≤300行，单方法≤30行
  * 
  * 20260904-DDD整改：使用 Repository 接口替代直接依赖 Mapper
+ * 20260909-chenweihua-增加缓存使用：集成FeFileManagerCacheService，操作时失效缓存
  */
 @Slf4j
 @Service
@@ -48,6 +49,7 @@ public class FeFileOperationService {
     private final FileRecycleRepository recycleRepository;
     private final AsyncTaskRepository asyncTaskRepository;
     private final ObjectMapper objectMapper;
+    private final FeFileManagerCacheService cacheService;
     private final FileOperationHelper fileOperationHelper;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
@@ -55,13 +57,15 @@ public class FeFileOperationService {
                                   FileRecycleRepository recycleRepository,
                                   AsyncTaskRepository asyncTaskRepository,
                                   ObjectMapper objectMapper,
-                                  FileOperationHelper fileOperationHelper) {
+                                  FileOperationHelper fileOperationHelper,
+                                  FeFileManagerCacheService cacheService) {
         this.fileManagerRepository = fileManagerRepository;
         this.authRepository = authRepository;
         this.recycleRepository = recycleRepository;
         this.asyncTaskRepository = asyncTaskRepository;
         this.objectMapper = objectMapper;
         this.fileOperationHelper = fileOperationHelper;
+        this.cacheService = cacheService;
     }
 
     /**
@@ -94,6 +98,7 @@ public class FeFileOperationService {
     /**
      * 20260904-保存文件记录（上传后注册到数据库）
      * 使用领域模型创建文件记录，自动授权创建者所有权限
+     * 20260909-chenweihua-增加缓存失效：保存文件后预填充缓存
      */
     @Transactional(rollbackFor = Exception.class)
     public Long saveFile(FeFileUploadDTO dto, String fileHref, String filePath, String userId, String userName) {
@@ -123,6 +128,10 @@ public class FeFileOperationService {
         
         FileLibrary savedFile = fileManagerRepository.save(file);
         
+        // 预填充缓存
+        Map<String, Object> fileDetail = Map.of("id", savedFile.getId(), "fileName", savedFile.getFileName());
+        cacheService.cacheFileDetail(savedFile.getId(), fileDetail);
+        
         // 创建者自动拥有所有权限
         FileAuth auth = fileOperationHelper.createOwnerAuth(savedFile.getId(), userId, userName);
         authRepository.save(auth);
@@ -138,6 +147,7 @@ public class FeFileOperationService {
     /**
      * 20260904-移动文件到回收站
      * 批量将文件移动到回收站，同时记录到回收站表
+     * 20260909-chenweihua-增加缓存失效：移动到回收站后失效缓存
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean moveToRecycle(List<Long> fileIds, String userId) {
@@ -165,6 +175,9 @@ public class FeFileOperationService {
                 r.put("deleteBy", userId);
                 recycleRepository.insert(r);
             }
+            
+            // 失效缓存
+            cacheService.evictCache(fileId);
         }
         return true;
     }
@@ -172,6 +185,7 @@ public class FeFileOperationService {
     /**
      * 20260904-从回收站还原文件
      * 批量将文件从回收站还原，同时清除回收站记录
+     * 20260909-chenweihua-增加缓存失效：还原文件后失效缓存
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean restoreFromRecycle(List<Long> fileIds, String userId) {
@@ -183,6 +197,9 @@ public class FeFileOperationService {
         
         for (Long fileId : fileIds) {
             recycleRepository.deleteByFileId(fileId);
+            
+            // 失效缓存
+            cacheService.evictCache(fileId);
         }
         return true;
     }
@@ -260,6 +277,7 @@ public class FeFileOperationService {
     /**
      * 20260904-彻底删除文件（从回收站）
      * 彻底删除文件及其权限记录和回收站记录，同时清理物理文件
+     * 20260909-chenweihua-增加缓存失效：彻底删除后失效缓存
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean permanentDelete(List<Long> fileIds, String userId) {
@@ -279,6 +297,9 @@ public class FeFileOperationService {
             fileManagerRepository.deleteById(fileId);
             // 权限删除需要通过 FileAuthRepository，暂时简化处理
             recycleRepository.deleteByFileId(fileId);
+            
+            // 失效缓存
+            cacheService.evictCache(fileId);
         }
         return true;
     }
@@ -286,6 +307,7 @@ public class FeFileOperationService {
     /**
      * 20260904-移动文件到指定目录
      * 将文件移动到指定的父目录
+     * 20260909-chenweihua-增加缓存失效：移动文件后失效缓存
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean moveFile(Long fileId, Long targetParentId, String userId) {
@@ -339,12 +361,17 @@ public class FeFileOperationService {
                 .build();
         
         fileManagerRepository.update(updatedFile);
+        
+        // 失效缓存
+        cacheService.evictCache(fileId);
+        
         return true;
     }
 
     /**
      * 20260904-重命名文件
      * 修改文件名称
+     * 20260909-chenweihua-增加缓存失效：重命名文件后失效缓存
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean renameFile(Long fileId, String newName, String userId) {
@@ -398,6 +425,10 @@ public class FeFileOperationService {
                 .build();
         
         fileManagerRepository.update(updatedFile);
+        
+        // 失效缓存
+        cacheService.evictCache(fileId);
+        
         return true;
     }
 
