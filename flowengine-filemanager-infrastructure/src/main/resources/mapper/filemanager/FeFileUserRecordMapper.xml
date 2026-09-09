@@ -175,4 +175,24 @@
           AND type = 2  -- 常用文件
     </select>
 
+    <!-- 20260909-批量插入用户文件记录 -->
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO fe_file_user_record (user_id, file_id, file_name, file_type, type, create_time, update_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.userId}, #{item.fileId}, #{item.fileName}, #{item.fileType}, #{item.type}, #{item.createTime}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <!-- 20260909-批量删除用户指定类型的记录 -->
+    <delete id="deleteByUserAndFileIdsAndType">
+        DELETE FROM fe_file_user_record
+        WHERE user_id = #{userId}
+          AND type = #{type}
+          AND file_id IN
+        <foreach collection="fileIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
 </mapper>

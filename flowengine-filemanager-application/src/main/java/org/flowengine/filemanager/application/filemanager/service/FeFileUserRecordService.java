@@ -320,58 +320,132 @@ public class FeFileUserRecordService {
 
     /**
      * ✅ 20260604-100%对齐：批量添加常用文件
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：使用批量插入提升性能
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchAddToCommonUse(String userId, List<Long> fileIds) {
-        int count = 0;
-        for (Long fileId : fileIds) {
-            if (addToCommonUse(userId, fileId)) {
-                count++;
+        if (fileIds == null || fileIds.isEmpty()) {
+            return 0;
+        }
+        
+        // 过滤已存在的文件ID
+        List<Long> existingIds = userRecordRepository.findCommonUseFileIdsByUserId(userId);
+        List<Long> newIds = fileIds.stream()
+            .filter(id -> !existingIds.contains(id))
+            .toList();
+        
+        if (newIds.isEmpty()) {
+            return 0;
+        }
+        
+        // 批量查询文件信息
+        List<FileUserRecord> records = new ArrayList<>();
+        for (Long fileId : newIds) {
+            var file = fileManagerRepository.findById(fileId);
+            if (file.isPresent()) {
+                var fileLibrary = file.get();
+                FileUserRecord record = FileUserRecord.builder()
+                        .userId(userId)
+                        .fileId(fileId)
+                        .fileName(fileLibrary.getFileName())
+                        .fileType(fileLibrary.getFileType())
+                        .type(FileUserRecord.TYPE_COMMON)
+                        .createTime(LocalDateTime.now())
+                        .updateTime(LocalDateTime.now())
+                        .build();
+                records.add(record);
             }
         }
-        return count;
+        
+        if (records.isEmpty()) {
+            return 0;
+        }
+        
+        // 批量插入
+        return userRecordRepository.saveBatch(records);
     }
 
     /**
      * ✅ 20260604-100%对齐：批量添加收藏
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：使用批量插入提升性能
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchAddToFavorite(String userId, List<Long> fileIds) {
-        int count = 0;
-        for (Long fileId : fileIds) {
-            if (addToFavorite(userId, fileId)) {
-                count++;
+        if (fileIds == null || fileIds.isEmpty()) {
+            return 0;
+        }
+        
+        // 过滤已存在的文件ID
+        List<Long> existingIds = userRecordRepository.findFavoriteFileIdsByUserId(userId);
+        List<Long> newIds = fileIds.stream()
+            .filter(id -> !existingIds.contains(id))
+            .toList();
+        
+        if (newIds.isEmpty()) {
+            return 0;
+        }
+        
+        // 批量查询文件信息
+        List<FileUserRecord> records = new ArrayList<>();
+        for (Long fileId : newIds) {
+            var file = fileManagerRepository.findById(fileId);
+            if (file.isPresent()) {
+                var fileLibrary = file.get();
+                FileUserRecord record = FileUserRecord.builder()
+                        .userId(userId)
+                        .fileId(fileId)
+                        .fileName(fileLibrary.getFileName())
+                        .fileType(fileLibrary.getFileType())
+                        .type(FileUserRecord.TYPE_FAVORITE)
+                        .createTime(LocalDateTime.now())
+                        .updateTime(LocalDateTime.now())
+                        .build();
+                records.add(record);
             }
         }
-        return count;
+        
+        if (records.isEmpty()) {
+            return 0;
+        }
+        
+        // 批量插入
+        return userRecordRepository.saveBatch(records);
     }
 
     /**
      * ✅ 20260604-100%对齐：批量移除常用文件
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：使用批量删除提升性能
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchRemoveFromCommonUse(String userId, List<Long> fileIds) {
-        int count = 0;
-        for (Long fileId : fileIds) {
-            if (removeFromCommonUse(userId, fileId)) {
-                count++;
-            }
+        if (fileIds == null || fileIds.isEmpty()) {
+            return 0;
         }
-        return count;
+        return userRecordRepository.deleteByUserAndFileIdsAndType(userId, fileIds, FileUserRecord.TYPE_COMMON);
     }
 
     /**
      * ✅ 20260604-100%对齐：批量取消收藏
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：使用批量删除提升性能
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchRemoveFromFavorite(String userId, List<Long> fileIds) {
-        int count = 0;
-        for (Long fileId : fileIds) {
-            if (removeFromFavorite(userId, fileId)) {
-                count++;
-            }
+        if (fileIds == null || fileIds.isEmpty()) {
+            return 0;
         }
-        return count;
+        return userRecordRepository.deleteByUserAndFileIdsAndType(userId, fileIds, FileUserRecord.TYPE_FAVORITE);
     }
 
     // ==================== 工具方法 ====================

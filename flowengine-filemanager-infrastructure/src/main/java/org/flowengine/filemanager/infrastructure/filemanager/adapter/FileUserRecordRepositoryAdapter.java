@@ -32,6 +32,17 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
     }
 
     @Override
+    public int saveBatch(List<FileUserRecord> records) {
+        if (records == null || records.isEmpty()) {
+            return 0;
+        }
+        List<FeFileUserRecordPO> pos = records.stream()
+            .map(this::convertToPO)
+            .toList();
+        return userRecordMapper.insertBatch(pos);
+    }
+
+    @Override
     public Optional<FileUserRecord> findById(Long id) {
         FeFileUserRecordPO po = userRecordMapper.selectById(id);
         return Optional.ofNullable(po).map(this::convertToDomain);
@@ -56,6 +67,14 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
     @Override
     public int deleteByUserAndFileAndType(String userId, Long fileId, int type) {
         return userRecordMapper.deleteByUserAndFileAndType(userId, fileId, type);
+    }
+
+    @Override
+    public int deleteByUserAndFileIdsAndType(String userId, List<Long> fileIds, int type) {
+        if (fileIds == null || fileIds.isEmpty()) {
+            return 0;
+        }
+        return userRecordMapper.deleteByUserAndFileIdsAndType(userId, fileIds, type);
     }
 
     @Override

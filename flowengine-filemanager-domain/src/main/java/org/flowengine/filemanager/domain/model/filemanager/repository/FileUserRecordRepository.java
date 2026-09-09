@@ -22,6 +22,18 @@ public interface FileUserRecordRepository {
     FileUserRecord save(FileUserRecord record);
     
     /**
+     * 批量保存用户文件记录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：批量操作性能优化
+     * 
+     * @param records 用户文件记录列表
+     * @return 保存的记录数
+     */
+    int saveBatch(List<FileUserRecord> records);
+    
+    /**
      * 根据ID查询记录
      * @param id 记录ID
      * @return 用户文件记录
@@ -60,6 +72,20 @@ public interface FileUserRecordRepository {
      * @return 删除的记录数
      */
     int deleteByUserAndFileAndType(String userId, Long fileId, int type);
+    
+    /**
+     * 批量删除用户指定类型的记录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：批量操作性能优化
+     * 
+     * @param userId 用户ID
+     * @param fileIds 文件ID列表
+     * @param type 记录类型
+     * @return 删除的记录数
+     */
+    int deleteByUserAndFileIdsAndType(String userId, List<Long> fileIds, int type);
     
     /**
      * 更新记录

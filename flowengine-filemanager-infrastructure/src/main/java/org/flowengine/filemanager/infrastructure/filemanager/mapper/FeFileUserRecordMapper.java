@@ -86,4 +86,22 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
      * ✅ 20260604-100%对齐：查询用户常用文件ID列表（XML中type=2）
      */
     List<Long> selectCommonUseFileIdsByUserId(@Param("userId") String userId);
+
+    /**
+     * 20260909-批量插入用户文件记录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：批量操作性能优化
+     */
+    int insertBatch(@Param("list") List<FeFileUserRecordPO> list);
+
+    /**
+     * 20260909-批量删除用户指定类型的记录
+     * 
+     * 开发时间：2026-09-09
+     * 作者：chenweihua
+     * 优化：批量操作性能优化
+     */
+    int deleteByUserAndFileIdsAndType(@Param("userId") String userId, @Param("fileIds") List<Long> fileIds, @Param("type") int type);
 }
