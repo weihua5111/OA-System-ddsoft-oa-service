@@ -87,6 +87,9 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
 
     /**
      * PO 转 领域模型
+     * 
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
      */
     private FileUserRecord convertToDomain(FeFileUserRecordPO po) {
         if (po == null) {
@@ -106,6 +109,9 @@ public class FileUserRecordRepositoryAdapter implements FileUserRecordRepository
 
     /**
      * 领域模型 转 PO
+     * 
+     * 开发时间：2026-09-07
+     * 作者：chenweihua
      */
     private FeFileUserRecordPO convertToPO(FileUserRecord record) {
         if (record == null) {
