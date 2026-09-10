@@ -26,7 +26,8 @@ import java.nio.charset.StandardCharsets;
 public class KkFileViewService {
 
     private final KkFileViewProperties properties;
-    private final RestTemplate restTemplate = new RestTemplate();
+    /** 注入带超时配置的 RestTemplate Bean */
+    private final RestTemplate restTemplate;
 
     /**
      * 生成预览URL
@@ -59,12 +60,14 @@ public class KkFileViewService {
      * @return 是否支持
      */
     public boolean isPreviewSupported(String fileSuffix) {
-        if (!properties.isEnabled()) {
+        if (!properties.isEnabled() || fileSuffix == null || fileSuffix.isEmpty()) {
             return false;
         }
-
-        String suffix = fileSuffix.toLowerCase();
-        return properties.getSupportedFormats().contains(suffix);
+        java.util.List<String> formats = properties.getSupportedFormats();
+        if (formats == null || formats.isEmpty()) {
+            return false;
+        }
+        return formats.contains(fileSuffix.toLowerCase());
     }
 
     /**

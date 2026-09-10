@@ -1112,4 +1112,32 @@ public class FeFileManagerController {
             return R.fail("查询失败: " + e.getMessage());
         }
     }
+
+    /**
+     * ✅ 20260910-扫描物理文件存在状态
+     * 扫描所有文件的物理存在状态并更新数据库标记
+     */
+    @PostMapping("/scan-physical-files")
+    public R<?> scanPhysicalFiles() {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
+            
+            // 防止 userName 为 null
+            if (userName == null) {
+                userName = "system";
+            }
+            
+            log.info("开始扫描物理文件，操作者: userId={}, userName={}", userId, userName);
+            
+            // 调用扫描服务
+            Map<String, Object> result = enhancedService.scanPhysicalFiles(userId, userName);
+            
+            log.info("物理文件扫描完成: {}", result);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("扫描物理文件失败", e);
+            return R.fail("扫描失败: " + e.getMessage());
+        }
+    }
 }

@@ -73,6 +73,15 @@ public interface FeFileManagerMapper {
      */
     FeFileManagerPO selectByOrigUrl(@Param("origUrl") String origUrl);
 
+    /** 按 file_path 或 file_href 查文件ID，供预览缓存写入真实 fileId */
+    @org.apache.ibatis.annotations.Select("""
+        SELECT id FROM fe_file_manager
+        WHERE (file_path = #{path} OR file_href = #{path} OR file_orig_url = #{path})
+          AND del_flag = '0'
+        ORDER BY id DESC LIMIT 1
+        """)
+    Long selectIdByPathOrHref(@Param("path") String path);
+
     /**
      * 20260604-根据文件访问路径查询文件ID
      */
@@ -278,4 +287,31 @@ public interface FeFileManagerMapper {
     int updateFileExists(@Param("fileId") Long fileId, 
                         @Param("fileExists") int fileExists, 
                         @Param("checkTime") java.time.LocalDateTime checkTime);
+
+    /**
+     * 20260910-批量更新文件存在状态
+     */
+    int batchUpdateFileExists(@Param("list") List<Map<String, Object>> updates);
+
+    /**
+     * 20260910-分批查询文件
+     */
+    List<Map<String, Object>> selectFilesBatch(@Param("offset") int offset, @Param("batchSize") int batchSize);
+
+    /**
+     * 仅更新排序字段
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    @org.apache.ibatis.annotations.Update("""
+        UPDATE fe_file_manager
+        SET sort_order = #{sortOrder},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{fileId} AND del_flag = '0'
+        """)
+    int updateSortOrder(@Param("fileId") Long fileId,
+                        @Param("sortOrder") Integer sortOrder,
+                        @Param("updateBy") String updateBy,
+                        @Param("updateTime") java.time.LocalDateTime updateTime);
 }

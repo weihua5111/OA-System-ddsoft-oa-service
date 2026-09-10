@@ -100,7 +100,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setDeviceType(deviceType);
         model.setTimeout(client.getTimeout());
         model.setActiveTimeout(client.getActiveTimeout());
-        model.setExtra(LoginHelper.TENANT_KEY, tenantId);
+        model.setExtra(LoginHelper.TENANT_KEY, loginUser.getTenantId());
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
         model.setExtra(LoginHelper.BROWSER_KEY, loginUser.getBrowser());
         model.setExtra(LoginHelper.OS_KEY, loginUser.getOs());
@@ -115,6 +115,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         loginVo.setAccessToken(StpUtil.getTokenValue());
         loginVo.setExpireIn(StpUtil.getTokenTimeout());
         loginVo.setClientId(client.getClientId());
+        loginVo.setTenantId(loginUser.getTenantId());
         return loginVo;
     }
 

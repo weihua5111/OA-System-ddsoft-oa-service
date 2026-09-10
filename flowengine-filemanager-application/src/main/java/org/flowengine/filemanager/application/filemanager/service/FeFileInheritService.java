@@ -2,7 +2,6 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
-import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -136,8 +135,7 @@ public class FeFileInheritService {
             }
             
             // 删除继承的权限
-            // 暂时跳过，需要扩展 FileAuthRepository 接口
-            // count += authRepository.deleteInheritedByFileId(childId);
+            count += authRepository.deleteInheritedByFileId(childId);
         }
 
         // 清除继承缓存
@@ -261,9 +259,7 @@ public class FeFileInheritService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int clearInheritedOnly(Long fileId) {
-        // 暂时跳过，需要扩展 FileAuthRepository 接口
-        // int count = authRepository.deleteInheritedByFileId(fileId);
-        int count = 0;
+        int count = authRepository.deleteInheritedByFileId(fileId);
         clearInheritCache(fileId);
         log.info("清除继承权限: fileId={}, count={}", fileId, count);
         return count;

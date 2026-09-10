@@ -94,6 +94,7 @@ public class XcxAuthStrategy implements IAuthStrategy {
         loginVo.setExpireIn(StpUtil.getTokenTimeout());
         loginVo.setClientId(client.getClientId());
         loginVo.setOpenid(openid);
+        loginVo.setTenantId(loginUser.getTenantId());
         return loginVo;
     }
 

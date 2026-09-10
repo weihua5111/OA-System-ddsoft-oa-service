@@ -1,7 +1,10 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,9 +26,12 @@ import java.util.*;
 public class FeLibraryService {
 
     private final FileManagerRepository fileManagerRepository;
+    private final FileAuthRepository fileAuthRepository;
 
-    public FeLibraryService(FileManagerRepository fileManagerRepository) {
+    public FeLibraryService(FileManagerRepository fileManagerRepository,
+                            FileAuthRepository fileAuthRepository) {
         this.fileManagerRepository = fileManagerRepository;
+        this.fileAuthRepository = fileAuthRepository;
     }
 
     /** ✅ 20260604-100%对齐：目录标志使用 "dir" */
@@ -85,6 +91,7 @@ public class FeLibraryService {
 
     /**
      * 20260904-更新文库（支持14个配置参数）
+     * ✅ 20260910-完善：支持扩展配置更新
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateLibrary(Long libraryId, String libraryName, String description, String userId, Map<String, Object> extraSettings) {
@@ -95,55 +102,116 @@ public class FeLibraryService {
         
         var existingLibrary = library.get();
         
-        // 简化实现：由于 toBuilder() 缺失，暂时只更新基本字段
-        // 需要在 FileLibrary 中添加 toBuilder() 方法或使用其他更新方式
-        // 暂时跳过扩展配置的更新
-        if (libraryName != null || description != null) {
-            var libraryBuilder = FileLibrary.builder()
-                    .id(existingLibrary.getId())
-                    .fileName(libraryName != null ? libraryName : existingLibrary.getFileName())
-                    .fileSize(existingLibrary.getFileSize())
-                    .fileType(existingLibrary.getFileType())
-                    .fileSuffix(existingLibrary.getFileSuffix())
-                    .fileHref(existingLibrary.getFileHref())
-                    .filePath(existingLibrary.getFilePath())
-                    .fileParentId(existingLibrary.getFileParentId())
-                    .fileFloor(existingLibrary.getFileFloor())
-                    .fileParentPath(existingLibrary.getFileParentPath())
-                    .fileOrigUrl(existingLibrary.getFileOrigUrl())
-                    .versionNum(existingLibrary.getVersionNum())
-                    .delFlag(existingLibrary.getDelFlag())
-                    .recycleFlag(existingLibrary.getRecycleFlag())
-                    .fileNum(existingLibrary.getFileNum())
-                    .libraryFlag(existingLibrary.getLibraryFlag())
-                    .libraryId(existingLibrary.getLibraryId())
-                    .libraryType(existingLibrary.getLibraryType())
-                    .isPublic(existingLibrary.getIsPublic())
-                    .description(description != null ? description : existingLibrary.getDescription())
-                    .tags(existingLibrary.getTags())
-                    .sortOrder(existingLibrary.getSortOrder())
-                    .createBy(existingLibrary.getCreateBy())
-                    .createTime(existingLibrary.getCreateTime())
-                    .updateBy(userId)
-                    .updateTime(LocalDateTime.now())
-                    .tenantCode(existingLibrary.getTenantCode())
-                    .remark(existingLibrary.getRemark())
-                    .cover(existingLibrary.getCover())
-                    .title(existingLibrary.getTitle())
-                    .fontSize(existingLibrary.getFontSize())
-                    .titleBackground(existingLibrary.getTitleBackground())
-                    .backgroundColor(existingLibrary.getBackgroundColor())
-                    .backgroundImageUrl(existingLibrary.getBackgroundImageUrl())
-                    .layout(existingLibrary.getLayout())
-                    .tabNum(existingLibrary.getTabNum())
-                    .libraryCategory(existingLibrary.getLibraryCategory())
-                    .icon(existingLibrary.getIcon())
-                    .color(existingLibrary.getColor())
-                    .status(existingLibrary.getStatus())
-                    .build();
-            
-            fileManagerRepository.update(libraryBuilder);
+        // 构建 builder
+        var libraryBuilder = FileLibrary.builder()
+                .id(existingLibrary.getId())
+                .fileName(libraryName != null ? libraryName : existingLibrary.getFileName())
+                .fileSize(existingLibrary.getFileSize())
+                .fileType(existingLibrary.getFileType())
+                .fileSuffix(existingLibrary.getFileSuffix())
+                .fileHref(existingLibrary.getFileHref())
+                .filePath(existingLibrary.getFilePath())
+                .fileParentId(existingLibrary.getFileParentId())
+                .fileFloor(existingLibrary.getFileFloor())
+                .fileParentPath(existingLibrary.getFileParentPath())
+                .fileOrigUrl(existingLibrary.getFileOrigUrl())
+                .versionNum(existingLibrary.getVersionNum())
+                .delFlag(existingLibrary.getDelFlag())
+                .recycleFlag(existingLibrary.getRecycleFlag())
+                .fileNum(existingLibrary.getFileNum())
+                .libraryFlag(existingLibrary.getLibraryFlag())
+                .libraryId(existingLibrary.getLibraryId())
+                .libraryType(existingLibrary.getLibraryType())
+                .isPublic(existingLibrary.getIsPublic())
+                .description(description != null ? description : existingLibrary.getDescription())
+                .tags(existingLibrary.getTags())
+                .sortOrder(existingLibrary.getSortOrder())
+                .createBy(existingLibrary.getCreateBy())
+                .createTime(existingLibrary.getCreateTime())
+                .updateBy(userId)
+                .updateTime(LocalDateTime.now())
+                .tenantCode(existingLibrary.getTenantCode())
+                .remark(existingLibrary.getRemark());
+
+        // 更新扩展配置
+        if (extraSettings != null) {
+            if (extraSettings.containsKey("cover")) {
+                libraryBuilder.cover((String) extraSettings.get("cover"));
+            } else {
+                libraryBuilder.cover(existingLibrary.getCover());
+            }
+            if (extraSettings.containsKey("title")) {
+                libraryBuilder.title((String) extraSettings.get("title"));
+            } else {
+                libraryBuilder.title(existingLibrary.getTitle());
+            }
+            if (extraSettings.containsKey("color")) {
+                libraryBuilder.color((String) extraSettings.get("color"));
+            } else {
+                libraryBuilder.color(existingLibrary.getColor());
+            }
+            if (extraSettings.containsKey("fontSize")) {
+                Object fontSize = extraSettings.get("fontSize");
+                if (fontSize instanceof Number) {
+                    libraryBuilder.fontSize(((Number) fontSize).intValue());
+                } else {
+                    libraryBuilder.fontSize(existingLibrary.getFontSize());
+                }
+            } else {
+                libraryBuilder.fontSize(existingLibrary.getFontSize());
+            }
+            if (extraSettings.containsKey("titleBackground")) {
+                libraryBuilder.titleBackground((String) extraSettings.get("titleBackground"));
+            } else {
+                libraryBuilder.titleBackground(existingLibrary.getTitleBackground());
+            }
+            if (extraSettings.containsKey("backgroundColor")) {
+                libraryBuilder.backgroundColor((String) extraSettings.get("backgroundColor"));
+            } else {
+                libraryBuilder.backgroundColor(existingLibrary.getBackgroundColor());
+            }
+            if (extraSettings.containsKey("backgroundImageUrl")) {
+                libraryBuilder.backgroundImageUrl((String) extraSettings.get("backgroundImageUrl"));
+            } else {
+                libraryBuilder.backgroundImageUrl(existingLibrary.getBackgroundImageUrl());
+            }
+            if (extraSettings.containsKey("layout")) {
+                libraryBuilder.layout((String) extraSettings.get("layout"));
+            } else {
+                libraryBuilder.layout(existingLibrary.getLayout());
+            }
+            if (extraSettings.containsKey("tabNum")) {
+                Object tabNum = extraSettings.get("tabNum");
+                if (tabNum instanceof Number) {
+                    libraryBuilder.tabNum(((Number) tabNum).intValue());
+                } else {
+                    libraryBuilder.tabNum(existingLibrary.getTabNum());
+                }
+            } else {
+                libraryBuilder.tabNum(existingLibrary.getTabNum());
+            }
+            if (extraSettings.containsKey("libraryCategory")) {
+                libraryBuilder.libraryCategory((String) extraSettings.get("libraryCategory"));
+            } else {
+                libraryBuilder.libraryCategory(existingLibrary.getLibraryCategory());
+            }
+        } else {
+            // 保留现有扩展配置
+            libraryBuilder.cover(existingLibrary.getCover())
+                       .title(existingLibrary.getTitle())
+                       .fontSize(existingLibrary.getFontSize())
+                       .titleBackground(existingLibrary.getTitleBackground())
+                       .backgroundColor(existingLibrary.getBackgroundColor())
+                       .backgroundImageUrl(existingLibrary.getBackgroundImageUrl())
+                       .layout(existingLibrary.getLayout())
+                       .tabNum(existingLibrary.getTabNum())
+                       .libraryCategory(existingLibrary.getLibraryCategory())
+                       .icon(existingLibrary.getIcon())
+                       .color(existingLibrary.getColor())
+                       .status(existingLibrary.getStatus());
         }
+        
+        fileManagerRepository.update(libraryBuilder.build());
         
         log.info("更新文库成功: id={}", libraryId);
         return true;
@@ -274,11 +342,11 @@ public class FeLibraryService {
 
     /**
      * 20260904-查询栏目列表
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public List<Map<String, Object>> findColumnList(Long libraryId, String userId) {
-        // 简化实现：使用 selectFileList 替代 selectColumnList
-        List<Map<String, Object>> columns = fileManagerRepository.selectFileList(
-            null, "dir", "0", userId, libraryId, null, 0, 1000);
+        List<Map<String, Object>> columns = fileManagerRepository.selectColumnList(libraryId, userId);
         return columns != null ? columns : List.of();
     }
 
@@ -649,42 +717,143 @@ public class FeLibraryService {
     // ==================== 文库权限管理 (20260604-新增) ====================
 
     /**
-     * ✅ 20260604-已对齐：获取文库权限列表
+     * 获取文库权限列表
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：文库与文件共用 fe_file_manager_auth，fileId 即文库ID
      */
     public List<Map<String, Object>> getLibraryAuthList(Long libraryId, String userId) {
-        // TODO: 需要实现权限查询逻辑
-        // 目前返回空列表，实际实现需要关联权限表
         log.info("获取文库权限列表: libraryId={}, userId={}", libraryId, userId);
-        return List.of();
+        List<FileAuth> auths = fileAuthRepository.findByFileId(libraryId);
+        List<Map<String, Object>> result = new ArrayList<>(auths.size());
+        for (FileAuth auth : auths) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", auth.getId());
+            map.put("libraryId", auth.getFileId());
+            map.put("authType", auth.getAuthType());
+            map.put("authObjId", auth.getAuthObjId());
+            map.put("authObjName", auth.getAuthObjName());
+            map.put("readAuth", auth.getReadAuth());
+            map.put("downAuth", auth.getDownAuth());
+            map.put("editAuth", auth.getEditAuth());
+            map.put("delAuth", auth.getDelAuth());
+            map.put("createAuth", auth.getCreateAuth());
+            map.put("ownerAuth", auth.getOwnerAuth());
+            map.put("loggerAuth", auth.getLoggerAuth());
+            result.add(map);
+        }
+        return result;
     }
 
     /**
-     * ✅ 20260604-已对齐：设置文库权限
+     * 设置文库权限
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean grantLibraryAuth(Long libraryId, String authType, String targetId, 
+    public boolean grantLibraryAuth(Long libraryId, String authType, String targetId,
                                      String permission, boolean granted, String userId) {
-        // TODO: 需要实现权限设置逻辑
-        // 目前记录日志，实际实现需要写入权限表
-        log.info("设置文库权限: libraryId={}, authType={}, targetId={}, permission={}, granted={}, userId={}",
-                libraryId, authType, targetId, permission, granted, userId);
+        if (libraryId == null || targetId == null || targetId.isEmpty()) {
+            throw new ServiceException("文库ID或授权对象不能为空");
+        }
+        String type = authType != null ? authType : FileAuth.AUTH_TYPE_USER;
+        Optional<FileAuth> existing = fileAuthRepository.findUserAuth(libraryId, targetId, type);
+        if (existing.isEmpty()) {
+            if (!granted) {
+                return true;
+            }
+            FileAuth auth = FileAuth.builder()
+                    .fileId(libraryId)
+                    .authType(type)
+                    .authObjId(targetId)
+                    .authObjType(type)
+                    .readAuth(FileAuth.FLAG_NO)
+                    .downAuth(FileAuth.FLAG_NO)
+                    .editAuth(FileAuth.FLAG_NO)
+                    .delAuth(FileAuth.FLAG_NO)
+                    .createAuth(FileAuth.FLAG_NO)
+                    .ownerAuth(FileAuth.FLAG_NO)
+                    .loggerAuth(FileAuth.FLAG_NO)
+                    .inheritFlag(FileAuth.FLAG_NO)
+                    .createBy(userId)
+                    .createTime(LocalDateTime.now())
+                    .updateBy(userId)
+                    .updateTime(LocalDateTime.now())
+                    .build();
+            applyPermission(auth, permission, true);
+            fileAuthRepository.save(auth);
+            return true;
+        }
+        FileAuth auth = existing.get();
+        applyPermission(auth, permission, granted);
+        auth.setUpdateBy(userId);
+        auth.setUpdateTime(LocalDateTime.now());
+        if (!granted && isAllDenied(auth)) {
+            fileAuthRepository.deleteById(auth.getId());
+            return true;
+        }
+        fileAuthRepository.updateById(auth);
         return true;
     }
 
     /**
-     * ✅ 20260604-已对齐：批量设置文库权限
+     * 批量设置文库权限
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public int batchGrantLibraryAuth(Long libraryId, List<String> authTypes, List<String> targetIds,
                                       List<String> permissions, boolean granted, String userId) {
-        // TODO: 需要实现批量权限设置逻辑
-        // 目前返回数量，实际实现需要写入权限表
+        if (targetIds == null || targetIds.isEmpty()) {
+            throw new ServiceException("授权对象列表不能为空");
+        }
         int count = 0;
-        if (authTypes != null) {
-            count = authTypes.size();
+        for (int i = 0; i < targetIds.size(); i++) {
+            String type = (authTypes != null && i < authTypes.size()) ? authTypes.get(i) : FileAuth.AUTH_TYPE_USER;
+            String permission = (permissions != null && i < permissions.size()) ? permissions.get(i) : "read";
+            if (grantLibraryAuth(libraryId, type, targetIds.get(i), permission, granted, userId)) {
+                count++;
+            }
         }
         log.info("批量设置文库权限: libraryId={}, count={}, granted={}, userId={}",
                 libraryId, count, granted, userId);
         return count;
+    }
+
+    /**
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     */
+    private void applyPermission(FileAuth auth, String permission, boolean granted) {
+        String flag = granted ? FileAuth.FLAG_YES : FileAuth.FLAG_NO;
+        String key = permission == null ? "read" : permission.toLowerCase();
+        switch (key) {
+            case "read", "readauth" -> auth.setReadAuth(flag);
+            case "down", "downauth", "download" -> auth.setDownAuth(flag);
+            case "edit", "editauth" -> auth.setEditAuth(flag);
+            case "del", "delauth", "delete" -> auth.setDelAuth(flag);
+            case "create", "createauth" -> auth.setCreateAuth(flag);
+            case "owner", "ownerauth" -> auth.setOwnerAuth(flag);
+            case "logger", "loggerauth" -> auth.setLoggerAuth(flag);
+            default -> throw new ServiceException("不支持的权限类型: " + permission);
+        }
+    }
+
+    /**
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     */
+    private boolean isAllDenied(FileAuth auth) {
+        return FileAuth.FLAG_NO.equals(nullToNo(auth.getReadAuth()))
+                && FileAuth.FLAG_NO.equals(nullToNo(auth.getDownAuth()))
+                && FileAuth.FLAG_NO.equals(nullToNo(auth.getEditAuth()))
+                && FileAuth.FLAG_NO.equals(nullToNo(auth.getDelAuth()))
+                && FileAuth.FLAG_NO.equals(nullToNo(auth.getCreateAuth()))
+                && FileAuth.FLAG_NO.equals(nullToNo(auth.getOwnerAuth()))
+                && FileAuth.FLAG_NO.equals(nullToNo(auth.getLoggerAuth()));
+    }
+
+    private String nullToNo(String value) {
+        return value == null ? FileAuth.FLAG_NO : value;
     }
 }

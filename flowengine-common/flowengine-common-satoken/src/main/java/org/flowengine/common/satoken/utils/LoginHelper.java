@@ -291,9 +291,21 @@ public class LoginHelper {
 
     /**
      * 获取租户ID
+     * 20260908-陈伟华-从Redis存储的LoginUser中读取租户ID，避免依赖SaToken的extra参数
      */
     public static String getTenantId() {
-        return Convert.toStr(getExtra(TENANT_KEY));
+        try {
+            String token = StpUtil.getTokenValue();
+            if (token != null) {
+                Object user = RedisUtils.getCacheObject(SESSION_KEY_PREFIX + token);
+                if (user instanceof LoginUser loginUser) {
+                    return loginUser.getTenantId();
+                }
+            }
+        } catch (Exception e) {
+            // 静默处理异常
+        }
+        return null;
     }
 
     /**

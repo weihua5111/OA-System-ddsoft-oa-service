@@ -237,7 +237,8 @@ public class BloomFilterCacheService {
         }
 
         try {
-            Set<String> keys = redisTemplate.keys(prefix + "*");
+            // 开发时间：2026-09-11 作者：chenweihua — SCAN 替代 KEYS
+            Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(prefix + "*");
             if (keys != null && !keys.isEmpty()) {
                 // 提取实际的key（去掉前缀）
                 List<String> actualKeys = keys.stream()

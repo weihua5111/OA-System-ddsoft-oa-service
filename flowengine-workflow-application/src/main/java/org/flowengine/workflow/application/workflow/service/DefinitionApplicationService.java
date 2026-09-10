@@ -3,15 +3,20 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.definition.ProcessDefinition;
 import org.flowengine.workflow.domain.model.definition.StepDefinition;
-import org.flowengine.workflow.domain.model.definition.StepDefinition;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.repository.ProcessDefinitionRepository;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 流程定义应用服务
+ *
+ * 开发时间：2026-09-11
+ * 作者：chenweihua
  */
 @Service
 @RequiredArgsConstructor
@@ -19,6 +24,7 @@ public class DefinitionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DefinitionApplicationService.class);
 
     private final ProcessDefinitionRepository processDefinitionRepository;
+    private final StepSettingRepository stepSettingRepository;
 
     /**
      * 获取流程定义
@@ -47,10 +53,27 @@ public class DefinitionApplicationService {
     }
 
     /**
-     * 获取流程步骤定义
+     * 获取流程步骤定义（从 StepSetting 映射）
      */
     public List<StepDefinition> getStepDefinitions(String definitionKey) {
-        return List.of();
+        ProcessDefinition definition = getLatestDefinition(definitionKey);
+        String modelId = definition.getId() != null ? definition.getId() : definitionKey;
+        List<StepSetting> settings = stepSettingRepository.listActive(modelId);
+        if (settings == null || settings.isEmpty()) {
+            return List.of();
+        }
+        List<StepDefinition> result = new ArrayList<>(settings.size());
+        for (StepSetting setting : settings) {
+            result.add(StepDefinition.builder()
+                    .id(setting.getId())
+                    .stepId(setting.getStepId())
+                    .definitionId(modelId)
+                    .stepKey(setting.getStepId())
+                    .stepName(setting.getStepId())
+                    .formKey(setting.getDefaultForm())
+                    .build());
+        }
+        return result;
     }
 
     /**

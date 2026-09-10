@@ -62,7 +62,7 @@ public class EmailAuthStrategy implements IAuthStrategy {
         model.setDeviceType(client.getDeviceType());
         model.setTimeout(client.getTimeout());
         model.setActiveTimeout(client.getActiveTimeout());
-        model.setExtra(LoginHelper.TENANT_KEY, tenantId);
+        model.setExtra(LoginHelper.TENANT_KEY, loginUser.getTenantId());
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
         StpUtil.login(loginUser.getLoginId(), model);
         String token = StpUtil.getTokenValue();
@@ -72,6 +72,7 @@ public class EmailAuthStrategy implements IAuthStrategy {
         loginVo.setAccessToken(StpUtil.getTokenValue());
         loginVo.setExpireIn(StpUtil.getTokenTimeout());
         loginVo.setClientId(client.getClientId());
+        loginVo.setTenantId(loginUser.getTenantId());
         return loginVo;
     }
 

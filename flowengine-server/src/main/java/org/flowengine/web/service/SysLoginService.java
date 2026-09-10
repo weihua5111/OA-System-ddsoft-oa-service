@@ -157,6 +157,7 @@ public class SysLoginService {
 
     /**
      * 构建登录用户
+     * 20260909-陈伟华-添加权限调试日志
      */
     public LoginUser buildLoginUser(SysUserVo user) {
         LoginUser loginUser = new LoginUser();
@@ -171,6 +172,8 @@ public class SysLoginService {
         loginUser.setRolePermission(permissionService.getRolePermission(userId));
         loginUser.setDeptName(user.getDeptName());
         loginUser.setDeptCategory(null);
+        log.info("[SysLoginService] 构建登录用户 - userId: {}, menuPermission: {}, rolePermission: {}", 
+            userId, loginUser.getMenuPermission(), loginUser.getRolePermission());
         List<SysRoleVo> roles = roleService.selectRolesByUserId(userId);
         List<SysPostVo> posts = postService.selectPostsByUserId(userId);
         loginUser.setRoles(new java.util.ArrayList<>(roles.stream().map(r -> {

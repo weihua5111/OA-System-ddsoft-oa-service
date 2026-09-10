@@ -67,10 +67,8 @@ public class KkFileViewStartupCheck implements CommandLineRunner {
             }
         } catch (Exception e) {
             log.error("检查kkFileView服务健康状态时发生异常", e);
-            e.printStackTrace();
+            System.out.println("✗ kkFileView服务检查异常: " + e.getMessage());
         }
-
-        log.info("===========================================");
     }
 
     /**

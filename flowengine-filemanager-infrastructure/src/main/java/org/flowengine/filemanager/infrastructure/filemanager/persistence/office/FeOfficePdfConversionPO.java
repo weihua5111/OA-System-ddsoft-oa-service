@@ -27,6 +27,8 @@ public class FeOfficePdfConversionPO implements Serializable {
 
     private String sourceFileUrl;
 
+    /** 对应表字段 target_file_url */
+    @TableField("target_file_url")
     private String targetPdfUrl;
 
     private String conversionStatus;

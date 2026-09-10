@@ -51,4 +51,11 @@ public class LoginVo {
      */
     private String openid;
 
+    /**
+     * 租户ID
+     * 20260908-陈伟华-添加租户ID字段，前端需要租户ID进行业务操作
+     */
+    @JsonProperty("tenant_id")
+    private String tenantId;
+
 }

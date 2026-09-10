@@ -10,24 +10,28 @@
     </select>
 
     <!-- 20260328-陈伟华-查询用户在指定文件上的权限 -->
+    <!-- 20260910-chenweihua：同时匹配 auth_type / auth_obj_type，兼容历史 char(1) 与 user/role/dept -->
     <select id="selectUserAuth" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO">
         SELECT * FROM fe_file_manager_auth
         WHERE file_id = #{fileId}
           AND auth_obj_id = #{authObjId}
-          AND auth_obj_type = #{authObjType}
+          AND (auth_obj_type = #{authObjType} OR auth_type = #{authObjType})
         LIMIT 1
     </select>
 
     <!-- 20260328-陈伟华-插入权限 -->
-    <insert id="insert">
+    <!-- 20260910-chenweihua：补齐 logger_auth / inherit_flag / create_by / update_by -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO fe_file_manager_auth (
             file_id, auth_type, auth_obj_id, auth_obj_name, auth_obj_type,
             read_auth, down_auth, edit_auth, del_auth, create_auth, owner_auth,
-            tenant_code, create_time, update_time
+            logger_auth, inherit_flag,
+            tenant_code, create_by, create_time, update_by, update_time
         ) VALUES (
             #{fileId}, #{authType}, #{authObjId}, #{authObjName}, #{authObjType},
             #{readAuth}, #{downAuth}, #{editAuth}, #{delAuth}, #{createAuth}, #{ownerAuth},
-            #{tenantCode}, #{createTime}, #{updateTime}
+            #{loggerAuth}, #{inheritFlag},
+            #{tenantCode}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime}
         )
     </insert>
 
@@ -36,13 +40,15 @@
         INSERT INTO fe_file_manager_auth (
             file_id, auth_type, auth_obj_id, auth_obj_name, auth_obj_type,
             read_auth, down_auth, edit_auth, del_auth, create_auth, owner_auth,
-            tenant_code, create_time, update_time
+            logger_auth, inherit_flag,
+            tenant_code, create_by, create_time, update_by, update_time
         ) VALUES
         <foreach collection="list" item="item" separator=",">
             (
                 #{item.fileId}, #{item.authType}, #{item.authObjId}, #{item.authObjName}, #{item.authObjType},
                 #{item.readAuth}, #{item.downAuth}, #{item.editAuth}, #{item.delAuth}, #{item.createAuth}, #{item.ownerAuth},
-                #{item.tenantCode}, #{item.createTime}, #{item.updateTime}
+                #{item.loggerAuth}, #{item.inheritFlag},
+                #{item.tenantCode}, #{item.createBy}, #{item.createTime}, #{item.updateBy}, #{item.updateTime}
             )
         </foreach>
     </insert>
@@ -61,5 +67,68 @@
     <delete id="deleteById">
         DELETE FROM fe_file_manager_auth WHERE id = #{id}
     </delete>
+
+    <!-- 20260910-chenweihua-按文件删除继承权限 -->
+    <delete id="deleteInheritedByFileId">
+        DELETE FROM fe_file_manager_auth
+        WHERE file_id = #{fileId}
+          AND inherit_flag = '1'
+    </delete>
+
+    <!-- 20260910-chenweihua-按主键更新权限 -->
+    <update id="updateById">
+        UPDATE fe_file_manager_auth
+        SET file_id = #{fileId},
+            auth_type = #{authType},
+            auth_obj_id = #{authObjId},
+            auth_obj_name = #{authObjName},
+            auth_obj_type = #{authObjType},
+            read_auth = #{readAuth},
+            down_auth = #{downAuth},
+            edit_auth = #{editAuth},
+            del_auth = #{delAuth},
+            create_auth = #{createAuth},
+            owner_auth = #{ownerAuth},
+            logger_auth = #{loggerAuth},
+            inherit_flag = #{inheritFlag},
+            tenant_code = #{tenantCode},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 20260910-chenweihua-插入或按主键更新 -->
+    <insert id="insertOrUpdate" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO fe_file_manager_auth (
+            <if test="id != null">id,</if>
+            file_id, auth_type, auth_obj_id, auth_obj_name, auth_obj_type,
+            read_auth, down_auth, edit_auth, del_auth, create_auth, owner_auth,
+            logger_auth, inherit_flag,
+            tenant_code, create_by, create_time, update_by, update_time
+        ) VALUES (
+            <if test="id != null">#{id},</if>
+            #{fileId}, #{authType}, #{authObjId}, #{authObjName}, #{authObjType},
+            #{readAuth}, #{downAuth}, #{editAuth}, #{delAuth}, #{createAuth}, #{ownerAuth},
+            #{loggerAuth}, #{inheritFlag},
+            #{tenantCode}, #{createBy}, #{createTime}, #{updateBy}, #{updateTime}
+        )
+        ON CONFLICT (id) DO UPDATE SET
+            file_id = EXCLUDED.file_id,
+            auth_type = EXCLUDED.auth_type,
+            auth_obj_id = EXCLUDED.auth_obj_id,
+            auth_obj_name = EXCLUDED.auth_obj_name,
+            auth_obj_type = EXCLUDED.auth_obj_type,
+            read_auth = EXCLUDED.read_auth,
+            down_auth = EXCLUDED.down_auth,
+            edit_auth = EXCLUDED.edit_auth,
+            del_auth = EXCLUDED.del_auth,
+            create_auth = EXCLUDED.create_auth,
+            owner_auth = EXCLUDED.owner_auth,
+            logger_auth = EXCLUDED.logger_auth,
+            inherit_flag = EXCLUDED.inherit_flag,
+            tenant_code = EXCLUDED.tenant_code,
+            update_by = EXCLUDED.update_by,
+            update_time = EXCLUDED.update_time
+    </insert>
 
 </mapper>

@@ -100,6 +100,7 @@ public class SocialAuthStrategy implements IAuthStrategy {
         loginVo.setAccessToken(StpUtil.getTokenValue());
         loginVo.setExpireIn(StpUtil.getTokenTimeout());
         loginVo.setClientId(client.getClientId());
+        loginVo.setTenantId(loginUser.getTenantId());
         return loginVo;
     }
 

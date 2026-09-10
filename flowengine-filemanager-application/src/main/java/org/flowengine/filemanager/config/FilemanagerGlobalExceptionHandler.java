@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.stream.Collectors;
@@ -90,6 +91,16 @@ public class FilemanagerGlobalExceptionHandler {
     public R<Void> handleNoHandlerFoundException(NoHandlerFoundException e, HttpServletRequest request) {
         log.warn("[Filemanager] 接口不存在: URI={}", request.getRequestURI());
         return R.fail(HttpStatus.NOT_FOUND.value(), "接口不存在: " + request.getRequestURI());
+    }
+
+    /**
+     * 静态资源不存在异常
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public R<Void> handleNoResourceFoundException(NoResourceFoundException e, HttpServletRequest request) {
+        log.warn("[Filemanager] 静态资源不存在: URI={}", request.getRequestURI());
+        return R.fail(HttpStatus.NOT_FOUND.value(), "文件不存在: " + request.getRequestURI());
     }
 
     /**

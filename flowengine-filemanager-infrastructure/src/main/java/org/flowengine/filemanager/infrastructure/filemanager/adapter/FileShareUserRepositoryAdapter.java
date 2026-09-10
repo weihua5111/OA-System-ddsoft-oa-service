@@ -43,6 +43,9 @@ public class FileShareUserRepositoryAdapter implements FileShareUserRepository {
 
     @Override
     public int insertBatch(List<FileShareUser> shareUsers) {
+        if (shareUsers == null || shareUsers.isEmpty()) {
+            return 0;
+        }
         List<FeFileManagerShareUserPO> pos = shareUsers.stream().map(this::convertToPO).collect(Collectors.toList());
         return shareUserMapper.insertBatch(pos);
     }
@@ -78,8 +81,10 @@ public class FileShareUserRepositoryAdapter implements FileShareUserRepository {
         return FileShareUser.builder()
                 .id(po.getId())
                 .shareId(po.getShareId())
+                .shareCode(po.getShareCode())
                 .userId(po.getUserId())
                 .userName(po.getUserName())
+                .userType(po.getUserType())
                 .readFlag(po.getReadFlag())
                 .tenantCode(po.getTenantCode())
                 .build();
@@ -87,6 +92,9 @@ public class FileShareUserRepositoryAdapter implements FileShareUserRepository {
 
     /**
      * 领域模型 转 PO
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：补齐 shareCode、userType，保证插入分享用户时字段完整
      */
     private FeFileManagerShareUserPO convertToPO(FileShareUser shareUser) {
         if (shareUser == null) {
@@ -95,8 +103,10 @@ public class FileShareUserRepositoryAdapter implements FileShareUserRepository {
         FeFileManagerShareUserPO po = new FeFileManagerShareUserPO();
         po.setId(shareUser.getId());
         po.setShareId(shareUser.getShareId());
+        po.setShareCode(shareUser.getShareCode());
         po.setUserId(shareUser.getUserId());
         po.setUserName(shareUser.getUserName());
+        po.setUserType(shareUser.getUserType());
         po.setReadFlag(shareUser.getReadFlag());
         po.setTenantCode(shareUser.getTenantCode());
         return po;

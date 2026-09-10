@@ -26,6 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doNothing;
 
 /**
  * FlowableEngineService 撤回功能单元测试
@@ -110,7 +111,7 @@ class FlowableEngineServiceWithdrawTest {
                 .thenReturn(mockBuilder);
         when(mockBuilder.processInstanceId("test-inst-001")).thenReturn(mockBuilder);
         when(mockBuilder.moveActivityIdTo("current-step", "previous-step")).thenReturn(mockBuilder);
-        when(mockBuilder.changeState()).thenReturn(mockBuilder);
+        doNothing().when(mockBuilder).changeState();
 
         when(taskService.createTaskQuery()
                 .processInstanceId("test-inst-001")

@@ -933,6 +933,21 @@ public class FlowableEngineService {
     }
 
     /**
+     * 统计指定办理人在某流程定义下的待办任务数
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    public long countTasksByAssigneeAndProcKey(String assignee, String procKey) {
+        if (assignee == null || assignee.isBlank() || procKey == null || procKey.isBlank()) {
+            return 0L;
+        }
+        return taskService.createTaskQuery()
+                .taskAssignee(assignee)
+                .processDefinitionKey(procKey)
+                .count();
+    }
+
+    /**
      * 统计指定办理人的历史任务数
      */
     public long countHistoricTasksByAssignee(String assignee) {

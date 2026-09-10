@@ -293,17 +293,19 @@ public class FePdfCoverService {
 
     /**
      * 20260904-更新文件的封面URL
-     * 简化实现：需要在 FileLibrary 聚合根中添加 coverUrl 字段
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：封面写入 FileLibrary.cover，仓储映射到 cover_url
      */
     private void updateFileCoverUrl(Long fileId, String coverUrl, String coverPath) {
         var fileRecord = fileManagerRepository.findById(fileId);
         if (fileRecord.isEmpty()) {
             return;
         }
-        
-        var fileLibrary = fileRecord.get();
-        // 简化实现：暂时无法更新 coverUrl，因为 FileLibrary 聚合根中没有这个字段
-        // 需要在 FileLibrary 中添加 coverUrl 字段并在 Repository 中支持更新
+        FileLibrary fileLibrary = fileRecord.get();
+        fileLibrary.setCover(coverUrl);
+        fileLibrary.setUpdateTime(java.time.LocalDateTime.now());
+        fileManagerRepository.update(fileLibrary);
         log.info("封面URL更新: fileId={}, coverUrl={}, coverPath={}", fileId, coverUrl, coverPath);
     }
 }

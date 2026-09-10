@@ -3,6 +3,7 @@
 <mapper namespace="org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper">
 
     <!-- 20260328-陈伟华-分页查询文件列表 -->
+    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectFileList" resultType="java.util.Map">
         SELECT
             id,
@@ -23,6 +24,8 @@
             tags,
             browse_count AS "browseCount",
             download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
             create_by AS "createBy",
             create_time AS "createTime",
             update_time AS "updateTime"
@@ -76,6 +79,7 @@
     </select>
 
     <!-- 20260328-陈伟华-查询根目录文件（file_parent_id IS NULL） -->
+    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectRootFiles" resultType="java.util.Map">
         SELECT
             id,
@@ -90,6 +94,8 @@
             library_flag AS "libraryFlag",
             browse_count AS "browseCount",
             download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
             description,
             create_by AS "createBy",
             create_time AS "createTime"
@@ -113,6 +119,7 @@
     </select>
 
     <!-- 20260328-陈伟华-查询子目录文件（带权限过滤） -->
+    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectChildFiles" resultType="java.util.Map">
         SELECT
             id,
@@ -126,6 +133,8 @@
             file_num AS "fileNum",
             browse_count AS "browseCount",
             download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
             description,
             create_by AS "createBy",
             create_time AS "createTime"
@@ -173,12 +182,14 @@
     </select>
 
     <!-- 20260428-根据ID查询单条记录 -->
+    <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectById" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
         SELECT id, file_name, file_size, file_type, file_suffix, file_href, file_path,
                file_parent_id, file_floor, file_parent_path, file_orig_url, version_num,
                recycle_flag, file_num, library_flag, library_id, is_public, description,
                tags, cover_url, icon, color, library_type, sort_order, status, remark,
-               is_top, download, browse_count, create_by, create_time, update_by, update_time, tenant_code
+               is_top, download, browse_count, file_exists, file_exists_check_time,
+               create_by, create_time, update_by, update_time, tenant_code
         FROM fe_file_manager
         WHERE id = #{id} AND del_flag = '0'
     </select>
@@ -216,7 +227,8 @@
             file_name, file_size, file_type, file_suffix, file_href, file_path,
             file_parent_id, file_floor, file_parent_path, file_orig_url,
             version_num, recycle_flag, file_num, library_flag, library_id,
-            is_public, description, tags, is_top, download, browse_count,
+            is_public, description,             tags, is_top, download, browse_count,
+            cover_url,
             create_by, create_time,
             update_by, update_time,
             del_flag, tenant_code
@@ -228,6 +240,7 @@
             #{fileParentId}, #{fileFloor}, #{fileParentPath}, #{fileOrigUrl},
             #{versionNum}, #{recycleFlag}, #{fileNum}, #{libraryFlag}, #{libraryId},
             #{isPublic}, #{description}, #{tags}, #{isTop}, #{download}, #{browseCount},
+            #{coverUrl},
             #{createBy}, #{createTime,jdbcType=TIMESTAMP},
             #{updateBy}, #{updateTime,jdbcType=TIMESTAMP},
             #{delFlag}, #{tenantCode}
@@ -257,6 +270,7 @@
             is_top = #{isTop},
             download = #{download},
             browse_count = #{browseCount},
+            cover_url = #{coverUrl},
             update_by = #{updateBy},
             update_time = #{updateTime}
         WHERE id = #{id}
@@ -373,6 +387,34 @@
               #{userId} IS NULL
               OR f.create_by = CAST(#{userId} AS VARCHAR)
           )
+        ORDER BY f.sort_order ASC, f.create_time DESC
+    </select>
+
+    <!-- 20260910-chenweihua-查询文库栏目（文库下一级目录） -->
+    <select id="selectColumnList" resultType="java.util.Map">
+        SELECT
+            f.id,
+            f.file_name AS "fileName",
+            f.file_type AS "fileType",
+            f.description,
+            f.library_id AS "libraryId",
+            f.file_parent_id AS "fileParentId",
+            f.file_floor AS "fileFloor",
+            f.sort_order AS "sortOrder",
+            f.cover_url AS "coverUrl",
+            f.icon,
+            f.color,
+            f.create_by AS "createBy",
+            f.create_time AS "createTime",
+            f.update_time AS "updateTime",
+            (SELECT COUNT(*) FROM fe_file_manager c
+             WHERE c.file_parent_id = f.id AND c.del_flag = '0' AND c.recycle_flag = '0') AS "fileCount"
+        FROM fe_file_manager f
+        WHERE f.del_flag = '0'
+          AND f.recycle_flag = '0'
+          AND f.file_type = 'dir'
+          AND f.library_id = #{libraryId}
+          AND (f.file_parent_id = #{libraryId} OR f.file_floor = 1)
         ORDER BY f.sort_order ASC, f.create_time DESC
     </select>
 
@@ -657,5 +699,39 @@
             update_time = CURRENT_TIMESTAMP
         WHERE id = #{fileId}
     </update>
+
+    <!-- 20260910-批量更新文件存在状态（高性能） -->
+    <update id="batchUpdateFileExists">
+        UPDATE fe_file_manager
+        SET file_exists = CASE id
+        <foreach collection="list" item="item">
+            WHEN #{item.fileId} THEN #{item.fileExists}
+        </foreach>
+        END,
+        file_exists_check_time = CASE id
+        <foreach collection="list" item="item">
+            WHEN #{item.fileId} THEN #{item.checkTime}
+        </foreach>
+        END,
+        update_time = CURRENT_TIMESTAMP
+        WHERE id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.fileId}
+        </foreach>
+    </update>
+
+    <!-- 20260910-分批查询文件（高性能） -->
+    <select id="selectFilesBatch" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_type AS "fileType",
+            file_path AS "filePath",
+            file_href AS "fileHref"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+        ORDER BY id
+        LIMIT #{batchSize} OFFSET #{offset}
+    </select>
 
 </mapper>

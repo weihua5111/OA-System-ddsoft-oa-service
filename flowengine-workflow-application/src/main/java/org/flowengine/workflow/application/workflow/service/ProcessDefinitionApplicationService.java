@@ -57,6 +57,8 @@ import java.util.stream.Collectors;
     private final ProcessAuthorityMapper processAuthorityMapper;
     private final WfFavoriteMapper wfFavoriteMapper;
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper sysDeptMapper;
+    private final org.flowengine.workflow.infrastructure.sys.mapper.SysRoleMapper sysRoleMapper;
+    private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
 
     public List<ProcessDefinitionVO> getDefinitionList(Long cateid) {
         List<ProcInfoPO> list;
@@ -858,11 +860,34 @@ import java.util.stream.Collectors;
                     if (did.equals(p.getDeptId())) return true;
                 }
             }
-            // post/role 类目前未在 user session 中存 postIds/roleIds，暂不过滤（TODO）
+            // 开发时间：2026-09-11 作者：chenweihua — 补齐 post/role 权限匹配
+            if (postAuths != null && !postAuths.isEmpty()) {
+                List<Long> postIds = sysUserMapper.selectPostIdsByUserId(currentUserId);
+                if (postIds != null && !postIds.isEmpty()) {
+                    Set<String> postIdSet = postIds.stream().map(String::valueOf).collect(Collectors.toSet());
+                    for (ProcessAuthorityPO p : postAuths) {
+                        if (p.getPostId() != null && postIdSet.contains(p.getPostId())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            if (roleAuths != null && !roleAuths.isEmpty()) {
+                List<Long> roleIds = sysRoleMapper.selectRoleIdsByUserId(currentUserId);
+                if (roleIds != null && !roleIds.isEmpty()) {
+                    Set<String> roleIdSet = roleIds.stream().map(String::valueOf).collect(Collectors.toSet());
+                    for (ProcessAuthorityPO p : roleAuths) {
+                        if (p.getRoleId() != null && roleIdSet.contains(p.getRoleId())) {
+                            return true;
+                        }
+                    }
+                }
+            }
             return false;
         } catch (Exception e) {
-            log.warn("【权限过滤-checkStartAuthority】异常: modelKey={}, err={}", modelKey, e.getMessage());
-            return true; // 异常时放行，避免阻塞用户
+            // 异常时拒绝，避免权限校验失败被绕过
+            log.warn("【权限过滤-checkStartAuthority】异常，按拒绝处理: modelKey={}, err={}", modelKey, e.getMessage());
+            return false;
         }
     }
 

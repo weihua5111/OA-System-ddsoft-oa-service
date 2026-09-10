@@ -112,6 +112,70 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
         return pos.stream().map(this::toEntity).collect(java.util.stream.Collectors.toList());
     }
 
+    /**
+     * 20260910-chenweihua-按分享码查询分享文件列表
+     */
+    @Override
+    public java.util.List<java.util.Map<String, Object>> selectShareFiles(String shareCode) {
+        return shareMapper.selectShareFiles(shareCode);
+    }
+
+    /**
+     * 20260910-chenweihua-查询我发起的分享（分页）
+     */
+    @Override
+    public java.util.List<java.util.Map<String, Object>> selectMyShareList(String createBy, int offset, int limit) {
+        return shareMapper.selectMyShareList(createBy, offset, limit);
+    }
+
+    /**
+     * 20260910-chenweihua-查询发给我的分享（分页）
+     */
+    @Override
+    public java.util.List<java.util.Map<String, Object>> selectToMeShareList(String userId, int offset, int limit) {
+        return shareMapper.selectToMeShareList(userId, offset, limit);
+    }
+
+    /**
+     * 20260910-chenweihua-增加分享浏览次数
+     */
+    @Override
+    public int incrementViewCount(String shareCode) {
+        return shareMapper.incrementViewCount(shareCode);
+    }
+
+    /**
+     * 20260910-chenweihua-按分享码删除分享
+     */
+    @Override
+    public int deleteByShareCode(String shareCode) {
+        return shareMapper.deleteByShareCode(shareCode);
+    }
+
+    /**
+     * 20260910-chenweihua-删除文件已不存在的分享
+     */
+    @Override
+    public int deleteByFileNotExists() {
+        return shareMapper.deleteByFileNotExists();
+    }
+
+    /**
+     * 20260910-chenweihua-统计过期分享数量
+     */
+    @Override
+    public int countExpired() {
+        return shareMapper.countExpired();
+    }
+
+    /**
+     * 20260910-chenweihua-统计文件已删除的分享数量
+     */
+    @Override
+    public int countByFileNotExists() {
+        return shareMapper.countByFileNotExists();
+    }
+
     private FileShare toEntity(FeFileManagerSharePO po) {
         if (po == null) return null;
         return FileShare.builder()

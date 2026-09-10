@@ -30,7 +30,8 @@
     </insert>
 
     <!-- 20260428-插入分享用户 -->
-    <insert id="insert" parameterType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerShareUserPO">
+    <!-- 20260910-chenweihua：PostgreSQL 使用 useGeneratedKeys，替换 LAST_INSERT_ID -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO fe_file_manager_share_user (
             share_id, share_code, user_id, user_name, user_type,
             read_flag, read_time, tenant_code
@@ -38,9 +39,6 @@
             #{shareId}, #{shareCode}, #{userId}, #{userName}, #{userType},
             #{readFlag}, #{readTime}, #{tenantCode}
         )
-        <selectKey keyProperty="id" resultType="java.lang.Long" order="AFTER">
-            SELECT LAST_INSERT_ID()
-        </selectKey>
     </insert>
 
     <!-- 20260328-陈伟华-标记为已读 -->

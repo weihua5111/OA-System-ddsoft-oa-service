@@ -520,14 +520,13 @@ public class FeFileManagerApplicationService {
     /**
      * 20260904-查询发给我的分享
      * 查询其他用户分享给当前用户的分享
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public Map<String, Object> findToMeShareList(String userId, int pageNo, int pageSize) {
-        // 查询用户参与的分享
-        List<org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser> shareUsers = 
-            shareUserRepository.findByShareId(null); // 需要添加按用户查询的方法
-        
-        // 暂时返回空列表，需要完善FileShareUserRepository的查询方法
-        return Map.of("list", List.of(), "total", 0, "pageNo", pageNo, "pageSize", pageSize);
+        int offset = (pageNo - 1) * pageSize;
+        List<Map<String, Object>> list = fileShareRepository.selectToMeShareList(userId, offset, pageSize);
+        return Map.of("list", list, "total", list.size(), "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**

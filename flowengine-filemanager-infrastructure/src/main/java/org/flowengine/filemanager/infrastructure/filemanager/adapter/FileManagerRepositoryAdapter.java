@@ -239,7 +239,7 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         po.setUpdateTime(fileLibrary.getUpdateTime());
         po.setTenantCode(fileLibrary.getTenantCode());
         po.setRemark(fileLibrary.getRemark());
-        po.setCover(fileLibrary.getCover());
+        po.setCoverUrl(fileLibrary.getCover());
         po.setTitle(fileLibrary.getTitle());
         po.setFontSize(fileLibrary.getFontSize());
         po.setTitleBackground(fileLibrary.getTitleBackground());
@@ -251,6 +251,8 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         po.setIcon(fileLibrary.getIcon());
         po.setColor(fileLibrary.getColor());
         po.setStatus(fileLibrary.getStatus());
+        po.setFileExists(fileLibrary.getFileExists());
+        po.setFileExistsCheckTime(fileLibrary.getFileExistsCheckTime());
         
         return po;
     }
@@ -294,7 +296,7 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
                 .updateTime(po.getUpdateTime())
                 .tenantCode(po.getTenantCode())
                 .remark(po.getRemark())
-                .cover(po.getCover())
+                .cover(po.getCoverUrl() != null ? po.getCoverUrl() : po.getCover())
                 .title(po.getTitle())
                 .fontSize(po.getFontSize())
                 .titleBackground(po.getTitleBackground())
@@ -306,6 +308,8 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
                 .icon(po.getIcon())
                 .color(po.getColor())
                 .status(po.getStatus())
+                .fileExists(po.getFileExists())
+                .fileExistsCheckTime(po.getFileExistsCheckTime())
                 .build();
     }
 
@@ -317,5 +321,20 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     @Override
     public int updateFileExists(Long fileId, int fileExists, java.time.LocalDateTime checkTime) {
         return fileManagerMapper.updateFileExists(fileId, fileExists, checkTime);
+    }
+
+    @Override
+    public int batchUpdateFileExists(List<Map<String, Object>> updates) {
+        return fileManagerMapper.batchUpdateFileExists(updates);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectFilesBatch(int offset, int batchSize) {
+        return fileManagerMapper.selectFilesBatch(offset, batchSize);
+    }
+
+    @Override
+    public int updateSortOrder(Long fileId, Integer sortOrder, String updateBy, java.time.LocalDateTime updateTime) {
+        return fileManagerMapper.updateSortOrder(fileId, sortOrder, updateBy, updateTime);
     }
 }

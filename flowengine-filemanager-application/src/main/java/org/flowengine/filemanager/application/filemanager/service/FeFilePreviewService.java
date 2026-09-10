@@ -1,8 +1,11 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
-import cn.hutool.core.img.ImgUtil;
-import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.application.filemanager.preview.FilePreviewService;
+import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
+import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFilePreviewCacheMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFilePreviewCachePO;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,6 +15,7 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -23,19 +27,35 @@ import java.util.HexFormat;
  * 20260401-文件预览服务
  * 实现：图片预览、PDF预览、缩略图生成、预览缓存
  * 对应oa-jees…系统：FilePreviewService
+ * 20260910-陈伟华：集成新的FilePreviewService，实现后端预览>前端预览>下载的兜底逻辑
  */
 @Slf4j
 @Service
 public class FeFilePreviewService {
     
     private final FeFilePreviewCacheMapper cacheMapper;
+    private final FilePreviewService filePreviewService;
+    private final FileManagerRepository fileManagerRepository;
+    private final KkFileViewService kkFileViewService;
+    private final FeFileManagerMapper fileManagerMapper;
 
     /** 预览缓存目录 */
     @Value("${flowengine.preview.cache-dir:/tmp/flowengine/preview}")
     private String cacheDir;
 
-    public FeFilePreviewService(FeFilePreviewCacheMapper cacheMapper) {
+    @Value("${flowengine.preview.token-secret:flowengine-preview}")
+    private String previewTokenSecret;
+
+    public FeFilePreviewService(FeFilePreviewCacheMapper cacheMapper,
+                                FilePreviewService filePreviewService,
+                                FileManagerRepository fileManagerRepository,
+                                KkFileViewService kkFileViewService,
+                                FeFileManagerMapper fileManagerMapper) {
         this.cacheMapper = cacheMapper;
+        this.filePreviewService = filePreviewService;
+        this.fileManagerRepository = fileManagerRepository;
+        this.kkFileViewService = kkFileViewService;
+        this.fileManagerMapper = fileManagerMapper;
     }
 
     /** 缩略图最大宽度 */
@@ -114,12 +134,13 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-生成Office文件预览（需要转换）
+     * 20260401-生成Office文件预览
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：通过 kkFileView 生成预览地址
      */
     private PreviewResult generateOfficePreview(String filePath, String fileSuffix) {
         try {
-            // Office文件需要转换为PDF或图片
-            // 简化实现，实际需要调用LibreOffice或其他转换工具
             String previewPath = convertOfficeToPdf(filePath, fileSuffix);
             if (previewPath == null) {
                 return PreviewResult.fail("Office文件预览转换失败");
@@ -231,10 +252,17 @@ public class FeFilePreviewService {
                 return cache.getCachePath();
             }
 
-            // 简化实现：实际需要调用LibreOffice命令
-            // libreoffice --headless --convert-to pdf --outdir <output_dir> <file>
-            log.warn("Office转PDF功能需要配置LibreOffice或其他转换工具");
-            return null;
+            if (!kkFileViewService.isServiceAvailable()) {
+                log.warn("kkFileView服务不可用，无法转换Office文件: {}", filePath);
+                return null;
+            }
+            String previewUrl = kkFileViewService.generatePreviewUrl(filePath);
+            if (previewUrl == null || previewUrl.isEmpty()) {
+                log.warn("生成Office预览地址失败: {}", filePath);
+                return null;
+            }
+            savePreviewCache(filePath, previewUrl, suffix, null);
+            return previewUrl;
         } catch (Exception e) {
             log.error("Office转PDF失败: {}", filePath, e);
             return null;
@@ -261,7 +289,9 @@ public class FeFilePreviewService {
         try {
             String fileHash = calculateFileHash(filePath);
             FeFilePreviewCachePO cache = new FeFilePreviewCachePO();
-            cache.setFileId(0L); // 简化
+            // 开发时间：2026-09-11 作者：chenweihua — 按路径解析真实 fileId，避免写死 0
+            Long fileId = resolveFileId(filePath);
+            cache.setFileId(fileId != null ? fileId : 0L);
             cache.setSourceSuffix(fileSuffix);
             cache.setCachePath(cachePath);
             cache.setSourceHash(fileHash);
@@ -275,15 +305,43 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 20260401-计算文件MD5
+     * 根据物理路径或 href 解析文件ID
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    private Long resolveFileId(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            return null;
+        }
+        Long id = fileManagerMapper.selectIdByPathOrHref(filePath);
+        if (id != null) {
+            return id;
+        }
+        return fileManagerRepository.selectByFileHref(filePath)
+                .map(FileLibrary::getId)
+                .orElse(null);
+    }
+
+    /**
+     * 计算文件 MD5（流式，避免大文件全量读入内存）
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
      */
     private String calculateFileHash(String filePath) {
         try {
             File file = new File(filePath);
+            if (!file.exists()) {
+                return filePath;
+            }
             MessageDigest md = MessageDigest.getInstance("MD5");
-            byte[] bytes = Files.readAllBytes(file.toPath());
-            byte[] digest = md.digest(bytes);
-            return HexFormat.of().formatHex(digest);
+            try (InputStream in = new BufferedInputStream(new FileInputStream(file))) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    md.update(buf, 0, n);
+                }
+            }
+            return HexFormat.of().formatHex(md.digest());
         } catch (Exception e) {
             log.error("计算文件哈希失败: {}", filePath, e);
             return filePath;
@@ -294,6 +352,9 @@ public class FeFilePreviewService {
      * 20260401-获取文件MIME类型
      */
     public String getMimeType(String fileSuffix) {
+        if (fileSuffix == null || fileSuffix.isEmpty()) {
+            return "application/octet-stream";
+        }
         return switch (fileSuffix.toLowerCase()) {
             case "jpg", "jpeg" -> "image/jpeg";
             case "png" -> "image/png";
@@ -318,9 +379,9 @@ public class FeFilePreviewService {
      */
     public String generatePreviewToken(Long fileId, String tokenSecret) {
         try {
-            String data = fileId + ":" + System.currentTimeMillis();
+            String secret = (tokenSecret == null || tokenSecret.isEmpty()) ? previewTokenSecret : tokenSecret;
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest((data + tokenSecret).getBytes());
+            byte[] digest = md.digest((fileId + ":" + secret).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (Exception e) {
             log.error("生成预览Token失败: fileId={}", fileId, e);
@@ -330,25 +391,94 @@ public class FeFilePreviewService {
 
     /**
      * 20260401-获取预览文件路径（需要Token验证）
-     * @param fileId 文件ID
-     * @param previewToken 预览Token
-     * @return 预览文件路径
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public String getPreviewFile(Long fileId, String previewToken) {
-        // 简化实现：根据fileId查询文件路径并验证Token
-        log.info("获取预览文件: fileId={}", fileId);
-        return null;
+        if (fileId == null || previewToken == null || previewToken.isEmpty()) {
+            return null;
+        }
+        String expected = generatePreviewToken(fileId, previewTokenSecret);
+        if (expected == null || !expected.equalsIgnoreCase(previewToken)) {
+            log.warn("预览Token校验失败: fileId={}", fileId);
+            return null;
+        }
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
+            return null;
+        }
+        FileLibrary fileLibrary = file.get();
+        if (fileLibrary.getFilePath() != null && !fileLibrary.getFilePath().isEmpty()) {
+            return fileLibrary.getFilePath();
+        }
+        return fileLibrary.getFileHref();
     }
 
     /**
      * 20260401-获取预览文件Content-Type
-     * @param fileId 文件ID
-     * @return Content-Type
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public String getPreviewContentType(Long fileId) {
-        // 简化实现：需要根据fileId查询文件后缀
-        log.info("获取预览Content-Type: fileId={}", fileId);
-        return "application/octet-stream";
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
+            return "application/octet-stream";
+        }
+        String suffix = file.get().getFileSuffix();
+        if (suffix == null || suffix.isEmpty()) {
+            return "application/octet-stream";
+        }
+        return getMimeType(suffix);
+    }
+
+    /**
+     * 20260910-获取文件预览URL（供Controller调用）
+     * @param fileId 文件ID
+     * @return 预览信息Map，包含url和type
+     */
+    public java.util.Map<String, Object> getPreviewUrl(Long fileId) {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        try {
+            // 使用新的FilePreviewService获取预览信息
+            FilePreviewService.PreviewResult previewResult = filePreviewService.getPreviewUrl(fileId);
+            
+            if (!previewResult.isSuccess()) {
+                result.put("url", null);
+                result.put("type", "unsupported");
+                result.put("message", previewResult.getMessage());
+                return result;
+            }
+            
+            // 如果是fallback类型，返回前端预览配置
+            if ("fallback".equals(previewResult.getType())) {
+                FilePreviewService.FallbackConfig fallbackConfig = previewResult.getFallbackConfig();
+                result.put("type", "fallback");
+                result.put("fallbackConfig", convertFallbackConfigToMap(fallbackConfig));
+                return result;
+            }
+            
+            // 后端预览成功
+            result.put("url", previewResult.getUrl());
+            result.put("type", previewResult.getType());
+            return result;
+        } catch (Exception e) {
+            log.error("获取预览URL失败: fileId={}", fileId, e);
+            result.put("url", null);
+            result.put("type", "unsupported");
+            result.put("message", e.getMessage());
+            return result;
+        }
+    }
+    
+    /**
+     * 将FallbackConfig转换为Map
+     */
+    private java.util.Map<String, Object> convertFallbackConfigToMap(FilePreviewService.FallbackConfig config) {
+        java.util.Map<String, Object> map = new java.util.HashMap<>();
+        map.put("mode", config.getMode());
+        map.put("previewType", config.getPreviewType());
+        map.put("options", config.getOptions());
+        return map;
     }
 
     /**
@@ -357,9 +487,22 @@ public class FeFilePreviewService {
      * @return 是否支持预览
      */
     public boolean isPreviewSupported(Long fileId) {
-        // 简化实现：需要根据fileId查询文件类型
-        log.info("检查预览支持: fileId={}", fileId);
-        return false;
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
+            return false;
+        }
+        String suffix = file.get().getFileSuffix();
+        if (suffix == null || suffix.isEmpty()) {
+            return false;
+        }
+        String lower = suffix.toLowerCase();
+        if (isImageFile(lower) || "pdf".equals(lower)) {
+            return true;
+        }
+        return switch (lower) {
+            case "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt" -> true;
+            default -> kkFileViewService.isPreviewSupported(lower);
+        };
     }
 
     /**

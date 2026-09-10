@@ -467,13 +467,13 @@ public interface WorkflowPOConverter {
         vo.setDelFlag(instInfo.getDelFlag());
         vo.setSn(instInfo.getSn());
         vo.setProcessName(instInfo.getName());
-        // 暂时注释业务字段，待编译问题解决后恢复
-        // vo.setFormId(instInfo.getFormId());
-        // vo.setFrmVer(instInfo.getFrmVer());
-        // vo.setTaskid(instInfo.getTaskid());
-        // vo.setUrgency(instInfo.getUrgency());
-        // vo.setBusinessType(instInfo.getBusinessType());
-        // vo.setBusinessKey(instInfo.getBusinessKey());
+        // 开发时间：2026-09-11 作者：chenweihua — 恢复 InstInfo 业务字段映射
+        vo.setFormId(instInfo.getFormId());
+        vo.setFrmVer(instInfo.getFrmVer());
+        vo.setTaskid(instInfo.getTaskid());
+        vo.setUrgency(instInfo.getUrgency());
+        vo.setBusinessType(instInfo.getBusinessType());
+        vo.setBusinessKey(instInfo.getBusinessKey());
         // InstInfo领域模型暂不包含以下字段，保留默认值
         vo.setHoldUpStatus(null);
         vo.setTimeOutStatus(null);

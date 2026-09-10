@@ -49,6 +49,9 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
 
     @Override
     public int insertBatch(List<FileAuth> auths) {
+        if (auths == null || auths.isEmpty()) {
+            return 0;
+        }
         List<FeFileManagerAuthPO> pos = auths.stream().map(this::convertToPO).collect(Collectors.toList());
         return fileManagerAuthMapper.insertBatch(pos);
     }
@@ -70,6 +73,11 @@ public class FileAuthRepositoryAdapter implements FileAuthRepository {
     @Override
     public void deleteById(Long id) {
         fileManagerAuthMapper.deleteById(id);
+    }
+
+    @Override
+    public int deleteInheritedByFileId(Long fileId) {
+        return fileManagerAuthMapper.deleteInheritedByFileId(fileId);
     }
 
     /**

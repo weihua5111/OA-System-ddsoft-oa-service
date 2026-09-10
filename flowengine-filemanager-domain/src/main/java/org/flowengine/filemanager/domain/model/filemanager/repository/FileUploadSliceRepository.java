@@ -2,6 +2,7 @@ package org.flowengine.filemanager.domain.model.filemanager.repository;
 
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,4 +80,18 @@ public interface FileUploadSliceRepository {
      * @return 更新的记录数
      */
     int updateStatusByUploadId(String uploadId, String status);
+    
+    /**
+     * 更新分片记录
+     * @param slice 分片记录
+     * @return 是否更新成功
+     */
+    boolean update(FileUploadSlice slice);
+    
+    /**
+     * 删除过期的分片记录
+     * @param expireTime 过期时间
+     * @return 删除的记录数
+     */
+    int deleteExpiredByExpireTime(java.time.LocalDateTime expireTime);
 }

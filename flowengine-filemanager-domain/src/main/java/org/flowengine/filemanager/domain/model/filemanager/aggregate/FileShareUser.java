@@ -27,6 +27,13 @@ public class FileShareUser {
     private Long shareId;
 
     /**
+     * 分享码
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     */
+    private String shareCode;
+
+    /**
      * 用户ID
      */
     private String userId;
@@ -35,6 +42,13 @@ public class FileShareUser {
      * 用户名
      */
     private String userName;
+
+    /**
+     * 用户类型（user/role/dept）
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     */
+    private String userType;
 
     /**
      * 阅读标记（0-未读，1-已读）

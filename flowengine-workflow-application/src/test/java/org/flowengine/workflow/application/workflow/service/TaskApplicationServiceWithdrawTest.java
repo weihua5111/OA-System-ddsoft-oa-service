@@ -14,11 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentMatchers;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * TaskApplicationService 撤回功能单元测试
@@ -68,14 +72,14 @@ class TaskApplicationServiceWithdrawTest {
         // Arrange
         when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
         when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
-        when(opinionMapper.insert(any(OpinionPO.class))).thenReturn(1);
+        when(opinionMapper.insert(ArgumentMatchers.<OpinionPO>any())).thenReturn(1);
 
         // Act
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回");
 
         // Assert
         verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", "测试撤回");
-        verify(opinionMapper).insert(any(OpinionPO.class));
+        verify(opinionMapper).insert(ArgumentMatchers.<OpinionPO>any());
         verify(statsCounterService).onTaskReturned("user-001", "test-process");
         verify(idempotentService).releaseLock("withdraw:test-inst-001");
     }
@@ -93,7 +97,7 @@ class TaskApplicationServiceWithdrawTest {
         // Act & Assert
         WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
-        
+
         assertEquals("只有流程发起人才能撤回流程", exception.getMessage());
         verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
         verify(idempotentService).releaseLock("withdraw:test-inst-001");
@@ -111,7 +115,7 @@ class TaskApplicationServiceWithdrawTest {
         // Act & Assert
         WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.withdrawProcess("non-existent-inst", "user-001", "测试撤回"));
-        
+
         assertEquals("流程实例不存在: non-existent-inst", exception.getMessage());
         verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
         verify(idempotentService).releaseLock("withdraw:non-existent-inst");
@@ -129,7 +133,7 @@ class TaskApplicationServiceWithdrawTest {
         // Act & Assert
         WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
-        
+
         assertEquals("流程正在撤回中，请稍后重试", exception.getMessage());
         verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
         verify(idempotentService, never()).releaseLock(anyString());
@@ -148,7 +152,7 @@ class TaskApplicationServiceWithdrawTest {
         // Act & Assert
         WorkflowBusinessException exception = assertThrows(WorkflowBusinessException.class, () ->
                 taskApplicationService.withdrawProcess("test-inst-001", "user-001", "测试撤回"));
-        
+
         assertEquals("只有流程发起人才能撤回流程", exception.getMessage());
         verify(flowableEngineService, never()).withdrawProcess(anyString(), anyString(), anyString());
         verify(idempotentService).releaseLock("withdraw:test-inst-001");
@@ -162,15 +166,15 @@ class TaskApplicationServiceWithdrawTest {
         // Arrange
         when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
         when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
-        when(opinionMapper.insert(any(OpinionPO.class))).thenReturn(1);
+        when(opinionMapper.insert(ArgumentMatchers.<OpinionPO>any())).thenReturn(1);
 
         // Act
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", null);
 
         // Assert
         verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", null);
-        verify(opinionMapper).insert(argThat(opinion -> 
-                opinion.getContent().equals("撤回流程: ") && 
+        verify(opinionMapper).insert(argThat(opinion ->
+                opinion.getContent().equals("撤回流程: ") &&
                 opinion.getOpinionTypeStr().equals("withdraw")));
     }
 
@@ -182,15 +186,15 @@ class TaskApplicationServiceWithdrawTest {
         // Arrange
         when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(testInstInfo);
         when(idempotentService.tryLock(anyString(), anyInt())).thenReturn(true);
-        when(opinionMapper.insert(any(OpinionPO.class))).thenReturn(1);
+        when(opinionMapper.insert(ArgumentMatchers.<OpinionPO>any())).thenReturn(1);
 
         // Act
         taskApplicationService.withdrawProcess("test-inst-001", "user-001", "");
 
         // Assert
         verify(flowableEngineService).withdrawProcess("test-inst-001", "user-001", "");
-        verify(opinionMapper).insert(argThat(opinion -> 
-                opinion.getContent().equals("撤回流程: ") && 
+        verify(opinionMapper).insert(argThat(opinion ->
+                opinion.getContent().equals("撤回流程: ") &&
                 opinion.getOpinionTypeStr().equals("withdraw")));
     }
 

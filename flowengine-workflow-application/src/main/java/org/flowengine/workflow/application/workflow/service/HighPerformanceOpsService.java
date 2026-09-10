@@ -49,7 +49,8 @@ public class HighPerformanceOpsService {
 
     public List<Map<String, Object>> getLogLevelHistory() {
         List<Map<String, Object>> history = new ArrayList<>();
-        Set<String> keys = redisTemplate.keys(LOG_LEVEL_PREFIX + "*:history");
+        // 开发时间：2026-09-11 作者：chenweihua — SCAN 替代 KEYS
+        Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(LOG_LEVEL_PREFIX + "*:history");
         if (keys != null) {
             for (String key : keys) {
                 Object value = redisTemplate.opsForValue().get(key);
@@ -159,7 +160,8 @@ public class HighPerformanceOpsService {
 
     public List<Map<String, Object>> getRebuildTasks() {
         List<Map<String, Object>> tasks = new ArrayList<>();
-        Set<String> keys = redisTemplate.keys(OPS_PREFIX + "rebuild:*");
+        // 开发时间：2026-09-11 作者：chenweihua — SCAN 替代 KEYS
+        Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(OPS_PREFIX + "rebuild:*");
         if (keys != null) {
             for (String key : keys) {
                 Object value = redisTemplate.opsForValue().get(key);
@@ -225,7 +227,8 @@ public class HighPerformanceOpsService {
     @Scheduled(fixedRate = 3600000)
     public void cleanupExpiredData() {
         log.debug("清理过期运维数据");
-        Set<String> keys = redisTemplate.keys(OPS_PREFIX + "rebuild:*");
+        // 开发时间：2026-09-11 作者：chenweihua — SCAN 替代 KEYS
+        Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(OPS_PREFIX + "rebuild:*");
         if (keys != null) {
             for (String key : keys) {
                 Object value = redisTemplate.opsForValue().get(key);

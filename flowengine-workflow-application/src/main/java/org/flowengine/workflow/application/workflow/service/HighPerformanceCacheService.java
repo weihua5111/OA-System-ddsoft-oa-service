@@ -92,7 +92,8 @@ public class HighPerformanceCacheService {
     private Map<String, Object> getCacheTypeInfo(String prefix) {
         Map<String, Object> info = new HashMap<>();
         try {
-            Set<String> keys = redisTemplate.keys(prefix + "*");
+            // 开发时间：2026-09-11 作者：chenweihua — SCAN 替代 KEYS
+            Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(prefix + "*");
             info.put("count", keys != null ? keys.size() : 0);
             info.put("status", "active");
         } catch (Exception e) {
@@ -124,8 +125,8 @@ public class HighPerformanceCacheService {
                 Boolean deleted = redisTemplate.delete(prefix + key);
                 clearedCount = deleted != null && deleted ? 1 : 0;
             } else {
-                // 清除所有该类型的缓存
-                Set<String> keys = redisTemplate.keys(prefix + "*");
+                // 清除所有该类型的缓存（SCAN 替代 KEYS）
+                Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(prefix + "*");
                 if (keys != null && !keys.isEmpty()) {
                     Long deleted = redisTemplate.delete(keys);
                     clearedCount = deleted != null ? deleted : 0;
@@ -175,8 +176,8 @@ public class HighPerformanceCacheService {
                     String prefix = getCachePrefix(type);
                     if (prefix == null) continue;
 
-                    // 统计待预热的key数量
-                    Set<String> keys = redisTemplate.keys(prefix + "*");
+                    // 统计待预热的key数量（SCAN）
+                    Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(prefix + "*");
                     if (keys != null) {
                         warmedCount += keys.size();
                     }

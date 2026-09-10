@@ -4,3 +4,6 @@ org.flowengine.filemanager.config.FilemanagerVirtualThreadConfig
 org.flowengine.filemanager.config.FilemanagerCaffeineConfig
 org.flowengine.filemanager.config.FilemanagerRateLimiterConfig
 org.flowengine.filemanager.config.FileManagerThreadPoolConfig
+org.flowengine.filemanager.config.FilemanagerHikariConfig
+org.flowengine.filemanager.config.FilemanagerCacheConsistencyConfig
+org.flowengine.filemanager.config.FilemanagerPerformanceAnalysisConfig

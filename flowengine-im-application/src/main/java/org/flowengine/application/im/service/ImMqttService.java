@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.config.ImMqttProperties;
+import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.mqtt.support.MqttHeaders;
@@ -11,6 +14,8 @@ import org.springframework.integration.support.MessageBuilder;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.stereotype.Service;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
 
 import java.util.Map;
 
@@ -43,13 +48,18 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@ConditionalOnProperty(prefix = "im.mqtt", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "flowengine.im", name = "mqtt-enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class ImMqttService {
 
     private final MessageChannel mqttOutboundChannel;
     private final ImMqttProperties mqttProperties;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    
+    // 20260908-新增：注入WebSocket和SSE服务用于消息转发
+    private final ImWebSocketSessionRegistry wsRegistry;
+    private final ImSseService sseService;
+    private final ImRealtimePushService realtimePushService;
 
     // ========== 消息发布 ==========
 
@@ -166,7 +176,23 @@ public class ImMqttService {
     private void handleUserMessage(String topic, Map<String, Object> data) {
         String userId = extractUserIdFromTopic(topic);
         log.debug("[MQTT] 处理用户消息: userId={}, type={}", userId, data.get("type"));
-        // TODO: 转发到 WebSocket/SSE/Polling 通道
+        
+        try {
+            // 转发到 WebSocket 通道
+            WebSocketSession wsSession = wsRegistry.get(userId);
+            if (wsSession != null && wsSession.isOpen()) {
+                String messageJson = objectMapper.writeValueAsString(data);
+                wsSession.sendMessage(new TextMessage(messageJson));
+                log.debug("[MQTT] 消息已转发到WebSocket: userId={}", userId);
+            }
+            
+            // 转发到 SSE 通道
+            sseService.pushMessage(userId, data);
+            log.debug("[MQTT] 消息已转发到SSE: userId={}", userId);
+            
+        } catch (Exception e) {
+            log.error("[MQTT] 转发用户消息失败: userId={}, error={}", userId, e.getMessage());
+        }
     }
 
     /**
@@ -175,7 +201,20 @@ public class ImMqttService {
     private void handleGroupMessage(String topic, Map<String, Object> data) {
         String groupId = extractGroupIdFromTopic(topic);
         log.debug("[MQTT] 处理群组消息: groupId={}, type={}", groupId, data.get("type"));
-        // TODO: 转发到 WebSocket/SSE/Polling 通道
+        
+        try {
+            // 简化处理：直接通过实时推送服务广播群组消息
+            // 实时推送服务会处理群组成员分发逻辑
+            data.put("groupId", groupId);
+            data.put("type", "group");
+            // 降级到SSE广播，因为不知道群成员列表
+            sseService.broadcastGroupMessage(groupId, data);
+            
+            log.debug("[MQTT] 群组消息已转发到SSE广播: groupId={}", groupId);
+            
+        } catch (Exception e) {
+            log.error("[MQTT] 转发群组消息失败: groupId={}, error={}", groupId, e.getMessage());
+        }
     }
 
     /**
@@ -183,7 +222,15 @@ public class ImMqttService {
      */
     private void handleBroadcastMessage(Map<String, Object> data) {
         log.debug("[MQTT] 处理广播消息: type={}", data.get("type"));
-        // TODO: 转发到所有在线用户
+        
+        try {
+            // 使用SSE服务广播到所有在线用户
+            sseService.broadcast("broadcast", data);
+            log.debug("[MQTT] 广播消息已转发到所有在线用户: type={}", data.get("type"));
+            
+        } catch (Exception e) {
+            log.error("[MQTT] 转发广播消息失败: type={}, error={}", data.get("type"), e.getMessage());
+        }
     }
 
     // ========== 工具方法 ==========

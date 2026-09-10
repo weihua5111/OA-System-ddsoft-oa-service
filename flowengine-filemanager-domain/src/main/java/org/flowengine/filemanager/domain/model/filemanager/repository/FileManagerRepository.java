@@ -304,4 +304,26 @@ public interface FileManagerRepository {
      * @return 影响行数
      */
     int updateFileExists(Long fileId, int fileExists, LocalDateTime checkTime);
+
+    /**
+     * 批量更新文件存在状态
+     * @param updates 更新数据列表
+     * @return 影响行数
+     */
+    int batchUpdateFileExists(List<Map<String, Object>> updates);
+
+    /**
+     * 分批查询文件
+     * @param offset 偏移量
+     * @param batchSize 批次大小
+     * @return 文件列表
+     */
+    List<Map<String, Object>> selectFilesBatch(int offset, int batchSize);
+
+    /**
+     * 仅更新排序相关字段
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    int updateSortOrder(Long fileId, Integer sortOrder, String updateBy, LocalDateTime updateTime);
 }

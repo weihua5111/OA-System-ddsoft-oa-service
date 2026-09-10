@@ -359,23 +359,31 @@ public class RedisUtils {
     }
 
     /**
-     * 获取匹配键列表
+     * 获取匹配键列表（SCAN，避免生产环境 KEYS 阻塞）
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
      *
      * @param pattern 模式
      * @return 键列表
      */
     public static Set<String> keys(String pattern) {
-        return null;
+        if (pattern == null || pattern.isEmpty()) {
+            return java.util.Collections.emptySet();
+        }
+        KeysScanOptions options = KeysScanOptions.defaults().pattern(pattern).chunkSize(500);
+        return client().getKeys().getKeysStream(options).collect(Collectors.toSet());
     }
 
     /**
-     * 获取匹配键数量
+     * 获取匹配键数量（基于 SCAN）
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
      *
      * @param pattern 模式
      * @return 键数量
      */
     public static long countKeys(String pattern) {
-        return 0;
+        return keys(pattern).size();
     }
 
     /**

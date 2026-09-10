@@ -7,6 +7,7 @@ import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUpload
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUploadSlicePO;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -78,6 +79,21 @@ public class FileUploadSliceRepositoryAdapter implements FileUploadSliceReposito
     @Override
     public int updateStatusByUploadId(String uploadId, String status) {
         return sliceMapper.updateStatusByUploadId(uploadId, status);
+    }
+
+    @Override
+    public boolean update(FileUploadSlice slice) {
+        FeFileUploadSlicePO po = convertToPO(slice);
+        return sliceMapper.updateById(po) > 0;
+    }
+
+    @Override
+    public int deleteExpiredByExpireTime(LocalDateTime expireTime) {
+        // 使用 MyBatis-Plus 的 Lambda 查询删除过期记录
+        return sliceMapper.delete(
+            new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<FeFileUploadSlicePO>()
+                .lt(FeFileUploadSlicePO::getExpireTime, expireTime)
+        );
     }
 
     /**

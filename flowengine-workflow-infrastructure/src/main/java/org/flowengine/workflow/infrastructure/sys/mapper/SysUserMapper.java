@@ -10,6 +10,9 @@ import java.util.List;
 
 /**
  * 系统用户查询（与 ruoyi sys_user 表对应）
+ *
+ * 开发时间：2026-09-11
+ * 作者：chenweihua
  */
 @Mapper
 public interface SysUserMapper extends BaseMapper<SysUserPO> {
@@ -72,4 +75,8 @@ public interface SysUserMapper extends BaseMapper<SysUserPO> {
             + "INNER JOIN sys_user_post up ON u.user_id = up.user_id "
             + "WHERE up.post_id = #{postId} AND (u.del_flag = '0' OR u.del_flag IS NULL)")
     List<SysUserPO> selectByPostId(@Param("postId") Long postId);
+
+    /** 查询用户岗位ID列表，供流程发起权限匹配 */
+    @Select("SELECT post_id FROM sys_user_post WHERE user_id = #{userId}")
+    List<Long> selectPostIdsByUserId(@Param("userId") Long userId);
 }

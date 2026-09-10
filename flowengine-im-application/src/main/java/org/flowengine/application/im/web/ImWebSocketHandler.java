@@ -8,6 +8,7 @@ import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
+import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
@@ -62,6 +63,9 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     private final ImReadRecordService readRecordService;
     private final ImSecurityUtil securityUtil;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    
+    // 20260908-新增：注入消息可靠性服务
+    private final ImMessageReliabilityService reliabilityService;
 
     // ========== 连接生命周期 ==========
 
@@ -105,6 +109,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         log.info(">>>> [WS] Step7: 开始拉取离线消息");
         try {
             messageEndpointService.replayOffline(userId);
+            // 20260908-新增：使用可靠性服务推送离线消息
+            reliabilityService.pushOfflineMessages(userId);
             log.info(">>>> [WS] Step8: 离线消息拉取完成");
         } catch (Exception e) {
             log.error("[WS] 拉取离线消息失败: userId={}, err={}", userId, e.getMessage());

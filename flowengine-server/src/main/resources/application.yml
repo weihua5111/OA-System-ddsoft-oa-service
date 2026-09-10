@@ -1,4 +1,4 @@
-﻿# 开发环境配置
+# 开发环境配置
 server:
   # 20260324-陈伟华-SSO集成：修改端口为 8083，避免与 trunk (8080) 冲突
   port: 8083
@@ -102,6 +102,11 @@ spring:
     # 启用延迟初始化，提升启动速度（Bean在首次使用时才初始化）
     # 关键Bean通过@Lazy(false)强制立即初始化，确保前端连接时立即可用
     lazy-initialization: true
+    # 20260909-陈伟华-修复：lazy-initialization 导致 SaBeanInject 未实例化，sa-token 自定义
+    # StpLogic(JWT)/StpInterface/SaTokenDao 等 Bean 无法注入 SaManager，运行时退化为默认模式
+    # （登录返回 UUID token 而非 JWT，请求全部 401 认证失败）。此处显式排除 sa-token 注入器，
+    # 使其在应用启动时立即创建，完成对 SaManager 的组件注入。
+    lazy-initialization-exclude-patterns: '*saBeanInject,*SaBeanInject'
   # Web 配置：禁用 NoHandlerFoundException 抛出，避免前端调用不存在接口时后端报错
   web:
     resources:
@@ -239,6 +244,8 @@ sa-token:
   timeout: 7200
   # Token 活跃超时时间（秒），无操作后过期，-1 表示禁用（避免旧 token 被冻结导致登录失败）
   active-timeout: -1
+  # 20260908-陈伟华-启用JWT以支持extra扩展参数，now-timeout为0时启用JWT模式
+  now-timeout: 0
   # 全局排除路径（所有过滤器和拦截器都会忽略这些路径）
   # 20260427-修复：登录页面的 /auth/* 接口不需要认证
   # 20260505-陈伟华-修复：/api/login 和 /api/tenant/list 也需要排除
@@ -315,6 +322,9 @@ security:
     - /news/**
     - /questionnaire/**
     - /vote/**
+    # ✅ 20260909-新增：分片上传接口需要认证（不排除）
+    # 原因：分片上传涉及文件上传操作，需要用户登录认证
+    # - /admin/file_upload/**
     - /home/**
     - /panel/**
     - /report/**

@@ -170,13 +170,14 @@ public class ProcessAdvancedService {
                 return result;
             }
 
-            // 2. 检查权限（只有发起人或管理员可以修改）
+            // 2. 检查权限（发起人或管理员可修改）
+            // 开发时间：2026-09-11 作者：chenweihua
             boolean isStarter = userId != null && userId.equals(instInfo.getStarter());
-            // TODO: 可以添加管理员角色检查
+            boolean isAdmin = isProcessAdmin(userId);
 
-            if (!isStarter) {
+            if (!isStarter && !isAdmin) {
                 result.put("success", false);
-                result.put("message", "只有流程发起人可以修改紧急程度");
+                result.put("message", "只有流程发起人或管理员可以修改紧急程度");
                 return result;
             }
 
@@ -249,5 +250,25 @@ public class ProcessAdvancedService {
         }
 
         return result;
+    }
+
+    /**
+     * 判断是否流程管理员（当前登录超管，或传入 userId 为超管账号）
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    private boolean isProcessAdmin(String userId) {
+        if (org.flowengine.common.security.utils.SecurityUtils.isAdmin()) {
+            return true;
+        }
+        if (userId == null || userId.isBlank()) {
+            return false;
+        }
+        String pure = userId;
+        int idx = userId.lastIndexOf(':');
+        if (idx >= 0 && idx < userId.length() - 1) {
+            pure = userId.substring(idx + 1);
+        }
+        return "1".equals(pure);
     }
 }

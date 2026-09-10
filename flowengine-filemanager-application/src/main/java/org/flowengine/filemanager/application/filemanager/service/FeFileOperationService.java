@@ -126,6 +126,8 @@ public class FeFileOperationService {
                 .createTime(LocalDateTime.now())
                 .updateBy(userId)
                 .updateTime(LocalDateTime.now())
+                .fileExists(1) // 新上传的文件默认存在
+                .fileExistsCheckTime(LocalDateTime.now())
                 .build();
         
         FileLibrary savedFile = fileManagerRepository.save(file);
@@ -210,6 +212,7 @@ public class FeFileOperationService {
      * 20260904-从回收站还原文件
      * 批量将文件从回收站还原，同时清除回收站记录
      * 20260909-chenweihua-增加缓存失效：还原文件后失效缓存
+     * ✅ 20260910-添加file_exists重置：还原文件时重置file_exists为null，需要重新检查物理文件
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean restoreFromRecycle(List<Long> fileIds, String userId) {
@@ -221,6 +224,14 @@ public class FeFileOperationService {
         
         for (Long fileId : fileIds) {
             recycleRepository.deleteByFileId(fileId);
+            
+            // 重置file_exists字段为null，表示需要重新检查物理文件
+            try {
+                fileManagerRepository.updateFileExists(fileId, 1, LocalDateTime.now());
+                log.info("还原文件，重置file_exists标记: fileId={}", fileId);
+            } catch (Exception e) {
+                log.error("重置file_exists标记失败: fileId={}, error={}", fileId, e.getMessage());
+            }
             
             // 失效缓存
             cacheService.evictCache(fileId);
@@ -271,7 +282,15 @@ public class FeFileOperationService {
                         // 3. 更新主表 recycle_flag 为 '0'
                         fileManagerRepository.batchUpdateRecycleFlag(List.of(fileId), "0");
 
-                        // 4. 从回收站表删除记录
+                        // 4. 重置file_exists字段为1，假设文件存在（下次查询时会验证）
+                        try {
+                            fileManagerRepository.updateFileExists(fileId, 1, LocalDateTime.now());
+                            log.info("[BatchRestore] 重置file_exists标记: fileId={}", fileId);
+                        } catch (Exception e) {
+                            log.error("[BatchRestore] 重置file_exists标记失败: fileId={}, error={}", fileId, e.getMessage());
+                        }
+
+                        // 5. 从回收站表删除记录
                         recycleRepository.deleteByFileId(fileId);
 
                         result.setSuccess(true);
@@ -302,6 +321,7 @@ public class FeFileOperationService {
      * 20260904-彻底删除文件（从回收站）
      * 彻底删除文件及其权限记录和回收站记录，同时清理物理文件
      * 20260909-chenweihua-增加缓存失效：彻底删除后失效缓存
+     * ✅ 20260910-完善：实现权限删除逻辑
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean permanentDelete(List<Long> fileIds, String userId) {
@@ -319,7 +339,11 @@ public class FeFileOperationService {
                 }
             }
             fileManagerRepository.deleteById(fileId);
-            // 权限删除需要通过 FileAuthRepository，暂时简化处理
+            
+            // 删除文件权限
+            authRepository.deleteByFileId(fileId);
+            
+            // 删除回收站记录
             recycleRepository.deleteByFileId(fileId);
             
             // 失效缓存
@@ -332,6 +356,7 @@ public class FeFileOperationService {
      * 20260904-移动文件到指定目录
      * 将文件移动到指定的父目录
      * 20260909-chenweihua-增加缓存失效：移动文件后失效缓存
+     * ✅ 20260910-添加file_exists重置：移动文件时重置file_exists为1，假设文件存在
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean moveFile(Long fileId, Long targetParentId, String userId) {
@@ -382,6 +407,8 @@ public class FeFileOperationService {
                 .icon(fileLibrary.getIcon())
                 .color(fileLibrary.getColor())
                 .status(fileLibrary.getStatus())
+                .fileExists(1) // 移动文件时重置为存在，下次查询会验证
+                .fileExistsCheckTime(LocalDateTime.now())
                 .build();
         
         fileManagerRepository.update(updatedFile);
@@ -396,6 +423,7 @@ public class FeFileOperationService {
      * 20260904-重命名文件
      * 修改文件名称
      * 20260909-chenweihua-增加缓存失效：重命名文件后失效缓存
+     * ✅ 20260910-添加file_exists重置：重命名文件时重置file_exists为1，假设文件存在
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean renameFile(Long fileId, String newName, String userId) {
@@ -446,6 +474,8 @@ public class FeFileOperationService {
                 .icon(fileLibrary.getIcon())
                 .color(fileLibrary.getColor())
                 .status(fileLibrary.getStatus())
+                .fileExists(1) // 重命名文件时重置为存在，下次查询会验证
+                .fileExistsCheckTime(LocalDateTime.now())
                 .build();
         
         fileManagerRepository.update(updatedFile);
@@ -732,6 +762,7 @@ public class FeFileOperationService {
     /**
      * 20260909-创建新文件记录
      * 20260909-chenweihua-增加缓存失效：复制文件后预填充缓存
+     * ✅ 20260910-添加file_exists字段：复制文件时设置file_exists为1
      */
     private FileLibrary createNewFileRecord(FileLibrary sourceFile, String newFilePath, Long targetParentId, String userId) {
         // 生成新的文件名（解决重名问题）
@@ -771,6 +802,8 @@ public class FeFileOperationService {
                 .createTime(LocalDateTime.now())
                 .updateBy(userId)
                 .updateTime(LocalDateTime.now())
+                .fileExists(1) // 复制文件时设置file_exists为1，因为物理文件已成功复制
+                .fileExistsCheckTime(LocalDateTime.now())
                 .build();
         
         FileLibrary savedNewFile = fileManagerRepository.save(newFile);
@@ -1360,15 +1393,12 @@ public class FeFileOperationService {
     }
 
     /**
-     * 20260909-更新文件排序
-     * 更新文件的排序值
-     * 
-     * TODO: 优化建议 - 可以改为只更新sortOrder、updateBy、updateTime字段以提高效率
-     * 当前使用builder模式重建所有字段保证数据完整性，但效率较低
+     * 更新文件排序（仅更新 sortOrder / updateBy / updateTime）
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateSortOrder(Long fileId, Integer sortOrder, String userId) {
-        // 输入验证
         if (fileId == null || fileId <= 0) {
             log.warn("[UpdateSortOrder] 无效的文件ID: {}", fileId);
             return false;
@@ -1381,58 +1411,15 @@ public class FeFileOperationService {
             log.warn("[UpdateSortOrder] 用户ID为空");
             return false;
         }
-        
-        var file = fileManagerRepository.findById(fileId);
-        if (file.isEmpty()) {
+        if (fileManagerRepository.findById(fileId).isEmpty()) {
             log.warn("[UpdateSortOrder] 文件不存在: fileId={}", fileId);
             return false;
         }
-        
-        var fileLibrary = file.get();
-        var updatedFile = FileLibrary.builder()
-                .id(fileLibrary.getId())
-                .fileName(fileLibrary.getFileName())
-                .fileSize(fileLibrary.getFileSize())
-                .fileType(fileLibrary.getFileType())
-                .fileSuffix(fileLibrary.getFileSuffix())
-                .fileHref(fileLibrary.getFileHref())
-                .filePath(fileLibrary.getFilePath())
-                .fileParentId(fileLibrary.getFileParentId())
-                .fileFloor(fileLibrary.getFileFloor())
-                .fileParentPath(fileLibrary.getFileParentPath())
-                .fileOrigUrl(fileLibrary.getFileOrigUrl())
-                .versionNum(fileLibrary.getVersionNum())
-                .delFlag(fileLibrary.getDelFlag())
-                .recycleFlag(fileLibrary.getRecycleFlag())
-                .fileNum(fileLibrary.getFileNum())
-                .libraryFlag(fileLibrary.getLibraryFlag())
-                .libraryId(fileLibrary.getLibraryId())
-                .libraryType(fileLibrary.getLibraryType())
-                .isPublic(fileLibrary.getIsPublic())
-                .description(fileLibrary.getDescription())
-                .tags(fileLibrary.getTags())
-                .sortOrder(sortOrder)
-                .createBy(fileLibrary.getCreateBy())
-                .createTime(fileLibrary.getCreateTime())
-                .updateBy(userId)
-                .updateTime(LocalDateTime.now())
-                .tenantCode(fileLibrary.getTenantCode())
-                .remark(fileLibrary.getRemark())
-                .cover(fileLibrary.getCover())
-                .title(fileLibrary.getTitle())
-                .fontSize(fileLibrary.getFontSize())
-                .titleBackground(fileLibrary.getTitleBackground())
-                .backgroundColor(fileLibrary.getBackgroundColor())
-                .backgroundImageUrl(fileLibrary.getBackgroundImageUrl())
-                .layout(fileLibrary.getLayout())
-                .tabNum(fileLibrary.getTabNum())
-                .libraryCategory(fileLibrary.getLibraryCategory())
-                .icon(fileLibrary.getIcon())
-                .color(fileLibrary.getColor())
-                .status(fileLibrary.getStatus())
-                .build();
-        
-        fileManagerRepository.update(updatedFile);
+        int rows = fileManagerRepository.updateSortOrder(fileId, sortOrder, userId, LocalDateTime.now());
+        if (rows <= 0) {
+            log.warn("[UpdateSortOrder] 更新失败: fileId={}", fileId);
+            return false;
+        }
         log.info("[UpdateSortOrder] 更新排序成功: fileId={}, sortOrder={}, operator={}", fileId, sortOrder, userId);
         return true;
     }

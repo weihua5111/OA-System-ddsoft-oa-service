@@ -70,4 +70,11 @@ public interface FileAuthRepository {
      * @param id 权限ID
      */
     void deleteById(Long id);
+    
+    /**
+     * 根据文件ID删除继承权限
+     * @param fileId 文件ID
+     * @return 删除的记录数
+     */
+    int deleteInheritedByFileId(Long fileId);
 }

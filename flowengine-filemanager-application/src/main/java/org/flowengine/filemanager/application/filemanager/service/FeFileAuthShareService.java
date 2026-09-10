@@ -1,10 +1,13 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
-import cn.hutool.core.util.IdUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileAuthGrantDTO;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileShareDTO;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShare;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileShareUser;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareRepository;
@@ -12,13 +15,12 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileShareU
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerAuthPO;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerShareUserPO;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,165 +61,275 @@ public class FeFileAuthShareService {
 
     /**
      * 20260401-查询文件权限列表
+     * ✅ 20260910-完善：使用FileAuth领域对象查询权限
      */
     public List<FeFileManagerAuthPO> findFileAuths(Long fileId) {
-        // 需要转换为 PO 对象
-        // 暂时需要保留 Mapper 调用，需要实现 FileAuthRepository 的完整方法
-        // return authRepository.findByFileId(fileId);
-        return List.of();
+        List<FileAuth> auths = authRepository.findByFileId(fileId);
+        
+        // 转换为PO对象
+        return auths.stream()
+            .map(this::convertToPO)
+            .collect(Collectors.toList());
+    }
+
+    /**
+     * FileAuth领域对象转PO对象
+     */
+    private FeFileManagerAuthPO convertToPO(FileAuth auth) {
+        FeFileManagerAuthPO po = new FeFileManagerAuthPO();
+        po.setId(auth.getId());
+        po.setFileId(auth.getFileId());
+        po.setAuthType(auth.getAuthType());
+        po.setAuthObjId(auth.getAuthObjId());
+        po.setAuthObjName(auth.getAuthObjName());
+        po.setAuthObjType(auth.getAuthObjType());
+        po.setReadAuth(auth.getReadAuth());
+        po.setDownAuth(auth.getDownAuth());
+        po.setEditAuth(auth.getEditAuth());
+        po.setDelAuth(auth.getDelAuth());
+        po.setCreateAuth(auth.getCreateAuth());
+        po.setOwnerAuth(auth.getOwnerAuth());
+        po.setLoggerAuth(auth.getLoggerAuth());
+        po.setInheritFlag(auth.getInheritFlag());
+        po.setTenantCode(auth.getTenantCode());
+        po.setCreateBy(auth.getCreateBy());
+        po.setCreateTime(auth.getCreateTime());
+        po.setUpdateBy(auth.getUpdateBy());
+        po.setUpdateTime(auth.getUpdateTime());
+        po.setVersion(auth.getVersion());
+        return po;
     }
 
     /**
      * 20260401-检查用户在文件上的权限
+     * ✅ 20260910-完善：使用FileAuth领域对象检查权限
      */
     public Map<String, String> checkFileAuth(Long fileId, String userId) {
-        // 需要使用 Repository 方法
-        // 暂时需要保留 Mapper 调用
-        // FeFileManagerAuthPO auth = authRepository.findUserAuth(fileId, userId, "user");
+        // 查询用户权限
+        java.util.Optional<FileAuth> userAuth = authRepository.findUserAuth(fileId, userId, FileAuth.AUTH_TYPE_USER);
+        
         Map<String, String> result = new HashMap<>();
-        result.put("read", "0");
-        result.put("down", "0");
-        result.put("edit", "0");
-        result.put("del", "0");
-        result.put("create", "0");
-        result.put("owner", "0");
+        
+        if (userAuth.isPresent()) {
+            FileAuth auth = userAuth.get();
+            result.put("read", auth.getReadAuth());
+            result.put("down", auth.getDownAuth());
+            result.put("edit", auth.getEditAuth());
+            result.put("del", auth.getDelAuth());
+            result.put("create", auth.getCreateAuth());
+            result.put("owner", auth.getOwnerAuth());
+        } else {
+            // 默认无权限
+            result.put("read", "0");
+            result.put("down", "0");
+            result.put("edit", "0");
+            result.put("del", "0");
+            result.put("create", "0");
+            result.put("owner", "0");
+        }
+        
         return result;
     }
 
     /**
      * 20260401-授权文件权限
+     * ✅ 20260910-完善：使用FileAuth领域对象授权
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean grantFileAuth(Long fileId, List<FeFileAuthGrantDTO> grants, String userId) {
-        // 需要使用 Repository 方法
-        // authRepository.deleteByFileId(fileId);
         if (grants == null || grants.isEmpty()) {
             return true;
         }
-        // 需要转换为领域对象并保存
-        // List<FileAuth> list = grants.stream()
-        //         .map(g -> createAuthFromGrant(fileId, g))
-        //         .toList();
-        // authRepository.saveAll(list);
-        return true;
+        
+        // 先删除现有权限
+        authRepository.deleteByFileId(fileId);
+        
+        // 转换为领域对象并批量插入
+        List<FileAuth> authList = grants.stream()
+            .map(grant -> createAuthFromGrant(fileId, grant, userId))
+            .collect(Collectors.toList());
+        
+        int insertedCount = authRepository.insertBatch(authList);
+        log.info("授权文件权限成功: fileId={}, grantCount={}, insertedCount={}", 
+            fileId, grants.size(), insertedCount);
+        
+        return insertedCount > 0;
+    }
+
+    /**
+     * 从授权DTO创建FileAuth领域对象
+     */
+    private FileAuth createAuthFromGrant(Long fileId, FeFileAuthGrantDTO grant, String userId) {
+        return FileAuth.builder()
+            .fileId(fileId)
+            .authType(grant.getAuthObjType() != null ? grant.getAuthObjType() : FileAuth.AUTH_TYPE_USER)
+            .authObjId(grant.getAuthObjId())
+            .authObjName(grant.getAuthObjName())
+            .authObjType(grant.getAuthObjType())
+            .readAuth(grant.getReadAuth())
+            .downAuth(grant.getDownAuth())
+            .editAuth(grant.getEditAuth())
+            .delAuth(grant.getDelAuth())
+            .createAuth(grant.getCreateAuth())
+            .ownerAuth(grant.getOwnerAuth())
+            .loggerAuth("0")
+            .inheritFlag("0")
+            .createBy(userId)
+            .createTime(LocalDateTime.now())
+            .updateBy(userId)
+            .updateTime(LocalDateTime.now())
+            .build();
     }
 
     // ==================== 文件分享 ====================
 
     /**
      * 20260401-创建文件分享
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：持久化分享记录；若指定分享用户则批量写入分享用户关联
      */
     @Transactional(rollbackFor = Exception.class)
     public String createShare(FeFileShareDTO dto, String userId) {
-        String shareCode = IdUtil.fastSimpleUUID();
-        // 需要转换为 FileShare 领域对象
-        // 暂时保持原有逻辑
-        /*
-        FeFileManagerSharePO po = new FeFileManagerSharePO();
-        po.setShareCode(shareCode);
-        po.setFileId(dto.getFileId());
-        po.setFileIds(dto.getFileIds() != null ? dto.getFileIds().stream()
-                .map(String::valueOf).collect(Collectors.joining(",")) : null);
-        po.setShareType(dto.getShareType());
-        po.setShareRange(dto.getFileIds() != null && !dto.getFileIds().isEmpty() ? "2" : "1");
-        po.setPassword(dto.getPassword());
-        po.setEffectiveTime(dto.getEffectiveTime() != null ?
-                LocalDateTime.parse(dto.getEffectiveTime(), DT) : LocalDateTime.now());
-        po.setExpireTime(dto.getExpireTime() != null ?
-                LocalDateTime.parse(dto.getExpireTime(), DT) : null);
-        po.setBtnDown(dto.getBtnDown());
-        po.setBtnEdit(dto.getBtnEdit());
-        po.setBtnSaveas(dto.getBtnSaveas());
-        po.setViewCount(0);
-        po.setDelFlag("0");
-        po.setCreateBy(userId);
-        po.setCreateTime(LocalDateTime.now());
-        shareMapper.insert(po);
-
-        // 指定分享用户
-        if (dto.getShareUsers() != null && !dto.getShareUsers().isEmpty()) {
-            List<FeFileManagerShareUserPO> userList = dto.getShareUsers().stream()
-                    .map(u -> createShareUser(po.getId(), shareCode, u.getUserId(), u.getUserName(), u.getUserType()))
-                    .toList();
-            shareUserMapper.insertBatch(userList);
+        if (dto == null) {
+            throw new ServiceException("分享参数不能为空");
         }
-        */
+        if (dto.getFileId() == null && (dto.getFileIds() == null || dto.getFileIds().isEmpty())) {
+            throw new ServiceException("文件ID不能为空");
+        }
+
+        String fileIdsStr = (dto.getFileIds() != null && !dto.getFileIds().isEmpty())
+            ? dto.getFileIds().stream().map(String::valueOf).collect(Collectors.joining(","))
+            : null;
+
+        LocalDateTime effectiveTime = parseDateTime(dto.getEffectiveTime());
+        LocalDateTime expireTime = parseDateTime(dto.getExpireTime());
+        String shareCode = shareRepository.generateUniqueShareCode();
+
+        FileShare share = FileShare.builder()
+            .shareCode(shareCode)
+            .fileId(dto.getFileId())
+            .fileIds(fileIdsStr)
+            .shareType(dto.getShareType())
+            .shareRange(dto.getShareRange())
+            .password(dto.getPassword())
+            .effectiveTime(effectiveTime)
+            .expireTime(expireTime)
+            .btnDown(dto.getBtnDown())
+            .btnEdit(dto.getBtnEdit())
+            .btnSaveas(dto.getBtnSaveas())
+            .viewCount(0)
+            .delFlag("0")
+            .createBy(userId)
+            .createTime(LocalDateTime.now())
+            .tenantCode("")
+            .build();
+
+        FileShare savedShare = shareRepository.save(share);
+
+        if (dto.getShareUsers() != null && !dto.getShareUsers().isEmpty()) {
+            List<FileShareUser> shareUsers = dto.getShareUsers().stream()
+                .map(u -> FileShareUser.builder()
+                    .shareId(savedShare.getId())
+                    .shareCode(shareCode)
+                    .userId(u.getUserId())
+                    .userName(u.getUserName())
+                    .userType(u.getUserType() != null ? u.getUserType() : "user")
+                    .readFlag("0")
+                    .build())
+                .collect(Collectors.toList());
+            shareUserRepository.insertBatch(shareUsers);
+        }
+
+        log.info("创建文件分享成功: shareCode={}, fileId={}, userId={}", shareCode, dto.getFileId(), userId);
         return shareCode;
     }
 
     /**
      * 20260401-查询分享详情（通过分享码）
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：按分享码查询有效分享并转换为 PO 返回
      */
     public FeFileManagerSharePO findShareByCode(String shareCode) {
-        // 需要转换为 PO 对象
-        // 暂时返回 null
-        return null;
+        return shareRepository.findByShareCode(shareCode)
+            .map(this::convertShareToPO)
+            .orElse(null);
     }
 
     /**
      * 20260401-查询分享的文件列表
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：增加浏览次数后返回分享关联文件
      */
     public List<Map<String, Object>> findShareFiles(String shareCode) {
-        // 需要使用 Repository 方法
-        // shareRepository.incrementViewCount(shareCode);
-        // return shareRepository.findShareFiles(shareCode);
-        return List.of();
+        shareRepository.incrementViewCount(shareCode);
+        return shareRepository.selectShareFiles(shareCode);
     }
 
     /**
      * 20260401-查询我发起的分享
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public Map<String, Object> findMyShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        // 需要使用 Repository 方法
-        // List<Map<String, Object>> list = shareRepository.findMyShareList(userId, offset, pageSize);
-        return Map.of("list", List.of(), "pageNo", pageNo, "pageSize", pageSize);
+        List<Map<String, Object>> list = shareRepository.selectMyShareList(userId, offset, pageSize);
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("pageNo", pageNo);
+        result.put("pageSize", pageSize);
+        return result;
     }
 
     /**
      * 20260401-查询发给我的分享
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public Map<String, Object> findToMeShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        // 需要使用 Repository 方法
-        // List<Map<String, Object>> list = shareRepository.findToMeShareList(userId, offset, pageSize);
-        return Map.of("list", List.of(), "pageNo", pageNo, "pageSize", pageSize);
+        List<Map<String, Object>> list = shareRepository.selectToMeShareList(userId, offset, pageSize);
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("pageNo", pageNo);
+        result.put("pageSize", pageSize);
+        return result;
     }
 
     /**
      * 20260401-标记分享已读
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public boolean markShareRead(Long shareId, String userId) {
-        // 需要使用 Repository 方法
-        // shareUserRepository.markRead(shareId, userId);
-        return true;
+        return shareUserRepository.markRead(shareId, userId) > 0;
     }
 
     /**
      * 20260401-删除分享
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：先删分享用户关联，再逻辑删除分享主记录
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteShare(String shareCode) {
-        // 需要使用 Repository 方法
-        // FeFileManagerSharePO share = shareRepository.findByShareCode(shareCode);
-        // if (share != null) {
-        //     shareUserRepository.deleteByShareId(share.getId());
-        // }
-        // shareRepository.deleteByShareCode(shareCode);
-        return true;
+        var share = shareRepository.findByShareCode(shareCode);
+        if (share.isEmpty()) {
+            return false;
+        }
+        shareUserRepository.deleteByShareId(share.get().getId());
+        return shareRepository.deleteByShareCode(shareCode) > 0;
     }
 
     // ==================== 分享给指定用户 ====================
 
     /**
      * 20260428-分享文件给指定用户
-     *
-     * @param fileId 文件ID
-     * @param userIds 用户ID列表
-     * @param permission 权限级别 (1=只读, 2=可下载, 3=可编辑)
-     * @param operatorUserId 操作人用户ID
-     * @param operatorUserName 操作人用户名
-     * @return 分享结果
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：创建定向分享并写入目标用户关联
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> shareToUsers(Long fileId, List<Long> userIds, Integer permission,
@@ -228,76 +340,64 @@ public class FeFileAuthShareService {
         if (userIds == null || userIds.isEmpty()) {
             throw new ServiceException("用户ID列表不能为空");
         }
+        if (permission == null) {
+            permission = 1;
+        }
 
-        log.info("[分享给用户] fileId={}, userIds={}, permission={}, operator={}",
-                fileId, userIds, permission, operatorUserId);
-
-        // 生成唯一的分享码
-        String shareCode = IdUtil.fastSimpleUUID();
-
-        // 确定权限
+        String shareCode = shareRepository.generateUniqueShareCode();
         String btnDown = permission >= 2 ? "1" : "0";
         String btnEdit = permission >= 3 ? "1" : "0";
         String btnSaveas = permission >= 2 ? "1" : "0";
 
-        // 需要转换为 FileShare 领域对象
-        // 暂时保持原有逻辑
-        /*
-        // 创建分享记录
-        FeFileManagerSharePO share = new FeFileManagerSharePO();
-        share.setShareCode(shareCode);
-        share.setFileId(fileId);
-        share.setShareType("specific");  // 定向分享
-        share.setShareRange("specific"); // 指定用户
-        share.setBtnDown(btnDown);
-        share.setBtnEdit(btnEdit);
-        share.setBtnSaveas(btnSaveas);
-        share.setViewCount(0);
-        share.setDelFlag("0");
-        share.setCreateBy(operatorUserId);
-        share.setCreateTime(LocalDateTime.now());
-        shareMapper.insert(share);
+        FileShare share = FileShare.builder()
+            .shareCode(shareCode)
+            .fileId(fileId)
+            .shareType(FileShare.SHARE_TYPE_SPECIFIC)
+            .shareRange("specific")
+            .btnDown(btnDown)
+            .btnEdit(btnEdit)
+            .btnSaveas(btnSaveas)
+            .viewCount(0)
+            .delFlag("0")
+            .createBy(operatorUserId)
+            .createTime(LocalDateTime.now())
+            .tenantCode("")
+            .build();
+        FileShare saved = shareRepository.save(share);
 
-        // 批量创建分享用户记录
+        List<FileShareUser> shareUsers = new ArrayList<>(userIds.size());
         for (Long targetUserId : userIds) {
-            FeFileManagerShareUserPO shareUser = new FeFileManagerShareUserPO();
-            shareUser.setShareId(share.getId());
-            shareUser.setShareCode(shareCode);
-            shareUser.setUserId(String.valueOf(targetUserId));
-            shareUser.setUserType("user");
-            shareUser.setReadFlag("0");
-            shareUserMapper.insert(shareUser);
+            shareUsers.add(FileShareUser.builder()
+                .shareId(saved.getId())
+                .shareCode(shareCode)
+                .userId(String.valueOf(targetUserId))
+                .userType("user")
+                .readFlag("0")
+                .build());
         }
-        */
+        shareUserRepository.insertBatch(shareUsers);
 
-        log.info("[分享给用户] 成功: shareCode={}, 分享用户数={}",
-                shareCode, userIds.size());
-
-        return Map.of(
-                "shareCode", shareCode,
-                "fileId", fileId,
-                "userCount", userIds.size(),
-                "permission", permission,
-                "createTime", LocalDateTime.now()
-        );
+        log.info("[分享给用户] 成功: shareCode={}, fileId={}, userCount={}", shareCode, fileId, userIds.size());
+        Map<String, Object> result = new HashMap<>();
+        result.put("shareCode", shareCode);
+        result.put("fileId", fileId);
+        result.put("userCount", userIds.size());
+        result.put("permission", permission);
+        result.put("createTime", LocalDateTime.now());
+        return result;
     }
 
     // ==================== j系统API兼容 (20260604-100%对齐) ====================
 
     /**
      * ✅ 20260604-100%对齐：查询我发起的分享（返回j系统格式）
-     * 
-     * j系统返回: { fileDatas: [{ fileManager: {...} }, ...] }
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public Map<String, Object> findMyShareListForOld(String userId) {
-        // 需要使用 Repository 方法
-        // List<Map<String, Object>> rawList = shareRepository.findMyShareList(userId, 0, 100);
-        List<Map<String, Object>> rawList = List.of();
-        
-        // ✅ 20260604-100%对齐：包装成 fileDatas 数组，每个元素包含 fileManager
+        List<Map<String, Object>> rawList = shareRepository.selectMyShareList(userId, 0, 100);
         List<Map<String, Object>> fileDatas = rawList.stream().map(item -> {
             Map<String, Object> wrapper = new HashMap<>();
-            // ✅ 20260604-100%对齐：fileManager 包含文件详情
             Map<String, Object> fileManager = new HashMap<>();
             fileManager.put("id", item.get("file_id"));
             fileManager.put("fileName", item.get("share_name"));
@@ -316,41 +416,25 @@ public class FeFileAuthShareService {
             fileManager.put("viewCount", item.get("view_count"));
             fileManager.put("createBy", item.get("create_by"));
             fileManager.put("createTime", item.get("create_time"));
-            
             wrapper.put("fileManager", fileManager);
             return wrapper;
         }).toList();
-        
         return Map.of("fileDatas", fileDatas);
     }
 
     /**
      * ✅ 20260604-100%对齐：查询发给我的分享（返回j系统格式）
-     * 
-     * j系统返回: { fileDatas: [...], hasUnRead: true/false }
-     * 其中 fileDatas[i].fileManager 包含文件详情
-     * 其中 fileDatas[i].shareFileType = 'dir' 表示文件夹
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public Map<String, Object> findToMeShareListForOld(String userId) {
-        // 需要使用 Repository 方法
-        // List<Map<String, Object>> rawList = shareRepository.findToMeShareList(userId, 0, 100);
-        List<Map<String, Object>> rawList = List.of();
-        
-        // ✅ 20260604-100%对齐：包装成 fileDatas 数组，每个元素包含 fileManager
+        List<Map<String, Object>> rawList = shareRepository.selectToMeShareList(userId, 0, 100);
         List<Map<String, Object>> fileDatas = rawList.stream().map(item -> {
             Map<String, Object> wrapper = new HashMap<>();
-            
-            // ✅ 20260604-100%对齐：判断是否为文件夹
             String fileType = (String) item.get("share_type_icon");
-            String shareFileType = "folder".equals(fileType) ? "dir" : "file";
-            
-            // ✅ 20260604-100%对齐：shareFileType 字段
-            wrapper.put("shareFileType", shareFileType);
-            
-            // ✅ 20260604-100%对齐：readFlag 未读标记
+            wrapper.put("shareFileType", "folder".equals(fileType) ? "dir" : "file");
             wrapper.put("readFlag", item.get("read_flag"));
-            
-            // ✅ 20260604-100%对齐：fileManager 包含文件详情
+
             Map<String, Object> fileManager = new HashMap<>();
             fileManager.put("id", item.get("file_id"));
             fileManager.put("fileName", item.get("share_name"));
@@ -371,136 +455,68 @@ public class FeFileAuthShareService {
             fileManager.put("createBy", item.get("create_by"));
             fileManager.put("createTime", item.get("create_time"));
             fileManager.put("fromUserName", item.get("from_user_name"));
-            
             wrapper.put("fileManager", fileManager);
             return wrapper;
         }).toList();
-        
-        // ✅ 20260604-100%对齐：计算 hasUnRead 全局未读状态
-        boolean hasUnRead = rawList.stream()
-                .anyMatch(item -> "0".equals(item.get("read_flag")));
-        
+
+        boolean hasUnRead = rawList.stream().anyMatch(item -> "0".equals(String.valueOf(item.get("read_flag"))));
         return Map.of("fileDatas", fileDatas, "hasUnRead", hasUnRead);
     }
 
     /**
      * ✅ 20260604-100%对齐：分享文件给指定用户（j系统参数格式）
-     * 
-     * j系统参数: { fileId, users: [id1, id2...], pcAccessUrl, appAccessUrl }
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> shareToUsersForOld(Long fileId, List<Long> userIds,
                                                    String pcAccessUrl, String appAccessUrl,
                                                    String operatorUserId, String operatorUserName) {
-        if (fileId == null) {
-            throw new ServiceException("文件ID不能为空");
-        }
-        if (userIds == null || userIds.isEmpty()) {
-            throw new ServiceException("用户不能为空");
-        }
-
-        log.info("[分享给用户-j系统兼容] fileId={}, users={}, pcAccessUrl={}, appAccessUrl={}, operator={}",
-                fileId, userIds, pcAccessUrl, appAccessUrl, operatorUserId);
-
-        // 生成唯一的分享码
-        String shareCode = IdUtil.fastSimpleUUID();
-
-        // 需要转换为 FileShare 领域对象
-        // 暂时保持原有逻辑
-        /*
-        // 创建分享记录
-        FeFileManagerSharePO share = new FeFileManagerSharePO();
-        share.setShareCode(shareCode);
-        share.setFileId(fileId);
-        share.setShareType("specific");  // 定向分享
-        share.setShareRange("specific"); // 指定用户
-        share.setBtnDown("1");
-        share.setBtnEdit("0");
-        share.setBtnSaveas("1");
-        share.setViewCount(0);
-        share.setDelFlag("0");
-        share.setCreateBy(operatorUserId);
-        share.setCreateTime(LocalDateTime.now());
-        shareMapper.insert(share);
-
-        // 批量创建分享用户记录
-        for (Long targetUserId : userIds) {
-            FeFileManagerShareUserPO shareUser = new FeFileManagerShareUserPO();
-            shareUser.setShareId(share.getId());
-            shareUser.setShareCode(shareCode);
-            shareUser.setUserId(String.valueOf(targetUserId));
-            shareUser.setUserType("user");
-            shareUser.setReadFlag("0");
-            shareUserMapper.insert(shareUser);
-        }
-        */
-
-        log.info("[分享给用户-j系统兼容] 成功: shareCode={}, 分享用户数={}",
-                shareCode, userIds.size());
-
-        // ✅ 20260604-100%对齐：返回结果
+        Map<String, Object> shareResult = shareToUsers(fileId, userIds, 2, operatorUserId, operatorUserName);
         Map<String, Object> result = new HashMap<>();
         result.put("code", "0");
         result.put("message", "文件分享成功");
-        result.put("shareCode", shareCode);
-        
+        result.put("shareCode", shareResult.get("shareCode"));
+        result.put("pcAccessUrl", pcAccessUrl);
+        result.put("appAccessUrl", appAccessUrl);
         return result;
     }
 
     /**
      * 20260428-查询分享的用户列表
-     *
-     * @param shareId 分享ID
-     * @return 分享用户列表
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public List<Map<String, Object>> findShareUsers(Long shareId) {
-        // 需要使用 Repository 方法
-        // return shareUserRepository.findUserListByShareId(shareId);
-        return List.of();
+        return shareUserRepository.findByShareId(shareId).stream().map(u -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", u.getId());
+            map.put("shareId", u.getShareId());
+            map.put("shareCode", u.getShareCode());
+            map.put("userId", u.getUserId());
+            map.put("userName", u.getUserName());
+            map.put("userType", u.getUserType());
+            map.put("readFlag", u.getReadFlag());
+            return map;
+        }).collect(Collectors.toList());
     }
 
     // ==================== 清理无效分享 ====================
 
     /**
      * 20260603-删除无效分享
-     * 包括：过期的分享、文件已删除的分享
-     *
-     * @return 清理结果统计
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：先清理分享用户关联，再清理过期/文件已删的分享主记录
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> deleteInvalidShares() {
         log.info("[清理无效分享] 开始执行...");
 
-        int expiredCount = 0;
-        int fileNotExistsCount = 0;
-        int shareUserCount = 0;
-
-        try {
-            // 需要使用 Repository 方法
-            // 暂时为空实现
-            /*
-            // 1. 先删除关联的分享用户记录
-            // 删除过期分享的用户关联记录
-            shareUserRepository.deleteByExpiredShares();
-            shareUserCount += shareUserRepository.countDeletedByExpiredShares();
-
-            // 删除文件已删除分享的用户关联记录
-            shareUserRepository.deleteByFileNotExistsShares();
-            shareUserCount += shareUserRepository.countDeletedByFileNotExistsShares();
-
-            // 2. 删除过期分享
-            expiredCount = shareRepository.deleteExpired();
-            log.info("[清理无效分享] 删除过期分享 {} 条", expiredCount);
-
-            // 3. 删除文件已删除的分享
-            fileNotExistsCount = shareRepository.deleteByFileNotExists();
-            log.info("[清理无效分享] 删除文件已删除的分享 {} 条", fileNotExistsCount);
-            */
-
-        } catch (Exception e) {
-            log.error("[清理无效分享] 执行失败", e);
-            throw e;
-        }
+        int shareUserCount = shareUserRepository.deleteByExpiredShares()
+            + shareUserRepository.deleteByFileNotExistsShares();
+        int expiredCount = shareRepository.cleanExpired();
+        int fileNotExistsCount = shareRepository.deleteByFileNotExists();
 
         Map<String, Object> result = new HashMap<>();
         result.put("expiredCount", expiredCount);
@@ -515,33 +531,28 @@ public class FeFileAuthShareService {
 
     /**
      * 20260603-统计无效分享数量
-     *
-     * @return 无效分享统计
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
      */
     public Map<String, Object> countInvalidShares() {
-        // 需要使用 Repository 方法
-        // int expiredCount = shareRepository.countExpired();
-        // int fileNotExistsCount = shareRepository.countByFileNotExists();
-        int expiredCount = 0;
-        int fileNotExistsCount = 0;
-
+        int expiredCount = shareRepository.countExpired();
+        int fileNotExistsCount = shareRepository.countByFileNotExists();
         return Map.of(
-                "expiredCount", expiredCount,
-                "fileNotExistsCount", fileNotExistsCount,
-                "totalInvalidCount", expiredCount + fileNotExistsCount
+            "expiredCount", expiredCount,
+            "fileNotExistsCount", fileNotExistsCount,
+            "totalInvalidCount", expiredCount + fileNotExistsCount
         );
     }
 
     // ==================== 收藏功能 ====================
 
-    private static final int RECORD_TYPE_FAVORITE = 3; // 收藏
-    private static final int RECORD_TYPE_COMMON_USE = 2; // 常用
+    private static final int RECORD_TYPE_FAVORITE = 3;
 
     /**
      * 20260407-切换收藏状态
-     * @param userId 用户ID
-     * @param fileId 文件ID
-     * @param type 1-收藏 2-取消收藏
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     * 说明：type=1 收藏，type=2 取消收藏
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean toggleFavorite(String userId, Long fileId, int type) {
@@ -555,19 +566,16 @@ public class FeFileAuthShareService {
                 return false;
             }
             var fileLibrary = file.get();
-            // 需要转换为 FileUserRecord 领域对象
-            // 暂时保持原有逻辑
-            /*
-            FeFileUserRecordPO po = new FeFileUserRecordPO();
-            po.setUserId(userId);
-            po.setFileId(fileId);
-            po.setFileName(fileLibrary.getFileName());
-            po.setFileType(fileLibrary.getFileType());
-            po.setType(RECORD_TYPE_FAVORITE);
-            po.setCreateTime(LocalDateTime.now());
-            po.setUpdateTime(LocalDateTime.now());
-            userRecordMapper.insert(po);
-            */
+            FileUserRecord record = FileUserRecord.builder()
+                .userId(userId)
+                .fileId(fileId)
+                .fileName(fileLibrary.getFileName())
+                .fileType(fileLibrary.getFileType())
+                .type(RECORD_TYPE_FAVORITE)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
+            userRecordRepository.save(record);
         } else {
             if (!exists) {
                 return true;
@@ -594,35 +602,37 @@ public class FeFileAuthShareService {
     // ==================== 辅助方法 ====================
 
     /**
-     * 20260401-从授权DTO创建权限对象
+     * 20260910-chenweihua-解析日期时间字符串
      */
-    private FeFileManagerAuthPO createAuthFromGrant(Long fileId, FeFileAuthGrantDTO grant) {
-        FeFileManagerAuthPO po = new FeFileManagerAuthPO();
-        po.setFileId(fileId);
-        po.setAuthType(grant.getAuthObjType());
-        po.setAuthObjId(grant.getAuthObjId());
-        po.setAuthObjName(grant.getAuthObjName());
-        po.setReadAuth(grant.getReadAuth());
-        po.setDownAuth(grant.getDownAuth());
-        po.setEditAuth(grant.getEditAuth());
-        po.setDelAuth(grant.getDelAuth());
-        po.setCreateAuth(grant.getCreateAuth());
-        po.setOwnerAuth(grant.getOwnerAuth());
-        po.setCreateTime(LocalDateTime.now());
-        return po;
+    private LocalDateTime parseDateTime(String value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        return LocalDateTime.parse(value, DT);
     }
 
     /**
-     * 20260401-创建分享用户记录
+     * 20260910-chenweihua-FileShare 转 FeFileManagerSharePO
      */
-    private FeFileManagerShareUserPO createShareUser(Long shareId, String shareCode, String userId, String userName, String userType) {
-        FeFileManagerShareUserPO po = new FeFileManagerShareUserPO();
-        po.setShareId(shareId);
-        po.setShareCode(shareCode);
-        po.setUserId(userId);
-        po.setUserName(userName);
-        po.setUserType(userType);
-        po.setReadFlag("0");
+    private FeFileManagerSharePO convertShareToPO(FileShare share) {
+        FeFileManagerSharePO po = new FeFileManagerSharePO();
+        po.setId(share.getId());
+        po.setShareCode(share.getShareCode());
+        po.setFileId(share.getFileId());
+        po.setFileIds(share.getFileIds());
+        po.setShareType(share.getShareType());
+        po.setShareRange(share.getShareRange());
+        po.setPassword(share.getPassword());
+        po.setEffectiveTime(share.getEffectiveTime());
+        po.setExpireTime(share.getExpireTime());
+        po.setBtnDown(share.getBtnDown());
+        po.setBtnEdit(share.getBtnEdit());
+        po.setBtnSaveas(share.getBtnSaveas());
+        po.setViewCount(share.getViewCount());
+        po.setDelFlag(share.getDelFlag());
+        po.setCreateBy(share.getCreateBy());
+        po.setCreateTime(share.getCreateTime());
+        po.setTenantCode(share.getTenantCode());
         return po;
     }
 }

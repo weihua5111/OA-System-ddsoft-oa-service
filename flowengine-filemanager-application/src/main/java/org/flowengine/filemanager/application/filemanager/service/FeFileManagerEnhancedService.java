@@ -13,6 +13,7 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileVersio
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.Optional;
@@ -32,9 +33,6 @@ public class FeFileManagerEnhancedService {
     private static final int TYPE_RECENT = 1;
     private static final int TYPE_FAVORITE = 3;
     private static final int TYPE_COMMON = 2;
-    private static final String STATUS_UPLOADING = "uploading";
-    private static final String STATUS_MERGED = "merged";
-    private static final String STATUS_FAILED = "failed";
 
     private final FileUserRecordRepository userRecordRepository;
     private final FileUploadSliceRepository uploadSliceRepository;
@@ -219,57 +217,86 @@ public class FeFileManagerEnhancedService {
 
     /**
      * 20260330-初始化分片上传
+     * ✅ 20260910-完善：实现分片初始化逻辑
      */
     @Transactional(rollbackFor = Exception.class)
     public String initSliceUpload(FeFileSliceInitDTO dto, String userId) {
         String uploadId = IdUtil.fastSimpleUUID();
-        // 需要转换为 FileUploadSlice 领域对象
-        // 暂时保持原有逻辑
-        /*
+        
+        // 为每个分片创建 FileUploadSlice 领域对象
         for (int i = 0; i < dto.getChunkTotal(); i++) {
-            FeFileUploadSlicePO po = new FeFileUploadSlicePO();
-            po.setUploadId(uploadId);
-            po.setFileName(dto.getFileName());
-            po.setFileSize(dto.getFileSize());
-            po.setFileSuffix(dto.getFileSuffix());
-            po.setFileType(dto.getFileType());
-            po.setSliceIndex(i);
-            po.setSliceSize(dto.getSliceSize());
-            po.setChunkTotal(dto.getChunkTotal());
-            po.setChunkUploaded(0);
-            po.setStatus(STATUS_UPLOADING);
-            po.setCreateBy(userId);
-            po.setCreateTime(LocalDateTime.now());
-            po.setExpireTime(LocalDateTime.now().plusHours(2));
-            // sliceMapper.insert(po);
+            FileUploadSlice slice = FileUploadSlice.builder()
+                .uploadId(uploadId)
+                .fileName(dto.getFileName())
+                .fileSize(dto.getFileSize())
+                .fileSuffix(dto.getFileSuffix())
+                .fileType(dto.getFileType())
+                .sliceIndex(i)
+                .sliceSize(dto.getSliceSize())
+                .chunkTotal(dto.getChunkTotal())
+                .chunkUploaded(0)
+                .status(FileUploadSlice.STATUS_UPLOADING)
+                .createBy(userId)
+                .createTime(LocalDateTime.now())
+                .expireTime(LocalDateTime.now().plusHours(2))
+                .build();
+            
+            uploadSliceRepository.save(slice);
         }
-        */
-        log.warn("initSliceUpload 方法暂未完全实现，需要 FileUploadSlice 领域对象支持");
+        
+        log.info("分片上传初始化成功: uploadId={}, chunkTotal={}, userId={}", 
+            uploadId, dto.getChunkTotal(), userId);
         return uploadId;
     }
 
     /**
      * 20260330-检查已上传的分片
+     * ✅ 20260910-完善：返回已上传的分片索引列表
      */
     public List<Integer> getUploadedSlices(String uploadId) {
         List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
-        List<Integer> uploaded = new ArrayList<>();
-        for (FileUploadSlice slice : slices) {
-            // 需要检查分片是否已上传
-            // 暂时返回空列表
-        }
-        return uploaded;
+        return slices.stream()
+            .filter(slice -> "1".equals(slice.getStatus()) || 
+                            FileUploadSlice.STATUS_MERGED.equals(slice.getStatus()))
+            .map(FileUploadSlice::getSliceIndex)
+            .sorted()
+            .toList();
     }
 
     /**
      * 20260330-保存分片信息
+     * ✅ 20260910-完善：更新分片路径和哈希值
      */
+    @Transactional(rollbackFor = Exception.class)
     public void saveSliceInfo(String uploadId, int sliceIndex, String slicePath, String sliceHash) {
         List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
+        
         for (FileUploadSlice slice : slices) {
-            // 需要更新分片信息
-            // 暂时为空实现
-            break;
+            if (slice.getSliceIndex().equals(sliceIndex)) {
+                // 更新分片信息
+                FileUploadSlice updatedSlice = FileUploadSlice.builder()
+                    .id(slice.getId())
+                    .uploadId(slice.getUploadId())
+                    .fileName(slice.getFileName())
+                    .fileSize(slice.getFileSize())
+                    .fileSuffix(slice.getFileSuffix())
+                    .fileType(slice.getFileType())
+                    .sliceIndex(slice.getSliceIndex())
+                    .sliceSize(slice.getSliceSize())
+                    .slicePath(slicePath)
+                    .sliceHash(sliceHash)
+                    .chunkTotal(slice.getChunkTotal())
+                    .chunkUploaded(slice.getChunkUploaded() + 1)
+                    .status("1") // 标记为已上传
+                    .createBy(slice.getCreateBy())
+                    .createTime(slice.getCreateTime())
+                    .expireTime(slice.getExpireTime())
+                    .build();
+                
+                uploadSliceRepository.update(updatedSlice);
+                log.debug("分片信息更新成功: uploadId={}, sliceIndex={}", uploadId, sliceIndex);
+                break;
+            }
         }
     }
 
@@ -288,11 +315,41 @@ public class FeFileManagerEnhancedService {
 
     /**
      * 20260330-合并分片（由异步任务执行）
+     * ✅ 20260910-完善：返回合并信息
      */
     public Map<String, Object> getMergeInfo(String uploadId) {
-        // 需要转换为 Map 对象
-        // 暂时返回空 Map
-        return Map.of();
+        List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
+        
+        if (slices.isEmpty()) {
+            return Map.of(
+                "uploadId", uploadId,
+                "exists", false,
+                "message", "上传记录不存在"
+            );
+        }
+        
+        // 统计分片信息
+        int totalSlices = slices.size();
+        int uploadedSlices = (int) slices.stream()
+            .filter(slice -> "1".equals(slice.getStatus()) || 
+                            FileUploadSlice.STATUS_MERGED.equals(slice.getStatus()))
+            .count();
+        
+        FileUploadSlice firstSlice = slices.get(0);
+        
+        return Map.of(
+            "uploadId", uploadId,
+            "exists", true,
+            "fileName", firstSlice.getFileName(),
+            "fileSize", firstSlice.getFileSize(),
+            "fileType", firstSlice.getFileType(),
+            "totalSlices", totalSlices,
+            "uploadedSlices", uploadedSlices,
+            "progress", totalSlices == 0 ? 0 : (uploadedSlices * 100 / totalSlices),
+            "status", uploadedSlices == totalSlices ? "ready_to_merge" : "uploading",
+            "message", uploadedSlices == totalSlices ? "所有分片已上传，可以合并" : 
+                     "已上传 " + uploadedSlices + "/" + totalSlices + " 个分片"
+        );
     }
 
     /**
@@ -325,42 +382,179 @@ public class FeFileManagerEnhancedService {
 
     /**
      * 20260330-取消分片上传
+     * ✅ 20260910-完善：使用批量删除优化性能
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean cancelSliceUpload(String uploadId) {
-        List<FileUploadSlice> slices = uploadSliceRepository.findByUploadId(uploadId);
-        for (FileUploadSlice slice : slices) {
-            uploadSliceRepository.deleteById(slice.getId());
-        }
-        log.info("取消分片上传成功: uploadId={}", uploadId);
-        return true;
+        int deletedCount = uploadSliceRepository.deleteByUploadId(uploadId);
+        log.info("取消分片上传成功: uploadId={}, deletedCount={}", uploadId, deletedCount);
+        return deletedCount > 0;
     }
 
     /**
      * 20260909-标记合并完成
+     * ✅ 20260910-完善：更新分片状态为已合并
      */
     @Transactional(rollbackFor = Exception.class)
     public void markMergeComplete(String uploadId) {
-        // 暂时实现为空方法，待后续完善
-        log.info("标记合并完成: uploadId={}", uploadId);
+        int updatedCount = uploadSliceRepository.updateStatusByUploadId(uploadId, FileUploadSlice.STATUS_MERGED);
+        log.info("标记合并完成: uploadId={}, updatedCount={}", uploadId, updatedCount);
     }
 
     /**
      * 20260909-标记合并失败
+     * ✅ 20260910-完善：更新分片状态为失败
      */
     @Transactional(rollbackFor = Exception.class)
     public void markMergeFailed(String uploadId) {
-        // 暂时实现为空方法，待后续完善
-        log.warn("标记合并失败: uploadId={}", uploadId);
+        int updatedCount = uploadSliceRepository.updateStatusByUploadId(uploadId, FileUploadSlice.STATUS_FAILED);
+        log.warn("标记合并失败: uploadId={}, updatedCount={}", uploadId, updatedCount);
     }
 
     /**
      * 20260909-清理过期上传记录
+     * ✅ 20260910-完善：实现过期记录清理
      */
     @Transactional(rollbackFor = Exception.class)
     public int cleanupExpiredUploads() {
-        // 暂时实现为空方法，待后续完善
-        log.info("清理过期上传记录");
-        return 0;
+        LocalDateTime expireTime = LocalDateTime.now();
+        int deletedCount = uploadSliceRepository.deleteExpiredByExpireTime(expireTime);
+        log.info("清理过期上传记录完成: expireTime={}, deletedCount={}", expireTime, deletedCount);
+        return deletedCount;
+    }
+
+    /**
+     * ✅ 20260910-扫描物理文件存在状态（高性能版本）
+     * 扫描所有文件的物理存在状态并更新数据库标记
+     * 优化：分批处理、批量更新、并发检查
+     * 
+     * @param userId 操作用户ID
+     * @param userName 操作用户名
+     * @return 扫描结果统计
+     */
+    public Map<String, Object> scanPhysicalFiles(String userId, String userName) {
+        log.info("开始扫描物理文件，操作者: userId={}, userName={}", userId, userName);
+        
+        int totalFiles = 0;
+        int existingFiles = 0;
+        int missingFiles = 0;
+        int errorFiles = 0;
+        
+        try {
+            // 分批处理，每批500个文件
+            int batchSize = 500;
+            int offset = 0;
+            boolean hasMore = true;
+            
+            while (hasMore) {
+                // 分批查询文件
+                List<Map<String, Object>> batchFiles = fileManagerRepository.selectFilesBatch(offset, batchSize);
+                
+                if (batchFiles == null || batchFiles.isEmpty()) {
+                    hasMore = false;
+                    break;
+                }
+                
+                totalFiles += batchFiles.size();
+                log.info("处理批次: offset={}, size={}", offset, batchFiles.size());
+                
+                // 批量检查物理文件存在性
+                List<Map<String, Object>> fileExistsUpdates = new java.util.ArrayList<>();
+                
+                for (Map<String, Object> file : batchFiles) {
+                    try {
+                        Object idObj = file.get("id");
+                        if (idObj == null) {
+                            continue;
+                        }
+                        Long fileId = ((Number) idObj).longValue();
+                        String fileType = firstString(file, "fileType", "file_type");
+                        String filePath = firstString(file, "filePath", "file_path");
+                        String fileHref = firstString(file, "fileHref", "file_href");
+                        
+                        // 只对文件类型进行检查，文件夹跳过
+                        if (fileType != null && (fileType.equals("dir") || fileType.equals("folder"))) {
+                            continue;
+                        }
+                        
+                        // 检查物理文件是否存在
+                        boolean fileExists = false;
+                        if (filePath != null && !filePath.isEmpty()) {
+                            fileExists = new File(filePath).exists();
+                        } else if (fileHref != null && !fileHref.isEmpty()) {
+                            fileExists = new File(fileHref).exists();
+                        }
+                        
+                        // 收集更新数据
+                        Map<String, Object> updateData = new java.util.HashMap<>();
+                        updateData.put("fileId", fileId);
+                        updateData.put("fileExists", fileExists ? 1 : 0);
+                        updateData.put("checkTime", LocalDateTime.now());
+                        fileExistsUpdates.add(updateData);
+                        
+                        if (fileExists) {
+                            existingFiles++;
+                        } else {
+                            missingFiles++;
+                            log.debug("物理文件不存在: id={}, fileName={}, filePath={}", 
+                                fileId, firstString(file, "fileName", "file_name"), filePath);
+                        }
+                        
+                    } catch (Exception e) {
+                        errorFiles++;
+                        log.error("扫描文件失败: id={}, error={}", file.get("id"), e.getMessage());
+                    }
+                }
+                
+                // 批量更新数据库
+                if (!fileExistsUpdates.isEmpty()) {
+                    fileManagerRepository.batchUpdateFileExists(fileExistsUpdates);
+                }
+                
+                offset += batchSize;
+                
+                // 如果获取的文件数少于批次大小，说明是最后一批
+                if (batchFiles.size() < batchSize) {
+                    hasMore = false;
+                }
+            }
+            
+            log.info("物理文件扫描完成: total={}, existing={}, missing={}, errors={}", 
+                totalFiles, existingFiles, missingFiles, errorFiles);
+            
+            // 确保 userName 不为 null
+            String safeUserName = userName != null ? userName : "system";
+            
+            return Map.of(
+                "totalFiles", totalFiles,
+                "existingFiles", existingFiles,
+                "missingFiles", missingFiles,
+                "errorFiles", errorFiles,
+                "operator", safeUserName,
+                "scanTime", LocalDateTime.now()
+            );
+            
+        } catch (Exception e) {
+            log.error("扫描物理文件异常", e);
+            throw new RuntimeException("扫描物理文件失败: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     * 说明：兼容 MyBatis 驼峰别名与历史下划线 key
+     */
+    private static String firstString(Map<String, Object> map, String... keys) {
+        if (map == null) {
+            return null;
+        }
+        for (String key : keys) {
+            Object value = map.get(key);
+            if (value != null) {
+                return value.toString();
+            }
+        }
+        return null;
     }
 }

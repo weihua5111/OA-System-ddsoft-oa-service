@@ -132,6 +132,12 @@ public class FileLibrary {
     /** 状态 */
     private String status;
 
+    /** 物理文件是否存在: 1-存在, 0-不存在, null-未检查 */
+    private Integer fileExists;
+
+    /** 文件存在状态检查时间 */
+    private LocalDateTime fileExistsCheckTime;
+
     // ==================== Lombok @Data / @Builder 手动生成 ====================
 
     public Long getId() { return id; }
@@ -251,6 +257,12 @@ public class FileLibrary {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
+    public Integer getFileExists() { return fileExists; }
+    public void setFileExists(Integer fileExists) { this.fileExists = fileExists; }
+
+    public LocalDateTime getFileExistsCheckTime() { return fileExistsCheckTime; }
+    public void setFileExistsCheckTime(LocalDateTime fileExistsCheckTime) { this.fileExistsCheckTime = fileExistsCheckTime; }
+
     // Lombok @Builder 手动生成
     public static Builder builder() { return new Builder(); }
 
@@ -297,6 +309,8 @@ public class FileLibrary {
         public Builder icon(String icon) { instance.icon = icon; return this; }
         public Builder color(String color) { instance.color = color; return this; }
         public Builder status(String status) { instance.status = status; return this; }
+        public Builder fileExists(Integer fileExists) { instance.fileExists = fileExists; return this; }
+        public Builder fileExistsCheckTime(LocalDateTime fileExistsCheckTime) { instance.fileExistsCheckTime = fileExistsCheckTime; return this; }
 
         public FileLibrary build() { return instance; }
     }
@@ -312,7 +326,8 @@ public class FileLibrary {
                       String createBy, LocalDateTime createTime, String updateBy, LocalDateTime updateTime,
                       String tenantCode, String remark, String cover, String title, Integer fontSize,
                       String titleBackground, String backgroundColor, String backgroundImageUrl, String layout,
-                      Integer tabNum, String libraryCategory, String icon, String color, String status) {
+                      Integer tabNum, String libraryCategory, String icon, String color, String status,
+                      Integer fileExists, LocalDateTime fileExistsCheckTime) {
         this.id = id;
         this.fileName = fileName;
         this.fileSize = fileSize;
@@ -353,6 +368,8 @@ public class FileLibrary {
         this.icon = icon;
         this.color = color;
         this.status = status;
+        this.fileExists = fileExists;
+        this.fileExistsCheckTime = fileExistsCheckTime;
     }
 
     // Lombok @Data 手动生成的 equals/hashCode/toString

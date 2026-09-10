@@ -175,7 +175,8 @@ public class WorkFlowInstCacheService {
      */
     public Map<String, Object> getFormDataMap(String flowInstId) {
         String pattern = REDIS_PREFIX + flowInstId + ":*";
-        Set<String> keys = redisTemplate.keys(pattern);
+        // 开发时间：2026-09-11 作者：chenweihua — 使用 SCAN 替代 KEYS
+        Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(pattern);
         Map<String, Object> result = new HashMap<>();
         if (keys != null) {
             List<String> keyList = new ArrayList<>(keys);
@@ -199,9 +200,9 @@ public class WorkFlowInstCacheService {
      */
     public void evictFormData(String flowInstId, String formId) {
         if (formId == null || formId.isEmpty()) {
-            // 清除所有相关缓存
+            // 清除所有相关缓存（SCAN 模式删除）
             String pattern = REDIS_PREFIX + flowInstId + ":*";
-            Set<String> keys = redisTemplate.keys(pattern);
+            Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(pattern);
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
             }

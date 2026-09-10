@@ -32,7 +32,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Data
 @Configuration
-@ConfigurationProperties(prefix = "im.mqtt")
+@ConfigurationProperties(prefix = "flowengine.im.mqtt")
 public class ImMqttProperties {
 
     /**

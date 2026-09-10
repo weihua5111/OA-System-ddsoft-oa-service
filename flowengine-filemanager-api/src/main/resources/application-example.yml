@@ -9,3 +9,27 @@ flowengine:
     previewEnabled: true  # 文件预览是否启用
     attachmentEnabled: true  # 附件管理是否启用
     minioEnabled: true  # MinIO存储是否启用
+    # 高性能连接池配置
+    hikari:
+      enabled: false  # 是否启用高性能连接池（默认false，需要显式启用）
+      max-pool-size: 200  # 最大连接数
+      min-idle: 50  # 最小空闲连接
+      dynamic-adjustment:
+        enabled: true  # 是否启用动态调整
+        scale-up-threshold: 0.8  # 扩容阈值（使用率）
+        scale-down-threshold: 0.3  # 缩容阈值（使用率）
+        adjustment-interval: 30000  # 调整间隔（毫秒）
+    # 缓存一致性配置
+    cache-consistency:
+      enabled: false  # 是否启用缓存一致性管理（默认false，需要显式启用）
+      preload:
+        enabled: true  # 是否启用缓存预热
+      monitor:
+        enabled: true  # 是否启用缓存监控
+        interval: 60000  # 监控间隔（毫秒）
+    # 性能分析配置
+    performance-analysis:
+      enabled: false  # 是否启用性能分析（默认false，需要显式启用）
+      slow-query-threshold: 1000  # 慢查询阈值（毫秒）
+      max-sql-length: 2000  # SQL最大记录长度
+      record-stack-trace: false  # 是否记录调用栈

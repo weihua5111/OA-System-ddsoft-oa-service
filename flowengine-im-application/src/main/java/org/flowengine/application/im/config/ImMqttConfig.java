@@ -35,7 +35,7 @@ import java.util.UUID;
  */
 @Slf4j
 @Configuration
-@ConditionalOnProperty(prefix = "im.mqtt", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "flowengine.im", name = "mqtt-enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class ImMqttConfig {
 

@@ -104,6 +104,12 @@ public class FeFileManagerPO implements Serializable {
     /** ✅ 20260604-100%对齐：文库配置-分类 */
     private String libraryCategory;
 
+    /** ✅ 20260910-物理文件是否存在: 1-存在, 0-不存在, null-未检查 */
+    private Integer fileExists;
+
+    /** ✅ 20260910-文件存在状态检查时间 */
+    private LocalDateTime fileExistsCheckTime;
+
     private String createBy;
 
     private LocalDateTime createTime;
@@ -243,6 +249,14 @@ public class FeFileManagerPO implements Serializable {
     /** ✅ 20260604-100%对齐：文库配置-分类 */
     public String getLibraryCategory() { return libraryCategory; }
     public void setLibraryCategory(String libraryCategory) { this.libraryCategory = libraryCategory; }
+
+    /** ✅ 20260910-物理文件是否存在 */
+    public Integer getFileExists() { return fileExists; }
+    public void setFileExists(Integer fileExists) { this.fileExists = fileExists; }
+
+    /** ✅ 20260910-文件存在状态检查时间 */
+    public LocalDateTime getFileExistsCheckTime() { return fileExistsCheckTime; }
+    public void setFileExistsCheckTime(LocalDateTime fileExistsCheckTime) { this.fileExistsCheckTime = fileExistsCheckTime; }
 
     public String getCreateBy() { return createBy; }
     public void setCreateBy(String createBy) { this.createBy = createBy; }

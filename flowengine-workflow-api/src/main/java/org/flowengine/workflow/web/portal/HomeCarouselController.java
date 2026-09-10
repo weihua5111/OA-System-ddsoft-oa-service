@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.portal.dto.HomeCarouselDTO;
 import org.flowengine.workflow.application.portal.service.HomeCarouselApplicationService;
 import org.flowengine.common.result.R;
@@ -63,9 +64,7 @@ public class HomeCarouselController {
     @Operation(summary = "创建轮播图", description = "创建一个新的轮播图配置")
     public R<Long> createCarousel(
             @Parameter(description = "轮播图信息") @RequestBody HomeCarouselDTO dto) {
-        // TODO: 从SecurityContext获取当前登录用户
-        String operator = "admin";
-        Long id = carouselService.createCarousel(dto, operator);
+        Long id = carouselService.createCarousel(dto, currentOperator());
         return R.ok(id);
     }
 
@@ -77,8 +76,7 @@ public class HomeCarouselController {
     public R<Void> updateCarousel(
             @Parameter(description = "轮播图ID") @PathVariable Long id,
             @Parameter(description = "轮播图信息") @RequestBody HomeCarouselDTO dto) {
-        String operator = "admin";
-        carouselService.updateCarousel(id, dto, operator);
+        carouselService.updateCarousel(id, dto, currentOperator());
         return R.ok();
     }
 
@@ -89,8 +87,7 @@ public class HomeCarouselController {
     @Operation(summary = "删除轮播图", description = "删除指定轮播图（逻辑删除）")
     public R<Void> deleteCarousel(
             @Parameter(description = "轮播图ID") @PathVariable Long id) {
-        String operator = "admin";
-        carouselService.deleteCarousel(id, operator);
+        carouselService.deleteCarousel(id, currentOperator());
         return R.ok();
     }
 
@@ -101,8 +98,21 @@ public class HomeCarouselController {
     @Operation(summary = "切换显示状态", description = "切换轮播图的显示/隐藏状态")
     public R<Void> toggleStatus(
             @Parameter(description = "轮播图ID") @PathVariable Long id) {
-        String operator = "admin";
-        carouselService.toggleStatus(id, operator);
+        carouselService.toggleStatus(id, currentOperator());
         return R.ok();
+    }
+
+    /**
+     * 取当前登录用户名，未登录时回退 system
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    private String currentOperator() {
+        String username = SecurityUtils.getUsername();
+        if (username != null && !username.isBlank()) {
+            return username;
+        }
+        Object loginId = SecurityUtils.getLoginId();
+        return loginId != null ? loginId.toString() : "system";
     }
 }

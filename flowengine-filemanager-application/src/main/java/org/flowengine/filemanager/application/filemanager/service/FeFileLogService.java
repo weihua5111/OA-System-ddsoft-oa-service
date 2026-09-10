@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
@@ -114,8 +115,7 @@ public class FeFileLogService {
         FileRecord fileRecord = convertMapToFileRecord(record);
         recordRepository.save(fileRecord);
 
-        // 更新文件记录数 (recordCount 字段暂时不存在，注释掉)
-        // file.setRecordCount(file.getRecordCount() != null ? file.getRecordCount() + 1 : 1);
+        // ✅ 20260910-完善：更新文件最后操作时间
         fileLibrary.setUpdateBy(userId);
         fileLibrary.setUpdateTime(LocalDateTime.now());
         fileManagerRepository.update(fileLibrary);
@@ -452,26 +452,36 @@ public class FeFileLogService {
      * 用户需要有logger权限或者owner权限才能查看日志
      */
     public boolean checkLogPermission(Long fileId, String userId) {
-        // TODO: 从缓存或用户服务获取用户信息
-        // 这里简化处理，实际应该从用户服务获取
-        // 如果是文件所有者，直接有权限
+        if (userId == null || userId.isEmpty()) {
+            return false;
+        }
+        if (isSuperAdminUser(userId)) {
+            return true;
+        }
+
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {
             return false;
         }
 
         var fileLibrary = file.get();
-
-        // TODO: 检查用户是否超级管理员
-        // if (isSuperAdmin(userId)) return true;
-
-        // 检查文件所有者
         if (userId.equals(fileLibrary.getCreateBy())) {
             return true;
         }
 
-        // 检查logger权限
         return fileAuthService.checkPermission(fileId, FeFileAuthService.AUTH_TYPE_USER, userId, "logger");
+    }
+
+    /**
+     * 开发时间：2026-09-10
+     * 作者：chenweihua
+     */
+    private boolean isSuperAdminUser(String userId) {
+        try {
+            return LoginHelper.isSuperAdmin(Long.parseLong(userId));
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     /**

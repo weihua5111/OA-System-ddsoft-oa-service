@@ -63,8 +63,8 @@ public class ProcessInstanceConfigService {
                 profile.put("name", instInfo.getName());
                 profile.put("sn", instInfo.getSn());
                 profile.put("status", instInfo.getStatus());
-                // 暂时注释紧急程度字段，待编译问题解决后恢复
-                // profile.put("urgency", instInfo.getUrgency());
+                // 开发时间：2026-09-11 作者：chenweihua — 恢复紧急程度字段映射
+                profile.put("urgency", instInfo.getUrgency());
                 profile.put("starter", instInfo.getStarter());
                 profile.put("startime", instInfo.getCreateTime());
                 
@@ -114,8 +114,9 @@ public class ProcessInstanceConfigService {
                 builder.name(instInfo.getName())
                         .sn(instInfo.getSn())
                         .status(instInfo.getStatus())
-                        // 暂时注释紧急程度字段，待编译问题解决后恢复
-                        // .urgency(instInfo.getUrgency())
+                        // 开发时间：2026-09-11 作者：chenweihua — 恢复紧急程度字段映射
+                        .urgency(instInfo.getUrgency())
+                        .urgencyName(resolveUrgencyName(instInfo.getUrgency()))
                         .starter(instInfo.getStarter())
                         .startTime(instInfo.getCreateTime() != null ? 
                                 instInfo.getCreateTime().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
@@ -445,6 +446,23 @@ public class ProcessInstanceConfigService {
         
         return org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter.INSTANCE
                 .toInstInfoVOFromDomain(processInstance);
+    }
+
+    /**
+     * 紧急程度编码转显示名
+     * 开发时间：2026-09-11
+     * 作者：chenweihua
+     */
+    private String resolveUrgencyName(String urgency) {
+        if (urgency == null || urgency.isBlank()) {
+            return null;
+        }
+        return switch (urgency) {
+            case "general" -> "普通";
+            case "urgent" -> "紧急";
+            case "very_urgent" -> "非常紧急";
+            default -> urgency;
+        };
     }
 
     /**

@@ -46,20 +46,27 @@ public class FilePreviewService {
         String fileHref = fileLibrary.getFileHref();
         Long fileSize = fileLibrary.getFileSize();
 
-        // 2. 检查文件大小，超过限制返回下载
-        if (fileSize != null && fileSize > properties.getPreview().getMaxFileSize()) {
-            log.info("文件过大超过预览限制: fileId={}, size={}", fileId, fileSize);
+        // 2. 检查物理文件是否存在
+        java.io.File physicalFile = new java.io.File(fileHref);
+        if (!physicalFile.exists()) {
+            log.warn("物理文件不存在: fileId={}, fileHref={}", fileId, fileHref);
             FallbackConfig config = new FallbackConfig();
             config.setMode("download");
             config.setPreviewType("none");
             Map<String, Object> options = new HashMap<>();
             options.put("fileUrl", fileHref);
-            options.put("reason", "文件过大超过预览限制");
+            options.put("reason", "物理文件不存在");
             config.setOptions(options);
             return PreviewResult.fallback(config);
         }
 
-        // 3. 所有文件都尝试使用kkFileView预览
+        // 3. 检查文件大小，超过限制使用前端预览
+        if (fileSize != null && fileSize > properties.getPreview().getMaxFileSize()) {
+            log.info("文件过大超过后端预览限制，使用前端预览: fileId={}, size={}", fileId, fileSize);
+            return getFallbackConfig(fileId);
+        }
+
+        // 4. 所有文件都尝试使用kkFileView预览
         if (properties.isEnabled() && kkFileViewService.isServiceAvailable()) {
             try {
                 String previewUrl = kkFileViewService.generatePreviewUrl(fileHref);
@@ -72,16 +79,9 @@ public class FilePreviewService {
             }
         }
 
-        // 4. 兜底方案：返回下载
-        log.info("kkFileView不可用，返回下载: fileId={}", fileId);
-        FallbackConfig config = new FallbackConfig();
-        config.setMode("download");
-        config.setPreviewType("none");
-        Map<String, Object> options = new HashMap<>();
-        options.put("fileUrl", fileHref);
-        options.put("reason", "预览服务不可用");
-        config.setOptions(options);
-        return PreviewResult.fallback(config);
+        // 5. 兜底方案：使用前端预览
+        log.info("kkFileView不可用，使用前端预览: fileId={}", fileId);
+        return getFallbackConfig(fileId);
     }
 
     /**
@@ -96,6 +96,18 @@ public class FilePreviewService {
             return PreviewResult.fallback(config);
         } catch (Exception e) {
             log.error("获取兜底配置失败: fileId={}", fileId, e);
+            // 如果获取兜底配置失败，返回下载
+            var file = fileManagerRepository.findById(fileId);
+            if (file.isPresent()) {
+                FallbackConfig downloadConfig = new FallbackConfig();
+                downloadConfig.setMode("download");
+                downloadConfig.setPreviewType("none");
+                Map<String, Object> options = new HashMap<>();
+                options.put("fileUrl", file.get().getFileHref());
+                options.put("reason", "预览服务不可用");
+                downloadConfig.setOptions(options);
+                return PreviewResult.fallback(downloadConfig);
+            }
             return PreviewResult.fail("预览不可用");
         }
     }

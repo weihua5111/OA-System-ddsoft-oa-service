@@ -137,4 +137,71 @@ public interface FileShareRepository {
      * @return 有效分享列表
      */
     List<FileShare> findValidByFileId(Long fileId);
+
+    // ==================== 20260910-chenweihua-分享业务扩展 ====================
+
+    /**
+     * 20260910-chenweihua-按分享码查询分享文件列表
+     *
+     * @param shareCode 分享码
+     * @return 文件列表
+     */
+    List<java.util.Map<String, Object>> selectShareFiles(String shareCode);
+
+    /**
+     * 20260910-chenweihua-查询我发起的分享（分页）
+     *
+     * @param createBy 创建人
+     * @param offset 偏移量
+     * @param limit 条数
+     * @return 分享列表
+     */
+    List<java.util.Map<String, Object>> selectMyShareList(String createBy, int offset, int limit);
+
+    /**
+     * 20260910-chenweihua-查询发给我的分享（分页）
+     *
+     * @param userId 用户ID
+     * @param offset 偏移量
+     * @param limit 条数
+     * @return 分享列表
+     */
+    List<java.util.Map<String, Object>> selectToMeShareList(String userId, int offset, int limit);
+
+    /**
+     * 20260910-chenweihua-增加分享浏览次数
+     *
+     * @param shareCode 分享码
+     * @return 更新行数
+     */
+    int incrementViewCount(String shareCode);
+
+    /**
+     * 20260910-chenweihua-按分享码删除分享
+     *
+     * @param shareCode 分享码
+     * @return 删除行数
+     */
+    int deleteByShareCode(String shareCode);
+
+    /**
+     * 20260910-chenweihua-删除文件已不存在的分享
+     *
+     * @return 删除行数
+     */
+    int deleteByFileNotExists();
+
+    /**
+     * 20260910-chenweihua-统计过期分享数量
+     *
+     * @return 数量
+     */
+    int countExpired();
+
+    /**
+     * 20260910-chenweihua-统计文件已删除的分享数量
+     *
+     * @return 数量
+     */
+    int countByFileNotExists();
 }

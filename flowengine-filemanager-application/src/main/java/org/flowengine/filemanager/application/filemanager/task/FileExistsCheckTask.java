@@ -29,7 +29,8 @@ public class FileExistsCheckTask {
     private final FileManagerRepository fileManagerRepository;
 
     /**
-     * 每天凌晨1点执行文件存在状态检查
+     * 每天凌晨1点执行文件存在状态检查（高性能版本）
+     * 优化：分批处理、批量更新、减少IO操作
      * cron表达式: 0 0 1 * * ? = 每天凌晨1点0分0秒
      */
     @Scheduled(cron = "0 0 1 * * ?")
@@ -38,64 +39,96 @@ public class FileExistsCheckTask {
         long startTime = System.currentTimeMillis();
         
         try {
-            // 获取所有文件记录（不分页，全量检查）
-            List<Map<String, Object>> allFiles = fileManagerRepository.selectAllFiles();
-            
-            if (allFiles == null || allFiles.isEmpty()) {
-                log.info("[FileExistsCheck] 没有文件需要检查");
-                return;
-            }
-            
-            int totalFiles = allFiles.size();
+            int totalFiles = 0;
             int checkedCount = 0;
             int existsCount = 0;
             int missingCount = 0;
             int errorCount = 0;
             
-            for (Map<String, Object> file : allFiles) {
-                try {
-                    Long fileId = ((Number) file.get("id")).longValue();
-                    String filePath = (String) file.get("file_path");
-                    String fileHref = (String) file.get("file_href");
-                    String fileType = (String) file.get("file_type");
-                    
-                    // 文件夹跳过检查
-                    if (fileType != null && (fileType.equals("dir") || fileType.equals("folder"))) {
-                        fileManagerRepository.updateFileExists(fileId, 1, LocalDateTime.now());
+            // 分批处理，每批500个文件
+            int batchSize = 500;
+            int offset = 0;
+            boolean hasMore = true;
+            
+            while (hasMore) {
+                // 分批查询文件
+                List<Map<String, Object>> batchFiles = fileManagerRepository.selectFilesBatch(offset, batchSize);
+                
+                if (batchFiles == null || batchFiles.isEmpty()) {
+                    hasMore = false;
+                    break;
+                }
+                
+                totalFiles += batchFiles.size();
+                log.info("[FileExistsCheck] 处理批次: offset={}, size={}", offset, batchFiles.size());
+                
+                // 批量检查物理文件存在性
+                List<Map<String, Object>> fileExistsUpdates = new java.util.ArrayList<>();
+                
+                for (Map<String, Object> file : batchFiles) {
+                    try {
+                        Long fileId = ((Number) file.get("id")).longValue();
+                        String filePath = (String) file.get("file_path");
+                        String fileHref = (String) file.get("file_href");
+                        String fileType = (String) file.get("file_type");
+                        
+                        // 文件夹跳过检查，直接标记为存在
+                        if (fileType != null && (fileType.equals("dir") || fileType.equals("folder"))) {
+                            Map<String, Object> updateData = new java.util.HashMap<>();
+                            updateData.put("fileId", fileId);
+                            updateData.put("fileExists", 1);
+                            updateData.put("checkTime", LocalDateTime.now());
+                            fileExistsUpdates.add(updateData);
+                            checkedCount++;
+                            existsCount++;
+                            continue;
+                        }
+                        
+                        // 检查物理文件是否存在
+                        boolean fileExists = false;
+                        if (filePath != null && !filePath.isEmpty()) {
+                            fileExists = new File(filePath).exists();
+                        } else if (fileHref != null && !fileHref.isEmpty()) {
+                            fileExists = new File(fileHref).exists();
+                        }
+                        
+                        // 收集更新数据
+                        Map<String, Object> updateData = new java.util.HashMap<>();
+                        updateData.put("fileId", fileId);
+                        updateData.put("fileExists", fileExists ? 1 : 0);
+                        updateData.put("checkTime", LocalDateTime.now());
+                        fileExistsUpdates.add(updateData);
+                        
                         checkedCount++;
-                        existsCount++;
-                        continue;
+                        if (fileExists) {
+                            existsCount++;
+                        } else {
+                            missingCount++;
+                            log.debug("[FileExistsCheck] 文件不存在: id={}, fileName={}, filePath={}", 
+                                fileId, file.get("file_name"), filePath);
+                        }
+                        
+                    } catch (Exception e) {
+                        errorCount++;
+                        log.error("[FileExistsCheck] 检查文件失败: id={}", file.get("id"), e);
                     }
-                    
-                    // 检查物理文件是否存在
-                    boolean fileExists = false;
-                    if (filePath != null && !filePath.isEmpty()) {
-                        fileExists = new File(filePath).exists();
-                    } else if (fileHref != null && !fileHref.isEmpty()) {
-                        fileExists = new File(fileHref).exists();
-                    }
-                    
-                    // 更新数据库
-                    int existsValue = fileExists ? 1 : 0;
-                    fileManagerRepository.updateFileExists(fileId, existsValue, LocalDateTime.now());
-                    
-                    checkedCount++;
-                    if (fileExists) {
-                        existsCount++;
-                    } else {
-                        missingCount++;
-                        log.debug("[FileExistsCheck] 文件不存在: id={}, fileName={}, filePath={}", 
-                            fileId, file.get("file_name"), filePath);
-                    }
-                    
-                    // 每1000条记录打印一次进度
-                    if (checkedCount % 1000 == 0) {
-                        log.info("[FileExistsCheck] 进度: {}/{}", checkedCount, totalFiles);
-                    }
-                    
-                } catch (Exception e) {
-                    errorCount++;
-                    log.error("[FileExistsCheck] 检查文件失败: id={}", file.get("id"), e);
+                }
+                
+                // 批量更新数据库
+                if (!fileExistsUpdates.isEmpty()) {
+                    fileManagerRepository.batchUpdateFileExists(fileExistsUpdates);
+                }
+                
+                offset += batchSize;
+                
+                // 每5000条记录打印一次进度
+                if (checkedCount % 5000 == 0) {
+                    log.info("[FileExistsCheck] 进度: {}/{}", checkedCount, totalFiles);
+                }
+                
+                // 如果获取的文件数少于批次大小，说明是最后一批
+                if (batchFiles.size() < batchSize) {
+                    hasMore = false;
                 }
             }
             
