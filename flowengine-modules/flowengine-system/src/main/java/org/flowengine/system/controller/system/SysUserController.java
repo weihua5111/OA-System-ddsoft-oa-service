@@ -1,5 +1,6 @@
 package org.flowengine.system.controller.system;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.util.ArrayUtil;
@@ -361,8 +362,12 @@ public class SysUserController extends BaseController {
      * 覆盖为给定值，重复执行结果一致，多次写入无害）。原防重导致多标签页同时刷新时，
      * 每个标签 beforeunload 都会并发提交相同参数，撞上 5s SETNX 窗口被误判为"不允许重复提交"。
      * 主题设置保存类接口不应套用表单防重，防重误用于此只会伤害正常操作。真正防重应由前端节流承担。
+     *
+     * 20260910-权限改为仅登录：本接口强制 userId=当前用户，只能改自己的 locale/theme，
+     * 与 GET /getInfo 一致。原先 @SaCheckPermission("system:user:edit") 把个人设置绑到
+     * 管理端「编辑用户」权限上，普通角色保存主题/语言会稳定 403。
      */
-    @SaCheckPermission("system:user:edit")
+    @SaCheckLogin
     @Log(title = "用户设置", businessType = BusinessType.UPDATE)
     @PutMapping("/settings")
     public R<Void> updateUserSettings(@RequestBody SysUserBo user) {

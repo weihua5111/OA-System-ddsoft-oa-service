@@ -216,6 +216,7 @@ public class SysUserSelectorController {
                     userNode.put("nickname", u.getNickName() != null ? u.getNickName() : u.getUserName());
                     userNode.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
                     userNode.put("avatar", u.getAvatar());
+                    userNode.put("sex", u.getSex());
                     userNode.put("deptId", u.getDeptId());
                     userNode.put("deptName", dept.getDeptName());
                     userNode.put("phonenumber", u.getPhonenumber());
