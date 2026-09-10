@@ -60,7 +60,15 @@ public class MessageDTO {
      */
     private String isWithdrawn;
 
-    // ====== 兼容字段 ======
+    // ====== 兼容字段（LayIM 用 fromid；显式 get/setFromId 避免 Windows 下与 getFromid 冲突导致 Lombok 跳过） ======
+    public String getFromId() {
+        return fromId;
+    }
+
+    public void setFromId(String fromId) {
+        this.fromId = fromId;
+    }
+
     public String getFromid() {
         return fromId != null ? fromId : fromUserId;
     }

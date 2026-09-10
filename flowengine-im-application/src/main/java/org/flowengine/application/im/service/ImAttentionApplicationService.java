@@ -4,30 +4,31 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.AttentionDTO;
 import org.flowengine.im.domain.model.aggregate.ImAttention;
 import org.flowengine.im.domain.repository.ImAttentionRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 20260328-陈伟华-新增：IM关注应用服务
- *
- * @author ChenWeihua
+ * <p>
+ * 20260911-修复：{@code removeSession} 委托会话服务真实删除，不再空实现。
  */
 @Slf4j
 @Service
 public class ImAttentionApplicationService {
 
     private final ImAttentionRepository attentionRepository;
+    private final ImSessionApplicationService sessionApplicationService;
 
-    public ImAttentionApplicationService(ImAttentionRepository attentionRepository) {
+    public ImAttentionApplicationService(
+            ImAttentionRepository attentionRepository,
+            @Lazy ImSessionApplicationService sessionApplicationService) {
         this.attentionRepository = attentionRepository;
+        this.sessionApplicationService = sessionApplicationService;
     }
 
-    /**
-     * 兼容版添加关注（自动使用当前用户ID）
-     */
     public void addAttention(String toUserId) {
         String fromId = getCurrentUserId();
         if (fromId != null) {
@@ -35,9 +36,6 @@ public class ImAttentionApplicationService {
         }
     }
 
-    /**
-     * 兼容版取消关注（自动使用当前用户ID）
-     */
     public void deleteAttention(String toUserId) {
         String fromId = getCurrentUserId();
         if (fromId != null) {
@@ -46,9 +44,14 @@ public class ImAttentionApplicationService {
     }
 
     /**
-     * 移除会话（占位实现）
+     * 移除与目标用户的会话（好友会话）。
      */
     public void removeSession(String toUserId) {
+        if (toUserId == null || toUserId.isBlank()) {
+            return;
+        }
+        sessionApplicationService.removeSession(toUserId, "friend");
+        log.info("[Attention] 移除会话: toUserId={}", toUserId);
     }
 
     @Transactional

@@ -2,21 +2,18 @@ package org.flowengine.application.im.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 20260908-新增：IM通道测试服务
  * <p>
- * 功能说明：
- * 1. 测试各通道的连通性
- * 2. 测试各通道的性能（延迟、吞吐量）
- * 3. 生成测试报告
- * 4. 提供诊断信息
+ * 20260911-修复：连通性改为读取本机会话注册表/配置；吞吐与成功率显式标注为 mock，
+ * 避免运维把占位指标当真实压测结果。
  *
  * @author chenweihua, 2026-09-08
  */
@@ -27,6 +24,14 @@ public class ImChannelTester {
 
     private final ImSmartChannelSelector smartChannelSelector;
     private final ImWebTransportService webTransportService;
+    private final ImWebSocketSessionRegistry wsRegistry;
+    private final ImSseService sseService;
+
+    @Value("${flowengine.im.mqtt-enabled:false}")
+    private boolean mqttEnabled;
+
+    @Value("${flowengine.im.webtransport-enabled:false}")
+    private boolean webTransportEnabled;
 
     /**
      * 通道测试结果
@@ -35,224 +40,170 @@ public class ImChannelTester {
         private String channelName;
         private boolean connected;
         private long latency;        // 延迟(ms)
-        private long throughput;      // 吞吐量(msg/s)
-        private double successRate;   // 成功率
+        private Long throughput;      // 吞吐量(msg/s)，mock 时可为 null
+        private Double successRate;   // 成功率，mock 时可为 null
         private String errorMessage;
         private long testTime;
+        /** 吞吐/成功率是否为占位值（非实测） */
+        private boolean mock;
+        private Integer localOnlineCount;
 
-        // Getters and Setters
         public String getChannelName() { return channelName; }
         public void setChannelName(String channelName) { this.channelName = channelName; }
         public boolean isConnected() { return connected; }
         public void setConnected(boolean connected) { this.connected = connected; }
         public long getLatency() { return latency; }
         public void setLatency(long latency) { this.latency = latency; }
-        public long getThroughput() { return throughput; }
-        public void setThroughput(long throughput) { this.throughput = throughput; }
-        public double getSuccessRate() { return successRate; }
-        public void setSuccessRate(double successRate) { this.successRate = successRate; }
+        public Long getThroughput() { return throughput; }
+        public void setThroughput(Long throughput) { this.throughput = throughput; }
+        public Double getSuccessRate() { return successRate; }
+        public void setSuccessRate(Double successRate) { this.successRate = successRate; }
         public String getErrorMessage() { return errorMessage; }
         public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }
         public long getTestTime() { return testTime; }
         public void setTestTime(long testTime) { this.testTime = testTime; }
+        public boolean isMock() { return mock; }
+        public void setMock(boolean mock) { this.mock = mock; }
+        public Integer getLocalOnlineCount() { return localOnlineCount; }
+        public void setLocalOnlineCount(Integer localOnlineCount) { this.localOnlineCount = localOnlineCount; }
     }
 
-    /**
-     * 测试所有通道
-     *
-     * @return 测试结果
-     */
     public Map<String, Object> testAllChannels() {
         log.info("[ChannelTester] 开始测试所有通道...");
 
         Map<String, Object> results = new HashMap<>();
         List<ChannelTestResult> channelResults = new ArrayList<>();
 
-        // 测试WebSocket
         channelResults.add(testWebSocket());
-
-        // 测试SSE
         channelResults.add(testSSE());
-
-        // 测试MQTT
         channelResults.add(testMQTT());
-
-        // 测试WebTransport
         channelResults.add(testWebTransport());
 
-        // 生成综合报告
         results.put("testResults", channelResults);
         results.put("summary", generateSummary(channelResults));
         results.put("recommendations", generateRecommendations(channelResults));
         results.put("testTime", System.currentTimeMillis());
+        results.put("metricsAreMock", true);
+        results.put("note", "throughput/successRate 为占位字段（mock=true），仅 localOnlineCount/connected 来自本机状态");
 
-        log.info("[ChannelTester] 通道测试完成: {}", results);
+        log.info("[ChannelTester] 通道测试完成: connected WS={}, SSE={}",
+                channelResults.get(0).isConnected(), channelResults.get(1).isConnected());
         return results;
     }
 
-    /**
-     * 测试WebSocket通道
-     */
     private ChannelTestResult testWebSocket() {
         ChannelTestResult result = new ChannelTestResult();
         result.setChannelName("WebSocket");
         result.setTestTime(System.currentTimeMillis());
+        result.setMock(true);
 
         try {
             long startTime = System.currentTimeMillis();
-
-            // 模拟WebSocket连接测试
-            // 实际实现应该尝试建立WebSocket连接
-            boolean connected = true; // 占位符，实际应该测试真实连接
-
-            long latency = System.currentTimeMillis() - startTime;
-
-            result.setConnected(connected);
-            result.setLatency(latency);
-            result.setThroughput(1000); // 占位符
-            result.setSuccessRate(0.99); // 占位符
-
-            log.info("[ChannelTester] WebSocket测试成功: 延迟={}ms", latency);
-
+            int online = wsRegistry.onlineCount();
+            result.setLocalOnlineCount(online);
+            // 本机有会话注册表可用即视为通道就绪；connected=在线数>0 表示有活跃连接
+            result.setConnected(online > 0);
+            result.setLatency(System.currentTimeMillis() - startTime);
+            result.setThroughput(null);
+            result.setSuccessRate(null);
+            if (online == 0) {
+                result.setErrorMessage("本机当前无 WebSocket 在线会话（通道可用，尚未有客户端连接）");
+            }
+            log.info("[ChannelTester] WebSocket: online={}, latency={}ms", online, result.getLatency());
         } catch (Exception e) {
             result.setConnected(false);
             result.setErrorMessage(e.getMessage());
             log.error("[ChannelTester] WebSocket测试失败: {}", e.getMessage());
         }
-
         return result;
     }
 
-    /**
-     * 测试SSE通道
-     */
     private ChannelTestResult testSSE() {
         ChannelTestResult result = new ChannelTestResult();
         result.setChannelName("SSE");
         result.setTestTime(System.currentTimeMillis());
+        result.setMock(true);
 
         try {
             long startTime = System.currentTimeMillis();
-
-            // 模拟SSE连接测试
-            boolean connected = true; // 占位符
-
-            long latency = System.currentTimeMillis() - startTime;
-
-            result.setConnected(connected);
-            result.setLatency(latency);
-            result.setThroughput(800); // 占位符
-            result.setSuccessRate(0.98); // 占位符
-
-            log.info("[ChannelTester] SSE测试成功: 延迟={}ms", latency);
-
+            Map<String, Object> stats = sseService.getStats();
+            Object onlineObj = stats != null ? stats.get("onlineUsers") : null;
+            int online = onlineObj instanceof Number n ? n.intValue() : 0;
+            result.setLocalOnlineCount(online);
+            result.setConnected(online > 0);
+            result.setLatency(System.currentTimeMillis() - startTime);
+            result.setThroughput(null);
+            result.setSuccessRate(null);
+            if (online == 0) {
+                result.setErrorMessage("本机当前无 SSE 在线连接（通道可用，尚未有客户端连接）");
+            }
+            log.info("[ChannelTester] SSE: online={}, latency={}ms", online, result.getLatency());
         } catch (Exception e) {
             result.setConnected(false);
             result.setErrorMessage(e.getMessage());
             log.error("[ChannelTester] SSE测试失败: {}", e.getMessage());
         }
-
         return result;
     }
 
-    /**
-     * 测试MQTT通道
-     */
     private ChannelTestResult testMQTT() {
         ChannelTestResult result = new ChannelTestResult();
         result.setChannelName("MQTT");
         result.setTestTime(System.currentTimeMillis());
+        result.setMock(true);
 
         try {
             long startTime = System.currentTimeMillis();
-
-            // 检查MQTT是否启用
-            boolean mqttEnabled = checkMQTTEnabled();
             if (!mqttEnabled) {
                 result.setConnected(false);
-                result.setErrorMessage("MQTT未启用，需要部署EMQX Broker");
-                log.warn("[ChannelTester] MQTT未启用");
+                result.setErrorMessage("MQTT未启用（flowengine.im.mqtt-enabled=false）");
+                result.setLatency(System.currentTimeMillis() - startTime);
                 return result;
             }
-
-            // 模拟MQTT连接测试
-            boolean connected = false; // 占位符，默认为false（需要部署EMQX）
-
-            long latency = System.currentTimeMillis() - startTime;
-
-            result.setConnected(connected);
-            result.setLatency(latency);
-            result.setThroughput(600); // 占位符
-            result.setSuccessRate(0.95); // 占位符
-
-            if (connected) {
-                log.info("[ChannelTester] MQTT测试成功: 延迟={}ms", latency);
-            } else {
-                log.warn("[ChannelTester] MQTT测试失败: 需要部署EMQX Broker");
-            }
-
+            result.setConnected(false);
+            result.setLatency(System.currentTimeMillis() - startTime);
+            result.setThroughput(null);
+            result.setSuccessRate(null);
+            result.setErrorMessage("MQTT 已配置启用，但本接口不做真实 Broker 握手探测");
+            log.warn("[ChannelTester] MQTT 启用但未做真实连通探测");
         } catch (Exception e) {
             result.setConnected(false);
             result.setErrorMessage(e.getMessage());
             log.error("[ChannelTester] MQTT测试失败: {}", e.getMessage());
         }
-
         return result;
     }
 
-    /**
-     * 测试WebTransport通道
-     */
     private ChannelTestResult testWebTransport() {
         ChannelTestResult result = new ChannelTestResult();
         result.setChannelName("WebTransport");
         result.setTestTime(System.currentTimeMillis());
 
         try {
-            long startTime = System.currentTimeMillis();
-
-            // 检查WebTransport是否支持
-            boolean supported = webTransportService.isSupported();
-            if (!supported) {
-                result.setConnected(false);
-                result.setErrorMessage("WebTransport为实验性技术，浏览器支持有限");
-                log.warn("[ChannelTester] WebTransport不支持");
-                return result;
+            long start = System.currentTimeMillis();
+            Map<String, Object> st = webTransportService.getStats();
+            boolean ready = webTransportService.isRuntimeReady();
+            result.setLatency(System.currentTimeMillis() - start);
+            result.setMock(!ready);
+            result.setConnected(ready);
+            result.setThroughput(null);
+            result.setSuccessRate(null);
+            Object sessions = st.get("sessions");
+            if (sessions instanceof Map<?, ?> m && m.get("activeConnections") instanceof Number n) {
+                result.setLocalOnlineCount(n.intValue());
+            } else {
+                result.setLocalOnlineCount(0);
             }
-
-            // 模拟WebTransport连接测试
-            boolean connected = false; // 占位符
-
-            long latency = System.currentTimeMillis() - startTime;
-
-            result.setConnected(connected);
-            result.setLatency(latency);
-            result.setThroughput(1500); // 占位符
-            result.setSuccessRate(0.97); // 占位符
-
-            log.info("[ChannelTester] WebTransport测试: 支持={}, 连接={}", supported, connected);
-
+            result.setErrorMessage(String.valueOf(st.getOrDefault("note", st.get("status"))));
         } catch (Exception e) {
             result.setConnected(false);
+            result.setMock(true);
             result.setErrorMessage(e.getMessage());
             log.error("[ChannelTester] WebTransport测试失败: {}", e.getMessage());
         }
-
         return result;
     }
 
-    /**
-     * 检查MQTT是否启用
-     */
-    private boolean checkMQTTEnabled() {
-        // 实际实现应该检查配置和EMQX连接状态
-        // 这里返回false作为占位符
-        return false;
-    }
-
-    /**
-     * 生成测试摘要
-     */
     private Map<String, Object> generateSummary(List<ChannelTestResult> results) {
         long totalChannels = results.size();
         long connectedChannels = results.stream().filter(ChannelTestResult::isConnected).count();
@@ -267,13 +218,11 @@ public class ImChannelTester {
                 "connectedChannels", connectedChannels,
                 "connectionRate", (double) connectedChannels / totalChannels,
                 "averageLatency", avgLatency,
-                "status", connectedChannels > 0 ? "PARTIAL" : "FAILED"
+                "status", connectedChannels > 0 ? "PARTIAL" : "IDLE",
+                "metricsAreMock", true
         );
     }
 
-    /**
-     * 生成推荐建议
-     */
     private List<String> generateRecommendations(List<ChannelTestResult> results) {
         List<String> recommendations = new ArrayList<>();
 
@@ -285,35 +234,29 @@ public class ImChannelTester {
                 .anyMatch(r -> r.getChannelName().equals("MQTT") && r.isConnected());
 
         if (webSocketOk) {
-            recommendations.add("WebSocket连接正常，建议作为主要通道");
+            recommendations.add("本机有 WebSocket 在线会话");
         } else {
-            recommendations.add("WebSocket连接异常，建议检查网络配置");
+            recommendations.add("本机暂无 WebSocket 在线会话（通道仍可用）");
         }
 
         if (sseOk) {
-            recommendations.add("SSE连接正常，建议作为备用通道");
+            recommendations.add("本机有 SSE 在线连接");
         } else {
-            recommendations.add("SSE连接异常，建议检查HTTP配置");
+            recommendations.add("本机暂无 SSE 在线连接（通道仍可用）");
         }
 
         if (!mqttOk) {
-            recommendations.add("MQTT未启用，如需支持移动端和弱网环境，请部署EMQX Broker");
+            recommendations.add("MQTT未启用或未探测成功；弱网/移动端场景需部署 EMQX 并做真实连通检查");
         }
 
-        recommendations.add("建议启用AI智能通道选择，自动选择最佳通道");
+        recommendations.add("throughput/successRate 为 mock；通道推荐为启发式评分，非 ML");
 
         return recommendations;
     }
 
-    /**
-     * 获取诊断信息
-     *
-     * @return 诊断信息
-     */
     public Map<String, Object> getDiagnostics() {
         Map<String, Object> diagnostics = new HashMap<>();
 
-        // 系统信息
         diagnostics.put("system", Map.of(
                 "javaVersion", System.getProperty("java.version"),
                 "osName", System.getProperty("os.name"),
@@ -322,11 +265,12 @@ public class ImChannelTester {
                 "maxMemory", Runtime.getRuntime().maxMemory() / (1024 * 1024) + "MB"
         ));
 
-        // 通道统计
         diagnostics.put("channelStats", smartChannelSelector.getChannelStats());
-
-        // WebTransport信息
         diagnostics.put("webTransport", webTransportService.getStats());
+        diagnostics.put("localOnline", Map.of(
+                "websocket", wsRegistry.onlineCount(),
+                "sse", sseService.getStats().getOrDefault("onlineUsers", 0)
+        ));
 
         return diagnostics;
     }

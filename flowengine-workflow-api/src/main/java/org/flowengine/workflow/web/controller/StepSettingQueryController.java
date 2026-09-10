@@ -69,7 +69,7 @@ public class StepSettingQueryController {
             @RequestParam Integer procVersion,
             @Parameter(description = "BPMN 节点 ID", required = true)
             @RequestParam String stepId,
-            @Parameter(description = "Tab 名称（懒加载用，暂未做服务端拆分，全量返回）")
+            @Parameter(description = "Tab 名称（懒加载：basic/button/user/form/attach/...；空=全量）")
             @RequestParam(required = false) String tab) {
         requireParam(modelId, "modelId");
         requireParam(stepId, "stepId");
@@ -78,7 +78,7 @@ public class StepSettingQueryController {
         }
         log.info("[StepSetting/get] modelId={}, procVersion={}, stepId={}, tab={}",
                 modelId, procVersion, stepId, tab);
-        return R.ok(queryService.getOne(modelId, procVersion, stepId));
+        return R.ok(queryService.getOne(modelId, procVersion, stepId, tab));
     }
 
     /**

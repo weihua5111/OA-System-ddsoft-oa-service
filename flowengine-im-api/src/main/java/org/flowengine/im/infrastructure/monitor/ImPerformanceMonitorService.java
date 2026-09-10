@@ -3,6 +3,7 @@ package org.flowengine.im.infrastructure.monitor;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.infrastructure.im.util.ImRedisKeyScanner;
 import org.flowengine.im.application.dto.monitor.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -427,17 +428,16 @@ public class ImPerformanceMonitorService {
     private void cleanupExpiredMetrics() {
         try {
             int cleanedCount = 0;
-            var keys = imRedisTemplate.keys(METRICS_PREFIX + "*");
-            if (keys != null) {
-                for (String key : keys) {
-                    try {
-                        String hour = key.substring(key.lastIndexOf(":") + 1);
-                        if (isExpiredHour(hour)) {
-                            imRedisTemplate.delete(key);
-                            cleanedCount++;
-                        }
-                    } catch (Exception ignored) {}
-                }
+            // 20260911-修复：SCAN 替代 KEYS
+            var keys = ImRedisKeyScanner.scan(imRedisTemplate, METRICS_PREFIX + "*", 5000);
+            for (String key : keys) {
+                try {
+                    String hour = key.substring(key.lastIndexOf(":") + 1);
+                    if (isExpiredHour(hour)) {
+                        imRedisTemplate.delete(key);
+                        cleanedCount++;
+                    }
+                } catch (Exception ignored) {}
             }
 
             if (cleanedCount > 0) {

@@ -415,7 +415,7 @@ public class FlowModelController {
      * 简化版：暂不支持历史版本，按 modelId 直接返回当前 bpmn_xml。
      */
     @GetMapping("/{id}/versions/{version}/xml")
-    @Operation(summary = "获取指定版本 XML", description = "获取指定版本的 BPMN XML（简化版只支持当前版本）")
+    @Operation(summary = "获取指定版本 XML", description = "按 version 取 BPMN XML（同行版本或发布快照；不存在则报错）")
     @SaCheckPermission("flow:model:query")
     public R<String> getVersionXml(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id,

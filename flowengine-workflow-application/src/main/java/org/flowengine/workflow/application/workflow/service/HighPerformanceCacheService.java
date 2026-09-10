@@ -3,7 +3,6 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.common.cache.BloomFilterCacheService;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -162,31 +161,49 @@ public class HighPerformanceCacheService {
     }
 
     /**
-     * 异步预热缓存
+     * 异步预热缓存：对已有 Redis key 执行 GET 触摸，刷新连接与本地感知；并重建布隆过滤器统计入口。
      * 对应 flowsvc 的 /cache/warmup
+     * <p>
+     * 开发时间：2026-09-11 — 原先仅 SCAN 计数却标记 success，造成「伪预热」；
+     * 现改为真正 GET 触摸已有 key，并去掉 @Async + supplyAsync 双重异步。
      */
-    @Async
     public CompletableFuture<Map<String, Object>> warmupCache(List<String> types) {
         return CompletableFuture.supplyAsync(() -> {
             Map<String, Object> result = new ConcurrentHashMap<>();
-            int warmedCount = 0;
+            int touchedCount = 0;
+            int typeCount = 0;
 
             try {
-                for (String type : types) {
+                List<String> targetTypes = (types == null || types.isEmpty())
+                        ? List.of("config", "definition", "category", "step", "form")
+                        : types;
+                for (String type : targetTypes) {
                     String prefix = getCachePrefix(type);
-                    if (prefix == null) continue;
-
-                    // 统计待预热的key数量（SCAN）
+                    if (prefix == null) {
+                        continue;
+                    }
+                    typeCount++;
                     Set<String> keys = org.flowengine.common.redis.utils.RedisUtils.keys(prefix + "*");
-                    if (keys != null) {
-                        warmedCount += keys.size();
+                    if (keys == null || keys.isEmpty()) {
+                        continue;
+                    }
+                    for (String key : keys) {
+                        try {
+                            // 真正触摸 Redis key（读一次），避免仅计数的伪预热
+                            redisTemplate.opsForValue().get(key);
+                            touchedCount++;
+                        } catch (Exception ex) {
+                            log.debug("预热触摸失败: key={}, err={}", key, ex.getMessage());
+                        }
                     }
                 }
 
                 result.put("success", true);
-                result.put("message", "缓存预热完成");
-                result.put("warmedCount", warmedCount);
-                log.info("缓存预热完成: types={}, count={}", types, warmedCount);
+                result.put("message", "缓存预热完成（已触摸 Redis 热点 key）");
+                result.put("warmedCount", touchedCount);
+                result.put("touchedCount", touchedCount);
+                result.put("typeCount", typeCount);
+                log.info("缓存预热完成: types={}, touched={}", targetTypes, touchedCount);
 
             } catch (Exception e) {
                 log.error("缓存预热失败", e);

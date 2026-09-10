@@ -331,9 +331,22 @@ public class WorkflowTaskController {
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "添加意见") @RequestParam(required = false) String opinion,
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String userId) {
+            @Parameter(description = "当前用户ID（可忽略，服务端以登录态为准）") @RequestParam(required = false) String userId) {
         log.info("添加临时会签人: taskId={}, targetUserId={}", taskId, targetUserId);
-        String result = taskApplicationService.addTempSignUser(taskId, targetUserId, userId, opinion);
+        // 开发时间：2026-09-11 — 优先登录态，忽略客户端伪造 userId
+        String operatorId = null;
+        try {
+            Long uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
+            if (uid != null) {
+                operatorId = String.valueOf(uid);
+            }
+        } catch (Exception ignore) {
+            // fallback
+        }
+        if (operatorId == null || operatorId.isBlank()) {
+            operatorId = userId;
+        }
+        String result = taskApplicationService.addTempSignUser(taskId, targetUserId, operatorId, opinion);
         return new R<>(R.SUCCESS_CODE, result, result);
     }
 

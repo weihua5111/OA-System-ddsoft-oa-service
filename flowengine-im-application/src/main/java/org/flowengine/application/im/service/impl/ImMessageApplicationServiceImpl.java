@@ -216,46 +216,83 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         try {
             String ownerIdStr = String.valueOf(userId);
             String chatType = normalizeChatType(type);
-            ImSessionPO existingSession = "group".equals(chatType)
-                ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, toUserId)
-                : sessionMapper.selectByOwnerAndTarget(ownerIdStr, toUserId);
+            // 发送方：更新 lastMessage，未读不加
+            upsertSessionSide(ownerIdStr, userId, toUserId, chatType, message, false);
 
-            if (existingSession != null) {
-                existingSession.setLastMessageId(message.getId());
-                existingSession.setLastMessageContent(message.getContent());
-                existingSession.setLastMessageType(message.getContentType() != null ? String.valueOf(message.getContentType()) : "0");
-                existingSession.setLastMessageTime(LocalDateTime.now());
-                sessionMapper.updateById(existingSession);
-                log.debug("[Session] 更新会话: sessionId={}", existingSession.getId());
-            } else {
-                ImSessionPO newSession = new ImSessionPO();
-                newSession.setId(UUID.randomUUID().toString().replace("-", ""));
-                newSession.setOwnerId(userId);
-                if ("group".equals(chatType)) {
-                    newSession.setGroupId(toUserId);
-                    newSession.setSessionName("群聊" + toUserId);
-                    newSession.setSessionType("group");
-                } else {
-                    newSession.setTargetUserId(toUserId);
-                    newSession.setSessionName("用户" + toUserId);
-                    newSession.setSessionType("single");
-                }
-                newSession.setLastMessageId(message.getId());
-                newSession.setLastMessageContent(message.getContent());
-                newSession.setLastMessageType(message.getContentType() != null ? String.valueOf(message.getContentType()) : "0");
-                newSession.setLastMessageTime(LocalDateTime.now());
-                newSession.setUnreadCount(0);
-                newSession.setIsTop("0");
-                newSession.setIsMuted("0");
-                newSession.setStatus("0");
-                newSession.setDelFlag("0");
-                newSession.setCreateBy(ownerIdStr);
-                newSession.setCreateTime(LocalDateTime.now());
-                int rows = sessionMapper.insert(newSession);
-                log.info("[Session] 创建会话: sessionId={}, targetUserId={}, rows={}", newSession.getId(), toUserId, rows);
+            // 20260911-修复：私聊同时维护接收方会话，并增加未读
+            if (!"group".equals(chatType) && toUserId != null && !toUserId.isBlank()) {
+                Long peerOwnerId = parseLongSafe(toUserId);
+                upsertSessionSide(toUserId, peerOwnerId, ownerIdStr, chatType, message, true);
             }
         } catch (Exception e) {
             log.error("[Session] 创建/更新会话失败: userId={}, toUserId={}, error={}", userId, toUserId, e.getMessage(), e);
+        }
+    }
+
+    private void upsertSessionSide(String ownerIdStr, Long ownerId, String peerOrGroupId,
+                                   String chatType, ImMessage message, boolean incrementUnread) {
+        ImSessionPO existingSession = "group".equals(chatType)
+                ? sessionMapper.selectByOwnerAndTargetGroup(ownerIdStr, peerOrGroupId)
+                : sessionMapper.selectByOwnerAndTarget(ownerIdStr, peerOrGroupId);
+
+        if (existingSession != null) {
+            existingSession.setLastMessageId(message.getId());
+            existingSession.setLastMessageContent(message.getContent());
+            existingSession.setLastMessageType(message.getContentType() != null
+                    ? String.valueOf(message.getContentType()) : "0");
+            existingSession.setLastMessageTime(LocalDateTime.now());
+            sessionMapper.updateById(existingSession);
+            if (incrementUnread && existingSession.getId() != null) {
+                sessionMapper.incrementUnreadCount(existingSession.getId());
+            }
+            log.debug("[Session] 更新会话: sessionId={}, unread+={}", existingSession.getId(), incrementUnread);
+            return;
+        }
+
+        ImSessionPO newSession = new ImSessionPO();
+        newSession.setId(UUID.randomUUID().toString().replace("-", ""));
+        if (ownerId != null) {
+            newSession.setOwnerId(ownerId);
+        } else {
+            // owner_id 列若为字符串兼容，仍尽量写数字；解析失败时用 0 占位并打日志
+            Long parsed = parseLongSafe(ownerIdStr);
+            newSession.setOwnerId(parsed != null ? parsed : 0L);
+            if (parsed == null) {
+                log.warn("[Session] ownerId 非数字，写入 0 占位: ownerIdStr={}", ownerIdStr);
+            }
+        }
+        if ("group".equals(chatType)) {
+            newSession.setGroupId(peerOrGroupId);
+            newSession.setSessionName("群聊" + peerOrGroupId);
+            newSession.setSessionType("group");
+        } else {
+            newSession.setTargetUserId(peerOrGroupId);
+            newSession.setSessionName("用户" + peerOrGroupId);
+            newSession.setSessionType("single");
+        }
+        newSession.setLastMessageId(message.getId());
+        newSession.setLastMessageContent(message.getContent());
+        newSession.setLastMessageType(message.getContentType() != null
+                ? String.valueOf(message.getContentType()) : "0");
+        newSession.setLastMessageTime(LocalDateTime.now());
+        newSession.setUnreadCount(incrementUnread ? 1 : 0);
+        newSession.setIsTop("0");
+        newSession.setIsMuted("0");
+        newSession.setStatus("0");
+        newSession.setDelFlag("0");
+        newSession.setCreateBy(ownerIdStr);
+        newSession.setCreateTime(LocalDateTime.now());
+        int rows = sessionMapper.insert(newSession);
+        log.info("[Session] 创建会话: sessionId={}, owner={}, peer={}, unread={}, rows={}",
+                newSession.getId(), ownerIdStr, peerOrGroupId, newSession.getUnreadCount(), rows);
+    }
+
+    private Long parseLongSafe(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 

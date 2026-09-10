@@ -3,43 +3,28 @@ package org.flowengine.application.im.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.infrastructure.im.config.ImTransportService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 20260908-新增：消息可靠性保障服务
  * <p>
- * 核心目标：100%消息送达保障
+ * 20260911-修正：主发信路径不经过本服务；本服务提供降级链/ACK/离线补发能力，
+ * <b>不保证</b>「100% 送达」。对外宣称以实际接入面为准。
  * <p>
  * 功能说明：
  * 1. 严格降级链：WebTransport → WebSocket → SSE → MQTT → Long-Polling → 离线推送
- * 2. 消息持久化：所有消息先持久化，再尝试实时推送
- * 3. 智能重试：失败自动重试，指数退避
- * 4. 回执确认：等待客户端回执，确认送达
- * 5. 用户无感：通道切换对用户透明
- * 6. 离线保障：用户离线时消息持久化，上线时推送
- * <p>
- * 消息状态：
- * - PENDING: 待发送
- * - SENDING: 发送中
- * - DELIVERED: 已送达（等待回执）
- * - ACKED: 已确认送达
- * - FAILED: 发送失败（将重试）
- * - OFFLINE: 用户离线（持久化）
- * <p>
- * 降级策略：
- * - 实时通道都失败 → 持久化到离线队列
- * - 网络恢复 → 用户上线时推送离线消息
- * - 重要消息 → 尝试所有通道直到成功
+ * 2. 消息持久化：接入本服务的消息先持久化，再尝试实时推送
+ * 3. 回执确认：客户端 `/fe/im/ack` 上报后置 ACKED
+ * 4. 离线保障：实时通道失败时进入离线队列，上线补发
  *
  * @author AI-FlowEngine, 2026-09-08
  */
@@ -133,6 +118,7 @@ public class ImMessageReliabilityService {
     private final ImSmartChannelSelector channelSelector;
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImSseService sseService;
+    private final ImTransportService transportService;
     
     // 20260908-优化：MQTT服务为可选依赖，避免启动失败
     @Autowired(required = false)
@@ -148,11 +134,13 @@ public class ImMessageReliabilityService {
             ImSmartChannelSelector channelSelector,
             ImWebSocketSessionRegistry wsRegistry,
             ImSseService sseService,
+            ImTransportService transportService,
             ImBrowserSupportDetector browserDetector) {
         this.redisTemplate = redisTemplate;
         this.channelSelector = channelSelector;
         this.wsRegistry = wsRegistry;
         this.sseService = sseService;
+        this.transportService = transportService;
         this.browserDetector = browserDetector;
         
         // 动态检测MQTT可用性
@@ -248,16 +236,15 @@ public class ImMessageReliabilityService {
 
             try {
                 boolean success = sendViaChannel(message, channelType);
-                if (success) {
+                    if (success) {
                     message.setStatus(MessageStatus.DELIVERED);
                     message.setDeliveredTime(System.currentTimeMillis());
                     persistMessage(message);
-                    
-                    // 等待回执
-                    waitForAck(message);
-                    
+                    // 20260911-修复：不再 Thread.sleep 轮询 ACK（private @Async 本就不生效且会堵线程池）
+                    // 客户端通过 /fe/im/ack 上报后由 handleAck 置为 ACKED
                     delivered = true;
-                    log.info("[Reliability] 消息{}通过{}成功送达", message.getMessageId(), channelType.name());
+                    log.info("[Reliability] 消息{}通过{}成功投递（等待客户端 ACK）",
+                            message.getMessageId(), channelType.name());
                     break;
                 } else {
                     log.warn("[Reliability] 消息{}通过{}发送失败，尝试下一个通道", 
@@ -317,28 +304,43 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 通过指定通道发送消息
+     * 通过指定通道发送消息，并回写通道统计（供启发式选路学习）。
      */
     private boolean sendViaChannel(ReliableMessage message, ImSmartChannelSelector.ChannelType channelType) {
+        long start = System.currentTimeMillis();
+        boolean success = false;
         try {
             switch (channelType) {
                 case WEBSOCKET:
-                    return sendViaWebSocket(message);
+                    success = sendViaWebSocket(message);
+                    break;
                 case SSE:
-                    return sendViaSSE(message);
+                    success = sendViaSSE(message);
+                    break;
                 case MQTT:
-                    return sendViaMQTT(message);
+                    success = sendViaMQTT(message);
+                    break;
                 case LONG_POLLING:
-                    return sendViaLongPolling(message);
+                    success = sendViaLongPolling(message);
+                    break;
                 case POLLING:
-                    return sendViaPolling(message);
+                    success = sendViaPolling(message);
+                    break;
                 default:
                     log.warn("[Reliability] 不支持的通道类型: {}", channelType);
-                    return false;
+                    success = false;
             }
+            return success;
         } catch (Exception e) {
             log.error("[Reliability] 通道{}发送异常: {}", channelType.name(), e.getMessage());
+            success = false;
             return false;
+        } finally {
+            try {
+                channelSelector.recordChannelResult(channelType, success, System.currentTimeMillis() - start);
+            } catch (Exception ignored) {
+                // 统计失败不影响投递
+            }
         }
     }
 
@@ -370,6 +372,10 @@ public class ImMessageReliabilityService {
      */
     private boolean sendViaSSE(ReliableMessage message) {
         try {
+            // 20260911-修复：离线不得假成功，否则降级链误判已送达
+            if (!sseService.isUserOnline(message.getToUserId())) {
+                return false;
+            }
             Map<String, Object> payload = Map.of(
                     "messageId", message.getMessageId(),
                     "fromUserId", message.getFromUserId(),
@@ -411,101 +417,49 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 通过Long-Polling发送（占位符）
+     * 通过Long-Polling / Polling 队列投递（写入 ImTransportService 待拉队列）
      */
     private boolean sendViaLongPolling(ReliableMessage message) {
-        log.warn("[Reliability] Long-Polling发送功能待实现");
-        return false;
+        return enqueuePolling(message);
     }
 
-    /**
-     * 通过Polling发送（占位符）
-     */
     private boolean sendViaPolling(ReliableMessage message) {
-        log.warn("[Reliability] Polling发送功能待实现");
-        return false;
+        return enqueuePolling(message);
+    }
+
+    private boolean enqueuePolling(ReliableMessage message) {
+        try {
+            Map<String, Object> payload = Map.of(
+                    "messageId", message.getMessageId(),
+                    "fromUserId", message.getFromUserId() != null ? message.getFromUserId() : "",
+                    "content", message.getContent() != null ? message.getContent() : "",
+                    "timestamp", System.currentTimeMillis()
+            );
+            transportService.pushMessage(message.getToUserId(), payload);
+            return true;
+        } catch (Exception e) {
+            log.error("[Reliability] Polling 队列写入失败: {}", e.getMessage());
+            return false;
+        }
     }
 
     /**
-     * 等待回执确认（异步，不阻塞业务线程）
-     * 20260908-修复：改为异步监听，避免阻塞业务线程
+     * @deprecated 20260911：原实现用 Thread.sleep 轮询且 private @Async 不生效；ACK 改由 handleAck 处理
      */
-    @Async("imPushExecutor")
+    @Deprecated
     private void waitForAck(ReliableMessage message) {
-        try {
-            // 设置回执监听
-            String ackKey = ACK_PREFIX + message.getMessageId();
-            
-            // 异步轮询等待回执（最多30秒）
-            int maxAttempts = 30; // 30秒，每秒检查一次
-            int attempts = 0;
-            
-            while (attempts < maxAttempts) {
-                Boolean ackReceived = (Boolean) redisTemplate.opsForValue().get(ackKey);
-                
-                if (Boolean.TRUE.equals(ackReceived)) {
-                    message.setStatus(MessageStatus.ACKED);
-                    message.setAckedTime(System.currentTimeMillis());
-                    persistMessage(message);
-                    log.info("[Reliability] 消息{}已确认送达", message.getMessageId());
-                    return;
-                }
-                
-                attempts++;
-                if (attempts < maxAttempts) {
-                    Thread.sleep(1000); // 等待1秒
-                }
-            }
-            
-            // 超时未收到回执，重试
-            log.warn("[Reliability] 消息{}回执超时，准备重试", message.getMessageId());
-            handleRetry(message);
-            
-        } catch (Exception e) {
-            log.error("[Reliability] 等待回执失败: {}", e.getMessage());
-        }
+        // no-op：保留方法签名以免外部反射调用；逻辑已移除
+        log.debug("[Reliability] waitForAck 已废弃，messageId={}", message.getMessageId());
     }
 
     /**
-     * 处理重试
-     * 20260908-修复：使用延迟重试，真正执行重试逻辑
+     * @deprecated 20260911：禁止 Thread.sleep 阻塞推送线程；重试改由调用方/调度器触发
      */
-    @Async("imPushExecutor")
+    @Deprecated
     private void handleRetry(ReliableMessage message) {
-        int maxRetry = getMaxRetryCount(message.getPriority());
-        
-        if (message.getRetryCount() >= maxRetry) {
-            log.warn("[Reliability] 消息{}已达最大重试次数{}，转为离线模式", 
-                    message.getMessageId(), maxRetry);
-            handleOfflineMessage(message);
-            return;
-        }
-
-        // 指数退避重试
-        long retryDelay = calculateRetryDelay(message.getRetryCount());
-        
-        log.info("[Reliability] 消息{}将在{}ms后重试 (第{}次)", 
-                message.getMessageId(), retryDelay, message.getRetryCount() + 1);
-
-        // 延迟后重试
-        try {
-            Thread.sleep(retryDelay);
-            
-            // 增加重试次数
-            message.setRetryCount(message.getRetryCount() + 1);
-            message.setStatus(MessageStatus.PENDING);
-            persistMessage(message);
-            
-            // 重新执行降级链
-            executeStrictDegradationChain(message);
-            
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            log.warn("[Reliability] 重试被中断: messageId={}", message.getMessageId());
-        } catch (Exception e) {
-            log.error("[Reliability] 重试失败: messageId={}, error={}", 
-                    message.getMessageId(), e.getMessage());
-        }
+        log.warn("[Reliability] handleRetry 已废弃（避免 sleep 堵线程池），转离线: messageId={}",
+                message.getMessageId());
+        handleOfflineMessage(message);
     }
 
     /**

@@ -151,8 +151,8 @@ public class ImReadReceiptService {
         }
 
         int successCount = 0;
-        // 按sessionId分组，便于后续批量更新会话未读计数
-        List<String> processedSessions = new ArrayList<>();
+        // 20260911-修复：按会话分别统计成功条数，禁止把跨会话合计扣到每个会话
+        Map<String, Integer> sessionSuccessCounts = new java.util.HashMap<>();
 
         for (String msgId : msgIds) {
             try {
@@ -170,8 +170,8 @@ public class ImReadReceiptService {
                 if (updated > 0) {
                     successCount++;
                     String sessionId = message.getSessionId();
-                    if (sessionId != null && !processedSessions.contains(sessionId)) {
-                        processedSessions.add(sessionId);
+                    if (sessionId != null && !sessionId.isBlank()) {
+                        sessionSuccessCounts.merge(sessionId, 1, Integer::sum);
                     }
                 }
             } catch (Exception e) {
@@ -179,15 +179,13 @@ public class ImReadReceiptService {
             }
         }
 
-        // 批量更新会话未读计数
-        for (String sessionId : processedSessions) {
+        // 按会话扣减未读
+        for (Map.Entry<String, Integer> entry : sessionSuccessCounts.entrySet()) {
+            String sessionId = entry.getKey();
+            int delta = entry.getValue();
             try {
-                // 获取该会话中实际更新的消息数量
-                updateSessionUnreadCount(sessionId, -successCount);
-                
-                // 清理并重置Redis缓存
+                updateSessionUnreadCount(sessionId, -delta);
                 cacheService.evictUnreadCount(userId, sessionId);
-                cacheService.cacheUnreadCount(userId, sessionId, 0);
             } catch (Exception e) {
                 log.warn("[ReadReceipt] 更新会话未读计数失败: sessionId={}, error={}", sessionId, e.getMessage());
             }

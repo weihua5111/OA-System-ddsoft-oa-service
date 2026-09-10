@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
  *   <li>Flowable 部署抛异常 → 主事务回滚（无副作用）；</li>
  *   <li>快照 JSON 序列化抛异常 → 主事务回滚；</li>
  *   <li>辅助表（process_authority / timing_submit_rule / guide_config）查询为空 → 写空数组，发布可继续；</li>
- *   <li>FormDesignMapper 等表单相关 mapper 当前未注入（fe_wf_form_design 暂未启用）→ 留空；</li>
+ *   <li>FormDesignRepository 用于补齐表单设计 JSON 快照；</li>
  *   <li>事件发布失败 → 主事务回滚（事件在事务内同步发布，安全）。</li>
  * </ol>
  *
@@ -72,6 +72,8 @@ public class ProcessVersionApplicationService {
     private final TimingSubmitRuleRepository timingSubmitRuleRepository;
     private final FlowableEngineService flowableEngineService;
     private final ApplicationEventPublisher eventPublisher;
+    /** 表单设计仓储：发布快照补齐 form 内容（开发时间：2026-09-11） */
+    private final org.flowengine.workflow.domain.repository.FormDesignRepository formDesignRepository;
 
     /**
      * 发布新版本：把 fe_wf_model 的全部配置冻结到 fe_wf_process_definition
@@ -136,6 +138,7 @@ public class ProcessVersionApplicationService {
 
         // 5. 抽取 buttonConfig（每个 step 的 button_config JSON 汇总）
         List<Map<String, Object>> buttonConfigs = extractButtonConfigs(stepSettings);
+        List<Map<String, Object>> formConfigs = extractFormConfigs(model, stepSettings);
 
         // 6. 部署到 Flowable（拿 deployment_id）
         Deployment deployment;
@@ -163,13 +166,13 @@ public class ProcessVersionApplicationService {
                 .bpmnXmlSnapshot(bpmnXml)
                 .stepSettingsSnapshot(JsonUtils.toJsonString(stepSettings))
                 .stepDefinitionsSnapshot(JsonUtils.toJsonString(stepDefinitions))
-                .formConfigsSnapshot(JsonUtils.toJsonString(extractFormConfigs(model)))
+                .formConfigsSnapshot(JsonUtils.toJsonString(formConfigs))
                 .buttonConfigsSnapshot(JsonUtils.toJsonString(buttonConfigs))
                 .participantRulesSnapshot(JsonUtils.toJsonString(auths))
                 .timingRulesSnapshot(JsonUtils.toJsonString(timingRules))
                 .guideConfigSnapshot(JsonUtils.toJsonString(List.of())) // 暂无 GuideConfigPO，未来扩展
                 .snapshotHash(computeHash(stepSettings, stepDefinitions, auths,
-                        timingRules, buttonConfigs, bpmnXml))
+                        timingRules, buttonConfigs, formConfigs, bpmnXml))
                 .publishedBy(operatorId)
                 .publishedTime(LocalDateTime.now())
                 .delFlag(0)
@@ -183,10 +186,11 @@ public class ProcessVersionApplicationService {
 
         log.info("[发布流程版本] 完成: modelKey={}, version={}, versionDbId={}, "
                         + "deploymentId={}, steps={}, definitions={}, auths={}, timingRules={}, "
-                        + "buttonConfigs={}, hash={}",
+                        + "buttonConfigs={}, formConfigs={}, hash={}",
                 modelKey, newVersion, versionDbId, deploymentId,
                 stepSettings.size(), stepDefinitions.size(),
                 auths.size(), timingRules.size(), buttonConfigs.size(),
+                formConfigs.size(),
                 version.getSnapshotHash());
 
         // 8. 发事件（复用 ADR-0009 的事件机制）
@@ -258,21 +262,83 @@ public class ProcessVersionApplicationService {
         return list;
     }
 
-    /** 从 model 抽取表单定义（暂用 formJson 字段，未来扩展 fe_wf_form_design 表） */
-    private static List<Map<String, Object>> extractFormConfigs(WorkflowModel model) {
-        if (model == null || model.getFormJson() == null || model.getFormJson().isBlank()) {
-            return List.of();
+    /**
+     * 抽取表单配置快照：model.formJson → 步骤 formConfig → FormDesign 仓储补齐。
+     * 开发时间：2026-09-11
+     */
+    private List<Map<String, Object>> extractFormConfigs(WorkflowModel model,
+                                                         List<Map<String, Object>> stepSettings) {
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        // 1) model.formJson
+        if (model != null && model.getFormJson() != null && !model.getFormJson().isBlank()) {
+            try {
+                com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
+                List<Map<String, Object>> list = om.readValue(
+                        model.getFormJson(),
+                        new com.fasterxml.jackson.core.type.TypeReference<List<Map<String, Object>>>() {});
+                if (list != null) {
+                    result.addAll(list);
+                }
+            } catch (Exception e) {
+                // formJson 可能是对象而非数组
+                Map<String, Object> single = new LinkedHashMap<>();
+                single.put("source", "model.formJson");
+                single.put("raw", model.getFormJson());
+                result.add(single);
+                log.debug("[ProcessVersion] formJson 非数组，按 raw 收录: modelKey={}", model.getModelKey());
+            }
         }
-        try {
-            com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
-            List<Map<String, Object>> list = om.readValue(
-                    model.getFormJson(), new com.fasterxml.jackson.core.type.TypeReference<List<Map<String, Object>>>() {});
-            return list == null ? List.of() : list;
-        } catch (Exception e) {
-            log.warn("[ProcessVersion] extractFormConfigs parse failed: procKey={}, err={}",
-                    model.getModelKey(), e.getMessage());
-            return List.of();
+
+        // 2) 步骤 formConfig
+        if (stepSettings != null) {
+            for (Map<String, Object> s : stepSettings) {
+                Object doc = s.get("doc");
+                Object formCfg = null;
+                if (doc instanceof Map<?, ?> docMap) {
+                    formCfg = docMap.get("formConfig");
+                }
+                if (formCfg == null) {
+                    continue;
+                }
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("stepId", s.get("stepId"));
+                m.put("formConfig", formCfg);
+                m.put("source", "step.formConfig");
+                result.add(m);
+
+                // 若 formConfig 含 formId，尝试拉 FormDesign JSON
+                String formId = null;
+                if (formCfg instanceof Map<?, ?> fc) {
+                    Object id = fc.get("formId");
+                    if (id == null) {
+                        id = fc.get("defaultForm");
+                    }
+                    if (id != null) {
+                        formId = String.valueOf(id);
+                    }
+                } else if (formCfg instanceof String str && str.matches("\\d+")) {
+                    formId = str;
+                }
+                if (formId != null && formId.matches("\\d+")) {
+                    final String resolvedFormId = formId;
+                    try {
+                        formDesignRepository.getFormJson(Long.parseLong(resolvedFormId)).ifPresent(json -> {
+                            Map<String, Object> design = new LinkedHashMap<>();
+                            design.put("formId", resolvedFormId);
+                            design.put("formJson", json);
+                            design.put("source", "fe_wf_form_design");
+                            result.add(design);
+                        });
+                    } catch (Exception ex) {
+                        log.debug("[ProcessVersion] 加载 FormDesign 失败: formId={}, err={}",
+                                resolvedFormId, ex.getMessage());
+                    }
+                }
+            }
         }
+
+        return result;
     }
 
     /** 抽取 BPMN XML（兼容多种字段名） */

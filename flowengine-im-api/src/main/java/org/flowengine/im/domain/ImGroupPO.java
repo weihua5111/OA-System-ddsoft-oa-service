@@ -12,7 +12,7 @@ import java.io.Serializable;
  * @author 陈伟华
  */
 @Data
-@EqualsAndHashCode(callSuper = true, exclude = "delFlag")
+@EqualsAndHashCode(callSuper = true, exclude = "delFlagInt")
 @TableName("im_group")
 public class ImGroupPO extends BaseEntity implements Serializable {
 

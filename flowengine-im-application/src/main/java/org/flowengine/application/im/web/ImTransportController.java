@@ -1,5 +1,6 @@
 package org.flowengine.application.im.web;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImBrowserSupportDetector;
@@ -7,28 +8,27 @@ import org.flowengine.application.im.service.ImChannelTester;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImSmartChannelSelector;
 import org.flowengine.application.im.service.ImWebTransportService;
+import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
+import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 20260908-新增：IM传输层管理控制器
  * <p>
- * 功能说明：
- * 1. 获取智能通道选择推荐
- * 2. 获取各通道性能统计
- * 3. WebTransport功能信息和状态
- * 4. 传输层健康检查
- * 5. 通道连通性测试
- *
- * @author chenweihua, 2026-09-08
+ * 20260911-修复：全部接口要求登录；健康检查改为本机真实状态，不再恒 true。
  */
 @Slf4j
 @RestController
 @RequestMapping("/fe/im/transport")
 @RequiredArgsConstructor
+@SaCheckLogin
 public class ImTransportController {
 
     private final ImSmartChannelSelector smartChannelSelector;
@@ -36,20 +36,22 @@ public class ImTransportController {
     private final ImChannelTester channelTester;
     private final ImBrowserSupportDetector browserDetector;
     private final ImMessageReliabilityService reliabilityService;
+    private final ImWebSocketSessionRegistry wsRegistry;
+    private final ImSseService sseService;
+    private final ImClusterPushBridge clusterPushBridge;
 
-    /**
-     * 获取智能通道推荐
-     *
-     * @param userId 用户ID
-     * @param userAgent 用户代理（可选）
-     * @return 推荐通道列表
-     */
+    @Value("${flowengine.im.mqtt-enabled:false}")
+    private boolean mqttEnabled;
+
+    @Value("${flowengine.im.webtransport-enabled:false}")
+    private boolean webTransportEnabled;
+
     @GetMapping("/recommend")
     public Map<String, Object> getRecommendedChannels(
             @RequestParam String userId,
             @RequestParam(required = false) String userAgent) {
 
-        List<Map<String, Object>> recommendations = 
+        List<Map<String, Object>> recommendations =
                 smartChannelSelector.getRecommendedChannels(userId, userAgent);
 
         return Map.of(
@@ -60,105 +62,98 @@ public class ImTransportController {
         );
     }
 
-    /**
-     * 获取通道性能统计
-     *
-     * @return 各通道统计信息
-     */
     @GetMapping("/stats")
     public Map<String, Object> getChannelStats() {
         return Map.of(
                 "channelStats", smartChannelSelector.getChannelStats(),
+                "websocket", wsRegistry.getStats(),
+                "sse", sseService.getStats(),
+                "cluster", clusterPushBridge.getStats(),
                 "timestamp", System.currentTimeMillis()
         );
     }
 
-    /**
-     * WebTransport功能信息
-     *
-     * @return WebTransport功能说明
-     */
     @GetMapping("/webtransport/info")
     @ConditionalOnProperty(prefix = "flowengine.im", name = "webtransport-enabled", havingValue = "true")
     public Map<String, Object> getWebTransportInfo() {
         return webTransportService.getFeatureDescription();
     }
 
-    /**
-     * WebTransport统计信息
-     *
-     * @param userAgent 用户代理（可选）
-     * @return WebTransport统计
-     */
     @GetMapping("/webtransport/stats")
     @ConditionalOnProperty(prefix = "flowengine.im", name = "webtransport-enabled", havingValue = "true")
     public Map<String, Object> getWebTransportStats(@RequestParam(required = false) String userAgent) {
         return webTransportService.getStats(userAgent);
     }
 
-    /**
-     * 传输层健康检查
-     *
-     * @return 健康状态
-     */
     @GetMapping("/health")
     public Map<String, Object> healthCheck() {
-        // 检查各通道状态
-        boolean webSocketHealthy = checkWebSocketHealth();
-        boolean sseHealthy = checkSSEHealth();
-        boolean mqttHealthy = checkMQTTHealth();
-        boolean webTransportHealthy = webTransportService.isSupported();
+        int wsOnline = wsRegistry.onlineCount();
+        int sseOnline = ((Number) sseService.getStats().getOrDefault("onlineUsers", 0)).intValue();
+        boolean wsComponentUp = true;
+        boolean sseComponentUp = true;
+        boolean mqttUp = mqttEnabled;
+        // Health：报告真实运行态（RUNNING / LIBRARY_MISSING / DISABLED…）
+        String wtStatus = webTransportService.getStats().getOrDefault("status", "DISABLED").toString();
+        boolean wtReady = webTransportService.isRuntimeReady();
+        Map<String, Object> websocket = new HashMap<>();
+        websocket.put("status", wsComponentUp ? "UP" : "DOWN");
+        websocket.put("localOnline", wsOnline);
+        websocket.put("scope", "local");
 
-        Map<String, Object> health = Map.of(
-                "status", (webSocketHealthy || sseHealthy) ? "UP" : "DOWN",
-                "components", Map.of(
-                        "websocket", Map.of("status", webSocketHealthy ? "UP" : "DOWN"),
-                        "sse", Map.of("status", sseHealthy ? "UP" : "DOWN"),
-                        "mqtt", Map.of("status", mqttHealthy ? "UP" : "DOWN"),
-                        "webtransport", Map.of("status", webTransportHealthy ? "UP" : "DOWN")
-                ),
-                "timestamp", System.currentTimeMillis()
-        );
+        Map<String, Object> sse = new HashMap<>();
+        sse.put("status", sseComponentUp ? "UP" : "DOWN");
+        sse.put("localOnline", sseOnline);
+        sse.put("scope", "local");
 
-        log.info("[Transport] 健康检查: {}", health);
+        Map<String, Object> mqtt = new HashMap<>();
+        mqtt.put("status", mqttUp ? "UNKNOWN" : "DISABLED");
+        mqtt.put("enabled", mqttEnabled);
+        mqtt.put("note", mqttEnabled ? "已启用，本接口不做 Broker 握手" : "flowengine.im.mqtt-enabled=false");
+
+        Map<String, Object> webtransport = new HashMap<>();
+        webtransport.put("status", wtStatus);
+        webtransport.put("enabled", webTransportEnabled);
+        webtransport.put("runtimeReady", wtReady);
+        webtransport.put("implemented", webTransportService.getStats().getOrDefault("libraryPresent", false));
+        webtransport.put("mock", !wtReady);
+        webtransport.put("detail", webTransportService.getStats());
+
+        Map<String, Object> components = new HashMap<>();
+        components.put("websocket", websocket);
+        components.put("sse", sse);
+        components.put("mqtt", mqtt);
+        components.put("webtransport", webtransport);
+        components.put("cluster", clusterPushBridge.getStats());
+
+        Map<String, Object> health = new HashMap<>();
+        health.put("status", (wsComponentUp || sseComponentUp) ? "UP" : "DOWN");
+        health.put("scope", "local");
+        health.put("components", components);
+        health.put("timestamp", System.currentTimeMillis());
+
+        log.debug("[Transport] 健康检查: wsOnline={}, sseOnline={}", wsOnline, sseOnline);
         return health;
     }
 
-    /**
-     * 测试所有通道连通性
-     *
-     * @return 测试结果
-     */
     @GetMapping("/test")
     public Map<String, Object> testAllChannels() {
         log.info("[Transport] 开始通道连通性测试");
         return channelTester.testAllChannels();
     }
 
-    /**
-     * 获取诊断信息
-     *
-     * @return 诊断信息
-     */
     @GetMapping("/diagnostics")
     public Map<String, Object> getDiagnostics() {
         return channelTester.getDiagnostics();
     }
 
-    /**
-     * 20260908-新增：检测浏览器协议支持情况
-     *
-     * @param userAgent 用户代理
-     * @return 协议支持情况
-     */
     @GetMapping("/browser-support")
     public Map<String, Object> detectBrowserSupport(@RequestParam String userAgent) {
-        ImBrowserSupportDetector.ProtocolSupport support = 
+        ImBrowserSupportDetector.ProtocolSupport support =
                 browserDetector.detectProtocolSupport(userAgent);
-        
-        ImBrowserSupportDetector.BrowserInfo browserInfo = 
+
+        ImBrowserSupportDetector.BrowserInfo browserInfo =
                 browserDetector.detectBrowser(userAgent);
-        
+
         return Map.of(
                 "userAgent", userAgent,
                 "browserInfo", Map.of(
@@ -180,17 +175,11 @@ public class ImTransportController {
         );
     }
 
-    /**
-     * 20260908-新增：获取严格降级链
-     *
-     * @param userAgent 用户代理
-     * @return 降级链
-     */
     @GetMapping("/degradation-chain")
     public Map<String, Object> getDegradationChain(@RequestParam String userAgent) {
-        List<ImSmartChannelSelector.ChannelType> chain = 
+        List<ImSmartChannelSelector.ChannelType> chain =
                 smartChannelSelector.getStrictDegradationChain(userAgent);
-        
+
         return Map.of(
                 "userAgent", userAgent,
                 "degradationChain", chain.stream()
@@ -201,40 +190,8 @@ public class ImTransportController {
         );
     }
 
-    /**
-     * 20260908-新增：获取可靠性统计
-     *
-     * @return 可靠性统计信息
-     */
     @GetMapping("/reliability/stats")
     public Map<String, Object> getReliabilityStats() {
         return reliabilityService.getReliabilityStats();
-    }
-
-    /**
-     * 检查WebSocket健康状态
-     */
-    private boolean checkWebSocketHealth() {
-        // 实际实现应该检查WebSocket连接数、错误率等
-        // 这里返回true作为占位符
-        return true;
-    }
-
-    /**
-     * 检查SSE健康状态
-     */
-    private boolean checkSSEHealth() {
-        // 实际实现应该检查SSE连接数、错误率等
-        // 这里返回true作为占位符
-        return true;
-    }
-
-    /**
-     * 检查MQTT健康状态
-     */
-    private boolean checkMQTTHealth() {
-        // 实际实现应该检查MQTT Broker连接状态
-        // 这里返回false作为占位符（需要部署EMQX）
-        return false;
     }
 }

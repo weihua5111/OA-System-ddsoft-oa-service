@@ -1,5 +1,6 @@
 package org.flowengine.infrastructure.im.config;
 
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.TextMessage;
@@ -10,74 +11,89 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 20260902-新增：WebSocket 会话注册表。
  * <p>
- * 背景：原先 WebSocket session 只存在 {@code ImWebSocketHandler} 的私有静态 Map 里，
- * application 层（发消息、标记已读）想主动推 WebSocket 时拿不到连接，只能推 SSE，
- * 导致「前端跑在 WebSocket 策略上、后端却只推 SSE」的单向断裂。
- * <p>
- * 把注册表下沉到基础设施层后，{@link ImRealtimePushService} 可以统一调度
- * WebSocket + SSE + Polling 三通道，业务层不再关心具体通道。
- *
- * @author ChenWeihua, FlowEngine
+ * 20260911-修复：去掉「每用户一个 SingleThreadExecutor」，改为共享有界发送池 +
+ * 按 userId 串行锁，避免连接抖动时线程爆炸。
  */
 @Slf4j
 @Component
 public class ImWebSocketSessionRegistry {
 
-    /** userId -> 该用户当前的 WebSocket 连接（一个用户只保留一个主连接） */
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
 
-    /** 20260908-优化：每个用户专用的发送执行器，避免锁竞争 */
-    private final Map<String, ExecutorService> sessionExecutors = new ConcurrentHashMap<>();
+    /** 同一用户的发送串行化（WebSocketSession 非线程安全） */
+    private final ConcurrentHashMap<String, Object> userSendLocks = new ConcurrentHashMap<>();
 
-    /** 20260908-新增：动态配置服务 */
     private final ImDynamicConfigService dynamicConfigService;
+    private final ImClusterPushBridge clusterPushBridge;
+    private final ImSseService sseService;
 
-    public ImWebSocketSessionRegistry(ImDynamicConfigService dynamicConfigService) {
+    private final AtomicInteger sendThreadSeq = new AtomicInteger();
+
+    private final ExecutorService sendExecutor = new ThreadPoolExecutor(
+            4,
+            32,
+            60L,
+            TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(5000),
+            r -> {
+                Thread t = new Thread(r, "ws-send-shared-" + sendThreadSeq.incrementAndGet());
+                t.setDaemon(true);
+                return t;
+            },
+            new ThreadPoolExecutor.CallerRunsPolicy()
+    );
+
+    public ImWebSocketSessionRegistry(ImDynamicConfigService dynamicConfigService,
+                                      ImClusterPushBridge clusterPushBridge,
+                                      ImSseService sseService) {
         this.dynamicConfigService = dynamicConfigService;
+        this.clusterPushBridge = clusterPushBridge;
+        this.sseService = sseService;
     }
 
-    /** 登记连接。同一用户重复连接时用新连接覆盖旧连接，避免旧连接占着收不到消息。 */
+    @PreDestroy
+    public void shutdown() {
+        sendExecutor.shutdown();
+        try {
+            if (!sendExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                sendExecutor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            sendExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+
     public void register(String userId, WebSocketSession session) {
         if (userId == null || userId.isBlank() || session == null) return;
 
-        // 20260908-优化：检查总连接数限制（使用动态配置）
         int maxConnections = dynamicConfigService.getCurrentConfig().getMaxWebSocketConnections();
-        if (sessions.size() >= maxConnections) {
+        if (sessions.size() >= maxConnections && !sessions.containsKey(userId)) {
             log.warn("[WS-Registry] 连接数已达上限({})，拒绝新连接: userId={}", maxConnections, userId);
             return;
         }
-        
-        // 清理旧连接的执行器
-        ExecutorService oldExecutor = sessionExecutors.remove(userId);
-        if (oldExecutor != null) {
-            oldExecutor.shutdown();
-        }
-        
-        // 为新连接创建专用执行器
-        ExecutorService newExecutor = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "ws-send-" + userId);
-            t.setDaemon(true);
-            return t;
-        });
-        sessionExecutors.put(userId, newExecutor);
-        
+
         sessions.put(userId, session);
+        userSendLocks.putIfAbsent(userId, new Object());
+        clusterPushBridge.markOnline(userId);
     }
 
-    /** 注销连接。仅当传入的 session 就是当前登记的连接时才移除，防止误删后建立的新连接。 */
     public void unregister(String userId, WebSocketSession session) {
         if (userId == null || session == null) return;
-        sessions.remove(userId, session);
-        
-        // 20260908-优化：清理对应的执行器
-        ExecutorService executor = sessionExecutors.remove(userId);
-        if (executor != null) {
-            executor.shutdown();
+        if (sessions.remove(userId, session)) {
+            userSendLocks.remove(userId);
+            // 仍有 SSE 则保留 presence，由 SSE 心跳续期
+            if (!sseService.isUserOnline(userId)) {
+                clusterPushBridge.markOffline(userId);
+            }
         }
     }
 
@@ -99,32 +115,26 @@ public class ImWebSocketSessionRegistry {
     }
 
     /**
-     * 向指定用户推送 JSON 文本。
-     * 20260908-优化：使用专用执行器异步发送，避免锁竞争
-     *
-     * @return true=消息已提交到发送队列；false=用户无 WS 连接或连接已失效
+     * @return true=消息已提交到共享发送池；false=用户无 WS 连接或连接已失效
      */
     public boolean send(String userId, String json) {
         if (userId == null || json == null) return false;
         WebSocketSession session = sessions.get(userId);
         if (session == null || !session.isOpen()) return false;
-        
-        ExecutorService executor = sessionExecutors.get(userId);
-        if (executor == null || executor.isShutdown()) {
-            log.warn("[WS-Registry] 发送执行器不可用: userId={}", userId);
-            return false;
-        }
-        
+
+        Object lock = userSendLocks.computeIfAbsent(userId, k -> new Object());
         try {
-            // 异步发送，避免阻塞
-            executor.submit(() -> {
-                try {
-                    if (session.isOpen()) {
-                        session.sendMessage(new TextMessage(json));
+            sendExecutor.execute(() -> {
+                synchronized (lock) {
+                    try {
+                        WebSocketSession current = sessions.get(userId);
+                        if (current != null && current.isOpen() && current == session) {
+                            current.sendMessage(new TextMessage(json));
+                        }
+                    } catch (Exception e) {
+                        log.warn("[WS-Registry] 异步发送失败: userId={}, err={}", userId, e.getMessage());
+                        sessions.remove(userId, session);
                     }
-                } catch (Exception e) {
-                    log.warn("[WS-Registry] 异步发送失败: userId={}, err={}", userId, e.getMessage());
-                    sessions.remove(userId, session);
                 }
             });
             return true;
@@ -134,7 +144,6 @@ public class ImWebSocketSessionRegistry {
         }
     }
 
-    /** 广播给所有在线用户，excludeUserIds 中的用户跳过（通常用于排除消息发送者自己）。 */
     public void broadcast(String json, Set<String> excludeUserIds) {
         if (json == null) return;
         for (String userId : sessions.keySet()) {
@@ -143,31 +152,25 @@ public class ImWebSocketSessionRegistry {
         }
     }
 
-    /**
-     * 20260908-新增：响应动态配置变更
-     */
     public void onDynamicConfigChanged() {
         ImDynamicConfigService.DynamicConfig newConfig = dynamicConfigService.getCurrentConfig();
         log.info("[WS-Registry] 响应动态配置变更: 新配置={}", newConfig);
-
         int currentConnections = sessions.size();
         int maxConnections = newConfig.getMaxWebSocketConnections();
-
         if (currentConnections > maxConnections) {
-            log.warn("[WS-Registry] 当前连接数({})超过新配置上限({})，可能需要清理部分连接",
-                    currentConnections, maxConnections);
+            log.warn("[WS-Registry] 当前连接数({})超过新配置上限({})", currentConnections, maxConnections);
         }
     }
 
-    /**
-     * 获取统计信息
-     */
     public Map<String, Object> getStats() {
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+        ThreadPoolExecutor tpe = (ThreadPoolExecutor) sendExecutor;
         return Map.of(
                 "activeConnections", sessions.size(),
                 "maxConnections", config.getMaxWebSocketConnections(),
-                "currentScale", dynamicConfigService.getCurrentScale().name()
+                "currentScale", dynamicConfigService.getCurrentScale().name(),
+                "sendPoolActive", tpe.getActiveCount(),
+                "sendPoolQueue", tpe.getQueue().size()
         );
     }
 }

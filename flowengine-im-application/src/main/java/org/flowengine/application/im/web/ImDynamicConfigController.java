@@ -25,7 +25,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/fe/im/dynamic-config")
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "flowengine.im.dynamic-config", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "flowengine.im", name = "dynamic-config-enabled", havingValue = "true")
 public class ImDynamicConfigController {
 
     private final ImDynamicConfigService dynamicConfigService;

@@ -48,7 +48,7 @@ public class ImSecurityUtil {
                     "end";
 
     /** 操作日志存储（内存版，生产环境建议使用数据库） */
-    private final Map<String, Object> operationLogs = new ConcurrentHashMap<>();
+    private final Map<String, Map<String, Object>> operationLogs = new ConcurrentHashMap<>();
 
     /** Redis 模板 */
     @Autowired(required = false)
@@ -324,13 +324,39 @@ public class ImSecurityUtil {
      * @return true=被限流，false=正常
      */
     public boolean isRateLimited(String key, int maxRequests, int windowSeconds, int waitSeconds) {
-        // 简化实现：固定时间窗口
-        long now = System.currentTimeMillis();
-        long windowStart = now - windowSeconds * 1000L;
-
-        // 这里应该使用Redis或本地计数器
-        // 当前简化实现直接返回false（不禁用）
-        return false;
+        if (key == null || key.isBlank() || maxRequests <= 0 || windowSeconds <= 0) {
+            return false;
+        }
+        // 20260911-修复：Redis 固定窗口计数；Redis 不可用时不限流（降级放行并打日志）
+        if (stringRedisTemplate == null) {
+            log.warn("[Security] Redis 未注入，限流降级为放行: key={}", key);
+            return false;
+        }
+        String redisKey = "im:rate:" + key;
+        try {
+            Long count = stringRedisTemplate.opsForValue().increment(redisKey);
+            if (count != null && count == 1L) {
+                stringRedisTemplate.expire(redisKey, java.time.Duration.ofSeconds(windowSeconds));
+            }
+            if (count != null && count > maxRequests) {
+                if (waitSeconds > 0) {
+                    try {
+                        Thread.sleep(Math.min(waitSeconds, 3) * 1000L);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    // 等待后仍按当前窗口判定
+                    String raw = stringRedisTemplate.opsForValue().get(redisKey);
+                    long afterWait = raw != null ? Long.parseLong(raw) : count;
+                    return afterWait > maxRequests;
+                }
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            log.warn("[Security] 限流检查失败，降级放行: key={}, err={}", key, e.getMessage());
+            return false;
+        }
     }
 
     // ========== 操作日志 ==========
@@ -367,14 +393,31 @@ public class ImSecurityUtil {
     }
 
     /**
-     * 获取用户的操作日志
+     * 获取用户的操作日志（读内存环形缓冲；生产环境建议改落库）
      */
     public Map<String, Object> getUserOperationLogs(String userId, int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 500));
+        java.util.List<Map<String, Object>> matched = new java.util.ArrayList<>();
+        if (userId != null && !userId.isBlank()) {
+            for (Map.Entry<String, Map<String, Object>> e : operationLogs.entrySet()) {
+                Map<String, Object> row = e.getValue();
+                if (row == null) continue;
+                if (!userId.equals(String.valueOf(row.get("userId")))) continue;
+                matched.add(row);
+            }
+            matched.sort((a, b) -> Long.compare(
+                    ((Number) b.getOrDefault("timestamp", 0L)).longValue(),
+                    ((Number) a.getOrDefault("timestamp", 0L)).longValue()));
+            if (matched.size() > safeLimit) {
+                matched = matched.subList(0, safeLimit);
+            }
+        }
         return Map.of(
-                "userId", userId,
-                "limit", limit,
-                "count", 0,
-                "logs", java.util.List.of()
+                "userId", userId == null ? "" : userId,
+                "limit", safeLimit,
+                "count", matched.size(),
+                "logs", matched,
+                "storage", "memory"
         );
     }
 }

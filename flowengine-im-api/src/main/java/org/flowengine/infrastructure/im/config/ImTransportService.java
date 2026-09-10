@@ -1,57 +1,61 @@
 package org.flowengine.infrastructure.im.config;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.connection.Message;
+import org.springframework.data.redis.connection.MessageListener;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.listener.ChannelTopic;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 20260321-陈伟华-轮询传输服务
- * 20260526-陈伟华-稳定性增强：
- *   - 添加消息队列长度限制，防止内存泄漏
- *   - 添加超时请求清理机制，防止僵尸请求累积
- *   - 使用 LinkedBlockingQueue 替代 CopyOnWriteArrayList，提升性能
- *
- * @author ChenWeihua, FlowEngine
+ * <p>
+ * 20260911：待推送消息改为 Redis List（跨实例可读）；长轮询唤醒走 Pub/Sub。
+ * 本机 ConcurrentHashMap 仅作 Redis 不可用时的降级。
  */
 @Slf4j
 @Service
-public class ImTransportService {
+public class ImTransportService implements MessageListener {
 
-    /** 待推送消息队列：userId -> 消息队列（使用 LinkedBlockingQueue 提升性能） */
-    private final ConcurrentHashMap<String, LinkedBlockingQueue<Map<String, Object>>> pendingMessages = new ConcurrentHashMap<>();
-
-    /** 长轮询等待队列：userId -> CountDownLatch */
-    private final ConcurrentHashMap<String, LongPollingRequest> longPollingRequests = new ConcurrentHashMap<>();
-
-    /** 长轮询超时时间（毫秒） */
-    private static final long LONG_POLL_TIMEOUT_MS = 30 * 1000L;
-
-    /** 长轮询最大等待时间（毫秒） */
+    private static final String QUEUE_PREFIX = "im:poll:q:";
+    private static final String WAKE_CHANNEL = "im:poll:wake";
+    private static final long QUEUE_TTL_SECONDS = 7L * 24 * 60 * 60;
     private static final long LONG_POLL_MAX_WAIT_MS = 30 * 1000L;
-
-    /** 20260526-新增：每用户消息队列最大长度，防止内存泄漏 */
     private static final int MAX_QUEUE_SIZE_PER_USER = 100;
 
-    /** 20260526-新增：清理任务执行器（定时清理超时请求） */
+    private final ConcurrentHashMap<String, LinkedBlockingQueue<Map<String, Object>>> pendingMessages = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, LongPollingRequest> longPollingRequests = new ConcurrentHashMap<>();
+
+    private final StringRedisTemplate stringRedisTemplate;
+    private final RedisConnectionFactory connectionFactory;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private RedisMessageListenerContainer listenerContainer;
     private ScheduledExecutorService cleanupExecutor;
+    private volatile boolean redisOk = true;
 
-    /** 活跃长轮询数 */
     private final AtomicInteger activeLongPollCount = new AtomicInteger(0);
-
-    /** 总推送消息计数 */
     private final AtomicInteger totalPushCount = new AtomicInteger(0);
-
-    /** 20260526-新增：丢弃消息计数（队列满时） */
     private final AtomicInteger droppedMessageCount = new AtomicInteger(0);
 
-    /**
-     * 20260526-新增：初始化清理任务
-     */
+    public ImTransportService(StringRedisTemplate stringRedisTemplate,
+                              @Qualifier("lettuceConnectionFactory") RedisConnectionFactory connectionFactory) {
+        this.stringRedisTemplate = stringRedisTemplate;
+        this.connectionFactory = connectionFactory;
+    }
+
     @PostConstruct
     public void init() {
         cleanupExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -59,17 +63,29 @@ public class ImTransportService {
             t.setDaemon(true);
             return t;
         });
-
-        // 每 60 秒执行一次清理任务
         cleanupExecutor.scheduleAtFixedRate(this::cleanupStaleRequests, 60, 60, TimeUnit.SECONDS);
-        log.info("[Transport] 初始化完成，清理任务已启动");
+
+        try {
+            listenerContainer = new RedisMessageListenerContainer();
+            listenerContainer.setConnectionFactory(connectionFactory);
+            listenerContainer.addMessageListener(this, new ChannelTopic(WAKE_CHANNEL));
+            listenerContainer.afterPropertiesSet();
+            listenerContainer.start();
+            log.info("[Transport] Redis 队列+唤醒通道已启动 channel={}", WAKE_CHANNEL);
+        } catch (Exception e) {
+            redisOk = false;
+            log.warn("[Transport] Redis 唤醒订阅失败，降级本机队列: {}", e.getMessage());
+        }
     }
 
-    /**
-     * 20260526-新增：关闭清理任务执行器
-     */
     @PreDestroy
     public void shutdown() {
+        if (listenerContainer != null) {
+            try {
+                listenerContainer.stop();
+            } catch (Exception ignored) {
+            }
+        }
         if (cleanupExecutor != null && !cleanupExecutor.isShutdown()) {
             cleanupExecutor.shutdown();
             try {
@@ -80,214 +96,205 @@ public class ImTransportService {
                 cleanupExecutor.shutdownNow();
                 Thread.currentThread().interrupt();
             }
-            log.info("[Transport] 清理任务执行器已关闭");
         }
     }
 
-    /**
-     * 20260526-新增：清理超时的长轮询请求
-     * 防止客户端异常断开后请求残留导致内存泄漏
-     * 20260526-修复：添加异常处理，防止清理任务异常导致定时任务终止
-     */
+    @Override
+    public void onMessage(Message message, byte[] pattern) {
+        try {
+            String userId = new String(message.getBody(), StandardCharsets.UTF_8);
+            LongPollingRequest request = longPollingRequests.get(userId);
+            if (request != null) {
+                request.latch.countDown();
+            }
+        } catch (Exception e) {
+            log.debug("[Transport] 处理唤醒消息失败: {}", e.getMessage());
+        }
+    }
+
     private void cleanupStaleRequests() {
         try {
-            long now = System.currentTimeMillis();
-            long staleThreshold = LONG_POLL_MAX_WAIT_MS + 5000; // 35秒未响应视为超时
-
+            long staleThreshold = LONG_POLL_MAX_WAIT_MS + 5000;
             int cleanedCount = 0;
             Iterator<Map.Entry<String, LongPollingRequest>> iterator = longPollingRequests.entrySet().iterator();
             while (iterator.hasNext()) {
                 Map.Entry<String, LongPollingRequest> entry = iterator.next();
-                LongPollingRequest request = entry.getValue();
-                if (request.getElapsedMs() > staleThreshold) {
-                    log.warn("[Transport] 清理超时长轮询请求: userId={}, elapsedMs={}",
-                            entry.getKey(), request.getElapsedMs());
+                if (entry.getValue().getElapsedMs() > staleThreshold) {
                     iterator.remove();
                     activeLongPollCount.decrementAndGet();
                     cleanedCount++;
                 }
             }
-
-            // 清理长时间无活动的空消息队列（超过10分钟无消息）
-            cleanupEmptyQueues(now);
-
-            if (cleanedCount > 0 || log.isDebugEnabled()) {
-                log.debug("[Transport] 清理完成: 清理超时请求={}, 活跃长轮询={}, 待处理队列={}",
-                        cleanedCount, activeLongPollCount.get(), longPollingRequests.size());
+            cleanupEmptyLocalQueues();
+            if (cleanedCount > 0) {
+                log.debug("[Transport] 清理超时长轮询: {}", cleanedCount);
             }
         } catch (Exception e) {
-            log.warn("[Transport] 清理请求时发生异常: {}", e.getMessage());
+            log.warn("[Transport] 清理异常: {}", e.getMessage());
         }
     }
 
-    /**
-     * 20260526-新增：清理长时间无活动的空消息队列
-     */
-    private void cleanupEmptyQueues(long now) {
-        int cleanedCount = 0;
-        long inactiveThreshold = 10 * 60 * 1000L; // 10分钟无活动
-
+    private void cleanupEmptyLocalQueues() {
         Iterator<Map.Entry<String, LinkedBlockingQueue<Map<String, Object>>>> iterator =
                 pendingMessages.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, LinkedBlockingQueue<Map<String, Object>>> entry = iterator.next();
-            LinkedBlockingQueue<Map<String, Object>> queue = entry.getValue();
-            if (queue.isEmpty()) {
-                // 队列为空，移除以释放内存
-                if (pendingMessages.remove(entry.getKey(), queue)) {
-                    cleanedCount++;
-                }
+            if (entry.getValue().isEmpty()) {
+                pendingMessages.remove(entry.getKey(), entry.getValue());
             }
         }
+    }
 
-        if (cleanedCount > 0) {
-            log.debug("[Transport] 清理空消息队列: count={}, 剩余队列={}", cleanedCount, pendingMessages.size());
+    public void sendToUser(Long userId, Object message) {
+        pushMessage(String.valueOf(userId), convertToMap(message));
+    }
+
+    private void pushMessage(String userId, Map<String, Object> message) {
+        boolean written = writeRedis(userId, message);
+        if (!written) {
+            writeLocal(userId, message);
+        }
+        totalPushCount.incrementAndGet();
+        wakeWaiters(userId);
+    }
+
+    private boolean writeRedis(String userId, Map<String, Object> message) {
+        if (!redisOk || stringRedisTemplate == null) {
+            return false;
+        }
+        try {
+            String key = QUEUE_PREFIX + userId;
+            String json = objectMapper.writeValueAsString(message);
+            stringRedisTemplate.opsForList().rightPush(key, json);
+            stringRedisTemplate.opsForList().trim(key, -MAX_QUEUE_SIZE_PER_USER, -1);
+            stringRedisTemplate.expire(key, QUEUE_TTL_SECONDS, TimeUnit.SECONDS);
+            return true;
+        } catch (Exception e) {
+            redisOk = false;
+            log.warn("[Transport] Redis 写入失败，降级本机: userId={}, err={}", userId, e.getMessage());
+            return false;
         }
     }
 
-    // ========== 消息推送 ==========
-
-    /**
-     * 推送消息给用户（长轮询/轮询消费者调用）
-     */
-    public void sendToUser(Long userId, Object message) {
-        String userIdStr = String.valueOf(userId);
-        pushMessage(userIdStr, convertToMap(message));
-    }
-
-    /**
-     * 推送消息给用户（内部方法）
-     *
-     * 20260526-修复：使用 LinkedBlockingQueue + 队列长度限制，防止内存泄漏
-     */
-    private void pushMessage(String userId, Map<String, Object> message) {
-        // 获取或创建用户的待处理消息队列
+    private void writeLocal(String userId, Map<String, Object> message) {
         LinkedBlockingQueue<Map<String, Object>> queue =
                 pendingMessages.computeIfAbsent(userId, k -> new LinkedBlockingQueue<>(MAX_QUEUE_SIZE_PER_USER));
-
-        // 20260526-新增：队列满时移除最旧的消息
         if (queue.remainingCapacity() == 0) {
-            queue.poll(); // 移除最旧的消息
+            queue.poll();
             droppedMessageCount.incrementAndGet();
-            log.warn("[Transport] 用户{}队列已满，丢弃最旧消息", userId);
         }
-
-        // 添加消息到队列
-        boolean added = queue.offer(message);
-        if (added) {
-            totalPushCount.incrementAndGet();
-        } else {
+        if (!queue.offer(message)) {
             droppedMessageCount.incrementAndGet();
-            log.warn("[Transport] 用户{}消息添加失败（队列已满）", userId);
-        }
-
-        // 如果有正在等待的长轮询，立即唤醒
-        LongPollingRequest request = longPollingRequests.get(userId);
-        if (request != null) {
-            request.latch.countDown();
-            log.debug("[Transport] 唤醒长轮询请求: userId={}", userId);
-        }
-
-        if (log.isDebugEnabled()) {
-            log.debug("[Transport] 推送消息给用户{}，当前队列长度: {}, 丢弃总数: {}",
-                    userId, queue.size(), droppedMessageCount.get());
         }
     }
 
-    /**
-     * 推送到群组（需要知道群成员，这里简化处理）
-     */
+    private void wakeWaiters(String userId) {
+        LongPollingRequest local = longPollingRequests.get(userId);
+        if (local != null) {
+            local.latch.countDown();
+        }
+        if (redisOk && stringRedisTemplate != null) {
+            try {
+                stringRedisTemplate.convertAndSend(WAKE_CHANNEL, userId);
+            } catch (Exception e) {
+                log.debug("[Transport] 唤醒发布失败: {}", e.getMessage());
+            }
+        }
+    }
+
+    private List<Map<String, Object>> drain(String userId) {
+        List<Map<String, Object>> fromRedis = drainRedis(userId);
+        if (!fromRedis.isEmpty()) {
+            return fromRedis;
+        }
+        return drainLocal(userId);
+    }
+
+    private List<Map<String, Object>> drainRedis(String userId) {
+        if (!redisOk || stringRedisTemplate == null) {
+            return List.of();
+        }
+        try {
+            String key = QUEUE_PREFIX + userId;
+            List<Map<String, Object>> out = new ArrayList<>();
+            for (int i = 0; i < MAX_QUEUE_SIZE_PER_USER; i++) {
+                String json = stringRedisTemplate.opsForList().leftPop(key);
+                if (json == null || json.isBlank()) {
+                    break;
+                }
+                try {
+                    out.add(objectMapper.readValue(json, new TypeReference<>() {}));
+                } catch (Exception parseEx) {
+                    log.warn("[Transport] 消息反序列化失败，跳过: {}", parseEx.getMessage());
+                }
+            }
+            return out;
+        } catch (Exception e) {
+            redisOk = false;
+            log.warn("[Transport] Redis 读取失败: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    private List<Map<String, Object>> drainLocal(String userId) {
+        LinkedBlockingQueue<Map<String, Object>> queue = pendingMessages.get(userId);
+        if (queue == null || queue.isEmpty()) {
+            return List.of();
+        }
+        List<Map<String, Object>> messages = new ArrayList<>();
+        queue.drainTo(messages);
+        return messages;
+    }
+
+    @Deprecated
     public void sendToGroup(String groupId, Object message) {
-        log.info("[Transport] Send to group {}: {}", groupId, message);
+        log.warn("[Transport] sendToGroup 已废弃: groupId={}", groupId);
     }
 
-    /**
-     * 推送消息到指定会话（群组广播）
-     * 注意：实际需要查询群成员列表
-     */
+    @Deprecated
     public void pushMessageToGroup(String groupId, Map<String, Object> message) {
-        log.debug("[Transport] 推送群组消息: groupId={}", groupId);
-        // TODO: 实际实现需要查询群组成员，然后逐个推送
+        log.warn("[Transport] pushMessageToGroup 已废弃: groupId={}", groupId);
     }
 
-    // ========== Long-polling ==========
+    public void pushMessageToMembers(List<String> memberIds, Map<String, Object> message, String excludeUserId) {
+        if (memberIds == null || memberIds.isEmpty() || message == null) {
+            return;
+        }
+        for (String memberId : memberIds) {
+            if (memberId == null || memberId.isBlank()) continue;
+            if (excludeUserId != null && excludeUserId.equals(memberId)) continue;
+            pushMessage(memberId, message);
+        }
+    }
 
-    /**
-     * 长轮询获取消息
-     * - 有消息：立即返回
-     * - 无消息：等待最多30秒
-     * - 有新消息到达：立即返回
-     *
-     * 20260526-修复：使用 drainTo 批量获取消息，提升性能
-     */
     public List<Map<String, Object>> longPoll(String userId, String lastMessageId) {
         String userIdStr = String.valueOf(userId);
         activeLongPollCount.incrementAndGet();
-
         try {
-            // 先检查是否有待处理消息
-            LinkedBlockingQueue<Map<String, Object>> queue = pendingMessages.get(userIdStr);
-            List<Map<String, Object>> existingMessages = new ArrayList<>();
-
-            if (queue != null && !queue.isEmpty()) {
-                // 有待处理消息，使用 drainTo 批量获取
-                queue.drainTo(existingMessages);
-                log.debug("[Transport] 长轮询发现待处理消息 {} 条: userId={}", existingMessages.size(), userIdStr);
-                return existingMessages;
+            List<Map<String, Object>> existing = drain(userIdStr);
+            if (!existing.isEmpty()) {
+                return existing;
             }
 
-            // 无待处理消息，创建等待请求
             LongPollingRequest request = new LongPollingRequest(userIdStr);
             longPollingRequests.put(userIdStr, request);
-
             try {
-                // 等待消息到达或超时
-                boolean arrived = request.latch.await(LONG_POLL_MAX_WAIT_MS, TimeUnit.MILLISECONDS);
-
-                if (arrived) {
-                    // 有新消息到达
-                    LinkedBlockingQueue<Map<String, Object>> newQueue = pendingMessages.get(userIdStr);
-                    if (newQueue != null && !newQueue.isEmpty()) {
-                        newQueue.drainTo(existingMessages);
-                    }
-                    log.debug("[Transport] 长轮询被消息唤醒: userId={}", userIdStr);
-                } else {
-                    // 超时，返回空
-                    log.debug("[Transport] 长轮询超时: userId={}", userIdStr);
-                }
+                request.latch.await(LONG_POLL_MAX_WAIT_MS, TimeUnit.MILLISECONDS);
+                return drain(userIdStr);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                log.warn("[Transport] 长轮询被中断: userId={}", userIdStr);
+                return List.of();
             } finally {
                 longPollingRequests.remove(userIdStr);
             }
-
-            return existingMessages;
         } finally {
             activeLongPollCount.decrementAndGet();
         }
     }
 
-    /**
-     * 普通轮询获取消息
-     * 立即返回，不等待
-     *
-     * 20260526-修复：使用 drainTo 批量获取消息
-     */
     public List<Map<String, Object>> poll(String userId, String lastMessageId) {
-        String userIdStr = String.valueOf(userId);
-        LinkedBlockingQueue<Map<String, Object>> queue = pendingMessages.get(userIdStr);
-        if (queue == null || queue.isEmpty()) {
-            return List.of();
-        }
-
-        List<Map<String, Object>> messages = new ArrayList<>();
-        queue.drainTo(messages);
-        log.debug("[Transport] 普通轮询返回 {} 条消息: userId={}", messages.size(), userIdStr);
-        return messages;
+        return drain(String.valueOf(userId));
     }
-
-    // ========== 状态查询 ==========
 
     public int getActiveLongPollCount() {
         return activeLongPollCount.get();
@@ -298,9 +305,7 @@ public class ImTransportService {
     }
 
     public boolean hasUnreadPollMessages(String userId) {
-        String userIdStr = String.valueOf(userId);
-        LinkedBlockingQueue<Map<String, Object>> queue = pendingMessages.get(userIdStr);
-        return queue != null && !queue.isEmpty();
+        return getUserPendingCount(userId) > 0;
     }
 
     public Map<String, Object> getStats() {
@@ -309,11 +314,11 @@ public class ImTransportService {
                 "waitingUsers", getWaitingUserCount(),
                 "totalPushCount", totalPushCount.get(),
                 "droppedMessageCount", droppedMessageCount.get(),
-                "pendingQueues", pendingMessages.size()
+                "pendingQueuesLocal", pendingMessages.size(),
+                "redisOk", redisOk,
+                "storage", redisOk ? "redis" : "local-fallback"
         );
     }
-
-    // ========== 长轮询请求封装 ==========
 
     private static class LongPollingRequest {
         final String userId;
@@ -331,23 +336,13 @@ public class ImTransportService {
         }
     }
 
-    // ========== 兼容旧方法 ==========
-
-    /**
-     * 推送到长轮询（FlowDataListenerService 需要的方法）
-     */
     public void pushToLongPolling(String userId, Map<String, Object> message) {
         pushMessage(userId, message);
     }
 
-    /**
-     * 通用消息推送（Object版本）
-     */
     public void pushMessage(String userId, Object message) {
         pushMessage(userId, convertToMap(message));
     }
-
-    // ========== 工具方法 ==========
 
     private Map<String, Object> convertToMap(Object message) {
         if (message instanceof Map) {
@@ -355,26 +350,32 @@ public class ImTransportService {
             Map<String, Object> map = (Map<String, Object>) message;
             return map;
         }
-        // 简单转换
         return Map.of("message", String.valueOf(message));
     }
 
-    /**
-     * 清空用户的消息队列
-     */
     public void clearUserMessages(String userId) {
         String userIdStr = String.valueOf(userId);
-        LinkedBlockingQueue<Map<String, Object>> queue = pendingMessages.remove(userIdStr);
-        if (queue != null) {
-            log.debug("[Transport] 清空用户消息队列: userId={}, 数量={}", userIdStr, queue.size());
+        pendingMessages.remove(userIdStr);
+        if (redisOk && stringRedisTemplate != null) {
+            try {
+                stringRedisTemplate.delete(QUEUE_PREFIX + userIdStr);
+            } catch (Exception e) {
+                log.debug("[Transport] 清空 Redis 队列失败: {}", e.getMessage());
+            }
         }
     }
 
-    /**
-     * 获取用户待处理消息数
-     */
     public int getUserPendingCount(String userId) {
         String userIdStr = String.valueOf(userId);
+        if (redisOk && stringRedisTemplate != null) {
+            try {
+                Long len = stringRedisTemplate.opsForList().size(QUEUE_PREFIX + userIdStr);
+                if (len != null && len > 0) {
+                    return len.intValue();
+                }
+            } catch (Exception ignored) {
+            }
+        }
         LinkedBlockingQueue<Map<String, Object>> queue = pendingMessages.get(userIdStr);
         return queue != null ? queue.size() : 0;
     }

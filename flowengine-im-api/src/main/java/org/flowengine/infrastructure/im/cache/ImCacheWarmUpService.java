@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.im.cache;
 
 import com.github.benmanes.caffeine.cache.Cache;
+import org.flowengine.infrastructure.im.util.ImRedisKeyScanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -9,8 +10,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -138,118 +138,58 @@ public class ImCacheWarmUpService implements ApplicationRunner {
     private void warmUpOnlineUsers() {
         log.info("[IM-CacheWarmUp] 加载在线用户信息...");
         try {
-            // 从Redis读取在线用户Key
-            var onlineUserKeys = redisTemplate.keys("im:user:online:*");
-            if (onlineUserKeys != null && !onlineUserKeys.isEmpty()) {
-                int count = 0;
-                int maxCount = Math.min(onlineUserKeys.size(), 1000); // 最多预热1000条数据
-                for (String key : onlineUserKeys) {
-                    if (count >= maxCount) break;
-                    try {
-                        Object value = redisTemplate.opsForValue().get(key);
-                        if (value != null) {
-                            // 预热到L1缓存
-                            userInfoCache.put(key, value);
-                            count++;
-                        }
-                    } catch (Exception e) {
-                        // 跳过异常继续处理
-                    }
-                }
-                log.info("[IM-CacheWarmUp] 在线用户信息缓存预热完成，共预热 {} 条", count);
-            }
+            // 20260911-修复：SCAN 替代 KEYS
+            Set<String> onlineUserKeys = ImRedisKeyScanner.scan(redisTemplate, "im:user:online:*", 1000);
+            int count = warmInto(userInfoCache, onlineUserKeys);
+            log.info("[IM-CacheWarmUp] 在线用户信息缓存预热完成，共预热 {} 条", count);
         } catch (Exception e) {
             log.warn("[IM-CacheWarmUp] 在线用户信息预热发生异常: {}", e.getMessage());
         }
     }
 
-    /**
-     * 加载活跃群组信息数据
-     * 从Redis中读取活跃群组信息并预热到L1缓存
-     */
     private void warmUpActiveGroups() {
         log.info("[IM-CacheWarmUp] 加载活跃群组信息...");
         try {
-            // 从Redis读取活跃群组Key
-            var activeGroupKeys = redisTemplate.keys("im:group:active:*");
-            if (activeGroupKeys != null && !activeGroupKeys.isEmpty()) {
-                int count = 0;
-                int maxCount = Math.min(activeGroupKeys.size(), 500); // 最多预热500条数据
-                for (String key : activeGroupKeys) {
-                    if (count >= maxCount) break;
-                    try {
-                        Object value = redisTemplate.opsForValue().get(key);
-                        if (value != null) {
-                            groupInfoCache.put(key, value);
-                            count++;
-                        }
-                    } catch (Exception e) {
-                        // 跳过异常继续处理
-                    }
-                }
-                log.info("[IM-CacheWarmUp] 活跃群组信息缓存预热完成，共预热 {} 条", count);
-            }
+            Set<String> activeGroupKeys = ImRedisKeyScanner.scan(redisTemplate, "im:group:active:*", 500);
+            int count = warmInto(groupInfoCache, activeGroupKeys);
+            log.info("[IM-CacheWarmUp] 活跃群组信息缓存预热完成，共预热 {} 条", count);
         } catch (Exception e) {
             log.warn("[IM-CacheWarmUp] 活跃群组信息预热发生异常: {}", e.getMessage());
         }
     }
 
-    /**
-     * 加载热点消息数据
-     * 从Redis中读取热点消息并预热到L1缓存
-     */
     private void warmUpHotspotData() {
         log.info("[IM-CacheWarmUp] 加载热点消息数据...");
         try {
-            // 从Redis读取热点消息Key
-            var hotspotKeys = redisTemplate.keys("im:hotspot:*");
-            if (hotspotKeys != null && !hotspotKeys.isEmpty()) {
-                int count = 0;
-                int maxCount = Math.min(hotspotKeys.size(), 500); // 最多预热500条数据
-                for (String key : hotspotKeys) {
-                    if (count >= maxCount) break;
-                    try {
-                        Object value = redisTemplate.opsForValue().get(key);
-                        if (value != null) {
-                            hotspotCache.put(key, value);
-                            count++;
-                        }
-                    } catch (Exception e) {
-                        // 跳过异常继续处理
-                    }
-                }
-                log.info("[IM-CacheWarmUp] 热点消息数据缓存预热完成，共预热 {} 条", count);
-            }
+            Set<String> hotspotKeys = ImRedisKeyScanner.scan(redisTemplate, "im:hotspot:*", 500);
+            int count = warmInto(hotspotCache, hotspotKeys);
+            log.info("[IM-CacheWarmUp] 热点消息数据缓存预热完成，共预热 {} 条", count);
         } catch (Exception e) {
             log.warn("[IM-CacheWarmUp] 热点消息数据预热发生异常: {}", e.getMessage());
         }
     }
 
-    /**
-     * 从Redis预热数据到L1 Caffeine缓存
-     *
-     * @param pattern  Redis Key 匹配模式
-     * @param ttlHours TTL 过期时间
-     */
     private void warmUpFromRedis(String pattern, Long ttlHours) {
-        var keys = redisTemplate.keys(pattern + "*");
-        if (keys != null && !keys.isEmpty()) {
-            int count = 0;
-            int maxCount = Math.min(keys.size(), 100);
-            for (String key : keys) {
-                if (count >= maxCount) break;
-                try {
-                    Object value = redisTemplate.opsForValue().get(key);
-                    if (value != null) {
-                        hotspotCache.put(key, value);
-                        count++;
-                    }
-                } catch (Exception e) {
-                    // 忽略单个key的错误
+        Set<String> keys = ImRedisKeyScanner.scan(redisTemplate, pattern + "*", 100);
+        int count = warmInto(hotspotCache, keys);
+        log.debug("[IM-CacheWarmUp] {} 缓存预热 {} 条", pattern, count);
+    }
+
+    private int warmInto(Cache<String, Object> cache, Set<String> keys) {
+        if (keys == null || keys.isEmpty()) return 0;
+        int count = 0;
+        for (String key : keys) {
+            try {
+                Object value = redisTemplate.opsForValue().get(key);
+                if (value != null) {
+                    cache.put(key, value);
+                    count++;
                 }
+            } catch (Exception ignored) {
+                // 跳过异常继续
             }
-            log.debug("[IM-CacheWarmUp] {} 缓存预热 {} 条", pattern, count);
         }
+        return count;
     }
 
     /**

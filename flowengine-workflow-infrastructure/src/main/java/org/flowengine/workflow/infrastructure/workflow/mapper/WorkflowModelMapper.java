@@ -233,7 +233,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
             "introduce, cover, preview, create_image, pricing, pricing_time, can_try, external_use, " +
             "market_group, industry, type, shelves_market, recommend, boutique, selected_mark, use_most, just_in, dept, " +
             "bpmn_xml_hash " +
-            "FROM fe_wf_model WHERE (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC")
+            "FROM fe_wf_model WHERE (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT 2000")
     List<WorkflowModelPO> selectAll();
 
     /**
@@ -315,8 +315,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
                                @Param("maxNumber") int maxNumber);
 
     /**
-     * 分页查询模型列表（支持关键字搜索）
-     * 使用 MyBatis-Plus 的 LambdaQueryWrapper
+     * 分页查询模型列表（支持关键字搜索，仅未删除）
      */
     List<WorkflowModelPO> selectModelsPage(@Param("keyword") String keyword,
                                          @Param("categoryId") String categoryId,
@@ -324,9 +323,25 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
                                          @Param("limit") int limit);
 
     /**
-     * 统计模型总数（支持关键字搜索）
+     * 统计模型总数（支持关键字搜索，仅未删除）
      */
     long countModels(@Param("keyword") String keyword, @Param("categoryId") String categoryId);
+
+    /**
+     * 草稿定义列表分页（排除已部署 model_key）
+     */
+    List<WorkflowModelPO> selectDraftModelsPage(@Param("keyword") String keyword,
+                                                @Param("categoryId") String categoryId,
+                                                @Param("excludeKeys") java.util.Collection<String> excludeKeys,
+                                                @Param("offset") int offset,
+                                                @Param("limit") int limit);
+
+    /**
+     * 草稿定义列表计数（排除已部署 model_key）
+     */
+    long countDraftModels(@Param("keyword") String keyword,
+                          @Param("categoryId") String categoryId,
+                          @Param("excludeKeys") java.util.Collection<String> excludeKeys);
 
     /**
      * 清空 bpmn_xml_hash 字段。

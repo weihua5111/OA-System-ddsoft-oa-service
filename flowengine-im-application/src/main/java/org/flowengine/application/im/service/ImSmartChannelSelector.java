@@ -10,20 +10,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 20260908-新增：AI智能通道选择服务
+ * 20260908-新增：启发式通道选择服务（非机器学习）
  * <p>
- * 功能说明：
- * 1. 基于网络状况、设备类型、历史数据智能选择最佳连接通道
- * 2. 支持多策略评分：WebSocket、SSE、MQTT、Long-Polling
- * 3. 自适应学习：根据连接成功率、延迟、丢包率动态调整
- * 4. 支持设备类型识别：桌面、移动、IoT设备
- * <p>
- * 评分维度：
- * - 网络延迟（权重30%）
- * - 连接成功率（权重25%）
- * - 带宽占用（权重20%）
- * - 设备类型匹配度（权重15%）
- * - 历史表现（权重10%）
+ * 20260911-修正：原「AI」表述易误导。实际为加权启发式评分 + 可选历史成功率修正。
+ * 主发信走 {@code ImRealtimePushService} 三通道兜底；本服务主要用于：
+ * <ul>
+ *   <li>Transport 诊断/推荐接口；</li>
+ *   <li>{@code ImMessageReliabilityService} 降级链（并回写 {@link #recordChannelResult}）。</li>
+ * </ul>
+ * 评分维度：网络延迟、连接成功率、带宽占用粗估、设备类型偏好、历史表现。
  *
  * @author AI-FlowEngine, 2026-09-08
  */
@@ -300,11 +295,7 @@ public class ImSmartChannelSelector {
     }
 
     /**
-     * 记录通道使用结果
-     *
-     * @param channelType 通道类型
-     * @param success 是否成功
-     * @param latency 延迟（毫秒）
+     * 记录通道使用结果（由 Reliability 降级链回写；统计仅进程内，重启丢失）
      */
     public void recordChannelResult(ChannelType channelType, boolean success, long latency) {
         ChannelStats stats = channelStats.get(channelType);
@@ -322,6 +313,10 @@ public class ImSmartChannelSelector {
      */
     public Map<String, Object> getChannelStats() {
         Map<String, Object> result = new HashMap<>();
+        result.put("algorithm", "heuristic");
+        result.put("ai", false);
+        result.put("scope", "local-process");
+        Map<String, Object> channels = new HashMap<>();
         for (ChannelType type : ChannelType.values()) {
             ChannelStats stats = channelStats.get(type);
             Map<String, Object> channelInfo = new HashMap<>();
@@ -329,8 +324,9 @@ public class ImSmartChannelSelector {
             channelInfo.put("averageLatency", stats.getAverageLatency());
             channelInfo.put("successCount", stats.successCount.get());
             channelInfo.put("failureCount", stats.failureCount.get());
-            result.put(type.name(), channelInfo);
+            channels.put(type.name(), channelInfo);
         }
+        result.put("channels", channels);
         return result;
     }
 

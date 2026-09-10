@@ -5,6 +5,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.im.event.UserOnlineStatusEvent;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -44,6 +45,14 @@ public class ImSseService {
     /** 20260908-新增：动态配置服务 */
     private final ImDynamicConfigService dynamicConfigService;
 
+    /** 20260911-新增：多实例 presence */
+    private final ImClusterPushBridge clusterPushBridge;
+    /** 延迟取 WS 注册表，避免与 Registry→Sse 形成构造环 */
+    private final ObjectProvider<ImWebSocketSessionRegistry> wsRegistryProvider;
+
+    /** 上线列表单次推送上限，避免 O(在线数) 打爆新连接 */
+    private static final int MAX_ONLINE_LIST_PUSH = 200;
+
     /** 20260908-优化：用户连接映射：userId -> 连接列表（使用ConcurrentLinkedQueue，写多读少场景性能更好） */
     private final ConcurrentHashMap<String, ConcurrentLinkedQueue<UserSseConnection>> userConnections = new ConcurrentHashMap<>();
 
@@ -68,9 +77,14 @@ public class ImSseService {
     /** 20260526-新增：事件发布器（用于通知 WebSocket 用户上下线） */
     private ApplicationEventPublisher eventPublisher;
 
-    public ImSseService(ApplicationEventPublisher eventPublisher, ImDynamicConfigService dynamicConfigService) {
+    public ImSseService(ApplicationEventPublisher eventPublisher,
+                        ImDynamicConfigService dynamicConfigService,
+                        ImClusterPushBridge clusterPushBridge,
+                        ObjectProvider<ImWebSocketSessionRegistry> wsRegistryProvider) {
         this.eventPublisher = eventPublisher;
         this.dynamicConfigService = dynamicConfigService;
+        this.clusterPushBridge = clusterPushBridge;
+        this.wsRegistryProvider = wsRegistryProvider;
     }
 
     // ========== 生命周期管理 ==========
@@ -246,6 +260,7 @@ public class ImSseService {
 
         connections.add(connection);
         totalConnections.incrementAndGet();
+        clusterPushBridge.markOnline(userId);
 
         // 注册回调
         emitter.onCompletion(() -> removeConnection(userId, connection));
@@ -291,16 +306,21 @@ public class ImSseService {
             ));
 
             List<String> onlineUsers = getOnlineUsers();
+            int pushed = 0;
             for (String onlineUserId : onlineUsers) {
-                if (!onlineUserId.equals(userId)) {
-                    sendEvent(userId, "user_login", Map.of(
-                            "type", "user_login",
-                            "userid", onlineUserId,
-                            "content", "online"
-                    ));
+                if (onlineUserId.equals(userId)) continue;
+                if (pushed >= MAX_ONLINE_LIST_PUSH) {
+                    log.info("[SSE] 在线列表截断至 {} 条（本机在线 {}）", MAX_ONLINE_LIST_PUSH, onlineUsers.size());
+                    break;
                 }
+                sendEvent(userId, "user_login", Map.of(
+                        "type", "user_login",
+                        "userid", onlineUserId,
+                        "content", "online"
+                ));
+                pushed++;
             }
-            log.debug("[SSE] 向用户{}发送在线用户列表，共{}个用户", userId, onlineUsers.size());
+            log.debug("[SSE] 向用户{}发送在线用户列表，共{}个用户", userId, pushed);
         } catch (Exception e) {
             log.warn("[SSE] 发送在线用户列表失败: {}", e.getMessage());
         }
@@ -317,15 +337,18 @@ public class ImSseService {
                     "userid", userId,
                     "content", status
             );
-            // 遍历所有在线用户，发送消息（除自己外）
+            int notified = 0;
             for (Map.Entry<String, ConcurrentLinkedQueue<UserSseConnection>> entry : userConnections.entrySet()) {
                 String targetUserId = entry.getKey();
-                if (targetUserId.equals(userId)) continue; // 不发给自己
+                if (targetUserId.equals(userId)) continue;
+                if (notified >= MAX_ONLINE_LIST_PUSH) {
+                    log.info("[SSE] 上下线广播截断至 {} 人（本机在线 {}）", MAX_ONLINE_LIST_PUSH, userConnections.size());
+                    break;
+                }
 
                 ConcurrentLinkedQueue<UserSseConnection> connections = entry.getValue();
                 for (UserSseConnection conn : connections) {
                     try {
-                        // 不设置事件名称，让前端 onmessage 能接收到
                         conn.emitter.send(SseEmitter.event()
                                 .data(objectMapper.writeValueAsString(msg)));
                     } catch (IOException e) {
@@ -333,13 +356,13 @@ public class ImSseService {
                         removeConnection(targetUserId, conn);
                     }
                 }
+                notified++;
             }
-            // 20260526-新增：发布事件通知 WebSocket 用户
             if (eventPublisher != null) {
                 eventPublisher.publishEvent(new UserOnlineStatusEvent(userId, status));
                 log.debug("[SSE] 已发布 UserOnlineStatusEvent: userId={}, status={}", userId, status);
             }
-            log.debug("[SSE] 广播用户{}状态为{}完成", userId, status);
+            log.debug("[SSE] 广播用户{}状态为{}完成, notified={}", userId, status, notified);
         } catch (Exception e) {
             log.warn("[SSE] 广播用户状态失败: {}", e.getMessage());
         }
@@ -359,7 +382,9 @@ public class ImSseService {
                 totalConnections.decrementAndGet();
                 if (connections.isEmpty()) {
                     userConnections.remove(userId);
-                    // 用户所有连接都已断开，广播下线状态
+                    if (!isWsOnline(userId)) {
+                        clusterPushBridge.markOffline(userId);
+                    }
                     broadcastUserOnlineStatus(userId, "offline");
                 }
                 log.info("[SSE] 用户{}断开连接，剩余连接数: {}, 总连接数: {}",
@@ -598,9 +623,9 @@ public class ImSseService {
         // 获取群成员列表
         ConcurrentLinkedQueue<String> members = groupMembers.get(groupId);
         if (members == null || members.isEmpty()) {
-            log.debug("[SSE] 群组无成员或成员列表未初始化: groupId={}", groupId);
-            // 降级：广播给所有人
-            broadcast(eventName, message);
+            // 20260911-修复：成员表空时禁止全员广播（隐私泄漏）；应由调用方先 syncGroupMembers 或改走查库推送
+            log.warn("[SSE] 群组无成员或成员列表未初始化，丢弃群广播以防泄漏: groupId={}, type={}",
+                    groupId, eventName);
             return;
         }
 
@@ -712,8 +737,16 @@ public class ImSseService {
                 }
             }
             totalConnections.addAndGet(-connections.size());
+            if (!isWsOnline(userId)) {
+                clusterPushBridge.markOffline(userId);
+            }
             log.info("[SSE] 强制断开用户{}的所有连接，数量: {}", userId, connections.size());
         }
+    }
+
+    private boolean isWsOnline(String userId) {
+        ImWebSocketSessionRegistry registry = wsRegistryProvider.getIfAvailable();
+        return registry != null && registry.isOnline(userId);
     }
 
     // ========== 统计信息 ==========
@@ -784,6 +817,7 @@ public class ImSseService {
         for (Map.Entry<String, ConcurrentLinkedQueue<UserSseConnection>> entry : userConnections.entrySet()) {
             String userId = entry.getKey();
             ConcurrentLinkedQueue<UserSseConnection> connections = entry.getValue();
+            boolean refreshed = false;
 
             for (UserSseConnection conn : connections) {
                 try {
@@ -802,6 +836,10 @@ public class ImSseService {
                             .name("heartbeat")
                             .data("{\"type\":\"heartbeat\",\"timestamp\":" + now + "}"));
                     conn.lastHeartbeat = now;
+                    if (!refreshed) {
+                        clusterPushBridge.refreshPresence(userId);
+                        refreshed = true;
+                    }
                 } catch (IOException e) {
                     // 客户端已断开，移除连接（这是正常的网络行为）
                     log.debug("[SSE] 用户{}连接已断开: {}", userId, e.getMessage());

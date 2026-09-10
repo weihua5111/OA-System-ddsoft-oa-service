@@ -66,6 +66,11 @@ nbdist/
 *.log.gz
 *.out
 *.pid
+
+# WebTransport 本地自签证书私钥（公钥 pem 可提交；key/pfx 勿入库）
+certs/webtransport/*-key.pem
+certs/webtransport/*.pfx
+certs/webtransport/*.p12
 logs/
 *.flattened-pom.xml
 effective-*.xml

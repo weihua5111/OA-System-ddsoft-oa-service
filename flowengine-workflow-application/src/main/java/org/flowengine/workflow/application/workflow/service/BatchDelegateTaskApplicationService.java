@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 批量代理任务应用服务
@@ -31,6 +35,20 @@ import java.util.concurrent.CompletableFuture;
 public class BatchDelegateTaskApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BatchDelegateTaskApplicationService.class);
 
+    /** 单次批量上限，防止无界并行打满线程池 */
+    private static final int MAX_BATCH_SIZE = 50;
+
+    private static final ExecutorService BATCH_EXECUTOR = new ThreadPoolExecutor(
+            4, 8, 60L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<>(100),
+            r -> {
+                Thread t = new Thread(r, "batch-delegate");
+                t.setDaemon(true);
+                return t;
+            },
+            new ThreadPoolExecutor.CallerRunsPolicy()
+    );
+
     private final FlowableEngineService flowableEngineService;
     private final StepSignUserMapper stepSignUserMapper;
     private final OpinionMapper opinionMapper;
@@ -40,13 +58,20 @@ public class BatchDelegateTaskApplicationService {
 
     /**
      * 并行批量代理任务
-     * 使用虚拟线程并行处理大批量任务转交
+     * 使用有界线程池并行处理任务转交（开发时间：2026-09-11 加批量上限与线程池限流）
      *
      * @param requests 批量转交请求列表
      * @param operatorId 操作人ID
      * @return 批量处理结果
      */
     public BatchDelegateResultDTO batchDelegateParallel(List<TaskDelegateRequest> requests, String operatorId) {
+        if (requests == null || requests.isEmpty()) {
+            throw new WorkflowBusinessException("批量转交请求不能为空");
+        }
+        if (requests.size() > MAX_BATCH_SIZE) {
+            throw new WorkflowBusinessException(
+                    "单次批量转交最多 " + MAX_BATCH_SIZE + " 条，当前 " + requests.size() + " 条");
+        }
         log.info("[批量代理] 开始并行处理: count={}, operator={}", requests.size(), operatorId);
         long startTime = System.currentTimeMillis();
 
@@ -77,7 +102,7 @@ public class BatchDelegateTaskApplicationService {
                                 .build());
                     }
                 }
-            });
+            }, BATCH_EXECUTOR);
             futures.add(future);
         }
 

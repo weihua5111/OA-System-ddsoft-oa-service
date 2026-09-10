@@ -11,13 +11,14 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
  * 20260902-新增：Redis List 版离线队列实现。
  * <p>
- * 用 RPUSH 入队、循环 RPOP 出队，配合 EXPIRE 做 TTL。选 List 而不是 ZSet/Sorted Set
- * 是因为离线补发只要求「按产生顺序取走再删」，不需要按分数排序，List 的 RPOP 是 O(1) 且语义最直接。
+ * 用 RPUSH 入队、循环 LPOP 出队，配合 EXPIRE 做 TTL。选 List 而不是 ZSet/Sorted Set
+ * 是因为离线补发只要求「按产生顺序取走再删」（FIFO：RPUSH + LPOP），List 语义最直接。
  * <p>
  * 队列元素存 {@code Map<String,String>} 而非 DTO：Redis 序列化器是
  * {@code GenericJackson2JsonRedisSerializer} 且开了 default typing，直接塞 DTO 会在
@@ -31,6 +32,9 @@ import java.util.concurrent.TimeUnit;
 public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
 
     private static final String QUEUE_PREFIX = "im:offline:q:";
+    private static final String LOCK_PREFIX = "im:offline:lock:";
+    private static final long LOCK_TTL_SECONDS = 10L;
+    private static final long DEFAULT_QUEUE_TTL_SECONDS = 7L * 24 * 60 * 60;
 
     private final RedisTemplate<String, Object> imRedisTemplate;
 
@@ -56,9 +60,12 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
         String key = QUEUE_PREFIX + userId;
         List<Map<String, String>> result = new ArrayList<>();
         try {
-            // RPOP 是原子的，多实例同时补发也不会重复取到同一条
+            // 20260911-修复：LPOP 保证 FIFO（与 RPUSH 配对）；批量上限防止一次打满内存
+            final int maxBatch = 500;
             Object item;
-            while ((item = imRedisTemplate.opsForList().rightPop(key)) != null) {
+            int n = 0;
+            while (n < maxBatch && (item = imRedisTemplate.opsForList().leftPop(key)) != null) {
+                n++;
                 if (item instanceof Map<?, ?> raw) {
                     Map<String, String> normalized = new LinkedHashMap<>();
                     raw.forEach((k, v) -> normalized.put(String.valueOf(k), v == null ? "" : String.valueOf(v)));
@@ -77,21 +84,59 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
     @Override
     public void remove(String userId, String msgId) {
         if (userId == null || msgId == null) return;
-        // 队列元素是 Map，LREM 匹配不到原始 msgId，只能取出后过滤再回写。
-        // 离线队列通常很短（断网期间的消息），且本方法只在补发成功/消息撤回这类低频场景调用，开销可接受。
+        // 20260911-修复：加锁 + LRANGE 快照过滤再重建，避免 drain 并发窗口丢入队消息
+        String lockKey = LOCK_PREFIX + userId;
+        String lockToken = UUID.randomUUID().toString();
+        Boolean locked = Boolean.FALSE;
         try {
-            List<Map<String, String>> remaining = drain(userId).stream()
-                    .filter(item -> !msgId.equals(item.get("msgId")))
-                    .toList();
+            locked = imRedisTemplate.opsForValue().setIfAbsent(lockKey, lockToken, LOCK_TTL_SECONDS, TimeUnit.SECONDS);
+            if (!Boolean.TRUE.equals(locked)) {
+                log.debug("[IM-OfflineQ] 删除跳过（锁占用）: userId={}, msgId={}", userId, msgId);
+                return;
+            }
+            String key = QUEUE_PREFIX + userId;
+            List<Object> all = imRedisTemplate.opsForList().range(key, 0, -1);
+            if (all == null || all.isEmpty()) {
+                return;
+            }
+            List<Map<String, String>> remaining = new ArrayList<>(all.size());
+            boolean removed = false;
+            for (Object item : all) {
+                if (!(item instanceof Map<?, ?> raw)) {
+                    continue;
+                }
+                Map<String, String> normalized = new LinkedHashMap<>();
+                raw.forEach((k, v) -> normalized.put(String.valueOf(k), v == null ? "" : String.valueOf(v)));
+                if (!removed && msgId.equals(normalized.get("msgId"))) {
+                    removed = true;
+                    continue;
+                }
+                remaining.add(normalized);
+            }
+            if (!removed) {
+                return;
+            }
+            imRedisTemplate.delete(key);
             if (remaining.isEmpty()) {
-                imRedisTemplate.delete(QUEUE_PREFIX + userId);
                 return;
             }
             for (Map<String, String> item : remaining) {
-                imRedisTemplate.opsForList().rightPush(QUEUE_PREFIX + userId, item);
+                imRedisTemplate.opsForList().rightPush(key, item);
             }
+            imRedisTemplate.expire(key, DEFAULT_QUEUE_TTL_SECONDS, TimeUnit.SECONDS);
         } catch (Exception e) {
             log.warn("[IM-OfflineQ] 删除离线消息失败: userId={}, msgId={}, err={}", userId, msgId, e.getMessage());
+        } finally {
+            if (Boolean.TRUE.equals(locked)) {
+                try {
+                    Object current = imRedisTemplate.opsForValue().get(lockKey);
+                    if (lockToken.equals(String.valueOf(current))) {
+                        imRedisTemplate.delete(lockKey);
+                    }
+                } catch (Exception ignored) {
+                    // lock TTL 会兜底释放
+                }
+            }
         }
     }
 

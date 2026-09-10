@@ -10,17 +10,16 @@ import java.util.regex.Pattern;
 /**
  * JavaScript表达式求值工具类
  * 用于执行动态计算的公式，如: ${field1} + ${field2}
- * 
+ *
  * 开发时间：2026-09-07
  * 作者：chenweihua
- * 
+ *
  * 安全加固：添加表达式白名单验证，防止RCE漏洞
+ * 2026-09-11：ScriptEngine 改为 ThreadLocal，避免静态单例非线程安全问题
  */
 @Slf4j
 public class JsEvaluator {
 
-    private static final ScriptEngine engine;
-    
     /**
      * 安全表达式白名单模式
      * 只允许：数字、变量名、基本运算符、括号、空格
@@ -30,10 +29,14 @@ public class JsEvaluator {
         "^[a-zA-Z0-9_\\s+\\-*/().%]*$"
     );
 
-    static {
+    private static final ThreadLocal<ScriptEngine> ENGINE = ThreadLocal.withInitial(() -> {
         ScriptEngineManager manager = new ScriptEngineManager();
-        engine = manager.getEngineByName("JavaScript");
-    }
+        ScriptEngine engine = manager.getEngineByName("JavaScript");
+        if (engine == null) {
+            engine = manager.getEngineByName("js");
+        }
+        return engine;
+    });
 
     /**
      * 执行JavaScript表达式（带安全验证）
@@ -45,13 +48,18 @@ public class JsEvaluator {
         if (expression == null || expression.trim().isEmpty()) {
             return null;
         }
-        
+
         // 安全验证：检查表达式是否只包含安全字符
         if (!isSafeExpression(expression)) {
             log.error("JavaScript表达式包含非法字符，拒绝执行: expression={}", expression);
             return expression;
         }
-        
+
+        ScriptEngine engine = ENGINE.get();
+        if (engine == null) {
+            log.error("无可用的 JavaScript 引擎，跳过求值");
+            return expression;
+        }
         try {
             return engine.eval(expression);
         } catch (ScriptException e) {
@@ -75,10 +83,10 @@ public class JsEvaluator {
             return defaultValue;
         }
     }
-    
+
     /**
      * 验证表达式是否安全
-     * 
+     *
      * @param expression 待验证的表达式
      * @return true表示安全，false表示包含非法字符
      */
@@ -86,14 +94,14 @@ public class JsEvaluator {
         if (expression == null || expression.trim().isEmpty()) {
             return false;
         }
-        
+
         // 检查是否包含危险关键字
         String[] dangerousKeywords = {
             "java.", "javax.", "Runtime", "ProcessBuilder", "System",
             "Class", "forName", "newInstance", "getMethod", "invoke",
             "eval", "Function", "import", "require", "export"
         };
-        
+
         String lowerExpr = expression.toLowerCase();
         for (String keyword : dangerousKeywords) {
             if (lowerExpr.contains(keyword.toLowerCase())) {
@@ -101,7 +109,7 @@ public class JsEvaluator {
                 return false;
             }
         }
-        
+
         // 检查字符白名单
         return SAFE_EXPRESSION_PATTERN.matcher(expression).matches();
     }

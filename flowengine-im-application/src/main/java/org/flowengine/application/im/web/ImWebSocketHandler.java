@@ -24,7 +24,6 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -173,9 +172,12 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             session.sendMessage(new TextMessage(selfOnlineMsg));
             log.info("[WS] 连接成功，发送自身在线状态给用户{}", userId);
 
-            // 获取所有 WebSocket 在线用户
+            // 获取所有 WebSocket 在线用户（截断，避免 O(在线数) 打爆握手）
+            final int maxList = 200;
+            int pushed = 0;
             for (String onlineUserId : wsRegistry.onlineUserIds()) {
-                if (onlineUserId.equals(userId)) continue; // 不重复发送自己
+                if (onlineUserId.equals(userId)) continue;
+                if (pushed >= maxList) break;
 
                 String msg = objectMapper.writeValueAsString(Map.of(
                         "type", "user_login",
@@ -183,12 +185,14 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                         "content", "online"
                 ));
                 session.sendMessage(new TextMessage(msg));
+                pushed++;
             }
 
             // 同时获取所有 SSE 在线用户
             for (String sseUserId : sseService.getOnlineUsers()) {
                 if (sseUserId.equals(userId)) continue;
-                if (wsRegistry.isOnline(sseUserId)) continue; // 已通过 WebSocket 发送
+                if (wsRegistry.isOnline(sseUserId)) continue;
+                if (pushed >= maxList) break;
 
                 String msg = objectMapper.writeValueAsString(Map.of(
                         "type", "user_login",
@@ -196,9 +200,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                         "content", "online"
                 ));
                 session.sendMessage(new TextMessage(msg));
+                pushed++;
             }
-            log.info("[WS] 已向用户{}发送在线用户列表(WebSocket:{}, SSE:{})",
-                    userId, wsRegistry.onlineCount() - 1, sseService.getOnlineUsers().size());
+            log.info("[WS] 已向用户{}发送在线用户列表(推送={}, WS本机={}, SSE本机={})",
+                    userId, pushed, wsRegistry.onlineCount() - 1, sseService.getOnlineUsers().size());
         } catch (Exception e) {
             log.error("[WS] 发送在线用户列表失败: {}", e.getMessage());
         }
@@ -316,32 +321,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             String cid = result.getMsgId();
             Long timestampVal = result.getTimestamp();
             long ts = timestampVal != null ? timestampVal : System.currentTimeMillis();
-            String fromUsername = result.getUsername() != null ? result.getUsername() : "用户" + userId;
-            String avatar = result.getAvatar() != null ? result.getAvatar() : "";
 
-            // 20250515-陈伟华-推送到所有通道（WebSocket + SSE + Polling）
-            Map<String, Object> friendMsg = Map.ofEntries(
-                    Map.entry("type", "friend"),
-                    Map.entry("id", toUserId),
-                    Map.entry("cid", cid),
-                    Map.entry("fromid", userId),
-                    Map.entry("username", fromUsername),
-                    Map.entry("avatar", avatar),
-                    Map.entry("content", content),
-                    Map.entry("contentType", contentType != null ? contentType : "TEXT"),
-                    Map.entry("timestamp", ts)
-            );
-            realtimePushService.pushToUser(toUserId, friendMsg);
-
-            // 推送已读状态
-            Map<String, Object> readStateMsg = Map.ofEntries(
-                    Map.entry("type", "msg_state"),
-                    Map.entry("fromid", toUserId),
-                    Map.entry("id", toUserId),
-                    Map.entry("end_cid", ""),
-                    Map.entry("touserid", userId)
-            );
-            realtimePushService.pushToUser(userId, readStateMsg);
+            // 20260911-修复：sendMessage 事务后已通过 ImRealtimePushService 三通道推送，此处不再重复推送，避免双份消息
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", "ack",
@@ -388,32 +369,8 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             String cid = result.getMsgId();
             Long timestampVal = result.getTimestamp();
             long ts = timestampVal != null ? timestampVal : System.currentTimeMillis();
-            String fromUsername = result.getUsername() != null ? result.getUsername() : "用户" + userId;
-            String avatar = result.getAvatar() != null ? result.getAvatar() : "";
 
-            Map<String, Object> groupMsg = Map.ofEntries(
-                    Map.entry("type", "group"),
-                    Map.entry("id", groupId),
-                    Map.entry("cid", cid),
-                    Map.entry("fromid", userId),
-                    Map.entry("username", fromUsername),
-                    Map.entry("avatar", avatar),
-                    Map.entry("content", content),
-                    Map.entry("contentType", contentType != null ? contentType : "TEXT"),
-                    Map.entry("timestamp", ts)
-            );
-
-            // 逐个投递给群成员（排除发送者自己），三通道兜底
-            List<String> memberIds = resolveGroupMemberIds(groupId);
-            int delivered;
-            if (memberIds.isEmpty()) {
-                // 成员查不到时不静默丢弃：退回 SSE 广播 + 轮询组播，至少让在线的人收到
-                log.warn("[WS] 群成员列表为空，退回广播投递: groupId={}", groupId);
-                sseService.broadcastGroupMessage(groupId, groupMsg);
-                delivered = -1;
-            } else {
-                delivered = realtimePushService.pushToGroup(memberIds, groupMsg, userId);
-            }
+            // 20260911-修复：群推送已由 sendMessage → pushWithFallback（查成员 + RealtimePush）完成，此处不再重复推送/全员广播
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", "ack",
@@ -424,28 +381,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             ));
             session.sendMessage(new TextMessage(ack));
 
-            log.debug("[WS] 群聊消息处理完成: from={}, group={}, cid={}, members={}, delivered={}",
-                    userId, groupId, cid, memberIds.size(), delivered);
+            log.debug("[WS] 群聊消息处理完成: from={}, group={}, cid={}", userId, groupId, cid);
         } catch (Exception e) {
             log.error("[WS] 群聊消息处理失败: {}", e.getMessage());
             sendError(session, "发送失败");
-        }
-    }
-
-    /** 查询群成员 ID 列表；查不到返回空列表，由调用方决定兜底策略。 */
-    private List<String> resolveGroupMemberIds(String groupId) {
-        if (groupId == null || groupId.isBlank()) return List.of();
-        try {
-            List<GroupDTO.GroupMemberDTO> members = groupService.getGroupMembers(groupId);
-            if (members == null || members.isEmpty()) return List.of();
-            return members.stream()
-                    .map(GroupDTO.GroupMemberDTO::getUserId)
-                    .filter(Objects::nonNull)
-                    .map(String::valueOf)
-                    .toList();
-        } catch (Exception e) {
-            log.error("[WS] 查询群成员失败: groupId={}, err={}", groupId, e.getMessage());
-            return List.of();
         }
     }
 

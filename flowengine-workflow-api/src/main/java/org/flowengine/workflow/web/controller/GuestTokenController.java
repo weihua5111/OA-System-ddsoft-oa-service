@@ -39,7 +39,7 @@ public class GuestTokenController {
     @Operation(summary = "生成访客Token", description = "为外部系统访客生成访问Token")
     public R<GuestTokenService.GuestTokenInfo> generateToken(
             @Parameter(description = "来源系统") @RequestParam(required = false) String source,
-            @Parameter(description = "有效期（分钟）") @RequestParam(required = false) Long expireMinutes) {
+            @Parameter(description = "有效期（分钟），上限 480") @RequestParam(required = false) Long expireMinutes) {
         log.info("生成访客Token: source={}, expireMinutes={}", source, expireMinutes);
         GuestTokenService.GuestTokenInfo tokenInfo = guestTokenService.generateToken(source, expireMinutes);
         // ⚠️ 安全：仅记录 Token 前10位用于追踪，不记录完整 Token

@@ -1,8 +1,10 @@
 package org.flowengine.application.im.web;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -10,16 +12,7 @@ import java.util.Map;
 /**
  * 20260908-新增：消息回执确认控制器
  * <p>
- * 功能说明：
- * 1. 接收客户端的消息送达回执
- * 2. 更新消息状态为已确认
- * 3. 触发后续业务逻辑
- * <p>
- * 回执接口：
- * - POST /fe/im/ack: 客户端确认消息送达
- * - GET /fe/im/ack/status: 查询消息状态
- *
- * @author AI-FlowEngine, 2026-09-08
+ * 20260911-修复：强制登录；回执 userId 必须与当前登录用户一致，禁止伪造送达状态。
  */
 @Slf4j
 @RestController
@@ -28,82 +21,66 @@ import java.util.Map;
 public class ImMessageAckController {
 
     private final ImMessageReliabilityService reliabilityService;
+    private final ImSecurityUtil securityUtil;
 
-    /**
-     * 接收消息回执确认
-     *
-     * @param messageId 消息ID
-     * @param userId 用户ID
-     * @return 确认结果
-     */
+    @SaCheckLogin
     @PostMapping
     public Map<String, Object> acknowledgeMessage(
             @RequestParam String messageId,
-            @RequestParam String userId) {
+            @RequestParam(required = false) String userId) {
 
-        log.info("[Ack] 收到消息回执: messageId={}, userId={}", messageId, userId);
+        String currentUserId = securityUtil.getCurrentUserIdString();
+        if (currentUserId == null || currentUserId.isBlank()) {
+            return Map.of("success", false, "error", "未登录");
+        }
+        if (userId != null && !userId.isBlank() && !currentUserId.equals(userId)) {
+            log.warn("[Ack] 拒绝伪造回执: loginUser={}, claimedUser={}, messageId={}",
+                    currentUserId, userId, messageId);
+            return Map.of("success", false, "error", "无权为其他用户确认回执");
+        }
+
+        log.info("[Ack] 收到消息回执: messageId={}, userId={}", messageId, currentUserId);
 
         try {
-            reliabilityService.handleAck(messageId, userId);
-
+            reliabilityService.handleAck(messageId, currentUserId);
             return Map.of(
                     "success", true,
                     "messageId", messageId,
-                    "userId", userId,
+                    "userId", currentUserId,
                     "timestamp", System.currentTimeMillis()
             );
         } catch (Exception e) {
             log.error("[Ack] 处理回执失败: messageId={}, userId={}, error={}",
-                    messageId, userId, e.getMessage());
+                    messageId, currentUserId, e.getMessage());
             return Map.of(
                     "success", false,
-                    "error", e.getMessage(),
+                    "error", e.getMessage() != null ? e.getMessage() : "ack failed",
                     "messageId", messageId,
-                    "userId", userId
+                    "userId", currentUserId
             );
         }
     }
 
-    /**
-     * 查询消息状态
-     *
-     * @param messageId 消息ID
-     * @return 消息状态
-     */
+    @SaCheckLogin
     @GetMapping("/status")
     public Map<String, Object> getMessageStatus(@RequestParam String messageId) {
-        log.debug("[Ack] 查询消息状态: messageId={}", messageId);
-
         try {
-            Map<String, Object> status = reliabilityService.getMessageStatus(messageId);
-            return status;
+            return reliabilityService.getMessageStatus(messageId);
         } catch (Exception e) {
             log.error("[Ack] 查询消息状态失败: messageId={}, error={}", messageId, e.getMessage());
-            return Map.of(
-                    "error", e.getMessage(),
-                    "messageId", messageId
-            );
+            return Map.of("error", e.getMessage() != null ? e.getMessage() : "query failed", "messageId", messageId);
         }
     }
 
-    /**
-     * 批量查询消息状态
-     *
-     * @param messageIds 消息ID列表（逗号分隔）
-     * @return 消息状态列表
-     */
+    @SaCheckLogin
     @GetMapping("/status/batch")
     public Map<String, Object> getBatchMessageStatus(@RequestParam String messageIds) {
-        log.debug("[Ack] 批量查询消息状态: messageIds={}", messageIds);
-
         try {
             String[] ids = messageIds.split(",");
             Map<String, Object> results = new java.util.HashMap<>();
-
             for (String id : ids) {
-                results.put(id, reliabilityService.getMessageStatus(id.trim()));
+                results.put(id.trim(), reliabilityService.getMessageStatus(id.trim()));
             }
-
             return Map.of(
                     "success", true,
                     "results", results,
@@ -113,7 +90,7 @@ public class ImMessageAckController {
             log.error("[Ack] 批量查询消息状态失败: messageIds={}, error={}", messageIds, e.getMessage());
             return Map.of(
                     "success", false,
-                    "error", e.getMessage()
+                    "error", e.getMessage() != null ? e.getMessage() : "batch query failed"
             );
         }
     }

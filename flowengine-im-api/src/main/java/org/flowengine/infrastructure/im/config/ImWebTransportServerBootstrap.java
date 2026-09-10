@@ -1,0 +1,545 @@
+package org.flowengine.infrastructure.im.config;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.io.File;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * 20260911-新增：可选真实 WebTransport（HTTP/3/QUIC）服务端启动器。
+ * <p>
+ * 客户端：{@code new WebTransport("https://host:port/path?token=xxx")}
+ * 或首包 {@code {"type":"auth","token":"..."}}。禁止仅靠 userId 伪造身份。
+ */
+@Slf4j
+@Component
+public class ImWebTransportServerBootstrap {
+
+    public enum RuntimeStatus {
+        DISABLED,
+        LIBRARY_MISSING,
+        CERT_MISSING,
+        STARTING,
+        RUNNING,
+        FAILED
+    }
+
+    private final ImWebTransportSessionRegistry sessionRegistry;
+    private final ImClusterPushBridge clusterPushBridge;
+    private final ObjectProvider<ImWebTransportAppBridge> appBridgeProvider;
+
+    @Value("${flowengine.im.webtransport-enabled:false}")
+    private boolean enabled;
+
+    @Value("${flowengine.im.webtransport.port:4433}")
+    private int port;
+
+    @Value("${flowengine.im.webtransport.path:/fe/im/wt}")
+    private String path;
+
+    @Value("${flowengine.im.webtransport.ssl-key-path:}")
+    private String sslKeyPath;
+
+    @Value("${flowengine.im.webtransport.ssl-cert-path:}")
+    private String sslCertPath;
+
+    @Value("${flowengine.im.webtransport.allowed-origins:https://localhost:443,https://127.0.0.1:443}")
+    private String allowedOrigins;
+
+    /** 默认强制 token；仅本地调试可关 */
+    @Value("${flowengine.im.webtransport.require-token:true}")
+    private boolean requireToken;
+
+    private final AtomicReference<RuntimeStatus> status = new AtomicReference<>(RuntimeStatus.DISABLED);
+    private final AtomicReference<String> lastError = new AtomicReference<>("");
+    private final Map<String, Object> sessionBindings = new ConcurrentHashMap<>();
+    /** 尚未鉴权成功的会话，等待首包 auth */
+    private final Map<String, Object> pendingSessions = new ConcurrentHashMap<>();
+
+    private Object serverInstance;
+    private volatile boolean libraryPresent;
+
+    public ImWebTransportServerBootstrap(ImWebTransportSessionRegistry sessionRegistry,
+                                         ImClusterPushBridge clusterPushBridge,
+                                         ObjectProvider<ImWebTransportAppBridge> appBridgeProvider) {
+        this.sessionRegistry = sessionRegistry;
+        this.clusterPushBridge = clusterPushBridge;
+        this.appBridgeProvider = appBridgeProvider;
+    }
+
+    @PostConstruct
+    public void startIfConfigured() {
+        libraryPresent = isLibraryPresent();
+        if (!enabled) {
+            status.set(RuntimeStatus.DISABLED);
+            log.info("[WT-Server] 未启用（flowengine.im.webtransport-enabled=false）。"
+                    + "WebTransport 可真用：装 webtransport4j + 证书后打开开关即可。 libraryPresent={}", libraryPresent);
+            return;
+        }
+        if (!libraryPresent) {
+            status.set(RuntimeStatus.LIBRARY_MISSING);
+            lastError.set("classpath 无 webtransport4j；请本地 mvn install 后加入依赖或启用 profile webtransport");
+            log.warn("[WT-Server] {}", lastError.get());
+            return;
+        }
+        if (!hasCerts()) {
+            status.set(RuntimeStatus.CERT_MISSING);
+            lastError.set("缺少 TLS 证书：配置 flowengine.im.webtransport.ssl-key-path / ssl-cert-path（PEM）");
+            log.warn("[WT-Server] {}", lastError.get());
+            return;
+        }
+        try {
+            status.set(RuntimeStatus.STARTING);
+            startServerReflectively();
+            status.set(RuntimeStatus.RUNNING);
+            log.info("[WT-Server] WebTransport 真实服务已启动: UDP/QUIC port={}, path={}", port, path);
+        } catch (Throwable t) {
+            status.set(RuntimeStatus.FAILED);
+            lastError.set(t.getClass().getSimpleName() + ": " + t.getMessage());
+            log.error("[WT-Server] 启动失败: {}", lastError.get(), t);
+        }
+    }
+
+    @PreDestroy
+    public void stop() {
+        Object server = serverInstance;
+        if (server == null) return;
+        try {
+            Method stop = server.getClass().getMethod("stop");
+            stop.invoke(server);
+            log.info("[WT-Server] 已停止");
+        } catch (Exception e) {
+            log.debug("[WT-Server] stop: {}", e.getMessage());
+        }
+        serverInstance = null;
+    }
+
+    public boolean isRuntimeReady() {
+        return status.get() == RuntimeStatus.RUNNING;
+    }
+
+    public RuntimeStatus getStatus() {
+        return status.get();
+    }
+
+    public boolean isLibraryPresent() {
+        try {
+            Class.forName("io.github.webtransport4j.server.WebTransportServer");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
+    public Map<String, Object> getStats() {
+        return Map.of(
+                "enabled", enabled,
+                "libraryPresent", libraryPresent,
+                "status", status.get().name(),
+                "lastError", lastError.get() == null ? "" : lastError.get(),
+                "port", port,
+                "path", path,
+                "sessions", sessionRegistry.getStats(),
+                "requireToken", requireToken,
+                "clientHint", "new WebTransport('https://<host>:" + port + path + "?token=<satoken>')"
+        );
+    }
+
+    private boolean hasCerts() {
+        return sslKeyPath != null && !sslKeyPath.isBlank()
+                && sslCertPath != null && !sslCertPath.isBlank()
+                && new File(sslKeyPath).isFile()
+                && new File(sslCertPath).isFile();
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void startServerReflectively() throws Exception {
+        Class<?> serverClass = Class.forName("io.github.webtransport4j.server.WebTransportServer");
+        Method builderMethod = serverClass.getMethod("builder");
+        Object builder = builderMethod.invoke(null);
+
+        invokeBuilder(builder, "port", new Class[]{int.class}, port);
+        invokeBuilder(builder, "ssl", new Class[]{String.class, String.class}, sslKeyPath, sslCertPath);
+        for (String origin : allowedOrigins.split(",")) {
+            String o = origin.trim();
+            if (!o.isEmpty()) {
+                try {
+                    invokeBuilder(builder, "allowedOrigins", new Class[]{String[].class}, (Object) new String[]{o});
+                } catch (NoSuchMethodException ex) {
+                    invokeBuilder(builder, "allowedOrigins", new Class[]{String.class}, o);
+                }
+            }
+        }
+
+        Class<?> handlerClass = Class.forName("io.github.webtransport4j.api.WebTransportHandler");
+        Object handler = Proxy.newProxyInstance(
+                handlerClass.getClassLoader(),
+                new Class[]{handlerClass},
+                (proxy, method, args) -> dispatchHandler(method.getName(), args)
+        );
+
+        // builder.handler(path, handler)
+        Method handlerMethod = null;
+        for (Method m : builder.getClass().getMethods()) {
+            if ("handler".equals(m.getName()) && m.getParameterCount() == 2) {
+                handlerMethod = m;
+                break;
+            }
+        }
+        if (handlerMethod == null) {
+            throw new IllegalStateException("WebTransportServer.builder().handler(path, handler) 未找到");
+        }
+        handlerMethod.invoke(builder, path, handler);
+
+        Method build = builder.getClass().getMethod("build");
+        Object server = build.invoke(builder);
+        serverInstance = server;
+
+        // 非阻塞 start；若只有 startAndAwait 则丢到守护线程
+        try {
+            Method start = server.getClass().getMethod("start");
+            start.invoke(server);
+        } catch (NoSuchMethodException e) {
+            Method startAndAwait = server.getClass().getMethod("startAndAwait");
+            Thread t = new Thread(() -> {
+                try {
+                    startAndAwait.invoke(server);
+                } catch (Exception ex) {
+                    status.set(RuntimeStatus.FAILED);
+                    lastError.set(ex.getMessage());
+                    log.error("[WT-Server] startAndAwait 异常: {}", ex.getMessage(), ex);
+                }
+            }, "im-webtransport-server");
+            t.setDaemon(true);
+            t.start();
+        }
+    }
+
+    private Object invokeBuilder(Object builder, String name, Class<?>[] types, Object... args) throws Exception {
+        Method m = builder.getClass().getMethod(name, types);
+        return m.invoke(builder, args);
+    }
+
+    private Object dispatchHandler(String methodName, Object[] args) {
+        try {
+            switch (methodName) {
+                case "onSessionReady" -> onSessionReady(args[0]);
+                case "onSessionClosed", "onSessionClose" -> onSessionClosed(args[0]);
+                case "onIncomingStream" -> onIncomingStream(args[0], args[1]);
+                case "onDatagramReceived" -> { /* IM 主通道用可靠流，数据报可后续扩展 */ }
+                default -> { /* equals/hashCode/toString */ }
+            }
+        } catch (Exception e) {
+            log.warn("[WT-Server] handler {}: {}", methodName, e.getMessage());
+        }
+        if ("toString".equals(methodName)) return "ImWebTransportHandler";
+        if ("hashCode".equals(methodName)) return System.identityHashCode(this);
+        if ("equals".equals(methodName)) return false;
+        return null;
+    }
+
+    private void onSessionReady(Object session) {
+        String key = sessionKey(session);
+        String token = extractQueryParam(session, "token");
+        if (token == null || token.isBlank()) {
+            token = extractHeader(session, "satoken");
+            if (token == null) token = extractHeader(session, "Authorization");
+            if (token != null && token.regionMatches(true, 0, "Bearer ", 0, 7)) {
+                token = token.substring(7).trim();
+            }
+        }
+        String claimed = extractQueryParam(session, "userId");
+
+        if (token != null && !token.isBlank()) {
+            if (bindAuthenticated(session, key, token, claimed)) {
+                return;
+            }
+            closeSession(session);
+            return;
+        }
+
+        if (requireToken) {
+            // 允许首包 auth；先挂起
+            pendingSessions.put(key, session);
+            log.info("[WT-Server] 等待首包 auth(token=...): session={}", key);
+            return;
+        }
+
+        // 非生产：允许仅 userId（不安全，仅调试）
+        if (claimed != null && !claimed.isBlank()) {
+            log.warn("[WT-Server] require-token=false，使用明文 userId（勿用于生产）: {}", claimed);
+            finishBind(session, key, claimed);
+            return;
+        }
+        log.warn("[WT-Server] 无 token/userId，关闭会话");
+        closeSession(session);
+    }
+
+    private boolean bindAuthenticated(Object session, String key, String token, String claimedUserId) {
+        ImWebTransportAppBridge bridge = appBridgeProvider.getIfAvailable();
+        if (bridge == null) {
+            log.error("[WT-Server] ImWebTransportAppBridge 未装配，无法鉴权");
+            return false;
+        }
+        String userId = bridge.authenticate(token, claimedUserId);
+        if (userId == null) {
+            log.warn("[WT-Server] token 鉴权失败");
+            return false;
+        }
+        finishBind(session, key, userId);
+        try {
+            bridge.onSessionAuthenticated(userId);
+        } catch (Exception e) {
+            log.warn("[WT-Server] onSessionAuthenticated: {}", e.getMessage());
+        }
+        return true;
+    }
+
+    private void finishBind(Object session, String key, String userId) {
+        pendingSessions.remove(key);
+        ImWebTransportSessionRegistry.Outbound outbound = json -> pushText(session, json);
+        sessionRegistry.register(userId, outbound);
+        sessionBindings.put(key, userId);
+        clusterPushBridge.markOnline(userId);
+        pushText(session, "{\"type\":\"open\",\"userId\":\"" + userId + "\",\"timestamp\":" + System.currentTimeMillis() + "}");
+        log.info("[WT-Server] 会话就绪: userId={}", userId);
+    }
+
+    private void onSessionClosed(Object session) {
+        String key = sessionKey(session);
+        pendingSessions.remove(key);
+        Object bound = sessionBindings.remove(key);
+        String userId = bound instanceof String s ? s : null;
+        if (userId != null) {
+            sessionRegistry.unregister(userId, null);
+            clusterPushBridge.markOffline(userId);
+        }
+    }
+
+    private void onIncomingStream(Object session, Object stream) {
+        try {
+            Method onData = null;
+            for (Method m : stream.getClass().getMethods()) {
+                if ("onData".equals(m.getName()) && m.getParameterCount() == 1) {
+                    onData = m;
+                    break;
+                }
+            }
+            if (onData == null) return;
+            Class<?> consumerType = onData.getParameterTypes()[0];
+            Object consumer = Proxy.newProxyInstance(
+                    consumerType.getClassLoader(),
+                    new Class[]{consumerType},
+                    (p, m, a) -> {
+                        if (a != null && a.length > 0) {
+                            handleIncomingBuffer(session, a[0]);
+                        }
+                        return null;
+                    }
+            );
+            onData.invoke(stream, consumer);
+        } catch (Exception e) {
+            log.debug("[WT-Server] onIncomingStream: {}", e.getMessage());
+        }
+    }
+
+    private void handleIncomingBuffer(Object session, Object buffer) {
+        try {
+            byte[] data = readBufferBytes(buffer);
+            if (data == null || data.length == 0) return;
+            String text = new String(data, StandardCharsets.UTF_8).trim();
+            String key = sessionKey(session);
+            String userId = (String) sessionBindings.get(key);
+
+            // 未绑定：只接受 auth
+            if (userId == null) {
+                if (text.startsWith("{") && text.contains("\"auth\"")) {
+                    String token = extractJsonField(text, "token");
+                    String claimed = extractJsonField(text, "userId");
+                    if (token == null || token.isBlank()) {
+                        pushText(session, "{\"type\":\"error\",\"message\":\"auth requires token\"}");
+                        closeSession(session);
+                        return;
+                    }
+                    if (!bindAuthenticated(session, key, token, claimed)) {
+                        pushText(session, "{\"type\":\"error\",\"message\":\"auth failed\"}");
+                        closeSession(session);
+                    }
+                } else {
+                    log.debug("[WT-Server] 未鉴权会话忽略非 auth 包");
+                }
+                return;
+            }
+
+            ImWebTransportAppBridge bridge = appBridgeProvider.getIfAvailable();
+            if (bridge == null) return;
+            String reply = bridge.handleInbound(userId, text);
+            if (reply != null && !reply.isBlank()) {
+                pushText(session, reply);
+            }
+        } catch (Exception e) {
+            log.debug("[WT-Server] inbound: {}", e.getMessage());
+        }
+    }
+
+    private boolean pushText(Object session, String json) {
+        try {
+            // 优先 writeText；否则 createBiStream + writeText
+            try {
+                Method writeText = session.getClass().getMethod("writeText", String.class);
+                Object r = writeText.invoke(session, json);
+                if (r instanceof CompletableFuture<?> cf) {
+                    cf.exceptionally(ex -> {
+                        log.debug("[WT-Server] writeText fail: {}", ex.getMessage());
+                        return null;
+                    });
+                }
+                return true;
+            } catch (NoSuchMethodException ignored) {
+            }
+            Method createBi = session.getClass().getMethod("createBiStream");
+            Object future = createBi.invoke(session);
+            if (future instanceof CompletableFuture<?> cf) {
+                cf.thenAccept(stream -> {
+                    try {
+                        Method wt = stream.getClass().getMethod("writeText", String.class);
+                        wt.invoke(stream, json);
+                    } catch (Exception e) {
+                        try {
+                            Method write = stream.getClass().getMethod("write", byte[].class);
+                            write.invoke(stream, json.getBytes(StandardCharsets.UTF_8));
+                        } catch (Exception e2) {
+                            log.debug("[WT-Server] stream write fail: {}", e2.getMessage());
+                        }
+                    }
+                });
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            log.warn("[WT-Server] pushText 失败: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private String extractQueryParam(Object session, String key) {
+        try {
+            for (String getter : new String[]{"getRequestPath", "path", "getPath", "getUri", "uri"}) {
+                try {
+                    Method m = session.getClass().getMethod(getter);
+                    Object v = m.invoke(session);
+                    if (v != null) {
+                        String found = queryParam(String.valueOf(v), key);
+                        if (found != null) return found;
+                    }
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[WT-Server] extractQueryParam: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    private String extractHeader(Object session, String headerName) {
+        try {
+            for (String getter : new String[]{"getHeaders", "headers"}) {
+                try {
+                    Method m = session.getClass().getMethod(getter);
+                    Object headers = m.invoke(session);
+                    if (headers instanceof Map<?, ?> map) {
+                        Object v = map.get(headerName);
+                        if (v == null) {
+                            for (Map.Entry<?, ?> e : map.entrySet()) {
+                                if (e.getKey() != null && headerName.equalsIgnoreCase(String.valueOf(e.getKey()))) {
+                                    v = e.getValue();
+                                    break;
+                                }
+                            }
+                        }
+                        if (v != null) return String.valueOf(v);
+                    }
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[WT-Server] extractHeader: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    /** @deprecated 改用 extractQueryParam / token 鉴权 */
+    @Deprecated
+    private String extractUserId(Object session) {
+        return extractQueryParam(session, "userId");
+    }
+
+    private static String queryParam(String pathOrUri, String key) {
+        int q = pathOrUri.indexOf('?');
+        if (q < 0) return null;
+        String query = pathOrUri.substring(q + 1);
+        for (String part : query.split("&")) {
+            String[] kv = part.split("=", 2);
+            if (kv.length == 2 && key.equals(kv[0])) {
+                return java.net.URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
+            }
+        }
+        return null;
+    }
+
+    private static String extractJsonField(String json, String field) {
+        String needle = "\"" + field + "\"";
+        int i = json.indexOf(needle);
+        if (i < 0) return null;
+        int colon = json.indexOf(':', i + needle.length());
+        if (colon < 0) return null;
+        int start = json.indexOf('"', colon + 1);
+        if (start < 0) return null;
+        int end = json.indexOf('"', start + 1);
+        if (end < 0) return null;
+        return json.substring(start + 1, end);
+    }
+
+    private byte[] readBufferBytes(Object buffer) throws Exception {
+        try {
+            Method readable = buffer.getClass().getMethod("readableBytes");
+            int n = ((Number) readable.invoke(buffer)).intValue();
+            byte[] data = new byte[n];
+            Method readBytes = buffer.getClass().getMethod("readBytes", byte[].class);
+            readBytes.invoke(buffer, data);
+            return data;
+        } catch (NoSuchMethodException e) {
+            if (buffer instanceof byte[] b) return b;
+            return String.valueOf(buffer).getBytes(StandardCharsets.UTF_8);
+        }
+    }
+
+    private void closeSession(Object session) {
+        try {
+            Method close = session.getClass().getMethod("close");
+            close.invoke(session);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String sessionKey(Object session) {
+        try {
+            Method m = session.getClass().getMethod("getSessionStreamId");
+            Object id = m.invoke(session);
+            if (id != null) return String.valueOf(id);
+        } catch (Exception ignored) {
+        }
+        return String.valueOf(System.identityHashCode(session));
+    }
+}

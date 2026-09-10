@@ -280,63 +280,40 @@ public class ImCachePreheatScheduler {
      * 刷新会话列表缓存
      */
     private void refreshSessionListCache() {
-        try {
-            // 扫描所有会话列表缓存 key 并删除
-            Set<String> keys = redisTemplate.keys("im:session:list:*");
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-                log.debug("[Preheat] 刷新会话列表缓存，删除 {} 个 key", keys.size());
-            }
-        } catch (Exception e) {
-            log.warn("[Preheat] 刷新会话列表缓存失败: {}", e.getMessage());
-        }
+        deleteByScan("im:session:list:*", 5000);
     }
 
-    /**
-     * 刷新未读数缓存
-     */
     private void refreshUnreadCountCache() {
-        try {
-            // 扫描所有未读数缓存 key 并删除
-            Set<String> keys = redisTemplate.keys("im:unread:*");
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-                log.debug("[Preheat] 刷新未读数缓存，删除 {} 个 key", keys.size());
-            }
-        } catch (Exception e) {
-            log.warn("[Preheat] 刷新未读数缓存失败: {}", e.getMessage());
-        }
+        deleteByScan("im:unread:*", 5000);
     }
 
-    /**
-     * 刷新群组成员缓存
-     */
     private void refreshGroupMembersCache() {
-        try {
-            // 扫描所有群组成员缓存 key 并删除
-            Set<String> keys = redisTemplate.keys("im:group:members:*");
-            if (keys != null && !keys.isEmpty()) {
-                redisTemplate.delete(keys);
-                log.debug("[Preheat] 刷新群组成员缓存，删除 {} 个 key", keys.size());
-            }
-        } catch (Exception e) {
-            log.warn("[Preheat] 刷新群组成员缓存失败: {}", e.getMessage());
-        }
+        deleteByScan("im:group:members:*", 5000);
     }
 
-    /**
-     * 刷新消息缓存
-     */
     private void refreshMessageCache() {
+        deleteByScan("im:msg:*", 10000);
+    }
+
+    /** 20260911-修复：SCAN 分批删 key，避免 KEYS 阻塞 */
+    private void deleteByScan(String pattern, int maxKeys) {
         try {
-            // 扫描所有消息缓存 key 并删除
-            Set<String> keys = redisTemplate.keys("im:msg:*");
+            Set<String> keys = redisTemplate.execute((org.springframework.data.redis.core.RedisCallback<Set<String>>) connection -> {
+                Set<String> found = new java.util.LinkedHashSet<>();
+                var options = org.springframework.data.redis.core.ScanOptions.scanOptions().match(pattern).count(200).build();
+                try (var cursor = connection.scan(options)) {
+                    while (cursor.hasNext() && found.size() < maxKeys) {
+                        found.add(new String(cursor.next(), java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                }
+                return found;
+            });
             if (keys != null && !keys.isEmpty()) {
                 redisTemplate.delete(keys);
-                log.debug("[Preheat] 刷新消息缓存，删除 {} 个 key", keys.size());
+                log.debug("[Preheat] SCAN 删除 {} 个 key，pattern={}", keys.size(), pattern);
             }
         } catch (Exception e) {
-            log.warn("[Preheat] 刷新消息缓存失败: {}", e.getMessage());
+            log.warn("[Preheat] SCAN 删除失败 pattern={}: {}", pattern, e.getMessage());
         }
     }
 }

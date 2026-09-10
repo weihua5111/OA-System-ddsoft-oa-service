@@ -1,28 +1,29 @@
 package org.flowengine.workflow.infrastructure.workflow.engine.cmd;
 
-import org.flowable.common.engine.api.FlowableObjectNotFoundException;
+import org.flowable.common.engine.impl.interceptor.Command;
+import org.flowable.common.engine.impl.interceptor.CommandContext;
 import org.flowable.engine.ProcessEngine;
-import org.flowable.engine.RuntimeService;
-import org.flowable.engine.TaskService;
-import org.flowable.task.api.Task;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 退回上一步命令 - Flowable 8 Command 实现（桩）
+ * 退回上一步命令 — 已废弃死代码（桩）。
  *
- * <p>Flowable 8 对内部 Command API 进行了大幅重构，原有的内部 API（如 CommandContextUtil、
- * Execution.setCurrentFlowElement、RuntimeService.executeActivityInCompensation 等）已不可用。
- * 任务回退功能需要通过 Flowable 提供的公开 API 重新实现。
+ * <p>Flowable 8 不再支持原内部 Command API；全仓库无任何 {@code new BackPrevStepCmd(...)} 调用。
+ * 真实退回请使用：
+ * <ul>
+ *   <li>{@code ProcessRejectDomainService} / {@code FlowableEngineService.rejectToPreviousStep}</li>
+ *   <li>{@code TaskApplicationService.rejectTask} / {@code handleBackTask}</li>
+ * </ul>
  *
- * <p>当前实现为桩，仅记录日志并抛出 UnsupportedOperationException。
- * 如需完整实现，建议通过 Flowable 8 的流程迁移（Process Instance Migration）机制
- * 或自定义 FlowElement 实现回退逻辑。
+ * <p>开发时间：2026-09-11 — 审计确认无调用面，标记废弃；保留类仅为避免外部反射/文档链接断裂。
  *
  * @author ChenWeihua
  * @since JDK 25
+ * @deprecated 使用 ProcessRejectDomainService / FlowableEngineService 退回 API
  */
-public class BackPrevStepCmd implements org.flowable.common.engine.impl.interceptor.Command<Void> {
+@Deprecated(forRemoval = true, since = "2026-09-11")
+public class BackPrevStepCmd implements Command<Void> {
 
     private static final Logger log = LoggerFactory.getLogger(BackPrevStepCmd.class);
 
@@ -37,23 +38,11 @@ public class BackPrevStepCmd implements org.flowable.common.engine.impl.intercep
     }
 
     @Override
-    public Void execute(org.flowable.common.engine.impl.interceptor.CommandContext commandContext) {
-        log.info("BackPrevStepCmd execute called: taskId={}, targetNodeId={}", taskId, targetNodeId);
-
-        TaskService taskService = processEngine.getTaskService();
-        RuntimeService runtimeService = processEngine.getRuntimeService();
-
-        Task task = taskService.createTaskQuery()
-                .taskId(taskId)
-                .singleResult();
-
-        if (task == null) {
-            throw new FlowableObjectNotFoundException("任务不存在: " + taskId);
-        }
-
-        log.warn("BackPrevStepCmd 退回上一步功能暂未完全实现，请使用 ProcessRejectDomainService 提供的退回能力");
+    public Void execute(CommandContext commandContext) {
+        log.error("BackPrevStepCmd 已废弃且无实现: taskId={}, targetNodeId={}, engine={}",
+                taskId, targetNodeId, processEngine != null ? processEngine.getName() : null);
         throw new UnsupportedOperationException(
-                "BackPrevStepCmd 退回上一步功能暂未实现，请通过 ProcessRejectDomainService 实施退回操作"
-        );
+                "BackPrevStepCmd 已废弃。请使用 ProcessRejectDomainService / "
+                        + "FlowableEngineService.rejectToPreviousStep 实施退回");
     }
 }

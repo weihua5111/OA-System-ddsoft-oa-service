@@ -27,6 +27,7 @@ import org.flowable.engine.RepositoryService;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.InputStream;
@@ -59,6 +60,13 @@ import java.util.stream.Collectors;
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper sysDeptMapper;
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysRoleMapper sysRoleMapper;
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
+
+    /**
+     * 无发起权限配置时的策略：deny（默认，新产品）/ allow（历史兼容）。
+     * 开发时间：2026-09-11
+     */
+    @Value("${flowengine.workflow.start-authority.empty-policy:deny}")
+    private String emptyAuthPolicy;
 
     public List<ProcessDefinitionVO> getDefinitionList(Long cateid) {
         List<ProcInfoPO> list;
@@ -163,28 +171,21 @@ import java.util.stream.Collectors;
         return result;
     }
 
+    /**
+     * 发起/查询用流程定义列表（单源：仅 Flowable 已部署 + 发起权限/收藏过滤）。
+     * <p>
+     * 草稿请走 {@link #listDrafts}；已发布无权限过滤请走 {@link #listPublished}。
+     * 历史上本方法会先拼 fe_wf_model 草稿再剔除，造成无意义全表扫描，已去掉。
+     */
     public PageResult<ProcessDefinitionDTO> list(String keyword, Long categoryId, String kind,
                                                Integer page, Integer size,
                                                Long currentUserId, Long currentDeptId, boolean isAdmin) {
         List<ProcessDefinitionDTO> allResults = new ArrayList<>();
-        // 当前用户已收藏的流程procKey集合（用于给每个dto标collection=true/false，及kind=favorite时过滤）
         Set<String> favoritedKeys = new HashSet<>();
 
-        // 0) 先把 Flowable 已部署的 modelKey 收集起来，用于给 fe_wf_model 去重
-        //    业务约束：同一个 modelKey 只能以"最新状态"展示一次（已发布就显示 published，不应该再以 draft 形式出现）
-        // 20260801-bug-fix：注意下面 line 173 又会查一次 act_re_procdef，这里 dependent 改成 latestVersion() 跟
-        //          line 174 一起复用，避免双查。
-        Set<String> deployedModelKeys = new HashSet<>();
         List<ProcessDefinition> allDeployed = repositoryService.createProcessDefinitionQuery()
                 .latestVersion().list();
-        for (ProcessDefinition def : allDeployed) {
-            if (def.getKey() != null) {
-                deployedModelKeys.add(def.getKey());
-            }
-        }
-        // 优化：把已有的全量结果直接复用，避免再查一次
         List<ProcessDefinition> definitions = allDeployed;
-        // keyword 过滤：因为第 149 行的 latestVersion() 没传 keyword，这里在内存里补一次 keyword 过滤
         if (keyword != null && !keyword.isBlank()) {
             java.util.List<ProcessDefinition> keywordFiltered = new java.util.ArrayList<>();
             for (ProcessDefinition def : definitions) {
@@ -195,46 +196,25 @@ import java.util.stream.Collectors;
             definitions = keywordFiltered;
         }
 
-        // 1. 查询 fe_wf_model 表中的草稿模型（含已删除，用于显示已删除的草稿让用户能恢复或彻底删除）
-        List<WorkflowModelPO> draftModels = workflowModelMapper.selectAllModelsIncludeDeleted();
-        allResults.addAll(buildDrafts(draftModels, deployedModelKeys, keyword, categoryId));
+        allResults.addAll(buildPublished(definitions, categoryId));
 
-        // 2. 查询 Flowable 引擎中已部署的流程定义
-        // 20260801-bug-fix：复用 line 149 已经查到的 allDeployed（latestVersion + keyword 过滤），避免再次 act_re_procdef 全量扫。
-        //   definitions 已经 keyword 过滤（line 159-167）和 latestVersion（line 149）。
-        List<ProcessDefinitionDTO> deployed = buildPublished(definitions, categoryId);
-        allResults.addAll(deployed);
-
-        // 20260719-已部署的 dto.category 已被 line 247-258 覆盖为分类 ID,
-        //          但 Flowable SQL 层我们已不再过滤分类,这里在内存里按分类过滤一次。
-        //          草稿 status=draft,在第二轮(line 132-136)已按 model.categoryId 过滤;已部署按 status 区分。
         if (categoryId != null) {
             String targetCatId = String.valueOf(categoryId);
             java.util.Iterator<ProcessDefinitionDTO> itDeploy = allResults.iterator();
             while (itDeploy.hasNext()) {
                 ProcessDefinitionDTO d = itDeploy.next();
-                String status = d.getStatus();
-                boolean isDeployed = "published".equalsIgnoreCase(status)
-                        || "suspended".equalsIgnoreCase(status)
-                        || "deleted".equalsIgnoreCase(status);
-                if (isDeployed && !targetCatId.equals(d.getCategory())) {
+                if (!targetCatId.equals(d.getCategory())) {
                     itDeploy.remove();
                 }
             }
         }
 
-        // 2.5 权限过滤：按"发起权限(authorityType=1)"过滤当前用户可发起的流程
-        //   - 管理员：放行所有
-        //   - 已配置权限的流程(modelKey)：要求 user / dept / post / role 任一命中
-        //   - 未配置权限的流程：默认放行（兼容老数据，避免历史流程因权限而无法发起）
+        // 权限过滤：按"发起权限(authorityType=1)"过滤当前用户可发起的流程
         if (!isAdmin && currentUserId != null) {
             List<ProcessDefinitionDTO> filtered = new ArrayList<>();
             for (ProcessDefinitionDTO dto : allResults) {
-                // 关键：权限表 fe_wf_process_authority.flow_id 存的是 fe_wf_model.id（字符串形式的 Long）
-                //    而不是 fe_wf_model.model_key。dto.getId() 是 model.id，dto.getKey() 是 model_key。
                 String flowIdForAuth = dto.getId();
                 if (flowIdForAuth == null || flowIdForAuth.isBlank()) {
-                    // 没有 id 的（如纯 Flowable 历史部署）：放行，避免误伤老流程
                     filtered.add(dto);
                     continue;
                 }
@@ -246,21 +226,7 @@ import java.util.stream.Collectors;
             allResults = filtered;
         }
 
-        // 2.6 业务过滤：发起页面不显示草稿状态的流程（草稿应去"流程设计"页面编辑，不在"发起"列表）
-        java.util.Iterator<ProcessDefinitionDTO> it = allResults.iterator();
-        while (it.hasNext()) {
-            ProcessDefinitionDTO dto = it.next();
-            if ("draft".equalsIgnoreCase(dto.getStatus())) {
-                it.remove();
-            }
-        }
-
-        // 2.7 收藏处理：1) 查询当前用户 ACTIVE 收藏的 procKey 集合；
-        //                 2) 给每个 DTO 标 collection 字段；
-        //                 3) kind=favorite 时只保留已收藏的流程。
-        // 关键：fe_wf_favorite.user_id 存的是 StpUtil.getLoginIdAsString()（如 "sys_user:1"），
-        //      而 SecurityUtils.getUserId() 返回的是 token extra 中的纯数字（如 1），
-        //      两者不能互通，必须用 loginId 字符串才能命中收藏表。
+        // 收藏处理
         java.util.List<WfFavoritePO> favList = null;
         if (wfFavoriteMapper != null) {
             String userIdForFav = null;
@@ -269,7 +235,6 @@ import java.util.stream.Collectors;
             } catch (Exception ignored) {
             }
             if (userIdForFav == null || userIdForFav.isBlank()) {
-                // 兜底：用 SecurityUtils 返回的数字 userId（兼容性最好，但理论上登录态走不到这）
                 if (currentUserId != null) {
                     userIdForFav = String.valueOf(currentUserId);
                 }
@@ -305,7 +270,6 @@ import java.util.stream.Collectors;
                         favIt.remove();
                     }
                 }
-                // 按收藏时间倒序（最近收藏排前面）
                 final java.util.Map<String, java.time.LocalDateTime> favTimeMap = new java.util.HashMap<>();
                 if (favList != null) {
                     for (WfFavoritePO fav : favList) {
@@ -324,58 +288,35 @@ import java.util.stream.Collectors;
             }
         }
 
-        // 3. 排序（按 kind）
-        //    - recent: 按更新时间降序（最新排前面）
-        //    - favorite: 暂不支持，保持原顺序
-        //    - query/其他: 保持原顺序（草稿在前，已部署在后，各自按版本/更新时间排序）
         if ("recent".equalsIgnoreCase(kind)) {
             final java.util.Map<String, Long> modelUpdateTime = new java.util.HashMap<>();
             java.util.List<ProcessDefinitionDTO> sorted = new java.util.ArrayList<>(allResults);
-            // 草稿模型（fe_wf_model）：从 mapper 结果里拿 update_time（LocalDateTime 转 millis）
-            for (WorkflowModelPO m : draftModels) {
-                if (m.getUpdateTime() != null) {
-                    modelUpdateTime.put(String.valueOf(m.getId()),
-                            m.getUpdateTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
+            final java.util.Map<String, Long> flowableDeploymentTimeMap = new java.util.HashMap<>();
+            java.util.Set<String> deploymentIds = new java.util.LinkedHashSet<>();
+            for (ProcessDefinition def : definitions) {
+                if (def.getDeploymentId() != null) deploymentIds.add(def.getDeploymentId());
+            }
+            if (!deploymentIds.isEmpty() && flowableEngineService != null) {
+                flowableDeploymentTimeMap.putAll(flowableEngineService.getDeploymentTimeBatch(deploymentIds));
+            }
+            for (ProcessDefinition def : definitions) {
+                String resolvedId = resolveModelId(def);
+                if (resolvedId != null) {
+                    Long t = flowableDeploymentTimeMap.get(def.getDeploymentId());
+                    if (t != null) modelUpdateTime.put(resolvedId, t);
                 }
             }
-        // 已部署（Flowable）：批量查 Deployment 时间（避免 N+1）
-        final java.util.Map<String, Long> flowableDeploymentTimeMap = new java.util.HashMap<>();
-        java.util.Set<String> deploymentIds = new java.util.LinkedHashSet<>();
-        for (ProcessDefinition def : definitions) {
-            if (def.getDeploymentId() != null) deploymentIds.add(def.getDeploymentId());
-        }
-        if (!deploymentIds.isEmpty() && flowableEngineService != null) {
-            flowableDeploymentTimeMap.putAll(flowableEngineService.getDeploymentTimeBatch(deploymentIds));
-        }
-        for (ProcessDefinition def : definitions) {
-            String resolvedId = resolveModelId(def);
-            if (resolvedId != null) {
-                Long t = flowableDeploymentTimeMap.get(def.getDeploymentId());
-                if (t != null) modelUpdateTime.put(resolvedId, t);
-            }
-        }
             sorted.sort((a, b) -> {
                 Long ta = modelUpdateTime.getOrDefault(a.getId(), 0L);
                 Long tb = modelUpdateTime.getOrDefault(b.getId(), 0L);
-                return Long.compare(tb, ta); // 降序
+                return Long.compare(tb, ta);
             });
             allResults = sorted;
         }
 
-        // 3.5 管理部门名称兜底：list 接口历史上不下发 deptId/deptName，
-        //      发起页表格需要展示「管理部门」列，这里做一次批量反查后写到 dto。
-        //      1) 已部署：dto.id 已经在 line 235-258 阶段被覆写为 fe_wf_model.id，
-        //         直接用 id 反查 fe_wf_model 即可拿到 dept。
-        //      2) 草稿分支已经在 line 120-188 阶段构建过 dto，
-        //         id = model.id，同样能命中。
-        //      3) 反查失败/已被物理删除：用空字符串兜底，不影响主流程。
-        //   之所以在后端做而不是前端：前端不再拉全量 model 列表（1000 条）建映射，
-        //   减少 N+1 风险和首屏等待。
         fillDeptFields(allResults);
 
-        // 4. 分页处理
         long total = allResults.size();
-        // 20260719-允许 page=null/size=null 表示"不分页、全量返回"，用于分类统计等场景
         if (page == null || size == null || page < 1 || size < 1) {
             int fallbackSize = Math.max((int) total, 1);
             return PageResult.of(allResults, total, 1, fallbackSize);
@@ -390,50 +331,48 @@ import java.util.stream.Collectors;
 
         return PageResult.of(pageResult, total, page, size);
     }
-
     /**
-     * 20260801-bug-fix：草稿/未发布流程的单源列表。
-     *
-     * <p>背景：流程定义列表原来在 {@link #list(String, Long, String, Integer, Integer, Long, Long, boolean)} 中同时读
-     * {@code fe_wf_model}（草稿、未发布）和 Flowable {@code act_re_procdef}（已部署）两个来源，
-     * 用 {@code deployedModelKeys.contains(...)} 做去重。但历史数据下同 modelKey 在 fe_wf_model 里有多行
-     * （早期部署 v1 + 后续部署 v8 各自一行）就会产生两个相同版本的"重复行"。
-     *
-     * <p>最专业的做法：拆成两个单源接口，前端按需调：
-     * <ul>
-     *   <li>{@code list()}        —— 只读 Flowable（已部署）</li>
-     *   <li>{@code listDrafts()}  —— 只读 fe_wf_model（草稿/未发布）</li>
-     * </ul>
-     * 本方法就是后者。draft 的 modelStatus 必然是 draft/publish_pending（不可能是 published，
-     * 因为 published 在数据一致性约束下代表 Flowable 已部署 → 走 {@code list()} 主源）。
-     *
-     * <p>短期兼容：{@code list()} 仍保留双源 + dedup 补丁作为兜底，下一个 sprint 再移除
-     * {@code draftModels} 循环。
-     *
-     * @param keyword     名称模糊匹配，可空
-     * @param categoryId  分类 ID 精确匹配，可空
-     * @param page        页码（1 起），null 表示不分页
-     * @param size        每页大小，null 表示不分页
+     * 草稿/未发布流程的单源列表（fe_wf_model，SQL 分页）。
+     * <p>
+     * 已部署到 Flowable 的 model_key 会被排除，避免与 {@link #listPublished}/{@link #list} 重复。
+     * 前端定义页：published → {@code /published}，drafts → {@code /drafts}。
      */
     public PageResult<ProcessDefinitionDTO> listDrafts(String keyword, Long categoryId,
                                                        Integer page, Integer size) {
-        List<WorkflowModelPO> draftModels = workflowModelMapper.selectAllModelsIncludeDeleted();
-        // 单源路径：deployedModelKeys 直接传 empty，让草稿走纯 fe_wf_model 查询，
-        // 与已部署行完全无关。
-        List<ProcessDefinitionDTO> all = buildDrafts(draftModels, java.util.Collections.emptySet(),
-                keyword, categoryId);
+        Set<String> deployedModelKeys = new HashSet<>();
+        try {
+            List<ProcessDefinition> deployed = repositoryService.createProcessDefinitionQuery()
+                    .latestVersion().list();
+            for (ProcessDefinition def : deployed) {
+                if (def.getKey() != null && !def.getKey().isBlank()) {
+                    deployedModelKeys.add(def.getKey());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[listDrafts] 查询已部署 modelKey 失败，将不做排除: {}", e.getMessage());
+        }
+
+        String kw = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
+        String catId = categoryId != null ? String.valueOf(categoryId) : null;
+        boolean paged = page != null && size != null && page >= 1 && size >= 1;
+        int safePage = paged ? page : 1;
+        int safeSize = paged ? Math.min(size, 500) : 5000;
+        int offset = (safePage - 1) * safeSize;
+
+        long total = workflowModelMapper.countDraftModels(kw, catId, deployedModelKeys);
+        List<WorkflowModelPO> draftModels = total == 0
+                ? java.util.Collections.emptyList()
+                : workflowModelMapper.selectDraftModelsPage(kw, catId, deployedModelKeys, offset, safeSize);
+
+        // SQL 已过滤 keyword/category/excludeKeys/latest/del；buildDrafts 传入 empty exclude 避免二次过滤
+        List<ProcessDefinitionDTO> all = buildDrafts(draftModels, java.util.Collections.emptySet(), null, null);
         fillDeptFields(all);
-        long total = all.size();
-        if (page == null || size == null || page < 1 || size < 1) {
+        if (!paged) {
             int fallbackSize = Math.max((int) total, 1);
             return PageResult.of(all, total, 1, fallbackSize);
         }
-        int start = (page - 1) * size;
-        int end = Math.min(start + size, all.size());
-        List<ProcessDefinitionDTO> paged = start < all.size() ? all.subList(start, end) : new ArrayList<>();
-        return PageResult.of(paged, total, page, size);
+        return PageResult.of(all, total, safePage, safeSize);
     }
-
     /**
      * 20260801-bug-fix：从 fe_wf_model 行构造 draft 流程定义 DTO。
      * dedup 规则：
@@ -840,9 +779,15 @@ import java.util.stream.Collectors;
                     + (postAuths == null ? 0 : postAuths.size())
                     + (roleAuths == null ? 0 : roleAuths.size());
 
-            // 没有配置任何权限：放行（兼容历史流程，避免误伤）
+            // 没有配置任何权限：按策略处理（开发时间：2026-09-11）
+            // empty-policy=deny → 新产品默认拒绝；allow → 历史兼容放行
             if (totalAuthCount == 0) {
-                return true;
+                if ("allow".equalsIgnoreCase(emptyAuthPolicy)) {
+                    log.debug("【权限过滤】无权限配置，empty-policy=allow 放行: modelKey={}", modelKey);
+                    return true;
+                }
+                log.warn("【权限过滤】无权限配置，empty-policy={} 拒绝: modelKey={}", emptyAuthPolicy, modelKey);
+                return false;
             }
 
             String uid = String.valueOf(currentUserId);
@@ -1001,7 +946,8 @@ import java.util.stream.Collectors;
     }
 
     public List<ModelCategoryDTO> getCategoryList() {
-        List<CategoryPO> categories = categoryMapper.selectList(null);
+        // 开发时间：2026-09-11 — 使用 selectAll（活跃分类），避免 BaseMapper.selectList(null) 无界全表
+        List<CategoryPO> categories = categoryMapper.selectAll();
         return categories.stream().map(this::convertToCategoryDTO).toList();
     }
 

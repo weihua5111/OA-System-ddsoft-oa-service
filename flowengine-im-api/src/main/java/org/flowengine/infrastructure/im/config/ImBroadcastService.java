@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.flowengine.infrastructure.im.util.ImRedisKeyScanner;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
@@ -156,24 +157,19 @@ public class ImBroadcastService {
     public long getSubscriberCount(String channel) {
         try {
             String pattern = CHANNEL_PREFIX + channel + ":*";
-            Set<String> keys = imRedisTemplate.keys(pattern);
-            return keys != null ? keys.size() : 0;
+            Set<String> keys = ImRedisKeyScanner.scan(imRedisTemplate, pattern, 10000);
+            return keys.size();
         } catch (Exception e) {
             logger.error("[IM-Broadcast] 获取订阅者数量失败， channel={}", channel, e);
             return 0;
         }
     }
 
-    /**
-     * 获取活跃频道数量
-     *
-     * @return 活跃频道数量
-     */
     public long getActiveChannelCount() {
         try {
             String pattern = CHANNEL_PREFIX + "*";
-            Set<String> keys = imRedisTemplate.keys(pattern);
-            return keys != null ? keys.size() : 0;
+            Set<String> keys = ImRedisKeyScanner.scan(imRedisTemplate, pattern, 10000);
+            return keys.size();
         } catch (Exception e) {
             logger.error("[IM-Broadcast] 获取活跃频道数量失败");
             return 0;

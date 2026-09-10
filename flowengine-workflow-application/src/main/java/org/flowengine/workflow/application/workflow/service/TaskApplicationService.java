@@ -349,13 +349,19 @@ public class TaskApplicationService {
             // 已经在后端解析时按 outgoing / 全量 UserTask 不同入口完成，
             // 这里到 completeTask 时只要 nextStepId 即可）
 
-            // 提交前的轻量校验
+            // 提交前校验（办理人强校验）
             verifyBeforeSubmit(taskId, dto);
 
             // 获取任务信息（用于更新计数器）
+            // 开发时间：2026-09-11 — 操作人优先取登录态，避免客户端伪造 userId
             StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
-            String userId = dto.getUserId() != null ? dto.getUserId()
-                    : (task != null ? task.getUserId() : null);
+            String loginUserId = resolveLoginUserId();
+            String userId = loginUserId != null ? loginUserId
+                    : (dto.getUserId() != null ? dto.getUserId()
+                    : (task != null ? task.getUserId() : null));
+            if (loginUserId != null) {
+                dto.setUserId(loginUserId);
+            }
             String procKey = task != null ? task.getProcKey() : null;
 
             Map<String, Object> variables = dto.getVariables();
@@ -386,6 +392,7 @@ public class TaskApplicationService {
             // 对齐旧流程 SubmitProcessComponent.submitProcess 中 updateOaStepSignUserForFinish 的逻辑。
             // 若不更新：待我审批列表仍有该任务、已办列表查不到、用户可重复处理。
             // 注意：必须先更新为已办，再调用 SubmitPostProcessService（后者会查询待办状态做幂等判断）。
+            // 开发时间：2026-09-11 — 待办状态更新失败必须抛出，禁止与引擎状态不一致后静默成功
             if (task != null && userId != null) {
                 try {
                     int updated = stepSignUserMapper.updateByTaskIdAndUserId(taskId, userId, 1);
@@ -393,8 +400,9 @@ public class TaskApplicationService {
                         log.info("[完成任务] 更新待办状态为已办: taskId={}, userId={}", taskId, userId);
                     }
                 } catch (Exception e) {
-                    log.warn("[完成任务] 更新待办状态失败（不影响主流程）: taskId={}, userId={}, err={}",
-                            taskId, userId, e.getMessage());
+                    log.error("[完成任务] 更新待办状态失败: taskId={}, userId={}, err={}",
+                            taskId, userId, e.getMessage(), e);
+                    throw new WorkflowBusinessException("完成任务失败：更新待办状态异常 — " + e.getMessage());
                 }
             }
 
@@ -460,8 +468,7 @@ public class TaskApplicationService {
 
             // 4) ★ 提交后流程处理（写下一步骤 step_sign_user + 抄送 + 操作日志 + 流程结束判定）
             //    对齐旧流程 SubmitProcessComponent.submitProcess 在 complete 之后的所有动作。
-            // submitPostProcessService 是 @RequiredArgsConstructor 注入，永远非 null；
-            // 此处 try-catch 是为了主流程已成功后，后处理异常不影响事务提交。
+            // 开发时间：2026-09-11 — 关键后处理失败必须对调用方可见，禁止静默成功
             try {
                 submitPostProcessService.processAfterSubmit(
                         taskId,
@@ -469,9 +476,12 @@ public class TaskApplicationService {
                         dto.getOpinion(),
                         dto.getApprovalResult(),
                         variables);
+            } catch (WorkflowBusinessException e) {
+                throw e;
             } catch (Exception e) {
-                log.warn("[TaskApplicationService] 提交后处理异常（不影响主流程）: taskId={}, err={}",
-                        taskId, e.getMessage());
+                log.error("[TaskApplicationService] 提交后处理异常: taskId={}, err={}",
+                        taskId, e.getMessage(), e);
+                throw new WorkflowBusinessException("提交后处理失败: " + e.getMessage());
             }
 
             // 20260731-新增：主流程成功后立即采集快照（在主事务内，确保数据可见）
@@ -536,13 +546,13 @@ public class TaskApplicationService {
     }
 
     /**
-     * 提交前的轻量校验。对齐旧流程 SubmitProcessComponent.submitProcessVerify。
+     * 提交前校验。对齐旧流程 SubmitProcessComponent.submitProcessVerify。
      *
      * <p>校验项：
      * <ul>
      *   <li>taskId 不能为空</li>
      *   <li>任务必须存在</li>
-     *   <li>当前用户必须是此任务的办理人（assignee）</li>
+     *   <li>当前登录用户必须是办理人 / 临时会签人 / 待办签收人（开发时间：2026-09-11 改为强校验）</li>
      * </ul>
      *
      * @throws WorkflowBusinessException 校验失败
@@ -551,26 +561,29 @@ public class TaskApplicationService {
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("taskId 不能为空");
         }
+        String loginUserId = resolveLoginUserId();
+        String operatorId = loginUserId != null ? loginUserId
+                : (dto != null ? dto.getUserId() : null);
         // 20260723-新增：虚拟 taskId 纠错（由 BPMN fallback 生成的 taskId 无法直接用于 Flowable API）
-        String realTaskId = resolveRealTaskId(taskId, dto != null ? dto.getUserId() : null);
+        String realTaskId = resolveRealTaskId(taskId, operatorId);
         try {
             org.flowable.task.api.Task t = flowableEngineService.getTaskById(realTaskId);
             if (t == null) {
                 throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
             }
-            // 校验当前用户是否是任务 assignee（防止越权提交）
-            if (dto != null && dto.getUserId() != null && !dto.getUserId().isBlank()
-                    && t.getAssignee() != null && !t.getAssignee().isBlank()
-                    && !dto.getUserId().equals(t.getAssignee())) {
-                log.warn("[TaskApplicationService] 用户 {} 试图提交任务 {}，但任务 assignee 是 {}",
-                        dto.getUserId(), taskId, t.getAssignee());
-                // 不抛异常，仅警告（兼容加签/委托场景），但记录指标
+            if (operatorId == null || operatorId.isBlank()) {
+                throw new WorkflowBusinessException("无法识别当前操作人，禁止提交");
+            }
+            if (!isAuthorizedTaskHandler(realTaskId, operatorId, t.getAssignee())) {
+                log.warn("[TaskApplicationService] 越权提交拦截: operator={}, taskId={}, assignee={}",
+                        operatorId, taskId, t.getAssignee());
+                throw new WorkflowBusinessException("无权提交该任务：当前用户不是办理人");
             }
         } catch (WorkflowBusinessException e) {
             throw e;
         } catch (Exception e) {
-            log.warn("[TaskApplicationService] 提交前校验异常: taskId={}, err={}", taskId, e.getMessage());
-            // 校验异常不阻断主流程（防止校验代码 bug 导致流程无法提交）
+            log.error("[TaskApplicationService] 提交前校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
+            throw new WorkflowBusinessException("提交前校验失败: " + e.getMessage());
         }
 
         // ============ 20260803-修复：严格校验目标步骤必须实际选择主办人或经办人 ============
@@ -593,6 +606,97 @@ public class TaskApplicationService {
                     dto.getNextStepId(), taskId);
             throw new WorkflowBusinessException("下一步用户为空不能提交，请设置办理人员");
         }
+    }
+
+    /**
+     * 仅从登录态解析用户 ID（不信任入参）。
+     * 开发时间：2026-09-11
+     */
+    private String resolveLoginUserId() {
+        try {
+            Object loginId = cn.dev33.satoken.stp.StpUtil.getLoginIdDefaultNull();
+            if (loginId != null) {
+                return normalizeUserId(String.valueOf(loginId));
+            }
+        } catch (Exception ignore) {
+            // continue
+        }
+        try {
+            Long uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
+            if (uid != null) {
+                return String.valueOf(uid);
+            }
+        } catch (Exception ignore) {
+            // continue
+        }
+        return null;
+    }
+
+    /**
+     * 是否允许办理任务：Flowable assignee、step_sign_user 待办人或临时会签人。
+     */
+    private boolean isAuthorizedTaskHandler(String taskId, String operatorId, String assignee) {
+        String op = normalizeUserId(operatorId);
+        if (op == null || op.isBlank()) {
+            return false;
+        }
+        if (assignee != null && !assignee.isBlank() && op.equals(normalizeUserId(assignee))) {
+            return true;
+        }
+        try {
+            StepSignUserPO sign = stepSignUserMapper.selectByTaskId(taskId);
+            if (sign != null && sign.getUserId() != null
+                    && op.equals(normalizeUserId(sign.getUserId()))
+                    && (sign.getDealStatus() == null || sign.getDealStatus() == 0)) {
+                return true;
+            }
+        } catch (Exception e) {
+            log.debug("[授权校验] 查 step_sign_user 失败: taskId={}, err={}", taskId, e.getMessage());
+        }
+        try {
+            if (tempSignUserMapper.isTempSignUser(op, taskId)
+                    || tempSignUserMapper.isTempSignUser(operatorId, taskId)) {
+                return true;
+            }
+        } catch (Exception e) {
+            log.debug("[授权校验] 查临时会签失败: taskId={}, err={}", taskId, e.getMessage());
+        }
+        return false;
+    }
+
+    private static String normalizeUserId(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return userId;
+        }
+        String pure = userId.trim();
+        int idx = pure.lastIndexOf(':');
+        if (idx >= 0 && idx < pure.length() - 1) {
+            pure = pure.substring(idx + 1);
+        }
+        return pure;
+    }
+
+    /**
+     * 填充意见操作人真实列（login_name / user_name / approver）。
+     * 开发时间：2026-09-11
+     */
+    private void fillOpinionOperator(OpinionPO opinion, String preferredUserId) {
+        if (opinion.getOpinionId() == null || opinion.getOpinionId().isBlank()) {
+            opinion.setOpinionId(null); // 触发 PO 内 UUID 兜底
+        }
+        String uid = resolveLoginUserId();
+        if (uid == null || uid.isBlank()) {
+            uid = preferredUserId != null ? normalizeUserId(preferredUserId) : null;
+        }
+        if (uid == null || uid.isBlank()) {
+            return;
+        }
+        String name = getUserNameById(uid);
+        opinion.setUserId(uid);
+        opinion.setLoginName(uid);
+        opinion.setApprover(uid);
+        opinion.setUserName(name);
+        opinion.setApproverName(name);
     }
 
     /**
@@ -2094,11 +2198,11 @@ public class TaskApplicationService {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
-            opinion.setUserId(null); // 从SecurityContext获取
+            fillOpinionOperator(opinion, null);
             opinion.setContent(request.getComment());
             opinion.setOpinionTypeStr("approve");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insert(opinion);
+            opinionMapper.insertOpinion(opinion);
         }
 
         log.info("任务办理完成: taskId={}", taskId);
@@ -2123,12 +2227,12 @@ public class TaskApplicationService {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
-            opinion.setUserId(null); // 从SecurityContext获取
+            fillOpinionOperator(opinion, null);
             opinion.setContent("任务转交给: " + getUserNameById(request.getUserId()) +
                     (request.getReason() != null ? "，原因: " + request.getReason() : ""));
             opinion.setOpinionTypeStr("delegate");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insert(opinion);
+            opinionMapper.insertOpinion(opinion);
         }
 
         log.info("任务转交成功: taskId={}", taskId);
@@ -2159,11 +2263,11 @@ public class TaskApplicationService {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
-            opinion.setUserId(null); // 从SecurityContext获取
+            fillOpinionOperator(opinion, null);
             opinion.setContent("任务退回" + (request.getReason() != null ? "，原因: " + request.getReason() : ""));
             opinion.setOpinionTypeStr("back");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insert(opinion);
+            opinionMapper.insertOpinion(opinion);
         }
 
         log.info("任务退回成功: taskId={}", taskId);
@@ -2193,11 +2297,11 @@ public class TaskApplicationService {
             OpinionPO opinion = new OpinionPO();
             opinion.setStepId(task.getStepid());
             opinion.setInstId(task.getInstid());
-            opinion.setUserId(null); // 从SecurityContext获取
+            fillOpinionOperator(opinion, null);
             opinion.setContent(request.getOpinion() != null ? request.getOpinion() : "任务驳回");
             opinion.setOpinionTypeStr("reject");
             opinion.setCreateTime(java.time.LocalDateTime.now());
-            opinionMapper.insert(opinion);
+            opinionMapper.insertOpinion(opinion);
         }
 
         log.info("任务驳回成功: taskId={}", taskId);
@@ -2221,10 +2325,31 @@ public class TaskApplicationService {
         log.info("添加临时会签人: taskId={}, targetUserId={}, userId={}, opinion={}",
                 taskId, targetUserId, userId, opinion);
 
+        // 开发时间：2026-09-11 — 操作人强制取登录态
+        String operatorId = resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank()) {
+            operatorId = userId;
+        }
+        if (operatorId == null || operatorId.isBlank()) {
+            throw new WorkflowBusinessException("无法识别当前操作人");
+        }
+
         // 验证任务存在
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
+        }
+
+        org.flowable.task.api.Task flowTask = null;
+        try {
+            flowTask = flowableEngineService.getTaskById(taskId);
+        } catch (Exception ignore) {
+            // 可能非 Flowable 任务 id
+        }
+        String assignee = flowTask != null ? flowTask.getAssignee() : null;
+        if (!isAuthorizedTaskHandler(taskId, operatorId, assignee)
+                && !org.flowengine.common.security.utils.SecurityUtils.isAdmin()) {
+            throw new WorkflowBusinessException("无权添加临时会签人：当前用户不是该任务办理人");
         }
 
         // 检查目标用户是否已是会签人
@@ -2238,7 +2363,12 @@ public class TaskApplicationService {
             throw new WorkflowBusinessException("目标用户不存在: " + targetUserId);
         }
 
-        SysUserPO operatorUser = sysUserMapper.selectByUserId(Long.valueOf(userId));
+        SysUserPO operatorUser;
+        try {
+            operatorUser = sysUserMapper.selectByUserId(Long.valueOf(operatorId));
+        } catch (Exception e) {
+            operatorUser = null;
+        }
 
         // 获取流程定义名称
         String stepName = task.getStepid();
@@ -2255,8 +2385,8 @@ public class TaskApplicationService {
         tempSignUser.setUserName(targetUser.getUserName());
         tempSignUser.setTaskId(null); // 临时会签人没有独立任务ID
         tempSignUser.setParentTaskId(taskId);
-        tempSignUser.setAddUserId(userId);
-        tempSignUser.setAddUserName(operatorUser != null ? operatorUser.getUserName() : userId);
+        tempSignUser.setAddUserId(operatorId);
+        tempSignUser.setAddUserName(operatorUser != null ? operatorUser.getUserName() : operatorId);
         tempSignUser.setAddTime(LocalDateTime.now());
         tempSignUser.setDealStatus(0); // 待办理
         tempSignUser.setValidStatus(1); // 有效
@@ -2274,15 +2404,15 @@ public class TaskApplicationService {
         OpinionPO opinionRecord = new OpinionPO();
         opinionRecord.setInstId(task.getInstid());
         opinionRecord.setStepId(task.getStepid());
-        opinionRecord.setUserId(userId);
+        fillOpinionOperator(opinionRecord, operatorId);
         opinionRecord.setContent("添加临时会签人: " + targetUser.getUserName() +
                 (opinion != null ? "，" + opinion : ""));
         opinionRecord.setOpinionTypeStr("addTempSign");
         opinionRecord.setCreateTime(LocalDateTime.now());
-        opinionMapper.insert(opinionRecord);
+        opinionMapper.insertOpinion(opinionRecord);
 
         // 记录操作日志
-        logTaskAction(task.getInstid(), taskId, userId, operatorUser != null ? operatorUser.getUserName() : userId,
+        logTaskAction(task.getInstid(), taskId, operatorId, operatorUser != null ? operatorUser.getUserName() : operatorId,
                 "addTempSign", "添加临时会签人: " + targetUser.getUserName(), null);
 
         log.info("添加临时会签人成功: tempSignUserId={}, targetUserId={}", tempSignUserId, targetUserId);

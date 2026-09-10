@@ -373,6 +373,10 @@ tenant:
 
 # FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
 flowengine:
+  workflow:
+    start-authority:
+      # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny
+      empty-policy: allow
   oa:
     enabled: true
   market:
@@ -399,9 +403,17 @@ flowengine:
       keep-alive-interval: 60  # 心跳间隔(秒)
       automatic-reconnect: true  # 自动重连
       max-inflight: 10  # 最大飞行窗口
-    # 【WebTransport 总开关】20260908-新增：支持WebTransport（下一代实时协议）
-    # 注意：WebTransport为实验性技术，浏览器支持有限，默认关闭
-    webtransport-enabled: false  # 默认关闭，等待浏览器和Java生态成熟
+    # 【WebTransport】已开启：独立 UDP/QUIC 4433；证书见 certs/webtransport
+    webtransport-enabled: true
+    webtransport:
+      port: 4433
+      path: /fe/im/wt
+      ssl-key-path: D:/dev/oa-service/certs/webtransport/localhost-key.pem
+      ssl-cert-path: D:/dev/oa-service/certs/webtransport/localhost.pem
+      allowed-origins: https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173
+      require-token: true  # 必须带 satoken；仅本地调试可临时 false（不安全）
+    # 【遗留】infrastructure ImPushService（Pub/Sub+Stream）默认不装配；主路径用 RealtimePush
+    legacy-pubsub-push-enabled: false
     # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
     dynamic-config-enabled: true  # 默认开启动态配置
     dynamic-config:

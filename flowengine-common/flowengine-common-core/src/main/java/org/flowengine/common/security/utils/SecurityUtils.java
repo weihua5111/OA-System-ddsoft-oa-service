@@ -109,8 +109,17 @@ public class SecurityUtils {
      * 判断是否为管理员
      */
     public static boolean isAdmin() {
+        try {
+            if (StpUtil.hasRole("admin")
+                    || StpUtil.hasRole("superadmin")
+                    || StpUtil.hasRole("超级管理员")) {
+                return true;
+            }
+        } catch (Exception ignore) {
+            // 未登录或角色组件未初始化
+        }
         Long userId = getUserId();
-        return userId != null && userId == ADMIN_USER_ID;
+        return userId != null && userId.equals(ADMIN_USER_ID);
     }
 
     /**

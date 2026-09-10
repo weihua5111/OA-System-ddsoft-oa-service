@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.StepSignVerifyDTO;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
@@ -76,7 +77,7 @@ public class ProcessAdvancedService {
             boolean isStarter = userId.equals(instInfo.getStarter());
 
             // 综合判断是否可以加签
-            boolean canSign = isCurrentStepHandler || isSignUser || isStarter;
+            boolean canSign = isCurrentStepHandler || isSignUser || isStarter || isProcessAdmin(userId);
 
             result.setCanSign(canSign);
             result.setCurrentStepHandler(isCurrentStepHandler);
@@ -110,40 +111,40 @@ public class ProcessAdvancedService {
 
         Map<String, Object> result = new HashMap<>();
 
-        try {
-            // 1. 检查是否已存在
-            List<StepSignUserPO> existing = stepSignUserMapper.selectByInstId(instId);
-            boolean alreadyExists = existing.stream()
-                    .anyMatch(su -> targetUserId.equals(su.getUserId()) && stepId.equals(su.getStepid()));
-
-            if (alreadyExists) {
-                result.put("success", true);
-                result.put("message", "用户已在签收列表中");
-                return result;
-            }
-
-            // 2. 创建新的签收记录
-            StepSignUserPO signUser = new StepSignUserPO();
-            signUser.setStepSignUserId(java.util.UUID.randomUUID().toString());
-            signUser.setInstid(instId);
-            signUser.setStepid(stepId);
-            signUser.setUserId(targetUserId);
-            signUser.setUserType(1); // 临时签收类型
-            signUser.setDelFlag(0);
-
-            stepSignUserMapper.insert(signUser);
-
-            result.put("success", true);
-            result.put("message", "添加成功");
-            result.put("signUserId", signUser.getId());
-
-            log.info("添加临时签收用户成功: instId={}, targetUserId={}", instId, targetUserId);
-        } catch (Exception e) {
-            log.error("添加临时签收用户失败: instId={}, error={}", instId, e.getMessage(), e);
-            result.put("success", false);
-            result.put("message", "添加失败: " + e.getMessage());
+        // 开发时间：2026-09-11 — 权限校验，禁止任意用户加签收
+        StepSignVerifyDTO verify = verifyStepSign(instId, stepId, userId);
+        if (!Boolean.TRUE.equals(verify.getCanSign())) {
+            throw new WorkflowBusinessException(
+                    verify.getMessage() != null ? verify.getMessage() : "无权添加临时签收用户");
         }
 
+        // 1. 检查是否已存在
+        List<StepSignUserPO> existing = stepSignUserMapper.selectByInstId(instId);
+        boolean alreadyExists = existing.stream()
+                .anyMatch(su -> targetUserId.equals(su.getUserId()) && stepId.equals(su.getStepid()));
+
+        if (alreadyExists) {
+            result.put("success", true);
+            result.put("message", "用户已在签收列表中");
+            return result;
+        }
+
+        // 2. 创建新的签收记录
+        StepSignUserPO signUser = new StepSignUserPO();
+        signUser.setStepSignUserId(java.util.UUID.randomUUID().toString());
+        signUser.setInstid(instId);
+        signUser.setStepid(stepId);
+        signUser.setUserId(targetUserId);
+        signUser.setUserType(1); // 临时签收类型
+        signUser.setDelFlag(0);
+
+        stepSignUserMapper.insert(signUser);
+
+        result.put("success", true);
+        result.put("message", "添加成功");
+        result.put("signUserId", signUser.getId());
+
+        log.info("添加临时签收用户成功: instId={}, targetUserId={}", instId, targetUserId);
         return result;
     }
 
@@ -161,43 +162,26 @@ public class ProcessAdvancedService {
 
         Map<String, Object> result = new HashMap<>();
 
-        try {
-            // 1. 检查流程实例是否存在
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-            if (instInfo == null) {
-                result.put("success", false);
-                result.put("message", "流程实例不存在");
-                return result;
-            }
-
-            // 2. 检查权限（发起人或管理员可修改）
-            // 开发时间：2026-09-11 作者：chenweihua
-            boolean isStarter = userId != null && userId.equals(instInfo.getStarter());
-            boolean isAdmin = isProcessAdmin(userId);
-
-            if (!isStarter && !isAdmin) {
-                result.put("success", false);
-                result.put("message", "只有流程发起人或管理员可以修改紧急程度");
-                return result;
-            }
-
-            // 3. 更新紧急程度
-            int updated = instInfoMapper.updateUrgency(instId, urgency);
-            if (updated > 0) {
-                result.put("success", true);
-                result.put("message", "修改成功");
-                result.put("urgency", urgency);
-                log.info("修改紧急程度成功: instId={}, urgency={}", instId, urgency);
-            } else {
-                result.put("success", false);
-                result.put("message", "修改失败");
-            }
-        } catch (Exception e) {
-            log.error("修改紧急程度失败: instId={}, error={}", instId, e.getMessage(), e);
-            result.put("success", false);
-            result.put("message", "修改失败: " + e.getMessage());
+        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        if (instInfo == null) {
+            throw new WorkflowBusinessException("流程实例不存在");
         }
 
+        boolean isStarter = userId != null && userId.equals(instInfo.getStarter());
+        boolean isAdmin = isProcessAdmin(userId);
+
+        if (!isStarter && !isAdmin) {
+            throw new WorkflowBusinessException("只有流程发起人或管理员可以修改紧急程度");
+        }
+
+        int updated = instInfoMapper.updateUrgency(instId, urgency);
+        if (updated <= 0) {
+            throw new WorkflowBusinessException("修改紧急程度失败");
+        }
+        result.put("success", true);
+        result.put("message", "修改成功");
+        result.put("urgency", urgency);
+        log.info("修改紧急程度成功: instId={}, urgency={}", instId, urgency);
         return result;
     }
 
@@ -215,60 +199,32 @@ public class ProcessAdvancedService {
 
         Map<String, Object> result = new HashMap<>();
 
-        try {
-            // 1. 检查流程实例是否存在
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-            if (instInfo == null) {
-                result.put("success", false);
-                result.put("message", "流程实例不存在");
-                return result;
-            }
-
-            // 2. 检查权限（只有发起人可以修改）
-            boolean isStarter = userId != null && userId.equals(instInfo.getStarter());
-            if (!isStarter) {
-                result.put("success", false);
-                result.put("message", "只有流程发起人可以修改工作名称");
-                return result;
-            }
-
-            // 3. 更新工作名称
-            int updated = instInfoMapper.updateWorkName(instId, workName);
-            if (updated > 0) {
-                result.put("success", true);
-                result.put("message", "修改成功");
-                result.put("workName", workName);
-                log.info("更新工作名称成功: instId={}, workName={}", instId, workName);
-            } else {
-                result.put("success", false);
-                result.put("message", "修改失败");
-            }
-        } catch (Exception e) {
-            log.error("更新工作名称失败: instId={}, error={}", instId, e.getMessage(), e);
-            result.put("success", false);
-            result.put("message", "修改失败: " + e.getMessage());
+        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        if (instInfo == null) {
+            throw new WorkflowBusinessException("流程实例不存在");
         }
 
+        boolean isStarter = userId != null && userId.equals(instInfo.getStarter());
+        if (!isStarter && !isProcessAdmin(userId)) {
+            throw new WorkflowBusinessException("只有流程发起人可以修改工作名称");
+        }
+
+        int updated = instInfoMapper.updateWorkName(instId, workName);
+        if (updated <= 0) {
+            throw new WorkflowBusinessException("修改工作名称失败");
+        }
+        result.put("success", true);
+        result.put("message", "修改成功");
+        result.put("workName", workName);
+        log.info("更新工作名称成功: instId={}, workName={}", instId, workName);
         return result;
     }
 
     /**
-     * 判断是否流程管理员（当前登录超管，或传入 userId 为超管账号）
+     * 判断是否流程管理员（登录态超管/角色，不再硬编码 userId=1 字符串）
      * 开发时间：2026-09-11
-     * 作者：chenweihua
      */
     private boolean isProcessAdmin(String userId) {
-        if (org.flowengine.common.security.utils.SecurityUtils.isAdmin()) {
-            return true;
-        }
-        if (userId == null || userId.isBlank()) {
-            return false;
-        }
-        String pure = userId;
-        int idx = userId.lastIndexOf(':');
-        if (idx >= 0 && idx < userId.length() - 1) {
-            pure = userId.substring(idx + 1);
-        }
-        return "1".equals(pure);
+        return org.flowengine.common.security.utils.SecurityUtils.isAdmin();
     }
 }

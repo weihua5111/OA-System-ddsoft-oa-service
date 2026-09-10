@@ -72,6 +72,17 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
     }
 
     @Override
+    public List<WorkflowModel> findPage(String keyword, String categoryId, int offset, int limit) {
+        List<WorkflowModelPO> list = workflowModelMapper.selectModelsPage(keyword, categoryId, offset, limit);
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public long countByKeywordAndCategory(String keyword, String categoryId) {
+        return workflowModelMapper.countModels(keyword, categoryId);
+    }
+
+    @Override
     public List<WorkflowModel> findDeletedList() {
         List<WorkflowModelPO> list = workflowModelMapper.selectDeletedList();
         return list.stream().map(this::toDomain).collect(Collectors.toList());

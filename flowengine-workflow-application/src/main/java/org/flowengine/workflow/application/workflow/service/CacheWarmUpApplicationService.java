@@ -11,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * 缓存预热应用服务
- * 委托 HighPerformanceCacheService 执行真实预热/刷新。
+ * 委托 HighPerformanceCacheService 执行 Redis key 触摸预热。
  *
  * 开发时间：2026-09-11
  * 作者：chenweihua

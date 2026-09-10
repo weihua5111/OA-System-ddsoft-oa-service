@@ -108,61 +108,46 @@ public class FlowModelApplicationService {
      */
     private final RedissonClient redissonClient;
 
+    /** 发布版本快照仓储：用于按 version 取历史 BPMN XML */
+    private final org.flowengine.workflow.domain.repository.ProcessDefinitionVersionRepository processDefinitionVersionRepository;
+
     /** 部署分布式锁前缀：key = flowengine:deploy:lock:{modelKey} */
     private static final String DEPLOY_LOCK_PREFIX = "flowengine:deploy:lock:";
 
     /**
-     * 分页获取模型列表
+     * 分页获取模型列表（SQL 层 keyword/category + OFFSET/LIMIT，避免全表加载后内存分页）
      */
     public PageResult<FlowModelDTO> list(String name, Long categoryId, Integer page, Integer size) {
+        int safePage = (page == null || page < 1) ? 1 : page;
+        int safeSize = (size == null || size < 1) ? 10 : Math.min(size, 500);
+        String keyword = (name != null && !name.isBlank()) ? name.trim() : null;
+        String catId = categoryId != null ? String.valueOf(categoryId) : null;
+        int offset = (safePage - 1) * safeSize;
 
-        List<WorkflowModel> modelList;
-        if (categoryId != null) {
-            modelList = workflowModelRepository.findByCategoryId(String.valueOf(categoryId));
-        } else {
-            modelList = workflowModelRepository.findAll();
-        }
+        long total = workflowModelRepository.countByKeywordAndCategory(keyword, catId);
+        List<WorkflowModel> modelList = total == 0
+                ? List.of()
+                : workflowModelRepository.findPage(keyword, catId, offset, safeSize);
 
-        // 过滤名称
-        if (name != null && !name.isBlank()) {
-            modelList = modelList.stream()
-                    .filter(m -> m.getModelName() != null && m.getModelName().contains(name))
-                    .toList();
-        }
-
-        // 过滤已删除
-        modelList = modelList.stream()
-                .filter(m -> m.getDelFlag() == null || m.getDelFlag() == 0)
-                .toList();
-
-        // 分页处理
-        int total = modelList.size();
-        int start = (page - 1) * size;
-        int end = Math.min(start + size, total);
-
-        List<FlowModelDTO> rows = new ArrayList<>();
-        if (start < total) {
-            for (WorkflowModel po : modelList.subList(start, end)) {
-                FlowModelDTO dto = convertToDTO(po);
-                // 补充分类名称
-                if (po.getCategoryId() != null) {
-                    Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
-                    if (category != null) {
-                        dto.setCategoryName(category.getCategoryName());
-                    }
+        List<FlowModelDTO> rows = new ArrayList<>(modelList.size());
+        for (WorkflowModel po : modelList) {
+            FlowModelDTO dto = convertToDTO(po);
+            if (po.getCategoryId() != null) {
+                Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
+                if (category != null) {
+                    dto.setCategoryName(category.getCategoryName());
                 }
-                // 补充创建人姓名
-                if (po.getCreateBy() != null) {
-                    SysUser user = sysUserRepository.findByUserId(parseLong(po.getCreateBy()));
-                    if (user != null) {
-                        dto.setCreateByName(user.getNickName() != null ? user.getNickName() : user.getUserName());
-                    }
-                }
-                rows.add(dto);
             }
+            if (po.getCreateBy() != null) {
+                SysUser user = sysUserRepository.findByUserId(parseLong(po.getCreateBy()));
+                if (user != null) {
+                    dto.setCreateByName(user.getNickName() != null ? user.getNickName() : user.getUserName());
+                }
+            }
+            rows.add(dto);
         }
 
-        return PageResult.of(rows, (long) total, page, size);
+        return PageResult.of(rows, total, safePage, safeSize);
     }
 
     /**
@@ -1449,22 +1434,52 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
     /**
      * 获取版本历史
+     * <p>开发时间：2026-09-11 — 合并 fe_wf_model 同行版本 + 发布快照版本列表
      */
     public List<FlowModelVersionDTO> getVersions(Long id) {
         List<FlowModelVersionDTO> versions = new ArrayList<>();
 
         WorkflowModel po = workflowModelRepository.findById(id).orElse(null);
-        if (po != null) {
+        if (po == null) {
+            return versions;
+        }
+
+        String modelKey = po.getModelKey();
+        // 1) 发布快照表中的历史版本
+        try {
+            var published = processDefinitionVersionRepository.findAllVersionsByKey(modelKey);
+            if (published != null) {
+                for (var v : published) {
+                    FlowModelVersionDTO dto = new FlowModelVersionDTO();
+                    dto.setId(v.getId() != null ? String.valueOf(v.getId()) : null);
+                    dto.setVersion(v.getVersion() != null ? v.getVersion() : 1);
+                    dto.setName(v.getName() != null ? v.getName() : po.getModelName());
+                    dto.setXml(v.getBpmnXmlSnapshot());
+                    dto.setCreateTime(v.getPublishedTime() != null ? v.getPublishedTime() : v.getCreateTime());
+                    versions.add(dto);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[getVersions] 读发布快照失败: modelKey={}, err={}", modelKey, e.getMessage());
+        }
+
+        // 2) 当前模型行（若版本号未出现在快照中则补一条）
+        int currentVer = po.getVersion() != null ? po.getVersion() : 1;
+        boolean hasCurrent = versions.stream().anyMatch(v -> v.getVersion() != null && v.getVersion() == currentVer);
+        if (!hasCurrent) {
             FlowModelVersionDTO dto = new FlowModelVersionDTO();
             dto.setId(String.valueOf(po.getId()));
-            dto.setVersion(po.getVersion() != null ? po.getVersion() : 1);
+            dto.setVersion(currentVer);
             dto.setName(po.getModelName());
-            dto.setXml(po.getModelEditorJson());
+            dto.setXml(po.getBpmnXml() != null && !po.getBpmnXml().isBlank() ? po.getBpmnXml() : po.getModelEditorJson());
             dto.setCreateBy(po.getCreateBy() != null ? parseLong(po.getCreateBy()) : null);
             dto.setCreateTime(po.getCreateTime());
             versions.add(dto);
         }
 
+        versions.sort((a, b) -> Integer.compare(
+                b.getVersion() != null ? b.getVersion() : 0,
+                a.getVersion() != null ? a.getVersion() : 0));
         return versions;
     }
 
@@ -1818,11 +1833,50 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     /**
      * 获取指定版本的 BPMN XML
      * <p>
-     * 简化版实现：暂不支持历史版本，按 modelId 直接返回当前 bpmn_xml。
-     * version 参数仅用于日志记录。
+     * 开发时间：2026-09-11 — 按 version 解析：同行 modelKey+version → 发布快照 → 当前版兜底（仅 version 匹配时）
      */
     public String getVersionXml(Long modelId, Integer version) {
-        return getModelXml(modelId);
+        WorkflowModel current = workflowModelRepository.findById(modelId).orElse(null);
+        if (current == null) {
+            throw new WorkflowBusinessException("模型不存在: " + modelId);
+        }
+        if (version == null) {
+            return getModelXml(modelId);
+        }
+        Integer currentVer = current.getVersion() != null ? current.getVersion() : 1;
+        if (version.equals(currentVer)) {
+            return getModelXml(modelId);
+        }
+
+        // 1) 同 modelKey 的其它版本行
+        try {
+            var byVer = workflowModelRepository.findByModelKeyAndVersion(current.getModelKey(), version);
+            if (byVer.isPresent()) {
+                String xml = byVer.get().getBpmnXml();
+                if (xml != null && !xml.isBlank()) {
+                    return xml;
+                }
+                return getModelXml(byVer.get().getId());
+            }
+        } catch (Exception e) {
+            log.warn("[getVersionXml] 按 modelKey+version 查询失败: modelId={}, version={}, err={}",
+                    modelId, version, e.getMessage());
+        }
+
+        // 2) 发布快照表
+        try {
+            var snap = processDefinitionVersionRepository.findByKeyAndVersion(current.getModelKey(), version);
+            if (snap.isPresent() && snap.get().getBpmnXmlSnapshot() != null
+                    && !snap.get().getBpmnXmlSnapshot().isBlank()) {
+                return snap.get().getBpmnXmlSnapshot();
+            }
+        } catch (Exception e) {
+            log.warn("[getVersionXml] 读发布快照失败: modelKey={}, version={}, err={}",
+                    current.getModelKey(), version, e.getMessage());
+        }
+
+        throw new WorkflowBusinessException(
+                "指定版本不存在: modelId=" + modelId + ", version=" + version);
     }
 
     /**

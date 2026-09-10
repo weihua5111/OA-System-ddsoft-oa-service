@@ -70,6 +70,24 @@ public interface WorkflowModelRepository {
     List<WorkflowModel> findAll();
 
     /**
+     * 按关键字/分类 SQL 分页查询未删除模型
+     * @param keyword 名称或 key 关键字，可空
+     * @param categoryId 分类业务 ID，可空
+     * @param offset 偏移
+     * @param limit 条数
+     * @return 当前页模型
+     */
+    List<WorkflowModel> findPage(String keyword, String categoryId, int offset, int limit);
+
+    /**
+     * 按关键字/分类统计未删除模型数
+     * @param keyword 名称或 key 关键字，可空
+     * @param categoryId 分类业务 ID，可空
+     * @return 总数
+     */
+    long countByKeywordAndCategory(String keyword, String categoryId);
+
+    /**
      * 查询已删除的模型列表
      * @return 已删除的模型列表
      */

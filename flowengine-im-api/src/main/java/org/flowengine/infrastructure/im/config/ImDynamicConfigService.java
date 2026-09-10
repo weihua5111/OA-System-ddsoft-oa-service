@@ -12,19 +12,12 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * 20260908-新增：IM动态配置服务
  * <p>
- * 功能说明：
- * 1. 根据当前在线用户数动态调整系统配置参数
- * 2. 支持多阶梯配置：小规模(0-1000)、中规模(1000-5000)、大规模(5000-10000)、超大规模(10000+)
- * 3. 自动监控在线用户数变化，智能切换配置
- * 4. 支持手动调整和自动调整两种模式
- * <p>
- * 动态配置项：
- * - SSE/WebSocket连接数限制
- * - 数据库连接池大小
- * - Redis连接池大小
- * - 线程池大小
- * - 背压机制阈值
- * - 限流阈值
+ * 20260911-修正：按在线规模切换的参数分两类——
+ * <ul>
+ *   <li><b>已生效</b>：SSE/WS 连接上限、推送限流 Semaphore、背压阈值（由 RealtimePush / Sse / Registry 读取）；</li>
+ *   <li><b>仅建议值（advisory）</b>：{@code dbMaxPoolSize}、{@code redisLettuceMax*}、{@code redissonPoolSize}、
+ *       线程池 core/max —— <b>不会</b>回写 Hikari/Lettuce/Executor Bean，避免运维误判已弹性扩容。</li>
+ * </ul>
  *
  * @author ChenWeihua, FlowEngine
  */
@@ -80,16 +73,25 @@ public class ImDynamicConfigService {
         private int maxWebSocketConnections;
         private int webSocketSendThreadsPerUser;
 
-        // 数据库连接池配置
+        // —— 以下为 advisory（建议值），不回写外部连接池 ——
+        /** 建议值，未应用到 Hikari */
+        @Deprecated
         private int dbMaxPoolSize;
+        /** 建议值，未应用到 Hikari */
+        @Deprecated
         private int dbMinIdle;
 
-        // Redis连接池配置
+        /** 建议值，未应用到 Lettuce */
+        @Deprecated
         private int redisLettuceMaxActive;
+        /** 建议值，未应用到 Lettuce */
+        @Deprecated
         private int redisLettuceMaxIdle;
+        /** 建议值，未应用到 Redisson */
+        @Deprecated
         private int redissonPoolSize;
 
-        // 线程池配置
+        // 线程池建议值（imBroadcastExecutor 等为启动期固定，不随档位热更新）
         private int messageExecutorCoreThreads;
         private int messageExecutorMaxThreads;
         private int messageExecutorQueueSize;
@@ -581,14 +583,35 @@ public class ImDynamicConfigService {
     }
 
     /**
-     * 获取配置统计信息
+     * 获取配置统计信息（区分已生效字段与 advisory）
      */
     public Map<String, Object> getStats() {
+        Map<String, Object> applied = new java.util.LinkedHashMap<>();
+        applied.put("maxSseConnections", currentConfig.maxSseConnections);
+        applied.put("maxSseConnectionsPerUser", currentConfig.maxSseConnectionsPerUser);
+        applied.put("maxWebSocketConnections", currentConfig.maxWebSocketConnections);
+        applied.put("maxTotalPending", currentConfig.maxTotalPending);
+        applied.put("maxPendingPerUser", currentConfig.maxPendingPerUser);
+        applied.put("maxPushesPerUserPerSecond", currentConfig.maxPushesPerUserPerSecond);
+        applied.put("sendRateLimiterPermits", currentConfig.sendRateLimiterPermits);
+        applied.put("rateLimitTimeoutMs", currentConfig.rateLimitTimeoutMs);
+
+        Map<String, Object> advisory = new java.util.LinkedHashMap<>();
+        advisory.put("dbMaxPoolSize", currentConfig.dbMaxPoolSize);
+        advisory.put("dbMinIdle", currentConfig.dbMinIdle);
+        advisory.put("redisLettuceMaxActive", currentConfig.redisLettuceMaxActive);
+        advisory.put("redisLettuceMaxIdle", currentConfig.redisLettuceMaxIdle);
+        advisory.put("redissonPoolSize", currentConfig.redissonPoolSize);
+        advisory.put("messageExecutorMaxThreads", currentConfig.messageExecutorMaxThreads);
+        advisory.put("broadcastExecutorMaxThreads", currentConfig.broadcastExecutorMaxThreads);
+        advisory.put("note", "advisory 字段不会回写 Hikari/Lettuce/线程池 Bean");
+
         return Map.of(
                 "currentScale", currentScale.name(),
                 "currentOnlineUsers", currentOnlineUsers.get(),
                 "configChangeCount", configChangeCount.get(),
-                "currentConfig", currentConfig.toString(),
+                "applied", applied,
+                "advisory", advisory,
                 "changeHistorySize", changeHistory.size()
         );
     }
@@ -635,16 +658,26 @@ public class ImDynamicConfigService {
             }
 
             tierConfig.put("userRange", scale.minUsers + "-" + scale.maxUsers);
+            // 已生效
             tierConfig.put("maxSseConnections", tempConfig.maxSseConnections);
             tierConfig.put("maxWebSocketConnections", tempConfig.maxWebSocketConnections);
-            tierConfig.put("dbMaxPoolSize", tempConfig.dbMaxPoolSize);
-            tierConfig.put("redisLettuceMaxActive", tempConfig.redisLettuceMaxActive);
-            tierConfig.put("redissonPoolSize", tempConfig.redissonPoolSize);
             tierConfig.put("maxTotalPending", tempConfig.maxTotalPending);
             tierConfig.put("sendRateLimiterPermits", tempConfig.sendRateLimiterPermits);
+            // advisory（未回写外部池）
+            Map<String, Object> advisory = new java.util.LinkedHashMap<>();
+            advisory.put("dbMaxPoolSize", tempConfig.dbMaxPoolSize);
+            advisory.put("redisLettuceMaxActive", tempConfig.redisLettuceMaxActive);
+            advisory.put("redissonPoolSize", tempConfig.redissonPoolSize);
+            tierConfig.put("advisory", advisory);
 
             comparison.put(scale.name(), tierConfig);
         }
+
+        comparison.put("_meta", Map.of(
+                "appliedFields", java.util.List.of(
+                        "maxSseConnections", "maxWebSocketConnections", "maxTotalPending", "sendRateLimiterPermits"),
+                "advisoryNote", "db/redis/thread pool 档位值为建议值，不会热更新外部连接池"
+        ));
 
         return comparison;
     }

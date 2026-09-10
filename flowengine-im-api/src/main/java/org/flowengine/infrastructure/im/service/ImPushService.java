@@ -23,24 +23,26 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * FlowEngine IM 高性能消息推送服务
+ * FlowEngine IM 遗留 Redis Pub/Sub + Stream 推送服务。
  * <p>
- * 功能特性：
- * <ul>
- *   <li>Redis Pub/Sub 实时推送</li>
- *   <li>在线/离线智能判断 - 在线直接推送，离线存入Redis Stream待消费</li>
- *   <li>推送超时和重试机制</li>
- *   <li>推送失败自动降级</li>
- *   <li>背压保护机制</li>
- *   <li>完整的推送指标监控</li>
- * </ul>
+ * <b>20260911-收敛</b>：与业务主路径脱节——主发信请使用
+ * {@code org.flowengine.application.im.service.ImPushService}
+ * → {@code ImRealtimePushService}（WS/SSE/Polling + 集群桥）。
+ * 本类默认不装配（需显式 {@code flowengine.im.legacy-pubsub-push-enabled=true}），
+ * 且依赖 Redis Stream（生产 Redis 3.2 通常不可用）。
  *
  * @author ChenWeihua
  * @since 2026-08-07
+ * @deprecated 使用 application 层 {@code ImPushService} / {@code ImRealtimePushService}
  */
+@Deprecated(since = "2026-09-11", forRemoval = true)
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        prefix = "flowengine.im",
+        name = "legacy-pubsub-push-enabled",
+        havingValue = "true")
 public class ImPushService {
 
     private final StringRedisTemplate stringRedisTemplate;

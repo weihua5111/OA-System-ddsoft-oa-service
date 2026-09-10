@@ -62,6 +62,14 @@ public class StepSettingQueryApplicationService {
      * @param stepId      BPMN 节点 ID（必填）
      */
     public StepSettingVO getOne(String modelId, Integer procVersion, String stepId) {
+        return getOne(modelId, procVersion, stepId, null);
+    }
+
+    /**
+     * 单 step 查询（支持 tab 投影）。
+     * 开发时间：2026-09-11 — tab 非空时仅返回对应 Tab 大字段，减小首包。
+     */
+    public StepSettingVO getOne(String modelId, Integer procVersion, String stepId, String tab) {
         if (modelId == null || modelId.isBlank() || procVersion == null || stepId == null || stepId.isBlank()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }
@@ -69,7 +77,74 @@ public class StepSettingQueryApplicationService {
         if (poOpt.isEmpty()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }
-        return toVO(poOpt.get());
+        return projectForTab(toVO(poOpt.get()), tab);
+    }
+
+    /**
+     * 按 Tab 投影：清空其它 Tab 的大 JSON 字段。
+     */
+    StepSettingVO projectForTab(StepSettingVO vo, String tab) {
+        if (vo == null || tab == null || tab.isBlank()) {
+            return vo;
+        }
+        String t = tab.trim().toLowerCase();
+        JsonNode keepButton = vo.getButtonConfig();
+        JsonNode keepUser = vo.getUserConfig();
+        JsonNode keepForm = vo.getFormConfig();
+        JsonNode keepAuto = vo.getAutomationConfig();
+        JsonNode keepAttach = vo.getAttachConfig();
+        JsonNode keepCollab = vo.getCollaborationConfig();
+        JsonNode keepStorage = vo.getStorageConfig();
+        JsonNode keepDataOp = vo.getDataOperationConfig();
+        JsonNode keepLedger = vo.getLedgerConfig();
+        JsonNode keepOp = vo.getOperationConfig();
+        JsonNode keepKanban = vo.getKanbanConfig();
+        JsonNode keepSplice = vo.getSplicingConfig();
+
+        vo.setButtonConfig(null);
+        vo.setUserConfig(null);
+        vo.setFormConfig(null);
+        vo.setAutomationConfig(null);
+        vo.setAttachConfig(null);
+        vo.setCollaborationConfig(null);
+        vo.setStorageConfig(null);
+        vo.setDataOperationConfig(null);
+        vo.setLedgerConfig(null);
+        vo.setOperationConfig(null);
+        vo.setKanbanConfig(null);
+        vo.setSplicingConfig(null);
+
+        // 兼容前端 ProcessDefSet 懒加载 tab 名（buttonConfiguration / participant / …）
+        switch (t) {
+            case "basic", "opinion", "visibility", "timelimit", "tab1" -> { /* 标量字段已保留 */ }
+            case "button", "buttonconfiguration", "tab2" -> vo.setButtonConfig(keepButton);
+            case "user", "approver", "participant", "tab3" -> vo.setUserConfig(keepUser);
+            case "form", "tab4" -> vo.setFormConfig(keepForm);
+            case "automation", "processrouters", "tab5" -> vo.setAutomationConfig(keepAuto);
+            case "attach", "append", "stepappendfun", "tab6" -> vo.setAttachConfig(keepAttach);
+            case "collaboration", "sign", "tab7" -> vo.setCollaborationConfig(keepCollab);
+            case "storage", "filesave", "tab8" -> vo.setStorageConfig(keepStorage);
+            case "dataoperation", "data-operation", "data", "tab9" -> vo.setDataOperationConfig(keepDataOp);
+            case "ledger", "ledgerconfig", "tab10" -> vo.setLedgerConfig(keepLedger);
+            case "operation", "linkage", "operationconfig", "tab11" -> vo.setOperationConfig(keepOp);
+            case "kanban", "kanbanconfig", "tab12" -> vo.setKanbanConfig(keepKanban);
+            case "splicing", "splicingset", "tab13" -> vo.setSplicingConfig(keepSplice);
+            default -> {
+                vo.setButtonConfig(keepButton);
+                vo.setUserConfig(keepUser);
+                vo.setFormConfig(keepForm);
+                vo.setAutomationConfig(keepAuto);
+                vo.setAttachConfig(keepAttach);
+                vo.setCollaborationConfig(keepCollab);
+                vo.setStorageConfig(keepStorage);
+                vo.setDataOperationConfig(keepDataOp);
+                vo.setLedgerConfig(keepLedger);
+                vo.setOperationConfig(keepOp);
+                vo.setKanbanConfig(keepKanban);
+                vo.setSplicingConfig(keepSplice);
+            }
+        }
+        return vo;
     }
 
     /**

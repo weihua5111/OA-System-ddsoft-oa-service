@@ -120,6 +120,7 @@ public class ImMessageController {
     /**
      * 获取聊天记录（旧接口兼容）
      */
+    @SaCheckLogin
     @GetMapping("/chatlog")
     @Operation(summary = "获取聊天记录（旧接口）", description = "兼容旧接口，支持时间范围筛选")
     public R<List<MessageDTO>> getChatlog(

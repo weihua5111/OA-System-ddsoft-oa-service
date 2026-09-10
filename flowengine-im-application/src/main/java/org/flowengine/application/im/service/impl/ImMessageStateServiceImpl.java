@@ -39,12 +39,14 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
     /**
      * 已处理/已ACK 按天分 key：{@code im:state:processed:20260902}。
      * 不用一个全局 Set 是因为全局 Set 没法整体设过期，会无限膨胀；按天切分后每天一个 key，
-     * 设 2 天 TTL 自动淘汰，查询时只看「今天 + 昨天」即可覆盖业务需要的去重窗口。
+     * TTL 与离线队列窗口对齐（7 天 + 1 天缓冲），查询时回看近 8 天分片。
      */
     private static final String PROCESSED_PREFIX = "im:state:processed:";
     private static final String ACKED_PREFIX = "im:state:acked:";
-    /** 按天切片的 key 保留 2 天，保证「今天 + 昨天」一定还在 */
-    private static final long DAILY_KEY_TTL_SECONDS = 2L * 24 * 60 * 60;
+    /** 20260911-修复：按天切片 TTL 对齐离线 7 天窗口（+1 天缓冲） */
+    private static final long DAILY_KEY_TTL_SECONDS = 8L * 24 * 60 * 60;
+    /** 查询回看天数：覆盖离线补发窗口，避免跨天去重失效 */
+    private static final int LOOKBACK_DAYS = 8;
 
     private static final String OFFLINE_INDEX_PREFIX = "im:state:offline:";
 
@@ -79,7 +81,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         if (processedMsgIds.contains(msgId)) return true;
         try {
             // 二级：内存没有就问 Redis（可能是别的实例标记过，或本实例刚重启）。
-            // 查今天和昨天两个分片，跨天未补发的消息仍能被正确去重。
+            // 回看近 LOOKBACK_DAYS 天分片，覆盖离线 7 天补发窗口。
             for (String key : recentProcessedKeys()) {
                 Boolean member = imRedisTemplate.opsForSet().isMember(key, msgId);
                 if (Boolean.TRUE.equals(member)) {
@@ -114,10 +116,14 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         return ACKED_PREFIX + java.time.LocalDate.now();
     }
 
-    /** 今天 + 昨天的已处理分片 key */
+    /** 近 LOOKBACK_DAYS 天的已处理分片 key（今天起往前） */
     private List<String> recentProcessedKeys() {
         java.time.LocalDate today = java.time.LocalDate.now();
-        return List.of(PROCESSED_PREFIX + today, PROCESSED_PREFIX + today.minusDays(1));
+        List<String> keys = new ArrayList<>(LOOKBACK_DAYS);
+        for (int i = 0; i < LOOKBACK_DAYS; i++) {
+            keys.add(PROCESSED_PREFIX + today.minusDays(i));
+        }
+        return keys;
     }
 
     @Override

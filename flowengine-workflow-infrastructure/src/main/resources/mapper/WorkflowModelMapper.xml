@@ -11,16 +11,16 @@
         WHERE id = #{modelId}
     </update>
 
-    <!-- 分页查询模型列表 -->
+    <!-- 分页查询模型列表（未删除） -->
     <select id="selectModelsPage" resultType="org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO">
         SELECT id, model_key, model_name, version, category_id, description, status,
                model_editor_json, bpmn_xml, model_svg_xml, form_json, form_type, tenant_id,
                create_by, create_time, update_by, update_time, del_flag, remark,
                introduce, cover, preview, create_image, pricing, pricing_time, can_try, external_use,
                market_group, industry, type, shelves_market, recommend, boutique, selected_mark, use_most, just_in, dept,
-               bpmn_xml_hash
+               bpmn_xml_hash, latest_version
         FROM fe_wf_model
-        WHERE 1=1
+        WHERE (del_flag = 0 OR del_flag IS NULL)
         <if test="keyword != null and keyword != ''">
             AND (model_name LIKE '%' || #{keyword} || '%' OR model_key LIKE '%' || #{keyword} || '%')
         </if>
@@ -31,16 +31,62 @@
         OFFSET #{offset} LIMIT #{limit}
     </select>
 
-    <!-- 统计模型总数 -->
+    <!-- 统计模型总数（未删除） -->
     <select id="countModels" resultType="long">
         SELECT COUNT(*)
         FROM fe_wf_model
-        WHERE 1=1
+        WHERE (del_flag = 0 OR del_flag IS NULL)
         <if test="keyword != null and keyword != ''">
             AND (model_name LIKE '%' || #{keyword} || '%' OR model_key LIKE '%' || #{keyword} || '%')
         </if>
         <if test="categoryId != null and categoryId != ''">
             AND category_id = #{categoryId}
+        </if>
+    </select>
+
+    <!-- 草稿列表分页：最新版本行、未软删，且排除已部署到 Flowable 的 model_key -->
+    <select id="selectDraftModelsPage" resultType="org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO">
+        SELECT id, model_key, model_name, version, category_id, description, status,
+               model_editor_json, bpmn_xml, model_svg_xml, form_json, form_type, tenant_id,
+               create_by, create_time, update_by, update_time, del_flag, remark,
+               introduce, cover, preview, create_image, pricing, pricing_time, can_try, external_use,
+               market_group, industry, type, shelves_market, recommend, boutique, selected_mark, use_most, just_in, dept,
+               bpmn_xml_hash, latest_version
+        FROM fe_wf_model
+        WHERE (del_flag = 0 OR del_flag IS NULL)
+          AND (latest_version IS NULL OR latest_version = TRUE)
+        <if test="keyword != null and keyword != ''">
+            AND model_name LIKE '%' || #{keyword} || '%'
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="excludeKeys != null and excludeKeys.size() &gt; 0">
+            AND model_key NOT IN
+            <foreach collection="excludeKeys" item="k" open="(" separator="," close=")">
+                #{k}
+            </foreach>
+        </if>
+        ORDER BY create_time DESC
+        OFFSET #{offset} LIMIT #{limit}
+    </select>
+
+    <select id="countDraftModels" resultType="long">
+        SELECT COUNT(*)
+        FROM fe_wf_model
+        WHERE (del_flag = 0 OR del_flag IS NULL)
+          AND (latest_version IS NULL OR latest_version = TRUE)
+        <if test="keyword != null and keyword != ''">
+            AND model_name LIKE '%' || #{keyword} || '%'
+        </if>
+        <if test="categoryId != null and categoryId != ''">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="excludeKeys != null and excludeKeys.size() &gt; 0">
+            AND model_key NOT IN
+            <foreach collection="excludeKeys" item="k" open="(" separator="," close=")">
+                #{k}
+            </foreach>
         </if>
     </select>
 

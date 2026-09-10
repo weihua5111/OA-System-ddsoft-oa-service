@@ -219,10 +219,10 @@ public class SubmitPostProcessService {
             log.warn("[提交后处理] ⚠️ 通过 step_sign_user 反查 inst_id 失败，回退使用 PROC_INST_ID={}（可能后续查不到业务表）",
                     instId);
         }
-        // 兜底 2：直接 reject（必须拿到业务 inst_id）
+        // 兜底 2：必须拿到业务 inst_id，否则后处理无法写待办（开发时间：2026-09-11）
         if (instId == null || instId.isBlank()) {
             log.error("[提交后处理] ❌ 无法解析 inst_id，taskId={}，无法继续提交后处理", taskId);
-            return SubmitPostResult.empty();
+            throw WorkflowBusinessException.internal("提交后处理失败：无法解析流程实例ID，taskId=" + taskId);
         }
 
         String fromStepId = completedTask != null ? completedTask.getTaskDefinitionKey() : null;
@@ -260,13 +260,16 @@ public class SubmitPostProcessService {
                     .build();
         }
 
-        // ===== 步骤 1：写下一步骤 step_sign_user =====
+        // ===== 步骤 1：写下一步骤 step_sign_user（关键路径，失败必须向上抛出）=====
+        // 开发时间：2026-09-11 作者：chenweihua — 修复「引擎已推进、待办未写入」静默失败
         InitNextStepResult initResult;
         try {
             initResult = initNextStepSignUser(instId, userId, variables);
+        } catch (WorkflowBusinessException e) {
+            throw e;
         } catch (Exception e) {
-            log.warn("[提交后处理] 初始化下一步骤失败（不影响主流程）: instId={}, err={}", instId, e.getMessage());
-            initResult = InitNextStepResult.empty();
+            log.error("[提交后处理] 初始化下一步骤失败: instId={}, err={}", instId, e.getMessage(), e);
+            throw WorkflowBusinessException.internal("提交后处理失败：初始化下一步待办异常 — " + e.getMessage());
         }
 
         // ===== 步骤 1.5：写操作日志（审计）—— 在获取 initResult 之后调用，确保 extraData 包含下一步骤信息 =====
@@ -318,6 +321,9 @@ public class SubmitPostProcessService {
         try {
             triggerStepAppendFun(instId, fromStepId, fromStepName,
                     initResult.nextStepId, initResult.nextStepName, userId);
+        } catch (WorkflowBusinessException e) {
+            // 未实现的附加操作配置必须对调用方可见（开发时间：2026-09-11）
+            throw e;
         } catch (Exception e) {
             log.warn("[提交后处理] 触发步骤附加操作失败（不影响主流程）: instId={}, err={}", instId, e.getMessage());
         }
@@ -785,6 +791,8 @@ public class SubmitPostProcessService {
 
             // 4. stepRead（流程被阅读）和 stepTimeOut（超时）不由提交链路触发，跳过。
             log.info("[步骤附加操作] 完成: instId={}", instId);
+        } catch (WorkflowBusinessException e) {
+            throw e;
         } catch (Exception e) {
             log.warn("[步骤附加操作] 异常（不影响主流程）: instId={}, err={}", instId, e.getMessage());
         }
@@ -882,6 +890,8 @@ public class SubmitPostProcessService {
                 try {
                     executeAppendFunEvent(event, funJson, instInfo, stepId, stepName, instId, userId);
                     executedCount++;
+                } catch (WorkflowBusinessException e) {
+                    throw e;
                 } catch (Exception e) {
                     log.warn("[步骤附加操作] 执行事件失败: type={}, event={}, err={}",
                             appendFunType, event, e.getMessage());
@@ -891,6 +901,9 @@ public class SubmitPostProcessService {
         } catch (Exception e) {
             log.debug("[步骤附加操作] 解析 {} 配置失败: stepId={}, err={}",
                     appendFunType, stepId, e.getMessage());
+            if (e instanceof WorkflowBusinessException wbe) {
+                throw wbe;
+            }
             return false;
         }
     }
@@ -930,24 +943,17 @@ public class SubmitPostProcessService {
                 break;
             }
             case EVENT_START_FLOW:
-                // 启动子流程：业务流程复杂（流程查找、参数传递、数据回填），不在本次对齐范围内。
-                // 仅记录日志，便于运营追踪。
-                log.info("[步骤附加操作] startFlow 占位: instId={}, stepId={}, json={}",
-                        instId, stepId, funJson);
-                break;
             case EVENT_DATA_STORAGE_CELL:
             case EVENT_DATA_STORAGE_COLUMN:
             case EVENT_DATA_STORAGE_SHEET:
-                // 数据存储：依赖外部 Excel 服务接口（office.excel.file.copyExcelFileCell 等），
-                // 与 OA Excel 服务集成后才能落地。此处先记日志。
-                log.info("[步骤附加操作] {} 占位: instId={}, stepId={}",
-                        event, instId, stepId);
-                break;
             case EVENT_EXECUTE_INTERFACE:
             case EVENT_EXECUTE_EVENT:
-                log.info("[步骤附加操作] {} 占位: instId={}, stepId={}",
+                // 开发时间：2026-09-11 作者：chenweihua —
+                // 未实现事件禁止静默成功，避免「配了不生效」的假可用
+                log.error("[步骤附加操作] 未实现事件被触发: event={}, instId={}, stepId={}",
                         event, instId, stepId);
-                break;
+                throw WorkflowBusinessException.internal(
+                        "步骤附加操作未实现: " + event + "（请移除该配置或等待功能上线）");
             default:
                 log.warn("[步骤附加操作] 未知事件类型: event={}", event);
         }

@@ -3,10 +3,12 @@ package org.flowengine.application.im.service;
 import org.flowengine.application.im.dto.MessageDTO;
 
 /**
- * IM消息推送服务
+ * IM 消息推送门面（业务主路径）。
  * <p>
- * 负责将已落库的消息异步推送到 Redis Stream 和 WebSocket 端点。
- * 推送失败时自动进入重试队列。
+ * 实现见 {@code ImPushServiceImpl}：统一委托 {@code ImRealtimePushService}
+ * （WebSocket + SSE + Polling + 集群桥），失败写离线队列。
+ * <p>
+ * 勿与 infrastructure 包下已废弃的同名 {@code ImPushService}（遗留 Pub/Sub）混淆。
  *
  * @author FlowEngine
  * @date 2026-08-07

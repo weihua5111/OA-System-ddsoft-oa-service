@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "flowengine.im.dynamic-config", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "flowengine.im", name = "dynamic-config-enabled", havingValue = "true")
 public class ImDynamicConfigMonitor {
 
     private final ImDynamicConfigService dynamicConfigService;

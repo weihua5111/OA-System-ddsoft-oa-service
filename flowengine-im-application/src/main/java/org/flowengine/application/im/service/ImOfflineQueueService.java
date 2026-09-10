@@ -11,7 +11,7 @@ import java.util.Map;
  * Stream 那条路直接被 {@code @ConditionalOnProperty} 关掉，实际只剩内存兜底：
  * 应用一重启离线消息全丢，多实例部署时 A 实例收到的消息 B 实例也补发不了。
  * <p>
- * Redis List 是 3.x 就有的基础结构（LPUSH/RPOP + EXPIRE），用它补上「可跨实例、可持久化」这一环，
+ * Redis List 是 3.x 就有的基础结构（RPUSH/LPOP + EXPIRE，FIFO），用它补上「可跨实例、可持久化」这一环，
  * Stream 可用时三者并存由 replay 去重，Stream 不可用时它就是主持久化通道。
  *
  * @author ChenWeihua, FlowEngine
@@ -28,7 +28,7 @@ public interface ImOfflineQueueService {
     void enqueue(String userId, Map<String, String> envelope, long ttlSeconds);
 
     /**
-     * 取出并清空该用户的全部离线消息（原子性靠循环 RPOP，失败的消息会重新入队）。
+     * 取出并清空该用户的离线消息（FIFO：循环 LPOP，单次最多 500 条）。
      *
      * @return 按入队顺序排列的消息载体列表
      */
