@@ -195,16 +195,16 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 @Override
                 public void afterCommit() {
                     try {
-                        // 调用 ImPushService 执行异步推送
-                        pushService.pushWithFallback(messageDTO, toUserId);
+                        // 事务提交后提交到 imPushExecutor：群聊走有界并行 fan-out，不阻塞发信线程
+                        pushService.pushWithFallbackAsync(messageDTO, toUserId);
 
-                        // 记录推送性能
+                        // 记录推送调度性能（实际 fan-out 在异步池完成）
                         long cost = System.currentTimeMillis() - startTime;
                         monitorService.recordSendPerformance(
                                 messageDTO.getMsgId(), fromUserId, toUserId, cost, true);
 
                     } catch (Exception e) {
-                        log.warn("[Message] 异步推送异常: msgId={}, err={}",
+                        log.warn("[Message] 异步推送调度异常: msgId={}, err={}",
                                 messageDTO.getMsgId(), e.getMessage());
                         // 推送失败，触发离线补偿
                         monitorService.recordOfflineFallback(messageDTO.getMsgId(), toUserId);

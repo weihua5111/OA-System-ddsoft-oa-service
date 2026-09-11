@@ -23,6 +23,9 @@ import java.util.Objects;
  * <p>
  * 20260911-修复：{@code pushWithFallback} 统一走 {@link ImRealtimePushService}
  * （WebSocket + SSE + Polling），修复「HTTP 发信、WS 在线收不到」；失败再写离线队列。
+ * <p>
+ * 20260911-群 fan-out：发信事务提交后 {@code pushWithFallbackAsync} 进 {@code imPushExecutor}；
+ * 大群走 {@code imBroadcastExecutor} 有界并行，未达成员写离线队列。
  *
  * @author FlowEngine
  * @date 2026-08-07
@@ -97,6 +100,12 @@ public class ImPushServiceImpl implements ImPushService {
     }
 
     @Override
+    @Async("imPushExecutor")
+    public void pushWithFallbackAsync(MessageDTO message, String toUserId) {
+        pushWithFallback(message, toUserId);
+    }
+
+    @Override
     public void pushWithFallback(MessageDTO message, String toUserId) {
         long startTime = System.currentTimeMillis();
         if (message == null || toUserId == null || toUserId.isBlank()) {
@@ -120,38 +129,7 @@ public class ImPushServiceImpl implements ImPushService {
                 || "groupchat".equalsIgnoreCase(type);
 
         if (group) {
-            List<String> memberIds = resolveGroupMemberIds(toUserId);
-            String exclude = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
-            if (memberIds.isEmpty()) {
-                log.warn("[Push] 群成员为空，无法实时投递: groupId={}, msgId={}",
-                        toUserId, message.getMsgId());
-            } else {
-                int deliveredCount = 0;
-                int offlineCount = 0;
-                for (String memberId : memberIds) {
-                    if (memberId == null || memberId.isBlank() || memberId.equals(exclude)) {
-                        continue;
-                    }
-                    if (realtimePushService.pushToUser(memberId, payload)) {
-                        deliveredCount++;
-                    } else {
-                        offlineCount++;
-                        MessageDTO offlineMsg = copyForOffline(message, memberId);
-                        fallbackToOffline(offlineMsg);
-                    }
-                }
-                log.info("[Push] 群消息投递完成: groupId={}, msgId={}, online={}, offline={}, cost={}ms",
-                        toUserId, message.getMsgId(), deliveredCount, offlineCount,
-                        System.currentTimeMillis() - startTime);
-            }
-            // 发信方多端同步（群成员循环已排除自己）
-            String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
-            if (fromId != null && !fromId.isBlank()) {
-                Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
-                boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
-                log.info("[Push] 群发信方多端同步: fromId={}, groupId={}, msgId={}, delivered={}",
-                        fromId, toUserId, message.getMsgId(), senderDelivered);
-            }
+            fanOutGroupMessage(message, toUserId, payload, startTime);
         } else {
             boolean delivered = realtimePushService.pushToUser(toUserId, payload);
             log.info("[Push] 私聊实时投递: toUserId={}, msgId={}, delivered={}, cost={}ms",
@@ -161,9 +139,6 @@ public class ImPushServiceImpl implements ImPushService {
             }
 
             // 20260911：同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
-            // WS 注册表已支持 per-user 多连接扇出；此处再显式推送给 fromUserId，
-            // 覆盖「发给对方」时发信方其它端不会收到 toUserId 通道的情况。
-            // 自聊（from==to）已在上面 pushToUser(toUserId) 扇出全部端，无需重复。
             String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
             if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
                 Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
@@ -171,6 +146,39 @@ public class ImPushServiceImpl implements ImPushService {
                 log.info("[Push] 发信方多端同步: fromId={}, msgId={}, delivered={}",
                         fromId, message.getMsgId(), senderDelivered);
             }
+        }
+    }
+
+    /**
+     * 群聊 fan-out：查成员 → 有界并行实时投递 → 未达成员写离线 → 发信方多端同步。
+     */
+    private void fanOutGroupMessage(MessageDTO message, String groupId,
+                                    Map<String, Object> payload, long startTime) {
+        List<String> memberIds = resolveGroupMemberIds(groupId);
+        String exclude = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+        if (memberIds.isEmpty()) {
+            log.warn("[Push] 群成员为空，无法实时投递: groupId={}, msgId={}",
+                    groupId, message.getMsgId());
+        } else {
+            ImRealtimePushService.GroupPushResult result =
+                    realtimePushService.pushToGroupDetailed(memberIds, payload, exclude);
+            int offlineWritten = 0;
+            for (String offlineId : result.offlineUserIds()) {
+                fallbackToOffline(copyForOffline(message, offlineId));
+                offlineWritten++;
+            }
+            log.info("[Push] 群消息 fan-out 完成: groupId={}, msgId={}, members={}, online={}, offline={}, cost={}ms",
+                    groupId, message.getMsgId(), memberIds.size(),
+                    result.delivered(), offlineWritten,
+                    System.currentTimeMillis() - startTime);
+        }
+        // 发信方多端同步（群成员循环已排除自己）
+        String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+        if (fromId != null && !fromId.isBlank()) {
+            Map<String, Object> senderPayload = buildRealtimePayload(message, groupId);
+            boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+            log.info("[Push] 群发信方多端同步: fromId={}, groupId={}, msgId={}, delivered={}",
+                    fromId, groupId, message.getMsgId(), senderDelivered);
         }
     }
 

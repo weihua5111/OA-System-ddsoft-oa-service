@@ -32,12 +32,19 @@ public interface ImPushService {
     void pushToWebSocketAsync(MessageDTO message);
 
     /**
-     * 执行完整推送流程（Stream + WebSocket）
+     * 异步执行完整推送（事务提交后调用，避免阻塞发信线程）。
      * <p>
-     * 推送失败时自动补偿离线消息
+     * 群聊走有界并行 fan-out；私聊单通道投递；失败写离线队列。
+     */
+    void pushWithFallbackAsync(MessageDTO message, String toUserId);
+
+    /**
+     * 执行完整推送流程（Stream + 实时通道）
+     * <p>
+     * 推送失败时自动补偿离线消息。同步方法，供测试或已在异步上下文中的调用方使用。
      *
      * @param message     消息DTO
-     * @param toUserId    接收者用户ID
+     * @param toUserId    接收者用户ID（群聊时为 groupId）
      */
     void pushWithFallback(MessageDTO message, String toUserId);
 }

@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -148,10 +150,32 @@ public class ImRealtimePushService {
     }
 
     /**
+     * 群消息推送结果：在线送达数 + 需写离线队列的成员。
+     */
+    public record GroupPushResult(int delivered, List<String> offlineUserIds) {
+        public int offlineCount() {
+            return offlineUserIds == null ? 0 : offlineUserIds.size();
+        }
+    }
+
+    /**
      * 群消息推送：成员列表有界并行投递（复用 imBroadcastExecutor）。
+     *
+     * @return 本机/集群实时送达人数（不含离线成员）
      */
     public int pushToGroup(List<String> memberIds, Map<String, Object> message, String excludeUserId) {
-        if (memberIds == null || memberIds.isEmpty() || message == null) return 0;
+        return pushToGroupDetailed(memberIds, message, excludeUserId).delivered();
+    }
+
+    /**
+     * 群消息推送（详细结果）：并行投递并返回未实时送达的成员，供写离线队列。
+     * <p>
+     * 小群（≤8）串行省调度；大群走虚拟线程广播池并行。
+     */
+    public GroupPushResult pushToGroupDetailed(List<String> memberIds, Map<String, Object> message, String excludeUserId) {
+        if (memberIds == null || memberIds.isEmpty() || message == null) {
+            return new GroupPushResult(0, List.of());
+        }
 
         List<String> targets = new ArrayList<>(memberIds.size());
         for (String memberId : memberIds) {
@@ -159,23 +183,38 @@ public class ImRealtimePushService {
             if (memberId.equals(excludeUserId)) continue;
             targets.add(memberId);
         }
-        if (targets.isEmpty()) return 0;
+        if (targets.isEmpty()) {
+            return new GroupPushResult(0, List.of());
+        }
 
-        // 小群串行更省调度；大群并行
         if (targets.size() <= 8) {
             int delivered = 0;
+            List<String> offline = new ArrayList<>();
             for (String id : targets) {
-                if (pushToUser(id, message)) delivered++;
+                if (pushToUser(id, message)) {
+                    delivered++;
+                } else {
+                    offline.add(id);
+                }
             }
-            return delivered;
+            return new GroupPushResult(delivered, List.copyOf(offline));
         }
 
         AtomicInteger delivered = new AtomicInteger();
+        ConcurrentLinkedQueue<String> offlineQ = new ConcurrentLinkedQueue<>();
+        Set<String> pending = ConcurrentHashMap.newKeySet();
+        pending.addAll(targets);
         List<CompletableFuture<Void>> futures = new ArrayList<>(targets.size());
         for (String id : targets) {
             futures.add(CompletableFuture.runAsync(() -> {
-                if (pushToUser(id, message)) {
-                    delivered.incrementAndGet();
+                try {
+                    if (pushToUser(id, message)) {
+                        delivered.incrementAndGet();
+                    } else {
+                        offlineQ.add(id);
+                    }
+                } finally {
+                    pending.remove(id);
                 }
             }, broadcastExecutor));
         }
@@ -183,9 +222,13 @@ public class ImRealtimePushService {
             CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
                     .get(30, TimeUnit.SECONDS);
         } catch (Exception e) {
-            log.warn("[Push] 群并行推送未全部完成: size={}, err={}", targets.size(), e.getMessage());
+            log.warn("[Push] 群并行推送未全部完成: size={}, pending={}, err={}",
+                    targets.size(), pending.size(), e.getMessage());
+            // 超时仍未结束的成员走离线兜底，避免静默丢投递
+            offlineQ.addAll(pending);
+            pending.clear();
         }
-        return delivered.get();
+        return new GroupPushResult(delivered.get(), List.copyOf(offlineQ));
     }
 
     public void broadcastToWebSocket(String json, Set<String> excludeUserIds) {
