@@ -1,9 +1,10 @@
 package org.flowengine.application.im.service.impl;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
+import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImMessageStateService;
@@ -18,6 +19,9 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.im.infrastructure.persistence.po.ImSessionPO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -34,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.LinkedHashMap;
+import java.util.concurrent.Executor;
 
 /**
  * IM消息应用服务实现 - 高性能版
@@ -51,7 +56,6 @@ import java.util.LinkedHashMap;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class ImMessageApplicationServiceImpl implements ImMessageApplicationService {
 
     private final ImMessageRepository messageRepository;
@@ -71,6 +75,38 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImRealtimePushService realtimePushService;
     /** 20260902-新增：已读记录（谁在什么时候读了哪条消息） */
     private final ImReadRecordService readRecordService;
+    private final ImGroupApplicationService groupApplicationService;
+    private final Executor imPushExecutor;
+
+    @Autowired
+    public ImMessageApplicationServiceImpl(
+            ImMessageRepository messageRepository,
+            ImMessageCacheService messageCacheService,
+            ImMessageMonitorService monitorService,
+            ImSecurityUtil securityUtil,
+            ImSessionMapper sessionMapper,
+            ImMessageMapper messageMapper,
+            ImMessageEndpointService messageEndpointService,
+            ImMessageStateService messageStateService,
+            ImPushService pushService,
+            ImRealtimePushService realtimePushService,
+            ImReadRecordService readRecordService,
+            @Lazy ImGroupApplicationService groupApplicationService,
+            @Qualifier("imPushExecutor") Executor imPushExecutor) {
+        this.messageRepository = messageRepository;
+        this.messageCacheService = messageCacheService;
+        this.monitorService = monitorService;
+        this.securityUtil = securityUtil;
+        this.sessionMapper = sessionMapper;
+        this.messageMapper = messageMapper;
+        this.messageEndpointService = messageEndpointService;
+        this.messageStateService = messageStateService;
+        this.pushService = pushService;
+        this.realtimePushService = realtimePushService;
+        this.readRecordService = readRecordService;
+        this.groupApplicationService = groupApplicationService;
+        this.imPushExecutor = imPushExecutor;
+    }
 
     /**
      * 发送消息 - 高性能异步版本
@@ -103,8 +139,14 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                             clientMsgId, existingMessage.get().getMsgId());
                     MessageDTO existingDto = toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
                     // 多端场景：首次推送可能丢，幂等命中时再扇出一次保证另一端可达
-                    doAsyncPushAfterCommit(existingDto, command.toUserId(),
-                            String.valueOf(getCurrentUserId()), startTime);
+                    String idempotentChatType = normalizeChatType(command.type());
+                    doAsyncPushAfterCommit(
+                            existingDto,
+                            command.toUserId(),
+                            String.valueOf(getCurrentUserId()),
+                            startTime,
+                            existingMessage.get(),
+                            idempotentChatType);
                     return existingDto;
                 }
             }
@@ -158,10 +200,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // ========== 8. 失效聊天记录缓存（双向失效） ==========
             messageCacheService.invalidateChatHistoryBoth(userIdStr, toUserId, chatType);
 
-            // ========== 9. 事务提交后异步推送 ==========
+            // ========== 9. 事务提交后异步推送 + 群成员会话未读落库 ==========
             // 注意：推送在事务外执行，确保消息已持久化
             MessageDTO messageDTO = toMessageDTO(message, userIdStr);
-            doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime);
+            doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime, message, chatType);
 
             log.info("[Message] 发送消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
                     userIdStr, toUserId, sessionId, msgId, System.currentTimeMillis() - startTime);
@@ -178,45 +220,81 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
-     * 事务提交后异步推送
-     * <p>
-     * 使用 TransactionSynchronization 在事务提交后执行推送逻辑，
-     * 确保消息已持久化，避免事务回滚导致推送脏数据。
-     *
-     * @param messageDTO 消息DTO
-     * @param toUserId   接收者ID
-     * @param fromUserId 发送者ID
-     * @param startTime  开始时间
+     * 事务提交后异步推送，并在群聊场景异步为成员落库未读会话。
      */
     private void doAsyncPushAfterCommit(MessageDTO messageDTO, String toUserId,
-                                        String fromUserId, long startTime) {
+                                        String fromUserId, long startTime,
+                                        ImMessage message, String chatType) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            // 无事务（如某些补偿路径）：直接调度
+            dispatchAfterCommitWork(messageDTO, toUserId, fromUserId, startTime, message, chatType);
+            return;
+        }
         TransactionSynchronizationManager
             .registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    try {
-                        // 事务提交后提交到 imPushExecutor：群聊走有界并行 fan-out，不阻塞发信线程
-                        pushService.pushWithFallbackAsync(messageDTO, toUserId);
-
-                        // 记录推送调度性能（实际 fan-out 在异步池完成）
-                        long cost = System.currentTimeMillis() - startTime;
-                        monitorService.recordSendPerformance(
-                                messageDTO.getMsgId(), fromUserId, toUserId, cost, true);
-
-                    } catch (Exception e) {
-                        log.warn("[Message] 异步推送调度异常: msgId={}, err={}",
-                                messageDTO.getMsgId(), e.getMessage());
-                        // 推送失败，触发离线补偿
-                        monitorService.recordOfflineFallback(messageDTO.getMsgId(), toUserId);
-                        try {
-                            messageEndpointService.replayOffline(toUserId);
-                        } catch (Exception ex) {
-                            log.error("[Message] 离线补偿失败: toUserId={}, err={}",
-                                    toUserId, ex.getMessage());
-                        }
-                    }
+                    dispatchAfterCommitWork(messageDTO, toUserId, fromUserId, startTime, message, chatType);
                 }
             });
+    }
+
+    private void dispatchAfterCommitWork(MessageDTO messageDTO, String toUserId,
+                                         String fromUserId, long startTime,
+                                         ImMessage message, String chatType) {
+        try {
+            pushService.pushWithFallbackAsync(messageDTO, toUserId);
+            long cost = System.currentTimeMillis() - startTime;
+            monitorService.recordSendPerformance(
+                    messageDTO.getMsgId(), fromUserId, toUserId, cost, true);
+        } catch (Exception e) {
+            log.warn("[Message] 异步推送调度异常: msgId={}, err={}",
+                    messageDTO.getMsgId(), e.getMessage());
+            monitorService.recordOfflineFallback(messageDTO.getMsgId(), toUserId);
+            try {
+                messageEndpointService.replayOffline(toUserId);
+            } catch (Exception ex) {
+                log.error("[Message] 离线补偿失败: toUserId={}, err={}",
+                        toUserId, ex.getMessage());
+            }
+        }
+
+        if ("group".equals(chatType) && message != null && toUserId != null && !toUserId.isBlank()) {
+            imPushExecutor.execute(() -> touchGroupMemberSessions(toUserId, fromUserId, message));
+        }
+    }
+
+    /**
+     * 群成员会话未读落库：除发信方外，逐成员 upsert 群会话并 +1 unread。
+     * 在 imPushExecutor 中执行，避免阻塞发信线程。
+     */
+    private void touchGroupMemberSessions(String groupId, String fromUserId, ImMessage message) {
+        try {
+            List<GroupDTO.GroupMemberDTO> members = groupApplicationService.getGroupMembers(groupId);
+            if (members == null || members.isEmpty()) {
+                log.warn("[Session] 群成员为空，跳过未读落库: groupId={}, msgId={}",
+                        groupId, message.getMsgId());
+                return;
+            }
+            int touched = 0;
+            for (GroupDTO.GroupMemberDTO member : members) {
+                if (member == null || member.getUserId() == null) continue;
+                String memberId = String.valueOf(member.getUserId());
+                if (memberId.isBlank() || memberId.equals(fromUserId)) continue;
+                try {
+                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true);
+                    touched++;
+                } catch (Exception ex) {
+                    log.warn("[Session] 群成员会话更新失败: groupId={}, memberId={}, err={}",
+                            groupId, memberId, ex.getMessage());
+                }
+            }
+            log.info("[Session] 群成员未读落库完成: groupId={}, msgId={}, members={}, touched={}",
+                    groupId, message.getMsgId(), members.size(), touched);
+        } catch (Exception e) {
+            log.error("[Session] 群成员未读落库异常: groupId={}, msgId={}, err={}",
+                    groupId, message.getMsgId(), e.getMessage(), e);
+        }
     }
 
     private void createOrUpdateChatSession(Long userId, String toUserId, String type, ImMessage message) {
@@ -232,6 +310,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 Long peerOwnerId = parseLongSafe(toUserId);
                 upsertSessionSide(toUserId, peerOwnerId, ownerIdStr, chatType, message, true);
             }
+            // 群成员未读在事务提交后异步 touchGroupMemberSessions，避免大群阻塞发信
         } catch (Exception e) {
             log.error("[Session] 创建/更新会话失败: userId={}, toUserId={}, error={}", userId, toUserId, e.getMessage(), e);
         }

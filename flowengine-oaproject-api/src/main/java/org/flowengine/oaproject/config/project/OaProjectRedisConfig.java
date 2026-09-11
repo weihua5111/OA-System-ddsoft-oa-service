@@ -1,11 +1,5 @@
 package org.flowengine.oaproject.config.project;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.flowengine.common.redis.diagnostics.RedisTarget;
 import org.flowengine.common.redis.diagnostics.RedissonClientFactory;
 import org.redisson.api.RedissonClient;
@@ -15,10 +9,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import org.slf4j.Logger;
@@ -31,6 +23,9 @@ import org.slf4j.LoggerFactory;
  * - 分布式锁使用Redisson实现
  * - 缓存Key使用独立命名空间
  * - 防止缓存穿透、雪崩、击穿
+ * <p>
+ * 2026-09-11：Spring Boot 4 / Spring Data Redis 已移除
+ * {@code Jackson2JsonRedisSerializer}，改用 {@link RedisSerializer#json()}。
  *
  * @author 陈伟华
  */
@@ -116,35 +111,15 @@ public class OaProjectRedisConfig {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(factory);
 
-        // Key使用String序列化
         StringRedisSerializer stringSerializer = new StringRedisSerializer();
+        RedisSerializer<Object> jsonSerializer = RedisSerializer.json();
         template.setKeySerializer(stringSerializer);
         template.setHashKeySerializer(stringSerializer);
-
-        // Value使用Jackson序列化
-        Jackson2JsonRedisSerializer<Object> jackson2JsonRedisSerializer = createJackson2JsonRedisSerializer();
-        template.setValueSerializer(jackson2JsonRedisSerializer);
-        template.setHashValueSerializer(jackson2JsonRedisSerializer);
+        template.setValueSerializer(jsonSerializer);
+        template.setHashValueSerializer(jsonSerializer);
 
         template.afterPropertiesSet();
         log.info("[OaProject] Redis模板初始化完成，缓存前缀: {}", CACHE_KEY_PREFIX);
         return template;
-    }
-
-    /**
-     * 创建高性能JSON序列化器
-     */
-    private Jackson2JsonRedisSerializer<Object> createJackson2JsonRedisSerializer() {
-        Jackson2JsonRedisSerializer<Object> serializer = new Jackson2JsonRedisSerializer<>(Object.class);
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        mapper.activateDefaultTyping(
-                LaissezFaireSubTypeValidator.instance,
-                ObjectMapper.DefaultTyping.NON_FINAL,
-                JsonTypeInfo.As.PROPERTY
-        );
-        mapper.registerModule(new JavaTimeModule());
-        serializer.setObjectMapper(mapper);
-        return serializer;
     }
 }

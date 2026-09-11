@@ -23,6 +23,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.stream.Collectors;
 
+import org.flowengine.common.web.utils.ClientDisconnectUtils;
+import org.springframework.http.converter.HttpMessageNotWritableException;
+
 /**
  * Application模块全局异常处理器
  * <p>
@@ -123,13 +126,26 @@ public class ApplicationGlobalExceptionHandler {
     @ResponseStatus(HttpStatus.OK)
     public R<Void> handleIOException(IOException e, HttpServletRequest request) {
         String uri = request.getRequestURI();
-        // SSE长连接断开、客户端主动关闭连接等情况，不需要ERROR日志
-        if (uri.contains("/sse/") || uri.contains("/sse") || uri.contains("/ws")) {
-            log.debug("[SSE/WS] 连接已断开: URI={}, error={}", uri, e.getMessage());
-        } else {
-            log.warn("[IO] IO异常: URI={}, error={}", uri, e.getMessage());
+        if (ClientDisconnectUtils.isClientDisconnect(e)
+                || uri.contains("/sse/") || uri.contains("/sse") || uri.contains("/ws")) {
+            log.debug("[SSE/WS/IO] 连接已断开: URI={}, error={}", uri, e.getMessage());
+            return null;
         }
+        log.warn("[IO] IO异常: URI={}, error={}", uri, e.getMessage());
         return R.ok();
+    }
+
+    /**
+     * 客户端中断导致响应写失败（常见于 /fe/im/message/history 切换会话时取消上一次请求）
+     */
+    @ExceptionHandler(HttpMessageNotWritableException.class)
+    public void handleHttpMessageNotWritable(HttpMessageNotWritableException e, HttpServletRequest request) {
+        if (ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("[Application] 客户端已断开，响应写入中止: URI={}, cause={}",
+                    request.getRequestURI(), e.getMostSpecificCause().getMessage());
+            return;
+        }
+        log.error("[Application] 响应序列化失败: URI={}", request.getRequestURI(), e);
     }
 
     /**
@@ -164,6 +180,10 @@ public class ApplicationGlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
+        if (ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("[Application] 客户端已断开: URI={}, msg={}", request.getRequestURI(), e.getMessage());
+            return null;
+        }
         log.error("[Application] 运行时异常: URI={}", request.getRequestURI(), e);
         return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统繁忙，请稍后重试");
     }
@@ -174,6 +194,10 @@ public class ApplicationGlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public R<Void> handleException(Exception e, HttpServletRequest request) {
+        if (ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("[Application] 客户端已断开: URI={}, msg={}", request.getRequestURI(), e.getMessage());
+            return null;
+        }
         log.error("[Application] 系统异常: URI={}", request.getRequestURI(), e);
         return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "系统异常，请稍后重试");
     }

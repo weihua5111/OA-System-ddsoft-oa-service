@@ -21,7 +21,9 @@ import org.flowengine.common.core.exception.user.UserException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.expression.ExpressionException;
+import org.flowengine.common.web.utils.ClientDisconnectUtils;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -182,8 +184,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IOException.class)
     public void handleIoException(IOException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
-        if (requestURI.contains("sse")) {
-            // sse 经常性连接中断 例如关闭浏览器 直接屏蔽
+        if (requestURI.contains("sse") || ClientDisconnectUtils.isClientDisconnect(e)) {
+            // sse / 客户端主动断开：静默
+            log.debug("请求地址'{}',连接中断(可忽略): {}", requestURI, e.getMessage());
             return;
         }
         log.error("请求地址'{}',连接中断", requestURI, e);
@@ -197,11 +200,29 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * 客户端中断连接（切换页/关浏览器/取消请求）时写响应失败。
+     * 这是正常网络行为，禁止 ERROR + 全堆栈刷屏。
+     */
+    @ExceptionHandler(HttpMessageNotWritableException.class)
+    public void handleHttpMessageNotWritable(HttpMessageNotWritableException e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        if (ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("请求地址'{}',客户端已断开，响应写入中止: {}", requestURI, e.getMostSpecificCause().getMessage());
+            return;
+        }
+        log.error("请求地址'{}',响应序列化失败.", requestURI, e);
+    }
+
+    /**
      * 拦截未知的运行时异常
      */
     @ExceptionHandler(RuntimeException.class)
     public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
+        if (ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("请求地址'{}',客户端已断开: {}", requestURI, e.getMessage());
+            return null;
+        }
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
         return R.fail(e.getMessage());
     }
@@ -212,6 +233,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public R<Void> handleException(Exception e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
+        if (ClientDisconnectUtils.isClientDisconnect(e)) {
+            log.debug("请求地址'{}',客户端已断开: {}", requestURI, e.getMessage());
+            return null;
+        }
         log.error("请求地址'{}',发生系统异常.", requestURI, e);
         return R.fail(e.getMessage());
     }

@@ -82,13 +82,22 @@ class FeFileOperationServiceTest {
                 .updateTime(LocalDateTime.now())
                 .build();
 
-        // 创建测试权限对象
+        // 创建测试权限对象（对齐当前 FileAuth：authObjId/authType + 细粒度权限位）
         testAuth = FileAuth.builder()
                 .id(1L)
                 .fileId(1L)
-                .userId("user001")
-                .userName("测试用户")
-                .auth("1")
+                .authType("user")
+                .authObjId("user001")
+                .authObjName("测试用户")
+                .authObjType("user")
+                .readAuth("1")
+                .downAuth("1")
+                .editAuth("1")
+                .delAuth("1")
+                .createAuth("1")
+                .ownerAuth("1")
+                .loggerAuth("1")
+                .inheritFlag("0")
                 .build();
     }
 
