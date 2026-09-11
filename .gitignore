@@ -69,6 +69,9 @@ nbdist/
 
 # WebTransport 证书：私有仓库允许整目录入库，便于换机同步
 # （若仓库变公开，请恢复忽略 *-key.pem / *.pfx / *.p12）
+
+# Codegraph 本地索引（可重建，勿入库）
+.codegraph/
 logs/
 *.flattened-pom.xml
 effective-*.xml
