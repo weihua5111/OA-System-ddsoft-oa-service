@@ -35,6 +35,11 @@ public interface ImMessageRepository {
     List<ImMessage> findHistory(String userId, String toUserId, String chatType, String beforeMsgId, int limit);
 
     /**
+     * 缺口补拉：查询 afterMsgId 之后的新消息（按时间正序）
+     */
+    List<ImMessage> findHistoryAfter(String userId, String toUserId, String chatType, String afterMsgId, int limit);
+
+    /**
      * 根据会话ID查询消息列表（分页，返回 Message 类型）
      */
     List<Message> findBySessionId(String sessionId, int pageNum, int pageSize);

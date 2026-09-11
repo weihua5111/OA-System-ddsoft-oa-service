@@ -18,6 +18,12 @@ public interface ImMessageApplicationService {
 
     List<MessageDTO> getChatHistory(String toUserId, String type, String msgId, Integer limit);
 
+    /**
+     * 获取聊天记录（支持方向）
+     * @param direction before=更早历史（默认）；after=缺口补拉（msgId 之后）
+     */
+    List<MessageDTO> getChatHistory(String toUserId, String type, String msgId, Integer limit, String direction);
+
     List<MessageDTO> getUserChatlog(String id, String type, String stateDate, String endDate, Integer limit);
 
     void markAsRead(String fromUserId, String type);

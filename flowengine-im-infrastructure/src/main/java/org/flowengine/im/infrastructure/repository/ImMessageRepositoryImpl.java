@@ -90,6 +90,18 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         return list.stream().map(this::convertToDomain).toList();
     }
 
+    @Override
+    public List<ImMessage> findHistoryAfter(String userId, String toUserId, String chatType, String afterMsgId, int limit) {
+        if (afterMsgId == null || afterMsgId.isBlank()) {
+            return findHistory(userId, toUserId, chatType, null, limit);
+        }
+        String sessionId = resolveSessionId(userId, toUserId, chatType);
+        List<ImMessagePO> list = mapper.selectHistoryAfter(sessionId, afterMsgId, limit);
+        log.info("[IM-Trace] 缺口补拉: userId={}, requestId={}, chatType={}, sessionId={}, afterMsgId={}, limit={}, count={}",
+            userId, toUserId, chatType, sessionId, afterMsgId, limit, list.size());
+        return list.stream().map(this::convertToDomain).toList();
+    }
+
     /**
      * 解析历史消息查询使用的 session_id。
      * 前端已统一传 sessionId；兼容旧调用，当 requestId 不是 sessionId 时再按双方 ID 计算。

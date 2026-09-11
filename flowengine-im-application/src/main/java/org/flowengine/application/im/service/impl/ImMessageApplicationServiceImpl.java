@@ -95,13 +95,17 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
         try {
             // ========== 1. 幂等性检查 ==========
-            String clientMsgId = command.cid();
+            String clientMsgId = firstNonBlank(command.msgId(), command.cid());
             if (clientMsgId != null && !clientMsgId.isBlank()) {
                 Optional<ImMessage> existingMessage = messageRepository.findById(clientMsgId);
                 if (existingMessage.isPresent()) {
-                    log.info("[Message] 消息已存在，跳过重复插入: clientMsgId={}, msgId={}", 
+                    log.info("[Message] 消息已存在，幂等返回并补推: clientMsgId={}, msgId={}",
                             clientMsgId, existingMessage.get().getMsgId());
-                    return toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
+                    MessageDTO existingDto = toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
+                    // 多端场景：首次推送可能丢，幂等命中时再扇出一次保证另一端可达
+                    doAsyncPushAfterCommit(existingDto, command.toUserId(),
+                            String.valueOf(getCurrentUserId()), startTime);
+                    return existingDto;
                 }
             }
 
@@ -120,7 +124,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
             // ========== 4. 构建消息实体 ==========
             ImMessage message = new ImMessage();
-            message.setId(UUID.randomUUID().toString());
+            // 20260911：优先用客户端 cid/msgId，两端/多端用同一主键去重，避免 local_* 与 UUID 双气泡
+            message.setId(clientMsgId != null && !clientMsgId.isBlank()
+                    ? clientMsgId
+                    : UUID.randomUUID().toString());
             message.setSessionId(sessionId);
             message.setFromUserId(userIdStr);
             message.setFromUsername(fromUsername);
@@ -219,8 +226,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // 发送方：更新 lastMessage，未读不加
             upsertSessionSide(ownerIdStr, userId, toUserId, chatType, message, false);
 
-            // 20260911-修复：私聊同时维护接收方会话，并增加未读
-            if (!"group".equals(chatType) && toUserId != null && !toUserId.isBlank()) {
+            // 20260911-修复：私聊同时维护接收方会话，并增加未读；自聊(from==to)不再二次加未读
+            if (!"group".equals(chatType) && toUserId != null && !toUserId.isBlank()
+                    && !toUserId.equals(ownerIdStr)) {
                 Long peerOwnerId = parseLongSafe(toUserId);
                 upsertSessionSide(toUserId, peerOwnerId, ownerIdStr, chatType, message, true);
             }
@@ -322,8 +330,19 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return "group".equals(type) || "groupchat".equals(type) ? "group" : "friend";
     }
 
+    private static String firstNonBlank(String a, String b) {
+        if (a != null && !a.isBlank()) return a.trim();
+        if (b != null && !b.isBlank()) return b.trim();
+        return null;
+    }
+
     @Override
     public List<MessageDTO> getChatHistory(String toUserId, String type, String msgId, Integer limit) {
+        return getChatHistory(toUserId, type, msgId, limit, "before");
+    }
+
+    @Override
+    public List<MessageDTO> getChatHistory(String toUserId, String type, String msgId, Integer limit, String direction) {
         Long userId = getCurrentUserId();
         if (userId == null) return List.of();
 
@@ -332,8 +351,20 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         int l = limit != null ? limit : 50;
         String chatType = normalizeChatType(type);
         String userIdStr = String.valueOf(userId);
+        boolean after = direction != null && "after".equalsIgnoreCase(direction.trim());
 
-        // ========== 1. 先查缓存 ==========
+        // after 方向：直接查库（缓存是最近页快照，不适合做缺口游标）
+        if (after) {
+            if (msgId == null || msgId.isBlank()) {
+                // 无游标时退化为最近 N 条
+                List<ImMessage> latest = messageRepository.findHistory(userIdStr, toUserId, chatType, null, l);
+                return latest.stream().map(m -> toMessageDTO(m, userIdStr)).toList();
+            }
+            List<ImMessage> newer = messageRepository.findHistoryAfter(userIdStr, toUserId, chatType, msgId, l);
+            return newer.stream().map(m -> toMessageDTO(m, userIdStr)).toList();
+        }
+
+        // ========== before：先查缓存 ==========
         List<Object> cached;
         try {
             cached = messageCacheService.getCachedChatHistory(userIdStr, toUserId, chatType);
@@ -344,7 +375,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             messageCacheService.invalidateChatHistory(userIdStr, toUserId, chatType);
             cached = null;
         }
-        if (cached != null && !cached.isEmpty()) {
+        if (cached != null && !cached.isEmpty() && (msgId == null || msgId.isBlank())) {
             log.debug("[Cache] 命中聊天记录缓存: userId={}, toUserId={}, type={}, count={}",
                     userIdStr, toUserId, chatType, cached.size());
             List<MessageDTO> filtered;
@@ -379,7 +410,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .toList();
 
         // ========== 3. 写入缓存（5分钟TTL） ==========
-        if (!result.isEmpty()) {
+        if (!result.isEmpty() && (msgId == null || msgId.isBlank())) {
             messageCacheService.cacheChatHistory(userIdStr, toUserId, chatType, (List<?>) result, 300L);
             log.debug("[Cache] 写入聊天记录缓存: userId={}, toUserId={}, type={}, count={}",
                     userIdStr, toUserId, chatType, result.size());

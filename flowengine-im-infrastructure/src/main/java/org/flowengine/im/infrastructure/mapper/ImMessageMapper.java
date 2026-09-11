@@ -24,11 +24,18 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     List<ImMessagePO> selectBySessionId(@Param("sessionId") String sessionId, @Param("limit") int limit);
 
     /**
-     * 查询历史消息（使用 XML 定义）
+     * 查询历史消息（beforeMsgId 之前，时间倒序）
      */
     List<ImMessagePO> selectHistory(@Param("sessionId") String sessionId,
                                    @Param("beforeMsgId") String beforeMsgId,
                                    @Param("limit") int limit);
+
+    /**
+     * 缺口补拉：afterMsgId 之后的新消息（时间正序）
+     */
+    List<ImMessagePO> selectHistoryAfter(@Param("sessionId") String sessionId,
+                                         @Param("afterMsgId") String afterMsgId,
+                                         @Param("limit") int limit);
 
     /** session_id 查不到时，使用系统数字用户 ID 按双方参与人兜底查询历史消息。 */
     @Select("""

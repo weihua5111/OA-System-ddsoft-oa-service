@@ -44,6 +44,20 @@
         LIMIT #{limit}
     </select>
 
+    <!-- 缺口补拉：取 afterMsgId 之后的新消息（时间正序） -->
+    <select id="selectHistoryAfter" resultMap="ImMessagePOResult">
+        SELECT id, session_id, from_user_id, from_user_name,
+               to_user_id, to_user_name, chat_type, message_type, content,
+               content_type, ext_data, send_time, is_read, recall_days,
+               create_by, create_time
+        FROM im_message
+        WHERE session_id = #{sessionId}
+          AND del_flag = '0'
+          AND id &gt; #{afterMsgId}
+        ORDER BY send_time ASC, id ASC
+        LIMIT #{limit}
+    </select>
+
     <select id="selectUnreadByUserId" resultMap="ImMessagePOResult">
         SELECT id, session_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,

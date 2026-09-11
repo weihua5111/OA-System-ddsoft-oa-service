@@ -101,14 +101,15 @@ public class ImMessageController {
      */
     @SaCheckLogin
     @GetMapping("/history")
-    @Operation(summary = "获取聊天记录", description = "分页获取与指定用户/群的聊天历史")
+    @Operation(summary = "获取聊天记录", description = "分页获取与指定用户/群的聊天历史；direction=after 时按 msgId 缺口补拉")
     public R<List<MessageDTO>> getChatHistory(
             @Parameter(description = "目标用户ID/群ID") @RequestParam String toUserId,
             @Parameter(description = "会话类型 friend/group") @RequestParam(required = false, defaultValue = "friend") String type,
-            @Parameter(description = "起始消息ID（分页用）") @RequestParam(required = false) String msgId,
-            @Parameter(description = "每页条数") @RequestParam(required = false, defaultValue = "50") Integer limit) {
+            @Parameter(description = "游标消息ID：before=更早；after=更新") @RequestParam(required = false) String msgId,
+            @Parameter(description = "每页条数") @RequestParam(required = false, defaultValue = "50") Integer limit,
+            @Parameter(description = "方向 before|after，默认 before") @RequestParam(required = false, defaultValue = "before") String direction) {
         try {
-            List<MessageDTO> messages = messageService.getChatHistory(toUserId, type, msgId, limit);
+            List<MessageDTO> messages = messageService.getChatHistory(toUserId, type, msgId, limit, direction);
             return R.ok(messages);
         } catch (Exception e) {
             // 【2026-08-08 临时】日志输出完整堆栈（e.getMessage() 不带堆栈，定位 cast 异常位置时看不到）
