@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 聊天消息响应 DTO（兼容前端 LayIM 格式）
+ * 聊天消息响应 DTO（结构化实时协议，非 LayIM）
  *
  * @author ChenWeihua
  */
@@ -18,7 +18,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class MessageDTO {
     private String msgId;
-    private String cid;  // 兼容前端：cid = msgId
+    /** 与 msgId 同值（过渡字段，前端优先读 msgId） */
+    private String cid;
     private String fromId;
     private String fromUserId;
     private String fromUsername;
@@ -60,7 +61,7 @@ public class MessageDTO {
      */
     private String isWithdrawn;
 
-    // ====== 兼容字段（LayIM 用 fromid；显式 get/setFromId 避免 Windows 下与 getFromid 冲突导致 Lombok 跳过） ======
+    // ====== fromId 显式访问器（避免 Windows 下 Lombok 与 getFromid 冲突） ======
     public String getFromId() {
         return fromId;
     }
@@ -69,6 +70,8 @@ public class MessageDTO {
         this.fromId = fromId;
     }
 
+    /** @deprecated 过渡别名，新代码请用 {@link #getFromId()} */
+    @Deprecated
     public String getFromid() {
         return fromId != null ? fromId : fromUserId;
     }

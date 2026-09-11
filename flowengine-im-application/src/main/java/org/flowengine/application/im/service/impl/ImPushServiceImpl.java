@@ -197,16 +197,26 @@ public class ImPushServiceImpl implements ImPushService {
         boolean group = "group".equalsIgnoreCase(type) || "GROUP".equalsIgnoreCase(type)
                 || "groupchat".equalsIgnoreCase(type);
 
+        // 20260911：结构化实时协议（非 LayIM）。标准字段 fromId/msgId；fromid/cid 仅作过渡别名。
         return Map.ofEntries(
                 Map.entry("type", group ? "group" : "friend"),
                 Map.entry("id", toUserId),
+                Map.entry("groupId", group ? toUserId : ""),
+                Map.entry("msgId", cid != null ? cid : ""),
                 Map.entry("cid", cid != null ? cid : ""),
+                Map.entry("fromId", fromId),
                 Map.entry("fromid", fromId),
+                Map.entry("fromName", username),
                 Map.entry("username", username),
+                Map.entry("fromAvatar", avatar),
                 Map.entry("avatar", avatar),
                 Map.entry("content", content),
                 Map.entry("contentType", contentType),
-                Map.entry("timestamp", timestamp)
+                Map.entry("timestamp", timestamp),
+                Map.entry("fileUrl", message.getFileUrl() != null ? message.getFileUrl() : content),
+                Map.entry("url", message.getUrl() != null ? message.getUrl() : content),
+                Map.entry("fileName", message.getFileName() != null ? message.getFileName() : ""),
+                Map.entry("fileSize", message.getFileSize() != null ? message.getFileSize() : 0L)
         );
     }
 

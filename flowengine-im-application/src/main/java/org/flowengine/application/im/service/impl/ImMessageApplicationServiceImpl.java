@@ -658,19 +658,26 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         };
     }
 
+    /**
+     * 统一附件规范：媒体 URL 保持相对路径（如 /im/yyyy-MM/xxx），禁止再拼 /api。
+     * <p>历史脏数据可能已带 /api/im/... 前缀，这里剥掉错误前缀，避免前端走 /api 代理后
+     * 后端按静态资源查找 api/im/... 导致空气泡 / 下载到 JSON 错误体。</p>
+     */
     private String normalizeMediaUrl(String content) {
         if (content == null || content.isBlank()) return null;
         String value = content.trim();
         if (value.startsWith("http://") || value.startsWith("https://") || value.startsWith("data:") || value.startsWith("blob:")) {
             return value;
         }
-        if (value.startsWith("/api")) {
-            return value;
+        if (value.startsWith("/api/")) {
+            value = value.substring(4);
+        } else if ("/api".equals(value)) {
+            return null;
         }
-        if (value.startsWith("/")) {
-            return "/api" + value;
+        if (!value.startsWith("/")) {
+            value = "/" + value;
         }
-        return "/api/" + value;
+        return value;
     }
 
     /** 20260518-陈伟华-补齐文件消息扩展数据，统一后端权威 fileSize 返回 */

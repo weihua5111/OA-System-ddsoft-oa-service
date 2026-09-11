@@ -32,14 +32,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * LayIM 兼容数据接口 Controller
+ * LayIM 兼容数据接口 Controller（已废弃迁移路径）
  *
- * 桥接前端 /admin/mmLayIMData/* 接口与新的 DDD 领域模型。
- * 负责会话列表、群组列表、消息发送、系统消息等核心数据的查询与操作。
+ * <p>新前端请统一使用 {@code /fe/im/*}。本类仅作旧客户端过渡；
+ * multipart 发图已禁用，请走统一附件上传。</p>
  *
  * @author ChenWeihua, FlowEngine
+ * @deprecated 使用 /fe/im/* 结构化接口替代
  */
 @Slf4j
+@Deprecated
 @RestController
 @RequestMapping("/admin/mmLayIMData")
 public class LayimDataController {
@@ -316,58 +318,23 @@ public class LayimDataController {
     }
 
     /**
-     * 发送消息（支持文件上传，兼容前端发图）
-     */
-    @PostMapping(value = "/message/send", consumes = "multipart/form-data")
-    public R<MessageDTO> sendMessageWithFile(
-            @RequestPart(value = "file", required = false) org.springframework.web.multipart.MultipartFile file,
-            @RequestParam(required = false) String content,
-            @RequestParam(required = false) String contentType,
-            @RequestParam(required = false) String toUserId,
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) String msgId,
-            @RequestParam(required = false) String cid) {
-        try {
-            String fileUrl = null;
-            if (file != null && !file.isEmpty()) {
-                // 上传文件到存储
-                fileUrl = uploadFileToStorage(file);
-                log.info("[LayimDataController] 文件上传成功: originalName={}, url={}", 
-                    file.getOriginalFilename(), fileUrl);
-            }
-
-            // 构建消息内容：图片/文件使用URL作为content
-            String messageContent = fileUrl != null ? fileUrl : content;
-
-            SendMessageCommand command = SendMessageCommand.file(
-                null,
-                toUserId,
-                messageContent,
-                contentType != null ? contentType : (file != null ? "IMAGE" : "TEXT"),
-                type,
-                null,
-                null,
-                null,
-                file != null ? file.getOriginalFilename() : null,
-                file != null ? file.getSize() : null,
-                fileUrl,
-                null
-            );
-
-            MessageDTO result = messageApplicationService.sendMessage(command);
-            if (result != null && fileUrl != null) {
-                result.setContent(fileUrl);
-                result.setUrl(fileUrl);
-                result.setFileUrl(fileUrl);
-                result.setFileName(file.getOriginalFilename());
-                result.setFileSize(file.getSize());
-            }
-            return R.ok(result);
-        } catch (Exception e) {
-            log.error("[LayimDataController] Send message with file failed", e);
-            return R.fail(e.getMessage());
-        }
-    }
+ * 发送消息（multipart 已废弃）
+ * <p>请先走统一附件上传 {@code POST /admin/file_upload/direct?type=im}，
+ * 再调用 {@code POST /fe/im/message/send} 提交结构化 fileUrl。</p>
+ */
+@PostMapping(value = "/message/send", consumes = "multipart/form-data")
+@Deprecated
+public R<MessageDTO> sendMessageWithFile(
+        @RequestPart(value = "file", required = false) org.springframework.web.multipart.MultipartFile file,
+        @RequestParam(required = false) String content,
+        @RequestParam(required = false) String contentType,
+        @RequestParam(required = false) String toUserId,
+        @RequestParam(required = false) String type,
+        @RequestParam(required = false) String msgId,
+        @RequestParam(required = false) String cid) {
+    log.warn("[LayimDataController] multipart /message/send 已废弃，拒绝调用: toUserId={}, contentType={}", toUserId, contentType);
+    return R.fail("该接口已废弃：请使用 POST /admin/file_upload/direct(im) + POST /fe/im/message/send");
+}
 
     private String uploadFileToStorage(org.springframework.web.multipart.MultipartFile file) throws Exception {
         // ✅ 20260807-修复：改用统一文件存储工具，确保与 WebMvcConfig 的静态资源映射一致

@@ -189,9 +189,8 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
     }
 
     /**
-     * 按前端 WebSocket 协议拼装 friend 消息。
-     * 字段名（id/cid/fromid/username/avatar/content/contentType/timestamp）与在线推送保持一致，
-     * 前端才能复用同一条渲染链路。
+     * 按结构化实时协议拼装 friend 消息（非 LayIM）。
+     * 标准字段：msgId/fromId/content/contentType/timestamp；fromid/cid 为过渡别名。
      */
     private Map<String, Object> buildFriendMessage(Map<String, String> envelope, String toUserId, String msgId) {
         String fromId = envelope.getOrDefault("fromId", "");
@@ -200,17 +199,30 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
         if (username == null || username.isBlank()) {
             username = fromId == null || fromId.isBlank() ? "系统消息" : "用户" + fromId;
         }
+        String content = envelope.getOrDefault("content", "");
+        String contentType = envelope.getOrDefault("contentType", "TEXT");
+        String fileUrl = envelope.getOrDefault("fileUrl", content);
+        String fileName = envelope.getOrDefault("fileName", "");
+        String fileSize = envelope.getOrDefault("fileSize", "0");
         long timestamp = parseTimestamp(envelope.get("timestamp"));
         return Map.ofEntries(
                 Map.entry("type", "friend"),
                 Map.entry("id", toUserId),
+                Map.entry("msgId", msgId),
                 Map.entry("cid", msgId),
+                Map.entry("fromId", fromId == null ? "" : fromId),
                 Map.entry("fromid", fromId == null ? "" : fromId),
+                Map.entry("fromName", username),
                 Map.entry("username", username),
+                Map.entry("fromAvatar", envelope.getOrDefault("avatar", "")),
                 Map.entry("avatar", envelope.getOrDefault("avatar", "")),
-                Map.entry("content", envelope.getOrDefault("content", "")),
-                Map.entry("contentType", envelope.getOrDefault("contentType", "TEXT")),
+                Map.entry("content", content),
+                Map.entry("contentType", contentType),
                 Map.entry("timestamp", timestamp),
+                Map.entry("fileUrl", fileUrl),
+                Map.entry("url", fileUrl),
+                Map.entry("fileName", fileName),
+                Map.entry("fileSize", fileSize),
                 Map.entry("offline", true)
         );
     }
