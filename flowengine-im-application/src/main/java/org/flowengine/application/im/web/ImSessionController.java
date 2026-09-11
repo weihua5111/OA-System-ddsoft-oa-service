@@ -13,7 +13,9 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 20260426-陈伟华-IM会话Controller
@@ -229,6 +231,32 @@ public class ImSessionController {
             log.error("[Session] 获取用户详情失败: {}", e.getMessage());
             return R.fail("获取用户详情失败");
         }
+    }
+
+    /**
+     * 批量获取用户资料（合并转发等场景预热发送者名称）
+     * <p>对齐旧 {@code /admin/mmLayIMData/getUsersInfo}，V2 正式入口。</p>
+     */
+    @SaCheckLogin
+    @GetMapping("/usersInfo")
+    @Operation(summary = "批量获取用户资料", description = "按逗号分隔的用户ID批量查询资料；单条失败不影响其它 ID")
+    public R<Map<String, Object>> getUsersInfo(
+            @Parameter(description = "用户ID列表，逗号分隔") @RequestParam String ids) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (ids == null || ids.isBlank()) {
+            return R.ok(result);
+        }
+        for (String raw : ids.split(",")) {
+            if (raw == null || raw.isBlank()) continue;
+            String id = raw.trim();
+            try {
+                result.put(id, sessionService.getIMUserInfo(id));
+            } catch (Exception e) {
+                log.warn("[Session] 批量用户资料单项失败: id={}, err={}", id, e.getMessage());
+                result.put(id, Map.of());
+            }
+        }
+        return R.ok(result);
     }
 
     /**
