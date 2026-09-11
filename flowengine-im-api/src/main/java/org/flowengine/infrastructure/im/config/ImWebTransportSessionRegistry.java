@@ -16,10 +16,14 @@ import java.util.function.Consumer;
  * <p>
  * 真实 HTTP/3 会话由 {@code ImWebTransportServerBootstrap} 建立后登记到此；
  * {@link ImRealtimePushService} 优先向本表投递，再降级 WS/SSE。
+ * <p>
+ * 20260911-修复：同账号多端并存扇出（与 WS 对齐）。
  */
 @Slf4j
 @Component
 public class ImWebTransportSessionRegistry {
+
+    private static final int MAX_SESSIONS_PER_USER = 16;
 
     @FunctionalInterface
     public interface Outbound {
@@ -27,9 +31,10 @@ public class ImWebTransportSessionRegistry {
         boolean send(String json);
     }
 
-    private final Map<String, Outbound> sessions = new ConcurrentHashMap<>();
+    private final Map<String, Set<Outbound>> sessions = new ConcurrentHashMap<>();
     private final AtomicInteger sendOk = new AtomicInteger();
     private final AtomicInteger sendFail = new AtomicInteger();
+    private final AtomicInteger totalConnections = new AtomicInteger();
     private volatile Consumer<String> onDisconnect;
 
     public void setOnDisconnect(Consumer<String> onDisconnect) {
@@ -38,54 +43,99 @@ public class ImWebTransportSessionRegistry {
 
     public void register(String userId, Outbound outbound) {
         if (userId == null || userId.isBlank() || outbound == null) return;
-        Outbound prev = sessions.put(userId, outbound);
-        if (prev != null) {
-            log.info("[WT-Registry] 用户重连，替换会话: userId={}", userId);
-        } else {
-            log.info("[WT-Registry] 用户上线: userId={}, online={}", userId, sessions.size());
+        Set<Outbound> set = sessions.computeIfAbsent(userId, k -> ConcurrentHashMap.newKeySet());
+        if (set.contains(outbound)) return;
+
+        while (set.size() >= MAX_SESSIONS_PER_USER) {
+            Outbound oldest = set.iterator().next();
+            if (oldest == null) break;
+            if (set.remove(oldest)) {
+                totalConnections.decrementAndGet();
+            }
+            log.warn("[WT-Registry] 用户端数超限，移除旧会话: userId={}, max={}", userId, MAX_SESSIONS_PER_USER);
         }
+
+        if (set.add(outbound)) {
+            totalConnections.incrementAndGet();
+        }
+        log.info("[WT-Registry] 登记: userId={}, devices={}, total={}",
+                userId, set.size(), totalConnections.get());
     }
 
     public void unregister(String userId, Outbound outbound) {
         if (userId == null) return;
-        boolean removed = outbound == null
-                ? sessions.remove(userId) != null
-                : sessions.remove(userId, outbound);
-        if (removed) {
-            log.info("[WT-Registry] 用户下线: userId={}, online={}", userId, sessions.size());
-            Consumer<String> cb = onDisconnect;
-            if (cb != null) {
-                try {
-                    cb.accept(userId);
-                } catch (Exception ignored) {
+        Set<Outbound> set = sessions.get(userId);
+        if (set == null) return;
+
+        boolean removed;
+        if (outbound == null) {
+            int n = set.size();
+            set.clear();
+            removed = n > 0;
+            if (removed) {
+                totalConnections.addAndGet(-n);
+            }
+        } else {
+            removed = set.remove(outbound);
+            if (removed) {
+                totalConnections.decrementAndGet();
+            }
+        }
+
+        if (set.isEmpty()) {
+            sessions.remove(userId, set);
+            if (removed) {
+                log.info("[WT-Registry] 用户全部 WT 下线: userId={}, total={}", userId, totalConnections.get());
+                Consumer<String> cb = onDisconnect;
+                if (cb != null) {
+                    try {
+                        cb.accept(userId);
+                    } catch (Exception ignored) {
+                    }
                 }
             }
+        } else if (removed) {
+            log.info("[WT-Registry] 移除一端: userId={}, remain={}", userId, set.size());
         }
     }
 
     public boolean isOnline(String userId) {
-        return userId != null && sessions.containsKey(userId);
+        Set<Outbound> set = userId == null ? null : sessions.get(userId);
+        return set != null && !set.isEmpty();
     }
 
     public boolean send(String userId, String json) {
         if (userId == null || json == null) return false;
-        Outbound out = sessions.get(userId);
-        if (out == null) return false;
-        try {
-            boolean ok = out.send(json);
-            if (ok) sendOk.incrementAndGet();
-            else sendFail.incrementAndGet();
-            return ok;
-        } catch (Exception e) {
-            sendFail.incrementAndGet();
-            log.warn("[WT-Registry] 发送失败: userId={}, err={}", userId, e.getMessage());
-            sessions.remove(userId, out);
-            return false;
+        Set<Outbound> set = sessions.get(userId);
+        if (set == null || set.isEmpty()) return false;
+
+        boolean anyOk = false;
+        for (Outbound out : set.toArray(Outbound[]::new)) {
+            if (out == null) continue;
+            try {
+                boolean ok = out.send(json);
+                if (ok) {
+                    sendOk.incrementAndGet();
+                    anyOk = true;
+                } else {
+                    sendFail.incrementAndGet();
+                }
+            } catch (Exception e) {
+                sendFail.incrementAndGet();
+                log.warn("[WT-Registry] 发送失败: userId={}, err={}", userId, e.getMessage());
+                if (set.remove(out)) {
+                    totalConnections.decrementAndGet();
+                }
+            }
         }
+        if (set.isEmpty()) {
+            sessions.remove(userId, set);
+        }
+        return anyOk;
     }
 
     public int onlineCount() {
-        return sessions.size();
+        return totalConnections.get();
     }
 
     public Set<String> onlineUserIds() {
@@ -94,7 +144,8 @@ public class ImWebTransportSessionRegistry {
 
     public Map<String, Object> getStats() {
         return Map.of(
-                "activeConnections", sessions.size(),
+                "activeConnections", totalConnections.get(),
+                "onlineUsers", sessions.size(),
                 "sendOk", sendOk.get(),
                 "sendFail", sendFail.get()
         );
@@ -103,5 +154,6 @@ public class ImWebTransportSessionRegistry {
     @PreDestroy
     public void clear() {
         sessions.clear();
+        totalConnections.set(0);
     }
 }

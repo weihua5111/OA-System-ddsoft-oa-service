@@ -144,12 +144,32 @@ public class ImPushServiceImpl implements ImPushService {
                         toUserId, message.getMsgId(), deliveredCount, offlineCount,
                         System.currentTimeMillis() - startTime);
             }
+            // 发信方多端同步（群成员循环已排除自己）
+            String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+            if (fromId != null && !fromId.isBlank()) {
+                Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
+                boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+                log.info("[Push] 群发信方多端同步: fromId={}, groupId={}, msgId={}, delivered={}",
+                        fromId, toUserId, message.getMsgId(), senderDelivered);
+            }
         } else {
             boolean delivered = realtimePushService.pushToUser(toUserId, payload);
             log.info("[Push] 私聊实时投递: toUserId={}, msgId={}, delivered={}, cost={}ms",
                     toUserId, message.getMsgId(), delivered, System.currentTimeMillis() - startTime);
             if (!delivered) {
                 fallbackToOffline(message);
+            }
+
+            // 20260911：同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
+            // WS 注册表已支持 per-user 多连接扇出；此处再显式推送给 fromUserId，
+            // 覆盖「发给对方」时发信方其它端不会收到 toUserId 通道的情况。
+            // 自聊（from==to）已在上面 pushToUser(toUserId) 扇出全部端，无需重复。
+            String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+            if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
+                Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
+                boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+                log.info("[Push] 发信方多端同步: fromId={}, msgId={}, delivered={}",
+                        fromId, message.getMsgId(), senderDelivered);
             }
         }
     }
@@ -197,11 +217,25 @@ public class ImPushServiceImpl implements ImPushService {
         boolean group = "group".equalsIgnoreCase(type) || "GROUP".equalsIgnoreCase(type)
                 || "groupchat".equalsIgnoreCase(type);
 
+        // 会话对端：单聊用消息真实 toUserId（聊天对象），群聊用 groupId。
+        // 注意：push 目标可能是发信方自己（多端同步），此时 toUserId 参数≠会话对端，
+        // 前端 mine=true 时靠 payload.toUserId / id 定位会话，必须写会话对端而非推送目标。
+        String conversationPeer;
+        String dtoTo = message.getToUserId();
+        if (group) {
+            conversationPeer = toUserId;
+        } else if (dtoTo != null && !dtoTo.isBlank()) {
+            conversationPeer = dtoTo;
+        } else {
+            conversationPeer = toUserId;
+        }
+
         // 20260911：结构化实时协议（非 LayIM）。标准字段 fromId/msgId；fromid/cid 仅作过渡别名。
         return Map.ofEntries(
                 Map.entry("type", group ? "group" : "friend"),
-                Map.entry("id", toUserId),
-                Map.entry("groupId", group ? toUserId : ""),
+                Map.entry("id", conversationPeer),
+                Map.entry("groupId", group ? conversationPeer : ""),
+                Map.entry("toUserId", conversationPeer),
                 Map.entry("msgId", cid != null ? cid : ""),
                 Map.entry("cid", cid != null ? cid : ""),
                 Map.entry("fromId", fromId),

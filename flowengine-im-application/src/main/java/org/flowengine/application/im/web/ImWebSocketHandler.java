@@ -268,9 +268,12 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         // 20260526-修复：清理 session，防止僵尸连接残留
         if (userId != null) {
             wsRegistry.unregister(userId, session);
-            log.info("[WS] 清理异常连接: userId={}, remaining={}", userId, wsRegistry.onlineCount());
-            // 推送连接异常消息
-            sseService.pushOccupyUser(userId);
+            log.info("[WS] 清理异常连接: userId={}, remaining={}, stillOnline={}",
+                    userId, wsRegistry.onlineCount(), wsRegistry.isOnline(userId));
+            // 20260911：仅当该用户已无任何 WS 时再通知 SSE 占线踢出，避免多端互相踢
+            if (!wsRegistry.isOnline(userId)) {
+                sseService.pushOccupyUser(userId);
+            }
         }
     }
 
@@ -284,13 +287,15 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         if (userId != null) {
             // 确保只移除自己的 session
             wsRegistry.unregister(userId, session);
-            log.info("[WS] 用户{}断开连接，reason={}，remaining={}",
-                    userId, status, wsRegistry.onlineCount());
+            boolean stillOnline = wsRegistry.isOnline(userId);
+            log.info("[WS] 用户{}断开连接，reason={}，remainingConnections={}，userStillOnline={}",
+                    userId, status, wsRegistry.onlineCount(), stillOnline);
 
-            // 20260526-新增：广播用户下线状态给所有 WebSocket 连接
-            broadcastToWebSocket(userId, "offline");
-            // 20260526-新增：同时通知 SSE 连接
-            sseService.pushUserOnlineStatus(userId, "offline");
+            // 20260911：同账号多端——仅当该用户已无剩余 WS 时才广播 offline
+            if (!stillOnline) {
+                broadcastToWebSocket(userId, "offline");
+                sseService.pushUserOnlineStatus(userId, "offline");
+            }
         }
     }
 
@@ -450,21 +455,37 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
     // ========== 工具方法 ==========
 
+    /** 路径段里绝不能当作用户 ID 的保留字（无 userId 连接时曾误把 ws-im-native 当作用户） */
+    private static boolean isReservedPathSegment(String part) {
+        if (part == null || part.isBlank()) return true;
+        String p = part.trim().toLowerCase();
+        return "websocket".equals(p)
+                || "ws-im-native".equals(p)
+                || "ws-im".equals(p)
+                || "resource".equals(p)
+                || "dev-api".equals(p)
+                || "api".equals(p)
+                || "fe".equals(p)
+                || "im".equals(p);
+    }
+
     private String extractUserId(WebSocketSession session) {
         // 1. 优先从 session attributes 获取（HandshakeInterceptor 放入的）
         Object userIdAttr = session.getAttributes().get("userId");
-        if (userIdAttr != null && !"websocket".equals(userIdAttr.toString())) {
-            return userIdAttr.toString();
+        if (userIdAttr != null) {
+            String uid = userIdAttr.toString().trim();
+            if (!uid.isEmpty() && !isReservedPathSegment(uid)) {
+                return uid;
+            }
         }
 
-        // 2. 从路径中提取 userId（支持 /ws-im-native/websocket 和 /ws-im-native/websocket/{userId}）
+        // 2. 从路径中提取 userId（仅 /ws-im-native/websocket/{userId}）
         String path = session.getUri() != null ? session.getUri().getPath() : "";
         if (path != null && !path.isEmpty()) {
             String[] parts = path.split("/");
-            // 从后往前找，找到最后一个非空且不是 "websocket" 的段
             for (int i = parts.length - 1; i >= 0; i--) {
                 String part = parts[i];
-                if (part != null && !part.isBlank() && !"websocket".equals(part)) {
+                if (part != null && !part.isBlank() && !isReservedPathSegment(part)) {
                     return part.trim();
                 }
             }
@@ -475,7 +496,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         if (query != null && query.contains("userId=")) {
             for (String param : query.split("&")) {
                 if (param.startsWith("userId=")) {
-                    return param.substring(7);
+                    String uid = java.net.URLDecoder.decode(param.substring(7), java.nio.charset.StandardCharsets.UTF_8);
+                    if (uid != null && !uid.isBlank() && !isReservedPathSegment(uid)) {
+                        return uid.trim();
+                    }
                 }
             }
         }
