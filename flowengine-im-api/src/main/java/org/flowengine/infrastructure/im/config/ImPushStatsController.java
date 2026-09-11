@@ -1,5 +1,6 @@
 package org.flowengine.infrastructure.im.config;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.im.config.ImPushBackPressureService.BackPressureStats;
@@ -12,13 +13,14 @@ import java.util.Map;
 
 /**
  * FlowEngine IM 推送统计控制器
- * 提供WebSocket/SSE 连接统计、消息推送统计、内存统计的REST接口
+ * <p>
  * 接口说明：
  * - GET /fe/im/push/stats/websocket - WebSocket 连接统计
  * - GET /fe/im/push/stats/sse - SSE 连接统计
  * - GET /fe/im/push/stats/push - 消息推送统计
  * - GET /fe/im/push/stats/backpressure - 背压统计
  * - GET /fe/im/push/stats/all - 全部统计数据
+ * - GET /fe/im/push/stats/health - 健康概览
  *
  * @author ChenWeihua
  * @since 2026-04-06
@@ -27,11 +29,14 @@ import java.util.Map;
 @RequestMapping("/fe/im/push/stats")
 @RequiredArgsConstructor
 @Slf4j
+@SaCheckLogin
 public class ImPushStatsController {
 
     private final ImWebSocketMetrics webSocketMetrics;
     private final ImPushMetricsService pushMetrics;
     private final ImPushBackPressureService backPressureService;
+    private final ImRealtimePushService realtimePushService;
+    private final ImWebSocketSessionRegistry wsSessionRegistry;
 
     /**
      * 获取WebSocket 连接统计
@@ -161,6 +166,10 @@ public class ImPushStatsController {
         bpStatsMap.put("triggerCount", bpStats.triggerCount());
         bpStatsMap.put("activeUserCount", bpStats.activeUserCount());
         allStats.put("backpressure", bpStatsMap);
+
+        // 实时通道 + 注册表（分键避免字段覆盖）
+        allStats.put("realtime", realtimePushService.getStats());
+        allStats.put("wsRegistry", wsSessionRegistry.getStats());
 
         allStats.put("timestamp", System.currentTimeMillis());
 
