@@ -67,10 +67,8 @@ nbdist/
 *.out
 *.pid
 
-# WebTransport 本地自签证书私钥（公钥 pem 可提交；key/pfx 勿入库）
-certs/webtransport/*-key.pem
-certs/webtransport/*.pfx
-certs/webtransport/*.p12
+# WebTransport 证书：私有仓库允许整目录入库，便于换机同步
+# （若仓库变公开，请恢复忽略 *-key.pem / *.pfx / *.p12）
 logs/
 *.flattened-pom.xml
 effective-*.xml
