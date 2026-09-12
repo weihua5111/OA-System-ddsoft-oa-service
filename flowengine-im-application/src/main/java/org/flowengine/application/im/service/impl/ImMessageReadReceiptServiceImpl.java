@@ -8,6 +8,7 @@ import org.flowengine.application.im.dto.MessageReadReceiptDTO;
 import org.flowengine.application.im.service.ImMessageReadReceiptService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
     private final ImMessageRepository messageRepository;
     private final ObjectMapper objectMapper;
     private final StringRedisTemplate stringRedisTemplate;
+    private final ImRealtimePushService realtimePushService;
 
     /**
      * 已读标记的Redis key前缀
@@ -108,6 +110,9 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
 
             // 保存更新
             messageRepository.update(message);
+
+            // 推送已读通知
+            pushReadNotification(msgId, userId, message.getFromUserId(), readUserIds.size());
 
             log.debug("[MessageReadReceipt] 消息已读标记成功: msgId={}, userId={}, readCount={}", 
                     msgId, userId, readUserIds.size());
@@ -380,6 +385,34 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
             log.error("[MessageReadReceipt] 格式化已读用户ID列表失败: readUserIds={}, error={}", 
                     readUserIds, e.getMessage());
             return null;
+        }
+    }
+
+    /**
+     * 推送已读通知
+     */
+    private void pushReadNotification(String msgId, Long userId, String fromUserId, int readCount) {
+        try {
+            Map<String, Object> notification = Map.of(
+                "type", "message_read",
+                "msgId", msgId,
+                "userId", String.valueOf(userId),
+                "readCount", readCount,
+                "timestamp", System.currentTimeMillis()
+            );
+
+            // 推送给发送方
+            if (fromUserId != null && !fromUserId.isBlank()) {
+                boolean pushed = realtimePushService.pushToUser(fromUserId, notification);
+                if (pushed) {
+                    log.debug("[MessageReadReceipt] 已读通知推送成功: msgId={}, fromUserId={}", msgId, fromUserId);
+                } else {
+                    log.warn("[MessageReadReceipt] 已读通知推送失败，发送方离线: msgId={}, fromUserId={}", msgId, fromUserId);
+                }
+            }
+
+        } catch (Exception e) {
+            log.error("[MessageReadReceipt] 推送已读通知失败: msgId={}, error={}", msgId, e.getMessage(), e);
         }
     }
 }

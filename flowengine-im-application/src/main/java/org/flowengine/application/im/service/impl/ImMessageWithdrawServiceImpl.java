@@ -6,11 +6,13 @@ import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -29,6 +31,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
 
     private final ImMessageRepository messageRepository;
     private final StringRedisTemplate stringRedisTemplate;
+    private final ImRealtimePushService realtimePushService;
 
     /**
      * 默认撤回时间窗口：2分钟（120秒）
@@ -102,6 +105,9 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
 
             // 保存更新
             messageRepository.update(message);
+
+            // 推送撤回通知
+            pushWithdrawNotification(msgId, userId, message.getToUserId(), withdrawDTO.reason());
 
             log.info("[MessageWithdraw] 消息撤回成功: msgId={}, userId={}, reason={}", 
                     msgId, userId, withdrawDTO.reason());
@@ -252,6 +258,37 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
         } catch (Exception e) {
             log.error("[MessageWithdraw] 检查消息撤回状态失败: msgId={}, error={}", msgId, e.getMessage(), e);
             return false;
+        }
+    }
+
+    /**
+     * 推送撤回通知
+     */
+    private void pushWithdrawNotification(String msgId, Long userId, String toUserId, String reason) {
+        try {
+            Map<String, Object> notification = Map.of(
+                "type", "message_withdraw",
+                "msgId", msgId,
+                "userId", String.valueOf(userId),
+                "reason", reason != null ? reason : "",
+                "timestamp", System.currentTimeMillis()
+            );
+
+            // 推送给接收方
+            if (toUserId != null && !toUserId.isBlank()) {
+                boolean pushed = realtimePushService.pushToUser(toUserId, notification);
+                if (pushed) {
+                    log.debug("[MessageWithdraw] 撤回通知推送成功: msgId={}, toUserId={}", msgId, toUserId);
+                } else {
+                    log.warn("[MessageWithdraw] 撤回通知推送失败，用户离线: msgId={}, toUserId={}", msgId, toUserId);
+                }
+            }
+
+            // 如果是群聊，推送给群成员（需要获取群成员列表）
+            // TODO: 群聊撤回通知推送需要后续实现
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 推送撤回通知失败: msgId={}, error={}", msgId, e.getMessage(), e);
         }
     }
 }
