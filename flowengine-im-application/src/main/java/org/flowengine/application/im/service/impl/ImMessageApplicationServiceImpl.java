@@ -13,6 +13,7 @@ import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSensitiveWordService;
 import org.flowengine.application.im.service.ImMessageAuditLogService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
+import org.flowengine.application.im.service.ImConversationReadCursorService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
@@ -88,6 +89,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
     /** P1-10新增：幂等性服务 */
     private final org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService;
+    /** Sprint C新增：会话读游标服务 */
+    private final ImConversationReadCursorService conversationReadCursorService;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -107,7 +110,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImSensitiveWordService sensitiveWordService,
             ImMessageAuditLogService auditLogService,
             org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
-            org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService) {
+            org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService,
+            ImConversationReadCursorService conversationReadCursorService) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -125,6 +129,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.auditLogService = auditLogService;
         this.groupMemberCacheService = groupMemberCacheService;
         this.idempotencyService = idempotencyService;
+        this.conversationReadCursorService = conversationReadCursorService;
     }
 
     /**
@@ -643,6 +648,21 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
         // 更新数据库
         messageRepository.markSessionAsRead(fromUserId, userId);
+
+        // Sprint C: 更新会话读游标
+        try {
+            // 获取会话中的最新消息序列号
+            List<ImMessage> recentMessages = messageRepository.findHistory(userIdStr, fromUserId, type, null, 1);
+            if (!recentMessages.isEmpty()) {
+                ImMessage latestMessage = recentMessages.get(0);
+                Long conversationSeq = latestMessage.getConversationSeq();
+                String msgId = latestMessage.getMsgId();
+                // 更新读游标
+                conversationReadCursorService.markMessageAsRead(userId, sessionId, conversationSeq, msgId);
+            }
+        } catch (Exception e) {
+            log.warn("[Message] 更新读游标失败: userId={}, sessionId={}, error={}", userId, sessionId, e.getMessage());
+        }
 
         // 更新Redis缓存 - 减少未读计数
         if (sessionId != null) {

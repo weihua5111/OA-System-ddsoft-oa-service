@@ -102,4 +102,27 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
         WHERE session_id = #{sessionId} AND del_flag = '0'
         """)
     Long selectMaxConversationSeq(@Param("sessionId") String sessionId);
+
+    /** Sprint C新增：检测序列缺口 */
+    @Select("""
+        SELECT conversation_seq FROM im_message
+        WHERE session_id = #{sessionId}
+          AND conversation_seq > #{lastReceivedSeq}
+          AND del_flag = '0'
+        ORDER BY conversation_seq ASC
+        """)
+    List<Long> selectSeqAfter(@Param("sessionId") String sessionId, @Param("lastReceivedSeq") Long lastReceivedSeq);
+
+    /** Sprint C新增：根据序列号范围查询消息 */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE session_id = #{sessionId}
+          AND conversation_seq >= #{startSeq}
+          AND conversation_seq <= #{endSeq}
+          AND del_flag = '0'
+        ORDER BY conversation_seq ASC
+        """)
+    List<ImMessagePO> selectBySequenceRange(@Param("sessionId") String sessionId,
+                                          @Param("startSeq") Long startSeq,
+                                          @Param("endSeq") Long endSeq);
 }

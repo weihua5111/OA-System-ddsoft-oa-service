@@ -11,6 +11,8 @@ import com.alibaba.fastjson2.JSONObject;
 
 import java.time.LocalDateTime;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -276,6 +278,42 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         // P2-17：获取会话的下一个序列号，使用数据库最大值+1
         Long maxSeq = mapper.selectMaxConversationSeq(sessionId);
         return maxSeq == null ? 1L : maxSeq + 1;
+    }
+
+    @Override
+    public List<Long> detectSequenceGaps(String sessionId, Long lastReceivedSeq) {
+        // Sprint C：检测序列缺口
+        List<Long> seqAfter = mapper.selectSeqAfter(sessionId, lastReceivedSeq);
+        if (seqAfter.isEmpty()) {
+            return Collections.emptyList();
+        }
+        
+        // 检测连续性缺口
+        List<Long> gaps = new ArrayList<>();
+        long expectedSeq = lastReceivedSeq + 1;
+        
+        for (Long actualSeq : seqAfter) {
+            if (actualSeq > expectedSeq) {
+                // 发现缺口：expectedSeq 到 actualSeq-1 之间的序列号缺失
+                for (long missingSeq = expectedSeq; missingSeq < actualSeq; missingSeq++) {
+                    gaps.add(missingSeq);
+                }
+            }
+            expectedSeq = actualSeq + 1;
+        }
+        
+        return gaps;
+    }
+
+    @Override
+    public List<ImMessage> findBySequenceRange(String sessionId, Long startSeq, Long endSeq) {
+        // Sprint C：根据序列号范围查询消息
+        List<ImMessagePO> pos = mapper.selectBySequenceRange(sessionId, startSeq, endSeq);
+        List<ImMessage> result = new ArrayList<>();
+        for (ImMessagePO po : pos) {
+            result.add(convertToDomain(po));
+        }
+        return result;
     }
 
     // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞

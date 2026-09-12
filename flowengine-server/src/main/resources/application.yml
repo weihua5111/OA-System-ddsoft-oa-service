@@ -651,10 +651,15 @@ management:
     logfile:
       external-file: ./logs/sys-console.log
 
---- # 默认/推荐使用sse推送
+--- # Sprint C优化：SSE推送配置
 sse:
   enabled: true
-  path: /resource/sse
+  # 统一SSE路径，采用RESTful风格
+  path: /api/sse
+  # Sprint C优化：SSE连接超时时间（分钟）
+  timeout-minutes: 60
+  # Sprint C优化：SSE心跳间隔（秒）
+  heartbeat-seconds: 20
 
 --- # websocket
 websocket:

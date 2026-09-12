@@ -122,4 +122,21 @@ public interface ImMessageRepository {
      * @return 下一个序列号
      */
     Long getNextConversationSeq(String sessionId);
+
+    /**
+     * Sprint C新增：检测会话序列缺口
+     * @param sessionId 会话ID
+     * @param lastReceivedSeq 最后接收到的序列号
+     * @return 缺失的序列号列表（按升序排列）
+     */
+    List<Long> detectSequenceGaps(String sessionId, Long lastReceivedSeq);
+
+    /**
+     * Sprint C新增：根据序列号范围查询消息
+     * @param sessionId 会话ID
+     * @param startSeq 起始序列号（包含）
+     * @param endSeq 结束序列号（包含）
+     * @return 消息列表（按序列号升序排列）
+     */
+    List<ImMessage> findBySequenceRange(String sessionId, Long startSeq, Long endSeq);
 }
