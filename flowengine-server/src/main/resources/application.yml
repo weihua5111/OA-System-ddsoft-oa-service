@@ -726,8 +726,9 @@ kkfileview:
     immediate-file-size: 10485760
   # 预览配置
   preview:
-    # 最大预览文件大小（字节）
-    max-file-size: 104857600
+    # 在线预览最大文件大小（字节）。超过则只返回下载，不走 kk / 前端渲染（避免卡顿）
+    # 50MB = 52428800；100MB = 104857600
+    max-file-size: 52428800
   # 支持的文件格式
   supported-formats:
     - pdf

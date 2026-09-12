@@ -60,10 +60,21 @@ public class FilePreviewService {
             return PreviewResult.fallback(config);
         }
 
-        // 3. 检查文件大小，超过限制使用前端预览
-        if (fileSize != null && fileSize > properties.getPreview().getMaxFileSize()) {
-            log.info("文件过大超过后端预览限制，使用前端预览: fileId={}, size={}", fileId, fileSize);
-            return getFallbackConfig(fileId);
+        // 3. 超过在线预览大小上限：只下载，不走 kk / 前端在线渲染（避免卡顿与带宽浪费）
+        long maxPreview = properties.getPreview().getMaxFileSize();
+        if (fileSize != null && maxPreview > 0 && fileSize > maxPreview) {
+            log.info("文件过大，跳过在线预览: fileId={}, size={}, limit={}", fileId, fileSize, maxPreview);
+            FallbackConfig config = new FallbackConfig();
+            config.setMode("download");
+            config.setPreviewType("none");
+            Map<String, Object> options = new HashMap<>();
+            options.put("fileUrl", fileHref);
+            options.put("fileSize", fileSize);
+            options.put("maxFileSize", maxPreview);
+            options.put("reason", "文件过大（超过在线预览限制 "
+                + formatSize(maxPreview) + "），请下载后查看");
+            config.setOptions(options);
+            return PreviewResult.fallback(config);
         }
 
         // 4. 所有文件都尝试使用kkFileView预览
@@ -110,6 +121,12 @@ public class FilePreviewService {
             }
             return PreviewResult.fail("预览不可用");
         }
+    }
+
+    private static String formatSize(long bytes) {
+        if (bytes < 1024) return bytes + "B";
+        if (bytes < 1024 * 1024) return String.format("%.0fKB", bytes / 1024.0);
+        return String.format("%.0fMB", bytes / (1024.0 * 1024.0));
     }
 
     /**

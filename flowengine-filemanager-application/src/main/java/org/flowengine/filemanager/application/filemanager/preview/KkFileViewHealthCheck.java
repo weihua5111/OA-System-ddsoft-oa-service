@@ -31,13 +31,13 @@ public class KkFileViewHealthCheck implements CommandLineRunner {
         log.info("开始检查kkFileView服务健康状态...");
         log.info("kkFileView服务地址: {}", properties.getServerUrl());
 
-        boolean available = kkFileViewService.isServiceAvailable();
+        boolean available = kkFileViewService.refreshAvailability();
         
         if (available) {
             log.info("✓ kkFileView服务健康检查成功，服务可用");
         } else {
             log.warn("✗ kkFileView服务健康检查失败，服务不可用");
-            log.warn("文件预览功能将降级为下载模式");
+            log.warn("文件预览将优先使用前端预览（Flyfish），不会反复探测 kk");
             log.warn("请检查kkFileView服务是否在 {} 启动", properties.getServerUrl());
         }
     }

@@ -131,8 +131,10 @@ public class KkFileViewProperties {
     @Data
     public static class PreviewConfig {
         /**
-         * 最大预览文件大小（字节）
+         * 在线预览最大文件大小（字节）。
+         * 超过后接口返回 download，不走 kk / 前端在线渲染。
+         * 默认 50MB。
          */
-        private long maxFileSize = 104857600L; // 100MB
+        private long maxFileSize = 52428800L;
     }
 }
