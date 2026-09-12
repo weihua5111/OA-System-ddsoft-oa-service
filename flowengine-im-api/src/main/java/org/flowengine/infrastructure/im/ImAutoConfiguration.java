@@ -33,7 +33,6 @@ import org.springframework.context.annotation.Import;
 @AutoConfiguration
 @EnableConfigurationProperties(ImProperties.class)
 @Import({
-    ImWebSocketConfig.class,
     ImThreadPoolConfig.class,
     ImRedisConfig.class,
     ImCacheConfiguration.class,
