@@ -52,14 +52,20 @@ public class ImTransportController {
 
     @GetMapping("/recommend")
     public Map<String, Object> getRecommendedChannels(
-            @RequestParam String userId,
+            @RequestParam(required = false) String userId,
             @RequestParam(required = false) String userAgent) {
 
+        String uid = requireLoginUserId();
+        // 禁止查询他人通道推荐
+        if (userId != null && !userId.isBlank() && !uid.equals(userId)) {
+            log.warn("[Transport] 拒绝查询他人通道推荐: login={}, claimed={}", uid, userId);
+        }
+
         List<Map<String, Object>> recommendations =
-                smartChannelSelector.getRecommendedChannels(userId, userAgent);
+                smartChannelSelector.getRecommendedChannels(uid, userAgent);
 
         return Map.of(
-                "userId", userId,
+                "userId", uid,
                 "userAgent", userAgent != null ? userAgent : "unknown",
                 "recommendations", recommendations,
                 "timestamp", System.currentTimeMillis()
@@ -200,35 +206,23 @@ public class ImTransportController {
     }
 
     /**
-     * 短轮询拉取（仅当前登录用户队列）
+     * 短轮询拉取（仅当前登录用户队列）。
+     * 返回消息数组，与前端 {@code data.forEach} 约定一致。
      */
     @GetMapping("/poll")
-    public Map<String, Object> poll(@RequestParam(required = false) String lastMessageId) {
+    public List<Map<String, Object>> poll(@RequestParam(required = false) String lastMessageId) {
         String uid = requireLoginUserId();
-        List<Map<String, Object>> messages = transportService.poll(uid, lastMessageId);
-        return Map.of(
-                "success", true,
-                "userId", uid,
-                "messages", messages,
-                "count", messages.size(),
-                "timestamp", System.currentTimeMillis()
-        );
+        return transportService.poll(uid, lastMessageId);
     }
 
     /**
-     * 长轮询（最多约 30s，仅当前登录用户队列）
+     * 长轮询（最多约 30s，仅当前登录用户队列）。
+     * 返回消息数组，与前端约定一致。
      */
     @GetMapping("/long-poll")
-    public Map<String, Object> longPoll(@RequestParam(required = false) String lastMessageId) {
+    public List<Map<String, Object>> longPoll(@RequestParam(required = false) String lastMessageId) {
         String uid = requireLoginUserId();
-        List<Map<String, Object>> messages = transportService.longPoll(uid, lastMessageId);
-        return Map.of(
-                "success", true,
-                "userId", uid,
-                "messages", messages,
-                "count", messages.size(),
-                "timestamp", System.currentTimeMillis()
-        );
+        return transportService.longPoll(uid, lastMessageId);
     }
 
     private String requireLoginUserId() {

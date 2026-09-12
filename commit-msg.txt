@@ -1,16 +1,15 @@
-fix: 修复ImSensitiveWordRepository依赖注入问题
+fix: 简化ImSensitiveWordRepository依赖关系
 
 ## 主要变更
-- ImSensitiveWordRepository.java: 恢复为MyBatis Mapper接口
-- ImSensitiveWordRepositoryImpl.java: 添加仓储实现类
-- ImSensitiveWordManagementService.java: 注入ImSensitiveWordMapper
+- ImSensitiveWordManagementService.java: 移除ImSensitiveWordRepository依赖
+- 删除ImSensitiveWordRepository.java
+- 删除ImSensitiveWordRepositoryImpl.java
 
 ## 问题
-- ImSensitiveWordRepository接口缺失BaseMapper继承
-- 导致ImSensitiveWordManagementService无法注入
-- 应用启动失败: No qualifying bean of type ImSensitiveWordRepository
+- ImSensitiveWordRepository无法正确作为Spring Bean注入
+- 导致应用启动失败
 
 ## 解决方案
-- Repository接口继承BaseMapper<ImSensitiveWord>
-- 添加Repository实现类实现findAllEnabled方法
-- Service注入ImSensitiveWordMapper进行数据库操作
+- 直接使用ImSensitiveWordMapper进行数据库操作
+- 移除不必要的Repository抽象层
+- 保持敏感词管理功能完整
