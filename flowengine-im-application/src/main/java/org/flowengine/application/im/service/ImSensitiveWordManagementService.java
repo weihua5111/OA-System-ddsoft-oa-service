@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.entity.ImSensitiveWord;
 import org.flowengine.im.domain.repository.ImSensitiveWordRepository;
+import org.flowengine.im.infrastructure.mapper.ImSensitiveWordMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class ImSensitiveWordManagementService {
 
     private final ImSensitiveWordRepository sensitiveWordRepository;
     private final ImSensitiveWordService sensitiveWordService;
+    private final ImSensitiveWordMapper sensitiveWordMapper;
 
     /**
      * 从数据库加载敏感词库
@@ -61,7 +63,7 @@ public class ImSensitiveWordManagementService {
         sensitiveWord.setRemark(remark);
         sensitiveWord.setCreatedBy("system");
 
-        sensitiveWordRepository.insert(sensitiveWord);
+        sensitiveWordMapper.insert(sensitiveWord);
 
         // 重新加载敏感词库
         loadSensitiveWordsFromDatabase();
@@ -71,7 +73,7 @@ public class ImSensitiveWordManagementService {
      * 删除敏感词
      */
     public void removeSensitiveWord(Long id) {
-        sensitiveWordRepository.deleteById(id);
+        sensitiveWordMapper.deleteById(id);
 
         // 重新加载敏感词库
         loadSensitiveWordsFromDatabase();
@@ -81,10 +83,10 @@ public class ImSensitiveWordManagementService {
      * 启用/禁用敏感词
      */
     public void updateSensitiveWordStatus(Long id, Integer status) {
-        ImSensitiveWord sensitiveWord = sensitiveWordRepository.selectById(id);
+        ImSensitiveWord sensitiveWord = sensitiveWordMapper.selectById(id);
         if (sensitiveWord != null) {
             sensitiveWord.setStatus(status);
-            sensitiveWordRepository.updateById(sensitiveWord);
+            sensitiveWordMapper.updateById(sensitiveWord);
 
             // 重新加载敏感词库
             loadSensitiveWordsFromDatabase();
@@ -95,6 +97,6 @@ public class ImSensitiveWordManagementService {
      * 获取所有敏感词
      */
     public List<ImSensitiveWord> getAllSensitiveWords() {
-        return sensitiveWordRepository.selectList(null);
+        return sensitiveWordMapper.selectList(null);
     }
 }

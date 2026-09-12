@@ -1,11 +1,13 @@
-fix: 修复ImMessageWithdrawServiceImpl缺少List导入
+fix: 修复IM模块编译错误
 
 ## 主要变更
 - ImMessageWithdrawServiceImpl.java: 添加java.util.List导入
+- ImAssistantController.java: 修复setIsOpen类型错误
 
 ## 问题
-- 编译错误：找不到符号 List
-- pushToGroupMembers方法使用了List但没有导入
+- ImMessageWithdrawServiceImpl缺少List导入
+- ImAssistantController使用setIsOpen(Integer)但PO字段为String
 
 ## 解决方案
 - 添加import java.util.List;
+- 将setIsOpen改为setIsOpenColumn，参数类型改为String
