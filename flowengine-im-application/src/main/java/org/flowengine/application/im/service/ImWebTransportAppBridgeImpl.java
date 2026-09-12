@@ -106,62 +106,84 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
     }
 
     private String handleFriend(String userId, Map<String, Object> data) throws Exception {
+        String replyMsgId = firstStr(data, "replyMsgId", "replyCid");
+        String replyContent = str(data, "replyContent");
+        Object rawReply = data.get("replyInfo");
+        if ((replyMsgId == null || replyMsgId.isBlank()) && rawReply instanceof Map<?, ?> replyInfo) {
+            Object rid = replyInfo.get("msgId");
+            if (rid == null) rid = replyInfo.get("cid");
+            if (rid != null) replyMsgId = String.valueOf(rid);
+            if (replyContent == null || replyContent.isBlank()) {
+                Object rc = replyInfo.get("content");
+                if (rc != null) replyContent = String.valueOf(rc);
+            }
+        }
         SendMessageCommand command = SendMessageCommand.friendText(
                 userId,
                 str(data, "toUserId"),
                 str(data, "content"),
                 str(data, "contentType"),
                 1,
-                str(data, "replyCid"),
-                str(data, "replyContent")
+                replyMsgId,
+                replyContent
         );
         var result = messageService.sendMessage(command);
-        String cid = result.getMsgId();
+        String msgId = result.getMsgId();
         long ts = result.getTimestamp() != null ? result.getTimestamp() : System.currentTimeMillis();
         return objectMapper.writeValueAsString(Map.of(
                 "type", "ack",
-                "cid", cid,
-                "msgId", cid,
+                "msgId", msgId,
                 "status", "ok",
                 "timestamp", ts
         ));
     }
 
     private String handleGroup(String userId, Map<String, Object> data) throws Exception {
+        String replyMsgId = firstStr(data, "replyMsgId", "replyCid");
+        String replyContent = str(data, "replyContent");
+        Object rawReply = data.get("replyInfo");
+        if ((replyMsgId == null || replyMsgId.isBlank()) && rawReply instanceof Map<?, ?> replyInfo) {
+            Object rid = replyInfo.get("msgId");
+            if (rid == null) rid = replyInfo.get("cid");
+            if (rid != null) replyMsgId = String.valueOf(rid);
+            if (replyContent == null || replyContent.isBlank()) {
+                Object rc = replyInfo.get("content");
+                if (rc != null) replyContent = String.valueOf(rc);
+            }
+        }
         SendMessageCommand command = SendMessageCommand.groupText(
                 userId,
                 str(data, "groupId"),
                 str(data, "content"),
                 str(data, "contentType"),
                 1,
-                str(data, "replyCid"),
-                str(data, "replyContent")
+                replyMsgId,
+                replyContent
         );
         var result = messageService.sendMessage(command);
-        String cid = result.getMsgId();
+        String msgId = result.getMsgId();
         long ts = result.getTimestamp() != null ? result.getTimestamp() : System.currentTimeMillis();
         return objectMapper.writeValueAsString(Map.of(
                 "type", "ack",
-                "cid", cid,
-                "msgId", cid,
+                "msgId", msgId,
                 "status", "ok",
                 "timestamp", ts
         ));
     }
 
     private void handleMsgState(String userId, Map<String, Object> data) {
-        String fromUserId = str(data, "fromid");
-        String endCid = str(data, "end_cid");
-        if (endCid != null && !endCid.isBlank()) {
-            readRecordService.recordRead(endCid, userId, "用户" + userId, null);
+        String fromUserId = firstStr(data, "fromId", "fromUserId");
+        String endMsgId = firstStr(data, "endMsgId", "endCid");
+        if (endMsgId != null && !endMsgId.isBlank()) {
+            readRecordService.recordRead(endMsgId, userId, "用户" + userId, null);
         }
         if (fromUserId != null && !fromUserId.isBlank()) {
             realtimePushService.pushToUser(fromUserId, Map.ofEntries(
                     Map.entry("type", "msg_state"),
-                    Map.entry("fromid", userId),
+                    Map.entry("fromId", userId),
                     Map.entry("id", userId),
-                    Map.entry("end_cid", endCid != null ? endCid : ""),
-                    Map.entry("touserid", fromUserId)
+                    Map.entry("endMsgId", endMsgId != null ? endMsgId : ""),
+                    Map.entry("toUserId", fromUserId)
             ));
         }
     }
@@ -169,5 +191,13 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
     private static String str(Map<String, Object> map, String key) {
         Object v = map.get(key);
         return v != null ? String.valueOf(v) : null;
+    }
+
+    private static String firstStr(Map<String, Object> map, String... keys) {
+        for (String key : keys) {
+            String v = str(map, key);
+            if (v != null && !v.isBlank()) return v;
+        }
+        return null;
     }
 }

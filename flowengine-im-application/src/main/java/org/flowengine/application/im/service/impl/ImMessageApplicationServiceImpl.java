@@ -6,12 +6,14 @@ import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
+import org.flowengine.application.im.service.ImMessageAuditLogService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.application.im.service.ImPushService;
 import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSensitiveWordService;
-import org.flowengine.application.im.service.ImMessageAuditLogService;
+import org.flowengine.application.im.service.ImMessageWithdrawService;
+import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImConversationReadCursorService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
@@ -37,9 +39,11 @@ import java.time.LocalDateTime;
 
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.LinkedHashMap;
 import java.util.concurrent.Executor;
@@ -91,6 +95,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService;
     /** Sprint C新增：会话读游标服务 */
     private final ImConversationReadCursorService conversationReadCursorService;
+    /** 统一撤回（时效 + 推送） */
+    private final ImMessageWithdrawService withdrawService;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -111,7 +117,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImMessageAuditLogService auditLogService,
             org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
             org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService,
-            ImConversationReadCursorService conversationReadCursorService) {
+            ImConversationReadCursorService conversationReadCursorService,
+            ImMessageWithdrawService withdrawService) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -130,6 +137,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.groupMemberCacheService = groupMemberCacheService;
         this.idempotencyService = idempotencyService;
         this.conversationReadCursorService = conversationReadCursorService;
+        this.withdrawService = withdrawService;
     }
 
     /**
@@ -157,7 +165,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
         try {
             // ========== 1. 幂等性检查 ==========
-            clientMsgId = firstNonBlank(command.msgId(), command.cid());
+            clientMsgId = firstNonBlank(command.clientMsgId(), command.msgId(), command.cid());
             if (clientMsgId != null && !clientMsgId.isBlank()) {
                 // P1-10优化：Redis SETNX分布式防重
                 if (!idempotencyService.tryAcquire(clientMsgId)) {
@@ -228,17 +236,19 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             message.setToUserId(toUserId);
 
             // 20260912-新增：敏感词过滤
-            String originalContent = command.content();
+            // P1-2：语音等媒体消息 content 权威存相对路径 URL；时长走 duration/ext_data，避免把秒数当 content
+            String originalContent = resolvePersistedContent(command);
             String filteredContent = sensitiveWordService.filterSensitiveWord(originalContent);
             message.setContent(filteredContent);
 
             message.setContentType(parseContentType(command.contentType()));
             message.setType(command.type());
-            message.setQuoteId(command.replyCid());
-            message.setQuoteContent(command.replyContent());
+            message.setQuoteId(resolveReplyMsgId(command));
+            message.setQuoteContent(resolveReplyContent(command));
             message.setFileName(command.fileName());
             message.setFileUrl(command.fileUrl());
             message.setFileSize(command.fileSize());
+            message.setDuration(resolveCommandDuration(command));
             message.setExtendData(mergeExtData(command));
             message.setCreateBy(userIdStr);
             message.setCreateTime(LocalDateTime.now());
@@ -531,6 +541,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return null;
     }
 
+    private static String firstNonBlank(String a, String b, String c) {
+        String ab = firstNonBlank(a, b);
+        if (ab != null) return ab;
+        if (c != null && !c.isBlank()) return c.trim();
+        return null;
+    }
+
     /**
      * 群读接口授权：当前用户必须是群成员（不校验禁言）。
      */
@@ -697,44 +714,74 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         Long userId = getCurrentUserId();
         if (userId == null) return;
         String userIdStr = String.valueOf(userId);
-        log.info("[Message] 标记已读: userId={}, fromUserId={}", userIdStr, fromUserId);
+        String chatType = normalizeChatType(type);
+        log.info("[Message] 标记已读: userId={}, fromUserId={}, type={}", userIdStr, fromUserId, chatType);
 
-        // 构建会话ID
-        String sessionId = buildChatSessionId(userIdStr, fromUserId, type);
+        // 构建会话ID（与落库 session_id 一致；私聊是双方有序拼接，群聊是 groupId）
+        String sessionId = buildChatSessionId(userIdStr, fromUserId, chatType);
+        if (sessionId == null || sessionId.isBlank()) {
+            log.warn("[Message] 标记已读跳过：sessionId 无效 userId={}, peer={}", userIdStr, fromUserId);
+            return;
+        }
 
-        // 更新数据库
-        messageRepository.markSessionAsRead(fromUserId, userId);
+        // 更新数据库（必须用真实 sessionId，不能传 peerId）
+        messageRepository.markSessionAsRead(sessionId, userId, chatType);
 
         // Sprint C: 更新会话读游标
         try {
-            // 获取会话中的最新消息序列号
-            List<ImMessage> recentMessages = messageRepository.findHistory(userIdStr, fromUserId, type, null, 1);
+            List<ImMessage> recentMessages = messageRepository.findHistory(userIdStr, fromUserId, chatType, null, 1);
             if (!recentMessages.isEmpty()) {
                 ImMessage latestMessage = recentMessages.get(0);
                 Long conversationSeq = latestMessage.getConversationSeq();
                 String msgId = latestMessage.getMsgId();
-                // 更新读游标
                 conversationReadCursorService.markMessageAsRead(userId, sessionId, conversationSeq, msgId);
             }
         } catch (Exception e) {
             log.warn("[Message] 更新读游标失败: userId={}, sessionId={}, error={}", userId, sessionId, e.getMessage());
         }
 
-        // 更新Redis缓存 - 减少未读计数
-        if (sessionId != null) {
-            messageCacheService.decrementUnreadCount(userIdStr, sessionId, 1);
-            log.debug("[Message] 更新Redis未读计数: userId={}, sessionId={}", userIdStr, sessionId);
-        }
+        // 会话级已读：未读缓存直接清零（原先只 decrement 1，多未读会漂）
+        messageCacheService.cacheUnreadCount(userIdStr, sessionId, 0);
+        log.debug("[Message] 清空 Redis 未读计数: userId={}, sessionId={}", userIdStr, sessionId);
 
-        // 20260902-新增：主动向消息发送方推送已读回执。
-        // 之前只改数据库、不通知对方，对方界面上永远看不到"已读"，回执功能等于只做了一半。
-        pushReadReceipt(userIdStr, fromUserId, normalizeChatType(type));
+        // is_read / readState 已变：历史缓存必须失效，否则 5 分钟内仍见旧 readState
+        invalidateHistoryCacheAfterRead(userIdStr, fromUserId, chatType);
+
+        // 主动向消息发送方推送已读回执，并按消息写入 readRecord
+        pushReadReceipt(userIdStr, fromUserId, chatType);
+    }
+
+    /**
+     * 已读后失效 history 缓存。
+     * 私聊：双方双向失效；群聊：失效读者 + 近期对方发信人（key 为 userId:groupId:group）。
+     */
+    private void invalidateHistoryCacheAfterRead(String readerId, String peerId, String chatType) {
+        messageCacheService.invalidateChatHistory(readerId, peerId, chatType);
+        if (!"group".equals(chatType)) {
+            messageCacheService.invalidateChatHistory(peerId, readerId, chatType);
+            return;
+        }
+        try {
+            List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 50);
+            Set<String> senders = new HashSet<>();
+            for (ImMessage m : recent) {
+                String from = m.getFromUserId();
+                if (from != null && !from.isBlank() && !from.equals(readerId)) {
+                    senders.add(from);
+                }
+            }
+            for (String sender : senders) {
+                messageCacheService.invalidateChatHistory(sender, peerId, chatType);
+            }
+        } catch (Exception e) {
+            log.debug("[Message] 群历史缓存失效跳过: peerId={}, err={}", peerId, e.getMessage());
+        }
     }
 
     /**
      * 20260902-新增：标记已读后向发送方推送 msg_state 回执，并落一条已读记录。
      * <p>
-     * 回执位点 end_cid 取会话最新一条消息：前端收到后把该位点（含）之前的消息都标为已读，
+     * 回执位点 endMsgId 取会话最新一条消息：前端收到后把该位点（含）之前的消息都标为已读，
      * 与微信/企微"读到哪儿"的语义一致，也避免逐条发回执把通道打满。
      *
      * @param readerId 读者（当前登录用户）
@@ -743,47 +790,60 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
      */
     private void pushReadReceipt(String readerId, String peerId, String chatType) {
         try {
-            List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 1);
+            // 取最近一批对方发来的消息，按 msgId 写入已读记录（供 readInfo / 气泡回执）
+            List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 50);
             if (recent.isEmpty()) {
                 log.debug("[Message] 会话无消息，跳过回执: readerId={}, peerId={}", readerId, peerId);
                 return;
             }
-            ImMessage last = recent.get(0);
-            String endCid = last.getMsgId();
+            String readerName;
+            try {
+                readerName = getCurrentUserName(Long.parseLong(readerId));
+            } catch (Exception e) {
+                readerName = "用户" + readerId;
+            }
 
-            // 群聊回执只发给这条消息真正的发送者：广播给全体成员既浪费通道，
-            // 也会让没参与这次对话的人收到无意义的已读通知
-            String receiptTarget = "group".equals(chatType) ? last.getFromUserId() : peerId;
+            ImMessage lastFromPeer = null;
+            for (ImMessage m : recent) {
+                if (m.getMsgId() == null || m.getMsgId().isBlank()) continue;
+                if (m.getFromUserId() == null || m.getFromUserId().equals(readerId)) continue;
+                readRecordService.recordRead(m.getMsgId(), readerId, readerName, null);
+                if (lastFromPeer == null) {
+                    // findHistory 多为时间倒序：第一条对方消息即最新
+                    lastFromPeer = m;
+                }
+            }
+            if (lastFromPeer == null) {
+                lastFromPeer = recent.get(0);
+            }
+            String endCid = lastFromPeer.getMsgId();
+
+            // 群聊回执只发给这条消息真正的发送者
+            String receiptTarget = "group".equals(chatType) ? lastFromPeer.getFromUserId() : peerId;
             if (receiptTarget == null || receiptTarget.isBlank() || receiptTarget.equals(readerId)) {
                 return;
             }
 
-            // 已读记录按 msgId 维度记，供 /fe/im/message/readInfo 查询"谁读过这条"
-            readRecordService.recordRead(endCid, readerId, getCurrentUserName(Long.parseLong(readerId)), null);
-
-            // 20260912-新增：记录消息已读审计日志
             auditLogService.logMessageRead(
                     endCid,
-                    last.getSessionId(),
-                    last.getFromUserId(),
-                    last.getFromUsername(),
+                    lastFromPeer.getSessionId(),
+                    lastFromPeer.getFromUserId(),
+                    lastFromPeer.getFromUsername(),
                     readerId,
-                    getCurrentUserName(Long.parseLong(readerId))
+                    readerName
             );
 
-            // 字段名与 ImWebSocketHandler.handleMsgStateMessage 保持一致，前端可复用同一套解析逻辑
             Map<String, Object> readStateMsg = Map.ofEntries(
                     Map.entry("type", "msg_state"),
-                    Map.entry("fromid", readerId),
+                    Map.entry("fromId", readerId),
                     Map.entry("id", readerId),
-                    Map.entry("end_cid", endCid == null ? "" : endCid),
-                    Map.entry("touserid", receiptTarget)
+                    Map.entry("endMsgId", endCid == null ? "" : endCid),
+                    Map.entry("toUserId", receiptTarget)
             );
             boolean delivered = realtimePushService.pushToUser(receiptTarget, readStateMsg);
             log.info("[Message] 已读回执已推送: reader={}, target={}, endCid={}, online={}",
                     readerId, receiptTarget, endCid, delivered);
         } catch (Exception e) {
-            // 回执属于旁路能力，失败不能让"标记已读"这个主操作报错回滚
             log.warn("[Message] 已读回执推送失败（不影响已读主流程）: reader={}, peer={}, err={}",
                     readerId, peerId, e.getMessage());
         }
@@ -804,6 +864,13 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (message.getFromUserId() == null || !uid.equals(message.getFromUserId())) {
             throw new IllegalArgumentException("只能撤回自己发送的消息");
         }
+        if (!withdrawService.isWithinWithdrawWindow(msgId)) {
+            throw new IllegalArgumentException("已超过可撤回时间");
+        }
+        if (withdrawService.isWithdrawn(msgId)) {
+            throw new IllegalArgumentException("消息已撤回");
+        }
+
         auditLogService.logMessageWithdraw(
                 msgId,
                 message.getSessionId(),
@@ -811,7 +878,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 getCurrentUserName(userId)
         );
 
-        messageRepository.withdraw(msgId);
+        boolean ok = withdrawService.withdrawMessage(new MessageWithdrawDTO(msgId, userId, null, message.getSessionId()));
+        if (!ok) {
+            throw new IllegalArgumentException("撤回失败");
+        }
     }
 
     @Override
@@ -832,6 +902,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     @Override
     public List<Map<String, Object>> getMsgReadInfo(String ids) {
         if (ids == null || ids.isBlank()) return List.of();
+        Long userId = getCurrentUserId();
+        if (userId == null) return List.of();
+        String uid = String.valueOf(userId);
         List<String> msgIds = Arrays.stream(ids.split("[,，]"))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
@@ -841,9 +914,32 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         // 这里把多条消息的已读人拍平成一张表，直接对齐。
         List<Map<String, Object>> result = new ArrayList<>();
         for (String msgId : msgIds) {
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty() || !canViewMessageReadInfo(messageOpt.get(), uid)) {
+                log.warn("[Message] 已读详情拒绝非参与者: msgId={}, userId={}", msgId, uid);
+                continue;
+            }
             result.addAll(readRecordService.listReaders(msgId));
         }
         return result;
+    }
+
+    /** 已读详情：仅会话参与者（私聊双方 / 群成员）可查，防 IDOR */
+    private boolean canViewMessageReadInfo(ImMessage message, String uid) {
+        if (uid == null || uid.isBlank() || message == null) return false;
+        if (uid.equals(message.getFromUserId()) || uid.equals(message.getToUserId())) {
+            return true;
+        }
+        if (message.getChatType() != null && message.getChatType() == 1) {
+            try {
+                String groupId = message.getToUserId() != null ? message.getToUserId() : message.getSessionId();
+                assertGroupMember(uid, groupId);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -949,27 +1045,31 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (m == null) return null;
 
         boolean isMine = currentUserId != null && currentUserId.equals(m.getFromUserId());
-        String contentType = getContentTypeStr(m.getContentType());
-        String content = m.getContent();
+        boolean withdrawn = m.isWithdrawn();
+        String contentType = withdrawn ? "withdraw" : getContentTypeStr(m.getContentType());
+        String content = withdrawn ? "[撤回消息]" : m.getContent();
 
         String url = null;
         String fileUrl = null;
-        if ("IMAGE".equals(contentType) || "FILE".equals(contentType) || "VIDEO".equals(contentType) || "VOICE".equals(contentType)) {
-            fileUrl = normalizeMediaUrl(content);
+        JSONObject extDataJson = parseExtData(m.getExtendData());
+        if (!withdrawn && ("IMAGE".equals(contentType) || "FILE".equals(contentType) || "VIDEO".equals(contentType) || "VOICE".equals(contentType))) {
+            fileUrl = resolveMediaFileUrl(m, content, contentType, extDataJson);
             url = fileUrl;
+            // 媒体消息对外 content 与 fileUrl 对齐（历史脏数据：content 可能是时长秒数）
+            if (fileUrl != null && !fileUrl.isBlank()) {
+                content = fileUrl;
+            }
         }
 
-        JSONObject extDataJson = parseExtData(m.getExtendData());
-        String fileName = resolveFileName(m, content, extDataJson);
-        Long fileSize = resolveFileSize(m, extDataJson);
-        Object replyInfo = extDataJson.get("replyInfo");
+        String fileName = withdrawn ? null : resolveFileName(m, content, extDataJson);
+        Long fileSize = withdrawn ? null : resolveFileSize(m, extDataJson);
+        Integer duration = withdrawn ? null : resolveDuration(m, contentType, m.getContent(), extDataJson);
+        Object replyInfo = withdrawn ? null : extDataJson.get("replyInfo");
 
         return MessageDTO.builder()
             .msgId(m.getMsgId())
-            .cid(m.getMsgId())
             .conversationSeq(m.getConversationSeq())
             .fromId(m.getFromUserId())
-            .fromUserId(m.getFromUserId())
             .fromUsername(m.getFromUsername())
             .fromUserPhoto(m.getFromUserAvatar())
             .toUserId(m.getToUserId())
@@ -982,6 +1082,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             .fileUrl(fileUrl)
             .fileName(fileName)
             .fileSize(fileSize)
+            .duration(duration)
             .timestamp(m.getTimestamp())
             .sendTime(m.getCreateTime())
             // 20260902-新增：返回权威已读状态（0=未读，1=已读），前端不再各猜各的。
@@ -989,10 +1090,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // 自己发出的消息在对方未读时为 0（前端据此显示未读标记），对方已读后置 1。
             .readState(m.getReadState())
             .mine(isMine)
-            .replyCid(m.getQuoteId())
-            .replyContent(m.getQuoteContent())
+            .replyMsgId(withdrawn ? null : m.getQuoteId())
+            .replyContent(withdrawn ? null : m.getQuoteContent())
             .replyInfo(replyInfo)
-            .isWithdrawn(m.isWithdrawn() ? "1" : "0")
+            .isWithdrawn(withdrawn ? "1" : "0")
             .build();
     }
 
@@ -1060,6 +1161,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (command.fileSize() != null && command.fileSize() >= 0) {
             extDataJson.put("fileSize", command.fileSize());
         }
+        Integer duration = resolveCommandDuration(command);
+        if (duration != null && duration > 0) {
+            extDataJson.put("duration", duration);
+        }
         mergeReplyInfo(command, extDataJson);
         return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
     }
@@ -1085,15 +1190,14 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
 
         if (replyInfoJson == null) {
-            String replyCid = command.replyCid();
-            String replyContent = command.replyContent();
-            if ((replyCid == null || replyCid.isBlank()) && (replyContent == null || replyContent.isBlank())) {
+            String replyMsgId = resolveReplyMsgId(command);
+            String replyContent = resolveReplyContent(command);
+            if ((replyMsgId == null || replyMsgId.isBlank()) && (replyContent == null || replyContent.isBlank())) {
                 return;
             }
             replyInfoJson = new JSONObject(new LinkedHashMap<>());
-            if (replyCid != null && !replyCid.isBlank()) {
-                replyInfoJson.put("msgId", replyCid);
-                replyInfoJson.put("cid", replyCid);
+            if (replyMsgId != null && !replyMsgId.isBlank()) {
+                replyInfoJson.put("msgId", replyMsgId);
             }
             if (replyContent != null && !replyContent.isBlank()) {
                 replyInfoJson.put("content", replyContent);
@@ -1102,6 +1206,48 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         }
 
         extDataJson.put("replyInfo", replyInfoJson);
+    }
+
+    /** 从 replyMsgId / 旧 replyCid / replyInfo.msgId 解析引用消息 ID */
+    private String resolveReplyMsgId(SendMessageCommand command) {
+        String direct = firstNonBlank(command.replyMsgId(), command.replyCid());
+        if (direct != null && !direct.isBlank()) {
+            return direct;
+        }
+        Object raw = command.replyInfo();
+        if (raw instanceof java.util.Map<?, ?> map) {
+            Object msgId = map.get("msgId");
+            if (msgId == null) msgId = map.get("cid");
+            if (msgId != null && !String.valueOf(msgId).isBlank()) {
+                return String.valueOf(msgId).trim();
+            }
+        } else if (raw instanceof JSONObject json) {
+            String msgId = firstNonBlank(json.getString("msgId"), json.getString("cid"));
+            if (msgId != null && !msgId.isBlank()) {
+                return msgId;
+            }
+        }
+        return null;
+    }
+
+    private String resolveReplyContent(SendMessageCommand command) {
+        String direct = command.replyContent();
+        if (direct != null && !direct.isBlank()) {
+            return direct;
+        }
+        Object raw = command.replyInfo();
+        if (raw instanceof java.util.Map<?, ?> map) {
+            Object content = map.get("content");
+            if (content != null && !String.valueOf(content).isBlank()) {
+                return String.valueOf(content).trim();
+            }
+        } else if (raw instanceof JSONObject json) {
+            String content = json.getString("content");
+            if (content != null && !content.isBlank()) {
+                return content;
+            }
+        }
+        return null;
     }
 
     // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
@@ -1143,5 +1289,84 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             return extSize;
         }
         return null;
+    }
+
+    /**
+     * P1-2：媒体消息落库 content 优先用 fileUrl；兼容旧客户端把语音时长塞进 content。
+     */
+    private String resolvePersistedContent(SendMessageCommand command) {
+        String content = command.content();
+        String fileUrl = command.fileUrl();
+        String type = command.contentType() != null ? command.contentType().toUpperCase() : "TEXT";
+        boolean media = "VOICE".equals(type) || "IMAGE".equals(type) || "VIDEO".equals(type) || "FILE".equals(type);
+        if (media && fileUrl != null && !fileUrl.isBlank()) {
+            if (content == null || content.isBlank() || looksLikeDurationOnly(content)) {
+                return fileUrl.trim();
+            }
+        }
+        return content;
+    }
+
+    private Integer resolveCommandDuration(SendMessageCommand command) {
+        if (command.duration() != null && command.duration() > 0) {
+            return command.duration();
+        }
+        JSONObject ext = parseExtData(command.extendData());
+        Integer fromExt = ext.getInteger("duration");
+        if (fromExt != null && fromExt > 0) {
+            return fromExt;
+        }
+        String type = command.contentType() != null ? command.contentType().toUpperCase() : "";
+        if ("VOICE".equals(type) && looksLikeDurationOnly(command.content())) {
+            try {
+                return (int) Math.round(Double.parseDouble(command.content().trim()));
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private String resolveMediaFileUrl(ImMessage message, String content, String contentType, JSONObject extDataJson) {
+        String fromDomain = message.getFileUrl();
+        String fromExt = extDataJson != null ? extDataJson.getString("fileUrl") : null;
+        // 优先真实 URL；避免历史「content=时长」被当成媒体地址
+        for (String candidate : new String[]{fromDomain, fromExt, content}) {
+            if (candidate == null || candidate.isBlank()) {
+                continue;
+            }
+            if ("VOICE".equals(contentType) && looksLikeDurationOnly(candidate)) {
+                continue;
+            }
+            return normalizeMediaUrl(candidate);
+        }
+        return normalizeMediaUrl(content);
+    }
+
+    private Integer resolveDuration(ImMessage message, String contentType, String rawContent, JSONObject extDataJson) {
+        if (message.getDuration() != null && message.getDuration() > 0) {
+            return message.getDuration();
+        }
+        Integer fromExt = extDataJson != null ? extDataJson.getInteger("duration") : null;
+        if (fromExt != null && fromExt > 0) {
+            return fromExt;
+        }
+        if ("VOICE".equals(contentType) && looksLikeDurationOnly(rawContent)) {
+            try {
+                return (int) Math.round(Double.parseDouble(rawContent.trim()));
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** 旧客户端把语音时长（秒）写在 content，形如 "3" / "12.5" */
+    static boolean looksLikeDurationOnly(String value) {
+        if (value == null) {
+            return false;
+        }
+        String t = value.trim();
+        return t.matches("\\d{1,4}(\\.\\d+)?");
     }
 }

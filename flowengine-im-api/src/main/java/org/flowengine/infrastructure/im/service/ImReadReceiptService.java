@@ -112,7 +112,7 @@ public class ImReadReceiptService {
 
         try {
             // 1. 批量更新消息表的已读状态
-            int updatedCount = messageMapper.markSessionAsRead(sessionId, Long.parseLong(userId));
+            int updatedCount = messageMapper.markSessionAsRead(sessionId, Long.parseLong(userId), "friend");
             
             if (updatedCount <= 0) {
                 log.info("[ReadReceipt] 会话无未读消息: sessionId={}", sessionId);

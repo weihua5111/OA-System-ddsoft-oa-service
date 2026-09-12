@@ -61,6 +61,9 @@ public class ImWebTransportServerBootstrap {
     @Value("${flowengine.im.webtransport.require-token:true}")
     private boolean requireToken;
 
+    @Value("${spring.profiles.active:}")
+    private String activeProfiles;
+
     private final AtomicReference<RuntimeStatus> status = new AtomicReference<>(RuntimeStatus.DISABLED);
     private final AtomicReference<String> lastError = new AtomicReference<>("");
     private final Map<String, Object> sessionBindings = new ConcurrentHashMap<>();
@@ -80,6 +83,7 @@ public class ImWebTransportServerBootstrap {
 
     @PostConstruct
     public void startIfConfigured() {
+        ImRequireTokenPolicy.assertSafeOrWarn(requireToken, "WT", activeProfiles, log);
         libraryPresent = isLibraryPresent();
         if (!enabled) {
             status.set(RuntimeStatus.DISABLED);

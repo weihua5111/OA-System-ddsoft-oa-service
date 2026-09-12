@@ -11,6 +11,8 @@ import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
+import org.flowengine.application.im.service.ImTypingService;
+import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -66,6 +68,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     
     // 20260908-新增：注入消息可靠性服务
     private final ImMessageReliabilityService reliabilityService;
+    // 20260912-新增：正在输入状态
+    private final ImTypingService typingService;
+    // 20260912-新增：设备在线登记
+    private final ImDevicePresenceService devicePresenceService;
 
     // ========== 连接生命周期 ==========
 
@@ -82,6 +88,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         }
 
         wsRegistry.register(userId, session);
+        registerDevicePresence(userId, session);
         log.info(">>>> [WS] Step1: 用户{}建立WebSocket连接，当前WS连接数: {}", userId, wsRegistry.onlineCount());
 
         // 发送连接成功消息
@@ -167,7 +174,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
             String selfOnlineMsg = objectMapper.writeValueAsString(Map.of(
                     "type", "user_login",
-                    "userid", userId,
+                    "userId", userId,
                     "content", "online"
             ));
             session.sendMessage(new TextMessage(selfOnlineMsg));
@@ -182,7 +189,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
                 String msg = objectMapper.writeValueAsString(Map.of(
                         "type", "user_login",
-                        "userid", onlineUserId,
+                        "userId", onlineUserId,
                         "content", "online"
                 ));
                 session.sendMessage(new TextMessage(msg));
@@ -197,7 +204,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
                 String msg = objectMapper.writeValueAsString(Map.of(
                         "type", "user_login",
-                        "userid", sseUserId,
+                        "userId", sseUserId,
                         "content", "online"
                 ));
                 session.sendMessage(new TextMessage(msg));
@@ -229,6 +236,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         // 心跳消息直接返回，并续期集群 presence，避免静默在线 > TTL 后跨实例路由失效
         if ("heartCheck".equals(payload) || "\"heartCheck\"".equals(payload)) {
             wsRegistry.refreshPresence(userId);
+            String deviceId = extractDeviceId(session);
+            if (deviceId != null) {
+                devicePresenceService.refresh(userId, deviceId);
+            }
             session.sendMessage(new TextMessage("heartCheck"));
             return;
         }
@@ -250,6 +261,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 case "friend" -> ImSaTokenBinder.runWithToken(token, () -> handleFriendMessage(userId, data, session));
                 case "group" -> ImSaTokenBinder.runWithToken(token, () -> handleGroupMessage(userId, data, session));
                 case "msg_state" -> ImSaTokenBinder.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
+                case "typing" -> ImSaTokenBinder.runWithToken(token, () -> handleTypingMessage(userId, data));
                 case "heartbeat" -> handleHeartbeat(userId, session);
                 default -> log.debug("[WS] 未知消息类型: {}", type);
             }
@@ -290,7 +302,11 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         String userId = extractUserId(session);
         if (userId != null) {
             // 确保只移除自己的 session
+            String deviceId = extractDeviceId(session);
             wsRegistry.unregister(userId, session);
+            if (deviceId != null) {
+                devicePresenceService.unregister(userId, deviceId);
+            }
             boolean stillOnline = wsRegistry.isOnline(userId);
             log.info("[WS] 用户{}断开连接，reason={}，remainingConnections={}，userStillOnline={}",
                     userId, status, wsRegistry.onlineCount(), stillOnline);
@@ -313,8 +329,17 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             String content = getString(data, "content");
             String contentType = getString(data, "contentType");
             String toUserId = getString(data, "toUserId");
-            String replyCid = getString(data, "replyCid");
+            String replyMsgId = firstString(data, "replyMsgId", "replyCid");
             String replyContent = getString(data, "replyContent");
+            if ((replyMsgId == null || replyMsgId.isBlank()) && data.get("replyInfo") instanceof Map<?, ?> replyInfo) {
+                Object rid = replyInfo.get("msgId");
+                if (rid == null) rid = replyInfo.get("cid");
+                if (rid != null) replyMsgId = String.valueOf(rid);
+                if (replyContent == null || replyContent.isBlank()) {
+                    Object rc = replyInfo.get("content");
+                    if (rc != null) replyContent = String.valueOf(rc);
+                }
+            }
 
             SendMessageCommand command = SendMessageCommand.friendText(
                     userId,
@@ -322,7 +347,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     content,
                     contentType,
                     1,
-                    replyCid,
+                    replyMsgId,
                     replyContent
             );
             var result = messageService.sendMessage(command);
@@ -335,14 +360,13 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", "ack",
-                    "cid", cid,
                     "msgId", cid,
                     "status", "ok",
                     "timestamp", ts
             ));
             session.sendMessage(new TextMessage(ack));
 
-            log.debug("[WS] 私聊消息处理完成: from={}, to={}, cid={}", userId, toUserId, cid);
+            log.debug("[WS] 私聊消息处理完成: from={}, to={}, msgId={}", userId, toUserId, cid);
         } catch (Exception e) {
             log.error("[WS] 私聊消息处理失败: {}", e.getMessage());
             sendError(session, "发送失败");
@@ -361,8 +385,17 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             String content = getString(data, "content");
             String contentType = getString(data, "contentType");
             String groupId = getString(data, "groupId");
-            String replyCid = getString(data, "replyCid");
+            String replyMsgId = firstString(data, "replyMsgId", "replyCid");
             String replyContent = getString(data, "replyContent");
+            if ((replyMsgId == null || replyMsgId.isBlank()) && data.get("replyInfo") instanceof Map<?, ?> replyInfo) {
+                Object rid = replyInfo.get("msgId");
+                if (rid == null) rid = replyInfo.get("cid");
+                if (rid != null) replyMsgId = String.valueOf(rid);
+                if (replyContent == null || replyContent.isBlank()) {
+                    Object rc = replyInfo.get("content");
+                    if (rc != null) replyContent = String.valueOf(rc);
+                }
+            }
 
             SendMessageCommand command = SendMessageCommand.groupText(
                     userId,
@@ -370,7 +403,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     content,
                     contentType,
                     1,
-                    replyCid,
+                    replyMsgId,
                     replyContent
             );
             var result = messageService.sendMessage(command);
@@ -383,14 +416,13 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
             String ack = objectMapper.writeValueAsString(Map.of(
                     "type", "ack",
-                    "cid", cid,
                     "msgId", cid,
                     "status", "ok",
                     "timestamp", ts
             ));
             session.sendMessage(new TextMessage(ack));
 
-            log.debug("[WS] 群聊消息处理完成: from={}, group={}, cid={}", userId, groupId, cid);
+            log.debug("[WS] 群聊消息处理完成: from={}, group={}, msgId={}", userId, groupId, cid);
         } catch (Exception e) {
             log.error("[WS] 群聊消息处理失败: {}", e.getMessage());
             sendError(session, "发送失败");
@@ -405,27 +437,26 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
      */
     private void handleMsgStateMessage(String userId, Map<String, Object> data, WebSocketSession session) {
         try {
-            String fromUserId = getString(data, "fromid");
-            String endCid = getString(data, "end_cid");
+            String fromUserId = firstString(data, "fromId", "fromUserId");
+            String endMsgId = firstString(data, "endMsgId", "endCid");
 
-            // 已读记录：end_cid 是回执位点，代表这条消息已被 userId 阅读
-            if (endCid != null && !endCid.isBlank()) {
-                readRecordService.recordRead(endCid, userId, resolveDisplayName(userId), null);
+            // 已读记录：endMsgId 是回执位点，代表这条消息已被 userId 阅读
+            if (endMsgId != null && !endMsgId.isBlank()) {
+                readRecordService.recordRead(endMsgId, userId, resolveDisplayName(userId), null);
             }
 
-            // 20250515-陈伟华-推送已读状态到所有通道
             Map<String, Object> readStateMsg = Map.ofEntries(
                     Map.entry("type", "msg_state"),
-                    Map.entry("fromid", userId),
+                    Map.entry("fromId", userId),
                     Map.entry("id", userId),
-                    Map.entry("end_cid", endCid != null ? endCid : ""),
-                    Map.entry("touserid", fromUserId)
+                    Map.entry("endMsgId", endMsgId != null ? endMsgId : ""),
+                    Map.entry("toUserId", fromUserId != null ? fromUserId : "")
             );
             if (fromUserId != null && !fromUserId.isBlank()) {
                 realtimePushService.pushToUser(fromUserId, readStateMsg);
             }
 
-            log.debug("[WS] 已读回执: from={}, to={}, endCid={}", userId, fromUserId, endCid);
+            log.debug("[WS] 已读回执: from={}, to={}, endMsgId={}", userId, fromUserId, endMsgId);
         } catch (Exception e) {
             log.error("[WS] 已读回执处理失败: {}", e.getMessage());
         }
@@ -443,11 +474,55 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
+     * 处理正在输入（typing）事件
+     */
+    private void handleTypingMessage(String userId, Map<String, Object> data) {
+        String toUserId = getString(data, "toUserId");
+        if (toUserId == null || toUserId.isBlank()) {
+            toUserId = firstString(data, "sessionId", "groupId");
+        }
+        if (toUserId == null || toUserId.isBlank()) {
+            log.debug("[WS] typing 缺少 toUserId: userId={}", userId);
+            return;
+        }
+        String sessionType = getString(data, "sessionType");
+        if (sessionType == null || sessionType.isBlank()) {
+            sessionType = "friend";
+        }
+        boolean isTyping = resolveIsTyping(data);
+        if (isTyping) {
+            typingService.startTyping(userId, toUserId, sessionType);
+        } else {
+            typingService.stopTyping(userId, toUserId, sessionType);
+        }
+    }
+
+    private static boolean resolveIsTyping(Map<String, Object> data) {
+        Object action = data.get("action");
+        if (action != null) {
+            String a = String.valueOf(action).trim().toLowerCase();
+            if ("start".equals(a) || "begin".equals(a)) return true;
+            if ("stop".equals(a) || "end".equals(a)) return false;
+        }
+        Object flag = data.get("isTyping");
+        if (flag instanceof Boolean b) return b;
+        if (flag != null) {
+            String s = String.valueOf(flag).trim().toLowerCase();
+            return "true".equals(s) || "1".equals(s) || "yes".equals(s);
+        }
+        return true;
+    }
+
+    /**
      * 处理心跳
      */
     private void handleHeartbeat(String userId, WebSocketSession session) {
         try {
             wsRegistry.refreshPresence(userId);
+            String deviceId = extractDeviceId(session);
+            if (deviceId != null) {
+                devicePresenceService.refresh(userId, deviceId);
+            }
             String response = objectMapper.writeValueAsString(Map.of(
                     "type", "heartbeat",
                     "timestamp", System.currentTimeMillis()
@@ -456,6 +531,23 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         } catch (IOException e) {
             log.warn("[WS] 心跳响应失败: userId={}", userId);
         }
+    }
+
+    private void registerDevicePresence(String userId, WebSocketSession session) {
+        String deviceId = extractDeviceId(session);
+        if (deviceId == null) return;
+        Object typeAttr = session.getAttributes().get("deviceType");
+        String deviceType = typeAttr != null ? String.valueOf(typeAttr) : "WEB";
+        devicePresenceService.register(userId, deviceId, deviceType, null);
+    }
+
+    private static String extractDeviceId(WebSocketSession session) {
+        if (session == null) return null;
+        Object did = session.getAttributes().get("deviceId");
+        if (did == null) did = session.getAttributes().get("instanceId");
+        if (did == null) return null;
+        String s = String.valueOf(did).trim();
+        return s.isEmpty() ? null : s;
     }
 
     // ========== 工具方法 ==========
@@ -500,6 +592,14 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         return value != null ? value.toString() : null;
     }
 
+    private String firstString(Map<String, Object> map, String... keys) {
+        for (String key : keys) {
+            String v = getString(map, key);
+            if (v != null && !v.isBlank()) return v;
+        }
+        return null;
+    }
+
     private void sendError(WebSocketSession session, String message) {
         try {
             String error = objectMapper.writeValueAsString(Map.of(
@@ -535,7 +635,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         try {
             msg = objectMapper.writeValueAsString(Map.of(
                     "type", "user_login",
-                    "userid", userId,
+                    "userId", userId,
                     "content", status
             ));
         } catch (Exception e) {

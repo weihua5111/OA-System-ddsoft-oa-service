@@ -18,12 +18,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class MessageDTO {
     private String msgId;
-    /** 与 msgId 同值（过渡字段，前端优先读 msgId） */
-    private String cid;
     /** P2-17新增：会话级序列号，用于保证消息顺序和缺口检测 */
     private Long conversationSeq;
     private String fromId;
-    private String fromUserId;
     private String fromUsername;
     private String fromUserPhoto;
     private String toUserId;
@@ -36,6 +33,8 @@ public class MessageDTO {
     private String fileUrl;
     private String fileName;
     private Long fileSize;
+    /** 语音/视频时长（秒），来自 ext_data.duration */
+    private Integer duration;
     private Long timestamp;  // 前端期望毫秒时间戳
     private LocalDateTime sendTime;  // 数据库时间
     private Integer readState;
@@ -49,7 +48,7 @@ public class MessageDTO {
     /**
      * 被回复的消息ID（用于消息引用/回复功能）
      */
-    private String replyCid;
+    private String replyMsgId;
     /**
      * 被回复的消息内容摘要（用于消息引用/回复功能）
      */

@@ -16,6 +16,7 @@ import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.dto.OfflineMessageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImMessageApplicationService;
+import org.flowengine.application.im.service.ImMessageWithdrawService;
 import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.common.result.R;
@@ -43,6 +44,7 @@ import java.util.Map;
  * - /fe/im/message/history    - 获取历史消息
  * - /fe/im/message/read       - 标记已读
  * - /fe/im/message/withdraw  - 撤回消息
+ * - /fe/im/message/withdraw/check - 检查是否可撤回
  * - /fe/im/message/unread     - 获取未读数
  * - /fe/im/message/readInfo   - 获取已读人员
  *
@@ -57,6 +59,7 @@ import java.util.Map;
 public class ImMessageController {
 
     private final ImMessageApplicationService messageService;
+    private final ImMessageWithdrawService withdrawService;
     private final ImSessionApplicationService sessionService;
     private final ImSecurityUtil securityUtil;
     private final ImOfflineMessageService offlineMessageService;
@@ -69,26 +72,11 @@ public class ImMessageController {
     @Operation(summary = "发送消息", description = "发送私聊/群聊消息，支持TEXT/IMAGE/FILE/DATA等类型")
     public R<MessageDTO> sendMessage(@RequestBody SendMessageCommand command) {
         try {
-            // 如果未传fromId，使用当前登录用户
+            // 如果未传 fromId，用当前登录用户补齐，且必须保留 replyInfo / replyMsgId 等字段
             if (command.fromId() == null) {
                 Long userId = securityUtil.getCurrentUserId();
                 if (userId != null) {
-                    command = SendMessageCommand.file(
-                            String.valueOf(userId),
-                            command.toUserId(),
-                            command.content(),
-                            command.contentType(),
-                            command.type(),
-                            command.cid(),
-                            command.msgId(),
-                            command.msgSourceType(),
-                            command.replyCid(),
-                            command.replyContent(),
-                            command.fileName(),
-                            command.fileSize(),
-                            command.fileUrl(),
-                            command.extendData()
-                    );
+                    command = command.withFromId(String.valueOf(userId));
                 }
             }
             MessageDTO result = messageService.sendMessage(command);
@@ -157,8 +145,8 @@ public class ImMessageController {
             @Parameter(description = "来源用户ID/群ID") @RequestParam String fromUserId,
             @Parameter(description = "会话类型") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
+            // markAsRead 内已写 readRecord + 推 msg_state；勿再 ackMessage(peerId)——会把对方 ID 当 msgId
             messageService.markAsRead(fromUserId, type);
-            messageService.ackMessage(fromUserId, String.valueOf(securityUtil.getCurrentUserId()), "read");
             return R.ok();
         } catch (Exception e) {
             log.error("[Message] 标记已读失败: {}", e.getMessage());
@@ -180,6 +168,26 @@ public class ImMessageController {
         } catch (Exception e) {
             log.error("[Message] 撤回消息失败: {}", e.getMessage());
             return R.fail("撤回消息失败");
+        }
+    }
+
+    /**
+     * 检查消息是否可撤回（与 /im/message/withdraw/check 同源逻辑）
+     */
+    @SaCheckLogin
+    @GetMapping("/withdraw/check")
+    @Operation(summary = "检查是否可撤回", description = "校验发送者身份与撤回时间窗")
+    public R<Boolean> checkWithdraw(
+            @Parameter(description = "消息ID") @RequestParam String msgId) {
+        try {
+            Long uid = securityUtil.getCurrentUserId();
+            if (uid == null) {
+                return R.fail("未登录");
+            }
+            return R.ok(withdrawService.canWithdraw(msgId, uid));
+        } catch (Exception e) {
+            log.error("[Message] 检查撤回权限失败: {}", e.getMessage());
+            return R.fail("检查撤回权限失败");
         }
     }
 

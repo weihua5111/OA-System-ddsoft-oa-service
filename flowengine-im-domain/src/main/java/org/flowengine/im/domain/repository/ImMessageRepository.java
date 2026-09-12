@@ -84,7 +84,7 @@ public interface ImMessageRepository {
     /**
      * 标记会话所有消息已读
      */
-    void markSessionAsRead(String sessionId, Long userId);
+    void markSessionAsRead(String sessionId, Long userId, String chatType);
 
     /**
      * 撤回消息

@@ -183,8 +183,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
     }
 
     /**
-     * 按结构化实时协议拼装 friend 消息（非 LayIM）。
-     * 标准字段：msgId/fromId/content/contentType/timestamp；fromid/cid 为过渡别名。
+     * 按结构化实时协议拼装 friend 消息（仅 camelCase）。
      */
     private Map<String, Object> buildFriendMessage(Map<String, String> envelope, String toUserId, String msgId) {
         String fromId = envelope.getOrDefault("fromId", "");
@@ -203,9 +202,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
                 Map.entry("type", "friend"),
                 Map.entry("id", toUserId),
                 Map.entry("msgId", msgId),
-                Map.entry("cid", msgId),
                 Map.entry("fromId", fromId == null ? "" : fromId),
-                Map.entry("fromid", fromId == null ? "" : fromId),
                 Map.entry("fromName", username),
                 Map.entry("username", username),
                 Map.entry("fromAvatar", envelope.getOrDefault("avatar", "")),

@@ -10,6 +10,7 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.infrastructure.im.config.ImAckParticipantGuard;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageStatePO;
 import org.flowengine.im.infrastructure.repository.ImMessageStateRepositoryImpl;
@@ -423,24 +424,25 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
             return true;
         }
         ImMessage message = messageOpt.get();
-        if (userId.equals(message.getFromUserId()) || userId.equals(message.getToUserId())) {
-            return true;
+        boolean allowed;
+        try {
+            allowed = ImAckParticipantGuard.isAllowed(
+                    userId,
+                    message.getFromUserId(),
+                    message.getToUserId(),
+                    message.getType(),
+                    message.getToGroupId(),
+                    gid -> groupMemberRepository.findByGroupIdAndUserId(gid, userId).isPresent()
+            );
+        } catch (Exception e) {
+            log.warn("[MessageState] 群成员校验失败: msgId={}, userId={}, err={}", msgId, userId, e.getMessage());
+            allowed = false;
         }
-        boolean isGroup = "group".equals(message.getType()) || "groupchat".equals(message.getType());
-        String groupId = message.getToGroupId() != null ? message.getToGroupId() : message.getToUserId();
-        if (isGroup && groupId != null) {
-            try {
-                boolean member = groupMemberRepository.findByGroupIdAndUserId(groupId, userId).isPresent();
-                if (member) {
-                    return true;
-                }
-            } catch (Exception e) {
-                log.warn("[MessageState] 群成员校验失败: msgId={}, userId={}, err={}", msgId, userId, e.getMessage());
-            }
+        if (!allowed) {
+            log.warn("[MessageState] 拒绝非参与方 ACK: msgId={}, userId={}, from={}, to={}",
+                    msgId, userId, message.getFromUserId(), message.getToUserId());
         }
-        log.warn("[MessageState] 拒绝非参与方 ACK: msgId={}, userId={}, from={}, to={}",
-                msgId, userId, message.getFromUserId(), message.getToUserId());
-        return false;
+        return allowed;
     }
 
     /**

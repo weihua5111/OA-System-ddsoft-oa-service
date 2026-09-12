@@ -21,15 +21,17 @@ public record DeviceType(
     public static final DeviceType WEB = new DeviceType("WEB", "Web browser");
     public static final DeviceType MOBILE = new DeviceType("MOBILE", "Mobile device");
     public static final DeviceType PC = new DeviceType("PC", "Desktop PC");
+    public static final DeviceType TABLET = new DeviceType("TABLET", "Tablet device");
 
     public static DeviceType fromCode(String code) {
         if (code == null) {
             return WEB;
         }
         return switch (code.toUpperCase()) {
-            case "MOBILE" -> MOBILE;
-            case "PC" -> PC;
-            case "WEB" -> WEB;
+            case "MOBILE", "PHONE", "ANDROID", "IOS" -> MOBILE;
+            case "PC", "DESKTOP" -> PC;
+            case "TABLET", "PAD", "IPAD" -> TABLET;
+            case "WEB", "BROWSER" -> WEB;
             default -> WEB;
         };
     }
@@ -44,6 +46,10 @@ public record DeviceType(
 
     public boolean isPc() {
         return this == PC;
+    }
+
+    public boolean isTablet() {
+        return this == TABLET;
     }
 
     @Override

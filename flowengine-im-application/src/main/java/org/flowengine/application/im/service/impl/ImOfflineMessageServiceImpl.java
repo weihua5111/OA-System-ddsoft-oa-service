@@ -51,7 +51,7 @@ public class ImOfflineMessageServiceImpl implements ImOfflineMessageService {
 
         Map<String, String> envelope = ImOfflineQueueService.buildEnvelope(
                 message.getMsgId(),
-                message.getFromUserId(),
+                message.getFromId(),
                 message.getFromUsername(),
                 message.getFromUserPhoto(),
                 message.getContent(),

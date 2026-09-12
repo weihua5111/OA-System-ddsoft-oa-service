@@ -88,7 +88,9 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     /**
      * 标记会话为已读（使用 XML 定义）
      */
-    int markSessionAsRead(@Param("sessionId") String sessionId, @Param("userId") Long userId);
+    int markSessionAsRead(@Param("sessionId") String sessionId,
+                          @Param("userId") Long userId,
+                          @Param("chatType") String chatType);
 
     /** 软删除某会话下当前用户可见的聊天记录（del_flag=2），不物理删除 */
     @Update("""

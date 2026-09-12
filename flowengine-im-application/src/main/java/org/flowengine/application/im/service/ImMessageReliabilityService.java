@@ -361,9 +361,11 @@ public class ImMessageReliabilityService {
             var session = wsRegistry.get(message.getToUserId());
             if (session != null && session.isOpen()) {
                 String payload = objectMapper.writeValueAsString(Map.of(
-                        "messageId", message.getMessageId(),
-                        "fromUserId", message.getFromUserId(),
-                        "content", message.getContent(),
+                        "type", "friend",
+                        "msgId", message.getMessageId(),
+                        "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
+                        "content", message.getContent() != null ? message.getContent() : "",
+                        "contentType", "TEXT",
                         "timestamp", System.currentTimeMillis()
                 ));
                 session.sendMessage(new org.springframework.web.socket.TextMessage(payload));
@@ -386,9 +388,11 @@ public class ImMessageReliabilityService {
                 return false;
             }
             Map<String, Object> payload = Map.of(
-                    "messageId", message.getMessageId(),
-                    "fromUserId", message.getFromUserId(),
-                    "content", message.getContent(),
+                    "type", "friend",
+                    "msgId", message.getMessageId(),
+                    "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
+                    "content", message.getContent() != null ? message.getContent() : "",
+                    "contentType", "TEXT",
                     "timestamp", System.currentTimeMillis()
             );
             sseService.pushMessage(message.getToUserId(), payload);
@@ -412,9 +416,11 @@ public class ImMessageReliabilityService {
         
         try {
             Map<String, Object> payload = Map.of(
-                    "messageId", message.getMessageId(),
-                    "fromUserId", message.getFromUserId(),
-                    "content", message.getContent(),
+                    "type", "friend",
+                    "msgId", message.getMessageId(),
+                    "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
+                    "content", message.getContent() != null ? message.getContent() : "",
+                    "contentType", "TEXT",
                     "timestamp", System.currentTimeMillis()
             );
             mqttService.publishToUser(message.getToUserId(), payload);
@@ -439,9 +445,11 @@ public class ImMessageReliabilityService {
     private boolean enqueuePolling(ReliableMessage message) {
         try {
             Map<String, Object> payload = Map.of(
-                    "messageId", message.getMessageId(),
-                    "fromUserId", message.getFromUserId() != null ? message.getFromUserId() : "",
+                    "type", "friend",
+                    "msgId", message.getMessageId(),
+                    "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
                     "content", message.getContent() != null ? message.getContent() : "",
+                    "contentType", "TEXT",
                     "timestamp", System.currentTimeMillis()
             );
             transportService.pushMessage(message.getToUserId(), payload);

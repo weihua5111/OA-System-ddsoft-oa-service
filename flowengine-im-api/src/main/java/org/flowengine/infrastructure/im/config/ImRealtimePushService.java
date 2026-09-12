@@ -297,4 +297,33 @@ public class ImRealtimePushService {
                 "cluster", clusterPushBridge.getStats()
         );
     }
+
+    /**
+     * 推送正在输入状态事件
+     *
+     * @param toUserId      接收推送的用户ID
+     * @param fromUserId    正在输入的用户ID
+     * @param sessionType   会话类型（friend/group）
+     * @param isTyping      是否正在输入
+     * @param sessionId     会话目标：私聊为对方用户ID，群聊为群ID（供前端匹配会话）
+     */
+    public void pushTypingEvent(String toUserId, String fromUserId, String sessionType, boolean isTyping, String sessionId) {
+        Map<String, Object> typingMessage = Map.of(
+                "type", "typing",
+                "fromUserId", fromUserId,
+                "toUserId", toUserId,
+                "sessionId", sessionId != null ? sessionId : toUserId,
+                "sessionType", sessionType,
+                "isTyping", isTyping,
+                "timestamp", System.currentTimeMillis()
+        );
+        pushToUser(toUserId, typingMessage);
+        log.debug("[Push] 推送typing事件: to={}, from={}, sessionId={}, type={}, isTyping={}",
+                toUserId, fromUserId, sessionId, sessionType, isTyping);
+    }
+
+    /** 兼容旧调用：sessionId 默认等于 toUserId（私聊场景） */
+    public void pushTypingEvent(String toUserId, String fromUserId, String sessionType, boolean isTyping) {
+        pushTypingEvent(toUserId, fromUserId, sessionType, isTyping, toUserId);
+    }
 }

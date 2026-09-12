@@ -311,7 +311,7 @@ public class ImSseService {
             // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
             sendEvent(userId, "user_login", Map.of(
                     "type", "user_login",
-                    "userid", userId,
+                    "userId", userId,
                     "content", "online"
             ));
 
@@ -325,7 +325,7 @@ public class ImSseService {
                 }
                 sendEvent(userId, "user_login", Map.of(
                         "type", "user_login",
-                        "userid", onlineUserId,
+                        "userId", onlineUserId,
                         "content", "online"
                 ));
                 pushed++;
@@ -344,7 +344,7 @@ public class ImSseService {
         try {
             Map<String, Object> msg = Map.of(
                     "type", "user_login",
-                    "userid", userId,
+                    "userId", userId,
                     "content", status
             );
             int notified = 0;
@@ -417,8 +417,8 @@ public class ImSseService {
         Map<String, Object> msg = Map.ofEntries(
                 Map.entry("type", "friend"),
                 Map.entry("id", toUserId),
-                Map.entry("cid", cid),
-                Map.entry("fromid", String.valueOf(fromId)),
+                Map.entry("msgId", cid),
+                Map.entry("fromId", String.valueOf(fromId)),
                 Map.entry("username", fromUsername),
                 Map.entry("avatar", fromAvatar != null ? fromAvatar : ""),
                 Map.entry("content", content),
@@ -437,8 +437,8 @@ public class ImSseService {
         Map<String, Object> msg = Map.ofEntries(
                 Map.entry("type", "group"),
                 Map.entry("id", groupId),
-                Map.entry("cid", cid),
-                Map.entry("fromid", String.valueOf(fromId)),
+                Map.entry("msgId", cid),
+                Map.entry("fromId", String.valueOf(fromId)),
                 Map.entry("username", fromUsername),
                 Map.entry("avatar", fromAvatar != null ? fromAvatar : ""),
                 Map.entry("content", content),
@@ -456,7 +456,7 @@ public class ImSseService {
     public void pushUserOnlineStatus(String userId, String status) {
         Map<String, Object> msg = Map.of(
                 "type", "user_login",
-                "userid", userId,
+                "userId", userId,
                 "content", status
         );
         // 广播给所有 SSE 在线用户
@@ -474,10 +474,10 @@ public class ImSseService {
     public void pushMsgReadState(String toUserId, String fromUserId, String endCid) {
         Map<String, Object> msg = Map.ofEntries(
                 Map.entry("type", "msg_state"),
-                Map.entry("fromid", fromUserId),
+                Map.entry("fromId", fromUserId),
                 Map.entry("id", fromUserId),
-                Map.entry("end_cid", endCid),
-                Map.entry("touserid", toUserId)
+                Map.entry("endMsgId", endCid),
+                Map.entry("toUserId", toUserId)
         );
         pushMessage(toUserId, msg);
     }

@@ -20,21 +20,30 @@
         <result property="recallDays" column="recall_days"/>
         <result property="createBy" column="create_by"/>
         <result property="createTime" column="create_time"/>
+        <result property="withdrawTime" column="withdraw_time"/>
+        <result property="withdrawUserId" column="withdraw_user_id"/>
+        <result property="withdrawReason" column="withdraw_reason"/>
+        <result property="readCount" column="read_count"/>
+        <result property="readUserIds" column="read_user_ids"/>
+        <result property="lastReadTime" column="last_read_time"/>
     </resultMap>
 
+    <sql id="BaseColumns">
+        id, session_id, client_msg_id, from_user_id, from_user_name,
+        to_user_id, to_user_name, chat_type, message_type, content,
+        content_type, ext_data, send_time, is_read, recall_days,
+        create_by, create_time,
+        withdraw_time, withdraw_user_id, withdraw_reason,
+        read_count, read_user_ids, last_read_time
+    </sql>
+
     <select id="selectById" resultMap="ImMessagePOResult">
-        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
-               to_user_id, to_user_name, chat_type, message_type, content,
-               content_type, ext_data, send_time, is_read, recall_days,
-               create_by, create_time
+        SELECT <include refid="BaseColumns"/>
         FROM im_message WHERE id = #{msgId} AND del_flag = '0'
     </select>
 
     <select id="selectHistory" resultMap="ImMessagePOResult">
-        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
-               to_user_id, to_user_name, chat_type, message_type, content,
-               content_type, ext_data, send_time, is_read, recall_days,
-               create_by, create_time
+        SELECT <include refid="BaseColumns"/>
         FROM im_message
         WHERE session_id = #{sessionId}
         AND del_flag = '0'
@@ -47,10 +56,7 @@
 
     <!-- 缺口补拉：取 afterMsgId 之后的新消息（时间正序） -->
     <select id="selectHistoryAfter" resultMap="ImMessagePOResult">
-        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
-               to_user_id, to_user_name, chat_type, message_type, content,
-               content_type, ext_data, send_time, is_read, recall_days,
-               create_by, create_time
+        SELECT <include refid="BaseColumns"/>
         FROM im_message
         WHERE session_id = #{sessionId}
           AND del_flag = '0'
@@ -60,10 +66,7 @@
     </select>
 
     <select id="selectUnreadByUserId" resultMap="ImMessagePOResult">
-        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
-               to_user_id, to_user_name, chat_type, message_type, content,
-               content_type, ext_data, send_time, is_read, recall_days,
-               create_by, create_time
+        SELECT <include refid="BaseColumns"/>
         FROM im_message
         WHERE to_user_id = #{userId}
         AND is_read = '0'
@@ -72,10 +75,7 @@
     </select>
 
     <select id="selectBySessionId" resultMap="ImMessagePOResult">
-        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
-               to_user_id, to_user_name, chat_type, message_type, content,
-               content_type, ext_data, send_time, is_read, recall_days,
-               create_by, create_time
+        SELECT <include refid="BaseColumns"/>
         FROM im_message
         WHERE session_id = #{sessionId}
           AND del_flag = '0'
@@ -84,10 +84,7 @@
     </select>
 
     <select id="selectBySourceId" resultMap="ImMessagePOResult">
-        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
-               to_user_id, to_user_name, chat_type, message_type, content,
-               content_type, ext_data, send_time, is_read, recall_days,
-               create_by, create_time
+        SELECT <include refid="BaseColumns"/>
         FROM im_message
         WHERE session_id = #{sourceId}
         AND chat_type = #{chatType}
@@ -110,10 +107,14 @@
         AND del_flag = '0'
     </update>
 
+    <!-- 撤回：保留行，写入撤回元数据（勿 soft-delete，否则历史查不到） -->
     <update id="withdraw">
         UPDATE im_message
-        SET del_flag = '1'
+        SET withdraw_time = NOW(),
+            update_time = NOW()
         WHERE id = #{msgId}
+          AND del_flag = '0'
+          AND withdraw_time IS NULL
     </update>
 
     <insert id="insert">
@@ -129,12 +130,22 @@
             #{extData}, #{sendTime}, '0', #{recallDays}, #{createBy}, #{createTime})
     </insert>
 
+    <!-- 部分字段更新（撤回 / 已读统计）；勿只写 is_read 导致撤回丢失 -->
     <update id="updateById">
         UPDATE im_message
-        SET is_read = #{readStatus},
-            update_by = #{updateBy},
-            update_time = #{updateTime}
+        <set>
+            <if test="readStatus != null">is_read = #{readStatus},</if>
+            <if test="withdrawTime != null">withdraw_time = #{withdrawTime},</if>
+            <if test="withdrawUserId != null">withdraw_user_id = #{withdrawUserId},</if>
+            <if test="withdrawReason != null">withdraw_reason = #{withdrawReason},</if>
+            <if test="readCount != null">read_count = #{readCount},</if>
+            <if test="readUserIds != null">read_user_ids = #{readUserIds},</if>
+            <if test="lastReadTime != null">last_read_time = #{lastReadTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = NOW()
+        </set>
         WHERE id = #{id}
+          AND del_flag = '0'
     </update>
 
     <delete id="deleteById">
@@ -147,7 +158,17 @@
 
     <update id="markSessionAsRead">
         UPDATE im_message SET is_read = '1'
-        WHERE session_id = #{sessionId} AND to_user_id = #{userId} AND is_read = '0'
+        WHERE session_id = #{sessionId}
+          AND is_read = '0'
+          AND del_flag = '0'
+        <choose>
+            <when test="chatType != null and (chatType == 'group' or chatType == 'groupchat')">
+                AND from_user_id &lt;&gt; #{userId}
+            </when>
+            <otherwise>
+                AND to_user_id = #{userId}
+            </otherwise>
+        </choose>
     </update>
 
 </mapper>

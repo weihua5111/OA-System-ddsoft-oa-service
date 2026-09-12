@@ -36,11 +36,11 @@ import java.util.Map;
  * <pre>
  * {
  *   "type": "friend|group|msg_state|heartbeat",
- *   "fromid": "发送者ID",
+ *   "fromId": "发送者ID",
  *   "content": "消息内容",
  *   "contentType": "TEXT|IMAGE|FILE",
  *   "timestamp": 1234567890,
- *   "cid": "客户端消息ID"
+ *   "msgId": "消息ID"
  * }
  * </pre>
  *
@@ -129,10 +129,10 @@ public class ImMqttService {
     public void publishReadReceipt(String fromUserId, String toUserId, String endCid) {
         Map<String, Object> message = Map.ofEntries(
                 Map.entry("type", "msg_state"),
-                Map.entry("fromid", fromUserId),
+                Map.entry("fromId", fromUserId),
                 Map.entry("id", fromUserId),
-                Map.entry("end_cid", endCid != null ? endCid : ""),
-                Map.entry("touserid", toUserId),
+                Map.entry("endMsgId", endCid != null ? endCid : ""),
+                Map.entry("toUserId", toUserId),
                 Map.entry("timestamp", System.currentTimeMillis())
         );
         publishToUser(toUserId, message);

@@ -5,6 +5,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
@@ -170,6 +171,45 @@ public class ImWebSocketSessionRegistry {
             log.info("[WS-Registry] 移除一端: userId={}, remain={}, total={}",
                     userId, set.size(), totalConnections.get());
         }
+    }
+
+    /**
+     * 按 deviceId 关闭本机 WS 连接（主动踢出）。
+     * @return 关闭的连接数
+     */
+    public int closeByDeviceId(String userId, String deviceId) {
+        if (userId == null || deviceId == null || deviceId.isBlank()) return 0;
+        Set<WebSocketSession> set = sessions.get(userId);
+        if (set == null || set.isEmpty()) return 0;
+
+        int closed = 0;
+        WebSocketSession[] snapshot = set.toArray(WebSocketSession[]::new);
+        for (WebSocketSession session : snapshot) {
+            if (session == null) continue;
+            Object did = session.getAttributes().get("deviceId");
+            if (did == null) did = session.getAttributes().get("instanceId");
+            if (did == null || !deviceId.equals(String.valueOf(did))) continue;
+            try {
+                if (session.isOpen()) {
+                    session.close(CloseStatus.NORMAL);
+                }
+            } catch (Exception e) {
+                log.debug("[WS-Registry] 关闭设备连接失败: userId={}, deviceId={}, err={}",
+                        userId, deviceId, e.getMessage());
+            }
+            if (set.remove(session)) {
+                totalConnections.decrementAndGet();
+                closed++;
+            }
+        }
+        if (set.isEmpty()) {
+            sessions.remove(userId, set);
+            userSendLocks.remove(userId);
+            if (!sseService.isUserOnline(userId)) {
+                clusterPushBridge.markOffline(userId);
+            }
+        }
+        return closed;
     }
 
     /**

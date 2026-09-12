@@ -65,6 +65,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         msg.setFileName(extractFileName(po));
         msg.setFileUrl(extractFileUrl(po));
         msg.setFileSize(extractFileSize(po));
+        msg.setDuration(extractDuration(po));
         // content_type from DB is String, convert to Integer for domain
         if (po.getContentType() != null) {
             try {
@@ -320,8 +321,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     }
 
     @Override
-    public void markSessionAsRead(String sessionId, Long userId) {
-        mapper.markSessionAsRead(sessionId, userId);
+    public void markSessionAsRead(String sessionId, Long userId, String chatType) {
+        mapper.markSessionAsRead(sessionId, userId, chatType != null ? chatType : "friend");
     }
 
     @Override
@@ -432,7 +433,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setId(message.getId());
         // P0-1新增：映射撤回相关字段
         po.setWithdrawTime(message.getWithdrawTime());
-        po.setWithdrawUserId(toLongOrNull(String.valueOf(message.getWithdrawUserId())));
+        po.setWithdrawUserId(message.getWithdrawUserId());
         po.setWithdrawReason(message.getWithdrawReason());
         // P0-1新增：映射已读统计字段
         po.setReadCount(message.getReadCount());
@@ -497,6 +498,13 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         return fileSize != null && fileSize >= 0 ? fileSize : null;
     }
 
+    /** P1-2：从扩展字段提取语音/视频时长（秒） */
+    private Integer extractDuration(ImMessagePO po) {
+        JSONObject extDataJson = parseExtData(po.getExtData());
+        Integer duration = extDataJson.getInteger("duration");
+        return duration != null && duration > 0 ? duration : null;
+    }
+
     /** 20260518-陈伟华-合并文件元数据到扩展字段，避免改表前丢失文件大小 */
     private String mergeExtData(ImMessage message) {
         JSONObject extDataJson = parseExtData(message.getExtendData());
@@ -508,6 +516,9 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         }
         if (message.getFileSize() != null && message.getFileSize() >= 0) {
             extDataJson.put("fileSize", message.getFileSize());
+        }
+        if (message.getDuration() != null && message.getDuration() > 0) {
+            extDataJson.put("duration", message.getDuration());
         }
         return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
     }

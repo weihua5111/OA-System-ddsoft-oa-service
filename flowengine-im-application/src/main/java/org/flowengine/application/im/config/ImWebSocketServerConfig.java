@@ -3,6 +3,7 @@ package org.flowengine.application.im.config;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.web.ImWebSocketHandler;
+import org.flowengine.infrastructure.im.config.ImRequireTokenPolicy;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +19,7 @@ import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 import org.springframework.web.socket.server.HandshakeInterceptor;
 
+import jakarta.annotation.PostConstruct;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -56,6 +58,14 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
     @Value("${flowengine.im.websocket.allowed-origin-patterns:*}")
     private String allowedOriginPatterns;
 
+    @Value("${spring.profiles.active:}")
+    private String activeProfiles;
+
+    @PostConstruct
+    void assertTokenPolicy() {
+        ImRequireTokenPolicy.assertSafeOrWarn(requireToken, "WS", activeProfiles, log);
+    }
+
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         HandshakeInterceptor interceptor = new HandshakeInterceptor() {
@@ -76,7 +86,9 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                     }
                     attributes.put("userId", userId);
                     attributes.put("token", token);
-                    log.info("[IM-WS] 握手通过(token): userId={}", userId);
+                    putDeviceAttrs(request, attributes);
+                    log.info("[IM-WS] 握手通过(token): userId={}, deviceId={}",
+                            userId, attributes.get("deviceId"));
                     return true;
                 }
 
@@ -90,6 +102,7 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                     return false;
                 }
                 attributes.put("userId", claimed);
+                putDeviceAttrs(request, attributes);
                 log.warn("[IM-WS] require-token=false，使用明文 userId（勿用于生产）: {}", claimed);
                 return true;
             }
@@ -210,5 +223,19 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
         if (part == null || part.isBlank()) return false;
         String p = part.trim();
         return !RESERVED.contains(p.toLowerCase());
+    }
+
+    private static void putDeviceAttrs(ServerHttpRequest request, Map<String, Object> attributes) {
+        String deviceId = firstQueryValue(request, "deviceId", "instanceId");
+        if (deviceId == null || deviceId.isBlank()) {
+            deviceId = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        }
+        String deviceType = firstQueryValue(request, "deviceType");
+        if (deviceType == null || deviceType.isBlank()) {
+            deviceType = "WEB";
+        }
+        attributes.put("deviceId", deviceId.trim());
+        attributes.put("instanceId", deviceId.trim());
+        attributes.put("deviceType", deviceType.trim().toUpperCase());
     }
 }

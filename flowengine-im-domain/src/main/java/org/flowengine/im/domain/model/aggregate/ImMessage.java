@@ -39,6 +39,8 @@ public class ImMessage implements Serializable {
     private String fileUrl;
     private String fileName;
     private Long fileSize;
+    /** 语音/视频时长（秒），持久化在 ext_data.duration */
+    private Integer duration;
     private String thumbnailUrl;
     private String locationName;
     private String locationX;
@@ -109,6 +111,8 @@ public class ImMessage implements Serializable {
     public void setFileName(String fileName) { this.fileName = fileName; }
     public Long getFileSize() { return fileSize; }
     public void setFileSize(Long fileSize) { this.fileSize = fileSize; }
+    public Integer getDuration() { return duration; }
+    public void setDuration(Integer duration) { this.duration = duration; }
     public String getThumbnailUrl() { return thumbnailUrl; }
     public void setThumbnailUrl(String thumbnailUrl) { this.thumbnailUrl = thumbnailUrl; }
     public String getLocationName() { return locationName; }
@@ -166,7 +170,9 @@ public class ImMessage implements Serializable {
     }
     public String getMsgReceiveType() { return null; }
     public Integer getMsgSourceType() { return null; }
-    public boolean isWithdrawn() { return status != null && status == 1; }
+    public boolean isWithdrawn() {
+        return withdrawTime != null || (status != null && status == 1);
+    }
     public Long getTimestamp() { return createTime != null ? createTime.toEpochSecond(java.time.ZoneOffset.ofHours(8)) * 1000 : null; }
     public void setTimestamp(Long timestamp) {
         if (timestamp != null) {
@@ -186,7 +192,12 @@ public class ImMessage implements Serializable {
         return fromUserId != null && fromUserId.equals(userId);
     }
     public void markAsRead() { this.readState = 1; }
-    public void withdraw() { this.status = 1; }
+    public void withdraw() {
+        this.status = 1;
+        if (this.withdrawTime == null) {
+            this.withdrawTime = java.time.LocalDateTime.now();
+        }
+    }
     public void delete() { this.status = 1; }
 
     /**

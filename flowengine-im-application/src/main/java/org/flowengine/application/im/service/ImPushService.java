@@ -16,16 +16,7 @@ import org.flowengine.application.im.dto.MessageDTO;
 public interface ImPushService {
 
     /**
-     * 异步推送消息到 Redis Stream
-     *
-     * @param toUserId  接收者用户ID
-     * @param msgId     消息ID
-     * @param content   消息内容
-     */
-    void pushToStreamAsync(String toUserId, String msgId, String content);
-
-    /**
-     * 异步推送消息到 WebSocket 端点
+     * 异步推送消息到实时通道（方法名历史遗留；内部走 {@link #pushWithFallback}）
      *
      * @param message 消息DTO
      */
@@ -39,9 +30,10 @@ public interface ImPushService {
     void pushWithFallbackAsync(MessageDTO message, String toUserId);
 
     /**
-     * 执行完整推送流程（Stream + 实时通道）
+     * 执行完整推送流程（RealtimePush 主路径）
      * <p>
      * 推送失败时自动补偿离线消息。同步方法，供测试或已在异步上下文中的调用方使用。
+     * 若 {@code stream-enabled=true} 且 Stream producer 可用，会并行写 Stream（不参与送达判定）。
      *
      * @param message     消息DTO
      * @param toUserId    接收者用户ID（群聊时为 groupId）

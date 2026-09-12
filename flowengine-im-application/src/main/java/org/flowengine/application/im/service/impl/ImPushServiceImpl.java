@@ -38,7 +38,6 @@ public class ImPushServiceImpl implements ImPushService {
     private final ImRealtimePushService realtimePushService;
     private final ImGroupApplicationService groupApplicationService;
 
-    private static final int MAX_RETRY_COUNT = 3;
     private static final long OFFLINE_TTL_SECONDS = 7L * 24 * 60 * 60;
 
     @Autowired
@@ -51,43 +50,6 @@ public class ImPushServiceImpl implements ImPushService {
         this.offlineQueueService = offlineQueueService;
         this.realtimePushService = realtimePushService;
         this.groupApplicationService = groupApplicationService;
-    }
-
-    @Override
-    @Async("imPushExecutor")
-    public void pushToStreamAsync(String toUserId, String msgId, String content) {
-        if (streamProducerService == null) {
-            log.debug("[Push] Redis Stream 推送跳过（stream-enabled=false 或 producer 未注入）: toUserId={}, msgId={}",
-                    toUserId, msgId);
-            return;
-        }
-        long startTime = System.currentTimeMillis();
-        int retryCount = 0;
-
-        while (retryCount < MAX_RETRY_COUNT) {
-            try {
-                streamProducerService.pushMessage(toUserId, msgId, content);
-                long cost = System.currentTimeMillis() - startTime;
-                log.info("[Push] Redis Stream推送成功: toUserId={}, msgId={}, cost={}ms",
-                        toUserId, msgId, cost);
-                return;
-            } catch (Exception e) {
-                retryCount++;
-                log.warn("[Push] Redis Stream推送失败 (第{}次): toUserId={}, msgId={}, err={}",
-                        retryCount, toUserId, msgId, e.getMessage());
-                if (retryCount < MAX_RETRY_COUNT) {
-                    try {
-                        Thread.sleep(100L * retryCount);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
-            }
-        }
-
-        log.error("[Push] Redis Stream推送重试耗尽: toUserId={}, msgId={}, retries={}",
-                toUserId, msgId, retryCount);
     }
 
     @Override
@@ -145,7 +107,7 @@ public class ImPushServiceImpl implements ImPushService {
             }
 
             // 20260911：同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
-            String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
+            String fromId = message.getFromId();
             if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
                 Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
                 boolean senderDelivered;
@@ -168,7 +130,7 @@ public class ImPushServiceImpl implements ImPushService {
     private void fanOutGroupMessage(MessageDTO message, String groupId,
                                     Map<String, Object> payload, long startTime) {
         List<String> memberIds = resolveGroupMemberIds(groupId);
-        String exclude = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
+        String exclude = message.getFromId();
         if (memberIds.isEmpty()) {
             log.warn("[Push] 群成员为空，无法实时投递: groupId={}, msgId={}",
                     groupId, message.getMsgId());
@@ -193,7 +155,7 @@ public class ImPushServiceImpl implements ImPushService {
                     System.currentTimeMillis() - startTime);
         }
         // 发信方多端同步（群成员循环已排除自己）
-        String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
+        String fromId = message.getFromId();
         if (fromId != null && !fromId.isBlank()) {
             Map<String, Object> senderPayload = buildRealtimePayload(message, groupId);
             boolean senderDelivered;
@@ -212,9 +174,7 @@ public class ImPushServiceImpl implements ImPushService {
     private MessageDTO copyForOffline(MessageDTO source, String toUserId) {
         MessageDTO copy = new MessageDTO();
         copy.setMsgId(source.getMsgId());
-        copy.setCid(source.getCid());
-        // Windows 下 Lombok 可能因 getFromid() 跳过 getFromId()/setFromId()，统一走字段安全访问
-        copy.setFromUserId(source.getFromUserId() != null ? source.getFromUserId() : source.getFromId());
+        copy.setFromId(source.getFromId());
         copy.setFromUsername(source.getFromUsername());
         copy.setFromUserPhoto(source.getFromUserPhoto());
         copy.setToUserId(toUserId);
@@ -225,20 +185,24 @@ public class ImPushServiceImpl implements ImPushService {
         copy.setSendTime(source.getSendTime());
         copy.setUsername(source.getUsername());
         copy.setAvatar(source.getAvatar());
+        copy.setFileUrl(source.getFileUrl());
+        copy.setUrl(source.getUrl());
+        copy.setFileName(source.getFileName());
+        copy.setFileSize(source.getFileSize());
+        copy.setDuration(source.getDuration());
         return copy;
     }
 
     /** 与 ImWebSocketHandler / 离线补发字段对齐，前端可复用同一渲染链路。 */
     private Map<String, Object> buildRealtimePayload(MessageDTO message, String toUserId) {
-        String fromId = message.getFromUserId() != null ? message.getFromUserId()
-                : (message.getFromId() != null ? message.getFromId() : "");
+        String fromId = message.getFromId() != null ? message.getFromId() : "";
         String username = message.getFromUsername() != null ? message.getFromUsername()
                 : (message.getUsername() != null ? message.getUsername() : "用户" + fromId);
         String avatar = message.getFromUserPhoto() != null ? message.getFromUserPhoto()
                 : (message.getAvatar() != null ? message.getAvatar() : "");
         String content = message.getContent() != null ? message.getContent() : "";
         String contentType = message.getContentType() != null ? message.getContentType() : "TEXT";
-        String cid = message.getCid() != null ? message.getCid() : message.getMsgId();
+        String msgId = message.getMsgId() != null ? message.getMsgId() : "";
         long timestamp;
         if (message.getSendTime() != null) {
             timestamp = message.getSendTime().toInstant(java.time.ZoneOffset.ofHours(8)).toEpochMilli();
@@ -265,28 +229,29 @@ public class ImPushServiceImpl implements ImPushService {
             conversationPeer = toUserId;
         }
 
-        // 20260911：结构化实时协议（非 LayIM）。标准字段 fromId/msgId；fromid/cid 仅作过渡别名。
-        return Map.ofEntries(
-                Map.entry("type", group ? "group" : "friend"),
-                Map.entry("id", conversationPeer),
-                Map.entry("groupId", group ? conversationPeer : ""),
-                Map.entry("toUserId", conversationPeer),
-                Map.entry("msgId", cid != null ? cid : ""),
-                Map.entry("cid", cid != null ? cid : ""),
-                Map.entry("fromId", fromId),
-                Map.entry("fromid", fromId),
-                Map.entry("fromName", username),
-                Map.entry("username", username),
-                Map.entry("fromAvatar", avatar),
-                Map.entry("avatar", avatar),
-                Map.entry("content", content),
-                Map.entry("contentType", contentType),
-                Map.entry("timestamp", timestamp),
-                Map.entry("fileUrl", message.getFileUrl() != null ? message.getFileUrl() : content),
-                Map.entry("url", message.getUrl() != null ? message.getUrl() : content),
-                Map.entry("fileName", message.getFileName() != null ? message.getFileName() : ""),
-                Map.entry("fileSize", message.getFileSize() != null ? message.getFileSize() : 0L)
-        );
+        // 结构化实时协议：仅 camelCase（fromId/msgId）；duration 可选故用可变 Map
+        java.util.LinkedHashMap<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("type", group ? "group" : "friend");
+        payload.put("id", conversationPeer);
+        payload.put("groupId", group ? conversationPeer : "");
+        payload.put("toUserId", conversationPeer);
+        payload.put("msgId", msgId);
+        payload.put("fromId", fromId);
+        payload.put("fromName", username);
+        payload.put("username", username);
+        payload.put("fromAvatar", avatar);
+        payload.put("avatar", avatar);
+        payload.put("content", content);
+        payload.put("contentType", contentType);
+        payload.put("timestamp", timestamp);
+        payload.put("fileUrl", message.getFileUrl() != null ? message.getFileUrl() : content);
+        payload.put("url", message.getUrl() != null ? message.getUrl() : content);
+        payload.put("fileName", message.getFileName() != null ? message.getFileName() : "");
+        payload.put("fileSize", message.getFileSize() != null ? message.getFileSize() : 0L);
+        if (message.getDuration() != null && message.getDuration() > 0) {
+            payload.put("duration", message.getDuration());
+        }
+        return payload;
     }
 
     private List<String> resolveGroupMemberIds(String groupId) {
@@ -306,7 +271,7 @@ public class ImPushServiceImpl implements ImPushService {
         try {
             Map<String, String> envelope = ImOfflineQueueService.buildEnvelope(
                 msgId,
-                message.getFromUserId() != null ? message.getFromUserId() : message.getFromId(),
+                message.getFromId() != null ? message.getFromId() : "",
                 message.getFromUsername() != null ? message.getFromUsername() : message.getUsername(),
                 message.getFromUserPhoto() != null ? message.getFromUserPhoto() : message.getAvatar(),
                 message.getContent() != null ? message.getContent() : "",

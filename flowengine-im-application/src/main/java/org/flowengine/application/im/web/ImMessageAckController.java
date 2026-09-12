@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
+import org.flowengine.infrastructure.im.config.ImAckParticipantGuard;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,33 +31,34 @@ public class ImMessageAckController {
             @RequestParam(required = false) String userId) {
 
         String currentUserId = securityUtil.getCurrentUserIdString();
-        if (currentUserId == null || currentUserId.isBlank()) {
-            return Map.of("success", false, "error", "未登录");
-        }
-        if (userId != null && !userId.isBlank() && !currentUserId.equals(userId)) {
+        String actor = ImAckParticipantGuard.resolveActorOrNull(currentUserId, userId);
+        if (actor == null) {
+            if (currentUserId == null || currentUserId.isBlank()) {
+                return Map.of("success", false, "error", "未登录");
+            }
             log.warn("[Ack] 拒绝伪造回执: loginUser={}, claimedUser={}, messageId={}",
                     currentUserId, userId, messageId);
             return Map.of("success", false, "error", "无权为其他用户确认回执");
         }
 
-        log.info("[Ack] 收到消息回执: messageId={}, userId={}", messageId, currentUserId);
+        log.info("[Ack] 收到消息回执: messageId={}, userId={}", messageId, actor);
 
         try {
-            reliabilityService.handleAck(messageId, currentUserId);
+            reliabilityService.handleAck(messageId, actor);
             return Map.of(
                     "success", true,
                     "messageId", messageId,
-                    "userId", currentUserId,
+                    "userId", actor,
                     "timestamp", System.currentTimeMillis()
             );
         } catch (Exception e) {
             log.error("[Ack] 处理回执失败: messageId={}, userId={}, error={}",
-                    messageId, currentUserId, e.getMessage());
+                    messageId, actor, e.getMessage());
             return Map.of(
                     "success", false,
                     "error", e.getMessage() != null ? e.getMessage() : "ack failed",
                     "messageId", messageId,
-                    "userId", currentUserId
+                    "userId", actor
             );
         }
     }

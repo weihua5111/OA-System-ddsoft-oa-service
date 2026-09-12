@@ -106,6 +106,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
             message.setWithdrawTime(LocalDateTime.now());
             message.setWithdrawUserId(userId);
             message.setWithdrawReason(withdrawDTO.reason());
+            message.withdraw();
 
             // 保存更新
             messageRepository.update(message);
@@ -285,7 +286,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
                 // 群聊：推送给所有群成员（包括发送方）
                 pushToGroupMembers(toUserId, notification);
             } else {
-                // 单聊：推送给接收方
+                // 单聊：推送给接收方 + 发信方其它端
                 if (toUserId != null && !toUserId.isBlank()) {
                     boolean pushed = realtimePushService.pushToUser(toUserId, notification);
                     if (pushed) {
@@ -293,6 +294,10 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
                     } else {
                         log.warn("[MessageWithdraw] 撤回通知推送失败，用户离线: msgId={}, toUserId={}", msgId, toUserId);
                     }
+                }
+                String fromId = String.valueOf(userId);
+                if (!fromId.equals(toUserId)) {
+                    realtimePushService.pushToUser(fromId, notification);
                 }
             }
 
