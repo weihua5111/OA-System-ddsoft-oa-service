@@ -1,5 +1,7 @@
 package org.flowengine.infrastructure.im.config;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -12,6 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -24,6 +27,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>
  * 20260911-修复：同账号多端（多浏览器/多 Tab）并存。原先 {@code Map&lt;userId, Session&gt;}
  * 后登录会覆盖先登录，导致另一端收不到实时消息；改为 per-user 连接集合扇出。
+ * <p>
+ * P2-16: 将CallerRunsPolicy改为拒绝策略+指标记录，队列满时触发离线兜底
  */
 @Slf4j
 @Component
@@ -41,9 +46,12 @@ public class ImWebSocketSessionRegistry {
     private final ImDynamicConfigService dynamicConfigService;
     private final ImClusterPushBridge clusterPushBridge;
     private final ImSseService sseService;
+    private final MeterRegistry meterRegistry;
 
     private final AtomicInteger sendThreadSeq = new AtomicInteger();
     private final AtomicInteger totalConnections = new AtomicInteger();
+
+    private final Counter sendRejectedCounter;
 
     private final ExecutorService sendExecutor = new ThreadPoolExecutor(
             4,
@@ -56,15 +64,30 @@ public class ImWebSocketSessionRegistry {
                 t.setDaemon(true);
                 return t;
             },
-            new ThreadPoolExecutor.CallerRunsPolicy()
+            new RejectedExecutionHandler() {
+                @Override
+                public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
+                    // P2-16: 记录拒绝指标，快速失败触发离线兜底
+                    log.warn("[WS-Registry] WebSocket发送队列已满，拒绝任务，触发离线兜底");
+                    if (meterRegistry != null) {
+                        meterRegistry.counter("im.ws.send.rejected").increment();
+                    }
+                    // 不执行CallerRuns，直接抛出异常让调用方处理（触发离线兜底）
+                    throw new RuntimeException("WebSocket发送队列已满，触发离线兜底");
+                }
+            }
     );
 
     public ImWebSocketSessionRegistry(ImDynamicConfigService dynamicConfigService,
                                       ImClusterPushBridge clusterPushBridge,
-                                      ImSseService sseService) {
+                                      ImSseService sseService,
+                                      MeterRegistry meterRegistry) {
         this.dynamicConfigService = dynamicConfigService;
         this.clusterPushBridge = clusterPushBridge;
         this.sseService = sseService;
+        this.meterRegistry = meterRegistry;
+        this.sendRejectedCounter = meterRegistry != null ? 
+            meterRegistry.counter("im.ws.send.rejected") : null;
     }
 
     @PreDestroy
@@ -207,7 +230,13 @@ public class ImWebSocketSessionRegistry {
                 });
                 submitted = true;
             } catch (Exception e) {
-                log.warn("[WS-Registry] 提交发送任务失败: userId={}, err={}", userId, e.getMessage());
+                // P2-16: 线程池拒绝时记录指标，触发离线兜底
+                log.warn("[WS-Registry] WebSocket发送队列已满，触发离线兜底: userId={}, err={}", userId, e.getMessage());
+                if (sendRejectedCounter != null) {
+                    sendRejectedCounter.increment();
+                }
+                // 抛出异常让调用方处理（触发离线兜底）
+                throw new RuntimeException("WebSocket发送队列已满，触发离线兜底", e);
             }
         }
         if (set.isEmpty()) {
@@ -262,7 +291,13 @@ public class ImWebSocketSessionRegistry {
                 submittedCount++;
                 deliveredCount++; // 乐观计数，实际应由客户端ACK确认
             } catch (Exception e) {
-                log.warn("[WS-Registry] 提交发送任务失败: userId={}, err={}", userId, e.getMessage());
+                // P2-16: 线程池拒绝时记录指标，触发离线兜底
+                log.warn("[WS-Registry] WebSocket发送队列已满，触发离线兜底: userId={}, err={}", userId, e.getMessage());
+                if (sendRejectedCounter != null) {
+                    sendRejectedCounter.increment();
+                }
+                // 抛出异常让调用方处理（触发离线兜底）
+                throw new RuntimeException("WebSocket发送队列已满，触发离线兜底", e);
             }
         }
         

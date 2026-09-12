@@ -25,6 +25,7 @@ import org.flowengine.infrastructure.im.mapper.ImGroupMapper;
 import org.flowengine.infrastructure.im.mapper.ImSysMsgContentMapper;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +37,9 @@ import java.util.stream.Collectors;
  *
  * <p>新前端请统一使用 {@code /fe/im/*}。本类仅作旧客户端过渡；
  * multipart 发图已禁用，请走统一附件上传。</p>
+ *
+ * P2-14: 已通过特性开关控制，默认关闭（前端已迁移到V2 /fe/im/*）
+ * 配置项: im.legacy-layim-enabled
  *
  * @author ChenWeihua, FlowEngine
  * @deprecated 使用 /fe/im/* 结构化接口替代

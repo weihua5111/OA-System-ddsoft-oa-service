@@ -144,8 +144,17 @@ public class ImRealtimePushService {
         }
 
         // 1. WebSocket
-        if (wsRegistry.send(userId, json)) {
-            delivered = true;
+        try {
+            if (wsRegistry.send(userId, json)) {
+                delivered = true;
+            }
+        } catch (RuntimeException e) {
+            // P2-16: WebSocket队列满时记录警告，继续尝试其他通道
+            if (e.getMessage() != null && e.getMessage().contains("触发离线兜底")) {
+                log.warn("[Push] WebSocket发送队列已满，继续尝试其他通道: userId={}", userId);
+            } else {
+                throw e;
+            }
         }
 
         // 2. SSE

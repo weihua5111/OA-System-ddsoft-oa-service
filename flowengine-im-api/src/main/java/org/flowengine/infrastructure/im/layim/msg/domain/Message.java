@@ -9,11 +9,14 @@ import java.time.LocalDateTime;
 
 /**
  * LayIM消息DTO - 兼容前端数据结构
+ * P2-14: 前端已迁移到V2，此类不再使用
  * @note 支持多种消息类型，包括好友消息、群组消息、系统消息等
+ * @deprecated 前端已迁移到 /fe/im/* 接口
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Deprecated
 public class Message implements Serializable {
 
     private static final long serialVersionUID = 1L;

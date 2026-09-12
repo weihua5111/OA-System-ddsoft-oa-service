@@ -139,7 +139,15 @@ public class ImPushServiceImpl implements ImPushService {
         if (group) {
             fanOutGroupMessage(message, toUserId, payload, startTime);
         } else {
-            boolean delivered = realtimePushService.pushToUser(toUserId, payload);
+            boolean delivered;
+            try {
+                delivered = realtimePushService.pushToUser(toUserId, payload);
+            } catch (Exception e) {
+                // P2-16: 线程池拒绝时触发离线兜底
+                log.warn("[Push] 实时投递异常，触发离线兜底: toUserId={}, msgId={}, err={}", 
+                    toUserId, message.getMsgId(), e.getMessage());
+                delivered = false;
+            }
             log.info("[Push] 私聊实时投递: toUserId={}, msgId={}, delivered={}, cost={}ms",
                     toUserId, message.getMsgId(), delivered, System.currentTimeMillis() - startTime);
             if (!delivered) {
@@ -150,7 +158,14 @@ public class ImPushServiceImpl implements ImPushService {
             String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
             if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
                 Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
-                boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+                boolean senderDelivered;
+                try {
+                    senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+                } catch (Exception e) {
+                    log.warn("[Push] 发信方多端同步异常: fromId={}, msgId={}, err={}", 
+                        fromId, message.getMsgId(), e.getMessage());
+                    senderDelivered = false;
+                }
                 log.info("[Push] 发信方多端同步: fromId={}, msgId={}, delivered={}",
                         fromId, message.getMsgId(), senderDelivered);
             }
@@ -168,8 +183,15 @@ public class ImPushServiceImpl implements ImPushService {
             log.warn("[Push] 群成员为空，无法实时投递: groupId={}, msgId={}",
                     groupId, message.getMsgId());
         } else {
-            ImRealtimePushService.GroupPushResult result =
-                    realtimePushService.pushToGroupDetailed(memberIds, payload, exclude);
+            ImRealtimePushService.GroupPushResult result;
+            try {
+                result = realtimePushService.pushToGroupDetailed(memberIds, payload, exclude);
+            } catch (Exception e) {
+                // P2-16: 线程池拒绝时触发离线兜底
+                log.warn("[Push] 群消息实时投递异常，全部触发离线兜底: groupId={}, msgId={}, err={}", 
+                    groupId, message.getMsgId(), e.getMessage());
+                result = new ImRealtimePushService.GroupPushResult(0, memberIds);
+            }
             int offlineWritten = 0;
             for (String offlineId : result.offlineUserIds()) {
                 fallbackToOffline(copyForOffline(message, offlineId));
@@ -184,7 +206,14 @@ public class ImPushServiceImpl implements ImPushService {
         String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
         if (fromId != null && !fromId.isBlank()) {
             Map<String, Object> senderPayload = buildRealtimePayload(message, groupId);
-            boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+            boolean senderDelivered;
+            try {
+                senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
+            } catch (Exception e) {
+                log.warn("[Push] 群发信方多端同步异常: fromId={}, groupId={}, msgId={}, err={}", 
+                    fromId, groupId, message.getMsgId(), e.getMessage());
+                senderDelivered = false;
+            }
             log.info("[Push] 群发信方多端同步: fromId={}, groupId={}, msgId={}, delivered={}",
                     fromId, groupId, message.getMsgId(), senderDelivered);
         }

@@ -418,6 +418,10 @@ flowengine:
       require-token: true  # 必须带 satoken；仅本地调试可临时 false（不安全）
     # 【遗留】infrastructure ImPushService（Pub/Sub+Stream）默认不装配；主路径用 RealtimePush
     legacy-pubsub-push-enabled: false
+    # 【P2-14】LayIM兼容接口总开关：默认关闭（前端已迁移到V2 /fe/im/*）
+    legacy-layim-enabled: false
+    # 【P2-14】STOMP WebSocket总开关：默认关闭（前端已迁移到原生WebSocket /ws-im-native）
+    legacy-stomp-enabled: false
     # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
     dynamic-config-enabled: true  # 默认开启动态配置
     dynamic-config:

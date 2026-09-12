@@ -51,6 +51,12 @@
             <artifactId>slf4j-api</artifactId>
         </dependency>
 
+        <!-- MyBatis-Plus（用于实体类注解 @TableId 等） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+        </dependency>
+
         <!-- 优化：Spring Boot Starter Test（单元测试） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
