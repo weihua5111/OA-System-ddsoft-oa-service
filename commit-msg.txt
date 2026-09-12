@@ -1,18 +1,11 @@
-docs: 更新审计报告为群聊实时通知完善状态
+fix: 修复ImMessageWithdrawServiceImpl缺少List导入
 
 ## 主要变更
-- 更新综合结论：群聊场景已达到企业级标准
-- 更新后端综合分：约85/100（提升）
-- 更新维度评分：实时通道能力85分、送达正确性75分
-- 新增群聊实时通知完善记录
-- 新增前端代码质量修复记录
-- 更新缺陷清单：标记群聊通知问题为已解决
-- 更新验收基线：新增群聊通知验收项
-- 更新Sprint A：新增A8/A9任务
-- 更新Sprint C：新增C6任务
-- 新增本次更新总结章节
+- ImMessageWithdrawServiceImpl.java: 添加java.util.List导入
 
-## 修复确认
-- 群聊撤回通知：全员推送已实现
-- 状态变更通知：智能路由已实现
-- 前端代码质量：TypeScript/ESLint/Vite问题已全部修复
+## 问题
+- 编译错误：找不到符号 List
+- pushToGroupMembers方法使用了List但没有导入
+
+## 解决方案
+- 添加import java.util.List;

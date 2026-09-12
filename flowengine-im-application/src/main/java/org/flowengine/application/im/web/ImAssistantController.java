@@ -277,8 +277,8 @@ public class ImAssistantController {
             if (setting.containsKey("backgroundColour")) po.setBackgroundColour(setting.getString("backgroundColour"));
             if (setting.containsKey("leftBubbleColour")) po.setLeftBubbleColour(setting.getString("leftBubbleColour"));
             if (setting.containsKey("rightBubbleColour")) po.setRightBubbleColour(setting.getString("rightBubbleColour"));
-            if (setting.containsKey("isOpen")) po.setIsOpen(setting.getInteger("isOpen"));
-            if (setting.containsKey("isHistory")) po.setIsHistory(setting.getInteger("isHistory"));
+            if (setting.containsKey("isOpen")) po.setIsOpenColumn(setting.getString("isOpen"));
+            if (setting.containsKey("isHistory")) po.setIsHistory(setting.getString("isHistory"));
 
             assistantService.saveAssistantSetting(po);
             return R.ok();
