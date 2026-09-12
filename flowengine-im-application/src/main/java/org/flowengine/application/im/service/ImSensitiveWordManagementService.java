@@ -3,7 +3,6 @@ package org.flowengine.application.im.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.entity.ImSensitiveWord;
-import org.flowengine.im.domain.repository.ImSensitiveWordRepository;
 import org.flowengine.im.infrastructure.mapper.ImSensitiveWordMapper;
 import org.springframework.stereotype.Service;
 
@@ -20,16 +19,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ImSensitiveWordManagementService {
 
-    private final ImSensitiveWordRepository sensitiveWordRepository;
-    private final ImSensitiveWordService sensitiveWordService;
     private final ImSensitiveWordMapper sensitiveWordMapper;
+    private final ImSensitiveWordService sensitiveWordService;
 
     /**
      * 从数据库加载敏感词库
      */
     public void loadSensitiveWordsFromDatabase() {
         try {
-            List<ImSensitiveWord> words = sensitiveWordRepository.findAllEnabled();
+            List<ImSensitiveWord> words = sensitiveWordMapper.selectList(null);
             java.util.Map<String, List<String>> wordMap = new java.util.HashMap<>();
 
             for (ImSensitiveWord word : words) {

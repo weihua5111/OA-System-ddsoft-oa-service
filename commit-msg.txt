@@ -1,13 +1,16 @@
-fix: 修复IM模块编译错误
+fix: 修复ImSensitiveWordRepository依赖注入问题
 
 ## 主要变更
-- ImMessageWithdrawServiceImpl.java: 添加java.util.List导入
-- ImAssistantController.java: 修复setIsOpen类型错误
+- ImSensitiveWordRepository.java: 恢复为MyBatis Mapper接口
+- ImSensitiveWordRepositoryImpl.java: 添加仓储实现类
+- ImSensitiveWordManagementService.java: 注入ImSensitiveWordMapper
 
 ## 问题
-- ImMessageWithdrawServiceImpl缺少List导入
-- ImAssistantController使用setIsOpen(Integer)但PO字段为String
+- ImSensitiveWordRepository接口缺失BaseMapper继承
+- 导致ImSensitiveWordManagementService无法注入
+- 应用启动失败: No qualifying bean of type ImSensitiveWordRepository
 
 ## 解决方案
-- 添加import java.util.List;
-- 将setIsOpen改为setIsOpenColumn，参数类型改为String
+- Repository接口继承BaseMapper<ImSensitiveWord>
+- 添加Repository实现类实现findAllEnabled方法
+- Service注入ImSensitiveWordMapper进行数据库操作
