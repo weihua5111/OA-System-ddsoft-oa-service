@@ -48,6 +48,18 @@ public class ImMessage implements Serializable {
     private Integer readState;
     /** 撤回时限（秒），默认3天 */
     private Integer recallDays;
+    /** P0-1新增：撤回时间 - 消息被撤回的时间戳 */
+    private LocalDateTime withdrawTime;
+    /** P0-1新增：撤回操作人ID - 执行撤回操作的用户ID */
+    private Long withdrawUserId;
+    /** P0-1新增：撤回原因 - 撤回时的原因说明（可选） */
+    private String withdrawReason;
+    /** P0-1新增：已读人数 - 该消息已被多少人已读 */
+    private Integer readCount;
+    /** P0-1新增：已读用户ID列表 - JSON数组格式，如 "[1,2,3]" */
+    private String readUserIds;
+    /** P0-1新增：最后已读时间 - 该消息最后一次被已读的时间 */
+    private LocalDateTime lastReadTime;
     private LocalDateTime createTime;
     private String createBy;
     private LocalDateTime updateTime;
@@ -117,6 +129,30 @@ public class ImMessage implements Serializable {
     public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
     public String getUpdateBy() { return updateBy; }
     public void setUpdateBy(String updateBy) { this.updateBy = updateBy; }
+
+    /** P0-1新增：撤回时间 getter/setter */
+    public LocalDateTime getWithdrawTime() { return withdrawTime; }
+    public void setWithdrawTime(LocalDateTime withdrawTime) { this.withdrawTime = withdrawTime; }
+
+    /** P0-1新增：撤回操作人ID getter/setter */
+    public Long getWithdrawUserId() { return withdrawUserId; }
+    public void setWithdrawUserId(Long withdrawUserId) { this.withdrawUserId = withdrawUserId; }
+
+    /** P0-1新增：撤回原因 getter/setter */
+    public String getWithdrawReason() { return withdrawReason; }
+    public void setWithdrawReason(String withdrawReason) { this.withdrawReason = withdrawReason; }
+
+    /** P0-1新增：已读人数 getter/setter */
+    public Integer getReadCount() { return readCount != null ? readCount : 0; }
+    public void setReadCount(Integer readCount) { this.readCount = readCount; }
+
+    /** P0-1新增：已读用户ID列表 getter/setter */
+    public String getReadUserIds() { return readUserIds; }
+    public void setReadUserIds(String readUserIds) { this.readUserIds = readUserIds; }
+
+    /** P0-1新增：最后已读时间 getter/setter */
+    public LocalDateTime getLastReadTime() { return lastReadTime; }
+    public void setLastReadTime(LocalDateTime lastReadTime) { this.lastReadTime = lastReadTime; }
 
     public String getMsgId() { return id; }
     public void setMsgId(String msgId) { this.id = msgId; }

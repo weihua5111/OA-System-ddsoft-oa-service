@@ -1,169 +1,394 @@
 package org.flowengine.application.im.service.impl;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.converter.MessageStateConverter;
 import org.flowengine.application.im.dto.MessageAckDTO;
+import org.flowengine.application.im.dto.MessageStateDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.flowengine.im.infrastructure.persistence.po.ImMessageStatePO;
+import org.flowengine.im.infrastructure.repository.ImMessageStateRepositoryImpl;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
- * IM消息状态服务实现
+ * P0-1: 消息状态服务实现
  * <p>
- * 20260902-修复：原先三份状态（已处理/已ACK/离线索引）全是进程内存 Set，
- * 应用一重启去重记录全丢——重启后同一条离线消息会被重复补发，客户端虽能按 cid 去重，
- * 但服务端失去了「这条到底发过没有」的判定能力，多实例部署时更是各判各的。
- * <p>
- * 现改为「本地 Set + Redis」二级结构：
- * <ul>
- *   <li>本地 Set 做一级快速判定，避免高频去重打穿 Redis（消息洪峰时 isProcessed 是热路径）；</li>
- *   <li>Redis Set/List 做持久层，应用重启、多实例都能读到同一份状态。</li>
- * </ul>
- * Redis 不可用时自动降级为纯内存，不影响主流程。
+ * 负责管理消息的状态转换和持久化
+ * 提供同步和异步的状态记录方法
+ * 使用DTO转换器解决DDD分层架构依赖问题
  *
- * @author ChenWeihua, FlowEngine
+ * @author FlowEngine
+ * @date 2026-09-12
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ImMessageStateServiceImpl implements ImMessageStateService {
 
-    /** 状态保留时长：7 天（秒）。超过这个时间的消息不会再被补发，留着只是占空间。 */
-    private static final long STATE_TTL_SECONDS = 7L * 24 * 60 * 60;
+    private final ImMessageStateRepositoryImpl messageStateRepository;
+    private final StringRedisTemplate stringRedisTemplate;
 
     /**
-     * 已处理/已ACK 按天分 key：{@code im:state:processed:20260902}。
-     * 不用一个全局 Set 是因为全局 Set 没法整体设过期，会无限膨胀；按天切分后每天一个 key，
-     * TTL 与离线队列窗口对齐（7 天 + 1 天缓冲），查询时回看近 8 天分片。
+     * 获取当前实例ID（用于多实例部署场景）
      */
-    private static final String PROCESSED_PREFIX = "im:state:processed:";
-    private static final String ACKED_PREFIX = "im:state:acked:";
-    /** 20260911-修复：按天切片 TTL 对齐离线 7 天窗口（+1 天缓冲） */
-    private static final long DAILY_KEY_TTL_SECONDS = 8L * 24 * 60 * 60;
-    /** 查询回看天数：覆盖离线补发窗口，避免跨天去重失效 */
-    private static final int LOOKBACK_DAYS = 8;
+    private static final String INSTANCE_ID = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
 
-    private static final String OFFLINE_INDEX_PREFIX = "im:state:offline:";
+    /**
+     * 消息已处理标记的Redis key前缀
+     */
+    private static final String PROCESSED_MSG_KEY_PREFIX = "im:msg:processed:";
 
-    /** 一级缓存：进程内快速判定，重启丢失由 Redis 兜底补回 */
-    private final Set<String> processedMsgIds = ConcurrentHashMap.newKeySet();
-    private final Set<String> ackedMsgIds = ConcurrentHashMap.newKeySet();
+    /**
+     * 消息已处理标记的Redis key过期时间（小时）
+     */
+    private static final long PROCESSED_MSG_EXPIRE_HOURS = 24;
 
-    private final RedisTemplate<String, Object> imRedisTemplate;
-
-    public ImMessageStateServiceImpl(RedisTemplate<String, Object> imRedisTemplate) {
-        this.imRedisTemplate = imRedisTemplate;
-    }
+    /**
+     * 待补发离线消息的Redis key前缀
+     */
+    private static final String PENDING_OFFLINE_KEY_PREFIX = "im:pending:offline:";
 
     @Override
-    public void ack(MessageAckDTO ack) {
-        if (ack == null || ack.msgId() == null || ack.msgId().isBlank()) return;
-        String msgId = ack.msgId();
-        ackedMsgIds.add(msgId);
-        try {
-            imRedisTemplate.opsForSet().add(ackedKey(), msgId);
-            imRedisTemplate.expire(ackedKey(), DAILY_KEY_TTL_SECONDS, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.warn("[IM-State] ACK 持久化失败，仅保留内存态: msgId={}, err={}", msgId, e.getMessage());
+    public MessageStateDTO recordState(String msgId, MessageState state, 
+                                          String deviceId, Long userId, String instanceId) {
+        if (msgId == null || msgId.isBlank()) {
+            log.warn("[MessageState] 消息ID为空，无法记录状态");
+            return null;
         }
-        log.info("[IM-State] ACK: msgId={}, userId={}, status={}", msgId, ack.userId(), ack.status());
+
+        if (state == null) {
+            log.warn("[MessageState] 状态类型为空，无法记录状态: msgId={}", msgId);
+            return null;
+        }
+
+        // 检查状态转换是否合法
+        if (!canTransition(msgId, state)) {
+            log.warn("[MessageState] 状态转换不合法: msgId={}, currentState={}, newState={}", 
+                    msgId, getLatestState(msgId).map(s -> s.getState()).orElse("NONE"), state.name());
+            return null;
+        }
+
+        try {
+            ImMessageStatePO po = ImMessageStatePO.builder()
+                    .id(UUID.randomUUID().toString())
+                    .msgId(msgId)
+                    .state(state.name())
+                    .stateTime(LocalDateTime.now())
+                    .deviceId(deviceId)
+                    .userId(userId)
+                    .instanceId(instanceId != null ? instanceId : INSTANCE_ID)
+                    .createTime(LocalDateTime.now())
+                    .build();
+
+            ImMessageStatePO savedPO = messageStateRepository.save(po);
+            
+            log.debug("[MessageState] 记录消息状态成功: msgId={}, state={}, deviceId={}, userId={}", 
+                    msgId, state.name(), deviceId, userId);
+            
+            return MessageStateConverter.toDTO(savedPO);
+        } catch (Exception e) {
+            log.error("[MessageState] 记录消息状态失败: msgId={}, state={}, error={}", 
+                    msgId, state.name(), e.getMessage(), e);
+            return null;
+        }
     }
 
     @Override
-    public boolean isProcessed(String msgId) {
-        if (msgId == null || msgId.isBlank()) return false;
-        // 一级：内存命中直接返回，热路径零网络开销
-        if (processedMsgIds.contains(msgId)) return true;
+    @Async("imPushExecutor")
+    public void recordStateAsync(String msgId, MessageState state, 
+                                 String deviceId, Long userId, String instanceId) {
+        // 异步记录状态，不阻塞主流程
+        recordState(msgId, state, deviceId, userId, instanceId);
+    }
+
+    @Override
+    public Optional<MessageStateDTO> getLatestState(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return Optional.empty();
+        }
+
         try {
-            // 二级：内存没有就问 Redis（可能是别的实例标记过，或本实例刚重启）。
-            // 回看近 LOOKBACK_DAYS 天分片，覆盖离线 7 天补发窗口。
-            for (String key : recentProcessedKeys()) {
-                Boolean member = imRedisTemplate.opsForSet().isMember(key, msgId);
-                if (Boolean.TRUE.equals(member)) {
-                    processedMsgIds.add(msgId);
-                    return true;
-                }
+            Optional<ImMessageStatePO> poOpt = messageStateRepository.findLatestByMsgId(msgId);
+            return poOpt.map(MessageStateConverter::toDTO);
+        } catch (Exception e) {
+            log.error("[MessageState] 查询最新状态失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public List<MessageStateDTO> getStateHistory(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return List.of();
+        }
+
+        try {
+            List<ImMessageStatePO> pos = messageStateRepository.findByMsgId(msgId);
+            return MessageStateConverter.toDTOList(pos);
+        } catch (Exception e) {
+            log.error("[MessageState] 查询状态历史失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return List.of();
+        }
+    }
+
+    @Override
+    public List<MessageStateDTO> getStateByType(String msgId, MessageState state) {
+        if (msgId == null || msgId.isBlank() || state == null) {
+            return List.of();
+        }
+
+        try {
+            List<ImMessageStatePO> pos = messageStateRepository.findByMsgIdAndState(msgId, state.name());
+            return MessageStateConverter.toDTOList(pos);
+        } catch (Exception e) {
+            log.error("[MessageState] 查询指定状态失败: msgId={}, state={}, error={}", 
+                    msgId, state.name(), e.getMessage(), e);
+            return List.of();
+        }
+    }
+
+    @Override
+    public boolean canTransition(String msgId, MessageState newState) {
+        if (msgId == null || msgId.isBlank() || newState == null) {
+            return false;
+        }
+
+        Optional<MessageStateDTO> latestStateOpt = getLatestState(msgId);
+        
+        // 如果没有历史状态，允许创建SENDING或SENT状态
+        if (latestStateOpt.isEmpty()) {
+            return newState == MessageState.SENDING || 
+                   newState == MessageState.SENT;
+        }
+
+        // 检查状态转换是否合法
+        String currentState = latestStateOpt.get().getState();
+        return checkStateTransition(currentState, newState.name());
+    }
+
+    /**
+     * 检查状态转换是否合法
+     */
+    private boolean checkStateTransition(String currentState, String newState) {
+        if (currentState == null) {
+            return newState.equals(MessageState.SENDING.name()) || newState.equals(MessageState.SENT.name());
+        }
+
+        return switch (currentState) {
+            case "SENDING" -> newState.equals(MessageState.SENT.name()) || newState.equals(MessageState.DELIVERED.name());
+            case "SENT" -> newState.equals(MessageState.DELIVERED.name()) || newState.equals(MessageState.READ.name());
+            case "DELIVERED" -> newState.equals(MessageState.READ.name());
+            case "READ" -> false; // 已读状态不能再转换
+            default -> false;
+        };
+    }
+
+    @Override
+    public int batchRecordStates(List<MessageStateDTO> messageStates) {
+        if (messageStates == null || messageStates.isEmpty()) {
+            return 0;
+        }
+
+        try {
+            List<ImMessageStatePO> pos = MessageStateConverter.toPOList(messageStates);
+            int count = messageStateRepository.saveAll(pos);
+            log.info("[MessageState] 批量记录消息状态成功: count={}", count);
+            return count;
+        } catch (Exception e) {
+            log.error("[MessageState] 批量记录消息状态失败: count={}, error={}", 
+                    messageStates.size(), e.getMessage(), e);
+            return 0;
+        }
+    }
+
+    @Override
+    public int deleteMessageStates(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return 0;
+        }
+
+        try {
+            int count = messageStateRepository.deleteByMsgId(msgId);
+            log.info("[MessageState] 删除消息状态成功: msgId={}, count={}", msgId, count);
+            return count;
+        } catch (Exception e) {
+            log.error("[MessageState] 删除消息状态失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return 0;
+        }
+    }
+
+    @Override
+    public int cleanupOldStates(int daysToKeep) {
+        if (daysToKeep <= 0) {
+            log.warn("[MessageState] 保留天数必须大于0: daysToKeep={}", daysToKeep);
+            return 0;
+        }
+
+        try {
+            LocalDateTime cutoffTime = LocalDateTime.now().minusDays(daysToKeep);
+            int count = messageStateRepository.deleteBeforeTime(cutoffTime);
+            log.info("[MessageState] 清理历史状态数据成功: daysToKeep={}, count={}", daysToKeep, count);
+            return count;
+        } catch (Exception e) {
+            log.error("[MessageState] 清理历史状态数据失败: daysToKeep={}, error={}", 
+                    daysToKeep, e.getMessage(), e);
+            return 0;
+        }
+    }
+
+    @Override
+    public Map<MessageState, Long> getStateStatistics() {
+        Map<MessageState, Long> statistics = new HashMap<>();
+        
+        try {
+            for (MessageState state : MessageState.values()) {
+                long count = messageStateRepository.countByState(state.name());
+                statistics.put(state, count);
             }
+            
+            log.debug("[MessageState] 状态统计: {}", statistics);
+            return statistics;
         } catch (Exception e) {
-            log.debug("[IM-State] 已处理状态查询失败，按未处理返回: msgId={}, err={}", msgId, e.getMessage());
+            log.error("[MessageState] 获取状态统计失败: error={}", e.getMessage(), e);
+            return statistics;
         }
-        return false;
+    }
+
+    @Override
+    public void ack(String msgId, String userId, String status) {
+        if (msgId == null || msgId.isBlank() || userId == null || userId.isBlank()) {
+            log.warn("[MessageState] ACK参数不完整: msgId={}, userId={}", msgId, userId);
+            return;
+        }
+
+        try {
+            // 根据回执状态记录不同的消息状态
+            if ("delivered".equalsIgnoreCase(status)) {
+                recordState(msgId, MessageState.DELIVERED, null, Long.parseLong(userId), null);
+            } else if ("read".equalsIgnoreCase(status)) {
+                recordState(msgId, MessageState.READ, null, Long.parseLong(userId), null);
+            } else {
+                log.debug("[MessageState] 未知的ACK状态: msgId={}, status={}", msgId, status);
+            }
+            
+            log.debug("[MessageState] ACK处理成功: msgId={}, userId={}, status={}", msgId, userId, status);
+        } catch (Exception e) {
+            log.error("[MessageState] ACK处理失败: msgId={}, userId={}, status={}, error={}", 
+                    msgId, userId, status, e.getMessage(), e);
+        }
     }
 
     @Override
     public void markProcessed(String msgId) {
-        if (msgId == null || msgId.isBlank()) return;
-        processedMsgIds.add(msgId);
+        if (msgId == null || msgId.isBlank()) {
+            return;
+        }
+
         try {
-            String key = processedKey();
-            imRedisTemplate.opsForSet().add(key, msgId);
-            imRedisTemplate.expire(key, DAILY_KEY_TTL_SECONDS, TimeUnit.SECONDS);
+            String key = PROCESSED_MSG_KEY_PREFIX + msgId;
+            stringRedisTemplate.opsForValue().set(key, "1", PROCESSED_MSG_EXPIRE_HOURS, TimeUnit.HOURS);
+            log.debug("[MessageState] 标记消息已处理: msgId={}", msgId);
         } catch (Exception e) {
-            log.warn("[IM-State] 已处理状态持久化失败，仅保留内存态: msgId={}, err={}", msgId, e.getMessage());
+            log.error("[MessageState] 标记消息已处理失败: msgId={}, error={}", msgId, e.getMessage(), e);
         }
-    }
-
-    private String processedKey() {
-        return PROCESSED_PREFIX + java.time.LocalDate.now();
-    }
-
-    private String ackedKey() {
-        return ACKED_PREFIX + java.time.LocalDate.now();
-    }
-
-    /** 近 LOOKBACK_DAYS 天的已处理分片 key（今天起往前） */
-    private List<String> recentProcessedKeys() {
-        java.time.LocalDate today = java.time.LocalDate.now();
-        List<String> keys = new ArrayList<>(LOOKBACK_DAYS);
-        for (int i = 0; i < LOOKBACK_DAYS; i++) {
-            keys.add(PROCESSED_PREFIX + today.minusDays(i));
-        }
-        return keys;
     }
 
     @Override
-    public List<String> listPendingOfflineMessages(String userId) {
-        if (userId == null || userId.isBlank()) return Collections.emptyList();
+    public boolean isProcessed(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return false;
+        }
+
         try {
-            List<Object> list = imRedisTemplate.opsForList().range(OFFLINE_INDEX_PREFIX + userId, 0, -1);
-            if (list == null || list.isEmpty()) return Collections.emptyList();
-            List<String> result = new ArrayList<>(list.size());
-            for (Object item : list) {
-                if (item != null) result.add(String.valueOf(item));
-            }
-            return result;
+            String key = PROCESSED_MSG_KEY_PREFIX + msgId;
+            String value = stringRedisTemplate.opsForValue().get(key);
+            return "1".equals(value);
         } catch (Exception e) {
-            log.warn("[IM-State] 查询待补发离线消息失败: userId={}, err={}", userId, e.getMessage());
-            return Collections.emptyList();
+            log.error("[MessageState] 检查消息处理状态失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return false;
         }
     }
 
     @Override
     public void addPendingOfflineMessage(String userId, String msgId) {
-        if (userId == null || userId.isBlank() || msgId == null || msgId.isBlank()) return;
+        if (userId == null || userId.isBlank() || msgId == null || msgId.isBlank()) {
+            return;
+        }
+
         try {
-            String key = OFFLINE_INDEX_PREFIX + userId;
-            // 同一条消息重复入索引没有意义，先去重再写
-            imRedisTemplate.opsForList().remove(key, 0, msgId);
-            imRedisTemplate.opsForList().rightPush(key, msgId);
-            imRedisTemplate.expire(key, STATE_TTL_SECONDS, TimeUnit.SECONDS);
+            String key = PENDING_OFFLINE_KEY_PREFIX + userId;
+            stringRedisTemplate.opsForSet().add(key, msgId);
+            stringRedisTemplate.expire(key, 7, TimeUnit.DAYS);
+            log.debug("[MessageState] 添加待补发离线消息: userId={}, msgId={}", userId, msgId);
         } catch (Exception e) {
-            log.warn("[IM-State] 登记待补发离线消息失败: userId={}, msgId={}, err={}", userId, msgId, e.getMessage());
+            log.error("[MessageState] 添加待补发离线消息失败: userId={}, msgId={}, error={}", 
+                    userId, msgId, e.getMessage(), e);
         }
     }
 
     @Override
     public void removePendingOfflineMessage(String userId, String msgId) {
-        if (userId == null || userId.isBlank() || msgId == null || msgId.isBlank()) return;
+        if (userId == null || userId.isBlank() || msgId == null || msgId.isBlank()) {
+            return;
+        }
+
         try {
-            imRedisTemplate.opsForList().remove(OFFLINE_INDEX_PREFIX + userId, 0, msgId);
+            String key = PENDING_OFFLINE_KEY_PREFIX + userId;
+            stringRedisTemplate.opsForSet().remove(key, msgId);
+            log.debug("[MessageState] 移除待补发离线消息: userId={}, msgId={}", userId, msgId);
         } catch (Exception e) {
-            log.warn("[IM-State] 移除待补发离线消息失败: userId={}, msgId={}, err={}", userId, msgId, e.getMessage());
+            log.error("[MessageState] 移除待补发离线消息失败: userId={}, msgId={}, error={}", 
+                    userId, msgId, e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public boolean processAck(MessageAckDTO ackDTO) {
+        if (ackDTO == null || ackDTO.msgId() == null || ackDTO.userId() == null) {
+            log.warn("[MessageState] ACK参数不完整: msgId={}, userId={}", 
+                    ackDTO != null ? ackDTO.msgId() : null, 
+                    ackDTO != null ? ackDTO.userId() : null);
+            return false;
+        }
+
+        try {
+            // 解析状态枚举
+            MessageState state;
+            try {
+                state = MessageState.valueOf(ackDTO.status());
+            } catch (IllegalArgumentException e) {
+                log.warn("[MessageState] 无效的状态类型: status={}", ackDTO.status());
+                return false;
+            }
+
+            // 记录状态（使用traceId作为deviceId参数）
+            MessageStateDTO result = recordState(
+                ackDTO.msgId(),
+                state,
+                ackDTO.traceId(), // 使用traceId作为deviceId
+                Long.parseLong(ackDTO.userId()),
+                ackDTO.traceId()
+            );
+
+            // 标记已处理
+            markProcessed(ackDTO.msgId());
+
+            return result != null;
+
+        } catch (Exception e) {
+            log.error("[MessageState] 处理ACK失败: msgId={}, userId={}, error={}", 
+                    ackDTO.msgId(), ackDTO.userId(), e.getMessage(), e);
+            return false;
         }
     }
 }

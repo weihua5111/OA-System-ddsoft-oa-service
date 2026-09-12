@@ -139,4 +139,24 @@ public interface ImMessageRepository {
      * @return 消息列表（按序列号升序排列）
      */
     List<ImMessage> findBySequenceRange(String sessionId, Long startSeq, Long endSeq);
+
+    /**
+     * P0-1新增：更新消息
+     * @param message 消息对象
+     */
+    void update(ImMessage message);
+
+    /**
+     * P0-1新增：根据会话ID查询所有消息
+     * @param sessionId 会话ID
+     * @return 消息列表
+     */
+    List<ImMessage> findBySessionId(String sessionId);
+
+    /**
+     * P0-1新增：查询指定时间之前的消息
+     * @param cutoffTime 截止时间
+     * @return 消息列表
+     */
+    List<ImMessage> findBeforeTime(java.time.LocalDateTime cutoffTime);
 }

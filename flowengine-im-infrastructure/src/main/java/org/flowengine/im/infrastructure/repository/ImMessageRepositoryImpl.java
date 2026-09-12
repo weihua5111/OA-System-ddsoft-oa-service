@@ -69,6 +69,14 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         // 20260902-新增：映射 is_read（PO 字段名是 readStatus，见 ImMessageMapper.xml 的 result 映射）。
         // 之前没映射，前端拿到的 readState 永远是 null，已读/未读只能靠猜。
         msg.setReadState(parseReadState(po.getReadStatus()));
+        // P0-1新增：映射撤回相关字段
+        msg.setWithdrawTime(po.getWithdrawTime());
+        msg.setWithdrawUserId(po.getWithdrawUserId());
+        msg.setWithdrawReason(po.getWithdrawReason());
+        // P0-1新增：映射已读统计字段
+        msg.setReadCount(po.getReadCount());
+        msg.setReadUserIds(po.getReadUserIds());
+        msg.setLastReadTime(po.getLastReadTime());
         return msg;
     }
 
@@ -178,6 +186,14 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setSendTime(message.getCreateTime());
         po.setCreateBy(message.getCreateBy());
         po.setCreateTime(message.getCreateTime() != null ? message.getCreateTime() : LocalDateTime.now());
+        // P0-1新增：映射撤回相关字段
+        po.setWithdrawTime(message.getWithdrawTime());
+        po.setWithdrawUserId(toLongOrNull(String.valueOf(message.getWithdrawUserId())));
+        po.setWithdrawReason(message.getWithdrawReason());
+        // P0-1新增：映射已读统计字段
+        po.setReadCount(message.getReadCount());
+        po.setReadUserIds(message.getReadUserIds());
+        po.setLastReadTime(message.getLastReadTime());
         mapper.insert(po);
         return message;
     }
@@ -202,6 +218,14 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setSendTime(message.getSendTime());
         po.setCreateTime(message.getSendTime() != null ? message.getSendTime() : LocalDateTime.now());
         po.setCreateBy(message.getCreateBy());
+        // P0-1新增：映射撤回相关字段（Message类型暂不支持，留空）
+        po.setWithdrawTime(null);
+        po.setWithdrawUserId(null);
+        po.setWithdrawReason(null);
+        // P0-1新增：映射已读统计字段（Message类型暂不支持，留空）
+        po.setReadCount(0);
+        po.setReadUserIds("[]");
+        po.setLastReadTime(null);
         mapper.insert(po);
         return message;
     }
@@ -309,6 +333,44 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     public List<ImMessage> findBySequenceRange(String sessionId, Long startSeq, Long endSeq) {
         // Sprint C：根据序列号范围查询消息
         List<ImMessagePO> pos = mapper.selectBySequenceRange(sessionId, startSeq, endSeq);
+        List<ImMessage> result = new ArrayList<>();
+        for (ImMessagePO po : pos) {
+            result.add(convertToDomain(po));
+        }
+        return result;
+    }
+
+    @Override
+    public void update(ImMessage message) {
+        // P0-1新增：更新消息 - 只更新新增的字段
+        ImMessagePO po = new ImMessagePO();
+        po.setId(message.getId());
+        // P0-1新增：映射撤回相关字段
+        po.setWithdrawTime(message.getWithdrawTime());
+        po.setWithdrawUserId(toLongOrNull(String.valueOf(message.getWithdrawUserId())));
+        po.setWithdrawReason(message.getWithdrawReason());
+        // P0-1新增：映射已读统计字段
+        po.setReadCount(message.getReadCount());
+        po.setReadUserIds(message.getReadUserIds());
+        po.setLastReadTime(message.getLastReadTime());
+        mapper.updateById(po);
+    }
+
+    @Override
+    public List<ImMessage> findBySessionId(String sessionId) {
+        // P0-1新增：根据会话ID查询所有消息
+        List<ImMessagePO> pos = mapper.selectBySessionId(sessionId);
+        List<ImMessage> result = new ArrayList<>();
+        for (ImMessagePO po : pos) {
+            result.add(convertToDomain(po));
+        }
+        return result;
+    }
+
+    @Override
+    public List<ImMessage> findBeforeTime(LocalDateTime cutoffTime) {
+        // P0-1新增：查询指定时间之前的消息
+        List<ImMessagePO> pos = mapper.selectBeforeTime(cutoffTime);
         List<ImMessage> result = new ArrayList<>();
         for (ImMessagePO po : pos) {
             result.add(convertToDomain(po));

@@ -125,4 +125,20 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     List<ImMessagePO> selectBySequenceRange(@Param("sessionId") String sessionId,
                                           @Param("startSeq") Long startSeq,
                                           @Param("endSeq") Long endSeq);
+
+    /** P0-1新增：根据会话ID查询所有消息 */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE session_id = #{sessionId} AND del_flag = '0'
+        ORDER BY send_time ASC, create_time ASC
+        """)
+    List<ImMessagePO> selectBySessionId(@Param("sessionId") String sessionId);
+
+    /** P0-1新增：查询指定时间之前的消息 */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE send_time < #{cutoffTime} AND del_flag = '0'
+        ORDER BY send_time ASC, create_time ASC
+        """)
+    List<ImMessagePO> selectBeforeTime(@Param("cutoffTime") java.time.LocalDateTime cutoffTime);
 }

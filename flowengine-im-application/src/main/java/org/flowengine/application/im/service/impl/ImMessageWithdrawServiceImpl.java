@@ -1,0 +1,257 @@
+package org.flowengine.application.im.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.dto.MessageWithdrawDTO;
+import org.flowengine.application.im.service.ImMessageWithdrawService;
+import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * P0-1: 消息撤回服务实现
+ * <p>
+ * 负责处理消息撤回功能，包括权限检查、时间窗口检查、撤回状态更新等
+ *
+ * @author FlowEngine
+ * @date 2026-09-12
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
+
+    private final ImMessageRepository messageRepository;
+    private final StringRedisTemplate stringRedisTemplate;
+
+    /**
+     * 默认撤回时间窗口：2分钟（120秒）
+     * 与前端保持一致
+     */
+    private static final int DEFAULT_WITHDRAW_WINDOW_SECONDS = 120;
+
+    /**
+     * 撤回操作分布式锁的Redis key前缀
+     */
+    private static final String WITHDRAW_LOCK_KEY_PREFIX = "im:withdraw:lock:";
+
+    /**
+     * 撤回操作分布式锁过期时间（秒）
+     */
+    private static final long WITHDRAW_LOCK_EXPIRE_SECONDS = 10;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean withdrawMessage(MessageWithdrawDTO withdrawDTO) {
+        if (withdrawDTO == null || withdrawDTO.msgId() == null || withdrawDTO.userId() == null) {
+            log.warn("[MessageWithdraw] 撤回参数不完整: msgId={}, userId={}", 
+                    withdrawDTO != null ? withdrawDTO.msgId() : null, 
+                    withdrawDTO != null ? withdrawDTO.userId() : null);
+            return false;
+        }
+
+        String msgId = withdrawDTO.msgId();
+        Long userId = withdrawDTO.userId();
+        String lockKey = WITHDRAW_LOCK_KEY_PREFIX + msgId;
+
+        try {
+            // 获取分布式锁，防止并发撤回
+            Boolean locked = stringRedisTemplate.opsForValue().setIfAbsent(
+                lockKey, 
+                String.valueOf(userId), 
+                WITHDRAW_LOCK_EXPIRE_SECONDS, 
+                TimeUnit.SECONDS
+            );
+
+            if (locked == null || !locked) {
+                log.warn("[MessageWithdraw] 获取撤回锁失败，可能存在并发操作: msgId={}, userId={}", msgId, userId);
+                return false;
+            }
+
+            // 检查是否可以撤回
+            if (!canWithdraw(msgId, userId)) {
+                log.warn("[MessageWithdraw] 消息无法撤回: msgId={}, userId={}", msgId, userId);
+                return false;
+            }
+
+            // 查询消息
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty()) {
+                log.warn("[MessageWithdraw] 消息不存在: msgId={}", msgId);
+                return false;
+            }
+
+            ImMessage message = messageOpt.get();
+
+            // 二次检查是否已被撤回（防止在获取锁期间被其他线程撤回）
+            if (isWithdrawn(msgId)) {
+                log.warn("[MessageWithdraw] 消息已被撤回: msgId={}", msgId);
+                return false;
+            }
+
+            // 更新撤回状态
+            message.setWithdrawTime(LocalDateTime.now());
+            message.setWithdrawUserId(userId);
+            message.setWithdrawReason(withdrawDTO.reason());
+
+            // 保存更新
+            messageRepository.update(message);
+
+            log.info("[MessageWithdraw] 消息撤回成功: msgId={}, userId={}, reason={}", 
+                    msgId, userId, withdrawDTO.reason());
+            return true;
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 消息撤回失败: msgId={}, userId={}, error={}", 
+                    msgId, userId, e.getMessage(), e);
+            return false;
+        } finally {
+            // 释放分布式锁
+            try {
+                stringRedisTemplate.delete(lockKey);
+            } catch (Exception e) {
+                log.error("[MessageWithdraw] 释放撤回锁失败: msgId={}, error={}", msgId, e.getMessage());
+            }
+        }
+    }
+
+    @Override
+    public boolean canWithdraw(String msgId, Long userId) {
+        if (msgId == null || msgId.isBlank() || userId == null) {
+            return false;
+        }
+
+        // 检查权限
+        if (!hasWithdrawPermission(msgId, userId)) {
+            return false;
+        }
+
+        // 检查时间窗口
+        if (!isWithinWithdrawWindow(msgId)) {
+            return false;
+        }
+
+        // 检查是否已被撤回
+        if (isWithdrawn(msgId)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean isWithinWithdrawWindow(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return false;
+        }
+
+        try {
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty()) {
+                return false;
+            }
+
+            ImMessage message = messageOpt.get();
+            LocalDateTime createTime = message.getCreateTime();
+            if (createTime == null) {
+                return false;
+            }
+
+            // 获取撤回时间窗口（秒）
+            int withdrawWindow = getWithdrawWindow(msgId);
+            if (withdrawWindow <= 0) {
+                return false;
+            }
+
+            // 检查是否在时间窗口内
+            LocalDateTime expireTime = createTime.plusSeconds(withdrawWindow);
+            return LocalDateTime.now().isBefore(expireTime);
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 检查撤回时间窗口失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean hasWithdrawPermission(String msgId, Long userId) {
+        if (msgId == null || msgId.isBlank() || userId == null) {
+            return false;
+        }
+
+        try {
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty()) {
+                return false;
+            }
+
+            ImMessage message = messageOpt.get();
+            String fromUserId = message.getFromUserId();
+
+            // 检查是否为发送者
+            if (fromUserId != null && fromUserId.equals(String.valueOf(userId))) {
+                return true;
+            }
+
+            // TODO: 检查是否为管理员权限
+            // 这里需要根据实际的权限系统来实现管理员检查
+            // 暂时只允许发送者撤回
+
+            return false;
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 检查撤回权限失败: msgId={}, userId={}, error={}", 
+                    msgId, userId, e.getMessage(), e);
+            return false;
+        }
+    }
+
+    @Override
+    public int getWithdrawWindow(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return 0;
+        }
+
+        try {
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty()) {
+                return 0;
+            }
+
+            ImMessage message = messageOpt.get();
+            // 使用消息中配置的撤回时限，默认2分钟（120秒），与前端保持一致
+            return message.getRecallDays() != null ? message.getRecallDays() : DEFAULT_WITHDRAW_WINDOW_SECONDS;
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 获取撤回时间窗口失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return 0;
+        }
+    }
+
+    @Override
+    public boolean isWithdrawn(String msgId) {
+        if (msgId == null || msgId.isBlank()) {
+            return false;
+        }
+
+        try {
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty()) {
+                return false;
+            }
+
+            ImMessage message = messageOpt.get();
+            return message.getWithdrawTime() != null;
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 检查消息撤回状态失败: msgId={}, error={}", msgId, e.getMessage(), e);
+            return false;
+        }
+    }
+}

@@ -83,4 +83,28 @@ public class ImMessagePO {
 
     @TableLogic
     private String delFlag;
+
+    /** P0-1新增：撤回时间 - 消息被撤回的时间戳 */
+    @TableField("withdraw_time")
+    private LocalDateTime withdrawTime;
+
+    /** P0-1新增：撤回操作人ID - 执行撤回操作的用户ID */
+    @TableField("withdraw_user_id")
+    private Long withdrawUserId;
+
+    /** P0-1新增：撤回原因 - 撤回时的原因说明（可选） */
+    @TableField("withdraw_reason")
+    private String withdrawReason;
+
+    /** P0-1新增：已读人数 - 该消息已被多少人已读 */
+    @TableField("read_count")
+    private Integer readCount;
+
+    /** P0-1新增：已读用户ID列表 - JSON数组格式，如 "[1,2,3]" */
+    @TableField("read_user_ids")
+    private String readUserIds;
+
+    /** P0-1新增：最后已读时间 - 该消息最后一次被已读的时间 */
+    @TableField("last_read_time")
+    private LocalDateTime lastReadTime;
 }

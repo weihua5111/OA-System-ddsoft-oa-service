@@ -29,7 +29,7 @@ public class ImMessageStateController {
     @SaCheckLogin
     @PostMapping("/ack")
     public R<Void> ack(@RequestBody MessageAckDTO ack) {
-        messageStateService.ack(ack);
+        messageStateService.ack(ack.msgId(), ack.userId(), ack.status());
         return R.ok();
     }
 }
