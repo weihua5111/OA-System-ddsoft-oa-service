@@ -6,6 +6,7 @@ import org.flowengine.application.im.converter.MessageStateConverter;
 import org.flowengine.application.im.dto.MessageAckDTO;
 import org.flowengine.application.im.dto.MessageStateDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
+import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageStatePO;
 import org.flowengine.im.infrastructure.repository.ImMessageStateRepositoryImpl;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -37,6 +38,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
 
     private final ImMessageStateRepositoryImpl messageStateRepository;
     private final StringRedisTemplate stringRedisTemplate;
+    private final ImRealtimePushService realtimePushService;
 
     /**
      * 获取当前实例ID（用于多实例部署场景）
@@ -92,6 +94,9 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
 
             ImMessageStatePO savedPO = messageStateRepository.save(po);
             
+            // 推送状态变更通知
+            pushStateChangeNotification(msgId, state, userId);
+
             log.debug("[MessageState] 记录消息状态成功: msgId={}, state={}, deviceId={}, userId={}", 
                     msgId, state.name(), deviceId, userId);
             
@@ -389,6 +394,34 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
             log.error("[MessageState] 处理ACK失败: msgId={}, userId={}, error={}", 
                     ackDTO.msgId(), ackDTO.userId(), e.getMessage(), e);
             return false;
+        }
+    }
+
+    /**
+     * 推送状态变更通知
+     */
+    private void pushStateChangeNotification(String msgId, MessageState state, Long userId) {
+        try {
+            Map<String, Object> notification = Map.of(
+                "type", "message_state",
+                "msgId", msgId,
+                "state", state.name(),
+                "userId", userId != null ? String.valueOf(userId) : "",
+                "timestamp", System.currentTimeMillis()
+            );
+
+            // 推送给消息发送方
+            if (userId != null) {
+                boolean pushed = realtimePushService.pushToUser(String.valueOf(userId), notification);
+                if (pushed) {
+                    log.debug("[MessageState] 状态变更通知推送成功: msgId={}, state={}, userId={}", msgId, state.name(), userId);
+                } else {
+                    log.warn("[MessageState] 状态变更通知推送失败，用户离线: msgId={}, state={}, userId={}", msgId, state.name(), userId);
+                }
+            }
+
+        } catch (Exception e) {
+            log.error("[MessageState] 推送状态变更通知失败: msgId={}, state={}, error={}", msgId, state.name(), e.getMessage(), e);
         }
     }
 }

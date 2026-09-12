@@ -29,10 +29,22 @@
             <artifactId>flowengine-im-api</artifactId>
         </dependency>
 
+        <!-- ========== Infrastructure 层（IM 模块 Mapper + PO + Repository 实现类） ========== -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-im-infrastructure</artifactId>
+        </dependency>
+
         <!-- ========== Infrastructure 层（IM 模块 Mapper 实现） ========== -->
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-im-infrastructure</artifactId>
+        </dependency>
+
+        <!-- ========== Infrastructure 层（IM 模块推送服务） ========== -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-im-api</artifactId>
         </dependency>
 
         <!-- ========== Domain 层（遗留消息存储，用于双写兼容） ========== -->
