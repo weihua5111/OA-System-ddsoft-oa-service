@@ -444,7 +444,7 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     @Override
     public List<ImMessage> findBySessionId(String sessionId) {
         // P0-1新增：根据会话ID查询所有消息
-        List<ImMessagePO> pos = mapper.selectBySessionId(sessionId);
+        List<ImMessagePO> pos = mapper.selectBySessionIdAll(sessionId);
         List<ImMessage> result = new ArrayList<>();
         for (ImMessagePO po : pos) {
             result.add(convertToDomain(po));
