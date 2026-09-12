@@ -49,6 +49,13 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
     @Value("${flowengine.im.websocket.require-token:true}")
     private boolean requireToken;
 
+    /**
+     * 允许的 Origin 模式。默认 {@code *} 允许任意域名（跨域由 Token 鉴权兜底）。
+     * 如需限制可配逗号分隔列表，例如 {@code https://a.com,https://b.com}。
+     */
+    @Value("${flowengine.im.websocket.allowed-origin-patterns:*}")
+    private String allowedOriginPatterns;
+
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         HandshakeInterceptor interceptor = new HandshakeInterceptor() {
@@ -97,15 +104,20 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
             }
         };
 
+        String[] origins = allowedOriginPatterns == null || allowedOriginPatterns.isBlank()
+                ? new String[]{"*"}
+                : allowedOriginPatterns.split("\\s*,\\s*");
+
         registry.addHandler(imWebSocketHandler, "/ws-im-native/websocket")
                 .addInterceptors(interceptor)
-                .setAllowedOriginPatterns("*");
+                .setAllowedOriginPatterns(origins);
 
         registry.addHandler(imWebSocketHandler, "/ws-im-native/websocket/{userId}")
                 .addInterceptors(interceptor)
-                .setAllowedOriginPatterns("*");
+                .setAllowedOriginPatterns(origins);
 
-        log.info("[IM-WS] 原生WebSocket端点已注册: /ws-im-native/websocket[/{{userId}}], require-token={}", requireToken);
+        log.info("[IM-WS] 原生WebSocket端点已注册: /ws-im-native/websocket[/{{userId}}], require-token={}, origins={}",
+                requireToken, String.join(",", origins));
     }
 
     private static String resolveToken(ServerHttpRequest request) {

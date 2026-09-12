@@ -1,0 +1,27 @@
+feat(p2): P2-17引入会话级序列号保证消息顺序与缺口检测
+
+## 新增功能
+- 数据库迁移脚本：为im_message表添加conversation_seq字段
+- 数据库索引：为(session_id, conversation_seq)创建复合索引和唯一约束
+- 领域模型：ImMessage添加conversationSeq字段及getter/setter
+- 持久化对象：ImMessagePO添加conversationSeq字段映射
+- Repository接口：新增getNextConversationSeq方法
+- Mapper接口：新增selectMaxConversationSeq查询方法
+- Repository实现：实现会话序列号生成逻辑(最大值+1)
+- 应用服务：消息发送时自动生成会话级序列号
+- DTO对象：MessageDTO添加conversationSeq字段
+
+## 编译状态
+- ✅ flowengine-im-domain 编译成功
+- ✅ flowengine-im-infrastructure 编译成功  
+- ✅ flowengine-im-application 编译成功
+
+## 设计说明
+- 每个会话维护独立的单调递增序列号
+- 使用数据库MAX+1生成序列号，保证多实例一致性
+- 序列号用于客户端消息顺序保证和缺口检测
+- 为前端缺口补拉和消息同步提供基础支持
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>

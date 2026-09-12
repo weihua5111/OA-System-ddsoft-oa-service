@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.im.config;
 
-import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.im.config.ImPushBackPressureService.BackPressureStats;
@@ -12,7 +13,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * FlowEngine IM 推送统计控制器
+ * FlowEngine IM 推送统计控制器（运维）
+ * <p>
+ * 20260912：仅运维可看集群连接/背压；{@code monitor:im:stats} 或已有 {@code monitor:websocket:list}。
  * <p>
  * 接口说明：
  * - GET /fe/im/push/stats/websocket - WebSocket 连接统计
@@ -29,7 +32,7 @@ import java.util.Map;
 @RequestMapping("/fe/im/push/stats")
 @RequiredArgsConstructor
 @Slf4j
-@SaCheckLogin
+@SaCheckPermission(value = {"monitor:im:stats", "monitor:websocket:list"}, mode = SaMode.OR)
 public class ImPushStatsController {
 
     private final ImWebSocketMetrics webSocketMetrics;

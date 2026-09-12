@@ -223,9 +223,11 @@ public class ImSseService {
 
     /**
      * 创建SSE连接（兼容前端 /mmLayIMData/sse/connect）
+     * <p>
+     * 20260912-P0：必须带有效 token；userId 以 token 解析结果为准，禁止客户端自报 sessionId 冒充。
      *
-     * @param sessionId 用户ID
-     * @param token     鉴权token（可选）
+     * @param sessionId 客户端声称的用户ID（仅与 token 做一致性校验）
+     * @param token     Sa-Token
      * @return SseEmitter
      */
     public SseEmitter createConnection(String sessionId, String token) {
@@ -233,14 +235,24 @@ public class ImSseService {
     }
 
     /**
-     * 创建SSE连接（内部使用，可指定是否需要鉴权）
+     * 创建SSE连接（内部使用，可指定是否跳过鉴权——仅服务端内部调用）
      */
     private SseEmitter createConnectionInternal(String sessionId, String token, boolean skipAuth) {
-        if (sessionId == null || sessionId.isBlank()) {
-            throw new IllegalArgumentException("sessionId不能为空");
+        String userId;
+        if (skipAuth) {
+            if (sessionId == null || sessionId.isBlank()) {
+                throw new IllegalArgumentException("sessionId不能为空");
+            }
+            userId = sessionId.trim();
+        } else {
+            if (token == null || token.isBlank()) {
+                throw new IllegalArgumentException("缺少鉴权 token");
+            }
+            userId = ImSaTokenBinder.authenticate(token, sessionId);
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalArgumentException("SSE 鉴权失败");
+            }
         }
-
-        String userId = sessionId.trim();
 
         // 获取或创建用户的连接列表
         ConcurrentLinkedQueue<UserSseConnection> connections = userConnections.computeIfAbsent(

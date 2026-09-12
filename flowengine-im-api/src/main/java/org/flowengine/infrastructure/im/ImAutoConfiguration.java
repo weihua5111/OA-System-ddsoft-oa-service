@@ -37,13 +37,10 @@ import org.springframework.context.annotation.Import;
     ImRedisConfig.class,
     ImCacheConfiguration.class,
     ImVirtualThreadConfig.class,
-    ImAsyncMessageService.class,
+    // 20260912：移除 STOMP 链（ImAsyncMessageService / Broadcast / Emoji / ReadReceiptCache），需 legacy-stomp-enabled
     ImMessageRecallService.class,
-    ImEmojiService.class,
-    ImReadReceiptCacheService.class,
     ImAutoReplyService.class,
     ImAutoReplyExpandSettingRepositoryImpl.class,
-    ImBroadcastService.class,
     ImSecurityUtil.class,
     ImIdempotentService.class,
     ImIdempotentAspect.class,
@@ -62,6 +59,6 @@ public class ImAutoConfiguration {
     private static final Logger log = LoggerFactory.getLogger(ImAutoConfiguration.class);
 
     public ImAutoConfiguration() {
-        log.info("FlowEngine IM 模块自动配置已加载，所有组件已成功注册到Spring容器中");
+        log.info("FlowEngine IM 模块自动配置已加载（无 STOMP 遗留链）");
     }
 }

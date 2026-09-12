@@ -2,6 +2,7 @@ package org.flowengine.infrastructure.im.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -10,18 +11,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * IM 异步消息服务
+ * IM 异步消息服务（STOMP / SimpMessagingTemplate 遗留路径）
  * <p>
- * 功能：
- * - 异步推送消息
- * - 群组广播
- * - 已读回执异步发送
+ * 20260912：默认不下线装配；主路径已用 native WS / SSE / Polling。
+ * 仅当 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  *
  * @author 陈伟华
+ * @deprecated 使用 {@code ImRealtimePushService}
  */
+@Deprecated
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "flowengine.im", name = "legacy-stomp-enabled", havingValue = "true")
 public class ImAsyncMessageService {
 
     private final SimpMessagingTemplate messagingTemplate;

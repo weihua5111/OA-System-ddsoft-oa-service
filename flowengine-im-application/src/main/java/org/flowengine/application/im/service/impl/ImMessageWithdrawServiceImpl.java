@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageWithdrawDTO;
 import org.flowengine.application.im.service.ImMessageWithdrawService;
+import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -30,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
 
     private final ImMessageRepository messageRepository;
+    private final ImGroupMemberRepository groupMemberRepository;
     private final StringRedisTemplate stringRedisTemplate;
     private final ImRealtimePushService realtimePushService;
 
@@ -107,7 +110,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
             messageRepository.update(message);
 
             // 推送撤回通知
-            pushWithdrawNotification(msgId, userId, message.getToUserId(), withdrawDTO.reason());
+            pushWithdrawNotification(msgId, userId, message.getToUserId(), message.getType(), withdrawDTO.reason());
 
             log.info("[MessageWithdraw] 消息撤回成功: msgId={}, userId={}, reason={}", 
                     msgId, userId, withdrawDTO.reason());
@@ -264,7 +267,7 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
     /**
      * 推送撤回通知
      */
-    private void pushWithdrawNotification(String msgId, Long userId, String toUserId, String reason) {
+    private void pushWithdrawNotification(String msgId, Long userId, String toUserId, String messageType, String reason) {
         try {
             Map<String, Object> notification = Map.of(
                 "type", "message_withdraw",
@@ -274,21 +277,58 @@ public class ImMessageWithdrawServiceImpl implements ImMessageWithdrawService {
                 "timestamp", System.currentTimeMillis()
             );
 
-            // 推送给接收方
-            if (toUserId != null && !toUserId.isBlank()) {
-                boolean pushed = realtimePushService.pushToUser(toUserId, notification);
-                if (pushed) {
-                    log.debug("[MessageWithdraw] 撤回通知推送成功: msgId={}, toUserId={}", msgId, toUserId);
-                } else {
-                    log.warn("[MessageWithdraw] 撤回通知推送失败，用户离线: msgId={}, toUserId={}", msgId, toUserId);
+            // 判断是否为群聊消息
+            boolean isGroupMessage = "group".equals(messageType) || "groupchat".equals(messageType);
+
+            if (isGroupMessage) {
+                // 群聊：推送给所有群成员（包括发送方）
+                pushToGroupMembers(toUserId, notification);
+            } else {
+                // 单聊：推送给接收方
+                if (toUserId != null && !toUserId.isBlank()) {
+                    boolean pushed = realtimePushService.pushToUser(toUserId, notification);
+                    if (pushed) {
+                        log.debug("[MessageWithdraw] 撤回通知推送成功: msgId={}, toUserId={}", msgId, toUserId);
+                    } else {
+                        log.warn("[MessageWithdraw] 撤回通知推送失败，用户离线: msgId={}, toUserId={}", msgId, toUserId);
+                    }
                 }
             }
 
-            // 如果是群聊，推送给群成员（需要获取群成员列表）
-            // TODO: 群聊撤回通知推送需要后续实现
-
         } catch (Exception e) {
             log.error("[MessageWithdraw] 推送撤回通知失败: msgId={}, error={}", msgId, e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 推送通知给群成员
+     */
+    private void pushToGroupMembers(String groupId, Map<String, Object> notification) {
+        try {
+            List<ImGroupMember> members = groupMemberRepository.findByGroupId(groupId);
+            if (members == null || members.isEmpty()) {
+                log.warn("[MessageWithdraw] 群成员列表为空: groupId={}", groupId);
+                return;
+            }
+
+            int successCount = 0;
+            int failCount = 0;
+
+            for (ImGroupMember member : members) {
+                String memberUserId = String.valueOf(member.getUserId());
+                boolean pushed = realtimePushService.pushToUser(memberUserId, notification);
+                if (pushed) {
+                    successCount++;
+                } else {
+                    failCount++;
+                }
+            }
+
+            log.info("[MessageWithdraw] 群聊撤回通知推送完成: groupId={}, total={}, success={}, fail={}", 
+                    groupId, members.size(), successCount, failCount);
+
+        } catch (Exception e) {
+            log.error("[MessageWithdraw] 推送群聊撤回通知失败: groupId={}, error={}", groupId, e.getMessage(), e);
         }
     }
 }

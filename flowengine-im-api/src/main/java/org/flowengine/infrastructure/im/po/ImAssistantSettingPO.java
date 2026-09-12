@@ -1,12 +1,22 @@
 package org.flowengine.infrastructure.im.po;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+
 import java.time.LocalDateTime;
 
+/**
+ * 对齐 im_assistant_setting 实表
+ */
 @Data
+@TableName("im_assistant_setting")
 public class ImAssistantSettingPO {
-    private Long id;
+
+    @TableId(value = "im_assistant_setting_id", type = IdType.INPUT)
     private String imAssistantSettingId;
-    private String virtuallyUserId;
+
     private String name;
     private Integer backgroundImageType;
     private String backgroundImage;
@@ -22,16 +32,13 @@ public class ImAssistantSettingPO {
     private String selectedApp;
     private String selectedAppName;
     private String originMarking;
-    private Integer isOpenColumn;
+    private String isOpenColumn;
     private String columnId;
-    private String columnName;
-    private Integer isHistory;
-    private Integer isNoLogin;
-    private Integer isOpen;
-    private Integer delFlag;
-    private String photo;
+    private String isHistory;
+    private String isNoLogin;
     private String createBy;
-    private String updateBy;
     private LocalDateTime createTime;
+    private String updateBy;
     private LocalDateTime updateTime;
+    private Integer delFlag;
 }

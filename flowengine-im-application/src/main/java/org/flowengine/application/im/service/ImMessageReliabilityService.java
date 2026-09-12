@@ -2,6 +2,7 @@ package org.flowengine.application.im.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.infrastructure.im.config.ImSseService;
 import org.flowengine.infrastructure.im.config.ImTransportService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
@@ -119,6 +120,7 @@ public class ImMessageReliabilityService {
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImSseService sseService;
     private final ImTransportService transportService;
+    private final ImOfflineQueueService offlineQueueService;
     
     // 20260908-优化：MQTT服务为可选依赖，避免启动失败
     @Autowired(required = false)
@@ -135,13 +137,15 @@ public class ImMessageReliabilityService {
             ImWebSocketSessionRegistry wsRegistry,
             ImSseService sseService,
             ImTransportService transportService,
-            ImBrowserSupportDetector browserDetector) {
+            ImBrowserSupportDetector browserDetector,
+            ImOfflineQueueService offlineQueueService) {
         this.redisTemplate = redisTemplate;
         this.channelSelector = channelSelector;
         this.wsRegistry = wsRegistry;
         this.sseService = sseService;
         this.transportService = transportService;
         this.browserDetector = browserDetector;
+        this.offlineQueueService = offlineQueueService;
         
         // 动态检测MQTT可用性
         checkMqttAvailability();
@@ -166,10 +170,11 @@ public class ImMessageReliabilityService {
     // 20260908-优化：MQTT可用性标志
     private volatile boolean mqttAvailable = false;
 
-    // Redis键前缀
+    // Redis键前缀（状态/ACK；离线统一走 ImOfflineQueueService）
     private static final String MESSAGE_PREFIX = "im:message:";
-    private static final String OFFLINE_PREFIX = "im:offline:";
     private static final String ACK_PREFIX = "im:ack:";
+    /** 旧 Reliability 专用离线键，仅迁移期排空 */
+    private static final String LEGACY_OFFLINE_PREFIX = "im:offline:";
 
     // 内存缓存（热点消息）
     private final Map<String, ReliableMessage> messageCache = new ConcurrentHashMap<>();
@@ -446,18 +451,30 @@ public class ImMessageReliabilityService {
 
 
     /**
-     * 处理离线消息
+     * 处理离线消息：写入统一 Redis List 信封队列
      */
     private void handleOfflineMessage(ReliableMessage message) {
         message.setStatus(MessageStatus.OFFLINE);
         persistMessage(message);
 
-        // 持久化到离线队列
-        String offlineKey = OFFLINE_PREFIX + message.getToUserId();
-        redisTemplate.opsForList().rightPush(offlineKey, message);
-        redisTemplate.expire(offlineKey, Duration.ofDays(OFFLINE_MESSAGE_TTL_DAYS));
+        if (message.getToUserId() == null || message.getToUserId().isBlank()) {
+            log.warn("[Reliability] 离线入队跳过：toUserId 为空 messageId={}", message.getMessageId());
+            return;
+        }
+        Map<String, String> envelope = ImOfflineQueueService.buildEnvelope(
+                message.getMessageId(),
+                message.getFromUserId(),
+                "",
+                "",
+                message.getContent(),
+                "TEXT",
+                message.getGroupId() != null && !message.getGroupId().isBlank() ? "group" : "friend",
+                message.getToUserId(),
+                System.currentTimeMillis()
+        );
+        offlineQueueService.enqueue(message.getToUserId(), envelope, OFFLINE_MESSAGE_TTL_DAYS * 24L * 3600L);
 
-        log.info("[Reliability] 消息{}已持久化到离线队列: toUserId={}", 
+        log.info("[Reliability] 消息{}已写入统一离线队列: toUserId={}",
                 message.getMessageId(), message.getToUserId());
     }
 
@@ -522,31 +539,28 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 用户上线时推送离线消息
+     * 用户上线时：排空旧 Reliability 离线键（迁移），主补发由 Endpoint.replayOffline 走 Redis List。
      */
     @Async("imPushExecutor")
     public void pushOfflineMessages(String userId) {
+        if (userId == null || userId.isBlank()) return;
         try {
-            String offlineKey = OFFLINE_PREFIX + userId;
-            Long size = redisTemplate.opsForList().size(offlineKey);
-            
-            if (size != null && size > 0) {
-                log.info("[Reliability] 用户{}上线，开始推送{}条离线消息", userId, size);
-                
-                while (true) {
-                    ReliableMessage message = (ReliableMessage) redisTemplate.opsForList().leftPop(offlineKey);
-                    if (message == null) break;
-                    
-                    // 重新发送离线消息
-                    message.setStatus(MessageStatus.PENDING);
-                    message.setRetryCount(0);
-                    sendReliableMessage(message);
+            // 迁移期：排空旧 im:offline:{userId}，转入统一队列后再由主路径补发
+            String legacyKey = LEGACY_OFFLINE_PREFIX + userId;
+            int migrated = 0;
+            while (migrated < 500) {
+                Object item = redisTemplate.opsForList().leftPop(legacyKey);
+                if (item == null) break;
+                if (item instanceof ReliableMessage message) {
+                    handleOfflineMessage(message);
+                    migrated++;
                 }
-                
-                log.info("[Reliability] 用户{}离线消息推送完成", userId);
+            }
+            if (migrated > 0) {
+                log.info("[Reliability] 已迁移旧离线队列到统一 List: userId={}, count={}", userId, migrated);
             }
         } catch (Exception e) {
-            log.error("[Reliability] 推送离线消息失败: userId={}, error={}", userId, e.getMessage());
+            log.error("[Reliability] 迁移旧离线队列失败: userId={}, error={}", userId, e.getMessage());
         }
     }
 

@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.im.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.flowengine.infrastructure.im.po.ImAttentionUserPO;
 
@@ -9,6 +10,7 @@ import java.util.List;
 /**
  * 关注用户数据表Mapper接口
  */
+@Mapper
 public interface ImAttentionMapper extends BaseMapper<ImAttentionUserPO> {
 
     List<ImAttentionUserPO> selectByFromId(@Param("fromId") String fromId);

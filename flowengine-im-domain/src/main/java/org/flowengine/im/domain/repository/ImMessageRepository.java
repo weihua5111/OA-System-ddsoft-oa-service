@@ -52,9 +52,9 @@ public interface ImMessageRepository {
     List<Message> findBySessionIdBefore(String sessionId, String beforeMessageId, int limit);
 
     /**
-     * 根据客户端消息ID查询（用于去重，返回 Message 类型）
+     * 根据客户端消息ID查询（用于去重 / 幂等命中返回）
      */
-    Optional<Message> findByClientMsgId(String clientMsgId);
+    Optional<ImMessage> findByClientMsgId(String clientMsgId);
 
     /**
      * 查询用户未读消息列表

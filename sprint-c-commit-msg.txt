@@ -1,0 +1,48 @@
+feat(sprint-c): Sprint C核心功能实现 - 读游标/SSE优化/序列缺口检测
+
+## Sprint C完成内容
+
+### 1. 完全移除遗留LayIM/STOMP实现
+- 物理删除ImWebSocketConfig.java (STOMP WebSocket配置)
+- 物理删除LayimDataController.java (LayIM兼容接口)
+- 物理删除LayimInitDTO.java和Message.java
+- 删除整个layim包目录
+- 从ImAutoConfiguration移除相关导入
+- 清理application.yml遗留配置项
+
+### 2. 清理application.yml遗留配置
+- 移除legacy-pubsub-push-enabled配置项
+- 移除legacy-layim-enabled配置项
+- 移除legacy-stomp-enabled配置项
+
+### 3. 添加会话读游标支持
+- 创建im_conversation_read_cursor表和索引
+- 新增ImConversationReadCursor领域模型
+- 新增ImConversationReadCursorService应用服务
+- 集成到markAsRead方法自动更新读游标
+- 支持多设备读位置同步和未读计算
+
+### 4. 优化SSE配置和路径
+- SSE路径从/resource/sse更新为/api/sse
+- 添加timeout-minutes和heartbeat-seconds配置项
+- 更新集成指南文档引用
+
+### 5. 添加会话序列缺口检测API
+- 新增detectSequenceGaps()仓储方法
+- 新增findBySequenceRange()范围查询方法
+- 实现基于序列号的缺口检测算法
+- 支持客户端主动拉取缺失消息
+
+## 编译验证
+- ✅ flowengine-im-domain 编译成功
+- ✅ flowengine-im-api 编译成功
+- ✅ flowengine-im-infrastructure 编译成功
+- ✅ flowengine-im-application 编译成功
+
+## 数据库迁移
+- db/migration/add_conversation_sequence.sql (P2-17)
+- db/migration/add_conversation_read_cursor.sql (Sprint C)
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>

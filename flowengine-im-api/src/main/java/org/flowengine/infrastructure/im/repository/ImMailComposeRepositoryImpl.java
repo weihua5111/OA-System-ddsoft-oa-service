@@ -1,67 +1,73 @@
 package org.flowengine.infrastructure.im.repository;
 
+import lombok.RequiredArgsConstructor;
 import org.flowengine.im.domain.model.entity.ImMailCompose;
 import org.flowengine.im.domain.repository.ImMailComposeRepository;
+import org.flowengine.im.infrastructure.mapper.ImMailComposeMapper;
+import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * ImMailComposeRepository in-memory implementation
+ * IM 邮件草稿/发送记录仓储（PostgreSQL / MyBatis）
  */
-@org.springframework.stereotype.Repository
+@Repository
+@RequiredArgsConstructor
 public class ImMailComposeRepositoryImpl implements ImMailComposeRepository {
 
-    private final Map<Long, ImMailCompose> store = new ConcurrentHashMap<>();
+    private final ImMailComposeMapper composeMapper;
 
     @Override
     public Optional<ImMailCompose> findById(String id) {
-        try {
-            Long key = Long.parseLong(id);
-            return Optional.ofNullable(store.get(key));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
+        Long key = parseId(id);
+        if (key == null) return Optional.empty();
+        return Optional.ofNullable(composeMapper.selectComposeById(key));
     }
 
     @Override
     public List<ImMailCompose> findByUserId(Long userId) {
-        return store.values().stream()
-                .filter(m -> userId.equals(m.getUserId()))
-                .toList();
+        if (userId == null) return Collections.emptyList();
+        return composeMapper.selectBySenderId(userId);
     }
 
     @Override
     public List<ImMailCompose> findDraftByUserId(Long userId) {
-        return store.values().stream()
-                .filter(m -> userId.equals(m.getUserId()) && Boolean.TRUE.equals(m.getIsDraft()))
-                .toList();
+        if (userId == null) return Collections.emptyList();
+        return composeMapper.selectBySenderAndStatus(userId, ImMailCompose.STATUS_DRAFT);
     }
 
     @Override
     public List<ImMailCompose> findSentByUserId(Long userId) {
-        return store.values().stream()
-                .filter(m -> userId.equals(m.getUserId()) && Boolean.FALSE.equals(m.getIsDraft()))
-                .toList();
+        if (userId == null) return Collections.emptyList();
+        return composeMapper.selectBySenderAndStatus(userId, ImMailCompose.STATUS_SENT);
     }
 
     @Override
     public ImMailCompose save(ImMailCompose compose) {
         if (compose.getId() == null) {
-            compose.setId(System.currentTimeMillis());
+            composeMapper.insertCompose(compose);
+        } else {
+            composeMapper.updateCompose(compose);
         }
-        store.put(compose.getId(), compose);
         return compose;
     }
 
     @Override
     public void deleteById(String id) {
+        Long key = parseId(id);
+        if (key != null) {
+            composeMapper.softDeleteById(key);
+        }
+    }
+
+    private static Long parseId(String id) {
+        if (id == null || id.isBlank()) return null;
         try {
-            store.remove(Long.parseLong(id));
-        } catch (NumberFormatException ignored) {
+            return Long.parseLong(id.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }

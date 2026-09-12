@@ -103,17 +103,25 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             }
         }
 
+        // 预热成员缓存（创建后立刻可供推送/未读使用）
+        Set<String> allMemberIds = groupRepository.findMembersByGroupId(groupId).stream()
+                .map(ImGroupMember::getUserId)
+                .filter(id -> id != null && !id.isBlank())
+                .collect(Collectors.toSet());
+        groupMemberCacheService.cacheGroupMembers(groupId, allMemberIds);
+
         return groupId;
     }
 
     @Override
     public GroupDTO getGroupInfo(String groupId) {
-        // 20250515-陈伟华-获取群信息
+        assertCurrentUserIsMember(groupId);
         return groupRepository.findById(groupId).map(this::toGroupDTO).orElse(null);
     }
 
     @Override
     public List<GroupDTO.GroupMemberDTO> getGroupMembers(String groupId) {
+        assertCurrentUserIsMember(groupId);
         // P1-8优化：优先从缓存获取群成员
         Set<String> cachedMemberIds = groupMemberCacheService.getGroupMembers(groupId);
         if (cachedMemberIds != null && !cachedMemberIds.isEmpty()) {
@@ -142,8 +150,29 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     }
 
     @Override
+    public List<String> resolveMemberIds(String groupId) {
+        if (groupId == null || groupId.isBlank()) {
+            return List.of();
+        }
+        Set<String> cached = groupMemberCacheService.getGroupMembers(groupId);
+        if (cached != null && !cached.isEmpty()) {
+            return List.copyOf(cached);
+        }
+        List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
+        Set<String> ids = members.stream()
+                .map(ImGroupMember::getUserId)
+                .filter(id -> id != null && !id.isBlank())
+                .collect(Collectors.toSet());
+        if (!ids.isEmpty()) {
+            groupMemberCacheService.cacheGroupMembers(groupId, ids);
+        }
+        return List.copyOf(ids);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateGroup(String groupId, String name, String avatar) {
+        assertCurrentUserIsOwnerOrAdmin(groupId);
         // 20250515-陈伟华-更新群信息（名称/头像）
         groupRepository.findById(groupId).ifPresent(group -> {
             Map<String, Object> changes = new HashMap<>();
@@ -167,6 +196,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int appendGroupUser(String groupId, String addIds, String addIdNames) {
+        assertCurrentUserIsOwnerOrAdmin(groupId);
         // 20250515-陈伟华-添加群成员
         if (addIds == null || addIds.trim().isEmpty()) {
             return -1;
@@ -219,6 +249,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteGroupUser(String groupId, String userId) {
+        assertCurrentUserIsOwnerOrAdmin(groupId);
         // 20250515-陈伟华-删除群成员（不能删除群主）
         if (userId == null || userId.trim().isEmpty()) {
             return -1;
@@ -253,6 +284,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void setGroupRole(String groupId, String userIds, String position) {
+        assertCurrentUserIsOwner(groupId);
         // 20250515-陈伟华-设置群成员角色（1-群主 2-管理员 3-成员）
         if (userIds == null || userIds.trim().isEmpty()) {
             return;
@@ -312,6 +344,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void muteMember(String groupId, String userId, boolean mute) {
+        assertCurrentUserIsOwnerOrAdmin(groupId);
         // 20250515-陈伟华-设置禁言状态
         LocalDateTime muteEndTime = mute ? LocalDateTime.now().plusYears(10) : null;
         memberRepository.updateMuteStatus(groupId, userId, muteEndTime);
@@ -321,8 +354,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void disbandGroup(String groupId) {
+        assertCurrentUserIsOwner(groupId);
         // 20250515-陈伟华-解散群聊
         groupRepository.disband(groupId);
+        groupMemberCacheService.invalidateGroupMembers(groupId);
         log.info("[Group] 群已解散: groupId={}", groupId);
     }
 
@@ -344,6 +379,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             throw new IllegalArgumentException("只有群主可以解散群");
         }
         groupRepository.disband(groupId);
+        groupMemberCacheService.invalidateGroupMembers(groupId);
         log.info("[Group] 群已删除: groupId={}, userId={}", groupId, userId);
     }
 
@@ -354,6 +390,45 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     }
 
     // ========== 私有方法 ==========
+
+    private void assertCurrentUserIsMember(String groupId) {
+        Long uid = getCurrentUserId();
+        if (uid == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        if (!groupRepository.isMember(groupId, String.valueOf(uid))) {
+            throw new IllegalArgumentException("您不是该群成员");
+        }
+    }
+
+    private void assertCurrentUserIsOwner(String groupId) {
+        Long uid = getCurrentUserId();
+        if (uid == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
+        if (!group.isOwner(String.valueOf(uid))) {
+            throw new IllegalArgumentException("仅群主可操作");
+        }
+    }
+
+    private void assertCurrentUserIsOwnerOrAdmin(String groupId) {
+        Long uid = getCurrentUserId();
+        if (uid == null) {
+            throw new IllegalStateException("用户未登录");
+        }
+        String userId = String.valueOf(uid);
+        ImGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new IllegalArgumentException("群不存在"));
+        if (group.isOwner(userId)) {
+            return;
+        }
+        Optional<ImGroupMember> member = memberRepository.findByGroupIdAndUserId(groupId, userId);
+        if (member.isEmpty() || member.get().getPosition() != GroupPosition.ADMIN) {
+            throw new IllegalArgumentException("仅群主或管理员可操作");
+        }
+    }
 
     private Long getCurrentUserId() {
         try {
@@ -425,6 +500,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         }
 
         memberRepository.quitGroup(groupId, String.valueOf(currentUserId));
+        groupMemberCacheService.invalidateGroupMembers(groupId);
         log.info("[Group] 用户退出群聊: groupId={}, userId={}", groupId, currentUserId);
     }
 }

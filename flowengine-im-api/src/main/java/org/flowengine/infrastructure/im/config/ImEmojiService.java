@@ -3,6 +3,7 @@ package org.flowengine.infrastructure.im.config;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -10,16 +11,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * IM表情处理服务
+ * IM表情处理服务（遗留 STOMP 推送）
  * <p>
- * 提供以下功能：
- * - 标准表情映射解析
- * - 自定义表情包管理
- * - 表情反应发送功能
+ * 20260912：仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  * @author 陈伟华
+ * @deprecated 表情反应应走 {@code ImRealtimePushService}
  */
+@Deprecated
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "flowengine.im", name = "legacy-stomp-enabled", havingValue = "true")
 public class ImEmojiService {
     private static final Logger log = LoggerFactory.getLogger(ImEmojiService.class);
 

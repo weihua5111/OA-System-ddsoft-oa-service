@@ -92,29 +92,16 @@ public class ImGroupMemberCacheService {
     }
 
     /**
-     * 添加单个成员到缓存
+     * 添加单个成员到缓存（成员变更后优先整组失效再重建，避免 Value/Set 结构混用）
      */
     public void addMemberToCache(String groupId, String userId) {
-        try {
-            String key = GROUP_MEMBERS_KEY_PREFIX + groupId;
-            redisTemplate.opsForSet().add(key, userId);
-            redisTemplate.expire(key, CACHE_TTL);
-            log.debug("[GroupCache] 添加成员: groupId={}, userId={}", groupId, userId);
-        } catch (Exception e) {
-            log.warn("[GroupCache] 添加成员失败: groupId={}, userId={}, err={}", groupId, userId, e.getMessage());
-        }
+        invalidateGroupMembers(groupId);
     }
 
     /**
-     * 从缓存移除成员
+     * 从缓存移除成员（整组失效）
      */
     public void removeMemberFromCache(String groupId, String userId) {
-        try {
-            String key = GROUP_MEMBERS_KEY_PREFIX + groupId;
-            redisTemplate.opsForSet().remove(key, userId);
-            log.debug("[GroupCache] 移除成员: groupId={}, userId={}", groupId, userId);
-        } catch (Exception e) {
-            log.warn("[GroupCache] 移除成员失败: groupId={}, userId={}, err={}", groupId, userId, e.getMessage());
-        }
+        invalidateGroupMembers(groupId);
     }
 }

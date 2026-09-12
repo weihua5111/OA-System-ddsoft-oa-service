@@ -46,4 +46,18 @@ public interface ImSessionMapper extends BaseMapper<ImSessionPO> {
      * 批量增加未读消息数（P1-8优化：避免N次upsert）
      */
     void batchIncrementUnreadCount(@Param("sessionIds") List<String> sessionIds);
+
+    /**
+     * 按群 + 多个 owner 一次查出已有群会话
+     */
+    List<ImSessionPO> selectGroupSessionsByOwners(@Param("groupId") String groupId,
+                                                  @Param("ownerIds") List<String> ownerIds);
+
+    /**
+     * 批量更新最后一条消息（同内容）
+     */
+    void batchUpdateLastMessage(@Param("sessionIds") List<String> sessionIds,
+                                @Param("lastMessageId") String lastMessageId,
+                                @Param("lastMessageContent") String lastMessageContent,
+                                @Param("lastMessageType") String lastMessageType);
 }

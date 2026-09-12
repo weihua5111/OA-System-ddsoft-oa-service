@@ -3,6 +3,7 @@ package org.flowengine.infrastructure.im.config;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
 import org.springframework.stereotype.Service;
@@ -11,17 +12,17 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
- * IM Read Receipt Cache Service (Redis缓存版)
+ * IM Read Receipt Cache Service（遗留 STOMP 回执推送）
  * <p>
- * High performance features:
- * - Store read status in Redis
- * - Async send read receipt
- * - Support single and batch read
+ * 20260912：仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  *
  * @author 陈伟华
+ * @deprecated 已读回执走主路径 realtime push
  */
+@Deprecated
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "flowengine.im", name = "legacy-stomp-enabled", havingValue = "true")
 public class ImReadReceiptCacheService {
     private static final Logger log = LoggerFactory.getLogger(ImReadReceiptCacheService.class);
 

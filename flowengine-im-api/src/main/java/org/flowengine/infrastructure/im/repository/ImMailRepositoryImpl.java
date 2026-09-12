@@ -1,68 +1,76 @@
 package org.flowengine.infrastructure.im.repository;
 
+import lombok.RequiredArgsConstructor;
 import org.flowengine.im.domain.model.entity.ImMail;
 import org.flowengine.im.domain.repository.ImMailRepository;
+import org.flowengine.im.infrastructure.mapper.ImMailMapper;
+import org.flowengine.im.infrastructure.mapper.ImMailboxMapper;
+import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * ImMailRepository in-memory implementation
+ * IM 邮件主表仓储（PostgreSQL / MyBatis）
  */
-@org.springframework.stereotype.Repository
+@Repository
+@RequiredArgsConstructor
 public class ImMailRepositoryImpl implements ImMailRepository {
 
-    private final Map<Long, ImMail> store = new ConcurrentHashMap<>();
+    private final ImMailMapper mailMapper;
+    private final ImMailboxMapper mailboxMapper;
 
     @Override
     public Optional<ImMail> findById(String id) {
-        try {
-            Long key = Long.parseLong(id);
-            return Optional.ofNullable(store.get(key));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
+        Long key = parseId(id);
+        if (key == null) return Optional.empty();
+        return Optional.ofNullable(mailMapper.selectMailById(key));
     }
 
     @Override
     public List<ImMail> findByUserId(Long userId) {
-        return store.values().stream()
-                .filter(m -> userId.equals(m.getMailboxId()))
-                .toList();
+        if (userId == null) return Collections.emptyList();
+        return mailMapper.selectBySenderId(userId);
     }
 
     @Override
     public List<ImMail> findByStatus(Long userId, Integer status) {
-        Boolean isRead = status == 1;
-        return store.values().stream()
-                .filter(m -> userId.equals(m.getMailboxId()) && isRead.equals(m.getIsRead()))
-                .toList();
+        if (userId == null) return Collections.emptyList();
+        String code = (status != null && status == 1) ? ImMail.STATUS_SENT : ImMail.STATUS_DRAFT;
+        return mailMapper.selectBySenderAndStatus(userId, code);
     }
 
     @Override
     public long countUnread(Long userId) {
-        return store.values().stream()
-                .filter(m -> userId.equals(m.getMailboxId()) && Boolean.FALSE.equals(m.getIsRead()))
-                .count();
+        if (userId == null) return 0L;
+        return mailboxMapper.countUnread(userId);
     }
 
     @Override
     public ImMail save(ImMail mail) {
         if (mail.getId() == null) {
-            mail.setId(System.currentTimeMillis());
+            mailMapper.insertMail(mail);
+        } else {
+            mailMapper.updateMail(mail);
         }
-        store.put(mail.getId(), mail);
         return mail;
     }
 
     @Override
     public void deleteById(String id) {
+        Long key = parseId(id);
+        if (key != null) {
+            mailMapper.softDeleteById(key);
+        }
+    }
+
+    private static Long parseId(String id) {
+        if (id == null || id.isBlank()) return null;
         try {
-            store.remove(Long.parseLong(id));
-        } catch (NumberFormatException ignored) {
+            return Long.parseLong(id.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }

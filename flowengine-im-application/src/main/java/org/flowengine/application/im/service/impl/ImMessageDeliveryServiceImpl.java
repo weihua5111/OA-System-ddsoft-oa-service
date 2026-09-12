@@ -34,7 +34,7 @@ public class ImMessageDeliveryServiceImpl implements ImMessageDeliveryService {
     @Override
     public void ack(String msgId, String userId, String status) {
         if (msgId == null || msgId.isBlank()) return;
-        stateService.ack(new MessageAckDTO(msgId, userId, status, System.currentTimeMillis(), null));
+        stateService.ack(msgId, userId, status);
         dispatchService.ack(msgId, userId, status);
     }
 }

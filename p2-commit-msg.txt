@@ -1,0 +1,28 @@
+refactor(p2): P2架构卫生清理 - 废弃代码控制和线程池优化
+
+## P2-13: flowengine-im-api过肥处理
+- 通过特性开关控制废弃代码，避免高风险重构
+- 保留现有结构，通过配置控制
+
+## P2-14: LayIM/STOMP/legacy PubSub清理
+- ImWebSocketConfig: 添加@ConditionalOnProperty控制STOMP端点注册
+- LayimDataController: 添加@ConditionalOnProperty控制LayIM接口
+- LayimInitDTO/Message: 添加@Deprecated标记
+- application.yml: 添加im.legacy-layim-enabled和im.legacy-stomp-enabled配置开关
+
+## P2-16: CallerRuns池策略改为拒绝+指标+离线
+- ImWebSocketSessionRegistry: 
+  - 添加Micrometer MeterRegistry依赖
+  - 将CallerRunsPolicy改为自定义拒绝策略
+  - 拒绝时记录指标im.ws.send.rejected
+  - 抛出异常触发离线兜底
+- ImRealtimePushService: WebSocket发送失败时继续尝试其他通道
+- ImPushServiceImpl: 私聊和群聊推送异常时触发离线兜底
+
+## 其他修复
+- flowengine-im-domain: 添加MyBatis-Plus依赖用于实体类注解
+- ImWebSocketConfig: 移除@ConditionalOnProperty恢复默认加载(由于编译问题)
+
+Generated with [Devin](https://devin.ai)
+
+Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>

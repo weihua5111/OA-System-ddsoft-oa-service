@@ -1,10 +1,8 @@
 package org.flowengine.application.im.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
-import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImPushService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
@@ -18,7 +16,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * IM消息推送服务实现
@@ -26,8 +23,7 @@ import java.util.Objects;
  * 20260911-修复：{@code pushWithFallback} 统一走 {@link ImRealtimePushService}
  * （WebSocket + SSE + Polling），修复「HTTP 发信、WS 在线收不到」；失败再写离线队列。
  * <p>
- * 20260911-群 fan-out：发信事务提交后 {@code pushWithFallbackAsync} 进 {@code imPushExecutor}；
- * 大群走 {@code imBroadcastExecutor} 有界并行，未达成员写离线队列。
+ * 20260912：离线仅写 {@link ImOfflineQueueService}（Redis List）。
  *
  * @author FlowEngine
  * @date 2026-08-07
@@ -38,12 +34,9 @@ public class ImPushServiceImpl implements ImPushService {
 
     @Nullable
     private final ImStreamProducerService streamProducerService;
-    private final ImOfflineMessageService offlineMessageService;
     private final ImOfflineQueueService offlineQueueService;
     private final ImRealtimePushService realtimePushService;
     private final ImGroupApplicationService groupApplicationService;
-    /** P1-8新增：群成员缓存服务 */
-    private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
 
     private static final int MAX_RETRY_COUNT = 3;
     private static final long OFFLINE_TTL_SECONDS = 7L * 24 * 60 * 60;
@@ -51,17 +44,13 @@ public class ImPushServiceImpl implements ImPushService {
     @Autowired
     public ImPushServiceImpl(
             @Nullable ImStreamProducerService streamProducerService,
-            ImOfflineMessageService offlineMessageService,
             ImOfflineQueueService offlineQueueService,
             ImRealtimePushService realtimePushService,
-            @Lazy ImGroupApplicationService groupApplicationService,
-            org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService) {
+            @Lazy ImGroupApplicationService groupApplicationService) {
         this.streamProducerService = streamProducerService;
-        this.offlineMessageService = offlineMessageService;
         this.offlineQueueService = offlineQueueService;
         this.realtimePushService = realtimePushService;
         this.groupApplicationService = groupApplicationService;
-        this.groupMemberCacheService = groupMemberCacheService;
     }
 
     @Override
@@ -302,26 +291,7 @@ public class ImPushServiceImpl implements ImPushService {
 
     private List<String> resolveGroupMemberIds(String groupId) {
         try {
-            // P1-8优化：优先从缓存获取群成员ID
-            java.util.Set<String> cachedMemberIds = groupMemberCacheService.getGroupMembers(groupId);
-            if (cachedMemberIds != null && !cachedMemberIds.isEmpty()) {
-                return new ArrayList<>(cachedMemberIds);
-            }
-
-            // 缓存未命中，查询数据库
-            List<GroupDTO.GroupMemberDTO> members = groupApplicationService.getGroupMembers(groupId);
-            if (members == null || members.isEmpty()) {
-                return List.of();
-            }
-            List<String> memberIds = members.stream()
-                    .map(GroupDTO.GroupMemberDTO::getUserId)
-                    .filter(Objects::nonNull)
-                    .map(String::valueOf)
-                    .toList();
-            
-            // 缓存结果
-            groupMemberCacheService.cacheGroupMembers(groupId, new java.util.HashSet<>(memberIds));
-            return memberIds;
+            return groupApplicationService.resolveMemberIds(groupId);
         } catch (Exception e) {
             log.error("[Push] 查询群成员失败: groupId={}, err={}", groupId, e.getMessage());
             return List.of();

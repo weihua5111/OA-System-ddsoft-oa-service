@@ -22,14 +22,8 @@ import java.util.Set;
 /**
  * IM统一消息端点服务实现
  * <p>
- * 离线补发顺序（20260902 调整）：Redis List 队列 → Redis Stream 队列 → 内存队列。
- * <ul>
- *   <li>Redis List 队列信息最完整（带发送者昵称/头像/消息类型），且能扛进程重启，排第一；</li>
- *   <li>Stream 队列是老路径，Redis 5.0+ 环境才有，排第二；</li>
- *   <li>内存队列只在 Redis 完全不可用时才有内容，作为最后兜底。</li>
- * </ul>
- * 三条路可能给出同一条消息，用 msgId 去重后再推，避免前端重复渲染。
- * 推送统一走 {@link ImRealtimePushService}，保证走 WebSocket 策略的客户端也能收到补发消息。
+ * 离线补发（20260912）：主路径仅 {@link ImOfflineQueueService}（Redis List）。
+ * 仍可选读取 Redis Stream / 内存空实现作兼容，按 msgId 去重。
  *
  * @author FlowEngine
  */

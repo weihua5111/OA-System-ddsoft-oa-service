@@ -1,0 +1,265 @@
+﻿.\mvnw.cmd : WARNING: A restricted method in java.lang.System has been called
+所在位置 C:\Users\45113\AppData\Local\Temp\ps-script-010078fe-9a4d-4ed8-9074-9b3d8d94df33.ps1:7 字符: 23
++ ... oa-service; .\mvnw.cmd -pl flowengine-im-api compile -DskipTests -o 2 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: A rest...has been called:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: java.lang.System::loadLibrary has been called by org.fusesource.hawtjni.runtime.Library in an unnamed module (
+file:/C:/Users/45113/.m2/wrapper/dists/apache-maven-3.6.3-bin/3j391n2rd0vgi416u9ldio1h2h/apache-maven-3.6.3/lib/jansi-1
+.17.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeA
+tomicHelper (file:/C:/Users/45113/.m2/wrapper/dists/apache-maven-3.6.3-bin/3j391n2rd0vgi416u9ldio1h2h/apache-maven-3.6.
+3/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$Un
+safeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common-sms:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 41, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common-websocket:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 27, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common-monitor:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 38, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common:pom:6.0.0
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-system:jar -> duplicate declaration of version 6.0.0 @ org.flowengine:flowengine-vue-plus:6.0.0, D:\dev\oa-service\pom.xml, line 778, column 25
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-system:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 88, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 96, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-form-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 32, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-form-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-report-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-report-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 53, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-im-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-mybatis:jar -> duplicate declaration of version (?) @ line 49, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-im-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 45, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-community-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 85, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 30, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 33, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 43, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 52, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-workflow-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 51, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 53, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 28, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-note-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 27, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-oaproject-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 100, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-newscollect-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 27, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-cms-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 33, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-library-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 120, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 43, column 21
+[WARNING] 'build.plugins.plugin.(groupId:artifactId)' must be unique but found duplicate declaration of plugin org.apache.maven.plugins:maven-compiler-plugin @ line 173, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 57, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-carousel-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-carousel-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-carousel-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 20, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-topic-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-topic-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-topic-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-notice-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-notice-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-configuration-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-configuration-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-configuration-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-dynamic-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-dynamic-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-dynamic-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vote-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vote-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vote-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 20, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-app-admin:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-mybatis:jar -> duplicate declaration of version (?) @ line 55, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-log:jar -> duplicate declaration of version (?) @ line 59, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 67, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-web:jar -> duplicate declaration of version (?) @ line 79, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-service-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-service-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-service-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 62, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-market-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-market-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-market-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 58, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-filemanager-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 45, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-search-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-search-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-search-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-tool-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-tool-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-tool-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-portal-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-portal-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-portal-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-server:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-satoken:jar -> duplicate declaration of version (?) @ line 87, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-tenant:jar -> duplicate declaration of version (?) @ line 95, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 113, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-ratelimit:jar -> duplicate declaration of version (?) @ line 117, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vue-plus:pom:6.0.0
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-system:jar -> duplicate declaration of version 6.0.0 @ line 778, column 25
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] ------------------< org.flowengine:flowengine-im-api >------------------
+[INFO] Building flowengine-im-api 6.0.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-im-api ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-im-api\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-im-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 20 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-im-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 253 source files with javac [forked debug release 25] to target\classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.269 s
+[INFO] Finished at: 2026-09-11T02:38:52+08:00
+[INFO] ------------------------------------------------------------------------

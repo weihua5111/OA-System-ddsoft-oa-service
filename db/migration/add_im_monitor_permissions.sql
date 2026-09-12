@@ -1,0 +1,2 @@
+-- 已合并至 20260912_im_monitor_permissions.sql（适配本库 sys_menu 实表字段）
+-- 本文件保留仅为文档索引，勿再单独执行旧版内容。

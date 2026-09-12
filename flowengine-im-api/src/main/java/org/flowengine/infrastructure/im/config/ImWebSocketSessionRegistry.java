@@ -143,6 +143,13 @@ public class ImWebSocketSessionRegistry {
                 userId, set.size(), totalConnections.get());
     }
 
+    /** 心跳/活跃时续期集群 presence（TTL 默认 120s） */
+    public void refreshPresence(String userId) {
+        if (userId == null || userId.isBlank()) return;
+        if (!isOnline(userId)) return;
+        clusterPushBridge.refreshPresence(userId);
+    }
+
     public void unregister(String userId, WebSocketSession session) {
         if (userId == null || session == null) return;
         Set<WebSocketSession> set = sessions.get(userId);

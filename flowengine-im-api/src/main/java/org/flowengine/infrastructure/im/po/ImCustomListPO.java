@@ -47,25 +47,32 @@ public class ImCustomListPO implements Serializable {
     /** Current Member Count */
     private Integer memberCount;
 
-    /** Photo URL */
+    /** Photo URL（表无此列，仅领域扩展） */
+    @TableField(exist = false)
     private String photo;
 
     /** Custom List URL */
+    @TableField(exist = false)
     private String customListUrl;
 
     /** URL Type */
+    @TableField(exist = false)
     private Integer urlType;
 
     /** URL Content */
+    @TableField(exist = false)
     private String urlContent;
 
     /** Authority Management */
+    @TableField(exist = false)
     private String authorityManagement;
 
     /** Authority Management Content */
+    @TableField(exist = false)
     private String authorityManagementContent;
 
     /** Num */
+    @TableField(exist = false)
     private String num;
 
     /** Create Time */

@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import org.flowengine.infrastructure.im.po.ImCustomListUserPO;
 
 /**
@@ -29,9 +30,9 @@ public interface ImCustomListUserMapper extends BaseMapper<ImCustomListUserPO> {
     int countByCustomListIdAndUserId(@Param("customListId") String customListId, @Param("userId") Long userId);
 
     /**
-     * Delete member by custom list ID and user ID
+     * Soft-delete member by custom list ID and user ID
      */
-    @Select("UPDATE im_custom_list_user SET del_flag = '1' WHERE custom_list_id = #{customListId} AND user_id = #{userId}")
+    @Update("UPDATE im_custom_list_user SET del_flag = '1' WHERE custom_list_id = #{customListId} AND user_id = #{userId}")
     int deleteByCustomListIdAndUserId(@Param("customListId") String customListId, @Param("userId") Long userId);
 
     /**

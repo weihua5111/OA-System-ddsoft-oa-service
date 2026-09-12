@@ -6,9 +6,12 @@ import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 import com.alibaba.fastjson2.JSONObject;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -24,7 +27,14 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ImMessageRepositoryImpl implements ImMessageRepository {
 
+    private static final String CONV_SEQ_PREFIX = "im:conv:seq:";
+    private static final String CONV_SEQ_LOCK_PREFIX = "im:conv:seq:lock:";
+
     private final ImMessageMapper mapper;
+
+    /** 可选：无 Redis 时回退 DB max+1 */
+    @Autowired(required = false)
+    private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Optional<ImMessage> findById(String msgId) {
@@ -122,7 +132,20 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
      */
     private String resolveSessionId(String userId, String requestId, String chatType) {
         if (requestId == null || requestId.isBlank()) return null;
-        if (isGroupChat(chatType) || requestId.contains("_")) return requestId;
+        // 群：session_id=groupId（成员校验在应用层）
+        if (isGroupChat(chatType)) return requestId;
+        // 私聊：形如 a_b 的 sessionId 必须包含当前用户，否则按「对方 userId」重新推导，避免越权读他人会话
+        if (requestId.contains("_")) {
+            int sep = requestId.indexOf('_');
+            String left = requestId.substring(0, sep);
+            String right = requestId.substring(sep + 1);
+            if (userId != null && (userId.equals(left) || userId.equals(right))) {
+                return requestId;
+            }
+            log.warn("[IM] 拒绝非本人 sessionId 直通: userId={}, requestId={}", userId, requestId);
+            if (userId == null || userId.isEmpty()) return null;
+            return compareUserId(userId, requestId) <= 0 ? userId + "_" + requestId : requestId + "_" + userId;
+        }
         if (userId == null || userId.isEmpty()) return requestId;
         return compareUserId(userId, requestId) <= 0 ? userId + "_" + requestId : requestId + "_" + userId;
     }
@@ -231,8 +254,12 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     }
 
     @Override
-    public Optional<org.flowengine.domain.model.im.aggregate.Message> findByClientMsgId(String clientMsgId) {
-        return Optional.empty();
+    public Optional<ImMessage> findByClientMsgId(String clientMsgId) {
+        if (clientMsgId == null || clientMsgId.isBlank()) {
+            return Optional.empty();
+        }
+        ImMessagePO po = mapper.selectByClientMsgId(clientMsgId);
+        return Optional.ofNullable(convertToDomain(po));
     }
 
     @Override
@@ -299,7 +326,65 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
 
     @Override
     public Long getNextConversationSeq(String sessionId) {
-        // P2-17：获取会话的下一个序列号，使用数据库最大值+1
+        if (sessionId == null || sessionId.isBlank()) {
+            return 1L;
+        }
+        if (stringRedisTemplate != null) {
+            try {
+                seedConversationSeqIfNeeded(sessionId);
+                Long next = stringRedisTemplate.opsForValue().increment(CONV_SEQ_PREFIX + sessionId);
+                if (next != null && next > 0) {
+                    return next;
+                }
+            } catch (Exception e) {
+                log.warn("[IM-Seq] Redis 取号失败，回退 DB: sessionId={}, err={}", sessionId, e.getMessage());
+            }
+        }
+        return nextSeqFromDb(sessionId);
+    }
+
+    /** 首次取号前将 Redis 种子设为 DB max，避免冷启动从 1 与历史冲突 */
+    private void seedConversationSeqIfNeeded(String sessionId) {
+        String key = CONV_SEQ_PREFIX + sessionId;
+        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
+            return;
+        }
+        String lockKey = CONV_SEQ_LOCK_PREFIX + sessionId;
+        Boolean locked = stringRedisTemplate.opsForValue()
+                .setIfAbsent(lockKey, "1", Duration.ofSeconds(10));
+        try {
+            if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
+                return;
+            }
+            if (!Boolean.TRUE.equals(locked)) {
+                // 他机正在初始化：短暂等待 key 出现
+                for (int i = 0; i < 20; i++) {
+                    try {
+                        Thread.sleep(25L);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                    if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
+                        return;
+                    }
+                }
+            }
+            if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
+                return;
+            }
+            Long maxSeq = mapper.selectMaxConversationSeq(sessionId);
+            long seed = maxSeq == null ? 0L : maxSeq;
+            stringRedisTemplate.opsForValue().setIfAbsent(key, String.valueOf(seed));
+        } finally {
+            if (Boolean.TRUE.equals(locked)) {
+                stringRedisTemplate.delete(lockKey);
+            }
+        }
+    }
+
+    /** 无 Redis 或异常时的尽力取号（非绝对原子） */
+    private Long nextSeqFromDb(String sessionId) {
         Long maxSeq = mapper.selectMaxConversationSeq(sessionId);
         return maxSeq == null ? 1L : maxSeq + 1;
     }

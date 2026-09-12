@@ -18,6 +18,11 @@ public interface ImGroupApplicationService {
 
     List<GroupDTO.GroupMemberDTO> getGroupMembers(String groupId);
 
+    /**
+     * 系统内部解析群成员 ID（无登录鉴权），优先缓存；供推送/未读落库等异步路径使用。
+     */
+    List<String> resolveMemberIds(String groupId);
+
     void updateGroup(String groupId, String name, String avatar);
 
     int appendGroupUser(String groupId, String addIds, String addIdNames);

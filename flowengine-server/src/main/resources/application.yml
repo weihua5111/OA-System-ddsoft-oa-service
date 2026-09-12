@@ -416,6 +416,11 @@ flowengine:
       ssl-cert-path: D:/dev/oa-service/certs/webtransport/localhost.pem
       allowed-origins: https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173
       require-token: true  # 必须带 satoken；仅本地调试可临时 false（不安全）
+    # 【原生 WebSocket】鉴权与 CORS
+    websocket:
+      require-token: true
+      # 允许任意域名（*）；跨域安全依赖 Sa-Token，不强制收紧 Origin
+      allowed-origin-patterns: "*"
     # 【遗留】infrastructure ImPushService（Pub/Sub+Stream）已废弃，主路径用 RealtimePush
     # 【Sprint C】已完全移除遗留LayIM/STOMP实现
     # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置

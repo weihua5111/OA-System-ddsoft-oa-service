@@ -131,9 +131,9 @@ public class ImClusterPushBridge implements MessageListener {
     }
 
     /**
-     * 本机未命中时：若用户在他机，发布集群消息。
+     * 本机未命中时：若用户在他机，发布集群消息（尽力实时）。
      *
-     * @return true=已发布到他机（调用方可视为「可能已实时送达」，暂不写离线）
+     * @return true=已发布到他机通道（<b>不代表</b>对端已投递成功；调用方仍应写离线兜底）
      */
     public boolean publishToRemoteIfPresent(String userId, Map<String, Object> message) {
         String remote = remoteInstanceOf(userId);

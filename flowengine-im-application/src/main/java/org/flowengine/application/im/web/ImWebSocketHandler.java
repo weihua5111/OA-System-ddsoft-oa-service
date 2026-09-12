@@ -226,8 +226,9 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             return;
         }
 
-        // 心跳消息直接返回
+        // 心跳消息直接返回，并续期集群 presence，避免静默在线 > TTL 后跨实例路由失效
         if ("heartCheck".equals(payload) || "\"heartCheck\"".equals(payload)) {
+            wsRegistry.refreshPresence(userId);
             session.sendMessage(new TextMessage("heartCheck"));
             return;
         }
@@ -446,6 +447,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
      */
     private void handleHeartbeat(String userId, WebSocketSession session) {
         try {
+            wsRegistry.refreshPresence(userId);
             String response = objectMapper.writeValueAsString(Map.of(
                     "type", "heartbeat",
                     "timestamp", System.currentTimeMillis()

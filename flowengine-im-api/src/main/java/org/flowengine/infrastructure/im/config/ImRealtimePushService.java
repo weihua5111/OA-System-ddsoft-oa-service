@@ -72,17 +72,20 @@ public class ImRealtimePushService {
 
     /**
      * 推送给单个用户（本机三通道 + 他机集群转发）。
-     * P1-12优化：区分 submitted vs acked，返回值表示已提交到网络层（非客户端ACK）
-     *
-     * @return true=已提交到本机或他机传输层；false=无可用传输通道（调用方应写离线队列）
+     * <p>
+     * 返回值语义（20260912）：
+     * <ul>
+     *   <li>true = 本机实时通道已提交（调用方不必写离线）</li>
+     *   <li>false = 本机无实时通道（已尽力集群转发）；调用方应写离线兜底</li>
+     * </ul>
+     * 背压/限流<b>不再</b>直接当离线：仍尝试投递；仅无通道时返回 false。
      */
     public boolean pushToUser(String userId, Map<String, Object> message) {
         if (userId == null || userId.isBlank() || message == null) return false;
 
-        // 背压检查
-        if (!backPressureService.canPush(userId)) {
-            log.debug("[Push] 背压服务拒绝推送: userId={}, type={}", userId, message.get("type"));
-            return false;
+        boolean backPressureBlocked = !backPressureService.canPush(userId);
+        if (backPressureBlocked) {
+            log.debug("[Push] 背压触发，仍尝试实时投递: userId={}, type={}", userId, message.get("type"));
         }
 
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
@@ -90,31 +93,29 @@ public class ImRealtimePushService {
         try {
             acquired = sendRateLimiter.tryAcquire(config.getRateLimitTimeoutMs(), TimeUnit.MILLISECONDS);
             if (!acquired) {
-                log.warn("[Push] 发送速率过快，触发限流: userId={}, type={}", userId, message.get("type"));
-                return false;
+                log.warn("[Push] 发送限流，仍尝试实时投递: userId={}, type={}", userId, message.get("type"));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("[Push] 限流等待被中断: userId={}", userId);
-            return false;
+            log.warn("[Push] 限流等待被中断，仍尝试实时投递: userId={}", userId);
         }
 
         try {
-            // 增加背压计数
             backPressureService.incrementPending(userId, 1);
 
             boolean local = deliverLocalOnly(userId, message);
             if (local) {
                 clusterPushBridge.refreshPresence(userId);
                 backPressureService.onPushComplete(userId, 1);
-                // P1-12说明：local=true表示已提交到本机传输层，不代表客户端ACK
                 return true;
             }
-            // 本机无连接：若他机有 presence，走 Pub/Sub，避免误判离线
-            boolean remoteResult = clusterPushBridge.publishToRemoteIfPresent(userId, message);
+            // 本机无连接：尽力转发他机；Pub/Sub 成功 ≠ 已送达 → 返回 false 写离线
+            boolean remotePublished = clusterPushBridge.publishToRemoteIfPresent(userId, message);
             backPressureService.onPushComplete(userId, 1);
-            // P1-12说明：remoteResult=true表示已发布到集群Pub/Sub，不代表远程客户端ACK
-            return remoteResult;
+            if (remotePublished) {
+                log.debug("[Push] 已集群转发但仍需离线兜底: userId={}, type={}", userId, message.get("type"));
+            }
+            return false;
         } finally {
             if (acquired) {
                 sendRateLimiter.release();

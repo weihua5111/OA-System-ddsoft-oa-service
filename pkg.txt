@@ -1,0 +1,1589 @@
+﻿.\mvnw.cmd : WARNING: A restricted method in java.lang.System has been called
+所在位置 C:\Users\45113\AppData\Local\Temp\ps-script-3b6c0ee2-2bd2-4a92-bfd6-91eaeedbc014.ps1:76 字符: 23
++ ... oa-service; .\mvnw.cmd -pl flowengine-server -am package -DskipTests  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: A rest...has been called:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: java.lang.System::loadLibrary has been called by org.fusesource.hawtjni.runtime.Library in an unnamed module (
+file:/C:/Users/45113/.m2/wrapper/dists/apache-maven-3.6.3-bin/3j391n2rd0vgi416u9ldio1h2h/apache-maven-3.6.3/lib/jansi-1
+.17.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeA
+tomicHelper (file:/C:/Users/45113/.m2/wrapper/dists/apache-maven-3.6.3-bin/3j391n2rd0vgi416u9ldio1h2h/apache-maven-3.6.
+3/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$Un
+safeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common-sms:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 41, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common-websocket:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 27, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common-monitor:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 38, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-common:pom:6.0.0
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-system:jar -> duplicate declaration of version 6.0.0 @ org.flowengine:flowengine-vue-plus:6.0.0, D:\dev\oa-service\pom.xml, line 778, column 25
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-system:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 88, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 96, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-form-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 32, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-form-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-report-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-report-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 53, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-im-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-mybatis:jar -> duplicate declaration of version (?) @ line 49, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-im-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 45, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-community-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 85, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 30, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 33, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 43, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-wiki-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 52, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-workflow-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 51, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 31, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 53, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-attendance-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 28, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-note-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 27, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-oaproject-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 100, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-newscollect-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 27, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-cms-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 33, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-library-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 120, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 43, column 21
+[WARNING] 'build.plugins.plugin.(groupId:artifactId)' must be unique but found duplicate declaration of plugin org.apache.maven.plugins:maven-compiler-plugin @ line 173, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 57, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-carousel-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-carousel-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-carousel-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 20, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-topic-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-topic-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-topic-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-notice-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-notice-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-configuration-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-configuration-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-configuration-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-dynamic-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-dynamic-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-dynamic-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vote-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vote-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 18, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vote-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 20, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-app-admin:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-mybatis:jar -> duplicate declaration of version (?) @ line 55, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-log:jar -> duplicate declaration of version (?) @ line 59, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 67, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-web:jar -> duplicate declaration of version (?) @ line 79, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-service-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-service-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-service-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-formtabledocument-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 62, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-market-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-market-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-market-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 58, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-filemanager-api:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-redis:jar -> duplicate declaration of version (?) @ line 45, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-search-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-search-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-search-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-tool-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-tool-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-tool-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-portal-domain:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 25, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-portal-infrastructure:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 26, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-portal-application:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 35, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-server:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-satoken:jar -> duplicate declaration of version (?) @ line 87, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-tenant:jar -> duplicate declaration of version (?) @ line 95, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 113, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-ratelimit:jar -> duplicate declaration of version (?) @ line 117, column 21
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-vue-plus:pom:6.0.0
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-system:jar -> duplicate declaration of version 6.0.0 @ line 778, column 25
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] FlowEngine-Vue-Plus                                                [pom]
+[INFO] flowengine-common                                                  [pom]
+[INFO] flowengine-common-core                                             [jar]
+[INFO] flowengine-common-redis                                            [jar]
+[INFO] flowengine-common-satoken                                          [jar]
+[INFO] flowengine-common-mybatis                                          [jar]
+[INFO] flowengine-common-result                                           [jar]
+[INFO] flowengine-common-security                                         [jar]
+[INFO] flowengine-common-exception                                        [jar]
+[INFO] flowengine-common-json                                             [jar]
+[INFO] flowengine-common-web                                              [jar]
+[INFO] flowengine-common-log                                              [jar]
+[INFO] flowengine-common-tenant                                           [jar]
+[INFO] flowengine-common-sensitive                                        [jar]
+[INFO] flowengine-common-doc                                              [jar]
+[INFO] flowengine-common-ratelimit                                        [jar]
+[INFO] flowengine-common-mail                                             [jar]
+[INFO] flowengine-common-oss                                              [jar]
+[INFO] flowengine-common-sse                                              [jar]
+[INFO] flowengine-common-encrypt                                          [jar]
+[INFO] flowengine-common-social                                           [jar]
+[INFO] flowengine-common-excel                                            [jar]
+[INFO] flowengine-common-sms                                              [jar]
+[INFO] flowengine-common-translation                                      [jar]
+[INFO] flowengine-common-websocket                                        [jar]
+[INFO] flowengine-common-idempotent                                       [jar]
+[INFO] flowengine-common-monitor                                          [jar]
+[INFO] flowengine-modules                                                 [pom]
+[INFO] flowengine-system                                                  [jar]
+[INFO] flowengine-domain                                                  [jar]
+[INFO] flowengine-form-domain                                             [jar]
+[INFO] flowengine-form-infrastructure                                     [jar]
+[INFO] flowengine-form-application                                        [jar]
+[INFO] flowengine-form-api                                                [jar]
+[INFO] flowengine-business-domain                                         [jar]
+[INFO] flowengine-monitor-domain                                          [jar]
+[INFO] flowengine-monitor-infrastructure                                  [jar]
+[INFO] flowengine-application-monitor                                     [jar]
+[INFO] flowengine-im-domain                                               [jar]
+[INFO] flowengine-im-infrastructure                                       [jar]
+[INFO] flowengine-im-api                                                  [jar]
+[INFO] flowengine-workflow-domain                                         [jar]
+[INFO] flowengine-workflow-infrastructure                                 [jar]
+[INFO] flowengine-im-application                                          [jar]
+[INFO] flowengine-community-domain                                        [jar]
+[INFO] flowengine-community-infrastructure                                [jar]
+[INFO] flowengine-community-application                                   [jar]
+[INFO] flowengine-community-api                                           [jar]
+[INFO] flowengine-application                                             [jar]
+[INFO] flowengine-workflow-application                                    [jar]
+[INFO] flowengine-workflow-api                                            [jar]
+[INFO] flowengine-home-domain                                             [jar]
+[INFO] flowengine-home-infrastructure                                     [jar]
+[INFO] flowengine-home-application                                        [jar]
+[INFO] flowengine-home-api                                                [jar]
+[INFO] flowengine-oaproject-domain                                        [jar]
+[INFO] flowengine-oaproject-infrastructure                                [jar]
+[INFO] flowengine-oaproject-application                                   [jar]
+[INFO] flowengine-oaproject-api                                           [jar]
+[INFO] flowengine-cqrs                                                    [jar]
+[INFO] flowengine-cms-domain                                              [jar]
+[INFO] flowengine-cms-infrastructure                                      [jar]
+[INFO] flowengine-infrastructure                                          [jar]
+[INFO] flowengine-carousel-domain                                         [jar]
+[INFO] flowengine-carousel-infrastructure                                 [jar]
+[INFO] flowengine-carousel-application                                    [jar]
+[INFO] flowengine-carousel-api                                            [jar]
+[INFO] flowengine-notice-domain                                           [jar]
+[INFO] flowengine-notice-infrastructure                                   [jar]
+[INFO] flowengine-notice-application                                      [jar]
+[INFO] flowengine-notice-api                                              [jar]
+[INFO] flowengine-configuration-domain                                    [jar]
+[INFO] flowengine-configuration-infrastructure                            [jar]
+[INFO] flowengine-configuration-application                               [jar]
+[INFO] flowengine-configuration-api                                       [jar]
+[INFO] flowengine-admin-api                                               [jar]
+[INFO] flowengine-app-admin                                               [jar]
+[INFO] flowengine-database                                                [jar]
+[INFO] flowengine-avue-domain                                             [jar]
+[INFO] flowengine-avue-infrastructure                                     [jar]
+[INFO] flowengine-avue-application                                        [jar]
+[INFO] flowengine-avue-api                                                [jar]
+[INFO] flowengine-market-domain                                           [jar]
+[INFO] flowengine-market-infrastructure                                   [jar]
+[INFO] flowengine-market-application                                      [jar]
+[INFO] flowengine-market-api                                              [jar]
+[INFO] flowengine-filemanager-domain                                      [jar]
+[INFO] flowengine-filemanager-infrastructure                              [jar]
+[INFO] flowengine-filemanager-application                                 [jar]
+[INFO] flowengine-filemanager-api                                         [jar]
+[INFO] flowengine-server                                                  [jar]
+[INFO] 
+[INFO] -----------------< org.flowengine:flowengine-vue-plus >-----------------
+[INFO] Building FlowEngine-Vue-Plus 6.0.0                                [1/91]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-vue-plus ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-vue-plus ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] ------------------< org.flowengine:flowengine-common >------------------
+[INFO] Building flowengine-common 6.0.0                                  [2/91]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\target\\jacoco.exec
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] ---------------< org.flowengine:flowengine-common-core >----------------
+[INFO] Building flowengine-common-core 6.0.0                             [3/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-core ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-core\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 179 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-core\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-core ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-core ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-core ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-core ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-core\target\flowengine-common-core-6.0.0.jar
+[INFO] 
+[INFO] ---------------< org.flowengine:flowengine-common-redis >---------------
+[INFO] Building flowengine-common-redis 6.0.0                            [4/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-redis ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-redis\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-redis ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-redis ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 11 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-redis ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-redis\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-redis ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-redis ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-redis ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-redis ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-redis\target\flowengine-common-redis-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-satoken >--------------
+[INFO] Building flowengine-common-satoken 6.0.0                          [5/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-satoken ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-satoken\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-satoken ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-satoken ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-satoken ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-satoken\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-satoken ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-satoken ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-satoken ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-satoken ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-satoken\target\flowengine-common-satoken-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-mybatis >--------------
+[INFO] Building flowengine-common-mybatis 6.0.0                          [6/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-mybatis ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-mybatis\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-mybatis ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 3 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-mybatis ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 24 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-mybatis ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-mybatis\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-mybatis ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-mybatis ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-mybatis ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-mybatis ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-mybatis\target\flowengine-common-mybatis-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-result >---------------
+[INFO] Building flowengine-common-result 6.0.0                           [7/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-result ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-result\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-result ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-result\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-result\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-result ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-result ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-result\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-result ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-result ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-result ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-result ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-result\target\flowengine-common-result-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-common-security >--------------
+[INFO] Building flowengine-common-security 6.0.0                         [8/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-security ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-security\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-security ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-security ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-security ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-security\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-security ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-security ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-security ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-security ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-security\target\flowengine-common-security-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-common-exception >-------------
+[INFO] Building flowengine-common-exception 6.0.0                        [9/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-exception ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-exception\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-exception ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-exception\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-exception\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-exception ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-exception ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-exception\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-exception ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-exception ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-exception ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-exception ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-exception\target\flowengine-common-exception-6.0.0.jar
+[INFO] 
+[INFO] ---------------< org.flowengine:flowengine-common-json >----------------
+[INFO] Building flowengine-common-json 6.0.0                            [10/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-json ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-json\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-json ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-json ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-json ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-json\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-json ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-json ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-json ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-json ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-json\target\flowengine-common-json-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-common-web >----------------
+[INFO] Building flowengine-common-web 6.0.0                             [11/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-web ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-web\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-web ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 19 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-web ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-web\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-web ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-web ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-web ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-web ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-web\target\flowengine-common-web-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-common-log >----------------
+[INFO] Building flowengine-common-log 6.0.0                             [12/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-log ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-log\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-log ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-log ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-log ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-log\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-log ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-log ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-log ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-log ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-log\target\flowengine-common-log-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-tenant >---------------
+[INFO] Building flowengine-common-tenant 6.0.0                          [13/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-tenant ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-tenant\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-tenant ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-tenant ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-tenant ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-tenant\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-tenant ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-tenant ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-tenant ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-tenant ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-tenant\target\flowengine-common-tenant-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-common-sensitive >-------------
+[INFO] Building flowengine-common-sensitive 6.0.0                       [14/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-sensitive ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-sensitive\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-sensitive ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-sensitive\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-sensitive\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-sensitive ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-sensitive ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-sensitive\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-sensitive ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-sensitive ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-sensitive ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-sensitive ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-sensitive\target\flowengine-common-sensitive-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-common-doc >----------------
+[INFO] Building flowengine-common-doc 6.0.0                             [15/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-doc ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-doc\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-doc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-doc ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-doc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-doc\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-doc ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-doc ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-doc ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-doc ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-doc\target\flowengine-common-doc-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-common-ratelimit >-------------
+[INFO] Building flowengine-common-ratelimit 6.0.0                       [16/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-ratelimit ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-ratelimit\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-ratelimit ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-ratelimit ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 9 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-ratelimit ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-ratelimit\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-ratelimit ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-ratelimit ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-ratelimit ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-ratelimit ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-ratelimit\target\flowengine-common-ratelimit-6.0.0.jar
+[INFO] 
+[INFO] ---------------< org.flowengine:flowengine-common-mail >----------------
+[INFO] Building flowengine-common-mail 6.0.0                            [17/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-mail ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-mail\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-mail ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-mail ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-mail ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-mail\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-mail ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-mail ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-mail ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-mail ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-mail\target\flowengine-common-mail-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-common-oss >----------------
+[INFO] Building flowengine-common-oss 6.0.0                             [18/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-oss ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-oss\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-oss ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-oss\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-oss\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-oss ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-oss ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-oss\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-oss ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-oss ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-oss ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-oss ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-oss\target\flowengine-common-oss-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-common-sse >----------------
+[INFO] Building flowengine-common-sse 6.0.0                             [19/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-sse ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-sse\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-sse ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-sse ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-sse ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-sse\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-sse ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-sse ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-sse ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-sse ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-sse\target\flowengine-common-sse-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-encrypt >--------------
+[INFO] Building flowengine-common-encrypt 6.0.0                         [20/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-encrypt ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-encrypt\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-encrypt ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-encrypt ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 23 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-encrypt ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-encrypt\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-encrypt ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-encrypt ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-encrypt ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-encrypt ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-encrypt\target\flowengine-common-encrypt-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-social >---------------
+[INFO] Building flowengine-common-social 6.0.0                          [21/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-social ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-social\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-social ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-social ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 14 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-social ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-social\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-social ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-social ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-social ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-social ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-social\target\flowengine-common-social-6.0.0.jar
+[INFO] 
+[INFO] ---------------< org.flowengine:flowengine-common-excel >---------------
+[INFO] Building flowengine-common-excel 6.0.0                           [22/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-excel ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-excel\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-excel ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-excel\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-excel\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-excel ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 21 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-excel ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-excel\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-excel ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-excel ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-excel ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-excel ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-excel\target\flowengine-common-excel-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-common-sms >----------------
+[INFO] Building flowengine-common-sms 6.0.0                             [23/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-sms ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-sms\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-sms ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-sms ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-sms ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-sms\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-sms ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-sms ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-sms ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-sms ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-sms\target\flowengine-common-sms-6.0.0.jar
+[INFO] 
+[INFO] ------------< org.flowengine:flowengine-common-translation >------------
+[INFO] Building flowengine-common-translation 6.0.0                     [24/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-translation ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-translation\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-translation ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-translation ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-translation ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-translation\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-translation ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-translation ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-translation ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-translation ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-translation\target\flowengine-common-translation-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-common-websocket >-------------
+[INFO] Building flowengine-common-websocket 6.0.0                       [25/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-websocket ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-websocket\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-websocket ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-websocket ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 18 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-websocket ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-websocket\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-websocket ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-websocket ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-websocket ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-websocket ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-websocket\target\flowengine-common-websocket-6.0.0.jar
+[INFO] 
+[INFO] ------------< org.flowengine:flowengine-common-idempotent >-------------
+[INFO] Building flowengine-common-idempotent 6.0.0                      [26/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-idempotent ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-idempotent\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-idempotent ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-idempotent ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-idempotent ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-idempotent\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-idempotent ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-idempotent ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-idempotent ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-idempotent ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-idempotent\target\flowengine-common-idempotent-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-common-monitor >--------------
+[INFO] Building flowengine-common-monitor 6.0.0                         [27/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-common-monitor ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-common\\flowengine-common-monitor\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-common-monitor ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-common-monitor ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 30 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-common-monitor ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-common\flowengine-common-monitor\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-common-monitor ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-common-monitor ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-common-monitor ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-common-monitor ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-common\flowengine-common-monitor\target\flowengine-common-monitor-6.0.0.jar
+[INFO] 
+[INFO] -----------------< org.flowengine:flowengine-modules >------------------
+[INFO] Building flowengine-modules 6.0.0                                [28/91]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-modules ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-modules\\target\\jacoco.exec
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-modules ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] ------------------< org.flowengine:flowengine-system >------------------
+[INFO] Building flowengine-system 6.0.0                                 [29/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-system ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-modules\\flowengine-system\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-system ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 22 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-system ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 222 source files with javac [forked debug release 25] to target\classes
+[WARNING] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe:objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe:objectFieldOffset will be removed in a future release
+D:\dev\oa-service\flowengine-modules\flowengine-system\src\main\java\org\flowengine\system\domain\bo\SysDesignTemplateBo.java:[17] ????: Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] D:\dev\oa-service\flowengine-modules\flowengine-system\src\main\java\org\flowengine\system\domain\bo\SysDesignWorkspaceBo.java:[16] ????: Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] D:\dev\oa-service\flowengine-modules\flowengine-system\src\main\java\org\flowengine\system\domain\bo\SysDesignPageVersionBo.java:[15] ????: Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-system ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-modules\flowengine-system\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-system ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-system ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-system ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-system ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-modules\flowengine-system\target\flowengine-system-6.0.0.jar
+[INFO] 
+[INFO] ------------------< org.flowengine:flowengine-domain >------------------
+[INFO] Building flowengine-domain 6.0.0                                 [30/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-domain ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-domain ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 159 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-domain ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-domain ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-domain ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-domain\target\flowengine-domain-6.0.0.jar
+[INFO] 
+[INFO] ---------------< org.flowengine:flowengine-form-domain >----------------
+[INFO] Building flowengine-form-domain 6.0.0                            [31/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-form-domain ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-form-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-form-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-form-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-form-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-form-domain ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 29 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-form-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-form-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-form-domain ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-form-domain ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-form-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-form-domain ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-form-domain\target\flowengine-form-domain-6.0.0.jar
+[INFO] 
+[INFO] -----------< org.flowengine:flowengine-form-infrastructure >------------
+[INFO] Building flowengine-form-infrastructure 6.0.0                    [32/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-form-infrastructure ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-form-infrastructure\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-form-infrastructure ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 8 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-form-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 35 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-form-infrastructure ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-form-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-form-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-form-infrastructure ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-form-infrastructure ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-form-infrastructure ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-form-infrastructure\target\flowengine-form-infrastructure-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-form-application >-------------
+[INFO] Building flowengine-form-application 6.0.0                       [33/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-form-application ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-form-application\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-form-application ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-form-application ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 40 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-form-application ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-form-application\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-form-application ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [forked debug release 25] to target\test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-form-application ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-form-application ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-form-application ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-form-application\target\flowengine-form-application-6.0.0.jar
+[INFO] 
+[INFO] -----------------< org.flowengine:flowengine-form-api >-----------------
+[INFO] Building flowengine-form-api 6.0.0                               [34/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-form-api ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-form-api\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-form-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 15 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-form-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 81 source files with javac [forked debug release 25] to target\classes
+[WARNING] WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe:objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe:objectFieldOffset will be removed in a future release
+D:\dev\oa-service\flowengine-form-api\src\main\java\org\flowengine\web\form\FormTablePermissionController.java:[24] ????: Field 'log' already exists.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-form-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-form-api\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-form-api ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-form-api ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-form-api ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-form-api ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-form-api\target\flowengine-form-api-6.0.0.jar
+[INFO] 
+[INFO] -------------< org.flowengine:flowengine-business-domain >--------------
+[INFO] Building flowengine-business-domain 6.0.0                        [35/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-business-domain ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-business-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-business-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-business-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-business-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-business-domain ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 36 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-business-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-business-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-business-domain ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-business-domain ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-business-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-business-domain ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-business-domain\target\flowengine-business-domain-6.0.0.jar
+[INFO] 
+[INFO] --------------< org.flowengine:flowengine-monitor-domain >--------------
+[INFO] Building flowengine-monitor-domain 6.0.0                         [36/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-monitor-domain ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-monitor-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-monitor-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-monitor-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-monitor-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-monitor-domain ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 22 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-monitor-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-monitor-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-monitor-domain ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-monitor-domain ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-monitor-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-monitor-domain ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-monitor-domain\target\flowengine-monitor-domain-6.0.0.jar
+[INFO] 
+[INFO] ----------< org.flowengine:flowengine-monitor-infrastructure >----------
+[INFO] Building flowengine-monitor-infrastructure 6.0.0                 [37/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-monitor-infrastructure ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-monitor-infrastructure\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-monitor-infrastructure ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 5 resources
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-monitor-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 25 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-monitor-infrastructure ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-monitor-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-monitor-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-monitor-infrastructure ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-monitor-infrastructure ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-monitor-infrastructure ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-monitor-infrastructure\target\flowengine-monitor-infrastructure-6.0.0.jar
+[INFO] 
+[INFO] -----------< org.flowengine:flowengine-application-monitor >------------
+[INFO] Building flowengine-application-monitor 6.0.0                    [38/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-application-monitor ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-application-monitor\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-application-monitor ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-application-monitor\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-application-monitor\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-application-monitor ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 18 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-application-monitor ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-application-monitor\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-application-monitor ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-application-monitor ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-application-monitor ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-application-monitor ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-application-monitor\target\flowengine-application-monitor-6.0.0.jar
+[INFO] 
+[INFO] ----------------< org.flowengine:flowengine-im-domain >-----------------
+[INFO] Building flowengine-im-domain 6.0.0                              [39/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-im-domain ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-im-domain\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-im-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-im-domain\src\main\resources
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-im-domain\src\main\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-im-domain ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 74 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-im-domain ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-im-domain\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-im-domain ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-im-domain ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-im-domain ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-im-domain ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-im-domain\target\flowengine-im-domain-6.0.0.jar
+[INFO] 
+[INFO] ------------< org.flowengine:flowengine-im-infrastructure >-------------
+[INFO] Building flowengine-im-infrastructure 6.0.0                      [40/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-im-infrastructure ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-im-infrastructure\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-im-infrastructure ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 6 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-im-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 37 source files with javac [forked debug release 25] to target\classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-im-infrastructure ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-im-infrastructure\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-im-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.3:test (default-test) @ flowengine-im-infrastructure ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:report (report) @ flowengine-im-infrastructure ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ flowengine-im-infrastructure ---
+[INFO] Building jar: D:\dev\oa-service\flowengine-im-infrastructure\target\flowengine-im-infrastructure-6.0.0.jar
+[INFO] 
+[INFO] ------------------< org.flowengine:flowengine-im-api >------------------
+[INFO] Building flowengine-im-api 6.0.0                                 [41/91]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-im-api ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-im-api\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-im-api ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 20 resources
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-im-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 253 source files with javac [forked debug release 25] to target\classes

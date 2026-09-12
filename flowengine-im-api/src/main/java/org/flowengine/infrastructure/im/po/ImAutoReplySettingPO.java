@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.im.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -8,58 +9,34 @@ import lombok.Data;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+/**
+ * 对齐 im_auto_reply_setting 实表（原 fe_im_auto_reply_setting 不存在）
+ */
 @Data
-@TableName("fe_im_auto_reply_setting")
+@TableName("im_auto_reply_setting")
 public class ImAutoReplySettingPO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
+    @TableId(type = IdType.INPUT)
     private Long id;
 
-    private Long userId;
-
-    private String keyword;
-
-    private String replyContent;
-
-    private Integer matchMode;
-
-    private Boolean enabled;
-
-    private Integer isOpen;
-
-    private Integer priority;
-
     private String replyType;
-
-    private String autoReplySwitch;
-
+    private String keyword;
+    private String keywordLogic;
+    private String replyContent;
+    private String replyType2;
+    private String replyContent2;
+    private String replyType3;
+    private String replyContent3;
+    private Integer priority;
+    private Integer isOpen;
+    private String matchMode;
+    private String beginTime;
+    private String endTime;
     private String createBy;
-
     private LocalDateTime createTime;
-
     private String updateBy;
-
     private LocalDateTime updateTime;
-
-    private String delFlag;
-
-    private String tenantId;
-
-    public Boolean getIsEnabled() {
-        return enabled;
-    }
-
-    public void setIsEnabled(Boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    public Integer getIsOpen() {
-        return isOpen;
-    }
-
-    public void setIsOpen(Integer isOpen) {
-        this.isOpen = isOpen;
-    }
+    private Integer delFlag;
 }

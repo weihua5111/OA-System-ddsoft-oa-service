@@ -18,6 +18,16 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     @Select("SELECT * FROM im_message WHERE id = #{msgId}")
     ImMessagePO selectByMsgId(@Param("msgId") String msgId);
 
+    /** 按客户端消息 ID 查重（幂等）；只取未删除的一条 */
+    @Select("""
+        SELECT * FROM im_message
+        WHERE client_msg_id = #{clientMsgId}
+          AND del_flag = '0'
+        ORDER BY create_time DESC NULLS LAST, send_time DESC NULLS LAST
+        LIMIT 1
+        """)
+    ImMessagePO selectByClientMsgId(@Param("clientMsgId") String clientMsgId);
+
     /**
      * 按 session_id 查询最近消息（使用 XML 定义）
      */

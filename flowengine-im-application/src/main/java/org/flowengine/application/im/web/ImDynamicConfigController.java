@@ -1,5 +1,7 @@
 package org.flowengine.application.im.web;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.infrastructure.im.config.ImDynamicConfigMonitor;
@@ -11,6 +13,8 @@ import java.util.Map;
 
 /**
  * 20260908-新增：IM动态配置管理控制器
+ * <p>
+ * 20260912：补鉴权——原无登录校验，可改集群规模；需 {@code monitor:im:config} 或 {@code monitor:websocket:edit}。
  * <p>
  * 功能说明：
  * 1. 查看当前动态配置状态
@@ -26,6 +30,7 @@ import java.util.Map;
 @RequestMapping("/fe/im/dynamic-config")
 @RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "flowengine.im", name = "dynamic-config-enabled", havingValue = "true")
+@SaCheckPermission(value = {"monitor:im:config", "monitor:websocket:edit"}, mode = SaMode.OR)
 public class ImDynamicConfigController {
 
     private final ImDynamicConfigService dynamicConfigService;

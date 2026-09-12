@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.SendMessageCommand;
+import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.infrastructure.im.config.ImWebTransportAppBridge;
@@ -25,6 +26,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
     private final ImRealtimePushService realtimePushService;
     private final ImMessageEndpointService messageEndpointService;
     private final ImMessageReliabilityService reliabilityService;
+    private final ImClusterPushBridge clusterPushBridge;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /** userId → 最近一次鉴权成功的 token，供上行绑定登录上下文 */
@@ -53,6 +55,9 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
     public String handleInbound(String userId, String payloadJson) {
         if (payloadJson == null || payloadJson.isBlank()) return null;
         if ("heartCheck".equals(payloadJson) || "\"heartCheck\"".equals(payloadJson)) {
+            if (userId != null) {
+                clusterPushBridge.refreshPresence(userId);
+            }
             return "heartCheck";
         }
         String token = userId != null ? userTokens.get(userId) : null;
@@ -71,10 +76,15 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
                         handleMsgState(userId, data);
                         yield null;
                     }
-                    case "heartbeat" -> objectMapper.writeValueAsString(Map.of(
+                    case "heartbeat" -> {
+                        if (userId != null) {
+                            clusterPushBridge.refreshPresence(userId);
+                        }
+                        yield objectMapper.writeValueAsString(Map.of(
                             "type", "heartbeat",
                             "timestamp", System.currentTimeMillis()
-                    ));
+                        ));
+                    }
                     default -> {
                         log.debug("[WT-Uplink] 未知类型: {}", type);
                         yield null;

@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.flowengine.infrastructure.im.util.ImRedisKeyScanner;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
@@ -14,18 +15,17 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 
 /**
- * IM消息广播服务
+ * IM消息广播服务（遗留 STOMP 链依赖）
  * <p>
- * 提供以下功能：
- * - 基于Redis Pub/Sub的频道消息发布订阅
- * - 群组消息广播
- * - 全站广播
- * - 群组成员变更通知
+ * 20260912：仅 {@code flowengine.im.legacy-stomp-enabled=true} 时启用。
  *
  * @author 陈伟华
+ * @deprecated 使用 {@code ImRealtimePushService}
  */
+@Deprecated
 @Component
 @Slf4j
+@ConditionalOnProperty(prefix = "flowengine.im", name = "legacy-stomp-enabled", havingValue = "true")
 public class ImBroadcastService {
     private static final Logger logger = LoggerFactory.getLogger(ImBroadcastService.class);
 

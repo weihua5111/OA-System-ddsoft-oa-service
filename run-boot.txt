@@ -1,0 +1,109 @@
+﻿..\mvnw.cmd : WARNING: A restricted method in java.lang.System has been called
+所在位置 C:\Users\45113\AppData\Local\Temp\ps-script-b0e79609-b534-424d-85bf-1553a0559147.ps1:76 字符: 41
++ ... owengine-server; ..\mvnw.cmd -DskipTests spring-boot:run 2>&1 | Out-F ...
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: A rest...has been called:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: java.lang.System::loadLibrary has been called by org.fusesource.hawtjni.runtime.Library in an unnamed module (
+file:/C:/Users/45113/.m2/wrapper/dists/apache-maven-3.6.3-bin/3j391n2rd0vgi416u9ldio1h2h/apache-maven-3.6.3/lib/jansi-1
+.17.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeA
+tomicHelper (file:/C:/Users/45113/.m2/wrapper/dists/apache-maven-3.6.3-bin/3j391n2rd0vgi416u9ldio1h2h/apache-maven-3.6.
+3/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$Un
+safeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for org.flowengine:flowengine-server:jar:6.0.0
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-satoken:jar -> duplicate declaration of version (?) @ line 87, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-tenant:jar -> duplicate declaration of version (?) @ line 95, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-core:jar -> duplicate declaration of version (?) @ line 113, column 21
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-common-ratelimit:jar -> duplicate declaration of version (?) @ line 117, column 21
+[WARNING] 'dependencyManagement.dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.flowengine:flowengine-system:jar -> duplicate declaration of version 6.0.0 @ org.flowengine:flowengine-vue-plus:6.0.0, D:\dev\oa-service\pom.xml, line 778, column 25
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] ------------------< org.flowengine:flowengine-server >------------------
+[INFO] Building flowengine-server 6.0.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot-maven-plugin:4.1.0:run (default-cli) > test-compile @ flowengine-server >>>
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (prepare-agent) @ flowengine-server ---
+[INFO] argLine set to -javaagent:D:\\repositoryRuoYi\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=D:\\dev\\oa-service\\flowengine-server\\target\\jacoco.exec
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ flowengine-server ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 10 resources
+[INFO] Copying 5 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ flowengine-server ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ flowengine-server ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory D:\dev\oa-service\flowengine-server\src\test\resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ flowengine-server ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot-maven-plugin:4.1.0:run (default-cli) < test-compile @ flowengine-server <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:4.1.0:run (default-cli) @ flowengine-server ---
+[INFO] Attaching agents: []
+妫€鏌ョ鍙?8083 鐘舵€?..
+[8083] 妫€娴嬪埌鍗犵敤杩涚▼ PID=4356锛屾鍦ㄧ粓姝?..
+[8083] 杩涚▼ PID=4356 宸茬粓姝?
+[8083] 妫€娴嬪埌鍗犵敤杩涚▼ PID=4356锛屾鍦ㄧ粓姝?..
+[8083] 鏃犳硶缁堟 PID=4356
+[8083] 绔彛宸查噴鏀撅紝鍙互鍚姩
+[36m[启动进度    0.0s | 本阶段   0.0s] Spring Boot 启动[0m
+[36m[启动进度    0.5s | 本阶段   0.4s] 环境/配置文件加载完成[0m
+[36m[启动进度    0.6s | 本阶段   0.1s] IoC 容器创建完成[0m
+[36m[启动进度    0.7s | 本阶段   0.1s] 开始刷新容器 → 初始化 Bean(最耗时段)[0m
+[36m[Bean初始化 [===                 ]  14% |     1/    7 | 已用 0.0s] 当前: org.springframework.boot.autoconfigure.internalCachingMetadataReaderFactory[0m
+[36m[Bean初始化 [===========         ]  57% |     4/    7 | 已用 3.6s] 当前: org.springframework.boot.autoconfigure.AutoConfigurationPackages[0m
+[36m[Bean初始化 [====================] 100% |     7/    7 | 已用 3.9s] 当前: org.flowengine.common.mybatis.config.MybatisPlusConfig#MapperScannerRegistrar#0[32m ? 完成[0m[0m
+ ________  _____ ______   ________  ___   ___        ___     
+|\   ____\|\   _ \  _   \|\   ____\|\  \ |\  \      |\  \    
+\ \  \___|\ \  \\\__\ \  \ \  \___|\ \  \\_\  \     \ \  \   
+ \ \_____  \ \  \\|__| \  \ \_____  \ \______  \  __ \ \  \  
+  \|____|\  \ \  \    \ \  \|____|\  \|_____|\  \|\  \\_\  \ 
+    ____\_\  \ \__\    \ \__\____\_\  \     \ \__\ \________\
+   |\_________\|__|     \|__|\_________\     \|__|\|________|
+   \|_________|             \|_________|                     
+V 3.3.5
+[36m[启动进度   31.5s | 本阶段  30.8s] 容器刷新完成,所有 Bean 就绪[0m
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.esotericsoftware.kryo.unsafe.UnsafeUtil (file:/D:/repositoryRuoYi/com/esotericsoftware/kryo/5.6.2/kryo-5.6.2.jar)
+WARNING: Please consider reporting this to the maintainers of class com.esotericsoftware.kryo.unsafe.UnsafeUtil
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+===========================================
+KkFileViewStartupCheck.run() 已调用
+kkfileview.enabled: true
+kkfileview.server-url: http://localhost:8012
+===========================================
+? kkFileView服务连接失败，端口8012未监听
+===========================================
+MqttStartupCheck.run() 已调用
+flowengine.im.mqtt-enabled: false
+flowengine.im.mqtt-broker-url: tcp://localhost:1883
+===========================================
+MQTT服务未启用，跳过健康检查
+[33m[启动进度   32.0s | 本阶段   0.5s] 应用已就绪,可以访问[0m
+[33m[启动进度] 全部就绪,总耗时 32.0s(含端口检测等前置)[0m
+
+[1;32m  FlowEngine OA 路 default profile[0m
+[1;32m  绔彛: 8083 路 鍚姩鑰楁椂: 33.57 绉?路 鍚姩浜?09:24:55[0m
+[1;32m  璁块棶: http://localhost:8083[0m
+

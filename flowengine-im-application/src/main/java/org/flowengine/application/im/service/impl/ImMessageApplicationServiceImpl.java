@@ -151,20 +151,20 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         String userIdStr = null;
         String msgId = null;
         String toUserId = null;
+        String clientMsgId = null;
         boolean success = false;
+        boolean idempotencyAcquired = false;
 
         try {
             // ========== 1. 幂等性检查 ==========
-            String clientMsgId = firstNonBlank(command.msgId(), command.cid());
+            clientMsgId = firstNonBlank(command.msgId(), command.cid());
             if (clientMsgId != null && !clientMsgId.isBlank()) {
                 // P1-10优化：Redis SETNX分布式防重
                 if (!idempotencyService.tryAcquire(clientMsgId)) {
                     log.info("[Message] 幂等性检查拒绝重复请求: clientMsgId={}", clientMsgId);
-                    // 尝试获取已有消息返回（降级体验）
-                    Optional<ImMessage> existingMessage = messageRepository.findById(clientMsgId);
+                    Optional<ImMessage> existingMessage = messageRepository.findByClientMsgId(clientMsgId);
                     if (existingMessage.isPresent()) {
                         MessageDTO existingDto = toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
-                        // 重复请求时补推一次（保证多端可达）
                         String idempotentChatType = normalizeChatType(command.type());
                         doAsyncPushAfterCommit(
                                 existingDto,
@@ -177,13 +177,16 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                     }
                     throw new IllegalStateException("重复的消息请求");
                 }
+                idempotencyAcquired = true;
 
-                Optional<ImMessage> existingMessage = messageRepository.findById(clientMsgId);
+                Optional<ImMessage> existingMessage = messageRepository.findByClientMsgId(clientMsgId);
                 if (existingMessage.isPresent()) {
                     log.info("[Message] 消息已存在，幂等返回并补推: clientMsgId={}, msgId={}",
                             clientMsgId, existingMessage.get().getMsgId());
+                    // 已有消息：释放本次 SETNX，避免占用 5min 窗口
+                    idempotencyService.release(clientMsgId);
+                    idempotencyAcquired = false;
                     MessageDTO existingDto = toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
-                    // 多端场景：首次推送可能丢，幂等命中时再扇出一次保证另一端可达
                     String idempotentChatType = normalizeChatType(command.type());
                     doAsyncPushAfterCommit(
                             existingDto,
@@ -285,6 +288,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         } catch (Exception e) {
             long cost = System.currentTimeMillis() - startTime;
             monitorService.recordSendPerformance(msgId, userIdStr, toUserId, cost, false);
+            // 落库失败释放幂等键，允许客户端立即重试
+            if (idempotencyAcquired && clientMsgId != null) {
+                idempotencyService.release(clientMsgId);
+            }
             log.error("[Message] 发送消息失败: from={}, to={}, err={}, cost={}ms",
                     userIdStr, toUserId, e.getMessage(), cost, e);
             throw e;
@@ -338,45 +345,68 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     /**
      * 群成员会话未读落库：除发信方外，批量 upsert 群会话并 +1 unread。
-     * P1-8优化：使用批量操作减少数据库调用。
-     * 在 imPushExecutor 中执行，避免阻塞发信线程。
+     * 20260912：用 resolveMemberIds（无鉴权+缓存）+ 批量查/更，避免 N+1 与异步线程无登录态。
      */
     private void touchGroupMemberSessions(String groupId, String fromUserId, ImMessage message) {
         try {
-            List<GroupDTO.GroupMemberDTO> members = groupApplicationService.getGroupMembers(groupId);
-            if (members == null || members.isEmpty()) {
+            List<String> memberIds = groupApplicationService.resolveMemberIds(groupId);
+            if (memberIds == null || memberIds.isEmpty()) {
                 log.warn("[Session] 群成员为空，跳过未读落库: groupId={}, msgId={}",
                         groupId, message.getMsgId());
                 return;
             }
 
-            // P1-8优化：批量处理，先收集所有需要更新的会话ID
-            List<String> sessionIdsToUpdate = new ArrayList<>();
-            for (GroupDTO.GroupMemberDTO member : members) {
-                if (member == null || member.getUserId() == null) continue;
-                String memberId = String.valueOf(member.getUserId());
-                if (memberId.isBlank() || memberId.equals(fromUserId)) continue;
-                
-                try {
-                    // upsert 会话（如果不存在则创建）
-                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, false);
-                    // 收集需要更新未读数的会话ID
-                    ImSessionPO session = sessionMapper.selectByOwnerAndTargetGroup(memberId, groupId);
-                    if (session != null && session.getId() != null) {
-                        sessionIdsToUpdate.add(session.getId());
+            List<String> targets = memberIds.stream()
+                    .filter(id -> id != null && !id.isBlank() && !id.equals(fromUserId))
+                    .distinct()
+                    .toList();
+            if (targets.isEmpty()) {
+                return;
+            }
+
+            String lastMsgType = message.getContentType() != null
+                    ? String.valueOf(message.getContentType()) : "0";
+            String lastContent = message.getContent();
+            String lastMsgId = message.getId();
+
+            // 一次查出已有群会话
+            List<ImSessionPO> existing = sessionMapper.selectGroupSessionsByOwners(groupId, targets);
+            Map<String, ImSessionPO> byOwner = new LinkedHashMap<>();
+            if (existing != null) {
+                for (ImSessionPO s : existing) {
+                    if (s.getOwnerId() != null) {
+                        byOwner.put(String.valueOf(s.getOwnerId()), s);
                     }
+                }
+            }
+
+            List<String> existingIds = new ArrayList<>();
+            List<String> missingOwners = new ArrayList<>();
+            for (String memberId : targets) {
+                ImSessionPO s = byOwner.get(memberId);
+                if (s != null && s.getId() != null) {
+                    existingIds.add(s.getId());
+                } else {
+                    missingOwners.add(memberId);
+                }
+            }
+
+            if (!existingIds.isEmpty()) {
+                sessionMapper.batchUpdateLastMessage(existingIds, lastMsgId, lastContent, lastMsgType);
+                sessionMapper.batchIncrementUnreadCount(existingIds);
+            }
+
+            for (String memberId : missingOwners) {
+                try {
+                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true);
                 } catch (Exception ex) {
-                    log.warn("[Session] 群成员会话更新失败: groupId={}, memberId={}, err={}",
+                    log.warn("[Session] 新建群成员会话失败: groupId={}, memberId={}, err={}",
                             groupId, memberId, ex.getMessage());
                 }
             }
 
-            // P1-8优化：批量增加未读数
-            if (!sessionIdsToUpdate.isEmpty()) {
-                sessionMapper.batchIncrementUnreadCount(sessionIdsToUpdate);
-                log.info("[Session] 群成员未读批量落库完成: groupId={}, msgId={}, members={}, touched={}",
-                        groupId, message.getMsgId(), members.size(), sessionIdsToUpdate.size());
-            }
+            log.info("[Session] 群成员未读批量落库完成: groupId={}, msgId={}, members={}, updated={}, created={}",
+                    groupId, message.getMsgId(), targets.size(), existingIds.size(), missingOwners.size());
         } catch (Exception e) {
             log.error("[Session] 群成员未读落库异常: groupId={}, msgId={}, err={}",
                     groupId, message.getMsgId(), e.getMessage(), e);
@@ -502,6 +532,27 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
+     * 群读接口授权：当前用户必须是群成员（不校验禁言）。
+     */
+    private void assertGroupMember(String userIdStr, String groupId) {
+        if (groupId == null || groupId.isBlank()) {
+            throw new IllegalArgumentException("群ID无效");
+        }
+        try {
+            List<String> memberIds = groupApplicationService.resolveMemberIds(groupId);
+            if (memberIds == null || !memberIds.contains(userIdStr)) {
+                throw new IllegalArgumentException("您不是该群成员");
+            }
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[Message] 群成员校验失败: userId={}, groupId={}, err={}",
+                    userIdStr, groupId, e.getMessage());
+            throw new RuntimeException("群成员校验失败");
+        }
+    }
+
+    /**
      * P1-11优化：校验群消息发送权限
      * 检查发送者是否是群成员，以及是否被禁言
      */
@@ -553,6 +604,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         String chatType = normalizeChatType(type);
         String userIdStr = String.valueOf(userId);
         boolean after = direction != null && "after".equalsIgnoreCase(direction.trim());
+
+        // 20260912-P0：群历史必须是成员；私聊 sessionId 解析侧已校验参与者
+        if ("group".equals(chatType)) {
+            assertGroupMember(userIdStr, toUserId);
+        }
 
         // after 方向：直接查库（缓存是最近页快照，不适合做缺口游标）
         if (after) {
@@ -739,18 +795,21 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (userId == null) throw new RuntimeException("用户未登录");
         log.info("[Message] 撤回消息: msgId={}, userId={}", msgId, userId);
 
-        // 查询消息信息用于审计
         Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
-        if (messageOpt.isPresent()) {
-            ImMessage message = messageOpt.get();
-            // 20260912-新增：记录消息撤回审计日志
-            auditLogService.logMessageWithdraw(
-                    msgId,
-                    message.getSessionId(),
-                    String.valueOf(userId),
-                    getCurrentUserName(userId)
-            );
+        if (messageOpt.isEmpty()) {
+            throw new IllegalArgumentException("消息不存在");
         }
+        ImMessage message = messageOpt.get();
+        String uid = String.valueOf(userId);
+        if (message.getFromUserId() == null || !uid.equals(message.getFromUserId())) {
+            throw new IllegalArgumentException("只能撤回自己发送的消息");
+        }
+        auditLogService.logMessageWithdraw(
+                msgId,
+                message.getSessionId(),
+                uid,
+                getCurrentUserName(userId)
+        );
 
         messageRepository.withdraw(msgId);
     }
@@ -791,15 +850,52 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     public void deleteMessage(String msgId) {
         Long userId = getCurrentUserId();
         if (userId == null) return;
+        Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+        if (messageOpt.isEmpty()) {
+            log.warn("[Message] 删除跳过，消息不存在: msgId={}, userId={}", msgId, userId);
+            return;
+        }
+        ImMessage message = messageOpt.get();
+        String uid = String.valueOf(userId);
+        boolean participant = uid.equals(message.getFromUserId()) || uid.equals(message.getToUserId());
+        if (!participant && message.getChatType() != null && message.getChatType() == 1) {
+            // 群消息：成员可删自己侧可见记录（软删整条需发送者或管理员；此处限发送者或 toUser 命中）
+            try {
+                assertGroupMember(uid, message.getToUserId() != null ? message.getToUserId() : message.getSessionId());
+                participant = true;
+            } catch (Exception e) {
+                participant = false;
+            }
+        }
+        if (!participant) {
+            throw new IllegalArgumentException("无权删除该消息");
+        }
         log.info("[Message] 删除消息: msgId={}, userId={}", msgId, userId);
         messageRepository.deleteById(msgId);
     }
 
     @Override
     public MessageDTO getMessageById(String msgId) {
-        return messageRepository.findById(msgId)
-            .map(m -> toMessageDTO(m, null))
-            .orElse(null);
+        Long userId = getCurrentUserId();
+        if (userId == null) return null;
+        Optional<ImMessage> opt = messageRepository.findById(msgId);
+        if (opt.isEmpty()) return null;
+        ImMessage m = opt.get();
+        String uid = String.valueOf(userId);
+        boolean allowed = uid.equals(m.getFromUserId()) || uid.equals(m.getToUserId());
+        if (!allowed && m.getChatType() != null && m.getChatType() == 1) {
+            try {
+                String groupId = m.getToUserId() != null ? m.getToUserId() : m.getSessionId();
+                assertGroupMember(uid, groupId);
+                allowed = true;
+            } catch (Exception e) {
+                allowed = false;
+            }
+        }
+        if (!allowed) {
+            throw new IllegalArgumentException("无权查看该消息");
+        }
+        return toMessageDTO(m, uid);
     }
 
     @Override
@@ -902,7 +998,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     @Override
     public void ackMessage(String msgId, String userId, String status) {
-        messageStateService.ack(new org.flowengine.application.im.dto.MessageAckDTO(msgId, userId, status, System.currentTimeMillis(), null));
+        messageStateService.ack(msgId, userId, status);
     }
 
     private String getContentTypeStr(Integer contentType) {

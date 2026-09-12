@@ -6,6 +6,11 @@ import org.flowengine.application.im.converter.MessageStateConverter;
 import org.flowengine.application.im.dto.MessageAckDTO;
 import org.flowengine.application.im.dto.MessageStateDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
+import org.flowengine.im.domain.model.aggregate.ImGroupMember;
+import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.model.value.MessageState;
+import org.flowengine.im.domain.repository.ImGroupMemberRepository;
+import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageStatePO;
 import org.flowengine.im.infrastructure.repository.ImMessageStateRepositoryImpl;
@@ -37,6 +42,8 @@ import java.util.concurrent.TimeUnit;
 public class ImMessageStateServiceImpl implements ImMessageStateService {
 
     private final ImMessageStateRepositoryImpl messageStateRepository;
+    private final ImMessageRepository messageRepository;
+    private final ImGroupMemberRepository groupMemberRepository;
     private final StringRedisTemplate stringRedisTemplate;
     private final ImRealtimePushService realtimePushService;
 
@@ -94,8 +101,8 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
 
             ImMessageStatePO savedPO = messageStateRepository.save(po);
             
-            // 推送状态变更通知
-            pushStateChangeNotification(msgId, state, userId);
+            // 推送状态变更通知（传递消息类型用于判断群聊）
+            pushStateChangeNotification(msgId, state, userId, messageRepository);
 
             log.debug("[MessageState] 记录消息状态成功: msgId={}, state={}, deviceId={}, userId={}", 
                     msgId, state.name(), deviceId, userId);
@@ -400,7 +407,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
     /**
      * 推送状态变更通知
      */
-    private void pushStateChangeNotification(String msgId, MessageState state, Long userId) {
+    private void pushStateChangeNotification(String msgId, MessageState state, Long userId, ImMessageRepository messageRepository) {
         try {
             Map<String, Object> notification = Map.of(
                 "type", "message_state",
@@ -410,18 +417,77 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
                 "timestamp", System.currentTimeMillis()
             );
 
-            // 推送给消息发送方
-            if (userId != null) {
-                boolean pushed = realtimePushService.pushToUser(String.valueOf(userId), notification);
-                if (pushed) {
-                    log.debug("[MessageState] 状态变更通知推送成功: msgId={}, state={}, userId={}", msgId, state.name(), userId);
+            // 查询消息信息，判断是否为群聊
+            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+            if (messageOpt.isEmpty()) {
+                log.warn("[MessageState] 消息不存在，无法推送状态通知: msgId={}", msgId);
+                return;
+            }
+
+            ImMessage message = messageOpt.get();
+            boolean isGroupMessage = "group".equals(message.getType()) || "groupchat".equals(message.getType());
+
+            if (isGroupMessage) {
+                // 群聊状态通知：根据状态类型决定推送范围
+                if (state == MessageState.DELIVERED || state == MessageState.READ) {
+                    // DELIVERED/READ状态：推送给发送方（让他知道消息已送达/已读）
+                    if (message.getFromUserId() != null) {
+                        boolean pushed = realtimePushService.pushToUser(message.getFromUserId(), notification);
+                        if (pushed) {
+                            log.debug("[MessageState] 群聊状态通知推送成功（发送方）: msgId={}, state={}, userId={}", 
+                                    msgId, state.name(), message.getFromUserId());
+                        }
+                    }
                 } else {
-                    log.warn("[MessageState] 状态变更通知推送失败，用户离线: msgId={}, state={}, userId={}", msgId, state.name(), userId);
+                    // SENT状态：推送给所有群成员
+                    pushToGroupMembers(message.getToGroupId(), notification);
+                }
+            } else {
+                // 单聊状态通知：推送给消息发送方
+                if (userId != null) {
+                    boolean pushed = realtimePushService.pushToUser(String.valueOf(userId), notification);
+                    if (pushed) {
+                        log.debug("[MessageState] 状态变更通知推送成功: msgId={}, state={}, userId={}", msgId, state.name(), userId);
+                    } else {
+                        log.warn("[MessageState] 状态变更通知推送失败，用户离线: msgId={}, state={}, userId={}", msgId, state.name(), userId);
+                    }
                 }
             }
 
         } catch (Exception e) {
             log.error("[MessageState] 推送状态变更通知失败: msgId={}, state={}, error={}", msgId, state.name(), e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 推送通知给群成员
+     */
+    private void pushToGroupMembers(String groupId, Map<String, Object> notification) {
+        try {
+            List<ImGroupMember> members = groupMemberRepository.findByGroupId(groupId);
+            if (members == null || members.isEmpty()) {
+                log.warn("[MessageState] 群成员列表为空: groupId={}", groupId);
+                return;
+            }
+
+            int successCount = 0;
+            int failCount = 0;
+
+            for (ImGroupMember member : members) {
+                String memberUserId = String.valueOf(member.getUserId());
+                boolean pushed = realtimePushService.pushToUser(memberUserId, notification);
+                if (pushed) {
+                    successCount++;
+                } else {
+                    failCount++;
+                }
+            }
+
+            log.info("[MessageState] 群聊状态通知推送完成: groupId={}, total={}, success={}, fail={}", 
+                    groupId, members.size(), successCount, failCount);
+
+        } catch (Exception e) {
+            log.error("[MessageState] 推送群聊状态通知失败: groupId={}, error={}", groupId, e.getMessage(), e);
         }
     }
 }
