@@ -38,6 +38,7 @@ public class ImRealtimePushService {
     private final ObjectMapper objectMapper;
     private final ImDynamicConfigService dynamicConfigService;
     private final ExecutorService broadcastExecutor;
+    private final ImPushBackPressureService backPressureService;
 
     private volatile Semaphore sendRateLimiter;
 
@@ -47,7 +48,8 @@ public class ImRealtimePushService {
                                  ImDynamicConfigService dynamicConfigService,
                                  ImClusterPushBridge clusterPushBridge,
                                  ImWebTransportSessionRegistry wtRegistry,
-                                 @Qualifier("imBroadcastExecutor") ExecutorService broadcastExecutor) {
+                                 @Qualifier("imBroadcastExecutor") ExecutorService broadcastExecutor,
+                                 ImPushBackPressureService backPressureService) {
         this.wsRegistry = wsRegistry;
         this.sseService = sseService;
         this.transportService = transportService;
@@ -55,6 +57,7 @@ public class ImRealtimePushService {
         this.clusterPushBridge = clusterPushBridge;
         this.wtRegistry = wtRegistry;
         this.broadcastExecutor = broadcastExecutor;
+        this.backPressureService = backPressureService;
         this.objectMapper = new ObjectMapper();
 
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
@@ -75,6 +78,12 @@ public class ImRealtimePushService {
     public boolean pushToUser(String userId, Map<String, Object> message) {
         if (userId == null || userId.isBlank() || message == null) return false;
 
+        // 背压检查
+        if (!backPressureService.canPush(userId)) {
+            log.debug("[Push] 背压服务拒绝推送: userId={}, type={}", userId, message.get("type"));
+            return false;
+        }
+
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         boolean acquired = false;
         try {
@@ -90,13 +99,19 @@ public class ImRealtimePushService {
         }
 
         try {
+            // 增加背压计数
+            backPressureService.incrementPending(userId, 1);
+
             boolean local = deliverLocalOnly(userId, message);
             if (local) {
                 clusterPushBridge.refreshPresence(userId);
+                backPressureService.onPushComplete(userId, 1);
                 return true;
             }
             // 本机无连接：若他机有 presence，走 Pub/Sub，避免误判离线
-            return clusterPushBridge.publishToRemoteIfPresent(userId, message);
+            boolean remoteResult = clusterPushBridge.publishToRemoteIfPresent(userId, message);
+            backPressureService.onPushComplete(userId, 1);
+            return remoteResult;
         } finally {
             if (acquired) {
                 sendRateLimiter.release();

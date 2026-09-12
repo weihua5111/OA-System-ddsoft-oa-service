@@ -443,24 +443,7 @@ public class ImMessageReliabilityService {
         }
     }
 
-    /**
-     * @deprecated 20260911：原实现用 Thread.sleep 轮询且 private @Async 不生效；ACK 改由 handleAck 处理
-     */
-    @Deprecated
-    private void waitForAck(ReliableMessage message) {
-        // no-op：保留方法签名以免外部反射调用；逻辑已移除
-        log.debug("[Reliability] waitForAck 已废弃，messageId={}", message.getMessageId());
-    }
 
-    /**
-     * @deprecated 20260911：禁止 Thread.sleep 阻塞推送线程；重试改由调用方/调度器触发
-     */
-    @Deprecated
-    private void handleRetry(ReliableMessage message) {
-        log.warn("[Reliability] handleRetry 已废弃（避免 sleep 堵线程池），转离线: messageId={}",
-                message.getMessageId());
-        handleOfflineMessage(message);
-    }
 
     /**
      * 处理离线消息

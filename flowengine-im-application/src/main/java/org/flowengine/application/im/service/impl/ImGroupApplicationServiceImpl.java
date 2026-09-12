@@ -10,6 +10,7 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
+import org.flowengine.infrastructure.im.config.ImGroupMemberCacheService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -38,6 +40,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private final ImGroupMemberRepository memberRepository;
     private final ImSecurityUtil securityUtil;
     private final ImGroupNotificationService notificationService;
+    private final ImGroupMemberCacheService groupMemberCacheService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -111,8 +114,28 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
     @Override
     public List<GroupDTO.GroupMemberDTO> getGroupMembers(String groupId) {
-        // 20250515-陈伟华-获取群成员列表
+        // P1-8优化：优先从缓存获取群成员
+        Set<String> cachedMemberIds = groupMemberCacheService.getGroupMembers(groupId);
+        if (cachedMemberIds != null && !cachedMemberIds.isEmpty()) {
+            // 缓存命中，从数据库获取完整信息（避免缓存整个DTO）
+            List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
+            // 更新缓存
+            Set<String> currentMemberIds = members.stream()
+                .map(ImGroupMember::getUserId)
+                .collect(Collectors.toSet());
+            groupMemberCacheService.cacheGroupMembers(groupId, currentMemberIds);
+            return members.stream()
+                .map(this::toGroupMemberDTO)
+                .collect(Collectors.toList());
+        }
+
+        // 缓存未命中，查询数据库并缓存
         List<ImGroupMember> members = groupRepository.findMembersByGroupId(groupId);
+        Set<String> memberIds = members.stream()
+            .map(ImGroupMember::getUserId)
+            .collect(Collectors.toSet());
+        groupMemberCacheService.cacheGroupMembers(groupId, memberIds);
+        
         return members.stream()
             .map(this::toGroupMemberDTO)
             .collect(Collectors.toList());
@@ -180,6 +203,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             memberRepository.save(member);
             log.info("[Group] 成员已添加: groupId={}, userId={}, userName={}", groupId, memberId, memberName);
             
+            // P1-8优化：失效群成员缓存
+            groupMemberCacheService.invalidateGroupMembers(groupId);
+            
             // WebSocket通知
             Map<String, Object> data = new HashMap<>();
             data.put("userId", memberId);
@@ -211,6 +237,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         
         groupRepository.removeMember(groupId, userId);
         log.info("[Group] 成员已移除: groupId={}, userId={}", groupId, userId);
+        
+        // P1-8优化：失效群成员缓存
+        groupMemberCacheService.invalidateGroupMembers(groupId);
         
         // WebSocket通知
         Map<String, Object> data = new HashMap<>();

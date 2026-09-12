@@ -114,4 +114,14 @@
         UPDATE im_session SET unread_count = unread_count + 1 WHERE id = #{sessionId}
     </update>
 
+    <!-- P1-8优化：批量增加未读消息数，避免N次upsert -->
+    <update id="batchIncrementUnreadCount">
+        UPDATE im_session 
+        SET unread_count = unread_count + 1 
+        WHERE id IN 
+        <foreach collection="sessionIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
 </mapper>

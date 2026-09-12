@@ -39,6 +39,8 @@ public class ImPushServiceImpl implements ImPushService {
     private final ImOfflineMessageService offlineMessageService;
     private final ImRealtimePushService realtimePushService;
     private final ImGroupApplicationService groupApplicationService;
+    /** P1-8新增：群成员缓存服务 */
+    private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
 
     private static final int MAX_RETRY_COUNT = 3;
     private static final long OFFLINE_TTL_SECONDS = 7L * 24 * 60 * 60;
@@ -48,11 +50,13 @@ public class ImPushServiceImpl implements ImPushService {
             @Nullable ImStreamProducerService streamProducerService,
             ImOfflineMessageService offlineMessageService,
             ImRealtimePushService realtimePushService,
-            @Lazy ImGroupApplicationService groupApplicationService) {
+            @Lazy ImGroupApplicationService groupApplicationService,
+            org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService) {
         this.streamProducerService = streamProducerService;
         this.offlineMessageService = offlineMessageService;
         this.realtimePushService = realtimePushService;
         this.groupApplicationService = groupApplicationService;
+        this.groupMemberCacheService = groupMemberCacheService;
     }
 
     @Override
@@ -139,7 +143,7 @@ public class ImPushServiceImpl implements ImPushService {
             }
 
             // 20260911：同账号多端同步——发信方其它浏览器/Tab 也要立刻看到自己发出的消息。
-            String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+            String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
             if (fromId != null && !fromId.isBlank() && !fromId.equals(toUserId)) {
                 Map<String, Object> senderPayload = buildRealtimePayload(message, toUserId);
                 boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
@@ -155,7 +159,7 @@ public class ImPushServiceImpl implements ImPushService {
     private void fanOutGroupMessage(MessageDTO message, String groupId,
                                     Map<String, Object> payload, long startTime) {
         List<String> memberIds = resolveGroupMemberIds(groupId);
-        String exclude = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+        String exclude = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
         if (memberIds.isEmpty()) {
             log.warn("[Push] 群成员为空，无法实时投递: groupId={}, msgId={}",
                     groupId, message.getMsgId());
@@ -173,7 +177,7 @@ public class ImPushServiceImpl implements ImPushService {
                     System.currentTimeMillis() - startTime);
         }
         // 发信方多端同步（群成员循环已排除自己）
-        String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromid();
+        String fromId = message.getFromUserId() != null ? message.getFromUserId() : message.getFromId();
         if (fromId != null && !fromId.isBlank()) {
             Map<String, Object> senderPayload = buildRealtimePayload(message, groupId);
             boolean senderDelivered = realtimePushService.pushToUser(fromId, senderPayload);
@@ -187,7 +191,7 @@ public class ImPushServiceImpl implements ImPushService {
         copy.setMsgId(source.getMsgId());
         copy.setCid(source.getCid());
         // Windows 下 Lombok 可能因 getFromid() 跳过 getFromId()/setFromId()，统一走字段安全访问
-        copy.setFromUserId(source.getFromUserId() != null ? source.getFromUserId() : source.getFromid());
+        copy.setFromUserId(source.getFromUserId() != null ? source.getFromUserId() : source.getFromId());
         copy.setFromUsername(source.getFromUsername());
         copy.setFromUserPhoto(source.getFromUserPhoto());
         copy.setToUserId(toUserId);
@@ -204,7 +208,7 @@ public class ImPushServiceImpl implements ImPushService {
     /** 与 ImWebSocketHandler / 离线补发字段对齐，前端可复用同一渲染链路。 */
     private Map<String, Object> buildRealtimePayload(MessageDTO message, String toUserId) {
         String fromId = message.getFromUserId() != null ? message.getFromUserId()
-                : (message.getFromid() != null ? message.getFromid() : "");
+                : (message.getFromId() != null ? message.getFromId() : "");
         String username = message.getFromUsername() != null ? message.getFromUsername()
                 : (message.getUsername() != null ? message.getUsername() : "用户" + fromId);
         String avatar = message.getFromUserPhoto() != null ? message.getFromUserPhoto()
@@ -264,15 +268,26 @@ public class ImPushServiceImpl implements ImPushService {
 
     private List<String> resolveGroupMemberIds(String groupId) {
         try {
+            // P1-8优化：优先从缓存获取群成员ID
+            java.util.Set<String> cachedMemberIds = groupMemberCacheService.getGroupMembers(groupId);
+            if (cachedMemberIds != null && !cachedMemberIds.isEmpty()) {
+                return new ArrayList<>(cachedMemberIds);
+            }
+
+            // 缓存未命中，查询数据库
             List<GroupDTO.GroupMemberDTO> members = groupApplicationService.getGroupMembers(groupId);
             if (members == null || members.isEmpty()) {
                 return List.of();
             }
-            return members.stream()
+            List<String> memberIds = members.stream()
                     .map(GroupDTO.GroupMemberDTO::getUserId)
                     .filter(Objects::nonNull)
                     .map(String::valueOf)
                     .toList();
+            
+            // 缓存结果
+            groupMemberCacheService.cacheGroupMembers(groupId, new java.util.HashSet<>(memberIds));
+            return memberIds;
         } catch (Exception e) {
             log.error("[Push] 查询群成员失败: groupId={}, err={}", groupId, e.getMessage());
             return List.of();

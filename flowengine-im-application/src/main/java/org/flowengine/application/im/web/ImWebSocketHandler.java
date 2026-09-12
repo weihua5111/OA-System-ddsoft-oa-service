@@ -12,6 +12,7 @@ import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
@@ -115,10 +116,10 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             log.error("[WS] 拉取离线消息失败: userId={}, err={}", userId, e.getMessage());
         }
 
-        // 20260807-新增：同步用户所在的群组成员列表
+        // 20260807-新增：同步用户所在的群组成员列表（需登录上下文）
         log.info(">>>> [WS] Step9: 开始同步群组成员");
         try {
-            syncUserGroups(userId);
+            ImSaTokenBinder.runWithToken(extractToken(session), () -> syncUserGroups(userId));
             log.info(">>>> [WS] Step10: 群组成员同步完成");
         } catch (Exception e) {
             log.error("[WS] 同步群组成员失败: userId={}, err={}", userId, e.getMessage());
@@ -242,10 +243,12 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 return;
             }
 
+            // 20260911：上行业务依赖 LoginHelper，临时绑定握手时的 token
+            String token = extractToken(session);
             switch (type) {
-                case "friend" -> handleFriendMessage(userId, data, session);
-                case "group" -> handleGroupMessage(userId, data, session);
-                case "msg_state" -> handleMsgStateMessage(userId, data, session);
+                case "friend" -> ImSaTokenBinder.runWithToken(token, () -> handleFriendMessage(userId, data, session));
+                case "group" -> ImSaTokenBinder.runWithToken(token, () -> handleGroupMessage(userId, data, session));
+                case "msg_state" -> ImSaTokenBinder.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
                 case "heartbeat" -> handleHeartbeat(userId, session);
                 default -> log.debug("[WS] 未知消息类型: {}", type);
             }
@@ -470,7 +473,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     }
 
     private String extractUserId(WebSocketSession session) {
-        // 1. 优先从 session attributes 获取（HandshakeInterceptor 放入的）
+        // 仅信任握手鉴权写入的 attributes，禁止再从 path/query 伪造身份
         Object userIdAttr = session.getAttributes().get("userId");
         if (userIdAttr != null) {
             String uid = userIdAttr.toString().trim();
@@ -478,33 +481,16 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 return uid;
             }
         }
-
-        // 2. 从路径中提取 userId（仅 /ws-im-native/websocket/{userId}）
-        String path = session.getUri() != null ? session.getUri().getPath() : "";
-        if (path != null && !path.isEmpty()) {
-            String[] parts = path.split("/");
-            for (int i = parts.length - 1; i >= 0; i--) {
-                String part = parts[i];
-                if (part != null && !part.isBlank() && !isReservedPathSegment(part)) {
-                    return part.trim();
-                }
-            }
-        }
-
-        // 3. 尝试从 query 参数获取 userId
-        String query = session.getUri() != null ? session.getUri().getQuery() : "";
-        if (query != null && query.contains("userId=")) {
-            for (String param : query.split("&")) {
-                if (param.startsWith("userId=")) {
-                    String uid = java.net.URLDecoder.decode(param.substring(7), java.nio.charset.StandardCharsets.UTF_8);
-                    if (uid != null && !uid.isBlank() && !isReservedPathSegment(uid)) {
-                        return uid.trim();
-                    }
-                }
-            }
-        }
-
         return null;
+    }
+
+    private String extractToken(WebSocketSession session) {
+        Object tokenAttr = session.getAttributes().get("token");
+        if (tokenAttr == null) {
+            return null;
+        }
+        String token = tokenAttr.toString().trim();
+        return token.isEmpty() ? null : token;
     }
 
     private String getString(Map<String, Object> map, String key) {

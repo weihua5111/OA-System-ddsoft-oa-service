@@ -388,6 +388,10 @@ flowengine:
     # 关闭期间：在线消息走 Pub/Sub（RedisTemplate.convertAndSend）+ 离线消息走 ImPushService 降级路径，
     # 仅丢失"用户离线期间入队但未推"的离线消息兜底（不影响实时消息）。
     stream-enabled: false
+    # 【敏感词过滤】20260912-新增：支持敏感词过滤，可配置开关
+    sensitive-word:
+      enabled: false  # 默认关闭，配置敏感词后设为true
+      replace-char: '***'  # 敏感词替换字符
     # 【MQTT 总开关】20260908-新增：支持MQTT over WebSocket用于移动端和弱网环境
     # 需要先部署EMQX Broker：docker run -d --name emqx -p 1883:1883 -p 8083:8083 -p 18083:18083 emqx/emqx:latest
     mqtt-enabled: false  # 默认关闭，部署EMQX后设为true

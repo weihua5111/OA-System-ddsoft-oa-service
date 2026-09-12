@@ -3,11 +3,15 @@ package org.flowengine.application.im.config;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.web.ImWebSocketHandler;
+import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
+import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
@@ -16,14 +20,15 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
  * FlowEngine IM 原生 WebSocket 配置（非 STOMP）
  * <p>
- * 注册 ImWebSocketHandler 到 /ws-im-native/websocket/{userId} 端点
- * 前端连接路径: ws://host/ws-im-native/websocket/{userId}?userId=...
+ * 端点: /ws-im-native/websocket/{userId}
+ * 鉴权: 强制 Sa-Token（Authorization / token）；userId 仅以 token 为准，path/query 只做一致性校验。
  *
  * @author 陈伟华
  */
@@ -40,6 +45,10 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
 
     private final ImWebSocketHandler imWebSocketHandler;
 
+    /** 默认强制 token；仅本地调试可关 */
+    @Value("${flowengine.im.websocket.require-token:true}")
+    private boolean requireToken;
+
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         HandshakeInterceptor interceptor = new HandshakeInterceptor() {
@@ -49,13 +58,32 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                     ServerHttpResponse response,
                     WebSocketHandler wsHandler,
                     Map<String, Object> attributes) {
-                String userId = resolveUserId(request);
-                if (userId == null || userId.isBlank()) {
-                    log.warn("[IM-WS] 握手拒绝：无法解析 userId, uri={}", request.getURI());
+                String claimed = resolveClaimedUserId(request);
+                String token = resolveToken(request);
+
+                if (token != null && !token.isBlank()) {
+                    String userId = ImSaTokenBinder.authenticate(token, claimed);
+                    if (userId == null || userId.isBlank()) {
+                        log.warn("[IM-WS] 握手拒绝：token 鉴权失败, uri={}", request.getURI());
+                        return false;
+                    }
+                    attributes.put("userId", userId);
+                    attributes.put("token", token);
+                    log.info("[IM-WS] 握手通过(token): userId={}", userId);
+                    return true;
+                }
+
+                if (requireToken) {
+                    log.warn("[IM-WS] 握手拒绝：缺少 token, uri={}", request.getURI());
                     return false;
                 }
-                attributes.put("userId", userId);
-                log.info("[IM-WS] 握手通过: userId={}", userId);
+
+                if (claimed == null || claimed.isBlank()) {
+                    log.warn("[IM-WS] 握手拒绝：无 token 且无法解析 userId, uri={}", request.getURI());
+                    return false;
+                }
+                attributes.put("userId", claimed);
+                log.warn("[IM-WS] require-token=false，使用明文 userId（勿用于生产）: {}", claimed);
                 return true;
             }
 
@@ -77,21 +105,38 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                 .addInterceptors(interceptor)
                 .setAllowedOriginPatterns("*");
 
-        log.info("[IM-WS] 原生WebSocket端点已注册: /ws-im-native/websocket 和 /ws-im-native/websocket/{userId}");
+        log.info("[IM-WS] 原生WebSocket端点已注册: /ws-im-native/websocket[/{{userId}}], require-token={}", requireToken);
     }
 
-    private static String resolveUserId(ServerHttpRequest request) {
-        // 1) query ?userId=
-        String query = request.getURI().getQuery();
-        if (query != null && query.contains("userId=")) {
-            for (String param : query.split("&")) {
-                if (param.startsWith("userId=")) {
-                    String uid = URLDecoder.decode(param.substring(7), StandardCharsets.UTF_8);
-                    if (isValidUserId(uid)) return uid.trim();
-                }
+    private static String resolveToken(ServerHttpRequest request) {
+        String queryToken = firstQueryValue(request, "Authorization", "token", "satoken");
+        if (queryToken != null) {
+            return stripBearer(queryToken);
+        }
+
+        HttpHeaders headers = request.getHeaders();
+        String headerAuth = firstHeader(headers, "Authorization", "satoken", "token");
+        if (headerAuth != null) {
+            return stripBearer(headerAuth);
+        }
+
+        if (request instanceof ServletServerHttpRequest servletRequest) {
+            var http = servletRequest.getServletRequest();
+            String p = http.getParameter("Authorization");
+            if (p == null || p.isBlank()) p = http.getParameter("token");
+            if (p == null || p.isBlank()) p = http.getParameter("satoken");
+            if (p != null && !p.isBlank()) {
+                return stripBearer(p);
             }
         }
-        // 2) path /ws-im-native/websocket/{userId}
+        return null;
+    }
+
+    private static String resolveClaimedUserId(ServerHttpRequest request) {
+        String fromQuery = firstQueryValue(request, "userId");
+        if (isValidUserId(fromQuery)) {
+            return fromQuery.trim();
+        }
         String path = request.getURI().getPath();
         if (path != null) {
             String[] parts = path.split("/");
@@ -102,6 +147,51 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
             }
         }
         return null;
+    }
+
+    private static String firstQueryValue(ServerHttpRequest request, String... names) {
+        String query = request.getURI().getRawQuery();
+        if (query == null || query.isBlank()) {
+            query = request.getURI().getQuery();
+        }
+        if (query == null || query.isBlank()) {
+            return null;
+        }
+        for (String name : names) {
+            for (String param : query.split("&")) {
+                int eq = param.indexOf('=');
+                if (eq <= 0) continue;
+                String key = URLDecoder.decode(param.substring(0, eq), StandardCharsets.UTF_8);
+                if (!name.equalsIgnoreCase(key)) continue;
+                String value = URLDecoder.decode(param.substring(eq + 1), StandardCharsets.UTF_8);
+                if (value != null && !value.isBlank()) {
+                    return value.trim();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String firstHeader(HttpHeaders headers, String... names) {
+        if (headers == null) return null;
+        for (String name : names) {
+            List<String> values = headers.get(name);
+            if (values == null || values.isEmpty()) continue;
+            String v = values.get(0);
+            if (v != null && !v.isBlank()) {
+                return v.trim();
+            }
+        }
+        return null;
+    }
+
+    private static String stripBearer(String raw) {
+        if (raw == null) return null;
+        String t = raw.trim();
+        if (t.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return t.substring(7).trim();
+        }
+        return t;
     }
 
     private static boolean isValidUserId(String part) {

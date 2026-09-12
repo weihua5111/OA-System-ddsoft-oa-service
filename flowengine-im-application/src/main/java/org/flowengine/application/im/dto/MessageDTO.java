@@ -69,10 +69,4 @@ public class MessageDTO {
     public void setFromId(String fromId) {
         this.fromId = fromId;
     }
-
-    /** @deprecated 过渡别名，新代码请用 {@link #getFromId()} */
-    @Deprecated
-    public String getFromid() {
-        return fromId != null ? fromId : fromUserId;
-    }
 }

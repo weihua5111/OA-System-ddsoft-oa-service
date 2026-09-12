@@ -246,15 +246,7 @@ public class ImTransportService implements MessageListener {
         return messages;
     }
 
-    @Deprecated
-    public void sendToGroup(String groupId, Object message) {
-        log.warn("[Transport] sendToGroup 已废弃: groupId={}", groupId);
-    }
 
-    @Deprecated
-    public void pushMessageToGroup(String groupId, Map<String, Object> message) {
-        log.warn("[Transport] pushMessageToGroup 已废弃: groupId={}", groupId);
-    }
 
     public void pushMessageToMembers(List<String> memberIds, Map<String, Object> message, String excludeUserId) {
         if (memberIds == null || memberIds.isEmpty() || message == null) {

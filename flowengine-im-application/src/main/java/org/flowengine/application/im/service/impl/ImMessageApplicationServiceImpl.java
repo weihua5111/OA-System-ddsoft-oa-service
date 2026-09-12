@@ -77,6 +77,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImReadRecordService readRecordService;
     private final ImGroupApplicationService groupApplicationService;
     private final Executor imPushExecutor;
+    /** 20260912-新增：敏感词过滤服务 */
+    private final ImSensitiveWordService sensitiveWordService;
+    /** 20260912-新增：消息审计日志服务 */
+    private final ImMessageAuditLogService auditLogService;
+    /** P1-8新增：群成员缓存服务 */
+    private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -92,7 +98,10 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             ImRealtimePushService realtimePushService,
             ImReadRecordService readRecordService,
             @Lazy ImGroupApplicationService groupApplicationService,
-            @Qualifier("imPushExecutor") Executor imPushExecutor) {
+            @Qualifier("imPushExecutor") Executor imPushExecutor,
+            ImSensitiveWordService sensitiveWordService,
+            ImMessageAuditLogService auditLogService,
+            org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -106,6 +115,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.readRecordService = readRecordService;
         this.groupApplicationService = groupApplicationService;
         this.imPushExecutor = imPushExecutor;
+        this.sensitiveWordService = sensitiveWordService;
+        this.auditLogService = auditLogService;
+        this.groupMemberCacheService = groupMemberCacheService;
     }
 
     /**
@@ -174,7 +186,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             message.setFromUserId(userIdStr);
             message.setFromUsername(fromUsername);
             message.setToUserId(toUserId);
-            message.setContent(command.content());
+
+            // 20260912-新增：敏感词过滤
+            String originalContent = command.content();
+            String filteredContent = sensitiveWordService.filterSensitiveWord(originalContent);
+            message.setContent(filteredContent);
+
             message.setContentType(parseContentType(command.contentType()));
             message.setType(command.type());
             message.setQuoteId(command.replyCid());
@@ -204,6 +221,20 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // 注意：推送在事务外执行，确保消息已持久化
             MessageDTO messageDTO = toMessageDTO(message, userIdStr);
             doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime, message, chatType);
+
+            // 20260912-新增：记录消息审计日志
+            auditLogService.logMessageSend(
+                    msgId,
+                    clientMsgId,
+                    sessionId,
+                    userIdStr,
+                    fromUsername,
+                    toUserId,
+                    null,
+                    message.getContent(),
+                    message.getContentType(),
+                    chatType
+            );
 
             log.info("[Message] 发送消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
                     userIdStr, toUserId, sessionId, msgId, System.currentTimeMillis() - startTime);
@@ -265,7 +296,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     }
 
     /**
-     * 群成员会话未读落库：除发信方外，逐成员 upsert 群会话并 +1 unread。
+     * 群成员会话未读落库：除发信方外，批量 upsert 群会话并 +1 unread。
+     * P1-8优化：使用批量操作减少数据库调用。
      * 在 imPushExecutor 中执行，避免阻塞发信线程。
      */
     private void touchGroupMemberSessions(String groupId, String fromUserId, ImMessage message) {
@@ -276,21 +308,34 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                         groupId, message.getMsgId());
                 return;
             }
-            int touched = 0;
+
+            // P1-8优化：批量处理，先收集所有需要更新的会话ID
+            List<String> sessionIdsToUpdate = new ArrayList<>();
             for (GroupDTO.GroupMemberDTO member : members) {
                 if (member == null || member.getUserId() == null) continue;
                 String memberId = String.valueOf(member.getUserId());
                 if (memberId.isBlank() || memberId.equals(fromUserId)) continue;
+                
                 try {
-                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, true);
-                    touched++;
+                    // upsert 会话（如果不存在则创建）
+                    upsertSessionSide(memberId, parseLongSafe(memberId), groupId, "group", message, false);
+                    // 收集需要更新未读数的会话ID
+                    ImSessionPO session = sessionMapper.selectByOwnerAndTargetGroup(memberId, groupId);
+                    if (session != null && session.getId() != null) {
+                        sessionIdsToUpdate.add(session.getId());
+                    }
                 } catch (Exception ex) {
                     log.warn("[Session] 群成员会话更新失败: groupId={}, memberId={}, err={}",
                             groupId, memberId, ex.getMessage());
                 }
             }
-            log.info("[Session] 群成员未读落库完成: groupId={}, msgId={}, members={}, touched={}",
-                    groupId, message.getMsgId(), members.size(), touched);
+
+            // P1-8优化：批量增加未读数
+            if (!sessionIdsToUpdate.isEmpty()) {
+                sessionMapper.batchIncrementUnreadCount(sessionIdsToUpdate);
+                log.info("[Session] 群成员未读批量落库完成: groupId={}, msgId={}, members={}, touched={}",
+                        groupId, message.getMsgId(), members.size(), sessionIdsToUpdate.size());
+            }
         } catch (Exception e) {
             log.error("[Session] 群成员未读落库异常: groupId={}, msgId={}, err={}",
                     groupId, message.getMsgId(), e.getMessage(), e);
@@ -568,6 +613,16 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // 已读记录按 msgId 维度记，供 /fe/im/message/readInfo 查询"谁读过这条"
             readRecordService.recordRead(endCid, readerId, getCurrentUserName(Long.parseLong(readerId)), null);
 
+            // 20260912-新增：记录消息已读审计日志
+            auditLogService.logMessageRead(
+                    endCid,
+                    last.getSessionId(),
+                    last.getFromUserId(),
+                    last.getFromUsername(),
+                    readerId,
+                    getCurrentUserName(Long.parseLong(readerId))
+            );
+
             // 字段名与 ImWebSocketHandler.handleMsgStateMessage 保持一致，前端可复用同一套解析逻辑
             Map<String, Object> readStateMsg = Map.ofEntries(
                     Map.entry("type", "msg_state"),
@@ -591,6 +646,20 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         Long userId = getCurrentUserId();
         if (userId == null) throw new RuntimeException("用户未登录");
         log.info("[Message] 撤回消息: msgId={}, userId={}", msgId, userId);
+
+        // 查询消息信息用于审计
+        Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+        if (messageOpt.isPresent()) {
+            ImMessage message = messageOpt.get();
+            // 20260912-新增：记录消息撤回审计日志
+            auditLogService.logMessageWithdraw(
+                    msgId,
+                    message.getSessionId(),
+                    String.valueOf(userId),
+                    getCurrentUserName(userId)
+            );
+        }
+
         messageRepository.withdraw(msgId);
     }
 

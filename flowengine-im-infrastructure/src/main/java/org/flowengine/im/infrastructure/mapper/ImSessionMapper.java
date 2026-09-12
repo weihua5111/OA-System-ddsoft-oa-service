@@ -41,4 +41,9 @@ public interface ImSessionMapper extends BaseMapper<ImSessionPO> {
      * 根据用户ID查询所有会话（使用 XML 定义）
      */
     List<ImSessionPO> selectByOwnerId(@Param("ownerId") String ownerId);
+
+    /**
+     * 批量增加未读消息数（P1-8优化：避免N次upsert）
+     */
+    void batchIncrementUnreadCount(@Param("sessionIds") List<String> sessionIds);
 }

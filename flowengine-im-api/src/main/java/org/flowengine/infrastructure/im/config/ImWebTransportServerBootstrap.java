@@ -479,11 +479,7 @@ public class ImWebTransportServerBootstrap {
         return null;
     }
 
-    /** @deprecated 改用 extractQueryParam / token 鉴权 */
-    @Deprecated
-    private String extractUserId(Object session) {
-        return extractQueryParam(session, "userId");
-    }
+
 
     private static String queryParam(String pathOrUri, String key) {
         int q = pathOrUri.indexOf('?');

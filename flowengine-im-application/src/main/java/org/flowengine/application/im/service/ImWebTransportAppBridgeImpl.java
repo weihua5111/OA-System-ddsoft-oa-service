@@ -1,15 +1,16 @@
 package org.flowengine.application.im.service;
 
-import cn.dev33.satoken.stp.StpUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
+import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.flowengine.infrastructure.im.config.ImWebTransportAppBridge;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 20260911-新增：WebTransport 鉴权与上行分发（对齐 WS 业务语义）。
@@ -26,31 +27,16 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
     private final ImMessageReliabilityService reliabilityService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    /** userId → 最近一次鉴权成功的 token，供上行绑定登录上下文 */
+    private final ConcurrentHashMap<String, String> userTokens = new ConcurrentHashMap<>();
+
     @Override
     public String authenticate(String token, String claimedUserId) {
-        if (token == null || token.isBlank()) {
-            log.warn("[WT-Auth] 缺少 token");
-            return null;
+        String userId = ImSaTokenBinder.authenticate(token, claimedUserId);
+        if (userId != null) {
+            userTokens.put(userId, token);
         }
-        try {
-            Object loginId = StpUtil.getLoginIdByToken(token);
-            if (loginId == null) {
-                log.warn("[WT-Auth] token 无效或已过期");
-                return null;
-            }
-            String userId = extractUserId(String.valueOf(loginId));
-            if (userId == null || userId.isBlank()) {
-                return null;
-            }
-            if (claimedUserId != null && !claimedUserId.isBlank() && !claimedUserId.equals(userId)) {
-                log.warn("[WT-Auth] claimedUserId 与 token 不一致: claimed={}, tokenUser={}", claimedUserId, userId);
-                return null;
-            }
-            return userId;
-        } catch (Exception e) {
-            log.warn("[WT-Auth] 鉴权失败: {}", e.getMessage());
-            return null;
-        }
+        return userId;
     }
 
     @Override
@@ -69,41 +55,44 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
         if ("heartCheck".equals(payloadJson) || "\"heartCheck\"".equals(payloadJson)) {
             return "heartCheck";
         }
-        try {
-            @SuppressWarnings("unchecked")
-            Map<String, Object> data = objectMapper.readValue(payloadJson, Map.class);
-            String type = data != null ? String.valueOf(data.get("type")) : null;
-            if (type == null || "null".equals(type)) return null;
-
-            return switch (type) {
-                case "auth" -> null; // 鉴权由 Bootstrap 处理
-                case "friend" -> handleFriend(userId, data);
-                case "group" -> handleGroup(userId, data);
-                case "msg_state" -> {
-                    handleMsgState(userId, data);
-                    yield null;
-                }
-                case "heartbeat" -> objectMapper.writeValueAsString(Map.of(
-                        "type", "heartbeat",
-                        "timestamp", System.currentTimeMillis()
-                ));
-                default -> {
-                    log.debug("[WT-Uplink] 未知类型: {}", type);
-                    yield null;
-                }
-            };
-        } catch (Exception e) {
-            log.error("[WT-Uplink] 处理失败: userId={}, err={}", userId, e.getMessage());
+        String token = userId != null ? userTokens.get(userId) : null;
+        return ImSaTokenBinder.callWithToken(token, () -> {
             try {
-                return objectMapper.writeValueAsString(Map.of(
-                        "type", "error",
-                        "message", "消息处理失败",
-                        "timestamp", System.currentTimeMillis()
-                ));
-            } catch (Exception ignored) {
-                return null;
+                @SuppressWarnings("unchecked")
+                Map<String, Object> data = objectMapper.readValue(payloadJson, Map.class);
+                String type = data != null ? String.valueOf(data.get("type")) : null;
+                if (type == null || "null".equals(type)) return null;
+
+                return switch (type) {
+                    case "auth" -> null; // 鉴权由 Bootstrap 处理
+                    case "friend" -> handleFriend(userId, data);
+                    case "group" -> handleGroup(userId, data);
+                    case "msg_state" -> {
+                        handleMsgState(userId, data);
+                        yield null;
+                    }
+                    case "heartbeat" -> objectMapper.writeValueAsString(Map.of(
+                            "type", "heartbeat",
+                            "timestamp", System.currentTimeMillis()
+                    ));
+                    default -> {
+                        log.debug("[WT-Uplink] 未知类型: {}", type);
+                        yield null;
+                    }
+                };
+            } catch (Exception e) {
+                log.error("[WT-Uplink] 处理失败: userId={}, err={}", userId, e.getMessage());
+                try {
+                    return objectMapper.writeValueAsString(Map.of(
+                            "type", "error",
+                            "message", "消息处理失败",
+                            "timestamp", System.currentTimeMillis()
+                    ));
+                } catch (Exception ignored) {
+                    return null;
+                }
             }
-        }
+        });
     }
 
     private String handleFriend(String userId, Map<String, Object> data) throws Exception {
@@ -165,16 +154,6 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
                     Map.entry("touserid", fromUserId)
             ));
         }
-    }
-
-    /** loginId 形如 userType:userId 或纯 userId */
-    private static String extractUserId(String loginId) {
-        if (loginId == null || loginId.isBlank()) return null;
-        int idx = loginId.lastIndexOf(':');
-        if (idx >= 0 && idx < loginId.length() - 1) {
-            return loginId.substring(idx + 1).trim();
-        }
-        return loginId.trim();
     }
 
     private static String str(Map<String, Object> map, String key) {
