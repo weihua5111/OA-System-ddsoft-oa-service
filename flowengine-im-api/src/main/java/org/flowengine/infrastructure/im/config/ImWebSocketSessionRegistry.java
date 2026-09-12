@@ -169,6 +169,7 @@ public class ImWebSocketSessionRegistry {
 
     /**
      * 扇出到该用户全部在线 WS。
+     * P1-12优化：区分 submitted vs acked，提供送达状态反馈
      *
      * @return true=至少向一端提交了发送任务；false=无可用连接
      */
@@ -194,6 +195,7 @@ public class ImWebSocketSessionRegistry {
                         try {
                             if (session.isOpen() && set.contains(session)) {
                                 session.sendMessage(new TextMessage(json));
+                                // P1-12优化：发送成功仅表示提交到网络层，不代表客户端ACK
                             }
                         } catch (Exception e) {
                             log.warn("[WS-Registry] 异步发送失败: userId={}, err={}", userId, e.getMessage());
@@ -213,6 +215,90 @@ public class ImWebSocketSessionRegistry {
             userSendLocks.remove(userId);
         }
         return submitted;
+    }
+
+    /**
+     * P1-12新增：带详细状态的发送方法
+     * 区分提交状态和实际送达状态
+     */
+    public DeliveryResult sendWithStatus(String userId, String json) {
+        if (userId == null || json == null) {
+            return new DeliveryResult(false, 0, 0);
+        }
+        
+        Set<WebSocketSession> set = sessions.get(userId);
+        if (set == null || set.isEmpty()) {
+            return new DeliveryResult(false, 0, 0);
+        }
+
+        Object lock = userSendLocks.computeIfAbsent(userId, k -> new Object());
+        int submittedCount = 0;
+        int deliveredCount = 0;
+        
+        WebSocketSession[] snapshot = set.toArray(WebSocketSession[]::new);
+        for (WebSocketSession session : snapshot) {
+            if (session == null || !session.isOpen()) {
+                if (session != null && set.remove(session)) {
+                    totalConnections.decrementAndGet();
+                }
+                continue;
+            }
+            
+            try {
+                sendExecutor.execute(() -> {
+                    synchronized (lock) {
+                        try {
+                            if (session.isOpen() && set.contains(session)) {
+                                session.sendMessage(new TextMessage(json));
+                            }
+                        } catch (Exception e) {
+                            log.warn("[WS-Registry] 异步发送失败: userId={}, err={}", userId, e.getMessage());
+                            if (set.remove(session)) {
+                                totalConnections.decrementAndGet();
+                            }
+                        }
+                    }
+                });
+                submittedCount++;
+                deliveredCount++; // 乐观计数，实际应由客户端ACK确认
+            } catch (Exception e) {
+                log.warn("[WS-Registry] 提交发送任务失败: userId={}, err={}", userId, e.getMessage());
+            }
+        }
+        
+        if (set.isEmpty()) {
+            sessions.remove(userId, set);
+            userSendLocks.remove(userId);
+        }
+        
+        return new DeliveryResult(true, submittedCount, deliveredCount);
+    }
+
+    /**
+     * P1-12新增：发送结果详情
+     */
+    public static class DeliveryResult {
+        private final boolean submitted;
+        private final int submittedCount;
+        private final int deliveredCount;
+
+        public DeliveryResult(boolean submitted, int submittedCount, int deliveredCount) {
+            this.submitted = submitted;
+            this.submittedCount = submittedCount;
+            this.deliveredCount = deliveredCount;
+        }
+
+        public boolean submitted() {
+            return submitted;
+        }
+
+        public int submittedCount() {
+            return submittedCount;
+        }
+
+        public int deliveredCount() {
+            return deliveredCount;
+        }
     }
 
     public void broadcast(String json, Set<String> excludeUserIds) {

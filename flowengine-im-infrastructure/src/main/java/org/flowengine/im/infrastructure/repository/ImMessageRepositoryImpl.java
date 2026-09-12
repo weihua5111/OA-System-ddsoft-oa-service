@@ -35,6 +35,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         ImMessage msg = new ImMessage();
         msg.setId(po.getId());
         msg.setSessionId(po.getSessionId());
+        // P1-10新增：映射clientMsgId
+        msg.setClientMsgId(po.getClientMsgId());
         // 数据库保存的是系统内部数字用户 ID，领域层统一使用字符串 ID。
         msg.setFromUserId(po.getFromUserId() != null ? String.valueOf(po.getFromUserId()) : null);
         msg.setFromUsername(po.getFromUserName());
@@ -152,6 +154,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         ImMessagePO po = new ImMessagePO();
         po.setId(message.getId());
         po.setSessionId(message.getSessionId());
+        // P1-10新增：映射clientMsgId
+        po.setClientMsgId(message.getClientMsgId());
         // 数据库 from_user_id/to_user_id 当前仍是 bigint，非数字外部 ID 不写入这两个列，避免 PostgreSQL 类型错误。
         po.setFromUserId(toLongOrNull(message.getFromUserId()));
         po.setFromUserName(message.getFromUsername());
@@ -177,6 +181,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         ImMessagePO po = new ImMessagePO();
         po.setId(message.getId());
         po.setSessionId(message.getSessionId());
+        // P1-10新增：映射clientMsgId
+        po.setClientMsgId(message.getClientMsgId());
         // 数据库 from_user_id/to_user_id 当前仍是 bigint，非数字外部 ID 不写入这两个列，避免 PostgreSQL 类型错误。
         po.setFromUserId(toLongOrNull(message.getFromUserId()));
         po.setToUserId(toLongOrNull(message.getToId()));

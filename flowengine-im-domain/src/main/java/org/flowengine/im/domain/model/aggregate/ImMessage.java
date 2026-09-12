@@ -19,6 +19,8 @@ public class ImMessage implements Serializable {
 
     private String id;
     private String sessionId;
+    /** P1-10新增：客户端消息ID，用于幂等性校验 */
+    private String clientMsgId;
     private String fromUserId;
     private String fromUsername;
     private String fromUserAvatar;
@@ -55,6 +57,9 @@ public class ImMessage implements Serializable {
     public void setId(String id) { this.id = id; }
     public String getSessionId() { return sessionId; }
     public void setSessionId(String sessionId) { this.sessionId = sessionId; }
+    /** P1-10新增：客户端消息ID getter/setter */
+    public String getClientMsgId() { return clientMsgId; }
+    public void setClientMsgId(String clientMsgId) { this.clientMsgId = clientMsgId; }
     public String getFromUserId() { return fromUserId; }
     public void setFromUserId(String fromUserId) { this.fromUserId = fromUserId; }
     public String getFromUsername() { return fromUsername; }

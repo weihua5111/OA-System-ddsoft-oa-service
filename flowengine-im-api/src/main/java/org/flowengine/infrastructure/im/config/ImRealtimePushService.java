@@ -72,8 +72,9 @@ public class ImRealtimePushService {
 
     /**
      * 推送给单个用户（本机三通道 + 他机集群转发）。
+     * P1-12优化：区分 submitted vs acked，返回值表示已提交到网络层（非客户端ACK）
      *
-     * @return true=本机实时送达，或已转发他机 presence；false=全离线（调用方应写离线队列）
+     * @return true=已提交到本机或他机传输层；false=无可用传输通道（调用方应写离线队列）
      */
     public boolean pushToUser(String userId, Map<String, Object> message) {
         if (userId == null || userId.isBlank() || message == null) return false;
@@ -106,11 +107,13 @@ public class ImRealtimePushService {
             if (local) {
                 clusterPushBridge.refreshPresence(userId);
                 backPressureService.onPushComplete(userId, 1);
+                // P1-12说明：local=true表示已提交到本机传输层，不代表客户端ACK
                 return true;
             }
             // 本机无连接：若他机有 presence，走 Pub/Sub，避免误判离线
             boolean remoteResult = clusterPushBridge.publishToRemoteIfPresent(userId, message);
             backPressureService.onPushComplete(userId, 1);
+            // P1-12说明：remoteResult=true表示已发布到集群Pub/Sub，不代表远程客户端ACK
             return remoteResult;
         } finally {
             if (acquired) {

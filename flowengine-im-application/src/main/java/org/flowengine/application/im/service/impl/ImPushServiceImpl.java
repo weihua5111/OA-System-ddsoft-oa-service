@@ -5,6 +5,7 @@ import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.dto.MessageDTO;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImOfflineMessageService;
+import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.application.im.service.ImPushService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.service.ImStreamProducerService;
@@ -37,6 +38,7 @@ public class ImPushServiceImpl implements ImPushService {
     @Nullable
     private final ImStreamProducerService streamProducerService;
     private final ImOfflineMessageService offlineMessageService;
+    private final ImOfflineQueueService offlineQueueService;
     private final ImRealtimePushService realtimePushService;
     private final ImGroupApplicationService groupApplicationService;
     /** P1-8新增：群成员缓存服务 */
@@ -49,11 +51,13 @@ public class ImPushServiceImpl implements ImPushService {
     public ImPushServiceImpl(
             @Nullable ImStreamProducerService streamProducerService,
             ImOfflineMessageService offlineMessageService,
+            ImOfflineQueueService offlineQueueService,
             ImRealtimePushService realtimePushService,
             @Lazy ImGroupApplicationService groupApplicationService,
             org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService) {
         this.streamProducerService = streamProducerService;
         this.offlineMessageService = offlineMessageService;
+        this.offlineQueueService = offlineQueueService;
         this.realtimePushService = realtimePushService;
         this.groupApplicationService = groupApplicationService;
         this.groupMemberCacheService = groupMemberCacheService;
@@ -298,27 +302,23 @@ public class ImPushServiceImpl implements ImPushService {
         String toUserId = message.getToUserId();
         String msgId = message.getMsgId();
 
-        if (streamProducerService != null) {
-            try {
-                streamProducerService.sendOfflineMessage(
-                        toUserId,
-                        msgId,
-                        message.getContent(),
-                        OFFLINE_TTL_SECONDS * 1000L
-                );
-                log.info("[Push] 离线消息已存入 Redis Stream: toUserId={}, msgId={}", toUserId, msgId);
-                return;
-            } catch (Exception e) {
-                log.error("[Push] 离线消息存入 Redis Stream 失败，回退到离线队列: toUserId={}, msgId={}, err={}",
-                        toUserId, msgId, e.getMessage(), e);
-            }
-        }
-
+        // P1-9优化：收敛为只使用Redis List信封队列
         try {
-            offlineMessageService.store(toUserId, message, OFFLINE_TTL_SECONDS);
-            log.info("[Push] 离线消息已存入离线队列: toUserId={}, msgId={}", toUserId, msgId);
+            Map<String, String> envelope = ImOfflineQueueService.buildEnvelope(
+                msgId,
+                message.getFromUserId() != null ? message.getFromUserId() : message.getFromId(),
+                message.getFromUsername() != null ? message.getFromUsername() : message.getUsername(),
+                message.getFromUserPhoto() != null ? message.getFromUserPhoto() : message.getAvatar(),
+                message.getContent() != null ? message.getContent() : "",
+                message.getContentType() != null ? message.getContentType() : "TEXT",
+                message.getType() != null ? message.getType() : "friend",
+                message.getToUserId() != null ? message.getToUserId() : "",
+                message.getTimestamp() != null ? message.getTimestamp() : System.currentTimeMillis()
+            );
+            offlineQueueService.enqueue(toUserId, envelope, OFFLINE_TTL_SECONDS);
+            log.info("[Push] 离线消息已存入Redis List队列: toUserId={}, msgId={}", toUserId, msgId);
         } catch (Exception e) {
-            log.error("[Push] 离线消息存入失败: toUserId={}, msgId={}, err={}",
+            log.error("[Push] 离线消息存入Redis List队列失败: toUserId={}, msgId={}, err={}",
                     toUserId, msgId, e.getMessage(), e);
         }
     }

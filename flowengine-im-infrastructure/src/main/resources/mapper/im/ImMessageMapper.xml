@@ -5,6 +5,7 @@
     <resultMap id="ImMessagePOResult" type="org.flowengine.im.infrastructure.persistence.po.ImMessagePO">
         <id property="id" column="id"/>
         <result property="sessionId" column="session_id"/>
+        <result property="clientMsgId" column="client_msg_id"/>
         <result property="fromUserId" column="from_user_id"/>
         <result property="fromUserName" column="from_user_name"/>
         <result property="toUserId" column="to_user_id"/>
@@ -22,7 +23,7 @@
     </resultMap>
 
     <select id="selectById" resultMap="ImMessagePOResult">
-        SELECT id, session_id, from_user_id, from_user_name,
+        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,
                content_type, ext_data, send_time, is_read, recall_days,
                create_by, create_time
@@ -30,7 +31,7 @@
     </select>
 
     <select id="selectHistory" resultMap="ImMessagePOResult">
-        SELECT id, session_id, from_user_id, from_user_name,
+        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,
                content_type, ext_data, send_time, is_read, recall_days,
                create_by, create_time
@@ -46,7 +47,7 @@
 
     <!-- 缺口补拉：取 afterMsgId 之后的新消息（时间正序） -->
     <select id="selectHistoryAfter" resultMap="ImMessagePOResult">
-        SELECT id, session_id, from_user_id, from_user_name,
+        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,
                content_type, ext_data, send_time, is_read, recall_days,
                create_by, create_time
@@ -59,7 +60,7 @@
     </select>
 
     <select id="selectUnreadByUserId" resultMap="ImMessagePOResult">
-        SELECT id, session_id, from_user_id, from_user_name,
+        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,
                content_type, ext_data, send_time, is_read, recall_days,
                create_by, create_time
@@ -71,7 +72,7 @@
     </select>
 
     <select id="selectBySessionId" resultMap="ImMessagePOResult">
-        SELECT id, session_id, from_user_id, from_user_name,
+        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,
                content_type, ext_data, send_time, is_read, recall_days,
                create_by, create_time
@@ -83,7 +84,7 @@
     </select>
 
     <select id="selectBySourceId" resultMap="ImMessagePOResult">
-        SELECT id, session_id, from_user_id, from_user_name,
+        SELECT id, session_id, client_msg_id, from_user_id, from_user_name,
                to_user_id, to_user_name, chat_type, message_type, content,
                content_type, ext_data, send_time, is_read, recall_days,
                create_by, create_time
@@ -116,10 +117,10 @@
     </update>
 
     <insert id="insert">
-        INSERT INTO im_message (id, session_id, from_user_id, from_user_name,
+        INSERT INTO im_message (id, session_id, client_msg_id, from_user_id, from_user_name,
             to_user_id, to_user_name, chat_type, message_type, content, content_type,
             ext_data, send_time, is_read, recall_days, create_by, create_time)
-        VALUES (#{id}, #{sessionId},
+        VALUES (#{id}, #{sessionId}, #{clientMsgId},
             #{fromUserId},
             #{fromUserName},
             #{toUserId},

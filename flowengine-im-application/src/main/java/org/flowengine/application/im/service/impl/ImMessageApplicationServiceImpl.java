@@ -10,6 +10,9 @@ import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.application.im.service.ImPushService;
 import org.flowengine.application.im.service.ImReadRecordService;
+import org.flowengine.application.im.service.ImSensitiveWordService;
+import org.flowengine.application.im.service.ImMessageAuditLogService;
+import org.flowengine.application.im.service.ImOfflineQueueService;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
@@ -83,6 +86,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImMessageAuditLogService auditLogService;
     /** P1-8新增：群成员缓存服务 */
     private final org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService;
+    /** P1-10新增：幂等性服务 */
+    private final org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -101,7 +106,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             @Qualifier("imPushExecutor") Executor imPushExecutor,
             ImSensitiveWordService sensitiveWordService,
             ImMessageAuditLogService auditLogService,
-            org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService) {
+            org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
+            org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -118,6 +124,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.sensitiveWordService = sensitiveWordService;
         this.auditLogService = auditLogService;
         this.groupMemberCacheService = groupMemberCacheService;
+        this.idempotencyService = idempotencyService;
     }
 
     /**
@@ -145,6 +152,27 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // ========== 1. 幂等性检查 ==========
             String clientMsgId = firstNonBlank(command.msgId(), command.cid());
             if (clientMsgId != null && !clientMsgId.isBlank()) {
+                // P1-10优化：Redis SETNX分布式防重
+                if (!idempotencyService.tryAcquire(clientMsgId)) {
+                    log.info("[Message] 幂等性检查拒绝重复请求: clientMsgId={}", clientMsgId);
+                    // 尝试获取已有消息返回（降级体验）
+                    Optional<ImMessage> existingMessage = messageRepository.findById(clientMsgId);
+                    if (existingMessage.isPresent()) {
+                        MessageDTO existingDto = toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
+                        // 重复请求时补推一次（保证多端可达）
+                        String idempotentChatType = normalizeChatType(command.type());
+                        doAsyncPushAfterCommit(
+                                existingDto,
+                                command.toUserId(),
+                                String.valueOf(getCurrentUserId()),
+                                startTime,
+                                existingMessage.get(),
+                                idempotentChatType);
+                        return existingDto;
+                    }
+                    throw new IllegalStateException("重复的消息请求");
+                }
+
                 Optional<ImMessage> existingMessage = messageRepository.findById(clientMsgId);
                 if (existingMessage.isPresent()) {
                     log.info("[Message] 消息已存在，幂等返回并补推: clientMsgId={}, msgId={}",
@@ -171,6 +199,12 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             userIdStr = String.valueOf(userId);
             toUserId = command.toUserId();
 
+            // P1-11优化：发送前校验群成员和禁言状态
+            String chatType = normalizeChatType(command.type());
+            if ("group".equals(chatType)) {
+                validateGroupMessagePermission(userIdStr, toUserId);
+            }
+
             // ========== 3. 构建会话ID ==========
             String sessionId = buildChatSessionId(userIdStr, toUserId, command.type());
             String fromUsername = getCurrentUserName(userId);
@@ -178,10 +212,9 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
             // ========== 4. 构建消息实体 ==========
             ImMessage message = new ImMessage();
-            // 20260911：优先用客户端 cid/msgId，两端/多端用同一主键去重，避免 local_* 与 UUID 双气泡
-            message.setId(clientMsgId != null && !clientMsgId.isBlank()
-                    ? clientMsgId
-                    : UUID.randomUUID().toString());
+            // P1-10修复：id使用UUID生成，clientMsgId存储在单独字段
+            message.setId(UUID.randomUUID().toString());
+            message.setClientMsgId(clientMsgId != null && !clientMsgId.isBlank() ? clientMsgId : null);
             message.setSessionId(sessionId);
             message.setFromUserId(userIdStr);
             message.setFromUsername(fromUsername);
@@ -458,6 +491,42 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (a != null && !a.isBlank()) return a.trim();
         if (b != null && !b.isBlank()) return b.trim();
         return null;
+    }
+
+    /**
+     * P1-11优化：校验群消息发送权限
+     * 检查发送者是否是群成员，以及是否被禁言
+     */
+    private void validateGroupMessagePermission(String userIdStr, String groupId) {
+        try {
+            List<GroupDTO.GroupMemberDTO> members = groupApplicationService.getGroupMembers(groupId);
+            if (members == null || members.isEmpty()) {
+                throw new IllegalArgumentException("群不存在或无成员");
+            }
+
+            // 检查是否是群成员
+            boolean isMember = members.stream()
+                .anyMatch(member -> userIdStr.equals(String.valueOf(member.getUserId())));
+            if (!isMember) {
+                throw new IllegalArgumentException("您不是该群成员，无法发送消息");
+            }
+
+            // 检查是否被禁言
+            GroupDTO.GroupMemberDTO selfMember = members.stream()
+                .filter(member -> userIdStr.equals(String.valueOf(member.getUserId())))
+                .findFirst()
+                .orElse(null);
+            
+            if (selfMember != null && selfMember.isEstoppel()) {
+                throw new IllegalArgumentException("您已被禁言，无法发送消息");
+            }
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[Message] 群消息权限校验失败: userId={}, groupId={}, err={}", 
+                    userIdStr, groupId, e.getMessage());
+            throw new RuntimeException("群消息权限校验失败");
+        }
     }
 
     @Override

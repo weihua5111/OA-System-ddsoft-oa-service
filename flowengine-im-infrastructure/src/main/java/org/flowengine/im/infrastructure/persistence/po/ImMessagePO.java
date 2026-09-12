@@ -24,6 +24,10 @@ public class ImMessagePO {
 
     private String sessionId;
 
+    /** P1-10新增：客户端消息ID，用于幂等性校验 */
+    @TableField("client_msg_id")
+    private String clientMsgId;
+
     /** 数据库当前为 bigint，仅保存系统内部数字用户 ID；外部字符串 ID 通过 session_id 保留会话归属。 */
     @TableField("from_user_id")
     private Long fromUserId;
