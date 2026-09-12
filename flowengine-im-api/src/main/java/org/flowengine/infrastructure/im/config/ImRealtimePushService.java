@@ -164,15 +164,14 @@ public class ImRealtimePushService {
             delivered = true;
         }
 
-        // 3. Polling 兜底
-        try {
-            transportService.pushMessage(userId, message);
-        } catch (Exception e) {
-            log.warn("[Push] 轮询队列写入失败: userId={}, err={}", userId, e.getMessage());
-        }
-
+        // 3. Polling 兜底：仅当 WT/WS/SSE 均未送达时入队，避免已实时送达再重复排队
         if (!delivered) {
-            log.debug("[Push] 本机无实时通道: userId={}, type={}", userId, message.get("type"));
+            try {
+                transportService.pushMessage(userId, message);
+            } catch (Exception e) {
+                log.warn("[Push] 轮询队列写入失败: userId={}, err={}", userId, e.getMessage());
+            }
+            log.debug("[Push] 本机无实时通道，已入 Polling: userId={}, type={}", userId, message.get("type"));
         }
         return delivered;
     }
@@ -268,7 +267,7 @@ public class ImRealtimePushService {
         if (wtRegistry.isOnline(userId) || wsRegistry.isOnline(userId) || sseService.isUserOnline(userId)) {
             return true;
         }
-        return clusterPushBridge.remoteInstanceOf(userId) != null;
+        return !clusterPushBridge.remoteInstancesOf(userId).isEmpty();
     }
 
     public int pushToUsers(Collection<String> userIds, Map<String, Object> message) {

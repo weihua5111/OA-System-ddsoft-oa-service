@@ -30,11 +30,8 @@
             <artifactId>flowengine-common-websocket</artifactId>
         </dependency>
 
-        <!-- SSE 支持 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-sse</artifactId>
-        </dependency>
+        <!-- SSE：IM 自研 ImSseService，不依赖 common-sse 双栈 -->
+        <!-- flowengine-common-sse 已移除（M11） -->
 
         <!-- Redis 缓存 -->
         <dependency>

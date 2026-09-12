@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageAckDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.common.result.R;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * IM消息状态控制器
- *
- * 统一处理 ACK / 去重 / 状态补偿入口。
+ * <p>
+ * 20260912：ACK 强制使用登录用户，禁止 body 伪造 userId。
  */
 @Slf4j
 @Validated
@@ -25,11 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class ImMessageStateController {
 
     private final ImMessageStateService messageStateService;
+    private final ImSecurityUtil securityUtil;
 
     @SaCheckLogin
     @PostMapping("/ack")
     public R<Void> ack(@RequestBody MessageAckDTO ack) {
-        messageStateService.ack(ack.msgId(), ack.userId(), ack.status());
+        String uid = securityUtil.getCurrentUserIdString();
+        if (uid == null || uid.isBlank()) {
+            return R.fail("未登录");
+        }
+        messageStateService.ack(ack.msgId(), uid, ack.status());
         return R.ok();
     }
 }

@@ -167,10 +167,10 @@ public class ImMessageConsumer implements SmartLifecycle {
                         return t;
                     }
                 },
-                new ThreadPoolExecutor.CallerRunsPolicy()
+                new ThreadPoolExecutor.AbortPolicy()
         );
 
-        log.info("[IM-Consumer] 通用任务执行器初始化完成: coreSize={}, maxSize={}",
+        log.info("[IM-Consumer] 通用任务执行器初始化完成: coreSize={}, maxSize={}, reject=Abort",
                 CONSUMER_THREAD_CORE, CONSUMER_THREAD_MAX);
     }
 
@@ -559,7 +559,8 @@ public class ImMessageConsumer implements SmartLifecycle {
 
     private void sleep(long millis) {
         try {
-            Thread.sleep(millis);
+            // 退避等待：可中断，避免裸 Thread.sleep 语义不清
+            java.util.concurrent.TimeUnit.MILLISECONDS.sleep(millis);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

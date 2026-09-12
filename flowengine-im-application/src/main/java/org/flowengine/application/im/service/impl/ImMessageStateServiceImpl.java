@@ -8,7 +8,6 @@ import org.flowengine.application.im.dto.MessageStateDTO;
 import org.flowengine.application.im.service.ImMessageStateService;
 import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
-import org.flowengine.im.domain.model.value.MessageState;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
@@ -25,6 +24,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+
+import static org.flowengine.application.im.service.ImMessageStateService.MessageState;
 
 /**
  * P0-1: 消息状态服务实现
@@ -284,6 +285,9 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         }
 
         try {
+            if (!assertAckParticipant(msgId, userId)) {
+                return;
+            }
             // 根据回执状态记录不同的消息状态
             if ("delivered".equalsIgnoreCase(status)) {
                 recordState(msgId, MessageState.DELIVERED, null, Long.parseLong(userId), null);
@@ -297,6 +301,50 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
         } catch (Exception e) {
             log.error("[MessageState] ACK处理失败: msgId={}, userId={}, status={}, error={}", 
                     msgId, userId, status, e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public boolean processAck(MessageAckDTO ackDTO) {
+        if (ackDTO == null || ackDTO.msgId() == null || ackDTO.userId() == null) {
+            log.warn("[MessageState] ACK参数不完整: msgId={}, userId={}", 
+                    ackDTO != null ? ackDTO.msgId() : null, 
+                    ackDTO != null ? ackDTO.userId() : null);
+            return false;
+        }
+
+        try {
+            if (!assertAckParticipant(ackDTO.msgId(), ackDTO.userId())) {
+                return false;
+            }
+
+            // 解析状态枚举
+            MessageState state;
+            try {
+                state = MessageState.valueOf(ackDTO.status());
+            } catch (IllegalArgumentException e) {
+                log.warn("[MessageState] 无效的状态类型: status={}", ackDTO.status());
+                return false;
+            }
+
+            // 记录状态（使用traceId作为deviceId参数）
+            MessageStateDTO result = recordState(
+                ackDTO.msgId(),
+                state,
+                ackDTO.traceId(), // 使用traceId作为deviceId
+                Long.parseLong(ackDTO.userId()),
+                ackDTO.traceId()
+            );
+
+            // 标记已处理
+            markProcessed(ackDTO.msgId());
+
+            return result != null;
+
+        } catch (Exception e) {
+            log.error("[MessageState] 处理ACK失败: msgId={}, userId={}, error={}", 
+                    ackDTO.msgId(), ackDTO.userId(), e.getMessage(), e);
+            return false;
         }
     }
 
@@ -343,7 +391,7 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
             stringRedisTemplate.expire(key, 7, TimeUnit.DAYS);
             log.debug("[MessageState] 添加待补发离线消息: userId={}, msgId={}", userId, msgId);
         } catch (Exception e) {
-            log.error("[MessageState] 添加待补发离线消息失败: userId={}, msgId={}, error={}", 
+            log.error("[MessageState] 添加待补发离线消息失败: userId={}, msgId={}, error={}",
                     userId, msgId, e.getMessage(), e);
         }
     }
@@ -359,49 +407,40 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
             stringRedisTemplate.opsForSet().remove(key, msgId);
             log.debug("[MessageState] 移除待补发离线消息: userId={}, msgId={}", userId, msgId);
         } catch (Exception e) {
-            log.error("[MessageState] 移除待补发离线消息失败: userId={}, msgId={}, error={}", 
+            log.error("[MessageState] 移除待补发离线消息失败: userId={}, msgId={}, error={}",
                     userId, msgId, e.getMessage(), e);
         }
     }
 
-    @Override
-    public boolean processAck(MessageAckDTO ackDTO) {
-        if (ackDTO == null || ackDTO.msgId() == null || ackDTO.userId() == null) {
-            log.warn("[MessageState] ACK参数不完整: msgId={}, userId={}", 
-                    ackDTO != null ? ackDTO.msgId() : null, 
-                    ackDTO != null ? ackDTO.userId() : null);
-            return false;
+    /**
+     * ACK 仅允许消息收件人 / 发件人 / 群成员。
+     */
+    private boolean assertAckParticipant(String msgId, String userId) {
+        Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+        if (messageOpt.isEmpty()) {
+            // 无业务消息时放行（可能是系统/可靠旁路消息），由上层 Reliability 再校验
+            log.debug("[MessageState] ACK 无业务消息记录，跳过归属: msgId={}", msgId);
+            return true;
         }
-
-        try {
-            // 解析状态枚举
-            MessageState state;
+        ImMessage message = messageOpt.get();
+        if (userId.equals(message.getFromUserId()) || userId.equals(message.getToUserId())) {
+            return true;
+        }
+        boolean isGroup = "group".equals(message.getType()) || "groupchat".equals(message.getType());
+        String groupId = message.getToGroupId() != null ? message.getToGroupId() : message.getToUserId();
+        if (isGroup && groupId != null) {
             try {
-                state = MessageState.valueOf(ackDTO.status());
-            } catch (IllegalArgumentException e) {
-                log.warn("[MessageState] 无效的状态类型: status={}", ackDTO.status());
-                return false;
+                boolean member = groupMemberRepository.findByGroupIdAndUserId(groupId, userId).isPresent();
+                if (member) {
+                    return true;
+                }
+            } catch (Exception e) {
+                log.warn("[MessageState] 群成员校验失败: msgId={}, userId={}, err={}", msgId, userId, e.getMessage());
             }
-
-            // 记录状态（使用traceId作为deviceId参数）
-            MessageStateDTO result = recordState(
-                ackDTO.msgId(),
-                state,
-                ackDTO.traceId(), // 使用traceId作为deviceId
-                Long.parseLong(ackDTO.userId()),
-                ackDTO.traceId()
-            );
-
-            // 标记已处理
-            markProcessed(ackDTO.msgId());
-
-            return result != null;
-
-        } catch (Exception e) {
-            log.error("[MessageState] 处理ACK失败: msgId={}, userId={}, error={}", 
-                    ackDTO.msgId(), ackDTO.userId(), e.getMessage(), e);
-            return false;
         }
+        log.warn("[MessageState] 拒绝非参与方 ACK: msgId={}, userId={}, from={}, to={}",
+                msgId, userId, message.getFromUserId(), message.getToUserId());
+        return false;
     }
 
     /**

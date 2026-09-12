@@ -22,10 +22,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 20260321-陈伟华-SSE长连接服务
- * 20260526-陈伟华-稳定性增强：
- *   - 使用 ScheduledExecutorService 替代单线程心跳
- *   - 添加连接超时清理任务
+ * IM 自研 SSE 长连接服务（唯一热路径）。
+ * 与 {@code flowengine-common-sse} 无关；im-api 已移除对该模块的依赖，避免双栈空推。
  *
  * @author ChenWeihua, FlowEngine
  */

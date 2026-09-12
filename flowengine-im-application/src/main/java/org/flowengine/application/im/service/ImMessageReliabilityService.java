@@ -241,15 +241,19 @@ public class ImMessageReliabilityService {
 
             try {
                 boolean success = sendViaChannel(message, channelType);
-                    if (success) {
-                    message.setStatus(MessageStatus.DELIVERED);
-                    message.setDeliveredTime(System.currentTimeMillis());
+                if (success) {
+                    boolean pollOnly = channelType == ImSmartChannelSelector.ChannelType.LONG_POLLING
+                            || channelType == ImSmartChannelSelector.ChannelType.POLLING;
+                    // Polling 入队 ≠ 已送达；等客户端拉取后 /fe/im/ack
+                    message.setStatus(pollOnly ? MessageStatus.PENDING : MessageStatus.DELIVERED);
+                    if (!pollOnly) {
+                        message.setDeliveredTime(System.currentTimeMillis());
+                        delivered = true;
+                    }
                     persistMessage(message);
-                    // 20260911-修复：不再 Thread.sleep 轮询 ACK（private @Async 本就不生效且会堵线程池）
-                    // 客户端通过 /fe/im/ack 上报后由 handleAck 置为 ACKED
-                    delivered = true;
-                    log.info("[Reliability] 消息{}通过{}成功投递（等待客户端 ACK）",
-                            message.getMessageId(), channelType.name());
+                    log.info("[Reliability] 消息{}通过{}{}（等待客户端 ACK）",
+                            message.getMessageId(), channelType.name(),
+                            pollOnly ? "已入队" : "成功投递");
                     break;
                 } else {
                     log.warn("[Reliability] 消息{}通过{}发送失败，尝试下一个通道", 
@@ -516,25 +520,79 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 处理回执确认
+     * 处理回执确认（仅收件人 / ReliableMessage.toUserId）
      */
     public void handleAck(String messageId, String userId) {
         try {
-            String ackKey = ACK_PREFIX + messageId;
-            redisTemplate.opsForValue().set(ackKey, true, Duration.ofSeconds(60));
-
-            // 更新消息状态
             String messageKey = MESSAGE_PREFIX + messageId;
             ReliableMessage message = (ReliableMessage) redisTemplate.opsForValue().get(messageKey);
             if (message != null) {
+                String to = message.getToUserId();
+                if (to != null && !to.isBlank() && userId != null && !to.equals(userId)) {
+                    log.warn("[Reliability] 拒绝非收件人 ACK: messageId={}, toUserId={}, actor={}",
+                            messageId, to, userId);
+                    throw new IllegalArgumentException("无权确认该消息回执");
+                }
+                String ackKey = ACK_PREFIX + messageId;
+                redisTemplate.opsForValue().set(ackKey, true, Duration.ofSeconds(60));
                 message.setStatus(MessageStatus.ACKED);
                 message.setAckedTime(System.currentTimeMillis());
                 persistMessage(message);
-                
                 log.info("[Reliability] 收到回执确认: messageId={}, userId={}", messageId, userId);
+            } else {
+                // 无可靠消息记录时仍记 ACK 键，避免客户端重试风暴；归属由业务消息表侧校验更严
+                String ackKey = ACK_PREFIX + messageId;
+                redisTemplate.opsForValue().set(ackKey, true, Duration.ofSeconds(60));
+                log.debug("[Reliability] ACK 无可靠消息缓存: messageId={}, userId={}", messageId, userId);
             }
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             log.error("[Reliability] 处理回执失败: {}", e.getMessage());
+            throw new IllegalStateException("ack failed", e);
+        }
+    }
+
+    /**
+     * 获取消息状态（需调用方校验归属；本方法返回含 from/to 供控制器校验）
+     */
+    public Map<String, Object> getMessageStatus(String messageId) {
+        return getMessageStatus(messageId, null);
+    }
+
+    /**
+     * @param viewerUserId 非空时校验必须是 from 或 to
+     */
+    public Map<String, Object> getMessageStatus(String messageId, String viewerUserId) {
+        try {
+            String key = MESSAGE_PREFIX + messageId;
+            ReliableMessage message = (ReliableMessage) redisTemplate.opsForValue().get(key);
+
+            if (message != null) {
+                if (viewerUserId != null && !viewerUserId.isBlank()) {
+                    boolean ok = viewerUserId.equals(message.getFromUserId())
+                            || viewerUserId.equals(message.getToUserId());
+                    if (!ok) {
+                        return Map.of("error", "无权查看该消息状态", "messageId", messageId);
+                    }
+                }
+                return Map.of(
+                        "messageId", message.getMessageId(),
+                        "status", message.getStatus().name(),
+                        "priority", message.getPriority().name(),
+                        "retryCount", message.getRetryCount(),
+                        "attemptedChannels", message.getAttemptedChannels(),
+                        "createdAt", message.getCreatedAt(),
+                        "deliveredTime", message.getDeliveredTime(),
+                        "ackedTime", message.getAckedTime(),
+                        "lastError", message.getLastError() != null ? message.getLastError() : ""
+                );
+            }
+
+            return Map.of("error", "Message not found", "messageId", messageId);
+        } catch (Exception e) {
+            log.error("[Reliability] 获取消息状态失败: {}", e.getMessage());
+            return Map.of("error", e.getMessage() != null ? e.getMessage() : "query failed");
         }
     }
 
@@ -545,7 +603,6 @@ public class ImMessageReliabilityService {
     public void pushOfflineMessages(String userId) {
         if (userId == null || userId.isBlank()) return;
         try {
-            // 迁移期：排空旧 im:offline:{userId}，转入统一队列后再由主路径补发
             String legacyKey = LEGACY_OFFLINE_PREFIX + userId;
             int migrated = 0;
             while (migrated < 500) {
@@ -565,45 +622,15 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 20260908-新增：动态检测MQTT服务可用性
+     * 动态检测 MQTT 服务可用性
      */
     private void checkMqttAvailability() {
         boolean previouslyAvailable = mqttAvailable;
         mqttAvailable = mqttService != null;
-        
         if (previouslyAvailable != mqttAvailable) {
-            log.info("[Reliability] MQTT服务可用性变更: {} -> {}", 
+            log.info("[Reliability] MQTT服务可用性变更: {} -> {}",
                     previouslyAvailable ? "可用" : "不可用",
                     mqttAvailable ? "可用" : "不可用");
-        }
-    }
-
-    /**
-     * 获取消息状态
-     */
-    public Map<String, Object> getMessageStatus(String messageId) {
-        try {
-            String key = MESSAGE_PREFIX + messageId;
-            ReliableMessage message = (ReliableMessage) redisTemplate.opsForValue().get(key);
-            
-            if (message != null) {
-                return Map.of(
-                        "messageId", message.getMessageId(),
-                        "status", message.getStatus().name(),
-                        "priority", message.getPriority().name(),
-                        "retryCount", message.getRetryCount(),
-                        "attemptedChannels", message.getAttemptedChannels(),
-                        "createdAt", message.getCreatedAt(),
-                        "deliveredTime", message.getDeliveredTime(),
-                        "ackedTime", message.getAckedTime(),
-                        "lastError", message.getLastError()
-                );
-            }
-            
-            return Map.of("error", "Message not found");
-        } catch (Exception e) {
-            log.error("[Reliability] 获取消息状态失败: {}", e.getMessage());
-            return Map.of("error", e.getMessage());
         }
     }
 

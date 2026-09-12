@@ -159,7 +159,7 @@ public class ImSecurityUtil {
             }
 
             try {
-                Thread.sleep(50);
+                java.util.concurrent.TimeUnit.MILLISECONDS.sleep(50);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return null;
@@ -339,16 +339,10 @@ public class ImSecurityUtil {
                 stringRedisTemplate.expire(redisKey, java.time.Duration.ofSeconds(windowSeconds));
             }
             if (count != null && count > maxRequests) {
+                // 非阻塞：不再 Thread.sleep 惩罚调用线程；由调用方退避/返回限流错误
                 if (waitSeconds > 0) {
-                    try {
-                        Thread.sleep(Math.min(waitSeconds, 3) * 1000L);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                    // 等待后仍按当前窗口判定
-                    String raw = stringRedisTemplate.opsForValue().get(redisKey);
-                    long afterWait = raw != null ? Long.parseLong(raw) : count;
-                    return afterWait > maxRequests;
+                    log.debug("[Security] 限流命中（忽略 waitSeconds={} 阻塞）: key={}, count={}",
+                            waitSeconds, key, count);
                 }
                 return true;
             }

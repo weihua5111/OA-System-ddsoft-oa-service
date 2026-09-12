@@ -6,10 +6,10 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -38,6 +38,12 @@ public class ImPushBackPressureService {
 
     /** 背压检查间隔（秒） */
     private static final int BACKPRESSURE_CHECK_INTERVAL_SECONDS = 5;
+
+    /** 阻塞记录最长保留（毫秒） */
+    private static final long BLOCK_STALE_TIMEOUT_MS = 5 * 60_000L;
+
+    /** 单机 Map 条目软上限，超出则优先清零积压条目 */
+    private static final int USER_MAP_SOFT_CAP = 50_000;
 
     /** 背压阈值（全局积压达到此比例时触发） */
     private static final double BACKPRESSURE_THRESHOLD = 0.8;
@@ -280,6 +286,41 @@ public class ImPushBackPressureService {
             }
             return false;
         });
+    }
+
+    /**
+     * 清理积压为 0 的用户条目，防止 Map 无界增长。
+     */
+    public void pruneIdleUserMaps() {
+        userPendingMap.entrySet().removeIf(e -> e.getValue() == null || e.getValue().get() <= 0);
+        if (userPendingMap.size() > USER_MAP_SOFT_CAP) {
+            // 极端情况：按值升序丢掉最低积压条目，直到回到软上限
+            userPendingMap.entrySet().stream()
+                    .sorted((a, b) -> Long.compare(a.getValue().get(), b.getValue().get()))
+                    .limit(Math.max(0, userPendingMap.size() - USER_MAP_SOFT_CAP))
+                    .map(java.util.Map.Entry::getKey)
+                    .toList()
+                    .forEach(userPendingMap::remove);
+            log.warn("[IM-BackPressure] userPendingMap 超软上限，已裁剪至 {}", userPendingMap.size());
+        }
+        if (userPushRateMap.size() > USER_MAP_SOFT_CAP) {
+            userPushRateMap.clear();
+        }
+    }
+
+    /**
+     * 定时维护：清超时阻塞、重置频率窗、裁剪空闲 Map。
+     */
+    @Scheduled(fixedDelay = BACKPRESSURE_CHECK_INTERVAL_SECONDS * 1000L)
+    public void scheduledMaintain() {
+        try {
+            cleanupStaleBlocks(BLOCK_STALE_TIMEOUT_MS);
+            resetPushRates();
+            pruneIdleUserMaps();
+            globalRecovery();
+        } catch (Exception e) {
+            log.debug("[IM-BackPressure] 定时维护失败: {}", e.getMessage());
+        }
     }
 
     /**

@@ -64,8 +64,12 @@ public class ImMessageAckController {
     @SaCheckLogin
     @GetMapping("/status")
     public Map<String, Object> getMessageStatus(@RequestParam String messageId) {
+        String currentUserId = securityUtil.getCurrentUserIdString();
+        if (currentUserId == null || currentUserId.isBlank()) {
+            return Map.of("error", "未登录", "messageId", messageId);
+        }
         try {
-            return reliabilityService.getMessageStatus(messageId);
+            return reliabilityService.getMessageStatus(messageId, currentUserId);
         } catch (Exception e) {
             log.error("[Ack] 查询消息状态失败: messageId={}, error={}", messageId, e.getMessage());
             return Map.of("error", e.getMessage() != null ? e.getMessage() : "query failed", "messageId", messageId);
@@ -75,11 +79,17 @@ public class ImMessageAckController {
     @SaCheckLogin
     @GetMapping("/status/batch")
     public Map<String, Object> getBatchMessageStatus(@RequestParam String messageIds) {
+        String currentUserId = securityUtil.getCurrentUserIdString();
+        if (currentUserId == null || currentUserId.isBlank()) {
+            return Map.of("success", false, "error", "未登录");
+        }
         try {
             String[] ids = messageIds.split(",");
             Map<String, Object> results = new java.util.HashMap<>();
             for (String id : ids) {
-                results.put(id.trim(), reliabilityService.getMessageStatus(id.trim()));
+                String trimmed = id.trim();
+                if (trimmed.isEmpty()) continue;
+                results.put(trimmed, reliabilityService.getMessageStatus(trimmed, currentUserId));
             }
             return Map.of(
                     "success", true,

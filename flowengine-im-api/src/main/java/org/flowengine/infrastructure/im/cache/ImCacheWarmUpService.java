@@ -81,7 +81,7 @@ public class ImCacheWarmUpService implements ApplicationRunner {
                     TimeUnit.SECONDS,
                     new java.util.concurrent.LinkedBlockingQueue<>(100),
                     r -> new Thread(r, "im-cache-warmup"),
-                    new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy()
+                    new java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
             );
 
             // 1. 加载系统配置字典数据

@@ -9,7 +9,9 @@ import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImSmartChannelSelector;
 import org.flowengine.application.im.service.ImWebTransportService;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
+import org.flowengine.infrastructure.im.config.ImTransportService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -39,6 +41,8 @@ public class ImTransportController {
     private final ImWebSocketSessionRegistry wsRegistry;
     private final ImSseService sseService;
     private final ImClusterPushBridge clusterPushBridge;
+    private final ImTransportService transportService;
+    private final ImSecurityUtil securityUtil;
 
     @Value("${flowengine.im.mqtt-enabled:false}")
     private boolean mqttEnabled;
@@ -193,5 +197,45 @@ public class ImTransportController {
     @GetMapping("/reliability/stats")
     public Map<String, Object> getReliabilityStats() {
         return reliabilityService.getReliabilityStats();
+    }
+
+    /**
+     * 短轮询拉取（仅当前登录用户队列）
+     */
+    @GetMapping("/poll")
+    public Map<String, Object> poll(@RequestParam(required = false) String lastMessageId) {
+        String uid = requireLoginUserId();
+        List<Map<String, Object>> messages = transportService.poll(uid, lastMessageId);
+        return Map.of(
+                "success", true,
+                "userId", uid,
+                "messages", messages,
+                "count", messages.size(),
+                "timestamp", System.currentTimeMillis()
+        );
+    }
+
+    /**
+     * 长轮询（最多约 30s，仅当前登录用户队列）
+     */
+    @GetMapping("/long-poll")
+    public Map<String, Object> longPoll(@RequestParam(required = false) String lastMessageId) {
+        String uid = requireLoginUserId();
+        List<Map<String, Object>> messages = transportService.longPoll(uid, lastMessageId);
+        return Map.of(
+                "success", true,
+                "userId", uid,
+                "messages", messages,
+                "count", messages.size(),
+                "timestamp", System.currentTimeMillis()
+        );
+    }
+
+    private String requireLoginUserId() {
+        String uid = securityUtil.getCurrentUserIdString();
+        if (uid == null || uid.isBlank()) {
+            throw new IllegalStateException("未登录");
+        }
+        return uid;
     }
 }
