@@ -1,75 +1,61 @@
 package org.flowengine.application.im.web;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.application.im.dto.MessageSearchRequestDTO;
-import org.flowengine.application.im.dto.MessageSearchResponseDTO;
-import org.flowengine.application.im.service.ImMessageSearchService;
-import org.flowengine.infrastructure.im.po.ImMessageSearchHistoryPO;
+import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
- * IM消息搜索控制器
+ * IM 旧版搜索控制器（已废弃）
  *
- * 20260401-陈伟华-新增：消息搜索功能
+ * <p>原实现依赖可伪造的 {@code X-User-Id}，且搜索服务为 stub。
+ * 正式能力请使用 {@code GET /fe/im/message/search}（Sa-Token 鉴权）。</p>
  */
 @Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/fe/im/search")
-@Tag(name = "IM消息搜索", description = "IM消息搜索相关接口")
+@Tag(name = "IM消息搜索(废弃)", description = "已废弃，请改用 GET /fe/im/message/search")
+@SaCheckLogin
 public class ImSearchController {
 
-    private final ImMessageSearchService searchService;
+    private static final String DEPRECATED_MSG = "已废弃，请使用 GET /fe/im/message/search";
 
-    /**
-     * 搜索消息
-     */
     @PostMapping("/message")
-    @Operation(summary = "搜索消息", description = "全文搜索消息内容，支持按时间范围、消息类型过滤")
-    public MessageSearchResponseDTO searchMessage(
-            @RequestHeader("X-User-Id") String userId,
-            @Valid @RequestBody MessageSearchRequestDTO request) {
-        log.info("[IM-Search] 搜索消息: userId={}, keyword={}", userId, request.keyword());
-        return searchService.search(userId, request);
+    @Operation(summary = "搜索消息(废弃)")
+    public R<Map<String, Object>> searchMessage(@RequestBody(required = false) Map<String, Object> body) {
+        log.warn("[IM-Search] deprecated POST /fe/im/search/message called");
+        return R.fail(DEPRECATED_MSG);
     }
 
-    /**
-     * 获取用户搜索历史
-     */
     @GetMapping("/history")
-    @Operation(summary = "获取搜索历史", description = "获取用户的搜索历史记录")
-    public List<ImMessageSearchHistoryPO> getSearchHistory(
-            @RequestHeader("X-User-Id") String userId,
+    @Operation(summary = "获取搜索历史(废弃)")
+    public R<List<Object>> getSearchHistory(
             @Parameter(description = "查询条数") @RequestParam(defaultValue = "20") int limit) {
-        log.info("[IM-Search] 获取搜索历史: userId={}, limit={}", userId, limit);
-        return searchService.getUserSearchHistory(userId, limit);
+        log.warn("[IM-Search] deprecated GET /fe/im/search/history called, limit={}", limit);
+        return R.ok(Collections.emptyList());
     }
 
-    /**
-     * 获取热门搜索
-     */
     @GetMapping("/hot")
-    @Operation(summary = "获取热门搜索", description = "获取热门搜索关键词")
-    public List<String> getHotSearches(
+    @Operation(summary = "获取热门搜索(废弃)")
+    public R<List<String>> getHotSearches(
             @Parameter(description = "查询条数") @RequestParam(defaultValue = "10") int limit) {
-        log.info("[IM-Search] 获取热门搜索: limit={}", limit);
-        return searchService.getHotSearches(limit);
+        log.warn("[IM-Search] deprecated GET /fe/im/search/hot called, limit={}", limit);
+        return R.ok(Collections.emptyList());
     }
 
-    /**
-     * 清除搜索缓存
-     */
     @DeleteMapping("/cache")
-    @Operation(summary = "清除搜索缓存", description = "清除指定用户的搜索缓存")
-    public void clearSearchCache(@RequestHeader("X-User-Id") String userId) {
-        log.info("[IM-Search] 清除搜索缓存: userId={}", userId);
-        searchService.clearSearchCache(userId);
+    @Operation(summary = "清除搜索缓存(废弃)")
+    public R<Void> clearSearchCache() {
+        log.warn("[IM-Search] deprecated DELETE /fe/im/search/cache called");
+        return R.fail(DEPRECATED_MSG);
     }
 }

@@ -153,4 +153,27 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
         ORDER BY send_time ASC, create_time ASC
         """)
     List<ImMessagePO> selectBySessionIdAll(@Param("sessionId") String sessionId);
+
+    /**
+     * P1-5：关键词搜索（文本类消息；ILIKE）
+     * keywordPattern 由调用方拼好，如 %foo%
+     */
+    List<ImMessagePO> selectSearch(@Param("userId") String userId,
+                                   @Param("sessionId") String sessionId,
+                                   @Param("keyword") String keyword,
+                                   @Param("fromUserId") String fromUserId,
+                                   @Param("startTime") java.time.LocalDateTime startTime,
+                                   @Param("endTime") java.time.LocalDateTime endTime,
+                                   @Param("limit") int limit,
+                                   @Param("offset") int offset);
+
+    /**
+     * P1-5：关键词搜索总数（与 selectSearch 同条件）
+     */
+    long countSearch(@Param("userId") String userId,
+                     @Param("sessionId") String sessionId,
+                     @Param("keyword") String keyword,
+                     @Param("fromUserId") String fromUserId,
+                     @Param("startTime") java.time.LocalDateTime startTime,
+                     @Param("endTime") java.time.LocalDateTime endTime);
 }

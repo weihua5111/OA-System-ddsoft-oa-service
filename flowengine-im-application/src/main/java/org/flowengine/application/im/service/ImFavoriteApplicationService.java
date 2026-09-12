@@ -11,36 +11,13 @@ import java.util.List;
  */
 public interface ImFavoriteApplicationService {
 
-    /**
-     * 添加收藏
-     *
-     * @param msgId 消息ID
-     * @return 是否成功
-     */
     boolean addFavorite(String msgId);
 
-    /**
-     * 取消收藏
-     *
-     * @param id 收藏记录ID
-     * @return 是否成功
-     */
     boolean removeFavorite(String id);
 
-    /**
-     * 获取收藏列表
-     *
-     * @param page     页码
-     * @param pageSize 每页大小
-     * @return 收藏列表
-     */
+    boolean removeFavoriteByMsgId(String msgId);
+
     List<MessageFavoriteDTO> getFavoriteList(Integer page, Integer pageSize);
 
-    /**
-     * 检查消息是否已收藏
-     *
-     * @param msgId 消息ID
-     * @return 是否已收藏
-     */
     boolean isFavorited(String msgId);
 }

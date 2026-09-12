@@ -141,15 +141,18 @@ public class ImGroupRepositoryImpl implements GroupRepository {
 
     @Override
     public boolean isMember(String groupId, String userId) {
+        if (groupId == null || groupId.isBlank() || userId == null || userId.isBlank()) {
+            return false;
+        }
         Long memberId = parseLong(userId);
         if (memberId == null) {
             return false;
         }
+        // 当前库表无 is_in_group 列，仅用 del_flag 判断在群
         QueryWrapper<ImGroupMember> wrapper = new QueryWrapper<>();
         wrapper.eq("group_id", groupId);
         wrapper.eq("user_id", memberId);
-        wrapper.eq("is_in_group", "1");
-        wrapper.eq("del_flag", "0");
+        wrapper.and(w -> w.eq("del_flag", "0").or().isNull("del_flag"));
         return groupMemberMapper.selectCount(wrapper) > 0;
     }
 

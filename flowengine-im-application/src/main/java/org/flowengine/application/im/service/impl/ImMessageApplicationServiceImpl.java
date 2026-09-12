@@ -3,6 +3,7 @@ package org.flowengine.application.im.service.impl;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.GroupDTO;
 import org.flowengine.application.im.dto.MessageDTO;
+import org.flowengine.application.im.dto.MessageSearchPageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImGroupApplicationService;
 import org.flowengine.application.im.service.ImMessageApplicationService;
@@ -21,6 +22,8 @@ import org.flowengine.im.domain.repository.ImMessageRepository;
 import org.flowengine.im.infrastructure.cache.ImMessageCacheService;
 import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
+import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
+import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
@@ -97,6 +100,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
     private final ImConversationReadCursorService conversationReadCursorService;
     /** 统一撤回（时效 + 推送） */
     private final ImMessageWithdrawService withdrawService;
+    /** P1-5：搜索历史 */
+    private final ImMessageSearchHistoryMapper searchHistoryMapper;
 
     @Autowired
     public ImMessageApplicationServiceImpl(
@@ -118,7 +123,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             org.flowengine.infrastructure.im.config.ImGroupMemberCacheService groupMemberCacheService,
             org.flowengine.infrastructure.im.config.ImIdempotencyService idempotencyService,
             ImConversationReadCursorService conversationReadCursorService,
-            ImMessageWithdrawService withdrawService) {
+            ImMessageWithdrawService withdrawService,
+            ImMessageSearchHistoryMapper searchHistoryMapper) {
         this.messageRepository = messageRepository;
         this.messageCacheService = messageCacheService;
         this.monitorService = monitorService;
@@ -138,6 +144,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         this.idempotencyService = idempotencyService;
         this.conversationReadCursorService = conversationReadCursorService;
         this.withdrawService = withdrawService;
+        this.searchHistoryMapper = searchHistoryMapper;
     }
 
     /**
@@ -753,7 +760,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
 
     /**
      * 已读后失效 history 缓存。
-     * 私聊：双方双向失效；群聊：失效读者 + 近期对方发信人（key 为 userId:groupId:group）。
+     * 私聊：双方双向失效；群聊：失效读者 + 全体成员（markSessionAsRead 会改整会话 is_read）。
      */
     private void invalidateHistoryCacheAfterRead(String readerId, String peerId, String chatType) {
         messageCacheService.invalidateChatHistory(readerId, peerId, chatType);
@@ -762,16 +769,25 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             return;
         }
         try {
-            List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 50);
-            Set<String> senders = new HashSet<>();
-            for (ImMessage m : recent) {
-                String from = m.getFromUserId();
-                if (from != null && !from.isBlank() && !from.equals(readerId)) {
-                    senders.add(from);
+            List<String> memberIds = groupApplicationService.resolveMemberIds(peerId);
+            if (memberIds == null || memberIds.isEmpty()) {
+                // 成员解析失败时退化为近 50 条发信人
+                List<ImMessage> recent = messageRepository.findHistory(readerId, peerId, chatType, null, 50);
+                Set<String> senders = new HashSet<>();
+                for (ImMessage m : recent) {
+                    String from = m.getFromUserId();
+                    if (from != null && !from.isBlank() && !from.equals(readerId)) {
+                        senders.add(from);
+                    }
                 }
+                for (String sender : senders) {
+                    messageCacheService.invalidateChatHistory(sender, peerId, chatType);
+                }
+                return;
             }
-            for (String sender : senders) {
-                messageCacheService.invalidateChatHistory(sender, peerId, chatType);
+            for (String memberId : memberIds) {
+                if (memberId == null || memberId.isBlank() || memberId.equals(readerId)) continue;
+                messageCacheService.invalidateChatHistory(memberId, peerId, chatType);
             }
         } catch (Exception e) {
             log.debug("[Message] 群历史缓存失效跳过: peerId={}, err={}", peerId, e.getMessage());
@@ -833,13 +849,27 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                     readerName
             );
 
-            Map<String, Object> readStateMsg = Map.ofEntries(
-                    Map.entry("type", "msg_state"),
-                    Map.entry("fromId", readerId),
-                    Map.entry("id", readerId),
-                    Map.entry("endMsgId", endCid == null ? "" : endCid),
-                    Map.entry("toUserId", receiptTarget)
-            );
+            Map<String, Object> readStateMsg;
+            if ("group".equals(chatType)) {
+                readStateMsg = Map.ofEntries(
+                        Map.entry("type", "msg_state"),
+                        Map.entry("fromId", readerId),
+                        Map.entry("id", readerId),
+                        Map.entry("endMsgId", endCid == null ? "" : endCid),
+                        Map.entry("toUserId", receiptTarget),
+                        Map.entry("groupId", peerId),
+                        Map.entry("sessionId", peerId),
+                        Map.entry("sessionType", "group")
+                );
+            } else {
+                readStateMsg = Map.ofEntries(
+                        Map.entry("type", "msg_state"),
+                        Map.entry("fromId", readerId),
+                        Map.entry("id", readerId),
+                        Map.entry("endMsgId", endCid == null ? "" : endCid),
+                        Map.entry("toUserId", receiptTarget)
+                );
+            }
             boolean delivered = realtimePushService.pushToUser(receiptTarget, readStateMsg);
             log.info("[Message] 已读回执已推送: reader={}, target={}, endCid={}, online={}",
                     readerId, receiptTarget, endCid, delivered);
@@ -1102,6 +1132,113 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         messageStateService.ack(msgId, userId, status);
     }
 
+    @Override
+    public MessageSearchPageDTO searchMessages(String keyword, String toUserId, String type,
+                                               String fromUserId, Long startTime, Long endTime,
+                                               int page, int pageSize) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return MessageSearchPageDTO.builder()
+                    .keyword(keyword)
+                    .totalCount(0)
+                    .page(Math.max(page, 1))
+                    .pageSize(Math.min(Math.max(pageSize, 1), 100))
+                    .results(List.of())
+                    .build();
+        }
+        if (keyword == null || keyword.isBlank()) {
+            throw new IllegalArgumentException("关键词不能为空");
+        }
+        String userIdStr = String.valueOf(userId);
+        String chatType = normalizeChatType(type);
+        String sessionId = null;
+        if (toUserId != null && !toUserId.isBlank()) {
+            sessionId = buildChatSessionId(userIdStr, toUserId.trim(), chatType);
+            if ("group".equals(chatType)) {
+                assertGroupMember(userIdStr, toUserId.trim());
+            }
+        }
+        int size = Math.min(Math.max(pageSize, 1), 100);
+        int p = Math.max(page, 1);
+        int offset = (p - 1) * size;
+        java.time.LocalDateTime start = startTime != null && startTime > 0
+                ? java.time.Instant.ofEpochMilli(startTime).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()
+                : null;
+        java.time.LocalDateTime end = endTime != null && endTime > 0
+                ? java.time.Instant.ofEpochMilli(endTime).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()
+                : null;
+        String kw = keyword.trim();
+        long total = messageRepository.countSearch(userIdStr, sessionId, kw, fromUserId, start, end);
+        List<ImMessage> found = total > 0
+                ? messageRepository.search(userIdStr, sessionId, kw, fromUserId, start, end, size, offset)
+                : List.of();
+        List<MessageDTO> results = found.stream().map(m -> toMessageDTO(m, userIdStr)).toList();
+        recordSearchHistory(userIdStr, kw);
+        return MessageSearchPageDTO.builder()
+                .keyword(kw)
+                .totalCount(total)
+                .page(p)
+                .pageSize(size)
+                .results(results)
+                .build();
+    }
+
+    @Override
+    public List<String> getSearchHistory(int limit) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return List.of();
+        }
+        int size = Math.min(Math.max(limit, 1), 50);
+        List<ImMessageSearchHistoryPO> rows = searchHistoryMapper.selectByUserId(String.valueOf(userId), size);
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        return rows.stream().map(ImMessageSearchHistoryPO::getKeyword).filter(k -> k != null && !k.isBlank()).toList();
+    }
+
+    @Override
+    public List<String> suggestSearchKeywords(String prefix, int limit) {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return List.of();
+        }
+        int size = Math.min(Math.max(limit, 1), 20);
+        String p = prefix == null ? "" : prefix.trim();
+        List<String> list = searchHistoryMapper.suggestKeywords(String.valueOf(userId), p, size);
+        return list != null ? list : List.of();
+    }
+
+    @Override
+    public void clearSearchHistory() {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return;
+        }
+        searchHistoryMapper.deleteByUserId(String.valueOf(userId));
+    }
+
+    private void recordSearchHistory(String userId, String keyword) {
+        if (userId == null || keyword == null || keyword.isBlank()) {
+            return;
+        }
+        try {
+            String kw = keyword.length() > 200 ? keyword.substring(0, 200) : keyword;
+            LocalDateTime now = LocalDateTime.now();
+            ImMessageSearchHistoryPO po = ImMessageSearchHistoryPO.builder()
+                    .id(UUID.randomUUID().toString().replace("-", ""))
+                    .userId(userId)
+                    .keyword(kw)
+                    .searchCount(1)
+                    .lastSearchTime(now)
+                    .createTime(now)
+                    .build();
+            searchHistoryMapper.upsert(po);
+        } catch (Exception e) {
+            log.warn("[Message] 记录搜索历史失败: {}", e.getMessage());
+        }
+    }
+
     private String getContentTypeStr(Integer contentType) {
         if (contentType == null) return "TEXT";
         return switch (contentType) {
@@ -1111,6 +1248,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             case 3 -> "VOICE";
             case 4 -> "VIDEO";
             case 5 -> "MERGE_FORWARD";
+            case 6 -> "LOCATION";
             default -> "TEXT";
         };
     }
@@ -1123,6 +1261,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             case "VOICE" -> 3;
             case "VIDEO" -> 4;
             case "MERGE_FORWARD" -> 5;
+            case "LOCATION" -> 6;
             default -> 0;
         };
     }
@@ -1164,6 +1303,21 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         Integer duration = resolveCommandDuration(command);
         if (duration != null && duration > 0) {
             extDataJson.put("duration", duration);
+        }
+        // P1-4：位置消息把坐标快照写入 ext_data（content 仍存完整 JSON）
+        String type = command.contentType() != null ? command.contentType().toUpperCase() : "";
+        if ("LOCATION".equals(type) && command.content() != null && !command.content().isBlank()) {
+            try {
+                JSONObject loc = JSONObject.parseObject(command.content().trim());
+                if (loc != null) {
+                    if (loc.get("lat") != null) extDataJson.put("lat", loc.get("lat"));
+                    if (loc.get("lng") != null) extDataJson.put("lng", loc.get("lng"));
+                    if (loc.getString("name") != null) extDataJson.put("locationName", loc.getString("name"));
+                    if (loc.getString("address") != null) extDataJson.put("address", loc.getString("address"));
+                }
+            } catch (Exception ignored) {
+                /* content 非 JSON 时忽略 */
+            }
         }
         mergeReplyInfo(command, extDataJson);
         return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
@@ -1340,7 +1494,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             }
             return normalizeMediaUrl(candidate);
         }
-        return normalizeMediaUrl(content);
+        return null;
     }
 
     private Integer resolveDuration(ImMessage message, String contentType, String rawContent, JSONObject extDataJson) {

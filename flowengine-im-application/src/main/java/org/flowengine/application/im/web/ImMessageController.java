@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageDTO;
+import org.flowengine.application.im.dto.MessageSearchPageDTO;
 import org.flowengine.application.im.dto.OfflineMessageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImMessageApplicationService;
@@ -106,6 +107,77 @@ public class ImMessageController {
             // 【2026-08-08 临时】日志输出完整堆栈（e.getMessage() 不带堆栈，定位 cast 异常位置时看不到）
             log.error("[Message] 获取聊天记录失败: {}", e.getMessage(), e);
             return R.fail("获取聊天记录失败");
+        }
+    }
+
+    /**
+     * P1-5：关键词搜索消息（含总数 + 记录搜索历史）
+     */
+    @SaCheckLogin
+    @GetMapping("/search")
+    @Operation(summary = "搜索消息", description = "按关键词搜索文本消息；可限定会话/发送者/时间；分页；返回 totalCount")
+    public R<MessageSearchPageDTO> searchMessages(
+            @Parameter(description = "关键词") @RequestParam String keyword,
+            @Parameter(description = "目标用户ID/群ID，空=全局（本人参与）") @RequestParam(required = false) String toUserId,
+            @Parameter(description = "会话类型 friend/group") @RequestParam(required = false, defaultValue = "friend") String type,
+            @Parameter(description = "发送者用户ID") @RequestParam(required = false) String fromUserId,
+            @Parameter(description = "开始时间毫秒") @RequestParam(required = false) Long startTime,
+            @Parameter(description = "结束时间毫秒") @RequestParam(required = false) Long endTime,
+            @Parameter(description = "页码从1") @RequestParam(required = false, defaultValue = "1") Integer page,
+            @Parameter(description = "每页条数") @RequestParam(required = false, defaultValue = "20") Integer pageSize) {
+        try {
+            if (keyword == null || keyword.isBlank()) {
+                return R.fail("关键词不能为空");
+            }
+            MessageSearchPageDTO pageData = messageService.searchMessages(
+                    keyword, toUserId, type, fromUserId, startTime, endTime,
+                    page != null ? page : 1, pageSize != null ? pageSize : 20);
+            return R.ok(pageData);
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("[Message] 搜索消息失败: {}", e.getMessage(), e);
+            return R.fail("搜索消息失败");
+        }
+    }
+
+    @SaCheckLogin
+    @GetMapping("/search/history")
+    @Operation(summary = "搜索历史", description = "当前用户最近搜索关键词")
+    public R<List<String>> searchHistory(
+            @Parameter(description = "条数") @RequestParam(required = false, defaultValue = "20") Integer limit) {
+        try {
+            return R.ok(messageService.getSearchHistory(limit != null ? limit : 20));
+        } catch (Exception e) {
+            log.error("[Message] 获取搜索历史失败: {}", e.getMessage(), e);
+            return R.fail("获取搜索历史失败");
+        }
+    }
+
+    @SaCheckLogin
+    @GetMapping("/search/suggest")
+    @Operation(summary = "搜索建议", description = "基于本用户搜索历史的前缀/热度建议")
+    public R<List<String>> searchSuggest(
+            @Parameter(description = "前缀") @RequestParam(required = false) String keyword,
+            @Parameter(description = "条数") @RequestParam(required = false, defaultValue = "10") Integer limit) {
+        try {
+            return R.ok(messageService.suggestSearchKeywords(keyword, limit != null ? limit : 10));
+        } catch (Exception e) {
+            log.error("[Message] 搜索建议失败: {}", e.getMessage(), e);
+            return R.fail("搜索建议失败");
+        }
+    }
+
+    @SaCheckLogin
+    @DeleteMapping("/search/history")
+    @Operation(summary = "清空搜索历史")
+    public R<Void> clearSearchHistory() {
+        try {
+            messageService.clearSearchHistory();
+            return R.ok();
+        } catch (Exception e) {
+            log.error("[Message] 清空搜索历史失败: {}", e.getMessage(), e);
+            return R.fail("清空搜索历史失败");
         }
     }
 

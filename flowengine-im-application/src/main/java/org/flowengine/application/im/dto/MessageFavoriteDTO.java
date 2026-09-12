@@ -23,6 +23,8 @@ public class MessageFavoriteDTO {
     private String content;
     private String contentType;
     private String sessionId;
+    /** friend / group */
+    private String sessionType;
     private String sessionName;
     private String senderId;
     private String senderName;

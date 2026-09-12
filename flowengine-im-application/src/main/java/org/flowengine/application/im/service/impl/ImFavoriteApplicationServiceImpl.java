@@ -1,135 +1,197 @@
 package org.flowengine.application.im.service.impl;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageFavoriteDTO;
 import org.flowengine.application.im.service.ImFavoriteApplicationService;
+import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.repository.GroupRepository;
+import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.im.infrastructure.mapper.ImMessageFavoriteMapper;
+import org.flowengine.im.infrastructure.persistence.po.ImMessageFavoritePO;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
 
 /**
- * 消息收藏应用服务实现
- *
- * @author 陈伟华
+ * P1-6: 消息收藏（DB 持久化 + 参与者校验）
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationService {
 
-    private static final ConcurrentHashMap<String, MessageFavoriteDTO> FAVORITE_INDEX = new ConcurrentHashMap<>();
-    private static final AtomicLong ID_COUNTER = new AtomicLong(1);
+    private final ImMessageFavoriteMapper favoriteMapper;
+    private final ImMessageRepository messageRepository;
+    private final GroupRepository groupRepository;
+    private final ImSecurityUtil securityUtil;
 
     @Override
+    @Transactional
     public boolean addFavorite(String msgId) {
         Long userId = getCurrentUserId();
         if (userId == null) {
             log.warn("[Favorite] 添加收藏失败: 用户未登录");
             return false;
         }
-        if (msgId == null || msgId.isEmpty()) {
+        if (msgId == null || msgId.isBlank()) {
             log.warn("[Favorite] 添加收藏失败: 消息ID为空");
             return false;
         }
-        String key = userId + "_" + msgId;
-        if (FAVORITE_INDEX.containsKey(key)) {
-            log.info("[Favorite] 消息已收藏: msgId={}", msgId);
+        String userIdStr = String.valueOf(userId);
+        if (favoriteMapper.countByUserIdAndMsgId(userIdStr, msgId) > 0) {
             return true;
         }
-        MessageFavoriteDTO favorite = new MessageFavoriteDTO();
-        favorite.setId(String.valueOf(ID_COUNTER.getAndIncrement()));
-        favorite.setUserId(String.valueOf(userId));
-        favorite.setMsgId(msgId);
-        favorite.setCreateTime(LocalDateTime.now());
-        FAVORITE_INDEX.put(key, favorite);
+
+        Optional<ImMessage> opt = messageRepository.findById(msgId.trim());
+        if (opt.isEmpty()) {
+            throw new IllegalArgumentException("消息不存在");
+        }
+        ImMessage message = opt.get();
+        assertCanAccess(userIdStr, message);
+
+        LocalDateTime now = LocalDateTime.now();
+        String sessionType = message.getType();
+        String peerOrGroup = "group".equals(sessionType)
+                ? (message.getToUserId() != null ? message.getToUserId() : message.getSessionId())
+                : (userIdStr.equals(message.getFromUserId()) ? message.getToUserId() : message.getFromUserId());
+        String sessionName = "group".equals(sessionType)
+                ? (message.getToUsername() != null ? message.getToUsername() : "群聊")
+                : (userIdStr.equals(message.getFromUserId())
+                    ? nz(message.getToUsername(), peerOrGroup)
+                    : nz(message.getFromUsername(), peerOrGroup));
+
+        ImMessageFavoritePO po = ImMessageFavoritePO.builder()
+                .id(UUID.randomUUID().toString().replace("-", ""))
+                .userId(userIdStr)
+                .msgId(message.getMsgId())
+                .sessionId(message.getSessionId() != null ? message.getSessionId() : peerOrGroup)
+                .sessionType(sessionType)
+                .sessionName(sessionName)
+                .content(message.isWithdrawn() ? "[撤回消息]" : message.getContent())
+                .contentType(contentTypeStr(message))
+                .senderId(message.getFromUserId())
+                .senderName(message.getFromUsername())
+                .senderAvatar(message.getFromUserAvatar())
+                .favoriteTime(now)
+                .createTime(now)
+                .build();
+        favoriteMapper.insert(po);
         log.info("[Favorite] 添加收藏成功: msgId={}, userId={}", msgId, userId);
         return true;
     }
 
     @Override
+    @Transactional
     public boolean removeFavorite(String id) {
         Long userId = getCurrentUserId();
-        if (userId == null) {
-            log.warn("[Favorite] 取消收藏失败: 用户未登录");
+        if (userId == null || id == null || id.isBlank()) {
             return false;
         }
-        String prefix = userId + "_";
-        List<String> keysToRemove = FAVORITE_INDEX.keySet().stream()
-                .filter(k -> k.startsWith(prefix))
-                .filter(k -> FAVORITE_INDEX.get(k).getId().equals(id))
-                .collect(Collectors.toList());
-        if (keysToRemove.isEmpty()) {
-            log.warn("[Favorite] 取消收藏失败: 收藏记录不存在: id={}", id);
+        int n = favoriteMapper.deleteByIdAndUserId(id.trim(), String.valueOf(userId));
+        return n > 0;
+    }
+
+    @Override
+    @Transactional
+    public boolean removeFavoriteByMsgId(String msgId) {
+        Long userId = getCurrentUserId();
+        if (userId == null || msgId == null || msgId.isBlank()) {
             return false;
         }
-        keysToRemove.forEach(FAVORITE_INDEX::remove);
-        log.info("[Favorite] 取消收藏成功: id={}, userId={}", id, userId);
-        return true;
+        int n = favoriteMapper.deleteByUserIdAndMsgId(String.valueOf(userId), msgId.trim());
+        return n > 0;
     }
 
     @Override
     public List<MessageFavoriteDTO> getFavoriteList(Integer page, Integer pageSize) {
         Long userId = getCurrentUserId();
         if (userId == null) {
-            log.warn("[Favorite] 获取收藏列表失败: 用户未登录");
             return new ArrayList<>();
         }
-        String prefix = userId + "_";
-        List<MessageFavoriteDTO> userFavorites = FAVORITE_INDEX.values().stream()
-                .filter(f -> f.getUserId() != null && f.getUserId().equals(String.valueOf(userId)))
-                .sorted((a, b) -> b.getCreateTime().compareTo(a.getCreateTime()))
-                .collect(Collectors.toList());
-        int start = (page - 1) * pageSize;
-        int end = Math.min(start + pageSize, userFavorites.size());
-        if (start >= userFavorites.size()) {
-            return new ArrayList<>();
+        int size = Math.min(Math.max(pageSize == null ? 20 : pageSize, 1), 100);
+        int p = Math.max(page == null ? 1 : page, 1);
+        int offset = (p - 1) * size;
+        List<ImMessageFavoritePO> rows = favoriteMapper.selectByUserId(String.valueOf(userId), size, offset);
+        List<MessageFavoriteDTO> list = new ArrayList<>(rows.size());
+        for (ImMessageFavoritePO row : rows) {
+            list.add(toDto(row));
         }
-        return new ArrayList<>(userFavorites.subList(start, end));
+        return list;
     }
 
     @Override
     public boolean isFavorited(String msgId) {
         Long userId = getCurrentUserId();
-        if (userId == null) {
+        if (userId == null || msgId == null || msgId.isBlank()) {
             return false;
         }
-        String key = userId + "_" + msgId;
-        return FAVORITE_INDEX.containsKey(key);
+        return favoriteMapper.countByUserIdAndMsgId(String.valueOf(userId), msgId.trim()) > 0;
+    }
+
+    private MessageFavoriteDTO toDto(ImMessageFavoritePO po) {
+        MessageFavoriteDTO dto = new MessageFavoriteDTO();
+        dto.setId(po.getId());
+        dto.setUserId(po.getUserId());
+        dto.setMsgId(po.getMsgId());
+        dto.setContent(po.getContent());
+        dto.setContentType(po.getContentType());
+        dto.setSessionId(po.getSessionId());
+        dto.setSessionType(po.getSessionType());
+        dto.setSessionName(po.getSessionName());
+        dto.setSenderId(po.getSenderId());
+        dto.setSenderName(po.getSenderName());
+        dto.setSenderAvatar(po.getSenderAvatar());
+        dto.setCreateTime(po.getFavoriteTime() != null ? po.getFavoriteTime() : po.getCreateTime());
+        return dto;
+    }
+
+    private void assertCanAccess(String userId, ImMessage message) {
+        boolean allowed = userId.equals(message.getFromUserId()) || userId.equals(message.getToUserId());
+        // 群消息：toUserId 是群 ID，需校验群成员（chatType=1 或 type=group）
+        if (!allowed && ("group".equals(message.getType())
+                || (message.getChatType() != null && message.getChatType() == 1))) {
+            String groupId = message.getToUserId() != null ? message.getToUserId() : message.getSessionId();
+            allowed = groupId != null && groupRepository.isMember(groupId, userId);
+        }
+        if (!allowed) {
+            throw new IllegalArgumentException("无权收藏该消息");
+        }
+    }
+
+    private String contentTypeStr(ImMessage message) {
+        if (message.isWithdrawn()) {
+            return "withdraw";
+        }
+        Integer ct = message.getContentType();
+        if (ct == null) return "TEXT";
+        return switch (ct) {
+            case 1 -> "IMAGE";
+            case 2 -> "FILE";
+            case 3 -> "VOICE";
+            case 4 -> "VIDEO";
+            case 5 -> "MERGE_FORWARD";
+            case 6 -> "LOCATION";
+            default -> "TEXT";
+        };
+    }
+
+    private static String nz(String value, String fallback) {
+        return value != null && !value.isBlank() ? value : fallback;
     }
 
     private Long getCurrentUserId() {
         try {
-            Object userIdObj = org.springframework.web.context.request.RequestContextHolder
-                    .getRequestAttributes() != null
-                    ? org.springframework.web.context.request.RequestContextHolder
-                            .getRequestAttributes()
-                            .getAttribute("userId", org.springframework.web.context.request.RequestAttributes.SCOPE_REQUEST)
-                    : null;
-            if (userIdObj instanceof Long) {
-                return (Long) userIdObj;
-            } else if (userIdObj instanceof Integer) {
-                return ((Integer) userIdObj).longValue();
-            } else if (userIdObj instanceof String) {
-                return Long.parseLong((String) userIdObj);
-            }
-            Object saUserId = cn.dev33.satoken.stp.StpUtil.getLoginIdAsLong();
-            if (saUserId != null) {
-                if (saUserId instanceof Long) {
-                    return (Long) saUserId;
-                } else if (saUserId instanceof Integer) {
-                    return ((Integer) saUserId).longValue();
-                } else if (saUserId instanceof String) {
-                    return Long.parseLong((String) saUserId);
-                }
-            }
+            return securityUtil.getCurrentUserId();
         } catch (Exception e) {
-            log.trace("[Favorite] 获取当前用户ID失败: {}", e.getMessage());
+            log.trace("[Favorite] 获取当前用户失败: {}", e.getMessage());
+            return null;
         }
-        return null;
     }
 }

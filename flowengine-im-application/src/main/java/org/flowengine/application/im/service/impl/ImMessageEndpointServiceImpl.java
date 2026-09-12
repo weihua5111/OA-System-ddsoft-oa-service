@@ -194,28 +194,43 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
         }
         String content = envelope.getOrDefault("content", "");
         String contentType = envelope.getOrDefault("contentType", "TEXT");
-        String fileUrl = envelope.getOrDefault("fileUrl", content);
+        String fileUrl = envelope.getOrDefault("fileUrl", "");
+        if (fileUrl == null || fileUrl.isBlank()) {
+            // VOICE 旧数据可能 content=秒数，不能当 URL
+            boolean durationOnly = content != null && content.trim().matches("\\d{1,4}(\\.\\d+)?");
+            if (!("VOICE".equalsIgnoreCase(contentType) && durationOnly)) {
+                fileUrl = content;
+            }
+        }
         String fileName = envelope.getOrDefault("fileName", "");
         String fileSize = envelope.getOrDefault("fileSize", "0");
+        String duration = envelope.getOrDefault("duration", "");
         long timestamp = parseTimestamp(envelope.get("timestamp"));
-        return Map.ofEntries(
-                Map.entry("type", "friend"),
-                Map.entry("id", toUserId),
-                Map.entry("msgId", msgId),
-                Map.entry("fromId", fromId == null ? "" : fromId),
-                Map.entry("fromName", username),
-                Map.entry("username", username),
-                Map.entry("fromAvatar", envelope.getOrDefault("avatar", "")),
-                Map.entry("avatar", envelope.getOrDefault("avatar", "")),
-                Map.entry("content", content),
-                Map.entry("contentType", contentType),
-                Map.entry("timestamp", timestamp),
-                Map.entry("fileUrl", fileUrl),
-                Map.entry("url", fileUrl),
-                Map.entry("fileName", fileName),
-                Map.entry("fileSize", fileSize),
-                Map.entry("offline", true)
-        );
+        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("type", "friend");
+        payload.put("id", toUserId);
+        payload.put("msgId", msgId);
+        payload.put("fromId", fromId == null ? "" : fromId);
+        payload.put("fromName", username);
+        payload.put("username", username);
+        payload.put("fromAvatar", envelope.getOrDefault("avatar", ""));
+        payload.put("avatar", envelope.getOrDefault("avatar", ""));
+        payload.put("content", content);
+        payload.put("contentType", contentType);
+        payload.put("timestamp", timestamp);
+        payload.put("fileUrl", fileUrl);
+        payload.put("url", fileUrl);
+        payload.put("fileName", fileName);
+        payload.put("fileSize", fileSize);
+        payload.put("offline", true);
+        if (duration != null && !duration.isBlank()) {
+            try {
+                payload.put("duration", Integer.parseInt(duration.trim()));
+            } catch (NumberFormatException ignored) {
+                // ignore
+            }
+        }
+        return payload;
     }
 
     private long parseTimestamp(String raw) {

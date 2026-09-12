@@ -522,4 +522,31 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         }
         return extDataJson.isEmpty() ? null : extDataJson.toJSONString();
     }
+
+    @Override
+    public List<ImMessage> search(String userId, String sessionId, String keyword, String fromUserId,
+                                  java.time.LocalDateTime startTime, java.time.LocalDateTime endTime,
+                                  int limit, int offset) {
+        if (keyword == null || keyword.isBlank()) {
+            return List.of();
+        }
+        int safeLimit = Math.min(Math.max(limit, 1), 100);
+        int safeOffset = Math.max(offset, 0);
+        List<ImMessagePO> list = mapper.selectSearch(
+                userId, sessionId, keyword.trim(), fromUserId, startTime, endTime, safeLimit, safeOffset);
+        if (list == null || list.isEmpty()) {
+            return List.of();
+        }
+        return list.stream().map(this::convertToDomain).filter(java.util.Objects::nonNull).toList();
+    }
+
+    @Override
+    public long countSearch(String userId, String sessionId, String keyword, String fromUserId,
+                            java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
+        if (keyword == null || keyword.isBlank()) {
+            return 0L;
+        }
+        Long n = mapper.countSearch(userId, sessionId, keyword.trim(), fromUserId, startTime, endTime);
+        return n == null ? 0L : n;
+    }
 }

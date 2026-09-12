@@ -171,4 +171,70 @@
         </choose>
     </update>
 
+    <!-- P1-5：关键词搜索；keyword 原文（大小写不敏感，strpos）
+         全局范围：私聊参与者 OR 我所在群的 session_id（群消息 to_user_id=群ID，不能只查 to_user_id=我） -->
+    <sql id="SearchVisibility">
+        <choose>
+            <when test="sessionId != null and sessionId != ''">
+                AND session_id = #{sessionId}
+            </when>
+            <otherwise>
+                AND (
+                    CAST(from_user_id AS TEXT) = #{userId}
+                    OR CAST(to_user_id AS TEXT) = #{userId}
+                    OR session_id IN (
+                        SELECT gm.group_id FROM im_group_member gm
+                        WHERE CAST(gm.user_id AS TEXT) = #{userId}
+                          AND (gm.del_flag = '0' OR gm.del_flag IS NULL)
+                    )
+                    OR session_id IN (
+                        SELECT gu.group_id FROM im_group_user gu
+                        WHERE gu.user_id = #{userId}
+                          AND (gu.delete_type = '0' OR gu.delete_type IS NULL)
+                    )
+                )
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="selectSearch" resultMap="ImMessagePOResult">
+        SELECT <include refid="BaseColumns"/>
+        FROM im_message
+        WHERE del_flag = '0'
+          AND withdraw_time IS NULL
+          AND content IS NOT NULL
+          AND strpos(lower(content), lower(#{keyword})) &gt; 0
+        <include refid="SearchVisibility"/>
+        <if test="fromUserId != null and fromUserId != ''">
+            AND CAST(from_user_id AS TEXT) = #{fromUserId}
+        </if>
+        <if test="startTime != null">
+            AND send_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND send_time &lt;= #{endTime}
+        </if>
+        ORDER BY send_time DESC, id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(1)
+        FROM im_message
+        WHERE del_flag = '0'
+          AND withdraw_time IS NULL
+          AND content IS NOT NULL
+          AND strpos(lower(content), lower(#{keyword})) &gt; 0
+        <include refid="SearchVisibility"/>
+        <if test="fromUserId != null and fromUserId != ''">
+            AND CAST(from_user_id AS TEXT) = #{fromUserId}
+        </if>
+        <if test="startTime != null">
+            AND send_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND send_time &lt;= #{endTime}
+        </if>
+    </select>
+
 </mapper>

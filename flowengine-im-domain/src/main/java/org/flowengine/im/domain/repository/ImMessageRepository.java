@@ -159,4 +159,26 @@ public interface ImMessageRepository {
      * @return 消息列表
      */
     List<ImMessage> findBeforeTime(java.time.LocalDateTime cutoffTime);
+
+    /**
+     * P1-5：关键词搜索
+     *
+     * @param userId     当前用户（全局搜索参与者过滤）
+     * @param sessionId  会话 ID；空则全局
+     * @param keyword    关键词原文
+     * @param fromUserId 可选发送者
+     * @param startTime  可选起始
+     * @param endTime    可选结束
+     * @param limit      条数
+     * @param offset     偏移
+     */
+    List<ImMessage> search(String userId, String sessionId, String keyword, String fromUserId,
+                           java.time.LocalDateTime startTime, java.time.LocalDateTime endTime,
+                           int limit, int offset);
+
+    /**
+     * P1-5：关键词搜索命中总数（与 search 同过滤条件）
+     */
+    long countSearch(String userId, String sessionId, String keyword, String fromUserId,
+                     java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
 }

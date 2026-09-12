@@ -1,6 +1,7 @@
 package org.flowengine.application.im.service;
 
 import org.flowengine.application.im.dto.MessageDTO;
+import org.flowengine.application.im.dto.MessageSearchPageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
 
 import java.util.List;
@@ -49,4 +50,20 @@ public interface ImMessageApplicationService {
      * 统一消息确认回执（ACK）
      */
     void ackMessage(String msgId, String userId, String status);
+
+    /**
+     * P1-5：关键词搜索消息（会话内或本人参与的全局），含总数并记录搜索历史
+     */
+    MessageSearchPageDTO searchMessages(String keyword, String toUserId, String type,
+                                        String fromUserId, Long startTime, Long endTime,
+                                        int page, int pageSize);
+
+    /** P1-5：当前用户搜索历史关键词 */
+    List<String> getSearchHistory(int limit);
+
+    /** P1-5：搜索建议（基于历史前缀/热度） */
+    List<String> suggestSearchKeywords(String prefix, int limit);
+
+    /** P1-5：清空当前用户搜索历史 */
+    void clearSearchHistory();
 }

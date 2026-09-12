@@ -56,4 +56,18 @@ public interface ImOfflineQueueService {
         envelope.put("timestamp", String.valueOf(timestamp));
         return envelope;
     }
+
+    /** 补充媒体元数据（语音 fileUrl / duration 等），供离线补发与归一化使用 */
+    static Map<String, String> withMediaMeta(Map<String, String> envelope, String fileUrl, Integer duration) {
+        if (envelope == null) {
+            return new java.util.LinkedHashMap<>();
+        }
+        if (fileUrl != null && !fileUrl.isBlank()) {
+            envelope.put("fileUrl", fileUrl);
+        }
+        if (duration != null && duration > 0) {
+            envelope.put("duration", String.valueOf(duration));
+        }
+        return envelope;
+    }
 }

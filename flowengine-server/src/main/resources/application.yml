@@ -382,17 +382,15 @@ flowengine:
   market:
     enabled: true
   im:
-    # 【Redis Stream 总开关】
-    # Redis 3.2.10 不支持 XREADGROUP/XADD/XACK，开启后会持续抛 "ERR unknown command 'XREADGROUP'"。
-    # 等 Redis 升 5.0+ 后把这个 stream-enabled 改成 true 即可同时启用 Stream 消费者。
-    # 关闭期间：在线消息走 Pub/Sub（RedisTemplate.convertAndSend）+ 离线消息走 ImPushService 降级路径，
-    # 仅丢失"用户离线期间入队但未推"的离线消息兜底（不影响实时消息）。
+    # 【Redis Stream 总开关】默认 false（生产 Redis 3.2 不支持 Stream 命令）。
+    # 主路径：ImRealtimePushService（WS/SSE/Poll + 集群 Pub/Sub 扇出）+ ImOfflineQueueService（List 离线）。
+    # stream-enabled=true 且 Redis 5.0+ 时，pushWithFallback 会并行写 Stream（不参与送达判定）。
     stream-enabled: false
     # 【敏感词过滤】20260912-新增：支持敏感词过滤，可配置开关
     sensitive-word:
       enabled: false  # 默认关闭，配置敏感词后设为true
       replace-char: '***'  # 敏感词替换字符
-    # 【MQTT 总开关】20260908-新增：支持MQTT over WebSocket用于移动端和弱网环境
+    # 【MQTT 总开关】旁路能力，默认关闭；勿当作主送达通道
     # 需要先部署EMQX Broker：docker run -d --name emqx -p 1883:1883 -p 8083:8083 -p 18083:18083 emqx/emqx:latest
     mqtt-enabled: false  # 默认关闭，部署EMQX后设为true
     mqtt:
@@ -415,15 +413,14 @@ flowengine:
       ssl-key-path: D:/dev/oa-service/certs/webtransport/localhost-key.pem
       ssl-cert-path: D:/dev/oa-service/certs/webtransport/localhost.pem
       allowed-origins: https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173
-      require-token: true  # 必须带 satoken；仅本地调试可临时 false（不安全）
+      require-token: true  # 默认 true；prod 下 false 会拒绝启动（ImRequireTokenPolicy）；CORS/Origin 不收紧
     # 【原生 WebSocket】鉴权与 CORS
     websocket:
-      require-token: true
+      require-token: true  # 同上；仅本地调试可临时 false（不安全，非 prod 仅 ERROR 日志）
       # 允许任意域名（*）；跨域安全依赖 Sa-Token，不强制收紧 Origin
       allowed-origin-patterns: "*"
-    # 【遗留】infrastructure ImPushService（Pub/Sub+Stream）已废弃，主路径用 RealtimePush
-    # 【Sprint C】已完全移除遗留LayIM/STOMP实现
-    # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
+    # 【遗留开关】legacy-stomp-enabled / legacy-pubsub-push-enabled 默认 false；主路径仅 RealtimePush
+    # LayIM HTTP 入口已删；STOMP/legacy PubSub 仅显式开关启用
     # 【动态配置总开关】20260908-新增：支持根据在线用户数动态调整配置
     dynamic-config-enabled: true  # 默认开启动态配置
     dynamic-config:

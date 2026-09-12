@@ -280,6 +280,7 @@ public class ImPushServiceImpl implements ImPushService {
                 message.getToUserId() != null ? message.getToUserId() : "",
                 message.getTimestamp() != null ? message.getTimestamp() : System.currentTimeMillis()
             );
+            ImOfflineQueueService.withMediaMeta(envelope, message.getFileUrl(), message.getDuration());
             offlineQueueService.enqueue(toUserId, envelope, OFFLINE_TTL_SECONDS);
             log.info("[Push] 离线消息已存入Redis List队列: toUserId={}, msgId={}", toUserId, msgId);
         } catch (Exception e) {
