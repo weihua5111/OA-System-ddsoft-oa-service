@@ -208,7 +208,6 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             // ========== 3. 构建会话ID ==========
             String sessionId = buildChatSessionId(userIdStr, toUserId, command.type());
             String fromUsername = getCurrentUserName(userId);
-            String chatType = normalizeChatType(command.type());
 
             // ========== 4. 构建消息实体 ==========
             ImMessage message = new ImMessage();
@@ -265,8 +264,8 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                     toUserId,
                     null,
                     message.getContent(),
-                    message.getContentType(),
-                    chatType
+                    message.getContentType().toString(),
+                    message.getChatType() != null && message.getChatType() == 2 ? "group" : "friend"
             );
 
             log.info("[Message] 发送消息成功: from={}, to={}, sessionId={}, msgId={}, cost={}ms",
