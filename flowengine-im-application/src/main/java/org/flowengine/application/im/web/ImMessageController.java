@@ -13,8 +13,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageDTO;
+import org.flowengine.application.im.dto.OfflineMessageDTO;
 import org.flowengine.application.im.dto.SendMessageCommand;
 import org.flowengine.application.im.service.ImMessageApplicationService;
+import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -57,6 +59,7 @@ public class ImMessageController {
     private final ImMessageApplicationService messageService;
     private final ImSessionApplicationService sessionService;
     private final ImSecurityUtil securityUtil;
+    private final ImOfflineMessageService offlineMessageService;
 
     /**
      * 发送消息
@@ -247,6 +250,26 @@ public class ImMessageController {
         } catch (Exception e) {
             log.error("[Message] 获取消息详情失败: {}", e.getMessage());
             return R.fail("获取消息详情失败");
+        }
+    }
+
+    /**
+     * 获取离线消息
+     */
+    @SaCheckLogin
+    @GetMapping("/offline")
+    @Operation(summary = "获取离线消息", description = "获取用户离线期间的消息列表")
+    public R<List<Map<String, String>>> getOfflineMessages() {
+        try {
+            Long userId = securityUtil.getCurrentUserId();
+            if (userId == null) {
+                return R.fail("未登录");
+            }
+            List<Map<String, String>> offlineMessages = offlineMessageService.drainQueue(String.valueOf(userId));
+            return R.ok(offlineMessages);
+        } catch (Exception e) {
+            log.error("[Message] 获取离线消息失败: {}", e.getMessage());
+            return R.fail("获取离线消息失败");
         }
     }
 
