@@ -21,6 +21,8 @@ public class ImMessage implements Serializable {
     private String sessionId;
     /** P1-10新增：客户端消息ID，用于幂等性校验 */
     private String clientMsgId;
+    /** P2-17新增：会话级序列号，用于保证消息顺序和缺口检测 */
+    private Long conversationSeq;
     private String fromUserId;
     private String fromUsername;
     private String fromUserAvatar;
@@ -60,6 +62,9 @@ public class ImMessage implements Serializable {
     /** P1-10新增：客户端消息ID getter/setter */
     public String getClientMsgId() { return clientMsgId; }
     public void setClientMsgId(String clientMsgId) { this.clientMsgId = clientMsgId; }
+    /** P2-17新增：会话级序列号 getter/setter */
+    public Long getConversationSeq() { return conversationSeq; }
+    public void setConversationSeq(Long conversationSeq) { this.conversationSeq = conversationSeq; }
     public String getFromUserId() { return fromUserId; }
     public void setFromUserId(String fromUserId) { this.fromUserId = fromUserId; }
     public String getFromUsername() { return fromUsername; }

@@ -108,4 +108,11 @@ public interface ImMessageRepository {
      * 根据会话ID查询消息
      */
     List<ImMessage> findBySessionId(String sessionId, String chatType);
+
+    /**
+     * P2-17新增：获取会话的下一个序列号
+     * @param sessionId 会话ID
+     * @return 下一个序列号
+     */
+    Long getNextConversationSeq(String sessionId);
 }

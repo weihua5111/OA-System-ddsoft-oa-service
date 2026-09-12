@@ -235,21 +235,25 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             message.setCreateBy(userIdStr);
             message.setCreateTime(LocalDateTime.now());
 
-            // ========== 5. 核心落库（事务内） ==========
+            // ========== 5. P2-17：生成会话级序列号 ==========
+            Long conversationSeq = messageRepository.getNextConversationSeq(sessionId);
+            message.setConversationSeq(conversationSeq);
+
+            // ========== 6. 核心落库（事务内） ==========
             messageRepository.save(message);
             msgId = message.getMsgId();
 
-            // ========== 6. 更新会话（事务内） ==========
+            // ========== 7. 更新会话（事务内） ==========
             createOrUpdateChatSession(userId, toUserId, command.type(), message);
 
-            // ========== 7. 记录发送成功 ==========
+            // ========== 8. 记录发送成功 ==========
             monitorService.recordSend(userId);
             success = true;
 
-            // ========== 8. 失效聊天记录缓存（双向失效） ==========
+            // ========== 9. 失效聊天记录缓存（双向失效） ==========
             messageCacheService.invalidateChatHistoryBoth(userIdStr, toUserId, chatType);
 
-            // ========== 9. 事务提交后异步推送 + 群成员会话未读落库 ==========
+            // ========== 10. 事务提交后异步推送 + 群成员会话未读落库 ==========
             // 注意：推送在事务外执行，确保消息已持久化
             MessageDTO messageDTO = toMessageDTO(message, userIdStr);
             doAsyncPushAfterCommit(messageDTO, toUserId, userIdStr, startTime, message, chatType);
@@ -847,6 +851,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         return MessageDTO.builder()
             .msgId(m.getMsgId())
             .cid(m.getMsgId())
+            .conversationSeq(m.getConversationSeq())
             .fromId(m.getFromUserId())
             .fromUserId(m.getFromUserId())
             .fromUsername(m.getFromUsername())

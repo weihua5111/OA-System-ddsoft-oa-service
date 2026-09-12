@@ -95,4 +95,11 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     int softDeleteBySessionIdForUser(@Param("sessionId") String sessionId,
                                      @Param("userId") Long userId,
                                      @Param("chatType") String chatType);
+
+    /** P2-17新增：查询会话的最大序列号 */
+    @Select("""
+        SELECT MAX(conversation_seq) FROM im_message
+        WHERE session_id = #{sessionId} AND del_flag = '0'
+        """)
+    Long selectMaxConversationSeq(@Param("sessionId") String sessionId);
 }

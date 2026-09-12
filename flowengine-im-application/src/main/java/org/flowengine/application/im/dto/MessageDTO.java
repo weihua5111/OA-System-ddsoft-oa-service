@@ -20,6 +20,8 @@ public class MessageDTO {
     private String msgId;
     /** 与 msgId 同值（过渡字段，前端优先读 msgId） */
     private String cid;
+    /** P2-17新增：会话级序列号，用于保证消息顺序和缺口检测 */
+    private Long conversationSeq;
     private String fromId;
     private String fromUserId;
     private String fromUsername;

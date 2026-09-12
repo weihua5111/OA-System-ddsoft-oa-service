@@ -37,6 +37,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         msg.setSessionId(po.getSessionId());
         // P1-10新增：映射clientMsgId
         msg.setClientMsgId(po.getClientMsgId());
+        // P2-17新增：映射conversationSeq
+        msg.setConversationSeq(po.getConversationSeq());
         // 数据库保存的是系统内部数字用户 ID，领域层统一使用字符串 ID。
         msg.setFromUserId(po.getFromUserId() != null ? String.valueOf(po.getFromUserId()) : null);
         msg.setFromUsername(po.getFromUserName());
@@ -156,6 +158,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setSessionId(message.getSessionId());
         // P1-10新增：映射clientMsgId
         po.setClientMsgId(message.getClientMsgId());
+        // P2-17新增：映射conversationSeq
+        po.setConversationSeq(message.getConversationSeq());
         // 数据库 from_user_id/to_user_id 当前仍是 bigint，非数字外部 ID 不写入这两个列，避免 PostgreSQL 类型错误。
         po.setFromUserId(toLongOrNull(message.getFromUserId()));
         po.setFromUserName(message.getFromUsername());
@@ -183,6 +187,8 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setSessionId(message.getSessionId());
         // P1-10新增：映射clientMsgId
         po.setClientMsgId(message.getClientMsgId());
+        // P2-17新增：映射conversationSeq（Message类型暂不支持，留空）
+        po.setConversationSeq(null);
         // 数据库 from_user_id/to_user_id 当前仍是 bigint，非数字外部 ID 不写入这两个列，避免 PostgreSQL 类型错误。
         po.setFromUserId(toLongOrNull(message.getFromUserId()));
         po.setToUserId(toLongOrNull(message.getToId()));
@@ -263,6 +269,13 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     @Override
     public void markSessionAsRead(String sessionId, Long userId) {
         mapper.markSessionAsRead(sessionId, userId);
+    }
+
+    @Override
+    public Long getNextConversationSeq(String sessionId) {
+        // P2-17：获取会话的下一个序列号，使用数据库最大值+1
+        Long maxSeq = mapper.selectMaxConversationSeq(sessionId);
+        return maxSeq == null ? 1L : maxSeq + 1;
     }
 
     // 20260907-chenweihua-安全加固：确认使用fastjson2，修复SEC-C5反序列化漏洞
