@@ -1,6 +1,7 @@
 package org.flowengine.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -11,7 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
-import org.flowengine.common.core.utils.MapstructUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.system.domain.SysDesignPage;
 import org.flowengine.system.domain.SysDesignPageVersion;
@@ -101,7 +101,8 @@ public class DesignMenuController {
         if (page.getDelFlag() != null && !"0".equals(page.getDelFlag())) {
             return R.fail("页面不存在");
         }
-        return R.ok(MapstructUtils.convert(page, SysDesignPageVo.class));
+        // 20260913-chenweihua-无 MapStruct Converter；与 SysDesignPageServiceImpl 一致用 BeanUtil，避免切页懒加载失败
+        return R.ok(BeanUtil.copyProperties(page, SysDesignPageVo.class));
     }
 
     @Operation(summary = "保存页面版本快照", description = "兼容oa-jees…系统旧路径")
@@ -135,7 +136,8 @@ public class DesignMenuController {
         wrapper.eq(SysDesignPageVersion::getPageId, pageId)
                 .orderByDesc(SysDesignPageVersion::getCreatedAt);
         List<SysDesignPageVersion> versions = versionMapper.selectList(wrapper);
-        return R.ok(MapstructUtils.convert(versions, SysDesignPageVersionVo.class));
+        // 20260913-chenweihua-同上，无 MapStruct 映射时用 BeanUtil
+        return R.ok(BeanUtil.copyToList(versions, SysDesignPageVersionVo.class));
     }
 
     @Operation(summary = "删除页面版本", description = "兼容oa-jees…系统旧路径")
