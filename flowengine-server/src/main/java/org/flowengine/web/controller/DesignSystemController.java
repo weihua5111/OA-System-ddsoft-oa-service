@@ -80,11 +80,12 @@ public class DesignSystemController {
         return R.ok(info);
     }
 
-    @Operation(summary = "获取所有设计页面", description = "兼容oa-jees…系统旧路径")
+    @Operation(summary = "获取所有设计页面", description = "兼容oa-jees…系统旧路径；mode=meta 时仅当前顶层页带 objects")
     @GetMapping("/menu/getDesignData")
     @SaCheckLogin
     public R<Map<String, Object>> getDesignData(
-            @Parameter(description = "项目ID，为空则返回未关联项目的全局页面（兼容旧版编辑器）") @RequestParam(required = false) String projectId) {
+            @Parameter(description = "项目ID，为空则返回未关联项目的全局页面（兼容旧版编辑器）") @RequestParam(required = false) String projectId,
+            @Parameter(description = "full=全量 objects（默认）；meta=树形元数据+当前顶层页 objects") @RequestParam(required = false, defaultValue = "full") String mode) {
         try {
             // 20260810-陈伟华-修复：用 getLoginUser().getUserId() 而非 getUserId()，
             // 因为 PasswordAuthStrategy 登录时 setExtra 没写入 USER_KEY，
@@ -97,6 +98,9 @@ public class DesignSystemController {
             if (userId == null) {
                 return R.fail("登录用户ID为空");
             }
+            // 20260913-chenweihua-meta：首包不带未打开页 objects；未识别 mode 按 full，兼容旧客户端
+            final boolean metaMode = mode != null && "meta".equalsIgnoreCase(mode.trim());
+
             com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<SysDesignPage> wrapper =
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
             // 20260810-陈伟华-修复：DB user_id 是 bigint，必须用 Long 而非 String 绑定参数，
@@ -110,7 +114,52 @@ public class DesignSystemController {
                 wrapper.isNull(SysDesignPage::getProjectId);
             }
             wrapper.orderByAsc(SysDesignPage::getSort);
-            List<SysDesignPage> pages = pageMapper.selectList(wrapper);
+            // 20260913-chenweihua-meta 列表查询不拉 objects 大字段，首屏页再按 id 补全
+            if (metaMode) {
+                wrapper.select(
+                    SysDesignPage::getId,
+                    SysDesignPage::getName,
+                    SysDesignPage::getWidth,
+                    SysDesignPage::getHeight,
+                    SysDesignPage::getZoom,
+                    SysDesignPage::getClip,
+                    SysDesignPage::getBackgroundImage,
+                    SysDesignPage::getParentId,
+                    SysDesignPage::getSort,
+                    SysDesignPage::getCreateTime,
+                    SysDesignPage::getProjectId
+                );
+            }
+
+            // 20260913-chenweihua-pages 与 workspace 并行查询，缩短 getDesignData 串行 RTT（两路互不依赖）
+            final var pageQuery = wrapper;
+            java.util.concurrent.CompletableFuture<List<SysDesignPage>> pagesFut =
+                java.util.concurrent.CompletableFuture.supplyAsync(() -> pageMapper.selectList(pageQuery));
+            java.util.concurrent.CompletableFuture<R<SysDesignWorkspaceVo>> workspaceFut =
+                java.util.concurrent.CompletableFuture.supplyAsync(() -> workspaceService.getOrCreate(userId));
+            java.util.concurrent.CompletableFuture.allOf(pagesFut, workspaceFut).join();
+            List<SysDesignPage> pages = pagesFut.join();
+            R<SysDesignWorkspaceVo> workspaceResult = workspaceFut.join();
+
+            Map<String, Object> globalSettings = new HashMap<>();
+            Map<String, Object> userPreferences = new HashMap<>();
+            if (workspaceResult != null && workspaceResult.getData() != null) {
+                SysDesignWorkspaceVo ws = workspaceResult.getData();
+                if (ws.getGlobalSettings() != null && !ws.getGlobalSettings().isBlank()) {
+                    try {
+                        globalSettings = cn.hutool.json.JSONUtil.parseObj(ws.getGlobalSettings());
+                    } catch (Exception e) {
+                        log.warn("[getDesignData] 解析 globalSettings 失败: {}", e.getMessage());
+                    }
+                }
+                if (ws.getUserPreferences() != null && !ws.getUserPreferences().isBlank()) {
+                    try {
+                        userPreferences = cn.hutool.json.JSONUtil.parseObj(ws.getUserPreferences());
+                    } catch (Exception e) {
+                        log.warn("[getDesignData] 解析 userPreferences 失败: {}", e.getMessage());
+                    }
+                }
+            }
 
             // 20260811-陈伟华-修复：把所有 page 转成扁平 Map，按 id 索引，
             //          然后按 parentId 还原嵌套 children 结构。
@@ -124,16 +173,23 @@ public class DesignSystemController {
                 tpl.put("height", page.getHeight());
                 tpl.put("zoom", page.getZoom() != null ? page.getZoom().doubleValue() : 1.0);
                 tpl.put("clip", page.getClip());
-                String objectsJson = page.getObjects();
-                if (objectsJson == null || objectsJson.isBlank()) {
+                if (metaMode) {
+                    // 占位；下方再给当前顶层页灌入 objects
                     tpl.put("objects", new ArrayList<>());
+                    tpl.put("objectsLoaded", false);
                 } else {
-                    try {
-                        tpl.put("objects", cn.hutool.json.JSONUtil.parseArray(objectsJson));
-                    } catch (Exception ex) {
-                        log.warn("[getDesignData] 页面 {} objects 解析失败: {}", page.getId(), ex.getMessage());
+                    String objectsJson = page.getObjects();
+                    if (objectsJson == null || objectsJson.isBlank()) {
                         tpl.put("objects", new ArrayList<>());
+                    } else {
+                        try {
+                            tpl.put("objects", cn.hutool.json.JSONUtil.parseArray(objectsJson));
+                        } catch (Exception ex) {
+                            log.warn("[getDesignData] 页面 {} objects 解析失败: {}", page.getId(), ex.getMessage());
+                            tpl.put("objects", new ArrayList<>());
+                        }
                     }
+                    tpl.put("objectsLoaded", true);
                 }
                 tpl.put("backgroundImage", page.getBackgroundImage());
                 tpl.put("children", new ArrayList<>());
@@ -167,35 +223,56 @@ public class DesignSystemController {
             });
             // 20260811-陈伟华-修复：children 内部也按 sort 升序（嵌套层级递归排序）
             sortChildrenRecursively(topTemplates);
-            log.info("[getDesignData] userId={} 还原树形: 顶层 {} 个", userId, topTemplates.size());
-            Map<String, Object> globalSettings = new HashMap<>();
-            Map<String, Object> userPreferences = new HashMap<>();
-            R<SysDesignWorkspaceVo> workspaceResult = workspaceService.getOrCreate(userId);
-            if (workspaceResult != null && workspaceResult.getData() != null) {
-                SysDesignWorkspaceVo ws = workspaceResult.getData();
-                if (ws.getGlobalSettings() != null && !ws.getGlobalSettings().isBlank()) {
-                    try {
-                        globalSettings = cn.hutool.json.JSONUtil.parseObj(ws.getGlobalSettings());
-                    } catch (Exception e) {
-                        log.warn("[getDesignData] 解析 globalSettings 失败: {}", e.getMessage());
-                    }
-                }
-                if (ws.getUserPreferences() != null && !ws.getUserPreferences().isBlank()) {
-                    try {
-                        userPreferences = cn.hutool.json.JSONUtil.parseObj(ws.getUserPreferences());
-                    } catch (Exception e) {
-                        log.warn("[getDesignData] 解析 userPreferences 失败: {}", e.getMessage());
+
+            // 20260913-chenweihua-meta：始终给「第一个顶层页」补 objects（与前端打开固定 templateIndex=0 对齐）
+            if (metaMode && !topTemplates.isEmpty()) {
+                int primaryIndex = 0;
+                Map<String, Object> primaryTpl = topTemplates.get(primaryIndex);
+                String primaryId = (String) primaryTpl.get("id");
+                if (primaryId != null && !primaryId.isBlank()) {
+                    SysDesignPage fullPage = pageMapper.selectById(primaryId);
+                    if (fullPage != null
+                            && userId.equals(fullPage.getUserId())
+                            && (fullPage.getDelFlag() == null || "0".equals(fullPage.getDelFlag()))) {
+                        fillPageObjectsFromEntity(primaryTpl, fullPage);
+                        primaryTpl.put("objectsLoaded", true);
+                        if (fullPage.getBackgroundImage() != null) {
+                            primaryTpl.put("backgroundImage", fullPage.getBackgroundImage());
+                        }
+                    } else {
+                        primaryTpl.put("objectsLoaded", true);
+                        primaryTpl.put("objects", new ArrayList<>());
                     }
                 }
             }
+
+            log.info("[getDesignData] userId={} mode={} 还原树形: 顶层 {} 个", userId, metaMode ? "meta" : "full", topTemplates.size());
             Map<String, Object> resultData = new HashMap<>();
             resultData.put("templates", topTemplates);
             resultData.put("globalSettings", globalSettings);
             resultData.put("userPreferences", userPreferences);
+            resultData.put("mode", metaMode ? "meta" : "full");
             return R.ok(resultData);
         } catch (Exception e) {
             log.error("[getDesignData] 获取设计数据失败", e);
             return R.fail("获取设计数据失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20260913-chenweihua-把 DB objects JSON 写入模板 Map（getDesignData meta 补页 / full 共用解析）
+     */
+    private void fillPageObjectsFromEntity(Map<String, Object> tpl, SysDesignPage page) {
+        String objectsJson = page.getObjects();
+        if (objectsJson == null || objectsJson.isBlank()) {
+            tpl.put("objects", new ArrayList<>());
+            return;
+        }
+        try {
+            tpl.put("objects", cn.hutool.json.JSONUtil.parseArray(objectsJson));
+        } catch (Exception ex) {
+            log.warn("[getDesignData] 页面 {} objects 解析失败: {}", page.getId(), ex.getMessage());
+            tpl.put("objects", new ArrayList<>());
         }
     }
 
@@ -322,6 +399,8 @@ public class DesignSystemController {
                 //   3) INSERT 完后，根据 parentChildRefs 把子 page.parentId 设为父 page.id，重新 UPDATE
                 //   4) UPDATE 路径下 parentId 由前端提交的 parentId 字段决定，无需回填
                 Set<String> incomingIds = new HashSet<>();
+                // 20260913-chenweihua-meta 未加载页：UPDATE 时不得用空 objects 覆盖库
+                Set<String> preserveObjectsIds = new HashSet<>();
                 List<SysDesignPage> insertList = new ArrayList<>();
                 Date now = new Date();
 
@@ -383,6 +462,10 @@ public class DesignSystemController {
                         String resolvedId = (templateId != null && !templateId.isBlank()) ? templateId : null;
                         if (resolvedId != null) {
                             page.setId(resolvedId);
+                        }
+                        // 20260913-chenweihua-objectsLoaded=false：该页前端未拉 objects，UPDATE 时保留库内 objects
+                        if (resolvedId != null && tpl.containsKey("objectsLoaded") && Boolean.FALSE.equals(tpl.getBool("objectsLoaded"))) {
+                            preserveObjectsIds.add(resolvedId);
                         }
                         // 父 id 先占位（用前端传来的 parentId；如果是 INSERT 后才生成的父，会在下方回填）
                         String frontParentId = tpl.getStr("parentId");
@@ -476,10 +559,12 @@ if (!insertList.isEmpty()) {
     }
     // 2) 批量查已存在的 id
     java.util.Set<String> existingIds = new java.util.HashSet<>();
+    java.util.Map<String, SysDesignPage> existingById = new java.util.HashMap<>();
     if (!allIds.isEmpty()) {
         List<SysDesignPage> existed = pageMapper.selectBatchIds(allIds);
         for (SysDesignPage e : existed) {
             existingIds.add(e.getId());
+            existingById.put(e.getId(), e);
         }
     }
     log.info("[saveDesignData] insertList={} 个，对应 id={} 个，数据库已存在={} 个",
@@ -501,6 +586,16 @@ if (!insertList.isEmpty()) {
                         affected, pid, page.getName());
             }
         } else {
+            // 20260913-chenweihua-未加载页保留库内 objects / backgroundImage，避免空数组覆盖
+            if (pid != null && preserveObjectsIds.contains(pid)) {
+                SysDesignPage dbPage = existingById.get(pid);
+                if (dbPage != null) {
+                    page.setObjects(dbPage.getObjects());
+                    if (page.getBackgroundImage() == null || page.getBackgroundImage().isBlank()) {
+                        page.setBackgroundImage(dbPage.getBackgroundImage());
+                    }
+                }
+            }
             int upd = pageMapper.updateById(page);
             if (upd > 0) {
                 updateCount++;

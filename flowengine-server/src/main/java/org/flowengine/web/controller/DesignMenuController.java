@@ -78,15 +78,27 @@ public class DesignMenuController {
         return R.ok();
     }
 
-    @Operation(summary = "获取单个设计页面", description = "兼容oa-jees…系统旧路径")
+    @Operation(summary = "获取单个设计页面", description = "兼容oa-jees…系统旧路径；仅返回当前登录用户自己的页面")
     @GetMapping("/getDesignPage")
     @SaCheckLogin
     public R<SysDesignPageVo> getDesignPage(@Parameter(description = "页面ID") @RequestParam String id) {
         if (StrUtil.isBlank(id)) {
             return R.fail("页面ID不能为空");
         }
+        // 20260913-chenweihua-切页懒加载会频繁调用；校验归属，禁止读到他人页面
+        var loginUser = LoginHelper.getLoginUser();
+        if (loginUser == null || loginUser.getUserId() == null) {
+            return R.fail("未登录或会话已过期");
+        }
+        Long userId = loginUser.getUserId();
         SysDesignPage page = pageMapper.selectById(id);
         if (page == null) {
+            return R.fail("页面不存在");
+        }
+        if (!userId.equals(page.getUserId())) {
+            return R.fail("页面不存在");
+        }
+        if (page.getDelFlag() != null && !"0".equals(page.getDelFlag())) {
             return R.fail("页面不存在");
         }
         return R.ok(MapstructUtils.convert(page, SysDesignPageVo.class));
