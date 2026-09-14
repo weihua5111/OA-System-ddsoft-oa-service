@@ -124,12 +124,28 @@ public class SysDesignWorkspaceServiceImpl implements ISysDesignWorkspaceService
             log.info("[saveOrUpdate] INSERT 路径 (复制后): workspace.userId={}", workspace.getUserId());
             workspaceMapper.insert(workspace);
         } else {
+            // 20260914-chenweihua-禁止 copyProperties：bo.id 为 null 会冲掉主键，updateById 条件失效、settings 写不进库
             if (bo != null) {
-                BeanUtil.copyProperties(bo, workspace);
-                // 20260810-陈伟华-保护：updateById 走 NOT_NULL 策略，bo.userId 为 null 时不会覆盖。
-                // 这里显式保留原 userId，避免任何覆盖风险。
-                workspace.setUserId(userId);
+                if (bo.getGlobalSettings() != null) {
+                    workspace.setGlobalSettings(bo.getGlobalSettings());
+                }
+                if (bo.getUserPreferences() != null) {
+                    workspace.setUserPreferences(bo.getUserPreferences());
+                }
+                if (bo.getSettings() != null) {
+                    workspace.setSettings(bo.getSettings());
+                }
+                if (bo.getExtraJson() != null) {
+                    workspace.setExtraJson(bo.getExtraJson());
+                }
+                if (bo.getName() != null && !bo.getName().isBlank()) {
+                    workspace.setName(bo.getName());
+                }
+                if (bo.getDescription() != null) {
+                    workspace.setDescription(bo.getDescription());
+                }
             }
+            workspace.setUserId(userId);
             workspaceMapper.updateById(workspace);
         }
         return R.ok(BeanUtil.copyProperties(workspace, SysDesignWorkspaceVo.class));

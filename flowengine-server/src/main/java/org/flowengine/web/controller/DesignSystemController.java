@@ -127,7 +127,9 @@ public class DesignSystemController {
                     SysDesignPage::getParentId,
                     SysDesignPage::getSort,
                     SysDesignPage::getCreateTime,
-                    SysDesignPage::getProjectId
+                    SysDesignPage::getProjectId,
+                    // 20260914-chenweihua-meta 也要 extra_json：页事件/预览模式/每页网格不在 objects 里
+                    SysDesignPage::getExtraJson
                 );
             }
 
@@ -147,14 +149,14 @@ public class DesignSystemController {
                 SysDesignWorkspaceVo ws = workspaceResult.getData();
                 if (ws.getGlobalSettings() != null && !ws.getGlobalSettings().isBlank()) {
                     try {
-                        globalSettings = cn.hutool.json.JSONUtil.parseObj(ws.getGlobalSettings());
+                        globalSettings = pickWorkspaceSettings(ws.getGlobalSettings(), projectId);
                     } catch (Exception e) {
                         log.warn("[getDesignData] 解析 globalSettings 失败: {}", e.getMessage());
                     }
                 }
                 if (ws.getUserPreferences() != null && !ws.getUserPreferences().isBlank()) {
                     try {
-                        userPreferences = cn.hutool.json.JSONUtil.parseObj(ws.getUserPreferences());
+                        userPreferences = pickWorkspaceSettings(ws.getUserPreferences(), projectId);
                     } catch (Exception e) {
                         log.warn("[getDesignData] 解析 userPreferences 失败: {}", e.getMessage());
                     }
@@ -198,6 +200,8 @@ public class DesignSystemController {
                 // 20260811-陈伟华-修复：把 parentId / sort 也返回给前端（用于还原树形）
                 tpl.put("parentId", page.getParentId());
                 tpl.put("sort", page.getSort());
+                // 20260914-chenweihua-从 extra_json 还原页级元数据，与 saveDesignData 对称
+                applyPageExtraJson(tpl, page.getExtraJson());
                 pageMap.put(page.getId(), tpl);
             }
 
@@ -224,9 +228,16 @@ public class DesignSystemController {
             // 20260811-陈伟华-修复：children 内部也按 sort 升序（嵌套层级递归排序）
             sortChildrenRecursively(topTemplates);
 
-            // 20260913-chenweihua-meta：始终给「第一个顶层页」补 objects（与前端打开固定 templateIndex=0 对齐）
+            // 20260914-chenweihua-meta：按 workspace 上次 templateIndex 补 objects（越界回 0）
             if (metaMode && !topTemplates.isEmpty()) {
                 int primaryIndex = 0;
+                Object savedIdx = globalSettings.get("templateIndex");
+                if (savedIdx instanceof Number) {
+                    int idx = ((Number) savedIdx).intValue();
+                    if (idx >= 0 && idx < topTemplates.size()) {
+                        primaryIndex = idx;
+                    }
+                }
                 Map<String, Object> primaryTpl = topTemplates.get(primaryIndex);
                 String primaryId = (String) primaryTpl.get("id");
                 if (primaryId != null && !primaryId.isBlank()) {
@@ -274,6 +285,115 @@ public class DesignSystemController {
             log.warn("[getDesignData] 页面 {} objects 解析失败: {}", page.getId(), ex.getMessage());
             tpl.put("objects", new ArrayList<>());
         }
+    }
+
+    /**
+     * 20260914-chenweihua-把页级元数据打进 extra_json（pageEvents / previewDisplayMode / gridSettings）
+     */
+    private String packPageExtraJson(cn.hutool.json.JSONObject tpl) {
+        cn.hutool.json.JSONObject extra = new cn.hutool.json.JSONObject();
+        extra.set("pageEvents", tpl.getJSONArray("pageEvents"));
+        String mode = tpl.getStr("previewDisplayMode");
+        extra.set("previewDisplayMode", "autoScale".equals(mode) ? "autoScale" : "original");
+        Object grid = tpl.get("gridSettings");
+        if (grid != null) {
+            extra.set("gridSettings", grid);
+        }
+        return extra.toString();
+    }
+
+    /**
+     * 20260914-chenweihua-未加载页前端常带空 pageEvents，不能覆盖库里已有 extra
+     */
+    private boolean isBlankPageExtra(String extraJson) {
+        if (extraJson == null || extraJson.isBlank() || "{}".equals(extraJson.trim())) {
+            return true;
+        }
+        try {
+            cn.hutool.json.JSONObject extra = cn.hutool.json.JSONUtil.parseObj(extraJson);
+            cn.hutool.json.JSONArray events = extra.getJSONArray("pageEvents");
+            boolean noEvents = events == null || events.isEmpty();
+            boolean noGrid = extra.get("gridSettings") == null;
+            String mode = extra.getStr("previewDisplayMode");
+            boolean defaultMode = mode == null || mode.isBlank() || "original".equals(mode);
+            return noEvents && noGrid && defaultMode;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /**
+     * 20260914-chenweihua-加载时把 extra_json 拆回模板字段
+     */
+    private void applyPageExtraJson(Map<String, Object> tpl, String extraJson) {
+        if (extraJson == null || extraJson.isBlank()) {
+            return;
+        }
+        try {
+            cn.hutool.json.JSONObject extra = cn.hutool.json.JSONUtil.parseObj(extraJson);
+            if (extra.containsKey("pageEvents")) {
+                tpl.put("pageEvents", extra.getJSONArray("pageEvents"));
+            }
+            if (extra.containsKey("previewDisplayMode")) {
+                String mode = extra.getStr("previewDisplayMode");
+                tpl.put("previewDisplayMode", "autoScale".equals(mode) ? "autoScale" : "original");
+            }
+            if (extra.containsKey("gridSettings") && extra.get("gridSettings") != null) {
+                tpl.put("gridSettings", extra.get("gridSettings"));
+            }
+        } catch (Exception e) {
+            log.warn("[getDesignData] extra_json 解析失败 id={}: {}", tpl.get("id"), e.getMessage());
+        }
+    }
+
+    private static final String WORKSPACE_PROJECTS_KEY = "__projects";
+
+    /**
+     * 20260914-chenweihua-按 projectId 取出网格等偏好，避免多项目互相覆盖
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> pickWorkspaceSettings(String json, String projectId) {
+        cn.hutool.json.JSONObject root = cn.hutool.json.JSONUtil.parseObj(json);
+        if (projectId != null && !projectId.isBlank()) {
+            cn.hutool.json.JSONObject projects = root.getJSONObject(WORKSPACE_PROJECTS_KEY);
+            if (projects != null && projects.containsKey(projectId)) {
+                cn.hutool.json.JSONObject one = projects.getJSONObject(projectId);
+                if (one != null) {
+                    one.remove(WORKSPACE_PROJECTS_KEY);
+                    return new HashMap<String, Object>(one);
+                }
+            }
+        }
+        root.remove(WORKSPACE_PROJECTS_KEY);
+        return new HashMap<String, Object>(root);
+    }
+
+    /**
+     * 20260914-chenweihua-写入当前项目偏好，同时保留其它项目的 __projects
+     */
+    private String mergeWorkspaceSettings(String existingJson, String incomingJson, String projectId) {
+        cn.hutool.json.JSONObject incoming = (incomingJson == null || incomingJson.isBlank())
+                ? new cn.hutool.json.JSONObject()
+                : cn.hutool.json.JSONUtil.parseObj(incomingJson);
+        incoming.remove(WORKSPACE_PROJECTS_KEY);
+        cn.hutool.json.JSONObject existing = (existingJson == null || existingJson.isBlank())
+                ? new cn.hutool.json.JSONObject()
+                : cn.hutool.json.JSONUtil.parseObj(existingJson);
+        if (projectId == null || projectId.isBlank()) {
+            cn.hutool.json.JSONObject projects = existing.getJSONObject(WORKSPACE_PROJECTS_KEY);
+            if (projects != null) {
+                incoming.set(WORKSPACE_PROJECTS_KEY, projects);
+            }
+            return incoming.toString();
+        }
+        cn.hutool.json.JSONObject projects = existing.getJSONObject(WORKSPACE_PROJECTS_KEY);
+        if (projects == null) {
+            projects = new cn.hutool.json.JSONObject();
+        }
+        projects.set(projectId, cn.hutool.json.JSONUtil.parseObj(incoming.toString()));
+        cn.hutool.json.JSONObject out = cn.hutool.json.JSONUtil.parseObj(incoming.toString());
+        out.set(WORKSPACE_PROJECTS_KEY, projects);
+        return out.toString();
     }
 
     @Operation(summary = "获取设计菜单ID", description = "兼容oa-jees…系统旧路径")
@@ -439,6 +559,8 @@ public class DesignSystemController {
                         cn.hutool.json.JSONArray objs = tpl.getJSONArray("objects");
                         page.setObjects(objs != null ? objs.toString() : "[]");
                         page.setBackgroundImage(tpl.getStr("backgroundImage"));
+                        // 20260914-chenweihua-页事件/预览模式/每页网格写入 extra_json，避免刷新丢失
+                        page.setExtraJson(packPageExtraJson(tpl));
                         page.setSort(insertList.size());
                         page.setUserId(userId);
                         // 20260821-陈伟华-项目作用域：写入当前项目ID，为空则保持 null（全局页面）
@@ -594,6 +716,10 @@ if (!insertList.isEmpty()) {
                     if (page.getBackgroundImage() == null || page.getBackgroundImage().isBlank()) {
                         page.setBackgroundImage(dbPage.getBackgroundImage());
                     }
+                    // 20260914-chenweihua-未加载页 extra 可能是默认空，保留库内 extra_json
+                    if (isBlankPageExtra(page.getExtraJson()) && dbPage.getExtraJson() != null) {
+                        page.setExtraJson(dbPage.getExtraJson());
+                    }
                 }
             }
             int upd = pageMapper.updateById(page);
@@ -640,8 +766,13 @@ if (!insertList.isEmpty()) {
             // 触发 NOT NULL 约束异常。我们这里显式传入，绕开 service 实现的 copy 顺序问题。
             SysDesignWorkspaceBo bo = new SysDesignWorkspaceBo();
             bo.setUserId(userId);
-            bo.setGlobalSettings(globalSettings);
-            bo.setUserPreferences(userPreferences);
+            R<SysDesignWorkspaceVo> existingWs = workspaceService.getOrCreate(userId);
+            String oldGs = existingWs != null && existingWs.getData() != null
+                    ? existingWs.getData().getGlobalSettings() : null;
+            String oldUp = existingWs != null && existingWs.getData() != null
+                    ? existingWs.getData().getUserPreferences() : null;
+            bo.setGlobalSettings(mergeWorkspaceSettings(oldGs, globalSettings, projectId));
+            bo.setUserPreferences(mergeWorkspaceSettings(oldUp, userPreferences, projectId));
             workspaceService.saveOrUpdate(userId, bo);
 
             log.info("[saveDesignData] 全量保存成功 userId={}, templates={}",

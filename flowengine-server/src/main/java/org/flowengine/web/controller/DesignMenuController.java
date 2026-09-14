@@ -68,6 +68,15 @@ public class DesignMenuController {
         page.setParentId(data.getStr("parentId"));
         page.setSort(data.getInt("sort", 0));
         page.setUserId(LoginHelper.getUserId());
+        // 20260914-chenweihua-单页保存同样写入 extra_json，与全量保存字段一致
+        cn.hutool.json.JSONObject extra = new cn.hutool.json.JSONObject();
+        extra.set("pageEvents", data.getJSONArray("pageEvents"));
+        String mode = data.getStr("previewDisplayMode");
+        extra.set("previewDisplayMode", "autoScale".equals(mode) ? "autoScale" : "original");
+        if (data.get("gridSettings") != null) {
+            extra.set("gridSettings", data.get("gridSettings"));
+        }
+        page.setExtraJson(extra.toString());
         if (existPage == null) {
             pageMapper.insert(page);
             log.info("兼容接口新增页面成功，ID:{}", page.getId());
