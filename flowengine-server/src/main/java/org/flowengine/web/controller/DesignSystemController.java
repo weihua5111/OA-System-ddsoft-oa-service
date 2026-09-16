@@ -15,6 +15,7 @@ import org.flowengine.system.service.ISysDesignPageService;
 import org.flowengine.system.service.ISysDesignWorkspaceService;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.system.domain.SysDesignPage;
+import org.flowengine.system.helper.DesignPageDeleteAuth;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,6 +107,9 @@ public class DesignSystemController {
             // 20260810-陈伟华-修复：DB user_id 是 bigint，必须用 Long 而非 String 绑定参数，
             // 否则 PG 报 "operator does not exist: bigint = character varying"。
             wrapper.eq(SysDesignPage::getUserId, userId);
+            // 2026-09-16 chenweihua：必须排除软删页。save 把删掉的页写成 del_flag='2'，
+            // 若不过滤，刷新 getDesignData 会把整棵已删子树再加载回来（有子级的页删了又出现）。
+            wrapper.eq(SysDesignPage::getDelFlag, "0");
             // 20260821-陈伟华-项目作用域：传了项目ID就只查该项目页面；
             //          未传则只查未关联项目的全局页面（project_id IS NULL），避免与项目页面混在一起。
             if (projectId != null && !projectId.isBlank()) {
@@ -197,6 +201,9 @@ public class DesignSystemController {
                 tpl.put("children", new ArrayList<>());
                 tpl.put("version", "6.0.0");
                 tpl.put("createTime", page.getCreateTime());
+                // 2026-09-16 chenweihua：返回创建人，前端据此限制「仅本人可删」；以后可按角色扩展
+                tpl.put("createBy", page.getCreateBy());
+                tpl.put("userId", page.getUserId());
                 // 20260811-陈伟华-修复：把 parentId / sort 也返回给前端（用于还原树形）
                 tpl.put("parentId", page.getParentId());
                 tpl.put("sort", page.getSort());
@@ -468,7 +475,7 @@ public class DesignSystemController {
     @PostMapping("/menu/saveDesignData")
     @SaCheckLogin
     @Transactional(rollbackFor = Exception.class)
-    public R<Void> saveDesignData(
+    public R<?> saveDesignData(
             @Parameter(description = "项目ID，为空则保存到全局（兼容旧版编辑器）") @RequestParam(required = false) String projectId,
             @RequestBody String rawBody) {
         try {
@@ -506,6 +513,8 @@ public class DesignSystemController {
             }
 
             // ---------- 2) 同步 templates 到 sys_design_page ----------
+            // 越权删除被后端拦下的 page id，保存成功后回传前端提示（与 designPageAuth 双端一致）
+            List<String> skippedUnauthorizedDeletes = new ArrayList<>();
             if (templatesArray != null && !templatesArray.isEmpty()) {
                 // 20260811-陈伟华-修复：递归处理顶层 + children 子模板。
                 // 之前只遍历顶层模板，子模板（addChildTemplate 添加的"子页面"）被默默丢弃，
@@ -589,20 +598,28 @@ public class DesignSystemController {
                         if (resolvedId != null && tpl.containsKey("objectsLoaded") && Boolean.FALSE.equals(tpl.getBool("objectsLoaded"))) {
                             preserveObjectsIds.add(resolvedId);
                         }
-                        // 父 id 先占位（用前端传来的 parentId；如果是 INSERT 后才生成的父，会在下方回填）
-                        String frontParentId = tpl.getStr("parentId");
-                        if (frontParentId != null && !frontParentId.isBlank()) {
-                            page.setParentId(frontParentId);
+                        // 2026-09-16 chenweihua：父子以本次提交的树位置为准，不用前端残留 parentId。
+                        // 子页拖成一级后 tpl 里常还挂旧 parentId；若照抄，刷新又变回子页。
+                        // MyBatis-Plus updateById 默认跳过 null，顶层清空须后面用 UpdateWrapper。
+                        if (parentPage != null) {
+                            String treeParentId = parentPage.getId();
+                            if (treeParentId == null || treeParentId.isBlank()) {
+                                String frontParentId = tpl.getStr("parentId");
+                                if (frontParentId != null && !frontParentId.isBlank()) {
+                                    treeParentId = frontParentId;
+                                }
+                            }
+                            if (treeParentId != null && !treeParentId.isBlank()) {
+                                page.setParentId(treeParentId);
+                            }
+                            parentChildRefs.add(new ParentChildRef(parentPage, page));
+                        } else {
+                            page.setParentId(null);
                         }
                         if (resolvedId != null) {
                             incomingIds.add(resolvedId);
                         }
                         insertList.add(page);
-
-                        // 20260811-陈伟华-修复：记录父子配对，INSERT 后统一回填子节点 parentId。
-                        if (parentPage != null) {
-                            parentChildRefs.add(new ParentChildRef(parentPage, page));
-                        }
 
                         cn.hutool.json.JSONArray children = tpl.getJSONArray("children");
                         if (children != null && !children.isEmpty()) {
@@ -620,12 +637,12 @@ public class DesignSystemController {
                     walker.walk(tpl, null);
                 }
 
-                // 2.2 软删除：当前用户下、未在本次提交中的有效页面（del_flag='0'）
+                // 2.2 软删除：当前项目/全局下、未在本次提交中的有效页面（del_flag='0'）
+                // 2026-09-16 chenweihua：仅创建人本人可软删。暂不按角色；以后改为权限码时改此处与前端 designPageAuth。
                 // 20260811-陈伟华-调试：先统计 database 现有页数 vs incoming 数
                 com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<SysDesignPage> existWrapper =
                         new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
-                existWrapper.eq(SysDesignPage::getUserId, userId)
-                        .eq(SysDesignPage::getDelFlag, "0");
+                existWrapper.eq(SysDesignPage::getDelFlag, "0");
                 // 20260821-陈伟华-项目作用域：软删除仅针对当前项目（或全局）内、未在本次提交中的页面，
                 //          不能误删其它项目页面。
                 if (projectId != null && !projectId.isBlank()) {
@@ -637,18 +654,30 @@ public class DesignSystemController {
                 List<String> toSoftDelete = new ArrayList<>();
                 for (SysDesignPage p : existing) {
                     String pid = p.getId();
-                    if (pid != null && !incomingIds.contains(pid)) {
+                    if (pid == null || incomingIds.contains(pid)) {
+                        continue;
+                    }
+                    // 2026-09-16 chenweihua：后端强制校验创建人；与 DesignPageDeleteAuth / 前端 designPageAuth 双端一致
+                    if (DesignPageDeleteAuth.canDelete(p, userId)) {
                         toSoftDelete.add(pid);
+                    } else {
+                        skippedUnauthorizedDeletes.add(pid);
+                        log.info("[saveDesignData] 跳过软删非本人页面 id={} createBy={} userId={} operator={}",
+                                pid, p.getCreateBy(), p.getUserId(), userId);
                     }
                 }
-                log.info("[saveDesignData] 数据库现存 {} 页，本次 incomingIds={} 页，软删除目标={} 页",
-                        existing.size(), incomingIds.size(), toSoftDelete.size());
+                log.info("[saveDesignData] 数据库现存 {} 页，本次 incomingIds={} 页，软删除目标={} 页，越权跳过={} 页",
+                        existing.size(), incomingIds.size(), toSoftDelete.size(), skippedUnauthorizedDeletes.size());
                 if (!toSoftDelete.isEmpty()) {
                     log.warn("[saveDesignData] 即将软删除 ids: {}", toSoftDelete);
                     com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<SysDesignPage> delWrapper =
                             new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<>();
                     delWrapper.in(SysDesignPage::getId, toSoftDelete)
-                            .eq(SysDesignPage::getUserId, userId)
+                            .eq(SysDesignPage::getDelFlag, "0")
+                            .and(w -> w.eq(SysDesignPage::getCreateBy, userId)
+                                    .or()
+                                    .nested(n -> n.isNull(SysDesignPage::getCreateBy)
+                                            .eq(SysDesignPage::getUserId, userId)))
                             .set(SysDesignPage::getDelFlag, "2")
                             .set(SysDesignPage::getUpdateBy, userId)
                             .set(SysDesignPage::getUpdateTime, now);
@@ -694,11 +723,12 @@ if (!insertList.isEmpty()) {
 
     // 3) 按存在性分流：不存在 → INSERT；存在 → UPDATE
     for (SysDesignPage page : insertList) {
-        page.setCreateBy(userId);
-        page.setCreateTime(now);
         String pid = page.getId();
         boolean exists = pid != null && existingIds.contains(pid);
         if (!exists) {
+            // 新建：写入创建人；删除权限依赖 createBy（仅本人可删，以后可按角色扩展）
+            page.setCreateBy(userId);
+            page.setCreateTime(now);
             int affected = pageMapper.insert(page);
             if (affected > 0) {
                 insertCount++;
@@ -708,9 +738,17 @@ if (!insertList.isEmpty()) {
                         affected, pid, page.getName());
             }
         } else {
+            // 2026-09-16 chenweihua：UPDATE 不得改写 createBy/createTime/userId，否则他人保存后会变成「可删归属」
+            SysDesignPage dbPage = existingById.get(pid);
+            if (dbPage != null) {
+                page.setCreateBy(dbPage.getCreateBy());
+                page.setCreateTime(dbPage.getCreateTime());
+                if (dbPage.getUserId() != null) {
+                    page.setUserId(dbPage.getUserId());
+                }
+            }
             // 20260913-chenweihua-未加载页保留库内 objects / backgroundImage，避免空数组覆盖
             if (pid != null && preserveObjectsIds.contains(pid)) {
-                SysDesignPage dbPage = existingById.get(pid);
                 if (dbPage != null) {
                     page.setObjects(dbPage.getObjects());
                     if (page.getBackgroundImage() == null || page.getBackgroundImage().isBlank()) {
@@ -746,15 +784,20 @@ if (!insertList.isEmpty()) {
                             child.setParentId(parent.getId());
                         }
                     }
-                    // 批量 UPDATE：把 children 的 parentId 字段写入数据库
-                    for (SysDesignPage child : insertList) {
-                        if (child.getParentId() != null) {
-                            com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<SysDesignPage> up = new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<>();
-                            up.eq(SysDesignPage::getId, child.getId())
-                              .set(SysDesignPage::getParentId, child.getParentId());
-                            pageMapper.update(null, up);
-                        }
+                }
+                // 2026-09-16 chenweihua：全量校正 parent_id（含顶层置 null）。
+                // updateById 默认 NOT_NULL 策略写不进 null，子页升一级后库里会残留旧父。
+                for (SysDesignPage child : insertList) {
+                    if (child.getId() == null) {
+                        continue;
                     }
+                    com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<SysDesignPage> up =
+                            new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<>();
+                    up.eq(SysDesignPage::getId, child.getId())
+                            .set(SysDesignPage::getParentId, child.getParentId());
+                    pageMapper.update(null, up);
+                }
+                if (!parentChildRefs.isEmpty()) {
                     log.info("[saveDesignData] 回填 {} 个父子关联 (userId={})", parentChildRefs.size(), userId);
                 }
             }
@@ -777,6 +820,11 @@ if (!insertList.isEmpty()) {
 
             log.info("[saveDesignData] 全量保存成功 userId={}, templates={}",
                     userId, templatesArray == null ? 0 : templatesArray.size());
+            if (!skippedUnauthorizedDeletes.isEmpty()) {
+                Map<String, Object> data = new HashMap<>();
+                data.put("skippedUnauthorizedDeletes", skippedUnauthorizedDeletes);
+                return R.ok(data);
+            }
             return R.ok();
         } catch (Exception e) {
             log.error("[saveDesignData] 全量保存失败", e);

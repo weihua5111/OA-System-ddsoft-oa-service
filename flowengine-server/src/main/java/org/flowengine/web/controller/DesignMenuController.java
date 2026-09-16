@@ -17,12 +17,16 @@ import org.flowengine.system.domain.SysDesignPage;
 import org.flowengine.system.domain.SysDesignPageVersion;
 import org.flowengine.system.domain.vo.SysDesignPageVo;
 import org.flowengine.system.domain.vo.SysDesignPageVersionVo;
+import org.flowengine.system.helper.DesignPageDeleteAuth;
 import org.flowengine.system.mapper.SysDesignPageMapper;
 import org.flowengine.system.mapper.SysDesignPageVersionMapper;
 import org.springframework.web.bind.annotation.*;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,6 +129,12 @@ public class DesignMenuController {
         version.setId(IdUtil.fastSimpleUUID());
         version.setPageId(data.getStr("pageId"));
         version.setLabel(data.getStr("label", ""));
+        // 2026-09-15 chenweihua：写入 version 列（与表结构对齐；无则用 label / 时间戳）
+        String ver = data.getStr("version");
+        if (StrUtil.isBlank(ver)) {
+            ver = StrUtil.blankToDefault(data.getStr("label"), String.valueOf(System.currentTimeMillis()));
+        }
+        version.setVersion(ver);
         version.setPayload(data.getStr("payload"));
         version.setSource(data.getStr("source", "manual"));
         version.setCreatedAt(data.getLong("createdAt", System.currentTimeMillis()));
@@ -162,7 +172,7 @@ public class DesignMenuController {
         return R.ok();
     }
 
-    @Operation(summary = "删除设计页面", description = "兼容oa-jees…系统旧路径")
+    @Operation(summary = "删除设计页面", description = "兼容oa-jees…系统旧路径；仅创建人可删，软删除")
     @PostMapping("/deleteDesignPage")
     @SaCheckLogin
     public R<Void> deleteDesignPage(@RequestBody cn.hutool.json.JSONObject data) {
@@ -170,8 +180,28 @@ public class DesignMenuController {
         if (StrUtil.isBlank(id)) {
             return R.fail("页面ID不能为空");
         }
-        pageMapper.deleteById(id);
-        log.info("兼容接口删除设计页面成功，id:{}", id);
+        // 2026-09-16 chenweihua：后端强制仅创建人可删；与 DesignPageDeleteAuth / 前端 designPageAuth 一致；以后可按角色扩展
+        var loginUser = LoginHelper.getLoginUser();
+        if (loginUser == null || loginUser.getUserId() == null) {
+            return R.fail("未登录或会话已过期");
+        }
+        Long userId = loginUser.getUserId();
+        SysDesignPage page = pageMapper.selectById(id);
+        if (page == null || (page.getDelFlag() != null && !"0".equals(page.getDelFlag()))) {
+            return R.fail("页面不存在");
+        }
+        if (!DesignPageDeleteAuth.canDelete(page, userId)) {
+            return R.fail("仅创建人可删除该页面");
+        }
+        Date now = new Date();
+        LambdaUpdateWrapper<SysDesignPage> up = new LambdaUpdateWrapper<>();
+        up.eq(SysDesignPage::getId, id)
+                .eq(SysDesignPage::getDelFlag, "0")
+                .set(SysDesignPage::getDelFlag, "2")
+                .set(SysDesignPage::getUpdateBy, userId)
+                .set(SysDesignPage::getUpdateTime, now);
+        pageMapper.update(null, up);
+        log.info("兼容接口软删除设计页面成功，id:{}，operator:{}", id, userId);
         return R.ok();
     }
 

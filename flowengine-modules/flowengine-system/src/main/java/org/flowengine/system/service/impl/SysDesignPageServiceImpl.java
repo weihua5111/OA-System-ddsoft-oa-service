@@ -17,11 +17,15 @@ import org.flowengine.system.domain.bo.SysDesignPageBo;
 import org.flowengine.system.domain.bo.SysDesignPageVersionBo;
 import org.flowengine.system.domain.vo.SysDesignPageVo;
 import org.flowengine.system.domain.vo.SysDesignPageVersionVo;
+import org.flowengine.system.helper.DesignPageDeleteAuth;
 import org.flowengine.system.mapper.SysDesignPageMapper;
 import org.flowengine.system.mapper.SysDesignPageVersionMapper;
 import org.flowengine.system.service.ISysDesignPageService;
 import org.springframework.stereotype.Service;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -60,7 +64,26 @@ public class SysDesignPageServiceImpl implements ISysDesignPageService {
 
     @Override
     public R<Void> deleteById(String id) {
-        pageMapper.deleteById(id);
+        // 2026-09-16 chenweihua：后端强制仅创建人可删（软删）；与 saveDesignData / 前端 designPageAuth 一致；以后可按角色扩展
+        Long userId = LoginHelper.getUserId();
+        if (userId == null) {
+            return R.fail("未登录或会话已过期");
+        }
+        SysDesignPage page = pageMapper.selectById(id);
+        if (ObjectUtil.isNull(page) || (page.getDelFlag() != null && !"0".equals(page.getDelFlag()))) {
+            return R.fail("页面不存在");
+        }
+        if (!DesignPageDeleteAuth.canDelete(page, userId)) {
+            return R.fail("仅创建人可删除该页面");
+        }
+        Date now = new Date();
+        LambdaUpdateWrapper<SysDesignPage> up = new LambdaUpdateWrapper<>();
+        up.eq(SysDesignPage::getId, id)
+                .eq(SysDesignPage::getDelFlag, "0")
+                .set(SysDesignPage::getDelFlag, "2")
+                .set(SysDesignPage::getUpdateBy, userId)
+                .set(SysDesignPage::getUpdateTime, now);
+        pageMapper.update(null, up);
         return R.ok();
     }
 
