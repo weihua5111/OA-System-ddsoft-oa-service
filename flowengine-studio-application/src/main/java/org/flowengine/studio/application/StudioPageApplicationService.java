@@ -1,0 +1,181 @@
+package org.flowengine.studio.application;
+
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.repository.StudioPageRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Studio 页面应用服务（DDD Application 层）
+ * <p>
+ * 承载编辑器的核心读写路径：页面列表、页面内容保存、页面排序。
+ *
+ * @author chenweihua
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Service
+public class StudioPageApplicationService {
+
+    private final StudioPageRepository studioPageRepository;
+
+    /**
+     * 20260916-chenweihua: 单页内容字符数上限。
+     * 2000 节点的快照约 0.5–2MB，8MB 已留出 4 倍余量。
+     * 设上限是为了防止异常数据（如误把大量图片 dataURL 写进节点）拖垮数据库与网络。
+     * 这里用字符数而非字节数判断 —— 转成字节要完整复制一次大字符串，代价不值得；
+     * 中文字符在 JSON 中会被转义为「反斜杠 u 加四位十六进制」的形式，实际字节数约为字符数的 6 倍，
+     * 因此字符数上限按 8MB / 6 的保守值取整。
+     */
+    private static final int MAX_CONTENT_CHARS = 1_400_000;
+
+    /** 默认页面尺寸，新建页面未指定时使用 */
+    private static final int DEFAULT_PAGE_WIDTH = 1440;
+    private static final int DEFAULT_PAGE_HEIGHT = 900;
+
+    /** 查询某项目的页面列表（不含 content 大字段） */
+    public List<StudioPage> selectListByProject(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        return studioPageRepository.selectListByProject(projectId);
+    }
+
+    /** 查询页面详情（含 content） */
+    public StudioPage selectById(Long id) {
+        StudioPage page = studioPageRepository.selectById(id);
+        if (page == null) {
+            throw new ServiceException("页面不存在或已被删除");
+        }
+        return page;
+    }
+
+    /**
+     * 新建页面
+     * <p>
+     * 20260916-chenweihua: sortOrder 由服务端统一分配（取当前最大值 +1），
+     * 不接受前端传入 —— 并发新建时前端各自算出的序号会撞车，导致排序不稳定。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long insert(StudioPage entity) {
+        if (entity.getProjectId() == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        if (StringUtils.isBlank(entity.getPageName())) {
+            throw new ServiceException("页面名称不能为空");
+        }
+        if (entity.getPageName().length() > 200) {
+            throw new ServiceException("页面名称不能超过 200 个字符");
+        }
+        if (entity.getWidth() == null) {
+            entity.setWidth(DEFAULT_PAGE_WIDTH);
+        }
+        if (entity.getHeight() == null) {
+            entity.setHeight(DEFAULT_PAGE_HEIGHT);
+        }
+        if (entity.getSortOrder() == null) {
+            Integer max = studioPageRepository.selectMaxSortOrder(entity.getProjectId());
+            entity.setSortOrder(max == null ? 1 : max + 1);
+        }
+        entity.setCreateBy(LoginHelper.getUserIdStr());
+        entity.setCreateTime(LocalDateTime.now());
+        entity.setUpdateBy(entity.getCreateBy());
+        entity.setUpdateTime(entity.getCreateTime());
+        entity.setDelFlag("0");
+        entity.setRevision(0);
+        if (StringUtils.isBlank(entity.getContent())) {
+            // 空页面内容用空数组结构占位，前端拿到后可直接解析，不必判 null
+            entity.setContent("{\"nodes\":[],\"components\":[],\"tokenCollections\":[]}");
+        }
+        studioPageRepository.insert(entity);
+        return entity.getId();
+    }
+
+    /**
+     * 更新页面（含内容快照）
+     * <p>
+     * 20260916-chenweihua: 这是编辑器调用最频繁的接口，做两件事：
+     * 1. 内容大小校验 —— 超限直接拒绝并给出可理解的提示，而不是让数据库报错；
+     * 2. 乐观锁 —— revision 不匹配说明另一会话已保存过，此时抛异常让前端提示用户，
+     *    绝不静默覆盖（编辑器是长会话，静默覆盖会真实丢数据）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void update(StudioPage entity) {
+        if (entity.getId() == null) {
+            throw new ServiceException("页面ID不能为空");
+        }
+        if (entity.getRevision() == null) {
+            throw new ServiceException("缺少版本号，无法保存");
+        }
+        if (entity.getContent() != null) {
+            if (entity.getContent().length() > MAX_CONTENT_CHARS) {
+                throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
+            }
+        }
+        if (StringUtils.isNotBlank(entity.getPageName()) && entity.getPageName().length() > 200) {
+            throw new ServiceException("页面名称不能超过 200 个字符");
+        }
+        entity.setUpdateBy(LoginHelper.getUserIdStr());
+        int rows = studioPageRepository.updateWithRevision(entity);
+        if (rows == 0) {
+            throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
+        }
+    }
+
+    /**
+     * 批量更新页面排序
+     *
+     * 20260916-chenweihua: 排序不参与乐观锁 —— 它只影响列表顺序，
+     * 与内容编辑互不冲突，若加版本校验会让"拖动排序"这种轻操作频繁失败。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSortOrders(List<Map<String, Object>> orders) {
+        if (orders == null || orders.isEmpty()) {
+            return;
+        }
+        for (Map<String, Object> item : orders) {
+            Object idObj = item.get("id");
+            Object orderObj = item.get("sortOrder");
+            if (idObj == null || orderObj == null) {
+                continue;
+            }
+            Long id;
+            Integer sortOrder;
+            try {
+                id = Long.valueOf(String.valueOf(idObj));
+                sortOrder = Integer.valueOf(String.valueOf(orderObj));
+            } catch (NumberFormatException e) {
+                log.warn("[StudioPage] 跳过非法排序参数: {}", item);
+                continue;
+            }
+            studioPageRepository.updateSortOrder(id, sortOrder);
+        }
+    }
+
+    /** 批量删除页面 */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的页面");
+        }
+        studioPageRepository.deleteByIds(ids);
+    }
+
+    /** 级联删除某项目下的全部页面（由项目删除流程调用） */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return;
+        }
+        studioPageRepository.deleteByProjectId(projectId);
+    }
+}

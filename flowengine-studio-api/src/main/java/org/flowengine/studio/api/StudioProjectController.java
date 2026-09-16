@@ -1,0 +1,163 @@
+package org.flowengine.studio.api;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.common.mybatis.core.page.TableDataInfo;
+import org.flowengine.studio.application.StudioProjectApplicationService;
+import org.flowengine.studio.domain.model.entity.StudioProject;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Studio 项目 REST 接口
+ *
+ * 20260916-chenweihua: 所有路径参数统一用 String 接收再转 Long。
+ * 原因是 19 位雪花 ID 经 JavaScript Number 必然丢精度（最大安全整数 2^53-1 仅 16 位），
+ * 前端只能把它当字符串传；若后端用 Long 接参，格式异常时会直接返回 400，
+ * 而用 String 接收可以给出可读的错误提示，也便于日志排查。
+ *
+ * @author chenweihua
+ */
+@Slf4j
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/studio/project")
+public class StudioProjectController {
+
+    private final StudioProjectApplicationService studioProjectService;
+
+    /**
+     * 分页查询项目列表
+     *
+     * @param pageNum     当前页码（默认 1）
+     * @param pageSize    每页条数（默认 12，与列表页三列布局对齐）
+     * @param projectName 项目名称（模糊查询）
+     * @param projectType 项目类型
+     * @param starred     是否收藏
+     */
+    @GetMapping("/list")
+    public R<TableDataInfo<StudioProject>> list(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize,
+            @RequestParam(required = false) String projectName,
+            @RequestParam(required = false) String projectType,
+            @RequestParam(required = false) String starred) {
+        IPage<StudioProject> page = studioProjectService.selectPage(pageNum, pageSize, projectName, projectType, starred);
+        return R.ok(TableDataInfo.build(page));
+    }
+
+    /** 查询项目详情 */
+    @GetMapping("/{id}")
+    public R<StudioProject> getInfo(@PathVariable String id) {
+        Long longId = parseIdSafely(id);
+        if (longId == null) {
+            log.warn("[StudioProject] 无效的项目ID格式: {}", id);
+            return R.fail("项目ID格式错误");
+        }
+        return R.ok(studioProjectService.selectById(longId));
+    }
+
+    /** 查询项目下的页面数量 */
+    @GetMapping("/{id}/pageCount")
+    public R<Long> pageCount(@PathVariable String id) {
+        Long longId = parseIdSafely(id);
+        if (longId == null) {
+            return R.fail("项目ID格式错误");
+        }
+        return R.ok(studioProjectService.countPages(longId));
+    }
+
+    /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失） */
+    @PostMapping
+    public R<String> add(@RequestBody StudioProject entity) {
+        Long id = studioProjectService.insert(entity);
+        return R.ok(String.valueOf(id));
+    }
+
+    /** 修改项目（含乐观锁校验） */
+    @PutMapping
+    public R<Void> edit(@RequestBody StudioProject entity) {
+        studioProjectService.update(entity);
+        return R.ok();
+    }
+
+    /**
+     * 切换收藏状态
+     *
+     * 20260916-chenweihua: 单独开一个接口而不是复用 PUT /studio/project。
+     * 收藏是列表页的高频轻操作，走主更新接口会要求前端先取到 revision，
+     * 多一次请求且容易与编辑器的保存互相打断。
+     */
+    @PutMapping("/star/{id}")
+    public R<Void> star(@PathVariable String id, @RequestParam String starred) {
+        Long longId = parseIdSafely(id);
+        if (longId == null) {
+            return R.fail("项目ID格式错误");
+        }
+        studioProjectService.toggleStarred(longId, starred);
+        return R.ok();
+    }
+
+    /** 批量删除项目（逗号分隔的 ID 字符串） */
+    @DeleteMapping("/{ids}")
+    public R<Void> remove(@PathVariable String ids) {
+        List<Long> idList = parseIdListSafely(ids);
+        if (idList.isEmpty()) {
+            log.warn("[StudioProject] 批量删除时ID列表为空: {}", ids);
+            return R.fail("请选择要删除的项目");
+        }
+        studioProjectService.deleteByIds(idList);
+        return R.ok();
+    }
+
+    // ===================== 私有工具方法 =====================
+
+    /**
+     * 安全解析单个 String ID 为 Long
+     *
+     * @param id 字符串形式的 ID
+     * @return 解析成功返回 Long；格式异常返回 null（调用方需判空）
+     */
+    private Long parseIdSafely(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(id.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * 安全解析逗号分隔的 ID 列表
+     * <p>
+     * 跳过空项与格式错误项，保证返回的列表中每个元素都是有效 Long。
+     *
+     * @param ids 逗号分隔的 ID 字符串，如 "123,456"
+     * @return 有效 ID 列表（可能为空，但不会为 null）
+     */
+    private List<Long> parseIdListSafely(String ids) {
+        if (ids == null || ids.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(s -> {
+                    try {
+                        return Long.valueOf(s);
+                    } catch (NumberFormatException e) {
+                        log.warn("[StudioProject] 跳过无效ID: {}", s);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    }
+}

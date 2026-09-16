@@ -1,0 +1,123 @@
+package org.flowengine.studio.api;
+
+import org.flowengine.common.core.domain.R;
+import org.flowengine.studio.application.StudioPageApplicationService;
+import org.flowengine.studio.domain.model.entity.StudioPage;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Studio 页面 REST 接口
+ * <p>
+ * 编辑器的主要读写入口：页面列表、页面内容加载与保存、页面排序。
+ *
+ * @author chenweihua
+ */
+@Slf4j
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/studio/page")
+public class StudioPageController {
+
+    private final StudioPageApplicationService studioPageService;
+
+    /** 查询某项目的页面列表（不含 content 大字段） */
+    @GetMapping("/list/{projectId}")
+    public R<List<StudioPage>> list(@PathVariable String projectId) {
+        Long longId = parseIdSafely(projectId);
+        if (longId == null) {
+            log.warn("[StudioPage] 无效的项目ID格式: {}", projectId);
+            return R.fail("项目ID格式错误");
+        }
+        return R.ok(studioPageService.selectListByProject(longId));
+    }
+
+    /** 查询页面详情（含 content 快照） */
+    @GetMapping("/{id}")
+    public R<StudioPage> getInfo(@PathVariable String id) {
+        Long longId = parseIdSafely(id);
+        if (longId == null) {
+            log.warn("[StudioPage] 无效的页面ID格式: {}", id);
+            return R.fail("页面ID格式错误");
+        }
+        return R.ok(studioPageService.selectById(longId));
+    }
+
+    /** 新建页面（返回字符串 ID） */
+    @PostMapping
+    public R<String> add(@RequestBody StudioPage entity) {
+        Long id = studioPageService.insert(entity);
+        return R.ok(String.valueOf(id));
+    }
+
+    /** 保存页面内容（含乐观锁与大小校验，编辑器调用最频繁的接口） */
+    @PutMapping
+    public R<Void> edit(@RequestBody StudioPage entity) {
+        studioPageService.update(entity);
+        return R.ok();
+    }
+
+    /**
+     * 批量更新页面排序
+     *
+     * 请求体形如：[{"id":"1859...","sortOrder":1},{"id":"1859...","sortOrder":2}]
+     * ID 用字符串传入，服务端内部转 Long，避免前端精度丢失。
+     */
+    @PutMapping("/order")
+    public R<Void> updateOrder(@RequestBody List<Map<String, Object>> orders) {
+        studioPageService.updateSortOrders(orders);
+        return R.ok();
+    }
+
+    /** 批量删除页面 */
+    @DeleteMapping("/{ids}")
+    public R<Void> remove(@PathVariable String ids) {
+        List<Long> idList = parseIdListSafely(ids);
+        if (idList.isEmpty()) {
+            log.warn("[StudioPage] 批量删除时ID列表为空: {}", ids);
+            return R.fail("请选择要删除的页面");
+        }
+        studioPageService.deleteByIds(idList);
+        return R.ok();
+    }
+
+    // ===================== 私有工具方法 =====================
+
+    /** 安全解析单个 String ID 为 Long，格式异常返回 null */
+    private Long parseIdSafely(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(id.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** 安全解析逗号分隔的 ID 列表，跳过空项与非法项 */
+    private List<Long> parseIdListSafely(String ids) {
+        if (ids == null || ids.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(ids.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(s -> {
+                    try {
+                        return Long.valueOf(s);
+                    } catch (NumberFormatException e) {
+                        log.warn("[StudioPage] 跳过无效ID: {}", s);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    }
+}

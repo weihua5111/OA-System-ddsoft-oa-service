@@ -1,0 +1,84 @@
+package org.flowengine.studio.domain.model.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * Studio 项目（文档容器）
+ * <p>
+ * 对应数据库表 studio_project。一个项目对应一个可在编辑器中打开的文档，
+ * 内含一至多个页面（studio_page）。
+ *
+ * 20260916-chenweihua: 两条项目级约定必须遵守
+ * 1. 主键是 19 位雪花 ID，JavaScript Number 最大安全整数仅 2^53-1（16 位），
+ *    必须用 ToStringSerializer 序列化为字符串，否则前端拿到的 ID 末位会丢精度。
+ * 2. delFlag 不使用 @TableLogic 注解 —— 本项目 MybatisPlusConfig 手动创建 SqlSessionFactory，
+ *    全局 logic-delete-field 配置可能未被读取，@TableLogic 的行为不确定。
+ *    改为在仓储层用 LambdaUpdateWrapper 显式处理逻辑删除，跨版本行为可控。
+ *
+ * @author chenweihua
+ */
+@Data
+@Accessors(chain = true)
+@TableName("studio_project")
+public class StudioProject implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /** 主键ID（雪花ID，序列化为字符串避免前端精度丢失） */
+    @TableId(type = IdType.ASSIGN_ID)
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long id;
+
+    /** 项目名称 */
+    private String projectName;
+
+    /** 项目类型：design 设计 / proto 原型 / whiteboard 白板 */
+    private String projectType;
+
+    /** 项目描述 */
+    private String description;
+
+    /** 画布宽度（px） */
+    private Integer canvasWidth;
+
+    /** 画布高度（px） */
+    private Integer canvasHeight;
+
+    /** 封面图地址（列表缩略图） */
+    private String coverUrl;
+
+    /** 是否收藏：0否 1是 */
+    private String starred;
+
+    /** 状态：0正常 1停用 */
+    private String status;
+
+    /** 乐观锁版本号，每次保存自增，防止多标签页并发覆盖 */
+    private Integer revision;
+
+    /** 创建者 */
+    private String createBy;
+
+    /** 创建时间 */
+    private LocalDateTime createTime;
+
+    /** 更新者 */
+    private String updateBy;
+
+    /** 更新时间 */
+    private LocalDateTime updateTime;
+
+    /** 逻辑删除标志（0存在 1删除） */
+    private String delFlag;
+}

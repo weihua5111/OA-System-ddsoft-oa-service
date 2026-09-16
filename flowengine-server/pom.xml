@@ -208,6 +208,17 @@
             <artifactId>flowengine-avue-application</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-studio-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-studio-application</artifactId>
+            <type>jar</type>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-workflow-api</artifactId>

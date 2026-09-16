@@ -1059,6 +1059,27 @@
                 <artifactId>flowengine-avue-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具四层模块 -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-studio-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-studio-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-studio-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-studio-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <dependency>
                 <groupId>org.flowengine</groupId>
                 <artifactId>flowengine-notice-application</artifactId>

@@ -1,0 +1,144 @@
+package org.flowengine.studio.domain.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import org.flowengine.infrastructure.studio.mapper.StudioPageMapper;
+import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.repository.StudioPageRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Studio 页面仓储实现（DDD Infrastructure 层）
+ *
+ * @author chenweihua
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Repository
+public class StudioPageRepositoryImpl implements StudioPageRepository {
+
+    private final StudioPageMapper studioPageMapper;
+
+    /** 逻辑删除标记：已删除 */
+    private static final String DELETED = "1";
+    /** 逻辑删除标记：正常 */
+    private static final String NOT_DELETED = "0";
+
+    /**
+     * 20260916-chenweihua: 列表刻意不查 content 字段。
+     * content 单页可达数 MB，若随列表返回，打开一个有 20 页的项目会瞬间传输几十 MB，
+     * 列表接口会退化成慢接口。编辑器只在真正打开某一页时才请求 content。
+     */
+    @Override
+    public List<StudioPage> selectListByProject(Long projectId) {
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPage::getId, StudioPage::getProjectId, StudioPage::getPageName,
+                StudioPage::getSortOrder, StudioPage::getWidth, StudioPage::getHeight,
+                StudioPage::getBackground, StudioPage::getRevision,
+                StudioPage::getCreateBy, StudioPage::getCreateTime,
+                StudioPage::getUpdateBy, StudioPage::getUpdateTime);
+        wrapper.eq(StudioPage::getProjectId, projectId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioPage::getSortOrder);
+        return studioPageMapper.selectList(wrapper);
+    }
+
+    @Override
+    public StudioPage selectById(Long id) {
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioPage::getId, id).eq(StudioPage::getDelFlag, NOT_DELETED);
+        return studioPageMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public int insert(StudioPage entity) {
+        return studioPageMapper.insert(entity);
+    }
+
+    @Override
+    public int updateById(StudioPage entity) {
+        return studioPageMapper.updateById(entity);
+    }
+
+    /**
+     * 20260916-chenweihua: 编辑器保存内容走这条路径。
+     * 编辑器是长会话场景（用户可能开着页面几小时），两个标签页同时编辑同一页面时，
+     * 无版本校验的覆盖会直接吞掉另一个会话的改动，因此这里必须做乐观锁。
+     */
+    @Override
+    public int updateWithRevision(StudioPage entity) {
+        if (entity.getId() == null || entity.getRevision() == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioPage::getId, entity.getId())
+               .eq(StudioPage::getRevision, entity.getRevision())
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .set(StudioPage::getRevision, entity.getRevision() + 1)
+               .set(StudioPage::getUpdateTime, LocalDateTime.now())
+               .set(entity.getUpdateBy() != null, StudioPage::getUpdateBy, entity.getUpdateBy())
+               .set(entity.getPageName() != null, StudioPage::getPageName, entity.getPageName())
+               .set(entity.getWidth() != null, StudioPage::getWidth, entity.getWidth())
+               .set(entity.getHeight() != null, StudioPage::getHeight, entity.getHeight())
+               .set(entity.getBackground() != null, StudioPage::getBackground, entity.getBackground())
+               .set(entity.getContent() != null, StudioPage::getContent, entity.getContent());
+        return studioPageMapper.update(null, wrapper);
+    }
+
+    @Override
+    public int updateSortOrder(Long id, Integer sortOrder) {
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioPage::getId, id)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .set(StudioPage::getSortOrder, sortOrder)
+               .set(StudioPage::getUpdateTime, LocalDateTime.now());
+        return studioPageMapper.update(null, wrapper);
+    }
+
+    @Override
+    public Integer selectMaxSortOrder(Long projectId) {
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPage::getSortOrder)
+               .eq(StudioPage::getProjectId, projectId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .orderByDesc(StudioPage::getSortOrder)
+               .last("LIMIT 1");
+        StudioPage last = studioPageMapper.selectOne(wrapper);
+        return last == null || last.getSortOrder() == null ? null : last.getSortOrder();
+    }
+
+    @Override
+    public int deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioPage::getId, ids)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .set(StudioPage::getDelFlag, DELETED)
+               .set(StudioPage::getUpdateTime, LocalDateTime.now());
+        int rows = studioPageMapper.update(null, wrapper);
+        log.debug("[StudioPage] 逻辑删除 {} 条记录, IDs={}", rows, ids);
+        return rows;
+    }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioPage::getProjectId, projectId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .set(StudioPage::getDelFlag, DELETED)
+               .set(StudioPage::getUpdateTime, LocalDateTime.now());
+        int rows = studioPageMapper.update(null, wrapper);
+        log.debug("[StudioPage] 级联逻辑删除 {} 条页面, projectId={}", rows, projectId);
+        return rows;
+    }
+}

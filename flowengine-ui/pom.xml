@@ -17,11 +17,13 @@
     <packaging>pom</packaging>
 
     <name>FlowEngine UI</name>
-    <description>UI界面聚合模块（avue、panel）</description>
+    <description>UI界面聚合模块（avue、panel、studio）</description>
 
     <modules>
         <module>../flowengine-avue</module>
         <module>../flowengine-panel</module>
+        <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（四层聚合） -->
+        <module>../flowengine-studio</module>
     </modules>
 
 </project>
