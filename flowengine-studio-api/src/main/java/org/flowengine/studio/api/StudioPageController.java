@@ -56,11 +56,16 @@ public class StudioPageController {
         return R.ok(String.valueOf(id));
     }
 
-    /** 保存页面内容（含乐观锁与大小校验，编辑器调用最频繁的接口） */
+    /**
+     * 保存页面内容（含乐观锁与大小校验，编辑器调用最频繁的接口）
+     * <p>
+     * 20260916-chenweihua: 返回保存后的新 revision 而不是空响应。
+     * 乐观锁每成功一次就把 revision 加 1，前端必须拿到新值才能继续下一次保存，
+     * 否则第二次保存会带着已过期的版本号，直接报「已被其他会话修改」。
+     */
     @PutMapping
-    public R<Void> edit(@RequestBody StudioPage entity) {
-        studioPageService.update(entity);
-        return R.ok();
+    public R<Integer> edit(@RequestBody StudioPage entity) {
+        return R.ok(studioPageService.update(entity));
     }
 
     /**

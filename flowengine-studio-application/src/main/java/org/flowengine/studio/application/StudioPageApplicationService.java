@@ -107,9 +107,16 @@ public class StudioPageApplicationService {
      * 1. 内容大小校验 —— 超限直接拒绝并给出可理解的提示，而不是让数据库报错；
      * 2. 乐观锁 —— revision 不匹配说明另一会话已保存过，此时抛异常让前端提示用户，
      *    绝不静默覆盖（编辑器是长会话，静默覆盖会真实丢数据）。
+     * <p>
+     * 20260916-chenweihua: **必须返回保存后的新 revision**。
+     * 乐观锁每成功一次就把 revision 加 1，若前端拿不到新值，它第二次保存仍会带上旧值，
+     * 结果必然命中「已被其他会话修改」—— 编辑器只能保存一次。
+     * 让写接口把新的并发令牌回给调用方，是乐观锁能连续工作的前提。
+     *
+     * @return 保存后的新 revision
      */
     @Transactional(rollbackFor = Exception.class)
-    public void update(StudioPage entity) {
+    public int update(StudioPage entity) {
         if (entity.getId() == null) {
             throw new ServiceException("页面ID不能为空");
         }
@@ -129,6 +136,8 @@ public class StudioPageApplicationService {
         if (rows == 0) {
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
+        // 仓储实现固定按 +1 递增，这里与之一致；若将来改成别的递增策略，两处必须同步
+        return entity.getRevision() + 1;
     }
 
     /**

@@ -79,11 +79,15 @@ public class StudioProjectController {
         return R.ok(String.valueOf(id));
     }
 
-    /** 修改项目（含乐观锁校验） */
+    /**
+     * 修改项目（含乐观锁校验）
+     * <p>
+     * 20260916-chenweihua: 返回更新后的新 revision，前端需用它覆盖本地值，
+     * 否则连续两次保存会带过期版本号，第二次必然报冲突。
+     */
     @PutMapping
-    public R<Void> edit(@RequestBody StudioProject entity) {
-        studioProjectService.update(entity);
-        return R.ok();
+    public R<Integer> edit(@RequestBody StudioProject entity) {
+        return R.ok(studioProjectService.update(entity));
     }
 
     /**

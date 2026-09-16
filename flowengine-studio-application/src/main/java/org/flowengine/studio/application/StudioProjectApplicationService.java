@@ -104,9 +104,14 @@ public class StudioProjectApplicationService {
      * <p>
      * 20260916-chenweihua: 走乐观锁。项目元信息可能被两个入口同时改
      * （编辑器内的重命名 / 列表页的收藏），无版本校验会互相覆盖。
+     * <p>
+     * 与页面保存同理，必须把新 revision 回给调用方：连续两次重命名时，
+     * 第二次若仍带旧版本号会被判为冲突，用户看到的是「保存失败」而非自己的操作结果。
+     *
+     * @return 更新后的新 revision
      */
     @Transactional(rollbackFor = Exception.class)
-    public void update(StudioProject entity) {
+    public int update(StudioProject entity) {
         if (entity.getId() == null) {
             throw new ServiceException("项目ID不能为空");
         }
@@ -121,6 +126,8 @@ public class StudioProjectApplicationService {
         if (rows == 0) {
             throw new ServiceException("该项目已被其他会话修改，请刷新后重试");
         }
+        // 仓储实现固定按 +1 递增，与页面保存保持一致
+        return entity.getRevision() + 1;
     }
 
     /**
