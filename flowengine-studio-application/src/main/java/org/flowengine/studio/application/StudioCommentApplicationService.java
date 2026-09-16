@@ -1,0 +1,157 @@
+package org.flowengine.studio.application;
+
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.studio.domain.model.entity.StudioComment;
+import org.flowengine.studio.domain.repository.StudioCommentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Studio 评论应用服务（DDD Application 层）
+ * <p>
+ * 评论有两种定位方式：绑定画布节点（nodeId）或绑定画布坐标（posX / posY）。
+ * 一条顶层评论加若干回复（parentId 自关联）构成一个会话。
+ *
+ * @author chenweihua
+ */
+@RequiredArgsConstructor
+@Service
+public class StudioCommentApplicationService {
+
+    private final StudioCommentRepository studioCommentRepository;
+
+    /**
+     * 20260916-chenweihua: 评论正文长度上限。
+     * 评论是画布上的气泡，超过这个长度在界面上已经无法阅读；
+     * 不设上限则评论表可能被粘贴进来的整篇文档撑大，拖慢列表接口。
+     */
+    private static final int MAX_CONTENT_LENGTH = 2000;
+
+    // ===================== 查询 =====================
+
+    /** 查询某项目的评论列表（pageId 非空时只取该页面） */
+    public List<StudioComment> selectListByProject(Long projectId, Long pageId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        return studioCommentRepository.selectListByProject(projectId, pageId);
+    }
+
+    // ===================== 写入 =====================
+
+    /**
+     * 新增评论 / 回复
+     *
+     * @return 新评论 ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long insert(StudioComment entity) {
+        if (entity.getProjectId() == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        if (entity.getPageId() == null) {
+            throw new ServiceException("所属页面ID不能为空");
+        }
+        if (StringUtils.isBlank(entity.getContent())) {
+            throw new ServiceException("评论内容不能为空");
+        }
+        if (entity.getContent().length() > MAX_CONTENT_LENGTH) {
+            throw new ServiceException("评论内容不能超过 " + MAX_CONTENT_LENGTH + " 个字符");
+        }
+        checkPosition(entity);
+        checkParent(entity);
+        entity.setCreateBy(LoginHelper.getUserIdStr());
+        entity.setCreateTime(LocalDateTime.now());
+        entity.setUpdateBy(entity.getCreateBy());
+        entity.setUpdateTime(entity.getCreateTime());
+        entity.setDelFlag("0");
+        entity.setResolved(StringUtils.isBlank(entity.getResolved()) ? "0" : entity.getResolved());
+        studioCommentRepository.insert(entity);
+        return entity.getId();
+    }
+
+    /**
+     * 更新评论（改内容 / 标记解决）
+     * <p>
+     * 20260916-chenweihua: 只允许改正文与解决状态，其余字段一律不从请求体透传。
+     * 定位信息（nodeId / posX / posY）若可改，评论在协作过程中会被移到别处而丢失原有上下文；
+     * 归属信息（projectId / pageId / parentId）若可改，可以让一条评论挂到别的文档或别人名下。
+     * 这里用「重建待更新对象」而不是清空请求体对象 —— 后者依赖更新实现跳过 null 字段的细节，
+     * 一旦底层换成全字段更新就会出现静默清空。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void update(StudioComment entity) {
+        if (entity.getId() == null) {
+            throw new ServiceException("评论ID不能为空");
+        }
+        StudioComment exist = studioCommentRepository.selectById(entity.getId());
+        if (exist == null) {
+            throw new ServiceException("评论不存在或已被删除");
+        }
+        if (StringUtils.isNotBlank(entity.getResolved())
+                && !"0".equals(entity.getResolved())
+                && !"1".equals(entity.getResolved())) {
+            throw new ServiceException("解决状态取值非法");
+        }
+        if (entity.getContent() != null) {
+            if (StringUtils.isBlank(entity.getContent())) {
+                throw new ServiceException("评论内容不能为空");
+            }
+            if (entity.getContent().length() > MAX_CONTENT_LENGTH) {
+                throw new ServiceException("评论内容不能超过 " + MAX_CONTENT_LENGTH + " 个字符");
+            }
+        }
+        StudioComment patch = new StudioComment()
+                .setId(exist.getId())
+                .setUpdateBy(LoginHelper.getUserIdStr())
+                .setUpdateTime(LocalDateTime.now());
+        if (entity.getContent() != null) {
+            patch.setContent(entity.getContent());
+        }
+        if (StringUtils.isNotBlank(entity.getResolved())) {
+            patch.setResolved(entity.getResolved());
+        }
+        studioCommentRepository.updateById(patch);
+    }
+
+    // ===================== 私有校验 =====================
+
+    /**
+     * 校验定位信息
+     * <p>
+     * 20260916-chenweihua: 必须能定位到画布上的某一处，否则评论列表里会出现一条
+     * 既不在节点上、也不在坐标上的记录，前端拿不到钉点位置会直接渲染到原点。
+     */
+    private void checkPosition(StudioComment entity) {
+        boolean boundToNode = StringUtils.isNotBlank(entity.getNodeId());
+        boolean boundToPoint = entity.getPosX() != null && entity.getPosY() != null;
+        if (!boundToNode && !boundToPoint) {
+            throw new ServiceException("评论必须绑定到节点或画布坐标");
+        }
+    }
+
+    /**
+     * 校验父评论
+     * <p>
+     * 20260916-chenweihua: 回复必须与父评论同页。
+     * 跨页回复在前端按页组装会话时永远查不出来，会成为不可见的数据。
+     */
+    private void checkParent(StudioComment entity) {
+        if (entity.getParentId() == null) {
+            return;
+        }
+        StudioComment parent = studioCommentRepository.selectById(entity.getParentId());
+        if (parent == null) {
+            throw new ServiceException("回复的评论不存在或已被删除");
+        }
+        if (!parent.getPageId().equals(entity.getPageId())) {
+            throw new ServiceException("回复必须与父评论在同一页面");
+        }
+    }
+}

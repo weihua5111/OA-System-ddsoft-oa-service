@@ -1,0 +1,62 @@
+package org.flowengine.studio.api;
+
+import org.flowengine.common.core.domain.R;
+import org.flowengine.studio.application.StudioCommentApplicationService;
+import org.flowengine.studio.domain.model.entity.StudioComment;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * Studio 评论 REST 接口
+ *
+ * @author chenweihua
+ */
+@Slf4j
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/studio/comment")
+public class StudioCommentController {
+
+    private final StudioCommentApplicationService studioCommentService;
+
+    /**
+     * 查询某项目的评论列表
+     *
+     * @param pageId 可选，传入时只返回该页面的评论；不传则返回项目全部评论
+     */
+    @GetMapping("/list/{projectId}")
+    public R<List<StudioComment>> list(@PathVariable String projectId,
+                                       @RequestParam(required = false) String pageId) {
+        Long longProjectId = StudioIds.parse(projectId);
+        if (longProjectId == null) {
+            log.warn("[StudioComment] 无效的项目ID格式: {}", projectId);
+            return R.fail("项目ID格式错误");
+        }
+        Long longPageId = null;
+        if (pageId != null && !pageId.isBlank()) {
+            longPageId = StudioIds.parse(pageId);
+            if (longPageId == null) {
+                log.warn("[StudioComment] 无效的页面ID格式: {}", pageId);
+                return R.fail("页面ID格式错误");
+            }
+        }
+        return R.ok(studioCommentService.selectListByProject(longProjectId, longPageId));
+    }
+
+    /** 新增评论 / 回复（返回字符串 ID，避免前端 JSON Number 精度丢失） */
+    @PostMapping
+    public R<String> add(@RequestBody StudioComment entity) {
+        Long id = studioCommentService.insert(entity);
+        return R.ok(String.valueOf(id));
+    }
+
+    /** 更新评论（改内容 / 标记解决） */
+    @PutMapping
+    public R<Void> edit(@RequestBody StudioComment entity) {
+        studioCommentService.update(entity);
+        return R.ok();
+    }
+}
