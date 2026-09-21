@@ -45,6 +45,10 @@ public class StudioPage implements Serializable {
     @JsonSerialize(using = ToStringSerializer.class)
     private Long projectId;
 
+    /** 归属画布ID（文档 17；迁移后非空） */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long canvasId;
+
     /** 页面名称 */
     private String pageName;
 

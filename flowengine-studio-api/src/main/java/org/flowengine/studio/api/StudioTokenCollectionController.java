@@ -49,4 +49,19 @@ public class StudioTokenCollectionController {
         studioTokenCollectionService.update(entity);
         return R.ok();
     }
+
+    /**
+     * 批量删除变量集合。内置只读集合由应用层拒绝删除。
+     * 文档 08 §7.4.1 G4。20260919-chenweihua
+     */
+    @DeleteMapping("/{ids}")
+    public R<Void> remove(@PathVariable String ids) {
+        List<Long> idList = StudioIds.parseList(ids);
+        if (idList.isEmpty()) {
+            log.warn("[StudioTokenCollection] 批量删除时ID列表为空: {}", ids);
+            return R.fail("请选择要删除的变量集合");
+        }
+        studioTokenCollectionService.deleteByIds(idList);
+        return R.ok();
+    }
 }

@@ -72,6 +72,9 @@ public class StudioTokenCollectionApplicationService {
      * 20260916-chenweihua: 只读集合一律拒绝更新。
      * isReadonly 的语义是「内置集合」，其取值由代码维护，
      * 若允许前端改写，下次前端升级时会与内置定义冲突，且用户改过的值会被静默覆盖。
+     * <p>
+     * 20260919-chenweihua: 文档 07 §4.5 规定内置集合「可改值不可删」。
+     * 因此只读集合允许改 modes / tokens 字面量，仍禁止改名与改只读标记。
      */
     @Transactional(rollbackFor = Exception.class)
     public void update(StudioTokenCollection entity) {
@@ -82,10 +85,16 @@ public class StudioTokenCollectionApplicationService {
         if (exist == null) {
             throw new ServiceException("变量集合不存在或已被删除");
         }
-        if ("1".equals(exist.getIsReadonly())) {
-            throw new ServiceException("内置变量集合为只读，不能修改");
-        }
-        if (StringUtils.isNotBlank(entity.getCollectionName())
+        boolean readonly = "1".equals(exist.getIsReadonly());
+        if (readonly) {
+            // 内置集：只接受 modes / tokens；改名直接拒
+            if (StringUtils.isNotBlank(entity.getCollectionName())
+                    && !entity.getCollectionName().equals(exist.getCollectionName())) {
+                throw new ServiceException("内置变量集合不能改名");
+            }
+            entity.setCollectionName(null);
+            entity.setProjectId(null);
+        } else if (StringUtils.isNotBlank(entity.getCollectionName())
                 && entity.getCollectionName().length() > MAX_NAME_LENGTH) {
             throw new ServiceException("变量集合名称不能超过 " + MAX_NAME_LENGTH + " 个字符");
         }
@@ -94,5 +103,26 @@ public class StudioTokenCollectionApplicationService {
         // 只读标记不允许通过更新接口改写
         entity.setIsReadonly(null);
         studioTokenCollectionRepository.updateById(entity);
+    }
+
+    /**
+     * 批量删除变量集合。内置只读集合拒绝删除（文档 07 §4.5）。
+     * 20260919-chenweihua
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的变量集合");
+        }
+        for (Long id : ids) {
+            StudioTokenCollection exist = studioTokenCollectionRepository.selectById(id);
+            if (exist == null) {
+                continue;
+            }
+            if ("1".equals(exist.getIsReadonly())) {
+                throw new ServiceException("内置变量集合不能删除");
+            }
+        }
+        studioTokenCollectionRepository.deleteByIds(ids);
     }
 }

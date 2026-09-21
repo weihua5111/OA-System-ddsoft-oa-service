@@ -120,6 +120,18 @@ public class StudioCommentApplicationService {
         studioCommentRepository.updateById(patch);
     }
 
+    /**
+     * 批量逻辑删除。顶层评论会连带回复（仓储已覆盖 parentId）。
+     * 20260919-chenweihua
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的评论");
+        }
+        studioCommentRepository.deleteByIds(ids);
+    }
+
     // ===================== 私有校验 =====================
 
     /**

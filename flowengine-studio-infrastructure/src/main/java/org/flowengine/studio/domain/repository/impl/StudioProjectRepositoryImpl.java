@@ -94,7 +94,8 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
                .set(entity.getCanvasWidth() != null, StudioProject::getCanvasWidth, entity.getCanvasWidth())
                .set(entity.getCanvasHeight() != null, StudioProject::getCanvasHeight, entity.getCanvasHeight())
                .set(entity.getCoverUrl() != null, StudioProject::getCoverUrl, entity.getCoverUrl())
-               .set(entity.getStatus() != null, StudioProject::getStatus, entity.getStatus());
+               .set(entity.getStatus() != null, StudioProject::getStatus, entity.getStatus())
+               .set(entity.getLibraryJson() != null, StudioProject::getLibraryJson, entity.getLibraryJson());
         return studioProjectMapper.update(null, wrapper);
     }
 

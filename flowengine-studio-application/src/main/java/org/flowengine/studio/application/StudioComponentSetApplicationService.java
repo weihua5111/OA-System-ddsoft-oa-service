@@ -92,4 +92,17 @@ public class StudioComponentSetApplicationService {
         entity.setUpdateTime(LocalDateTime.now());
         studioComponentSetRepository.updateById(entity);
     }
+
+    /**
+     * 批量删除组件集。成员组件的 setId 不在此清 —— 前端/组件更新路径自行改归属，
+     * 避免后端扫全表改成员。
+     * 20260919-chenweihua
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的组件集");
+        }
+        studioComponentSetRepository.deleteByIds(ids);
+    }
 }

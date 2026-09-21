@@ -106,7 +106,8 @@ spring:
     # StpLogic(JWT)/StpInterface/SaTokenDao 等 Bean 无法注入 SaManager，运行时退化为默认模式
     # （登录返回 UUID token 而非 JWT，请求全部 401 认证失败）。此处显式排除 sa-token 注入器，
     # 使其在应用启动时立即创建，完成对 SaManager 的组件注入。
-    lazy-initialization-exclude-patterns: '*saBeanInject,*SaBeanInject'
+    # 20260917-chenweihua：补充排除 SaTokenConfig / getStpLogicJwt，与代码里 @Lazy(false)+setStpLogic 双保险
+    lazy-initialization-exclude-patterns: '*saBeanInject,*SaBeanInject,*SaTokenConfig,*getStpLogicJwt'
   # Web 配置：禁用 NoHandlerFoundException 抛出，避免前端调用不存在接口时后端报错
   web:
     resources:
@@ -239,7 +240,9 @@ sa-token:
   # jwt秘钥 (至少32字符，建议使用随机字符串)
   # ⚠️ 安全警告：生产环境必须通过环境变量注入，禁止使用默认值
   # 20260507-修复：设置默认值避免空值导致 token 验证失败
-  jwt-secret-key: ${SA_TOKEN_JWT_SECRET:flowengine-dev-secret-key-2026-at-least-32-chars-long}
+  # 20260917-chenweihua：统一环境变量名为 SA_TOKEN_JWT_SECRET_KEY；
+  # 若该变量被设成空串，Spring 不会回落 default（会得到空密钥），SaTokenConfig 会再兜底一次
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
   # Token 超时时间（秒），默认2小时
   timeout: 7200
   # Token 活跃超时时间（秒），无操作后过期，-1 表示禁用（避免旧 token 被冻结导致登录失败）
@@ -264,6 +267,7 @@ sa-token:
     - /*/api-docs/**
     - /api/performance
     - /ws-redis/**
+    - /studio/collab
     - /flowable-api/**
     - /flowable-api/*
     - /workflow/model/image/**
@@ -285,6 +289,7 @@ security:
     - /*/api-docs/**
     - /api/performance
     - /ws-redis/**
+    - /studio/collab
     - /auth/code
     - /auth/login
     - /api/login

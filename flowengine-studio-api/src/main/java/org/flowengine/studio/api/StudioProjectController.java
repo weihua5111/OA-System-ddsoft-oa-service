@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -47,6 +48,32 @@ public class StudioProjectController {
             @RequestParam(required = false) String projectName,
             @RequestParam(required = false) String projectType,
             @RequestParam(required = false) String starred) {
+        IPage<StudioProject> page = studioProjectService.selectPage(pageNum, pageSize, projectName, projectType, starred);
+        return R.ok(TableDataInfo.build(page));
+    }
+
+    /**
+     * 分页查询项目列表（兼容 POST /page 习惯用法）
+     * <p>
+     * 20260917-chenweihua：正式前端走 GET /list；部分工具/旧习惯会 POST /studio/project/page。
+     * 若不单独声明，路径会命中 GET /{id}（id=page）从而报「不支持 POST」。
+     * 查询参数与 GET /list 相同，body 可选覆盖同名字段。
+     */
+    @PostMapping("/page")
+    public R<TableDataInfo<StudioProject>> page(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize,
+            @RequestParam(required = false) String projectName,
+            @RequestParam(required = false) String projectType,
+            @RequestParam(required = false) String starred,
+            @RequestBody(required = false) Map<String, Object> body) {
+        if (body != null) {
+            pageNum = intOrDefault(body.get("pageNum"), pageNum);
+            pageSize = intOrDefault(body.get("pageSize"), pageSize);
+            projectName = strOrDefault(body.get("projectName"), projectName);
+            projectType = strOrDefault(body.get("projectType"), projectType);
+            starred = strOrDefault(body.get("starred"), starred);
+        }
         IPage<StudioProject> page = studioProjectService.selectPage(pageNum, pageSize, projectName, projectType, starred);
         return R.ok(TableDataInfo.build(page));
     }
@@ -136,6 +163,27 @@ public class StudioProjectController {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** body 字段转 int，解析失败则用默认值 */
+    private static Integer intOrDefault(Object value, Integer defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+        try {
+            return Integer.valueOf(value.toString().trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
+
+    /** body 字段转 String，空则用默认值 */
+    private static String strOrDefault(Object value, String defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+        String s = value.toString().trim();
+        return s.isEmpty() ? defaultValue : s;
     }
 
     /**

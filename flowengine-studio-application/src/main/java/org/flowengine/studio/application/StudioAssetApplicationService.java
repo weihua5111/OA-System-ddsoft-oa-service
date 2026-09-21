@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -67,5 +68,32 @@ public class StudioAssetApplicationService {
         entity.setDelFlag("0");
         studioAssetRepository.insert(entity);
         return entity.getId();
+    }
+
+    /**
+     * 某项目的素材列表。assetType 为空则全部；有值必须落在允许类型里。
+     * 20260919-chenweihua
+     */
+    public List<StudioAsset> selectListByProject(Long projectId, String assetType) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        String type = StringUtils.isBlank(assetType) ? null : assetType;
+        if (type != null && !ALLOWED_TYPES.contains(type)) {
+            throw new ServiceException("素材类型只能是 image / video / font / other");
+        }
+        return studioAssetRepository.selectListByProject(projectId, type);
+    }
+
+    /**
+     * 批量逻辑删除素材登记。文件本体仍在文件服务，这里只摘引用。
+     * 20260919-chenweihua
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的素材");
+        }
+        studioAssetRepository.deleteByIds(ids);
     }
 }

@@ -67,6 +67,14 @@ public class StudioProject implements Serializable {
     /** 乐观锁版本号，每次保存自增，防止多标签页并发覆盖 */
     private Integer revision;
 
+    /**
+     * 项目级组件库 JSON：{ defs, sets, tokens }。
+     * 与画布实例 ID 共用同一套前端字符串 id，避免雪花表与节点引用脱节。
+     * 关系表 studio_component / token 仍供独立库面板与日后团队库使用。
+     * 20260919-chenweihua
+     */
+    private String libraryJson;
+
     /** 创建者 */
     private String createBy;
 

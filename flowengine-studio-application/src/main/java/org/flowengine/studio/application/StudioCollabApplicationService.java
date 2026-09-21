@@ -1,0 +1,618 @@
+package org.flowengine.studio.application;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.infrastructure.studio.mapper.StudioCollabOpMapper;
+import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
+import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
+import org.flowengine.infrastructure.studio.mapper.StudioPageMapper;
+import org.flowengine.infrastructure.studio.mapper.StudioShareMapper;
+import org.flowengine.studio.domain.collab.CollabApplier;
+import org.flowengine.studio.domain.model.entity.StudioCollabOp;
+import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
+import org.flowengine.studio.domain.model.entity.StudioMember;
+import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.model.entity.StudioShare;
+import org.springframework.stereotype.Service;
+
+import jakarta.annotation.PreDestroy;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.LocalDateTime;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * 项目房间：分配序号、去重、压实快照与页面内容。不重算布局。
+ * 20260920-chenweihua
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class StudioCollabApplicationService {
+
+    private static final int REPLAY_LIMIT = 500;
+    private static final int COMPACT_EVERY = 200;
+    private static final long COMPACT_DELAY_MS = 5_000L;
+    private static final int MAX_OP_CHARS = 256 * 1024;
+
+    private final StudioCollabOpMapper opMapper;
+    private final StudioCollabSnapshotMapper snapshotMapper;
+    private final StudioMemberMapper memberMapper;
+    private final StudioShareMapper shareMapper;
+    private final StudioPageMapper pageMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Map<String, Room> rooms = new ConcurrentHashMap<>();
+    private final Map<String, Object> shareLocks = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService compactScheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "studio-collab-compact");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    @PreDestroy
+    void shutdownCompact() {
+        compactScheduler.shutdownNow();
+    }
+
+    public String ensureRole(String projectId, String userId, String userName) {
+        try {
+            StudioMember existing = memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
+                    .eq(StudioMember::getProjectId, projectId)
+                    .eq(StudioMember::getUserId, userId)
+                    .last("limit 1"));
+            if (existing != null && existing.getRole() != null) {
+                return existing.getRole();
+            }
+            long count = memberMapper.selectCount(new LambdaQueryWrapper<StudioMember>()
+                    .eq(StudioMember::getProjectId, projectId));
+            StudioMember created = new StudioMember();
+            created.setProjectId(projectId);
+            created.setUserId(userId);
+            created.setUserName(userName);
+            created.setRole(count == 0 ? "owner" : "editor");
+            created.setDelFlag(0);
+            memberMapper.insert(created);
+            return created.getRole();
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 成员表不可用，按 editor 放行: {}", error.getMessage());
+            return "editor";
+        }
+    }
+
+    /**
+     * 已有成员用表里的角色。分享链接只决定第一次加入的人，不降已有所有者。
+     * 20260920-chenweihua
+     */
+    public String openMember(String projectId, String userId, String userName, String shareRole) {
+        try {
+            StudioMember existing = memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
+                    .eq(StudioMember::getProjectId, projectId)
+                    .eq(StudioMember::getUserId, userId)
+                    .last("limit 1"));
+            if (existing != null && existing.getRole() != null) {
+                return existing.getRole();
+            }
+            if (isAssignable(shareRole)) {
+                StudioMember created = new StudioMember();
+                created.setProjectId(projectId);
+                created.setUserId(userId);
+                created.setUserName(userName);
+                created.setRole(shareRole);
+                created.setDelFlag(0);
+                memberMapper.insert(created);
+                return shareRole;
+            }
+            return ensureRole(projectId, userId, userName);
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 打开成员失败，按链接或 editor: {}", error.getMessage());
+            return isAssignable(shareRole) ? shareRole : "editor";
+        }
+    }
+
+    /** 分享令牌对应的加入角色。无效返回 null。 */
+    public String resolveShareRole(String projectId, String token) {
+        if (projectId == null || projectId.isBlank() || token == null || token.isBlank()) {
+            return null;
+        }
+        try {
+            StudioShare row = shareMapper.selectOne(new LambdaQueryWrapper<StudioShare>()
+                    .eq(StudioShare::getProjectId, projectId)
+                    .eq(StudioShare::getTokenHash, sha256(token))
+                    .last("limit 1"));
+            if (row == null || !isAssignable(row.getPermission())) {
+                return null;
+            }
+            return row.getPermission();
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 分享令牌不可用: {}", error.getMessage());
+            return null;
+        }
+    }
+
+    /** 同一项目重复取同一个链接。明文只存在这一行，哈希用于校验。 */
+    public ObjectNode ensureShareLink(String projectId) {
+        Object lock = shareLocks.computeIfAbsent(projectId, key -> new Object());
+        synchronized (lock) {
+            try {
+                StudioShare row = shareMapper.selectOne(new LambdaQueryWrapper<StudioShare>()
+                        .eq(StudioShare::getProjectId, projectId)
+                        .last("limit 1"));
+                if (row == null || row.getToken() == null || row.getToken().isBlank()) {
+                    String token = UUID.randomUUID().toString().replace("-", "");
+                    if (row == null) {
+                        row = new StudioShare();
+                        row.setProjectId(projectId);
+                        row.setToken(token);
+                        row.setTokenHash(sha256(token));
+                        row.setPermission("editor");
+                        row.setDelFlag(0);
+                        shareMapper.insert(row);
+                    } else {
+                        row.setToken(token);
+                        row.setTokenHash(sha256(token));
+                        shareMapper.updateById(row);
+                    }
+                }
+                ObjectNode out = objectMapper.createObjectNode();
+                out.put("t", "share");
+                out.put("token", row.getToken());
+                out.put("permission", row.getPermission() == null ? "editor" : row.getPermission());
+                return out;
+            } catch (Exception error) {
+                log.warn("[StudioCollab] 生成分享链接失败: {}", error.getMessage());
+                return reject("", "share");
+            }
+        }
+    }
+
+    /** 所有者改他人角色。不改所有者自己。 */
+    public boolean setMemberRole(String projectId, String userId, String role) {
+        if (!isAssignable(role) || userId == null || userId.isBlank()) {
+            return false;
+        }
+        try {
+            StudioMember existing = memberMapper.selectOne(new LambdaQueryWrapper<StudioMember>()
+                    .eq(StudioMember::getProjectId, projectId)
+                    .eq(StudioMember::getUserId, userId)
+                    .last("limit 1"));
+            if (existing == null || "owner".equals(existing.getRole())) {
+                return false;
+            }
+            existing.setRole(role);
+            memberMapper.updateById(existing);
+            return true;
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 改角色失败: {}", error.getMessage());
+            return false;
+        }
+    }
+
+    public ArrayNode listMembers(String projectId) {
+        ArrayNode list = objectMapper.createArrayNode();
+        try {
+            List<StudioMember> rows = memberMapper.selectList(new LambdaQueryWrapper<StudioMember>()
+                    .eq(StudioMember::getProjectId, projectId));
+            for (StudioMember row : rows) {
+                if (row.getDelFlag() != null && row.getDelFlag() != 0) {
+                    continue;
+                }
+                ObjectNode item = objectMapper.createObjectNode();
+                item.put("userId", row.getUserId() == null ? "" : row.getUserId());
+                item.put("name", row.getUserName() == null ? "" : row.getUserName());
+                item.put("role", row.getRole() == null ? "editor" : row.getRole());
+                list.add(item);
+            }
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 读成员失败: {}", error.getMessage());
+        }
+        return list;
+    }
+
+    private static boolean isAssignable(String role) {
+        return "editor".equals(role) || "commenter".equals(role) || "viewer".equals(role);
+    }
+
+    private static String sha256(String raw) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(digest.length * 2);
+            for (byte item : digest) {
+                int value = item & 0xFF;
+                hex.append(Character.forDigit(value >>> 4, 16));
+                hex.append(Character.forDigit(value & 0xF, 16));
+            }
+            return hex.toString();
+        } catch (Exception error) {
+            return raw;
+        }
+    }
+
+    /** 缺口 ≤ 500 且库里连续则补操作；否则整份快照。20260920-chenweihua */
+    public ObjectNode openRoom(String projectId, Long sinceSeq) {
+        Room room = rooms.computeIfAbsent(projectId, this::loadRoom);
+        synchronized (room) {
+            if (sinceSeq != null && sinceSeq >= 0 && sinceSeq < room.seq) {
+                long gap = room.seq - sinceSeq;
+                if (gap <= REPLAY_LIMIT) {
+                    ArrayNode ops = loadOpsAfter(projectId, sinceSeq, room.seq);
+                    if (ops != null && ops.size() == gap) {
+                        ObjectNode hello = objectMapper.createObjectNode();
+                        hello.put("t", "ops");
+                        hello.put("seq", room.seq);
+                        hello.set("ops", ops);
+                        return hello;
+                    }
+                }
+            }
+            ObjectNode hello = objectMapper.createObjectNode();
+            hello.put("t", "snapshot");
+            hello.put("seq", room.seq);
+            ArrayNode pages = hello.putArray("pages");
+            room.pages.values().forEach(pages::add);
+            return hello;
+        }
+    }
+
+    public ObjectNode openRoom(String projectId) {
+        return openRoom(projectId, null);
+    }
+
+    /**
+     * 接受一条操作。返回要广播的 JSON；拒绝时 t=reject。
+     */
+    public ObjectNode submit(String projectId, String actorId, String role, JsonNode message) {
+        JsonNode op = message.get("op");
+        if (op == null || !op.isObject()) {
+            return reject("", "bad-op");
+        }
+        String kind = op.path("kind").asText("");
+        if (!allowed(role, kind)) {
+            return reject(op.path("clientOpId").asText(""), "forbidden");
+        }
+        String raw = op.toString();
+        if (raw.length() > MAX_OP_CHARS) {
+            return reject(op.path("clientOpId").asText(""), "too-large");
+        }
+        Room room = rooms.computeIfAbsent(projectId, this::loadRoom);
+        synchronized (room) {
+            String clientOpId = op.path("clientOpId").asText("");
+            if (clientOpId.isEmpty()) {
+                return reject("", "bad-op");
+            }
+            if (room.seen.containsKey(clientOpId)) {
+                ObjectNode ack = objectMapper.createObjectNode();
+                ack.put("t", "ack");
+                ack.put("clientOpId", clientOpId);
+                ack.put("seq", room.seen.get(clientOpId));
+                return ack;
+            }
+            String result = CollabApplier.apply(room.pages, op);
+            if ("reject".equals(result)) {
+                return reject(clientOpId, "reject");
+            }
+            room.seq += 1;
+            room.seen.put(clientOpId, room.seq);
+            room.recent.addLast(op.deepCopy());
+            while (room.recent.size() > REPLAY_LIMIT) {
+                room.recent.removeFirst();
+            }
+            persist(projectId, actorId, room.seq, op);
+            if (room.seq % COMPACT_EVERY == 0) {
+                compact(projectId, room);
+            } else {
+                scheduleCompact(projectId, room);
+            }
+            ObjectNode out = objectMapper.createObjectNode();
+            out.put("t", "op");
+            out.put("seq", room.seq);
+            out.set("op", op);
+            return out;
+        }
+    }
+
+    public void baseline(String projectId, JsonNode pages) {
+        if (pages == null || !pages.isArray()) {
+            return;
+        }
+        Room room = rooms.computeIfAbsent(projectId, this::loadRoom);
+        synchronized (room) {
+            if (room.seq > 0 || !room.pages.isEmpty()) {
+                return;
+            }
+            for (JsonNode page : pages) {
+                if (page != null && page.isObject() && page.hasNonNull("id")) {
+                    room.pages.put(page.get("id").asText(), (ObjectNode) page.deepCopy());
+                }
+            }
+            compact(projectId, room);
+        }
+    }
+
+    public void compactNow(String projectId) {
+        Room room = rooms.get(projectId);
+        if (room == null) {
+            return;
+        }
+        synchronized (room) {
+            compact(projectId, room);
+        }
+    }
+
+    /**
+     * 房间没人：立刻压实并卸内存。
+     * 20260920-chenweihua
+     */
+    public void releaseRoom(String projectId) {
+        Room room = rooms.remove(projectId);
+        if (room == null) {
+            return;
+        }
+        synchronized (room) {
+            compact(projectId, room);
+        }
+    }
+
+    private boolean allowed(String role, String kind) {
+        if ("owner".equals(role) || "editor".equals(role)) {
+            return true;
+        }
+        if ("commenter".equals(role)) {
+            return kind.startsWith("comment.");
+        }
+        return false;
+    }
+
+    private ObjectNode reject(String clientOpId, String reason) {
+        ObjectNode node = objectMapper.createObjectNode();
+        node.put("t", "reject");
+        node.put("clientOpId", clientOpId);
+        node.put("reason", reason);
+        return node;
+    }
+
+    private Room loadRoom(String projectId) {
+        Room room = new Room();
+        try {
+            StudioCollabSnapshot snapshot = snapshotMapper.selectById(projectId);
+            if (snapshot != null && snapshot.getPages() != null) {
+                JsonNode pages = objectMapper.readTree(snapshot.getPages());
+                if (pages.isArray()) {
+                    for (JsonNode page : pages) {
+                        if (page.isObject() && page.hasNonNull("id")) {
+                            room.pages.put(page.get("id").asText(), (ObjectNode) page);
+                        }
+                    }
+                }
+                room.seq = snapshot.getSeq() == null ? 0 : snapshot.getSeq();
+            }
+            replayOps(projectId, room);
+            List<StudioCollabOp> recent = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
+                    .eq(StudioCollabOp::getProjectId, projectId)
+                    .orderByDesc(StudioCollabOp::getSeq)
+                    .last("limit " + REPLAY_LIMIT));
+            if (!recent.isEmpty() && recent.get(0).getSeq() != null && recent.get(0).getSeq() > room.seq) {
+                room.seq = recent.get(0).getSeq();
+            }
+            for (StudioCollabOp row : recent) {
+                if (row.getClientOpId() != null && row.getSeq() != null) {
+                    room.seen.put(row.getClientOpId(), row.getSeq());
+                }
+            }
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 读取快照失败: {}", error.getMessage());
+        }
+        return room;
+    }
+
+    /** 快照之后的操作按序号补上。压实失败时房间不能停在旧页。20260920-chenweihua */
+    private void replayOps(String projectId, Room room) {
+        List<StudioCollabOp> ops = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
+                .eq(StudioCollabOp::getProjectId, projectId)
+                .gt(StudioCollabOp::getSeq, room.seq)
+                .orderByAsc(StudioCollabOp::getSeq));
+        for (StudioCollabOp row : ops) {
+            ObjectNode op = toOpNode(row);
+            if (op == null) {
+                continue;
+            }
+            CollabApplier.apply(room.pages, op);
+            if (row.getSeq() != null && row.getSeq() > room.seq) {
+                room.seq = row.getSeq();
+            }
+        }
+    }
+
+    /**
+     * 读 (sinceSeq, throughSeq] 的连续操作。缺号返回 null。
+     * 20260920-chenweihua
+     */
+    private ArrayNode loadOpsAfter(String projectId, long sinceSeq, long throughSeq) {
+        try {
+            List<StudioCollabOp> rows = opMapper.selectList(new LambdaQueryWrapper<StudioCollabOp>()
+                    .eq(StudioCollabOp::getProjectId, projectId)
+                    .gt(StudioCollabOp::getSeq, sinceSeq)
+                    .le(StudioCollabOp::getSeq, throughSeq)
+                    .orderByAsc(StudioCollabOp::getSeq));
+            if (rows.size() != throughSeq - sinceSeq) {
+                return null;
+            }
+            ArrayNode ops = objectMapper.createArrayNode();
+            long expect = sinceSeq + 1;
+            for (StudioCollabOp row : rows) {
+                if (row.getSeq() == null || row.getSeq() != expect) {
+                    return null;
+                }
+                ObjectNode op = toOpNode(row);
+                if (op == null) {
+                    return null;
+                }
+                ops.add(op);
+                expect += 1;
+            }
+            return ops;
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 读补发失败: {}", error.getMessage());
+            return null;
+        }
+    }
+
+    private ObjectNode toOpNode(StudioCollabOp row) {
+        ObjectNode op = objectMapper.createObjectNode();
+        op.put("clientOpId", row.getClientOpId() == null ? "" : row.getClientOpId());
+        op.put("pageId", row.getPageId() == null ? "" : row.getPageId());
+        op.put("kind", row.getKind() == null ? "" : row.getKind());
+        String raw = row.getPayload();
+        try {
+            JsonNode payload = raw == null || raw.isBlank()
+                    ? objectMapper.createObjectNode()
+                    : objectMapper.readTree(raw);
+            op.set("payload", payload);
+            return op;
+        } catch (Exception error) {
+            return null;
+        }
+    }
+
+    private void persist(String projectId, String actorId, long seq, JsonNode op) {
+        try {
+            StudioCollabOp row = new StudioCollabOp();
+            row.setProjectId(projectId);
+            row.setSeq(seq);
+            row.setClientOpId(op.path("clientOpId").asText(""));
+            row.setActorId(actorId);
+            row.setPageId(op.path("pageId").asText(""));
+            row.setKind(op.path("kind").asText(""));
+            row.setPayload(op.path("payload").toString());
+            row.setCreateTime(LocalDateTime.now());
+            opMapper.insert(row);
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 写操作日志失败: {}", error.getMessage());
+        }
+    }
+
+    private void scheduleCompact(String projectId, Room room) {
+        room.dirty = true;
+        if (room.compactScheduled) {
+            return;
+        }
+        room.compactScheduled = true;
+        compactScheduler.schedule(() -> {
+            Room current = rooms.get(projectId);
+            if (current == null) {
+                return;
+            }
+            synchronized (current) {
+                current.compactScheduled = false;
+                if (!current.dirty) {
+                    return;
+                }
+                compact(projectId, current);
+            }
+        }, COMPACT_DELAY_MS, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * 压实：协作快照 + 各页写回 studio_page.content（nodes←components）。
+     * 20260920-chenweihua
+     */
+    private void compact(String projectId, Room room) {
+        room.dirty = false;
+        try {
+            ArrayNode pages = objectMapper.createArrayNode();
+            room.pages.values().forEach(pages::add);
+            StudioCollabSnapshot row = new StudioCollabSnapshot();
+            row.setProjectId(projectId);
+            row.setSeq(room.seq);
+            row.setPages(pages.toString());
+            row.setUpdateTime(LocalDateTime.now());
+            if (snapshotMapper.selectById(projectId) == null) {
+                snapshotMapper.insert(row);
+            } else {
+                snapshotMapper.updateById(row);
+            }
+            writePageContents(room);
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 压实失败: {}", error.getMessage());
+        }
+    }
+
+    /** 内存页 → 落库 content；与前端 serializePage 同形。20260920-chenweihua */
+    private void writePageContents(Room room) {
+        List<ObjectNode> pages = new ArrayList<>(room.pages.values());
+        for (ObjectNode page : pages) {
+            String idText = page.path("id").asText("");
+            if (idText.isEmpty()) {
+                continue;
+            }
+            Long pageId;
+            try {
+                pageId = Long.parseLong(idText);
+            } catch (NumberFormatException error) {
+                continue;
+            }
+            try {
+                StudioPage existing = pageMapper.selectById(pageId);
+                if (existing == null) {
+                    continue;
+                }
+                ObjectNode content = objectMapper.createObjectNode();
+                content.set("nodes", page.has("components") && page.get("components").isArray()
+                        ? page.get("components")
+                        : objectMapper.createArrayNode());
+                content.set("comments", page.has("comments") && page.get("comments").isArray()
+                        ? page.get("comments")
+                        : objectMapper.createArrayNode());
+                if (page.has("view") && page.get("view").isObject()) {
+                    content.set("view", page.get("view"));
+                } else {
+                    ObjectNode view = content.putObject("view");
+                    view.put("x", 0);
+                    view.put("y", 0);
+                    view.put("zoom", 1);
+                }
+                if (page.has("background")) {
+                    content.set("background", page.get("background"));
+                } else {
+                    content.putNull("background");
+                }
+                content.set("guides", page.has("guides") && page.get("guides").isArray()
+                        ? page.get("guides")
+                        : objectMapper.createArrayNode());
+
+                StudioPage patch = new StudioPage();
+                patch.setId(pageId);
+                patch.setContent(content.toString());
+                if (page.hasNonNull("name")) {
+                    patch.setPageName(page.get("name").asText());
+                }
+                patch.setUpdateTime(LocalDateTime.now());
+                pageMapper.updateById(patch);
+            } catch (Exception error) {
+                log.warn("[StudioCollab] 写页 content 失败 id={}: {}", idText, error.getMessage());
+            }
+        }
+    }
+
+    private static final class Room {
+        private long seq;
+        private boolean dirty;
+        private boolean compactScheduled;
+        private final Map<String, ObjectNode> pages = new ConcurrentHashMap<>();
+        private final Map<String, Long> seen = new ConcurrentHashMap<>();
+        private final Deque<JsonNode> recent = new ArrayDeque<>();
+    }
+}

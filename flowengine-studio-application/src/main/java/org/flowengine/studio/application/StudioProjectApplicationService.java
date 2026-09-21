@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
@@ -29,12 +30,17 @@ public class StudioProjectApplicationService {
     private final StudioProjectRepository studioProjectRepository;
     /** 20260916-chenweihua: 新建项目时自动创建首个页面，避免出现"有项目但无页面"的空壳状态 */
     private final StudioPageApplicationService studioPageApplicationService;
+    /** 20260918-chenweihua: 建项同时建默认画布，页面挂 canvas_id（文档 17 N1） */
+    private final StudioCanvasApplicationService studioCanvasApplicationService;
+    /** 20260918-chenweihua: 删项目级联删文件夹（文档 17 C9） */
+    private final StudioFolderApplicationService studioFolderApplicationService;
 
     /** 新建项目时的默认画布尺寸，对齐 1440×900 的常见桌面稿纸比例 */
     private static final int DEFAULT_CANVAS_WIDTH = 1440;
     private static final int DEFAULT_CANVAS_HEIGHT = 900;
     /** 首屏默认页名称 */
     private static final String DEFAULT_PAGE_NAME = "页面 1";
+    private static final String DEFAULT_CANVAS_NAME = "画布";
 
     /**
      * 分页查询项目列表
@@ -65,6 +71,8 @@ public class StudioProjectApplicationService {
      * <p>
      * 20260916-chenweihua: 建项目同时建首个空页面。原因是编辑器打开项目后必须立刻有页面可渲染，
      * 若让前端在打开时再补建，会出现"首次保存前页面不存在"的竞态。
+     * <p>
+     * 20260918-chenweihua: 先建默认画布，首页挂 canvasId（文档 17）。
      *
      * @return 新项目 ID
      */
@@ -87,9 +95,17 @@ public class StudioProjectApplicationService {
         }
         studioProjectRepository.insert(entity);
 
-        // 首个空页面：尺寸继承项目画布，内容留空由前端初始化
+        StudioCanvas firstCanvas = new StudioCanvas()
+                .setProjectId(entity.getId())
+                .setCanvasName(DEFAULT_CANVAS_NAME)
+                .setSortOrder(0)
+                .setWidth(entity.getCanvasWidth())
+                .setHeight(entity.getCanvasHeight());
+        Long canvasId = studioCanvasApplicationService.insert(firstCanvas);
+
         StudioPage firstPage = new StudioPage()
                 .setProjectId(entity.getId())
+                .setCanvasId(canvasId)
                 .setPageName(DEFAULT_PAGE_NAME)
                 .setSortOrder(1)
                 .setWidth(entity.getCanvasWidth())
@@ -161,6 +177,8 @@ public class StudioProjectApplicationService {
      * 20260916-chenweihua: 级联逻辑删除项目下的全部页面。
      * 只删项目不删页面会留下大量孤儿页面数据，且这些页面的 content 快照可能很大，
      * 长期累积会显著膨胀数据库。
+     * <p>
+     * 20260918-chenweihua: 同步级联删画布与文件夹（文档 17 C9）。
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
@@ -169,6 +187,8 @@ public class StudioProjectApplicationService {
         }
         for (Long id : ids) {
             studioPageApplicationService.deleteByProjectId(id);
+            studioCanvasApplicationService.deleteByProjectId(id);
+            studioFolderApplicationService.deleteByProjectId(id);
         }
         studioProjectRepository.deleteByIds(ids);
     }

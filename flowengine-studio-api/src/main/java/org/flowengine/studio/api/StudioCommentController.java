@@ -59,4 +59,19 @@ public class StudioCommentController {
         studioCommentService.update(entity);
         return R.ok();
     }
+
+    /**
+     * 批量删除评论。顶层评论连带回复。
+     * 文档 08 §7.4.1 G3。20260919-chenweihua
+     */
+    @DeleteMapping("/{ids}")
+    public R<Void> remove(@PathVariable String ids) {
+        List<Long> idList = StudioIds.parseList(ids);
+        if (idList.isEmpty()) {
+            log.warn("[StudioComment] 批量删除时ID列表为空: {}", ids);
+            return R.fail("请选择要删除的评论");
+        }
+        studioCommentService.deleteByIds(idList);
+        return R.ok();
+    }
 }

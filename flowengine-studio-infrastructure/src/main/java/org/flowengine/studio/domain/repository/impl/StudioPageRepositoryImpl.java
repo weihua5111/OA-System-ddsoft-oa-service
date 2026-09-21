@@ -37,7 +37,8 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
     @Override
     public List<StudioPage> selectListByProject(Long projectId) {
         LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
-        wrapper.select(StudioPage::getId, StudioPage::getProjectId, StudioPage::getPageName,
+        wrapper.select(StudioPage::getId, StudioPage::getProjectId, StudioPage::getCanvasId,
+                StudioPage::getPageName,
                 StudioPage::getSortOrder, StudioPage::getWidth, StudioPage::getHeight,
                 StudioPage::getBackground, StudioPage::getRevision,
                 StudioPage::getCreateBy, StudioPage::getCreateTime,

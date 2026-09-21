@@ -35,6 +35,7 @@ import org.springframework.web.context.request.async.AsyncRequestTimeoutExceptio
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.io.IOException;
 
@@ -64,6 +65,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoHandlerFoundException.class)
     @ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
     public R<Void> handleNoHandlerFoundException(NoHandlerFoundException e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        log.info("请求地址'{}'不存在", requestURI);
+        return R.fail(HttpStatus.HTTP_NOT_FOUND, "接口不存在");
+    }
+
+    /**
+     * 20260917-chenweihua：Spring 6 在静态资源映射开启时，未匹配到 Controller 会抛
+     * NoResourceFoundException（不再是 NoHandlerFoundException），原先落到未知异常 ERROR。
+     * 与 NoHandlerFoundException 同样按 404 静默返回。
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(org.springframework.http.HttpStatus.NOT_FOUND)
+    public R<Void> handleNoResourceFoundException(NoResourceFoundException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.info("请求地址'{}'不存在", requestURI);
         return R.fail(HttpStatus.HTTP_NOT_FOUND, "接口不存在");

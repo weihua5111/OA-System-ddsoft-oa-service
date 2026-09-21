@@ -1,6 +1,7 @@
 package org.flowengine.monitor.infrastructure.persistence.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -43,9 +44,11 @@ public interface MonitorWebSocketLogMapper extends BaseMapper<MonitorWebSocketLo
 
     /**
      * 清理过期数据
+     * 20260917-chenweihua：DELETE 必须用 @Delete；误用 @Select 时无结果集，返回 null，
+     * 调用方拆箱 int 会 NPE。
      */
-    @Select("DELETE FROM sys_websocket_connection_log WHERE connect_time < #{beforeTime}")
-    Integer deleteOldLogs(@Param("beforeTime") Date beforeTime);
+    @Delete("DELETE FROM sys_websocket_connection_log WHERE connect_time < #{beforeTime}")
+    int deleteOldLogs(@Param("beforeTime") Date beforeTime);
 
     /**
      * 统计在线用户数

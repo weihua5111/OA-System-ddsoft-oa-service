@@ -84,4 +84,31 @@ public class StudioComponentController {
         studioComponentSetService.update(entity);
         return R.ok();
     }
+
+    /**
+     * 某项目的组件集列表（变体轴定义）。
+     * 文档 08 §7.4.1 G1：组件面板要轴顺序与取值全集，不能只靠成员反推。
+     * 20260919-chenweihua
+     */
+    @GetMapping("/set/list/{projectId}")
+    public R<List<StudioComponentSet>> listSets(@PathVariable String projectId) {
+        Long longId = StudioIds.parse(projectId);
+        if (longId == null) {
+            log.warn("[StudioComponent] 无效的项目ID格式: {}", projectId);
+            return R.fail("项目ID格式错误");
+        }
+        return R.ok(studioComponentSetService.selectListByProject(longId));
+    }
+
+    /** 批量删除组件集（逗号分隔 ID） */
+    @DeleteMapping("/set/{ids}")
+    public R<Void> removeSets(@PathVariable String ids) {
+        List<Long> idList = StudioIds.parseList(ids);
+        if (idList.isEmpty()) {
+            log.warn("[StudioComponent] 批量删除组件集时ID列表为空: {}", ids);
+            return R.fail("请选择要删除的组件集");
+        }
+        studioComponentSetService.deleteByIds(idList);
+        return R.ok();
+    }
 }
