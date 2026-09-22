@@ -21,6 +21,9 @@ public interface StudioEventRepository {
 
     StudioEvent selectById(Long id);
 
+    /** 按 id 批量查（未删），供 batch 归属校验一次拉齐。20260923-chenweihua */
+    List<StudioEvent> selectByIds(List<Long> ids);
+
     int insert(StudioEvent entity);
 
     /**
@@ -32,4 +35,13 @@ public interface StudioEventRepository {
 
     /** 批量逻辑删除 */
     int deleteByIds(List<Long> ids);
+
+    /** 按页批量逻辑删除（页进回收站 / purge / 硬删时级联）。20260923-chenweihua */
+    int deleteByPageIds(List<Long> pageIds);
+
+    /** 页从回收站恢复时，把同页事件一并恢复。20260923-chenweihua */
+    int restoreByPageIds(List<Long> pageIds);
+
+    /** 项目删除时级联。20260923-chenweihua */
+    int deleteByProjectId(Long projectId);
 }

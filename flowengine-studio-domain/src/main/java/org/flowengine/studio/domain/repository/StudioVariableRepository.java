@@ -21,6 +21,9 @@ public interface StudioVariableRepository {
 
     StudioVariable selectById(Long id);
 
+    /** 按 id 批量查（未删）。20260923-chenweihua */
+    List<StudioVariable> selectByIds(List<Long> ids);
+
     int insert(StudioVariable entity);
 
     /**
@@ -31,4 +34,13 @@ public interface StudioVariableRepository {
     int updateWithRevision(StudioVariable entity);
 
     int deleteByIds(List<Long> ids);
+
+    /** 按页软删页面变量（不含 global）。20260923-chenweihua */
+    int deleteByPageIds(List<Long> pageIds);
+
+    /** 页恢复时恢复页面变量。20260923-chenweihua */
+    int restoreByPageIds(List<Long> pageIds);
+
+    /** 项目删除时级联（含 global）。20260923-chenweihua */
+    int deleteByProjectId(Long projectId);
 }

@@ -16,16 +16,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Studio 变量应用服务（文档 34 E9 / T19）
  * <p>
  * local 作用域不落库；仅 global / page。
- * 写路径校验 project 存在；页面变量校验 page∈project。20260923-chenweihua
- *
- * 20260923-chenweihua
+ * 写路径校验 project 存在；页面变量校验 page∈project 且非回收站。20260923-chenweihua
  *
  * @author chenweihua
  */
@@ -88,8 +90,17 @@ public class StudioVariableApplicationService {
         String userId = LoginHelper.getUserIdStr();
         LocalDateTime now = LocalDateTime.now();
 
+        List<Long> lookupIds = new ArrayList<>(deleteIds.size() + upserts.size());
+        lookupIds.addAll(deleteIds);
+        for (VariableGuard item : upserts) {
+            if (item.id != null) {
+                lookupIds.add(item.id);
+            }
+        }
+        Map<Long, StudioVariable> existingById = loadByIds(lookupIds);
+
         if (!deleteIds.isEmpty()) {
-            assertVariableIdsBelong(deleteIds, projectId, pageId);
+            assertVariableIdsBelong(deleteIds, projectId, pageId, existingById);
             studioVariableRepository.deleteByIds(deleteIds);
         }
 
@@ -98,7 +109,7 @@ public class StudioVariableApplicationService {
             if (item.id == null) {
                 result.add(insertOne(projectId, pageId, item, userId, now));
             } else {
-                result.add(updateOne(projectId, pageId, item, userId));
+                result.add(updateOne(projectId, pageId, item, userId, existingById.get(item.id)));
             }
         }
         return result;
@@ -113,7 +124,7 @@ public class StudioVariableApplicationService {
 
     private void assertPageInProject(Long pageId, Long projectId) {
         StudioPage page = studioPageRepository.selectById(pageId);
-        if (page == null || "1".equals(page.getDelFlag())) {
+        if (page == null || "1".equals(page.getDelFlag()) || page.getDeletedAt() != null) {
             throw new ServiceException("页面不存在或已删除");
         }
         if (!projectId.equals(page.getProjectId())) {
@@ -121,9 +132,25 @@ public class StudioVariableApplicationService {
         }
     }
 
-    private void assertVariableIdsBelong(List<Long> ids, Long projectId, Long pageId) {
+    private Map<Long, StudioVariable> loadByIds(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> distinct = ids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        if (distinct.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, StudioVariable> map = new HashMap<>(distinct.size());
+        for (StudioVariable row : studioVariableRepository.selectByIds(distinct)) {
+            map.put(row.getId(), row);
+        }
+        return map;
+    }
+
+    private void assertVariableIdsBelong(List<Long> ids, Long projectId, Long pageId,
+                                         Map<Long, StudioVariable> existingById) {
         for (Long id : ids) {
-            StudioVariable exist = studioVariableRepository.selectById(id);
+            StudioVariable exist = existingById.get(id);
             if (exist == null) {
                 continue;
             }
@@ -163,8 +190,8 @@ public class StudioVariableApplicationService {
         return entity;
     }
 
-    private StudioVariable updateOne(Long projectId, Long pageId, VariableGuard item, String userId) {
-        StudioVariable exist = studioVariableRepository.selectById(item.id);
+    private StudioVariable updateOne(Long projectId, Long pageId, VariableGuard item,
+                                     String userId, StudioVariable exist) {
         if (exist == null) {
             throw new ServiceException("变量不存在或已被删除");
         }

@@ -4,7 +4,9 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.repository.StudioEventRepository;
 import org.flowengine.studio.domain.repository.StudioPageRepository;
+import org.flowengine.studio.domain.repository.StudioVariableRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,7 @@ import java.util.Map;
  * Studio 页面应用服务（DDD Application 层）
  * <p>
  * 承载编辑器的核心读写路径：页面列表、页面内容保存、页面排序。
+ * 页进回收站 / 恢复 / 彻底删除时级联事件与页面变量。20260923-chenweihua
  *
  * @author chenweihua
  */
@@ -27,6 +30,8 @@ import java.util.Map;
 public class StudioPageApplicationService {
 
     private final StudioPageRepository studioPageRepository;
+    private final StudioEventRepository studioEventRepository;
+    private final StudioVariableRepository studioVariableRepository;
 
     /**
      * 20260916-chenweihua: 单页内容字符数上限。
@@ -98,6 +103,9 @@ public class StudioPageApplicationService {
         } else {
             // 新建若带了内嵌事件，同样 strip，避免首存双写。20260923-chenweihua
             entity.setContent(StudioPageContentSanitizer.stripRuntimeEvents(entity.getContent()));
+            if (entity.getContent().length() > MAX_CONTENT_CHARS) {
+                throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
+            }
         }
         studioPageRepository.insert(entity);
         return entity.getId();
@@ -200,6 +208,8 @@ public class StudioPageApplicationService {
             }
         }
         studioPageRepository.softDeleteByIds(ids);
+        // 进回收站后仍可能被 GET 读到孤儿行；一并软删，恢复时再拉回。20260923-chenweihua
+        cascadeSoftDeleteRuntime(ids);
     }
 
     /** 回收站列表。20260922-chenweihua */
@@ -217,6 +227,7 @@ public class StudioPageApplicationService {
             throw new ServiceException("请选择要恢复的页面");
         }
         studioPageRepository.restoreByIds(ids);
+        cascadeRestoreRuntime(ids);
     }
 
     /** 回收站彻底删除。20260922-chenweihua */
@@ -225,6 +236,8 @@ public class StudioPageApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要彻底删除的页面");
         }
+        // 进站时已软删过；再跑一遍幂等，覆盖「未级联的旧数据」。20260923-chenweihua
+        cascadeSoftDeleteRuntime(ids);
         studioPageRepository.purgeByIds(ids);
     }
 
@@ -234,6 +247,7 @@ public class StudioPageApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的页面");
         }
+        cascadeSoftDeleteRuntime(ids);
         studioPageRepository.deleteByIds(ids);
     }
 
@@ -243,6 +257,18 @@ public class StudioPageApplicationService {
         if (projectId == null) {
             return;
         }
+        studioEventRepository.deleteByProjectId(projectId);
+        studioVariableRepository.deleteByProjectId(projectId);
         studioPageRepository.deleteByProjectId(projectId);
+    }
+
+    private void cascadeSoftDeleteRuntime(List<Long> pageIds) {
+        studioEventRepository.deleteByPageIds(pageIds);
+        studioVariableRepository.deleteByPageIds(pageIds);
+    }
+
+    private void cascadeRestoreRuntime(List<Long> pageIds) {
+        studioEventRepository.restoreByPageIds(pageIds);
+        studioVariableRepository.restoreByPageIds(pageIds);
     }
 }

@@ -14,15 +14,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Studio 事件应用服务（文档 34 E9 / T19）
  * <p>
  * 读写模式：按页一次 SELECT；保存走 upserts + deleteIds 增量，改 1 条只写 1 行。
- * 写路径校验 page∈project，防跨页 IDOR。20260923-chenweihua
- *
- * 20260923-chenweihua
+ * 写路径校验 page∈project 且非回收站，防跨页 IDOR。20260923-chenweihua
  *
  * @author chenweihua
  */
@@ -69,8 +71,18 @@ public class StudioEventApplicationService {
         String userId = LoginHelper.getUserIdStr();
         LocalDateTime now = LocalDateTime.now();
 
+        // 一次拉齐 delete + update 涉及的行，避免 N+1。20260923-chenweihua
+        List<Long> lookupIds = new ArrayList<>(deleteIds.size() + upserts.size());
+        lookupIds.addAll(deleteIds);
+        for (StudioEventUpsertGuard item : upserts) {
+            if (item.id != null) {
+                lookupIds.add(item.id);
+            }
+        }
+        Map<Long, StudioEvent> existingById = loadByIds(lookupIds);
+
         if (!deleteIds.isEmpty()) {
-            assertEventIdsBelong(deleteIds, pageId, projectId);
+            assertEventIdsBelong(deleteIds, pageId, projectId, existingById);
             studioEventRepository.deleteByIds(deleteIds);
         }
 
@@ -79,18 +91,18 @@ public class StudioEventApplicationService {
             if (item.id == null) {
                 result.add(insertOne(projectId, pageId, item, userId, now));
             } else {
-                result.add(updateOne(projectId, pageId, item, userId));
+                result.add(updateOne(projectId, pageId, item, userId, existingById.get(item.id)));
             }
         }
         return result;
     }
 
     /**
-     * 页面必须属于请求中的 projectId，否则拒绝写入。20260923-chenweihua
+     * 页面必须属于请求中的 projectId，且不在回收站。20260923-chenweihua
      */
     private void assertPageInProject(Long pageId, Long projectId) {
         StudioPage page = studioPageRepository.selectById(pageId);
-        if (page == null || "1".equals(page.getDelFlag())) {
+        if (page == null || "1".equals(page.getDelFlag()) || page.getDeletedAt() != null) {
             throw new ServiceException("页面不存在或已删除");
         }
         if (!projectId.equals(page.getProjectId())) {
@@ -98,10 +110,26 @@ public class StudioEventApplicationService {
         }
     }
 
-    /** 删除前逐条核对归属，禁止借 deleteIds 跨页软删。20260923-chenweihua */
-    private void assertEventIdsBelong(List<Long> ids, Long pageId, Long projectId) {
+    private Map<Long, StudioEvent> loadByIds(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> distinct = ids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        if (distinct.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, StudioEvent> map = new HashMap<>(distinct.size());
+        for (StudioEvent row : studioEventRepository.selectByIds(distinct)) {
+            map.put(row.getId(), row);
+        }
+        return map;
+    }
+
+    /** 删除前核对归属，禁止借 deleteIds 跨页软删。20260923-chenweihua */
+    private void assertEventIdsBelong(List<Long> ids, Long pageId, Long projectId,
+                                      Map<Long, StudioEvent> existingById) {
         for (Long id : ids) {
-            StudioEvent exist = studioEventRepository.selectById(id);
+            StudioEvent exist = existingById.get(id);
             if (exist == null) {
                 continue;
             }
@@ -134,8 +162,8 @@ public class StudioEventApplicationService {
         return entity;
     }
 
-    private StudioEvent updateOne(Long projectId, Long pageId, StudioEventUpsertGuard item, String userId) {
-        StudioEvent exist = studioEventRepository.selectById(item.id);
+    private StudioEvent updateOne(Long projectId, Long pageId, StudioEventUpsertGuard item,
+                                  String userId, StudioEvent exist) {
         if (exist == null) {
             throw new ServiceException("事件不存在或已被删除");
         }

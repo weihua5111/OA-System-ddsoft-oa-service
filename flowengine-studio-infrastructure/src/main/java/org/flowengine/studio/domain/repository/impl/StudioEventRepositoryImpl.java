@@ -59,6 +59,16 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
     }
 
     @Override
+    public List<StudioEvent> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<StudioEvent> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(StudioEvent::getId, ids).eq(StudioEvent::getDelFlag, NOT_DELETED);
+        return studioEventMapper.selectList(wrapper);
+    }
+
+    @Override
     public int insert(StudioEvent entity) {
         return studioEventMapper.insert(entity);
     }
@@ -102,5 +112,49 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
         int rows = studioEventMapper.update(null, wrapper);
         log.debug("[StudioEvent] 逻辑删除 {} 条, IDs={}", rows, ids);
         return rows;
+    }
+
+    @Override
+    public int deleteByPageIds(List<Long> pageIds) {
+        if (pageIds == null || pageIds.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioEvent::getPageId, pageIds)
+               .eq(StudioEvent::getDelFlag, NOT_DELETED)
+               .set(StudioEvent::getDelFlag, DELETED)
+               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        int rows = studioEventMapper.update(null, wrapper);
+        log.debug("[StudioEvent] 按页级联软删 {} 条, pageIds={}", rows, pageIds);
+        return rows;
+    }
+
+    @Override
+    public int restoreByPageIds(List<Long> pageIds) {
+        if (pageIds == null || pageIds.isEmpty()) {
+            return 0;
+        }
+        // 与页恢复配套：把该页已软删事件一并恢复。进站前用户自删的也会回来，可接受。20260923-chenweihua
+        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioEvent::getPageId, pageIds)
+               .eq(StudioEvent::getDelFlag, DELETED)
+               .set(StudioEvent::getDelFlag, NOT_DELETED)
+               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        int rows = studioEventMapper.update(null, wrapper);
+        log.debug("[StudioEvent] 按页恢复 {} 条, pageIds={}", rows, pageIds);
+        return rows;
+    }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioEvent> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioEvent::getProjectId, projectId)
+               .eq(StudioEvent::getDelFlag, NOT_DELETED)
+               .set(StudioEvent::getDelFlag, DELETED)
+               .set(StudioEvent::getUpdateTime, LocalDateTime.now());
+        return studioEventMapper.update(null, wrapper);
     }
 }

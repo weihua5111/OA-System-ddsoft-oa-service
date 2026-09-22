@@ -61,6 +61,16 @@ public class StudioVariableRepositoryImpl implements StudioVariableRepository {
     }
 
     @Override
+    public List<StudioVariable> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<StudioVariable> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(StudioVariable::getId, ids).eq(StudioVariable::getDelFlag, NOT_DELETED);
+        return studioVariableMapper.selectList(wrapper);
+    }
+
+    @Override
     public int insert(StudioVariable entity) {
         return studioVariableMapper.insert(entity);
     }
@@ -97,5 +107,50 @@ public class StudioVariableRepositoryImpl implements StudioVariableRepository {
         int rows = studioVariableMapper.update(null, wrapper);
         log.debug("[StudioVariable] 逻辑删除 {} 条, IDs={}", rows, ids);
         return rows;
+    }
+
+    @Override
+    public int deleteByPageIds(List<Long> pageIds) {
+        if (pageIds == null || pageIds.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioVariable> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioVariable::getPageId, pageIds)
+               .eq(StudioVariable::getScope, SCOPE_PAGE)
+               .eq(StudioVariable::getDelFlag, NOT_DELETED)
+               .set(StudioVariable::getDelFlag, DELETED)
+               .set(StudioVariable::getUpdateTime, LocalDateTime.now());
+        int rows = studioVariableMapper.update(null, wrapper);
+        log.debug("[StudioVariable] 按页级联软删 {} 条, pageIds={}", rows, pageIds);
+        return rows;
+    }
+
+    @Override
+    public int restoreByPageIds(List<Long> pageIds) {
+        if (pageIds == null || pageIds.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioVariable> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioVariable::getPageId, pageIds)
+               .eq(StudioVariable::getScope, SCOPE_PAGE)
+               .eq(StudioVariable::getDelFlag, DELETED)
+               .set(StudioVariable::getDelFlag, NOT_DELETED)
+               .set(StudioVariable::getUpdateTime, LocalDateTime.now());
+        int rows = studioVariableMapper.update(null, wrapper);
+        log.debug("[StudioVariable] 按页恢复 {} 条, pageIds={}", rows, pageIds);
+        return rows;
+    }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioVariable> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioVariable::getProjectId, projectId)
+               .eq(StudioVariable::getDelFlag, NOT_DELETED)
+               .set(StudioVariable::getDelFlag, DELETED)
+               .set(StudioVariable::getUpdateTime, LocalDateTime.now());
+        return studioVariableMapper.update(null, wrapper);
     }
 }
