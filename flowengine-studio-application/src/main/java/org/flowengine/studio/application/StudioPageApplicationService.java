@@ -95,6 +95,9 @@ public class StudioPageApplicationService {
         if (StringUtils.isBlank(entity.getContent())) {
             // 空页面内容用空数组结构占位，前端拿到后可直接解析，不必判 null
             entity.setContent("{\"nodes\":[],\"components\":[],\"tokenCollections\":[]}");
+        } else {
+            // 新建若带了内嵌事件，同样 strip，避免首存双写。20260923-chenweihua
+            entity.setContent(StudioPageContentSanitizer.stripRuntimeEvents(entity.getContent()));
         }
         studioPageRepository.insert(entity);
         return entity.getId();
@@ -112,6 +115,8 @@ public class StudioPageApplicationService {
      * 乐观锁每成功一次就把 revision 加 1，若前端拿不到新值，它第二次保存仍会带上旧值，
      * 结果必然命中「已被其他会话修改」—— 编辑器只能保存一次。
      * 让写接口把新的并发令牌回给调用方，是乐观锁能连续工作的前提。
+     * <p>
+     * 20260923-chenweihua: 落库前 strip content 内 events/variables（独立表为权威源，防双写）。
      *
      * @return 保存后的新 revision
      */
@@ -124,6 +129,7 @@ public class StudioPageApplicationService {
             throw new ServiceException("缺少版本号，无法保存");
         }
         if (entity.getContent() != null) {
+            entity.setContent(StudioPageContentSanitizer.stripRuntimeEvents(entity.getContent()));
             if (entity.getContent().length() > MAX_CONTENT_CHARS) {
                 throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
             }
