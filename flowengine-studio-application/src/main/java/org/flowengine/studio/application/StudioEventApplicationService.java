@@ -6,7 +6,9 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.application.dto.StudioEventBatchRequest;
 import org.flowengine.studio.domain.model.entity.StudioEvent;
+import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.repository.StudioEventRepository;
+import org.flowengine.studio.domain.repository.StudioPageRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,7 @@ import java.util.List;
  * Studio 事件应用服务（文档 34 E9 / T19）
  * <p>
  * 读写模式：按页一次 SELECT；保存走 upserts + deleteIds 增量，改 1 条只写 1 行。
+ * 写路径校验 page∈project，防跨页 IDOR。20260923-chenweihua
  *
  * 20260923-chenweihua
  *
@@ -28,6 +31,7 @@ import java.util.List;
 public class StudioEventApplicationService {
 
     private final StudioEventRepository studioEventRepository;
+    private final StudioPageRepository studioPageRepository;
 
     private static final int MAX_ACTIONS_CHARS = 512 * 1024;
     private static final String SCOPE_PAGE = "page";
@@ -55,6 +59,7 @@ public class StudioEventApplicationService {
         }
         Long pageId = parseRequiredId(req.getPageId(), "页面ID");
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
+        assertPageInProject(pageId, projectId);
         List<StudioEventUpsertGuard> upserts = normalizeUpserts(req);
         List<Long> deleteIds = parseIdList(req.getDeleteIds(), "删除事件ID");
         if (deleteIds.isEmpty() && upserts.isEmpty()) {
@@ -65,6 +70,7 @@ public class StudioEventApplicationService {
         LocalDateTime now = LocalDateTime.now();
 
         if (!deleteIds.isEmpty()) {
+            assertEventIdsBelong(deleteIds, pageId, projectId);
             studioEventRepository.deleteByIds(deleteIds);
         }
 
@@ -73,10 +79,36 @@ public class StudioEventApplicationService {
             if (item.id == null) {
                 result.add(insertOne(projectId, pageId, item, userId, now));
             } else {
-                result.add(updateOne(item, userId));
+                result.add(updateOne(projectId, pageId, item, userId));
             }
         }
         return result;
+    }
+
+    /**
+     * 页面必须属于请求中的 projectId，否则拒绝写入。20260923-chenweihua
+     */
+    private void assertPageInProject(Long pageId, Long projectId) {
+        StudioPage page = studioPageRepository.selectById(pageId);
+        if (page == null || "1".equals(page.getDelFlag())) {
+            throw new ServiceException("页面不存在或已删除");
+        }
+        if (!projectId.equals(page.getProjectId())) {
+            throw new ServiceException("页面不属于该项目");
+        }
+    }
+
+    /** 删除前逐条核对归属，禁止借 deleteIds 跨页软删。20260923-chenweihua */
+    private void assertEventIdsBelong(List<Long> ids, Long pageId, Long projectId) {
+        for (Long id : ids) {
+            StudioEvent exist = studioEventRepository.selectById(id);
+            if (exist == null) {
+                continue;
+            }
+            if (!pageId.equals(exist.getPageId()) || !projectId.equals(exist.getProjectId())) {
+                throw new ServiceException("无权删除其他页面的事件");
+            }
+        }
     }
 
     private StudioEvent insertOne(Long projectId, Long pageId, StudioEventUpsertGuard item,
@@ -102,10 +134,13 @@ public class StudioEventApplicationService {
         return entity;
     }
 
-    private StudioEvent updateOne(StudioEventUpsertGuard item, String userId) {
+    private StudioEvent updateOne(Long projectId, Long pageId, StudioEventUpsertGuard item, String userId) {
         StudioEvent exist = studioEventRepository.selectById(item.id);
         if (exist == null) {
             throw new ServiceException("事件不存在或已被删除");
+        }
+        if (!pageId.equals(exist.getPageId()) || !projectId.equals(exist.getProjectId())) {
+            throw new ServiceException("事件不属于当前页面");
         }
         if (item.revision == null) {
             throw new ServiceException("缺少版本号，无法保存事件");

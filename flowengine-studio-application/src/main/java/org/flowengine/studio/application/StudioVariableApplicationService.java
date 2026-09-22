@@ -5,7 +5,11 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.application.dto.StudioVariableBatchRequest;
+import org.flowengine.studio.domain.model.entity.StudioPage;
+import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.model.entity.StudioVariable;
+import org.flowengine.studio.domain.repository.StudioPageRepository;
+import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.repository.StudioVariableRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +23,7 @@ import java.util.Set;
  * Studio 变量应用服务（文档 34 E9 / T19）
  * <p>
  * local 作用域不落库；仅 global / page。
+ * 写路径校验 project 存在；页面变量校验 page∈project。20260923-chenweihua
  *
  * 20260923-chenweihua
  *
@@ -29,6 +34,8 @@ import java.util.Set;
 public class StudioVariableApplicationService {
 
     private final StudioVariableRepository studioVariableRepository;
+    private final StudioProjectRepository studioProjectRepository;
+    private final StudioPageRepository studioPageRepository;
 
     private static final String SCOPE_GLOBAL = "global";
     private static final String SCOPE_PAGE = "page";
@@ -62,8 +69,17 @@ public class StudioVariableApplicationService {
             throw new ServiceException("请求体不能为空");
         }
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
+        assertProjectExists(projectId);
         Long pageId = parseOptionalId(req.getPageId(), "页面ID");
         List<VariableGuard> upserts = normalizeUpserts(req);
+        boolean needPage = pageId != null
+                || upserts.stream().anyMatch(u -> SCOPE_PAGE.equals(u.scope));
+        if (needPage) {
+            if (pageId == null) {
+                throw new ServiceException("页面变量必须指定 pageId");
+            }
+            assertPageInProject(pageId, projectId);
+        }
         List<Long> deleteIds = parseIdList(req.getDeleteIds(), "删除变量ID");
         if (deleteIds.isEmpty() && upserts.isEmpty()) {
             return List.of();
@@ -73,6 +89,7 @@ public class StudioVariableApplicationService {
         LocalDateTime now = LocalDateTime.now();
 
         if (!deleteIds.isEmpty()) {
+            assertVariableIdsBelong(deleteIds, projectId, pageId);
             studioVariableRepository.deleteByIds(deleteIds);
         }
 
@@ -81,10 +98,44 @@ public class StudioVariableApplicationService {
             if (item.id == null) {
                 result.add(insertOne(projectId, pageId, item, userId, now));
             } else {
-                result.add(updateOne(item, userId));
+                result.add(updateOne(projectId, pageId, item, userId));
             }
         }
         return result;
+    }
+
+    private void assertProjectExists(Long projectId) {
+        StudioProject project = studioProjectRepository.selectById(projectId);
+        if (project == null || "1".equals(project.getDelFlag())) {
+            throw new ServiceException("项目不存在或已删除");
+        }
+    }
+
+    private void assertPageInProject(Long pageId, Long projectId) {
+        StudioPage page = studioPageRepository.selectById(pageId);
+        if (page == null || "1".equals(page.getDelFlag())) {
+            throw new ServiceException("页面不存在或已删除");
+        }
+        if (!projectId.equals(page.getProjectId())) {
+            throw new ServiceException("页面不属于该项目");
+        }
+    }
+
+    private void assertVariableIdsBelong(List<Long> ids, Long projectId, Long pageId) {
+        for (Long id : ids) {
+            StudioVariable exist = studioVariableRepository.selectById(id);
+            if (exist == null) {
+                continue;
+            }
+            if (!projectId.equals(exist.getProjectId())) {
+                throw new ServiceException("无权删除其他项目的变量");
+            }
+            if (SCOPE_PAGE.equals(exist.getScope())) {
+                if (pageId == null || !pageId.equals(exist.getPageId())) {
+                    throw new ServiceException("无权删除其他页面的变量");
+                }
+            }
+        }
     }
 
     private StudioVariable insertOne(Long projectId, Long pageId, VariableGuard item,
@@ -112,10 +163,18 @@ public class StudioVariableApplicationService {
         return entity;
     }
 
-    private StudioVariable updateOne(VariableGuard item, String userId) {
+    private StudioVariable updateOne(Long projectId, Long pageId, VariableGuard item, String userId) {
         StudioVariable exist = studioVariableRepository.selectById(item.id);
         if (exist == null) {
             throw new ServiceException("变量不存在或已被删除");
+        }
+        if (!projectId.equals(exist.getProjectId())) {
+            throw new ServiceException("变量不属于当前项目");
+        }
+        if (SCOPE_PAGE.equals(exist.getScope())) {
+            if (pageId == null || !pageId.equals(exist.getPageId())) {
+                throw new ServiceException("变量不属于当前页面");
+            }
         }
         if (item.revision == null) {
             throw new ServiceException("缺少版本号，无法保存变量");
