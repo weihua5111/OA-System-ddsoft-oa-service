@@ -170,7 +170,59 @@ public class StudioPageApplicationService {
         }
     }
 
-    /** 批量删除页面 */
+    /** 批量软删进回收站（画布内至少留一页）。20260922-chenweihua */
+    @Transactional(rollbackFor = Exception.class)
+    public void softDeleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要删除的页面");
+        }
+        java.util.Map<Long, Integer> deletePerCanvas = new java.util.HashMap<>();
+        for (Long id : ids) {
+            StudioPage page = studioPageRepository.selectById(id);
+            if (page == null || page.getDeletedAt() != null) {
+                throw new ServiceException("页面不存在或已在回收站");
+            }
+            if (page.getCanvasId() == null) {
+                throw new ServiceException("页面缺少归属画布");
+            }
+            deletePerCanvas.merge(page.getCanvasId(), 1, Integer::sum);
+        }
+        for (java.util.Map.Entry<Long, Integer> entry : deletePerCanvas.entrySet()) {
+            int active = studioPageRepository.countActiveByCanvas(entry.getKey());
+            if (active - entry.getValue() < 1) {
+                throw new ServiceException("画布内至少保留一页，无法全部移入回收站");
+            }
+        }
+        studioPageRepository.softDeleteByIds(ids);
+    }
+
+    /** 回收站列表。20260922-chenweihua */
+    public List<StudioPage> selectTrashByProject(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        return studioPageRepository.selectTrashByProject(projectId);
+    }
+
+    /** 从回收站恢复。20260922-chenweihua */
+    @Transactional(rollbackFor = Exception.class)
+    public void restoreByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要恢复的页面");
+        }
+        studioPageRepository.restoreByIds(ids);
+    }
+
+    /** 回收站彻底删除。20260922-chenweihua */
+    @Transactional(rollbackFor = Exception.class)
+    public void purgeByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new ServiceException("请选择要彻底删除的页面");
+        }
+        studioPageRepository.purgeByIds(ids);
+    }
+
+    /** 批量硬删（兼容旧调用 / 级联）；新 UI 走 softDeleteByIds */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {

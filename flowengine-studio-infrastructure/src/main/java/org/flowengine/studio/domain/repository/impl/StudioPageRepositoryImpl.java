@@ -41,12 +41,43 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
                 StudioPage::getPageName,
                 StudioPage::getSortOrder, StudioPage::getWidth, StudioPage::getHeight,
                 StudioPage::getBackground, StudioPage::getRevision,
+                StudioPage::getDeletedAt,
                 StudioPage::getCreateBy, StudioPage::getCreateTime,
                 StudioPage::getUpdateBy, StudioPage::getUpdateTime);
         wrapper.eq(StudioPage::getProjectId, projectId)
                .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
                .orderByAsc(StudioPage::getSortOrder);
         return studioPageMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<StudioPage> selectTrashByProject(Long projectId) {
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPage::getId, StudioPage::getProjectId, StudioPage::getCanvasId,
+                StudioPage::getPageName,
+                StudioPage::getSortOrder, StudioPage::getWidth, StudioPage::getHeight,
+                StudioPage::getBackground, StudioPage::getRevision,
+                StudioPage::getDeletedAt,
+                StudioPage::getCreateBy, StudioPage::getCreateTime,
+                StudioPage::getUpdateBy, StudioPage::getUpdateTime);
+        wrapper.eq(StudioPage::getProjectId, projectId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNotNull(StudioPage::getDeletedAt)
+               .orderByDesc(StudioPage::getDeletedAt);
+        return studioPageMapper.selectList(wrapper);
+    }
+
+    @Override
+    public int countActiveByCanvas(Long canvasId) {
+        if (canvasId == null) {
+            return 0;
+        }
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioPage::getCanvasId, canvasId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt);
+        return Math.toIntExact(studioPageMapper.selectCount(wrapper));
     }
 
     @Override
@@ -80,6 +111,7 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
         wrapper.eq(StudioPage::getId, entity.getId())
                .eq(StudioPage::getRevision, entity.getRevision())
                .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
                .set(StudioPage::getRevision, entity.getRevision() + 1)
                .set(StudioPage::getUpdateTime, LocalDateTime.now())
                .set(entity.getUpdateBy() != null, StudioPage::getUpdateBy, entity.getUpdateBy())
@@ -96,6 +128,7 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
         LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
         wrapper.eq(StudioPage::getId, id)
                .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
                .set(StudioPage::getSortOrder, sortOrder)
                .set(StudioPage::getUpdateTime, LocalDateTime.now());
         return studioPageMapper.update(null, wrapper);
@@ -107,10 +140,59 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
         wrapper.select(StudioPage::getSortOrder)
                .eq(StudioPage::getProjectId, projectId)
                .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
                .orderByDesc(StudioPage::getSortOrder)
                .last("LIMIT 1");
         StudioPage last = studioPageMapper.selectOne(wrapper);
         return last == null || last.getSortOrder() == null ? null : last.getSortOrder();
+    }
+
+    @Override
+    public int softDeleteByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioPage::getId, ids)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
+               .set(StudioPage::getDeletedAt, LocalDateTime.now())
+               .set(StudioPage::getUpdateTime, LocalDateTime.now());
+        int rows = studioPageMapper.update(null, wrapper);
+        log.debug("[StudioPage] 软删进回收站 {} 条, IDs={}", rows, ids);
+        return rows;
+    }
+
+    @Override
+    public int restoreByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioPage::getId, ids)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNotNull(StudioPage::getDeletedAt)
+               .set(StudioPage::getDeletedAt, null)
+               .set(StudioPage::getUpdateTime, LocalDateTime.now());
+        int rows = studioPageMapper.update(null, wrapper);
+        log.debug("[StudioPage] 回收站恢复 {} 条, IDs={}", rows, ids);
+        return rows;
+    }
+
+    @Override
+    public int purgeByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioPage> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.in(StudioPage::getId, ids)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNotNull(StudioPage::getDeletedAt)
+               .set(StudioPage::getDelFlag, DELETED)
+               .set(StudioPage::getUpdateTime, LocalDateTime.now());
+        int rows = studioPageMapper.update(null, wrapper);
+        log.debug("[StudioPage] 回收站彻底删除 {} 条, IDs={}", rows, ids);
+        return rows;
     }
 
     @Override

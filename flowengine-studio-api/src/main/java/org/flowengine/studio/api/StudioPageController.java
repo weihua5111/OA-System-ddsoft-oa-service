@@ -53,7 +53,8 @@ public class StudioPageController {
     @PostMapping
     public R<String> add(@RequestBody StudioPage entity) {
         Long id = studioPageService.insert(entity);
-        return R.ok(String.valueOf(id));
+        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        return R.ok("操作成功", String.valueOf(id));
     }
 
     /**
@@ -80,7 +81,7 @@ public class StudioPageController {
         return R.ok();
     }
 
-    /** 批量删除页面 */
+    /** 批量软删进回收站 */
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
@@ -88,7 +89,40 @@ public class StudioPageController {
             log.warn("[StudioPage] 批量删除时ID列表为空: {}", ids);
             return R.fail("请选择要删除的页面");
         }
-        studioPageService.deleteByIds(idList);
+        studioPageService.softDeleteByIds(idList);
+        return R.ok();
+    }
+
+    /** 回收站列表。20260922-chenweihua */
+    @GetMapping("/trash/{projectId}")
+    public R<List<StudioPage>> trash(@PathVariable String projectId) {
+        Long longId = parseIdSafely(projectId);
+        if (longId == null) {
+            log.warn("[StudioPage] 无效的项目ID格式: {}", projectId);
+            return R.fail("项目ID格式错误");
+        }
+        return R.ok(studioPageService.selectTrashByProject(longId));
+    }
+
+    /** 从回收站恢复。20260922-chenweihua */
+    @PutMapping("/restore/{ids}")
+    public R<Void> restore(@PathVariable String ids) {
+        List<Long> idList = parseIdListSafely(ids);
+        if (idList.isEmpty()) {
+            return R.fail("请选择要恢复的页面");
+        }
+        studioPageService.restoreByIds(idList);
+        return R.ok();
+    }
+
+    /** 回收站彻底删除。20260922-chenweihua */
+    @DeleteMapping("/purge/{ids}")
+    public R<Void> purge(@PathVariable String ids) {
+        List<Long> idList = parseIdListSafely(ids);
+        if (idList.isEmpty()) {
+            return R.fail("请选择要彻底删除的页面");
+        }
+        studioPageService.purgeByIds(idList);
         return R.ok();
     }
 

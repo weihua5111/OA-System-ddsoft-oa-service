@@ -44,7 +44,8 @@ public class StudioVersionController {
     @PostMapping
     public R<String> add(@RequestBody StudioVersion entity) {
         Long id = studioVersionService.insert(entity);
-        return R.ok(String.valueOf(id));
+        // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
+        return R.ok("操作成功", String.valueOf(id));
     }
 
     /** 恢复到指定版本 */

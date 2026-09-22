@@ -12,13 +12,19 @@ import java.util.List;
 public interface StudioPageRepository {
 
     /**
-     * 查询某项目的页面列表。
+     * 查询某项目的页面列表（不含回收站、不含 content）。
      * 20260916-chenweihua: 刻意不返回 content 字段 —— 列表接口只需页码/名称/尺寸，
      * 而 content 单页可达数 MB，全量返回会让列表接口变成慢接口。
      */
     List<StudioPage> selectListByProject(Long projectId);
 
-    /** 查询页面详情（含 content） */
+    /** 项目下回收站页面（deleted_at 非空），按删除时间倒序。20260922-chenweihua */
+    List<StudioPage> selectTrashByProject(Long projectId);
+
+    /** 某画布下未进回收站的页面数（删页保底用）。20260922-chenweihua */
+    int countActiveByCanvas(Long canvasId);
+
+    /** 查询页面详情（含 content；含回收站内未彻底删除的） */
     StudioPage selectById(Long id);
 
     /** 新增页面 */
@@ -36,10 +42,19 @@ public interface StudioPageRepository {
     /** 仅更新排序序号 */
     int updateSortOrder(Long id, Integer sortOrder);
 
-    /** 查询项目下最大的排序序号（新建页面时用于自增） */
+    /** 查询项目下最大的排序序号（新建页面时用于自增；仅活跃页） */
     Integer selectMaxSortOrder(Long projectId);
 
-    /** 批量逻辑删除 */
+    /** 软进回收站：写 deleted_at。20260922-chenweihua */
+    int softDeleteByIds(List<Long> ids);
+
+    /** 从回收站恢复。20260922-chenweihua */
+    int restoreByIds(List<Long> ids);
+
+    /** 回收站彻底删除：del_flag=1。20260922-chenweihua */
+    int purgeByIds(List<Long> ids);
+
+    /** 批量逻辑删除（级联/兼容旧调用 → 与 softDelete 区分，直接 del_flag） */
     int deleteByIds(List<Long> ids);
 
     /** 逻辑删除某项目下的全部页面（删项目时级联） */

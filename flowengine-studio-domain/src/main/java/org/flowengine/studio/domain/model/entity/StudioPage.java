@@ -82,6 +82,12 @@ public class StudioPage implements Serializable {
     /** 更新时间 */
     private LocalDateTime updateTime;
 
-    /** 逻辑删除标志（0存在 1删除） */
+    /**
+     * 非空 = 回收站（与画布 deleted_at 同口径）。
+     * 20260922-chenweihua
+     */
+    private LocalDateTime deletedAt;
+
+    /** 逻辑删除标志（0存在 1删除；回收站彻底删除才置 1） */
     private String delFlag;
 }

@@ -61,6 +61,12 @@ public class R<T> implements Serializable {
         return restResult(data, SUCCESS, "操作成功");
     }
 
+    /**
+     * 仅成功消息、无 data。
+     * <p>
+     * 20260922-chenweihua: 返回字符串业务数据（如雪花 ID）时不要写 {@code R.ok(String.valueOf(id))}，
+     * 会命中本重载把 ID 放进 msg、data 仍为 null；应写 {@code R.ok("操作成功", String.valueOf(id))}。
+     */
     public static <T> R<T> ok(String msg) {
         return restResult(null, SUCCESS, msg);
     }
