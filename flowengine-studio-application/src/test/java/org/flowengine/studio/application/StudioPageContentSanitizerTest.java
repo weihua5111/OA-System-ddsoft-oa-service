@@ -40,4 +40,11 @@ class StudioPageContentSanitizerTest {
         assertEquals("", StudioPageContentSanitizer.stripRuntimeEvents(""));
         assertEquals("{not-json", StudioPageContentSanitizer.stripRuntimeEvents("{not-json"));
     }
+
+    @Test
+    void skipsParseWhenNoEventKeys() {
+        // 干净页：无 "events"/"variables" 键，应原串返回（同引用）。20260923-chenweihua
+        String raw = "{\"nodes\":[{\"id\":\"n1\",\"name\":\"box\"}],\"view\":{\"zoom\":1}}";
+        assertTrue(raw == StudioPageContentSanitizer.stripRuntimeEvents(raw));
+    }
 }

@@ -32,6 +32,10 @@ final class StudioPageContentSanitizer {
         if (content == null || content.isBlank()) {
             return content;
         }
+        // 热路径：干净页（FE 已 omit）不含键名则跳过整树 parse。20260923-chenweihua
+        if (!content.contains("\"events\"") && !content.contains("\"variables\"")) {
+            return content;
+        }
         try {
             JsonNode root = MAPPER.readTree(content);
             if (!(root instanceof ObjectNode object)) {
