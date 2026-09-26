@@ -55,6 +55,14 @@ public class StudioPageApplicationService {
         return studioPageRepository.selectListByProject(projectId);
     }
 
+    /** 预览包：含 content。20260923-chenweihua（P2-T29-02） */
+    public List<StudioPage> selectListWithContentByProject(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        return studioPageRepository.selectListWithContentByProject(projectId);
+    }
+
     /** 查询页面详情（含 content） */
     public StudioPage selectById(Long id) {
         StudioPage page = studioPageRepository.selectById(id);

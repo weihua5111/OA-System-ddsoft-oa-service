@@ -66,6 +66,40 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     private static final Pattern FIELD_NAME_PATTERN = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]{0,49}$");
 
     /**
+     * 用户ID白名单：该值会拼进引号内的过滤条件，只允许常规ID字符
+     */
+    private static final Pattern USER_ID_PATTERN = Pattern.compile("^[A-Za-z0-9_\\-]{1,64}$");
+
+    /**
+     * 部门ID白名单：该值不加引号直接拼进 IN 子查询，只允许数字
+     */
+    private static final Pattern DEPT_ID_PATTERN = Pattern.compile("^[0-9]{1,20}$");
+
+    /**
+     * 时间字面量白名单：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss
+     */
+    private static final Pattern TIME_LITERAL_PATTERN =
+            Pattern.compile("^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?)?$");
+
+    /**
+     * 拼进引号内的字面量取值：禁止引号、反斜杠、分号与注释符，
+     * 避免取值闭合条件后追加任意 SQL 片段
+     */
+    private static final Pattern LITERAL_VALUE_PATTERN = Pattern.compile("^[^'\\\\;]*$");
+
+    /**
+     * 校验拼进引号内的字面量取值是否安全
+     */
+    private static boolean isLiteralValueSafe(String value) {
+        if (value == null) {
+            return false;
+        }
+        return LITERAL_VALUE_PATTERN.matcher(value).matches()
+                && !value.contains("--")
+                && !value.contains("/*");
+    }
+
+    /**
      * 验证表名是否安全
      * 
      * @param tableName 表名
@@ -474,6 +508,18 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
             // 获取表单内容(字段定义)
             String formContent = repository.getFormContent(formId, form.getFormVersion());
 
+            // 安全加固：以下过滤值都会拼进 SQL，先过白名单再拼接。
+            // 校验失败直接返回空结果，而不是跳过过滤条件，否则反而扩大了数据可见范围
+            if ((userId != null && !userId.isEmpty() && !USER_ID_PATTERN.matcher(userId).matches())
+                    || (deptId != null && !deptId.isEmpty() && !DEPT_ID_PATTERN.matcher(deptId).matches())
+                    || (startTime != null && !startTime.isEmpty()
+                        && (!TIME_LITERAL_PATTERN.matcher(startTime).matches()
+                            || endTime == null || !TIME_LITERAL_PATTERN.matcher(endTime).matches()))) {
+                log.warn("[Security] 明细查询过滤参数未通过校验，拒绝查询: userId={}, deptId={}, startTime={}",
+                        userId, deptId, startTime);
+                return result;
+            }
+
             // 构建用户过滤条件
             String userCondition = "";
             if (userId != null && !userId.isEmpty()) {
@@ -809,6 +855,18 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return result;
             }
 
+            // 安全加固：以下过滤值都会拼进 SQL，先过白名单再拼接。
+            // 校验失败直接返回空结果，而不是跳过过滤条件，否则反而扩大了数据可见范围
+            if ((userId != null && !userId.isEmpty() && !USER_ID_PATTERN.matcher(userId).matches())
+                    || (deptId != null && !deptId.isEmpty() && !DEPT_ID_PATTERN.matcher(deptId).matches())
+                    || (startTime != null && !startTime.isEmpty()
+                        && (!TIME_LITERAL_PATTERN.matcher(startTime).matches()
+                            || endTime == null || !TIME_LITERAL_PATTERN.matcher(endTime).matches()))) {
+                log.warn("[Security] 组成分析过滤参数未通过校验，拒绝查询: userId={}, deptId={}, startTime={}",
+                        userId, deptId, startTime);
+                return result;
+            }
+
             // 构建用户过滤条件
             String userCondition = "";
             if (userId != null && !userId.isEmpty()) {
@@ -892,11 +950,29 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 if (field == null || field.isEmpty()) {
                     continue;
                 }
+                // 安全加固：field 会拼进 SELECT 与 LIKE 条件，必须限定为合法标识符
+                if (!FIELD_NAME_PATTERN.matcher(field).matches()) {
+                    log.warn("[Security] 组成分析字段非法，跳过该配置项: field={}", field);
+                    continue;
+                }
 
                 // 构建筛选条件(如果配置了指定数据筛选)
                 String specifyCondition = "";
                 if ("1".equals(composeType) && specifyData != null && !specifyData.isEmpty()) {
                     String[] splitData = specifyData.split(",");
+                    // 安全加固：指定数据会被拼进 LIKE '%...%'，逐项校验，
+                    // 发现引号等危险字符即跳过该配置项，防止闭合条件后追加 SQL
+                    boolean literalSafe = true;
+                    for (String dataItem : splitData) {
+                        if (!isLiteralValueSafe(dataItem.trim())) {
+                            literalSafe = false;
+                            break;
+                        }
+                    }
+                    if (!literalSafe) {
+                        log.warn("[Security] 组成分析指定数据包含非法字符，跳过该配置项: field={}", field);
+                        continue;
+                    }
                     if (splitData.length > 0) {
                         StringBuilder sb = new StringBuilder(" AND (");
                         for (int i = 0; i < splitData.length; i++) {
@@ -1133,6 +1209,12 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
      * 20260605-陈伟华-执行组成分析SQL查询
      */
     private List<Map<String, Object>> executeCompositionQuery(String sql) {
+        // 安全加固：原生 SQL 入口最后一道兜底，语句分隔符与注释符一律拒绝，
+        // 避免上游拼接逻辑被改动后出现多语句执行
+        if (sql == null || sql.contains(";") || sql.contains("--") || sql.contains("/*")) {
+            log.error("[Security] 组成分析SQL包含危险片段，拒绝执行");
+            return Collections.emptyList();
+        }
         try {
             // 使用原生SQL查询
             return formDesignMapper.selectFormDataTablesBySql(sql);

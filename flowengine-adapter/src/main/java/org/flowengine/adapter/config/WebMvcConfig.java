@@ -31,18 +31,27 @@ public class WebMvcConfig implements WebMvcConfigurer {
     private String localRoot;
 
     /**
+     * CORS 允许的来源白名单。
+     * 安全加固：原先为 "*:*"，等价于放行任意站点，且配合 allowCredentials(true)
+     * 可让外部页面携带用户 Cookie 跨域调用全部接口；改为白名单后默认只放开本地前端开发地址，
+     * 生产环境通过 flowengine.cors.allowed-origins 配置真实域名。
+     */
+    @Value("${flowengine.cors.allowed-origins:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173}")
+    private String[] allowedOrigins;
+
+    /**
      * 配置 CORS 跨域
      */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns("*:*")
+                .allowedOriginPatterns(allowedOrigins)
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("*")
                 .allowCredentials(true)
                 .maxAge(3600);
-        log.info("CORS 跨域配置完成");
+        log.info("CORS 跨域配置完成，允许来源: {}", java.util.Arrays.toString(allowedOrigins));
     }
 
     /**

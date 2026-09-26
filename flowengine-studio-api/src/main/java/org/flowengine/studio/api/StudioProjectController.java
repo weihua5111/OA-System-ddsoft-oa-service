@@ -4,15 +4,20 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.studio.application.StudioProjectApplicationService;
+import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Studio 项目 REST 接口
@@ -99,6 +104,36 @@ public class StudioProjectController {
         return R.ok(studioProjectService.countPages(longId));
     }
 
+    /**
+     * 预览冷路径一次拉齐包（含全页 content）。
+     * ETag = "proj-{id}-{revision}"；If-None-Match 命中返回 304。
+     * 20260923-chenweihua（P2-T29-02）
+     */
+    @GetMapping("/{id}/preview-bundle")
+    public ResponseEntity<R<StudioPreviewBundle>> previewBundle(
+            @PathVariable String id,
+            @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch) {
+        Long longId = parseIdSafely(id);
+        if (longId == null) {
+            log.warn("[StudioProject] preview-bundle 无效项目ID: {}", id);
+            return ResponseEntity.badRequest().body(R.fail("项目ID格式错误"));
+        }
+        StudioProject project = studioProjectService.selectById(longId);
+        int revision = project.getRevision() == null ? 0 : project.getRevision();
+        String etag = "\"proj-" + id.trim() + "-" + revision + "\"";
+        if (etagMatches(ifNoneMatch, etag)) {
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
+                    .eTag(etag)
+                    .cacheControl(CacheControl.maxAge(0, TimeUnit.SECONDS).mustRevalidate().cachePrivate())
+                    .build();
+        }
+        StudioPreviewBundle bundle = studioProjectService.loadPreviewBundle(longId);
+        return ResponseEntity.ok()
+                .eTag(etag)
+                .cacheControl(CacheControl.maxAge(0, TimeUnit.SECONDS).mustRevalidate().cachePrivate())
+                .body(R.ok(bundle));
+    }
+
     /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失） */
     @PostMapping
     public R<String> add(@RequestBody StudioProject entity) {
@@ -164,6 +199,27 @@ public class StudioProjectController {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** If-None-Match 与 ETag 比较（兼容弱标签 W/）。20260923-chenweihua */
+    private static boolean etagMatches(String ifNoneMatch, String etag) {
+        if (ifNoneMatch == null || ifNoneMatch.isBlank() || etag == null) {
+            return false;
+        }
+        String raw = ifNoneMatch.trim();
+        if ("*".equals(raw)) {
+            return true;
+        }
+        for (String part : raw.split(",")) {
+            String token = part.trim();
+            if (token.startsWith("W/")) {
+                token = token.substring(2).trim();
+            }
+            if (etag.equals(token)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** body 字段转 int，解析失败则用默认值 */

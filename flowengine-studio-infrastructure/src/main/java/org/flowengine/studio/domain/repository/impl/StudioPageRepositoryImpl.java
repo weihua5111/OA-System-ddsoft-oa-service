@@ -51,6 +51,20 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
         return studioPageMapper.selectList(wrapper);
     }
 
+    /**
+     * 预览包：含 content。编辑器列表仍走无 content 的 selectListByProject。
+     * 20260923-chenweihua（P2-T29-02）
+     */
+    @Override
+    public List<StudioPage> selectListWithContentByProject(Long projectId) {
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioPage::getProjectId, projectId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
+               .orderByAsc(StudioPage::getSortOrder);
+        return studioPageMapper.selectList(wrapper);
+    }
+
     @Override
     public List<StudioPage> selectTrashByProject(Long projectId) {
         LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();

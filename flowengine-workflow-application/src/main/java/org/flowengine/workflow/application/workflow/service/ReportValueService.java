@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 /**
  * 报表控件计算服务
@@ -173,8 +174,17 @@ public class ReportValueService {
         String valueType = sqlData.getValueType();
         String valueTimeRange = sqlData.getValueTimeRange();
 
+        // stepFormId 由请求传入，缺失或格式异常时直接跳过，避免空指针中断整个计算
+        if (stepFormId == null || !stepFormId.contains("_")) {
+            log.warn("[Security] 报表子项缺少合法的 stepFormId，跳过该子项");
+            return;
+        }
         // 分解表单的ID和版本
         String[] stepFrom = stepFormId.split("_");
+        if (stepFrom.length < 2) {
+            log.warn("[Security] 报表子项 stepFormId 格式异常，跳过该子项");
+            return;
+        }
 
         // 设置返回值
         String key = formField + "_" + index;
@@ -206,6 +216,13 @@ public class ReportValueService {
             dr = DataRange.ALL;
         }
         String dataRangeStr = dataRangeValue != null ? String.valueOf(dataRangeValue) : "";
+        // 安全加固：formField 会拼进 SELECT 列表，dataRangeValue 会拼进 IN 条件，二者都来自请求体。
+        // 先做白名单校验再拼接，否则等同于把 SQL 拼装权交给调用方；
+        // 校验不通过时直接跳过该项，resultValueMap 中已预置 0，不影响其他子项计算。
+        if (!isSafeFieldName(formField) || !isSafeInListValue(dataRangeStr)) {
+            log.warn("[Security] 报表计算参数未通过校验，跳过该子项: formField={}, dataRange={}", formField, dataRange);
+            return;
+        }
         sql.append(ReportConstUtils.getDataRangeStr(dr, dataRangeStr));
 
         // 时间范围
@@ -321,6 +338,53 @@ public class ReportValueService {
             log.debug("查询结果为空(数据库访问): sql={}, error={}", doSql, e.getMessage());
         }
         return false;
+    }
+
+    /**
+     * 报表字段名白名单：只允许常规标识符，用于阻断把任意 SQL 片段拼进 SELECT 列表。
+     */
+    private static final Pattern SAFE_FIELD_NAME = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]{0,63}$");
+
+    /**
+     * 纯数字 ID 列表，如 1,2,3
+     */
+    private static final Pattern SAFE_NUMBER_LIST = Pattern.compile("^[0-9]+(\\s*,\\s*[0-9]+)*$");
+
+    /**
+     * 单引号包裹的字面量列表，如 'a','b'
+     */
+    private static final Pattern SAFE_QUOTED_ITEM = Pattern.compile("^'[^'\\\\;]*'$");
+
+    /**
+     * 校验报表字段名是否可安全拼入 SQL
+     */
+    private static boolean isSafeFieldName(String fieldName) {
+        return fieldName != null && SAFE_FIELD_NAME.matcher(fieldName).matches();
+    }
+
+    /**
+     * 校验 IN 条件取值是否安全。
+     * 该值会被原样拼进 IN (...)，只允许数字列表或不含引号/转义/注释符的字面量列表，
+     * 避免调用方通过取值闭合括号后追加任意 SQL。
+     */
+    private static boolean isSafeInListValue(String value) {
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        String trimmed = value.trim();
+        if (SAFE_NUMBER_LIST.matcher(trimmed).matches()) {
+            return true;
+        }
+        for (String item : trimmed.split(",")) {
+            String token = item.trim();
+            if (!SAFE_QUOTED_ITEM.matcher(token).matches()) {
+                return false;
+            }
+            if (token.contains("--") || token.contains("/*")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

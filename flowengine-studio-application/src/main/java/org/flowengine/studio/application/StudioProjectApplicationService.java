@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioProject;
@@ -64,6 +65,20 @@ public class StudioProjectApplicationService {
             throw new ServiceException("项目不存在或已被删除");
         }
         return project;
+    }
+
+    /**
+     * 预览冷路径一次拉齐：项目 + 全页 content + 画布 + 文件夹。
+     * 20260923-chenweihua（P2-T29-02）
+     */
+    public StudioPreviewBundle loadPreviewBundle(Long projectId) {
+        StudioProject project = selectById(projectId);
+        StudioPreviewBundle bundle = new StudioPreviewBundle();
+        bundle.setProject(project);
+        bundle.setPages(studioPageApplicationService.selectListWithContentByProject(projectId));
+        bundle.setCanvases(studioCanvasApplicationService.selectListByProject(projectId));
+        bundle.setFolders(studioFolderApplicationService.selectListByProject(projectId));
+        return bundle;
     }
 
     /**

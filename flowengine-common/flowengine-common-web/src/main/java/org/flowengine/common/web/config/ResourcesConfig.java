@@ -42,29 +42,29 @@ public class ResourcesConfig {
     }
 
     /**
-     * 跨域配置
-     *
-     * 20260907-chenweihua-安全说明：CORS 允许所有来源，支持环境变量覆盖
-     * 安全风险：HTTP CORS 不受限制，可能存在跨站请求伪造风险
-     * 缓解措施：
-     * 1. 系统已通过 Sa-Token 进行统一的认证和授权保护
-     * 2. 敏感操作需要管理员权限或特定角色
-     * 3. 生产环境应通过环境变量 CORS_ORIGINS 配置具体的允许域名列表
-     *    例如：CORS_ORIGINS=https://domain1.com,https://domain2.com
+     * 跨域配置：只允许白名单来源。
+     * <p>
+     * 安全加固：原先在环境变量缺失时回落到通配来源 "*"，且同时开启 allowCredentials(true)，
+     * 任意站点都能携带用户 Cookie 跨域调用本系统接口。此处改为默认仅放开本地前端开发地址，
+     * 生产必须通过环境变量 CORS_ORIGINS 指定真实域名，例如：
+     * CORS_ORIGINS=https://domain1.com,https://domain2.com
      */
+    private static final String DEFAULT_ALLOWED_ORIGINS =
+            "http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173";
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
         // 优先使用环境变量配置的具体域名
         String allowedOrigins = System.getenv("CORS_ORIGINS");
-        if (allowedOrigins != null && !allowedOrigins.isBlank()) {
-            for (String origin : allowedOrigins.split(",")) {
+        if (allowedOrigins == null || allowedOrigins.isBlank()) {
+            allowedOrigins = DEFAULT_ALLOWED_ORIGINS;
+        }
+        for (String origin : allowedOrigins.split(",")) {
+            if (!origin.isBlank()) {
                 config.addAllowedOriginPattern(origin.trim());
             }
-        } else {
-            // 默认允许所有来源，便于开发环境使用
-            config.addAllowedOriginPattern("*");
         }
         // 设置访问源请求头
         config.addAllowedHeader("*");

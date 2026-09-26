@@ -18,6 +18,12 @@ public interface StudioPageRepository {
      */
     List<StudioPage> selectListByProject(Long projectId);
 
+    /**
+     * 预览包专用：活跃页含 content，按 sortOrder。
+     * 仅供 preview-bundle，禁止挂到编辑器列表。20260923-chenweihua（P2-T29-02）
+     */
+    List<StudioPage> selectListWithContentByProject(Long projectId);
+
     /** 项目下回收站页面（deleted_at 非空），按删除时间倒序。20260922-chenweihua */
     List<StudioPage> selectTrashByProject(Long projectId);
 
