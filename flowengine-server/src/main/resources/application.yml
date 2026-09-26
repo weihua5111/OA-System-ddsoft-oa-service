@@ -378,6 +378,10 @@ tenant:
 
 # FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
 flowengine:
+  cors:
+    # CORS 允许的来源白名单（对应 CorsSecurityConfig 的 flowengine.cors.allowed-origins）
+    # 20260926-安全加固后默认仅放行 5173，此处显式补上前端实际端口 9527
+    allowed-origins: http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527
   workflow:
     start-authority:
       # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny
