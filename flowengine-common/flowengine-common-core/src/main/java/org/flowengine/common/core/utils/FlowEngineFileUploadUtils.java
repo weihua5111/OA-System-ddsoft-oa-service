@@ -586,7 +586,10 @@ public class FlowEngineFileUploadUtils {
      * @return 目录路径
      */
     public static String ensureDirectory(String module, String yearMonth) {
-        String dirPath = basePath + module + "/" + yearMonth + "/";
+        // 防御路径遍历：module / yearMonth 同为拼入存储路径的外部片段，先校验合法性再收口到根目录内
+        SecurityPathUtils.validateSegment(module, "module");
+        SecurityPathUtils.validateSegment(yearMonth, "yearMonth");
+        String dirPath = SecurityPathUtils.resolveWithinRoot(basePath, module + "/" + yearMonth + "/");
         try {
             Path path = Paths.get(dirPath);
             if (!Files.exists(path)) {
@@ -609,7 +612,8 @@ public class FlowEngineFileUploadUtils {
         if (relativePath == null || relativePath.isEmpty()) {
             return false;
         }
-        String fullPath = basePath + relativePath;
+        // 防御路径遍历：相对路径拼入基目录前先校验不越出根目录
+        String fullPath = SecurityPathUtils.resolveWithinRoot(basePath, relativePath);
         try {
             Path path = Paths.get(fullPath);
             return Files.deleteIfExists(path);
@@ -628,7 +632,8 @@ public class FlowEngineFileUploadUtils {
         if (relativePath == null || relativePath.isEmpty()) {
             return false;
         }
-        String fullPath = basePath + relativePath;
+        // 防御路径遍历：相对路径拼入基目录前先校验不越出根目录
+        String fullPath = SecurityPathUtils.resolveWithinRoot(basePath, relativePath);
         return Files.exists(Paths.get(fullPath));
     }
 
@@ -641,7 +646,8 @@ public class FlowEngineFileUploadUtils {
         if (relativePath == null || relativePath.isEmpty()) {
             return null;
         }
-        return basePath + relativePath;
+        // 防御路径遍历：相对路径拼入基目录前先校验不越出根目录
+        return SecurityPathUtils.resolveWithinRoot(basePath, relativePath);
     }
 
     /**

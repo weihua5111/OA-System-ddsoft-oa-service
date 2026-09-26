@@ -33,6 +33,17 @@ public class ModuleLoggingInterceptor implements HandlerInterceptor {
         this.traceContext = traceContext;
     }
 
+    /**
+     * 去除响应头值中的换行符，防御 HTTP 响应头注入（CRLF injection）。
+     * 攻击者可借由写入响应头的字段（如链路追踪 ID）注入额外响应头，剔除 \r\n 后消除该风险。
+     */
+    private static String sanitizeHeaderValue(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.replace("\r", "").replace("\n", "");
+    }
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         long startTime = System.currentTimeMillis();
@@ -45,8 +56,9 @@ public class ModuleLoggingInterceptor implements HandlerInterceptor {
         String traceId = traceContext.initContext(requestTraceId);
 
         // 将 traceId 设置到响应头，方便前端排查
-        response.setHeader(TRACE_ID_HEADER, traceId);
-        response.setHeader(SPAN_ID_HEADER, traceContext.getSpanId());
+        // 防御 HTTP 响应头注入：traceId 可能回显请求头传入的值，写入前剔除换行符，避免注入额外响应头
+        response.setHeader(TRACE_ID_HEADER, sanitizeHeaderValue(traceId));
+        response.setHeader(SPAN_ID_HEADER, sanitizeHeaderValue(traceContext.getSpanId()));
 
         // 记录请求开始日志
         if (log.isDebugEnabled()) {

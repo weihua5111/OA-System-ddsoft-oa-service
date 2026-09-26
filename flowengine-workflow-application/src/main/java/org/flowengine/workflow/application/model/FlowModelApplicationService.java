@@ -58,6 +58,7 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
+import javax.xml.XMLConstants;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
@@ -1231,6 +1232,9 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
             // 序列化回字符串，保留原始 XML 声明
             TransformerFactory tf = TransformerFactory.newInstance();
+            // 安全基线：禁止解析外部 DTD / 样式表引用，防御 XXE（即便此处是序列化 DOM，也统一按安全配置收口）
+            tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
             Transformer transformer = tf.newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
             transformer.setOutputProperty(OutputKeys.INDENT, "no");
