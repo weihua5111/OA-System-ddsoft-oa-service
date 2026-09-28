@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.admin.application.business.service.SysIconService;
 import org.flowengine.admin.domain.model.business.entity.SysIcon;
@@ -109,9 +110,11 @@ public class SysIconController {
     @GetMapping("/image/{fileName}")
     public void getIconImage(@PathVariable String fileName, HttpServletResponse response) {
         try {
-            // 拼接完整文件路径（支持 avatar/2026-06/xxx.png 格式）
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：文件名白名单校验 + 归一化根内校验，
+            // 阻断 ../ 越权读取图标与头像文件（支持 avatar/2026-06/xxx.png 格式）。
+            SecurityPathUtils.validateSegment(fileName, "fileName");
             String relativePath = FileStorageUtils.MODULE_AVATAR + "/" + fileName;
-            java.io.File file = new java.io.File(FileStorageUtils.getBasePath() + relativePath);
+            java.io.File file = new java.io.File(SecurityPathUtils.resolveWithinRoot(FileStorageUtils.getBasePath(), relativePath));
             if (!file.exists()) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 return;

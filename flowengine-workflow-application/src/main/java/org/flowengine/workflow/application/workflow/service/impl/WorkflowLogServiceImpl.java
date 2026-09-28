@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.workflow.application.workflow.service.WorkflowLogService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -251,6 +252,8 @@ public class WorkflowLogServiceImpl implements WorkflowLogService {
     public Map<String, Object> getNewLogContent(String fileName) {
         Map<String, Object> result = new HashMap<>();
         File logDir = getLogDirectory();
+        // 安全加固（Semgrep CUSTOM_INJECTION-2）：文件名片段白名单校验，阻断 ../ 读取任意日志文件
+        SecurityPathUtils.validateSegment(fileName, "fileName");
         File logFile = new File(logDir, fileName);
 
         if (!logFile.exists() || !logFile.isFile()) {
@@ -400,6 +403,8 @@ public class WorkflowLogServiceImpl implements WorkflowLogService {
     public Map<String, Object> getCompressedLogContent(String fileName) {
         Map<String, Object> result = new HashMap<>();
         File logDir = getLogDirectory();
+        // 安全加固（Semgrep CUSTOM_INJECTION-2）：文件名片段白名单校验，阻断 ../ 读取任意压缩日志
+        SecurityPathUtils.validateSegment(fileName, "fileName");
         File gzFile = new File(logDir, fileName);
 
         if (!gzFile.exists() || !gzFile.isFile()) {
@@ -544,6 +549,8 @@ public class WorkflowLogServiceImpl implements WorkflowLogService {
     public Map<String, Object> getPerformanceLogContent(String fileName) {
         Map<String, Object> result = new HashMap<>();
         File logDir = getLogDirectory();
+        // 安全加固（Semgrep CUSTOM_INJECTION-2）：文件名片段白名单校验，阻断 ../ 读取任意性能日志
+        SecurityPathUtils.validateSegment(fileName, "fileName");
         File logFile = new File(logDir, fileName);
 
         if (!logFile.exists() || !logFile.isFile()) {
@@ -579,6 +586,8 @@ public class WorkflowLogServiceImpl implements WorkflowLogService {
     public Map<String, Object> getBusinessLogContent(String fileName) {
         Map<String, Object> result = new HashMap<>();
         File logDir = getLogDirectory();
+        // 安全加固（Semgrep CUSTOM_INJECTION-2）：文件名片段白名单校验，阻断 ../ 读取任意业务日志
+        SecurityPathUtils.validateSegment(fileName, "fileName");
         File logFile = new File(logDir, fileName);
 
         if (!logFile.exists() || !logFile.isFile()) {
@@ -735,6 +744,8 @@ public class WorkflowLogServiceImpl implements WorkflowLogService {
         }
 
         File logDir = getLogDirectory();
+        // 安全加固（Semgrep CUSTOM_INJECTION-2）：logId 片段白名单校验，阻断 ../ 读取任意日志
+        SecurityPathUtils.validateSegment(logId, "logId");
         File logFile = new File(logDir, logId);
 
         if (!logFile.exists() || !logFile.isFile()) {

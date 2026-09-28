@@ -195,6 +195,10 @@ public class FileStorageUtils {
      * @return 完整文件路径
      */
     public static String buildFilePath(String module, String fileName) {
+        // 安全加固（Semgrep CUSTOM_INJECTION-2）：模块与文件名片段白名单校验，
+        // 阻断外部输入携带 ../ 或路径分隔符逃逸存储根目录。
+        SecurityPathUtils.validateSegment(module, "module");
+        SecurityPathUtils.validateSegment(fileName, "fileName");
         return getStoragePath(module) + fileName;
     }
 

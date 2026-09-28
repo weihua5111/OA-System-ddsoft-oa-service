@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeUtil;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -134,22 +135,32 @@ public class OfficeFileDownloadController {
 
     /**
      * 安全检查: 防止路径遍历攻击
+     * <p>2026-09-26 加固（Semgrep CUSTOM_INJECTION-2）：原实现用字符串 replace("..","") 可被
+     * {@code ....//} 等方式绕过，且绝对路径分支未做任何校验。现统一收敛到
+     * {@link SecurityPathUtils#resolveWithinRoot} 的归一化根内校验。</p>
      */
     private String sanitizeFilePath(String filePath) {
         if (StrUtil.isBlank(filePath)) {
             return null;
         }
-
-        // 移除潜在的路径遍历字符
-        String sanitized = filePath.replace("..", "").replace("//", "/");
-
-        // 检查是否为绝对路径
-        if (sanitized.startsWith("/") || sanitized.matches("^[A-Za-z]:.*")) {
-            // 绝对路径，需要额外校验
-            // 可以根据业务需求添加更多校验
+        try {
+            if (StrUtil.isNotBlank(fileBasePath)) {
+                // 配置了文件根目录：无论相对路径还是绝对路径，均归一化并校验必须位于根目录内，
+                // 阻断 ../ 穿越与跨根绝对路径读取。
+                return SecurityPathUtils.resolveWithinRoot(fileBasePath, filePath);
+            }
+            // 未配置根目录：仅放行不含路径分隔符与穿越片段的相对路径，
+            // 拒绝绝对路径与 ..\.. 逃逸，防止任意文件读取。
+            if (Paths.get(filePath).isAbsolute()
+                    || filePath.contains("..") || filePath.contains("\\") || filePath.startsWith("/")) {
+                log.warn("非法文件路径已被拒绝: {}", filePath);
+                return null;
+            }
+            return filePath;
+        } catch (Exception e) {
+            log.warn("非法文件路径已被拒绝: {}", filePath);
+            return null;
         }
-
-        return sanitized;
     }
 
     /**

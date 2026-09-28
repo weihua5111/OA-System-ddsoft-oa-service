@@ -3,6 +3,7 @@ package org.flowengine.filemanager.web.admin;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -110,6 +111,10 @@ public class ChunkedUploadController {
                 return R.fail("分片数据为空");
             }
 
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：fileHash 与 fileName 白名单校验，阻断 ../ 逃逸
+            SecurityPathUtils.validateSegment(fileHash, "fileHash");
+            SecurityPathUtils.validateSegment(fileName, "fileName");
+
             // 记录上传开始时间
             UPLOAD_START_TIME.putIfAbsent(fileHash, System.currentTimeMillis());
 
@@ -163,14 +168,16 @@ public class ChunkedUploadController {
             int totalChunks = (Integer) params.get("totalChunks");
             String parentId = (String) params.get("parentId");
 
-            log.info("[分片上传] 开始合并分片: fileHash={}, fileName={}, totalChunks={}, parentId={}",
-                fileHash, fileName, totalChunks, parentId);
-
             String uploadDir = FileStorageUtils.getBasePath() + "temp/" + fileHash + "/";
             String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_FILEMANAGER);
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：fileHash 与 fileName 白名单校验，
+            // 阻断 ../ 逃逸临时分片目录与最终保存目录（与 uploadChunk 校验保持一致）。
+            SecurityPathUtils.validateSegment(fileHash, "fileHash");
+            SecurityPathUtils.validateSegment(fileName, "fileName");
             String savePath = Paths.get(saveDir, fileName).toString();
 
-            // 验证所有分片是否都存在
+            log.info("[分片上传] 合并分片参数: fileHash={}, fileName={}, totalChunks={}, parentId={}",
+                fileHash, fileName, totalChunks, parentId);
             for (int i = 0; i < totalChunks; i++) {
                 File chunkFile = new File(uploadDir + i + "_" + fileName);
                 if (!chunkFile.exists()) {

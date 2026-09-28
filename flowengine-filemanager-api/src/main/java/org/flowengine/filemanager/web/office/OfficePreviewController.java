@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeConversionDTO.*;
 import org.flowengine.filemanager.application.filemanager.service.office.OfficeConversionService;
 import org.flowengine.filemanager.config.OnlyOfficeProperties;
@@ -137,7 +138,9 @@ public class OfficePreviewController {
             @Parameter(description = "文件名") @PathVariable String fileName) {
         
         try {
-            Path filePath = Paths.get(properties.getPdfCachePath(), fileName);
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：归一化并校验必须位于 PDF 缓存目录内，
+            // 阻断 ../ 越权下载转换缓存文件。
+            Path filePath = Paths.get(SecurityPathUtils.resolveWithinRoot(properties.getPdfCachePath(), fileName));
             File file = filePath.toFile();
             
             if (!file.exists() || !file.isFile()) {

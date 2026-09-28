@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,8 +48,8 @@ public class LocalOssUploadServiceImpl implements IOssUploadService {
             throw new IllegalArgumentException("文件数据不能为空");
         }
 
-        String fullPath = localRoot + "/" + path;
-        
+        String fullPath = SecurityPathUtils.resolveWithinRoot(localRoot, stripLeadingSlash(path));
+
         try {
             // 确保目录存在
             Path dirPath = Paths.get(fullPath).getParent();
@@ -87,7 +88,8 @@ public class LocalOssUploadServiceImpl implements IOssUploadService {
         }
 
         try {
-            String fullPath = localRoot + "/" + path;
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：归一化根内校验，阻断 ../ 越权删除
+            String fullPath = SecurityPathUtils.resolveWithinRoot(localRoot, stripLeadingSlash(path));
             Path filePath = Paths.get(fullPath);
             
             if (Files.exists(filePath)) {
@@ -111,11 +113,20 @@ public class LocalOssUploadServiceImpl implements IOssUploadService {
         }
 
         try {
-            String fullPath = localRoot + "/" + path;
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：归一化根内校验，阻断 ../ 越权探测
+            String fullPath = SecurityPathUtils.resolveWithinRoot(localRoot, stripLeadingSlash(path));
             return Files.exists(Paths.get(fullPath));
         } catch (Exception e) {
             log.error("检查文件是否存在失败: path={}", path, e);
             return false;
         }
+    }
+
+    /**
+     * 兼容业务侧可能以 / 开头的路径写法：去除单个前导斜杠后再做根内归一化，
+     * 避免 resolve 将带根前缀的相对路径误判为绝对路径。
+     */
+    private String stripLeadingSlash(String path) {
+        return path.startsWith("/") ? path.substring(1) : path;
     }
 }

@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
@@ -91,14 +92,16 @@ public class AdminFileUploadController {
             String userName = LoginHelper.getUsername();
 
             // 按模块自动生成目录，保存路径与前端返回的 fileHref 保持一致。
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：落盘文件名与展示名解耦，物理文件名使用 UUID，
+            // 阻止用户可控文件名携带 ../、绝对路径或特殊字符造成路径穿越/文件覆盖，前端展示仍用原名。
             String saveDir = FileStorageUtils.ensureDirectory(module);
             String originalFilename = uploadFile.getOriginalFilename();
-            String savedName = originalFilename;
+            String suffix = extractSuffix(originalFilename);
+            String savedName = UUID.randomUUID() + (suffix.isEmpty() ? "" : "." + suffix);
             String savePath = Paths.get(saveDir, savedName).toString();
             uploadFile.transferTo(Paths.get(savePath));
 
             String fileHref = "/" + FileStorageUtils.buildRelativePath(module, savedName).replace(" ", "%20");
-            String suffix = extractSuffix(originalFilename);
             String fileType = guessFileType(suffix);
 
             // 持久化文件记录，后续页面回显、下载、权限控制都依赖这里。
@@ -228,8 +231,10 @@ public class AdminFileUploadController {
     @GetMapping("/download")
     public void download(@RequestParam String path, jakarta.servlet.http.HttpServletResponse response) {
         try {
-            // 拼接完整文件路径
-            String fullPath = FileStorageUtils.getBasePath() + path;
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：路径归一化并校验必须位于存储根目录内，
+            // 阻断 ../、绝对路径等越权下载；兼容前端 fileHref 以 / 开头的相对路径格式。
+            String relPath = path.startsWith("/") || path.startsWith("\\") ? path.substring(1) : path;
+            String fullPath = SecurityPathUtils.resolveWithinRoot(FileStorageUtils.getBasePath(), relPath);
             File file = new File(fullPath);
             if (!file.exists()) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);

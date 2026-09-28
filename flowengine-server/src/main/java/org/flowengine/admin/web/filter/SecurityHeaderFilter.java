@@ -4,6 +4,7 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -15,9 +16,15 @@ import java.io.IOException;
  * <p>
  * 为所有响应添加安全相关的响应头，特别是允许 WebSocket 连接：
  * - Content-Security-Policy: connect-src * ws: wss:
- * - Access-Control-Allow-Origin: *
+ * - Access-Control-Allow-Origin: 白名单回显（2026-09-26 加固，见下）
  * <p>
  * 解决前端 WebSocket 连接被 CSP 阻止的问题
+ *
+ * <p>2026-09-26 安全加固（Semgrep CORS_ANY_ORIGIN 类规则）：原实现恒为
+ * {@code Access-Control-Allow-Origin: *} 且与 {@code Allow-Credentials: true} 组合，
+ * 等于向任意来源开放携带凭证的跨域读写（CSRF/数据泄露面）。现改为按
+ * {@code flowengine.cors.allowed-origins} 白名单（与 CorsSecurityConfig 同一配置）回显请求
+ * Origin，白名单外来源不再获得跨域授权；同源请求（无 Origin 头）行为不受影响。
  *
  * @author 陈伟华
  */
@@ -25,6 +32,12 @@ import java.io.IOException;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Slf4j
 public class SecurityHeaderFilter implements Filter {
+
+    /**
+     * CORS 允许来源白名单，与 CorsSecurityConfig 共用同一配置项，逗号分隔。
+     */
+    @Value("${flowengine.cors.allowed-origins:}")
+    private String allowedOrigins;
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -40,13 +53,35 @@ public class SecurityHeaderFilter implements Filter {
             // 允许所有 WebSocket 连接
             httpResponse.setHeader("Content-Security-Policy",
                 "default-src 'none'; connect-src * ws: wss:; script-src 'self'; style-src 'self' 'unsafe-inline'");
-            httpResponse.setHeader("Access-Control-Allow-Origin", "*");
-            httpResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            httpResponse.setHeader("Access-Control-Allow-Headers", "*");
-            httpResponse.setHeader("Access-Control-Allow-Credentials", "true");
+            // 安全加固（Semgrep CORS_ANY_ORIGIN）：仅当请求 Origin 在白名单内才回显 Origin，
+            // 禁止 * 与 Allow-Credentials 组合；白名单外来源与无 Origin 的同源请求均不设跨域授权。
+            String origin = httpRequest.getHeader("Origin");
+            if (isAllowedOrigin(origin)) {
+                httpResponse.setHeader("Access-Control-Allow-Origin", origin);
+                httpResponse.setHeader("Vary", "Origin");
+                httpResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+                httpResponse.setHeader("Access-Control-Allow-Headers", "*");
+                httpResponse.setHeader("Access-Control-Allow-Credentials", "true");
+            }
         }
 
         // 继续处理请求
         chain.doFilter(request, response);
+    }
+
+    /**
+     * 判断请求来源是否在配置的白名单内（忽略大小写与头尾空白）。
+     */
+    private boolean isAllowedOrigin(String origin) {
+        if (origin == null || origin.isBlank()
+                || allowedOrigins == null || allowedOrigins.isBlank()) {
+            return false;
+        }
+        for (String item : allowedOrigins.split(",")) {
+            if (origin.equalsIgnoreCase(item.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

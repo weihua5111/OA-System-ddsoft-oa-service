@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.filemanager;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeExcelService;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelCellPositionPO;
@@ -197,7 +198,9 @@ public class FileExcelController {
     @GetMapping("/download/{fileName}")
     public void downloadExcel(@PathVariable String fileName, HttpServletResponse response) {
         try {
-            String filePath = UPLOAD_DIR + fileName;
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：白名单校验 + 归一化根内校验，阻断 ../ 越权下载
+            SecurityPathUtils.validateSegment(fileName, "fileName");
+            String filePath = SecurityPathUtils.resolveWithinRoot(UPLOAD_DIR, fileName);
             File file = new File(filePath);
             if (!file.exists()) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);

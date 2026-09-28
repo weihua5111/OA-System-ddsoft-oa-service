@@ -3,6 +3,7 @@ package org.flowengine.filemanager.web.filemanager;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileSliceInitDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
@@ -123,6 +124,8 @@ public class FeFileSliceUploadController {
             }
 
             Files.createDirectories(Paths.get(SLICE_UPLOAD_DIR));
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：uploadId 白名单校验，阻断 ../ 逃逸临时分片目录
+            SecurityPathUtils.validateSegment(uploadId, "uploadId");
             String fileName = uploadId + "_" + sliceIndex;
             String slicePath = SLICE_UPLOAD_DIR + "/" + fileName;
             file.transferTo(Paths.get(slicePath));

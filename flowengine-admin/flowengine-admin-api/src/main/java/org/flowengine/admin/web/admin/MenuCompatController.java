@@ -431,9 +431,12 @@ public class MenuCompatController {
 
         // 20260527-陈伟华-复制菜单类型接口，使用JdbcTemplate原生SQL，避免字段映射问题
         try {
+            // 安全加固（Semgrep SQL_INJECTION）：id 为外部字符串，强制按数字型 ID 解析后再拼接，
+            // 阻断 type_id = <id> 数字型 SQL 注入；非数字输入由 NumberFormatException 统一走失败分支。
+            long validatedId = Long.parseLong(id);
             // 20260527-陈伟华-直接拼接ID，避免参数绑定问题
             List<Map<String, Object>> list = jdbcTemplate.queryForList(
-                "SELECT * FROM sys_menu_type WHERE type_id = " + id);
+                "SELECT * FROM sys_menu_type WHERE type_id = " + validatedId);
             if (list == null || list.isEmpty()) {
                 return R.fail("Failed to copy menu type, original type not found");
             }
@@ -489,7 +492,7 @@ public class MenuCompatController {
 
             // 20260527-陈伟华-复制节点菜单：将原菜单类型的菜单完整复制到新菜单类型
             List<Map<String, Object>> sourceMenus = jdbcTemplate.queryForList(
-                "SELECT * FROM sys_menu WHERE del_flag = '0' AND type = " + id);
+                "SELECT * FROM sys_menu WHERE del_flag = '0' AND type = " + validatedId);
             log.debug("[CompatAPI] Copy menus: found {} menus for type_id={}", sourceMenus.size(), id);
 
             // 用于存储旧menu_id到新menu_id的映射

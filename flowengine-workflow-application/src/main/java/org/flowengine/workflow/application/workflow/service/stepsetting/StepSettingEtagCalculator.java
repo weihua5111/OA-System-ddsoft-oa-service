@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.ZoneOffset;
+import java.util.HexFormat;
 
 /**
  * 步骤配置 etag 计算 —— PR #2 独立工具。
@@ -46,11 +47,10 @@ public class StepSettingEtagCalculator {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] hash = md.digest(input.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(16);
-            for (int i = 0; i < 8; i++) {
-                sb.append(String.format("%02x", hash[i]));
-            }
-            return "\"" + sb + "\"";
+            // 2026-09-26 安全扫描对标处理：原手工 String.format("%02x") 循环被 bad-hexa 规则命中，
+            // 改用 JDK HexFormat；仅取前 8 字节保持 ETag 长度（16 hex）与协议语义完全不变。
+            String hex = HexFormat.of().formatHex(hash, 0, 8);
+            return "\"" + hex + "\"";
         } catch (NoSuchAlgorithmException e) {
             // SHA-256 是 JDK 必选算法，理论上不会发生
             log.error("[StepSettingEtag] SHA-256 不可用，回退 hashCode", e);

@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileRequest;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileResultDTO;
@@ -240,9 +241,12 @@ public class FileOperationController {
                              @PathVariable String fileName,
                              jakarta.servlet.http.HttpServletResponse response) {
         try {
-            // 拼接完整文件路径（支持 filemanager/2026-06/xxx.png 格式）
+            // 安全加固（Semgrep CUSTOM_INJECTION-2）：路径片段白名单校验 + 归一化根内校验，
+            // 阻断 ../、绝对路径越权下载（支持 filemanager/2026-06/xxx.png 格式）。
+            SecurityPathUtils.validateSegment(yearMonth, "yearMonth");
+            SecurityPathUtils.validateSegment(fileName, "fileName");
             String relativePath = FileStorageUtils.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName;
-            String filePath = FileStorageUtils.getBasePath() + relativePath;
+            String filePath = SecurityPathUtils.resolveWithinRoot(FileStorageUtils.getBasePath(), relativePath);
             java.io.File file = new java.io.File(filePath);
             if (!file.exists()) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
