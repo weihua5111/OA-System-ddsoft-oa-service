@@ -30,12 +30,20 @@ public interface SearchHistoryMapper extends BaseMapper<SearchHistoryPO> {
     List<SearchHistoryPO> selectByUserId(@Param("userId") String userId, @Param("limit") int limit);
 
     /**
-     * 查询用户搜索历史（去重关键词，按时间倒序）
+     * 查询用户搜索历史（按关键词去重，最终按最近搜索时间倒序）
+     *
+     * 开发时间：2026-09-29
+     * 说明：PostgreSQL 的 DISTINCT ON 要求 ORDER BY 以去重列开头（keyword, create_time DESC）
+     *       才能取到每个关键词的最新一条，但这样排出来的顺序是按关键词字母序，不是用户期望的
+     *       "最近搜的排最前"。因此外面再套一层按 create_time 倒序排序，保证历史列表时序正确。
      */
     @Select("""
-        SELECT DISTINCT ON (keyword) * FROM fe_search_history
-        WHERE user_id = #{userId}
-        ORDER BY keyword, create_time DESC
+        SELECT * FROM (
+            SELECT DISTINCT ON (keyword) * FROM fe_search_history
+            WHERE user_id = #{userId}
+            ORDER BY keyword, create_time DESC
+        ) t
+        ORDER BY t.create_time DESC
         LIMIT #{limit}
         """)
     List<SearchHistoryPO> selectDistinctByUserId(@Param("userId") String userId, @Param("limit") int limit);

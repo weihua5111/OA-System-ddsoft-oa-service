@@ -94,7 +94,7 @@ public class GlobalSearchApplicationService {
     }
 
     public List<SearchFavoriteDTO> getSearchFavorites(String userId) {
-        log.info("获取搜索收藏: userId={}", userId, userId);
+        log.info("获取搜索收藏: userId={}", userId);
         return favoriteMapper.selectByUserId(userId).stream()
             .map(this::toFavoriteDTO)
             .collect(Collectors.toList());
