@@ -18,7 +18,27 @@ public final class CollabApplier {
     private static final Set<String> TOP_FIELDS = Set.of(
             "left", "top", "width", "height", "rotate", "name", "zIndex",
             "locked", "hidden", "opacity", "radius", "groupId", "parentId",
-            "sizeH", "sizeV", "absolute", "layoutOrder"
+            "sizeH", "sizeV", "absolute", "layoutOrder", "aspectLock", "isMask"
+    );
+
+    /** 子对象合并写：前端 setNodeStyle / setNodeProps 等就是按 key 合并，不能整值替换。20260929-chenweihua */
+    private static final Set<String> MERGE_FIELDS = Set.of(
+            "style", "props", "autoLayout", "constraints", "baselineGrid"
+    );
+
+    /** 整值替换写：前端对应 setter 直接整体赋值（null 表示删字段）。20260929-chenweihua */
+    private static final Set<String> REPLACE_FIELDS = Set.of(
+            "overrides", "events", "bindings", "condition", "repeat", "layoutGrids", "responsive"
+    );
+
+    /**
+     * page.patch 认得的字段。前端 emitCollab('page.patch') 发过的全集，
+     * 两边必须一字不差，否则收的一方会漏字段。20260929-chenweihua
+     */
+    private static final Set<String> PAGE_FIELDS = Set.of(
+            "name", "background", "guides", "components", "comments",
+            "workspaceBackground", "breakpoints", "activeBreakpointId",
+            "events", "variables", "preview"
     );
 
     private CollabApplier() {
@@ -64,6 +84,16 @@ public final class CollabApplier {
             pages.put(id, page);
             return "ok";
         }
+        // 文档级字段（画布底色）：房间只有页，没有文档层，这里不改内存页，
+        // 只当"已受理"放行给广播与断线补发；真正落库由发起端的 HTTP 库保存负责，
+        // 所以不能在这里 reject —— reject 会让发起端以为没生效、其他端也收不到。20260929-chenweihua
+        if ("document.patch".equals(kind)) {
+            JsonNode fields = payload.get("fields");
+            if (fields == null || !fields.isObject() || !fields.has("background")) {
+                return "reject";
+            }
+            return "ok";
+        }
         String pageId = text(op, "pageId");
         ObjectNode page = pages.get(pageId);
         if (page == null) {
@@ -84,14 +114,25 @@ public final class CollabApplier {
         if (fields == null || !fields.isObject()) {
             return "reject";
         }
+        // 先整表校验字段名。以前认不得的字段是"跳过然后返回 ok"，
+        // 内存页少写了一块，收的一端永远不知道，之后压实还会把它写回库里盖掉新值。20260929-chenweihua
+        Iterator<String> names = fields.fieldNames();
+        while (names.hasNext()) {
+            if (!PAGE_FIELDS.contains(names.next())) {
+                return "reject";
+            }
+        }
         if (fields.hasNonNull("name")) {
-            page.put("name", fields.get("name").asText());
+            String name = fields.get("name").asText();
+            if (!name.isEmpty()) {
+                page.put("name", name);
+            }
         }
         if (fields.has("background")) {
             page.set("background", fields.get("background"));
         }
         if (fields.has("guides") && fields.get("guides").isArray()) {
-            page.set("guides", fields.get("guides"));
+            page.set("guides", fields.get("guides").deepCopy());
         }
         if (fields.has("components") && fields.get("components").isArray()) {
             ArrayNode components = (ArrayNode) fields.get("components").deepCopy();
@@ -99,9 +140,57 @@ public final class CollabApplier {
             page.set("components", components);
         }
         if (fields.has("comments") && fields.get("comments").isArray()) {
-            page.set("comments", fields.get("comments"));
+            page.set("comments", fields.get("comments").deepCopy());
+        }
+        // 以下字段前端用 null 表示"删掉这个键"，这里跟它同一口径。20260929-chenweihua
+        if (fields.has("workspaceBackground")) {
+            putTextOrRemove(page, "workspaceBackground", fields.get("workspaceBackground"));
+        }
+        if (fields.has("activeBreakpointId")) {
+            putTextOrRemove(page, "activeBreakpointId", fields.get("activeBreakpointId"));
+        }
+        if (fields.has("breakpoints")) {
+            JsonNode value = fields.get("breakpoints");
+            if (value.isArray() && !value.isEmpty()) {
+                page.set("breakpoints", value.deepCopy());
+            } else {
+                page.remove("breakpoints");
+            }
+        }
+        if (fields.has("events")) {
+            putArrayOrRemove(page, "events", fields.get("events"));
+        }
+        if (fields.has("variables")) {
+            putArrayOrRemove(page, "variables", fields.get("variables"));
+        }
+        if (fields.has("preview")) {
+            JsonNode value = fields.get("preview");
+            if (value.isObject()) {
+                page.set("preview", value.deepCopy());
+            } else {
+                page.remove("preview");
+            }
         }
         return "ok";
+    }
+
+    /** 非空字符串写回（去首尾空格），否则删键。 */
+    private static void putTextOrRemove(ObjectNode target, String key, JsonNode value) {
+        String text = value != null && value.isTextual() ? value.asText().trim() : "";
+        if (text.isEmpty()) {
+            target.remove(key);
+        } else {
+            target.put(key, text);
+        }
+    }
+
+    /** 数组写回，其余（含 null）删键。 */
+    private static void putArrayOrRemove(ObjectNode target, String key, JsonNode value) {
+        if (value != null && value.isArray()) {
+            target.set(key, value.deepCopy());
+        } else {
+            target.remove(key);
+        }
     }
 
     private static String deleteNodes(ObjectNode page, JsonNode ids) {
@@ -152,7 +241,16 @@ public final class CollabApplier {
         if (node == null) {
             return "reject";
         }
+        // 先整表校验字段名，再逐字段写。认不得的字段整条拒掉 ——
+        // 旧实现是跳过不认识的字段后返回 ok，等于对客户端撒谎：内存页少写一块，
+        // 之后压实把这半份内容写回库，两边内容就再也对不上了。20260929-chenweihua
         Iterator<String> names = fields.fieldNames();
+        while (names.hasNext()) {
+            if (!knownNodeField(names.next())) {
+                return "reject";
+            }
+        }
+        names = fields.fieldNames();
         while (names.hasNext()) {
             String key = names.next();
             JsonNode value = fields.get(key);
@@ -163,21 +261,33 @@ public final class CollabApplier {
                 }
                 continue;
             }
-            if ("style".equals(key) || "props".equals(key) || "autoLayout".equals(key) || "constraints".equals(key)) {
+            if (MERGE_FIELDS.contains(key)) {
+                if (value == null || !value.isObject()) {
+                    continue;
+                }
                 ObjectNode prev = node.has(key) && node.get(key).isObject()
                         ? (ObjectNode) node.get(key)
                         : node.putObject(key);
-                if (value != null && value.isObject()) {
-                    value.fields().forEachRemaining(entry -> prev.set(entry.getKey(), entry.getValue()));
-                }
+                value.fields().forEachRemaining(entry -> prev.set(entry.getKey(), entry.getValue()));
                 continue;
             }
-            if (!TOP_FIELDS.contains(key)) {
+            if (REPLACE_FIELDS.contains(key)) {
+                if (value == null || value.isNull()) {
+                    node.remove(key);
+                } else {
+                    node.set(key, value.deepCopy());
+                }
                 continue;
             }
             node.set(key, value);
         }
         return "ok";
+    }
+
+    /** 前端 apply.ts 的 patchNode 认得的节点字段全集：直接赋值 + 合并 + 整值替换 + cells。 */
+    private static boolean knownNodeField(String key) {
+        return TOP_FIELDS.contains(key) || MERGE_FIELDS.contains(key)
+                || REPLACE_FIELDS.contains(key) || "cells".equals(key);
     }
 
     private static String deleteComment(ObjectNode page, String id) {

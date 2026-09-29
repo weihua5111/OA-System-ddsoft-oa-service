@@ -56,9 +56,11 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         String projectId = attr(session, "projectId");
         String userId = attr(session, "userId");
         String role = attr(session, "role");
-        if (message.getPayloadLength() > 256 * 1024) {
-            return;
-        }
+        // 这里不再按帧长直接 return。旧写法把超大帧静默丢掉，客户端既收不到 reject 也收不到 ack，
+        // sentIds 里那条 op 永不释放、也不会重发，等于永久丢改动。
+        // 帧在进本方法前已被容器整帧读入，这里再做长度拦截也省不下内存，
+        // 所以尺寸口径统一交给 StudioCollabApplicationService 的 MAX_OP_CHARS 判，
+        // 它返回的是带 clientOpId 的 reject，客户端才知道该回退整体落库。20260929-chenweihua
         JsonNode root = objectMapper.readTree(message.getPayload());
         String type = root.path("t").asText("");
         if ("op".equals(type)) {

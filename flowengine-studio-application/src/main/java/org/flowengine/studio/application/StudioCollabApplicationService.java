@@ -592,6 +592,13 @@ public class StudioCollabApplicationService {
                 content.set("guides", page.has("guides") && page.get("guides").isArray()
                         ? page.get("guides")
                         : objectMapper.createArrayNode());
+                // 页级可选字段：旧实现只写 nodes/comments/view/background/guides，
+                // 压实一次就会把预览设置、工作区底色、设计断点从 content 里抹掉（都在这几个键上）。
+                // 口径与前端 buildPageContent 一致：有才写，空数组/空串不写。20260929-chenweihua
+                copyIfPresent(page, content, "preview");
+                copyIfPresent(page, content, "workspaceBackground");
+                copyIfPresent(page, content, "breakpoints");
+                copyIfPresent(page, content, "activeBreakpointId");
 
                 StudioPage patch = new StudioPage();
                 patch.setId(pageId);
@@ -605,6 +612,24 @@ public class StudioCollabApplicationService {
                 log.warn("[StudioCollab] 写页 content 失败 id={}: {}", idText, error.getMessage());
             }
         }
+    }
+
+    /**
+     * 页对象上的可选字段有值才搬进 content。
+     * 空数组、空串、null 都当"没有"，这样压实不会把前端刻意删掉的键写回去。20260929-chenweihua
+     */
+    private static void copyIfPresent(ObjectNode page, ObjectNode content, String key) {
+        JsonNode value = page.get(key);
+        if (value == null || value.isNull()) {
+            return;
+        }
+        if (value.isArray() && value.isEmpty()) {
+            return;
+        }
+        if (value.isTextual() && value.asText().isBlank()) {
+            return;
+        }
+        content.set(key, value.deepCopy());
     }
 
     private static final class Room {
