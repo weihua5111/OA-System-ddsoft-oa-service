@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.filemanager;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeExcelService;
@@ -34,6 +35,28 @@ public class FileExcelController {
 
     private static final String UPLOAD_DIR = "/tmp/flowengine/file/";
 
+    /** Excel 相关文件的临时工作区根目录（导出、数据选择器配置均落在这里） */
+    private static final String TEMP_ROOT = "/tmp/flowengine/";
+
+    /**
+     * 将外部传入的文件路径收口到允许的根目录内。
+     * 读取类接口直接以请求参数为文件路径，若不校验即可读取服务器任意文件（配置、证书、密钥），
+     * 因此统一要求路径落在临时工作区或统一存储根目录之内，其余一律拒绝。
+     */
+    private String resolveSafePath(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            throw new IllegalArgumentException("文件路径不能为空");
+        }
+        for (String root : new String[] {TEMP_ROOT, FileStorageUtils.getBasePath()}) {
+            try {
+                return SecurityPathUtils.resolveWithinRoot(root, filePath);
+            } catch (IllegalArgumentException ignored) {
+                // 未落在当前根目录内，继续尝试下一个合法根目录
+            }
+        }
+        throw new IllegalArgumentException("非法的文件路径，禁止访问允许目录之外的位置");
+    }
+
     /**
      * 20260401-读取Excel数据
      */
@@ -44,7 +67,8 @@ public class FileExcelController {
             @RequestParam(required = false, defaultValue = "0") int startRow,
             @RequestParam(required = false, defaultValue = "-1") int endRow) {
         try {
-            FeExcelService.ExcelDataResult result = excelService.readExcelData(filePath, sheetIndex, startRow, endRow);
+            String safePath = resolveSafePath(filePath);
+            FeExcelService.ExcelDataResult result = excelService.readExcelData(safePath, sheetIndex, startRow, endRow);
             if (result.success) {
                 return R.ok(result);
             } else {
@@ -64,7 +88,8 @@ public class FileExcelController {
             @RequestParam String filePath,
             @RequestParam String sheetName) {
         try {
-            FeExcelService.ExcelDataResult result = excelService.readSubTableExcelData(filePath, sheetName);
+            String safePath = resolveSafePath(filePath);
+            FeExcelService.ExcelDataResult result = excelService.readSubTableExcelData(safePath, sheetName);
             if (result.success) {
                 return R.ok(result);
             } else {
@@ -82,7 +107,7 @@ public class FileExcelController {
     @GetMapping("/sheets")
     public R<?>  getSheetNames(@RequestParam String filePath) {
         try {
-            List<String> sheets = excelService.getSheetNames(filePath);
+            List<String> sheets = excelService.getSheetNames(resolveSafePath(filePath));
             return R.ok(sheets);
         } catch (Exception e) {
             log.error("获取工作表列表失败", e);
@@ -103,7 +128,7 @@ public class FileExcelController {
             @SuppressWarnings("unchecked")
             List<String> selectedColumns = (List<String>) params.get("selectedColumns");
             
-            boolean success = excelService.saveDataSelector(selectorName, filePath, sheetIndex, selectedColumns, userId);
+            boolean success = excelService.saveDataSelector(selectorName, resolveSafePath(filePath), sheetIndex, selectedColumns, userId);
             if (success) {
                 return R.ok(true);
             } else {
@@ -177,7 +202,7 @@ public class FileExcelController {
             List<String> selectedColumns = (List<String>) params.get("selectedColumns");
             String fileName = (String) params.get("fileName");
             
-            String exportPath = excelService.exportByCondition(filePath, sheetIndex, selectedColumns, fileName);
+            String exportPath = excelService.exportByCondition(resolveSafePath(filePath), sheetIndex, selectedColumns, fileName);
             if (exportPath != null) {
                 Map<String, Object> result = new HashMap<>();
                 result.put("path", exportPath);

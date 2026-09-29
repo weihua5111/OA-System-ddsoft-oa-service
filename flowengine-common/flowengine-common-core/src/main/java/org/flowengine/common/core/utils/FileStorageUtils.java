@@ -120,6 +120,9 @@ public class FileStorageUtils {
      * @return 完整存储路径，如: D:/project/flowengine/uploads/workflow/2026-06/
      */
     public static String getStoragePath(String module) {
+        // 安全加固（Semgrep PATH_TRAVERSAL_IN）：module 可能来自外部入参，
+        // 先做片段白名单校验，阻断 ../ 或路径分隔符逃逸存储根目录。
+        SecurityPathUtils.validateSegment(module, "module");
         String monthPath = LocalDate.now().format(YEAR_MONTH_FORMATTER);
         return basePath + module + "/" + monthPath + "/";
     }
@@ -132,6 +135,9 @@ public class FileStorageUtils {
      * @return 完整存储路径
      */
     public static String getStoragePath(String module, String yearMonth) {
+        // 安全加固（Semgrep PATH_TRAVERSAL_IN）：module、yearMonth 均可来自外部入参
+        SecurityPathUtils.validateSegment(module, "module");
+        SecurityPathUtils.validateSegment(yearMonth, "yearMonth");
         return basePath + module + "/" + yearMonth + "/";
     }
 
@@ -142,6 +148,9 @@ public class FileStorageUtils {
      * @return 相对路径，如: workflow/2026-06/
      */
     public static String getRelativePath(String module) {
+        // 安全加固（Semgrep PATH_TRAVERSAL_IN）：相对路径最终会被还原成绝对路径读取文件，
+        // 入口处即校验 module，避免 ../../ 被写入数据库后再被拼接读取。
+        SecurityPathUtils.validateSegment(module, "module");
         String monthPath = LocalDate.now().format(YEAR_MONTH_FORMATTER);
         return module + "/" + monthPath + "/";
     }

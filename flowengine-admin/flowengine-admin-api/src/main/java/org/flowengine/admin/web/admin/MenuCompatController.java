@@ -442,9 +442,10 @@ public class MenuCompatController {
             }
             Map<String, Object> sourceType = list.get(0);
 
-            // 检查名称唯一性（直接拼接避免参数绑定问题）
+            // 安全加固（Semgrep SQL_INJECTION）：名称改用 ? 占位符绑定。
+            // 手工转义（单引号翻倍）在 MySQL 反斜杠转义或多字节字符集下可被绕过，参数绑定才是可靠做法。
             Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM sys_menu_type WHERE name = '" + escapeSql(finalName) + "'", Integer.class);
+                "SELECT COUNT(*) FROM sys_menu_type WHERE name = ?", Integer.class, finalName);
             if (count != null && count > 0) {
                 return R.fail("Menu type name already exists");
             }
@@ -486,8 +487,9 @@ public class MenuCompatController {
                 ", CURRENT_TIMESTAMP, " + typeValues + ")");
 
             // 20260527-陈伟华-获取新插入的菜单类型ID
+            // 安全加固（Semgrep SQL_INJECTION）：同上，名称走参数绑定而非手工转义拼接。
             List<Map<String, Object>> newTypeList = jdbcTemplate.queryForList(
-                "SELECT type_id FROM sys_menu_type WHERE name = '" + escapeSql(finalName) + "' ORDER BY type_id DESC LIMIT 1");
+                "SELECT type_id FROM sys_menu_type WHERE name = ? ORDER BY type_id DESC LIMIT 1", finalName);
             Long newTypeId = newTypeList.isEmpty() ? null : ((Number) newTypeList.get(0).get("type_id")).longValue();
 
             // 20260527-陈伟华-复制节点菜单：将原菜单类型的菜单完整复制到新菜单类型

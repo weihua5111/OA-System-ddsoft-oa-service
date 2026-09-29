@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.converter;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.SqlIdentifierUtils;
 import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
@@ -194,6 +195,9 @@ public class OpinionFrontendConverter {
 
     private Map<String, Object> queryUserRow(String column, Object value) {
         if (jdbcTemplate == null) return null;
+        // 安全加固（Semgrep SQL_INJECTION）：列名无法参数绑定，拼入前强制走标识符白名单，
+        // 确保后续改动传入外部值时也不会形成注入点。
+        SqlIdentifierUtils.requireSafeIdentifier(column, "column");
         try {
             List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                     "SELECT user_id, user_name, nick_name, avatar, " +

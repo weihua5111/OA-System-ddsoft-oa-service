@@ -147,8 +147,11 @@ public class StepFormDataSourceService {
         }
 
         try {
-            String execSql = replaceSqlParams(sql, params);
-            return jdbcTemplate.queryForList(execSql);
+            // 安全加固（Semgrep SQL_INJECTION）：占位符不再替换成字面量拼进 SQL，
+            // 而是改写成 ? 并以参数绑定执行，表单里的运行时取值无法改变 SQL 结构。
+            List<Object> args = new ArrayList<>();
+            String execSql = buildParameterizedSql(sql, params, args);
+            return jdbcTemplate.queryForList(execSql, args.toArray());
         } catch (Exception e) {
             log.error("SQL数据源查询失败: sql={}, error={}", sql, e.getMessage());
             return new ArrayList<>();
@@ -267,17 +270,40 @@ public class StepFormDataSourceService {
         }
     }
 
-    private String replaceSqlParams(String sql, Map<String, Object> params) {
+    /**
+     * 将 SQL 中的 ${key} 占位符改写成 ?，并把对应取值按顺序收集到 args 中供参数绑定使用。
+     * 模板 SQL 本身由管理员配置，但取值可能来自表单运行时数据，直接拼字面量会形成注入点。
+     * 未在 params 中出现的占位符保持原样，与改写前的处理保持一致（交由 SQL 执行阶段报错）。
+     */
+    private String buildParameterizedSql(String sql, Map<String, Object> params, List<Object> args) {
         if (params == null || params.isEmpty()) {
             return sql;
         }
 
-        String result = sql;
-        for (Map.Entry<String, Object> entry : params.entrySet()) {
-            String placeholder = "${" + entry.getKey() + "}";
-            String value = entry.getValue() != null ? entry.getValue().toString() : "";
-            result = result.replace(placeholder, value);
+        StringBuilder sb = new StringBuilder();
+        int cursor = 0;
+        while (cursor < sql.length()) {
+            int start = sql.indexOf("${", cursor);
+            if (start < 0) {
+                sb.append(sql, cursor, sql.length());
+                break;
+            }
+            int end = sql.indexOf('}', start + 2);
+            if (end < 0) {
+                sb.append(sql, cursor, sql.length());
+                break;
+            }
+            sb.append(sql, cursor, start);
+            String key = sql.substring(start + 2, end);
+            if (params.containsKey(key)) {
+                Object value = params.get(key);
+                args.add(value != null ? value.toString() : "");
+                sb.append('?');
+            } else {
+                sb.append(sql, start, end + 1);
+            }
+            cursor = end + 1;
         }
-        return result;
+        return sb.toString();
     }
 }
