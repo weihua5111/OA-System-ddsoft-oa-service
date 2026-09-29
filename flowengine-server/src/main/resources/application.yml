@@ -2,6 +2,20 @@
 server:
   # 20260324-陈伟华-SSO集成：修改端口为 8083，避免与 trunk (8080) 冲突
   port: 8083
+  # 响应压缩
+  # 开发时间：2026-09-29
+  # 作者：chenweihua
+  # 背景：studio 页面 content 是整页 JSON 快照，单页可达数百 KB~数 MB；
+  #       preview-bundle 一次拉齐会把全部页 content 一起返回，是首屏耗时的主要来源。
+  #       GZIP 对 JSON 通常有 8~15 倍压缩比，且浏览器与 axios 默认都带 Accept-Encoding。
+  # 为什么只列白名单、不写 "*"：SSE（text/event-stream）一旦被压缩就会被强制缓冲，
+  #       实时性直接丧失；文件下载这类 application/octet-stream 也不该二次压缩。
+  #       白名单是唯一的排除手段，比事后补救可靠。
+  compression:
+    enabled: true
+    mime-types: application/json,application/javascript,text/css,text/html,text/plain,text/xml,application/xml
+    # 小于 2KB 的响应压完反而更大（多出 gzip 头），保持默认阈值
+    min-response-size: 2048
   servlet:
     # 应用的访问路径
     context-path: /
