@@ -47,7 +47,8 @@ public class SseEmitterManager {
     // 20260907-chenweihua-安全加固：日志Token截断，修复SEC-H7明文Token泄露
     public SseEmitter connect(Long userId, String token) {
         if (userId == null || token == null) {
-            log.warn("SSE连接失败: userId或token为空, userId={}, token={}***", userId, cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
+            // 注意这里的取值必须先做空判断：token 为 null 时直接取 length 会让参数校验分支自己抛 NPE
+            log.warn("SSE连接失败: userId或token为空, userId={}, token={}***", userId, maskToken(token));
             return null;
         }
         // 从 USER_TOKEN_EMITTERS 中获取或创建当前用户的 SseEmitter 映射表（ConcurrentHashMap）
@@ -102,8 +103,9 @@ public class SseEmitterManager {
             // IllegalStateException("ResponseBodyEmitter has already completed")，
             // 仅 catch IOException 会逃逸到 GlobalExceptionHandler，污染错误日志。
             // 这里统一视为"客户端提前断开"，清理后返回 null 让调用方走默认处理。
-            log.debug("SSE 连接后首次 send 失败（客户端可能已断开）: userId={}, token={}, err={}",
-                    userId, token, e.getMessage());
+            // 安全加固：SSE 令牌可换取用户的实时消息流，日志只保留前 10 位用于定位
+            log.debug("SSE 连接后首次 send 失败（客户端可能已断开）: userId={}, token={}***, err={}",
+                    userId, maskToken(token), e.getMessage());
             try {
                 emitters.remove(token);
                 emitter.complete();
@@ -260,5 +262,16 @@ public class SseEmitterManager {
         RedisUtils.publish(SSE_TOPIC, broadcastMessage, consumer -> {
             log.info("SSE发送主题订阅消息topic:{} message:{}", SSE_TOPIC, message);
         });
+    }
+
+    /**
+     * 日志用的令牌脱敏：只保留前 10 位，够定位问题又不会让拿到日志的人直接接管连接。
+     * 入参允许为 null，避免参数校验分支在打日志这一步自己抛异常。
+     */
+    private static String maskToken(String token) {
+        if (token == null) {
+            return null;
+        }
+        return cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length()));
     }
 }

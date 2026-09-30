@@ -34,10 +34,10 @@ public class CommunityIdempotentService {
         String key = TOKEN_PREFIX + token;
         Boolean result = communityStringRedisTemplate.opsForValue().setIfAbsent(key, "1", TOKEN_TTL);
         if (Boolean.TRUE.equals(result)) {
-            log.debug("[Community] 幂等Token验证通过: {}***", cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
+            log.debug("[Community] 幂等Token验证通过: {}***", maskToken(token));
             return true;
         }
-        log.warn("[Community] 幂等Token重复请求: {}***", cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length())));
+        log.warn("[Community] 幂等Token重复请求: {}***", maskToken(token));
         return false;
     }
 
@@ -69,10 +69,21 @@ public class CommunityIdempotentService {
         Duration ttl = Duration.ofSeconds(windowSeconds);
         Boolean result = communityStringRedisTemplate.opsForValue().setIfAbsent(key, "1", ttl);
         if (Boolean.TRUE.equals(result)) {
-            log.debug("[Community] 幂等令牌获取成功: {}", token);
+            // 安全加固：幂等令牌可直接用于重放请求，日志必须与 validateAndConsumeToken 一样脱敏
+            log.debug("[Community] 幂等令牌获取成功: {}***", maskToken(token));
             return true;
         }
-        log.warn("[Community] 幂等令牌重复请求: {}", token);
+        log.warn("[Community] 幂等令牌重复请求: {}***", maskToken(token));
         return false;
+    }
+
+    /**
+     * 日志用的令牌脱敏：只保留前 10 位，够定位问题又不足以被拿去重放。
+     */
+    private static String maskToken(String token) {
+        if (token == null) {
+            return null;
+        }
+        return cn.hutool.core.util.StrUtil.sub(token, 0, Math.min(10, token.length()));
     }
 }

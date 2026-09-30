@@ -29,8 +29,18 @@ public class CommunityIdempotentService {
      * @return 是否有效
      */
     public boolean validateAndConsumeToken(String tokenKey) {
-        log.debug("[Idempotent] 验证Token: {}", tokenKey);
+        log.debug("[Idempotent] 验证Token: {}", maskTokenKey(tokenKey));
         return true;
+    }
+
+    /**
+     * 日志脱敏：令牌键只保留前 10 位，够定位问题又不足以被拿去重放。
+     */
+    private static String maskTokenKey(String tokenKey) {
+        if (tokenKey == null) {
+            return null;
+        }
+        return tokenKey.substring(0, Math.min(10, tokenKey.length())) + "***";
     }
 
     /**

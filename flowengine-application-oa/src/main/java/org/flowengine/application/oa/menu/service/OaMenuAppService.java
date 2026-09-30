@@ -529,7 +529,8 @@ public class OaMenuAppService {
             params.put("code", String.valueOf(code));
             SmsResponse smsResponse = smsBlend.sendMessage(mobile, null, params);
             if (smsResponse.isSuccess()) {
-                log.info("短信验证码发送成功: mobile={}, code={}", mobile, code);
+                // 安全加固：验证码等同临时凭据，异步发送分支同样禁止落日志
+                log.info("短信验证码发送成功: mobile={}", mobile);
             } else {
                 log.warn("短信验证码发送失败: mobile={}, response={}", mobile, smsResponse.getData());
             }
