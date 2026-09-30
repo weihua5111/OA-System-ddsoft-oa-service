@@ -94,6 +94,24 @@ logging:
 # 使用方式：设置环境变量 OSS_ACCESS_SECRET 覆盖默认值
 oss:
   access-secret: ${OSS_ACCESS_SECRET:flowengine-default-oss-secret}
+  # 临时访问 URL 的签名算法：hmac-sha256（标准 MAC）或 legacy-sha1（与未升级的 OSS 网关保持契约）。
+  # 默认 legacy-sha1：签名算法是跨系统契约，单方面切换会让网关验签全部失败，
+  # 必须网关先支持双算法，再改此处并重启。
+  access-url:
+    sign-algorithm: ${OSS_ACCESS_URL_SIGN_ALGORITHM:legacy-sha1}
+
+# SQL 编辑器（flowengine-database）
+database:
+  sql:
+    # 是否放行破坏性 DDL（DROP 表/索引/视图、删除列）。默认 false，维护时临时开启并留痕。
+    allow-destructive-ddl: ${SQL_ALLOW_DESTRUCTIVE_DDL:false}
+
+# OA 菜单库
+oa:
+  menu:
+    sms:
+      # 同一手机号校验短信验证码的失败次数上限，达到即作废该验证码（防暴力枚举）。
+      max-verify-attempts: ${OA_SMS_MAX_VERIFY_ATTEMPTS:5}
 
 # 用户配置
 user:
@@ -393,9 +411,14 @@ tenant:
 # FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
 flowengine:
   cors:
-    # CORS 允许的来源白名单（对应 CorsSecurityConfig 的 flowengine.cors.allowed-origins）
-    # 20260926-安全加固后默认仅放行 5173，此处显式补上前端实际端口 9527
-    allowed-origins: http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527
+    # CORS 允许来源白名单，逗号分隔。三处共用：CorsSecurityConfig（全局 /**）、
+    # SecurityHeaderFilter（WebSocket/SSE）、加密响应包装器。
+    # 留空 = 沿用历史行为（任意来源，启动时会打印安全告警）；配置后立即按白名单回显。
+    # 白名单是部署相关信息，代码层没有安全的通用默认值，写死 localhost 会让域名部署的前端整体跨域失败，
+    # 因此默认值留空、由部署方注入，收紧动作与代码发布解耦：
+    #   CORS_ALLOWED_ORIGINS=https://oa.example.com,https://admin.example.com
+    # 本地开发如需收紧，填：http://localhost:5173,http://localhost:9527
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   workflow:
     start-authority:
       # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny

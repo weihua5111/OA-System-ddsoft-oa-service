@@ -18,6 +18,7 @@ import org.flowengine.domain.model.oa.menu.query.MenuQueryCriteria;
 import org.dromara.sms4j.api.SmsBlend;
 import org.dromara.sms4j.api.entity.SmsResponse;
 import org.dromara.sms4j.core.factory.SmsFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -57,8 +58,16 @@ public class OaMenuAppService {
 
     private static final String MENU_VERIFY_KEY_PREFIX = "oa:menu:verify:";
     private static final String MENU_VERIFY_SMS_KEY_PREFIX = "oa:menu:sms:";
+    private static final String SMS_FAIL_KEY_PREFIX = "oa:menu:sms:fail:";
     private static final long VERIFY_TTL_SECONDS = 1800L; // 30分钟
     private static final long SMS_CODE_TTL_SECONDS = 180L; // 3分钟
+
+    /**
+     * 同一手机号校验短信验证码的失败次数上限，达到即作废该验证码。
+     * 6 位验证码的取值空间只有 90 万，不限次试错等于把验证环节降级为可枚举。
+     */
+    @Value("${oa.menu.sms.max-verify-attempts:5}")
+    private int smsMaxVerifyAttempts;
 
     // 安全加固：验证码属于凭据，必须用密码学安全的随机源。
     // Math.random()/Random 是线性同余发生器，观测到若干次输出即可推算后续值，会导致验证码被预测。
@@ -447,6 +456,8 @@ public class OaMenuAppService {
                 SMS_CODE_TTL_SECONDS,
                 TimeUnit.SECONDS
         );
+        // 新验证码对应新的试错预算，否则上一轮被限流的次数会延续到本轮
+        redisTemplate.delete(SMS_FAIL_KEY_PREFIX + dto.mobile());
 
         // 异步发送短信（实际项目中调用短信服务）
         sendSmsAsync(dto.mobile(), code);
@@ -470,18 +481,40 @@ public class OaMenuAppService {
 
         if (!cachedCode.equals(code)) {
             // 安全加固：不得回显正确验证码与用户输入，否则提交任意错误码即可从日志取得正确码
-            log.warn("短信验证码错误: mobile={}", mobile);
+            long failures = incrementSmsFailure(mobile);
+            if (failures >= smsMaxVerifyAttempts) {
+                // 试错次数用尽即作废验证码，逼迫重新获取，避免 TTL 内被持续枚举
+                redisTemplate.delete(MENU_VERIFY_SMS_KEY_PREFIX + mobile);
+                redisTemplate.delete(SMS_FAIL_KEY_PREFIX + mobile);
+                log.warn("短信验证码连续错误达到上限，已作废: mobile={}", mobile);
+                return false;
+            }
+            log.warn("短信验证码错误: mobile={}, 剩余尝试次数={}", mobile, smsMaxVerifyAttempts - failures);
             return false;
         }
 
         // 验证通过，设置菜单验证状态
         setMenuVerified(menuId, userId);
 
-        // 删除验证码
+        // 删除验证码与试错计数
         redisTemplate.delete(MENU_VERIFY_SMS_KEY_PREFIX + mobile);
+        redisTemplate.delete(SMS_FAIL_KEY_PREFIX + mobile);
 
         log.info("短信验证码验证通过: mobile={}", mobile);
         return true;
+    }
+
+    /**
+     * 累加校验失败次数。首次累加时才设置过期时间，使计数与验证码同生命周期，
+     * 不会因为没有显式清理而在 Redis 里长期滞留。
+     */
+    private long incrementSmsFailure(String mobile) {
+        String key = SMS_FAIL_KEY_PREFIX + mobile;
+        Long failures = redisTemplate.opsForValue().increment(key);
+        if (failures != null && failures == 1L) {
+            redisTemplate.expire(key, SMS_CODE_TTL_SECONDS, TimeUnit.SECONDS);
+        }
+        return failures == null ? 1L : failures;
     }
 
     /**
