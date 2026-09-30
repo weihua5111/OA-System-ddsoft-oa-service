@@ -3,6 +3,8 @@ package org.flowengine.common.core.xss;
 import org.owasp.html.HtmlPolicyBuilder;
 import org.owasp.html.PolicyFactory;
 
+import java.util.Locale;
+
 /**
  * OWASP HTML 白名单策略构建工具
  *
@@ -19,7 +21,9 @@ public final class WhitelistUtils {
 
         if (tagList != null && !tagList.isBlank()) {
             for (String tag : tagList.split("\\s+")) {
-                tag = tag.trim().toLowerCase();
+                // 安全加固（Semgrep IMPROPER_UNICODE）：按 Locale.ROOT 归一化，
+                // 避免默认 locale 下 i/I 转换差异导致标签匹配结果不一致
+                tag = tag.trim().toLowerCase(Locale.ROOT);
                 if (!tag.isEmpty()) {
                     builder.allowElements(tag);
                 }
@@ -28,7 +32,7 @@ public final class WhitelistUtils {
 
         if (attrList != null && !attrList.isBlank()) {
             for (String attr : attrList.split("\\s+")) {
-                attr = attr.trim().toLowerCase();
+                attr = attr.trim().toLowerCase(Locale.ROOT);
                 if (!attr.isEmpty() && !"data-*".equals(attr)) {
                     builder.allowAttributes(attr).onElements();
                 }

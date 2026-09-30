@@ -551,7 +551,9 @@ public final class FileSecurityValidator {
         }
 
         // 5. 扩展名检查
-        String extension = getExtension(originalFilename).toLowerCase();
+        // 安全加固（Semgrep IMPROPER_UNICODE）：统一按 Locale.ROOT 归一化大小写。
+        // 依赖默认 locale 时，tr/az 区域下 i 与 I 的转换结果不同，会导致扩展名与内容模式匹配失效、绕过拦截。
+        String extension = getExtension(originalFilename).toLowerCase(Locale.ROOT);
         result.extension = extension;
 
         if (extension.isEmpty()) {
@@ -648,21 +650,21 @@ public final class FileSecurityValidator {
      * 检查是否为禁止的扩展名
      */
     public static boolean isForbiddenExtension(String extension) {
-        return FORBIDDEN_EXTENSIONS.contains(extension.toLowerCase());
+        return FORBIDDEN_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT));
     }
 
     /**
      * 检查是否为脚本扩展名
      */
     public static boolean isScriptExtension(String extension) {
-        return SCRIPT_FILES.contains(extension.toLowerCase());
+        return SCRIPT_FILES.contains(extension.toLowerCase(Locale.ROOT));
     }
 
     /**
      * 检查是否为允许的扩展名
      */
     public static boolean isAllowedExtension(String extension) {
-        return ALLOWED_EXTENSIONS.contains(extension.toLowerCase());
+        return ALLOWED_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT));
     }
 
     /**
@@ -724,7 +726,7 @@ public final class FileSecurityValidator {
             }
         }
         // 检查可疑的URL编码
-        return filename.contains("%2e%2e") || filename.toLowerCase().contains("%2f");
+        return filename.contains("%2e%2e") || filename.toLowerCase(Locale.ROOT).contains("%2f");
     }
 
     private static String getFileMagic(MultipartFile file) throws IOException {
@@ -774,9 +776,9 @@ public final class FileSecurityValidator {
             "base64_decode", "gzinflate", "str_rot13"
         };
 
-        String lowerContent = content.toLowerCase();
+        String lowerContent = content.toLowerCase(Locale.ROOT);
         for (String pattern : dangerousPatterns) {
-            if (lowerContent.contains(pattern.toLowerCase())) {
+            if (lowerContent.contains(pattern.toLowerCase(Locale.ROOT))) {
                 return true;
             }
         }
@@ -787,7 +789,7 @@ public final class FileSecurityValidator {
         byte[] bytes = file.getBytes();
         String content = new String(bytes, 0, Math.min(bytes.length, 65536));
 
-        String lowerContent = content.toLowerCase();
+        String lowerContent = content.toLowerCase(Locale.ROOT);
 
         // SVG XSS 风险模式
         String[] xssPatterns = {
@@ -799,7 +801,7 @@ public final class FileSecurityValidator {
         };
 
         for (String pattern : xssPatterns) {
-            if (lowerContent.contains(pattern.toLowerCase())) {
+            if (lowerContent.contains(pattern.toLowerCase(Locale.ROOT))) {
                 return true;
             }
         }

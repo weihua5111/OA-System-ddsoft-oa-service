@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -104,7 +105,9 @@ public class WhitelistChecker {
         }
 
         String normalizedTable = normalizeTableName(tableName);
-        String upperTable = normalizedTable.toUpperCase();
+        // 安全加固（Semgrep IMPROPER_UNICODE）：白名单比对统一按 Locale.ROOT 归一化。
+        // 默认 locale 在 tr/az 区域下 i 与 I 转换结果不同，会让白名单比对结果随运行环境漂移。
+        String upperTable = normalizedTable.toUpperCase(Locale.ROOT);
 
         Set<String> whitelist = getWhitelist(connectionType);
         if (whitelist == null) {
@@ -142,9 +145,9 @@ public class WhitelistChecker {
         }
 
         String normalizedTable = normalizeTableName(tableName);
-        String upperTable = normalizedTable.toUpperCase();
+        String upperTable = normalizedTable.toUpperCase(Locale.ROOT);
 
-        return switch (connectionType.toUpperCase()) {
+        return switch (connectionType.toUpperCase(Locale.ROOT)) {
             case "MYSQL" -> upperTable.equals("MYSQL") ||
                            upperTable.equals("INFORMATION_SCHEMA") ||
                            upperTable.equals("PERFORMANCE_SCHEMA") ||
@@ -178,7 +181,7 @@ public class WhitelistChecker {
             return false;
         }
 
-        String upperSql = sql.toUpperCase();
+        String upperSql = sql.toUpperCase(Locale.ROOT);
 
         // 提取FROM和JOIN后面的表名
         Set<String> accessedTables = extractTableNames(upperSql);
@@ -201,7 +204,7 @@ public class WhitelistChecker {
             return null;
         }
 
-        return switch (connectionType.toUpperCase()) {
+        return switch (connectionType.toUpperCase(Locale.ROOT)) {
             case "MYSQL" -> MYSQL_WHITELIST;
             case "POSTGRESQL" -> POSTGRESQL_WHITELIST;
             case "ORACLE" -> ORACLE_WHITELIST;

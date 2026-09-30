@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -137,7 +138,9 @@ public class SqlValidator {
         }
 
         // 7. 根据SQL类型校验
-        String upperSql = trimmedSql.toUpperCase();
+        // 安全加固（Semgrep IMPROPER_UNICODE）：关键字比对统一按 Locale.ROOT 归一化。
+        // 默认 locale 在 tr/az 区域下 i→İ，含 i 的关键字（如 INTO、DISTINCT）会匹配不上，导致校验被绕过。
+        String upperSql = trimmedSql.toUpperCase(Locale.ROOT);
         if (upperSql.startsWith("SELECT")) {
             // SELECT语句通过
         } else if (upperSql.startsWith("INSERT") || upperSql.startsWith("UPDATE") ||
@@ -166,7 +169,7 @@ public class SqlValidator {
         }
 
         String trimmedSql = sql.trim();
-        String upperSql = trimmedSql.toUpperCase();
+        String upperSql = trimmedSql.toUpperCase(Locale.ROOT);
 
         // 检测多语句
         if (containsMultipleStatements(trimmedSql)) {
@@ -208,7 +211,7 @@ public class SqlValidator {
         if (StrUtil.isBlank(sql)) {
             return true;
         }
-        String upperSql = sql.trim().toUpperCase();
+        String upperSql = sql.trim().toUpperCase(Locale.ROOT);
         return upperSql.startsWith("SELECT") && !upperSql.contains("INTO");
     }
 
@@ -222,7 +225,7 @@ public class SqlValidator {
         if (StrUtil.isBlank(sql)) {
             return "OTHER";
         }
-        String upperSql = sql.trim().toUpperCase();
+        String upperSql = sql.trim().toUpperCase(Locale.ROOT);
         if (upperSql.startsWith("SELECT")) {
             return "SELECT";
         } else if (upperSql.startsWith("INSERT")) {
@@ -298,7 +301,7 @@ public class SqlValidator {
      * 检测SQL注入
      */
     private ValidationResult checkSqlInjection(String sql) {
-        String upperSql = sql.toUpperCase();
+        String upperSql = sql.toUpperCase(Locale.ROOT);
 
         // 检测UNION注入
         if (upperSql.contains("UNION")) {
@@ -330,7 +333,7 @@ public class SqlValidator {
      * 检测DELETE无WHERE
      */
     private boolean containsDeleteWithoutWhere(String sql) {
-        String upperSql = sql.toUpperCase().trim();
+        String upperSql = sql.toUpperCase(Locale.ROOT).trim();
         if (!upperSql.startsWith("DELETE")) {
             return false;
         }
@@ -339,14 +342,14 @@ public class SqlValidator {
         // 如果直接是分号或END，说明没有WHERE
         return afterDelete.trim().isEmpty() ||
                afterDelete.trim().equals(";") ||
-               !afterDelete.toUpperCase().contains("WHERE");
+               !afterDelete.toUpperCase(Locale.ROOT).contains("WHERE");
     }
 
     /**
      * 检测UPDATE无WHERE
      */
     private boolean containsUpdateWithoutWhere(String sql) {
-        String upperSql = sql.toUpperCase().trim();
+        String upperSql = sql.toUpperCase(Locale.ROOT).trim();
         if (!upperSql.startsWith("UPDATE")) {
             return false;
         }
@@ -354,7 +357,7 @@ public class SqlValidator {
         String afterSet = upperSql.replaceFirst("(?i)^UPDATE\\s+\\w+\\s+SET\\s+.*", "");
         // 检查SET后面的内容是否有WHERE
         String setPart = upperSql.replaceFirst("(?i)^UPDATE\\s+\\w+\\s+SET\\s+", "");
-        int whereIndex = setPart.toUpperCase().indexOf("WHERE");
+        int whereIndex = setPart.toUpperCase(Locale.ROOT).indexOf("WHERE");
         if (whereIndex == -1) {
             return true;
         }
@@ -381,7 +384,7 @@ public class SqlValidator {
         Matcher matcher = Pattern.compile("\\b(DROP|TRUNCATE|GRANT|REVOKE|CREATE|ALTER|SHUTDOWN|KILL)\\b",
                 Pattern.CASE_INSENSITIVE).matcher(pattern);
         if (matcher.find()) {
-            return matcher.group(1).toUpperCase();
+            return matcher.group(1).toUpperCase(Locale.ROOT);
         }
         return "未知危险操作";
     }
