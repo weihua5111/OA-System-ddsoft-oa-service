@@ -27,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.LinkedHashMap;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -58,6 +59,10 @@ public class OaMenuAppService {
     private static final String MENU_VERIFY_SMS_KEY_PREFIX = "oa:menu:sms:";
     private static final long VERIFY_TTL_SECONDS = 1800L; // 30分钟
     private static final long SMS_CODE_TTL_SECONDS = 180L; // 3分钟
+
+    // 安全加固：验证码属于凭据，必须用密码学安全的随机源。
+    // Math.random()/Random 是线性同余发生器，观测到若干次输出即可推算后续值，会导致验证码被预测。
+    private static final SecureRandom SMS_CODE_RANDOM = new SecureRandom();
 
     // ==================== 缓存聚合的菜单查询 ====================
 
@@ -432,8 +437,8 @@ public class OaMenuAppService {
      * 发送短信验证码
      */
     public String sendSmsCode(OaMenuSmsCodeDTO dto) {
-        // 生成6位验证码
-        int code = (int) ((Math.random() * 9 + 1) * 100000);
+        // 生成6位验证码（首位非 0，保证始终是 6 位）
+        int code = 100000 + SMS_CODE_RANDOM.nextInt(900000);
 
         // 存入Redis
         redisTemplate.opsForValue().set(
@@ -446,7 +451,8 @@ public class OaMenuAppService {
         // 异步发送短信（实际项目中调用短信服务）
         sendSmsAsync(dto.mobile(), code);
 
-        log.info("发送短信验证码成功: mobile={}, code={}", dto.mobile(), code);
+        // 安全加固：验证码等同临时凭据，禁止写入日志——有日志查看权限的人可直接绕过验证
+        log.info("发送短信验证码成功: mobile={}", dto.mobile());
 
         return "发送成功";
     }
@@ -463,7 +469,8 @@ public class OaMenuAppService {
         }
 
         if (!cachedCode.equals(code)) {
-            log.warn("短信验证码错误: mobile={}, expected={}, actual={}", mobile, cachedCode, code);
+            // 安全加固：不得回显正确验证码与用户输入，否则提交任意错误码即可从日志取得正确码
+            log.warn("短信验证码错误: mobile={}", mobile);
             return false;
         }
 
