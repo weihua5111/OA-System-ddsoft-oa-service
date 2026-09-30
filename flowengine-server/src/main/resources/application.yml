@@ -411,14 +411,21 @@ tenant:
 # FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
 flowengine:
   cors:
-    # CORS 允许来源白名单，逗号分隔。三处共用：CorsSecurityConfig（全局 /**）、
-    # SecurityHeaderFilter（WebSocket/SSE）、加密响应包装器。
-    # 留空 = 沿用历史行为（任意来源，启动时会打印安全告警）；配置后立即按白名单回显。
-    # 白名单是部署相关信息，代码层没有安全的通用默认值，写死 localhost 会让域名部署的前端整体跨域失败，
-    # 因此默认值留空、由部署方注入，收紧动作与代码发布解耦：
+    # CORS 允许来源白名单，逗号分隔，四处共用：CorsSecurityConfig（MVC 全局 /**）、
+    # WebMvcConfig（adapter 的 /** 映射）、ResourcesConfig.corsFilter（Servlet 层过滤器）、
+    # SecurityHeaderFilter（WebSocket/SSE）与加密响应包装器。
+    # 白名单属部署相关信息，生产环境必须用环境变量覆盖为真实域名：
     #   CORS_ALLOWED_ORIGINS=https://oa.example.com,https://admin.example.com
-    # 本地开发如需收紧，填：http://localhost:5173,http://localhost:9527
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    # 默认值填本地开发白名单（Vite dev server 9527，以及历史沿用的 5173）。
+    #
+    # 20260930-chenweihua-修复登录 403 Invalid CORS request：
+    # 此前这里写的是 ${CORS_ALLOWED_ORIGINS:}，环境变量未注入时解析为空串。空串是「已配置但值为空」，
+    # 会覆盖 ResourcesConfig/WebMvcConfig 里 @Value 的本地开发默认值，走到 CorsFilter 时
+    # 一个允许来源都没注册（allowCredentials=true 且 allowedOrigins 为空），
+    # 于是任何带 Origin 头的请求都被判为非法跨域直接 403——连默认放行的 5173 也一起被拒。
+    # 把本地白名单写进占位符默认值即可：环境变量仍可覆盖，本地开发开箱可用，
+    # 且不放通任意来源，安全姿态不退化。
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527}
   workflow:
     start-authority:
       # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny
