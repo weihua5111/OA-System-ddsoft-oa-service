@@ -11,6 +11,8 @@ import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileP
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -22,6 +24,7 @@ import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
+import java.util.Locale;
 
 /**
  * 20260401-文件预览服务
@@ -323,9 +326,13 @@ public class FeFilePreviewService {
     }
 
     /**
-     * 计算文件 MD5（流式，避免大文件全量读入内存）
+     * 计算文件内容哈希（流式，避免大文件全量读入内存）
      * 开发时间：2026-09-11
      * 作者：chenweihua
+     *
+     * <p>安全加固：摘要算法由 MD5 换成 SHA-256。该哈希只用于判断文件内容是否变化
+     * （预览缓存命中），不涉及抗碰撞安全诉求，但 JDK 的 SHA-256 在支持 SHA-NI 的
+     * CPU 上有硬件加速，通常比 MD5 更快；换算法只会让存量缓存记录失配重建，无跨系统契约。
      */
     private String calculateFileHash(String filePath) {
         try {
@@ -333,7 +340,7 @@ public class FeFilePreviewService {
             if (!file.exists()) {
                 return filePath;
             }
-            MessageDigest md = MessageDigest.getInstance("MD5");
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
             try (InputStream in = new BufferedInputStream(new FileInputStream(file))) {
                 byte[] buf = new byte[8192];
                 int n;
@@ -380,8 +387,12 @@ public class FeFilePreviewService {
     public String generatePreviewToken(Long fileId, String tokenSecret) {
         try {
             String secret = (tokenSecret == null || tokenSecret.isEmpty()) ? previewTokenSecret : tokenSecret;
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest((fileId + ":" + secret).getBytes(StandardCharsets.UTF_8));
+            // 安全加固：预览 Token 改用 HMAC-SHA256。原写法是把密钥拼进摘要输入
+            // （SHA256(fileId:secret)），属于自造 MAC 构造，存在拼接边界歧义；
+            // HMAC 才是密钥参与签名的标准做法。签发与校验都在本类内，不涉及外部契约。
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] digest = mac.doFinal(String.valueOf(fileId).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (Exception e) {
             log.error("生成预览Token失败: fileId={}", fileId, e);
@@ -399,7 +410,10 @@ public class FeFilePreviewService {
             return null;
         }
         String expected = generatePreviewToken(fileId, previewTokenSecret);
-        if (expected == null || !expected.equalsIgnoreCase(previewToken)) {
+        // 安全加固：改用常量时间比较，避免按字节短路泄露「前几位已匹配」的信息
+        if (expected == null || !MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8),
+                previewToken.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8))) {
             log.warn("预览Token校验失败: fileId={}", fileId);
             return null;
         }

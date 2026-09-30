@@ -22,10 +22,34 @@ import java.util.regex.Pattern;
 @Component
 public class SqlValidator {
 
+    /**
+     * 是否放行破坏性 DDL。默认关闭：删表删列不可逆，放通前需要运维显式确认。
+     */
+    @org.springframework.beans.factory.annotation.Value("${database.sql.allow-destructive-ddl:false}")
+    private boolean allowDestructiveDdl;
+
+    /**
+     * 破坏性 DDL 处于放通状态时打印告警，让「谁在什么时候打开了高危开关」有据可查。
+     */
+    @jakarta.annotation.PostConstruct
+    public void warnIfDestructiveDdlEnabled() {
+        if (allowDestructiveDdl) {
+            log.warn("[安全告警] database.sql.allow-destructive-ddl=true，SQL 编辑器允许执行 DROP 表/删除列等不可逆操作，"
+                + "维护结束后请立即关闭。");
+        }
+    }
+
     // ==================== 危险SQL模式 ====================
 
     /** 禁止的数据库操作 */
     private static final List<Pattern> DANGEROUS_PATTERNS = new ArrayList<>();
+
+    /**
+     * 破坏性 DDL：删表、删索引视图、删列等不可逆操作。
+     * 与 DANGEROUS_PATTERNS 分开管理，是因为这类语句对 DBA 属于正常维护动作，
+     * 一刀切禁止反而会逼人绕过；这里默认拒绝，确需维护时由运维显式开启开关。
+     */
+    private static final List<Pattern> DESTRUCTIVE_DDL_PATTERNS = new ArrayList<>();
 
     /** 注入检测模式 */
     private static final List<Pattern> INJECTION_PATTERNS = new ArrayList<>();
@@ -56,6 +80,15 @@ public class SqlValidator {
                 "(?i)\\bSHUTDOWN\\b", Pattern.CASE_INSENSITIVE));
         DANGEROUS_PATTERNS.add(Pattern.compile(
                 "(?i)\\bKILL\\b", Pattern.CASE_INSENSITIVE));
+
+        // 破坏性DDL模式：DANGEROUS_PATTERNS 已封 DROP DATABASE 与 TRUNCATE，
+        // 但 DROP TABLE / 删列 同样不可逆却长期放通，属于同一策略下的遗漏
+        DESTRUCTIVE_DDL_PATTERNS.add(Pattern.compile(
+                "(?i)\\bDROP\\s+(TABLE|INDEX|VIEW|MATERIALIZED\\s+VIEW|TRIGGER|PROCEDURE|FUNCTION|SEQUENCE|SYNONYM|TYPE)\\b",
+                Pattern.CASE_INSENSITIVE));
+        DESTRUCTIVE_DDL_PATTERNS.add(Pattern.compile(
+                "(?i)\\bALTER\\s+TABLE\\b[\\s\\S]*?\\bDROP\\s+(COLUMN|CONSTRAINT|PRIMARY\\s+KEY|FOREIGN\\s+KEY)\\b",
+                Pattern.CASE_INSENSITIVE));
 
         // 注入检测模式
         INJECTION_PATTERNS.add(Pattern.compile(
@@ -292,6 +325,16 @@ public class SqlValidator {
             if (pattern.matcher(sql).find()) {
                 String match = pattern.pattern();
                 return ValidationResult.fail("禁止执行危险SQL: " + extractKeyword(match));
+            }
+        }
+        // 破坏性 DDL 默认拒绝：这类操作不可逆，且编辑器已有的执行审计只能事后追溯。
+        // 开关默认关闭，需要维护时由运维临时开启，避免长期开放形成常态风险敞口。
+        if (!allowDestructiveDdl) {
+            for (Pattern pattern : DESTRUCTIVE_DDL_PATTERNS) {
+                if (pattern.matcher(sql).find()) {
+                    return ValidationResult.fail("禁止执行破坏性DDL（DROP 表/索引/视图、删除列等）；"
+                        + "确需执行请由运维开启 database.sql.allow-destructive-ddl");
+                }
             }
         }
         return ValidationResult.pass();

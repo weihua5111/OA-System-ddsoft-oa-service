@@ -6,10 +6,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
+import org.flowengine.common.core.security.CorsOriginUtils;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.Set;
 
 /**
  * 20260513-修复：安全响应头过滤器
@@ -37,7 +39,23 @@ public class SecurityHeaderFilter implements Filter {
      * CORS 允许来源白名单，与 CorsSecurityConfig 共用同一配置项，逗号分隔。
      */
     @Value("${flowengine.cors.allowed-origins:}")
-    private String allowedOrigins;
+    private String allowedOriginsConfig;
+
+    /** 解析后的白名单，启动时算一次，避免每个请求都切分字符串。 */
+    private Set<String> allowedOrigins;
+
+    /**
+     * 白名单为空意味着沿用「任意来源可携带凭证跨域」的旧行为，这里只告警不阻断：
+     * 收紧到白名单会让未配置的部署方前端直接跨域失败，因此交由部署规范推进。
+     */
+    @jakarta.annotation.PostConstruct
+    public void initAllowedOrigins() {
+        this.allowedOrigins = CorsOriginUtils.parse(allowedOriginsConfig);
+        if (this.allowedOrigins.isEmpty()) {
+            log.warn("[安全告警] flowengine.cors.allowed-origins 未配置，WebSocket/SSE 跨域仍沿用旧行为；"
+                + "生产环境必须显式枚举前端来源域名。");
+        }
+    }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -55,8 +73,8 @@ public class SecurityHeaderFilter implements Filter {
                 "default-src 'none'; connect-src * ws: wss:; script-src 'self'; style-src 'self' 'unsafe-inline'");
             // 安全加固（Semgrep CORS_ANY_ORIGIN）：仅当请求 Origin 在白名单内才回显 Origin，
             // 禁止 * 与 Allow-Credentials 组合；白名单外来源与无 Origin 的同源请求均不设跨域授权。
-            String origin = httpRequest.getHeader("Origin");
-            if (isAllowedOrigin(origin)) {
+            String origin = CorsOriginUtils.resolve(allowedOrigins, httpRequest.getHeader("Origin"));
+            if (origin != null) {
                 httpResponse.setHeader("Access-Control-Allow-Origin", origin);
                 httpResponse.setHeader("Vary", "Origin");
                 httpResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -69,19 +87,4 @@ public class SecurityHeaderFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    /**
-     * 判断请求来源是否在配置的白名单内（忽略大小写与头尾空白）。
-     */
-    private boolean isAllowedOrigin(String origin) {
-        if (origin == null || origin.isBlank()
-                || allowedOrigins == null || allowedOrigins.isBlank()) {
-            return false;
-        }
-        for (String item : allowedOrigins.split(",")) {
-            if (origin.equalsIgnoreCase(item.trim())) {
-                return true;
-            }
-        }
-        return false;
-    }
 }

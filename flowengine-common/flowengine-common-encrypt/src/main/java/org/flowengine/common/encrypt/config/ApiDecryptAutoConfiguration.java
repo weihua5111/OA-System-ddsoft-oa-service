@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
@@ -27,8 +28,9 @@ public class ApiDecryptAutoConfiguration {
         order = FilterRegistrationBean.HIGHEST_PRECEDENCE,
         dispatcherTypes = DispatcherType.REQUEST
     )
-    public CryptoFilter cryptoFilter(ApiDecryptProperties properties) {
-        return new CryptoFilter(properties);
+    public CryptoFilter cryptoFilter(ApiDecryptProperties properties,
+                                     @Value("${flowengine.cors.allowed-origins:}") String allowedOrigins) {
+        return new CryptoFilter(properties, allowedOrigins);
     }
 
 }

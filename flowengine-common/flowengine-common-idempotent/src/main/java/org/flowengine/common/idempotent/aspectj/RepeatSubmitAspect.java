@@ -52,7 +52,10 @@ public class RepeatSubmitAspect {
 
         String submitKey = StringUtils.trimToEmpty(request.getHeader(SaManager.getConfig().getTokenName()));
 
-        submitKey = SecureUtil.md5(submitKey + ":" + nowParams);
+        // 安全加固：摘要算法由 MD5 换成 SHA-256。该哈希是防重键的一部分，
+        // MD5 的抗碰撞性已被攻破，构造出同哈希的不同参数会让正常请求被误判为重复提交；
+        // 键只存在于 Redis 且随防重间隔过期，换算法无迁移成本。
+        submitKey = SecureUtil.sha256(submitKey + ":" + nowParams);
         String cacheRepeatKey = GlobalConstants.REPEAT_SUBMIT_KEY + url + submitKey;
         if (RedisUtils.setObjectIfAbsent(cacheRepeatKey, "", Duration.ofMillis(interval))) {
             KEY_CACHE.set(cacheRepeatKey);

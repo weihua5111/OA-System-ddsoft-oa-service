@@ -8,6 +8,7 @@ import org.flowengine.common.core.constant.HttpStatus;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.core.security.CorsOriginUtils;
 import org.flowengine.common.encrypt.annotation.ApiEncrypt;
 import org.flowengine.common.encrypt.properties.ApiDecryptProperties;
 import org.springframework.http.HttpMethod;
@@ -17,6 +18,7 @@ import org.springframework.web.servlet.HandlerExecutionChain;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.io.IOException;
+import java.util.Set;
 
 
 /**
@@ -27,8 +29,12 @@ import java.io.IOException;
 public class CryptoFilter implements Filter {
     private final ApiDecryptProperties properties;
 
-    public CryptoFilter(ApiDecryptProperties properties) {
+    /** CORS 来源白名单，与 MVC 的 CORS 映射共用同一套判定逻辑。 */
+    private final Set<String> allowedOrigins;
+
+    public CryptoFilter(ApiDecryptProperties properties, String allowedOriginsConfig) {
         this.properties = properties;
+        this.allowedOrigins = CorsOriginUtils.parse(allowedOriginsConfig);
     }
 
     @Override
@@ -72,13 +78,27 @@ public class CryptoFilter implements Filter {
             ObjectUtil.defaultIfNull(responseWrapper, response));
 
         if (responseFlag) {
+            // reset() 会清掉链路下游已经写好的响应头，跨域授权必须在这里重新下发
             servletResponse.reset();
             // 对原始内容加密
             String encryptContent = responseBodyWrapper.getEncryptContent(
-                servletResponse, properties.getPublicKey(), properties.getHeaderFlag());
+                servletResponse, properties.getPublicKey(), properties.getHeaderFlag(),
+                resolveAllowedOrigin(servletRequest));
             // 对加密后的内容写出
             servletResponse.getWriter().write(encryptContent);
         }
+    }
+
+    /**
+     * 判定本次请求可回显的跨域来源。未配置白名单时回显请求来源（与 Spring 通配模式等价，
+     * 保证存量前端不被打断），配置白名单后仅白名单内来源能拿到跨域授权。
+     */
+    private String resolveAllowedOrigin(HttpServletRequest request) {
+        String origin = request.getHeader("Origin");
+        if (allowedOrigins.isEmpty()) {
+            return StringUtils.isNotBlank(origin) ? origin : "*";
+        }
+        return CorsOriginUtils.resolve(allowedOrigins, origin);
     }
 
     /**

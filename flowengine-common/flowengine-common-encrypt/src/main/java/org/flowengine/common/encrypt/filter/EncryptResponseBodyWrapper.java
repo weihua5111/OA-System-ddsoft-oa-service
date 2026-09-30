@@ -64,10 +64,13 @@ public class EncryptResponseBodyWrapper extends HttpServletResponseWrapper {
      * @param servletResponse response
      * @param publicKey       RSA公钥 (用于加密 AES 秘钥)
      * @param headerFlag      请求头标志
+     * @param allowedOrigin   统一 CORS 白名单判定结果：命中白名单时为该来源原文，
+     *                        为 null 时不下发任何跨域授权头
      * @return 加密内容
      * @throws IOException
      */
-    public String getEncryptContent(HttpServletResponse servletResponse, String publicKey, String headerFlag) throws IOException {
+    public String getEncryptContent(HttpServletResponse servletResponse, String publicKey, String headerFlag,
+                                    String allowedOrigin) throws IOException {
         // 生成秘钥
         String aesPassword = RandomUtil.randomString(32);
         // 秘钥使用 Base64 编码
@@ -78,8 +81,15 @@ public class EncryptResponseBodyWrapper extends HttpServletResponseWrapper {
         // 设置响应头
         // vue版本需要设置
         servletResponse.addHeader("Access-Control-Expose-Headers", headerFlag);
-        servletResponse.setHeader("Access-Control-Allow-Origin", "*");
-        servletResponse.setHeader("Access-Control-Allow-Methods", "*");
+        // 安全加固（Semgrep CORS_ANY_ORIGIN）：跨域授权改为按统一白名单回显，
+        // 不再无条件下发 Access-Control-Allow-Origin: *。加密响应虽已用 RSA 信封保护，
+        // 但白名单外来源本就不该拿到解密后的跨域读取能力。
+        if (allowedOrigin != null) {
+            servletResponse.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+            servletResponse.setHeader("Vary", "Origin");
+            servletResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS");
+            servletResponse.setHeader("Access-Control-Allow-Headers", "*");
+        }
         servletResponse.setHeader(headerFlag, encryptPassword);
         servletResponse.setCharacterEncoding(StandardCharsets.UTF_8.toString());
 
