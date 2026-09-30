@@ -78,6 +78,21 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
             broadcast(projectId, snapshot.toString(), null);
             return;
         }
+        if ("flush".equals(type)) {
+            // 显式落库：客户端点「保存」或「预览」时要求立刻把房间内存页压实进库，
+            // 并等这条 ack 才继续。20260930-chenweihua：
+            // 协作期间整页内容只在服务端内存，靠定时压实最快也要 COMPACT_DELAY_MS 才落库，
+            // 不等就打开预览，预览页读库读到的必然是几秒前的旧内容。
+            // 这里必须等写库真正返回后再回帧 —— ack 就是「服务器已持久化」的凭证。
+            long seq = collabService.compactNow(projectId);
+            ObjectNode ack = objectMapper.createObjectNode();
+            ack.put("t", "flushAck");
+            ack.put("requestId", root.path("requestId").asText(""));
+            ack.put("seq", seq);
+            ack.put("persisted", seq >= 0);
+            send(session, ack.toString());
+            return;
+        }
         if ("share".equals(type)) {
             if (!"owner".equals(role) && !"editor".equals(role)) {
                 return;

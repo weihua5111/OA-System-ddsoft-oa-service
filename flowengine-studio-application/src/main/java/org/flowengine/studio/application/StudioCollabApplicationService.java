@@ -288,6 +288,7 @@ public class StudioCollabApplicationService {
             return reject(op.path("clientOpId").asText(""), "too-large");
         }
         Room room = rooms.computeIfAbsent(projectId, this::loadRoom);
+        long seq;
         synchronized (room) {
             String clientOpId = op.path("clientOpId").asText("");
             if (clientOpId.isEmpty()) {
@@ -305,23 +306,29 @@ public class StudioCollabApplicationService {
                 return reject(clientOpId, "reject");
             }
             room.seq += 1;
-            room.seen.put(clientOpId, room.seq);
+            seq = room.seq;
+            room.seen.put(clientOpId, seq);
             room.recent.addLast(op.deepCopy());
             while (room.recent.size() > REPLAY_LIMIT) {
                 room.recent.removeFirst();
             }
-            persist(projectId, actorId, room.seq, op);
-            if (room.seq % COMPACT_EVERY == 0) {
-                compact(projectId, room);
-            } else {
-                scheduleCompact(projectId, room);
-            }
-            ObjectNode out = objectMapper.createObjectNode();
-            out.put("t", "op");
-            out.put("seq", room.seq);
-            out.set("op", op);
-            return out;
         }
+        // 锁内只改内存，落库全部搬到锁外。20260930-chenweihua：
+        // persist 是一次 INSERT，compact 更是一次「快照行 + 逐页 content」的整项目写库，
+        // 都放在锁里的话，同房间其他人的 op 得排队等这一轮 DB IO，
+        // 人一多实时通道就退化成串行；这里只保证「内存状态 + 序号」的原子性，
+        // 广播先后顺序仍由调用方按 seq 回帧控制。
+        persist(projectId, actorId, seq, op);
+        if (seq % COMPACT_EVERY == 0) {
+            compact(projectId, room);
+        } else {
+            scheduleCompact(projectId, room);
+        }
+        ObjectNode out = objectMapper.createObjectNode();
+        out.put("t", "op");
+        out.put("seq", seq);
+        out.set("op", op);
+        return out;
     }
 
     public void baseline(String projectId, JsonNode pages) {
@@ -342,13 +349,22 @@ public class StudioCollabApplicationService {
         }
     }
 
-    public void compactNow(String projectId) {
+    /**
+     * 立即压实当前房间并返回压实后的序号；房间不存在返回 -1。
+     *
+     * 20260930-chenweihua：给客户端的显式保存/预览用。
+     * 协作期间整页内容只在服务端内存，定时压实（COMPACT_DELAY_MS）本身有延迟，
+     * 客户端点保存或点预览时如果不主动压实一次，读库的那一侧（预览页、其它 API）
+     * 拿到的就是几秒前的旧内容 —— 这正是「预览不是画布里的内容」的根因。
+     */
+    public long compactNow(String projectId) {
         Room room = rooms.get(projectId);
         if (room == null) {
-            return;
+            return -1L;
         }
         synchronized (room) {
             compact(projectId, room);
+            return room.seq;
         }
     }
 
@@ -528,31 +544,43 @@ public class StudioCollabApplicationService {
     /**
      * 压实：协作快照 + 各页写回 studio_page.content（nodes←components）。
      * 20260920-chenweihua
+     *
+     * 20260930-chenweihua：锁内只取「深拷贝快照 + 序号」，序列化与 DB 写全部在锁外。
+     * 一次压实要写快照行加整个项目的页 content，放在锁里会让同房间所有人的 op
+     * 排队等这一轮 IO；深拷贝是纯内存操作，比落库快得多，用它换掉锁内的 DB 等待。
      */
     private void compact(String projectId, Room room) {
-        room.dirty = false;
+        long seq;
+        List<ObjectNode> pages;
+        synchronized (room) {
+            room.dirty = false;
+            seq = room.seq;
+            pages = new ArrayList<>(room.pages.size());
+            for (ObjectNode page : room.pages.values()) {
+                pages.add(page.deepCopy());
+            }
+        }
         try {
-            ArrayNode pages = objectMapper.createArrayNode();
-            room.pages.values().forEach(pages::add);
+            ArrayNode pagesNode = objectMapper.createArrayNode();
+            pages.forEach(pagesNode::add);
             StudioCollabSnapshot row = new StudioCollabSnapshot();
             row.setProjectId(projectId);
-            row.setSeq(room.seq);
-            row.setPages(pages.toString());
+            row.setSeq(seq);
+            row.setPages(pagesNode.toString());
             row.setUpdateTime(LocalDateTime.now());
             if (snapshotMapper.selectById(projectId) == null) {
                 snapshotMapper.insert(row);
             } else {
                 snapshotMapper.updateById(row);
             }
-            writePageContents(room);
+            writePageContents(pages);
         } catch (Exception error) {
             log.warn("[StudioCollab] 压实失败: {}", error.getMessage());
         }
     }
 
     /** 内存页 → 落库 content；与前端 serializePage 同形。20260920-chenweihua */
-    private void writePageContents(Room room) {
-        List<ObjectNode> pages = new ArrayList<>(room.pages.values());
+    private void writePageContents(List<ObjectNode> pages) {
         for (ObjectNode page : pages) {
             String idText = page.path("id").asText("");
             if (idText.isEmpty()) {
