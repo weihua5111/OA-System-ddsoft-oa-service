@@ -4,6 +4,7 @@ import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeExcelCellPositionMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeExcelSubtableMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeExcelCellPositionPO;
@@ -205,7 +206,8 @@ public class FeExcelService {
         }
 
         String timestamp = LocalDateTime.now().format(DATE) + "_" + LocalDateTime.now().format(TIME);
-        String filePath = exportDir + fileName + "_" + timestamp + ".xlsx";
+        // 【2026-09-30 修复（chenweihua）】fileName 来自导出请求参数，收口到导出目录内阻断 ../ 逃逸写入（Semgrep PATH_TRAVERSAL-IN）
+        String filePath = SecurityPathUtils.resolveWithinRoot(exportDir, fileName + "_" + timestamp + ".xlsx");
 
         try (Workbook workbook = new XSSFWorkbook();
              FileOutputStream fos = new FileOutputStream(filePath)) {
@@ -366,7 +368,8 @@ public class FeExcelService {
             // 保存到配置文件
             String configDir = "/tmp/flowengine/selectors/";
             Files.createDirectories(Paths.get(configDir));
-            String configPath = configDir + selectorName + ".json";
+            // 【2026-09-30 修复（chenweihua）】selectorName 来自保存请求参数，收口到配置目录内阻断 ../ 逃逸写入（Semgrep PATH_TRAVERSAL-IN）
+            String configPath = SecurityPathUtils.resolveWithinRoot(configDir, selectorName + ".json");
 
             StringBuilder sb = new StringBuilder();
             sb.append("{\n");

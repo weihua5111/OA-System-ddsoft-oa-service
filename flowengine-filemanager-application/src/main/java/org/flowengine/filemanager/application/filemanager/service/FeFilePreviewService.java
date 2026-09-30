@@ -208,6 +208,10 @@ public class FeFilePreviewService {
      */
     private String generateIconThumbnail(String fileSuffix) {
         try {
+            // 【2026-09-30 修复（chenweihua）】fileSuffix 来自外部预览参数，阻断路径分隔符/.. 注入逃逸 icon 缓存目录（Semgrep PATH_TRAVERSAL-IN）
+            if (fileSuffix.contains("/") || fileSuffix.contains("\\") || fileSuffix.contains("..")) {
+                throw new IllegalArgumentException("非法的文件后缀: " + fileSuffix);
+            }
             String iconDir = cacheDir + "/icon/" + fileSuffix;
             Files.createDirectories(Paths.get(iconDir));
             String iconFile = iconDir + "/" + fileSuffix + ".png";

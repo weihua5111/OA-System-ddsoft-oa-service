@@ -353,6 +353,10 @@ public class FlowEngineFileUploadUtils {
 
             // 4. 生成新文件名: UUID_nanoTime后缀
             String newFilename = generateFileName(suffix);
+            // 【2026-09-30 修复（chenweihua）】suffix 取自原始文件名，阻断路径分隔符注入逃逸存储根目录（Semgrep PATH_TRAVERSAL-IN）
+            if (newFilename.contains("/") || newFilename.contains("\\")) {
+                throw new ServiceException("文件扩展名不合法");
+            }
 
             // 5. 获取年月路径
             if (yearMonth == null || yearMonth.isEmpty()) {
@@ -398,6 +402,10 @@ public class FlowEngineFileUploadUtils {
 
             // 4. 生成新文件名: UUID_nanoTime后缀
             String newFilename = generateFileName(suffix);
+            // 【2026-09-30 修复（chenweihua）】suffix 取自原始文件名，阻断路径分隔符注入逃逸存储根目录（Semgrep PATH_TRAVERSAL-IN）
+            if (newFilename.contains("/") || newFilename.contains("\\")) {
+                throw new ServiceException("文件扩展名不合法");
+            }
 
             // 5. 获取年月路径
             if (yearMonth == null || yearMonth.isEmpty()) {
