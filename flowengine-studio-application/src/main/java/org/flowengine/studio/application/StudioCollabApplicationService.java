@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -62,10 +63,34 @@ public class StudioCollabApplicationService {
         thread.setDaemon(true);
         return thread;
     });
+    /**
+     * 操作日志落库线程：单线程保序，与回帧彻底解耦。
+     * 20261001-chenweihua：op 的实时广播不该等一次 INSERT；单线程保证同一房间的
+     * 操作日志按序号先后写入，重连回放依赖的区间不会出现空洞。
+     */
+    private final ExecutorService persistExecutor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "studio-collab-persist");
+        thread.setDaemon(true);
+        return thread;
+    });
 
+    /**
+     * 停机：定时压实直接停（丢了顶多是下次进房重新读库压实），
+     * 落库线程要把队列里剩下的操作写完再走，最多等 5 秒，别让最后几条改动丢在内存里。
+     * 20261001-chenweihua
+     */
     @PreDestroy
-    void shutdownCompact() {
+    void shutdownExecutors() {
         compactScheduler.shutdownNow();
+        persistExecutor.shutdown();
+        try {
+            if (!persistExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                persistExecutor.shutdownNow();
+            }
+        } catch (InterruptedException error) {
+            persistExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
     public String ensureRole(String projectId, String userId, String userName) {
@@ -308,17 +333,19 @@ public class StudioCollabApplicationService {
             room.seq += 1;
             seq = room.seq;
             room.seen.put(clientOpId, seq);
-            room.recent.addLast(op.deepCopy());
+            // 回放队列与落库任务共用这一份深拷贝，op 之后谁都不再改它
+            JsonNode stored = op.deepCopy();
+            room.recent.addLast(stored);
             while (room.recent.size() > REPLAY_LIMIT) {
                 room.recent.removeFirst();
             }
+            // 锁内只入队，真正 INSERT 交给落库线程。20261001-chenweihua：
+            // 原来 persist 同步跑在回帧之前，一次 INSERT 的耗时直接算进所有人的实时时延，
+            // DB 一慢整个房间的操作都变钝；入队是纯内存操作，不影响锁的持有时间，
+            // 单线程执行又保住了操作日志的写入顺序。
+            persistExecutor.execute(() -> persist(projectId, actorId, seq, stored));
         }
-        // 锁内只改内存，落库全部搬到锁外。20260930-chenweihua：
-        // persist 是一次 INSERT，compact 更是一次「快照行 + 逐页 content」的整项目写库，
-        // 都放在锁里的话，同房间其他人的 op 得排队等这一轮 DB IO，
-        // 人一多实时通道就退化成串行；这里只保证「内存状态 + 序号」的原子性，
-        // 广播先后顺序仍由调用方按 seq 回帧控制。
-        persist(projectId, actorId, seq, op);
+        // 回帧只依赖内存状态与序号，不再等落库。20260930-chenweihua
         if (seq % COMPACT_EVERY == 0) {
             compact(projectId, room);
         } else {
