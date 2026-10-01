@@ -27,7 +27,9 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
     private final StudioCollabWebSocketHandler handler;
     private final StudioCollabApplicationService collabService;
 
-    @Value("${flowengine.studio.collab.allow-guest:true}")
+    // 20261001-chenweihua：收窄免登录——默认关闭访客入口，握手必须携带有效 token；
+    // 后续如需临时放开围观，可显式配置 flowengine.studio.collab.allow-guest=true
+    @Value("${flowengine.studio.collab.allow-guest:false}")
     private boolean allowGuest;
 
     /**

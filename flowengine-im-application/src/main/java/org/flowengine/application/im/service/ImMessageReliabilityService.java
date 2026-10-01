@@ -18,14 +18,18 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 20260908-新增：消息可靠性保障服务
  * <p>
- * 20260911-修正：主发信路径不经过本服务；本服务提供降级链/ACK/离线补发能力，
+ * 20260911-修正：主发信路径不经过本服务；本服务提供 ACK/离线补发/状态查询能力，
  * <b>不保证</b>「100% 送达」。对外宣称以实际接入面为准。
  * <p>
- * 功能说明：
- * 1. 严格降级链：WebTransport → WebSocket → SSE → MQTT → Long-Polling → 离线推送
- * 2. 消息持久化：接入本服务的消息先持久化，再尝试实时推送
- * 3. 回执确认：客户端 `/fe/im/ack` 上报后置 ACKED
- * 4. 离线保障：实时通道失败时进入离线队列，上线补发
+ * 20261001-chenweihua-收窄宣称：原 Javadoc 宣称的「6 级严格降级链
+ * （WebTransport→…→离线推送）+ 定时重试 + ACK 超时轮询」从未实现，
+ * 本服务实际接入面仅以下三点，对外以本段为准：
+ * 1. 消息持久化与状态维护：接入本服务的消息先持久化为 Redis 记录
+ * 2. 回执确认：客户端 `/fe/im/ack` 上报后置 ACKED，并拒绝非收件人回执
+ * 3. 离线保障：实时通道全部失败时写入离线队列，用户上线后经统一 List 补发
+ * <p>
+ * 实时通道降级链（WebSocket → SSE → MQTT(可选) → Long-Polling → Polling）保留，
+ * 但链上<b>无定时重试、无 ACK 超时轮询</b>：单次尝试失败即进入下一通道，全部失败入离线。
  *
  * @author AI-FlowEngine, 2026-09-08
  */
@@ -38,9 +42,9 @@ public class ImMessageReliabilityService {
      */
     public enum MessagePriority {
         URGENT(1),      // 紧急消息（尝试所有通道）
-        HIGH(2),        // 高优先级（重试3次）
-        NORMAL(3),      // 普通消息（重试2次）
-        LOW(4);         // 低优先级（重试1次）
+        HIGH(2),        // 高优先级
+        NORMAL(3),      // 普通消息
+        LOW(4);         // 低优先级
 
         private final int level;
 
@@ -151,19 +155,7 @@ public class ImMessageReliabilityService {
         checkMqttAvailability();
     }
 
-    // 消息重试配置
-    private static final int MAX_RETRY_COUNT_URGENT = 10;      // 紧急消息最多重试10次
-    private static final int MAX_RETRY_COUNT_HIGH = 5;          // 高优先级最多重试5次
-    private static final int MAX_RETRY_COUNT_NORMAL = 3;       // 普通消息最多重试3次
-    private static final int MAX_RETRY_COUNT_LOW = 1;           // 低优先级最多重试1次
-
-    // 重试间隔（指数退避）
-    private static final long RETRY_INTERVAL_MS = 1000;         // 初始重试间隔1秒
-    private static final long MAX_RETRY_INTERVAL_MS = 60000;    // 最大重试间隔60秒
-
-    // 回执超时时间
-    private static final long ACK_TIMEOUT_MS = 30000;          // 回执超时30秒
-
+    // 20261001-chenweihua-收窄宣称：重试/回执超时常量无任何调用，已随宣称收窄一并删除
     // 离线消息TTL
     private static final long OFFLINE_MESSAGE_TTL_DAYS = 7;    // 离线消息保留7天
 
@@ -507,27 +499,6 @@ public class ImMessageReliabilityService {
     }
 
     /**
-     * 获取最大重试次数
-     */
-    private int getMaxRetryCount(MessagePriority priority) {
-        switch (priority) {
-            case URGENT: return MAX_RETRY_COUNT_URGENT;
-            case HIGH: return MAX_RETRY_COUNT_HIGH;
-            case NORMAL: return MAX_RETRY_COUNT_NORMAL;
-            case LOW: return MAX_RETRY_COUNT_LOW;
-            default: return MAX_RETRY_COUNT_NORMAL;
-        }
-    }
-
-    /**
-     * 计算重试延迟（指数退避）
-     */
-    private long calculateRetryDelay(int retryCount) {
-        long delay = RETRY_INTERVAL_MS * (long) Math.pow(2, retryCount);
-        return Math.min(delay, MAX_RETRY_INTERVAL_MS);
-    }
-
-    /**
      * 处理回执确认（仅收件人 / ReliableMessage.toUserId）
      */
     public void handleAck(String messageId, String userId) {
@@ -644,16 +615,13 @@ public class ImMessageReliabilityService {
 
     /**
      * 获取统计信息
+     * 20261001-chenweihua-收窄宣称：仅返回已实现能力；ackTimeoutMs/maxRetry* 为未实现项，
+     * 不再对外暴露，避免「宣称存在」误导。
      */
     public Map<String, Object> getReliabilityStats() {
         return Map.of(
                 "messageCacheSize", messageCache.size(),
-                "offlineMessageTtlDays", OFFLINE_MESSAGE_TTL_DAYS,
-                "ackTimeoutMs", ACK_TIMEOUT_MS,
-                "maxRetryUrgent", MAX_RETRY_COUNT_URGENT,
-                "maxRetryHigh", MAX_RETRY_COUNT_HIGH,
-                "maxRetryNormal", MAX_RETRY_COUNT_NORMAL,
-                "maxRetryLow", MAX_RETRY_COUNT_LOW
+                "offlineMessageTtlDays", OFFLINE_MESSAGE_TTL_DAYS
         );
     }
 }
