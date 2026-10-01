@@ -45,15 +45,16 @@ public class SecurityHeaderFilter implements Filter {
     private Set<String> allowedOrigins;
 
     /**
-     * 白名单为空意味着沿用「任意来源可携带凭证跨域」的旧行为，这里只告警不阻断：
-     * 收紧到白名单会让未配置的部署方前端直接跨域失败，因此交由部署规范推进。
+     * 白名单为空时 {@link CorsOriginUtils#resolve} 恒返回 null，本过滤器不会下发任何跨域授权，
+     * 即「留空 = 关闭全部跨域授权」（同源请求不带 Origin 头，不受影响），与 CorsSecurityConfig、
+     * CryptoFilter、ResourcesConfig 口径一致。此处只告警，提示部署方显式枚举来源域名。
      */
     @jakarta.annotation.PostConstruct
     public void initAllowedOrigins() {
         this.allowedOrigins = CorsOriginUtils.parse(allowedOriginsConfig);
         if (this.allowedOrigins.isEmpty()) {
-            log.warn("[安全告警] flowengine.cors.allowed-origins 未配置，WebSocket/SSE 跨域仍沿用旧行为；"
-                + "生产环境必须显式枚举前端来源域名。");
+            log.warn("[安全告警] flowengine.cors.allowed-origins 未配置，WebSocket/SSE 跨域授权已全部关闭"
+                + "（同源不受影响）；生产环境必须显式枚举前端来源域名。");
         }
     }
 

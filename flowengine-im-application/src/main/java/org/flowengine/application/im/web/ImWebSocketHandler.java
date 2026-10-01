@@ -275,21 +275,45 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
      * WebSocket连接异常
      *
      * 20260526-修复：添加 session 清理，防止僵尸连接残留
+     *
+     * 20261001-chenweihua：改为不向外抛任何异常。旧实现直接取 exception.getMessage()，
+     * 且清理逻辑裸奔没有兜底，一旦 exception 为 null（底层容器直接掐断连接时会出现）
+     * 或清理过程本身抛错，异常就会冒泡到 ExceptionWebSocketHandlerDecorator，
+     * 由它再记一条 ERROR「Closing session due to exception」并强制关会话。
+     * 于是日志里出现两条互相干扰的错误，真正原因被淹没。
+     * 这里三处收口：日志 null 安全、清理单独 try/catch、会话仍开着才静默关闭。
      */
     @Override
-    public void handleTransportError(WebSocketSession session, Throwable exception) throws Exception {
+    public void handleTransportError(WebSocketSession session, Throwable exception) {
         String userId = extractUserId(session);
-        log.error("[WS] WebSocket传输错误: userId={}, error={}", userId, exception.getMessage(), exception);
+        if (exception == null) {
+            log.warn("[WS] WebSocket传输错误: userId={}, 底层未提供异常信息", userId);
+        } else {
+            log.warn("[WS] WebSocket传输错误: userId={}, error={}", userId, exception.getMessage(), exception);
+        }
 
-        // 20260526-修复：清理 session，防止僵尸连接残留
-        if (userId != null) {
-            wsRegistry.unregister(userId, session);
-            log.info("[WS] 清理异常连接: userId={}, remaining={}, stillOnline={}",
-                    userId, wsRegistry.onlineCount(), wsRegistry.isOnline(userId));
-            // 20260911：仅当该用户已无任何 WS 时再通知 SSE 占线踢出，避免多端互相踢
-            if (!wsRegistry.isOnline(userId)) {
-                sseService.pushOccupyUser(userId);
+        // 清理 session，防止僵尸连接残留。清理失败不向上抛：抛出去只会让装饰器再关一次会话、再记一条 ERROR。
+        try {
+            if (userId != null) {
+                wsRegistry.unregister(userId, session);
+                log.info("[WS] 清理异常连接: userId={}, remaining={}, stillOnline={}",
+                        userId, wsRegistry.onlineCount(), wsRegistry.isOnline(userId));
+                // 20260911：仅当该用户已无任何 WS 时再通知 SSE 占线踢出，避免多端互相踢
+                if (!wsRegistry.isOnline(userId)) {
+                    sseService.pushOccupyUser(userId);
+                }
             }
+        } catch (Exception error) {
+            log.warn("[WS] 传输错误后清理连接失败: userId={}, err={}", userId, error.getMessage());
+        }
+
+        // 会话仍开着就主动关闭，避免半死连接继续占内存、继续被当成推送目标
+        try {
+            if (session.isOpen()) {
+                session.close(CloseStatus.SERVER_ERROR);
+            }
+        } catch (Exception error) {
+            log.debug("[WS] 关闭异常会话失败: userId={}, err={}", userId, error.getMessage());
         }
     }
 

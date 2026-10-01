@@ -90,15 +90,15 @@ public class CryptoFilter implements Filter {
     }
 
     /**
-     * 判定本次请求可回显的跨域来源。未配置白名单时回显请求来源（与 Spring 通配模式等价，
-     * 保证存量前端不被打断），配置白名单后仅白名单内来源能拿到跨域授权。
+     * 判定本次请求可回显的跨域来源。
+     *
+     * <p>20261001-chenweihua：白名单留空时不再回显请求来源（原实现等于放行任意来源，
+     * 与 CorsSecurityConfig / SecurityHeaderFilter 收紧后的口径相反），统一交给
+     * {@link CorsOriginUtils#resolve} 处理：空白名单返回 null，即不下发跨域授权。
+     * 同源请求不带 Origin 头，本来也不需要这类响应头，不受影响。
      */
     private String resolveAllowedOrigin(HttpServletRequest request) {
-        String origin = request.getHeader("Origin");
-        if (allowedOrigins.isEmpty()) {
-            return StringUtils.isNotBlank(origin) ? origin : "*";
-        }
-        return CorsOriginUtils.resolve(allowedOrigins, origin);
+        return CorsOriginUtils.resolve(allowedOrigins, request.getHeader("Origin"));
     }
 
     /**

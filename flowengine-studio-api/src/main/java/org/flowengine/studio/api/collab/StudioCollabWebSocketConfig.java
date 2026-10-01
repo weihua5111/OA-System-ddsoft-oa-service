@@ -3,6 +3,7 @@ package org.flowengine.studio.api.collab;
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.security.CorsOriginUtils;
 import org.flowengine.studio.application.StudioCollabApplicationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +12,7 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 
 /**
  * Studio 协作端点。不复用 /resource/websocket。
@@ -27,6 +29,33 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
 
     @Value("${flowengine.studio.collab.allow-guest:true}")
     private boolean allowGuest;
+
+    /**
+     * 跨域来源白名单，与 HTTP 侧（CorsSecurityConfig / SecurityHeaderFilter / CryptoFilter）共用同一配置项。
+     */
+    @Value("${flowengine.cors.allowed-origins:}")
+    private String allowedOriginsConfig;
+
+    /** 解析后的白名单，启动时算一次，握手路径上不再切分字符串。 */
+    private String[] allowedOriginPatterns = new String[0];
+
+    /**
+     * 20261001-chenweihua：协作端点原为 setAllowedOriginPatterns("*")，等价于忽略配置放行任意站点，
+     * 与 HTTP 侧收紧后的白名单口径不一致（一处收紧、另一处放通）。
+     * 这里改为同一白名单：白名单内来源放行，白名单为空时 Spring 只放行同源请求，
+     * 跨域一律拒绝——与 HTTP 侧「留空即关闭全部跨域授权」的 fail-closed 口径对齐。
+     */
+    @jakarta.annotation.PostConstruct
+    public void initAllowedOriginPatterns() {
+        Set<String> origins = CorsOriginUtils.parse(allowedOriginsConfig);
+        this.allowedOriginPatterns = origins.toArray(new String[0]);
+        if (origins.isEmpty()) {
+            log.warn("[安全告警] flowengine.cors.allowed-origins 为空，/studio/collab 只放行同源握手；"
+                    + "需要跨域协作时必须显式枚举前端来源域名。");
+        } else {
+            log.info("[安全配置] /studio/collab 跨域白名单已启用：{}", origins);
+        }
+    }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
@@ -75,7 +104,7 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
                             Exception exception) {
                     }
                 })
-                .setAllowedOriginPatterns("*");
+                .setAllowedOriginPatterns(allowedOriginPatterns);
     }
 
     private static String userIdFromToken(String token) {

@@ -34,7 +34,11 @@ public class CorsSecurityConfig implements WebMvcConfigurer {
 
     /**
      * 跨域来源白名单，与 SecurityHeaderFilter、加密响应包装器共用同一配置项。
-     * 留空表示尚未配置，此时沿用历史行为（任意来源），以保证存量前端不被收紧策略打断。
+     *
+     * <p>20261001-chenweihua：留空（部署方显式清空环境变量）统一按「不下发任何跨域授权」处理，
+     * 与 SecurityHeaderFilter / CryptoFilter / ResourcesConfig 的口径对齐。
+     * 此前这里留空会回落 {@code allowedOriginPatterns("*")} 且 allowCredentials(true)，
+     * 等于向任意站点开放携带凭证的跨域读写，是本项配置唯一一处「一处收紧、另一处放通」的口子。
      */
     @Value("${flowengine.cors.allowed-origins:}")
     private String allowedOrigins;
@@ -49,10 +53,9 @@ public class CorsSecurityConfig implements WebMvcConfigurer {
 
         Set<String> origins = CorsOriginUtils.parse(allowedOrigins);
         if (origins.isEmpty()) {
-            // 未配置白名单时保持历史行为：直接拒绝会让尚未登记的部署方前端整体不可用
-            registration.allowedOriginPatterns("*");
-            log.warn("[安全告警] flowengine.cors.allowed-origins 未配置，CORS 仍允许任意来源携带凭证跨域访问；"
-                + "生产环境必须显式枚举前端来源域名并重启生效。");
+            // 不注册任何允许来源 = 只放行同源请求。跨域一律不下发授权，fail-closed。20261001-chenweihua
+            log.warn("[安全告警] flowengine.cors.allowed-origins 为空，已关闭全部跨域授权（同源不受影响）；"
+                + "需要跨域时必须显式枚举前端来源域名，例如 CORS_ALLOWED_ORIGINS=https://oa.example.com。");
         } else {
             registration.allowedOrigins(origins.toArray(new String[0]));
             log.info("[安全配置] CORS 白名单已启用：{}", origins);

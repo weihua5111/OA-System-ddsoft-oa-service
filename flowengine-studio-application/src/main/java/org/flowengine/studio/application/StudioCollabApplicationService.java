@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +50,12 @@ public class StudioCollabApplicationService {
     private static final int COMPACT_EVERY = 200;
     private static final long COMPACT_DELAY_MS = 5_000L;
     private static final int MAX_OP_CHARS = 256 * 1024;
+    /**
+     * 房间按需补页时要搬回来的可选字段，与 {@link #writePageContents} 写出去的键一一对应。
+     * 少搬一个，补进来的页就缺这块内容，下一次压实又把它从库里抹掉。20261001-chenweihua
+     */
+    private static final List<String> PAGE_CONTENT_OPTIONAL_KEYS =
+            List.of("view", "background", "preview", "workspaceBackground", "breakpoints", "activeBreakpointId");
 
     private final StudioCollabOpMapper opMapper;
     private final StudioCollabSnapshotMapper snapshotMapper;
@@ -327,7 +334,16 @@ public class StudioCollabApplicationService {
                 return ack;
             }
             String result = CollabApplier.apply(room.pages, op);
+            // 房间内存是协作期间的权威，但它只从「协作快照 + 操作日志」长出来，从不读 studio_page.content。
+            // 页若是走 HTTP 路径建的、由别的实例写进库的、或本实例重启后快照还落后，房间就会缺页/缺组件，
+            // 于是这里一律 reject —— 发起端的改动落不进房间，别的端也永远收不到这条 op（表现为「位置没同步」）。
+            // 拒收后先从库里按需补一份再重试一次，把这类不一致当场抹平。20261001-chenweihua
+            if ("reject".equals(result) && healRoom(room, op)) {
+                result = CollabApplier.apply(room.pages, op);
+            }
             if ("reject".equals(result)) {
+                log.warn("[StudioCollab] 拒收操作: projectId={}, kind={}, pageId={}, nodeId={}, reason=房间缺页或缺组件",
+                        projectId, kind, op.path("pageId").asText(""), op.path("payload").path("id").asText(""));
                 return reject(clientOpId, "reject");
             }
             room.seq += 1;
@@ -356,6 +372,130 @@ public class StudioCollabApplicationService {
         out.put("seq", seq);
         out.set("op", op);
         return out;
+    }
+
+    /**
+     * 房间缺页 / 缺组件时，从 studio_page.content 按需补「缺的那一份」，让这次 op 有机会重试成功。
+     *
+     * <p>只补缺失部分，不整页覆盖房间：房间内存里的其他组件才是最新的，
+     * 拿库里的整页盖上去会把别人刚改的改动一起回退（这也是「以房间为权威」的前提）。
+     *
+     * @return 补过东西、值得重试一次时返回 true
+     */
+    private boolean healRoom(Room room, JsonNode op) {
+        String kind = op.path("kind").asText("");
+        // 这几类 op 不依赖房间已有页：upsert 自己建页，delete / document.patch 不需要页
+        if ("page.upsert".equals(kind) || "page.delete".equals(kind) || "document.patch".equals(kind)) {
+            return false;
+        }
+        String pageId = op.path("pageId").asText("");
+        if (pageId.isEmpty()) {
+            return false;
+        }
+        ObjectNode page = room.pages.get(pageId);
+        if (page == null) {
+            ObjectNode loaded = loadPageFromStore(pageId);
+            if (loaded == null) {
+                return false;
+            }
+            room.pages.put(pageId, loaded);
+            log.info("[StudioCollab] 房间缺页已从库补入: projectId页面={}, kind={}", pageId, kind);
+            return true;
+        }
+        if (!"node.patch".equals(kind)) {
+            return false;
+        }
+        String nodeId = op.path("payload").path("id").asText("");
+        if (nodeId.isEmpty() || CollabApplier.findComponent(page, nodeId) != null) {
+            return false;
+        }
+        ObjectNode node = loadComponentFromStore(pageId, nodeId);
+        if (node == null) {
+            return false;
+        }
+        ArrayNode components = page.has("components") && page.get("components").isArray()
+                ? (ArrayNode) page.get("components")
+                : page.putArray("components");
+        components.add(node);
+        log.info("[StudioCollab] 房间缺组件已从库补入: 页面={}, 组件={}", pageId, nodeId);
+        return true;
+    }
+
+    /** 按页 id 读 studio_page.content，还原成房间页形状（content.nodes → components）。读不到返回 null。 */
+    private ObjectNode loadPageFromStore(String pageId) {
+        StudioPage row = readPageRow(pageId);
+        if (row == null) {
+            return null;
+        }
+        try {
+            JsonNode content = objectMapper.readTree(row.getContent());
+            if (content == null || !content.isObject()) {
+                return null;
+            }
+            ObjectNode page = objectMapper.createObjectNode();
+            page.put("id", pageId);
+            if (row.getPageName() != null) {
+                page.put("name", row.getPageName());
+            }
+            page.set("components", contentArray(content, "nodes"));
+            page.set("comments", contentArray(content, "comments"));
+            page.set("guides", contentArray(content, "guides"));
+            // 可选字段与 writePageContents 写出去的那几个键一一对应，补回来才不会再被压实抹掉
+            for (String key : PAGE_CONTENT_OPTIONAL_KEYS) {
+                JsonNode value = content.get(key);
+                if (value != null && !value.isNull()) {
+                    page.set(key, value.deepCopy());
+                }
+            }
+            CollabApplier.sealPageComponents(page);
+            return page;
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 补页失败 pageId={}: {}", pageId, error.getMessage());
+            return null;
+        }
+    }
+
+    /** 按页 id + 组件 id 从库里取那一个组件；页里没有它返回 null。 */
+    private ObjectNode loadComponentFromStore(String pageId, String nodeId) {
+        StudioPage row = readPageRow(pageId);
+        if (row == null) {
+            return null;
+        }
+        try {
+            JsonNode content = objectMapper.readTree(row.getContent());
+            JsonNode nodes = content == null ? null : content.get("nodes");
+            if (nodes == null || !nodes.isArray()) {
+                return null;
+            }
+            for (JsonNode node : nodes) {
+                if (node.isObject() && nodeId.equals(node.path("id").asText())) {
+                    return (ObjectNode) node.deepCopy();
+                }
+            }
+            return null;
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 补组件失败 pageId={}, nodeId={}: {}", pageId, nodeId, error.getMessage());
+            return null;
+        }
+    }
+
+    /** 读某一页记录；页不存在、id 非法或 content 为空时返回 null。 */
+    private StudioPage readPageRow(String pageId) {
+        try {
+            StudioPage row = pageMapper.selectById(Long.parseLong(pageId));
+            return row == null || row.getContent() == null || row.getContent().isBlank() ? null : row;
+        } catch (Exception error) {
+            log.warn("[StudioCollab] 读页记录失败 pageId={}: {}", pageId, error.getMessage());
+            return null;
+        }
+    }
+
+    /** 取 content 里的数组字段（缺省回空数组），返回深拷贝，绝不与读到的 JsonNode 共享实例。 */
+    private static ArrayNode contentArray(JsonNode content, String key) {
+        JsonNode value = content.get(key);
+        return value != null && value.isArray()
+                ? (ArrayNode) value.deepCopy()
+                : JsonNodeFactory.instance.arrayNode();
     }
 
     public void baseline(String projectId, JsonNode pages) {

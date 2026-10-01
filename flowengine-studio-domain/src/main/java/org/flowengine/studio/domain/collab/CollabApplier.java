@@ -337,6 +337,25 @@ public final class CollabApplier {
         return (ArrayNode) page.get("components");
     }
 
+    /**
+     * 把页里 components 的表格格子收成矩形。
+     * 供「房间按需从库补页」复用：补进来的页和 baseline/upsert 进来的页必须是同一形状，
+     * 否则同一页在不同来源下 cells 结构不同，后续 patch 比对会一直判成有变化。20261001-chenweihua
+     */
+    public static void sealPageComponents(ObjectNode page) {
+        if (page.has("components") && page.get("components").isArray()) {
+            sealComponentList((ArrayNode) page.get("components"));
+        }
+    }
+
+    /** 房间页里按 id 取组件；没有这个组件时返回 null。20261001-chenweihua */
+    public static ObjectNode findComponent(ObjectNode page, String id) {
+        if (id == null || id.isEmpty() || !page.has("components") || !page.get("components").isArray()) {
+            return null;
+        }
+        return findNode((ArrayNode) page.get("components"), id);
+    }
+
     private static ObjectNode findNode(ArrayNode components, String id) {
         for (JsonNode node : components) {
             if (id.equals(node.path("id").asText()) && node.isObject()) {

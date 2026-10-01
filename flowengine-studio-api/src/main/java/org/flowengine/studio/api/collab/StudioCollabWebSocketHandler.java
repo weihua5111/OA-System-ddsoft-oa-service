@@ -2,6 +2,7 @@ package org.flowengine.studio.api.collab;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,6 +50,79 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         join.put("name", name);
         join.put("role", role);
         broadcast(projectId, join.toString(), session);
+        // 先把房间现有的人一次性发给新人：名单以服务端 join/leave 为权威，
+        // 新人不必靠「对方下一次移动光标」才知道房间里还有谁。20261001-chenweihua
+        send(session, buildRoster(projectId, session).toString());
+    }
+
+    /**
+     * 房间在线名单：本房间里其他会话的身份 + 最近一次位置/视角。
+     *
+     * <p>20261001-chenweihua：前端原来用「8 秒内没收到活动就把这个人从名单摘掉」来兜没有 leave 的异常断线，
+     * 副作用是对方只要静止 8 秒就从在线名单与画布上消失（人其实还在房里）。
+     * 名单的权威改到服务端：join 时补名单、断开时广播 leave，前端不再按活动度过期。
+     * 带上最近一次坐标，是为了让对方静止时画布上的光标仍停在最后位置而不是消失。
+     */
+    private ObjectNode buildRoster(String projectId, WebSocketSession self) {
+        ObjectNode roster = objectMapper.createObjectNode();
+        roster.put("t", "roster");
+        ArrayNode peers = roster.putArray("peers");
+        Set<WebSocketSession> set = rooms.get(projectId);
+        if (set == null) {
+            return roster;
+        }
+        for (WebSocketSession peer : set) {
+            if (peer == self || !peer.isOpen()) {
+                continue;
+            }
+            ObjectNode item = objectMapper.createObjectNode();
+            Object stored = peer.getAttributes().get("presence");
+            if (stored instanceof ObjectNode presence) {
+                item.setAll(presence.deepCopy());
+            }
+            // 身份字段以会话属性为准，不信任 presence 帧里前端自报的 userId/name
+            item.put("userId", attr(peer, "userId"));
+            item.put("name", attr(peer, "name"));
+            item.put("role", attr(peer, "role"));
+            peers.add(item);
+        }
+        return roster;
+    }
+
+    /**
+     * 记住这个会话最近一次位置/视角，供 buildRoster 使用。
+     * 只留前端 notePeer 需要的字段：presence 帧带真实光标坐标，view 帧只带视角。20261001-chenweihua
+     */
+    private void rememberPresence(WebSocketSession session, String type, ObjectNode frame) {
+        ObjectNode state = session.getAttributes().get("presence") instanceof ObjectNode stored
+                ? stored
+                : objectMapper.createObjectNode();
+        if (frame.hasNonNull("color")) {
+            state.put("color", frame.get("color").asText());
+        }
+        if ("presence".equals(type)) {
+            state.put("x", frame.path("x").asDouble(0));
+            state.put("y", frame.path("y").asDouble(0));
+            state.put("pageId", frame.path("pageId").asText(""));
+            state.put("hasCursor", true);
+        } else {
+            if (frame.hasNonNull("pageId")) {
+                state.put("pageId", frame.get("pageId").asText());
+            }
+            // 只发过视角、没发过光标的人：拿视角坐标占位，但 hasCursor 仍为 false，画布上不画光标
+            if (!state.has("x")) {
+                state.put("x", frame.path("x").asDouble(0));
+                state.put("y", frame.path("y").asDouble(0));
+            }
+            ObjectNode view = state.has("view") && state.get("view").isObject()
+                    ? (ObjectNode) state.get("view")
+                    : state.putObject("view");
+            view.put("x", frame.path("x").asDouble(0));
+            view.put("y", frame.path("y").asDouble(0));
+            view.put("zoom", frame.path("zoom").asDouble(1));
+            view.put("pageId", frame.path("pageId").asText(""));
+        }
+        session.getAttributes().put("presence", state);
     }
 
     @Override
@@ -139,6 +213,8 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         if ("presence".equals(type) || "view".equals(type)) {
             ((ObjectNode) root).put("userId", userId);
             ((ObjectNode) root).put("name", attr(session, "name"));
+            // 存一份最近状态：后进房的人靠 buildRoster 拿到它，静止的成员才不会「不在名单里」
+            rememberPresence(session, type, (ObjectNode) root);
             broadcast(projectId, root.toString(), session);
         }
     }
