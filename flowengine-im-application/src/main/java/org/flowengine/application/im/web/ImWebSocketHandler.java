@@ -24,8 +24,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import java.io.EOFException;
 import java.io.IOException;
+import java.net.SocketException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -91,18 +94,31 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         registerDevicePresence(userId, session);
         log.info(">>>> [WS] Step1: 用户{}建立WebSocket连接，当前WS连接数: {}", userId, wsRegistry.onlineCount());
 
-        // 发送连接成功消息
+        // 发送连接成功消息。
+        // 20261001-chenweihua：客户端可能在握手成功后半秒内就关掉标签页/刷新页面，此时 Tomcat 已关掉
+        // 底层 socket，sendMessage 会抛 IllegalStateException（"...session has been closed"）。异常一旦
+        // 逃出本方法，ExceptionWebSocketHandlerDecorator 会再加一条 ERROR「Closing session due to
+        // exception」并强制关会话，日志里就成了两条互相干扰的错误。这里把「发不出去」直接当成
+        // 「连接已消失」：注销登记并结束，后面的上线流程（拉离线消息、同步群成员）没有再跑的意义。
         String welcomeMsg = objectMapper.writeValueAsString(Map.of(
                 "type", "open",
                 "userId", userId,
                 "timestamp", System.currentTimeMillis()
         ));
-        session.sendMessage(new TextMessage(welcomeMsg));
+        if (!sendSafely(session, welcomeMsg)) {
+            log.info("[WS] 会话已关闭，跳过上线流程: userId={}", userId);
+            wsRegistry.unregister(userId, session);
+            return;
+        }
         log.info(">>>> [WS] Step2: 已发送open消息给{}", userId);
 
         // 20260526-新增：发送所有在线用户列表给新连接的用户
         log.info(">>>> [WS] Step3: 开始调用sendOnlineUsersList给{}", userId);
-        sendOnlineUsersList(userId, session);
+        if (!sendOnlineUsersList(userId, session)) {
+            log.info("[WS] 在线用户列表未发完即断线，跳过上线流程: userId={}", userId);
+            wsRegistry.unregister(userId, session);
+            return;
+        }
         log.info(">>>> [WS] Step4: sendOnlineUsersList完成");
 
         // 20260526-新增：广播用户上线状态给所有 WebSocket 连接
@@ -168,8 +184,11 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
 
     /**
      * 20260526-新增：发送所有在线用户列表给指定用户
+     *
+     * 20261001-chenweihua：改为返回是否发完。对端在名单还没发完时就把连接关掉是常态
+     * （浏览器关标签页/刷新），继续往下发只会继续失败；把结果交回调用方，让它收口。
      */
-    private void sendOnlineUsersList(String userId, WebSocketSession session) {
+    private boolean sendOnlineUsersList(String userId, WebSocketSession session) {
         try {
             // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
             String selfOnlineMsg = objectMapper.writeValueAsString(Map.of(
@@ -177,7 +196,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                     "userId", userId,
                     "content", "online"
             ));
-            session.sendMessage(new TextMessage(selfOnlineMsg));
+            if (!sendSafely(session, selfOnlineMsg)) return false;
             log.info("[WS] 连接成功，发送自身在线状态给用户{}", userId);
 
             // 获取所有 WebSocket 在线用户（截断，避免 O(在线数) 打爆握手）
@@ -192,7 +211,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                         "userId", onlineUserId,
                         "content", "online"
                 ));
-                session.sendMessage(new TextMessage(msg));
+                if (!sendSafely(session, msg)) return false;
                 pushed++;
             }
 
@@ -207,13 +226,15 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                         "userId", sseUserId,
                         "content", "online"
                 ));
-                session.sendMessage(new TextMessage(msg));
+                if (!sendSafely(session, msg)) return false;
                 pushed++;
             }
             log.info("[WS] 已向用户{}发送在线用户列表(推送={}, WS本机={}, SSE本机={})",
                     userId, pushed, wsRegistry.onlineCount() - 1, sseService.getOnlineUsers().size());
+            return true;
         } catch (Exception e) {
             log.error("[WS] 发送在线用户列表失败: {}", e.getMessage());
+            return false;
         }
     }
 
@@ -282,14 +303,19 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
      * 由它再记一条 ERROR「Closing session due to exception」并强制关会话。
      * 于是日志里出现两条互相干扰的错误，真正原因被淹没。
      * 这里三处收口：日志 null 安全、清理单独 try/catch、会话仍开着才静默关闭。
+     *
+     * 20261001-chenweihua：日志再分两档。浏览器刷新/关标签页时不会发关闭帧，Tomcat 读到 EOF
+     * 抛 java.io.EOFException（无 message），旧代码只打 getMessage() 就成了「error=null」，
+     * 每分钟几十条，真正的故障反而看不见。现在对端正常消失只留一行 info（对齐
+     * PlusWebSocketHandler 的既有口径），其余仍按 warn 打全堆栈，便于定位。
      */
     @Override
     public void handleTransportError(WebSocketSession session, Throwable exception) {
         String userId = extractUserId(session);
-        if (exception == null) {
-            log.warn("[WS] WebSocket传输错误: userId={}, 底层未提供异常信息", userId);
+        if (isBenignTransportError(exception)) {
+            log.info("[WS] 客户端连接中断: userId={}, cause={}", userId, describeThrowable(exception));
         } else {
-            log.warn("[WS] WebSocket传输错误: userId={}, error={}", userId, exception.getMessage(), exception);
+            log.warn("[WS] WebSocket传输错误: userId={}", userId, exception);
         }
 
         // 清理 session，防止僵尸连接残留。清理失败不向上抛：抛出去只会让装饰器再关一次会话、再记一条 ERROR。
@@ -575,6 +601,54 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     }
 
     // ========== 工具方法 ==========
+
+    /**
+     * 传输错误是否属于「对端正常消失」这一类。
+     *
+     * 20261001-chenweihua：以异常类型为主、文案为辅。浏览器刷新或关标签页时不会发关闭帧，
+     * Tomcat 读到 EOF 抛 java.io.EOFException（message 为 null），只按文案判断必然漏掉它，
+     * 这正是老日志里「error=null」的来源；Connection reset 属于同类，一并收进来。
+     * message 为 null 的其它异常不当作常见情况，仍要打堆栈，免得把真故障吞掉。
+     */
+    private static boolean isBenignTransportError(Throwable error) {
+        if (error == null) return true;
+        if (error instanceof EOFException || error instanceof SocketException) return true;
+        String message = error.getMessage();
+        if (message == null) return false;
+        String text = message.toLowerCase(Locale.ROOT);
+        return text.contains("connection reset")
+                || text.contains("connection closed")
+                || text.contains("broken pipe")
+                || text.contains("socket closed")
+                || text.contains("websocket session has been closed");
+    }
+
+    /** 一行描述异常：类名 + 可选 message（EOFException 这类天生没有 message） */
+    private static String describeThrowable(Throwable error) {
+        if (error == null) return "无异常对象";
+        String message = error.getMessage();
+        return message == null || message.isBlank()
+                ? error.getClass().getSimpleName()
+                : error.getClass().getSimpleName() + ": " + message;
+    }
+
+    /**
+     * 安全发送：会话已关闭或底层写入失败时返回 false，绝不外抛。
+     *
+     * 20261001-chenweihua：握手成功后客户端立刻消失时，Tomcat 已关掉 socket 而 Spring 还在
+     * 往下走，sendMessage 会抛 IllegalStateException。此处吞掉并交回 false，
+     * 由调用方收口，避免异常冒到 ExceptionWebSocketHandlerDecorator 再刷一条 ERROR。
+     */
+    private boolean sendSafely(WebSocketSession session, String text) {
+        try {
+            if (!session.isOpen()) return false;
+            session.sendMessage(new TextMessage(text));
+            return true;
+        } catch (Exception e) {
+            log.debug("[WS] 发送失败，会话可能已断开: userId={}, err={}", extractUserId(session), e.getMessage());
+            return false;
+        }
+    }
 
     /** 路径段里绝不能当作用户 ID 的保留字（无 userId 连接时曾误把 ws-im-native 当作用户） */
     private static boolean isReservedPathSegment(String part) {
