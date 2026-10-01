@@ -176,9 +176,11 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             if (clientMsgId != null && !clientMsgId.isBlank()) {
                 // P1-10优化：Redis SETNX分布式防重
                 if (!idempotencyService.tryAcquire(clientMsgId)) {
-                    log.info("[Message] 幂等性检查拒绝重复请求: clientMsgId={}", clientMsgId);
-                    Optional<ImMessage> existingMessage = messageRepository.findByClientMsgId(clientMsgId);
+                    // G1-2 修复：并发重发时对手请求可能已持锁但事务未提交，
+                    // 立即查库会误判为「重复请求」而硬拒绝。短自旋等待对手事务提交后重查。
+                    Optional<ImMessage> existingMessage = spinFindByClientMsgId(clientMsgId);
                     if (existingMessage.isPresent()) {
+                        log.info("[Message] 幂等性检查拒绝重复请求(自旋后命中): clientMsgId={}", clientMsgId);
                         MessageDTO existingDto = toMessageDTO(existingMessage.get(), String.valueOf(getCurrentUserId()));
                         String idempotentChatType = normalizeChatType(command.type());
                         doAsyncPushAfterCommit(
@@ -553,6 +555,30 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         if (ab != null) return ab;
         if (c != null && !c.isBlank()) return c.trim();
         return null;
+    }
+
+    /**
+     * G1-2 修复：幂等键竞争时等待对手事务提交后重查已落库消息。
+     * <p>
+     * 场景：请求 B 与请求 A 携带同一 clientMsgId 并发，B 的 SETNX 失败（A 持有键），
+     * 但 A 的事务尚未提交、DB 查不到。立即判定重复会误拒有效请求。
+     * 本方法在有限窗口内多次重查（默认 5 次 x 100ms），命中即判定为幂等重复；
+     * 仍查不到说明锁被异常请求占用（如 Redis 故障窗口），交由 DB UNIQUE 约束兜底。
+     */
+    private Optional<ImMessage> spinFindByClientMsgId(String clientMsgId) {
+        final int maxAttempts = 5;
+        final long sleepMs = 100L;
+        Optional<ImMessage> existing = messageRepository.findByClientMsgId(clientMsgId);
+        for (int i = 0; i < maxAttempts && existing.isEmpty(); i++) {
+            try {
+                Thread.sleep(sleepMs);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            existing = messageRepository.findByClientMsgId(clientMsgId);
+        }
+        return existing;
     }
 
     /**

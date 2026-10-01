@@ -66,4 +66,19 @@ public class StudioAssetRepositoryImpl implements StudioAssetRepository {
         log.debug("[StudioAsset] 逻辑删除 {} 条记录, IDs={}", rows, ids);
         return rows;
     }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioAsset> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioAsset::getProjectId, projectId)
+               .eq(StudioAsset::getDelFlag, NOT_DELETED)
+               .set(StudioAsset::getDelFlag, DELETED)
+               .set(StudioAsset::getUpdateTime, LocalDateTime.now());
+        int rows = studioAssetMapper.update(null, wrapper);
+        log.debug("[StudioAsset] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
+    }
 }

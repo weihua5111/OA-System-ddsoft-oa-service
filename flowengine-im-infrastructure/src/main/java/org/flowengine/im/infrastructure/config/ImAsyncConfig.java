@@ -47,17 +47,17 @@ public class ImAsyncConfig {
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(30);
         
-        // 拒绝策略：记录日志并使用调用者线程执行
+        // 拒绝策略：丢弃 + 告警 + 依托离线兜底
+        // 说明：imPushExecutor 承载的是实时推送/审计写入等非关键实时任务；
+        // 推送类消息在入队前已先落库/落离线队列（pushWithFallback 内部离线兜底），
+        // 此处丢弃仅损失实时性，不丢消息本体；审计写入被拒时以 error 告警暴露缺口。
         executor.setRejectedExecutionHandler(new RejectedExecutionHandler() {
             @Override
             public void rejectedExecution(Runnable r, ThreadPoolExecutor e) {
-                log.warn("[IM-Async] 推送任务被拒绝，队列已满，核心={}, 活跃={}, 队列={}, 任务数={}",
-                        e.getCorePoolSize(), e.getActiveCount(), 
+                log.error("[IM-Async] 推送任务被拒绝并丢弃：队列已满，核心={}, 活跃={}, 队列={}, 任务数={}。"
+                                + "丢失的是实时推送/审计写入（离线兜底由下游保障，审计缺口请关注）",
+                        e.getCorePoolSize(), e.getActiveCount(),
                         e.getQueue().size(), e.getTaskCount());
-                // 降级策略：在主线程执行（可能会阻塞，但不丢失消息）
-                if (!e.isShutdown()) {
-                    r.run();
-                }
             }
         });
         

@@ -312,10 +312,13 @@
     </select>
 
     <!-- 20260407-查询最近访问文件 -->
+    <!-- ✅ 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
     <select id="selectRecentFiles" resultType="java.util.Map">
         SELECT
-            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize,
-            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_path AS filePath,
+            file_size AS fileSize,
+            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime,
+            file_exists AS "file_exists", file_exists_check_time AS "file_exists_check_time"
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = '0'
@@ -330,10 +333,13 @@
     </select>
 
     <!-- 20260407-查询收藏/常用文件 -->
+    <!-- ✅ 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
     <select id="selectFavoriteFiles" resultType="java.util.Map">
         SELECT
-            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_size AS fileSize,
-            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime
+            id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_path AS filePath,
+            file_size AS fileSize,
+            file_parent_id AS fileParentId, create_by AS createBy, create_time AS createTime,
+            file_exists AS "file_exists", file_exists_check_time AS "file_exists_check_time"
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = '0'
@@ -487,6 +493,7 @@
     </select>
 
     <!-- 20260603-全局搜索文件（分页） -->
+    <!-- ✅ 20261001-陈伟华：补充file_exists字段，供列表过滤使用 -->
     <select id="searchAllFiles" resultType="java.util.Map">
         SELECT
             id,
@@ -506,6 +513,8 @@
             tags,
             browse_count AS "browseCount",
             download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
             create_by AS "createBy",
             create_time AS "createTime",
             update_time AS "updateTime"

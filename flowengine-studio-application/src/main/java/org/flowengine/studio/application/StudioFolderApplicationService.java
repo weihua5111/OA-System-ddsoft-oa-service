@@ -28,6 +28,8 @@ public class StudioFolderApplicationService {
 
     private final StudioFolderRepository studioFolderRepository;
     private final StudioCanvasRepository studioCanvasRepository;
+    /** 20261001-audit（G4-4）：文件夹归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     private static final String DEFAULT_NAME = "文件夹";
 
@@ -35,6 +37,7 @@ public class StudioFolderApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioFolderRepository.selectListByProject(projectId);
     }
 
@@ -43,6 +46,7 @@ public class StudioFolderApplicationService {
         if (folder == null) {
             throw new ServiceException("文件夹不存在");
         }
+        studioAccessGuard.assertProjectAccessible(folder.getProjectId());
         return folder;
     }
 
@@ -51,6 +55,7 @@ public class StudioFolderApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getFolderName())) {
             entity.setFolderName(DEFAULT_NAME);
         }
@@ -79,6 +84,8 @@ public class StudioFolderApplicationService {
         if (existing == null) {
             throw new ServiceException("文件夹不存在");
         }
+        // 20261001-audit（G4-4）
+        studioAccessGuard.assertProjectAccessible(existing.getProjectId());
         if (StringUtils.isNotBlank(entity.getFolderName())) {
             if (entity.getFolderName().length() > 200) {
                 throw new ServiceException("文件夹名称不能超过 200 个字符");
@@ -102,6 +109,12 @@ public class StudioFolderApplicationService {
             throw new ServiceException("请选择要删除的文件夹");
         }
         for (Long id : ids) {
+            StudioFolder folder = studioFolderRepository.selectById(id);
+            if (folder == null) {
+                continue;
+            }
+            // 20261001-audit（G4-4）：删除前逐条校验文件夹归属
+            studioAccessGuard.assertProjectAccessible(folder.getProjectId());
             studioCanvasRepository.clearFolderId(id);
         }
         int rows = studioFolderRepository.deleteByIds(ids);

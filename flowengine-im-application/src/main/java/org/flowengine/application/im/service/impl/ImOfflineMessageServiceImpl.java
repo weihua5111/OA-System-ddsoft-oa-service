@@ -87,6 +87,11 @@ public class ImOfflineMessageServiceImpl implements ImOfflineMessageService {
         return offlineQueueService.drain(userId);
     }
 
+    @Override
+    public List<Map<String, String>> peekQueue(String userId) {
+        return offlineQueueService.peek(userId);
+    }
+
     private long resolveTimestamp(MessageDTO message) {
         if (message.getTimestamp() != null) {
             return message.getTimestamp();

@@ -1,5 +1,6 @@
 package org.flowengine.application.im.web;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSensitiveWordManagementService;
@@ -18,6 +19,7 @@ import java.util.Map;
  * @date 2026-09-12
  */
 @Slf4j
+@SaCheckLogin
 @RestController
 @RequestMapping("/fe/im/sensitive-word")
 @RequiredArgsConstructor

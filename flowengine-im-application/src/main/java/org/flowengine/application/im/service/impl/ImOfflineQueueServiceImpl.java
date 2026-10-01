@@ -82,6 +82,35 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public List<Map<String, String>> peek(String userId) {
+        if (userId == null || userId.isBlank()) return Collections.emptyList();
+        String key = QUEUE_PREFIX + userId;
+        List<Map<String, String>> result = new ArrayList<>();
+        try {
+            // G1-5 修复：LRANGE 只读快照不删除，配合「推送成功后才 remove」实现至少一次投递
+            final int maxBatch = 500;
+            List<Object> items = imRedisTemplate.opsForList().range(key, 0, maxBatch - 1L);
+            if (items == null || items.isEmpty()) {
+                return result;
+            }
+            for (Object item : items) {
+                if (item instanceof Map<?, ?> raw) {
+                    Map<String, String> normalized = new LinkedHashMap<>();
+                    raw.forEach((k, v) -> normalized.put(String.valueOf(k), v == null ? "" : String.valueOf(v)));
+                    result.add(normalized);
+                }
+            }
+            if (!result.isEmpty()) {
+                log.debug("[IM-OfflineQ] 读取离线消息快照: userId={}, count={}", userId, result.size());
+            }
+        } catch (Exception e) {
+            log.error("[IM-OfflineQ] 读取离线消息快照失败: userId={}, err={}", userId, e.getMessage());
+        }
+        return result;
+    }
+
+    @Override
     public void remove(String userId, String msgId) {
         if (userId == null || msgId == null) return;
         // 20260911-修复：加锁 + LRANGE 快照过滤再重建，避免 drain 并发窗口丢入队消息

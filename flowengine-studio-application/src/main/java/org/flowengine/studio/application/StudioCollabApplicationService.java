@@ -19,6 +19,7 @@ import org.flowengine.studio.domain.model.entity.StudioCollabSnapshot;
 import org.flowengine.studio.domain.model.entity.StudioMember;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioShare;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.PreDestroy;
@@ -31,10 +32,14 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -50,6 +55,19 @@ public class StudioCollabApplicationService {
     private static final int COMPACT_EVERY = 200;
     private static final long COMPACT_DELAY_MS = 5_000L;
     private static final int MAX_OP_CHARS = 256 * 1024;
+    /**
+     * 操作日志落库队列上限。避免 DB 长时间不可用时 op 深拷贝无限堆积导致 OOM：
+     * 队列满时丢弃新任务并告警（丢新不丢旧，已入队的旧 op 仍会按序落库）。
+     * 20261001-audit G5-7
+     */
+    private static final int PERSIST_QUEUE_CAPACITY = 1024;
+    /**
+     * 单条操作日志 INSERT 失败后的重试次数（不包含首次尝试）。
+     * 防止 DB 瞬时抖动直接造成 seq 空洞，导致断线重连的增量补发（loadOpsAfter）永久失效。
+     * 20261001-audit G5-7
+     */
+    private static final int PERSIST_RETRY_TIMES = 2;
+    private static final long PERSIST_RETRY_DELAY_MS = 200L;
     /**
      * 房间按需补页时要搬回来的可选字段，与 {@link #writePageContents} 写出去的键一一对应。
      * 少搬一个，补进来的页就缺这块内容，下一次压实又把它从库里抹掉。20261001-chenweihua
@@ -74,12 +92,23 @@ public class StudioCollabApplicationService {
      * 操作日志落库线程：单线程保序，与回帧彻底解耦。
      * 20261001-chenweihua：op 的实时广播不该等一次 INSERT；单线程保证同一房间的
      * 操作日志按序号先后写入，重连回放依赖的区间不会出现空洞。
+     * 20261001-audit G5-7：改用有界队列 —— 队列满时丢弃新任务并告警（丢新不丢旧），
+     * 避免 DB 长时间故障时 op 深拷贝无限堆积导致 OOM。
      */
-    private final ExecutorService persistExecutor = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "studio-collab-persist");
-        thread.setDaemon(true);
-        return thread;
-    });
+    private final ExecutorService persistExecutor = new ThreadPoolExecutor(
+            1, 1, 0L, TimeUnit.MILLISECONDS,
+            new ArrayBlockingQueue<>(PERSIST_QUEUE_CAPACITY),
+            namedThreadFactory("studio-collab-persist"),
+            (task, executor) -> log.error("[StudioCollab] 操作日志落库队列已满({})，丢弃新任务以防 OOM；缺口将由下次压实掩盖",
+                    PERSIST_QUEUE_CAPACITY));
+
+    private static ThreadFactory namedThreadFactory(String name) {
+        return runnable -> {
+            Thread thread = new Thread(runnable, name);
+            thread.setDaemon(true);
+            return thread;
+        };
+    }
 
     /**
      * 停机：定时压实直接停（丢了顶多是下次进房重新读库压实），
@@ -671,20 +700,47 @@ public class StudioCollabApplicationService {
     }
 
     private void persist(String projectId, String actorId, long seq, JsonNode op) {
-        try {
-            StudioCollabOp row = new StudioCollabOp();
-            row.setProjectId(projectId);
-            row.setSeq(seq);
-            row.setClientOpId(op.path("clientOpId").asText(""));
-            row.setActorId(actorId);
-            row.setPageId(op.path("pageId").asText(""));
-            row.setKind(op.path("kind").asText(""));
-            row.setPayload(op.path("payload").toString());
-            row.setCreateTime(LocalDateTime.now());
-            opMapper.insert(row);
-        } catch (Exception error) {
-            log.warn("[StudioCollab] 写操作日志失败: {}", error.getMessage());
+        String clientOpId = op.path("clientOpId").asText("");
+        Throwable lastError = null;
+        for (int attempt = 0; attempt <= PERSIST_RETRY_TIMES; attempt++) {
+            if (attempt > 0) {
+                try {
+                    Thread.sleep(PERSIST_RETRY_DELAY_MS * attempt);
+                } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                    log.warn("[StudioCollab] 操作日志重试被中断，seq={} 未落库: {}", seq, error.getMessage());
+                    return;
+                }
+            }
+            try {
+                StudioCollabOp row = new StudioCollabOp();
+                row.setProjectId(projectId);
+                row.setSeq(seq);
+                row.setClientOpId(clientOpId);
+                row.setActorId(actorId);
+                row.setPageId(op.path("pageId").asText(""));
+                row.setKind(op.path("kind").asText(""));
+                row.setPayload(op.path("payload").toString());
+                row.setCreateTime(LocalDateTime.now());
+                opMapper.insert(row);
+                return;
+            } catch (DuplicateKeyException dup) {
+                // 20261001-audit G5-7：client_op_id 唯一冲突视为幂等跳过（同 id 重发/并发已落库时不该当失败），
+                // 此时库中已有该 seq，不构成空洞。
+                log.info("[StudioCollab] 操作日志幂等跳过（已存在）: seq={}, clientOpId={}", seq, clientOpId);
+                return;
+            } catch (Exception error) {
+                lastError = error;
+                if (attempt < PERSIST_RETRY_TIMES) {
+                    log.warn("[StudioCollab] 写操作日志失败，将重试({}/{}) seq={}: {}",
+                            attempt + 1, PERSIST_RETRY_TIMES, seq, error.getMessage());
+                }
+            }
         }
+        // 20261001-audit G5-7：重试耗尽即报错并暴露缺口 seq —— 该 seq 在 op 表缺失，
+        // loadOpsAfter 连续性校验会整体回退快照，属可观测的 dataloss 线索，不能只 warn 吞掉。
+        log.error("[StudioCollab] 写操作日志重试耗尽，seq={} 构成 DB 空洞（delta 补发将失效直到压实）: {}",
+                seq, lastError == null ? "unknown" : lastError.getMessage());
     }
 
     private void scheduleCompact(String projectId, Room room) {

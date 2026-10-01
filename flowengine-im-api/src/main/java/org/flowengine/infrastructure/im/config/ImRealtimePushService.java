@@ -73,31 +73,44 @@ public class ImRealtimePushService {
     /**
      * 推送给单个用户（本机三通道 + 他机集群转发）。
      * <p>
-     * 返回值语义（20260912）：
+     * 返回值语义（20261001 批次 B，G2-1/G2-5/G2-6 修订）：
      * <ul>
      *   <li>true = 本机实时通道已提交（调用方不必写离线）</li>
-     *   <li>false = 本机无实时通道（已尽力集群转发）；调用方应写离线兜底</li>
+     *   <li>false = 未实时送达：背压（含 per-user 积压上限）、频率超限、
+     *   限流超时/中断，或本机无实时通道（已尽力集群转发）；调用方应写离线兜底</li>
      * </ul>
-     * 背压/限流<b>不再</b>直接当离线：仍尝试投递；仅无通道时返回 false。
+     * 背压/限流失败<b>不再</b>"仍尝试投递"，直接返回 false 走统一降级路径，
+     * 避免限流器形同虚设（G2-1），并保证 per-user 背压真正生效（G2-5）。
      */
     public boolean pushToUser(String userId, Map<String, Object> message) {
         if (userId == null || userId.isBlank() || message == null) return false;
 
-        boolean backPressureBlocked = !backPressureService.canPush(userId);
-        if (backPressureBlocked) {
-            log.debug("[Push] 背压触发，仍尝试实时投递: userId={}, type={}", userId, message.get("type"));
+        // G2-5：背压检查并入 per-user 积压上限；失败即降级，不再"仍尝试投递"
+        if (!backPressureService.canPush(userId)) {
+            log.warn("[Push] 背压拒绝，降级离线: userId={}, type={}", userId, message.get("type"));
+            return false;
+        }
+
+        // G2-6：per-user 秒级频率桶接入主路径（此前无任何生产调用方，频率限制形同虚设）
+        if (!backPressureService.checkPushRate(userId)) {
+            log.debug("[Push] 用户推送频率超限，降级离线: userId={}, type={}", userId, message.get("type"));
+            return false;
         }
 
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
         boolean acquired = false;
         try {
             acquired = sendRateLimiter.tryAcquire(config.getRateLimitTimeoutMs(), TimeUnit.MILLISECONDS);
-            if (!acquired) {
-                log.warn("[Push] 发送限流，仍尝试实时投递: userId={}, type={}", userId, message.get("type"));
-            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("[Push] 限流等待被中断，仍尝试实时投递: userId={}", userId);
+            // G2-1：限流等待被中断 → 不再"仍尝试投递"，走降级路径
+            log.warn("[Push] 限流等待被中断，降级离线: userId={}, type={}", userId, message.get("type"));
+            return false;
+        }
+        if (!acquired) {
+            // G2-1：限流超时 → 不再"仍尝试投递"，走降级路径
+            log.warn("[Push] 发送限流超时，降级离线: userId={}, type={}", userId, message.get("type"));
+            return false;
         }
 
         try {
@@ -106,20 +119,19 @@ public class ImRealtimePushService {
             boolean local = deliverLocalOnly(userId, message);
             if (local) {
                 clusterPushBridge.refreshPresence(userId);
-                backPressureService.onPushComplete(userId, 1);
                 return true;
             }
             // 本机无连接：尽力转发他机；Pub/Sub 成功 ≠ 已送达 → 返回 false 写离线
             boolean remotePublished = clusterPushBridge.publishToRemoteIfPresent(userId, message);
-            backPressureService.onPushComplete(userId, 1);
             if (remotePublished) {
                 log.debug("[Push] 已集群转发但仍需离线兜底: userId={}, type={}", userId, message.get("type"));
             }
             return false;
         } finally {
-            if (acquired) {
-                sendRateLimiter.release();
-            }
+            // G2-2 修复：onPushComplete 移到 finally，任何异常路径（deliverLocalOnly 抛错等）
+            // 都能归还 pending 计数，避免 currPending/peakPending 只涨不跌、误触全局背压。
+            backPressureService.onPushComplete(userId, 1);
+            sendRateLimiter.release();
         }
     }
 
@@ -240,6 +252,11 @@ public class ImRealtimePushService {
                     } else {
                         offlineQ.add(id);
                     }
+                } catch (Exception e) {
+                    // G2-3 修复：并行分支逐成员捕获异常并入 offlineQ，
+                    // 避免成员异常被静默吞掉导致消息丢失（与串行分支行为对齐）。
+                    log.warn("[Push] 群推成员异常，转入离线兜底: userId={}, err={}", id, e.getMessage());
+                    offlineQ.add(id);
                 } finally {
                     pending.remove(id);
                 }

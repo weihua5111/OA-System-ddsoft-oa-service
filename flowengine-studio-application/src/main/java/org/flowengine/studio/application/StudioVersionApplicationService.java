@@ -32,6 +32,8 @@ public class StudioVersionApplicationService {
     private final StudioVersionRepository studioVersionRepository;
     /** 恢复版本要写回页面内容，这里复用页面服务以继承其大小校验与乐观锁，而不是绕过它直接写库 */
     private final StudioPageApplicationService studioPageApplicationService;
+    /** 20261001-audit（G4-4）：版本归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     /**
      * 20260916-chenweihua: 快照字符数上限。
@@ -46,11 +48,12 @@ public class StudioVersionApplicationService {
     /** 每项目保留的版本数量上限 */
     private static final int VERSION_KEEP_COUNT = 30;
 
-    /** 查询某项目的版本列表（不含 snapshot 大字段） */
+    /** 查询某项目的版本列表（不含 snapshot 大字段；G4-4 校验项目归属） */
     public List<StudioVersion> selectListByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioVersionRepository.selectListByProject(projectId);
     }
 
@@ -64,6 +67,8 @@ public class StudioVersionApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        // 20261001-audit（G4-4）：新增版本快照必须归属当前用户项目
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getSnapshot())) {
             throw new ServiceException("版本快照内容不能为空");
         }
@@ -98,6 +103,8 @@ public class StudioVersionApplicationService {
         if (version == null) {
             throw new ServiceException("版本不存在或已被删除");
         }
+        // 20261001-audit（G4-4）：恢复版本前校验版本所属项目归属
+        studioAccessGuard.assertProjectAccessible(version.getProjectId());
         if (version.getPageId() == null) {
             throw new ServiceException("该版本为整文档快照，暂不支持恢复");
         }
@@ -107,6 +114,16 @@ public class StudioVersionApplicationService {
                 .setRevision(current.getRevision())
                 .setContent(version.getSnapshot());
         studioPageApplicationService.update(patch);
+    }
+
+    /**
+     * 删项目时级联逻辑删除该项目全部版本（G4-3）。
+     * 归属校验由项目删除入口统一完成，本方法不重复校验。
+     *
+     * @return 删除行数
+     */
+    public int deleteByProjectId(Long projectId) {
+        return studioVersionRepository.deleteByProjectId(projectId);
     }
 
     /**

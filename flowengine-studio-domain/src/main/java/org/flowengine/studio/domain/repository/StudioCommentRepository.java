@@ -28,4 +28,7 @@ public interface StudioCommentRepository {
 
     /** 查询某条评论的全部回复 */
     List<StudioComment> selectReplies(Long parentId);
+
+    /** 删项目时级联逻辑删除该项目全部评论（G4-3） */
+    int deleteByProjectId(Long projectId);
 }

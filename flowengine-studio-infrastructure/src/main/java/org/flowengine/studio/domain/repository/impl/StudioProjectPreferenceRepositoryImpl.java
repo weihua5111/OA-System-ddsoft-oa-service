@@ -1,0 +1,68 @@
+package org.flowengine.studio.domain.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.infrastructure.studio.mapper.StudioProjectPreferenceMapper;
+import org.flowengine.studio.domain.model.entity.StudioProjectPreference;
+import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Studio 项目级偏好仓储实现（DDD Infrastructure 层）
+ *
+ * 开发日期：2026-09-30
+ * 作者：chenweihua
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Repository
+public class StudioProjectPreferenceRepositoryImpl implements StudioProjectPreferenceRepository {
+
+    private final StudioProjectPreferenceMapper studioProjectPreferenceMapper;
+
+    private static final String DELETED = "1";
+    private static final String NOT_DELETED = "0";
+
+    @Override
+    public List<StudioProjectPreference> selectListByProject(Long projectId) {
+        LambdaQueryWrapper<StudioProjectPreference> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(StudioProjectPreference::getProjectId, projectId)
+               .eq(StudioProjectPreference::getDelFlag, NOT_DELETED)
+               .orderByAsc(StudioProjectPreference::getPreferenceKey);
+        return studioProjectPreferenceMapper.selectList(wrapper);
+    }
+
+    @Override
+    public int save(StudioProjectPreference entity) {
+        // 自定义 @Insert 不经 MP 的 ASSIGN_ID 生成，主键由应用侧雪花补齐（与项目既有用法一致）
+        if (entity.getId() == null) {
+            entity.setId(IdWorker.getId());
+        }
+        // 20261001-chenweihua: del_flag 为 NOT NULL 列，漏传会 INSERT NULL 触发约束异常；
+        // 仓储层兜底为未删除，调用方无需感知（部分唯一索引也只命中未删行）
+        if (entity.getDelFlag() == null) {
+            entity.setDelFlag(NOT_DELETED);
+        }
+        entity.setUpdateTime(LocalDateTime.now());
+        return studioProjectPreferenceMapper.save(entity);
+    }
+
+    @Override
+    public int deleteByProjectAndKey(Long projectId, String key) {
+        LambdaUpdateWrapper<StudioProjectPreference> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioProjectPreference::getProjectId, projectId)
+               .eq(StudioProjectPreference::getPreferenceKey, key)
+               .eq(StudioProjectPreference::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPreference::getDelFlag, DELETED)
+               .set(StudioProjectPreference::getUpdateTime, LocalDateTime.now());
+        int rows = studioProjectPreferenceMapper.update(null, wrapper);
+        log.debug("[StudioProjectPreference] 删除偏好 key={} projectId={}, rows={}", key, projectId, rows);
+        return rows;
+    }
+}

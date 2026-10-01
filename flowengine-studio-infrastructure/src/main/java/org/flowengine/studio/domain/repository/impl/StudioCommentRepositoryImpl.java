@@ -86,4 +86,19 @@ public class StudioCommentRepositoryImpl implements StudioCommentRepository {
                .orderByAsc(StudioComment::getCreateTime);
         return studioCommentMapper.selectList(wrapper);
     }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioComment> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioComment::getProjectId, projectId)
+               .eq(StudioComment::getDelFlag, NOT_DELETED)
+               .set(StudioComment::getDelFlag, DELETED)
+               .set(StudioComment::getUpdateTime, LocalDateTime.now());
+        int rows = studioCommentMapper.update(null, wrapper);
+        log.debug("[StudioComment] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
+    }
 }

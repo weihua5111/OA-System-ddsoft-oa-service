@@ -1254,6 +1254,10 @@ public class MenuCompatController {
         Long menuId = parseId(menuIdStr);
         log.debug("[CompatAPI] GET /sys/menu/verify/type called, menuId={}", menuId);
 
+        // 20261001-audit: 兼容桩 —— 菜单密码验证功能未启用（needVerify=false）。
+        // verifyPassword 恒返回 verified=true 与之配套，前端不会弹出密码框。
+        // 若未来启用菜单密码验证，需在 getVerifyType 按菜单配置返回 verifyType，
+        // 并在 verifyPassword 中做真实口令校验，二者必须保持一致。
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("verifyType", 0);
         result.put("needVerify", false);

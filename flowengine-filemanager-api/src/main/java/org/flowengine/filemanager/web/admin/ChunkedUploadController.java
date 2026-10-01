@@ -228,9 +228,11 @@ public class ChunkedUploadController {
 
             // 清理上传记录
             UPLOAD_CHUNKS_INFO.remove(fileHash);
+            // 20261001-audit: 先取开始时间再清记录 —— 原写法先 remove 再 getOrDefault，uploadTime 恒为 0
+            long uploadStart = UPLOAD_START_TIME.getOrDefault(fileHash, System.currentTimeMillis());
             UPLOAD_START_TIME.remove(fileHash);
 
-            long uploadTime = System.currentTimeMillis() - (UPLOAD_START_TIME.getOrDefault(fileHash, System.currentTimeMillis()));
+            long uploadTime = System.currentTimeMillis() - uploadStart;
 
             log.info("[分片上传] 文件上传完成: fileId={}, fileName={}, fileSize={}, uploadTime={}ms",
                 fileId, fileName, mergedFile.length(), uploadTime);

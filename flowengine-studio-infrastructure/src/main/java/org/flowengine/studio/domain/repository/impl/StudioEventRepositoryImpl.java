@@ -92,8 +92,8 @@ public class StudioEventRepositoryImpl implements StudioEventRepository {
                .set(entity.getNodeId() != null, StudioEvent::getNodeId, entity.getNodeId())
                .set(entity.getScope() != null, StudioEvent::getScope, entity.getScope())
                .set(entity.getTrigger() != null, StudioEvent::getTrigger, entity.getTrigger())
-               .set(StudioEvent::getTriggerParam, entity.getTriggerParam())
-               .set(StudioEvent::getActions, entity.getActions())
+               .set(entity.getTriggerParam() != null, StudioEvent::getTriggerParam, entity.getTriggerParam())
+               .set(entity.getActions() != null, StudioEvent::getActions, entity.getActions())
                .set(entity.getSortNo() != null, StudioEvent::getSortNo, entity.getSortNo())
                .set(entity.getEnabled() != null, StudioEvent::getEnabled, entity.getEnabled());
         return studioEventMapper.update(null, wrapper);

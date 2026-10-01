@@ -40,7 +40,7 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
 
     @Override
     public IPage<StudioProject> selectPage(IPage<StudioProject> page, String projectName,
-                                           String projectType, String starred) {
+                                           String projectType, String starred, Long userId) {
         LambdaQueryWrapper<StudioProject> wrapper = new LambdaQueryWrapper<>();
         // 20260916-chenweihua: 列表页排除 description 等长文本，减少网络传输；
         // 节点快照在 studio_page 表，本表无大字段
@@ -48,6 +48,8 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         wrapper.like(StringUtils.isNotBlank(projectName), StudioProject::getProjectName, projectName);
         wrapper.eq(StringUtils.isNotBlank(projectType), StudioProject::getProjectType, projectType);
         wrapper.eq(StringUtils.isNotBlank(starred), StudioProject::getStarred, starred);
+        // 20261001-audit（G4-4）：非管理员列表只返回本人创建的项目，防止跨用户越权枚举
+        wrapper.eq(userId != null, StudioProject::getCreateBy, userId);
         wrapper.orderByDesc(StudioProject::getUpdateTime);
         return studioProjectMapper.selectPage(page, wrapper);
     }

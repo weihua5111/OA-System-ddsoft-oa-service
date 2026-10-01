@@ -122,6 +122,17 @@ public class ImSseService {
             return t;
         });
         log.info("[SSE] 异步发送执行器已启动，线程数: {}", asyncSendThreads);
+
+        // G2-42 新增：注册集群群成员同步回调（跨实例收敛 SSE 群广播白名单）
+        clusterPushBridge.setGroupSyncHandler((groupId, memberIds) -> {
+            try {
+                if (groupId == null || groupId.isBlank()) return;
+                syncGroupMembers(groupId, memberIds == null ? List.of() : memberIds);
+            } catch (Exception e) {
+                log.warn("[SSE] 集群群成员同步落缓存失败: groupId={}, err={}", groupId, e.getMessage());
+            }
+        });
+        log.info("[SSE] 集群群成员同步回调已注册 (G2-42)");
     }
 
     /**

@@ -32,6 +32,8 @@ public class StudioPageApplicationService {
     private final StudioPageRepository studioPageRepository;
     private final StudioEventRepository studioEventRepository;
     private final StudioVariableRepository studioVariableRepository;
+    /** 20261001-audit（G4-4）：页面归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     /**
      * 20260916-chenweihua: 单页内容字符数上限。
@@ -47,33 +49,50 @@ public class StudioPageApplicationService {
     private static final int DEFAULT_PAGE_WIDTH = 1440;
     private static final int DEFAULT_PAGE_HEIGHT = 900;
 
-    /** 查询某项目的页面列表（不含 content 大字段） */
+    /** 查询某项目的页面列表（不含 content 大字段；G4-4 校验项目归属） */
     public List<StudioPage> selectListByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioPageRepository.selectListByProject(projectId);
     }
 
-    /** 预览包：含 content。20260923-chenweihua（P2-T29-02） */
+    /** 预览包：含 content。20260923-chenweihua（P2-T29-02）；G4-4 校验项目归属 */
     public List<StudioPage> selectListWithContentByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioPageRepository.selectListWithContentByProject(projectId);
     }
 
-    /** 查询页面详情（含 content） */
+    /**
+     * 查询项目下页面的最大修订号（preview-bundle ETag 用）。
+     * 20261001-audit：页面保存只递增页面 revision，ETag 若不涉及它，只改页面不动项目时
+     * 会被 304 缓存命中旧内容，故 ETag 需组合项目 revision 与页面最大 revision。
+     */
+    public int selectMaxPageRevision(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertProjectAccessible(projectId);
+        Integer maxRevision = studioPageRepository.selectMaxRevisionByProject(projectId);
+        return maxRevision == null ? 0 : maxRevision;
+    }
+
+    /** 查询页面详情（含 content；G4-4 校验页面所属项目归属） */
     public StudioPage selectById(Long id) {
         StudioPage page = studioPageRepository.selectById(id);
         if (page == null) {
             throw new ServiceException("页面不存在或已被删除");
         }
+        studioAccessGuard.assertProjectAccessible(page.getProjectId());
         return page;
     }
 
     /**
-     * 新建页面
+     * 新建页面（G4-4：必须属于当前用户的项目）
      * <p>
      * 20260916-chenweihua: sortOrder 由服务端统一分配（取当前最大值 +1），
      * 不接受前端传入 —— 并发新建时前端各自算出的序号会撞车，导致排序不稳定。
@@ -83,6 +102,7 @@ public class StudioPageApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getPageName())) {
             throw new ServiceException("页面名称不能为空");
         }
@@ -141,6 +161,12 @@ public class StudioPageApplicationService {
         if (entity.getId() == null) {
             throw new ServiceException("页面ID不能为空");
         }
+        // 20261001-audit（G4-4）：更新前校验页面所属项目归属
+        StudioPage exist = studioPageRepository.selectById(entity.getId());
+        if (exist == null) {
+            throw new ServiceException("页面不存在或已被删除");
+        }
+        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         if (entity.getRevision() == null) {
             throw new ServiceException("缺少版本号，无法保存");
         }
@@ -188,11 +214,17 @@ public class StudioPageApplicationService {
                 log.warn("[StudioPage] 跳过非法排序参数: {}", item);
                 continue;
             }
+            // 20261001-audit（G4-4）：排序也是写操作，逐条校验归属
+            StudioPage p = studioPageRepository.selectById(id);
+            if (p == null) {
+                continue;
+            }
+            studioAccessGuard.assertProjectAccessible(p.getProjectId());
             studioPageRepository.updateSortOrder(id, sortOrder);
         }
     }
 
-    /** 批量软删进回收站（画布内至少留一页）。20260922-chenweihua */
+    /** 批量软删进回收站（画布内至少留一页；G4-4 校验页面归属）。20260922-chenweihua */
     @Transactional(rollbackFor = Exception.class)
     public void softDeleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
@@ -207,6 +239,8 @@ public class StudioPageApplicationService {
             if (page.getCanvasId() == null) {
                 throw new ServiceException("页面缺少归属画布");
             }
+            // 20261001-audit（G4-4）：删除前校验页面归属
+            studioAccessGuard.assertProjectAccessible(page.getProjectId());
             deletePerCanvas.merge(page.getCanvasId(), 1, Integer::sum);
         }
         for (java.util.Map.Entry<Long, Integer> entry : deletePerCanvas.entrySet()) {
@@ -220,41 +254,54 @@ public class StudioPageApplicationService {
         cascadeSoftDeleteRuntime(ids);
     }
 
-    /** 回收站列表。20260922-chenweihua */
+    /** 回收站列表。20260922-chenweihua；G4-4 校验项目归属 */
     public List<StudioPage> selectTrashByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioPageRepository.selectTrashByProject(projectId);
     }
 
-    /** 从回收站恢复。20260922-chenweihua */
+    /** 从回收站恢复。20260922-chenweihua；G4-4 校验页面归属 */
     @Transactional(rollbackFor = Exception.class)
     public void restoreByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要恢复的页面");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioPage p = studioPageRepository.selectById(id);
+            return p == null ? null : p.getProjectId();
+        }, "页面");
         studioPageRepository.restoreByIds(ids);
         cascadeRestoreRuntime(ids);
     }
 
-    /** 回收站彻底删除。20260922-chenweihua */
+    /** 回收站彻底删除。20260922-chenweihua；G4-4 校验页面归属 */
     @Transactional(rollbackFor = Exception.class)
     public void purgeByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要彻底删除的页面");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioPage p = studioPageRepository.selectById(id);
+            return p == null ? null : p.getProjectId();
+        }, "页面");
         // 进站时已软删过；再跑一遍幂等，覆盖「未级联的旧数据」。20260923-chenweihua
         cascadeSoftDeleteRuntime(ids);
         studioPageRepository.purgeByIds(ids);
     }
 
-    /** 批量硬删（兼容旧调用 / 级联）；新 UI 走 softDeleteByIds */
+    /** 批量硬删（兼容旧调用 / 级联）；G4-4 校验页面归属。新 UI 走 softDeleteByIds */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的页面");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioPage p = studioPageRepository.selectById(id);
+            return p == null ? null : p.getProjectId();
+        }, "页面");
         cascadeSoftDeleteRuntime(ids);
         studioPageRepository.deleteByIds(ids);
     }

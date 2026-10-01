@@ -11,9 +11,16 @@ import java.util.List;
 /**
  * 即时通讯消息 Mapper
  * 
- * 注意：XML 中已定义 selectById, selectHistory, selectUnreadByUserId, selectBySourceId, countUnread, updateReadState, withdraw, insert, updateById, deleteById, markAsRead, markSessionAsRead
+ * 注意：XML 中已定义 selectById, selectHistory, selectUnreadByUserId, selectBySourceId, countUnread, updateReadState, withdraw, insert, updateSelective, deleteById, markAsRead, markSessionAsRead
  */
 public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
+
+    /**
+     * 部分字段更新（撤回 / 已读统计等，使用 XML 定义的 updateSelective）。
+     * 必须以 @Param("et") 命名实体参数，与 XML 中的 #{et.xxx} 对应，避免
+     * 走 BaseMapper.updateById 时参数包装为 {param1, et} 导致绑定失败。
+     */
+    int updateSelective(@Param("et") ImMessagePO et);
 
     @Select("SELECT * FROM im_message WHERE id = #{msgId}")
     ImMessagePO selectByMsgId(@Param("msgId") String msgId);

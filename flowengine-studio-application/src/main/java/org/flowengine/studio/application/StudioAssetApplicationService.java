@@ -27,6 +27,8 @@ import java.util.Set;
 public class StudioAssetApplicationService {
 
     private final StudioAssetRepository studioAssetRepository;
+    /** 20261001-audit（G4-4）：素材归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     /** 素材名称长度上限，与建表语句的 VARCHAR(300) 对齐 */
     private static final int MAX_NAME_LENGTH = 300;
@@ -44,6 +46,8 @@ public class StudioAssetApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        // 20261001-audit（G4-4）：新增素材必须归属当前用户项目
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getAssetName())) {
             throw new ServiceException("素材名称不能为空");
         }
@@ -78,6 +82,8 @@ public class StudioAssetApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // 20261001-audit（G4-4）
+        studioAccessGuard.assertProjectAccessible(projectId);
         String type = StringUtils.isBlank(assetType) ? null : assetType;
         if (type != null && !ALLOWED_TYPES.contains(type)) {
             throw new ServiceException("素材类型只能是 image / video / font / other");
@@ -89,11 +95,24 @@ public class StudioAssetApplicationService {
      * 批量逻辑删除素材登记。文件本体仍在文件服务，这里只摘引用。
      * 20260919-chenweihua
      */
-    @Transactional(rollbackFor = Exception.class)
+@Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的素材");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioAsset a = studioAssetRepository.selectById(id);
+            return a == null ? null : a.getProjectId();
+        }, "素材");
         studioAssetRepository.deleteByIds(ids);
+    }
+        /**
+     * 删项目时级联逻辑删除该项目全部素材登记（G4-3）。
+     * 归属校验由项目删除入口统一完成，本方法不重复校验。
+     *
+     * @return 删除行数
+     */
+    public int deleteByProjectId(Long projectId) {
+        return studioAssetRepository.deleteByProjectId(projectId);
     }
 }

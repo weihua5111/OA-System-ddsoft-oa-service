@@ -51,6 +51,9 @@ public interface StudioPageRepository {
     /** 查询项目下最大的排序序号（新建页面时用于自增；仅活跃页） */
     Integer selectMaxSortOrder(Long projectId);
 
+    /** 查询项目下页面的最大修订号（preview-bundle ETag 用；仅活跃页） */
+    Integer selectMaxRevisionByProject(Long projectId);
+
     /** 软进回收站：写 deleted_at。20260922-chenweihua */
     int softDeleteByIds(List<Long> ids);
 

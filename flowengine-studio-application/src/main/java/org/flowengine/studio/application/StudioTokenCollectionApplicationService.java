@@ -27,20 +27,23 @@ import java.util.List;
 public class StudioTokenCollectionApplicationService {
 
     private final StudioTokenCollectionRepository studioTokenCollectionRepository;
+    /** 20261001-audit（G4-4）：变量集合归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     /** 集合名称长度上限，与建表语句的 VARCHAR(200) 对齐 */
     private static final int MAX_NAME_LENGTH = 200;
 
-    /** 查询某项目的全部变量集合 */
+    /** 查询某项目的全部变量集合（G4-4 校验项目归属） */
     public List<StudioTokenCollection> selectListByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioTokenCollectionRepository.selectListByProject(projectId);
     }
 
     /**
-     * 创建变量集合
+     * 创建变量集合（G4-4：必须归属当前用户项目）
      *
      * @return 新集合 ID
      */
@@ -49,6 +52,7 @@ public class StudioTokenCollectionApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getCollectionName())) {
             throw new ServiceException("变量集合名称不能为空");
         }
@@ -85,6 +89,8 @@ public class StudioTokenCollectionApplicationService {
         if (exist == null) {
             throw new ServiceException("变量集合不存在或已被删除");
         }
+        // 20261001-audit（G4-4）：更新前校验集合归属
+        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         boolean readonly = "1".equals(exist.getIsReadonly());
         if (readonly) {
             // 内置集：只接受 modes / tokens；改名直接拒
@@ -119,10 +125,21 @@ public class StudioTokenCollectionApplicationService {
             if (exist == null) {
                 continue;
             }
+            // 20261001-audit（G4-4）：删除前校验集合归属
+            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
             if ("1".equals(exist.getIsReadonly())) {
                 throw new ServiceException("内置变量集合不能删除");
             }
         }
-        studioTokenCollectionRepository.deleteByIds(ids);
+    }
+
+    /**
+     * 删项目时级联逻辑删除该项目全部变量集合（G4-3）。
+     * 归属校验由项目删除入口统一完成，本方法不重复校验。
+     *
+     * @return 删除行数
+     */
+    public int deleteByProjectId(Long projectId) {
+        return studioTokenCollectionRepository.deleteByProjectId(projectId);
     }
 }

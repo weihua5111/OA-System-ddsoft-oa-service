@@ -19,6 +19,12 @@ public interface StudioCanvasRepository {
 
     StudioCanvas selectById(Long id);
 
+    /**
+     * 批量查询画布（仅过滤逻辑删除，含回收站；G4-5 按项目分组计数用）。
+     * 返回顺序与入参无关，调用方需自行按 projectId 分组。
+     */
+    List<StudioCanvas> selectByIds(List<Long> ids);
+
     int insert(StudioCanvas entity);
 
     int updateById(StudioCanvas entity);

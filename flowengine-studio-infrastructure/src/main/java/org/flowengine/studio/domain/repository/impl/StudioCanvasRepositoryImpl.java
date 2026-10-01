@@ -45,6 +45,16 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
     }
 
     @Override
+    public List<StudioCanvas> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(StudioCanvas::getId, ids).eq(StudioCanvas::getDelFlag, NOT_DELETED);
+        return studioCanvasMapper.selectList(wrapper);
+    }
+
+    @Override
     public int insert(StudioCanvas entity) {
         return studioCanvasMapper.insert(entity);
     }

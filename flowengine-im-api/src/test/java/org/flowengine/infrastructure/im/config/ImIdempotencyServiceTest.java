@@ -16,7 +16,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * 幂等服务单元测试：SETNX 语义与统一前缀。
+ * 幂等服务单元测试：SETNX 语义与统一前缀 + Aspect 门面（空 key 拒绝 / Redis fail-open 本地兜底）。
  */
 @ExtendWith(MockitoExtension.class)
 class ImIdempotencyServiceTest {
@@ -68,5 +68,43 @@ class ImIdempotencyServiceTest {
     void releaseDeletesKey() {
         service.release("cid-rel");
         verify(redisTemplate).delete(ImIdempotencyService.IDEMPOTENCY_KEY_PREFIX + "cid-rel");
+    }
+
+    @Test
+    void blankKeyRejectedForAspectEntry() {
+        assertFalse(service.tryAcquire(null, 60));
+        assertFalse(service.tryAcquire("  ", 60));
+        verifyNoInteractions(valueOperations);
+    }
+
+    @Test
+    void aspectEntryRedisHeldAcquires() {
+        when(valueOperations.setIfAbsent(anyString(), eq("1"), any(Duration.class))).thenReturn(true);
+        when(redisTemplate.hasKey(ImIdempotencyService.IDEMPOTENCY_KEY_PREFIX + "k1")).thenReturn(true);
+        assertTrue(service.tryAcquire("k1", 60));
+        assertTrue(service.isProcessed("k1"));
+    }
+
+    @Test
+    void aspectEntryRedisDuplicateRejected() {
+        when(valueOperations.setIfAbsent(anyString(), eq("1"), any(Duration.class))).thenReturn(false);
+        assertFalse(service.tryAcquire("k2", 60));
+    }
+
+    @Test
+    void aspectEntryRedisFailOpenUsesLocalFallback() {
+        when(valueOperations.setIfAbsent(anyString(), eq("1"), any(Duration.class)))
+                .thenReturn(true);
+        when(redisTemplate.hasKey(ImIdempotencyService.IDEMPOTENCY_KEY_PREFIX + "k3")).thenReturn(false);
+
+        assertTrue(service.tryAcquire("k3", 60));
+        assertFalse(service.tryAcquire("k3", 60));
+        assertTrue(service.isProcessed("k3"));
+    }
+
+    @Test
+    void aspectEntryKeyGeneration() {
+        String key = service.generateKey("u1", "s1", "m1", "d1");
+        assertEquals("idempotent:u1:s1:m1:d1", key);
     }
 }

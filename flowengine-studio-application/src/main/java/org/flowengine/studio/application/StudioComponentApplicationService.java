@@ -25,24 +25,28 @@ import java.util.List;
 public class StudioComponentApplicationService {
 
     private final StudioComponentRepository studioComponentRepository;
+    /** 20261001-audit（G4-4）：组件归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     /** 组件名称长度上限，与建表语句的 VARCHAR(200) 对齐 */
     private static final int MAX_NAME_LENGTH = 200;
 
-    /** 查询某项目的全部组件定义（含变体取值，供组件面板分组展示） */
+    /** 查询某项目的全部组件定义（含变体取值，供组件面板分组展示；G4-4 校验项目归属） */
     public List<StudioComponent> selectListByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioComponentRepository.selectListByProject(projectId);
     }
 
-    /** 查询组件详情 */
+    /** 查询组件详情（G4-4 校验组件所属项目归属） */
     public StudioComponent selectById(Long id) {
         StudioComponent component = studioComponentRepository.selectById(id);
         if (component == null) {
             throw new ServiceException("组件不存在或已被删除");
         }
+        studioAccessGuard.assertProjectAccessible(component.getProjectId());
         return component;
     }
 
@@ -58,6 +62,11 @@ public class StudioComponentApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long insert(StudioComponent entity) {
+        if (entity.getProjectId() == null) {
+            throw new ServiceException("所属项目ID不能为空");
+        }
+        // 20261001-audit（G4-4）：新增组件必须归属当前用户项目
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         validate(entity, true);
         checkMainNodeUnique(entity.getProjectId(), entity.getMainNodeId(), null);
         entity.setCreateBy(LoginHelper.getUserIdStr());
@@ -82,6 +91,7 @@ public class StudioComponentApplicationService {
         }
         // 先取存量：前端可能只传要改的字段，projectId / mainNodeId 缺失时要用存量值补全再做校验
         StudioComponent exist = selectById(entity.getId());
+        // 20261001-audit（G4-4）：selectById 已带归属校验，此处无需重复
         if (entity.getProjectId() == null) {
             entity.setProjectId(exist.getProjectId());
         }
@@ -110,7 +120,21 @@ public class StudioComponentApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的组件");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioComponent c = studioComponentRepository.selectById(id);
+            return c == null ? null : c.getProjectId();
+        }, "组件");
         studioComponentRepository.deleteByIds(ids);
+    }
+
+    /**
+     * 删项目时级联逻辑删除该项目全部组件（G4-3）。
+     * 归属校验由项目删除入口统一完成，本方法不重复校验。
+     *
+     * @return 删除行数
+     */
+    public int deleteByProjectId(Long projectId) {
+        return studioComponentRepository.deleteByProjectId(projectId);
     }
 
     /** 参数校验 */

@@ -45,6 +45,18 @@ public class SysDesignPageServiceImpl implements ISysDesignPageService {
     public R<SysDesignPageVo> save(SysDesignPageBo bo) {
         SysDesignPage page = BeanUtil.copyProperties(bo, SysDesignPage.class);
         if (ObjectUtil.isNotNull(bo.getId())) {
+            // 20261001-audit: 归属校验 —— 仅创建人本人可更新已有页面（历史数据无创建人时放行，与 deleteById 同一致）
+            Long userId = LoginHelper.getUserId();
+            if (userId == null) {
+                return R.fail("未登录或会话已过期");
+            }
+            SysDesignPage existing = pageMapper.selectById(bo.getId());
+            if (ObjectUtil.isNull(existing) || (existing.getDelFlag() != null && !"0".equals(existing.getDelFlag()))) {
+                return R.fail("页面不存在");
+            }
+            if (!DesignPageDeleteAuth.canDelete(existing, userId)) {
+                return R.fail("仅创建人可修改该页面");
+            }
             pageMapper.updateById(page);
         } else {
             page.setUserId(LoginHelper.getUserId());
@@ -57,6 +69,14 @@ public class SysDesignPageServiceImpl implements ISysDesignPageService {
     public R<SysDesignPageVo> getById(String id) {
         SysDesignPage page = pageMapper.selectById(id);
         if (ObjectUtil.isNull(page)) {
+            throw new ServiceException("页面不存在");
+        }
+        // 20261001-audit: 归属校验 —— 仅创建人可读（历史数据无创建人时放行），防止越权读取他人页面
+        Long userId = LoginHelper.getUserId();
+        if (userId == null) {
+            throw new ServiceException("未登录或会话已过期");
+        }
+        if (!DesignPageDeleteAuth.canDelete(page, userId)) {
             throw new ServiceException("页面不存在");
         }
         return R.ok(BeanUtil.copyProperties(page, SysDesignPageVo.class));

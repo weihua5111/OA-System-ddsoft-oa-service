@@ -30,12 +30,12 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
     /**
      * 20260330-查询用户的收藏列表（带文件详情）
      */
-    List<FeFileUserRecordPO> selectFavoriteListWithFile(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
+    List<Map<String, Object>> selectFavoriteListWithFile(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
      * 20260330-查询用户的最近访问列表
      */
-    List<FeFileUserRecordPO> selectRecentListWithFile(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
+    List<Map<String, Object>> selectRecentListWithFile(@Param("userId") String userId, @Param("offset") int offset, @Param("limit") int limit);
 
     /**
      * 20260428-查询用户的常用文件列表（带文件详情）
@@ -70,7 +70,7 @@ public interface FeFileUserRecordMapper extends BaseMapper<FeFileUserRecordPO> {
     /**
      * ✅ 20260604-100%对齐：查询用户所有最近访问记录（无分页，XML中type=1）
      */
-    List<FeFileUserRecordPO> selectAllRecentByUserId(@Param("userId") String userId);
+    List<Map<String, Object>> selectAllRecentByUserId(@Param("userId") String userId);
 
     /**
      * ✅ 20260604-100%对齐：查询用户所有常用文件（无分页，XML中type=2）

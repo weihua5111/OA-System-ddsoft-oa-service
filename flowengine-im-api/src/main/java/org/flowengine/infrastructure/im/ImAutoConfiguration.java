@@ -13,7 +13,6 @@ import org.flowengine.infrastructure.im.repository.ImMailRepositoryImpl;
 import org.flowengine.infrastructure.im.repository.ImMailboxRepositoryImpl;
 import org.flowengine.infrastructure.im.repository.ImMailComposeRepositoryImpl;
 import org.flowengine.infrastructure.im.repository.ImSysMessageRepositoryImpl;
-import org.flowengine.infrastructure.im.service.ImIdempotentService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -42,7 +41,7 @@ import org.springframework.context.annotation.Import;
     ImAutoReplyService.class,
     ImAutoReplyExpandSettingRepositoryImpl.class,
     ImSecurityUtil.class,
-    ImIdempotentService.class,
+    ImIdempotencyService.class,
     ImIdempotentAspect.class,
     ImAttentionRepositoryImpl.class,
     ImSysMessageRepositoryImpl.class,

@@ -15,6 +15,8 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * /studio/collab 文本帧：op 可靠转发，presence 可丢。
@@ -28,6 +30,8 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
     private final StudioCollabApplicationService collabService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ConcurrentHashMap<String, Set<WebSocketSession>> rooms = new ConcurrentHashMap<>();
+    /** 房间级串行发送队列：op 帧 fan-out 经它保证房间内总序（见 G5-3）。20261001-chenweihua */
+    private final ConcurrentHashMap<String, ExecutorService> roomSenders = new ConcurrentHashMap<>();
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
@@ -140,7 +144,11 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         if ("op".equals(type)) {
             ObjectNode out = collabService.submit(projectId, userId, role, root);
             if ("op".equals(out.path("t").asText())) {
-                broadcast(projectId, out.toString(), null);
+                // G5-3：op fan-out 必须经房间级串行队列发送，否则并发提交下
+                // 不同 session 收到同一批 op 的顺序按 TCP 逐条保证、跨条不保证，
+                // 快一点的客户端可能先看到 seq=N+1 再看到 seq=N，前端 seq 单调校验直接崩。
+                // 20261001-chenweihua
+                broadcastOrdered(projectId, out.toString(), null);
             } else {
                 send(session, out.toString());
             }
@@ -149,7 +157,8 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         if ("baseline".equals(type)) {
             collabService.baseline(projectId, root.get("pages"));
             ObjectNode snapshot = collabService.openRoom(projectId);
-            broadcast(projectId, snapshot.toString(), null);
+            // 基线快照必须排在房间队列里，保证它不会插到仍在途的 op 之前。
+            broadcastOrdered(projectId, snapshot.toString(), null);
             return;
         }
         if ("flush".equals(type)) {
@@ -187,7 +196,8 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
             notice.put("t", "member");
             notice.put("userId", target);
             notice.put("role", next);
-            broadcast(projectId, notice.toString(), null);
+            // 角色变更也走房间队列：与 op 同序，避免角色已变、旧 op 还在途。
+            broadcastOrdered(projectId, notice.toString(), null);
             Set<WebSocketSession> peers = rooms.get(projectId);
             if (peers != null) {
                 for (WebSocketSession peer : peers) {
@@ -227,6 +237,11 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
             set.remove(session);
             if (set.isEmpty()) {
                 rooms.remove(projectId);
+                // 房间没人了：回收发送线程，避免大量一次性房间各自占一个线程。
+                ExecutorService sender = roomSenders.remove(projectId);
+                if (sender != null) {
+                    sender.shutdown();
+                }
                 // 没人立刻压实并卸内存房间。20260920-chenweihua
                 collabService.releaseRoom(projectId);
             }
@@ -237,6 +252,40 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         broadcast(projectId, leave.toString(), null);
     }
 
+    /**
+     * 取房间串行发送线程（懒创建）。op/baseline/member/join/leave 等需要总序的帧都走这里。
+     * 单线程 daemon：队列只是「排序点」，同一房间的帧按入队顺序发出，顺序语义优先于吞吐。
+     * 20261001-chenweihua
+     */
+    private ExecutorService senderFor(String projectId) {
+        return roomSenders.computeIfAbsent(projectId, id -> Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "studio-collab-send-" + id);
+            thread.setDaemon(true);
+            return thread;
+        }));
+    }
+
+    /** 经房间队列串行广播：同一房间内的帧到达顺序 = 入队顺序（总序）。20261001-chenweihua */
+    private void broadcastOrdered(String projectId, String json, WebSocketSession except) {
+        Set<WebSocketSession> set = rooms.get(projectId);
+        if (set == null) {
+            return;
+        }
+        TextMessage message = new TextMessage(json);
+        senderFor(projectId).execute(() -> {
+            for (WebSocketSession session : set) {
+                if (session == except || !session.isOpen()) {
+                    continue;
+                }
+                send(session, message);
+            }
+        });
+    }
+
+    /**
+     * 直接在当前线程广播：只用于 presence/view 这类「丢了可接受、乱序无感」的帧。
+     * 高频路径不进队列，避免排队线程拖慢总序帧；G5-3。20261001-chenweihua
+     */
     private void broadcast(String projectId, String json, WebSocketSession except) {
         Set<WebSocketSession> set = rooms.get(projectId);
         if (set == null) {

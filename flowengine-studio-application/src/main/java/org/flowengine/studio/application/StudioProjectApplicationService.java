@@ -35,6 +35,15 @@ public class StudioProjectApplicationService {
     private final StudioCanvasApplicationService studioCanvasApplicationService;
     /** 20260918-chenweihua: 删项目级联删文件夹（文档 17 C9） */
     private final StudioFolderApplicationService studioFolderApplicationService;
+    /** 20261001-audit（G4-4）：项目及子资源归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
+    /** 20261001-audit（G4-3）：删项目级联补全 6 个子表，避免孤儿数据 */
+    private final StudioVersionApplicationService studioVersionApplicationService;
+    private final StudioCommentApplicationService studioCommentApplicationService;
+    private final StudioAssetApplicationService studioAssetApplicationService;
+    private final StudioComponentApplicationService studioComponentApplicationService;
+    private final StudioComponentSetApplicationService studioComponentSetApplicationService;
+    private final StudioTokenCollectionApplicationService studioTokenCollectionApplicationService;
 
     /** 新建项目时的默认画布尺寸，对齐 1440×900 的常见桌面稿纸比例 */
     private static final int DEFAULT_CANVAS_WIDTH = 1440;
@@ -55,12 +64,16 @@ public class StudioProjectApplicationService {
     public IPage<StudioProject> selectPage(Integer pageNum, Integer pageSize,
                                            String projectName, String projectType, String starred) {
         Page<StudioProject> page = new Page<>(pageNum, pageSize);
-        return studioProjectRepository.selectPage(page, projectName, projectType, starred);
+        // 20261001-audit（G4-4）：非管理员只返回本人项目；管理员传 null 不过滤
+        Long userId = LoginHelper.isAdmin() ? null : LoginHelper.getUserId();
+        return studioProjectRepository.selectPage(page, projectName, projectType, starred, userId);
     }
 
-    /** 查询项目详情 */
+    /**
+     * 查询项目详情（G4-4：非管理员仅可访问本人项目）。
+     */
     public StudioProject selectById(Long id) {
-        StudioProject project = studioProjectRepository.selectById(id);
+        StudioProject project = studioAccessGuard.assertProjectAccessible(id);
         if (project == null) {
             throw new ServiceException("项目不存在或已被删除");
         }
@@ -146,6 +159,8 @@ public class StudioProjectApplicationService {
         if (entity.getId() == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // 20261001-audit（G4-4）：更新前校验归属，防越权改名 / 改类型
+        studioAccessGuard.assertProjectAccessible(entity.getId());
         if (entity.getRevision() == null) {
             throw new ServiceException("缺少版本号，无法保存");
         }
@@ -172,6 +187,8 @@ public class StudioProjectApplicationService {
         if (id == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // 20261001-audit（G4-4）：收藏他人项目同样属于越权写操作
+        studioAccessGuard.assertProjectAccessible(id);
         if (!"0".equals(starred) && !"1".equals(starred)) {
             throw new ServiceException("收藏状态取值非法");
         }
@@ -181,9 +198,21 @@ public class StudioProjectApplicationService {
         }
     }
 
-    /** 统计项目下的页面数（列表页展示用） */
+    /**
+     * 统计项目下的页面数（列表页展示用；G4-4 校验归属后再统计）。
+     */
     public long countPages(Long projectId) {
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioProjectRepository.countPages(projectId);
+    }
+
+    /**
+     * 项目内页面的最大修订号（preview-bundle ETag 校验用）。
+     * 20261001-audit：页面保存只递增页面 revision，ETag 组合它后，
+     * 只改页面不动项目时 304 缓存也不会命中旧内容。
+     */
+    public int selectMaxPageRevision(Long projectId) {
+        return studioPageApplicationService.selectMaxPageRevision(projectId);
     }
 
     /**
@@ -194,6 +223,9 @@ public class StudioProjectApplicationService {
      * 长期累积会显著膨胀数据库。
      * <p>
      * 20260918-chenweihua: 同步级联删画布与文件夹（文档 17 C9）。
+     * <p>
+     * 20261001-audit（G4-3）：级联补全版本 / 评论 / 素材 / 组件 / 组件集 / 变量集合，
+     * 消除 6 张子表的孤儿数据；（G4-4）删除前逐项目校验归属。
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
@@ -201,9 +233,17 @@ public class StudioProjectApplicationService {
             throw new ServiceException("请选择要删除的项目");
         }
         for (Long id : ids) {
+            // 逐项目校验归属：非管理员只能删自己的项目
+            studioAccessGuard.assertProjectAccessible(id);
             studioPageApplicationService.deleteByProjectId(id);
             studioCanvasApplicationService.deleteByProjectId(id);
             studioFolderApplicationService.deleteByProjectId(id);
+            studioVersionApplicationService.deleteByProjectId(id);
+            studioCommentApplicationService.deleteByProjectId(id);
+            studioAssetApplicationService.deleteByProjectId(id);
+            studioComponentApplicationService.deleteByProjectId(id);
+            studioComponentSetApplicationService.deleteByProjectId(id);
+            studioTokenCollectionApplicationService.deleteByProjectId(id);
         }
         studioProjectRepository.deleteByIds(ids);
     }

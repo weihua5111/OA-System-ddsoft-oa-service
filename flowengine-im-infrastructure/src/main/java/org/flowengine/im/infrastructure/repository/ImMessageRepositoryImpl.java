@@ -439,7 +439,9 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
         po.setReadCount(message.getReadCount());
         po.setReadUserIds(message.getReadUserIds());
         po.setLastReadTime(message.getLastReadTime());
-        mapper.updateById(po);
+        // 20261002-改为调用自定义 updateSelective（XML 定义），避免与 BaseMapper.updateById
+        // 同名冲突导致 Parameter 'readStatus' not found
+        mapper.updateSelective(po);
     }
 
     @Override

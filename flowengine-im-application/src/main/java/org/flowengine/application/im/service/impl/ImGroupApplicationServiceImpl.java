@@ -10,8 +10,10 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
+import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImGroupMemberCacheService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
+import org.flowengine.infrastructure.im.config.ImSseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +43,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
     private final ImSecurityUtil securityUtil;
     private final ImGroupNotificationService notificationService;
     private final ImGroupMemberCacheService groupMemberCacheService;
+    /** G2-42 新增：本地 SSE 群成员缓存同步 + 集群广播（收敛多实例 SSE 群广播白名单） */
+    private final ImSseService sseService;
+    private final ImClusterPushBridge clusterPushBridge;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -109,6 +114,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
                 .filter(id -> id != null && !id.isBlank())
                 .collect(Collectors.toSet());
         groupMemberCacheService.cacheGroupMembers(groupId, allMemberIds);
+
+        // G2-42：同步本机 SSE 群成员缓存 + 集群广播
+        syncSseGroupMembers(groupId);
 
         return groupId;
     }
@@ -243,6 +251,9 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             notificationService.notifyGroupUpdate(groupId, "memberAdded", data);
         }
 
+        // G2-42：新增成员后全量同步本机 SSE 缓存 + 集群广播
+        syncSseGroupMembers(groupId);
+
         return 0;
     }
 
@@ -272,12 +283,15 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // P1-8优化：失效群成员缓存
         groupMemberCacheService.invalidateGroupMembers(groupId);
         
-        // WebSocket通知
+// WebSocket通知
         Map<String, Object> data = new HashMap<>();
         data.put("userId", userId);
         data.put("userName", userName);
         notificationService.notifyGroupUpdate(groupId, "memberRemoved", data);
-        
+
+        // G2-42：移除成员后全量同步本机 SSE 缓存 + 集群广播（退群/被踢用户立即摘除白名单）
+        syncSseGroupMembers(groupId);
+
         return 0;
     }
 
@@ -358,6 +372,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         // 20250515-陈伟华-解散群聊
         groupRepository.disband(groupId);
         groupMemberCacheService.invalidateGroupMembers(groupId);
+        // G2-42：解散后清空本机 SSE 缓存 + 集群广播空白名单
+        clearSseGroupMembers(groupId);
         log.info("[Group] 群已解散: groupId={}", groupId);
     }
 
@@ -380,6 +396,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         }
         groupRepository.disband(groupId);
         groupMemberCacheService.invalidateGroupMembers(groupId);
+        // G2-42：解散后清空本机 SSE 缓存 + 集群广播空白名单
+        clearSseGroupMembers(groupId);
         log.info("[Group] 群已删除: groupId={}, userId={}", groupId, userId);
     }
 
@@ -470,6 +488,42 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         );
     }
 
+    // ========== G2-42：SSE 群成员缓存同步 ==========
+
+    /**
+     * G2-42 新增：群成员变更后，查询最新全量成员，同步本机 SSE 缓存并广播集群。
+     * <p>
+     * 目标：退群/被移除成员立即从 SSE 群广播白名单摘除（防越权收包），
+     * 新加入成员立即纳入；多实例经 ImClusterPushBridge 广播收敛。
+     */
+    private void syncSseGroupMembers(String groupId) {
+        if (groupId == null || groupId.isBlank()) return;
+        try {
+            List<String> memberIds = groupRepository.findMembersByGroupId(groupId).stream()
+                    .map(ImGroupMember::getUserId)
+                    .filter(id -> id != null && !id.isBlank())
+                    .distinct()
+                    .collect(Collectors.toList());
+            sseService.syncGroupMembers(groupId, memberIds);
+            clusterPushBridge.publishGroupMembersSync(groupId, memberIds);
+        } catch (Exception e) {
+            log.warn("[Group] SSE 群成员同步失败: groupId={}, err={}", groupId, e.getMessage());
+        }
+    }
+
+    /**
+     * G2-42 新增：群解散时清空本机 SSE 缓存并向集群广播空白名单。
+     */
+    private void clearSseGroupMembers(String groupId) {
+        if (groupId == null || groupId.isBlank()) return;
+        try {
+            sseService.syncGroupMembers(groupId, List.of());
+            clusterPushBridge.publishGroupMembersSync(groupId, List.of());
+        } catch (Exception e) {
+            log.warn("[Group] SSE 群成员清理失败: groupId={}, err={}", groupId, e.getMessage());
+        }
+    }
+
     private GroupDTO.GroupMemberDTO toGroupMemberDTO(ImGroupMember m) {
         return new GroupDTO.GroupMemberDTO(
             m.getGroupId(),
@@ -501,6 +555,8 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
 
         memberRepository.quitGroup(groupId, String.valueOf(currentUserId));
         groupMemberCacheService.invalidateGroupMembers(groupId);
+        // G2-42：退群后全量同步本机 SSE 缓存 + 集群广播
+        syncSseGroupMembers(groupId);
         log.info("[Group] 用户退出群聊: groupId={}, userId={}", groupId, currentUserId);
     }
 }

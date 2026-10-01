@@ -6,7 +6,6 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUserRec
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUserRecordRepository;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileUserRecordMapper;
-import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileUserRecordPO;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -110,7 +109,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<FeFileUserRecordPO> records = userRecordMapper.selectRecentListWithFile(userId, offset, pageSize);
+        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectRecentListWithFile(userId, offset, pageSize));
         int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_RECENT);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -121,7 +120,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findRecentFilesWithRows(String userId) {
         // ✅ 20260604-100%对齐：XML中已定义，SQL中type=1（最近访问）
-        List<FeFileUserRecordPO> records = userRecordMapper.selectAllRecentByUserId(userId);
+        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectAllRecentByUserId(userId));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }
@@ -191,7 +190,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findCommonUseFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<Map<String, Object>> records = userRecordMapper.selectCommonUseListWithFile(userId, offset, pageSize);
+        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectCommonUseListWithFile(userId, offset, pageSize));
         int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_COMMON);
         int totalPages = (int) Math.ceil((double) total / pageSize);
         return Map.of(
@@ -209,7 +208,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findCommonUseFilesWithRows(String userId) {
         // j系统无分页限制，获取全部记录
-        List<Map<String, Object>> records = userRecordMapper.selectAllCommonUseByUserId(userId);
+        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectAllCommonUseByUserId(userId));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }
@@ -286,7 +285,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        List<FeFileUserRecordPO> records = userRecordMapper.selectFavoriteListWithFile(userId, offset, pageSize);
+        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectFavoriteListWithFile(userId, offset, pageSize));
         int total = userRecordRepository.countByUserIdAndType(userId, FileUserRecord.TYPE_FAVORITE);
         return Map.of("list", records, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
@@ -297,7 +296,7 @@ public class FeFileUserRecordService {
      */
     public Map<String, Object> findFavoriteFilesWithRows(String userId) {
         // j系统无分页限制，获取全部记录
-        List<Map<String, Object>> records = userRecordMapper.selectAllFavoriteByUserId(userId);
+        List<Map<String, Object>> records = filterMissingFiles(userRecordMapper.selectAllFavoriteByUserId(userId));
         int total = records.size();
         return Map.of("rows", records, "total", total);
     }
@@ -456,6 +455,45 @@ public class FeFileUserRecordService {
     }
 
     // ==================== 工具方法 ====================
+
+    /**
+     * ✅ 20261001-陈伟华：过滤物理文件不存在的记录（最近/常用/收藏列表共用）。
+     * 文件夹（fileType=dir/folder）跳过检查；其余记录 file_exists=0 或物理文件缺失时丢弃。
+     * 仅在列表查询（读）时过滤，不删除记录表数据。
+     */
+    private List<Map<String, Object>> filterMissingFiles(List<Map<String, Object>> records) {
+        if (records == null || records.isEmpty()) {
+            return records;
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map<String, Object> file : records) {
+            String fileType = FileExistsUtils.fieldValue(file, "fileType", "file_type");
+            // 文件夹默认存在
+            if (fileType != null && (fileType.equals("dir") || fileType.equals("folder"))) {
+                result.add(file);
+                continue;
+            }
+            // 数据库明确标记不存在 -> 过滤
+            Object fileExistsObj = file.get("file_exists");
+            if (fileExistsObj != null && "0".equals(String.valueOf(fileExistsObj))) {
+                log.warn("数据库标记物理文件不存在，过滤记录: fileId={}, fileName={}",
+                    file.get("fileId"), file.get("fileName"));
+                continue;
+            }
+            // 物理检测
+            String filePath = FileExistsUtils.fieldValue(file, "filePath", "file_path");
+            String fileHref = FileExistsUtils.fieldValue(file, "fileHref", "file_href");
+            boolean fileExists = FileExistsUtils.physicalFileExists(filePath, fileHref);
+            if (!fileExists) {
+                log.warn("物理文件不存在，过滤记录: fileId={}, fileName={}, filePath={}, fileHref={}",
+                    file.get("fileId"), file.get("fileName"), filePath, fileHref);
+                continue;
+            }
+            file.put("fileExists", true);
+            result.add(file);
+        }
+        return result;
+    }
 
     /**
      * ✅ 20260604-100%对齐：清理过期记录（超过30天的最近访问）

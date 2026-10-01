@@ -88,7 +88,7 @@ public class StudioVariableRepositoryImpl implements StudioVariableRepository {
                .set(StudioVariable::getUpdateTime, LocalDateTime.now())
                .set(entity.getUpdateBy() != null, StudioVariable::getUpdateBy, entity.getUpdateBy())
                .set(entity.getName() != null, StudioVariable::getName, entity.getName())
-               .set(StudioVariable::getValue, entity.getValue())
+               .set(entity.getValue() != null, StudioVariable::getValue, entity.getValue())
                .set(entity.getValueType() != null, StudioVariable::getValueType, entity.getValueType())
                .set(entity.getSortNo() != null, StudioVariable::getSortNo, entity.getSortNo());
         return studioVariableMapper.update(null, wrapper);

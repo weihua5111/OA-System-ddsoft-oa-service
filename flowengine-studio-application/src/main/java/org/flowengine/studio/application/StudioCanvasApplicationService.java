@@ -28,6 +28,8 @@ public class StudioCanvasApplicationService {
 
     private final StudioCanvasRepository studioCanvasRepository;
     private final StudioFolderRepository studioFolderRepository;
+    /** 20261001-audit（G4-4）：画布归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     private static final int DEFAULT_WIDTH = 1440;
     private static final int DEFAULT_HEIGHT = 900;
@@ -37,14 +39,17 @@ public class StudioCanvasApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // 20261001-audit（G4-4）
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioCanvasRepository.selectListByProject(projectId);
     }
 
-    /** 回收站列表（文档 17 N3 C8） */
+    /** 回收站列表（文档 17 N3 C8；G4-4 校验项目归属） */
     public List<StudioCanvas> selectTrashByProject(Long projectId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioCanvasRepository.selectTrashByProject(projectId);
     }
 
@@ -53,17 +58,21 @@ public class StudioCanvasApplicationService {
         if (canvas == null || canvas.getDeletedAt() != null) {
             throw new ServiceException("画布不存在或已在回收站");
         }
+        // 20261001-audit（G4-4）
+        studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
         return canvas;
     }
 
     /**
      * 新建画布。sortOrder 未传时服务端取 max+1。
+     * 20261001-audit（G4-4）：新建画布必须归属当前用户项目。
      */
     @Transactional(rollbackFor = Exception.class)
     public Long insert(StudioCanvas entity) {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getCanvasName())) {
             entity.setCanvasName(DEFAULT_NAME);
         }
@@ -99,6 +108,12 @@ public class StudioCanvasApplicationService {
         if (entity.getId() == null) {
             throw new ServiceException("画布ID不能为空");
         }
+        // 20261001-audit（G4-4）：更新前校验画布归属
+        StudioCanvas exist = studioCanvasRepository.selectById(entity.getId());
+        if (exist == null || exist.getDeletedAt() != null) {
+            throw new ServiceException("画布不存在或已在回收站");
+        }
+        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         if (entity.getRevision() == null) {
             throw new ServiceException("缺少版本号，无法保存");
         }
@@ -133,46 +148,77 @@ public class StudioCanvasApplicationService {
                 log.warn("[StudioCanvas] 跳过非法排序参数: {}", item);
                 continue;
             }
+            // 20261001-audit（G4-4）：排序也是写操作，逐条校验归属
+            StudioCanvas c = studioCanvasRepository.selectById(id);
+            if (c == null) {
+                continue;
+            }
+            studioAccessGuard.assertProjectAccessible(c.getProjectId());
             studioCanvasRepository.updateSortOrder(id, sortOrder);
         }
     }
 
-    /** 软进回收站（N3）；项目至少保留一张活跃画布 */
+    /**
+     * 软进回收站（N3）；项目至少保留一张活跃画布。
+     * <p>
+     * 20261001-audit（G4-5）：原实现用「首条画布的 projectId」承担整批画布的门禁与归属判断，
+     * 跨项目混删时门禁计数会算错 —— 批量删除 A 项目的画布却拿 B 项目的活跃数做基准，
+     * 可导致 A 项目画布被清空、或 B 项目因 B 的计数被误伤而报错。
+     * 改为按 selectByIds 分组，每个项目独立执行「活跃数 - 本组删除数 ≥ 1」门禁与归属校验。
+     */
     @Transactional(rollbackFor = Exception.class)
     public void softDeleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的画布");
         }
-        // 取首条所在项目做「至少留一活画布」门禁
-        StudioCanvas first = studioCanvasRepository.selectById(ids.get(0));
-        if (first == null || first.getProjectId() == null) {
-            throw new ServiceException("画布不存在");
+        List<StudioCanvas> canvases = studioCanvasRepository.selectByIds(ids);
+        if (canvases.size() != ids.stream().distinct().count()) {
+            throw new ServiceException("部分画布不存在或已被删除");
         }
-        int active = studioCanvasRepository.countActiveByProject(first.getProjectId());
-        if (active - ids.size() < 1) {
-            throw new ServiceException("至少保留一张画布，无法全部移入回收站");
+        Map<Long, Integer> deletePerProject = new java.util.HashMap<>();
+        for (StudioCanvas canvas : canvases) {
+            if (canvas.getProjectId() == null || canvas.getDeletedAt() != null) {
+                throw new ServiceException("画布不存在或已在回收站");
+            }
+            // 20261001-audit（G4-4）：逐项目校验归属，含批量列表里的每一个
+            studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
+            deletePerProject.merge(canvas.getProjectId(), 1, Integer::sum);
+        }
+        for (Map.Entry<Long, Integer> entry : deletePerProject.entrySet()) {
+            int active = studioCanvasRepository.countActiveByProject(entry.getKey());
+            if (active - entry.getValue() < 1) {
+                throw new ServiceException("至少保留一张画布，无法全部移入回收站");
+            }
         }
         studioCanvasRepository.softDeleteByIds(ids);
     }
 
-    /** 从回收站恢复 */
+    /** 从回收站恢复（G4-4 校验画布归属） */
     @Transactional(rollbackFor = Exception.class)
     public void restoreByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要恢复的画布");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioCanvas c = studioCanvasRepository.selectById(id);
+            return c == null ? null : c.getProjectId();
+        }, "画布");
         int rows = studioCanvasRepository.restoreByIds(ids);
         if (rows == 0) {
             throw new ServiceException("没有可恢复的画布");
         }
     }
 
-    /** 回收站彻底删除（逻辑删 del_flag） */
+    /** 回收站彻底删除（逻辑删 del_flag；G4-4 校验画布归属） */
     @Transactional(rollbackFor = Exception.class)
     public void purgeByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要彻底删除的画布");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioCanvas c = studioCanvasRepository.selectById(id);
+            return c == null ? null : c.getProjectId();
+        }, "画布");
         int rows = studioCanvasRepository.purgeByIds(ids);
         if (rows == 0) {
             throw new ServiceException("没有可彻底删除的画布");
@@ -199,6 +245,8 @@ public class StudioCanvasApplicationService {
         if (canvas == null || canvas.getDeletedAt() != null) {
             throw new ServiceException("画布不存在或已在回收站");
         }
+        // 20261001-audit（G4-4）：移夹同样校验画布归属
+        studioAccessGuard.assertProjectAccessible(canvas.getProjectId());
         if (folderId != null) {
             StudioFolder folder = studioFolderRepository.selectById(folderId);
             if (folder == null) {

@@ -5,7 +5,6 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -165,22 +164,26 @@ public class FeFileQueryService {
 
     /**
      * 20260407-查询最近访问文件
+     * ✅ 20261001-陈伟华：过滤物理文件不存在的记录
      */
     public Map<String, Object> findRecentFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = fileManagerRepository.selectRecentFiles(userId, offset, pageSize);
         Integer total = fileManagerRepository.selectRecentFilesCount(userId);
-        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+        List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
+        return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
      * 20260407-查询收藏/常用文件
+     * ✅ 20261001-陈伟华：过滤物理文件不存在的记录
      */
     public Map<String, Object> findFavoriteFiles(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = fileManagerRepository.selectFavoriteFiles(userId, offset, pageSize);
         Integer total = fileManagerRepository.selectFavoriteFilesCount(userId);
-        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+        List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
+        return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
     }
 
     /**
@@ -262,13 +265,34 @@ public class FeFileQueryService {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = fileManagerRepository.searchAllFiles(keyword, fileType, userId, offset, pageSize);
         Integer total = fileManagerRepository.searchAllFilesCount(keyword, fileType, userId);
-        return Map.of("list", list, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+
+        // ✅ 20261001-陈伟华：全局搜索结果同样过滤物理文件不存在的记录
+        List<Map<String, Object>> filteredList = addFileExistsStatusWithFilter(list, true);
+        return Map.of("list", filteredList, "total", total, "pageNo", pageNo, "pageSize", pageSize);
+    }
+
+    /**
+     * ✅ 20261001-陈伟华：兼容读取 Map 字段，优先 camelCase（MyBatis SQL 别名），
+     * 其次 snake_case，二者均无则返回 null。避免 SQL 返回 fileType/filePath/fileHref
+     * 而代码读取 file_type/file_path/file_href 导致过滤失效。
+     * 实现见 FileExistsUtils.fieldValue。
+     */
+    private static String fieldValue(Map<String, Object> file, String camelKey, String snakeKey) {
+        return FileExistsUtils.fieldValue(file, camelKey, snakeKey);
+    }
+
+    /**
+     * ✅ 20261001-陈伟华：判断文件物理路径是否存在（规则见 FileExistsUtils.physicalFileExists）。
+     */
+    private static boolean physicalFileExists(String filePath, String fileHref) {
+        return FileExistsUtils.physicalFileExists(filePath, fileHref);
     }
 
     /**
      * 为文件列表添加文件存在状态
      * ✅ 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
      * ✅ 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
+     * ✅ 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
      * 只对文件类型检查物理文件是否存在，文件夹跳过检查
      */
     private List<Map<String, Object>> addFileExistsStatus(List<Map<String, Object>> files) {
@@ -277,7 +301,7 @@ public class FeFileQueryService {
         }
 
         for (Map<String, Object> file : files) {
-            String fileType = (String) file.get("file_type");
+            String fileType = fieldValue(file, "fileType", "file_type");
             // 只对文件类型进行检查，文件夹跳过
             if (fileType != null && !fileType.equals("dir") && !fileType.equals("folder")) {
                 // 优先检查数据库的 file_exists 字段
@@ -287,21 +311,14 @@ public class FeFileQueryService {
                 if (fileExistsObj != null && "0".equals(String.valueOf(fileExistsObj))) {
                     file.put("fileExists", false);
                     log.debug("数据库标记物理文件不存在: id={}, fileName={}, file_exists={}",
-                        file.get("id"), file.get("file_name"), fileExistsObj);
+                        file.get("id"), file.get("fileName"), fileExistsObj);
                     continue;
                 }
                 
                 // 如果数据库标记为存在（file_exists=1）或未标记（null），则检测物理文件
-                String filePath = (String) file.get("file_path");
-                String fileHref = (String) file.get("file_href");
-                boolean fileExists = false;
-                
-                if (filePath != null && !filePath.isEmpty()) {
-                    fileExists = new File(filePath).exists();
-                } else if (fileHref != null && !fileHref.isEmpty()) {
-                    // 如果filePath为空，尝试使用fileHref
-                    fileExists = new File(fileHref).exists();
-                }
+                String filePath = fieldValue(file, "filePath", "file_path");
+                String fileHref = fieldValue(file, "fileHref", "file_href");
+                boolean fileExists = physicalFileExists(filePath, fileHref);
 
                 file.put("fileExists", fileExists);
                 
@@ -310,15 +327,15 @@ public class FeFileQueryService {
                     try {
                         Long fileId = ((Number) file.get("id")).longValue();
                         fileManagerRepository.updateFileExists(fileId, 0, LocalDateTime.now());
-                        log.info("更新数据库文件不存在标记: id={}, fileName={}", fileId, file.get("file_name"));
+                        log.info("更新数据库文件不存在标记: id={}, fileName={}", fileId, file.get("fileName"));
                     } catch (Exception e) {
                         log.error("更新数据库文件存在标记失败: id={}, fileName={}, error={}", 
-                            file.get("id"), file.get("file_name"), e.getMessage());
+                            file.get("id"), file.get("fileName"), e.getMessage());
                     }
                 }
                 
                 log.debug("文件存在检查: id={}, fileName={}, fileType={}, db_mark={}, physical_exists={}",
-                    file.get("id"), file.get("file_name"), fileType, fileExistsObj, fileExists);
+                    file.get("id"), file.get("fileName"), fileType, fileExistsObj, fileExists);
             } else {
                 // 文件夹默认存在
                 file.put("fileExists", true);
@@ -333,6 +350,7 @@ public class FeFileQueryService {
      * ✅ 20260909-添加过滤功能：可以过滤掉物理文件不存在的记录
      * ✅ 20260910-优化逻辑：数据库标记不存在的不显示，无标记的检测物理文件
      * ✅ 20260910-添加数据库更新：检测到物理文件不存在时更新数据库file_exists字段
+     * ✅ 20261001-陈伟华：修复字段读取兼容 camelCase/snake_case，修复相对路径检测
      * 
      * @param files 文件列表
      * @param filterMissing 是否过滤掉物理文件不存在的记录
@@ -346,7 +364,7 @@ public class FeFileQueryService {
         List<Map<String, Object>> result = new java.util.ArrayList<>();
 
         for (Map<String, Object> file : files) {
-            String fileType = (String) file.get("file_type");
+            String fileType = fieldValue(file, "fileType", "file_type");
             // 只对文件类型进行检查，文件夹跳过检查
             if (fileType != null && !fileType.equals("dir") && !fileType.equals("folder")) {
                 // 优先检查数据库的 file_exists 字段
@@ -355,21 +373,14 @@ public class FeFileQueryService {
                 // 如果数据库明确标记为不存在（file_exists=0），则直接过滤
                 if (fileExistsObj != null && "0".equals(String.valueOf(fileExistsObj))) {
                     log.warn("数据库标记物理文件不存在，过滤记录: id={}, fileName={}, file_exists={}",
-                        file.get("id"), file.get("file_name"), fileExistsObj);
+                        file.get("id"), file.get("fileName"), fileExistsObj);
                     continue;
                 }
                 
                 // 如果数据库标记为存在（file_exists=1）或未标记（null），则检测物理文件
-                String filePath = (String) file.get("file_path");
-                String fileHref = (String) file.get("file_href");
-                boolean fileExists = false;
-                
-                if (filePath != null && !filePath.isEmpty()) {
-                    fileExists = new File(filePath).exists();
-                } else if (fileHref != null && !fileHref.isEmpty()) {
-                    // 如果filePath为空，尝试使用fileHref
-                    fileExists = new File(fileHref).exists();
-                }
+                String filePath = fieldValue(file, "filePath", "file_path");
+                String fileHref = fieldValue(file, "fileHref", "file_href");
+                boolean fileExists = physicalFileExists(filePath, fileHref);
 
                 file.put("fileExists", fileExists);
                 
@@ -378,22 +389,22 @@ public class FeFileQueryService {
                     try {
                         Long fileId = ((Number) file.get("id")).longValue();
                         fileManagerRepository.updateFileExists(fileId, 0, LocalDateTime.now());
-                        log.info("更新数据库文件不存在标记: id={}, fileName={}", fileId, file.get("file_name"));
+                        log.info("更新数据库文件不存在标记: id={}, fileName={}", fileId, file.get("fileName"));
                     } catch (Exception e) {
                         log.error("更新数据库文件存在标记失败: id={}, fileName={}, error={}", 
-                            file.get("id"), file.get("file_name"), e.getMessage());
+                            file.get("id"), file.get("fileName"), e.getMessage());
                     }
                 }
                 
                 // 如果启用过滤且物理文件不存在，则跳过该记录
                 if (filterMissing && !fileExists) {
                     log.warn("物理文件不存在，过滤记录: id={}, fileName={}, filePath={}, fileHref={}",
-                        file.get("id"), file.get("file_name"), filePath, fileHref);
+                        file.get("id"), file.get("fileName"), filePath, fileHref);
                     continue;
                 }
                 
                 log.debug("文件存在检查: id={}, fileName={}, fileType={}, db_mark={}, physical_exists={}",
-                    file.get("id"), file.get("file_name"), fileType, fileExistsObj, fileExists);
+                    file.get("id"), file.get("fileName"), fileType, fileExistsObj, fileExists);
             } else {
                 // 文件夹默认存在
                 file.put("fileExists", true);

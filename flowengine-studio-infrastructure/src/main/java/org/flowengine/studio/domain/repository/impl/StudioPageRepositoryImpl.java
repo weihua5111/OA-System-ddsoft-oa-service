@@ -162,6 +162,19 @@ public class StudioPageRepositoryImpl implements StudioPageRepository {
     }
 
     @Override
+    public Integer selectMaxRevisionByProject(Long projectId) {
+        LambdaQueryWrapper<StudioPage> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioPage::getRevision)
+               .eq(StudioPage::getProjectId, projectId)
+               .eq(StudioPage::getDelFlag, NOT_DELETED)
+               .isNull(StudioPage::getDeletedAt)
+               .orderByDesc(StudioPage::getRevision)
+               .last("LIMIT 1");
+        StudioPage last = studioPageMapper.selectOne(wrapper);
+        return last == null || last.getRevision() == null ? null : last.getRevision();
+    }
+
+    @Override
     public int softDeleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return 0;

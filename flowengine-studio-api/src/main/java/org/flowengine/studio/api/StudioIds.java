@@ -29,14 +29,16 @@ final class StudioIds {
      * 解析单个 ID
      *
      * @param id 字符串形式的雪花 ID
-     * @return 解析成功返回 Long；为空或格式非法返回 null（调用方必须判空）
+     * @return 解析成功且为正数返回 Long；为空、非正数或格式非法返回 null（调用方必须判空）
      */
     static Long parse(String id) {
         if (id == null || id.isBlank()) {
             return null;
         }
         try {
-            return Long.valueOf(id.trim());
+            long value = Long.parseLong(id.trim());
+            // 20260930-chenweihua: 雪花 ID 恒为正数，拒绝 0/负数，避免携带非法 ID 进入查询
+            return value > 0 ? value : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -45,7 +47,8 @@ final class StudioIds {
     /**
      * 解析逗号分隔的 ID 列表
      * <p>
-     * 空项与格式非法项直接跳过，保证返回的列表中每个元素都是有效 Long。
+     * 空项、格式非法项与非正数（0/负，雪花 ID 恒为正）直接跳过，
+     * 保证返回的列表中每个元素都是有效 Long（与 {@link #parse} 语义一致）。
      *
      * @param ids 逗号分隔的 ID 字符串，如 "123,456"
      * @return 有效 ID 列表（可能为空，但不会是 null）
@@ -59,7 +62,9 @@ final class StudioIds {
                 .filter(s -> !s.isEmpty())
                 .map(s -> {
                     try {
-                        return Long.valueOf(s);
+                        long value = Long.parseLong(s);
+                        // 20261001-chenweihua: 与 parse 对齐，拒绝 0/负数，避免非法 ID 进入查询
+                        return value > 0 ? value : null;
                     } catch (NumberFormatException e) {
                         log.warn("[Studio] 跳过无效ID: {}", s);
                         return null;

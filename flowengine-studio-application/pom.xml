@@ -43,6 +43,11 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>
         </dependency>
+        <!-- Redis 缓存（4.1 偏好缓存：文档 35 §6.2） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
+        </dependency>
         <!-- MyBatis-Plus ORM -->
         <dependency>
             <groupId>com.baomidou</groupId>

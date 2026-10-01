@@ -33,4 +33,12 @@ public interface ImOfflineMessageService {
      * 与 {@link #listPending} 的内存队列并列，两者可能重复，调用方需按 msgId 去重。
      */
     List<Map<String, String>> drainQueue(String userId);
+
+    /**
+     * G1-5 新增：只读快照 Redis List 离线队列（不删除）。
+     * <p>
+     * 补发流程改为「先读快照 → 推送成功后才逐条确认删除」，
+     * 避免 drain 出队后推送失败导致消息永久丢失。
+     */
+    List<Map<String, String>> peekQueue(String userId);
 }

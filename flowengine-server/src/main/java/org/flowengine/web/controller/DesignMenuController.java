@@ -85,6 +85,14 @@ public class DesignMenuController {
             pageMapper.insert(page);
             log.info("兼容接口新增页面成功，ID:{}", page.getId());
         } else {
+            // 20261001-audit: 归属校验 —— 只允许本人覆盖自己的页面，防止越权覆盖他人页面并窃取归属。
+            // 历史数据 userId 为空时放行（旧系统迁移数据无归属，允许接管），仅拒绝明确属于他人的页面。
+            Long ownerId = existPage.getUserId();
+            Long currentUserId = LoginHelper.getUserId();
+            if (ownerId != null && !ownerId.equals(currentUserId)) {
+                log.warn("越权覆盖他人页面被拒绝: pageId={}, owner={}, current={}", pageId, ownerId, currentUserId);
+                return R.fail("页面不存在");
+            }
             pageMapper.updateById(page);
             log.info("兼容接口更新页面成功，ID:{}", page.getId());
         }
@@ -118,6 +126,28 @@ public class DesignMenuController {
         return R.ok(BeanUtil.copyProperties(page, SysDesignPageVo.class));
     }
 
+    /**
+     * 归属校验：页面必须存在、未软删，且仅创建人可操作（历史数据无创建人时放行）。
+     * 校验失败返回 null，由调用方统一返回「页面不存在」，避免泄露他人页面版本信息。
+     */
+    private SysDesignPage assertPageOwned(String pageId) {
+        if (StrUtil.isBlank(pageId)) {
+            return null;
+        }
+        SysDesignPage page = pageMapper.selectById(pageId);
+        if (page == null || (page.getDelFlag() != null && !"0".equals(page.getDelFlag()))) {
+            return null;
+        }
+        var loginUser = LoginHelper.getLoginUser();
+        if (loginUser == null || loginUser.getUserId() == null) {
+            return null;
+        }
+        if (!DesignPageDeleteAuth.canDelete(page, loginUser.getUserId())) {
+            return null;
+        }
+        return page;
+    }
+
     @Operation(summary = "保存页面版本快照", description = "兼容oa-jees…系统旧路径")
     @PostMapping("/savePageVersion")
     @SaCheckLogin
@@ -125,9 +155,14 @@ public class DesignMenuController {
         if (data == null) {
             return R.fail("版本数据不能为空");
         }
+        String pageId = data.getStr("pageId");
+        // 20261001-audit: 归属校验 —— 版本挂载在本人页面上，防止越权向他人页面写入版本
+        if (assertPageOwned(pageId) == null) {
+            return R.fail("页面不存在");
+        }
         SysDesignPageVersion version = new SysDesignPageVersion();
         version.setId(IdUtil.fastSimpleUUID());
-        version.setPageId(data.getStr("pageId"));
+        version.setPageId(pageId);
         version.setLabel(data.getStr("label", ""));
         // 2026-09-15 chenweihua：写入 version 列（与表结构对齐；无则用 label / 时间戳）
         String ver = data.getStr("version");
@@ -151,6 +186,10 @@ public class DesignMenuController {
         if (StrUtil.isBlank(pageId)) {
             return R.fail("页面ID不能为空");
         }
+        // 20261001-audit: 归属校验 —— 版本列表仅本人页面可见，防止越权读取他人页面版本
+        if (assertPageOwned(pageId) == null) {
+            return R.fail("页面不存在");
+        }
         LambdaQueryWrapper<SysDesignPageVersion> wrapper = Wrappers.lambdaQuery();
         wrapper.eq(SysDesignPageVersion::getPageId, pageId)
                 .orderByDesc(SysDesignPageVersion::getCreatedAt);
@@ -166,6 +205,14 @@ public class DesignMenuController {
         String versionId = data.getStr("remoteId");
         if (StrUtil.isBlank(versionId)) {
             return R.fail("版本ID不能为空");
+        }
+        // 20261001-audit: 归属校验 —— 版本归属经 pageId 联查，仅本人页面版本可删，防止越权删除他人版本
+        SysDesignPageVersion targetVersion = versionMapper.selectById(versionId);
+        if (targetVersion == null) {
+            return R.fail("版本不存在");
+        }
+        if (assertPageOwned(targetVersion.getPageId()) == null) {
+            return R.fail("页面不存在");
         }
         versionMapper.deleteById(versionId);
         log.info("兼容接口删除页面版本成功，versionId:{}", versionId);

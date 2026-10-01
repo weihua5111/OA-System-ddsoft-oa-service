@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.SecurityPathUtils;
-import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeUtil;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -31,12 +30,6 @@ import java.nio.file.Paths;
 @Tag(name = "Office文件下载", description = "Office相关文件下载接口")
 public class OfficeFileDownloadController {
 
-    private final OnlyOfficeUtil onlyOfficeUtil;
-
-    public OfficeFileDownloadController(OnlyOfficeUtil onlyOfficeUtil) {
-        this.onlyOfficeUtil = onlyOfficeUtil;
-    }
-
     @Value("${flowengine.onlyoffice.file-base-path:}")
     private String fileBasePath;
 
@@ -51,8 +44,9 @@ public class OfficeFileDownloadController {
             @Parameter(description = "权限类型: 1-读取, 2-编辑") @RequestParam(required = false, defaultValue = "1") Integer authType) {
 
         try {
-            // 校验Token(如果启用了JWT)
-            String token = onlyOfficeUtil.isTokenEnabled() ? null : null; // 从请求中获取
+            // 20261001-audit: 移除恒 null 死代码 —— isTokenEnabled() ? null : null 无任何校验语义。
+            // OnlyOffice Document Server 回源拉取文件时无用户登录态，此接口鉴权由网关/集成层负责；
+            // 若未来启用 JWT，应在网关层对 filePath 做签名校验后放行，而非在方法内硬编码占位。
 
             // 安全检查: 防止路径遍历
             String safePath = sanitizeFilePath(filePath);

@@ -83,7 +83,8 @@ public class ImSessionController {
             @Parameter(description = "目标用户ID/群ID") @RequestParam String toUserId,
             @Parameter(description = "会话类型 friend/group") @RequestParam(required = false, defaultValue = "friend") String type) {
         try {
-            sessionService.removeSession(toUserId);
+            // 20261001-audit: 透传会话类型 —— removeSession 双参版本按 type 清理对应会话（friend/group）
+            sessionService.removeSession(toUserId, type);
             return R.ok();
         } catch (Exception e) {
             log.error("[Session] 删除会话失败: {}", e.getMessage());

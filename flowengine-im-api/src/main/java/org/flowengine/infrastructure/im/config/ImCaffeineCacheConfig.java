@@ -9,6 +9,5 @@ public class ImCaffeineCacheConfig {
     public static final String CACHE_GROUP_INFO = "groupInfo";
     public static final String CACHE_SESSION = "session";
     public static final String CACHE_MESSAGE = "message";
-    public static final String CACHE_SEARCH_SUGGEST = "searchSuggest";
     public static final String CACHE_HOTSPOT = "hotspot";
 }

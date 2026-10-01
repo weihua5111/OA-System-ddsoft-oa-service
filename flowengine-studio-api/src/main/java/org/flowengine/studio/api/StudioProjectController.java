@@ -106,8 +106,10 @@ public class StudioProjectController {
 
     /**
      * 预览冷路径一次拉齐包（含全页 content）。
-     * ETag = "proj-{id}-{revision}"；If-None-Match 命中返回 304。
+     * ETag = "proj-{id}-{revision}-{maxPageRevision}"；If-None-Match 命中返回 304。
      * 20260923-chenweihua（P2-T29-02）
+     * 20261001-audit：页面保存只递增页面 revision，ETag 原只含项目 revision，
+     * 只改页面不动项目时会命中 304 返回旧内容，故叠加页面最大修订号。
      */
     @GetMapping("/{id}/preview-bundle")
     public ResponseEntity<R<StudioPreviewBundle>> previewBundle(
@@ -120,7 +122,8 @@ public class StudioProjectController {
         }
         StudioProject project = studioProjectService.selectById(longId);
         int revision = project.getRevision() == null ? 0 : project.getRevision();
-        String etag = "\"proj-" + id.trim() + "-" + revision + "\"";
+        int maxPageRevision = studioProjectService.selectMaxPageRevision(longId);
+        String etag = "\"proj-" + id.trim() + "-" + revision + "-" + maxPageRevision + "\"";
         if (etagMatches(ifNoneMatch, etag)) {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
                     .eTag(etag)

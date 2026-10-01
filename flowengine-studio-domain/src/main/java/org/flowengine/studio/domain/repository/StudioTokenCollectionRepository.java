@@ -25,4 +25,7 @@ public interface StudioTokenCollectionRepository {
 
     /** 批量逻辑删除 */
     int deleteByIds(List<Long> ids);
+
+    /** 删项目时级联逻辑删除该项目全部变量集合（G4-3） */
+    int deleteByProjectId(Long projectId);
 }

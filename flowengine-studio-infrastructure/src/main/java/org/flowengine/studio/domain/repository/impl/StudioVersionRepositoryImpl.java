@@ -78,6 +78,20 @@ public class StudioVersionRepositoryImpl implements StudioVersionRepository {
         return studioVersionMapper.selectCount(wrapper);
     }
 
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioVersion> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioVersion::getProjectId, projectId)
+               .eq(StudioVersion::getDelFlag, NOT_DELETED)
+               .set(StudioVersion::getDelFlag, DELETED);
+        int rows = studioVersionMapper.update(null, wrapper);
+        log.debug("[StudioVersion] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
+    }
+
     /**
      * 20260916-chenweihua: 删除项目下最旧的 N 个版本，用于版本数量上限控制。
      * 保留近 N 个快照即可满足回溯需求，无上限会让一个项目累积出上千个快照。

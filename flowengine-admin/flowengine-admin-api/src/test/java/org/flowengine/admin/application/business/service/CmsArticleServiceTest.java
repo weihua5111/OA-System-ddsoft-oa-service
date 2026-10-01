@@ -1,10 +1,13 @@
 package org.flowengine.admin.application.business.service;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.admin.application.vo.PageVO;
 import org.flowengine.admin.domain.model.business.entity.CmsArticle;
-import org.flowengine.admin.domain.model.business.repository.CmsArticleRepository;
+import org.flowengine.admin.infrastructure.business.mapper.CmsArticleMapper;
 import org.flowengine.admin.application.business.service.impl.CmsArticleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,12 +28,16 @@ import static org.mockito.Mockito.*;
  *
  * @author 陈伟华
  * @since 2026-09-07
+ * 20261001-audit: 原测试 mock 的 CmsArticleRepository 在实现中并不存在，
+ * 实现基于 CmsArticleMapper（见 CmsArticleServiceImpl），已按真实实现与真实字段改写。
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class CmsArticleServiceTest {
 
     @Mock
-    private CmsArticleRepository articleRepository;
+    private CmsArticleMapper mapper;
 
     @InjectMocks
     private CmsArticleServiceImpl articleService;
@@ -39,17 +46,25 @@ class CmsArticleServiceTest {
 
     @BeforeEach
     void setUp() {
-        // 创建测试文章对象
+        // 创建测试文章对象（字段对齐 sys_cms_article 实体）
         testArticle = new CmsArticle();
         testArticle.setId(1L);
         testArticle.setTitle("测试文章标题");
         testArticle.setContent("这是测试文章内容");
         testArticle.setAuthor("陈伟华");
-        testArticle.setCategoryId(1L);
-        testArticle.setViews(100);
-        testArticle.setStatus(1);
+        testArticle.setColumnId(1L);
+        testArticle.setViewCount(100);
+        testArticle.setStatus(CmsArticle.STATUS_PUBLISHED);
         testArticle.setCreateTime(LocalDateTime.now());
         testArticle.setUpdateTime(LocalDateTime.now());
+    }
+
+    /** 构造带数据的分页结果 */
+    private Page<CmsArticle> pageOf(List<CmsArticle> records, long total) {
+        Page<CmsArticle> page = new Page<>(1, 10);
+        page.setRecords(records);
+        page.setTotal(total);
+        return page;
     }
 
     /**
@@ -58,21 +73,18 @@ class CmsArticleServiceTest {
     @Test
     void testPage_Success() {
         // Arrange
-        List<CmsArticle> articles = Arrays.asList(testArticle);
-        when(articleRepository.findPage(anyInt(), anyInt(), anyString(), anyLong()))
-                .thenReturn(articles);
-        when(articleRepository.countByCondition(anyString(), anyLong()))
-                .thenReturn(1L);
+        when(mapper.selectPage(any(Page.class), any(Wrapper.class)))
+                .thenReturn(pageOf(Arrays.asList(testArticle), 1L));
 
         // Act
         PageVO<CmsArticle> result = articleService.page(1, 10, "测试", 1L);
 
         // Assert
         assertNotNull(result);
-        assertEquals(1, result.getTotal());
-        assertEquals(1, result.getRecords().size());
-        assertEquals("测试文章标题", result.getRecords().get(0).getTitle());
-        verify(articleRepository, times(1)).findPage(eq(1), eq(10), eq("测试"), eq(1L));
+        assertEquals(1L, result.getTotal());
+        assertEquals(1, result.getList().size());
+        assertEquals("测试文章标题", result.getList().get(0).getTitle());
+        verify(mapper, times(1)).selectPage(any(Page.class), any(Wrapper.class));
     }
 
     /**
@@ -81,17 +93,15 @@ class CmsArticleServiceTest {
     @Test
     void testPage_EmptyKeyword() {
         // Arrange
-        when(articleRepository.findPage(anyInt(), anyInt(), isNull(), isNull()))
-                .thenReturn(Arrays.asList(testArticle));
-        when(articleRepository.countByCondition(isNull(), isNull()))
-                .thenReturn(1L);
+        when(mapper.selectPage(any(Page.class), any(Wrapper.class)))
+                .thenReturn(pageOf(Arrays.asList(testArticle), 1L));
 
         // Act
         PageVO<CmsArticle> result = articleService.page(1, 10, null, null);
 
         // Assert
         assertNotNull(result);
-        assertEquals(1, result.getTotal());
+        assertEquals(1L, result.getTotal());
     }
 
     /**
@@ -100,7 +110,7 @@ class CmsArticleServiceTest {
     @Test
     void testGetById_Success() {
         // Arrange
-        when(articleRepository.findById(1L)).thenReturn(testArticle);
+        when(mapper.selectById(1L)).thenReturn(testArticle);
 
         // Act
         CmsArticle result = articleService.getById(1L);
@@ -110,7 +120,7 @@ class CmsArticleServiceTest {
         assertEquals(1L, result.getId());
         assertEquals("测试文章标题", result.getTitle());
         assertEquals("这是测试文章内容", result.getContent());
-        verify(articleRepository, times(1)).findById(1L);
+        verify(mapper, times(1)).selectById(1L);
     }
 
     /**
@@ -119,14 +129,14 @@ class CmsArticleServiceTest {
     @Test
     void testGetById_NotFound() {
         // Arrange
-        when(articleRepository.findById(999L)).thenReturn(null);
+        when(mapper.selectById(999L)).thenReturn(null);
 
         // Act
         CmsArticle result = articleService.getById(999L);
 
         // Assert
         assertNull(result);
-        verify(articleRepository, times(1)).findById(999L);
+        verify(mapper, times(1)).selectById(999L);
     }
 
     /**
@@ -135,10 +145,8 @@ class CmsArticleServiceTest {
     @Test
     void testPage_SecondPage() {
         // Arrange
-        when(articleRepository.findPage(eq(2), eq(10), anyString(), anyLong()))
-                .thenReturn(Arrays.asList(testArticle));
-        when(articleRepository.countByCondition(anyString(), anyLong()))
-                .thenReturn(15L);
+        when(mapper.selectPage(any(Page.class), any(Wrapper.class)))
+                .thenReturn(pageOf(Arrays.asList(testArticle), 15L));
 
         // Act
         PageVO<CmsArticle> result = articleService.page(2, 10, "测试", 1L);
@@ -146,27 +154,25 @@ class CmsArticleServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(15L, result.getTotal());
-        assertEquals(1, result.getRecords().size());
+        assertEquals(1, result.getList().size());
     }
 
     /**
      * 测试按分类ID查询文章
      */
     @Test
-    void testPage_ByCategoryId() {
+    void testPage_ByColumnId() {
         // Arrange
-        when(articleRepository.findPage(anyInt(), anyInt(), isNull(), eq(2L)))
-                .thenReturn(Arrays.asList(testArticle));
-        when(articleRepository.countByCondition(isNull(), eq(2L)))
-                .thenReturn(1L);
+        when(mapper.selectPage(any(Page.class), any(Wrapper.class)))
+                .thenReturn(pageOf(Arrays.asList(testArticle), 1L));
 
         // Act
         PageVO<CmsArticle> result = articleService.page(1, 10, null, 2L);
 
         // Assert
         assertNotNull(result);
-        assertEquals(1, result.getTotal());
-        verify(articleRepository, times(1)).findPage(eq(1), eq(10), isNull(), eq(2L));
+        assertEquals(1L, result.getTotal());
+        verify(mapper, times(1)).selectPage(any(Page.class), any(Wrapper.class));
     }
 
     /**
@@ -175,10 +181,8 @@ class CmsArticleServiceTest {
     @Test
     void testPage_EmptyResult() {
         // Arrange
-        when(articleRepository.findPage(anyInt(), anyInt(), anyString(), anyLong()))
-                .thenReturn(Arrays.asList());
-        when(articleRepository.countByCondition(anyString(), anyLong()))
-                .thenReturn(0L);
+        when(mapper.selectPage(any(Page.class), any(Wrapper.class)))
+                .thenReturn(pageOf(Arrays.asList(), 0L));
 
         // Act
         PageVO<CmsArticle> result = articleService.page(1, 10, "不存在的关键词", 1L);
@@ -186,6 +190,6 @@ class CmsArticleServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(0L, result.getTotal());
-        assertTrue(result.getRecords().isEmpty());
+        assertTrue(result.getList().isEmpty());
     }
 }

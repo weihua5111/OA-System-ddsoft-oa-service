@@ -28,4 +28,7 @@ public interface StudioVersionRepository {
 
     /** 查询某项目的版本总数（用于上限控制） */
     long countByProject(Long projectId);
+
+    /** 删项目时级联逻辑删除该项目全部版本（G4-3） */
+    int deleteByProjectId(Long projectId);
 }

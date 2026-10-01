@@ -25,6 +25,8 @@ import java.util.List;
 public class StudioCommentApplicationService {
 
     private final StudioCommentRepository studioCommentRepository;
+    /** 20261001-audit（G4-4）：评论归属校验统一入口 */
+    private final StudioAccessGuard studioAccessGuard;
 
     /**
      * 20260916-chenweihua: 评论正文长度上限。
@@ -35,11 +37,12 @@ public class StudioCommentApplicationService {
 
     // ===================== 查询 =====================
 
-    /** 查询某项目的评论列表（pageId 非空时只取该页面） */
+    /** 查询某项目的评论列表（pageId 非空时只取该页面；G4-4 校验项目归属） */
     public List<StudioComment> selectListByProject(Long projectId, Long pageId) {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioCommentRepository.selectListByProject(projectId, pageId);
     }
 
@@ -55,6 +58,8 @@ public class StudioCommentApplicationService {
         if (entity.getProjectId() == null) {
             throw new ServiceException("所属项目ID不能为空");
         }
+        // 20261001-audit（G4-4）：新增评论必须归属当前用户项目
+        studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (entity.getPageId() == null) {
             throw new ServiceException("所属页面ID不能为空");
         }
@@ -94,6 +99,8 @@ public class StudioCommentApplicationService {
         if (exist == null) {
             throw new ServiceException("评论不存在或已被删除");
         }
+        // 20261001-audit（G4-4）：更新前校验评论所属项目归属
+        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         if (StringUtils.isNotBlank(entity.getResolved())
                 && !"0".equals(entity.getResolved())
                 && !"1".equals(entity.getResolved())) {
@@ -129,7 +136,21 @@ public class StudioCommentApplicationService {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的评论");
         }
+        studioAccessGuard.assertEntitiesAccessible(ids, id -> {
+            StudioComment c = studioCommentRepository.selectById(id);
+            return c == null ? null : c.getProjectId();
+        }, "评论");
         studioCommentRepository.deleteByIds(ids);
+    }
+
+    /**
+     * 删项目时级联逻辑删除该项目全部评论（G4-3）。
+     * 归属校验由项目删除入口统一完成，本方法不重复校验。
+     *
+     * @return 删除行数
+     */
+    public int deleteByProjectId(Long projectId) {
+        return studioCommentRepository.deleteByProjectId(projectId);
     }
 
     // ===================== 私有校验 =====================

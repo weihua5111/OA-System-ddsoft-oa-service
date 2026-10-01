@@ -67,8 +67,14 @@ public class SysDesignWorkspaceServiceImpl implements ISysDesignWorkspaceService
 
     @Override
     public R<List<SysDesignWorkspaceVo>> getByUserId(Long userId) {
+        // 20261001-audit: 强制当前用户 —— 忽略入参 userId，只返回当前登录用户自己的工作空间，
+        // 防止任意登录用户传他人 ID 越权读取他人工作空间；语义与 getMyWorkspaces 一致。
+        Long currentUserId = LoginHelper.getUserId();
+        if (currentUserId == null) {
+            return R.fail("未登录或会话已过期");
+        }
         LambdaQueryWrapper<SysDesignWorkspace> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SysDesignWorkspace::getUserId, userId)
+        wrapper.eq(SysDesignWorkspace::getUserId, currentUserId)
             .orderByDesc(SysDesignWorkspace::getCreateTime);
         List<SysDesignWorkspace> workspaces = workspaceMapper.selectList(wrapper);
         return R.ok(BeanUtil.copyToList(workspaces, SysDesignWorkspaceVo.class));

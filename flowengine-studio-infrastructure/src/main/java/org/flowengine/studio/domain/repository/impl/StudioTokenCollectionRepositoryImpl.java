@@ -69,4 +69,19 @@ public class StudioTokenCollectionRepositoryImpl implements StudioTokenCollectio
         log.debug("[StudioTokenCollection] 逻辑删除 {} 条记录, IDs={}", rows, ids);
         return rows;
     }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioTokenCollection> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioTokenCollection::getProjectId, projectId)
+               .eq(StudioTokenCollection::getDelFlag, NOT_DELETED)
+               .set(StudioTokenCollection::getDelFlag, DELETED)
+               .set(StudioTokenCollection::getUpdateTime, LocalDateTime.now());
+        int rows = studioTokenCollectionMapper.update(null, wrapper);
+        log.debug("[StudioTokenCollection] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
+    }
 }

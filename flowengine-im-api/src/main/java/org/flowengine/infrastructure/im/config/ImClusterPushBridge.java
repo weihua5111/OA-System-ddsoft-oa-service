@@ -15,8 +15,10 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -38,6 +40,8 @@ import java.util.stream.Collectors;
 public class ImClusterPushBridge implements MessageListener {
 
     public static final String CLUSTER_CHANNEL = "im:cluster:push";
+    /** G2-42 新增：群成员 SSE 缓存同步 channel（全量 memberIds 广播，收敛各实例 SSE 群广播白名单） */
+    public static final String GROUP_SYNC_CHANNEL = "im:cluster:group-sync";
     /** 多实例 Set presence */
     private static final String PRESENCE_SET_PREFIX = "im:presence:s:";
     /** 旧版单值 String presence（TTL 内兼容读） */
@@ -52,9 +56,13 @@ public class ImClusterPushBridge implements MessageListener {
     private final AtomicLong published = new AtomicLong();
     private final AtomicLong received = new AtomicLong();
     private final AtomicLong localHits = new AtomicLong();
+    private final AtomicLong groupSyncPublished = new AtomicLong();
+    private final AtomicLong groupSyncReceived = new AtomicLong();
 
     private RedisMessageListenerContainer listenerContainer;
     private volatile BiConsumer<String, Map<String, Object>> localDeliverer;
+    /** G2-42 新增：群成员同步回调（由 ImSseService 注册，避免直接依赖造成循环） */
+    private volatile BiConsumer<String, List<String>> groupSyncHandler;
 
     public ImClusterPushBridge(StringRedisTemplate stringRedisTemplate,
                                @Qualifier("lettuceConnectionFactory") RedisConnectionFactory connectionFactory) {
@@ -67,15 +75,22 @@ public class ImClusterPushBridge implements MessageListener {
         this.localDeliverer = localDeliverer;
     }
 
+    /** G2-42 新增：注册群成员同步回调（ImSseService 注入自身 syncGroupMembers）。 */
+    public void setGroupSyncHandler(BiConsumer<String, List<String>> groupSyncHandler) {
+        this.groupSyncHandler = groupSyncHandler;
+    }
+
     @PostConstruct
     public void start() {
         try {
             listenerContainer = new RedisMessageListenerContainer();
             listenerContainer.setConnectionFactory(connectionFactory);
             listenerContainer.addMessageListener(this, new ChannelTopic(CLUSTER_CHANNEL));
+            listenerContainer.addMessageListener(this, new ChannelTopic(GROUP_SYNC_CHANNEL));
             listenerContainer.afterPropertiesSet();
             listenerContainer.start();
-            log.info("[IM-Cluster] 推送桥已启动 instanceId={} presence=Set", instanceId);
+            log.info("[IM-Cluster] 推送桥已启动 instanceId={} presence=Set channels={},{}",
+                    instanceId, CLUSTER_CHANNEL, GROUP_SYNC_CHANNEL);
         } catch (Exception e) {
             log.error("[IM-Cluster] 推送桥启动失败（单机仍可用）: {}", e.getMessage());
         }
@@ -196,10 +211,79 @@ public class ImClusterPushBridge implements MessageListener {
         }
     }
 
+    /**
+     * G2-42 新增：广播群成员全量同步（群成员变更后调用，收敛各实例 SSE 群广播白名单）。
+     *
+     * @param groupId   群ID
+     * @param memberIds 变更后的全量成员ID（空列表 = 群已解散/无成员，对端同步为空白名单）
+     */
+    public void publishGroupMembersSync(String groupId, List<String> memberIds) {
+        if (groupId == null || groupId.isBlank()) return;
+        try {
+            Map<String, Object> envelope = Map.of(
+                    "origin", instanceId,
+                    "groupId", groupId,
+                    "memberIds", memberIds == null ? List.of() : memberIds
+            );
+            stringRedisTemplate.convertAndSend(GROUP_SYNC_CHANNEL, objectMapper.writeValueAsString(envelope));
+            groupSyncPublished.incrementAndGet();
+            log.debug("[IM-Cluster] 群成员同步广播: groupId={}, members={}, origin={}",
+                    groupId, memberIds == null ? 0 : memberIds.size(), instanceId);
+        } catch (Exception e) {
+            log.warn("[IM-Cluster] 群成员同步广播失败: groupId={}, err={}", groupId, e.getMessage());
+        }
+    }
+
     @Override
     public void onMessage(Message message, byte[] pattern) {
         try {
+            String channel = new String(message.getChannel(), StandardCharsets.UTF_8);
             String body = new String(message.getBody(), StandardCharsets.UTF_8);
+            if (GROUP_SYNC_CHANNEL.equals(channel)) {
+                handleGroupSyncMessage(body);
+                return;
+            }
+            handlePushMessage(body);
+        } catch (Exception e) {
+            log.warn("[IM-Cluster] 处理集群消息失败: {}", e.getMessage());
+        }
+    }
+
+    /** G2-42：群成员同步消息：跳过 origin 自身，其余实例将全量 memberIds 写入 SSE 缓存 */
+    private void handleGroupSyncMessage(String body) {
+        try {
+            Map<String, Object> envelope = objectMapper.readValue(body, new TypeReference<>() {});
+            String origin = String.valueOf(envelope.getOrDefault("origin", ""));
+            if (instanceId.equals(origin)) {
+                return;
+            }
+            String groupId = String.valueOf(envelope.getOrDefault("groupId", ""));
+            Object midsObj = envelope.get("memberIds");
+            if (groupId.isBlank() || !(midsObj instanceof java.util.List<?> raw)) {
+                return;
+            }
+            List<String> memberIds = new ArrayList<>(raw.size());
+            for (Object o : raw) {
+                if (o != null && !String.valueOf(o).isBlank()) {
+                    memberIds.add(String.valueOf(o));
+                }
+            }
+            groupSyncReceived.incrementAndGet();
+            BiConsumer<String, List<String>> handler = this.groupSyncHandler;
+            if (handler != null) {
+                handler.accept(groupId, memberIds);
+                log.debug("[IM-Cluster] 群成员同步已应用: groupId={}, members={}, origin={}",
+                        groupId, memberIds.size(), origin);
+            }
+        } catch (Exception e) {
+            log.warn("[IM-Cluster] 处理群成员同步消息失败: {}", e.getMessage());
+        }
+    }
+
+    /** 原 push 通道消息处理 */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void handlePushMessage(String body) {
+        try {
             Map<String, Object> envelope = objectMapper.readValue(body, new TypeReference<>() {});
             String origin = String.valueOf(envelope.getOrDefault("origin", ""));
             if (instanceId.equals(origin)) {
@@ -225,7 +309,6 @@ public class ImClusterPushBridge implements MessageListener {
             if (userId.isBlank() || !(payloadObj instanceof Map<?, ?> raw)) {
                 return;
             }
-            @SuppressWarnings("unchecked")
             Map<String, Object> payload = (Map<String, Object>) raw;
             received.incrementAndGet();
             BiConsumer<String, Map<String, Object>> deliverer = this.localDeliverer;
@@ -244,7 +327,10 @@ public class ImClusterPushBridge implements MessageListener {
                 "published", published.get(),
                 "received", received.get(),
                 "localHits", localHits.get(),
+                "groupSyncPublished", groupSyncPublished.get(),
+                "groupSyncReceived", groupSyncReceived.get(),
                 "channel", CLUSTER_CHANNEL,
+                "groupSyncChannel", GROUP_SYNC_CHANNEL,
                 "presenceMode", "set"
         );
     }

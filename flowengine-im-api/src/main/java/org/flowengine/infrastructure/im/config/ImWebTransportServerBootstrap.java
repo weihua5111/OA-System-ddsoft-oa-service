@@ -67,6 +67,8 @@ public class ImWebTransportServerBootstrap {
     private final AtomicReference<RuntimeStatus> status = new AtomicReference<>(RuntimeStatus.DISABLED);
     private final AtomicReference<String> lastError = new AtomicReference<>("");
     private final Map<String, Object> sessionBindings = new ConcurrentHashMap<>();
+    /** G2-15 修复：key -> 本会话 outbound，关闭时精确注销，避免多端并存一端断开清掉全部 WT 会话 */
+    private final Map<String, ImWebTransportSessionRegistry.Outbound> sessionOutboundBindings = new ConcurrentHashMap<>();
     /** 尚未鉴权成功的会话，等待首包 auth */
     private final Map<String, Object> pendingSessions = new ConcurrentHashMap<>();
 
@@ -315,6 +317,8 @@ public class ImWebTransportServerBootstrap {
         ImWebTransportSessionRegistry.Outbound outbound = json -> pushText(session, json);
         sessionRegistry.register(userId, outbound);
         sessionBindings.put(key, userId);
+        // G2-15 修复：记录 key -> outbound，供 onSessionClosed 精确注销本会话
+        sessionOutboundBindings.put(key, outbound);
         clusterPushBridge.markOnline(userId);
         pushText(session, "{\"type\":\"open\",\"userId\":\"" + userId + "\",\"timestamp\":" + System.currentTimeMillis() + "}");
         log.info("[WT-Server] 会话就绪: userId={}", userId);
@@ -324,10 +328,20 @@ public class ImWebTransportServerBootstrap {
         String key = sessionKey(session);
         pendingSessions.remove(key);
         Object bound = sessionBindings.remove(key);
+        ImWebTransportSessionRegistry.Outbound outbound = sessionOutboundBindings.remove(key);
         String userId = bound instanceof String s ? s : null;
         if (userId != null) {
-            sessionRegistry.unregister(userId, null);
-            clusterPushBridge.markOffline(userId);
+            if (outbound != null) {
+                // G2-15 修复：只注销本会话，不再用 null 清空该用户全部 WT 会话
+                sessionRegistry.unregister(userId, outbound);
+            } else {
+                // 兼容：未记录 outbound 的历史路径，退回旧行为
+                sessionRegistry.unregister(userId, null);
+            }
+            // 仅当本机已无任何 WT 会话时，才可能将用户置为离线
+            if (!sessionRegistry.isOnline(userId)) {
+                clusterPushBridge.markOffline(userId);
+            }
         }
     }
 

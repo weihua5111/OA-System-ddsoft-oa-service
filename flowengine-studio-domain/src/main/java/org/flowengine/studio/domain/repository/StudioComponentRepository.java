@@ -28,4 +28,7 @@ public interface StudioComponentRepository {
 
     /** 批量逻辑删除 */
     int deleteByIds(List<Long> ids);
+
+    /** 删项目时级联逻辑删除该项目全部组件（G4-3） */
+    int deleteByProjectId(Long projectId);
 }

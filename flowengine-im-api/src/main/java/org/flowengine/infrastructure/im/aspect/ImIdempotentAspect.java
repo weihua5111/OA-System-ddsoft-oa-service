@@ -8,7 +8,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.flowengine.infrastructure.im.annotation.ImIdempotent;
 import org.flowengine.infrastructure.im.exception.ImIdempotentException;
-import org.flowengine.infrastructure.im.service.ImIdempotentService;
+import org.flowengine.infrastructure.im.config.ImIdempotencyService;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.EvaluationException;
 import org.springframework.expression.Expression;
@@ -43,7 +43,7 @@ import java.lang.reflect.Method;
  * @author 陈伟华
  * @since JDK 25
  * @see ImIdempotent
- * @see ImIdempotentService
+ * @see ImIdempotencyService
  * @note 20260401-陈伟华-新增，基于Redis的幂等性控制
  */
 @Aspect
@@ -52,7 +52,7 @@ import java.lang.reflect.Method;
 @Slf4j
 public class ImIdempotentAspect {
 
-    private final ImIdempotentService idempotentService;
+    private final ImIdempotencyService idempotencyService;
 
     private final SpelExpressionParser parser = new SpelExpressionParser();
 
@@ -75,7 +75,7 @@ public class ImIdempotentAspect {
         log.debug("[IM-Idempotent-Aspect] 尝试获取幂等性锁， key={}, expire={}s", key, expireSeconds);
 
         // Step 2: 尝试获取幂等性锁
-        if (!idempotentService.tryAcquire(key, expireSeconds)) {
+        if (!idempotencyService.tryAcquire(key, expireSeconds)) {
             log.warn("[IM-Idempotent-Aspect] 幂等性锁获取失败， key={}, expire={}s, message={}",
                     key, expireSeconds, imIdempotent.message());
             throw new ImIdempotentException(
@@ -89,7 +89,7 @@ public class ImIdempotentAspect {
 
             // Step 4: 执行成功后根据配置决定是否删除Key
             if (imIdempotent.deleteOnSuccess()) {
-                idempotentService.release(key);
+                idempotencyService.release(key);
                 log.debug("[IM-Idempotent-Aspect] 执行成功并删除幂等性Key， key={}, duration={}ms",
                         key, System.currentTimeMillis() - startTime);
             } else {

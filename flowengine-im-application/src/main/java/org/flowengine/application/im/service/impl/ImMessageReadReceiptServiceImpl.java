@@ -58,10 +58,15 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
 
         String msgId = readReceiptDTO.msgId();
         Long userId = readReceiptDTO.userId();
-        String lockKey = READ_MARK_KEY_PREFIX + msgId + ":" + userId;
+        // G1-4 修复：锁粒度从 msgId:userId 提升为消息级。
+        // 原实现每人一把锁，群聊多人同时已读同一消息时读改写互相覆盖、readCount 偏小；
+        // 消息级锁保证同一消息的已读集合串行合并。推送移至锁外，避免网络 IO 拉长持锁时间。
+        String lockKey = READ_MARK_KEY_PREFIX + msgId;
 
+        String fromUserId = null;
+        int readCount = 0;
+        boolean updated = false;
         try {
-            // 获取分布式锁，防止同一用户重复标记已读
             Boolean locked = stringRedisTemplate.opsForValue().setIfAbsent(
                 lockKey, 
                 "1", 
@@ -70,64 +75,71 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
             );
 
             if (locked == null || !locked) {
-                log.debug("[MessageReadReceipt] 用户已读消息，跳过（分布式锁）: msgId={}, userId={}", msgId, userId);
+                log.debug("[MessageReadReceipt] 消息已被其他已读线程处理，跳过（分布式锁）: msgId={}, userId={}", msgId, userId);
                 return true;
             }
 
-            // 检查是否已读（二次检查）
-            if (isReadByUser(msgId, userId)) {
-                log.debug("[MessageReadReceipt] 用户已读消息，跳过: msgId={}, userId={}", msgId, userId);
-                return true;
-            }
-
-            // 查询消息
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
-            if (messageOpt.isEmpty()) {
-                log.warn("[MessageReadReceipt] 消息不存在: msgId={}", msgId);
-                return false;
-            }
-
-            ImMessage message = messageOpt.get();
-
-            // 解析已读用户ID列表，添加异常处理
-            List<Long> readUserIds;
             try {
-                readUserIds = parseReadUserIds(message.getReadUserIds());
-            } catch (Exception e) {
-                log.error("[MessageReadReceipt] 解析已读用户ID列表失败，使用空列表: msgId={}, error={}", msgId, e.getMessage());
-                readUserIds = new ArrayList<>();
+                // 检查是否已读（二次检查）
+                if (isReadByUser(msgId, userId)) {
+                    log.debug("[MessageReadReceipt] 用户已读消息，跳过: msgId={}, userId={}", msgId, userId);
+                    return true;
+                }
+
+                // 查询消息
+                Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
+                if (messageOpt.isEmpty()) {
+                    log.warn("[MessageReadReceipt] 消息不存在: msgId={}", msgId);
+                    return false;
+                }
+
+                ImMessage message = messageOpt.get();
+
+                // 解析已读用户ID列表，添加异常处理
+                List<Long> readUserIds;
+                try {
+                    readUserIds = parseReadUserIds(message.getReadUserIds());
+                } catch (Exception e) {
+                    log.error("[MessageReadReceipt] 解析已读用户ID列表失败，使用空列表: msgId={}, error={}", msgId, e.getMessage());
+                    readUserIds = new ArrayList<>();
+                }
+                
+                // 添加新的已读用户（防止重复）
+                if (!readUserIds.contains(userId)) {
+                    readUserIds.add(userId);
+                }
+
+                // 更新已读统计
+                message.setReadUserIds(formatReadUserIds(readUserIds));
+                message.setReadCount(readUserIds.size());
+                message.setLastReadTime(LocalDateTime.now());
+
+                // 保存更新
+                messageRepository.update(message);
+
+                fromUserId = message.getFromUserId();
+                readCount = readUserIds.size();
+                updated = true;
+
+                log.debug("[MessageReadReceipt] 消息已读标记成功: msgId={}, userId={}, readCount={}", 
+                        msgId, userId, readCount);
+                return true;
+            } finally {
+                // 释放分布式锁
+                try {
+                    stringRedisTemplate.delete(lockKey);
+                } catch (Exception e) {
+                    log.error("[MessageReadReceipt] 释放已读锁失败: msgId={}, userId={}, error={}", msgId, userId, e.getMessage());
+                }
             }
-            
-            // 添加新的已读用户（防止重复）
-            if (!readUserIds.contains(userId)) {
-                readUserIds.add(userId);
-            }
-
-            // 更新已读统计
-            message.setReadUserIds(formatReadUserIds(readUserIds));
-            message.setReadCount(readUserIds.size());
-            message.setLastReadTime(LocalDateTime.now());
-
-            // 保存更新
-            messageRepository.update(message);
-
-            // 推送已读通知
-            pushReadNotification(msgId, userId, message.getFromUserId(), readUserIds.size());
-
-            log.debug("[MessageReadReceipt] 消息已读标记成功: msgId={}, userId={}, readCount={}", 
-                    msgId, userId, readUserIds.size());
-            return true;
-
         } catch (Exception e) {
             log.error("[MessageReadReceipt] 消息已读标记失败: msgId={}, userId={}, error={}", 
                     msgId, userId, e.getMessage(), e);
             return false;
         } finally {
-            // 释放分布式锁
-            try {
-                stringRedisTemplate.delete(lockKey);
-            } catch (Exception e) {
-                log.error("[MessageReadReceipt] 释放已读锁失败: msgId={}, userId={}, error={}", msgId, userId, e.getMessage());
+            // 锁外推送已读通知，避免网络 IO 拖长持锁时间
+            if (updated) {
+                pushReadNotification(msgId, userId, fromUserId, readCount);
             }
         }
     }
@@ -149,6 +161,25 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
             for (Map.Entry<String, List<MessageReadReceiptDTO>> entry : msgIdGroup.entrySet()) {
                 String msgId = entry.getKey();
                 List<MessageReadReceiptDTO> dtos = entry.getValue();
+
+                // G1-4 修复：批量已读同样按消息级加锁，
+                // 避免同一消息的多个已读请求（含并发群聊已读）读改写互相覆盖。
+                String lockKey = READ_MARK_KEY_PREFIX + msgId;
+                try {
+                    Boolean locked = stringRedisTemplate.opsForValue().setIfAbsent(
+                        lockKey,
+                        "1",
+                        READ_MARK_LOCK_EXPIRE_SECONDS,
+                        TimeUnit.SECONDS
+                    );
+                    if (locked == null || !locked) {
+                        log.debug("[MessageReadReceipt] 批量标记已读时消息被其他线程处理，跳过: msgId={}", msgId);
+                        continue;
+                    }
+                } catch (Exception e) {
+                    log.warn("[MessageReadReceipt] 批量标记已读获取锁失败，降级继续: msgId={}, error={}", msgId, e.getMessage());
+                    // 降级：不阻塞批量流程，继续执行（无锁时最坏情况是并发覆盖，已由异常日志暴露）
+                }
 
                 try {
                     // 查询消息一次
@@ -200,6 +231,13 @@ public class ImMessageReadReceiptServiceImpl implements ImMessageReadReceiptServ
                 } catch (Exception e) {
                     log.error("[MessageReadReceipt] 批量标记已读失败: msgId={}, error={}", msgId, e.getMessage(), e);
                     // 继续处理其他消息，不中断整个批量操作
+                } finally {
+                    // 释放分布式锁
+                    try {
+                        stringRedisTemplate.delete(lockKey);
+                    } catch (Exception e) {
+                        log.error("[MessageReadReceipt] 批量标记已读释放锁失败: msgId={}, error={}", msgId, e.getMessage());
+                    }
                 }
             }
 

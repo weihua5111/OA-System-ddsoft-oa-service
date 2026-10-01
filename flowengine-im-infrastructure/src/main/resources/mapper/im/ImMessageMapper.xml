@@ -131,20 +131,20 @@
     </insert>
 
     <!-- 部分字段更新（撤回 / 已读统计）；勿只写 is_read 导致撤回丢失 -->
-    <update id="updateById">
+    <update id="updateSelective">
         UPDATE im_message
         <set>
-            <if test="readStatus != null">is_read = #{readStatus},</if>
-            <if test="withdrawTime != null">withdraw_time = #{withdrawTime},</if>
-            <if test="withdrawUserId != null">withdraw_user_id = #{withdrawUserId},</if>
-            <if test="withdrawReason != null">withdraw_reason = #{withdrawReason},</if>
-            <if test="readCount != null">read_count = #{readCount},</if>
-            <if test="readUserIds != null">read_user_ids = #{readUserIds},</if>
-            <if test="lastReadTime != null">last_read_time = #{lastReadTime},</if>
-            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="et.readStatus != null">is_read = #{et.readStatus},</if>
+            <if test="et.withdrawTime != null">withdraw_time = #{et.withdrawTime},</if>
+            <if test="et.withdrawUserId != null">withdraw_user_id = #{et.withdrawUserId},</if>
+            <if test="et.withdrawReason != null">withdraw_reason = #{et.withdrawReason},</if>
+            <if test="et.readCount != null">read_count = #{et.readCount},</if>
+            <if test="et.readUserIds != null">read_user_ids = #{et.readUserIds},</if>
+            <if test="et.lastReadTime != null">last_read_time = #{et.lastReadTime},</if>
+            <if test="et.updateBy != null">update_by = #{et.updateBy},</if>
             update_time = NOW()
         </set>
-        WHERE id = #{id}
+        WHERE id = #{et.id}
           AND del_flag = '0'
     </update>
 

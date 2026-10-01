@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.im.domain.model.entity.ImMessageAuditLog;
 import org.flowengine.im.infrastructure.mapper.ImMessageAuditLogMapper;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -20,6 +19,10 @@ import java.time.LocalDateTime;
  * 1. 记录所有消息操作（发送、撤回、删除、已读）
  * 2. 异步记录，不影响主流程性能
  * 3. 支持审计查询
+ * <p>
+ * G1-1 修复：异步写库统一委托 {@link ImMessageAuditLogWriter}（独立 Bean 承载
+ * {@code @Async}），避免同类自调用绕过 Spring 代理导致异步失效、审计写库
+ * 异常反向拖垮发消息主流程。请求信息采集仍在同步线程内完成。
  *
  * @author FlowEngine
  * @date 2026-09-12
@@ -30,23 +33,7 @@ import java.time.LocalDateTime;
 public class ImMessageAuditLogService {
 
     private final ImMessageAuditLogMapper auditLogMapper;
-
-    /**
-     * 异步记录审计日志
-     */
-    @Async("imPushExecutor")
-    public void logMessageOperation(ImMessageAuditLog auditLog) {
-        try {
-            if (auditLog.getOperationTime() == null) {
-                auditLog.setOperationTime(LocalDateTime.now());
-            }
-
-            auditLogMapper.insert(auditLog);
-            log.debug("[AuditLog] 记录消息审计日志: operation={}, msgId={}", auditLog.getOperation(), auditLog.getMsgId());
-        } catch (Exception e) {
-            log.error("[AuditLog] 记录消息审计日志失败: {}", e.getMessage(), e);
-        }
-    }
+    private final ImMessageAuditLogWriter auditLogWriter;
 
     /**
      * 记录消息发送
@@ -69,14 +56,9 @@ public class ImMessageAuditLogService {
         auditLog.setStatus("SUCCESS");
 
         // 在同步方法中获取请求信息
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attributes != null) {
-            HttpServletRequest request = attributes.getRequest();
-            auditLog.setIpAddress(getClientIpAddress(request));
-            auditLog.setUserAgent(request.getHeader("User-Agent"));
-        }
+        fillRequestInfo(auditLog);
 
-        logMessageOperation(auditLog);
+        auditLogWriter.write(auditLog);
     }
 
     /**
@@ -92,14 +74,9 @@ public class ImMessageAuditLogService {
         auditLog.setStatus("SUCCESS");
 
         // 在同步方法中获取请求信息
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attributes != null) {
-            HttpServletRequest request = attributes.getRequest();
-            auditLog.setIpAddress(getClientIpAddress(request));
-            auditLog.setUserAgent(request.getHeader("User-Agent"));
-        }
+        fillRequestInfo(auditLog);
 
-        logMessageOperation(auditLog);
+        auditLogWriter.write(auditLog);
     }
 
     /**
@@ -115,14 +92,9 @@ public class ImMessageAuditLogService {
         auditLog.setStatus("SUCCESS");
 
         // 在同步方法中获取请求信息
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attributes != null) {
-            HttpServletRequest request = attributes.getRequest();
-            auditLog.setIpAddress(getClientIpAddress(request));
-            auditLog.setUserAgent(request.getHeader("User-Agent"));
-        }
+        fillRequestInfo(auditLog);
 
-        logMessageOperation(auditLog);
+        auditLogWriter.write(auditLog);
     }
 
     /**
@@ -141,14 +113,25 @@ public class ImMessageAuditLogService {
         auditLog.setStatus("SUCCESS");
 
         // 在同步方法中获取请求信息
+        fillRequestInfo(auditLog);
+
+        auditLogWriter.write(auditLog);
+    }
+
+    /**
+     * 在同步线程内采集 request 级联信息（异步线程无法访问 RequestContextHolder）。
+     */
+    private void fillRequestInfo(ImMessageAuditLog auditLog) {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         if (attributes != null) {
-            HttpServletRequest request = attributes.getRequest();
-            auditLog.setIpAddress(getClientIpAddress(request));
-            auditLog.setUserAgent(request.getHeader("User-Agent"));
+            try {
+                HttpServletRequest request = attributes.getRequest();
+                auditLog.setIpAddress(getClientIpAddress(request));
+                auditLog.setUserAgent(request.getHeader("User-Agent"));
+            } catch (Exception e) {
+                log.debug("[AuditLog] 采集请求信息失败（不影响审计记录）: {}", e.getMessage());
+            }
         }
-
-        logMessageOperation(auditLog);
     }
 
     /**

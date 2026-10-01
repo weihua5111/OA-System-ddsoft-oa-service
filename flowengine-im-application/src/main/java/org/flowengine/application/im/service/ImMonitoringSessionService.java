@@ -10,9 +10,9 @@ import org.flowengine.application.im.dto.MonitoringOperationDTO;
 import org.flowengine.application.im.dto.MonitoringSessionDTO;
 import org.flowengine.application.im.dto.MonitoringSessionListDTO;
 import org.flowengine.infrastructure.im.cache.ImMultiLevelCacheService;
+import org.flowengine.infrastructure.im.config.ImIdempotencyService;
 import org.flowengine.infrastructure.im.config.ImRedisConfig;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
-import org.flowengine.infrastructure.im.service.ImIdempotentService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SetOperations;
@@ -42,7 +42,7 @@ public class ImMonitoringSessionService {
     private final SetOperations<String, Object> setOps;
     private final ImMultiLevelCacheService cacheService;
     private final ImSecurityUtil securityUtil;
-    private final ImIdempotentService idempotentService;
+    private final ImIdempotencyService idempotencyService;
 
     private final Counter monitoringListCounter;
     private final Counter monitoringAddCounter;
@@ -53,13 +53,13 @@ public class ImMonitoringSessionService {
             @Qualifier("imRedisTemplate") RedisTemplate<String, Object> redisTemplate,
             ImMultiLevelCacheService cacheService,
             ImSecurityUtil securityUtil,
-            ImIdempotentService idempotentService,
+            ImIdempotencyService idempotencyService,
             MeterRegistry meterRegistry) {
         this.redisTemplate = redisTemplate;
         this.setOps = redisTemplate.opsForSet();
         this.cacheService = cacheService;
         this.securityUtil = securityUtil;
-        this.idempotentService = idempotentService;
+        this.idempotencyService = idempotencyService;
 
         this.monitoringListCounter = Counter.builder("im.monitoring.list")
                 .tag("module", "monitoring")
@@ -136,8 +136,8 @@ public class ImMonitoringSessionService {
                 return new MonitoringOperationDTO(false, "参数无效，不能监控自己", "add", targetUserId);
             }
 
-            String idempotentKey = idempotentService.generateKey("monitoring", userId, targetUserId, "add");
-            if (!idempotentService.tryAcquire(idempotentKey, 10)) {
+            String idempotentKey = idempotencyService.generateKey("monitoring", userId, targetUserId, "add");
+            if (!idempotencyService.tryAcquire(idempotentKey, 10)) {
                 log.warn("[IM-Monitoring] 添加监控请求重复: userId={}, targetUserId={}", userId, targetUserId);
                 return new MonitoringOperationDTO(false, "请求正在处理中，请勿重复提交", "add", targetUserId);
             }
@@ -186,7 +186,7 @@ public class ImMonitoringSessionService {
                     securityUtil.unlock(lockValue);
                 }
             } finally {
-                idempotentService.release(idempotentKey);
+                idempotencyService.release(idempotentKey);
             }
         });
     }
@@ -200,8 +200,8 @@ public class ImMonitoringSessionService {
                 return new MonitoringOperationDTO(false, "参数无效", "remove", targetUserId);
             }
 
-            String idempotentKey = idempotentService.generateKey("monitoring", userId, targetUserId, "remove");
-            if (!idempotentService.tryAcquire(idempotentKey, 10)) {
+            String idempotentKey = idempotencyService.generateKey("monitoring", userId, targetUserId, "remove");
+            if (!idempotencyService.tryAcquire(idempotentKey, 10)) {
                 log.warn("[IM-Monitoring] 移除监控请求重复: userId={}, targetUserId={}", userId, targetUserId);
                 return new MonitoringOperationDTO(false, "请求正在处理中，请勿重复提交", "remove", targetUserId);
             }
@@ -237,7 +237,7 @@ public class ImMonitoringSessionService {
                     securityUtil.unlock(lockValue);
                 }
             } finally {
-                idempotentService.release(idempotentKey);
+                idempotencyService.release(idempotentKey);
             }
         });
     }

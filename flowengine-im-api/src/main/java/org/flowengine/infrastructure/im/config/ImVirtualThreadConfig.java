@@ -100,19 +100,6 @@ public class ImVirtualThreadConfig {
     }
 
     /**
-     * 搜索服务虚拟线程池
-     * - 适用：消息搜索、全文检索
-     * - 虚拟线程按需创建
-     */
-    @Bean("imSearchVirtualThreadPool")
-    public ExecutorService imSearchVirtualThreadPool() {
-        ThreadFactory factory = virtualThreadFactory("im-search");
-        ExecutorService executor = Executors.newThreadPerTaskExecutor(factory);
-        log.info("[IM] 搜索服务虚拟线程池初始化完成（虚拟线程PerTask模式）");
-        return executor;
-    }
-
-    /**
      * 缓存刷新虚拟线程池
      * - 适用：缓存预热、缓存清理
      * - 虚拟线程按需创建

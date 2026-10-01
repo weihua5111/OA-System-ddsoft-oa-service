@@ -78,4 +78,19 @@ public class StudioComponentRepositoryImpl implements StudioComponentRepository 
         log.debug("[StudioComponent] 逻辑删除 {} 条记录, IDs={}", rows, ids);
         return rows;
     }
+
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioComponent> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioComponent::getProjectId, projectId)
+               .eq(StudioComponent::getDelFlag, NOT_DELETED)
+               .set(StudioComponent::getDelFlag, DELETED)
+               .set(StudioComponent::getUpdateTime, LocalDateTime.now());
+        int rows = studioComponentMapper.update(null, wrapper);
+        log.debug("[StudioComponent] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
+    }
 }

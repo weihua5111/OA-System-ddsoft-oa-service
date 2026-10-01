@@ -86,7 +86,10 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
     private void replayFromRedisQueue(String userId, Set<String> replayed) {
         List<Map<String, String>> envelopes;
         try {
-            envelopes = offlineMessageService.drainQueue(userId);
+            // G1-5 修复：先读快照（LRANGE）而非直接出队（LPOP），
+            // 推送成功后才逐条确认删除；推送失败的消息保留在队列中，下次上线继续补发，
+            // 保证离线补发「至少一次投递」语义（旧实现 drain 出队后推送失败即永久丢失）。
+            envelopes = offlineMessageService.peekQueue(userId);
         } catch (Exception e) {
             log.error("[IM-Endpoint] 读取 Redis List 离线队列失败，继续后续补发: userId={}, err={}", userId, e.getMessage());
             return;
@@ -99,10 +102,12 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
             if (msgId == null || msgId.isBlank() || !replayed.add(msgId)) continue;
             try {
                 realtimePushService.pushToUser(userId, buildFriendMessage(envelope, userId, msgId));
+                // 推送成功才确认删除
                 offlineMessageService.remove(userId, msgId);
                 log.info("[IM-Endpoint] Redis List 离线消息补发成功: userId={}, msgId={}", userId, msgId);
             } catch (Exception e) {
-                log.error("[IM-Endpoint] Redis List 离线消息补发失败: userId={}, msgId={}, err={}",
+                // 失败不删除，保留在队列待下次补发
+                log.error("[IM-Endpoint] Redis List 离线消息补发失败（保留在队列待重试）: userId={}, msgId={}, err={}",
                         userId, msgId, e.getMessage());
             }
         }

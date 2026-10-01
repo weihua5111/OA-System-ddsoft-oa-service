@@ -34,6 +34,16 @@ public interface ImOfflineQueueService {
      */
     List<Map<String, String>> drain(String userId);
 
+    /**
+     * G1-5 新增：只读快照该用户的离线消息（LRANGE，不删除队列内容）。
+     * <p>
+     * 用于「先读快照 → 推送成功后才逐条确认删除」的补发流程，
+     * 避免 drain 出队后推送失败导致消息永久丢失。
+     *
+     * @return 按入队顺序排列的消息载体（最多 500 条）
+     */
+    List<Map<String, String>> peek(String userId);
+
     /** 删除指定消息（推送成功后调用）。 */
     void remove(String userId, String msgId);
 

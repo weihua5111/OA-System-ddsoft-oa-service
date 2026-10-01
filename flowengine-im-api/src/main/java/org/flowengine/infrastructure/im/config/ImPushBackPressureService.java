@@ -56,8 +56,8 @@ public class ImPushBackPressureService {
     /** 单用户待推送消息数Map: userId -> pending count */
     private final ConcurrentHashMap<String, AtomicLong> userPendingMap = new ConcurrentHashMap<>();
 
-    /** 单用户推送频率Map: userId -> recent push count (sliding window) */
-    private final ConcurrentHashMap<String, AtomicLong> userPushRateMap = new ConcurrentHashMap<>();
+    /** 单用户推送频率Map: userId -> long[]{windowStartMillis, count}（1 秒滑动窗口，G2-6） */
+    private final ConcurrentHashMap<String, long[]> userPushRateMap = new ConcurrentHashMap<>();
 
     /** 被阻塞用户Set */
     private final ConcurrentHashMap<String, Long> blockedUsers = new ConcurrentHashMap<>();
@@ -105,18 +105,35 @@ public class ImPushBackPressureService {
     /**
      * 检查是否可以推送消息
      *
+     * G2-5 修复：并入 per-user 积压上限检查（仅检查，不递增计数，
+     * 与 {@link #canPushAndIncrement} 的用户级判定对齐），
+     * 避免主路径 {@code canPush} 绕开单用户上限导致 per-user 背压失效。
+     *
      * @param userId 用户ID
      * @return true=允许推送 false=禁止推送
      */
     public boolean canPush(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return false;
+        }
+
         // 检查用户是否被阻塞
         if (isUserBlocked(userId)) {
             log.debug("[IM-BackPressure] 用户已被阻塞，拒绝推送，userId: {}", userId);
             return false;
         }
 
-        // 检查全局积压（使用动态配置）
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
+
+        // G2-5：检查 per-user 积压上限
+        long userPending = getUserPendingCount(userId);
+        if (userPending >= config.getMaxPendingPerUser()) {
+            log.warn("[IM-BackPressure] 用户积压已满，拒绝推送，userId: {}，pending: {}",
+                userId, userPending);
+            return false;
+        }
+
+        // 检查全局积压（使用动态配置）
         long currentTotal = totalPending.get();
         if (currentTotal >= config.getMaxTotalPending()) {
             log.warn("[IM-BackPressure] 全局积压已满，禁止推送，totalPending: {}", currentTotal);
@@ -172,22 +189,30 @@ public class ImPushBackPressureService {
     }
 
     /**
-     * 检查推送频率是否超限
+     * 检查推送频率是否超限（G2-6：改为 1 秒时间窗口，窗口自愈，不再依赖定时全量重置）
      *
      * @param userId 用户ID
      * @return true=允许 false=频率超限
      */
     public boolean checkPushRate(String userId) {
         ImDynamicConfigService.DynamicConfig config = dynamicConfigService.getCurrentConfig();
-        AtomicLong rateCounter = userPushRateMap.computeIfAbsent(userId, k -> new AtomicLong(0));
-        long currentRate = rateCounter.get();
+        long now = System.currentTimeMillis();
+        long windowStartMs = now - (now % 1000L); // 1 秒窗口起点
+        long[] bucket = userPushRateMap.computeIfAbsent(userId, k -> new long[]{windowStartMs, 0L});
 
-        if (currentRate >= config.getMaxPushesPerUserPerSecond()) {
-            log.debug("[IM-BackPressure] 用户推送频率超限，userId: {}，rate: {}", userId, currentRate);
-            return false;
+        // 按桶对象串行化，保证"窗口判断 + 计数"原子
+        synchronized (bucket) {
+            if (bucket[0] != windowStartMs) {
+                // 窗口过期自愈重置
+                bucket[0] = windowStartMs;
+                bucket[1] = 0L;
+            }
+            if (bucket[1] >= config.getMaxPushesPerUserPerSecond()) {
+                log.debug("[IM-BackPressure] 用户推送频率超限，userId: {}，rate: {}", userId, bucket[1]);
+                return false;
+            }
+            bucket[1]++;
         }
-
-        rateCounter.incrementAndGet();
         return true;
     }
 
@@ -309,13 +334,14 @@ public class ImPushBackPressureService {
     }
 
     /**
-     * 定时维护：清超时阻塞、重置频率窗、裁剪空闲 Map。
+     * 定时维护：清超时阻塞、裁剪空闲 Map。
+     * G2-6：频率桶改为 1 秒时间窗口自愈后，不再全量重置（resetPushRates），
+     * 否则每 5 秒清空会放大实际限速窗口、削弱频率限制。
      */
     @Scheduled(fixedDelay = BACKPRESSURE_CHECK_INTERVAL_SECONDS * 1000L)
     public void scheduledMaintain() {
         try {
             cleanupStaleBlocks(BLOCK_STALE_TIMEOUT_MS);
-            resetPushRates();
             pruneIdleUserMaps();
             globalRecovery();
         } catch (Exception e) {
@@ -324,10 +350,10 @@ public class ImPushBackPressureService {
     }
 
     /**
-     * 重置推送频率计数
+     * 重置推送频率计数（保留兼容入口：仅作防御性清理，由窗口自愈承担主职责）
      */
     public void resetPushRates() {
-        userPushRateMap.replaceAll((k, v) -> new AtomicLong(0));
+        userPushRateMap.replaceAll((k, v) -> new long[]{System.currentTimeMillis() - (System.currentTimeMillis() % 1000L), 0L});
     }
 
     /**
