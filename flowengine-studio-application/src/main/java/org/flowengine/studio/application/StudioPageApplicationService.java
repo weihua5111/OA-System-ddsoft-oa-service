@@ -49,6 +49,15 @@ public class StudioPageApplicationService {
     private static final int DEFAULT_PAGE_WIDTH = 1440;
     private static final int DEFAULT_PAGE_HEIGHT = 900;
 
+    /**
+     * 默认页面名，新建页面未指定名称时使用。
+     * <p>
+     * 20261002-chenweihua: 与画布、文件夹各自持有默认名是同一口径 ——
+     * 默认文案由后端决定，前端新建时不必自己拼一个再发过来。
+     * 取值与建项目时首个页面用的名字保持一致。
+     */
+    private static final String DEFAULT_PAGE_NAME = "页面 1";
+
     /** 查询某项目的页面列表（不含 content 大字段；G4-4 校验项目归属） */
     public List<StudioPage> selectListByProject(Long projectId) {
         if (projectId == null) {
@@ -96,6 +105,10 @@ public class StudioPageApplicationService {
      * <p>
      * 20260916-chenweihua: sortOrder 由服务端统一分配（取当前最大值 +1），
      * 不接受前端传入 —— 并发新建时前端各自算出的序号会撞车，导致排序不稳定。
+     * <p>
+     * 20261002-chenweihua: 名称改为缺省兜底，与画布、文件夹一致。
+     * 原先缺名直接抛「页面名称不能为空」，逼着前端自己拼一个默认名再发过来，
+     * 结果默认文案的真相源落在前端 —— 后端常量改了前端不会跟。
      */
     @Transactional(rollbackFor = Exception.class)
     public Long insert(StudioPage entity) {
@@ -104,7 +117,7 @@ public class StudioPageApplicationService {
         }
         studioAccessGuard.assertProjectAccessible(entity.getProjectId());
         if (StringUtils.isBlank(entity.getPageName())) {
-            throw new ServiceException("页面名称不能为空");
+            entity.setPageName(DEFAULT_PAGE_NAME);
         }
         if (entity.getPageName().length() > 200) {
             throw new ServiceException("页面名称不能超过 200 个字符");
