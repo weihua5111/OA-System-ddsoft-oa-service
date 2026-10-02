@@ -1,6 +1,7 @@
 package org.flowengine.studio.application;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -8,6 +9,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.infrastructure.studio.mapper.StudioCollabOpMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
@@ -31,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,6 +71,9 @@ public class StudioCollabApplicationService {
      */
     private static final int PERSIST_RETRY_TIMES = 2;
     private static final long PERSIST_RETRY_DELAY_MS = 200L;
+    /** 20261002-chenweihua: 成员 / 分享两表的 del_flag 取值（列是 int，与子表的 char 不同） */
+    private static final int MEMBER_NOT_DELETED = 0;
+    private static final int MEMBER_DELETED = 1;
     /**
      * 房间按需补页时要搬回来的可选字段，与 {@link #writePageContents} 写出去的键一一对应。
      * 少搬一个，补进来的页就缺这块内容，下一次压实又把它从库里抹掉。20261001-chenweihua
@@ -83,6 +89,21 @@ public class StudioCollabApplicationService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
     private final Map<String, Object> shareLocks = new ConcurrentHashMap<>();
+    /**
+     * 20261002-chenweihua: 已删项目的房间「墓碑」。
+     * <p>
+     * 协作期间整页内容只存在服务端内存，落库走两个异步通道：op 直接入队 INSERT（persistExecutor），
+     * 整页压实由定时器触发（compactScheduler）。两者都可能**排在删除之后才落地** ——
+     * 删库清干净后又被内存态写回一行，就又成了孤儿。
+     * <p>
+     * 另一个来源是还开着的客户端：项目被删后 socket 不会自己断，{@code openRoom} 会
+     * {@code computeIfAbsent} 重新 loadRoom（此时库里已空），房间又活过来了。
+     * 有了这组墓碑，落库与开房都先问一句「这个项目还在吗」。
+     * <p>
+     * 条目不回收：只在删除时追加，每个 id 19 字符，占用可忽略；
+     * 回收反而会放过「删除前入队、删除后才执行」那种任务，等于把漏洞重新打开。
+     */
+    private final Set<String> droppedProjects = ConcurrentHashMap.newKeySet();
     private final ScheduledExecutorService compactScheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
         Thread thread = new Thread(runnable, "studio-collab-compact");
         thread.setDaemon(true);
@@ -304,6 +325,11 @@ public class StudioCollabApplicationService {
 
     /** 缺口 ≤ 500 且库里连续则补操作；否则整份快照。20260920-chenweihua */
     public ObjectNode openRoom(String projectId, Long sinceSeq) {
+        // 20261002-chenweihua: 项目已删除就别再开房。库里已清空，此时开房只会得到一个
+        // 空房间，随后客户端的每个 op 又会往已删项目里写数据。直接抛错让握手失败、连接被关。
+        if (droppedProjects.contains(projectId)) {
+            throw new ServiceException("项目不存在或已被删除");
+        }
         Room room = rooms.computeIfAbsent(projectId, this::loadRoom);
         synchronized (room) {
             if (sinceSeq != null && sinceSeq >= 0 && sinceSeq < room.seq) {
@@ -578,6 +604,44 @@ public class StudioCollabApplicationService {
         }
     }
 
+    /**
+     * 删项目时清掉本模块名下的四张表，并让内存态失效。
+     *
+     * 20261002-chenweihua：这四张表（协作操作日志 / 快照 / 成员 / 分享）原先不在
+     * {@code StudioProjectApplicationService.deleteByIds} 的级联范围里，删项目会留下孤儿。
+     * 前两张没有 del_flag 列（整表按项目整存整取），只能物理删；后两张按逻辑删。
+     * <p>
+     * 顺序有讲究：先立墓碑再卸房，最后才删库 —— 反过来的话，卸房与删库之间进来的 op
+     * 仍会落库。
+     * <p>
+     * 刻意不调用 {@link #releaseRoom}：它是「没人了才压实并卸房」，会把这间房的页内容
+     * 写回数据库，而这里正要删干净。
+     *
+     * @param projectId 项目 id（字符串形态，与协作链路一致）
+     */
+    public void deleteProjectData(String projectId) {
+        if (projectId == null || projectId.isBlank()) {
+            return;
+        }
+        droppedProjects.add(projectId);
+        rooms.remove(projectId);
+        shareLocks.remove(projectId);
+
+        int ops = opMapper.delete(new LambdaQueryWrapper<StudioCollabOp>().eq(StudioCollabOp::getProjectId, projectId));
+        int snapshots = snapshotMapper.delete(new LambdaQueryWrapper<StudioCollabSnapshot>()
+                .eq(StudioCollabSnapshot::getProjectId, projectId));
+        int members = memberMapper.update(null, new LambdaUpdateWrapper<StudioMember>()
+                .eq(StudioMember::getProjectId, projectId)
+                .eq(StudioMember::getDelFlag, MEMBER_NOT_DELETED)
+                .set(StudioMember::getDelFlag, MEMBER_DELETED));
+        int shares = shareMapper.update(null, new LambdaUpdateWrapper<StudioShare>()
+                .eq(StudioShare::getProjectId, projectId)
+                .eq(StudioShare::getDelFlag, MEMBER_NOT_DELETED)
+                .set(StudioShare::getDelFlag, MEMBER_DELETED));
+        log.debug("[StudioCollab] 项目级联清理 op={} snapshot={} member={} share={}, projectId={}",
+                ops, snapshots, members, shares, projectId);
+    }
+
     private boolean allowed(String role, String kind) {
         if ("owner".equals(role) || "editor".equals(role)) {
             return true;
@@ -700,6 +764,11 @@ public class StudioCollabApplicationService {
     }
 
     private void persist(String projectId, String actorId, long seq, JsonNode op) {
+        // 20261002-chenweihua: 本任务可能排在删项目之后才被单线程执行到，届时必须丢弃。
+        if (droppedProjects.contains(projectId)) {
+            log.debug("[StudioCollab] 项目已删除，丢弃滞留的操作日志 projectId={} seq={}", projectId, seq);
+            return;
+        }
         String clientOpId = op.path("clientOpId").asText("");
         Throwable lastError = null;
         for (int attempt = 0; attempt <= PERSIST_RETRY_TIMES; attempt++) {
@@ -773,6 +842,11 @@ public class StudioCollabApplicationService {
      * 排队等这一轮 IO；深拷贝是纯内存操作，比落库快得多，用它换掉锁内的 DB 等待。
      */
     private void compact(String projectId, Room room) {
+        // 20261002-chenweihua: 项目已删除就不再压实。压实会把快照与整页 content 写回库，
+        // 对着一个已删项目写就是把刚清掉的孤儿重新造回来。
+        if (droppedProjects.contains(projectId)) {
+            return;
+        }
         long seq;
         List<ObjectNode> pages;
         synchronized (room) {

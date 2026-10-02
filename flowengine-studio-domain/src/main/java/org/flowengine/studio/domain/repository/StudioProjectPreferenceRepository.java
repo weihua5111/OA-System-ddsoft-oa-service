@@ -27,4 +27,14 @@ public interface StudioProjectPreferenceRepository {
 
     /** 逻辑删除单键偏好 */
     int deleteByProjectAndKey(Long projectId, String key);
+
+    /**
+     * 删项目时级联逻辑删除该项目下全部偏好。
+     *
+     * 20261002-chenweihua：偏好是「这个项目曾经怎么摆的界面」，项目没了就没有载体；
+     * 留着不仅是无主数据，还会让下一个同名项目继承上一个项目的布局。
+     *
+     * @return 影响行数
+     */
+    int deleteByProjectId(Long projectId);
 }

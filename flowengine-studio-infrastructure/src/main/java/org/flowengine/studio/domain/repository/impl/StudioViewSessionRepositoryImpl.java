@@ -1,6 +1,7 @@
 package org.flowengine.studio.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,7 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
     private final StudioViewSessionMapper studioViewSessionMapper;
 
     private static final String NOT_DELETED = "0";
+    private static final String DELETED = "1";
 
     @Override
     public StudioViewSession selectByUserProjectPage(Long userId, Long projectId, Long pageId) {
@@ -54,5 +56,23 @@ public class StudioViewSessionRepositoryImpl implements StudioViewSessionReposit
         entity.setUpdateTime(LocalDateTime.now());
         // 20260930-chenweihua: ON CONFLICT 原子 upsert，消除「先 update 失败再 insert」的并发竞态
         return studioViewSessionMapper.upsert(entity);
+    }
+
+    /**
+     * 20261002-chenweihua: 删项目级联清视口。与其余子表一致走 del_flag 逻辑删除，
+     * 不做物理删 —— 误删项目时还能靠回滚脚本把视口捞回来。
+     */
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioViewSession> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioViewSession::getProjectId, projectId)
+               .eq(StudioViewSession::getDelFlag, NOT_DELETED)
+               .set(StudioViewSession::getDelFlag, DELETED);
+        int rows = studioViewSessionMapper.update(null, wrapper);
+        log.debug("[StudioViewSession] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
     }
 }

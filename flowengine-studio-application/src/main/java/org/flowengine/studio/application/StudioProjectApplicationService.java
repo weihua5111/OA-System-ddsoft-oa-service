@@ -9,7 +9,9 @@ import org.flowengine.studio.application.dto.StudioPreviewBundle;
 import org.flowengine.studio.domain.model.entity.StudioCanvas;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioProject;
+import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
+import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +46,11 @@ public class StudioProjectApplicationService {
     private final StudioComponentApplicationService studioComponentApplicationService;
     private final StudioComponentSetApplicationService studioComponentSetApplicationService;
     private final StudioTokenCollectionApplicationService studioTokenCollectionApplicationService;
+    /** 20261002-chenweihua: 协作数据（op / 快照 / 成员 / 分享）由协作服务自己持有，清理由它做 */
+    private final StudioCollabApplicationService studioCollabApplicationService;
+    /** 20261002-chenweihua: 视口与项目级偏好原先不在级联范围，删项目会留孤儿 */
+    private final StudioViewSessionRepository studioViewSessionRepository;
+    private final StudioProjectPreferenceRepository studioProjectPreferenceRepository;
 
     /** 新建项目时的默认画布尺寸，对齐 1440×900 的常见桌面稿纸比例 */
     private static final int DEFAULT_CANVAS_WIDTH = 1440;
@@ -257,6 +264,11 @@ public class StudioProjectApplicationService {
             studioComponentApplicationService.deleteByProjectId(id);
             studioComponentSetApplicationService.deleteByProjectId(id);
             studioTokenCollectionApplicationService.deleteByProjectId(id);
+            // 20261002-chenweihua: 补齐最后三处。视口与项目级偏好是纯数据，漏了只是孤儿；
+            // 协作那四张表更麻烦 —— 它们背后还有服务端内存态，不清会被内存态写回来。
+            studioViewSessionRepository.deleteByProjectId(id);
+            studioProjectPreferenceRepository.deleteByProjectId(id);
+            studioCollabApplicationService.deleteProjectData(String.valueOf(id));
         }
     }
 

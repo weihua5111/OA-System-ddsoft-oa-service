@@ -65,4 +65,22 @@ public class StudioProjectPreferenceRepositoryImpl implements StudioProjectPrefe
         log.debug("[StudioProjectPreference] 删除偏好 key={} projectId={}, rows={}", key, projectId, rows);
         return rows;
     }
+
+    /**
+     * 20261002-chenweihua: 删项目级联清该项目全部偏好，与单键删除同一套 del_flag 语义。
+     */
+    @Override
+    public int deleteByProjectId(Long projectId) {
+        if (projectId == null) {
+            return 0;
+        }
+        LambdaUpdateWrapper<StudioProjectPreference> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(StudioProjectPreference::getProjectId, projectId)
+               .eq(StudioProjectPreference::getDelFlag, NOT_DELETED)
+               .set(StudioProjectPreference::getDelFlag, DELETED)
+               .set(StudioProjectPreference::getUpdateTime, LocalDateTime.now());
+        int rows = studioProjectPreferenceMapper.update(null, wrapper);
+        log.debug("[StudioProjectPreference] 项目级联逻辑删除 {} 条记录, projectId={}", rows, projectId);
+        return rows;
+    }
 }

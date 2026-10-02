@@ -1,7 +1,9 @@
 package org.flowengine.studio.application;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
+import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,6 +64,15 @@ class StudioProjectApplicationServiceTest {
     @Mock
     private StudioTokenCollectionApplicationService studioTokenCollectionApplicationService;
 
+    @Mock
+    private StudioCollabApplicationService studioCollabApplicationService;
+
+    @Mock
+    private StudioViewSessionRepository studioViewSessionRepository;
+
+    @Mock
+    private StudioProjectPreferenceRepository studioProjectPreferenceRepository;
+
     @InjectMocks
     private StudioProjectApplicationService service;
 
@@ -87,6 +98,19 @@ class StudioProjectApplicationServiceTest {
         // 关键：既然项目本身没删到，子表一行都不许动，避免留下「父在子亡」
         verifyNoInteractions(studioPageApplicationService);
         verifyNoInteractions(studioCanvasApplicationService);
+    }
+
+    @Test
+    void deleteAlsoClearsViewSessionProjectPreferenceAndCollab() {
+        // 20261002: 这三处原先不在级联范围，删项目会留下孤儿数据。
+        // 协作那三张表背后还有服务端内存态，只删库会被写回来，所以走协作服务自己的清理入口。
+        when(studioProjectRepository.deleteByIds(anyList())).thenReturn(1);
+
+        service.deleteByIds(List.of(55L));
+
+        verify(studioViewSessionRepository).deleteByProjectId(55L);
+        verify(studioProjectPreferenceRepository).deleteByProjectId(55L);
+        verify(studioCollabApplicationService).deleteProjectData("55");
     }
 
     @Test
