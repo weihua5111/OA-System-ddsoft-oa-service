@@ -226,15 +226,28 @@ public class StudioProjectApplicationService {
      * <p>
      * 20261001-audit（G4-3）：级联补全版本 / 评论 / 素材 / 组件 / 组件集 / 变量集合，
      * 消除 6 张子表的孤儿数据；（G4-4）删除前逐项目校验归属。
+     * <p>
+     * 20261002-chenweihua: 删除顺序改为「先删项目、校验影响行数，再级联子表」。
+     * 原先先级联再删项目，且不看影响行数 —— 传入一个已被删除（或拼错）的 id 时，
+     * 子表照样删一遍、项目更新影响 0 行，接口仍返回成功。前端拿不到失败就没有任何提示，
+     * 用户看到卡片还在，只能得出「删不掉」的结论。现在这种情况直接报错，一次都不做。
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             throw new ServiceException("请选择要删除的项目");
         }
-        for (Long id : ids) {
+        // 先去重：同一个 id 重复出现会让后面的「影响行数 == 请求条数」校验误判成删除失败
+        List<Long> uniqueIds = ids.stream().distinct().toList();
+        for (Long id : uniqueIds) {
             // 逐项目校验归属：非管理员只能删自己的项目
             studioAccessGuard.assertProjectAccessible(id);
+        }
+        int rows = studioProjectRepository.deleteByIds(uniqueIds);
+        if (rows != uniqueIds.size()) {
+            throw new ServiceException("项目不存在或已被删除，本次删除已取消");
+        }
+        for (Long id : uniqueIds) {
             studioPageApplicationService.deleteByProjectId(id);
             studioCanvasApplicationService.deleteByProjectId(id);
             studioFolderApplicationService.deleteByProjectId(id);
@@ -245,7 +258,6 @@ public class StudioProjectApplicationService {
             studioComponentSetApplicationService.deleteByProjectId(id);
             studioTokenCollectionApplicationService.deleteByProjectId(id);
         }
-        studioProjectRepository.deleteByIds(ids);
     }
 
     /** 参数校验 */
