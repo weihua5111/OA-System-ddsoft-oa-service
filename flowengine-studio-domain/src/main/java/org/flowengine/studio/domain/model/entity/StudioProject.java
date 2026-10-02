@@ -1,6 +1,7 @@
 package org.flowengine.studio.domain.model.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -89,4 +90,15 @@ public class StudioProject implements Serializable {
 
     /** 逻辑删除标志（0存在 1删除） */
     private String delFlag;
+
+    /**
+     * 该项目的页面数，**不落库**，只在列表查询时回填。
+     * <p>
+     * 20261002-chenweihua：列表页卡片要显示「N 页」。原先前端对每一行再发一次
+     * /project/{id}/pageCount，一页 24 张卡就是 25 个请求（实测单条 3～44ms，
+     * 整批累计约 300ms 的 DB 往返）。改成列表查完一次 GROUP BY 把页数批量带回来，
+     * 请求数降到 1。{@code exist = false} 保证它不参与 insert / update。
+     */
+    @TableField(exist = false)
+    private Long pageCount;
 }

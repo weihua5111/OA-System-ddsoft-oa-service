@@ -1,21 +1,34 @@
 package org.flowengine.studio.application;
 
 import org.flowengine.common.core.exception.ServiceException;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository;
+import org.flowengine.studio.domain.model.entity.StudioProject;
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -75,6 +88,51 @@ class StudioProjectApplicationServiceTest {
 
     @InjectMocks
     private StudioProjectApplicationService service;
+
+    private MockedStatic<LoginHelper> loginHelper;
+
+    @BeforeEach
+    void mockLogin() {
+        // 列表查询要问「是不是管理员」来决定是否按创建人过滤；走管理员分支省掉用户上下文
+        loginHelper = mockStatic(LoginHelper.class);
+        loginHelper.when(LoginHelper::isAdmin).thenReturn(true);
+    }
+
+    @AfterEach
+    void closeLogin() {
+        loginHelper.close();
+    }
+
+    @Test
+    void selectPageFillsPageCountInOneBatchQuery() {
+        StudioProject first = new StudioProject().setId(55L);
+        StudioProject second = new StudioProject().setId(66L);
+        Page<StudioProject> page = new Page<>(1, 24);
+        page.setRecords(List.of(first, second));
+        when(studioProjectRepository.selectPage(any(), any(), any(), any(), any())).thenReturn(page);
+        // 66 号项目一个页面都没有，GROUP BY 结果里就不会有它
+        when(studioProjectRepository.countPagesByProjectIds(any())).thenReturn(Map.of(55L, 3L));
+
+        IPage<StudioProject> result = service.selectPage(1, 24, null, null, null);
+
+        assertEquals(3L, result.getRecords().get(0).getPageCount());
+        assertEquals(0L, result.getRecords().get(1).getPageCount());
+        // 关键：整页只查一次，不回到「每行一次 count」
+        verify(studioProjectRepository, times(1)).countPagesByProjectIds(any());
+    }
+
+    @Test
+    void selectPageSkipsCountQueryWhenEmpty() {
+        Page<StudioProject> page = new Page<>(1, 24);
+        page.setRecords(List.of());
+        when(studioProjectRepository.selectPage(any(), any(), any(), any(), any())).thenReturn(page);
+
+        IPage<StudioProject> result = service.selectPage(1, 24, null, null, null);
+
+        assertEquals(0, result.getRecords().size());
+        // 空列表不该白发一次查询
+        verify(studioProjectRepository, never()).countPagesByProjectIds(any());
+    }
 
     @Test
     void deleteRemovesProjectAndCascadesChildren() {

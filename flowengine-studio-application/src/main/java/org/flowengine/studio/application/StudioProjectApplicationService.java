@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Studio 项目应用服务（DDD Application 层）
@@ -73,7 +74,27 @@ public class StudioProjectApplicationService {
         Page<StudioProject> page = new Page<>(pageNum, pageSize);
         // 20261001-audit（G4-4）：非管理员只返回本人项目；管理员传 null 不过滤
         Long userId = LoginHelper.isAdmin() ? null : LoginHelper.getUserId();
-        return studioProjectRepository.selectPage(page, projectName, projectType, starred, userId);
+        IPage<StudioProject> result = studioProjectRepository.selectPage(page, projectName, projectType, starred, userId);
+        fillPageCount(result.getRecords());
+        return result;
+    }
+
+    /**
+     * 回填列表行的页数。
+     *
+     * 20261002-chenweihua：列表页卡片要显示「N 页」。原先由前端对每一行再发一次
+     * /project/{id}/pageCount —— 一页 24 张卡就是 25 个请求（后端日志实测：19:44:07 那批
+     * 单条 3～44ms，整批累计约 300ms 的 DB 往返）。这里一次 GROUP BY 把本页所有页数带回来，
+     * 请求数降到 1。页数只用于展示，不参与任何写路径。
+     */
+    private void fillPageCount(List<StudioProject> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return;
+        }
+        List<Long> ids = rows.stream().map(StudioProject::getId).toList();
+        Map<Long, Long> counts = studioProjectRepository.countPagesByProjectIds(ids);
+        // 没有页面的项目不会出现在 GROUP BY 结果里，缺省补 0
+        rows.forEach(row -> row.setPageCount(counts.getOrDefault(row.getId(), 0L)));
     }
 
     /**

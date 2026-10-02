@@ -1,6 +1,7 @@
 package org.flowengine.studio.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.common.core.utils.StringUtils;
@@ -14,7 +15,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Studio 项目仓储实现（DDD Infrastructure 层）
@@ -140,5 +144,36 @@ public class StudioProjectRepositoryImpl implements StudioProjectRepository {
         wrapper.eq(StudioPage::getProjectId, projectId)
                .eq(StudioPage::getDelFlag, NOT_DELETED);
         return studioPageMapper.selectCount(wrapper);
+    }
+
+    /**
+     * 20261002-chenweihua：一次 GROUP BY 取代「每行一次 count」。
+     * <p>
+     * 列名走字符串而不用 lambda：这是本仓唯一需要 selectMaps + 聚合的查询，
+     * lambda 只支持列名映射、表达不了 {@code COUNT(*) AS cnt}。
+     * <p>
+     * 另注意别名一律用小写下划线 —— PostgreSQL 会把未加引号的别名折叠成小写，
+     * 写成 {@code AS pageCount} 回来就成了 {@code pagecount}，取值直接取不到。
+     */
+    @Override
+    public Map<Long, Long> countPagesByProjectIds(Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Map<String, Object>> rows = studioPageMapper.selectMaps(
+                new QueryWrapper<StudioPage>()
+                        .select("project_id", "COUNT(*) AS cnt")
+                        .in("project_id", projectIds)
+                        .eq("del_flag", NOT_DELETED)
+                        .groupBy("project_id"));
+        Map<Long, Long> counts = new HashMap<>(rows.size());
+        for (Map<String, Object> row : rows) {
+            Object id = row.get("project_id");
+            Object cnt = row.get("cnt");
+            if (id instanceof Number idNum && cnt instanceof Number cntNum) {
+                counts.put(idNum.longValue(), cntNum.longValue());
+            }
+        }
+        return counts;
     }
 }

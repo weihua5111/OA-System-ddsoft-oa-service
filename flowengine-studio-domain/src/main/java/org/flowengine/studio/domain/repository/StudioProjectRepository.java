@@ -3,7 +3,9 @@ package org.flowengine.studio.domain.repository;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Studio 项目仓储接口（DDD Domain 层）
@@ -44,4 +46,14 @@ public interface StudioProjectRepository {
 
     /** 统计某项目下的页面数量（用于列表展示） */
     long countPages(Long projectId);
+
+    /**
+     * 批量统计各项目的页面数（列表页用）。
+     *
+     * 20261002-chenweihua：列表页要显示每个项目的「N 页」。原先前端逐行调单条 count，
+     * 一页 24 张卡就是 24 次额外往返（实测累计约 300ms）。改成一次 GROUP BY 全部带回来。
+     *
+     * @return projectId -> 页数；没有页面的项目不出现在结果里，调用方按缺省 0 处理
+     */
+    Map<Long, Long> countPagesByProjectIds(Collection<Long> projectIds);
 }
