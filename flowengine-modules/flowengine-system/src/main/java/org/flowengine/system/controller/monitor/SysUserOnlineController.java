@@ -81,6 +81,9 @@ public class SysUserOnlineController extends BaseController {
         Collections.reverse(userOnlineDTOList);
         userOnlineDTOList.removeAll(Collections.singleton(null));
         List<SysUserOnline> userOnlineList = BeanUtil.copyToList(userOnlineDTOList, SysUserOnline.class);
+        // 20261002-整改：标记当前会话（后端对比当前 token 与行 tokenId，isCurrent 由后端计算）
+        String currentToken = StpUtil.getTokenValue();
+        userOnlineList.forEach(online -> online.setIsCurrent(StringUtils.equals(currentToken, online.getTokenId())));
         return TableDataInfo.build(userOnlineList);
     }
 

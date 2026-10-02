@@ -6,6 +6,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 20260328-陈伟华-系统配置VO
@@ -259,4 +260,72 @@ public class SystemConfigVO implements Serializable {
 
     @Schema(description = "更新时间")
     private String updateTime;
+
+    // ==================== 20261002-业务配置 B 组（business-setting.vue 的 findData 期望字段） ====================
+
+    @Schema(description = "工资维护人员列表")
+    private List<Map<String, Object>> wagaMaintainList;
+
+    @Schema(description = "工资监控人员列表")
+    private List<Map<String, Object>> wagaMonitorList;
+
+    @Schema(description = "合同维护人员列表")
+    private List<Map<String, Object>> contractMaintainList;
+
+    @Schema(description = "合同监控人员列表")
+    private List<Map<String, Object>> contractMonitorList;
+
+    @Schema(description = "人事档案维护人员列表")
+    private List<Map<String, Object>> recordMaintainList;
+
+    @Schema(description = "人事档案监控人员列表")
+    private List<Map<String, Object>> recordtMonitorList;
+
+    @Schema(description = "人员选择器默认权限")
+    private String defaultSelect;
+
+    @Schema(description = "全部公司-用户列表")
+    private List<Map<String, Object>> allCompanyUserList;
+
+    @Schema(description = "指定公司-用户列表")
+    private List<Map<String, Object>> assignCompanyUserList;
+
+    @Schema(description = "全部公司-角色列表")
+    private List<Map<String, Object>> allCompanyRoleList;
+
+    @Schema(description = "指定公司-角色列表")
+    private List<Map<String, Object>> assignCompanyRoleList;
+
+    @Schema(description = "通讯录查看权限列表")
+    private List<Map<String, Object>> addressBookLookList;
+
+    @Schema(description = "通讯录编辑权限列表")
+    private List<Map<String, Object>> addressBookEditList;
+
+    @Schema(description = "首页-专题类型(逗号分隔)")
+    private String indexThematicType;
+
+    @Schema(description = "首页-栏目(逗号分隔)")
+    private String indexColumn;
+
+    @Schema(description = "首页-类型(逗号分隔)")
+    private String indexType;
+
+    @Schema(description = "文章详情-专题类型(逗号分隔)")
+    private String articleThematicType;
+
+    @Schema(description = "文章详情-栏目(逗号分隔)")
+    private String articleColumn;
+
+    @Schema(description = "文章详情-类型(逗号分隔)")
+    private String articleType;
+
+    @Schema(description = "专题详情-专题类型(逗号分隔)")
+    private String thematicType;
+
+    @Schema(description = "专题详情-栏目(逗号分隔)")
+    private String thematicColumn;
+
+    @Schema(description = "专题详情-专题(逗号分隔)")
+    private String thematic;
 }

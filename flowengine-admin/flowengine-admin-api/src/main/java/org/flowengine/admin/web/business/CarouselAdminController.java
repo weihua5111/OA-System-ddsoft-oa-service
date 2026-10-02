@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -46,13 +46,14 @@ public class CarouselAdminController {
     // ==================== 查询接口 ====================
 
     /**
-     * 获取轮播图列表（分页）
-     * 参照旧：CarouselApiController - GET /admin/carousel/list
+     * 获取轮播图列表
+     * 20261002-整改：前端 fetchGetCarouselList 期望 res.data 为数组（basics.vue、carousel-setting.vue 直接赋数组），
+     * 由原分页 Map 改为直接返回 records 数组
      */
     @SaCheckLogin
     @GetMapping("/list")
     @Operation(summary = "获取轮播图列表")
-    public R<Map<String, Object>> list(
+    public R<List<CarouselEntity>> list(
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNo,
             @Parameter(description = "每页条数") @RequestParam(defaultValue = "10") Integer pageSize) {
         log.info("获取轮播图列表: pageNo={}, pageSize={}", pageNo, pageSize);
@@ -63,12 +64,7 @@ public class CarouselAdminController {
         wrapper.eq(CarouselEntity::getDelFlag, "0")
                .orderByAsc(CarouselEntity::getSortOrder);
         Page<CarouselEntity> pageResult = carouselMapper.selectPage(page, wrapper);
-        Map<String, Object> result = new HashMap<>();
-        result.put("records", pageResult.getRecords());
-        result.put("total", pageResult.getTotal());
-        result.put("pageNo", pageResult.getCurrent());
-        result.put("pageSize", pageResult.getSize());
-        return R.ok(result);
+        return R.ok(pageResult.getRecords());
     }
 
     /**

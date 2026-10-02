@@ -66,7 +66,7 @@ public class IndexSetting implements Serializable {
 
     /** 删除标志 */
     @TableLogic
-    private Integer delFlag;
+    private String delFlag;
 
     /** 租户编号 */
     private String tenantCode;

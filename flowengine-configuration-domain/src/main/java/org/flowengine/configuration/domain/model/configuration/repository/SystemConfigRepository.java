@@ -29,7 +29,7 @@ public interface SystemConfigRepository {
     /**
      * 更新系统配置
      */
-    SystemConfig update(SystemConfig config);
+    int update(SystemConfig config);
 
     /**
      * 删除系统配置

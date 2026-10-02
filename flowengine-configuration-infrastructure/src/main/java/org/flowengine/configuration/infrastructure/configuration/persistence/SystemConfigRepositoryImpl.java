@@ -44,9 +44,8 @@ public class SystemConfigRepositoryImpl implements SystemConfigRepository {
     }
 
     @Override
-    public SystemConfig update(SystemConfig config) {
-        systemConfigMapper.updateById(config);
-        return config;
+    public int update(SystemConfig config) {
+        return systemConfigMapper.updateById(config);
     }
 
     @Override

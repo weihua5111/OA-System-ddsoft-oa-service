@@ -435,6 +435,23 @@ public class AdminFileManagerController {
     }
 
     /**
+     * 获取文件夹树（fa-app-setting.vue 选择器数据源）
+     * GET /admin/file_manager/getFolderTree
+     * 20261002-补齐：原 404 接口，复用 findAllFolders 真实查库
+     */
+    @GetMapping("/getFolderTree")
+    public R<?> getFolderTree() {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            List<Map<String, Object>> folders = queryService.findAllFolders(userId);
+            return R.ok(folders);
+        } catch (Exception e) {
+            log.error("获取文件夹树失败", e);
+            return R.fail("获取文件夹树失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 获取文库完整信息（聚合）
      * POST /admin/file_manager/getLibraryFullInfo
      */

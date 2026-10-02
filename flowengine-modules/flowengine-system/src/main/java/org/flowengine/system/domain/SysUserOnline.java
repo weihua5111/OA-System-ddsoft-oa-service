@@ -65,4 +65,9 @@ public class SysUserOnline {
      */
     private Long loginTime;
 
+    /**
+     * 当前会话标记（true=当前登录会话，由后端对比当前 token 得出）
+     */
+    private Boolean isCurrent;
+
 }

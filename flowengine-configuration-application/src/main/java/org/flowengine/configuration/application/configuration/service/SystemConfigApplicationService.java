@@ -1,5 +1,6 @@
 package org.flowengine.configuration.application.configuration.service;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -7,12 +8,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.configuration.application.configuration.dto.*;
 import org.flowengine.configuration.domain.model.configuration.entity.*;
 import org.flowengine.configuration.domain.model.configuration.repository.SystemConfigRepository;
+import org.flowengine.configuration.infrastructure.configuration.mapper.PersonalConfigKVMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +33,21 @@ public class SystemConfigApplicationService {
 
     private final ObjectMapper objectMapper;
 
+    private final PersonalConfigKVMapper personalConfigKVMapper;
+
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    // ==================== B 组业务配置 KV 键定义（business-setting.vue 等消费） ====================
+
+    private static final String KV_WAGA = "busi_waga";
+    private static final String KV_CONTRACT = "busi_contract";
+    private static final String KV_RECORD = "busi_record";
+    private static final String KV_MEMBER_CHANNL = "busi_member_channl";
+    private static final String KV_ADDRESS = "busi_address";
+    private static final String KV_APP_INDEX = "busi_app_index";
+    private static final String KV_LOGIN_URL = "busi_login_url";
+    private static final String KV_APP_URL_SETTING = "busi_app_url_setting";
+    private static final String KV_BUSINESS_SELECT = "busi_business_select";
 
     // ==================== 系统配置操作 ====================
 
@@ -39,14 +56,17 @@ public class SystemConfigApplicationService {
      */
     public SystemConfigVO findConfig() {
         List<SystemConfig> configs = repository.findAll(null);
+        SystemConfigVO vo;
         if (configs.isEmpty()) {
-            return null;
+            vo = new SystemConfigVO();
+        } else {
+            vo = convertToVO(configs.get(0));
+            // 样式相关菜单需要自定义皮肤列表，一并返回
+            vo.setCssSettinList(repository.findCssSettings().stream()
+                    .map(this::convertCssSettingToVO)
+                    .toList());
         }
-        SystemConfigVO vo = convertToVO(configs.get(0));
-        // 样式相关菜单需要自定义皮肤列表，一并返回
-        vo.setCssSettinList(repository.findCssSettings().stream()
-                .map(this::convertCssSettingToVO)
-                .toList());
+        mergeBusiConfig(vo);
         return vo;
     }
 
@@ -140,7 +160,27 @@ public class SystemConfigApplicationService {
 
         config.setUpdateBy(userId);
         config.setUpdateTime(LocalDateTime.now());
-        repository.update(config);
+        // 20261002-整改：校验影响行数，种子行缺失时不再静默假成功
+        if (repository.update(config) <= 0) {
+            log.error("系统配置主数据更新失败（种子行缺失？）：id=1");
+            return false;
+        }
+
+        // ==================== B 组字符串配置落 KV（updateInfo 携带时更新，business-setting.vue 等消费） ====================
+        Map<String, Object> bizSelect = new HashMap<>();
+        if (vo.getDefaultSelect() != null) bizSelect.put("defaultSelect", vo.getDefaultSelect());
+        if (vo.getIndexThematicType() != null) bizSelect.put("indexThematicType", vo.getIndexThematicType());
+        if (vo.getIndexColumn() != null) bizSelect.put("indexColumn", vo.getIndexColumn());
+        if (vo.getIndexType() != null) bizSelect.put("indexType", vo.getIndexType());
+        if (vo.getArticleThematicType() != null) bizSelect.put("articleThematicType", vo.getArticleThematicType());
+        if (vo.getArticleColumn() != null) bizSelect.put("articleColumn", vo.getArticleColumn());
+        if (vo.getArticleType() != null) bizSelect.put("articleType", vo.getArticleType());
+        if (vo.getThematicType() != null) bizSelect.put("thematicType", vo.getThematicType());
+        if (vo.getThematicColumn() != null) bizSelect.put("thematicColumn", vo.getThematicColumn());
+        if (vo.getThematic() != null) bizSelect.put("thematic", vo.getThematic());
+        if (!bizSelect.isEmpty()) {
+            saveKvJson(KV_BUSINESS_SELECT, bizSelect, "人员选择器/信息系统/文章详情/专题详情配置", userId);
+        }
         return true;
     }
 
@@ -461,5 +501,370 @@ public class SystemConfigApplicationService {
         vo.setSortOrder(icon.getSortOrder());
         vo.setStatus(icon.getStatus());
         return vo;
+    }
+
+    // ==================== B 组业务配置（20261002 整改：business-setting.vue / service-config-setting.vue 消费） ====================
+
+    /**
+     * 将 B 组 KV 配置 merge 进 SystemConfigVO，供 findData 返回
+     * 前端 loadAllData 期望的 22 个字段全部来自 findData
+     */
+    private void mergeBusiConfig(SystemConfigVO vo) {
+        // 20261002-整改：一次 IN 查询批量取回全部 B 组 KV，替代 6 次单键查询（findConfig 单请求 8 次 DB 压缩为 3 次）
+        Map<String, String> kvMap = batchReadKv(
+                KV_WAGA, KV_CONTRACT, KV_RECORD, KV_MEMBER_CHANNL, KV_ADDRESS, KV_BUSINESS_SELECT);
+
+        // 工资/合同/人事档案
+        Map<String, Object> waga = parseKvJson(kvMap.get(KV_WAGA));
+        if (waga != null) {
+            vo.setWagaMaintainList(asStringMapList(waga.get("wagaMaintainList")));
+            vo.setWagaMonitorList(asStringMapList(waga.get("wagaMonitorList")));
+        }
+        Map<String, Object> contract = parseKvJson(kvMap.get(KV_CONTRACT));
+        if (contract != null) {
+            vo.setContractMaintainList(asStringMapList(contract.get("contractMaintainList")));
+            vo.setContractMonitorList(asStringMapList(contract.get("contractMonitorList")));
+        }
+        Map<String, Object> record = parseKvJson(kvMap.get(KV_RECORD));
+        if (record != null) {
+            vo.setRecordMaintainList(asStringMapList(record.get("recordMaintainList")));
+            vo.setRecordtMonitorList(asStringMapList(record.get("recordtMonitorList")));
+        }
+
+        // 成员渠道（前端 type: 3-全部公司用户 / 1-指定公司用户 / 4-全部公司角色 / 2-指定公司角色）
+        List<Map<String, Object>> memberChannl = parseKvList(kvMap.get(KV_MEMBER_CHANNL));
+        vo.setAllCompanyUserList(filterByType(memberChannl, "3"));
+        vo.setAssignCompanyUserList(filterByType(memberChannl, "1"));
+        vo.setAllCompanyRoleList(filterByType(memberChannl, "4"));
+        vo.setAssignCompanyRoleList(filterByType(memberChannl, "2"));
+
+        // 通讯录权限（前端 type: 1-查看 / 2-编辑）
+        List<Map<String, Object>> addressList = parseKvList(kvMap.get(KV_ADDRESS));
+        vo.setAddressBookLookList(filterByType(addressList, "1"));
+        vo.setAddressBookEditList(filterByType(addressList, "2"));
+
+        // 人员选择器/信息系统/文章详情/专题详情 下拉配置（updateInfo 保存的字符串字段）
+        Map<String, Object> bizSelect = parseKvJson(kvMap.get(KV_BUSINESS_SELECT));
+        if (bizSelect != null) {
+            vo.setDefaultSelect(str(bizSelect.get("defaultSelect")));
+            vo.setIndexThematicType(str(bizSelect.get("indexThematicType")));
+            vo.setIndexColumn(str(bizSelect.get("indexColumn")));
+            vo.setIndexType(str(bizSelect.get("indexType")));
+            vo.setArticleThematicType(str(bizSelect.get("articleThematicType")));
+            vo.setArticleColumn(str(bizSelect.get("articleColumn")));
+            vo.setArticleType(str(bizSelect.get("articleType")));
+            vo.setThematicType(str(bizSelect.get("thematicType")));
+            vo.setThematicColumn(str(bizSelect.get("thematicColumn")));
+            vo.setThematic(str(bizSelect.get("thematic")));
+        }
+    }
+
+    /**
+     * 20261002-整改：批量读 KV。一次 IN 查询 + 本地映射，替代 N 次单键查询
+     */
+    private Map<String, String> batchReadKv(String... keys) {
+        Map<String, String> result = new HashMap<>();
+        if (keys.length == 0) {
+            return result;
+        }
+        List<java.util.Map<String, String>> rows = personalConfigKVMapper.selectBatch(java.util.Arrays.asList(keys));
+        if (rows != null) {
+            for (java.util.Map<String, String> row : rows) {
+                if (row != null) {
+                    result.put(row.get("configKey"), row.get("configValue"));
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * saveWaga - 保存工资模块维护/监控人员
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveWaga(Map<String, Object> body, String userId) {
+        return saveKvJson(KV_WAGA, body, "工资模块维护与监控人员配置", userId);
+    }
+
+    /**
+     * saveContract - 保存合同模块维护/监控人员
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveContract(Map<String, Object> body, String userId) {
+        return saveKvJson(KV_CONTRACT, body, "合同模块维护与监控人员配置", userId);
+    }
+
+    /**
+     * saveRecord - 保存人事档案模块维护/监控人员
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveRecord(Map<String, Object> body, String userId) {
+        return saveKvJson(KV_RECORD, body, "人事档案模块维护与监控人员配置", userId);
+    }
+
+    /**
+     * saveMemberChannl - 新增/更新成员渠道权限（按 id upsert）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveMemberChannl(Map<String, Object> body, String userId) {
+        List<Map<String, Object>> list = readKvList(KV_MEMBER_CHANNL);
+        Object id = body.get("id");
+        boolean updated = false;
+        for (int i = 0; i < list.size(); i++) {
+            if (sameId(list.get(i).get("id"), id)) {
+                list.set(i, body);
+                updated = true;
+                break;
+            }
+        }
+        if (!updated) {
+            if (id == null || String.valueOf(id).isBlank()) {
+                body.put("id", IdWorker.getId());
+            }
+            list.add(body);
+        }
+        return saveKvList(KV_MEMBER_CHANNL, list, "成员渠道权限配置", userId);
+    }
+
+    /**
+     * delMemberChannl - 按 id 删除成员渠道权限
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean delMemberChannl(Object id, String userId) {
+        if (id == null) {
+            return false;
+        }
+        List<Map<String, Object>> list = readKvList(KV_MEMBER_CHANNL);
+        boolean removed = list.removeIf(item -> sameId(item.get("id"), id));
+        if (!removed) {
+            return true; // 目标不存在视为已删除
+        }
+        return saveKvList(KV_MEMBER_CHANNL, list, "成员渠道权限配置", userId);
+    }
+
+    /**
+     * saveAddress - 新增/更新通讯录权限（按 id upsert，type: 1-查看 2-编辑）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveAddress(Map<String, Object> body, String userId) {
+        List<Map<String, Object>> list = readKvList(KV_ADDRESS);
+        Object id = body.get("id");
+        boolean updated = false;
+        for (int i = 0; i < list.size(); i++) {
+            if (sameId(list.get(i).get("id"), id)) {
+                list.set(i, body);
+                updated = true;
+                break;
+            }
+        }
+        if (!updated) {
+            if (id == null || String.valueOf(id).isBlank()) {
+                body.put("id", IdWorker.getId());
+            }
+            list.add(body);
+        }
+        return saveKvList(KV_ADDRESS, list, "通讯录权限配置", userId);
+    }
+
+    /**
+     * delAddress - 按 id 删除通讯录权限
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean delAddress(Object id, String userId) {
+        if (id == null) {
+            return false;
+        }
+        List<Map<String, Object>> list = readKvList(KV_ADDRESS);
+        boolean removed = list.removeIf(item -> sameId(item.get("id"), id));
+        if (!removed) {
+            return true;
+        }
+        return saveKvList(KV_ADDRESS, list, "通讯录权限配置", userId);
+    }
+
+    /**
+     * saveAppIndex - 保存 APP 首页选项卡（数组 upsert）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveAppIndex(Map<String, Object> body, String userId) {
+        return upsertListItem(KV_APP_INDEX, body, "APP首页选项卡配置", userId);
+    }
+
+    /**
+     * dleAppIndex - 删除 APP 首页选项卡
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean dleAppIndex(Object id, String userId) {
+        return removeListItem(KV_APP_INDEX, id, "APP首页选项卡配置", userId);
+    }
+
+    /**
+     * saveLoginUrl - 保存登录链接配置（数组 upsert）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveLoginUrl(Map<String, Object> body, String userId) {
+        return upsertListItem(KV_LOGIN_URL, body, "登录链接配置", userId);
+    }
+
+    /**
+     * delLoginUrl - 删除登录链接配置
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean delLoginUrl(Object id, String userId) {
+        return removeListItem(KV_LOGIN_URL, id, "登录链接配置", userId);
+    }
+
+    /**
+     * saveAppUrlSettin - 保存 APP 引导页/URL 设置（数组 upsert）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveAppUrlSettin(Map<String, Object> body, String userId) {
+        return upsertListItem(KV_APP_URL_SETTING, body, "APP引导页URL设置", userId);
+    }
+
+    /**
+     * dleAppUrlSettin - 删除 APP 引导页/URL 设置
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean dleAppUrlSettin(Object id, String userId) {
+        return removeListItem(KV_APP_URL_SETTING, id, "APP引导页URL设置", userId);
+    }
+
+    // ==================== B 组 KV 通用读写 ====================
+
+    /** 按规则对列表按 type 字段过滤 */
+    private List<Map<String, Object>> filterByType(List<Map<String, Object>> list, String type) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        if (list == null) {
+            return result;
+        }
+        for (Map<String, Object> item : list) {
+            Object t = item.get("type");
+            if (t != null && String.valueOf(t).equals(type)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    private List<Map<String, Object>> asStringMapList(Object value) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        if (value instanceof List<?> raw) {
+            for (Object item : raw) {
+                if (item instanceof Map<?, ?> m) {
+                    Map<String, Object> copy = new HashMap<>();
+                    m.forEach((k, v) -> copy.put(String.valueOf(k), v));
+                    result.add(copy);
+                }
+            }
+        }
+        return result;
+    }
+
+    private String str(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private boolean upsertListItem(String key, Map<String, Object> body, String desc, String userId) {
+        List<Map<String, Object>> list = readKvList(key);
+        Object id = body.get("id");
+        boolean updated = false;
+        for (int i = 0; i < list.size(); i++) {
+            if (sameId(list.get(i).get("id"), id)) {
+                list.set(i, body);
+                updated = true;
+                break;
+            }
+        }
+        if (!updated) {
+            if (id == null || String.valueOf(id).isBlank()) {
+                body.put("id", IdWorker.getId());
+            }
+            list.add(body);
+        }
+        return saveKvList(key, list, desc, userId);
+    }
+
+    private boolean removeListItem(String key, Object id, String desc, String userId) {
+        if (id == null) {
+            return false;
+        }
+        List<Map<String, Object>> list = readKvList(key);
+        boolean removed = list.removeIf(item -> sameId(item.get("id"), id));
+        if (!removed) {
+            return true;
+        }
+        return saveKvList(key, list, desc, userId);
+    }
+
+    private Map<String, Object> readKvJson(String key) {
+        return parseKvJson(personalConfigKVMapper.selectValue(key));
+    }
+
+    private List<Map<String, Object>> readKvList(String key) {
+        return parseKvList(personalConfigKVMapper.selectValue(key));
+    }
+
+    /** 解析 KV JSON 为 Map，空值/解析失败返回 null（不查库） */
+    private Map<String, Object> parseKvJson(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() { });
+        } catch (Exception e) {
+            log.warn("解析配置失败 json={}", json, e);
+            return null;
+        }
+    }
+
+    /** 解析 KV JSON 为 List，空值/解析失败返回空列表（不查库） */
+    private List<Map<String, Object>> parseKvList(String json) {
+        if (json == null || json.isBlank()) {
+            return new ArrayList<>();
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<List<Map<String, Object>>>() { });
+        } catch (Exception e) {
+            log.warn("解析配置列表失败 json={}", json, e);
+            return new ArrayList<>();
+        }
+    }
+
+    private boolean saveKvJson(String key, Map<String, Object> body, String desc, String userId) {
+        try {
+            String json = objectMapper.writeValueAsString(body == null ? Map.of() : body);
+            return writeKv(key, json, desc, userId);
+        } catch (Exception e) {
+            log.error("序列化配置失败 configKey={}", key, e);
+            return false;
+        }
+    }
+
+    private boolean saveKvList(String key, List<Map<String, Object>> list, String desc, String userId) {
+        try {
+            String json = objectMapper.writeValueAsString(list == null ? new ArrayList<>() : list);
+            return writeKv(key, json, desc, userId);
+        } catch (Exception e) {
+            log.error("序列化配置列表失败 configKey={}", key, e);
+            return false;
+        }
+    }
+
+    /** id 比较（兼容前端字符串/数字两种类型） */
+    private boolean sameId(Object a, Object b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        return String.valueOf(a).equals(String.valueOf(b));
+    }
+
+    /** 存在则更新、不存在则插入；单条原子 upsert（PG 部分唯一索引兜底并发双插），返回真实写库结果，杜绝假成功 */
+    private boolean writeKv(String key, String json, String desc, String userId) {
+        int rows = personalConfigKVMapper.upsert(IdWorker.getId(), key, json, desc, userId);
+        if (rows <= 0) {
+            log.error("业务配置落库失败(假成功风险)：configKey={}", key);
+        }
+        return rows > 0;
     }
 }
