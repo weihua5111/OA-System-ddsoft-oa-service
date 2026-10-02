@@ -1,0 +1,55 @@
+# oa-service 项目长期约定
+
+## 配置写法铁律（用户反复强调，2026-09-26 最终裁决）
+
+- **所有配置项一律「保留默认值 + 支持环境变量覆盖」，即 `${ENV:默认值}` 冒号后的默认值绝不能删。**
+  包括 JWT 签名密钥、加密主密钥这类敏感项 —— 用户明确裁决过一次，不要再去"优化"成无默认值。
+- 用户理由：默认值只是方便，在意安全的人自己配环境变量即可；删除默认值会给部署方增加前置条件，不划算。
+- 推论：这类敏感项的残留风险只能靠**部署规范**兜底（上线检查项强制校验已注入独立强值），不要试图在代码层 fail-fast。
+  - 曾按「无默认值 + 启动 fail-fast」改过 JWT 四处 + `SaTokenConfig` 占位串校验，已全部 `git checkout` 回退。
+- 可以改的是**算法与写法**，不是默认值：如 ECB → AES-GCM、CORS 通配 → 可配白名单（白名单本身有 localhost 默认值）。
+- 改这类配置时注意**多处一致性**：`application.yml` / `application-dev.yml` / `application-prod.yml` / `common-satoken.yml`；
+  只改一部分会留下「改了一半」的状态（例如 dev 仍用公开密钥但 Java 侧拒绝启动 → dev 起不来）。
+
+## 代码修改要求
+
+- 只改安全问题，不碰功能；确实会影响功能的要先说明再改。
+- 每个文件要么全改要么不改，不留半成品。
+- 注释说明「为什么这么写」，不写日期/作者标签。
+- 改完用离线 mvn 编译校验：`mvn -o -pl <模块> compile`（全局 Maven 在 `D:\apache-maven-3.9.14`，本地仓 `D:/repositoryRuoYi`）。
+  - 报「找不到符号」且符号明明在源码里 → 是本地仓 jar 过期，加 `-am` 从源码构建，不要去改源码。
+  - 改了 `flowengine-common-core` 的公共类后，下游必须先 `install` -common-core，否则解析到旧 jar。
+  - `flowengine-server` 单独编译会卡在 `netty-codec-native-quic:${os.detected.classifier}`；
+    把 `-Dos.detected.classifier=windows-x86_64` 写进 `MAVEN_OPTS`（写进 mvn 命令行会被拆成非法 lifecycle phase）。
+- yml 语法校验：`C:\Users\45113\.workbuddy\binaries\python\envs\default\Scripts\python.exe`（已装 pyyaml）。
+
+## 安全加固的决策口径（用户 2026-09-30 授权本人拍板后确立）
+
+- 总原则：**默认不打断现有部署，收紧动作由配置显式开启，风险项在启动日志留痕，残留风险交部署规范兜底。**
+- 跨系统契约（签名算法、前端计算的哈希、网关验签）**不能单方面切换**，必须「新增算法 + 开关 + 默认旧值 + 迁移 runbook」。
+- 「自造 MAC」（`SHA1(a|b|secret)`、`SHA256(id:secret)`）统一改 HMAC-SHA256；比较改 `MessageDigest.isEqual`。
+- 白名单类策略（CORS 等）**不做默认拒绝**——代码层没有安全的通用默认值，一律拒绝会让未登记的部署方整体不可用。
+- **复用已有配置项做收紧前，必须先 grep 该配置在所有 profile/yml 里的实际取值**。
+  实测踩过：`flowengine.cors.allowed-origins` 在 `application.yml` 里已写死 localhost 白名单，
+  让全局 CORS 映射也读它 → 等价于把非本地部署的跨域一次性收紧，属未经评估的线上变更。
+- 新增开关统一写成 `${ENV:default}` 并落到 `application.yml`，收紧动作与代码发布解耦。
+
+## 功能级授权的既定口径（2026-09-30 确立，后续照此执行）
+
+- 权限码形态 `{域}:{资源}:{动作}`（全仓 544 个存量码 100% 符合）；动作令牌收敛为
+  `list/query/add/edit/remove` + 扩展 `export/download`；`sys_menu.perms` 是 varchar(100)。
+- **显式 `@SaCheckPermission` 优先级高于机械派生码**，派生码只补缺口不覆盖——否则存量菜单数据一并失效。
+- 豁免（SSO 登录、健康检查）用**编译期注解**声明，不写进配置文件：配置里的路径串会与代码漂移。
+- 落地顺序 P0 off → P1 shadow → P2 `/admin/**` 写 → P3 `/admin/**` 全量 → P4 全站；
+  开关 `flowengine.authz.derived-mode` 默认 `off`。**P2 是唯一必须人工确认的坎**（非超管角色会立刻 403）。
+- 种子 SQL 只建 `sys_menu` 行与超管绑定，**业务角色授权必须逐角色人工确认，禁止脚本批量授予**。
+- 生成器：`docs/_gen_authz_codes.py`（可重复执行），产出设计草案 + 种子 SQL。
+
+## 技术事实
+
+- JDK 25、Spring Boot 4；无 nashorn/graaljs 依赖，`JsEvaluator` 的 `getEngineByName("JavaScript")` 返回 null。
+- 租户隔离由全局 `TenantLineInnerInterceptor`（flowengine-common-tenant）保证。
+- 587 个 Controller 仅 181 个有 `@SaCheckPermission`，功能级授权缺失是历史系统性问题。
+- 权限校验链路：`SaInterceptor`（`/**`，只 `checkLogin`）→ `@SaCheckPermission` → `StpUtil.hasPermission`
+  → `SaPermissionImpl.getPermissionList` → Sa-Token Session（Redis 时 = 一次 Redis 读，**每次校验都发生**）。
+  超管由 `SysPermissionServiceImpl` 直接发 `*:*:*`，所以任何收紧都不影响超管。
