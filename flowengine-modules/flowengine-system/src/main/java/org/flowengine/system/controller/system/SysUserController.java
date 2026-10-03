@@ -249,7 +249,7 @@ public class SysUserController extends BaseController {
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/resetPwd")
-    public R<Void> resetPwd(@RequestBody SysUserBo user) {
+    public R<Void> resetPwd(@Validated @RequestBody SysUserBo user) {
         userService.checkUserAllowed(user.getUserId());
         userService.checkUserDataScope(user.getUserId());
         user.setPassword(BCrypt.hashpw(user.getPassword()));
@@ -263,7 +263,7 @@ public class SysUserController extends BaseController {
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/changeStatus")
-    public R<Void> changeStatus(@RequestBody SysUserBo user) {
+    public R<Void> changeStatus(@Validated @RequestBody SysUserBo user) {
         userService.checkUserAllowed(user.getUserId());
         userService.checkUserDataScope(user.getUserId());
         return toAjax(userService.updateUserStatus(user.getUserId(), user.getStatus()));
@@ -370,7 +370,7 @@ public class SysUserController extends BaseController {
     @SaCheckLogin
     @Log(title = "用户设置", businessType = BusinessType.UPDATE)
     @PutMapping("/settings")
-    public R<Void> updateUserSettings(@RequestBody SysUserBo user) {
+    public R<Void> updateUserSettings(@Validated @RequestBody SysUserBo user) {
         Long userId = LoginHelper.getUserId();
         log.info("更新用户设置: userId={}, locale={}, themeSettings={}", userId, user.getLocale(), user.getThemeSettings());
         user.setUserId(userId);

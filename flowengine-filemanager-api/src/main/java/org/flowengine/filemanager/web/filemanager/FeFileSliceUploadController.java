@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260330-分片上传 Controller
@@ -49,7 +50,7 @@ public class FeFileSliceUploadController {
      * j系统路径：/fe/file/slice/init
      */
     @PostMapping("/init")
-    public R<FeSliceUploadService.SliceInitResult> initUpload(@RequestBody FeFileSliceInitDTO dto) {
+    public R<FeSliceUploadService.SliceInitResult> initUpload(@Validated @RequestBody FeFileSliceInitDTO dto) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
             // ✅ 20260604-已对齐：使用 FeSliceUploadService 进行初始化，保持与 merge 一致

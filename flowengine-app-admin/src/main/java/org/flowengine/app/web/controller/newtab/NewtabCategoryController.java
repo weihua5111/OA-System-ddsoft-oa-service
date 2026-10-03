@@ -34,7 +34,7 @@ public class NewtabCategoryController {
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建分类", description = "创建新的分类")
-    public R<Long> create(@RequestBody NewtabCategoryBo bo) {
+    public R<Long> create(@Validated @RequestBody NewtabCategoryBo bo) {
         Long id = categoryService.createCategory(bo);
         return R.ok("创建成功", id);
     }
@@ -42,7 +42,7 @@ public class NewtabCategoryController {
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新分类", description = "更新分类信息")
-    public R<Void> update(@RequestBody NewtabCategoryBo bo) {
+    public R<Void> update(@Validated @RequestBody NewtabCategoryBo bo) {
         boolean result = categoryService.updateCategory(bo);
         return result ? R.ok() : R.fail("更新失败");
     }

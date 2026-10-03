@@ -50,6 +50,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
 @RequestMapping(value={"/fe/community-c/group"})
@@ -151,7 +152,7 @@ public class CommunityGroupController {
     @PostMapping(value={"/{id}/member/approve"})
     @SaCheckLogin
     @Operation(summary="\u5ba1\u6279\u901a\u8fc7", description="\u5ba1\u6279\u901a\u8fc7\u7533\u8bf7")
-    public R<?> approveApply(@PathVariable Long id, @RequestBody ApplyAuditDTO dto) {
+    public R<?> approveApply(@PathVariable Long id, @Validated @RequestBody ApplyAuditDTO dto) {
         log.info("[Group] \u5ba1\u6279\u901a\u8fc7, applyId={}", (Object)dto.getApplyId());
         dto.setOperate(1);
         return this.communityGroupService.auditApply(dto) ? R.ok() : R.fail((String)"\u5ba1\u6279\u5931\u8d25");
@@ -160,7 +161,7 @@ public class CommunityGroupController {
     @PostMapping(value={"/{id}/member/reject"})
     @SaCheckLogin
     @Operation(summary="\u5ba1\u6279\u62d2\u7edd", description="\u5ba1\u6279\u62d2\u7edd\u7533\u8bf7")
-    public R<?> rejectApply(@PathVariable Long id, @RequestBody ApplyAuditDTO dto) {
+    public R<?> rejectApply(@PathVariable Long id, @Validated @RequestBody ApplyAuditDTO dto) {
         log.info("[Group] \u5ba1\u6279\u62d2\u7edd, applyId={}", (Object)dto.getApplyId());
         dto.setOperate(0);
         return this.communityGroupService.auditApply(dto) ? R.ok() : R.fail((String)"\u5ba1\u6279\u5931\u8d25");

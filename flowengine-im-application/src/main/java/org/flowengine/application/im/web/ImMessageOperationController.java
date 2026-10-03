@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 消息撤回 / 已读 / ACK（legacy 路径 {@code /im/message}）。
@@ -47,7 +48,7 @@ public class ImMessageOperationController {
     }
 
     @PostMapping("/withdraw")
-    public R<Void> withdraw(@RequestBody MessageWithdrawDTO withdrawDTO) {
+    public R<Void> withdraw(@Validated @RequestBody MessageWithdrawDTO withdrawDTO) {
         String uid = requireLoginUserId();
         long userId;
         try {
@@ -80,7 +81,7 @@ public class ImMessageOperationController {
     }
 
     @PostMapping("/read")
-    public R<Void> markAsRead(@RequestBody MessageReadReceiptDTO readReceiptDTO) {
+    public R<Void> markAsRead(@Validated @RequestBody MessageReadReceiptDTO readReceiptDTO) {
         String uid = requireLoginUserId();
         long userId;
         try {
@@ -99,7 +100,7 @@ public class ImMessageOperationController {
     }
 
     @PostMapping("/read/batch")
-    public R<Integer> batchMarkAsRead(@RequestBody List<MessageReadReceiptDTO> readReceiptDTOList) {
+    public R<Integer> batchMarkAsRead(@Validated @RequestBody List<@Valid MessageReadReceiptDTO> readReceiptDTOList) {
         String uid = requireLoginUserId();
         long userId = Long.parseLong(uid);
         List<MessageReadReceiptDTO> safeList = new ArrayList<>();

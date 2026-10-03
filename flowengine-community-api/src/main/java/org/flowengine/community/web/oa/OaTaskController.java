@@ -53,6 +53,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController(value="flowengineCommunityOaTaskController")
 @RequestMapping(value={"/fe/oa-c/task"})
@@ -84,7 +85,7 @@ public class OaTaskController {
 
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:task")
-    public R<?> create(@RequestBody OaTaskCreateDTO dto) {
+    public R<?> create(@Validated @RequestBody OaTaskCreateDTO dto) {
         long start = System.currentTimeMillis();
         HashMap<String, Object> data = new HashMap<String, Object>(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
         String id = this.taskService.createTask(data, this.getCurrentUserId());
@@ -95,7 +96,7 @@ public class OaTaskController {
 
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:task")
-    public R<?> update(@PathVariable Long id, @RequestBody OaTaskCreateDTO dto) {
+    public R<?> update(@PathVariable Long id, @Validated @RequestBody OaTaskCreateDTO dto) {
         long start = System.currentTimeMillis();
         HashMap<String, Object> data = new HashMap<String, Object>(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
         data.put("id", id);

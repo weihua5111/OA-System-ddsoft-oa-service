@@ -16,6 +16,7 @@ import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 笔记控制器
@@ -303,7 +304,7 @@ public class NoteController {
     @Operation(summary = "添加附件", description = "将文件关联到指定笔记")
     public R<Long> addAppendix(
             @Parameter(description = "笔记ID") @PathVariable Long noteId,
-            @Parameter(description = "附件信息") @RequestBody NoteAppendixAddDTO dto) {
+            @Parameter(description = "附件信息") @Validated @RequestBody NoteAppendixAddDTO dto) {
         String operator = "admin";
         Long id = noteService.addAppendix(noteId, dto, operator);
         return R.ok(id);

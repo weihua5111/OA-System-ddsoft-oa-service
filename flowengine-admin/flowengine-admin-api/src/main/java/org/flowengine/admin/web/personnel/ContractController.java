@@ -36,7 +36,7 @@ public class ContractController {
     @Operation(summary = "合同列表（分页）", description = "分页/条件查询合同列表")
     @SaCheckPermission("personnel:contract:list")
     @PostMapping("/list")
-    public R<ContractListVO> listContract(@RequestBody ContractQueryDTO query) {
+    public R<ContractListVO> listContract(@Validated @RequestBody ContractQueryDTO query) {
         return R.ok(personnelService.pageContract(query));
     }
 

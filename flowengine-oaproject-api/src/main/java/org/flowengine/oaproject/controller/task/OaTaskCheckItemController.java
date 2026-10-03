@@ -75,7 +75,7 @@ public class OaTaskCheckItemController extends OaTaskBaseController {
     @PutMapping("/update/{id}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:check-item:edit")
-    public R<?> updateCheckItem(@PathVariable Long id, @RequestBody OaTaskCheckItemCreateDTO dto) {
+    public R<?> updateCheckItem(@PathVariable Long id, @Validated @RequestBody OaTaskCheckItemCreateDTO dto) {
         checkItemService.updateCheckItem(id, dto.content(), getCurrentUserId());
         return R.ok();
     }
@@ -110,7 +110,7 @@ public class OaTaskCheckItemController extends OaTaskBaseController {
     @PutMapping("/reorder")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:check-item:edit")
-    public R<?> reorderCheckItems(@RequestBody List<OaTaskCheckItemCreateDTO> items) {
+    public R<?> reorderCheckItems(@Validated @RequestBody List<@Valid OaTaskCheckItemCreateDTO> items) {
         checkItemService.reorderCheckItems(items, getCurrentUserId());
         return R.ok();
     }

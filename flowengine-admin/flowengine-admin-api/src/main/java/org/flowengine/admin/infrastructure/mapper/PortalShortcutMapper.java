@@ -57,7 +57,9 @@ public interface PortalShortcutMapper extends BaseMapper<PortalShortcutEntity> {
 
     /**
      * 批量删除快捷方式
+     * 用 #{id} 而非 ${id}：foreach 展开后每一项都会走预编译占位符，
+     * 用 ${} 拼接等于把外部传入的 id 原文拼进 IN 列表，id 为字符串时可闭合括号注入任意 SQL
      */
-    @Update("UPDATE sys_portal_shortcut SET del_flag = '1' WHERE id IN <foreach collection='ids' item='id' open='(' separator=',' close=')'>${id}</foreach>")
+    @Update("UPDATE sys_portal_shortcut SET del_flag = '1' WHERE id IN <foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>")
     int deleteByIds(@Param("ids") List<String> ids);
 }

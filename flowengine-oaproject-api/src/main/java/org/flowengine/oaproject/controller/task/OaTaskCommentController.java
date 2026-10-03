@@ -97,7 +97,7 @@ public class OaTaskCommentController extends OaTaskBaseController {
     @PutMapping("/update/{id}")
     @RateLimiter(name = OaTaskConstants.RATE_LIMIT_TASK)
     @SaCheckPermission("task:comment:edit")
-    public R<?> updateComment(@PathVariable Long id, @RequestBody OaTaskCommentCreateDTO dto) {
+    public R<?> updateComment(@PathVariable Long id, @Validated @RequestBody OaTaskCommentCreateDTO dto) {
         commentService.updateComment(id, dto.comment(), getCurrentUserId());
         return R.ok();
     }

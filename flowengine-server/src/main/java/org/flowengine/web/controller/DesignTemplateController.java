@@ -35,7 +35,7 @@ public class DesignTemplateController {
     @Operation(summary = "保存模板")
     @PostMapping
     @SaCheckLogin
-    public R<SysDesignTemplateVo> save(@RequestBody SysDesignTemplateBo bo) {
+    public R<SysDesignTemplateVo> save(@Validated @RequestBody SysDesignTemplateBo bo) {
         if (bo.getTemplateName() != null && bo.getName() == null) {
             bo.setName(bo.getTemplateName());
         }
@@ -120,7 +120,7 @@ public class DesignTemplateController {
     @Operation(summary = "分页查询模板")
     @PostMapping("/page")
     @SaCheckLogin
-    public R<PageResultVo<SysDesignTemplateVo>> queryPage(@RequestBody SysDesignTemplateBo bo) {
+    public R<PageResultVo<SysDesignTemplateVo>> queryPage(@Validated @RequestBody SysDesignTemplateBo bo) {
         return templateService.queryPage(bo);
     }
 

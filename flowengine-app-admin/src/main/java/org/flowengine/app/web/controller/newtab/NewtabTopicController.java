@@ -34,7 +34,7 @@ public class NewtabTopicController {
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建专题", description = "创建新的专题")
-    public R<Long> create(@RequestBody NewtabTopicBo bo) {
+    public R<Long> create(@Validated @RequestBody NewtabTopicBo bo) {
         Long id = topicService.createTopic(bo);
         return R.ok("创建成功", id);
     }
@@ -42,7 +42,7 @@ public class NewtabTopicController {
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新专题", description = "更新专题信息")
-    public R<Void> update(@RequestBody NewtabTopicBo bo) {
+    public R<Void> update(@Validated @RequestBody NewtabTopicBo bo) {
         boolean result = topicService.updateTopic(bo);
         return result ? R.ok() : R.fail("更新失败");
     }

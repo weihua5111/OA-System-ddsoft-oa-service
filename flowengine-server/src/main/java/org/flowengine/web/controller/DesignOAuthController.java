@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260326-陈伟华-设计器 OAuth 兼容控制器
@@ -47,7 +48,7 @@ public class DesignOAuthController {
     @Operation(summary = "用户注册", description = "兼容oa-jees…系统旧路径")
     @PostMapping("/register")
     @SaIgnore
-    public R<Map<String, Object>> register(@RequestBody RegisterBody registerBody) {
+    public R<Map<String, Object>> register(@Validated @RequestBody RegisterBody registerBody) {
         log.info("[register] 设计器注册请求: {}", registerBody.getUsername());
         try {
             if (!configService.selectRegisterEnabled(registerBody.getTenantId())) {

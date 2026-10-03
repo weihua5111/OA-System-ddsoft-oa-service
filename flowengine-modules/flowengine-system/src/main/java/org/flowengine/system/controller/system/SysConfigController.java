@@ -111,7 +111,7 @@ public class SysConfigController extends BaseController {
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/updateByKey")
-    public R<Void> updateByKey(@RequestBody SysConfigBo config) {
+    public R<Void> updateByKey(@Validated @RequestBody SysConfigBo config) {
         configService.updateConfig(config);
         return R.ok();
     }

@@ -11,6 +11,7 @@ import org.flowengine.filemanager.application.filemanager.service.FePdfCoverServ
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260408-文件封面 Controller
@@ -62,7 +63,7 @@ public class FeFileCoverController {
     @PostMapping("/batch-generate")
     @Operation(summary = "批量生成PDF封面", description = "根据文件ID列表批量生成PDF文件的封面缩略图")
     public R<List<FePdfCoverResultDTO>> batchGenerateCovers(
-            @Parameter(description = "封面生成请求") @RequestBody FePdfCoverDTO dto) {
+            @Parameter(description = "封面生成请求") @Validated @RequestBody FePdfCoverDTO dto) {
         try {
             if (dto.getFileIds() == null || dto.getFileIds().isEmpty()) {
                 return R.fail("文件ID列表不能为空");

@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260328-陈伟华-表单数据报表 Controller
@@ -89,7 +90,7 @@ public class FormDataReportController {
      * 20260405-配置指标 (预警阈值等)
      */
     @PostMapping("/indicator/config")
-    public R<Void> configIndicator(@RequestBody IndicatorConfigRequestDTO config) {
+    public R<Void> configIndicator(@Validated @RequestBody IndicatorConfigRequestDTO config) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
             formDataReportService.saveIndicatorConfig(config, userId);

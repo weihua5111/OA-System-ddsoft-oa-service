@@ -1953,7 +1953,7 @@ public class WorkflowTaskFrontendCompatController {
 
     @PostMapping("/submit")
     @Operation(summary = "自由流程提交(兼容)")
-    public R<Void> freeflowSubmit(@RequestBody TaskActionDTO body) {
+    public R<Void> freeflowSubmit(@Validated @RequestBody TaskActionDTO body) {
         if (body == null || body.getTaskId() == null || body.getTaskId().isBlank()) {
             return R.fail("任务ID不能为空");
         }

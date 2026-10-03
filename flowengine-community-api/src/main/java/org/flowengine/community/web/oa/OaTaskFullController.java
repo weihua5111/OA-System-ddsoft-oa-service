@@ -129,7 +129,7 @@ public class OaTaskFullController {
 
     @PutMapping(value={"/comment/update/{id}"})
     @RateLimiter(name="rate:oa:task")
-    public R<?> updateComment(@PathVariable String id, @RequestBody OaTaskCommentDTO dto) {
+    public R<?> updateComment(@PathVariable String id, @Validated @RequestBody OaTaskCommentDTO dto) {
         this.commentService.updateComment(id, dto.getComment(), this.getCurrentUserId());
         return R.ok();
     }
@@ -224,7 +224,7 @@ public class OaTaskFullController {
 
     @PutMapping(value={"/checklist/update/{id}"})
     @RateLimiter(name="rate:oa:task")
-    public R<?> updateCheckItem(@PathVariable String id, @RequestBody OaTaskCheckListDTO dto) {
+    public R<?> updateCheckItem(@PathVariable String id, @Validated @RequestBody OaTaskCheckListDTO dto) {
         this.checkListService.updateCheckItem(id, dto.getContent(), this.getCurrentUserId());
         return R.ok();
     }
@@ -247,7 +247,7 @@ public class OaTaskFullController {
 
     @PutMapping(value={"/checklist/reorder"})
     @RateLimiter(name="rate:oa:task")
-    public R<?> reorderCheckItems(@RequestBody List<OaTaskCheckListDTO> items) {
+    public R<?> reorderCheckItems(@Validated @RequestBody List<@Valid OaTaskCheckListDTO> items) {
         List<Map<String, Object>> list = items.stream().map(dto -> {
             Map<String, Object> map = new HashMap<String, Object>();
             map.put("id", dto.getId());
@@ -297,7 +297,7 @@ public class OaTaskFullController {
 
     @PutMapping(value={"/report/update/{id}"})
     @RateLimiter(name="rate:oa:task")
-    public R<?> updateReport(@PathVariable String id, @RequestBody OaTaskReportDTO dto) {
+    public R<?> updateReport(@PathVariable String id, @Validated @RequestBody OaTaskReportDTO dto) {
         Map data = BeanUtil.beanToMap((Object)dto, (String[])new String[0]);
         data.remove("id");
         data.remove("taskId");

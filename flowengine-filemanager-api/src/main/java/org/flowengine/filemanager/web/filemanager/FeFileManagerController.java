@@ -28,6 +28,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260401-文件管理 Controller (高性能重构版)
@@ -83,7 +84,7 @@ public class FeFileManagerController {
     // ==================== 文件查询 ====================
 
     @PostMapping("/list")
-    public R<?>  getFileList(@RequestBody FeFileQueryDTO query) {
+    public R<?>  getFileList(@Validated @RequestBody FeFileQueryDTO query) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
             Map<String, Object> result = queryService.findFileList(

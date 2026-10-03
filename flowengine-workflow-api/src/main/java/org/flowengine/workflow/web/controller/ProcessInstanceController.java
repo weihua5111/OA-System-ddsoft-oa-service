@@ -530,7 +530,7 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/subscribe")
     @Operation(summary = "订阅流程", description = "订阅流程实例（兼容旧接口 /process/flowSubscribe）")
     public R<SubscribeResultVO> subscribeProcess(@PathVariable String instId,
-                                                  @RequestBody FlowSubscribeDTO dto,
+                                                  @Validated @RequestBody FlowSubscribeDTO dto,
                                                   @RequestHeader(value = "X-User-Id", required = false) String userId) {
         log.info("订阅流程: instId={}, userId={}", instId, userId);
         SubscribeResultVO result = subscriptionService.subscribe(dto, userId);

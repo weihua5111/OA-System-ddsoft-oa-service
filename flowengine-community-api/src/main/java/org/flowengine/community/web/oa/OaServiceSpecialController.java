@@ -42,6 +42,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/business/special/service"})
@@ -79,7 +80,7 @@ public class OaServiceSpecialController {
 
     @PostMapping
     @RateLimiter(name="rate:oa:service")
-    public R<?> serviceSpecialCreate(@RequestBody ServiceSpecialCreateDTO dto) {
+    public R<?> serviceSpecialCreate(@Validated @RequestBody ServiceSpecialCreateDTO dto) {
         try {
             HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
             Long id = this.serviceSpecialService.createServiceSpecial(data, "system");
@@ -93,7 +94,7 @@ public class OaServiceSpecialController {
 
     @PutMapping
     @RateLimiter(name="rate:oa:service")
-    public R<?> serviceSpecialUpdate(@RequestBody ServiceSpecialCreateDTO dto) {
+    public R<?> serviceSpecialUpdate(@Validated @RequestBody ServiceSpecialCreateDTO dto) {
         try {
             HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
             this.serviceSpecialService.updateServiceSpecial(data, "system");

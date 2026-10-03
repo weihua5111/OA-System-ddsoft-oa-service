@@ -378,7 +378,7 @@ public class PersonnelController {
     @Operation(summary = "导出员工Excel")
     @SaCheckPermission("personnel:employee:export")
     @PostMapping("/employee/export")
-    public R<byte[]> exportEmployees(@RequestBody EmployeeQueryDTO query) {
+    public R<byte[]> exportEmployees(@Validated @RequestBody EmployeeQueryDTO query) {
         byte[] data = personnelService.exportEmployees(query);
         return R.ok(data);
     }

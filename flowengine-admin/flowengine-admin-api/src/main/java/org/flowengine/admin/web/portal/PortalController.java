@@ -234,7 +234,7 @@ public class PortalController {
     @Operation(summary = "批量保存快捷方式", description = "批量保存用户快捷方式配置")
     public R<Void> batchSaveShortcuts(
             @Parameter(description = "用户ID") @RequestParam Long userId,
-            @RequestBody List<PortalShortcutSaveDTO> shortcuts) {
+            @Validated @RequestBody List<@Valid PortalShortcutSaveDTO> shortcuts) {
         return toAjax(shortcutService.batchSaveShortcuts(userId, shortcuts));
     }
 

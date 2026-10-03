@@ -47,6 +47,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/service"})
@@ -80,7 +81,7 @@ public class OaServiceController {
 
     @PostMapping(value={"/category/create"})
     @RateLimiter(name="rate:oa:service")
-    public R<?> categoryCreate(@RequestBody ServiceCategoryCreateDTO dto) {
+    public R<?> categoryCreate(@Validated @RequestBody ServiceCategoryCreateDTO dto) {
         long start = System.currentTimeMillis();
         HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
         String id = this.categoryService.createCategory(data, this.getCurrentUserId());
@@ -90,7 +91,7 @@ public class OaServiceController {
 
     @PutMapping(value={"/category/update/{id}"})
     @RateLimiter(name="rate:oa:service")
-    public R<?> categoryUpdate(@PathVariable String id, @RequestBody ServiceCategoryCreateDTO dto) {
+    public R<?> categoryUpdate(@PathVariable String id, @Validated @RequestBody ServiceCategoryCreateDTO dto) {
         long start = System.currentTimeMillis();
         Map<String, Object> data = BeanUtil.beanToMap((Object)dto, (String[])new String[0]);
         data.put("id", Long.parseLong(id));
@@ -140,7 +141,7 @@ public class OaServiceController {
 
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:service")
-    public R<?> create(@RequestBody ServiceCreateDTO dto) {
+    public R<?> create(@Validated @RequestBody ServiceCreateDTO dto) {
         long start = System.currentTimeMillis();
         HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
         String id = this.serviceService.createService(data, this.getCurrentUserId());
@@ -150,7 +151,7 @@ public class OaServiceController {
 
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:service")
-    public R<?> update(@PathVariable String id, @RequestBody ServiceCreateDTO dto) {
+    public R<?> update(@PathVariable String id, @Validated @RequestBody ServiceCreateDTO dto) {
         long start = System.currentTimeMillis();
         Map<String, Object> data = BeanUtil.beanToMap((Object)dto, (String[])new String[0]);
         data.put("id", Long.parseLong(id));

@@ -38,7 +38,7 @@ public class OaMeetingController {
     @Operation(summary = "获取会议列表", description = "分页查询会议列表")
     @SaCheckLogin
     @PostMapping("/findMeetingBy")
-    public R<IPage<MeetingVO>> findMeetingBy(@RequestBody MeetingQueryDTO dto) {
+    public R<IPage<MeetingVO>> findMeetingBy(@Validated @RequestBody MeetingQueryDTO dto) {
         return R.ok(meetingService.listPage(dto));
     }
 
@@ -89,7 +89,7 @@ public class OaMeetingController {
     @Operation(summary = "会议报名", description = "当前用户进行会议报名")
     @SaCheckLogin
     @PostMapping("/meetingSignup")
-    public R<Boolean> meetingSignup(@RequestBody MeetingSignupDTO dto) {
+    public R<Boolean> meetingSignup(@Validated @RequestBody MeetingSignupDTO dto) {
         return R.ok(meetingService.signup(dto));
     }
 
@@ -178,7 +178,7 @@ public class OaMeetingController {
     @Operation(summary = "个人报名", description = "个人报名参加会议")
     @SaCheckLogin
     @PostMapping("/singleSignup")
-    public R<Boolean> singleSignup(@RequestBody MeetingSignupDTO dto) {
+    public R<Boolean> singleSignup(@Validated @RequestBody MeetingSignupDTO dto) {
         return R.ok(meetingService.signup(dto));
     }
 

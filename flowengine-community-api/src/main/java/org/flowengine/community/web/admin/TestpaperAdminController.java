@@ -47,6 +47,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
 @RequestMapping(value={"/fe/edu-c/admin/testpaper"})
@@ -77,7 +78,7 @@ public class TestpaperAdminController {
     @SaCheckPermission(value={"testpaper:testpaper:add"})
     @Operation(summary="\u521b\u5efa\u8bd5\u5377", description="\u521b\u5efa\u65b0\u8bd5\u5377\uff0c\u5305\u542b\u9898\u76ee\u914d\u7f6e")
     @Log(title="\u8bd5\u5377\u7ba1\u7406", businessType=BusinessType.INSERT)
-    public R<?> add(@RequestBody TestpaperSaveDTO dto) {
+    public R<?> add(@Validated @RequestBody TestpaperSaveDTO dto) {
         log.info("[Admin-Testpaper] \u521b\u5efa\u8bd5\u5377, title={}", (Object)dto.getTitle());
         return R.ok((Object)this.testpaperService.saveTestpaper(dto, "1", "\u7ba1\u7406\u5458"));
     }
@@ -86,7 +87,7 @@ public class TestpaperAdminController {
     @SaCheckPermission(value={"testpaper:testpaper:edit"})
     @Operation(summary="\u4fee\u6539\u8bd5\u5377", description="\u4fee\u6539\u8bd5\u5377\u4fe1\u606f\u548c\u9898\u76ee\u914d\u7f6e")
     @Log(title="\u8bd5\u5377\u7ba1\u7406", businessType=BusinessType.UPDATE)
-    public R<?> update(@PathVariable Long id, @RequestBody TestpaperSaveDTO dto) {
+    public R<?> update(@PathVariable Long id, @Validated @RequestBody TestpaperSaveDTO dto) {
         log.info("[Admin-Testpaper] \u4fee\u6539\u8bd5\u5377, id={}", (Object)id);
         dto.setId(id);
         this.testpaperService.saveTestpaper(dto, "1", "\u7ba1\u7406\u5458");
@@ -160,7 +161,7 @@ public class TestpaperAdminController {
     @SaCheckPermission(value={"testpaper:warehouse:add"})
     @Operation(summary="\u521b\u5efa\u9898\u5e93", description="\u521b\u5efa\u65b0\u9898\u5e93\uff0c\u5305\u542b\u9898\u76ee\u914d\u7f6e")
     @Log(title="\u9898\u5e93\u7ba1\u7406", businessType=BusinessType.INSERT)
-    public R<?> addWarehouse(@RequestBody WarehouseSaveDTO dto) {
+    public R<?> addWarehouse(@Validated @RequestBody WarehouseSaveDTO dto) {
         log.info("[Admin-Testpaper] \u521b\u5efa\u9898\u5e93, name={}", (Object)dto.getName());
         return R.ok((Object)this.warehouseService.saveWarehouse(dto, "1", "\u7ba1\u7406\u5458"));
     }
@@ -169,7 +170,7 @@ public class TestpaperAdminController {
     @SaCheckPermission(value={"testpaper:warehouse:edit"})
     @Operation(summary="\u4fee\u6539\u9898\u5e93", description="\u4fee\u6539\u9898\u5e93\u4fe1\u606f\u548c\u9898\u76ee\u914d\u7f6e")
     @Log(title="\u9898\u5e93\u7ba1\u7406", businessType=BusinessType.UPDATE)
-    public R<?> updateWarehouse(@PathVariable Long id, @RequestBody WarehouseSaveDTO dto) {
+    public R<?> updateWarehouse(@PathVariable Long id, @Validated @RequestBody WarehouseSaveDTO dto) {
         log.info("[Admin-Testpaper] \u4fee\u6539\u9898\u5e93, id={}", (Object)id);
         dto.setId(id);
         this.warehouseService.saveWarehouse(dto, "1", "\u7ba1\u7406\u5458");

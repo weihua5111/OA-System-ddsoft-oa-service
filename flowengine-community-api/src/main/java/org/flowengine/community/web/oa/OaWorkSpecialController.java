@@ -44,6 +44,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/business/special/work"})
@@ -81,7 +82,7 @@ public class OaWorkSpecialController {
 
     @PostMapping
     @RateLimiter(name="rate:oa:service")
-    public R<?> workSpecialCreate(@RequestBody WorkSpecialCreateDTO dto) {
+    public R<?> workSpecialCreate(@Validated @RequestBody WorkSpecialCreateDTO dto) {
         try {
             HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
             String id = this.workSpecialService.createWorkSpecial(data, "system");
@@ -95,7 +96,7 @@ public class OaWorkSpecialController {
 
     @PutMapping
     @RateLimiter(name="rate:oa:service")
-    public R<?> workSpecialUpdate(@RequestBody WorkSpecialCreateDTO dto) {
+    public R<?> workSpecialUpdate(@Validated @RequestBody WorkSpecialCreateDTO dto) {
         try {
             HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
             this.workSpecialService.updateWorkSpecial(data, "system");

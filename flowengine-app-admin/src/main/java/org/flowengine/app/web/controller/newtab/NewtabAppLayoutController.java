@@ -78,7 +78,7 @@ public class NewtabAppLayoutController {
     @SaCheckLogin
     @PutMapping("/update-all")
     @Operation(summary = "批量更新所有布局", description = "批量更新用户所有区域的布局数据")
-    public R<Void> updateAllLayout(@RequestBody NewtabAppLayoutBo bo) {
+    public R<Void> updateAllLayout(@Validated @RequestBody NewtabAppLayoutBo bo) {
         Long userId = getCurrentUserId();
         boolean result = layoutService.updateAllLayout(userId, bo.getAllZones());
         return result ? R.ok() : R.fail("更新失败");

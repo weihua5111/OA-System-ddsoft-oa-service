@@ -150,7 +150,7 @@ public class AuthController {
      * @return result
      */
     @PostMapping("/social/callback")
-    public R<Void> socialCallback(@RequestBody SocialLoginBody loginBody) {
+    public R<Void> socialCallback(@Validated @RequestBody SocialLoginBody loginBody) {
         StpUtil.checkLogin();
         AuthResponse<AuthUser> response = SocialUtils.loginAuth(
             loginBody.getSource(), loginBody.getSocialCode(),

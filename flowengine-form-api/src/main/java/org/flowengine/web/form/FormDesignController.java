@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260328-陈伟华-表单设计 Controller（兼容旧版 API）
@@ -31,7 +32,7 @@ public class FormDesignController {
      * 20260328-陈伟华-保存表单基本信息
      */
     @PostMapping("/formSave")
-    public R<Integer> formSave(@RequestBody FormDesignSaveDTO dto) {
+    public R<Integer> formSave(@Validated @RequestBody FormDesignSaveDTO dto) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
             String userName = LoginHelper.getUsername();
@@ -274,7 +275,7 @@ public class FormDesignController {
      * 20260328-陈伟华-表单分页列表
      */
     @PostMapping("/findFormPage")
-    public R<Map<String, Object>> findFormPage(@RequestBody FormDesignQueryDTO query) {
+    public R<Map<String, Object>> findFormPage(@Validated @RequestBody FormDesignQueryDTO query) {
         try {
             Map<String, Object> result = formDesignService.findFormPage(query);
             return R.ok(result);
