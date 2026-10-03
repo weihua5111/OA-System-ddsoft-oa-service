@@ -52,7 +52,10 @@ public class FreeFlowInst implements Serializable {
     /** 当前待处理任务 id；handle 的 CAS 校验锚（防并发双处理） */
     private Long currentTaskId;
 
-    /** 当前棒次号 */
+    /**
+     * 已分配棒次水位线（下一条新注入棒次的 seq = 该值 + 1）；
+     * "当前是哪一棒"由 currentTaskId 指向，不要用本字段判断当前棒次
+     */
     private Integer seq;
 
     private LocalDateTime createTime;

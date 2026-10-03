@@ -33,8 +33,10 @@ public class AvueFreeFlowController {
     public record ApplyReq(Long configId, String bizTable, String bizId, String title,
                            List<String> targetUsers, List<String> ccUsers) {}
 
-    /** handle 请求体：action=pending|approved|transferred|rejected|returned；transferred 必带 nextTargetUsers */
-    public record HandleReq(String action, String opinion, List<String> nextTargetUsers) {}
+    /** handle 请求体：action=approved|transferred|rejected|returned；transferred 必带
+     *  nextTargetUsers（returned 接班人恒为发起人，无需携带），转交/退回均可带
+     *  nextCcUsers 追加实例级抄送（契约 3.9 逐字对齐） */
+    public record HandleReq(String action, String opinion, List<String> nextTargetUsers, List<String> nextCcUsers) {}
 
     /** 发起：建实例+首棒队列+抄送；业务行由数据执行器先写，本端点只建流转 */
     @SaCheckPermission("avue:freeflow:use")
@@ -58,7 +60,7 @@ public class AvueFreeFlowController {
     @PostMapping("/{taskId}/handle")
     public R<Map<String, Object>> handle(@PathVariable String taskId, @RequestBody HandleReq req) {
         return R.ok(freeFlowService.handle(parseId(taskId), req.action(), req.opinion(),
-            req.nextTargetUsers()));
+            req.nextTargetUsers(), req.nextCcUsers()));
     }
 
     /** 实例轨迹（参与人可见） */

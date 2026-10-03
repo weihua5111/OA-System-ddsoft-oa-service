@@ -34,11 +34,14 @@ public interface FreeFlowRepository {
     List<FreeFlowTask> listTasksByInst(Long instId);
 
     /**
-     * 队列下一棒：实例内 seq 最小的 pending 任务。
-     * 20261003 复核修正：原签名 afterSeq 被服务层误传成 taskId 使用——实际
-     * "刚办完的那条已非 pending"，取最小 pending 即下一棒，无需 seq 过滤。
+     * 队列下一棒（环形取棒）：取 seq 严格大于 currentSeq 的最早 pending 任务；
+     * 无则回环取全局 seq 最小的 pending 任务。
+     * 20261003-chenweihua P1-2：原实现只取"全局最小 pending"，多继承人转交
+     * （如 A 转交 [X,Y]，X/seq4、Y/seq5）后 X 同意会跳回原队列 B/seq2，批次顺序
+     * 错乱。改为以"当前棒 seq"为锚：先看后继（同批继承人优先），无后继回环
+     * 回原队列剩余棒次，保证每批注入任务内部按序消化、批间按创建顺序续接。
      */
-    FreeFlowTask getFirstPendingTask(Long instId);
+    FreeFlowTask getNextPendingTask(Long instId, Integer currentSeq);
 
     /** 任务完成 CAS：pending→action，0 行=已被他人处理 */
     boolean finishTask(Long taskId, String action, String opinion, LocalDateTime finishTime);

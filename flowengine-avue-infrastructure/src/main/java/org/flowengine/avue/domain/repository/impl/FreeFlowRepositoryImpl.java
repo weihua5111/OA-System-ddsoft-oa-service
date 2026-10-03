@@ -97,16 +97,29 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
     }
 
     @Override
-    public FreeFlowTask getFirstPendingTask(Long instId) {
+    public FreeFlowTask getNextPendingTask(Long instId, Integer currentSeq) {
+        // 第一步：取 seq 严格大于 currentSeq 的最早 pending（同批转交继承人在前）
         LambdaQueryWrapper<FreeFlowTask> w = new LambdaQueryWrapper<>();
         w.eq(FreeFlowTask::getInstId, instId)
          .eq(FreeFlowTask::getAction, "pending")
+         .gt(FreeFlowTask::getSeq, currentSeq)
          .orderByAsc(FreeFlowTask::getSeq, FreeFlowTask::getId);
         // 只取第一条且不数总数
         Page<FreeFlowTask> p = new Page<>(1, 1);
         p.setSearchCount(false);
         List<FreeFlowTask> rows = taskMapper.selectPage(p, w).getRecords();
-        return rows.isEmpty() ? null : rows.get(0);
+        if (!rows.isEmpty()) {
+            return rows.get(0);
+        }
+        // 第二步：无后继则回环取全局 seq 最小 pending（回到原队列剩余棒次）
+        LambdaQueryWrapper<FreeFlowTask> w2 = new LambdaQueryWrapper<>();
+        w2.eq(FreeFlowTask::getInstId, instId)
+          .eq(FreeFlowTask::getAction, "pending")
+          .orderByAsc(FreeFlowTask::getSeq, FreeFlowTask::getId);
+        Page<FreeFlowTask> p2 = new Page<>(1, 1);
+        p2.setSearchCount(false);
+        List<FreeFlowTask> rows2 = taskMapper.selectPage(p2, w2).getRecords();
+        return rows2.isEmpty() ? null : rows2.get(0);
     }
 
     @Override

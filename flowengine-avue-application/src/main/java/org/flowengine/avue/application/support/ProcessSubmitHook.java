@@ -119,7 +119,7 @@ public class ProcessSubmitHook implements AvueSubmitHook {
             Map<String, Object> resp = OBJECT_MAPPER.readValue(respBody, new TypeReference<Map<String, Object>>() {
             });
             Object code = resp.get("code");
-            if (code == null || !"200".equals(String.valueOf(code))) {
+            if (code == null || !isSuccessCode(code)) {
                 Object msg = resp.get("msg");
                 throw new ServiceException("流程发起失败：" + (msg == null ? respBody : msg));
             }
@@ -129,5 +129,13 @@ public class ProcessSubmitHook implements AvueSubmitHook {
             log.warn("[ProcessSubmit] 上游响应解析失败: {}", respBody);
             throw new ServiceException("流程发起失败：上游响应异常");
         }
+    }
+
+    /** 20261003-chenweihua P3-1：上游 R.code 为 int(200)，防御式兼容 Integer/Long/字符串形态 */
+    private static boolean isSuccessCode(Object code) {
+        if (code instanceof Number n) {
+            return n.intValue() == 200;
+        }
+        return "200".equals(String.valueOf(code));
     }
 }

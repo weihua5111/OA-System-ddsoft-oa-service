@@ -24,11 +24,12 @@ import java.util.Set;
  * Avue 自由流应用服务（计划 D2）
  * 20261003-chenweihua：邮件式人传人——收件人 1..N 串行棒次 + 抄送只读知会，
  * 零预置人员（决策 B）。与 Flowable 零耦合：不引 workflow 模块、不碰流程引擎的任何数据表。
- * 队列模型：实例内按任务 id 升序的 pending 任务即剩余棒次（apply 按收件人序建，
- * 转交追加新任务），currentTaskId 只指向"当前可办"那一条，未来棒次不提前暴露。
- * 并发控制：处理走 finishTask + casAdvanceInstance 双 CAS，单事务内完成，
- * 任一 CAS 失败即整体回滚，杜绝一任务被办两次、或两人抢同一棒。
- */
+* 队列模型：任务 seq 只在注入时单调递增（apply 按收件人序建 1..N，转交从
+     * inst.seq 继续 +1），借 seq 表达式"同一批注入内部按序消化、批间回环续接"；
+     * currentTaskId 只指向"当前可办"那一条，未来棒次不提前暴露。
+     * 并发控制：处理走 finishTask + casAdvanceInstance 双 CAS，单事务内完成，
+     * 任一 CAS 失败即整体回滚，杜绝一任务被办两次、或两人抢同一棒。
+     */
 @Slf4j
 @RequiredArgsConstructor
 @Service
@@ -94,15 +95,16 @@ public class AvueFreeFlowApplicationService {
 
     /**
      * handle：当前处理人办本棒。
-     * approved=本棒通过、指针推进到队列下一条 pending（无则实例 done）；
-     * transferred=追加接棒人并指向第一人；
+     * approved=本棒通过、指针推进到下一棒（环形取棒：先取同批转交继承人的后继，
+     *          无则回环原队列剩余棒次，无 pending 则实例 done）；
+     * transferred=追加接棒人（可带实例级抄送 nextCcUsers）并指向第一人；
      * returned=退回发起人——等价于 transferred 给 [发起人]，发起人这一棒 approved 即接回
      *          原下游队列、rejected 即终止（实例状态恒为 open/done/cancel，与 4.6 DDL 对齐）；
      * rejected=实例终态 cancel，剩余 pending 棒次随实例离开 open 而永久失效。
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> handle(Long taskId, String action, String opinion,
-                                      List<String> nextTargetUsers) {
+                                      List<String> nextTargetUsers, List<String> nextCcUsers) {
         String me = LoginHelper.getUserIdStr();
         FreeFlowTask task = freeFlowRepository.getTask(taskId);
         if (task == null || !"pending".equals(task.getAction())) {
@@ -149,7 +151,19 @@ public class AvueFreeFlowApplicationService {
                     injected.get(0).getId(), seq, null, null)) {
                 throw new ServiceException("流程已被他人推进，请刷新后重试");
             }
-            log.info("[FreeFlow] {} instId={} taskId={} 接班{}人", nextAction, inst.getId(), taskId, successors.size());
+            // 20261003-chenweihua P2-1：转交/退回可随棒次追加实例级抄送（task_id=null，
+            // 语意"知会"，与 apply 的 cc 口径一致）；approved/rejected 不新增（无新任务产生）
+            List<String> ccs = distinctNonBlank(nextCcUsers);
+            if (!ccs.isEmpty()) {
+                List<FreeFlowCc> ccRows = new ArrayList<>(ccs.size());
+                for (String uid : ccs) {
+                    ccRows.add(new FreeFlowCc()
+                        .setInstId(inst.getId()).setTaskId(null)
+                        .setUserId(uid).setReadFlag(0).setDelFlag(0));
+                }
+                freeFlowRepository.saveCcs(ccRows);
+            }
+            log.info("[FreeFlow] {} instId={} taskId={} 接班{}人 抄送{}人", nextAction, inst.getId(), taskId, successors.size(), ccs.size());
             return Map.of("status", "open", "currentTaskId", String.valueOf(injected.get(0).getId()));
         }
 
@@ -158,8 +172,9 @@ public class AvueFreeFlowApplicationService {
         }
 
         if ("approved".equals(nextAction)) {
-            // 刚办完的任务已非 pending，队列首个 pending 即下一棒（apply/转交时按选择顺序建）
-            FreeFlowTask next = freeFlowRepository.getFirstPendingTask(inst.getId());
+            // 20261003-chenweihua P1-2：环形取棒——先取同批转交继承人中的后继（seq>当前棒），
+            // 无后继回环原队列剩余棒次；保证多继承人批次内部先消化、批间按序续接。
+            FreeFlowTask next = freeFlowRepository.getNextPendingTask(inst.getId(), task.getSeq());
             if (next == null) {
                 if (!freeFlowRepository.casAdvanceInstance(inst.getId(), taskId, null,
                         null, "done", now)) {
