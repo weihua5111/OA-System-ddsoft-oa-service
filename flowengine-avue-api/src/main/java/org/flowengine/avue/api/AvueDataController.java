@@ -83,11 +83,25 @@ public class AvueDataController {
     }
 
     /**
-     * 列数据引用选项：给下拉类列的 dicUrl 用
+     * 列数据引用选项：给下拉类列的 dicUrl 用。
+     * rowValue 为当前行过滤值（级联列：父字段选中值，URL 编码后传入），为空时走固定过滤。
      */
     @SaCheckPermission("avue:crud:query")
     @GetMapping("/ref/{configId}/{field}")
-    public R<List<Map<String, Object>>> ref(@PathVariable String configId, @PathVariable String field) {
-        return R.ok(refService.options(configId, field));
+    public R<List<Map<String, Object>>> ref(@PathVariable String configId, @PathVariable String field,
+                                            @RequestParam(required = false) String rowValue) {
+        return R.ok(refService.options(configId, field, rowValue));
+    }
+
+    /**
+     * Excel 批量导入：仅 crud 直存行为放行，单事务写入
+     *
+     * @return {total, success}
+     */
+    @SaCheckPermission("avue:crud:add")
+    @PostMapping("/{configId}/import")
+    public R<Map<String, Object>> importRows(@PathVariable String configId,
+                                             @RequestBody List<Map<String, Object>> rows) {
+        return R.ok(dataService.importRows(configId, rows));
     }
 }

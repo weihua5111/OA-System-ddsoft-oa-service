@@ -4,6 +4,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.avue.application.formula.FormulaColumn;
+import org.flowengine.avue.application.formula.FormulaFieldCalculator;
+import org.flowengine.avue.application.summary.SummaryAggregator;
+import org.flowengine.avue.application.summary.SummaryColumn;
+import org.flowengine.avue.application.summary.SummaryAggregator;
 import org.flowengine.avue.application.support.AvueInstanceColumnService;
 import org.flowengine.avue.application.support.AvueSubmitContext;
 import org.flowengine.avue.application.support.AvueSubmitHook;
@@ -62,6 +67,8 @@ public class AvueDataService {
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
     private final List<AvueSubmitHook> submitHooks;
+    /** G4：公式/汇总运行时配置（option_json 扩展位） */
+    private final FormulaConfigService formulaConfigService;
 
     /**
      * 分页查询
@@ -100,14 +107,24 @@ public class AvueDataService {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(dataSql, dataArgs.toArray());
 
         List<Map<String, Object>> records = new ArrayList<>(rows.size());
+        // G4：公式列回显计算（物化与否一律重算，保证页面值与表达式一致）
+        FormulaConfigService.RuntimeConfig runtime = formulaConfigService.resolve(configId);
+        Map<String, String> formulas = toFormulas(runtime.formulas());
         for (Map<String, Object> row : rows) {
-            records.add(toPropRow(row, target.meta));
+            Map<String, Object> record = toPropRow(row, target.meta);
+            if (!formulas.isEmpty()) {
+                FormulaFieldCalculator.calculate(record, formulas);
+            }
+            records.add(record);
         }
         mergeInstanceColumns(target, records);
 
         Map<String, Object> result = new LinkedHashMap<>(4);
         result.put("records", records);
         result.put("total", total);
+        if (!runtime.summaries().isEmpty()) {
+            result.put("summary", buildSummary(target, runtime, where.toString(), args, records));
+        }
         return result;
     }
 
@@ -125,7 +142,14 @@ public class AvueDataService {
         if (rows.isEmpty()) {
             throw new ServiceException("数据不存在或已被删除");
         }
-        return toPropRow(rows.get(0), target.meta);
+        // G4：单行回显同样补公式列计算值（编辑表单里公式字段显示正确值）
+        FormulaConfigService.RuntimeConfig runtime = formulaConfigService.resolve(configId);
+        Map<String, Object> record = toPropRow(rows.get(0), target.meta);
+        Map<String, String> formulas = toFormulas(runtime.formulas());
+        if (!formulas.isEmpty()) {
+            FormulaFieldCalculator.calculate(record, formulas);
+        }
+        return record;
     }
 
     /**
@@ -136,8 +160,77 @@ public class AvueDataService {
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> add(String configId, Map<String, Object> data) {
         Target target = resolveTarget(configId);
+        // G4：新增整行提交，物化列按表达式直接计算覆写（非物化公式列剔除不落库）
+        applyFormulaWrites(formulaConfigService.resolve(configId), data, false);
         Map<String, Object> values = filterWritable(data, target.meta);
         String instId = UUID.randomUUID().toString();
+        long rowId = insertRow(target, values, instId);
+
+        // 行为 B/C 在这里交给钩子：与业务行同事务，钩子失败则行一并回滚
+        String behavior = target.binding.getAddBehavior();
+        if (!"crud".equals(behavior)) {
+            AvueSubmitContext context = new AvueSubmitContext()
+                    .setConfigId(configId)
+                    .setRowId(String.valueOf(rowId))
+                    .setInstId(instId)
+                    .setFormKey(target.meta.getFormKey())
+                    .setFormVersion(target.meta.getFormVersion())
+                    .setTableName(target.meta.getTableName())
+                    .setProcKey(target.binding.getProcKey())
+                    .setData(values)
+                    .setTitle(readTitle(data));
+            if (data.get("_freeflow") instanceof Map<?, ?> freeflow) {
+                context.setTargetUsers(readUsers(freeflow.get("targetUsers")))
+                        .setCcUsers(readUsers(freeflow.get("ccUsers")));
+            }
+            AvueSubmitHook hook = findHook(behavior);
+            hook.afterSubmit(context);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>(2);
+        result.put("rowId", String.valueOf(rowId));
+        result.put("instId", instId);
+        return result;
+    }
+
+    /**
+     * Excel 批量导入：仅 crud 直存行为放行（freeflow/process 有流程语义，不能绕过）；
+     * 每行复用新增的写通道（同白名单 + 同系统列回填），整批单个事务，任一行不可写即整批回滚。
+     *
+     * @return {total, success}
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> importRows(String configId, List<Map<String, Object>> rows) {
+        Target target = resolveTarget(configId);
+        if (!"crud".equals(target.binding.getAddBehavior())) {
+            throw new ServiceException("该表格绑定的是 " + target.binding.getAddBehavior() + " 行为，不支持批量导入");
+        }
+        if (rows == null || rows.isEmpty()) {
+            throw new ServiceException("导入数据不能为空");
+        }
+        int success = 0;
+        FormulaConfigService.RuntimeConfig runtime = formulaConfigService.resolve(configId);
+        for (int i = 0; i < rows.size(); i++) {
+            // G4：导入等同新增，物化列逐行按表达式计算
+            applyFormulaWrites(runtime, rows.get(i), false);
+            Map<String, Object> values = filterWritable(rows.get(i), target.meta);
+            if (values.isEmpty()) {
+                throw new ServiceException("第 " + (i + 1) + " 行没有可写入的业务字段");
+            }
+            insertRow(target, values, UUID.randomUUID().toString());
+            success++;
+        }
+        Map<String, Object> result = new LinkedHashMap<>(2);
+        result.put("total", rows.size());
+        result.put("success", success);
+        return result;
+    }
+
+    /**
+     * 插入一行并回填系统列（inst_id / form_key / create_by / create_time 等），返回生成的行 id。
+     * add 与批量导入共用同一写通道，保证两条链路行为一致。
+     */
+    private long insertRow(Target target, Map<String, Object> values, String instId) {
         String userId = LoginHelper.getUserIdStr();
         Long deptId = LoginHelper.getDeptId();
         LocalDateTime now = LocalDateTime.now();
@@ -186,32 +279,7 @@ public class AvueDataService {
         if (rowId == null) {
             throw new ServiceException("新增失败");
         }
-
-        // 行为 B/C 在这里交给钩子：与业务行同事务，钩子失败则行一并回滚
-        String behavior = target.binding.getAddBehavior();
-        if (!"crud".equals(behavior)) {
-            AvueSubmitContext context = new AvueSubmitContext()
-                    .setConfigId(configId)
-                    .setRowId(String.valueOf(rowId))
-                    .setInstId(instId)
-                    .setFormKey(target.meta.getFormKey())
-                    .setFormVersion(target.meta.getFormVersion())
-                    .setTableName(target.meta.getTableName())
-                    .setProcKey(target.binding.getProcKey())
-                    .setData(values)
-                    .setTitle(readTitle(data));
-            if (data.get("_freeflow") instanceof Map<?, ?> freeflow) {
-                context.setTargetUsers(readUsers(freeflow.get("targetUsers")))
-                        .setCcUsers(readUsers(freeflow.get("ccUsers")));
-            }
-            AvueSubmitHook hook = findHook(behavior);
-            hook.afterSubmit(context);
-        }
-
-        Map<String, Object> result = new LinkedHashMap<>(2);
-        result.put("rowId", String.valueOf(rowId));
-        result.put("instId", instId);
-        return result;
+        return rowId;
     }
 
     /**
@@ -221,6 +289,8 @@ public class AvueDataService {
     public void edit(String configId, String rowId, Map<String, Object> data) {
         Target target = resolveTarget(configId);
         long id = parseRowId(rowId);
+        // G4：编辑按「提交是否携带公式列」决定是否重算（局部更新不动物化值）
+        applyFormulaWrites(formulaConfigService.resolve(configId), data, true);
         Map<String, Object> values = filterWritable(data, target.meta);
         if (values.isEmpty()) {
             return;
@@ -482,6 +552,100 @@ public class AvueDataService {
             case "INT" -> "?::int";
             default -> "?";
         };
+    }
+
+    // ===================== G4 公式 / 汇总 =====================
+
+    /**
+     * 写链路公式处理（新增/编辑/导入共用）：
+     * 1) materialized=false 的公式列：从提交数据剔除。运行时计算值不落库为原则，
+     *    即使前端把回显值带回来也不能写进物理列；
+     * 2) materialized=true 的物化列：新增/导入整行提交 → 按表达式重算覆写；
+     *    编辑且提交数据未携带该列（局部更新）→ 跳过计算，保留库里原值，
+     *    避免「只改名称」这类局部提交把金额误算成空。
+     */
+    private void applyFormulaWrites(FormulaConfigService.RuntimeConfig runtime,
+                                    Map<String, Object> data, boolean partialEdit) {
+        if (data == null || runtime == null || runtime.formulas().isEmpty()) {
+            return;
+        }
+        Map<String, String> materialized = new LinkedHashMap<>();
+        for (FormulaColumn column : runtime.formulas()) {
+            if (column.materialized()) {
+                if (partialEdit && !data.containsKey(column.prop())) {
+                    continue; // 本次没带该列，视为不动它
+                }
+                materialized.put(column.prop(), column.expression());
+            } else {
+                data.remove(column.prop());
+            }
+        }
+        if (!materialized.isEmpty()) {
+            FormulaFieldCalculator.calculate(data, materialized);
+        }
+    }
+
+    /**
+     * 公式列 → 表达式映射（回显/写回共用同一份）
+     */
+    private static Map<String, String> toFormulas(List<FormulaColumn> columns) {
+        Map<String, String> formulas = new LinkedHashMap<>(columns.size());
+        for (FormulaColumn column : columns) {
+            formulas.put(column.prop(), column.expression());
+        }
+        return formulas;
+    }
+
+    /**
+     * 构造列汇总：
+     * 1) 物理列：一条 SQL 全量聚合（复用列表的 where：行级权限 + 搜索条件），
+     *    合计随筛选变化，是全量口径；
+     * 2) 公式列：SQL 无法对运行时表达式求值，退化为当前页内存聚合（SummaryAggregator）。
+     *    两种口径语义上不等价，公式列合计代表「当前页可见行」，注释明示。
+     *
+     * @return prop → 聚合值（BigDecimal / Long / null）；无该列的物理列或公式列时跳过
+     */
+    private Map<String, Object> buildSummary(Target target, FormulaConfigService.RuntimeConfig runtime,
+                                             String whereSql, List<Object> whereArgs,
+                                             List<Map<String, Object>> records) {
+        Map<String, Object> summary = new LinkedHashMap<>();
+
+        // 1) 物理列：全量 SQL 聚合，一次查询返回所有聚合结果
+        List<String[]> aggColumns = new ArrayList<>();
+        int seq = 0;
+        for (SummaryColumn sc : runtime.summaries()) {
+            FrmFieldMetaPO field = target.meta.getByField(sc.prop());
+            if (field == null || field.getDbColumn() == null) {
+                continue; // 纯公式列 / 非物理列：走内存聚合
+            }
+            aggColumns.add(new String[]{
+                    sc.prop(),
+                    sc.func().toUpperCase(Locale.ROOT) + "("
+                            + FormTableManagerService.quoteIdent(field.getDbColumn()) + ") AS \"s" + seq + "\""});
+            seq++;
+        }
+        if (!aggColumns.isEmpty()) {
+            String aggSql = "SELECT " + aggColumns.stream().map(a -> a[1])
+                    .collect(java.util.stream.Collectors.joining(", "))
+                    + " FROM " + FormTableManagerService.quoteIdent(target.meta.getTableName()) + whereSql;
+            Map<String, Object> aggRow = jdbcTemplate.queryForMap(aggSql, whereArgs.toArray());
+            for (int i = 0; i < aggColumns.size(); i++) {
+                summary.put(aggColumns.get(i)[0], aggRow.get("s" + i));
+            }
+        }
+
+        // 2) 公式列：本页内存聚合（当前页口径）
+        for (SummaryColumn sc : runtime.summaries()) {
+            if (summary.containsKey(sc.prop())) {
+                continue;
+            }
+            List<Object> values = new ArrayList<>(records.size());
+            for (Map<String, Object> record : records) {
+                values.add(record.get(sc.prop()));
+            }
+            summary.put(sc.prop(), SummaryAggregator.aggregate(sc.func(), values));
+        }
+        return summary;
     }
 
     /**

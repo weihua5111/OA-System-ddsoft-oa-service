@@ -70,6 +70,35 @@ public class AvueFreeFlowController {
         return R.ok(freeFlowService.trace(parseId(instId)));
     }
 
+    /**
+     * G5 撤回：发起人撤回尚未被处理的流程整单。
+     * 实例→recalled、指针清空、剩余 pending 待办→cancelled；已处理/已结束不可撤（服务端校验）。
+     */
+    @SaCheckPermission("avue:freeflow:use")
+    @PostMapping("/{instId}/recall")
+    public R<Map<String, Object>> recall(@PathVariable String instId) {
+        return R.ok(freeFlowService.recall(parseId(instId)));
+    }
+
+    /**
+     * G5 催办：发起人/相关人（处理人/抄送人）对当前待办催办，次数+1 并记录时间，仅落库。
+     */
+    @SaCheckPermission("avue:freeflow:use")
+    @PostMapping("/{taskId}/urge")
+    public R<Map<String, Object>> urge(@PathVariable String taskId) {
+        return R.ok(freeFlowService.urge(parseId(taskId)));
+    }
+
+    /**
+     * G5 超时扫描：手动触发一次超时标定（超时待办 timeout_flag=1，只标记不阻塞处理路由）。
+     * 标记 CAS 幂等可重复扫描；后续可由调度侧挂定时任务复用本入口。
+     */
+    @SaCheckPermission("avue:freeflow:use")
+    @PostMapping("/timeout-scan")
+    public R<Map<String, Object>> timeoutScan() {
+        return R.ok(freeFlowService.timeoutScan());
+    }
+
     /** String→Long：非法格式直接可读报错，不吞（口径同 AvueConfigController.parseIdSafely） */
     private static Long parseId(String raw) {
         if (raw == null || raw.isBlank()) {

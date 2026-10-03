@@ -61,5 +61,17 @@ public class FormSchema {
 
         /** 排序 */
         private Integer ordinal;
+
+        /**
+         * 20261003-G2 行级子表物理化：是否物理化为独立子表（tableForm 组件 rule 顶层标记 physical:true）
+         * 缺省 false = 走旧 JSONB 主表列，行为完全不变
+         */
+        private Boolean physical;
+
+        /**
+         * 20261003-G2 行级子表物理化：子表内部字段定义（tableForm.children[tableFormColumn].children 解析结果）
+         * 仅 physical=true 时非空，列顺序即表内列顺序
+         */
+        private List<FieldSchema> subFields;
     }
 }

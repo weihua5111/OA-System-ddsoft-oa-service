@@ -62,4 +62,35 @@ public interface FreeFlowRepository {
 
     /** 批量解析用户显示名（best-effort，失败返回空 Map 不抛出） */
     Map<String, String> resolveNames(Collection<String> userIds);
+
+    // ==================== G5 增强（20261003-chenweihua：撤回 / 催办 / 超时） ====================
+
+    /**
+     * 撤回实例 CAS：实例必须仍 open、指针仍指向 expectTaskId，且该任务尚未被处理（pending）。
+     * 三条谓词缺一不可——任务一旦被 finishTask（action 离开 pending），EXISTS 子查询立即判负，
+     * 杜绝"正在办理的任务被同期撤回"的竞态窗口；成功后实例置 recalled、指针清空、记 finishTime。
+     * 实现用一条参数化 UPDATE ... WHERE EXISTS，无需应用层先查后写（TOCTOU 安全）。
+     */
+    boolean recallInst(Long instId, Long expectTaskId, LocalDateTime finishTime);
+
+    /**
+     * 撤回后同步终止实例内全部 pending 任务（action→cancelled），返回终止行数。
+     * 未来棒次从此不可见（待办查询只认 open 实例指针），cancelled 只是给轨迹留下明确结论。
+     */
+    int terminatePendingTasks(Long instId);
+
+    /**
+     * 催办：待办任务催办次数原子 +1 并记录本次催办时间。
+     * 0 行=任务已被处理或不存在（action≠pending 的 CAS 谓词，防对已办任务催办）。
+     */
+    boolean urgeTask(Long taskId, LocalDateTime urgeTime);
+
+    /** 超时扫描候选：所有 open 实例当前指针指向、仍 pending、且未标定超时的任务（一次 IN 查询，无 N+1） */
+    List<FreeFlowTask> listTimeoutCandidates();
+
+    /**
+     * 标定任务超时：timeout_flag 0→1 并记标定时间，CAS 幂等（0 行=已标过或已处理）。
+     * 只标记不阻塞——action 仍为 pending，处理路由与 handle 完全不变。
+     */
+    boolean markTaskTimeout(Long taskId, LocalDateTime timeoutTime);
 }

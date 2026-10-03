@@ -205,4 +205,52 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
             return Collections.emptyMap();
         }
     }
+
+    // ==================== G5 增强（20261003-chenweihua：撤回 / 催办 / 超时） ====================
+
+    /**
+     * 撤回 CAS 走一条参数化 UPDATE ... WHERE EXISTS：
+     * current_task_id 谓词防指针被抢跳，EXISTS(任务仍 pending) 防"正在办理中被撤回"——
+     * 任务一旦被处理（action 离开 pending）本语句立即判负，撤回与办理在同一事务提交点上互斥。
+     */
+    @Override
+    public boolean recallInst(Long instId, Long expectTaskId, LocalDateTime finishTime) {
+        String sql = "update fe_avue_freeflow_inst set status = 'recalled', current_task_id = null, "
+            + "finish_time = ? where id = ? and status = 'open' and current_task_id = ? "
+            + "and exists (select 1 from fe_avue_freeflow_task where id = ? and action = 'pending')";
+        return jdbcTemplate.update(sql, finishTime, instId, expectTaskId, expectTaskId) > 0;
+    }
+
+    @Override
+    public int terminatePendingTasks(Long instId) {
+        String sql = "update fe_avue_freeflow_task set action = 'cancelled' "
+            + "where inst_id = ? and action = 'pending'";
+        return jdbcTemplate.update(sql, instId);
+    }
+
+    /** 催办 CAS：action 仍为 pending 才 +1（防对已办/已终止任务催办），次数原子自增不依赖先读 */
+    @Override
+    public boolean urgeTask(Long taskId, LocalDateTime urgeTime) {
+        String sql = "update fe_avue_freeflow_task set urge_count = urge_count + 1, urge_time = ? "
+            + "where id = ? and action = 'pending'";
+        return jdbcTemplate.update(sql, urgeTime, taskId) > 0;
+    }
+
+    /** 超时候选：open 实例指针任务 ∩ pending ∩ 未标定；一次 IN 子查询，无 N+1 */
+    @Override
+    public List<FreeFlowTask> listTimeoutCandidates() {
+        LambdaQueryWrapper<FreeFlowTask> w = new LambdaQueryWrapper<>();
+        w.eq(FreeFlowTask::getAction, "pending")
+         .apply("(timeout_flag is null or timeout_flag = 0)")
+         .inSql(FreeFlowTask::getId, ACTIONABLE_SUBQUERY);
+        return taskMapper.selectList(w);
+    }
+
+    /** 标定超时 CAS：仅在 0→1 且仍 pending 时生效，幂等（0 行=已标过或已处理） */
+    @Override
+    public boolean markTaskTimeout(Long taskId, LocalDateTime timeoutTime) {
+        String sql = "update fe_avue_freeflow_task set timeout_flag = 1, timeout_time = ? "
+            + "where id = ? and action = 'pending' and (timeout_flag is null or timeout_flag = 0)";
+        return jdbcTemplate.update(sql, timeoutTime, taskId) > 0;
+    }
 }

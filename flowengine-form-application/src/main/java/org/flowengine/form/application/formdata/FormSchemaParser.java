@@ -142,6 +142,26 @@ public class FormSchemaParser {
                 f.setDbLength(asInt(m.get("dbLength")));
                 f.setDbDecimal(asInt(m.get("dbDecimal")));
                 f.setNullable(asInt(m.get("nullable")));
+                // 20261003-G2 行级子表物理化：快照回读 physical / subFields（保持后续 DDL/级联不漂移）
+                Object physical = m.get("physical");
+                f.setPhysical(Boolean.TRUE.equals(physical) ? Boolean.TRUE : Boolean.FALSE);
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> subMeta = (List<Map<String, Object>>) m.get("subFields");
+                if (subMeta != null && !subMeta.isEmpty()) {
+                    List<FormSchema.FieldSchema> subs = new ArrayList<>();
+                    for (Map<String, Object> sm : subMeta) {
+                        FormSchema.FieldSchema s = new FormSchema.FieldSchema();
+                        s.setFieldName((String) sm.get("fieldName"));
+                        s.setTitle((String) sm.get("title"));
+                        s.setWidgetType((String) sm.get("widgetType"));
+                        s.setDbType((String) sm.get("dbType"));
+                        s.setDbLength(asInt(sm.get("dbLength")));
+                        s.setDbDecimal(asInt(sm.get("dbDecimal")));
+                        s.setNullable(asInt(sm.get("nullable")));
+                        subs.add(s);
+                    }
+                    f.setSubFields(subs);
+                }
                 fields.add(f);
             }
         }
@@ -196,6 +216,14 @@ public class FormSchemaParser {
                 boolean required = f.path("$required").asBoolean(false);
                 fs.setNullable(required ? 0 : 1);
                 fs.setOrdinal(ord++);
+                // 20261003-G2 行级子表物理化：tableForm 组件标记 physical:true 时解析子表内部字段
+                // 结构：rule.children[] = tableFormColumn，列内 children[] = 实际字段 rule
+                if ("tableForm".equals(widgetType) && f.path("physical").asBoolean(false)) {
+                    fs.setPhysical(Boolean.TRUE);
+                    fs.setSubFields(parseTableFormSubFields(f.path("children")));
+                } else {
+                    fs.setPhysical(Boolean.FALSE);
+                }
                 fields.add(fs);
             }
         }
@@ -206,6 +234,55 @@ public class FormSchemaParser {
     private String textOrNull(JsonNode node, String field) {
         JsonNode v = node.get(field);
         return v == null || v.isNull() ? null : v.asText();
+    }
+
+    /**
+     * 20261003-G2 行级子表物理化：解析 tableForm 子表内部字段
+     *
+     * form_content 结构（form-create v4）：
+     *   rule.children[] = tableFormColumn（一列一个容器，props.label 为列标题）
+     *   tableFormColumn.children[] = 该列内的实际字段 rule（input/number/...）
+     *
+     * 语义：
+     *   - 一个列内可放多个字段，跨列字段名重复时保留第一个（与主表单解析一致）
+     *   - 子字段同样走 widgetToDbType 映射与 $required → nullable 规则
+     *
+     * @param childrenNode tableForm 的 children 节点
+     * @return 子表字段列表（空 = 无有效字段）
+     */
+    private List<FormSchema.FieldSchema> parseTableFormSubFields(JsonNode childrenNode) {
+        List<FormSchema.FieldSchema> subs = new ArrayList<>();
+        if (childrenNode == null || !childrenNode.isArray()) {
+            return subs;
+        }
+        Set<String> seen = new HashSet<>();
+        for (JsonNode column : childrenNode) {
+            JsonNode colChildren = column.path("children");
+            if (!colChildren.isArray()) continue;
+            for (JsonNode sub : colChildren) {
+                String field = textOrNull(sub, "field");
+                if (field == null || field.isBlank()) continue;
+                // 跨列去重：同一子表内字段名必须唯一（DDL 列冲突防护）
+                if (!seen.add(field)) {
+                    log.warn("[FormSchemaParser] 子表字段重复跳过: {}", field);
+                    continue;
+                }
+                String sw = textOrNull(sub, "type");
+                if (sw == null || sw.isBlank()) sw = "input";
+
+                String[] info = FormTableManagerService.widgetToDbType(sw);
+                FormSchema.FieldSchema s = new FormSchema.FieldSchema();
+                s.setFieldName(field);
+                s.setTitle(textOrNull(sub, "title"));
+                s.setWidgetType(sw);
+                s.setDbType(info[0]);
+                s.setDbLength(parseInt(info[1], 255));
+                s.setDbDecimal(parseInt(info[2], 0));
+                s.setNullable(sub.path("$required").asBoolean(false) ? 0 : 1);
+                subs.add(s);
+            }
+        }
+        return subs;
     }
 
     private int parseInt(String s, int def) {

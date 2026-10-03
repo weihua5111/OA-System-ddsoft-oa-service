@@ -46,7 +46,8 @@ public class FreeFlowInst implements Serializable {
 
     private String starterName;
 
-    /** open=流转中 done=全部棒次完成 cancel=已拒绝（退回是任务态，实例保持 open、current 指向发起人任务） */
+    /** open=流转中 done=全部棒次完成 cancel=已拒绝 recalled=发起人撤回
+     *  （退回是任务态，实例保持 open、current 指向发起人任务） */
     private String status;
 
     /** 当前待处理任务 id；handle 的 CAS 校验锚（防并发双处理） */

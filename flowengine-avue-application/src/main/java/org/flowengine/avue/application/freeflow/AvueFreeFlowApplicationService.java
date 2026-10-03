@@ -35,6 +35,10 @@ import java.util.Set;
 @Service
 public class AvueFreeFlowApplicationService {
 
+    /** G5 超时默认守卫：任务创建后 72 小时（3 天）未处理即标定超时。
+     *  与迁移脚本 fe_avue_freeflow_task.timeout_hours 默认值保持一致，常量单点，不散落两处 */
+    static final int DEFAULT_TIMEOUT_HOURS = 72;
+
     private final FreeFlowRepository freeFlowRepository;
 
     /** apply：建实例 + 首棒队列 + 实例级抄送，单事务（业务行写入在 B4，失败由上游一起回滚） */
@@ -272,6 +276,107 @@ public class AvueFreeFlowApplicationService {
                 "finishTime", t.getFinishTime() == null ? "" : t.getFinishTime().toString()));
         }
         return result;
+    }
+
+    /**
+     * G5 撤回：发起人可在当前待办任务尚未被处理时撤回整单。
+     * 实例 open + 当前棒 pending 才允许；实例→recalled、指针清空、剩余 pending 任务→cancelled。
+     * 已处理过的历史棒次保持不变（轨迹留痕），已结束（done/cancel/recalled）实例不可撤。
+     * 并发正确性不靠先查后写：recallInst 单条 UPDATE...WHERE EXISTS 在事务提交点校验
+     * "实例仍 open ∩ 指针未变 ∩ 当前棒仍 pending"，任一不满足立即判负，杜绝
+     * "正在办理的任务被同期撤回"的竞态窗口。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> recall(Long instId) {
+        String me = LoginHelper.getUserIdStr();
+        FreeFlowInst inst = freeFlowRepository.getInst(instId);
+        if (inst == null) {
+            throw new ServiceException("流程不存在");
+        }
+        if (!me.equals(inst.getStarter())) {
+            throw new ServiceException("只有发起人可以撤回该流程");
+        }
+        if (!"open".equals(inst.getStatus())) {
+            throw new ServiceException("流程已结束，无法撤回");
+        }
+        Long currentTaskId = inst.getCurrentTaskId();
+        if (currentTaskId == null) {
+            // open 实例必有指针；走到这说明数据异常，防御性拒绝，避免"找不到当前棒"误撤
+            throw new ServiceException("流程已结束，无法撤回");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (!freeFlowRepository.recallInst(instId, currentTaskId, now)) {
+            throw new ServiceException("任务已被处理，撤回失败");
+        }
+        int cancelled = freeFlowRepository.terminatePendingTasks(instId);
+        log.info("[FreeFlow] 撤回成功 instId={} 发起人={} 终止待办={}", instId, me, cancelled);
+        return Map.of("instId", String.valueOf(instId), "status", "recalled", "cancelledTasks", cancelled);
+    }
+
+    /**
+     * G5 催办：发起人或相关人（处理人/抄送人）对待办中任务催办，仅落库+查询接口
+     * （次数原子 +1、记录本次催办时间），不触发任何通知/Flowable 依赖。
+     * 权限：发起人恒可催；其他人须 isParticipant（处理过本单或抄送过本单）。
+     * 并发：urgeTask 用 action=pending 谓词 CAS，任务在发起与执行之间被处理则判负。
+     */
+    public Map<String, Object> urge(Long taskId) {
+        String me = LoginHelper.getUserIdStr();
+        FreeFlowTask task = freeFlowRepository.getTask(taskId);
+        if (task == null || !"pending".equals(task.getAction())) {
+            throw new ServiceException("任务不存在或已处理");
+        }
+        FreeFlowInst inst = freeFlowRepository.getInst(task.getInstId());
+        if (inst == null || !"open".equals(inst.getStatus())) {
+            throw new ServiceException("流程不存在或已结束");
+        }
+        if (!me.equals(inst.getStarter()) && !freeFlowRepository.isParticipant(inst.getId(), me)) {
+            throw new ServiceException("无权催办该任务");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (!freeFlowRepository.urgeTask(taskId, now)) {
+            throw new ServiceException("任务已被处理，无法催办");
+        }
+        FreeFlowTask fresh = freeFlowRepository.getTask(taskId);
+        int count = fresh == null || fresh.getUrgeCount() == null ? 0 : fresh.getUrgeCount();
+        log.info("[FreeFlow] 催办 taskId={} instId={} 催办人={} 累计={}", taskId, inst.getId(), me, count);
+        return Map.of("taskId", String.valueOf(taskId), "urgeCount", count, "urgeTime", now.toString());
+    }
+
+    /**
+     * G5 超时扫描（手动触发端点）：把"open 实例当前指针、仍 pending、且已超过
+     * timeout_hours"的任务标定超时（timeout_flag=1）。只标记不阻塞——action 保持
+     * pending，处理路由与 handle 完全不变；已标定/已处理任务跳过（markTaskTimeout
+     * CAS 幂等，0 行不计入 marked）。单次 IN 查询取候选，循环内纯函数判定+单行 CAS，
+     * 无 N+1 读实例；扫描失败不影响任何待办（标记天然可重入）。
+     */
+    public Map<String, Object> timeoutScan() {
+        List<FreeFlowTask> candidates = freeFlowRepository.listTimeoutCandidates();
+        LocalDateTime now = LocalDateTime.now();
+        int marked = 0;
+        for (FreeFlowTask t : candidates) {
+            if (isOverdue(t, now) && freeFlowRepository.markTaskTimeout(t.getId(), now)) {
+                marked++;
+            }
+        }
+        log.info("[FreeFlow] 超时扫描 scanned={} marked={}", candidates.size(), marked);
+        return Map.of("scanned", candidates.size(), "marked", marked);
+    }
+
+    /**
+     * G5 超时判定纯函数：create_time + timeout_hours 严格早于 now 才算超时
+     * （整点边界不算——"3 天未处理"语义是超过 3 天）；hours<=0=不设守卫；
+     * hours 为 null 按 DEFAULT_TIMEOUT_HOURS=72 兜底（与建表默认值单点对齐）；
+     * create_time 缺失绝不算超时（宁缓勿错，扫描可重入）。
+     */
+    static boolean isOverdue(FreeFlowTask task, LocalDateTime now) {
+        if (task == null || task.getCreateTime() == null || now == null) {
+            return false;
+        }
+        int hours = task.getTimeoutHours() == null ? DEFAULT_TIMEOUT_HOURS : task.getTimeoutHours();
+        if (hours <= 0) {
+            return false;
+        }
+        return task.getCreateTime().plusHours(hours).isBefore(now);
     }
 
     private Map<Long, FreeFlowInst> loadInstMap(List<Long> instIds) {

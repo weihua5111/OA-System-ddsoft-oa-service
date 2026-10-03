@@ -64,6 +64,9 @@ public class FormDataSaveService {
     private final FormDataMigrationService migrationService;
     private final FormSchemaParser schemaParser;
     private final ObjectMapper objectMapper;
+    /** 20261003-G2：行级子表物理化（子表 DDL + 子表数据读写） */
+    private final FormSubTableManagerService subTableManager;
+    private final FormSubTableDataService subTableDataService;
 
     @Autowired
     public FormDataSaveService(JdbcTemplate jdbcTemplate,
@@ -71,13 +74,17 @@ public class FormDataSaveService {
                                FormDataRepository dataRepository,
                                FormDataMigrationService migrationService,
                                FormSchemaParser schemaParser,
-                               ObjectMapper objectMapper) {
+                               ObjectMapper objectMapper,
+                               FormSubTableManagerService subTableManager,
+                               FormSubTableDataService subTableDataService) {
         this.jdbcTemplate = jdbcTemplate;
         this.tableManager = tableManager;
         this.dataRepository = dataRepository;
         this.migrationService = migrationService;
         this.schemaParser = schemaParser;
         this.objectMapper = objectMapper;
+        this.subTableManager = subTableManager;
+        this.subTableDataService = subTableDataService;
     }
 
     /**
@@ -210,6 +217,20 @@ public class FormDataSaveService {
         Map<String, Object> bizData = new LinkedHashMap<>();
 
         // 3. 准备业务数据
+        // 20261003-G2：解析一次 schema（供 physical 字段判定与子表级联；解析失败/无 schema → 旧行为完全不变）
+        FormSchema schema = null;
+        Set<String> physicalFieldNames = new HashSet<>();
+        try {
+            schema = resolveSchema(formKey, formVersion);
+            if (schema != null) {
+                for (FormSchema.FieldSchema f : FormSubTableManagerService.physicalFields(schema)) {
+                    physicalFieldNames.add(f.getFieldName());
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[FormDataSave] schema 解析失败（子表物理化跳过，按旧行为处理）: {}", e.getMessage());
+        }
+
         // 业务字段（前端字段名 → 加 f_ 前缀）
         //   关键：过滤掉 null 值（Repository 内部也会过滤，但这里先过滤能更早报错）
         int validFieldCount = 0;
@@ -219,6 +240,7 @@ public class FormDataSaveService {
                 if (k == null) continue;
                 if (k.startsWith("__")) continue;  // 元字段（__formKey 等）
                 if (e.getValue() == null) continue;
+                if (physicalFieldNames.contains(k)) continue;  // G2: physical 字段改走子表，不进主表 JSONB
                 bizData.put("f_" + k, e.getValue());
                 validFieldCount++;
             }
@@ -319,6 +341,20 @@ public class FormDataSaveService {
             log.info("[FormDataSave:DEBUG] │ validFieldCnt  = {}", validFieldCount);
             log.info("[FormDataSave:DEBUG] │ upsertRows     = {}", ok ? "1" : "0");
             log.info("[FormDataSave:DEBUG] └──────────────────────────────────");
+        }
+
+        // 20261003-G2：physical 子表级联保存（与主表同一事务）
+        //   先保证子表存在（幂等建表/列同步），再全量替换行数据；
+        //   失败抛 RuntimeException → @Transactional 整体回滚（主表 upsert 一并回滚）
+        if (schema != null && !physicalFieldNames.isEmpty()) {
+            try {
+                subTableManager.ensureSubTables(schema, operator);
+                subTableDataService.saveSubTables(schema, instId, effectiveStepId, formData, operator);
+            } catch (Exception e) {
+                result.error = "子表保存失败: " + e.getMessage();
+                log.error("[FormDataSave] {}", result.error, e);
+                throw new RuntimeException(result.error, e);
+            }
         }
 
         // 5. 写 fe_wf_instance_draft（兼容旧逻辑）
@@ -607,6 +643,31 @@ public class FormDataSaveService {
         }
         System.out.println("[FormDataSave.loadFormData] → 返回 " + result.size() + " 个业务字段: " +
             (result.size() > 0 ? String.join(",", result.keySet()) : "(空)"));
+
+        // 20261003-G2：physical 子表回填
+        //   语义：子表有记录 → 覆盖主表值；子表无记录且主表有历史 JSONB 值 → 保留主表；
+        //         两者都无 → 放空数组 []（前端正常渲染空明细）
+        try {
+            FormSchema schema = resolveSchema(formKey, v);
+            if (schema != null && !FormSubTableManagerService.physicalFields(schema).isEmpty()) {
+                Map<String, Object> sub = subTableDataService.loadSubTables(schema, instId, stepId);
+                for (Map.Entry<String, Object> e : sub.entrySet()) {
+                    Object rows = e.getValue();
+                    boolean subHas = rows instanceof List && !((List<?>) rows).isEmpty();
+                    Object mainVal = result.get(e.getKey());
+                    boolean mainHas = mainVal != null
+                        && !(mainVal instanceof List && ((List<?>) mainVal).isEmpty());
+                    if (subHas) {
+                        result.put(e.getKey(), rows);           // 子表有记录 → 覆盖
+                    } else if (!mainHas) {
+                        result.put(e.getKey(), new ArrayList<>()); // 都无 → 空数组
+                    }
+                    // 子表无记录且主表有历史值 → 保留主表（不覆盖）
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[FormDataSave] 子表数据回填失败（忽略）: {}", e.getMessage());
+        }
         return result;
     }
 

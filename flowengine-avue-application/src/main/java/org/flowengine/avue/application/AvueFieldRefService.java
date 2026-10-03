@@ -46,30 +46,46 @@ public class AvueFieldRefService {
             .build();
 
     /**
-     * 取某列的可选值
+     * 取某列的可选值（固定过滤，走缓存）
      *
      * @return [{label, value}]
      */
     public List<Map<String, Object>> options(String configId, String fieldProp) {
+        return options(configId, fieldProp, null);
+    }
+
+    /**
+     * 取某列的可选值
+     *
+     * @param rowValue 当前行过滤值：级联列（ref_config.filterFromRow）用它做过滤条件；
+     *                 固定过滤走缓存，级联结果随行变化，一律绕过缓存实时查库
+     * @return [{label, value}]
+     */
+    public List<Map<String, Object>> options(String configId, String fieldProp, String rowValue) {
+        boolean rowFiltered = rowValue != null && !rowValue.isBlank();
         String cacheKey = configId + "#" + fieldProp;
-        List<Map<String, Object>> cached = optionCache.getIfPresent(cacheKey);
-        if (cached != null) {
-            return cached;
+        if (!rowFiltered) {
+            List<Map<String, Object>> cached = optionCache.getIfPresent(cacheKey);
+            if (cached != null) {
+                return cached;
+            }
         }
         AvueFieldRef ref = refRepository.selectByConfigAndField(configId, fieldProp);
-        List<Map<String, Object>> options = ref == null ? List.of() : resolve(ref);
-        optionCache.put(cacheKey, options);
+        List<Map<String, Object>> options = ref == null ? List.of() : resolve(ref, rowValue);
+        if (!rowFiltered) {
+            optionCache.put(cacheKey, options);
+        }
         return options;
     }
 
-    private List<Map<String, Object>> resolve(AvueFieldRef ref) {
+    private List<Map<String, Object>> resolve(AvueFieldRef ref, String rowValue) {
         JsonNode config = parseConfig(ref.getRefConfig());
         if (config == null) {
             return List.of();
         }
         return switch (ref.getRefType()) {
             case "dict" -> fromDict(text(config, "source"));
-            case "table", "form" -> fromTable(config);
+            case "table", "form" -> fromTable(config, rowValue);
             default -> List.of();
         };
     }
@@ -88,9 +104,14 @@ public class AvueFieldRefService {
     }
 
     /**
-     * 物理表：source 必须是已登记的动态物理表，列必须是该表登记过的业务列
+     * 物理表：source 必须是已登记的动态物理表，列必须是该表登记过的业务列。
+     * <p>
+     * 过滤有两种互斥模式：
+     * ①固定过滤（filterField + filterValue）：G2 既有行为，值写死在配置里；
+     * ②级联（filterField + filterFromRow）：过滤值取自当前行字段（rowValue），
+     * 父字段未选时无可选项，不查库；结果随行变化，由调用方保证不入缓存。
      */
-    private List<Map<String, Object>> fromTable(JsonNode config) {
+    private List<Map<String, Object>> fromTable(JsonNode config, String rowValue) {
         String source = text(config, "source");
         String labelField = text(config, "labelField");
         String valueField = text(config, "valueField");
@@ -114,15 +135,31 @@ public class AvueFieldRefService {
                 .append(" WHERE del_flag = 0");
         List<Object> args = new ArrayList<>();
         String filterField = text(config, "filterField");
-        String filterValue = text(config, "filterValue");
-        if (filterField != null && filterValue != null) {
+        String filterFromRow = text(config, "filterFromRow");
+        boolean rowFiltered = filterFromRow != null && !filterFromRow.isBlank();
+        if (rowFiltered) {
+            // 级联：父字段未选中时子列无可选项，直接返回，避免全量下拉
+            if (rowValue == null || rowValue.isBlank()) {
+                return List.of();
+            }
             String filterColumn = columnOf(meta, filterField);
             if (filterColumn == null) {
-                log.warn("[AvueFieldRef] 过滤列不在白名单内: {}", filterField);
+                log.warn("[AvueFieldRef] 级联过滤列不在白名单内: {}", filterField);
                 return List.of();
             }
             sql.append(" AND ").append(FormTableManagerService.quoteIdent(filterColumn)).append(" = ?");
-            args.add(filterValue);
+            args.add(rowValue);
+        } else {
+            String filterValue = text(config, "filterValue");
+            if (filterField != null && filterValue != null) {
+                String filterColumn = columnOf(meta, filterField);
+                if (filterColumn == null) {
+                    log.warn("[AvueFieldRef] 过滤列不在白名单内: {}", filterField);
+                    return List.of();
+                }
+                sql.append(" AND ").append(FormTableManagerService.quoteIdent(filterColumn)).append(" = ?");
+                args.add(filterValue);
+            }
         }
         sql.append(" ORDER BY ").append(FormTableManagerService.quoteIdent(valueColumn)).append(" LIMIT ").append(MAX_OPTIONS);
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql.toString(), args.toArray());
