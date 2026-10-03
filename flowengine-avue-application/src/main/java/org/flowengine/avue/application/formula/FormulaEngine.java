@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 20261003-chenweihua：G4 计算公式表达式引擎（纯函数、无状态、可单测）
@@ -32,21 +33,39 @@ public final class FormulaEngine {
     /** 除法结果小数位数（10 / 3 = 3.33333333） */
     private static final int DIVISION_SCALE = 8;
 
+    /** 表达式 → AST 缓存上限：热点公式列表按行重算时只解析一次；触顶清空重建，有界不膨胀。
+     *  配置的公式表达式数量级远小于该上限，重建几近不触发（仅防御性设计） */
+    private static final int EXPR_CACHE_MAX = 512;
+    private static final Map<String, Node> AST_CACHE = new ConcurrentHashMap<>();
+
     private FormulaEngine() {
     }
 
     /**
      * 求值入口（纯函数）：表达式 + 字段上下文 → 结果。
      * 结果为 BigDecimal（算术/聚合数值）、Long（count）或 null（空值传染）。
+     * 缓存竞态说明：get 未命中时两个线程可各自 parse（幂等，结果等价），
+     * 触顶 clear 可能清掉并发放入的条目，下一轮重建即可——正确性不受影响。
      */
     public static Object evaluate(String expression, Map<String, Object> context) {
         if (expression == null || expression.isBlank()) {
             throw new FormulaException("表达式为空");
         }
         Map<String, Object> ctx = context == null ? Map.of() : context;
-        List<Token> tokens = new Lexer(expression).tokenize();
-        Node ast = new Parser(tokens).parse();
-        return new Evaluator(ctx, tokens).eval(ast);
+        Node ast = AST_CACHE.get(expression);
+        if (ast == null) {
+            ast = parse(expression);
+            if (AST_CACHE.size() >= EXPR_CACHE_MAX) {
+                AST_CACHE.clear();
+            }
+            AST_CACHE.put(expression, ast);
+        }
+        return new Evaluator(ctx).eval(ast);
+    }
+
+    /** 词法 + 语法解析为 AST（独立出来供缓存复用；解析失败即抛 FormulaException，不做缓存） */
+    private static Node parse(String expression) {
+        return new Parser(new Lexer(expression).tokenize()).parse();
     }
 
     // ===================== 词法 =====================
@@ -284,12 +303,10 @@ public final class FormulaEngine {
         private static final String[] AGGREGATE_FUNCTIONS = {"sum", "avg", "max", "min", "count"};
 
         private final Map<String, Object> context;
-        private final List<Token> tokens;
         private boolean inAggregate;
 
-        Evaluator(Map<String, Object> context, List<Token> tokens) {
+        Evaluator(Map<String, Object> context) {
             this.context = context;
-            this.tokens = tokens;
         }
 
         Object eval(Node node) {
@@ -351,8 +368,7 @@ public final class FormulaEngine {
                 }
                 return null;
             }
-            Object v = context.get(name);
-            return v instanceof List<?> ? v : v;
+            return context.get(name);
         }
 
         private Object evalCall(CallNode call) {
@@ -365,7 +381,7 @@ public final class FormulaEngine {
                 }
             }
             if (!known) {
-                throw new FormulaException("未知函数 '" + call.name() + "'（位置 " + tokens.get(0).pos + "）");
+                throw new FormulaException("未知函数 '" + call.name() + "'");
             }
             List<Object> args = new ArrayList<>(call.args().size());
             boolean prev = inAggregate;

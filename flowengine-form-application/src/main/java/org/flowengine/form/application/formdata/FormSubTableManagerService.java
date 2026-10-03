@@ -257,8 +257,10 @@ public class FormSubTableManagerService {
                                     LinkedHashMap<String, String> expected, String execBy) {
         Set<String> actual = new HashSet<>();
         try {
+            // 列名保留原始大小写：子表列经 quoteIdent 建表，camelCase 字段即 "f_goodsName"；
+            // 若这里 toLowerCase，实际列与含大写字母的期望列恒不等，每次保存都会重复 ALTER
             for (Map<String, Object> c : jdbcTemplate.queryForList(COLUMN_SQL, subName)) {
-                actual.add(String.valueOf(c.get("column_name")).toLowerCase());
+                actual.add(String.valueOf(c.get("column_name")));
             }
         } catch (Exception e) {
             log.warn("[FormSubTable] 查询子表列失败（跳过列同步）: sub={}, err={}", subName, e.getMessage());

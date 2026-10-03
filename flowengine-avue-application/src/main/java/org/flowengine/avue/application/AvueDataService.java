@@ -8,7 +8,6 @@ import org.flowengine.avue.application.formula.FormulaColumn;
 import org.flowengine.avue.application.formula.FormulaFieldCalculator;
 import org.flowengine.avue.application.summary.SummaryAggregator;
 import org.flowengine.avue.application.summary.SummaryColumn;
-import org.flowengine.avue.application.summary.SummaryAggregator;
 import org.flowengine.avue.application.support.AvueInstanceColumnService;
 import org.flowengine.avue.application.support.AvueSubmitContext;
 import org.flowengine.avue.application.support.AvueSubmitHook;
@@ -27,6 +26,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -112,9 +112,7 @@ public class AvueDataService {
         Map<String, String> formulas = toFormulas(runtime.formulas());
         for (Map<String, Object> row : rows) {
             Map<String, Object> record = toPropRow(row, target.meta);
-            if (!formulas.isEmpty()) {
-                FormulaFieldCalculator.calculate(record, formulas);
-            }
+            applyFormulaRow(record, formulas);
             records.add(record);
         }
         mergeInstanceColumns(target, records);
@@ -145,10 +143,7 @@ public class AvueDataService {
         // G4：单行回显同样补公式列计算值（编辑表单里公式字段显示正确值）
         FormulaConfigService.RuntimeConfig runtime = formulaConfigService.resolve(configId);
         Map<String, Object> record = toPropRow(rows.get(0), target.meta);
-        Map<String, String> formulas = toFormulas(runtime.formulas());
-        if (!formulas.isEmpty()) {
-            FormulaFieldCalculator.calculate(record, formulas);
-        }
+        applyFormulaRow(record, toFormulas(runtime.formulas()));
         return record;
     }
 
@@ -208,8 +203,11 @@ public class AvueDataService {
         if (rows == null || rows.isEmpty()) {
             throw new ServiceException("导入数据不能为空");
         }
-        int success = 0;
         FormulaConfigService.RuntimeConfig runtime = formulaConfigService.resolve(configId);
+        // 按「列形状」分组：同形状的行（同列集）合并为一次 batchUpdate，
+        // 批量导入从 N 次单条往返降到「形状数」次批量往返（典型单形状 = 1 次）
+        Map<String, InsertPlan> plans = new LinkedHashMap<>();
+        Map<String, List<Object[]>> argsByShape = new LinkedHashMap<>();
         for (int i = 0; i < rows.size(); i++) {
             // G4：导入等同新增，物化列逐行按表达式计算
             applyFormulaWrites(runtime, rows.get(i), false);
@@ -217,34 +215,44 @@ public class AvueDataService {
             if (values.isEmpty()) {
                 throw new ServiceException("第 " + (i + 1) + " 行没有可写入的业务字段");
             }
-            insertRow(target, values, UUID.randomUUID().toString());
-            success++;
+            InsertPlan plan = buildInsertPlan(target, values, UUID.randomUUID().toString());
+            plans.put(plan.shapeKey(), plan);
+            argsByShape.computeIfAbsent(plan.shapeKey(), k -> new ArrayList<>()).add(plan.args().toArray());
+        }
+        // 全部行通过校验后才执行写入：任一行不可写在构造阶段已抛错，
+        // @Transactional 兜底整批回滚，杜绝「前几行已插、后几行抛错」的脏半批
+        for (InsertPlan plan : plans.values()) {
+            jdbcTemplate.batchUpdate(buildInsertSql(target, plan), argsByShape.get(plan.shapeKey()));
         }
         Map<String, Object> result = new LinkedHashMap<>(2);
         result.put("total", rows.size());
-        result.put("success", success);
+        result.put("success", rows.size());
         return result;
     }
 
     /**
      * 插入一行并回填系统列（inst_id / form_key / create_by / create_time 等），返回生成的行 id。
-     * add 与批量导入共用同一写通道，保证两条链路行为一致。
+     * add 与批量导入共用 buildInsertPlan 构造同一份列序与参数，保证两条链路行为一致。
      */
     private long insertRow(Target target, Map<String, Object> values, String instId) {
+        InsertPlan plan = buildInsertPlan(target, values, instId);
+        Long rowId = jdbcTemplate.queryForObject(buildInsertSql(target, plan) + " RETURNING id",
+                Long.class, plan.args().toArray());
+        if (rowId == null) {
+            throw new ServiceException("新增失败");
+        }
+        return rowId;
+    }
+
+    /** INSERT 计划：白名单业务列 + 系统列的列序 / 占位符 / 参数（add 与导入共用同一构造） */
+    private InsertPlan buildInsertPlan(Target target, Map<String, Object> values, String instId) {
         String userId = LoginHelper.getUserIdStr();
         Long deptId = LoginHelper.getDeptId();
         LocalDateTime now = LocalDateTime.now();
 
         List<String> columns = new ArrayList<>(values.keySet());
-        columns.add("inst_id");
-        columns.add("form_key");
-        columns.add("form_version");
-        columns.add("starter");
-        columns.add("dept_id");
-        columns.add("create_by");
-        columns.add("create_time");
-        columns.add("update_time");
-        columns.add("del_flag");
+        Collections.addAll(columns, "inst_id", "form_key", "form_version", "starter", "dept_id",
+                "create_by", "create_time", "update_time", "del_flag");
 
         List<Object> args = new ArrayList<>();
         List<String> placeholders = new ArrayList<>();
@@ -270,16 +278,22 @@ public class AvueDataService {
         placeholders.add("?::timestamp");
         args.add(0);
         placeholders.add("?::smallint");
+        return new InsertPlan(columns, placeholders, args);
+    }
 
-        String columnSql = String.join(", ", columns.stream()
+    /** INSERT SQL 组装：列与占位符均来自 InsertPlan，列名 quoteIdent 防注入并保留大小写 */
+    private String buildInsertSql(Target target, InsertPlan plan) {
+        String columnSql = String.join(", ", plan.columns().stream()
                 .map(FormTableManagerService::quoteIdent).toArray(String[]::new));
-        String sql = "INSERT INTO " + FormTableManagerService.quoteIdent(target.meta.getTableName())
-                + " (" + columnSql + ") VALUES (" + String.join(", ", placeholders) + ") RETURNING id";
-        Long rowId = jdbcTemplate.queryForObject(sql, Long.class, args.toArray());
-        if (rowId == null) {
-            throw new ServiceException("新增失败");
+        return "INSERT INTO " + FormTableManagerService.quoteIdent(target.meta.getTableName())
+                + " (" + columnSql + ") VALUES (" + String.join(", ", plan.placeholders()) + ")";
+    }
+
+    /** 单行 INSERT 计划；shapeKey 相同即 SQL 完全一致，可合并为一次 batchUpdate */
+    private record InsertPlan(List<String> columns, List<String> placeholders, List<Object> args) {
+        String shapeKey() {
+            return String.join("|", columns);
         }
-        return rowId;
     }
 
     /**
@@ -582,6 +596,15 @@ public class AvueDataService {
         }
         if (!materialized.isEmpty()) {
             FormulaFieldCalculator.calculate(data, materialized);
+            if (partialEdit) {
+                // 局部更新：重算结果为空（依赖列未随本次提交带全，如只改名称）→ 撤回该列，
+                // 让 filterWritable 不写它，保住库内原值（与「未携带公式列不重算」同一目标）
+                for (String prop : materialized.keySet()) {
+                    if (data.get(prop) == null) {
+                        data.remove(prop);
+                    }
+                }
+            }
         }
     }
 
@@ -594,6 +617,24 @@ public class AvueDataService {
             formulas.put(column.prop(), column.expression());
         }
         return formulas;
+    }
+
+    /**
+     * 单行公式回显计算：任一表达式求值失败（除零、脏数据等）只把该行公式列置空并告警，
+     * 绝不让单行数据问题拖垮整个列表/详情接口——公式错误是数据问题，不是服务故障。
+     */
+    private void applyFormulaRow(Map<String, Object> record, Map<String, String> formulas) {
+        if (formulas.isEmpty()) {
+            return;
+        }
+        try {
+            FormulaFieldCalculator.calculate(record, formulas);
+        } catch (Exception e) {
+            for (String prop : formulas.keySet()) {
+                record.put(prop, null);
+            }
+            log.warn("[AvueData] 公式计算失败，该行公式列置空: {}", e.getMessage());
+        }
     }
 
     /**

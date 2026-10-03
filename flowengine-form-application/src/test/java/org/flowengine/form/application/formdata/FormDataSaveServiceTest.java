@@ -258,6 +258,85 @@ class FormDataSaveServiceTest {
     // ===================== G2 行级子表物理化：读取回填 =====================
 
     /**
+     * P0-2 回归：纯明细表单（只有 physical 字段）提交空明细数组 → 应放行，
+     * 让「清空所有明细」这一动作真正生效（而不是被误判为"空提交"拒绝）。
+     */
+    @Test
+    void testSaveFormData_pureDetailOnly_clearedSubTableAllowed() {
+        // Arrange：schema 只有 physical 子表字段 items，无普通业务字段
+        FormSchema schema = new FormSchema();
+        schema.setFormKey("fd_1");
+        schema.setFormVersion(1);
+        FormSchema.FieldSchema items = new FormSchema.FieldSchema();
+        items.setFieldName("items");
+        items.setWidgetType("tableForm");
+        items.setPhysical(true);
+        FormSchema.FieldSchema g = new FormSchema.FieldSchema();
+        g.setFieldName("goodsName");
+        g.setWidgetType("input");
+        items.setSubFields(List.of(g));
+        schema.setFields(java.util.List.of(items));
+
+        when(schemaParser.parseFromFormDesign(1, 1)).thenReturn(schema);
+        when(migrationService.findActivePhysicalTable("fd_1")).thenReturn(null);
+        when(tableManager.ensurePhysicalTable(any(FormSchema.class))).thenReturn("fe_frm_fd_1_v1");
+        when(dataRepository.upsertByInstIdAndStepId(anyString(), anyInt(), anyString(), anyString(), anyMap()))
+            .thenReturn(true);
+
+        Map<String, Object> formData = new HashMap<>();
+        formData.put("items", new ArrayList<>()); // 清空明细：空数组
+
+        // Act
+        SaveResult result = formDataSaveService.saveFormData(
+                "inst001", "proc001", "procKey001", "task001",
+                "step001", null, "fd_1", 1, formData, false, "user001");
+
+        // Assert：不为"空提交"所拒；子表级联保存执行（DELETE 全部 = 清空落地）
+        assertNotNull(result);
+        assertTrue(result.success, "纯明细表单提交空明细数组不应被误拒");
+        verify(subTableDataService).saveSubTables(schema, "inst001", "step001", formData, "user001");
+    }
+
+    /**
+     * P0-3b 回归：子表无记录时 loadSubTables 回填空数组，
+     * loadFormData 用该数组覆盖主表残留（清空明细语义，历史 JSONB 不"复活"）。
+     */
+    @Test
+    void testLoadFormData_subTableEmptyArray_overridesStaleValue() {
+        // Arrange
+        FormSchema schema = new FormSchema();
+        schema.setFormKey("fd_1");
+        schema.setFormVersion(1);
+        FormSchema.FieldSchema items = new FormSchema.FieldSchema();
+        items.setFieldName("items");
+        items.setWidgetType("tableForm");
+        items.setPhysical(true);
+        schema.setFields(java.util.List.of(items));
+
+        org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO po =
+            new org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO();
+        po.setFormKey("fd_1");
+        po.setFormVersion(1);
+        po.setTableName("fe_frm_fd_1_v1");
+        when(migrationService.findActivePhysicalTable("fd_1")).thenReturn(po);
+        when(schemaParser.parseFromFormDesign(1, 1)).thenReturn(schema);
+
+        Map<String, Object> dbRow = new HashMap<>();
+        dbRow.put("f_name", "采购单"); // 主表残留普通字段（就算有 f_items 残留也会被子表空数组覆盖）
+        when(dataRepository.findByInstIdAndStepId("fd_1", 1, "inst001", "step001")).thenReturn(dbRow);
+        when(subTableDataService.loadSubTables(schema, "inst001", "step001"))
+            .thenReturn(Map.of("items", new ArrayList<>())); // 子表无记录 → 空数组
+
+        // Act
+        Map<String, Object> result = formDataSaveService.loadFormData("fd_1", 1, "inst001", "step001");
+
+        // Assert
+        assertEquals("采购单", result.get("name"));
+        assertNotNull(result.get("items"), "清空后的明细应回填为空数组而非 null");
+        assertTrue(((List<?>) result.get("items")).isEmpty(), "子表无记录 → 明细为空数组");
+    }
+
+    /**
      * G2：读取时 physical 字段从子表回填，覆盖主表（主表该列不存值）
      */
     @Test

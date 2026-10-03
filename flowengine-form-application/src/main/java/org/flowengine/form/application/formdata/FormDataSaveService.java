@@ -234,13 +234,19 @@ public class FormDataSaveService {
         // 业务字段（前端字段名 → 加 f_ 前缀）
         //   关键：过滤掉 null 值（Repository 内部也会过滤，但这里先过滤能更早报错）
         int validFieldCount = 0;
+        // G2：physical 字段是否出现在提交里（无论值是空数组还是行数组，都代表"提交意图存在"，
+        //     纯明细表单清空所有明细后仍应允许提交，以完成"清空"动作）
+        boolean physicalPresent = false;
         if (formData != null) {
             for (Map.Entry<String, Object> e : formData.entrySet()) {
                 String k = e.getKey();
                 if (k == null) continue;
                 if (k.startsWith("__")) continue;  // 元字段（__formKey 等）
                 if (e.getValue() == null) continue;
-                if (physicalFieldNames.contains(k)) continue;  // G2: physical 字段改走子表，不进主表 JSONB
+                if (physicalFieldNames.contains(k)) {
+                    physicalPresent = true;
+                    continue;  // G2: physical 字段改走子表，不进主表 JSONB
+                }
                 bizData.put("f_" + k, e.getValue());
                 validFieldCount++;
             }
@@ -280,8 +286,9 @@ public class FormDataSaveService {
         bizData.putIfAbsent("tenant_id", 0L);
 
         // formData 为空 + isDraft=true：仅写系统列占位
-        // formData 为空 + isDraft=false：直接拒绝（不能让"空提交"产生一条"submitted" 记录）
-        if (validFieldCount == 0 && !isDraft) {
+        // formData 为空 + isDraft=false：直接拒绝（不能让"空提交"产生一条"submitted" 记录）；
+        //   但纯明细表单（提交里带了 physical 子表字段，哪怕空数组）视为有效提交，清空明细不被误拒
+        if (validFieldCount == 0 && !physicalPresent && !isDraft) {
             result.error = "提交数据为空，拒绝写入";
             log.warn("[FormDataSave] 拒绝空提交 formKey={}, instId={}", formKey, instId);
             return result;
@@ -645,24 +652,15 @@ public class FormDataSaveService {
             (result.size() > 0 ? String.join(",", result.keySet()) : "(空)"));
 
         // 20261003-G2：physical 子表回填
-        //   语义：子表有记录 → 覆盖主表值；子表无记录且主表有历史 JSONB 值 → 保留主表；
-        //         两者都无 → 放空数组 []（前端正常渲染空明细）
+        //   语义：物理化后子表是唯一事实源——有记录回填数组（覆盖主表），无记录回填空数组
+        //   （「清空明细」生效，主表历史 JSONB 残留不再"复活"）；loadSubTables 查询失败
+        //   的字段不放 key，此处保留主表原值（安全兜底）。
         try {
             FormSchema schema = resolveSchema(formKey, v);
             if (schema != null && !FormSubTableManagerService.physicalFields(schema).isEmpty()) {
                 Map<String, Object> sub = subTableDataService.loadSubTables(schema, instId, stepId);
                 for (Map.Entry<String, Object> e : sub.entrySet()) {
-                    Object rows = e.getValue();
-                    boolean subHas = rows instanceof List && !((List<?>) rows).isEmpty();
-                    Object mainVal = result.get(e.getKey());
-                    boolean mainHas = mainVal != null
-                        && !(mainVal instanceof List && ((List<?>) mainVal).isEmpty());
-                    if (subHas) {
-                        result.put(e.getKey(), rows);           // 子表有记录 → 覆盖
-                    } else if (!mainHas) {
-                        result.put(e.getKey(), new ArrayList<>()); // 都无 → 空数组
-                    }
-                    // 子表无记录且主表有历史值 → 保留主表（不覆盖）
+                    result.put(e.getKey(), e.getValue() == null ? new ArrayList<>() : e.getValue());
                 }
             }
         } catch (Exception e) {

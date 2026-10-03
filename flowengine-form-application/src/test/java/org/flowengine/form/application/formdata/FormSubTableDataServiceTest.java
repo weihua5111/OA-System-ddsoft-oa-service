@@ -118,10 +118,17 @@ class FormSubTableDataServiceTest {
         service.saveSubTables(schema, "inst001", "step001", formData, "user001");
 
         verify(jdbcTemplate).batchUpdate(
-            argThat(s -> s != null && s.startsWith("INSERT INTO")),
+            argThat(s -> {
+                // P0-1：列名必须保留引号（camelCase 字段 goodsName → 列 "f_goodsName"，
+                // 不加引号会被 PG 折叠成小写导致 INSERT 报「列不存在」）
+                if (s == null || !s.startsWith("INSERT INTO")) {
+                    return false;
+                }
+                return s.contains("\"f_goodsName\"") && s.contains("\"f_qty\"") && s.contains("\"f_tags\"");
+            }),
             argThat((java.util.List<Object[]> batch) -> {
                 Object[] p = batch.get(0);
-                // 参数序：inst_id, step_id, form_key, form_version, row_no, f_goods_name, f_qty, f_tags, create_by, update_by, del_flag, tenant_id
+                // 参数序：inst_id, step_id, form_key, form_version, row_no, f_goodsName, f_qty, f_tags, create_by, update_by, del_flag, tenant_id
                 assertEquals("inst001", p[0]);
                 assertEquals("step001", p[1]);
                 assertEquals("fd_1", p[2]);
@@ -195,13 +202,17 @@ class FormSubTableDataServiceTest {
     }
 
     @Test
-    void loadSubTables_noRows_emptyMap() {
+    void loadSubTables_noRows_emptyArrayInMap() {
+        // P0-3：无记录必须回填空数组（不能不放 key），调用方据此表达「清空明细」语义
         when(jdbcTemplate.queryForList(anyString(), eq("inst001"), eq("step001")))
             .thenReturn(new ArrayList<>());
 
         Map<String, Object> out = service.loadSubTables(schema, "inst001", "step001");
 
-        assertTrue(out.isEmpty());
+        assertTrue(out.containsKey("items"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> arr = (List<Map<String, Object>>) out.get("items");
+        assertTrue(arr.isEmpty(), "无记录时应回填空数组而非省略 key");
     }
 
     @Test

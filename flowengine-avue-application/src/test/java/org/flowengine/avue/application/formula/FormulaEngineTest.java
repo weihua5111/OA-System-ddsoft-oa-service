@@ -257,10 +257,31 @@ class FormulaEngineTest {
         assertEquals(0L, FormulaEngine.evaluate("count(x)", ctx));
     }
 
-    @Test
+@Test
     void functionNamesCaseInsensitive() {
         assertEquals(num(3), FormulaEngine.evaluate("SUM(1, 2)", Map.of()));
         assertEquals(num(2), FormulaEngine.evaluate("Avg(1, 2, 3)", Map.of()));
+    }
+
+    /**
+     * P1-3/P2-4 回归：AST 解析缓存命中（同一表达式两次求值结果必须一致），
+     * 同时验证缓存不改变纯函数语义（入参决定出参）。
+     */
+    @Test
+    void astCacheRepeatEvaluationConsistent() {
+        Map<String, Object> ctx = new LinkedHashMap<>();
+        ctx.put("detail", List.of(
+                Map.of("price", num(12), "quantity", num(5)),
+                Map.of("price", num(8), "quantity", num(10))));
+        String expr = "sum(detail.price * detail.quantity) + 6 / 3";
+        // 首次求值（可能触发解析入缓存）12*5 + 8*10 + 6/3 = 60 + 80 + 2 = 142
+        assertEquals(num(142), FormulaEngine.evaluate(expr, ctx));
+        // 再次求值（缓存命中路径）结果必须一致
+        assertEquals(num(142), FormulaEngine.evaluate(expr, ctx));
+        // 不同上下文、同一表达式也不受缓存影响
+        Map<String, Object> ctx2 = new LinkedHashMap<>();
+        ctx2.put("detail", List.of(Map.of("price", num(1), "quantity", num(2))));
+        assertEquals(num(4), FormulaEngine.evaluate(expr, ctx2));
     }
 
     @Test

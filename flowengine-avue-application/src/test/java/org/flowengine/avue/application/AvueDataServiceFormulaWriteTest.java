@@ -26,6 +26,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -175,16 +176,26 @@ class AvueDataServiceFormulaWriteTest {
         bind(meta);
         when(formulaConfigService.resolve("cfg1")).thenReturn(runtime(
                 List.of(new FormulaColumn("amount", "price*quantity", true)), List.of()));
-        when(jdbcTemplate.queryForObject(anyString(), any(Class.class), any(Object[].class))).thenReturn(1L, 2L);
 
         service.importRows("cfg1", List.of(
                 map("name", "甲", "price", 10, "quantity", 3),
                 map("name", "乙", "price", 20, "quantity", 4)));
 
-        ArgumentCaptor<Object[]> captor = ArgumentCaptor.forClass(Object[].class);
-        verify(jdbcTemplate, times(2)).queryForObject(anyString(), any(Class.class), captor.capture());
-        List<Object[]> allArgs = captor.getAllValues();
-        assertTrue(allArgs.get(1).length > 0, "导入第二行也应携带公式计算结果");
+        // P1-1：导入合并为一次 batchUpdate，逐行公式结果 30 / 80 都必须出现在批量参数里
+        ArgumentCaptor<List<Object[]>> captor = ArgumentCaptor.forClass((Class) List.class);
+        verify(jdbcTemplate).batchUpdate(anyString(), captor.capture());
+        List<Object[]> batch = captor.getValue();
+        assertEquals(2, batch.size());
+        int computedHits = 0;
+        for (Object[] args : batch) {
+            for (Object arg : args) {
+                if (arg instanceof BigDecimal bd
+                        && (bd.compareTo(new BigDecimal("30")) == 0 || bd.compareTo(new BigDecimal("80")) == 0)) {
+                    computedHits++;
+                }
+            }
+        }
+        assertEquals(2, computedHits, "每行物化公式列都应写入表达式计算结果 30 / 80");
     }
 
     // -------------------- 编辑：局部更新不重算、携带公式列才重算 --------------------
@@ -227,6 +238,53 @@ class AvueDataServiceFormulaWriteTest {
             }
         }
         assertTrue(hasComputed, "编辑重算值应为 20*4=80，而不是提交的 888");
+    }
+
+    /**
+     * P0-5：局部更新携带了公式列、但依赖列未带全 → 公式结果为空。
+     * 该物化列必须从 UPDATE 中撤回（保库内原值），不得把空值写进去把金额清掉。
+     */
+    @Test
+    void editFormulaResultEmptyRemovesColumnFromUpdate() {
+        AvueTableMetaService.TableMeta meta = metaWith(List.of(
+                meta("name", "VARCHAR"), meta("price", "NUMERIC"), meta("quantity", "INT"), meta("amount", "INT")));
+        bind(meta);
+        when(formulaConfigService.resolve("cfg1")).thenReturn(runtime(
+                List.of(new FormulaColumn("amount", "price*quantity", true)), List.of()));
+        when(jdbcTemplate.update(anyString(), any(Object[].class))).thenReturn(1);
+
+        // 只改 price，缺 quantity → 计算结果 null → 撤回物化列
+        service.edit("cfg1", "1", map("price", 20, "amount", null));
+
+        ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(jdbcTemplate).update(sqlCaptor.capture(), any(Object[].class));
+        assertFalse(sqlCaptor.getValue().contains("\"f_amount\""),
+                "公式结果为空时不得把物化列写空，应撤回该列保住库内原值");
+    }
+
+    /**
+     * P0-4：回显期公式表达式不可求值（如除零）→ 该行公式列置空 + WARN，
+     * 拖动整个列表/详情接口不能因为一行脏数据而 500。
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void pageFormulaEvaluationFailureDegradesToNull() {
+        AvueTableMetaService.TableMeta meta = metaWith(List.of(
+                meta("name", "VARCHAR"), meta("price", "NUMERIC"), meta("amount", "NUMERIC")));
+        bind(meta);
+        when(formulaConfigService.resolve("cfg1")).thenReturn(runtime(
+                List.of(new FormulaColumn("amount", "price/0", false)), List.of()));
+        // count
+        when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), any(Object[].class))).thenReturn(1L);
+        // 数据页
+        when(jdbcTemplate.queryForList(anyString(), any(Object[].class))).thenReturn(List.of(Map.of(
+                "f_name", "甲", "f_price", 10)));
+
+        Map<String, Object> result = service.page("cfg1", 1, 20, null, null, null);
+
+        List<Map<String, Object>> records = (List<Map<String, Object>>) result.get("records");
+        assertEquals(1, records.size());
+        assertNull(records.get(0).get("amount"), "公式求值失败的列应降级为 null，而不是让接口抛异常");
     }
 
     // -------------------- 分页：物理列全量 SQL 汇总 + 公式列内存汇总 --------------------

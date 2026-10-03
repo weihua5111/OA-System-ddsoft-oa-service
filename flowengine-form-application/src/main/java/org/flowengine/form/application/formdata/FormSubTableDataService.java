@@ -27,7 +27,7 @@ import java.util.Set;
  *   - 触发条件：schema 含 physical=true 字段
  *   - 全量替换语义：与主表 JSONB 全量覆盖一致，天然幂等、无残留行
  *   - JSONB 业务字段：写入前 Jackson 序列化为字符串（PG jsonb 列直接收 string 字面量）
- *   - 读取容错：子表缺失/查询失败仅 WARN 跳过（返回空列表），不影响主表数据读取
+ *   - 读取容错：查询失败仅 WARN 跳过该字段（保留主表值）；正常查询无记录回填空数组（清空语义）
  *   - 不触碰主表 JSONB 保存路径：子表字段在保存主表时已被调用方剔除
  *
  * @author chenweihua
@@ -104,7 +104,9 @@ public class FormSubTableDataService {
     }
 
     /**
-     * 读取子表数据并回填（按 row_no 升序；无记录/查询失败返回空，不抛错）
+     * 读取子表数据并回填（按 row_no 升序）。
+     * 语义：有记录回填数组；无记录回填空数组（让「清空明细」可表达，调用方据此覆盖主表历史
+     * JSONB 残留）；查询失败（表缺失等）catch 跳过该字段、不放 key（保留主表原值，安全兜底）。
      */
     public Map<String, Object> loadSubTables(FormSchema schema, String instId, String stepId) {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -116,12 +118,10 @@ public class FormSubTableDataService {
                     "SELECT * FROM " + FormTableManagerService.quoteIdent(subName)
                         + " WHERE inst_id = ? AND step_id = ? AND del_flag = 0 ORDER BY row_no ASC",
                     instId, stepId);
-                // 仅在有记录时回填；无记录/表缺失一律不放 key（调用方负责给空数组或保留主表历史值）
-                if (!list.isEmpty()) {
-                    result.put(field.getFieldName(), list.stream()
+                result.put(field.getFieldName(),
+                    list.isEmpty() ? new ArrayList<>() : list.stream()
                         .map(FormSubTableDataService::toSubRowValue)
                         .toList());
-                }
             } catch (Exception e) {
                 log.warn("[FormSubTable] 子表读取失败（跳过该字段）: field={}, err={}", field.getFieldName(), e.getMessage());
             }
@@ -213,9 +213,13 @@ public class FormSubTableDataService {
     private static String bizColumns(FormSchema.FieldSchema field) {
         StringBuilder sb = new StringBuilder();
         for (FormSchema.FieldSchema s : field.getSubFields()) {
-            if (sb.length() > 0) sb.append(", ");
-            sb.append(FormSubTableManagerService.COLUMN_PREFIX)
-              .append(FormTableManagerService.sanitizeFieldName(s.getFieldName()));
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            // 列名必须 quoteIdent：子表建表走同一函数保留原始大小写（如 camelCase 字段 goodsName
+            // → 列 "f_goodsName"），INSERT 不加引号会被 PG 折叠成小写而报「列不存在」
+            sb.append(FormTableManagerService.quoteIdent(FormSubTableManagerService.COLUMN_PREFIX
+                + FormTableManagerService.sanitizeFieldName(s.getFieldName())));
         }
         return sb.toString();
     }

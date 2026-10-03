@@ -3,6 +3,7 @@ package org.flowengine.avue.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -53,18 +55,79 @@ public class FreeFlowRepositoryImpl implements FreeFlowRepository {
         instMapper.insert(inst);
     }
 
+    /**
+     * 任务批量插入：一次 batchUpdate 替代 N 次单条 insert（发起/转交各注入一批棒次）。
+     * id 用 IdWorker 雪花生成，与 MyBatis-Plus ASSIGN_ID 策略一致；未显式赋值的字段
+     * 显式兜底 DB 默认值（read_flag/urge_count/timeout_flag→0、timeout_hours→72、
+     * create_time→now），保证与单条 insert 依赖 DEFAULT 的行为完全等价；
+     * 失败抛异常由调用方 @Transactional 整批回滚，无脏半批。
+     */
+    private static final String TASK_INSERT_SQL =
+        "INSERT INTO fe_avue_freeflow_task (id, inst_id, seq, handler_id, handler_name, action, opinion, "
+        + "attach_json, read_flag, urge_count, urge_time, timeout_hours, timeout_flag, timeout_time, "
+        + "create_time, finish_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    /** timeout_hours 兜底值：与迁移脚本 DDL DEFAULT 72 对齐（实体未赋值时视为 3 天守卫） */
+    private static final int DEFAULT_TIMEOUT_HOURS = 72;
+
     @Override
     public void saveTasks(List<FreeFlowTask> tasks) {
-        for (FreeFlowTask t : tasks) {
-            taskMapper.insert(t);
+        if (tasks == null || tasks.isEmpty()) {
+            return;
         }
+        LocalDateTime now = LocalDateTime.now();
+        List<Object[]> batch = new ArrayList<>(tasks.size());
+        for (FreeFlowTask t : tasks) {
+            batch.add(new Object[]{
+                t.getId() != null ? t.getId() : IdWorker.getId(),
+                t.getInstId(),
+                t.getSeq(),
+                t.getHandlerId(),
+                t.getHandlerName(),
+                t.getAction() != null ? t.getAction() : "pending",
+                t.getOpinion(),
+                t.getAttachJson(),
+                t.getReadFlag() != null ? t.getReadFlag() : 0,
+                t.getUrgeCount() != null ? t.getUrgeCount() : 0,
+                t.getUrgeTime(),
+                t.getTimeoutHours() != null ? t.getTimeoutHours() : DEFAULT_TIMEOUT_HOURS,
+                t.getTimeoutFlag() != null ? t.getTimeoutFlag() : 0,
+                t.getTimeoutTime(),
+                t.getCreateTime() != null ? t.getCreateTime() : now,
+                t.getFinishTime()
+            });
+        }
+        jdbcTemplate.batchUpdate(TASK_INSERT_SQL, batch);
     }
+
+    /**
+     * 抄送批量插入：一次 batchUpdate；null 字段兜底与 saveTasks 同款语义
+     * （read_flag/del_flag→0、create_time→now、id 雪花生成）。
+     */
+    private static final String CC_INSERT_SQL =
+        "INSERT INTO fe_avue_freeflow_cc (id, inst_id, task_id, user_id, user_name, read_flag, "
+        + "create_time, del_flag) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
     @Override
     public void saveCcs(List<FreeFlowCc> ccs) {
-        for (FreeFlowCc c : ccs) {
-            ccMapper.insert(c);
+        if (ccs == null || ccs.isEmpty()) {
+            return;
         }
+        LocalDateTime now = LocalDateTime.now();
+        List<Object[]> batch = new ArrayList<>(ccs.size());
+        for (FreeFlowCc c : ccs) {
+            batch.add(new Object[]{
+                c.getId() != null ? c.getId() : IdWorker.getId(),
+                c.getInstId(),
+                c.getTaskId(),
+                c.getUserId(),
+                c.getUserName(),
+                c.getReadFlag() != null ? c.getReadFlag() : 0,
+                c.getCreateTime() != null ? c.getCreateTime() : now,
+                c.getDelFlag() != null ? c.getDelFlag() : 0
+            });
+        }
+        jdbcTemplate.batchUpdate(CC_INSERT_SQL, batch);
     }
 
     @Override

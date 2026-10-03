@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.lenient;
@@ -115,9 +116,9 @@ class AvueDataServiceImportTest {
     }
 
     private String capturedInsertSql() {
-        // 取最后一次 INSERT 的 SQL（调用次数由各用例单独 verify，此处只捕获）
+        // 取最后一次 batchUpdate 的 INSERT SQL（调用次数由各用例单独 verify，此处只捕获）
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-        verify(jdbcTemplate, atLeastOnce()).queryForObject(captor.capture(), any(Class.class), any(Object[].class));
+        verify(jdbcTemplate, atLeastOnce()).batchUpdate(captor.capture(), anyList());
         return captor.getValue();
     }
 
@@ -125,8 +126,6 @@ class AvueDataServiceImportTest {
     void importCrudRowsInsertsAllInOneBatch() {
         AvueTableMetaService.TableMeta meta = meta().meta;
         bind("crud", meta);
-        when(jdbcTemplate.queryForObject(anyString(), any(Class.class), any(Object[].class)))
-                .thenReturn(1L, 2L);
 
         Map<String, Object> result = service.importRows("cfg1", List.of(
                 Map.of("name", "张三", "age", 30),
@@ -134,12 +133,14 @@ class AvueDataServiceImportTest {
 
         assertEquals(2, result.get("total"));
         assertEquals(2, result.get("success"));
-        // 每行一条 INSERT RETURNING id
-        verify(jdbcTemplate, times(2)).queryForObject(anyString(), any(Class.class), any(Object[].class));
+        // P1-1：同列形状的行合并为一次 batchUpdate（不再逐行 INSERT RETURNING id）
+        ArgumentCaptor<List<Object[]>> batchCaptor = ArgumentCaptor.forClass((Class) List.class);
+        verify(jdbcTemplate, times(1)).batchUpdate(anyString(), batchCaptor.capture());
+        assertEquals(2, batchCaptor.getValue().size(), "两行应合并进同一次批量写入");
         String sql = capturedInsertSql();
         assertTrue(sql.startsWith("INSERT INTO"));
-        assertTrue(sql.contains("f_name"));
-        assertTrue(sql.contains("f_age"));
+        assertTrue(sql.contains("\"f_name\""));
+        assertTrue(sql.contains("\"f_age\""));
     }
 
     @Test
@@ -147,7 +148,7 @@ class AvueDataServiceImportTest {
         AvueTableMetaService.TableMeta meta = meta().meta;
         bind("crud", meta);
         assertThrows(ServiceException.class, () -> service.importRows("cfg1", List.of()));
-        verify(jdbcTemplate, never()).queryForObject(anyString(), any(Class.class), any(Object[].class));
+        verify(jdbcTemplate, never()).batchUpdate(anyString(), anyList());
     }
 
     @Test
@@ -155,7 +156,7 @@ class AvueDataServiceImportTest {
         AvueTableMetaService.TableMeta meta = meta().meta;
         bind("crud", meta);
         assertThrows(ServiceException.class, () -> service.importRows("cfg1", null));
-        verify(jdbcTemplate, never()).queryForObject(anyString(), any(Class.class), any(Object[].class));
+        verify(jdbcTemplate, never()).batchUpdate(anyString(), anyList());
     }
 
     @Test
@@ -164,14 +165,13 @@ class AvueDataServiceImportTest {
         bind("freeflow", meta);
 
         assertThrows(ServiceException.class, () -> service.importRows("cfg1", List.of(Map.of("name", "x"))));
-        verify(jdbcTemplate, never()).queryForObject(anyString(), any(Class.class), any(Object[].class));
+        verify(jdbcTemplate, never()).batchUpdate(anyString(), anyList());
     }
 
     @Test
     void importDropsUnknownAndSystemKeys() {
         AvueTableMetaService.TableMeta meta = meta().meta;
         bind("crud", meta);
-        when(jdbcTemplate.queryForObject(anyString(), any(Class.class), any(Object[].class))).thenReturn(1L);
 
         service.importRows("cfg1", List.of(Map.of(
                 "name", "张三",
@@ -182,28 +182,27 @@ class AvueDataServiceImportTest {
         String sql = capturedInsertSql();
         assertFalse(sql.contains("hack_col"));
         assertFalse(sql.contains("_freeflow"));
-        // 系统键 id 不在白名单，同样被剔除（物理表主键由 RETURNING 生成）
+        // 系统键 id 不在白名单，同样被剔除（物理表主键由数据库自增生成）
         assertFalse(sql.contains("\"id\""));
     }
 
     /**
-     * 第二条无任何可写字段（系统键/下划线键被剔除）→ 中断导入并报行号。
-     * 首条 INSERT 已执行，但 @Transactional 会在异常时整批回滚（回滚语义由 Spring 保证，
-     * 本单测只钉"不静默吞坏行、报第几行"这一业务契约）。
+     * 第二条无任何可写字段（系统键/下划线键被剔除）→ 在批量写入前的校验阶段中断并报行号。
+     * 因校验先于 batchUpdate 执行，一次批量写入都不会发生，天然无半批脏数据；
+     * 同时 @Transactional 兜底回滚（回滚语义由 Spring 保证，本单测钉"不静默吞坏行、报第几行"契约）。
      */
     @Test
     void importRowWithNoWritableFieldAbortsBatch() {
         AvueTableMetaService.TableMeta meta = meta().meta;
         bind("crud", meta);
-        when(jdbcTemplate.queryForObject(anyString(), any(Class.class), any(Object[].class))).thenReturn(1L);
 
         ServiceException ex = assertThrows(ServiceException.class, () -> service.importRows("cfg1", List.of(
                 Map.of("name", "张三"),
                 Map.of("_freeflow", Map.of("targetUsers", List.of("U1"))))));
 
         assertTrue(ex.getMessage().contains("第 2 行"));
-        // 第一条正常插入（一次 INSERT），第二条在没有可写字段的校验处失败
-        verify(jdbcTemplate, times(1)).queryForObject(anyString(), any(Class.class), any(Object[].class));
+        // 校验在写入之前：任何一行不可写即整批不写
+        verify(jdbcTemplate, never()).batchUpdate(anyString(), anyList());
     }
 
     /** 测试内小载体：避免与业务类名混淆 */
