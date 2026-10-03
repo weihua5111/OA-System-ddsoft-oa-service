@@ -44,7 +44,10 @@ public class StudioProject implements Serializable {
     /** 项目名称 */
     private String projectName;
 
-    /** 项目类型：design 设计 / proto 原型 / whiteboard 白板 */
+    /**
+     * 项目类型。设计 / 原型 / 白板已融合为一个工具，三种形态不再分开，
+     * 统一以 design 落库；本列仅作展示口径，不做能力限制。
+     */
     private String projectType;
 
     /** 项目描述 */
