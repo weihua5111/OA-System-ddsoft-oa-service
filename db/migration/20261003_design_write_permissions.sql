@@ -6,9 +6,12 @@
 --       也就是说"能写设计"等价于"能在其他用户的浏览器里执行 JS"，必须收口到授权角色。
 -- 取舍：只给写操作加门禁。getFormContent / getFormFields / getDesignPage 等读接口
 --       同时被流程表单渲染等普通业务页面调用，加权限码会导致全员打不开表单，故保持原状。
--- 约定：与 20261003_chenweihua_avue_permissions.sql 同风格——幂等（WHERE NOT EXISTS）、事务包裹；
---       全部 menu_type='F'（纯权限点，不改侧边栏与现有界面）；
---       menu_id 取 9632-9640（9621-9631 已被 avue 权限点占用）；超级管理员 role_id=1 同步绑定。
+--
+-- 命名遵循既定的权限码口径：{域}:{资源}:{动作}
+--   域取自模块（flowengine-form-api -> form，flowengine-server -> system），资源为类名去 Controller
+--   后剥离与域重复的首段；动作令牌只用收敛集 list/query/add/edit/remove。
+-- 约定：幂等（WHERE NOT EXISTS）、事务包裹；全部 menu_type='F'（纯权限点，不改侧边栏与现有界面）；
+--       menu_id 取 9632-9638（9621-9631 已被 avue 权限点占用）；超级管理员 role_id=1 同步绑定。
 
 BEGIN;
 
@@ -16,10 +19,10 @@ INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
     menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
 )
-SELECT 9632, '表单设计保存', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'form:design:save', '#', 1, NOW(),
-       '表单基本信息与内容保存（内容含宏控件回调脚本，前端 eval 执行）', 111, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'form:design:save');
+SELECT 9632, '表单设计编辑', 1, '', NULL, '1', '0',
+       'F', '0', '0', 'form:design:edit', '#', 1, NOW(),
+       '表单基本信息与内容保存、发布下线（内容含宏控件回调脚本，前端 eval 执行）', 111, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'form:design:edit');
 
 INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
@@ -34,70 +37,52 @@ INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
     menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
 )
-SELECT 9634, '表单发布下线', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'form:design:publish', '#', 1, NOW(),
-       '表单发布与下线（发布后脚本影响全部填表人）', 113, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'form:design:publish');
+SELECT 9634, '设计页面编辑', 1, '', NULL, '1', '0',
+       'F', '0', '0', 'system:designMenu:edit', '#', 1, NOW(),
+       '设计页面与版本快照保存（含事件动作脚本）', 113, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'system:designMenu:edit');
 
 INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
     menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
 )
-SELECT 9635, '设计页面保存', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'design:page:save', '#', 1, NOW(),
-       '设计页面与版本快照保存（含事件动作脚本）', 114, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'design:page:save');
+SELECT 9635, '设计页面删除', 1, '', NULL, '1', '0',
+       'F', '0', '0', 'system:designMenu:remove', '#', 1, NOW(),
+       '设计页面与版本删除', 114, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'system:designMenu:remove');
 
 INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
     menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
 )
-SELECT 9636, '设计页面删除', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'design:page:remove', '#', 1, NOW(),
-       '设计页面与版本删除', 115, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'design:page:remove');
+SELECT 9636, '设计系统编辑', 1, '', NULL, '1', '0',
+       'F', '0', '0', 'system:designSystem:edit', '#', 1, NOW(),
+       '全量设计数据保存与设计入口菜单设置，均含可被前端执行的事件配置', 115, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'system:designSystem:edit');
 
 INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
     menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
 )
-SELECT 9637, '设计数据保存', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'design:data:save', '#', 1, NOW(),
-       '全量设计数据保存（templates/globalSettings/userPreferences）', 116, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'design:data:save');
+SELECT 9637, '设计模板编辑', 1, '', NULL, '1', '0',
+       'F', '0', '0', 'system:designTemplate:edit', '#', 1, NOW(),
+       '设计模板保存（公开模板会被他人套用）', 116, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'system:designTemplate:edit');
 
 INSERT INTO sys_menu (
     menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
     menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
 )
-SELECT 9638, '设计菜单设置', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'design:menu:edit', '#', 1, NOW(),
-       '设计入口菜单指向设置，影响全员设计入口', 117, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'design:menu:edit');
-
-INSERT INTO sys_menu (
-    menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
-    menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
-)
-SELECT 9639, '设计模板保存', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'design:template:save', '#', 1, NOW(),
-       '设计模板保存（公开模板会被他人套用）', 118, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'design:template:save');
-
-INSERT INTO sys_menu (
-    menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
-    menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show
-)
-SELECT 9640, '设计模板删除', 1, '', NULL, '1', '0',
-       'F', '0', '0', 'design:template:remove', '#', 1, NOW(),
-       '设计模板删除', 119, '0', 1
-WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'design:template:remove');
+SELECT 9638, '设计模板删除', 1, '', NULL, '1', '0',
+       'F', '0', '0', 'system:designTemplate:remove', '#', 1, NOW(),
+       '设计模板删除', 117, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'system:designTemplate:remove');
 
 -- 超级管理员 role_id=1 绑定（若已有则跳过）
 INSERT INTO sys_role_menu (role_id, menu_id)
 SELECT 1, m.menu_id
 FROM sys_menu m
-WHERE m.menu_id BETWEEN 9632 AND 9640
+WHERE m.menu_id BETWEEN 9632 AND 9638
   AND NOT EXISTS (SELECT 1 FROM sys_role_menu rm WHERE rm.role_id = 1 AND rm.menu_id = m.menu_id);
 
 COMMIT;

@@ -53,7 +53,7 @@ public class DesignMenuController {
      * 因此这里再收一层功能权限，与「设计平台」菜单只对授权角色可见保持一致。
      */
     @Operation(summary = "保存单个设计页面", description = "兼容oa-jees…系统旧路径")
-    @SaCheckPermission("design:page:save")
+    @SaCheckPermission("system:designMenu:edit")
     @PostMapping("/saveDesignPage")
     @SaCheckLogin
     public R<Void> saveDesignPage(@RequestBody String pageData) {
@@ -158,7 +158,7 @@ public class DesignMenuController {
     }
 
     @Operation(summary = "保存页面版本快照", description = "兼容oa-jees…系统旧路径")
-    @SaCheckPermission("design:page:save")
+    @SaCheckPermission("system:designMenu:edit")
     @PostMapping("/savePageVersion")
     @SaCheckLogin
     public R<Void> savePageVersion(@RequestBody cn.hutool.json.JSONObject data) {
@@ -209,7 +209,7 @@ public class DesignMenuController {
     }
 
     @Operation(summary = "删除页面版本", description = "兼容oa-jees…系统旧路径")
-    @SaCheckPermission("design:page:remove")
+    @SaCheckPermission("system:designMenu:remove")
     @PostMapping("/deletePageVersion")
     @SaCheckLogin
     public R<Void> deletePageVersion(@RequestBody cn.hutool.json.JSONObject data) {
@@ -231,7 +231,7 @@ public class DesignMenuController {
     }
 
     @Operation(summary = "删除设计页面", description = "兼容oa-jees…系统旧路径；仅创建人可删，软删除")
-    @SaCheckPermission("design:page:remove")
+    @SaCheckPermission("system:designMenu:remove")
     @PostMapping("/deleteDesignPage")
     @SaCheckLogin
     public R<Void> deleteDesignPage(@RequestBody cn.hutool.json.JSONObject data) {

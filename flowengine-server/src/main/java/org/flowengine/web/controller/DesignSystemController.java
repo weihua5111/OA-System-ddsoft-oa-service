@@ -425,7 +425,7 @@ public class DesignSystemController {
 
     @Operation(summary = "设置设计菜单ID", description = "兼容oa-jees…系统旧路径")
     // 写入的是全局设计菜单指向，影响所有人的设计入口，需授权
-    @SaCheckPermission("design:menu:edit")
+    @SaCheckPermission("system:designSystem:edit")
     @PostMapping("/menu/setDesignMenuId")
     @SaCheckLogin
     public R<Void> setDesignMenuId(@RequestParam Long menuId) {
@@ -476,7 +476,7 @@ public class DesignSystemController {
      */
     @Operation(summary = "全量保存设计数据", description = "保存 templates / globalSettings / userPreferences 到 sys_design_page 与 sys_design_workspace")
     // 全量设计数据里含事件动作脚本（前端 new Function 求值），必须收口到授权角色
-    @SaCheckPermission("design:data:save")
+    @SaCheckPermission("system:designSystem:edit")
     @PostMapping("/menu/saveDesignData")
     @SaCheckLogin
     @Transactional(rollbackFor = Exception.class)
@@ -870,7 +870,7 @@ if (!insertList.isEmpty()) {
      * 内部语义与 /menu/setDesignMenuId 完全一致：用 Redis 存储设计菜单 ID。
      */
     @Operation(summary = "设置设计菜单", description = "兼容 design 前端 /menu/setDesignMenu 调用")
-    @SaCheckPermission("design:menu:edit")
+    @SaCheckPermission("system:designSystem:edit")
     @PostMapping("/menu/setDesignMenu")
     @SaCheckLogin
     public R<Void> setDesignMenu(@Parameter(description = "菜单ID") @RequestParam Long menuId) {

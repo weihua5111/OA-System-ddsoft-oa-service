@@ -30,7 +30,7 @@ public class DesignTemplateApiController {
 
     @Operation(summary = "保存模板", description = "兼容oa-jees…系统旧路径")
     // 模板 data 是完整设计 JSON，含事件脚本；公开模板会被他人套用，收口到授权角色
-    @SaCheckPermission("design:template:save")
+    @SaCheckPermission("system:designTemplate:edit")
     @PostMapping("/save")
     @SaCheckLogin
     public R<SysDesignTemplateVo> save(@RequestBody cn.hutool.json.JSONObject data) {
@@ -69,7 +69,7 @@ public class DesignTemplateApiController {
     }
 
     @Operation(summary = "删除模板", description = "兼容oa-jees…系统旧路径")
-    @SaCheckPermission("design:template:remove")
+    @SaCheckPermission("system:designTemplate:remove")
     @PostMapping("/delete")
     @SaCheckLogin
     public R<Void> delete(@Parameter(description = "模板ID") @RequestParam String id) {
