@@ -1,0 +1,10 @@
+---
+description: TDD 测试驱动开发规范（Vue3 + SpringBoot）项目级引用
+alwaysApply: true
+---
+
+# TDD 开发执行规范（Vue3 + SpringBoot）
+
+完整规范见单一主文件：
+
+@D:/dev/.ai-rules/tdd-standard.md
