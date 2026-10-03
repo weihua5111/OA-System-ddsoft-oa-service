@@ -17,11 +17,25 @@
 - 每个文件要么全改要么不改，不留半成品。
 - 注释说明「为什么这么写」，不写日期/作者标签。
 - 改完用离线 mvn 编译校验：`mvn -o -pl <模块> compile`（全局 Maven 在 `D:\apache-maven-3.9.14`，本地仓 `D:/repositoryRuoYi`）。
-  - 报「找不到符号」且符号明明在源码里 → 是本地仓 jar 过期，加 `-am` 从源码构建，不要去改源码。
+  - 报「找不到符号」且符号明明在源码里 → 是本地仓 jar 过期，**先确认符号在源码中存在，再加 `-am`**，不要去改报错的文件（那些文件往往根本没动过）。
+  - jar 过期是**逐暴露**的：修好 A 模块后 reactor 继续往下走，才暴露 B 模块也过期（实测 im-api →
+    workflow-application → filemanager-application 连中三次）。`-am` 只是绕过、不是修复。
+    彻底解法是 `mvn -o install -Dmaven.test.skip=true` 全量刷新本地仓（约 30 分钟），
+    之后不带 `-am` 也能编译，对日常开发有长期价值。
   - 改了 `flowengine-common-core` 的公共类后，下游必须先 `install` -common-core，否则解析到旧 jar。
   - `flowengine-server` 单独编译会卡在 `netty-codec-native-quic:${os.detected.classifier}`；
     把 `-Dos.detected.classifier=windows-x86_64` 写进 `MAVEN_OPTS`（写进 mvn 命令行会被拆成非法 lifecycle phase）。
 - yml 语法校验：`C:\Users\45113\.workbuddy\binaries\python\envs\default\Scripts\python.exe`（已装 pyyaml）。
+
+## 统一响应的既有事实（影响前端判成败，别按直觉写）
+
+- **参数校验失败的实际响应是 HTTP 200 + body `{"code":500,"msg":"..."}`**，不是 4xx。
+  `GlobalExceptionHandler.handleMethodArgumentNotValidException` 未标 `@ResponseStatus`，
+  HTTP 码沿用默认 200；业务码取 `R.FAIL`，而 `R.FAIL = 500`。
+- 推论：前端**不能只按 HTTP 状态码判成败**，否则校验失败会被当成功 → 用户感知为「点了没反应」。
+  必须判断 body 的 `code`（200 成功 / 500 失败）。
+- `msg` 是全部不合规字段文案用「, 」拼接的结果，不适合逐字段映射到表单项，整体提示。
+- 改动任何「返回码」类行为前，先确认这里会不会让既有前端误判。
 
 ## 安全加固的决策口径（用户 2026-09-30 授权本人拍板后确立）
 
