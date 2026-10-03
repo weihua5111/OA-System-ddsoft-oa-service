@@ -1,6 +1,7 @@
 package org.flowengine.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -44,7 +45,15 @@ public class DesignMenuController {
     private final SysDesignPageMapper pageMapper;
     private final SysDesignPageVersionMapper versionMapper;
 
+    /**
+     * 保存单个设计页面
+     * <p>
+     * 补权限码：设计页面 payload 里会带事件动作配置，前端事件执行器用 new Function 求值这些表达式。
+     * 归属校验只能防止改别人的页面，挡不住"任意登录用户都能往站点里塞可执行脚本"，
+     * 因此这里再收一层功能权限，与「设计平台」菜单只对授权角色可见保持一致。
+     */
     @Operation(summary = "保存单个设计页面", description = "兼容oa-jees…系统旧路径")
+    @SaCheckPermission("design:page:save")
     @PostMapping("/saveDesignPage")
     @SaCheckLogin
     public R<Void> saveDesignPage(@RequestBody String pageData) {
@@ -149,6 +158,7 @@ public class DesignMenuController {
     }
 
     @Operation(summary = "保存页面版本快照", description = "兼容oa-jees…系统旧路径")
+    @SaCheckPermission("design:page:save")
     @PostMapping("/savePageVersion")
     @SaCheckLogin
     public R<Void> savePageVersion(@RequestBody cn.hutool.json.JSONObject data) {
@@ -199,6 +209,7 @@ public class DesignMenuController {
     }
 
     @Operation(summary = "删除页面版本", description = "兼容oa-jees…系统旧路径")
+    @SaCheckPermission("design:page:remove")
     @PostMapping("/deletePageVersion")
     @SaCheckLogin
     public R<Void> deletePageVersion(@RequestBody cn.hutool.json.JSONObject data) {
@@ -220,6 +231,7 @@ public class DesignMenuController {
     }
 
     @Operation(summary = "删除设计页面", description = "兼容oa-jees…系统旧路径；仅创建人可删，软删除")
+    @SaCheckPermission("design:page:remove")
     @PostMapping("/deleteDesignPage")
     @SaCheckLogin
     public R<Void> deleteDesignPage(@RequestBody cn.hutool.json.JSONObject data) {

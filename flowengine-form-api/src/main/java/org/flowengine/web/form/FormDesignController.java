@@ -1,5 +1,6 @@
 package org.flowengine.web.form;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -30,7 +31,12 @@ public class FormDesignController {
 
     /**
      * 20260328-陈伟华-保存表单基本信息
+     * <p>
+     * 加权限码：表单设计内容里可携带宏控件回调脚本，前端 macroCommon 会以 eval 执行它。
+     * 因此"能写表单设计"实际上等价于"能在其他用户浏览器里执行 JS"，必须收口到授权角色，
+     * 不能停留在"已登录即可调用"。
      */
+    @SaCheckPermission("form:design:save")
     @PostMapping("/formSave")
     public R<Integer> formSave(@Validated @RequestBody FormDesignSaveDTO dto) {
         try {
@@ -83,6 +89,7 @@ public class FormDesignController {
     /**
      * 20260328-陈伟华-删除表单
      */
+    @SaCheckPermission("form:design:remove")
     @DeleteMapping("/formDelete")
     public R<Void> formDelete(@RequestParam Integer... formId) {
         try {
@@ -104,6 +111,8 @@ public class FormDesignController {
      * 20260328-陈伟华-保存表单内容
      * 20260628-陈伟华-返回 {version}，便于前端确认实际保存的版本
      */
+    // 与 formSave 同源：内容 JSON 含宏回调脚本，前端 eval 执行，必须鉴权
+    @SaCheckPermission("form:design:save")
     @PostMapping("/formContentSave")
     public R<Map<String, Integer>> formContentSave(@RequestBody FormDesignContentSaveDTO dto) {
         try {
@@ -165,6 +174,7 @@ public class FormDesignController {
     /**
      * 20260328-陈伟华-删除表单内容
      */
+    @SaCheckPermission("form:design:remove")
     @DeleteMapping("/formContentDelete")
     public R<Void> formContentDelete(
             @RequestParam Integer formId,
@@ -326,6 +336,8 @@ public class FormDesignController {
      * 
      * 状态流转：草稿(DRAFT) → 已发布(PUBLISHED) 或 已下线(DEPRECATED) → 已发布(PUBLISHED)
      */
+    // 发布会把宏脚本推向所有填表用户，收口到授权角色
+    @SaCheckPermission("form:design:publish")
     @PostMapping("/publish/{formId}")
     public R<FormDesignVO> publish(@PathVariable Integer formId) {
         try {
@@ -351,6 +363,7 @@ public class FormDesignController {
      * 
      * 状态流转：已发布(PUBLISHED) → 已下线(DEPRECATED)
      */
+    @SaCheckPermission("form:design:publish")
     @PostMapping("/undeploy/{formId}")
     public R<FormDesignVO> undeploy(@PathVariable Integer formId) {
         try {
