@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -35,6 +36,8 @@ public class AvueBindingService {
 
     private static final String NOT_DELETED = "0";
     private static final int MAX_INSTANCE_COLUMNS = 20;
+    private static final Set<String> BIND_TYPES = Set.of("none", "form", "flow_step");
+    private static final Set<String> BEHAVIORS = Set.of("crud", "freeflow", "process");
 
     private final FeAvueBindingRepository bindingRepository;
     private final JdbcTemplate jdbcTemplate;
@@ -105,10 +108,10 @@ public class AvueBindingService {
         String behavior = StringUtils.isBlank(vo.getAddBehavior()) ? "crud" : vo.getAddBehavior();
         vo.setAddBehavior(behavior);
 
-        if (!List.of("none", "form", "flow_step").contains(bindType)) {
+        if (!BIND_TYPES.contains(bindType)) {
             throw new ServiceException("不支持的绑定类型：" + bindType);
         }
-        if (!List.of("crud", "freeflow", "process").contains(behavior)) {
+        if (!BEHAVIORS.contains(behavior)) {
             throw new ServiceException("不支持的新建行为：" + behavior);
         }
         if (bindType.equals("form")) {
@@ -140,9 +143,11 @@ public class AvueBindingService {
     }
 
     private boolean formExists(String formKey) {
+        // 仅剥离前缀 fd_，避免 String.replace 误删字段名中其它位置的 "fd_"
+        String formId = formKey.startsWith("fd_") ? formKey.substring(3) : formKey;
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM form_design WHERE CAST(form_id AS TEXT) = ? AND del_flag = 0",
-                Integer.class, formKey.replace("fd_", ""));
+                Integer.class, formId);
         return count != null && count > 0;
     }
 

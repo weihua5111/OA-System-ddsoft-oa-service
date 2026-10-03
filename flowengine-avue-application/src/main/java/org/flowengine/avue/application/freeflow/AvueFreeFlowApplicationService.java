@@ -8,6 +8,7 @@ import org.flowengine.avue.domain.model.entity.FreeFlowInst;
 import org.flowengine.avue.domain.model.entity.FreeFlowTask;
 import org.flowengine.avue.domain.repository.FreeFlowRepository;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +43,12 @@ public class AvueFreeFlowApplicationService {
         String starter = LoginHelper.getUserIdStr();
         if (starter == null || starter.isBlank()) {
             throw new ServiceException("无法获取当前登录用户");
+        }
+        if (configId == null) {
+            throw new ServiceException("配置ID不能为空");
+        }
+        if (StringUtils.isBlank(bizTable) || StringUtils.isBlank(bizId)) {
+            throw new ServiceException("业务数据定位信息缺失");
         }
         List<String> receivers = distinctNonBlank(targetUsers);
         if (receivers.isEmpty()) {

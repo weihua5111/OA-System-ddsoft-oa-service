@@ -340,8 +340,9 @@ public class AvueDataService {
                 where.append(" = ").append(castPlaceholder(field));
                 args.add(value);
             } else {
-                where.append(" LIKE ? ");
-                args.add("%" + value + "%");
+                // LIKE 模式转义：用户搜 % / _ / \ 时按字面量匹配，避免通配符注入与误匹配
+                where.append(" LIKE ? ESCAPE '\\' ");
+                args.add("%" + escapeLike(String.valueOf(value)) + "%");
             }
         }
     }
@@ -582,6 +583,11 @@ public class AvueDataService {
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    /** LIKE 字面量转义：先转义反斜杠，再转义 % 与 _，与 SQL 的 ESCAPE '\' 配套 */
+    private static String escapeLike(String text) {
+        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     /**
