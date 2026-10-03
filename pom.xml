@@ -1498,6 +1498,18 @@
     <packaging>pom</packaging>
 
     <build>
+        <!-- 20261003-陈伟华：netty-codec-native-quic 依赖解析修复。
+             仅声明在 flowengine-im-application 时，单体构建 flowengine-server（-pl 不带 -am）
+             不加载该 extension，${os.detected.classifier} 无法解析导致依赖解析失败；
+             提升到根 pom 后父级 build.extensions 对全部子模块继承生效，
+             使原生依赖 classifier（如 windows-x86_64）在任意模块构建时均可解析。 -->
+        <extensions>
+            <extension>
+                <groupId>kr.motd.maven</groupId>
+                <artifactId>os-maven-plugin</artifactId>
+                <version>1.7.1</version>
+            </extension>
+        </extensions>
             <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

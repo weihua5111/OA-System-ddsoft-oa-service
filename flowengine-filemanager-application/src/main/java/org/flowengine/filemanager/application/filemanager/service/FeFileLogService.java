@@ -299,16 +299,11 @@ public class FeFileLogService {
         recordRepository.save(fileRecord);
         log.info("记录下载日志成功: fileId={}, userId={}", fileId, userId);
 
-        // 返回下载URL（从 fileHref 获取）
-        String downloadUrl = fileLibrary.getFileHref();
-        if (downloadUrl != null && downloadUrl.startsWith("/")) {
-            // 确保URL格式正确
-            if (!downloadUrl.startsWith("/fe/file/download")) {
-                downloadUrl = "/fe/file/download" + downloadUrl;
-            }
-        }
-
-        return downloadUrl;
+        // ✅ 20261002-陈伟华：下载URL对齐前端唯一真实下载端点（P1-7 修复）。
+        // 原逻辑按 fileHref 拼 /fe/file/download{...}，后端无对应路由（admin 仅有
+        // /fe/file/download/{id} 假下载），属死链；统一返回真实端点
+        // /fe/file-manager/download/byId/{fileId}（FeFileManagerController 提供）。
+        return "/fe/file-manager/download/byId/" + fileId;
     }
 
     /**

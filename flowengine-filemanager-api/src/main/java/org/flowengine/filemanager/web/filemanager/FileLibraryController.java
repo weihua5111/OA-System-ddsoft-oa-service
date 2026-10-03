@@ -221,8 +221,10 @@ public class FileLibraryController {
 
     /**
      * ✅ 20260604-已对齐：文库内搜索文件
+     * ✅ 20261002-陈伟华：删除方法级多余的 /library 前缀（类级已有 /fe/file/library），
+     * 否则实际路由为 /fe/file/library/library/search，前端按 /fe/file/library/search 调用会 404。
      */
-    @GetMapping("/library/search")
+    @GetMapping("/search")
     public R<?> searchInLibrary(@RequestParam Long libraryId, @RequestParam String fileName) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
@@ -236,8 +238,9 @@ public class FileLibraryController {
 
     /**
      * ✅ 20260604-已对齐：获取文库文件预览信息
+     * ✅ 20261002-陈伟华：删除多余 /library 前缀（详见 search 处注释）
      */
-    @GetMapping("/library/file/preview")
+    @GetMapping("/file/preview")
     public R<?> getFilePreview(@RequestParam Long fileId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
@@ -251,8 +254,9 @@ public class FileLibraryController {
 
     /**
      * ✅ 20260604-已对齐：删除文库文件
+     * ✅ 20261002-陈伟华：删除多余 /library 前缀（详见 search 处注释）
      */
-    @DeleteMapping("/library/file/delete")
+    @DeleteMapping("/file/delete")
     public R<?> deleteLibraryFiles(@RequestBody Map<String, Object> params) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
@@ -272,8 +276,9 @@ public class FileLibraryController {
 
     /**
      * ✅ 20260604-已对齐：获取文库权限列表
+     * ✅ 20261002-陈伟华：删除多余 /library 前缀（详见 search 处注释）
      */
-    @GetMapping("/library/auth/list")
+    @GetMapping("/auth/list")
     public R<?> getLibraryAuthList(@RequestParam Long libraryId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
@@ -287,8 +292,9 @@ public class FileLibraryController {
 
     /**
      * ✅ 20260604-已对齐：设置文库权限
+     * ✅ 20261002-陈伟华：删除多余 /library 前缀（详见 search 处注释）
      */
-    @PostMapping("/library/auth/grant")
+    @PostMapping("/auth/grant")
     public R<?> grantLibraryAuth(@RequestBody Map<String, Object> params) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
@@ -308,8 +314,9 @@ public class FileLibraryController {
 
     /**
      * ✅ 20260604-已对齐：批量设置文库权限
+     * ✅ 20261002-陈伟华：删除多余 /library 前缀（详见 search 处注释）
      */
-    @PostMapping("/library/auth/batch-grant")
+    @PostMapping("/auth/batch-grant")
     public R<?> batchGrantLibraryAuth(@RequestBody Map<String, Object> params) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());

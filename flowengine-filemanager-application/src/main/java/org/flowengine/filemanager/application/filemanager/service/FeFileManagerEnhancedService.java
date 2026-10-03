@@ -428,6 +428,12 @@ public class FeFileManagerEnhancedService {
      * 扫描所有文件的物理存在状态并更新数据库标记
      * 优化：分批处理、批量更新、并发检查
      * 
+     * ✅ 20261003-陈伟华：修复与定时任务 FileExistsCheckTask 口径不一致——
+     * 1) 文件夹（dir/folder）为逻辑节点恒存在，统一标记 file_exists=1 并刷新检查时间，
+     *    此前 continue 跳过导致残留历史误判的 0、检查时间不更新；
+     * 2) 文件物理存在性统一走 FileExistsUtils.physicalFileExists（按存储根目录/basePath 反推），
+     *    替代裸 new File() 相对路径判断，与列表查询/定时任务/完整性检查口径完全一致。
+     * 
      * @param userId 操作用户ID
      * @param userName 操作用户名
      * @return 扫描结果统计
@@ -472,18 +478,19 @@ public class FeFileManagerEnhancedService {
                         String filePath = firstString(file, "filePath", "file_path");
                         String fileHref = firstString(file, "fileHref", "file_href");
                         
-                        // 只对文件类型进行检查，文件夹跳过
+                        // 文件夹为逻辑节点恒存在：标记 1 并刷新检查时间（与定时任务 FileExistsCheckTask 口径一致）
                         if (fileType != null && (fileType.equals("dir") || fileType.equals("folder"))) {
+                            Map<String, Object> updateData = new java.util.HashMap<>();
+                            updateData.put("fileId", fileId);
+                            updateData.put("fileExists", 1);
+                            updateData.put("checkTime", LocalDateTime.now());
+                            fileExistsUpdates.add(updateData);
+                            existingFiles++;
                             continue;
                         }
                         
-                        // 检查物理文件是否存在
-                        boolean fileExists = false;
-                        if (filePath != null && !filePath.isEmpty()) {
-                            fileExists = new File(filePath).exists();
-                        } else if (fileHref != null && !fileHref.isEmpty()) {
-                            fileExists = new File(fileHref).exists();
-                        }
+                        // 物理存在性统一走公共工具（含下载URL/相对路径按存储根目录反推）
+                        boolean fileExists = FileExistsUtils.physicalFileExists(filePath, fileHref);
                         
                         // 收集更新数据
                         Map<String, Object> updateData = new java.util.HashMap<>();

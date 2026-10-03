@@ -106,4 +106,23 @@ public class AdminFileIntegrityController {
             return R.fail("强制重建历史数据失败: " + e.getMessage());
         }
     }
+
+    /**
+     * ✅ 20261002-陈伟华：清理孤立文件记录（P2-8，配套前端 library.vue handleCleanOrphaned）。
+     * 复用既有 FeFileIntegrityService.cleanOrphanedRecords（分批扫描，无 10000 上限），
+     * 非新增业务，仅补齐控制器缺口。
+     * POST /admin/file_integrity/cleanOrphaned
+     * @param params { days: 距今多少天以上视为孤立，默认 30 }
+     */
+    @PostMapping("/cleanOrphaned")
+    public R<?> cleanOrphaned(@RequestBody Map<String, Object> params) {
+        try {
+            int days = params.containsKey("days") ? Integer.parseInt(String.valueOf(params.get("days"))) : 30;
+            int count = integrityService.cleanOrphanedRecords(days);
+            return R.ok(count);
+        } catch (Exception e) {
+            log.error("清理孤立记录失败", e);
+            return R.fail("清理孤立记录失败: " + e.getMessage());
+        }
+    }
 }

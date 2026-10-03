@@ -194,12 +194,9 @@ public class FeFileIntegrityService {
                 fileItem.put("canRegenerate", isSystemFile(fileName));
                 fileItem.put("fileHref", fileHref);
 
-                boolean exists = false;
-                if (filePath != null && !filePath.isEmpty()) {
-                    exists = new File(filePath).exists();
-                } else if (fileHref != null && !fileHref.isEmpty()) {
-                    exists = new File(fileHref).exists();
-                }
+                // ✅ 20261002-陈伟华：物理存在性统一走 FileExistsUtils（filePath 优先、fileHref 按存储根目录反推），
+                // 保持与列表查询/定时扫描口径一致，消除相对路径 new File 误判。
+                boolean exists = FileExistsUtils.physicalFileExists(filePath, fileHref);
                 if (exists) {
                     existingFiles.add(fileItem);
                 } else {
@@ -698,12 +695,8 @@ public class FeFileIntegrityService {
                 }
                 String filePath = firstString(file, "filePath", "file_path");
                 String fileHref = firstString(file, "fileHref", "file_href");
-                boolean missing = true;
-                if (filePath != null && !filePath.isEmpty()) {
-                    missing = !new File(filePath).exists();
-                } else if (fileHref != null && !fileHref.isEmpty()) {
-                    missing = !new File(fileHref).exists();
-                }
+                // ✅ 20261002-陈伟华：物理存在性统一走 FileExistsUtils，与完整性检查/列表查询口径一致。
+                boolean missing = !FileExistsUtils.physicalFileExists(filePath, fileHref);
                 if (missing) {
                     fileManagerRepository.deleteById(((Number) id).longValue());
                     count.incrementAndGet();

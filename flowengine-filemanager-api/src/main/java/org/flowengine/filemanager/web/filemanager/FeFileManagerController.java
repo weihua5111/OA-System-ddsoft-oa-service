@@ -20,6 +20,7 @@ import org.flowengine.filemanager.application.filemanager.service.FeFileOperatio
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
 import org.flowengine.filemanager.application.filemanager.service.FeFilePreviewService;
+import org.flowengine.filemanager.application.filemanager.service.FileExistsUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -463,6 +464,56 @@ public class FeFileManagerController {
     }
 
     // ==================== 文件下载 ====================
+
+    /**
+     * ✅ 20261002-陈伟华：按 fileId 下载文件（真实下载端点，修复 P1-7 三处下载断链）。
+     * 前端统一入口：/fe/file-manager/download/byId/{fileId}
+     * 依据 fileId 从数据库取物理绝对路径，安全校验通过后输出文件流；
+     * 文件不存在或路径非法一律 404，避免越权下载任意路径。
+     */
+    @GetMapping("/download/byId/{fileId}")
+    public void downloadFileById(@PathVariable Long fileId,
+                                 HttpServletResponse response) {
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        var file = fileOpt.get();
+        String physicalPath = FileExistsUtils.resolvePhysicalPath(
+            file.getFilePath(), file.getFileHref());
+        if (physicalPath == null) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        File fileOnDisk = new File(physicalPath);
+        if (!fileOnDisk.exists() || !fileOnDisk.isFile()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        try {
+            // 导出文件名优先取原始文件名，保证中文名/扩展名正确展示
+            String exportName = file.getFileName();
+            if (exportName == null || exportName.isEmpty()) {
+                exportName = fileOnDisk.getName();
+            }
+            response.setContentType("application/octet-stream");
+            response.setHeader("Content-Disposition", "attachment;filename*=utf-8''"
+                + java.net.URLEncoder.encode(exportName, "UTF-8"));
+            response.setHeader("Content-Length", String.valueOf(fileOnDisk.length()));
+            try (InputStream is = new FileInputStream(fileOnDisk);
+                 OutputStream os = response.getOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = is.read(buffer)) != -1) {
+                    os.write(buffer, 0, bytesRead);
+                }
+                os.flush();
+            }
+        } catch (Exception e) {
+            log.error("文件下载失败: fileId={}", fileId, e);
+        }
+    }
 
     @GetMapping("/download/{yearMonth}/{fileName}")
     public void downloadFile(@PathVariable String yearMonth,

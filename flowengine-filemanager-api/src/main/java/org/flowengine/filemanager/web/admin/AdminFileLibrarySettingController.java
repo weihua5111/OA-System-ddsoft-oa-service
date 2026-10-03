@@ -84,6 +84,84 @@ public class AdminFileLibrarySettingController {
     }
 
     /**
+     * ✅ 20261002-chenweihua：获取文库列表（分页）
+     * 前端 fetchGetFileLibraryList 调用 GET /admin/file_manager/haoFileManagerSetting/list，
+     * 原来后端缺失该端点导致前端文件库管理页列表 404；此处补齐并映射为前端 FileLibraryItem 字段。
+     */
+    @GetMapping("/haoFileManagerSetting/list")
+    public R<?> listLibrary(@RequestParam(required = false) Integer pageNum,
+                            @RequestParam(required = false) Integer pageSize,
+                            @RequestParam(required = false) String libraryName) {
+        try {
+            String userId = String.valueOf(LoginHelper.getUserId());
+            List<Map<String, Object>> all = libraryService.findLibraryList(userId);
+            if (all == null) {
+                all = new ArrayList<>();
+            }
+
+            // ✅ 20261002-chenweihua：名称模糊过滤（分页前在内存过滤，文库数量级小，避免额外SQL）
+            if (libraryName != null && !libraryName.isBlank()) {
+                String kw = libraryName.trim().toLowerCase();
+                all = all.stream()
+                    .filter(lib -> {
+                        Object name = firstValue(lib, "libraryName", "libraryname", "fileName", "filename", "file_name");
+                        return name != null && String.valueOf(name).toLowerCase().contains(kw);
+                    })
+                    .collect(java.util.stream.Collectors.toList());
+            }
+
+            // ✅ 20261002-chenweihua：内存分页，与前端 pagination 对齐
+            int total = all.size();
+            int pageNo = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+            int pageSizeNum = (pageSize == null || pageSize < 1) ? 10 : pageSize;
+            int from = Math.min((pageNo - 1) * pageSizeNum, total);
+            int to = Math.min(from + pageSizeNum, total);
+            List<Map<String, Object>> pageRows = from >= to ? new ArrayList<>() : new ArrayList<>(all.subList(from, to));
+
+            // ✅ 20261002-chenweihua：映射 selectLibraryList 的 Map 到前端 FileLibraryItem 字段
+            // PG 未加引号别名会被折叠为小写（filename/createtime/coverurl），故用兼容取值
+            List<Map<String, Object>> rows = new ArrayList<>(pageRows.size());
+            for (Map<String, Object> lib : pageRows) {
+                Map<String, Object> row = new HashMap<>();
+                Object id = firstValue(lib, "id");
+                row.put("id", id);
+                row.put("haoFileManagerId", id);
+                row.put("libraryName", firstValue(lib, "fileName", "filename", "file_name", "libraryName"));
+                row.put("libraryCategory", firstValue(lib, "libraryCategory", "librarycategory", "library_type"));
+                row.put("cover", firstValue(lib, "coverUrl", "coverurl", "cover_url", "cover"));
+                row.put("coverUrl", firstValue(lib, "coverUrl", "coverurl", "cover_url"));
+                row.put("color", firstValue(lib, "color"));
+                row.put("layout", firstValue(lib, "layout", "libraryType", "librarytype"));
+                row.put("description", firstValue(lib, "description"));
+                row.put("createTime", firstValue(lib, "createTime", "createtime", "create_time"));
+                row.put("updateTime", firstValue(lib, "updateTime", "updatetime", "update_time"));
+                rows.add(row);
+            }
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("rows", rows);
+            result.put("total", total);
+            return R.ok(result);
+        } catch (Exception e) {
+            log.error("获取文库列表失败", e);
+            return R.fail("获取文库列表失败: " + e.getMessage());
+        }
+    }
+
+    /** ✅ 20261002-chenweihua：按候选 key 顺序取第一个非 null 值，兼容 PG 大小写折叠与 snake/camel 两种命名 */
+    private static Object firstValue(Map<String, Object> map, String... keys) {
+        if (map != null) {
+            for (String key : keys) {
+                Object value = map.get(key);
+                if (value != null) {
+                    return value;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * ✅ 20260604-100%对齐：获取文库设置
      * j系统：GET /admin/file_manager/haoFileManagerSetting/queryByhaoFileManagerId
      */
