@@ -83,11 +83,15 @@ public class XcxAuthStrategy implements IAuthStrategy {
         model.setTimeout(client.getTimeout());
         model.setActiveTimeout(client.getActiveTimeout());
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
+        // 20261002-chenweihua：补齐 userId/username extra（须在 StpUtil.login 前设置）。
+        // 本策略自行构造 XcxLoginUser、未走 buildLoginUser，会话里权限本就为空，
+        // 补上 userId 后由 SaPermissionImpl 按 loginId 回源 DB 取真实权限。
+        model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
+        model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
         // 生成token
         StpUtil.login(loginUser.getLoginId(), model);
-        String token = StpUtil.getTokenValue();
-        // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
-        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
+        LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

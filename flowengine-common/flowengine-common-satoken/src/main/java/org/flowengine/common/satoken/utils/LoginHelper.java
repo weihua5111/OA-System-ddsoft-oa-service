@@ -106,8 +106,27 @@ public class LoginHelper {
                 .setExtra(DEVICE_TYPE_KEY, loginUser.getDeviceType())
         );
         // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
+        cacheLoginUser(loginUser);
+    }
+
+    /**
+     * 以当前 token 为键把 LoginUser 写入 Redis，TTL 对齐 token 有效期
+     * 20261002-chenweihua：从 login() 抽出，供 login() 与各 AuthStrategy 共用。
+     * 原各处用两参 setCacheObject 永不过期，实测累积 45 个失效 token 的会话键
+     * （TTL=-1），既泄漏内存也让脏读难定位。timeout=-1（永久 token）保持不设过期。
+     * 必须在 StpUtil.login(...) 之后调用，依赖当前上下文的 token。
+     */
+    public static void cacheLoginUser(LoginUser loginUser) {
         String token = StpUtil.getTokenValue();
-        RedisUtils.setCacheObject(SESSION_KEY_PREFIX + token, loginUser);
+        if (token == null) {
+            return;
+        }
+        long ttl = StpUtil.getTokenTimeout();
+        if (ttl > 0) {
+            RedisUtils.setCacheObject(SESSION_KEY_PREFIX + token, loginUser, ttl, java.util.concurrent.TimeUnit.SECONDS);
+        } else {
+            RedisUtils.setCacheObject(SESSION_KEY_PREFIX + token, loginUser);
+        }
     }
 
     /**
@@ -172,6 +191,9 @@ public class LoginHelper {
      * 从 token extra 属性重建 LoginUser，并从 DB 查询补全权限字段
      * 20260508-陈伟华-修复：原有 rebuild 只重建基本字段，现在补充权限查询
      * 20260609-陈伟华-新增：补充 browser、os、ipaddr、loginLocation、deviceType 字段
+     * 20261002-chenweihua：兑现 20260508 注释——当时实际未写入权限查询，重建出的
+     * LoginUser 权限恒为 null，是 superadmin 稳定 403 的根因之一。补全权限并回写
+     * Redis（TTL 对齐 token），每个会话只查一次库；回源失败仅降级，不影响基础字段返回。
      */
     @SuppressWarnings("unchecked")
     private static <T extends LoginUser> T rebuildLoginUserFromExtra() {
@@ -201,11 +223,44 @@ public class LoginHelper {
             loginUser.setLoginLocation(Convert.toStr(getExtra(LOGIN_LOCATION_KEY)));
             loginUser.setDeviceType(Convert.toStr(getExtra(DEVICE_TYPE_KEY)));
             loginUser.setClientKey(Convert.toStr(getExtra(CLIENT_KEY)));
+            // 20261002-chenweihua：补全权限字段（独立容错，见方法内注释）
+            fillPermissionFromDb(loginUser);
 
             return (T) loginUser;
         } catch (Exception e) {
             log.warn("[LoginHelper] rebuildLoginUserFromExtra 失败: {}", e.getMessage());
             return null;
+        }
+    }
+
+    /**
+     * 从 DB 补全会话重建用户的菜单/角色权限，并回写 Redis
+     * 20261002-chenweihua：
+     * - 按 loginUser.userId 显式查询，不读当前会话，与 SaPermissionImpl 无递归风险；
+     * - 权限是鉴权正确性数据，查询失败必须留下日志；但整体 catch 后仅降级为
+     *   "无权限会话"（等价修复前行为），绝不让重建返回 null 把已登录用户挡在门外；
+     * - 回写 Redis TTL 对齐 token 剩余有效期，避免每次请求都触发本方法查库。
+     */
+    private static void fillPermissionFromDb(LoginUser loginUser) {
+        try {
+            org.flowengine.common.core.service.PermissionService permissionService =
+                SpringUtils.getBean(org.flowengine.common.core.service.PermissionService.class);
+            Long userId = loginUser.getUserId();
+            loginUser.setMenuPermission(permissionService.getMenuPermission(userId));
+            loginUser.setRolePermission(permissionService.getRolePermission(userId));
+            // 回写缓存：下次同 token 请求直接命中 Redis 完整会话，不再走本兜底路径
+            String token = StpUtil.getTokenValue();
+            if (token != null) {
+                long ttl = StpUtil.getTokenTimeout();
+                if (ttl > 0) {
+                    RedisUtils.setCacheObject(SESSION_KEY_PREFIX + token, loginUser, ttl, java.util.concurrent.TimeUnit.SECONDS);
+                } else {
+                    RedisUtils.setCacheObject(SESSION_KEY_PREFIX + token, loginUser);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[LoginHelper] 会话重建补全权限失败，降级为基础会话: userId={}, error={}",
+                loginUser.getUserId(), e.getMessage());
         }
     }
 

@@ -107,9 +107,16 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         model.setExtra(LoginHelper.IPADDR_KEY, ipaddr);
         model.setExtra(LoginHelper.LOGIN_LOCATION_KEY, loginLocation);
         model.setExtra(LoginHelper.DEVICE_TYPE_KEY, deviceType);
+        // 20261002-chenweihua：补 userId extra（必须在 StpUtil.login 之前设置才会写入 token），
+        // 与 LoginHelper.login() 口径一致，否则 rebuildLoginUserFromExtra() 取不到 userId 返回 null
+        model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
+        // 20261002-chenweihua：补 username/nickname extra，使会话重建的字段完整度与 LoginHelper.login() 对齐
+        model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
+        model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
+        model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);
-        String token = StpUtil.getTokenValue();
-        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token，消除永不过期的僵尸会话键
+        LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

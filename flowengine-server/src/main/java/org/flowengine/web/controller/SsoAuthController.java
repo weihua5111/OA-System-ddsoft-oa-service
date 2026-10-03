@@ -141,9 +141,17 @@ public class SsoAuthController {
         // 20260325+陈伟华-注册 Sa-Token 会话（SSO 专用过期时间，非 getTokenTimeout 剩余时间）
         SaLoginParameter model = new SaLoginParameter();
         model.setTimeout(SSO_TOKEN_EXPIRE);
+        // 20261002-chenweihua：补 userId/username/dept extra（须在 StpUtil.login 前设置），
+        // 与 LoginHelper.login() 口径一致，保证会话重建可定位用户并回源权限
+        model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
+        model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
+        model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
+        model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
+        model.setExtra(LoginHelper.TENANT_KEY, loginUser.getTenantId());
         StpUtil.login(loginUser.getLoginId(), model);
         String satoken = StpUtil.getTokenValue();
-        RedisUtils.setCacheObject("satoken:session:" + satoken, loginUser);
+        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token，消除永不过期的僵尸会话键
+        LoginHelper.cacheLoginUser(loginUser);
         // 20260329-安全优化：删除 Token 日志，避免敏感信息泄露
         log.info("[SSO /api/login] Sa-Token 生成成功");
 

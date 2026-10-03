@@ -64,9 +64,15 @@ public class SmsAuthStrategy implements IAuthStrategy {
         model.setActiveTimeout(client.getActiveTimeout());
         model.setExtra(LoginHelper.TENANT_KEY, tenantId);
         model.setExtra(LoginHelper.CLIENT_KEY, client.getClientId());
+        // 20261002-chenweihua：补齐 userId/username/dept extra（须在 StpUtil.login 前设置），
+        // 与 LoginHelper.login() 口径一致，否则会话重建取不到 userId 导致权限为空
+        model.setExtra(LoginHelper.USER_KEY, loginUser.getUserId());
+        model.setExtra(LoginHelper.USER_NAME_KEY, loginUser.getUsername());
+        model.setExtra(LoginHelper.DEPT_KEY, loginUser.getDeptId());
+        model.setExtra(LoginHelper.DEPT_NAME_KEY, loginUser.getDeptName());
         StpUtil.login(loginUser.getLoginId(), model);
-        String token = StpUtil.getTokenValue();
-        org.flowengine.common.redis.utils.RedisUtils.setCacheObject("satoken:session:" + token, loginUser);
+        // 20261002-chenweihua：会话写入统一走 LoginHelper.cacheLoginUser，TTL 对齐 token
+        LoginHelper.cacheLoginUser(loginUser);
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());
