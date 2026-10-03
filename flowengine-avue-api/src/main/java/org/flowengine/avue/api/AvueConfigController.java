@@ -1,5 +1,6 @@
 package org.flowengine.avue.api;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.avue.application.AvueConfigApplicationService;
 import org.flowengine.avue.domain.model.entity.AvueConfig;
@@ -40,6 +41,8 @@ public class AvueConfigController {
      * @param configName 配置名称（模糊查询）
      * @param status     状态
      */
+    // 20261003-chenweihua：配置接口此前无任何鉴权，补权限码（权限点已在 20261003_chenweihua_avue_permissions.sql 登记）
+    @SaCheckPermission("avue:config:query")
     @GetMapping("/list")
     public R<TableDataInfo<AvueConfig>> list(
             @RequestParam(defaultValue = "1") Integer pageNum,
@@ -56,6 +59,7 @@ public class AvueConfigController {
      * 使用 String 接收路径参数，避免前端传递 19 位雪花 ID 时精度丢失。
      * 内部用 Long.valueOf() 安全转换，格式异常时返回友好提示而非 400。
      */
+    @SaCheckPermission("avue:config:query")
     @GetMapping("/{id}")
     public R<AvueConfig> getInfo(@PathVariable String id) {
         Long longId = parseIdSafely(id);
@@ -69,6 +73,7 @@ public class AvueConfigController {
     /**
      * 新增配置（返回 String 类型 ID，避免前端 JSON Number 精度丢失）
      */
+    @SaCheckPermission("avue:config:add")
     @PostMapping
     public R<String> add(@RequestBody AvueConfig entity) {
         Long id = avueConfigService.insert(entity);
@@ -78,6 +83,7 @@ public class AvueConfigController {
     /**
      * 修改配置
      */
+    @SaCheckPermission("avue:config:edit")
     @PutMapping
     public R<Void> edit(@RequestBody AvueConfig entity) {
         avueConfigService.update(entity);
@@ -90,6 +96,7 @@ public class AvueConfigController {
      * 使用 String 接收，逐个解析为 Long，避免前端批量传 ID 时精度丢失。
      * 单个或多个 ID 均通过逗号分隔传入，如 "/avue-config/123,456"。
      */
+    @SaCheckPermission("avue:config:remove")
     @DeleteMapping("/{ids}")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);

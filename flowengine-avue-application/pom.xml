@@ -48,6 +48,21 @@
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
+        <!-- 20261003-chenweihua：复用表单 DDL 引擎的字段元数据与物理表解析，不另造一套白名单 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+        <!-- 20261003-chenweihua：绑定解析结果本地缓存 -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
