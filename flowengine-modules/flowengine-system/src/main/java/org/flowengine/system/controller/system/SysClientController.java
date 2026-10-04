@@ -103,7 +103,7 @@ public class SysClientController extends BaseController {
     @SaCheckPermission("system:client:edit")
     @Log(title = "客户端管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public R<Void> changeStatus(@Validated @RequestBody SysClientBo bo) {
+    public R<Void> changeStatus(@RequestBody SysClientBo bo) {
         return toAjax(sysClientService.updateClientStatus(bo.getClientId(), bo.getStatus()));
     }
 

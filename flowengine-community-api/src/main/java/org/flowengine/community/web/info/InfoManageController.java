@@ -10,7 +10,6 @@ import org.flowengine.community.application.info.service.InfoColumnService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import org.springframework.validation.annotation.Validated;
 
 /**
  * 信息平台管理接口（待审/全部/置顶加精/轮播/审核）
@@ -59,7 +58,7 @@ public class InfoManageController {
      * 文章审核（通过/拒绝，需附审核意见）
      */
     @PostMapping("/audit")
-    public R<Void> audit(@Validated @RequestBody InfoAuditDTO dto) {
+    public R<Void> audit(@RequestBody InfoAuditDTO dto) {
         articleService.audit(dto, LoginHelper.getUserIdStr());
         return R.ok();
     }

@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -378,7 +377,7 @@ public class PersonnelController {
     @Operation(summary = "导出员工Excel")
     @SaCheckPermission("personnel:employee:export")
     @PostMapping("/employee/export")
-    public R<byte[]> exportEmployees(@Validated @RequestBody EmployeeQueryDTO query) {
+    public R<byte[]> exportEmployees(@RequestBody EmployeeQueryDTO query) {
         byte[] data = personnelService.exportEmployees(query);
         return R.ok(data);
     }

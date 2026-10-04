@@ -49,7 +49,7 @@ public class AppClassifyAdminController {
     @SaCheckLogin
     @PostMapping("/list")
     @Operation(summary = "分类分页列表")
-    public R<PageVO<AppClassifyEntity>> list(@Validated @RequestBody AppClassifyPageDTO dto) {
+    public R<PageVO<AppClassifyEntity>> list(@RequestBody AppClassifyPageDTO dto) {
         log.info("分类分页列表: pageNum={}, pageSize={}", dto.getPageNum(), dto.getPageSize());
         return R.ok(appClassifyService.page(dto));
     }

@@ -33,7 +33,7 @@ public class DesignPageController {
     @Operation(summary = "保存设计页面")
     @PostMapping
     @SaCheckLogin
-    public R<SysDesignPageVo> save(@Validated @RequestBody SysDesignPageBo bo) {
+    public R<SysDesignPageVo> save(@RequestBody SysDesignPageBo bo) {
         return designPageService.save(bo);
     }
 
@@ -54,7 +54,7 @@ public class DesignPageController {
     @Operation(summary = "保存页面版本快照")
     @PostMapping("/version")
     @SaCheckLogin
-    public R<SysDesignPageVersionVo> saveVersion(@Validated @RequestBody SysDesignPageVersionBo bo) {
+    public R<SysDesignPageVersionVo> saveVersion(@RequestBody SysDesignPageVersionBo bo) {
         return designPageService.saveVersion(bo);
     }
 

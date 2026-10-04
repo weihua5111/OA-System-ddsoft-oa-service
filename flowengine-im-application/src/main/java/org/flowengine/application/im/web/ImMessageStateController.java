@@ -30,7 +30,7 @@ public class ImMessageStateController {
 
     @SaCheckLogin
     @PostMapping("/ack")
-    public R<Void> ack(@Validated @RequestBody MessageAckDTO ack) {
+    public R<Void> ack(@RequestBody MessageAckDTO ack) {
         String uid = securityUtil.getCurrentUserIdString();
         if (uid == null || uid.isBlank()) {
             return R.fail("未登录");

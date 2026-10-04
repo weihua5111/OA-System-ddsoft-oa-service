@@ -44,7 +44,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.validation.annotation.Validated;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/platform"})
@@ -72,7 +71,7 @@ public class OaPlatformController {
 
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:service")
-    public R<?> create(@Validated @RequestBody PlatformCreateDTO dto) {
+    public R<?> create(@RequestBody PlatformCreateDTO dto) {
         long start = System.currentTimeMillis();
         HashMap data = new HashMap(BeanUtil.beanToMap((Object)dto, (String[])new String[0]));
         String id = this.platformService.createPlatform(data, this.getCurrentUserId());
@@ -82,7 +81,7 @@ public class OaPlatformController {
 
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:service")
-    public R<?> update(@PathVariable String id, @Validated @RequestBody PlatformCreateDTO dto) {
+    public R<?> update(@PathVariable String id, @RequestBody PlatformCreateDTO dto) {
         long start = System.currentTimeMillis();
         Map<String, Object> data = BeanUtil.beanToMap((Object)dto, (String[])new String[0]);
         data.put("id", Long.parseLong(id));

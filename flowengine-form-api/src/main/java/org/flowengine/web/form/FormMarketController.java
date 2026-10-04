@@ -23,7 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.springframework.validation.annotation.Validated;
 
 /**
  * 20260730-陈伟华-表单市场 Controller（完整版）
@@ -115,7 +114,7 @@ public class FormMarketController {
 
     @PostMapping("/publish")
     @Operation(summary = "发布表单到市场")
-    public R<Long> publish(@Validated @RequestBody FormMarketPublishDTO dto) {
+    public R<Long> publish(@RequestBody FormMarketPublishDTO dto) {
         try {
             return R.ok(formMarketService.publishForm(dto));
         } catch (Exception e) {
@@ -129,7 +128,7 @@ public class FormMarketController {
      */
     @PostMapping("/sync")
     @Operation(summary = "同步表单到市场（表单设计器保存时调用）")
-    public R<Long> sync(@Validated @RequestBody FormMarketPublishDTO dto) {
+    public R<Long> sync(@RequestBody FormMarketPublishDTO dto) {
         try {
             return R.ok(formMarketService.syncFromFormDesign(dto));
         } catch (Exception e) {

@@ -4,7 +4,6 @@ import cn.dev33.satoken.annotation.SaCheckLogin;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.domain.bo.NewtabAppLayoutBo;
@@ -78,7 +77,7 @@ public class NewtabAppLayoutController {
     @SaCheckLogin
     @PutMapping("/update-all")
     @Operation(summary = "批量更新所有布局", description = "批量更新用户所有区域的布局数据")
-    public R<Void> updateAllLayout(@Validated @RequestBody NewtabAppLayoutBo bo) {
+    public R<Void> updateAllLayout(@RequestBody NewtabAppLayoutBo bo) {
         Long userId = getCurrentUserId();
         boolean result = layoutService.updateAllLayout(userId, bo.getAllZones());
         return result ? R.ok() : R.fail("更新失败");

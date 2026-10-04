@@ -9,7 +9,6 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import org.springframework.validation.annotation.Validated;
 
 /**
  * 群应用管理Controller
@@ -29,13 +28,13 @@ public class ImGroupQuickAppController {
     }
 
     @PostMapping("/create")
-    public R<GroupQuickAppDTO> create(@Validated @RequestBody GroupQuickAppCommand command) {
+    public R<GroupQuickAppDTO> create(@RequestBody GroupQuickAppCommand command) {
         String userId = String.valueOf(securityUtil.getCurrentUserId());
         return R.ok(quickAppService.createQuickApp(command, userId));
     }
 
     @PutMapping("/update/{quickAppId}")
-    public R<GroupQuickAppDTO> update(@PathVariable String quickAppId, @Validated @RequestBody GroupQuickAppCommand command) {
+    public R<GroupQuickAppDTO> update(@PathVariable String quickAppId, @RequestBody GroupQuickAppCommand command) {
         String userId = String.valueOf(securityUtil.getCurrentUserId());
         return R.ok(quickAppService.updateQuickApp(quickAppId, command, userId));
     }
