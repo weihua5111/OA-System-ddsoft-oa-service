@@ -3,6 +3,7 @@ package org.flowengine.system.service;
 import org.flowengine.common.mybatis.core.page.PageQuery;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.system.domain.bo.SysUserBo;
+import org.flowengine.system.domain.bo.SysUserSettingsBo;
 import org.flowengine.system.domain.vo.SysUserExportVo;
 import org.flowengine.system.domain.vo.SysUserVo;
 
@@ -240,8 +241,9 @@ public interface ISysUserService {
     /**
      * 更新用户语言和主题设置
      *
-     * @param user 用户信息(只包含locale和themeSettings)
+     * @param userId 目标用户 ID，由登录态决定，不接受前端传值
+     * @param bo     用户个人设置(只包含locale和themeSettings)
      * @return 结果
      */
-    int updateUserSettings(SysUserBo user);
+    int updateUserSettings(Long userId, SysUserSettingsBo bo);
 }

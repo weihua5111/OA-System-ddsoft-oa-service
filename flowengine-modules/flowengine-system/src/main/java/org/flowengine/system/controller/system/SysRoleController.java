@@ -15,6 +15,7 @@ import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.SysUserRole;
 import org.flowengine.system.domain.bo.SysDeptBo;
 import org.flowengine.system.domain.bo.SysRoleBo;
+import org.flowengine.system.domain.bo.SysRoleStatusBo;
 import org.flowengine.system.domain.bo.SysUserBo;
 import org.flowengine.system.domain.vo.SysRoleVo;
 import org.flowengine.system.domain.vo.SysUserVo;
@@ -116,6 +117,10 @@ public class SysRoleController extends BaseController {
 
     /**
      * 修改保存数据权限
+     *
+     * 沿用 SysRoleBo 全字段：authDataScope 依赖 menuIds/deptIds，且前端提交的是
+     * 整个角色对象（含 roleName/roleKey/roleSort），校验能通过。
+     * 若日后前端改为只传 roleId/dataScope/menuIds/deptIds，此处需同步换专用 bo。
      */
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
@@ -129,15 +134,21 @@ public class SysRoleController extends BaseController {
 
     /**
      * 状态修改
+     *
+     * 改用专用 bo：补 @Validated 时误复用了 SysRoleBo，本接口只传 roleId/status，
+     * 会被 roleName/roleKey/roleSort 的 @NotBlank 判为非法。
      */
     @SaCheckPermission("system:role:edit")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/changeStatus")
-    public R<Void> changeStatus(@Validated @RequestBody SysRoleBo role) {
+    public R<Void> changeStatus(@Validated @RequestBody SysRoleStatusBo bo) {
+        SysRoleBo role = new SysRoleBo();
+        role.setRoleId(bo.getRoleId());
+        role.setStatus(bo.getStatus());
         roleService.checkRoleAllowed(role);
-        roleService.checkRoleDataScope(role.getRoleId());
-        return toAjax(roleService.updateRoleStatus(role.getRoleId(), role.getStatus()));
+        roleService.checkRoleDataScope(bo.getRoleId());
+        return toAjax(roleService.updateRoleStatus(bo.getRoleId(), bo.getStatus()));
     }
 
     /**

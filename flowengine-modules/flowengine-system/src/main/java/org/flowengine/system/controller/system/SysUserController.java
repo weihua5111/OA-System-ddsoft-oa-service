@@ -30,6 +30,9 @@ import org.flowengine.system.domain.bo.SysDeptBo;
 import org.flowengine.system.domain.bo.SysPostBo;
 import org.flowengine.system.domain.bo.SysRoleBo;
 import org.flowengine.system.domain.bo.SysUserBo;
+import org.flowengine.system.domain.bo.SysUserResetPwdBo;
+import org.flowengine.system.domain.bo.SysUserSettingsBo;
+import org.flowengine.system.domain.bo.SysUserStatusBo;
 import org.flowengine.system.domain.SysUser;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -243,30 +246,35 @@ public class SysUserController extends BaseController {
 
     /**
      * 重置密码
+     *
+     * 改用专用 bo：补 @Validated 时误复用了 SysUserBo，本接口只传 userId/password，
+     * 会被 userName/nickName 的 @NotBlank 判为非法。
      */
     @ApiEncrypt
     @SaCheckPermission("system:user:resetPwd")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/resetPwd")
-    public R<Void> resetPwd(@Validated @RequestBody SysUserBo user) {
-        userService.checkUserAllowed(user.getUserId());
-        userService.checkUserDataScope(user.getUserId());
-        user.setPassword(BCrypt.hashpw(user.getPassword()));
-        return toAjax(userService.resetUserPwd(user.getUserId(), user.getPassword()));
+    public R<Void> resetPwd(@Validated @RequestBody SysUserResetPwdBo bo) {
+        userService.checkUserAllowed(bo.getUserId());
+        userService.checkUserDataScope(bo.getUserId());
+        return toAjax(userService.resetUserPwd(bo.getUserId(), BCrypt.hashpw(bo.getPassword())));
     }
 
     /**
      * 状态修改
+     *
+     * 改用专用 bo：补 @Validated 时误复用了 SysUserBo，本接口只传 userId/status，
+     * 会被 userName/nickName 的 @NotBlank 判为非法。
      */
     @SaCheckPermission("system:user:edit")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/changeStatus")
-    public R<Void> changeStatus(@Validated @RequestBody SysUserBo user) {
-        userService.checkUserAllowed(user.getUserId());
-        userService.checkUserDataScope(user.getUserId());
-        return toAjax(userService.updateUserStatus(user.getUserId(), user.getStatus()));
+    public R<Void> changeStatus(@Validated @RequestBody SysUserStatusBo bo) {
+        userService.checkUserAllowed(bo.getUserId());
+        userService.checkUserDataScope(bo.getUserId());
+        return toAjax(userService.updateUserStatus(bo.getUserId(), bo.getStatus()));
     }
 
     /**
@@ -366,15 +374,17 @@ public class SysUserController extends BaseController {
      * 20260910-权限改为仅登录：本接口强制 userId=当前用户，只能改自己的 locale/theme，
      * 与 GET /getInfo 一致。原先 @SaCheckPermission("system:user:edit") 把个人设置绑到
      * 管理端「编辑用户」权限上，普通角色保存主题/语言会稳定 403。
+     *
+     * 改用专用 bo：补 @Validated 时误复用了 SysUserBo，导致只传 locale/themeSettings
+     * 的请求被 userName/nickName 的 @NotBlank 判为非法。
      */
     @SaCheckLogin
     @Log(title = "用户设置", businessType = BusinessType.UPDATE)
     @PutMapping("/settings")
-    public R<Void> updateUserSettings(@Validated @RequestBody SysUserBo user) {
+    public R<Void> updateUserSettings(@Validated @RequestBody SysUserSettingsBo bo) {
         Long userId = LoginHelper.getUserId();
-        log.info("更新用户设置: userId={}, locale={}, themeSettings={}", userId, user.getLocale(), user.getThemeSettings());
-        user.setUserId(userId);
-        int rows = userService.updateUserSettings(user);
+        log.info("更新用户设置: userId={}, locale={}, themeSettings={}", userId, bo.getLocale(), bo.getThemeSettings());
+        int rows = userService.updateUserSettings(userId, bo);
         log.info("更新结果: rows={}", rows);
         return toAjax(rows);
     }

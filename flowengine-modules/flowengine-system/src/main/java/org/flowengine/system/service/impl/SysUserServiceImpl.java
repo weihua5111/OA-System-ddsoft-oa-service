@@ -27,6 +27,7 @@ import org.flowengine.system.domain.SysUser;
 import org.flowengine.system.domain.SysUserPost;
 import org.flowengine.system.domain.SysUserRole;
 import org.flowengine.system.domain.bo.SysUserBo;
+import org.flowengine.system.domain.bo.SysUserSettingsBo;
 import org.flowengine.system.domain.vo.SysPostVo;
 import org.flowengine.system.domain.vo.SysRoleVo;
 import org.flowengine.system.domain.vo.SysUserExportVo;
@@ -823,17 +824,18 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     /**
      * 更新用户语言和主题设置
      *
-     * @param user 用户信息(只包含locale和themeSettings)
+     * @param userId 目标用户 ID，由登录态决定
+     * @param bo     个人设置，只取 locale/themeSettings 两个字段
      * @return 结果
      */
     @Override
-    public int updateUserSettings(SysUserBo user) {
+    public int updateUserSettings(Long userId, SysUserSettingsBo bo) {
         // 使用 LambdaUpdateWrapper 直接更新，避免 updateBy 等字段问题
         return baseMapper.update(null,
             new LambdaUpdateWrapper<SysUser>()
-                .eq(SysUser::getUserId, user.getUserId())
-                .set(user.getLocale() != null, SysUser::getLocale, user.getLocale())
-                .set(user.getThemeSettings() != null, SysUser::getThemeSettings, user.getThemeSettings())
+                .eq(SysUser::getUserId, userId)
+                .set(bo.getLocale() != null, SysUser::getLocale, bo.getLocale())
+                .set(bo.getThemeSettings() != null, SysUser::getThemeSettings, bo.getThemeSettings())
         );
     }
 
