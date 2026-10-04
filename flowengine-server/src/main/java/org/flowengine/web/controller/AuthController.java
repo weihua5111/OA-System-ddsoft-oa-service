@@ -3,6 +3,7 @@ package org.flowengine.web.controller;
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -18,6 +19,7 @@ import org.flowengine.common.core.constant.SystemConstants;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.core.domain.model.LoginBody;
+import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.domain.model.RegisterBody;
 import org.flowengine.common.core.domain.model.SocialLoginBody;
 import org.flowengine.common.core.utils.DateUtils;
@@ -45,6 +47,7 @@ import org.flowengine.web.domain.vo.LoginTenantVo;
 import org.flowengine.web.domain.vo.LoginVo;
 import org.flowengine.web.domain.vo.TenantListVo;
 import org.flowengine.web.service.IAuthStrategy;
+import org.flowengine.web.service.RefreshTokenService;
 import org.flowengine.web.service.SysLoginService;
 import org.flowengine.web.service.SysRegisterService;
 import org.springframework.validation.annotation.Validated;
@@ -80,6 +83,7 @@ public class AuthController {
     private final ISysSocialService socialUserService;
     private final ISysClientService clientService;
     private final ScheduledExecutorService scheduledExecutorService;
+    private final RefreshTokenService refreshTokenService;
 
 
     /**
@@ -103,6 +107,10 @@ public class AuthController {
         }
         loginService.checkTenant(loginBody.getTenantId());
         LoginVo loginVo = IAuthStrategy.login(body, client, grantType);
+
+        // access token 只交给前端内存保存，续期凭据走 HttpOnly cookie 下发
+        refreshTokenService.issue(LoginHelper.getLoginUser());
+        loginVo.setRefreshExpireIn(refreshTokenService.getRefreshTimeout());
 
         // 发送欢迎消息（仅在登录成功且获取到 userId 时）
         Long userId = LoginHelper.getUserId();
@@ -182,8 +190,36 @@ public class AuthController {
      */
     @PostMapping("/logout")
     public R<Void> logout() {
+        // 先作废刷新令牌，否则登出后 cookie 仍能换出新的 access token
+        refreshTokenService.revoke();
         loginService.logout();
         return R.ok();
+    }
+
+    /**
+     * 用 HttpOnly 的 refresh cookie 换发新的 access token
+     *
+     * <p>access token 只保存在前端内存，刷新页面即丢失，靠此接口静默续期。
+     * 刷新令牌一次性消费并轮换，登出即失效。</p>
+     */
+    @PostMapping("/refresh")
+    public R<LoginVo> refresh() {
+        LoginUser loginUser = refreshTokenService.redeem();
+        if (loginUser == null) {
+            return R.fail("登录状态已失效，请重新登录");
+        }
+        SaLoginParameter model = new SaLoginParameter();
+        model.setDeviceType(loginUser.getDeviceType());
+        model.setTimeout(refreshTokenService.getAccessTimeout());
+        LoginHelper.login(loginUser, model);
+
+        LoginVo loginVo = new LoginVo();
+        loginVo.setAccessToken(StpUtil.getTokenValue());
+        loginVo.setExpireIn(StpUtil.getTokenTimeout());
+        loginVo.setClientId(loginUser.getClientKey());
+        loginVo.setTenantId(loginUser.getTenantId());
+        loginVo.setRefreshExpireIn(refreshTokenService.getRefreshTimeout());
+        return R.ok(loginVo);
     }
 
     /**
