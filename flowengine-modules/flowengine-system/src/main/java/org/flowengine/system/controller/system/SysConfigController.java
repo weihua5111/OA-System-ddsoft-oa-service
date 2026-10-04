@@ -12,6 +12,7 @@ import org.flowengine.common.mybatis.core.page.PageQuery;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.bo.SysConfigBo;
+import org.flowengine.system.domain.bo.SysConfigKeyBo;
 import org.flowengine.system.domain.vo.SysConfigVo;
 import org.flowengine.system.service.ISysConfigService;
 import org.springframework.validation.annotation.Validated;
@@ -106,12 +107,18 @@ public class SysConfigController extends BaseController {
 
     /**
      * 根据参数键名修改参数配置
+     *
+     * 改用专用 bo：补 @Validated 时误复用了 SysConfigBo，本接口只传 configKey/configValue，
+     * 会被 configName 的 @NotBlank 判为非法。SysConfigBo 的必填项无分组，无法靠 groups 规避。
      */
     @SaCheckPermission("system:config:edit")
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/updateByKey")
-    public R<Void> updateByKey(@Validated @RequestBody SysConfigBo config) {
+    public R<Void> updateByKey(@Validated @RequestBody SysConfigKeyBo bo) {
+        SysConfigBo config = new SysConfigBo();
+        config.setConfigKey(bo.getConfigKey());
+        config.setConfigValue(bo.getConfigValue());
         configService.updateConfig(config);
         return R.ok();
     }
