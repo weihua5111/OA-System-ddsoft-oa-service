@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.sse.core.SseEmitterManager;
@@ -29,14 +30,34 @@ public class SseController implements DisposableBean {
 
     private final SseEmitterManager sseEmitterManager;
 
+    private final ConnectionTicketService connectionTicketService;
+
     /**
      * 建立 SSE 连接
      *
      * 20260511-陈伟华-修复：支持 Authorization=Bearer xxx 和 token=xxx 两种参数格式
+     *
+     * <p>优先认票据（{@code ?ticket=xxx}）：EventSource 无法携带自定义请求头，
+     * 早期做法只能把 access token 拼在 URL 里，而 URL 会落到浏览历史与访问日志中。
+     * 票据由前端用带 Authorization 头的普通接口换取，短时效且随时可作废。</p>
      */
     @GetMapping(value = "${sse.path}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter connect(HttpServletRequest request) {
-        // 优先从 URL 参数取 Token（SSE EventSource 无法携带自定义 Header）
+        // 票据优先：换回的 access token 只在本方法内使用，不会回传给客户端
+        String ticket = request.getParameter(ConnectionTicketService.PARAM);
+        String ticketToken = connectionTicketService.resolve(ticket);
+        if (ticketToken != null) {
+            Long ticketUserId = resolveUserIdByToken(ticketToken);
+            if (ticketUserId == null) {
+                log.warn("SSE连接被拒绝: 票据对应的会话已失效");
+                return createErrorEmitter("INVALID_TICKET");
+            }
+            // 票据本身即连接的唯一标识，重连复用同一 URL 时也保持一一对应
+            SseEmitter emitter = sseEmitterManager.connect(ticketUserId, ticket);
+            return emitter == null ? createErrorEmitter("CONNECT_FAILED") : emitter;
+        }
+
+        // 兼容旧客户端：直接从 URL 参数取 Token（SSE EventSource 无法携带自定义 Header）
         String tokenValue = resolveToken(request);
         Long userId;
 

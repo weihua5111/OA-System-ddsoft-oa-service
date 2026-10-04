@@ -1,6 +1,7 @@
 package org.flowengine.common.websocket.config;
 
 import cn.hutool.core.util.StrUtil;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.common.websocket.config.properties.WebSocketProperties;
 import org.flowengine.common.websocket.handler.PlusWebSocketHandler;
 import org.flowengine.common.websocket.interceptor.PlusWebSocketInterceptor;
@@ -55,8 +56,9 @@ public class WebSocketConfig {
     }
 
     @Bean
-    public HandshakeInterceptor handshakeInterceptor(WebSocketProperties webSocketProperties) {
-        return new PlusWebSocketInterceptor(webSocketProperties);
+    public HandshakeInterceptor handshakeInterceptor(WebSocketProperties webSocketProperties,
+                                                    ConnectionTicketService connectionTicketService) {
+        return new PlusWebSocketInterceptor(webSocketProperties, connectionTicketService);
     }
 
     @Bean

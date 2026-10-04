@@ -31,6 +31,7 @@ import org.flowengine.common.encrypt.annotation.ApiEncrypt;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.common.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.ratelimiter.enums.LimitType;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.social.config.properties.SocialLoginConfigProperties;
 import org.flowengine.common.social.config.properties.SocialProperties;
@@ -84,6 +85,7 @@ public class AuthController {
     private final ISysClientService clientService;
     private final ScheduledExecutorService scheduledExecutorService;
     private final RefreshTokenService refreshTokenService;
+    private final ConnectionTicketService connectionTicketService;
 
 
     /**
@@ -220,6 +222,31 @@ public class AuthController {
         loginVo.setTenantId(loginUser.getTenantId());
         loginVo.setRefreshExpireIn(refreshTokenService.getRefreshTimeout());
         return R.ok(loginVo);
+    }
+
+    /**
+     * 签发长连接票据（WebSocket / SSE 握手用）
+     *
+     * <p>握手请求发不出自定义请求头，前端只能把凭据放进 URL；直接放 access token
+     * 等于让 30 分钟有效的长期凭据落进浏览历史、Referer 和网关日志。这里改成先换一张
+     * 60 秒失效的票据，握手时把它拼在 URL 上，服务端再凭票换回真正的令牌。</p>
+     *
+     * <p>本接口走的是普通 HTTP 请求，令牌在 Authorization 头里，不经过 URL。
+     * /auth/** 被网关排除在登录校验之外，所以这里显式判一次登录态。</p>
+     */
+    @PostMapping("/connection-ticket")
+    public R<Map<String, Object>> connectionTicket() {
+        if (!StpUtil.isLogin()) {
+            return R.fail("登录状态已失效，请重新登录");
+        }
+        String ticket = connectionTicketService.issue(StpUtil.getTokenValue());
+        if (ticket == null) {
+            return R.fail("当前会话无法建立长连接，请重新登录");
+        }
+        Map<String, Object> data = new HashMap<>(2);
+        data.put("ticket", ticket);
+        data.put("expiresIn", connectionTicketService.getTimeout());
+        return R.ok(data);
     }
 
     /**

@@ -3,6 +3,7 @@ package org.flowengine.application.im.config;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.web.ImWebSocketHandler;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.infrastructure.im.config.ImRequireTokenPolicy;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,6 +48,8 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
 
     private final ImWebSocketHandler imWebSocketHandler;
 
+    private final ConnectionTicketService connectionTicketService;
+
     /** 默认强制 token；仅本地调试可关 */
     @Value("${flowengine.im.websocket.require-token:true}")
     private boolean requireToken;
@@ -77,6 +80,23 @@ public class ImWebSocketServerConfig implements WebSocketConfigurer {
                     Map<String, Object> attributes) {
                 String claimed = resolveClaimedUserId(request);
                 String token = resolveToken(request);
+
+                // 票据优先：URL 上只出现短时效票据，access token 不落进访问日志。
+                // 换回的令牌写进会话属性供上行消息绑定登录态，全程不出服务端。
+                String ticket = firstQueryValue(request, ConnectionTicketService.PARAM);
+                if (ticket != null && !ticket.isBlank()) {
+                    String granted = connectionTicketService.resolve(ticket);
+                    String userId = granted == null ? null : ImSaTokenBinder.authenticate(granted, claimed);
+                    if (userId == null || userId.isBlank()) {
+                        log.warn("[IM-WS] 握手拒绝：票据无效或已过期, uri={}", request.getURI());
+                        return false;
+                    }
+                    attributes.put("userId", userId);
+                    attributes.put("token", granted);
+                    putDeviceAttrs(request, attributes);
+                    log.info("[IM-WS] 握手通过(票据): userId={}, deviceId={}", userId, attributes.get("deviceId"));
+                    return true;
+                }
 
                 if (token != null && !token.isBlank()) {
                     String userId = ImSaTokenBinder.authenticate(token, claimed);

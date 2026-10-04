@@ -1,5 +1,6 @@
 package org.flowengine.common.sse.config;
 
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.common.sse.controller.SseController;
 import org.flowengine.common.sse.core.SseEmitterManager;
 import org.flowengine.common.sse.listener.SseTopicListener;
@@ -29,8 +30,9 @@ public class SseAutoConfiguration {
     }
 
     @Bean
-    public SseController sseController(SseEmitterManager sseEmitterManager) {
-        return new SseController(sseEmitterManager);
+    public SseController sseController(SseEmitterManager sseEmitterManager,
+                                       ConnectionTicketService connectionTicketService) {
+        return new SseController(sseEmitterManager, connectionTicketService);
     }
 
 }

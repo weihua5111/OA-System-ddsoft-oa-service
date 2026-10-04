@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.security.CorsOriginUtils;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.studio.application.StudioCollabApplicationService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -26,6 +27,7 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
 
     private final StudioCollabWebSocketHandler handler;
     private final StudioCollabApplicationService collabService;
+    private final ConnectionTicketService connectionTicketService;
 
     // 20261001-chenweihua：收窄免登录——默认关闭访客入口，握手必须携带有效 token；
     // 后续如需临时放开围观，可显式配置 flowengine.studio.collab.allow-guest=true
@@ -76,6 +78,17 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
                         String name = queryValue(query, "name");
                         if (projectId.isEmpty()) {
                             return false;
+                        }
+                        // 票据优先：access token 不该出现在 URL 里（会进浏览历史与访问日志），
+                        // 握手只带短时效票据，服务端凭票换回令牌解析用户
+                        String ticket = queryValue(query, ConnectionTicketService.PARAM);
+                        if (!ticket.isEmpty()) {
+                            String granted = connectionTicketService.resolve(ticket);
+                            if (granted == null) {
+                                log.warn("[StudioCollab] 握手拒绝：票据无效或已过期 project={}", projectId);
+                                return false;
+                            }
+                            token = granted;
                         }
                         String userId = userIdFromToken(token);
                         if (userId == null) {

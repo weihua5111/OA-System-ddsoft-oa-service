@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.utils.ServletUtils;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.websocket.config.properties.WebSocketProperties;
 import org.flowengine.common.websocket.limiter.WebSocketConnectionLimiter;
@@ -34,6 +35,8 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
 
     private final WebSocketProperties webSocketProperties;
 
+    private final ConnectionTicketService connectionTicketService;
+
     /**
      * WebSocket握手之前执行的前置处理方法
      *
@@ -46,18 +49,28 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Map<String, Object> attributes) {
         try {
-            // 检查是否登录 是否有token
-            LoginUser loginUser = LoginHelper.getLoginUser();
+            // 握手优先认一次性票据：URL 上不再出现长期令牌，避免它被写进访问日志
+            String ticket = ServletUtils.getParameter(ConnectionTicketService.PARAM);
+            String ticketToken = connectionTicketService.resolve(ticket);
+            // 兼容旧客户端：仍允许直接带 token 握手，等前端全部改造完再移除
+            LoginUser loginUser =
+                ticketToken != null ? LoginHelper.getLoginUser(ticketToken) : LoginHelper.getLoginUser();
+            if (loginUser == null) {
+                throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                    "-101", "登录状态已失效",
+                    ticketToken);
+            }
 
             // 解决 ws 不走 mvc 拦截器问题(cloud 版本不受影响)
             // 检查 header 与 param 里的 clientid 与 token 里的是否一致
+            // 票据握手时请求上下文本身没有 token，extra 取不到，这段校验自然跳过
             String headerCid = ServletUtils.getRequest().getHeader(LoginHelper.CLIENT_KEY);
             String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
             String clientId = null;
             try {
                 clientId = StpUtil.getExtra(LoginHelper.CLIENT_KEY).toString();
-            } catch (cn.dev33.satoken.exception.ApiDisabledException e) {
-                // extra扩展不可用，跳过clientID验证
+            } catch (Exception e) {
+                // extra扩展不可用（含票据握手这种无 token 上下文的场景），跳过clientID验证
                 log.trace("Sa-Token extra扩展不可用，跳过clientID验证: {}", e.getMessage());
             }
             
