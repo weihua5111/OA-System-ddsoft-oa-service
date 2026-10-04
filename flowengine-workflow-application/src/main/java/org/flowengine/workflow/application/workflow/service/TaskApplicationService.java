@@ -733,7 +733,6 @@ public class TaskApplicationService {
 
         try {
             log.info("驳回任务: taskId={}, opinion={}, userId={}", taskId, opinion, userId);
-            System.out.println(">>>> [rejectTask] 开始: taskId=" + taskId + ", userId=" + userId + ", opinion=" + opinion);
 
             // 验证任务存在
             StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
@@ -773,11 +772,10 @@ public class TaskApplicationService {
                 logPO.setApprovalResult("2");
                 logPO.setOperateTime(LocalDateTime.now());
                 logPO.setDelFlag(0);
-                int rows = processOperateLogMapper.insertSafe(logPO);
-                System.out.println(">>>> [rejectTask] ✅ REJECT 操作日志写入: instId=" + task.getInstid()
-                        + ", userId=" + userId + ", rows=" + rows);
+                processOperateLogMapper.insertSafe(logPO);
             } catch (Exception e) {
-                System.out.println(">>>> [rejectTask] ❌ REJECT 操作日志写入失败: " + e.getMessage());
+                // 操作日志属审计旁路：写失败不影响驳回本身的业务结果，但必须留痕以便事后追溯
+                log.warn("[rejectTask] 操作日志写入失败: taskId={}, err={}", taskId, e.getMessage());
             }
 
             // 更新统计计数器：任务退回，发起人待办+1
@@ -1289,13 +1287,24 @@ public class TaskApplicationService {
         }
 
         // ============== 批量取实例 ==============
+        // 一次查回本页全部实例：逐条 selectByInstId 会随任务数线性放大查询次数
         Map<String, InstInfoPO> instMap = new HashMap<>();
-        for (String instId : instIds) {
+        final int instBatchSize = 500;
+        List<String> instIdList = new ArrayList<>(instIds);
+        for (int from = 0; from < instIdList.size(); from += instBatchSize) {
+            int to = Math.min(from + instBatchSize, instIdList.size());
+            List<String> part = instIdList.subList(from, to);
             try {
-                InstInfoPO po = instInfoMapper.selectByInstId(instId);
-                if (po != null) instMap.put(instId, po);
+                List<InstInfoPO> infos = instInfoMapper.selectByInstIds(part);
+                if (infos != null) {
+                    for (InstInfoPO po : infos) {
+                        if (po.getInstId() != null) {
+                            instMap.putIfAbsent(po.getInstId(), po);
+                        }
+                    }
+                }
             } catch (Exception e) {
-                log.warn("[任务列表] 查询实例失败 instId={}, err={}", instId, e.getMessage());
+                log.warn("[任务列表] 批量查询实例失败 size={}, err={}", part.size(), e.getMessage());
             }
         }
 
@@ -1523,17 +1532,14 @@ public class TaskApplicationService {
      */
     public List<NextStepVO> getNextSteps(String taskId, Map<String, Object> variables) {
         log.info("获取下一节点（含用户数据）: taskId={}", taskId);
-        System.out.println("[DEBUG-getNextSteps] ENTER taskId=" + taskId + " variables=" + variables);
 
         // 20260731-修复：必须先走 resolveRealTaskId，把虚拟 taskId 纠错为真实 Flowable taskId，
         // 否则 step_sign_user 里只有 instId 而没有虚拟 taskId 时会返回空。
         String realTaskId = resolveRealTaskId(taskId, null);
-        System.out.println("[DEBUG-getNextSteps] resolveRealTaskId: raw=" + taskId + " -> real=" + realTaskId);
         log.info("getNextSteps 纠错后: raw={}, real={}", taskId, realTaskId);
 
         // 1. 获取任务信息（用纠错后的真实 taskId）
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(realTaskId);
-        System.out.println("[DEBUG-getNextSteps] selectByTaskId(" + realTaskId + ") result: " + (task == null ? "NULL" : "id=" + task.getId()));
         String procKey = null;
         String instId = null;
         if (task != null) {
@@ -1639,14 +1645,7 @@ public class TaskApplicationService {
 
         // 3. 从Flowable引擎获取下一节点基本信息（用纠错后的真实 taskId）
         List<Map<String, Object>> baseStepInfos = flowableEngineService.getNextStepInfos(realTaskId, variables);
-        System.out.println("[DEBUG-getNextSteps] flowableEngineService.getNextStepInfos(" + realTaskId + ") result: " + (baseStepInfos == null ? "NULL" : "size=" + baseStepInfos.size()));
-        if (baseStepInfos != null && !baseStepInfos.isEmpty()) {
-            for (Map<String, Object> m : baseStepInfos) {
-                System.out.println("[DEBUG-getNextSteps]   nextStep: " + m);
-            }
-        }
         if (baseStepInfos == null || baseStepInfos.isEmpty()) {
-            System.out.println("[DEBUG-getNextSteps] >>> RETURN EMPTY (Flowable 无下一节点): taskId=" + taskId + " real=" + realTaskId);
             log.info("无下一节点: taskId={}", taskId);
             return Collections.emptyList();
         }
@@ -1782,10 +1781,6 @@ public class TaskApplicationService {
         }
 
         log.info("获取下一节点完成: taskId={}, count={}", taskId, result.size());
-        System.out.println("[DEBUG-getNextSteps] EXIT taskId=" + taskId + " count=" + result.size());
-        for (NextStepVO vo : result) {
-            System.out.println("[DEBUG-getNextSteps]   vo: stepId=" + vo.getStepId() + " stepName=" + vo.getStepName() + " sponsors=" + vo.getSponsorsOffice().size() + " participants=" + vo.getParticipantsOffice().size() + " copy=" + vo.getCopyUserOffice().size());
-        }
         return result;
     }
 

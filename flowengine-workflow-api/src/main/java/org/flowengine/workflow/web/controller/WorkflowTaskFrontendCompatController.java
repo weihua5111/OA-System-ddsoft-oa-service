@@ -77,6 +77,9 @@ public class WorkflowTaskFrontendCompatController {
     // 20260718-注入监控服务用于记录操作日志（转交/加签/委托/转发等）
     private final org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService processMonitorApplicationService;
 
+    /** 补全实例信息时的分片大小：控制单次 IN 查询的 id 个数，避免 IN 列表过长撑爆 SQL */
+    private static final int INST_INFO_QUERY_BATCH = 500;
+
     @GetMapping("/todo")
     @Operation(summary = "获取待办任务")
     public R<Map<String, Object>> todo(@RequestParam(required = false) String userId,
@@ -500,12 +503,19 @@ public class WorkflowTaskFrontendCompatController {
     private java.util.Map<String, InstInfoPO> batchInstInfo(java.util.List<String> instIds) {
         java.util.Map<String, InstInfoPO> map = new java.util.HashMap<>();
         if (instIds == null || instIds.isEmpty()) return map;
-        for (String instId : instIds) {
+        // 一次查回一页所需的全部实例：逐条 selectByInstId 会随列表长度线性放大查询次数
+        for (int from = 0; from < instIds.size(); from += INST_INFO_QUERY_BATCH) {
+            int to = Math.min(from + INST_INFO_QUERY_BATCH, instIds.size());
+            java.util.List<String> part = instIds.subList(from, to);
             try {
-                InstInfoPO po = instInfoMapper.selectByInstId(instId);
-                if (po != null) map.put(instId, po);
+                java.util.List<InstInfoPO> pos = instInfoMapper.selectByInstIds(part);
+                if (pos != null) {
+                    for (InstInfoPO po : pos) {
+                        if (po.getInstId() != null) map.putIfAbsent(po.getInstId(), po);
+                    }
+                }
             } catch (Exception e) {
-                log.warn("[全部/batchInstInfo] 查询实例失败: instId={}, err={}", instId, e.getMessage());
+                log.warn("[全部/batchInstInfo] 批量查询实例失败: size={}, err={}", part.size(), e.getMessage());
             }
         }
         return map;
@@ -1219,9 +1229,7 @@ public class WorkflowTaskFrontendCompatController {
     @GetMapping("/{taskId}/next-steps")
     @Operation(summary = "获取下一步骤")
     public R<List<NextStepVO>> nextSteps(@PathVariable String taskId) {
-        System.out.println("[DEBUG-Controller] GET /workflow/task/" + taskId + "/next-steps");
         List<NextStepVO> result = taskApplicationService.getNextSteps(taskId, (Map<String, Object>) null);
-        System.out.println("[DEBUG-Controller] >>> next-steps 返回: count=" + (result == null ? "NULL" : result.size()) + " taskId=" + taskId);
         return R.ok(result);
     }
 

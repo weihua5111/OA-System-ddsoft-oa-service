@@ -21,6 +21,22 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
             "FROM fe_wf_inst_info WHERE inst_id = #{instId} AND (del_flag = 0 OR del_flag IS NULL)")
     InstInfoPO selectByInstId(@Param("instId") String instId);
 
+    /**
+     * 按实例 ID 批量查询。列表接口原本逐个 selectByInstId 会产生 N+1，这里一次取回。
+     * IN 项全部走 #{id} 预编译；调用方需自行把入参分批，避免 IN 列表过长撑爆 SQL。
+     */
+    @Select("<script>" +
+            "SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
+            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
+            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
+            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
+            "update_time, del_flag, bpmn_xml_snapshot " +
+            "FROM fe_wf_inst_info WHERE inst_id IN " +
+            "<foreach collection='instIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
+            "AND (del_flag = 0 OR del_flag IS NULL)" +
+            "</script>")
+    List<InstInfoPO> selectByInstIds(@Param("instIds") List<String> instIds);
+
     @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
             "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
             "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
