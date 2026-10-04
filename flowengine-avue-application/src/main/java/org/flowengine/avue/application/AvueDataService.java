@@ -134,9 +134,13 @@ public class AvueDataService {
         long id = parseRowId(rowId);
         String columnSql = String.join(", ", buildSelectColumns(target.meta).stream()
                 .map(FormTableManagerService::quoteIdent).toArray(String[]::new));
+        // E2：与 page 同口径的范围过滤——知道他人行 ID 也读不到（20261004-chenweihua）
+        StringBuilder where = new StringBuilder(" WHERE id = ? AND del_flag = 0 ");
+        List<Object> args = new ArrayList<>(List.of((Object) id));
+        appendRowScope(target.binding, where, args);
         String sql = "SELECT " + columnSql + " FROM " + FormTableManagerService.quoteIdent(target.meta.getTableName())
-                + " WHERE id = ? AND del_flag = 0 LIMIT 1";
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, id);
+                + where + " LIMIT 1";
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, args.toArray());
         if (rows.isEmpty()) {
             throw new ServiceException("数据不存在或已被删除");
         }
@@ -321,8 +325,11 @@ public class AvueDataService {
         sets.add("update_time = ?::timestamp");
         args.add(LocalDateTime.now());
         args.add(id);
+        // E2：范围谓词并进 UPDATE 的 WHERE，越权行命中 0 行、与"不存在"同口径报错（20261004-chenweihua）
+        StringBuilder where = new StringBuilder(" WHERE id = ? AND del_flag = 0 ");
+        appendRowScope(target.binding, where, args);
         String sql = "UPDATE " + FormTableManagerService.quoteIdent(target.meta.getTableName())
-                + " SET " + String.join(", ", sets) + " WHERE id = ? AND del_flag = 0";
+                + " SET " + String.join(", ", sets) + where;
         int rows = jdbcTemplate.update(sql, args.toArray());
         if (rows == 0) {
             throw new ServiceException("数据不存在或已被删除");
@@ -343,12 +350,14 @@ public class AvueDataService {
             throw new ServiceException("请选择要删除的数据");
         }
         String placeholders = String.join(",", ids.stream().map(i -> "?").toArray(String[]::new));
-        String sql = "UPDATE " + FormTableManagerService.quoteIdent(target.meta.getTableName())
-                + " SET del_flag = 1, update_time = ?::timestamp WHERE id IN ("
-                + placeholders + ") AND del_flag = 0";
+        StringBuilder where = new StringBuilder(" WHERE id IN (" + placeholders + ") AND del_flag = 0 ");
         List<Object> args = new ArrayList<>();
         args.add(LocalDateTime.now());
         args.addAll(ids);
+        // E2：范围谓词收口——批量删同样只删自己有权看到的行（20261004-chenweihua）
+        appendRowScope(target.binding, where, args);
+        String sql = "UPDATE " + FormTableManagerService.quoteIdent(target.meta.getTableName())
+                + " SET del_flag = 1, update_time = ?::timestamp" + where;
         return jdbcTemplate.update(sql, args.toArray());
     }
 
