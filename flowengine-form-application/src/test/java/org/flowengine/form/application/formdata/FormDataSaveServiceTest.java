@@ -5,6 +5,7 @@ import org.flowengine.form.application.formdata.FormTableManagerService;
 import org.flowengine.form.application.formdata.FormDataRepository;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,6 +31,8 @@ import static org.mockito.Mockito.*;
  * @since 2026-09-07
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class FormDataSaveServiceTest {
 
     @Mock

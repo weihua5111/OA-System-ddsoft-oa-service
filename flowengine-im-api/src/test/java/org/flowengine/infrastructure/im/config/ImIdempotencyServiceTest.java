@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.im.config;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -19,6 +20,8 @@ import static org.mockito.Mockito.*;
  * 幂等服务单元测试：SETNX 语义与统一前缀 + Aspect 门面（空 key 拒绝 / Redis fail-open 本地兜底）。
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class ImIdempotencyServiceTest {
 
     @Mock

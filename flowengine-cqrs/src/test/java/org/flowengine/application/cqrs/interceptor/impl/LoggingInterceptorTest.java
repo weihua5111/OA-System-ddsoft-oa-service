@@ -7,6 +7,7 @@ import org.flowengine.domain.cqrs.query.IQuery;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 
@@ -19,6 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 2026-07-25
  */
 @DisplayName("LoggingInterceptor 测试")
+@Tag("dev")
+@Tag("local")
 class LoggingInterceptorTest {
 
     private LoggingInterceptor interceptor;

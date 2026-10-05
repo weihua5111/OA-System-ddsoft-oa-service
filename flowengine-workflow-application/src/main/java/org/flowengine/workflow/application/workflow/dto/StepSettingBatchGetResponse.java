@@ -35,6 +35,6 @@ public class StepSettingBatchGetResponse implements Serializable {
     @Schema(description = "BPMN 节点存在但未配置的 stepId 列表（前端可据此显示占位提示）")
     private List<String> emptyStepIds;
 
-    @Schema(description = "本批数据中最大的 updateTime（毫秒）—— 等同 lastUpdated，供前端校验轮询基准")
+    @Schema(description = "该 model+版本 下所有配置的最大 updateTime（毫秒）—— 与 /last-updated?procVersion 口径完全一致（整版本聚合），可安全用作变更检测基准")
     private Long latestUpdatedAt;
 }

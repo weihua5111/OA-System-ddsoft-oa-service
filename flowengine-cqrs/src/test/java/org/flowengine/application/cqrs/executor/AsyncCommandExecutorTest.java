@@ -6,6 +6,7 @@ import org.flowengine.domain.cqrs.command.ICommand;
 import org.flowengine.domain.cqrs.command.ICommandResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -21,6 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 2026-07-25
  */
 @DisplayName("AsyncCommandExecutor 测试")
+@Tag("dev")
+@Tag("local")
 class AsyncCommandExecutorTest {
 
     private AsyncCommandExecutor executor;

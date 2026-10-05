@@ -2,6 +2,7 @@ package org.flowengine.workflow.domain.model.instance;
 
 import org.flowengine.workflow.domain.model.task.TaskAction;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -15,6 +16,8 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  *
  * <p>测试只使用领域对象，不加载 Spring 或流程引擎，避免基础设施升级影响领域规则验证。</p>
  */
+@Tag("dev")
+@Tag("local")
 class ProcessInstanceTest {
 
     @Test

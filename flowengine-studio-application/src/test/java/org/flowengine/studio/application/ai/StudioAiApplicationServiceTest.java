@@ -7,6 +7,7 @@ import org.flowengine.studio.domain.ai.AiProviderConfig;
 import org.flowengine.studio.domain.ai.AiProviderConfigRepository;
 import org.flowengine.studio.domain.ai.AiTaskType;
 import org.flowengine.studio.domain.ai.AiUiGenerationMode;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * 开发日期：2026-09-24
  * 作者：chenweihua
  */
+@Tag("dev")
+@Tag("local")
 class StudioAiApplicationServiceTest {
 
     private final StudioAiApplicationService service = new StudioAiApplicationService(

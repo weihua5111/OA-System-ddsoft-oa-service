@@ -9,6 +9,7 @@ import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineServ
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,6 +32,8 @@ import static org.mockito.Mockito.*;
  * 作者：陈伟华
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class ProcessInstanceDraftServiceTest {
 
     @Mock

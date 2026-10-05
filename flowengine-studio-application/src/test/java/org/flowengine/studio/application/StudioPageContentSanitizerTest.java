@@ -1,5 +1,6 @@
 package org.flowengine.studio.application;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 页面 content strip 单测（审计 B5-①）。20260923-chenweihua
  */
+@Tag("dev")
+@Tag("local")
 class StudioPageContentSanitizerTest {
 
     @Test

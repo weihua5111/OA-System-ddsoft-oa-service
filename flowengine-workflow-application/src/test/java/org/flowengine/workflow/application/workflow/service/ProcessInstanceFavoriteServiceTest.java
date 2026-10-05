@@ -6,6 +6,7 @@ import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -27,6 +28,8 @@ import static org.mockito.Mockito.*;
  * 作者：陈伟华
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class ProcessInstanceFavoriteServiceTest {
 
     @Mock

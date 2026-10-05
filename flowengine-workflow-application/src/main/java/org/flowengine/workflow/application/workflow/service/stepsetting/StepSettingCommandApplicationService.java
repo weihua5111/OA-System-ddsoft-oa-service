@@ -56,6 +56,8 @@ public class StepSettingCommandApplicationService {
     private final WorkflowModelMapper workflowModelMapper;
     /** 20260805-P0-fix (#11)：独立事务读取 helper（避 REPEATABLE_READ 不可见） */
     private final StepSettingTxHelper txHelper;
+    /** 2026-10-05-chenweihua（审计 §9.3 C1）：读缓存，写成功后精确失效本机对应 step */
+    private final StepSettingCacheService stepSettingCacheService;
 
     /**
      * 20260806-P1-fix (#F2)：Spring 事件发布器。{@link StepSettingChangedEvent} 推送给 SSE 订阅者。
@@ -124,7 +126,7 @@ public class StepSettingCommandApplicationService {
         }
 
         // 6. 事务提交后：model 维度 update_time 已变，但 model 行本身没 update（写入的是子表）。
-        //    所以 latestUpdatedAt 直接用 stepSetting.maxUpdateTime；newEtag 同理基于 model 行算。
+        //    所以 latestUpdatedAt 直接用 stepSetting.maxUpdateTime。
         // 【20260806-Bug-#2/#3 修复】：
         //   - 用 maxUpdateTimeByVersion（按 procVersion 精确隔离），不要跨版本聚合
         //   - 局部变量复用，避免重复 SQL 调用（之前同一表达式在三元表达式里写了 2 次 = 2 次 SQL）
@@ -132,7 +134,12 @@ public class StepSettingCommandApplicationService {
         long latest = maxUt == null
                 ? now.toInstant(ZoneOffset.UTC).toEpochMilli()
                 : maxUt.toInstant(ZoneOffset.UTC).toEpochMilli();
-        String newEtag = currentServerEtag; // model 维度 etag 不变（model 行未变）
+        // 2026-10-05-chenweihua：newEtag 必须是"本次写入后"的真实 etag。
+        // 原实现直接复用写前算出的 currentServerEtag —— 但本方法已改写 step 行，写完后该值立即过期；
+        // 前端一旦把 newEtag 回传作下次 If-Match，第二次保存必然 412。
+        // 故此处按写入后的库状态重算：本事务内已完成写入，MyBatis 写操作会清本地缓存，
+        // 此处 SELECT 回查即读到本事务的写入结果，与下一个请求在提交后算出的值一致。
+        String newEtag = computeModelEtag(request.getModelId(), request.getProcVersion());
         log.info("[StepSetting/save] OK: modelId={}, procVersion={}, savedCount={}, operator={}",
                 request.getModelId(), request.getProcVersion(), saved.size(), operatorId);
 
@@ -140,50 +147,88 @@ public class StepSettingCommandApplicationService {
         // 【20260806-Bug-#1 修复】必须在事务 AFTER_COMMIT 阶段推送，
         // 否则回滚场景会发出"假变更"事件 → SSE 订阅者拉到旧数据。
         // 用 TransactionSynchronizationManager 注册一个回调钩子（不依赖 Spring 注解）。
-        publishChangeEventAfterCommit(request.getModelId(), request.getProcVersion());
+        // 2026-10-05-chenweihua（审计 §9.3 C1）：缓存失效与 SSE 推送同处 AFTER_COMMIT，理由见方法注释。
+        publishChangeEventAfterCommit(request.getModelId(), request.getProcVersion(), saved);
 
         return new StepSettingSaveResponse(saved, latest, newEtag);
     }
 
     /**
-     * 【20260806-Bug-#1 修复】注册一个"事务提交后"钩子，用于推送 SSE change 事件。
-     * <p>为什么不在方法体内直接 publishEvent：
-     * 当前 save() 方法被 {@code @Transactional} 包裹，如果在方法体内 publishEvent，
-     * 事件会在事务回滚前发出（如某 step 抛异常），订阅者就会收到"假变更"通知。
-     * <p>实现：用 TransactionSynchronizationManager.registerSynchronization 在
-     * AFTER_COMMIT 阶段回调，避免回滚时发事件。
-     * <p>非事务上下文（如单元测试 / 手动调用）则立即 publish，避免事件丢失。
+     * 【20260806-Bug-#1 修复】注册一个"事务提交后"钩子，用于推送 SSE change 事件 + 失效读缓存。
      *
-     * @param modelId     发生变更的 modelId
-     * @param procVersion 流程版本号（可为 null）
+     * <p>为什么不在方法体内直接 publishEvent / evict：
+     * 当前 save() 方法被 {@code @Transactional} 包裹，如果在方法体内执行，
+     * <ul>
+     *   <li>事件会在事务回滚前发出（如某 step 抛异常）→ 订阅者收到"假变更"通知；</li>
+     *   <li>缓存会在提交前被清掉 → 其他实例可能在此刻回源读到"尚未提交的旧值"并把它写回缓存，
+     *       造成脏缓存长期驻留（2026-10-05-chenweihua，审计 §9.3 C1）。</li>
+     * </ul>
+     * <p>实现：用 TransactionSynchronizationManager.registerSynchronization 在
+     * AFTER_COMMIT 阶段回调，回滚时两件事都不做。
+     * <p>非事务上下文（如单元测试 / 手动调用）则立即执行，避免失效与推送被漏掉。
+     *
+     * @param modelId      发生变更的 modelId
+     * @param procVersion  流程版本号（可为 null）
+     * @param savedStepIds 本次 save 涉及的 stepId（用于精确失效缓存）
      */
-    private void publishChangeEventAfterCommit(String modelId, Integer procVersion) {
-        if (applicationEventPublisher == null) return;
-        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
-            // 非事务上下文 → 直接发布（不让事件丢失）
+    private void publishChangeEventAfterCommit(String modelId, Integer procVersion, List<String> savedStepIds) {
+        Runnable afterCommitAction = () -> {
+            evictStepCache(modelId, procVersion, savedStepIds);
             safePublish(modelId, procVersion);
+        };
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            // 非事务上下文 → 立即执行（不让事件与失效丢失）
+            afterCommitAction.run();
             return;
         }
         org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
                 new org.springframework.transaction.support.TransactionSynchronization() {
                     @Override
                     public void afterCommit() {
-                        safePublish(modelId, procVersion);
+                        afterCommitAction.run();
                     }
 
                     @Override
                     public void afterCompletion(int status) {
-                        // status == STATUS_ROLLED_BACK 时不再做任何事（afterCommit 已不会被回调）
-                        // 这里只用于埋点 / 监控
+                        // status == STATUS_ROLLED_BACK 时 afterCommit 不会被回调，这里只用于埋点
                         if (status == STATUS_ROLLED_BACK) {
-                            log.debug("[StepSetting/save] 事务回滚，跳过 SSE 推送: modelId={}", modelId);
+                            log.debug("[StepSetting/save] 事务回滚，跳过 SSE 推送与缓存失效: modelId={}", modelId);
                         }
                     }
                 }
         );
     }
 
+    /**
+     * 2026-10-05-chenweihua（审计 §9.3 C1）：精确失效本次写入的 step 缓存。
+     *
+     * <p>粒度做到 (modelId, procVersion, stepId)：写入方本来就知道改了哪些 step，
+     * 不需要按版本 SCAN。单条失效失败不影响其余 step（各自 try/catch），
+     * 最坏情况由 {@code StepSettingCacheService} 的 60 秒 TTL 兜底。
+     *
+     * <p>注意：{@code savedStepIds} 里可能含"因无配置内容而被 B3 跳过写入"的 step，
+     * 对它做一次 delete 只是多一个 Redis DEL（无副作用），因此不额外区分，保持响应语义不变。
+     */
+    private void evictStepCache(String modelId, Integer procVersion, List<String> savedStepIds) {
+        if (savedStepIds == null || savedStepIds.isEmpty()) {
+            return;
+        }
+        for (String stepId : savedStepIds) {
+            try {
+                stepSettingCacheService.evict(modelId, procVersion, stepId);
+            } catch (Exception ex) {
+                log.warn("[StepSetting/save] 缓存失效异常（TTL 兜底）: modelId={}, procVersion={}, stepId={}, err={}",
+                        modelId, procVersion, stepId, ex.getMessage());
+            }
+        }
+    }
+
     private void safePublish(String modelId, Integer procVersion) {
+        // 2026-10-05-chenweihua：null 判断从调用方移到这里 —— AFTER_COMMIT 钩子现在还要负责缓存失效，
+        // 不能因为"事件发布器缺失"就整体跳过（缓存失效与事件发布相互独立）。
+        if (applicationEventPublisher == null) {
+            return;
+        }
         try {
             applicationEventPublisher.publishEvent(new StepSettingChangedEvent(modelId, procVersion));
         } catch (Exception ex) {
@@ -249,6 +294,14 @@ public class StepSettingCommandApplicationService {
      * <p>并发冲突（其他客户端先一步插入同 (modelId, stepId)） → 重试一次 update 分支。
      */
     private void insertOne(StepSettingSaveRequest request, StepPayload payload, String operatorId, LocalDateTime now) {
+        // 2026-10-05-chenweihua：审计 P1-3 —— 前端保存会带上"全部步骤"，其中从未配置过的步骤
+        // 其业务字段全为 null；若直接 insertDraft，会为该步骤插入一行"业务列全 NULL"的空行
+        // （实测目标版本 v8 的 7 行即此形态），既破坏 emptyStepIds 语义，也徒增 update_time 抖动。
+        // 这里在落库前拦截：无任何可持久化内容 → 直接跳过（已有行同样无需被无意义地 update）。
+        if (hasNoPersistableValue(payload)) {
+            log.debug("[StepSetting/save] 跳过无配置内容的步骤: stepId={}", payload.getStepId());
+            return;
+        }
         StepSetting po = payloadToPo(payload, operatorId, now);
         po.setModelId(request.getModelId());
         po.setProcId(request.getProcId() != null ? request.getProcId() : request.getModelId());
@@ -275,6 +328,73 @@ public class StepSettingCommandApplicationService {
                 // 极小概率：read 也找不到（理论上不应发生），抛错让前端重试
                 throw WorkflowBusinessException.stepSettingNotFound(request.getModelId(), payload.getStepId());
             }
+        }
+    }
+
+    /**
+     * 判定"该 step 负载是否不含任何可持久化内容"时，需要忽略的非业务字段名。
+     */
+    private static final java.util.Set<String> NON_PERSISTABLE_PAYLOAD_FIELDS =
+            java.util.Set.of("id", "stepId", "stepName");
+
+    /**
+     * {@link StepPayload} 中参与"内容判空"的实例字段（类加载时一次性解析并缓存）。
+     *
+     * <p>2026-10-05-chenweihua（审计优化）：原实现每次调用都对 ~80 个字段做
+     * {@code getDeclaredFields() + setAccessible + get()}，而 save() 会按"全部步骤"
+     * 逐个判断（实测一次保存可达数十次调用）→ 反射开销被放大数十倍。
+     * 这里改为类加载期解析一次、保存期只做取值读取，单次保存的反射开销降为 O(0)（仅字段取值）。
+     */
+    private static final java.lang.reflect.Field[] PERSISTABLE_PAYLOAD_FIELDS = resolvePayloadFields();
+
+    private static java.lang.reflect.Field[] resolvePayloadFields() {
+        List<java.lang.reflect.Field> fields = new ArrayList<>();
+        for (java.lang.reflect.Field f : StepPayload.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                continue;
+            }
+            if (NON_PERSISTABLE_PAYLOAD_FIELDS.contains(f.getName())) {
+                continue;
+            }
+            // 允许读取 private 字段；失败则该字段不参与判空（见 hasNoPersistableValue 的保守兜底）
+            try {
+                f.setAccessible(true);
+                fields.add(f);
+            } catch (Exception ignore) {
+                // 安全策略禁用 setAccessible → 该字段无法参与判定，交由调用方保守处理
+            }
+        }
+        return fields.toArray(new java.lang.reflect.Field[0]);
+    }
+
+    /**
+     * 判断该 step 负载是否"不含任何可持久化内容"（除 id / stepId / stepName 外全部字段为 null）。
+     *
+     * <p>2026-10-05-chenweihua（审计 P1-3）：前端保存按"全部步骤"下发，从未配置过的步骤业务字段全为 null。
+     * 只排除三个非持久化字段：
+     * <ul>
+     *   <li>{@code id} —— 主键，仅用于区分 update / insert 分支，本身不是业务内容</li>
+     *   <li>{@code stepId} —— BPMN 节点标识，落库的定位键而非配置内容</li>
+     *   <li>{@code stepName} —— 仅审计，insertDraft 不写该列</li>
+     * </ul>
+     * 全字段穷举而非抽查，可避免"将来新增字段漏判"把真实配置误判为空。
+     *
+     * @return true = 无内容可落库（调用方应跳过写入）
+     */
+    private static boolean hasNoPersistableValue(StepPayload p) {
+        if (p == null) {
+            return true;
+        }
+        try {
+            for (java.lang.reflect.Field f : PERSISTABLE_PAYLOAD_FIELDS) {
+                if (f.get(p) != null) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            // 反射取值失败（安全策略等）时不拦：宁可多插一行空行，也不能漏掉真实配置
+            return false;
         }
     }
 
@@ -398,18 +518,6 @@ public class StepSettingCommandApplicationService {
             log.warn("[StepSetting/etag] 计算失败，回退到稳定值: modelId={}, err={}", modelId, e.getMessage());
             return "\"degraded-" + (modelId == null ? 0 : modelId.hashCode()) + "\"";
         }
-    }
-
-    /**
-     * 旧版基于 model 的 etag —— 保留 @Deprecated 防止误用。
-     * @deprecated 20260805 用 {@link #computeModelEtag(String, Integer)} 替代
-     */
-    @Deprecated
-    private String computeModelEtag(WorkflowModelPO model) {
-        if (model == null) return "\"null\"";
-        int rev = model.getRev() == null ? 0 : model.getRev();
-        return "\"" + Integer.toHexString(rev) + "-" + (model.getUpdateTime() == null ? 0
-                : model.getUpdateTime().toInstant(ZoneOffset.UTC).toEpochMilli()) + "\"";
     }
 
     /**

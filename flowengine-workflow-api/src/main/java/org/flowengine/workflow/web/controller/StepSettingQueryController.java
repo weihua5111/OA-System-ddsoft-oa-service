@@ -112,18 +112,24 @@ public class StepSettingQueryController {
      * 轮询接口：返回 model 维度最近更新时间（毫秒）。
      *
      * <p>URL 与前端 {@code fetchStepSettingLastUpdated} 完全一致：
-     * <pre>GET /workflow/step/setting/last-updated?modelId=42</pre>
+     * <pre>GET /workflow/step/setting/last-updated?modelId=42&amp;procVersion=8</pre>
      *
      * <p>前端用此值做缓存失效检测：发现变化 → 重新拉 batch-get。
      * 替代旧的 long-polling 方案（详见 docs/step-setting-remediation.md §3.4）。
+     *
+     * <p>2026-10-05-chenweihua（审计 §9.3 C3）：新增可选 {@code procVersion}。
+     * 传入时按"该版本"精确聚合，避免跨版本编辑误触发其他版本页面的刷新；
+     * 不传时保持原跨版本行为（向后兼容，老前端不受影响）。
      */
     @GetMapping("/last-updated")
     @Operation(summary = "最近更新时间（毫秒时间戳）",
-               description = "跨 step 取 MAX(update_time)，用于前端轮询变更检测。modelId 空/无数据 → 返回 0。")
+               description = "跨 step 取 MAX(update_time)。传 procVersion 则按版本精确聚合，不传则跨版本。modelId 空/无数据 → 返回 0。")
     public R<Map<String, Object>> lastUpdated(
             @Parameter(description = "流程模型 ID")
-            @RequestParam(required = false) String modelId) {
-        long ts = queryService.lastUpdated(modelId);
+            @RequestParam(required = false) String modelId,
+            @Parameter(description = "业务版本号（可选；建议传，做到按版本精确检测）")
+            @RequestParam(required = false) Integer procVersion) {
+        long ts = queryService.lastUpdated(modelId, procVersion);
         Map<String, Object> data = new HashMap<>(2);
         data.put("modelId", modelId == null ? "" : modelId);
         data.put("lastUpdated", ts);

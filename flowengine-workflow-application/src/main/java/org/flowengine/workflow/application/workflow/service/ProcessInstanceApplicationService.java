@@ -32,7 +32,6 @@ public class ProcessInstanceApplicationService {
     private final ProcessInstanceDraftService draftService;
     private final ProcessInstanceDisplayService displayService;
     private final ProcessInstanceConfigService configService;
-    private final ProcessStepBuilderService stepBuilderService;
 
     // ==================== 基础 CRUD 操作（委托给基础服务） ====================
 

@@ -4,6 +4,7 @@ import org.flowengine.form.domain.model.aggregate.App;
 import org.flowengine.form.domain.repository.AppRepository;
 import org.flowengine.form.domain.repository.AppClassifyRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -26,6 +27,8 @@ import static org.mockito.Mockito.*;
  * @since 2026-09-07
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class AppApplicationServiceTest {
 
     @Mock

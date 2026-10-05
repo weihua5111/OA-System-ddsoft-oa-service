@@ -597,7 +597,7 @@ public class TaskQueryService {
                 org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService pias =
                     org.flowengine.common.core.utils.SpringUtils.getBean(org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService.class);
                 // 直接调私有不方便，改为通过 /process/instance/profile?instId=X 路径（让前端触发）
-                report.put("frontend_trigger", "重新打开详情页触发 getProfileDetail + syncFlowableHistoryToInstStep");
+                report.put("frontend_trigger", "重新打开详情页触发 getProfileDetail（含步骤列表构建）");
             } catch (Exception e) {
                 log.warn("[diagnoseFlowData] 获取 ProcessInstanceApplicationService 失败: {}", e.getMessage());
             }

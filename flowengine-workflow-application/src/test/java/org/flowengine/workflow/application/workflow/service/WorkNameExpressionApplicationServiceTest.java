@@ -5,6 +5,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.WorkNameConfigMapp
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkNameConfigPO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -31,6 +32,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 @DisplayName("WorkNameExpressionApplicationService 行为测试")
+@Tag("dev")
+@Tag("local")
 class WorkNameExpressionApplicationServiceTest {
 
     @Mock

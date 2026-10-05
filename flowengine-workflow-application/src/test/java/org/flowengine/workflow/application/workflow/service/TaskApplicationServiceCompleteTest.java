@@ -13,6 +13,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.flowable.task.api.Task;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -37,6 +38,8 @@ import static org.mockito.Mockito.*;
  * 测试任务完成功能的应用层逻辑
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class TaskApplicationServiceCompleteTest {
 
     @Mock

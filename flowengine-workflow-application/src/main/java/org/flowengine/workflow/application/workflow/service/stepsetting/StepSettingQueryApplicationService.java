@@ -49,6 +49,12 @@ public class StepSettingQueryApplicationService {
     private final ObjectMapper objectMapper;
     /** etag 算法委托（PR #2 抽出来独立组件） */
     private final StepSettingEtagCalculator etagCalculator;
+    /**
+     * 2026-10-05-chenweihua（审计 §9.3 C1）：单 step 全量 VO 的读缓存。
+     * <p>只缓存 {@link #getOne} 的结果，{@link #getBatch} 不缓存 —— 后者一条 SQL 已覆盖多个 step，
+     * 逐条拼装缓存反而更慢，还要额外处理"列表级失效"。
+     */
+    private final StepSettingCacheService stepSettingCacheService;
 
     /**
      * 单 step 查询：未命中抛 {@code STEP_SETTING_NOT_FOUND}（HTTP 404）。
@@ -73,11 +79,20 @@ public class StepSettingQueryApplicationService {
         if (modelId == null || modelId.isBlank() || procVersion == null || stepId == null || stepId.isBlank()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }
-        Optional<StepSetting> poOpt = repository.findOne(modelId, procVersion, stepId);
-        if (poOpt.isEmpty()) {
-            throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
+        // 2026-10-05-chenweihua（审计 §9.3 C1）：先查缓存。缓存的是"全量 VO"，与 tab 无关，
+        // 因此同一个 step 的 13 个 Tab 懒加载共用一条缓存。
+        // get() 每次都返回新反序列化出来的对象 → 下面 projectForTab 的就地修改不会污染缓存。
+        // 未命中才回源，回源后回填；"不存在"不写负缓存，避免新增/删除时出现语义错乱。
+        StepSettingVO vo = stepSettingCacheService.get(modelId, procVersion, stepId);
+        if (vo == null) {
+            Optional<StepSetting> poOpt = repository.findOne(modelId, procVersion, stepId);
+            if (poOpt.isEmpty()) {
+                throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
+            }
+            vo = toVO(poOpt.get());
+            stepSettingCacheService.put(modelId, procVersion, stepId, vo);
         }
-        return projectForTab(toVO(poOpt.get()), tab);
+        return projectForTab(vo, tab);
     }
 
     /**
@@ -148,20 +163,6 @@ public class StepSettingQueryApplicationService {
     }
 
     /**
-     * 单 step 查询（兼容老调用：缺 procVersion → 取最大版本号）。
-     * <p>警告：缺版本号时不同版本配置可能错乱，请尽快迁移到三参版本。
-     * @deprecated 20260805 用 {@link #getOne(String, Integer, String)} 替代
-     */
-    @Deprecated
-    public StepSettingVO getOne(String modelId, String stepId) {
-        Integer maxVer = repository.maxProcVersion(modelId);
-        if (maxVer == null) {
-            maxVer = 1;
-        }
-        return getOne(modelId, maxVer, stepId);
-    }
-
-    /**
      * 批量查询：始终返回 200，{@code emptyStepIds} 提示"未配置"清单。
      *
      * @param modelId 流程模型 ID
@@ -187,22 +188,32 @@ public class StepSettingQueryApplicationService {
         }
 
         // 本批数据中最大的 updateTime（毫秒）
-        long latest = pos.stream()
-                .map(StepSetting::getUpdateTime)
-                .filter(java.util.Objects::nonNull)
-                .mapToLong(t -> t.toInstant(ZoneOffset.UTC).toEpochMilli())
-                .max()
-                .orElse(0L);
+        // 2026-10-05-chenweihua（审计修订）：口径统一为"整版本"聚合，与 lastUpdated(modelId, procVersion)
+        // 完全一致。原实现只对本次请求的 stepIds 子集取 MAX，与整版本口径不同 ——
+        // 前端若把它当作轮询/变更检测基准，会因"子集时间戳 < 整版本时间戳"而反复误判"有远端更新"。
+        // 统一后，batch-get 的 latestUpdatedAt 与 last-updated 的 lastUpdated 恒等，可安全互用。
+        // 代价：多一次 MAX(update_time) 轻查询（走唯一索引，<1ms），换取口径零歧义，值得。
+        long latest = lastUpdated(modelId, targetVersion);
 
         return new StepSettingBatchGetResponse(items, emptyStepIds, latest);
     }
 
     /**
-     * 跨 step 取 model 维度最近更新时间（毫秒）。
+     * 取 model（或 model+版本）维度的最近更新时间（毫秒）。
      * <p>无任何配置时返回 0（前端按"无变化"处理）。
+     *
+     * <p>2026-10-05-chenweihua（审计 §9.3 C3）：新增 procVersion 维度。
+     * 原实现只按 modelId 聚合 {@code MAX(update_time)}，属于跨版本聚合 ——
+     * 编辑 v9 会让正在查看 v8 的页面误判"有远程更新"并触发一次无意义的静默刷新。
+     * 传入 procVersion（且 &gt;= 1）时按版本精确聚合；不传时保持原跨版本行为（向后兼容）。
+     *
+     * @param modelId     流程模型 ID
+     * @param procVersion 业务版本号；null 或 &lt; 1 表示不按版本过滤
      */
-    public long lastUpdated(String modelId) {
-        LocalDateTime max = repository.maxUpdateTime(modelId);
+    public long lastUpdated(String modelId, Integer procVersion) {
+        LocalDateTime max = (procVersion != null && procVersion >= 1)
+                ? repository.maxUpdateTimeByVersion(modelId, procVersion)
+                : repository.maxUpdateTime(modelId);
         return max == null ? 0L : max.toInstant(ZoneOffset.UTC).toEpochMilli();
     }
 
@@ -349,14 +360,6 @@ public class StepSettingQueryApplicationService {
         return vo;
     }
 
-    /**
-     * 把 JSON 字符串安全解析为 {@link JsonNode}。
-     * <p>容错策略：
-     * <ul>
-     *   <li>null / blank → NullNode（前端按"无配置"处理）</li>
-     *   <li>非法 JSON → 记 warn 日志 + NullNode（绝不抛错阻断整批返回）</li>
-     * </ul>
-     */
     /**
      * JSON 反序列化（按需解析）。
      * <p>【20260806-P1-fix #F3】早返回优化：

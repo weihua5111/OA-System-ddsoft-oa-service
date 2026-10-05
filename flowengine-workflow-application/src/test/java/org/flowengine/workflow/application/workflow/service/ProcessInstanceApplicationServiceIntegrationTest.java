@@ -6,6 +6,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorD
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftCallbackDTO;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest
 @ActiveProfiles("test")
+@Tag("dev")
+@Tag("local")
 class ProcessInstanceApplicationServiceIntegrationTest {
 
     @Autowired

@@ -6,12 +6,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.StepInstance;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FlowButtonConfigMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
@@ -29,9 +33,23 @@ import java.util.*;
 public class ProcessInstanceConfigService {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-    
+
+    /** 时间格式化（yyyy-MM-dd HH:mm:ss，前端按此格式解析） */
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    /**
+     * 已结束流程状态码集合。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     * 说明：与前端 detail.vue `isEnded = status === 3 || 9 || 99` 严格对齐；
+     *      非结束态一律按"进行中"处理（取当前所在步骤）。
+     */
+    private static final Set<Integer> ENDED_STATUS = Set.of(3, 9, 99);
+
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
+    private final StepInstanceRepository stepInstanceRepository;
     private final FlowButtonConfigMapper flowButtonConfigMapper;
     private final JdbcTemplate jdbcTemplate;
     private final org.flowengine.workflow.domain.repository.ProcessInstanceRepository processInstanceRepository;
@@ -81,94 +99,311 @@ public class ProcessInstanceConfigService {
 
     /**
      * 获取流程详情
-     * 
-     * @param procId 流程定义ID
-     * @param instId 实例ID
-     * @param stepId 步骤ID
-     * @param taskId 任务ID
+     *
+     * <p>配置加载规则（开发时间：2026-10-05 / 作者：chenweihua）：
+     * <ol>
+     *   <li><b>版本严格对应</b>：只应用与实例自身 procVersion 完全相同的步骤配置，
+     *       绝不用最新版本的配置去套旧版本实例（版本不符时宁可回退默认布局）。</li>
+     *   <li><b>用户点了步骤条</b>（activeStepId 非空）→ 加载<b>所点步骤</b>的配置。</li>
+     *   <li><b>已完成流程</b>（status ∈ {3,9,99}）→ 加载<b>最后一个任务步骤</b>的配置（排除结束节点）。</li>
+     *   <li><b>进行中流程</b> → 加载<b>当前所在步骤</b>的配置。</li>
+     * </ol>
+     *
+     * @param procId       流程定义ID
+     * @param instId       实例ID
+     * @param stepId       步骤ID（兼容旧接口；activeStepId 缺失时的次要候选）
+     * @param taskId       任务ID
+     * @param activeStepId 用户点击步骤条时传入的目标步骤ID，优先级最高
      * @return 流程详情VO
      */
     public ProcessInstanceProfileVO getProfileDetail(String procId, String instId, String stepId, String taskId, String activeStepId) {
-        log.info("获取流程详情: procId={}, instId={}, stepId={}, taskId={}, activeStepId={}", 
+        log.info("获取流程详情: procId={}, instId={}, stepId={}, taskId={}, activeStepId={}",
                 procId, instId, stepId, taskId, activeStepId);
-        
-        // activeStepId 不为空时优先使用，用于详情页步骤条切换
-        String effectiveStepId = (activeStepId != null && !activeStepId.isBlank()) ? activeStepId : stepId;
-        
+
         // 构建基本信息
-        ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder = 
+        ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder =
                 ProcessInstanceProfileVO.builder()
                         .procId(procId)
                         .instId(instId)
-                        .stepId(effectiveStepId)
                         .taskId(taskId)
                         .variables(new HashMap<>());
-        
+
         // 设置默认按钮列表
         builder.funList(buildDefaultFunList());
-        
-        if (instId != null && !instId.isBlank()) {
-            InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-            if (instInfo != null) {
-                // 填充基本信息
-                builder.name(instInfo.getName())
-                        .sn(instInfo.getSn())
-                        .status(instInfo.getStatus())
-                        // 开发时间：2026-09-11 作者：chenweihua — 恢复紧急程度字段映射
-                        .urgency(instInfo.getUrgency())
-                        .urgencyName(resolveUrgencyName(instInfo.getUrgency()))
-                        .starter(instInfo.getStarter())
-                        .startTime(instInfo.getCreateTime() != null ? 
-                                instInfo.getCreateTime().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
-                
-                // 填充布局配置
-                try {
-                    Map<String, Object> tempProfile = new HashMap<>();
-                    enrichProfileLayoutConfig(tempProfile, instInfo);
-                    
-                    // 取出按钮列表
-                    Object funListObj = tempProfile.get("funList");
-                    if (funListObj instanceof List) {
-                        builder.funList((List<Map<String, Object>>) funListObj);
-                    }
-                    
-                    // 取出表单配置
-                    Object formConfigObj = tempProfile.get("formConfig");
-                    if (formConfigObj instanceof Map) {
-                        builder.formConfig((Map<String, Object>) formConfigObj);
-                    }
-                } catch (Exception e) {
-                    log.warn("填充布局配置失败: instId={}, error={}", instId, e.getMessage());
-                    builder.funList(buildDefaultFunList());
-                }
-            }
+
+        if (instId == null || instId.isBlank()) {
+            builder.stepId(activeStepId != null && !activeStepId.isBlank() ? activeStepId : stepId);
+            return builder.build();
         }
-        
+
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
+        if (instInfo == null) {
+            builder.stepId(activeStepId != null && !activeStepId.isBlank() ? activeStepId : stepId);
+            return builder.build();
+        }
+
+        // 填充基本信息
+        builder.name(instInfo.getName())
+                .sn(instInfo.getSn())
+                .status(instInfo.getStatus())
+                // 开发时间：2026-09-11 作者：chenweihua — 恢复紧急程度字段映射
+                .urgency(instInfo.getUrgency())
+                .urgencyName(resolveUrgencyName(instInfo.getUrgency()))
+                .starter(instInfo.getStarter())
+                .startTime(instInfo.getCreateTime() != null ?
+                        instInfo.getCreateTime().format(DATE_FORMATTER) : null)
+                .curStepId(instInfo.getCurrentStepId())
+                .curStepName(instInfo.getCurrentStepName())
+                .curTaskId(instInfo.getTaskid());
+
+        // 步骤列表：前端步骤条依赖此字段渲染 + 决定默认选中项（原实现从未填充 → 步骤条为空）
+        List<Map<String, Object>> steps = buildSteps(instInfo);
+        builder.steps(steps);
+
+        // 按规则推导本次要应用的步骤配置所属 stepId
+        String effectiveStepId = resolveEffectiveStepId(instInfo, steps, activeStepId, stepId);
+        builder.stepId(effectiveStepId);
+
+        // 填充布局配置（版本严格对应 + 指定步骤）
+        try {
+            Map<String, Object> tempProfile = new HashMap<>();
+            enrichProfileLayoutConfig(tempProfile, instInfo, effectiveStepId);
+            // 取出按钮列表
+            Object funListObj = tempProfile.get("funList");
+            if (funListObj instanceof List) {
+                builder.funList((List<Map<String, Object>>) funListObj);
+            }
+            // 取出表单配置
+            Object formConfigObj = tempProfile.get("formConfig");
+            if (formConfigObj instanceof Map) {
+                builder.formConfig((Map<String, Object>) formConfigObj);
+            }
+            // 取出布局 / UI flag（原实现只取了 funList + formConfig，8 个 flag 全部丢失 → 前端走兜底）
+            applyLayoutFlags(builder, tempProfile);
+        } catch (Exception e) {
+            log.warn("填充布局配置失败: instId={}, error={}", instId, e.getMessage());
+            builder.funList(buildDefaultFunList());
+        }
+
         return builder.build();
     }
 
     /**
-     * 填充布局配置
-     * 
+     * 构建前端流程步骤列表（字段与前端 FlowStep 对齐）。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     * 说明：frontend detail.vue 依赖 profile.steps[] 渲染步骤条，并按步骤 status
+     *      （process=进行中 / finish=已办 / wait=未到达）决定默认选中步骤。
+     *      本方法直接从 fe_wf_inst_step 读取，按 sort_no 升序，最坏 O(n) 且 n 为步骤数（通常 &lt; 20）。
+     *
+     * @param instInfo 流程实例
+     * @return 前端步骤列表；查询失败返回空列表（不抛异常）
+     */
+    private List<Map<String, Object>> buildSteps(InstInfo instInfo) {
+        List<StepInstance> instances;
+        try {
+            instances = stepInstanceRepository.findByProcessInstanceId(instInfo.getInstId());
+        } catch (Exception e) {
+            log.warn("查询实例步骤失败: instId={}, error={}", instInfo.getInstId(), e.getMessage());
+            return List.of();
+        }
+        if (instances == null || instances.isEmpty()) {
+            return List.of();
+        }
+
+        String curStepId = instInfo.getCurrentStepId();
+        List<Map<String, Object>> steps = new ArrayList<>(instances.size());
+        int idx = 0;
+        for (StepInstance si : instances) {
+            // 只保留有步骤定义 ID 的记录，避免脏数据污染步骤条
+            if (si.getStepDefinitionId() == null || si.getStepDefinitionId().isBlank()) {
+                continue;
+            }
+            boolean finished = si.getEndTime() != null;
+
+            Map<String, Object> step = new LinkedHashMap<>(16);
+            // id 缺失时用 stepDefinitionId 兜底，保证前端 v-for key 始终有值（脏数据防护）
+            step.put("id", si.getId() != null ? si.getId() : si.getStepDefinitionId());
+            step.put("instanceId", instInfo.getInstId());
+            step.put("stepDefinitionId", si.getStepDefinitionId());
+            step.put("name", si.getStepName());
+            step.put("index", idx++);
+            // status 口径：process=进行中 / finish=已办 / wait=未到达
+            step.put("status", finished ? "finish"
+                    : (si.getStepDefinitionId().equals(curStepId) ? "process" : "wait"));
+            step.put("assigneeId", si.getAssignee());
+            step.put("assigneeName", null);
+            step.put("startTime", formatTime(si.getStartTime()));
+            step.put("endTime", formatTime(si.getEndTime()));
+            step.put("dealTime", formatTime(si.getEndTime()));
+            step.put("opinion", null);
+            step.put("approvalResult", null);
+            step.put("needSignature", false);
+            step.put("needStamp", false);
+            step.put("stampUrl", null);
+            step.put("stepUserFlag", false);
+            step.put("clickFlag", si.getAssignee() == null || si.getAssignee().isBlank());
+            steps.add(step);
+        }
+        return steps;
+    }
+
+    /**
+     * 按业务规则推导本次要应用的步骤配置所属 stepId。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     * 规则优先级：
+     * <ol>
+     *   <li>用户点击了步骤条（activeStepId 非空）→ 所点步骤；</li>
+     *   <li>已完成流程（status ∈ {3,9,99}）→ 最后一个<b>任务</b>步骤（status=finish，天然排除结束事件）；</li>
+     *   <li>进行中流程 → 当前所在步骤（status=process；缺失时回退 instInfo.currentStepId）；</li>
+     *   <li>兜底 → 入参 stepId。</li>
+     * </ol>
+     *
+     * @param instInfo     流程实例
+     * @param steps        已构建的步骤列表（可能为空）
+     * @param activeStepId 用户点击的步骤定义ID
+     * @param stepId       兼容入参
+     * @return 目标步骤定义ID；全部无法定位时返回 null 或 stepId
+     */
+    private String resolveEffectiveStepId(InstInfo instInfo, List<Map<String, Object>> steps,
+                                          String activeStepId, String stepId) {
+        // 1. 用户点击步骤条 —— 最高优先级
+        if (activeStepId != null && !activeStepId.isBlank()) {
+            return activeStepId;
+        }
+        if (steps == null || steps.isEmpty()) {
+            return stepId;
+        }
+
+        boolean ended = instInfo.getStatus() != null && ENDED_STATUS.contains(instInfo.getStatus());
+
+        if (ended) {
+            // 2. 已完成流程：从后往前找第一个 finish 的步骤 = 最后一个任务步骤（无结束节点记录，天然排除）
+            for (int i = steps.size() - 1; i >= 0; i--) {
+                if ("finish".equals(steps.get(i).get("status"))) {
+                    return (String) steps.get(i).get("stepDefinitionId");
+                }
+            }
+            // 无 finish 记录时回退实例 currentStepId
+            return instInfo.getCurrentStepId() != null ? instInfo.getCurrentStepId() : stepId;
+        }
+
+        // 3. 进行中流程：当前所在步骤
+        for (Map<String, Object> s : steps) {
+            if ("process".equals(s.get("status"))) {
+                return (String) s.get("stepDefinitionId");
+            }
+        }
+        // 回退 instInfo.currentStepId（fe_wf_inst_info 权威字段）
+        if (instInfo.getCurrentStepId() != null && !instInfo.getCurrentStepId().isBlank()) {
+            return instInfo.getCurrentStepId();
+        }
+        return stepId;
+    }
+
+    /**
+     * 把临时 profile Map 中的布局 / UI flag 搬到 VO。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     * 说明：原实现只取了 funList + formConfig，导致 VO 中已声明的 8 个 flag 字段
+     *      永远为 null，前端只能走兜底值 —— 用户在步骤设置里配的"是否显示步骤条/公共附件/
+     *      相关数据/意见"全部失效。此处统一搬运，字段一一对应。
+     *
+     * @param builder     VO builder
+     * @param tempProfile 布局配置临时 Map
+     */
+    @SuppressWarnings("unchecked")
+    private void applyLayoutFlags(ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder,
+                                  Map<String, Object> tempProfile) {
+        builder.pcStepShowPosition((String) tempProfile.get("pcStepShowPosition"));
+        builder.pcStepShowStyle((String) tempProfile.get("pcStepShowStyle"));
+        builder.showStepFlag((Boolean) tempProfile.get("showStepFlag"));
+        builder.showPublicAttFlag((Boolean) tempProfile.get("showPublicAttFlag"));
+        builder.showRelatedDataFlag((Boolean) tempProfile.get("showRelatedDataFlag"));
+        builder.showOpinionFlag((Boolean) tempProfile.get("showOpinionFlag"));
+    }
+
+    /**
+     * 时间格式化：null 安全。
+     */
+    private String formatTime(LocalDateTime time) {
+        return time == null ? null : time.format(DATE_FORMATTER);
+    }
+
+    /**
+     * 填充布局配置（未指定步骤）。
+     *
      * @param profile 输出参数
      * @param instInfo 流程实例领域模型
      */
     private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfo instInfo) {
+        enrichProfileLayoutConfig(profile, instInfo, null);
+    }
+
+    /**
+     * 填充布局配置（按实例自身版本 + 指定步骤精准读取）。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     * 说明：原实现只用 listActive(modelId)（= MAX(proc_version)）跨步骤聚合，
+     *      既忽略实例自身版本、也忽略当前步骤，导致详情页读到别的版本 / 别的步骤的配置。
+     *      现严格按 (实例版本, activeStepId) 读取。
+     *
+     * <p><b>版本严格对应（硬约束）</b>：实例版本与配置版本不一致时，绝不应用其他版本的配置，
+     * 直接回退默认布局 —— "不是同一版本的配置不要应用"。仅在实例版本无法解析（proc_id 异常）
+     * 这一种情况下，才用最新版本兜底，避免页面完全无配置可用。
+     *
+     * @param profile      输出参数
+     * @param instInfo     流程实例领域模型
+     * @param activeStepId 本次要应用的步骤定义 ID（为空则按整版本聚合）
+     */
+    private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfo instInfo, String activeStepId) {
         try {
-            // 查询步骤配置
             String modelId = resolveModelId(instInfo);
             if (modelId == null || modelId.isBlank()) {
                 applyDefaultLayoutConfig(profile);
                 return;
             }
-            
-            List<StepSetting> settings = stepSettingRepository.listActive(modelId);
-            if (settings == null || settings.isEmpty()) {
-                log.warn("步骤配置为空，使用默认配置: modelId={}", modelId);
-                applyDefaultLayoutConfig(profile);
-                return;
+
+            // 按实例自身版本读取：proc_id 形如 model_xxx:8:15004（modelKey:version:deploymentId）
+            Integer procVersion = resolveInstanceProcVersion(instInfo);
+            List<StepSetting> settings;
+            if (procVersion != null) {
+                // 版本严格对应：只认该版本的配置
+                settings = stepSettingRepository.listByModelVersion(modelId, procVersion);
+                if (settings == null || settings.isEmpty()) {
+                    log.warn("实例版本无步骤配置，按版本严格对应原则回退默认布局（不应用其他版本）: modelId={}, procVersion={}",
+                            modelId, procVersion);
+                    applyDefaultLayoutConfig(profile);
+                    return;
+                }
+            } else {
+                // 实例版本无法解析（proc_id 缺失/格式异常）→ 取最新版本兜底，避免页面完全不可用
+                log.warn("无法解析实例版本，回退最新版本: modelId={}, procId={}", modelId,
+                        instInfo == null ? null : instInfo.getProcId());
+                settings = stepSettingRepository.listActive(modelId);
+                if (settings == null || settings.isEmpty()) {
+                    log.warn("步骤配置为空，使用默认配置: modelId={}", modelId);
+                    applyDefaultLayoutConfig(profile);
+                    return;
+                }
             }
-            
+
+            // 按当前步骤精准取配置：命中该 step 时只聚合该 step，未命中则保持整版本聚合
+            List<StepSetting> scoped = settings;
+            if (activeStepId != null && !activeStepId.isBlank()) {
+                for (StepSetting setting : settings) {
+                    if (activeStepId.equals(setting.getStepId())) {
+                        scoped = List.of(setting);
+                        break;
+                    }
+                }
+            }
+
             // 聚合配置字段
             String pcStepShowPosition = null;
             String pcStepShowStyle = null;
@@ -176,8 +411,8 @@ public class ProcessInstanceConfigService {
             Boolean showPublicAttFlag = null;
             Boolean showRelatedDataFlag = null;
             Boolean showOpinionFlag = null;
-            
-            for (StepSetting setting : settings) {
+
+            for (StepSetting setting : scoped) {
                 if (pcStepShowPosition == null && setting.getPcStepPosition() != null) {
                     pcStepShowPosition = setting.getPcStepPosition();
                 }
@@ -197,7 +432,7 @@ public class ProcessInstanceConfigService {
                     showOpinionFlag = setting.getShowOpinionEdit() == 1;
                 }
             }
-            
+
             // 填充到 profile
             profile.put("pcStepShowPosition", pcStepShowPosition != null ? pcStepShowPosition : "up");
             profile.put("pcStepShowStyle", pcStepShowStyle != null ? pcStepShowStyle : "1");
@@ -205,16 +440,45 @@ public class ProcessInstanceConfigService {
             profile.put("showPublicAttFlag", showPublicAttFlag != null ? showPublicAttFlag : true);
             profile.put("showRelatedDataFlag", showRelatedDataFlag != null ? showRelatedDataFlag : true);
             profile.put("showOpinionFlag", showOpinionFlag != null ? showOpinionFlag : true);
-            
+
             // 构建表单配置
-            profile.put("formConfig", buildFormConfig(settings));
-            
+            profile.put("formConfig", buildFormConfig(scoped));
+
             // 构建按钮列表
-            profile.put("funList", buildFunList(settings, modelId));
-            
+            profile.put("funList", buildFunList(scoped, modelId));
+
         } catch (Exception e) {
             log.error("填充布局配置失败: instId={}, error={}", instInfo.getInstId(), e.getMessage(), e);
             applyDefaultLayoutConfig(profile);
+        }
+    }
+
+    /**
+     * 解析实例自身的流程版本号。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     * 说明：fe_wf_inst_info.proc_id 为 Flowable 流程定义 ID，格式 {modelKey}:{version}:{deploymentId}，
+     *      取中间段作为业务版本号（与 fe_wf_step_setting_legacy.proc_version 对齐）；
+     *      解析失败返回 null，由调用方回退 listActive，保证不抛错、不退化。
+     *
+     * @param instInfo 流程实例领域模型
+     * @return 业务版本号；无法解析返回 null
+     */
+    private Integer resolveInstanceProcVersion(InstInfo instInfo) {
+        String procId = instInfo == null ? null : instInfo.getProcId();
+        if (procId == null || procId.isBlank()) {
+            return null;
+        }
+        String[] parts = procId.split(":");
+        if (parts.length < 2) {
+            return null;
+        }
+        try {
+            int version = Integer.parseInt(parts[1].trim());
+            return version >= 1 ? version : null;
+        } catch (NumberFormatException ignore) {
+            return null;
         }
     }
 

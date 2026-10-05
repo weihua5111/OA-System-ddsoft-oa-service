@@ -2,6 +2,7 @@ package org.flowengine.workflow.domain.model.instance;
 
 import org.flowengine.workflow.domain.model.definition.ProcessDefinition;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -14,6 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>这里锁定创建流程实例所需的最小字段，防止后续重构时静默丢失租户、定义或业务数据。</p>
  */
+@Tag("dev")
+@Tag("local")
 class ProcessInstanceFactoryTest {
 
     @Test

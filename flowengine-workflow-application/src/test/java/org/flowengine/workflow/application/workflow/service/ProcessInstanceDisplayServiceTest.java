@@ -7,6 +7,7 @@ import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineServ
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,6 +30,8 @@ import static org.mockito.Mockito.*;
  * 作者：陈伟华
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class ProcessInstanceDisplayServiceTest {
 
     @Mock

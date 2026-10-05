@@ -1,6 +1,7 @@
 package org.flowengine.workflow.domain.model.value;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,6 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * {@link WorkflowPageResult} 的分页边界测试。
  */
+@Tag("dev")
+@Tag("local")
 class WorkflowPageResultTest {
 
     @Test

@@ -74,6 +74,16 @@
         <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
         <!-- 2026-09-07 陈伟华修改：启用单元测试，提升测试覆盖率 -->
         <skipTests>false</skipTests>
+        <!--
+            开发时间：2026-10-05
+            作者：chenweihua
+            说明：surefire 通过 <groups>${profiles.active}</groups> 做 JUnit5 @Tag 分组过滤，
+                 但 profiles.active 只在 -Plocal/dev/prod 时才有值。不指定 profile 时该占位符
+                 保持字面量 "${profiles.active}"，groups 匹配不到任何 @Tag → 默认跑 0 个用例。
+                 此处给出默认值 local（与 -Plocal 一致），保证默认执行 local 分组用例；
+                 与测试类统一补的 @Tag("local") 配套使用。
+        -->
+        <profiles.active>local</profiles.active>
         <jacoco.version>0.8.11</jacoco.version>
 
         <!-- Caffeine 本地缓存版本 (Spring Boot BOM未包含，使用 ${caffeine.version} 引用) -->

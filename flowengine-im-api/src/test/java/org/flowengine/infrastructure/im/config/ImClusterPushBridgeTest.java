@@ -1,6 +1,7 @@
 package org.flowengine.infrastructure.im.config;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -23,6 +24,8 @@ import static org.mockito.Mockito.*;
  * 集群 presence Set + 远端转发单元测试（不启动 Pub/Sub 容器）。
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class ImClusterPushBridgeTest {
 
     @Mock

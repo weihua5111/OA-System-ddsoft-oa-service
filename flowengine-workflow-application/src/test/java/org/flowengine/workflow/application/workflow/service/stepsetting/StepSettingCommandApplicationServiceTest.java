@@ -1,0 +1,358 @@
+package org.flowengine.workflow.application.workflow.service.stepsetting;
+
+import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest;
+import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest.StepPayload;
+import org.flowengine.workflow.application.workflow.dto.StepSettingSaveResponse;
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.model.definition.StepSetting;
+import org.flowengine.workflow.domain.repository.StepSettingRepository;
+import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * StepSettingCommandApplicationService 单元测试。
+ *
+ * <p>覆盖审计报告 §9.3 C4 的写路径断言，以及本轮整改项 B2 / B3 的回归锁定：
+ * <ul>
+ *   <li><b>B3 空行拦截</b>：业务字段全 null 的 step 不得落库（既不 insert 也不 update），
+ *       仅 {@code stepName} 也不算内容；有任一业务字段则正常落库</li>
+ *   <li><b>B2 写后 etag</b>：{@code newEtag} 必须取自"写入后"的库状态，不能回吐写前的值
+ *       （否则前端把它当作下次 If-Match，第二次保存必然 412）</li>
+ *   <li><b>并发插入</b>：{@code insertDraft} 返回 0（唯一约束冲突）时，必须转 update 分支，
+ *       且用独立事务 helper 重新定位主键</li>
+ *   <li><b>乐观锁</b>：{@code If-Match} 不匹配 → ETAG_MISMATCH（HTTP 412）；{@code *} 无条件通过</li>
+ *   <li><b>版本校验</b>：model 不存在 / procVersion 不匹配 → PROC_VERSION_NOT_FOUND</li>
+ * </ul>
+ *
+ * <p>不启动 Spring：仓储、model Mapper、独立事务 helper 均为 mock；事件发布器不注入（保持 null），
+ * 因此 save 不会触发 SSE 推送分支，测试聚焦"数据一致性"本身。
+ *
+ * @author chenweihua
+ * @since 2026-10-05
+ */
+@DisplayName("步骤配置写入服务（写路径）")
+@Tag("dev")
+@Tag("local")
+class StepSettingCommandApplicationServiceTest {
+
+    private static final String MODEL = "2082744405316296706";
+    private static final Integer VER = 8;
+    /** computeModelEtag 非空分支的输出格式："<毫秒时间戳>-<行数>-<16位hex>" */
+    private static final Pattern ETAG_PATTERN = Pattern.compile("\"\\d+-\\d+-[0-9a-f]{16}\"");
+
+    private StepSettingRepository repository;
+    private WorkflowModelMapper workflowModelMapper;
+    private StepSettingTxHelper txHelper;
+    private StepSettingCacheService cacheService;
+    private StepSettingCommandApplicationService service;
+
+    @BeforeEach
+    void setUp() {
+        repository = mock(StepSettingRepository.class);
+        workflowModelMapper = mock(WorkflowModelMapper.class);
+        txHelper = mock(StepSettingTxHelper.class);
+        cacheService = mock(StepSettingCacheService.class);
+        service = new StepSettingCommandApplicationService(repository, workflowModelMapper, txHelper, cacheService);
+
+        // 默认：model 存在且版本匹配；etag 预检为空（等价于"该版本尚无配置"）
+        WorkflowModelPO model = new WorkflowModelPO();
+        model.setId(Long.parseLong(MODEL));
+        model.setProcVersion(VER);
+        when(workflowModelMapper.selectById(Long.parseLong(MODEL))).thenReturn(model);
+        when(repository.findByModelAndVersion(MODEL, VER)).thenReturn(new ArrayList<>());
+        when(repository.maxUpdateTimeByVersion(MODEL, VER)).thenReturn(LocalDateTime.of(2026, 10, 5, 6, 0, 0));
+    }
+
+    // ==================== B3：空行拦截 ====================
+
+    @Test
+    @DisplayName("B3：业务字段全 null 的 step 不落库（不 insert、不 update）")
+    void save_allNullPayloadIsSkipped() {
+        StepSettingSaveResponse resp = service.save(request(payload("S1")), "*");
+
+        verify(repository, never()).insertDraft(any());
+        verify(repository, never()).updateById(any());
+        // 仍计入 savedStepIds —— 语义是"该 step 已处于期望状态"，不是"本次真的写了行"
+        assertEquals(List.of("S1"), resp.getSavedStepIds());
+    }
+
+    @Test
+    @DisplayName("B3：仅 stepName（仅审计字段）仍不算可持久化内容")
+    void save_stepNameOnlyIsSkipped() {
+        StepPayload p = payload("S1");
+        p.setStepName("审批节点");
+
+        service.save(request(p), "*");
+
+        verify(repository, never()).insertDraft(any());
+        verify(repository, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("B3：任一业务字段非 null 即正常落库")
+    void save_payloadWithContentIsInserted() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload p = payload("S1");
+        p.setOpinionName("请填写审批意见");
+
+        StepSettingSaveResponse resp = service.save(request(p), "*");
+
+        verify(repository, times(1)).insertDraft(any(StepSetting.class));
+        verify(repository, never()).updateById(any());
+        assertEquals(List.of("S1"), resp.getSavedStepIds());
+    }
+
+    @Test
+    @DisplayName("B3：多个 step 混合提交时，只有有内容的那个落库")
+    void save_mixedStepsOnlyPersistsNonEmpty() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload empty = payload("S_empty");
+        StepPayload filled = payload("S_filled");
+        filled.setButtonConfig("[{\"id\":1}]");
+
+        StepSettingSaveResponse resp = service.save(request(empty, filled), "*");
+
+        verify(repository, times(1)).insertDraft(any(StepSetting.class));
+        assertEquals(List.of("S_empty", "S_filled"), resp.getSavedStepIds());
+    }
+
+    // ==================== 并发插入 ====================
+
+    @Test
+    @DisplayName("并发插入：insertDraft 返回 0 时转 update，并用独立事务 helper 重新定位主键")
+    void save_insertConflictFallsBackToUpdate() {
+        when(repository.insertDraft(any())).thenReturn(0);
+        StepSetting existed = new StepSetting();
+        existed.setId(99L);
+        when(txHelper.findOneInNewTx(MODEL, VER, "S1")).thenReturn(Optional.of(existed));
+        when(repository.updateById(any())).thenReturn(1);
+
+        StepPayload p = payload("S1");
+        p.setOpinionName("并发场景");
+        service.save(request(p), "*");
+
+        verify(txHelper, times(1)).findOneInNewTx(MODEL, VER, "S1");
+        verify(repository, times(1)).updateById(any(StepSetting.class));
+    }
+
+    @Test
+    @DisplayName("并发插入：转 update 后若 updateById 返回 0（行已被删）必须报错，不能静默成功")
+    void save_updateAffectingZeroRowsThrows() {
+        when(repository.insertDraft(any())).thenReturn(0);
+        StepSetting existed = new StepSetting();
+        existed.setId(99L);
+        when(txHelper.findOneInNewTx(MODEL, VER, "S1")).thenReturn(Optional.of(existed));
+        when(repository.updateById(any())).thenReturn(0);
+
+        StepPayload p = payload("S1");
+        p.setOpinionName("并发场景");
+
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> service.save(request(p), "*"));
+        assertEquals("STEP_SETTING_NOT_FOUND", ex.getErrorCode());
+    }
+
+    // ==================== B2：写后 etag ====================
+
+    @Test
+    @DisplayName("B2：newEtag 取自写入后的库状态，不能回吐写前的 etag")
+    void save_newEtagComputedAfterWrite() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        // 第 1 次调用（写前预检）= 空；第 2 次调用（写后重算）= 已有 1 行
+        StepSetting written = new StepSetting();
+        written.setStepId("S1");
+        written.setUpdateTime(LocalDateTime.of(2026, 10, 5, 6, 30, 0));
+        when(repository.findByModelAndVersion(MODEL, VER))
+                .thenReturn(new ArrayList<>())
+                .thenReturn(List.of(written));
+
+        StepPayload p = payload("S1");
+        p.setOpinionName("写后 etag");
+        StepSettingSaveResponse resp = service.save(request(p), "*");
+
+        verify(repository, times(2)).findByModelAndVersion(MODEL, VER);
+        assertFalse(resp.getNewEtag().contains("empty-"),
+                "newEtag 必须是写入后状态派生，不能是写前空集合派生的降级值");
+        assertTrue(ETAG_PATTERN.matcher(resp.getNewEtag()).matches(),
+                "newEtag 格式应为 \"<ts>-<行数>-<sha>\"，实际=" + resp.getNewEtag());
+    }
+
+    // ==================== 乐观锁 ====================
+
+    @Test
+    @DisplayName("乐观锁：If-Match 不匹配 → ETAG_MISMATCH（HTTP 412），且不写任何行")
+    void save_etagMismatchRejected() {
+        StepSetting current = new StepSetting();
+        current.setStepId("S1");
+        current.setUpdateTime(LocalDateTime.of(2026, 10, 5, 7, 0, 0));
+        when(repository.findByModelAndVersion(MODEL, VER)).thenReturn(List.of(current));
+
+        StepPayload p = payload("S1");
+        p.setOpinionName("冲突写入");
+
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> service.save(request(p), "\"stale-etag\""));
+        assertEquals("ETAG_MISMATCH", ex.getErrorCode());
+        verify(repository, never()).insertDraft(any());
+        verify(repository, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("乐观锁：If-Match 传 * 表示无条件写入（首次保存场景）")
+    void save_wildcardEtagBypassesCheck() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload p = payload("S1");
+        p.setOpinionName("首次保存");
+
+        StepSettingSaveResponse resp = service.save(request(p), "*");
+
+        verify(repository, times(1)).insertDraft(any(StepSetting.class));
+        assertEquals(1, resp.getSavedStepIds().size());
+    }
+
+    @Test
+    @DisplayName("乐观锁：If-Match 缺失（null / 空）按不匹配处理，防止静默覆盖")
+    void save_missingEtagRejected() {
+        StepSetting current = new StepSetting();
+        current.setStepId("S1");
+        current.setUpdateTime(LocalDateTime.of(2026, 10, 5, 7, 0, 0));
+        when(repository.findByModelAndVersion(MODEL, VER)).thenReturn(List.of(current));
+
+        StepPayload p = payload("S1");
+        p.setOpinionName("x");
+
+        assertThrows(WorkflowBusinessException.class, () -> service.save(request(p), null));
+        assertThrows(WorkflowBusinessException.class, () -> service.save(request(p), "  "));
+    }
+
+    // ==================== 版本校验 ====================
+
+    @Test
+    @DisplayName("版本校验：model 不存在 → PROC_VERSION_NOT_FOUND，不触碰 step 表")
+    void save_modelNotFound() {
+        when(workflowModelMapper.selectById(anyLong())).thenReturn(null);
+
+        StepPayload p = payload("S1");
+        p.setOpinionName("x");
+
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> service.save(request(p), "*"));
+        assertEquals("PROC_VERSION_NOT_FOUND", ex.getErrorCode());
+        verify(repository, never()).findByModelAndVersion(anyString(), anyInt());
+        verify(repository, never()).insertDraft(any());
+    }
+
+    @Test
+    @DisplayName("版本校验：请求 procVersion 与 model 实际版本不一致 → PROC_VERSION_NOT_FOUND")
+    void save_procVersionMismatch() {
+        StepSettingSaveRequest req = request(payload("S1"));
+        req.setProcVersion(7);
+        req.getSteps().get(0).setOpinionName("x");
+
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> service.save(req, "*"));
+        assertEquals("PROC_VERSION_NOT_FOUND", ex.getErrorCode());
+        verify(repository, never()).insertDraft(any());
+    }
+
+    @Test
+    @DisplayName("stepId 为空 → BPMN_STEP_NOT_FOUND，不落库")
+    void save_blankStepIdRejected() {
+        StepPayload p = payload("  ");
+        p.setOpinionName("x");
+
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> service.save(request(p), "*"));
+        assertEquals("BPMN_STEP_NOT_FOUND", ex.getErrorCode());
+        verify(repository, never()).insertDraft(any());
+    }
+
+    // ==================== C1：缓存失效 ====================
+
+    @Test
+    @DisplayName("C1：保存成功后精确失效本次涉及 step 的读缓存（非事务上下文下立即执行）")
+    void save_evictsCacheForSavedSteps() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload a = payload("S_a");
+        a.setOpinionName("a");
+        StepPayload b = payload("S_b");
+        b.setOpinionName("b");
+
+        service.save(request(a, b), "*");
+
+        verify(cacheService, times(1)).evict(MODEL, VER, "S_a");
+        verify(cacheService, times(1)).evict(MODEL, VER, "S_b");
+    }
+
+    @Test
+    @DisplayName("C1：etag 不匹配（412）时不得失效缓存 —— 数据未变，缓存仍有效")
+    void save_etagMismatchDoesNotEvictCache() {
+        StepSetting current = new StepSetting();
+        current.setStepId("S1");
+        current.setUpdateTime(LocalDateTime.of(2026, 10, 5, 7, 0, 0));
+        when(repository.findByModelAndVersion(MODEL, VER)).thenReturn(List.of(current));
+        StepPayload p = payload("S1");
+        p.setOpinionName("x");
+
+        assertThrows(WorkflowBusinessException.class, () -> service.save(request(p), "\"stale\""));
+
+        verify(cacheService, never()).evict(anyString(), anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("C1：单个 step 失效抛异常不影响其余 step（各自隔离）")
+    void save_evictFailureDoesNotBreakOtherSteps() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        doThrow(new RuntimeException("redis down")).when(cacheService).evict(MODEL, VER, "S_bad");
+        StepPayload bad = payload("S_bad");
+        bad.setOpinionName("x");
+        StepPayload good = payload("S_good");
+        good.setOpinionName("y");
+
+        service.save(request(bad, good), "*");
+
+        verify(cacheService, times(1)).evict(MODEL, VER, "S_bad");
+        verify(cacheService, times(1)).evict(MODEL, VER, "S_good");
+    }
+
+    // ==================== 工具 ====================
+
+    private static StepSettingSaveRequest request(StepPayload... payloads) {
+        StepSettingSaveRequest req = new StepSettingSaveRequest();
+        req.setModelId(MODEL);
+        req.setProcVersion(VER);
+        req.setSteps(new ArrayList<>(List.of(payloads)));
+        return req;
+    }
+
+    private static StepPayload payload(String stepId) {
+        StepPayload p = new StepPayload();
+        p.setStepId(stepId);
+        return p;
+    }
+}

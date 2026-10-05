@@ -10,6 +10,7 @@ import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -37,6 +38,8 @@ import static org.mockito.Mockito.doNothing;
  * 测试撤回流程功能的各个场景，包括正常撤回、异常情况等
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class FlowableEngineServiceWithdrawTest {
 
     @Mock

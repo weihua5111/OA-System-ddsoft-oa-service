@@ -2,6 +2,7 @@ package org.flowengine.infrastructure.im.config;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -9,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 背压 Map 清理 / 阻塞超时单测（无 Redis）。
  */
+@Tag("dev")
+@Tag("local")
 class ImPushBackPressureServiceTest {
 
     private ImPushBackPressureService service;

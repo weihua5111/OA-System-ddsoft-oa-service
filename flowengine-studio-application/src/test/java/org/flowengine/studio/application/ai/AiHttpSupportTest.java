@@ -1,6 +1,7 @@
 package org.flowengine.studio.application.ai;
 
 import org.flowengine.studio.infrastructure.ai.AiHttpSupport;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 开发日期：2026-09-24
  * 作者：chenweihua
  */
+@Tag("dev")
+@Tag("local")
 class AiHttpSupportTest {
 
     @Test

@@ -1,6 +1,7 @@
 package org.flowengine.application.cqrs.context;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -14,6 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 2026-07-25
  */
 @DisplayName("DispatchContext 测试")
+@Tag("dev")
+@Tag("local")
 class DispatchContextTest {
 
     @Test

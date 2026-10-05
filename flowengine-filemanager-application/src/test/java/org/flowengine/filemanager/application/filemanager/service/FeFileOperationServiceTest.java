@@ -10,6 +10,7 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRe
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,6 +33,8 @@ import static org.mockito.Mockito.*;
  * 作者：chenweihua
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class FeFileOperationServiceTest {
 
     @Mock

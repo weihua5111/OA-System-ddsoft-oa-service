@@ -3,6 +3,7 @@ package org.flowengine.im.infrastructure.repository;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessagePO;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -21,6 +22,8 @@ import static org.mockito.Mockito.*;
  * 会话 seq Redis INCR + clientMsgId 真查。
  */
 @ExtendWith(MockitoExtension.class)
+@Tag("dev")
+@Tag("local")
 class ImMessageRepositorySeqAndIdempotencyTest {
 
     @Mock

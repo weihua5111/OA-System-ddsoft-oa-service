@@ -1,6 +1,7 @@
 package org.flowengine.workflow.application.model.util;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,6 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>测试使用 Flowable 异常的文本契约，不实例化引擎，确保翻译逻辑可独立、快速执行。</p>
  */
+@Tag("dev")
+@Tag("local")
 class BpmnValidationExceptionTranslatorTest {
 
     @Test

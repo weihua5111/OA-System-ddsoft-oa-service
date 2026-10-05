@@ -1,6 +1,7 @@
 package org.flowengine.application.cqrs.error;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,6 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 2026-07-25
  */
 @DisplayName("CommandResultCode 测试")
+@Tag("dev")
+@Tag("local")
 class CommandResultCodeTest {
 
     @Test

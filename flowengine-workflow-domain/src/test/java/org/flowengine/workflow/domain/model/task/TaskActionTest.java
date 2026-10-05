@@ -5,10 +5,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Tag;
 
 /**
  * {@link TaskAction} 操作类型判定测试。
  */
+@Tag("dev")
+@Tag("local")
 class TaskActionTest {
 
     @ParameterizedTest(name = "操作类型 {0} 的判定结果应符合约定")
