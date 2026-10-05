@@ -28,7 +28,9 @@ public final class CollabApplier {
 
     /** 整值替换写：前端对应 setter 直接整体赋值（null 表示删字段）。20260929-chenweihua */
     private static final Set<String> REPLACE_FIELDS = Set.of(
-            "overrides", "events", "bindings", "condition", "repeat", "layoutGrids", "responsive"
+            "overrides", "events", "bindings", "condition", "repeat", "layoutGrids", "responsive",
+            // 元素超链接：整值替换、null 即删字段，与 events 同口径。20261005-chenweihua
+            "link"
     );
 
     /**
