@@ -31,11 +31,17 @@ import java.util.concurrent.ConcurrentHashMap;
  * 实时通道降级链（WebSocket → SSE → MQTT(可选) → Long-Polling → Polling）保留，
  * 但链上<b>无定时重试、无 ACK 超时轮询</b>：单次尝试失败即进入下一通道，全部失败入离线。
  *
- * @author AI-FlowEngine, 2026-09-08
+ * @author chenweihua
  */
 @Slf4j
 @Service
 public class ImMessageReliabilityService {
+
+    /**
+     * 批量查询单次上限。入参来自前端的逗号分隔字符串，若不设限，
+     * 一次 MGET 塞进几万个 key 会阻塞 Redis 单线程数秒，影响全部 IM 收发。
+     */
+    private static final int MAX_BATCH_QUERY_SIZE = 500;
 
     /**
      * 消息优先级
@@ -581,6 +587,13 @@ public class ImMessageReliabilityService {
         if (validIds.isEmpty()) {
             return result;
         }
+        // 入参来自前端的逗号分隔字符串，没有长度上限。MGET 是单线程命令，
+        // 一次塞进几万个 key 会把 Redis 卡住数秒，影响全部 IM 收发，故设上限截断。
+        if (validIds.size() > MAX_BATCH_QUERY_SIZE) {
+            log.warn("[Reliability] 批量状态查询超限被截断: requested={}, cap={}",
+                    validIds.size(), MAX_BATCH_QUERY_SIZE);
+            validIds = validIds.subList(0, MAX_BATCH_QUERY_SIZE);
+        }
 
         List<Object> cached;
         try {
@@ -619,17 +632,22 @@ public class ImMessageReliabilityService {
                 return Map.of("error", "无权查看该消息状态", "messageId", messageId);
             }
         }
-        return Map.of(
-                "messageId", message.getMessageId(),
-                "status", message.getStatus().name(),
-                "priority", message.getPriority().name(),
-                "retryCount", message.getRetryCount(),
-                "attemptedChannels", message.getAttemptedChannels(),
-                "createdAt", message.getCreatedAt(),
-                "deliveredTime", message.getDeliveredTime(),
-                "ackedTime", message.getAckedTime(),
-                "lastError", message.getLastError() != null ? message.getLastError() : ""
-        );
+        // Map.of 不接受 null value，而 priority / attemptedChannels 在生产链路上
+        // 并非必然赋值：setPriority 全仓库只有测试代码调用过，消息进缓存时 priority 恒为 null。
+        // 直接 .name() 会抛 NPE 让整个状态查询（含单条与批量两条路径）失败，故给兜底值。
+        MessagePriority priority = message.getPriority();
+        Map<String, Object> view = new HashMap<>(12);
+        view.put("messageId", message.getMessageId());
+        view.put("status", message.getStatus() == null ? "" : message.getStatus().name());
+        view.put("priority", priority == null ? MessagePriority.NORMAL.name() : priority.name());
+        view.put("retryCount", message.getRetryCount());
+        view.put("attemptedChannels", message.getAttemptedChannels() == null
+                ? Set.of() : message.getAttemptedChannels());
+        view.put("createdAt", message.getCreatedAt());
+        view.put("deliveredTime", message.getDeliveredTime());
+        view.put("ackedTime", message.getAckedTime());
+        view.put("lastError", message.getLastError() != null ? message.getLastError() : "");
+        return view;
     }
 
     /**

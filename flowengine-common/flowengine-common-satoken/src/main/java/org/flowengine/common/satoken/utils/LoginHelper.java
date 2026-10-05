@@ -116,9 +116,17 @@ public class LoginHelper {
     /**
      * 决定写进 token extra 的 clientid。
      *
-     * <p>取值优先级：调用方显式设置的 CLIENT_KEY > loginUser.clientId > loginUser.clientKey。
-     * 第一条让 SSO 入口能按 appId 区分登录来源；后两条兼容历史登录用户对象
-     * （clientId 是后加的字段，老会话反序列化出来是 null，只能回退到 clientKey）。</p>
+     * <p>extra 的 clientid 语义是 {@code sys_client.client_id}（32 位十六进制），
+     * 前端每次请求带的 clientid 头与查询参数都取自它，握手校验也按它比对，
+     * 写成 clientKey（"pc" / "app"）会导致长连接被拒。</p>
+     *
+     * <p>取值优先级：调用方显式设置的 CLIENT_KEY &gt; loginUser.clientId。
+     * 第一条让 SSO 入口能按 appId 区分登录来源。</p>
+     *
+     * <p>两条都取不到时返回 null（不写 extra），而不是回退到 clientKey ——
+     * 回退会静默复现上面那个口径错乱的 bug，让新增的调用方在毫不知情的情况下
+     * 再次踩中；返回 null 则让「没有 clientId」成为一个显式状态，
+     * 校验侧会按 clientId 缺失的既有分支处理。</p>
      *
      * <p>开发时间：2026-10-05
      * 作者：chenweihua</p>
@@ -131,7 +139,7 @@ public class LoginHelper {
         if (loginUser.getClientId() != null && !loginUser.getClientId().isBlank()) {
             return loginUser.getClientId();
         }
-        return loginUser.getClientKey();
+        return null;
     }
 
     /**
@@ -247,11 +255,12 @@ public class LoginHelper {
             loginUser.setIpaddr(Convert.toStr(getExtra(IPADDR_KEY)));
             loginUser.setLoginLocation(Convert.toStr(getExtra(LOGIN_LOCATION_KEY)));
             loginUser.setDeviceType(Convert.toStr(getExtra(DEVICE_TYPE_KEY)));
-            // 2026-10-05-chenweihua：clientid extra 存的是 clientId，与 clientKey 是两个值，
-            // 重建时不能再把 clientId 塞进 clientKey，否则后续登录会带着错的 clientKey 续发
-            String tokenClientId = Convert.toStr(getExtra(CLIENT_KEY));
-            loginUser.setClientId(tokenClientId);
-            loginUser.setClientKey(tokenClientId);
+            // clientid extra 存的是 clientId（sys_client.client_id，32 位十六进制），
+            // 不是 clientKey（"pc" / "app"）。重建时只回填 clientId；
+            // 绝不能顺手也塞进 clientKey —— 那个字段的语义是 sys_client.client_key，
+            // 一旦被 32 位 hex 覆盖，/auth/refresh 返回给前端的 clientId 就与登录时不一致，
+            // 而且这里返回的对象随后会被 fillPermissionFromDb 回写 Redis 让污染持久化。
+            loginUser.setClientId(Convert.toStr(getExtra(CLIENT_KEY)));
             // 20261002-chenweihua：补全权限字段（独立容错，见方法内注释）
             fillPermissionFromDb(loginUser);
 

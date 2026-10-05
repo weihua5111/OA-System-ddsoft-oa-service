@@ -1,72 +1,48 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import cn.hutool.extra.spring.SpringUtil;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.flowable.engine.TaskService;
-import org.flowable.engine.runtime.ProcessInstance;
-import org.flowengine.common.monitor.trace.TraceContext;
-import org.flowengine.domain.cqrs.idempotent.IdempotentService;
-import org.flowengine.workflow.application.common.metrics.FlowMetrics;
 import org.flowengine.workflow.application.step.StepOperationConfigApplicationServiceImpl;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
-import org.flowengine.workflow.application.workflow.dto.NextStepVO;
-import org.flowengine.workflow.application.workflow.dto.OfficeGroupVO;
 import org.flowengine.workflow.application.workflow.dto.PagedResult;
-import org.flowengine.workflow.application.workflow.dto.StepUserVO;
 import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
-import org.flowengine.workflow.application.workflow.request.task.TaskBackRequest;
-import org.flowengine.workflow.application.workflow.request.task.TaskCompleteRequest;
-import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
-import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ForwardRecordPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 任务列表查询与 VO 组装。
  * <p>
  * 由 {@link TaskApplicationService} 拆分而来：方法体自拆分起未做任何逻辑改动，
  * 只把原先同类内的直接调用改为对协作类的调用。
+ *
+ * <p>调用约束：事务边界与对 Controller 的暴露面由 {@link TaskApplicationService} 统一收口，
+ * 外部一律通过它进入，不要直接注入本类。绕过门面调用虽然当前也能工作，
+ * 但会跳过门面上标注的 {@code @Transactional}，事务边界就与经门面进来不一致了。</p>
  */
 @Service
 @RequiredArgsConstructor
 public class TaskQueryService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskQueryService.class);
-
-    private static final int INST_STATUS_ENDED = 3;
 
     private final FlowableEngineService flowableEngineService;
     private final InstInfoMapper instInfoMapper;
@@ -465,7 +441,9 @@ public class TaskQueryService {
                     vo.setStarterName(userIdToName.getOrDefault(starter, starter));
                 }
                 // 流程未结束 → 任务在引擎中处于 active 状态（isru=true）
-                vo.setIsru(inst.getStatus() != null && inst.getStatus() != INST_STATUS_ENDED);
+                // 引用同包 SubmitPostProcessService 的唯一定义，不再另存一份副本：
+                // 两处各写一个 3，一旦流程结束状态码调整就会漏改一处
+                vo.setIsru(inst.getStatus() != null && inst.getStatus() != SubmitPostProcessService.INST_STATUS_ENDED);
 
                 // 20260717-新增：填充步骤操作按钮（linkageButton）
                 try {

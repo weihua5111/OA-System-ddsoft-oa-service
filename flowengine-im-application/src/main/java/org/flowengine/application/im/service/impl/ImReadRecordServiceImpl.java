@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImReadRecordService;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -37,6 +38,12 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
 
     private static final String USERS_PREFIX = "im:read:users:";
     private static final String DETAIL_PREFIX = "im:read:detail:";
+
+    /**
+     * 单次 MGET 的 key 数量上限。消息条数虽在上游截断，但每条的已读人数量不受控，
+     * 展开后仍可能上万；MGET 是单线程命令，一次太多会阻塞整个 Redis。
+     */
+    private static final int MGET_CHUNK_SIZE = 500;
     /** 明细字段分隔符：用户名里不会出现，安全 */
     private static final String DETAIL_SEP = "\u0001";
 
@@ -105,8 +112,12 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
             List<Object> results = imRedisTemplate.executePipelined(
                     (RedisCallback<Object>) connection -> {
                         for (String msgId : validIds) {
-                            connection.setCommands().sMembers(
-                                    imRedisTemplate.getStringSerializer().serialize(USERS_PREFIX + msgId));
+                            // 必须用 keySerializer 编码，不能用 getStringSerializer()：
+                            // 两者是 RedisTemplate 里各自独立的字段，只有当前配置下
+                            // 恰好都被设成 StringRedisSerializer 才字节一致。
+                            // 一旦 keySerializer 换成带前缀/加密的实现，这里就会用错误编码查 key，
+                            // 结果是全部 miss 且没有任何日志，已读列表静默变空。
+                            connection.setCommands().sMembers(serializeKey(USERS_PREFIX + msgId));
                         }
                         return null;
                     },
@@ -168,46 +179,65 @@ public class ImReadRecordServiceImpl implements ImReadRecordService {
     }
 
     /**
-     * 一次 MGET 取回全部明细。
+     * 用 keySerializer 编码 Redis key。
      * <p>
-     * 明细是「昵称|头像|时间」的快照串，缺失不影响「谁读过」这个事实，
-     * 所以整批失败时降级为空 Map，由组装阶段补默认值。
+     * {@code RedisTemplate} 的 keySerializer 与 stringSerializer 是两个独立字段，
+     * 后者只在构造时固定为 UTF-8 且不受配置影响。pipeline 里发命令拿不到 template
+     * 的编码逻辑，只能自己编码，必须显式取 keySerializer 才与 {@code opsForXxx}
+     * 系列方法发出的 key 编码一致。
+     * </p>
+     */
+    @SuppressWarnings("unchecked")
+    private byte[] serializeKey(String key) {
+        RedisSerializer<String> serializer = (RedisSerializer<String>) imRedisTemplate.getKeySerializer();
+        return serializer == null ? key.getBytes(java.nio.charset.StandardCharsets.UTF_8) : serializer.serialize(key);
+    }
+
+    /**
+     * 分批 MGET 取回全部明细。
+     * <p>
+     * 分批是必要的：入参里的消息条数由前端控制，虽然已在上游截断，
+     * 但每条消息的已读人数量不受控，展开后的 key 总量仍可能上万；
+     * MGET 是单线程命令，一次太多会把 Redis 卡住。
+     * </p>
+     * <p>
+     * 失败不静默降级：明细读不到会让所有已读人的昵称、头像、阅读时间全变空，
+     * 前端渲染出一批匿名用户，而真实数据就在 Redis 里。宁可让调用方收到失败
+     * 也不能让它把「查不到」当成「没有」。
      * </p>
      */
     private Map<String, Object> fetchDetailKeys(List<String> keys) {
         if (keys == null || keys.isEmpty()) {
             return Collections.emptyMap();
         }
-        try {
-            List<Object> values = imRedisTemplate.opsForValue().multiGet(keys);
-            Map<String, Object> byKey = new HashMap<>(keys.size());
-            for (int i = 0; i < keys.size(); i++) {
-                byKey.put(keys.get(i), (values != null && i < values.size()) ? values.get(i) : null);
+        Map<String, Object> byKey = new HashMap<>(keys.size());
+        int total = keys.size();
+        for (int from = 0; from < total; from += MGET_CHUNK_SIZE) {
+            List<String> chunk = keys.subList(from, Math.min(from + MGET_CHUNK_SIZE, total));
+            try {
+                List<Object> values = imRedisTemplate.opsForValue().multiGet(chunk);
+                for (int i = 0; i < chunk.size(); i++) {
+                    byKey.put(chunk.get(i), (values != null && i < values.size()) ? values.get(i) : null);
+                }
+            } catch (Exception e) {
+                log.error("[IM-ReadRecord] 批量读取已读明细失败: 已完成 {}/{} 批, err={}",
+                        from / MGET_CHUNK_SIZE + 1, (total + MGET_CHUNK_SIZE - 1) / MGET_CHUNK_SIZE, e.getMessage());
+                throw new IllegalStateException("批量读取已读明细失败", e);
             }
-            return byKey;
-        } catch (Exception e) {
-            log.warn("[IM-ReadRecord] 批量读取已读明细失败，按默认值处理: count={}, err={}",
-                    keys.size(), e.getMessage());
-            return Collections.emptyMap();
         }
+        return byKey;
     }
 
     /**
-     * 把 pipeline / template 的返回值统一成 Set，null 视为空集合。
+     * 把 pipeline 的返回值统一成 Set，null 视为空集合。
      * <p>
-     * pipeline 走 valueSerializer 后正常得到 Set；这里额外兜住 List 与单值字符串，
-     * 是因为序列化器配置变化时 SMEMBERS 可能回落到这两种形态，集合语义要保持一致。
+     * pipeline 传了 valueSerializer 后，SMEMBERS 的返回类型由 Lettuce 命令决定
+     * （恒为 Set），Spring 负责逐元素反序列化，所以只有 Set 与 null 两种形态。
      * </p>
      */
     private Set<Object> toMemberSet(Object raw) {
         if (raw instanceof Set<?> set) {
             return new LinkedHashSet<>(set);
-        }
-        if (raw instanceof List<?> list) {
-            return new LinkedHashSet<>(list);
-        }
-        if (raw instanceof String s && !s.isBlank()) {
-            return new LinkedHashSet<>(java.util.Arrays.asList(s.split(",")));
         }
         return Collections.emptySet();
     }

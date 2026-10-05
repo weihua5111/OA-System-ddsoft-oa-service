@@ -261,13 +261,10 @@ public class ImSessionController {
             queryIds.add(raw.trim());
         }
         Map<String, Object> batch = sessionService.getIMUserInfoBatch(new ArrayList<>(queryIds));
+        // 批量方法已按「查不到即 null」返回，逐个回填即可；Map.get 不会抛异常，
+        // 所以这里不需要单项 try-catch（保留只会让人误以为还有单条失败路径）
         for (String id : queryIds) {
-            try {
-                result.put(id, batch.get(id));
-            } catch (Exception e) {
-                log.warn("[Session] 批量用户资料单项失败: id={}, err={}", id, e.getMessage());
-                result.put(id, Map.of());
-            }
+            result.put(id, batch.get(id));
         }
         return R.ok(result);
     }

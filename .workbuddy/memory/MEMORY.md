@@ -29,6 +29,10 @@
 - **Maven 输出是 GBK，grep `[ERROR]` 会出乱码**。要拿可读错误得用 Python 读日志解码：
   `open(log,'rb').read().decode('gbk', errors='replace')`。日志路径注意 Git Bash 的 `/tmp`
   在 Python 侧要写 `C:/Users/<user>/AppData/Local/Temp/xxx.log`。
+- **「找不到符号」但符号确实在本地仓 jar 里 → 是该模块 `target/classes` 的陈旧增量状态**，
+  用 `mvn -o -pl <模块> clean install` 解决。只 install 上游（`-am`）没用，
+  因为问题模块自己的旧 class 没被清掉。2026-10-05 在 `flowengine-common-log` 上踩到：
+  import 与类名完全对应、最新 jar 里有该类，仍报找不到符号，加 `clean` 即过。
 - **bash 里 `mvn` 不在 PATH**，要 `export PATH="/d/apache-maven-3.9.14/bin:$PATH"`。
 
 ## 大类拆分的做法：写脚本机械迁移，不要手工复制
@@ -46,6 +50,26 @@
 - 拆完必做**逐字比对**（归一化修饰符 + 补跨类调用前缀后应完全相等）+ 编译 + `git show HEAD:<file>` 核实入库。
 - `@Transactional` 是方法级的，随方法体一起搬；入口类上要保留一份，
   否则 Controller → 入口这条链的事务边界会丢。
+- 拆完要顺手清两类机械迁移残留：① 整段复制的 import（6 个协作者曾各自带同一份
+  53 条，md5 完全相同）——写脚本按各文件实际引用裁剪，比手挑可靠；
+  ② 日志前缀写死的旧类名（按类名过滤日志会误导）。
+
+## 批量化改造（N+1 → 批量）必须守的三条
+
+2026-10-05 审计自己这次的 N+1 改造时总结出来的，三条都踩过：
+
+1. **入口必须限长**。入参来自前端的逗号分隔串就是攻击面：
+   5000 个 msgId × 50 已读人 = 25 万 key 的单次 MGET，能把 Redis 单线程卡住数秒，
+   登录态即可触发。
+2. **批量命令必须分批**。MGET / SMEMBERS pipeline / SQL IN 都要按批切，
+   因为展开后的量级远大于入参个数。
+3. **失败绝不能静默降级成「看起来正常的空数据」**。批量化把「逐条失败隔离」换成了
+   「整批成功/失败」，此时若 catch 后返回空集合，上层会把「查不到」当成「没有」——
+   真实数据还在 Redis 里，日志只有一行 warn。**宁可抛异常让调用方返回失败**。
+
+另：pipeline 里发命令拿不到 template 的 key 编码逻辑，**必须显式用 `getKeySerializer()`**。
+用 `getStringSerializer()` 当前能跑对纯属巧合（两者恰好都被设成 StringRedisSerializer），
+换个带前缀的 keySerializer 就会静默查不到任何 key。
 
 ## 统一响应的既有事实（影响前端判成败，别按直觉写）
 

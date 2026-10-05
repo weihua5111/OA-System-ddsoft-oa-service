@@ -51,6 +51,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.LinkedHashMap;
 import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
 
 /**
  * IM消息应用服务实现 - 高性能版
@@ -69,6 +70,12 @@ import java.util.concurrent.Executor;
 @Slf4j
 @Service
 public class ImMessageApplicationServiceImpl implements ImMessageApplicationService {
+
+    /**
+     * 单次已读详情查询的消息条数上限。ids 来自前端的逗号分隔串，
+     * 不设限时会先拼出同规模的 SQL IN，再把每条消息的已读人展开成同规模的 Redis 查询。
+     */
+    private static final int MAX_READ_INFO_BATCH = 200;
 
     private final ImMessageRepository messageRepository;
     private final ImMessageCacheService messageCacheService;
@@ -962,10 +969,20 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
         Long userId = getCurrentUserId();
         if (userId == null) return List.of();
         String uid = String.valueOf(userId);
-        List<String> msgIds = Arrays.stream(ids.split("[,，]"))
+        List<String> requested = Arrays.stream(ids.split("[,，]"))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
-                .toList();
+                .distinct()
+                .collect(Collectors.toCollection(ArrayList::new));
+        if (requested.isEmpty()) return List.of();
+        // ids 是前端传的逗号分隔串，没有长度上限。超量会先拼出同规模的 SQL IN，
+        // 再把每条消息的已读人展开成同规模的 Redis 查询，故在此截断。
+        if (requested.size() > MAX_READ_INFO_BATCH) {
+            log.warn("[Message] 已读详情批量超限被截断: user={}, requested={}, cap={}",
+                    uid, requested.size(), MAX_READ_INFO_BATCH);
+            requested = requested.subList(0, MAX_READ_INFO_BATCH);
+        }
+        List<String> msgIds = requested;
         if (msgIds.isEmpty()) return List.of();
         // 一次 IN 查回所有消息，取代逐条 findById；
         // 权限校验仍逐条做（非参与者跳过并 warn），不因批量而放宽

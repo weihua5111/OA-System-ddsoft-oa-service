@@ -1,66 +1,39 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.flowable.engine.TaskService;
-import org.flowable.engine.runtime.ProcessInstance;
-import org.flowengine.common.monitor.trace.TraceContext;
-import org.flowengine.domain.cqrs.idempotent.IdempotentService;
-import org.flowengine.workflow.application.common.metrics.FlowMetrics;
-import org.flowengine.workflow.application.step.StepOperationConfigApplicationServiceImpl;
-import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
-import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
-import org.flowengine.workflow.application.workflow.dto.NextStepVO;
-import org.flowengine.workflow.application.workflow.dto.OfficeGroupVO;
-import org.flowengine.workflow.application.workflow.dto.PagedResult;
-import org.flowengine.workflow.application.workflow.dto.StepUserVO;
-import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
-import org.flowengine.workflow.application.workflow.request.task.TaskBackRequest;
-import org.flowengine.workflow.application.workflow.request.task.TaskCompleteRequest;
-import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
-import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
-import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ForwardRecordPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 任务通用支撑：taskId 反解、登录用户归一化、操作日志、用户名查询。
+ * 任务通用支撑。具体承担四类无状态的横切关注点：
+ * <ol>
+ *   <li>taskId 反解：虚拟 taskId → 真实 taskId / procInstId</li>
+ *   <li>身份归一：当前登录用户与操作用户的取值、格式归一</li>
+ *   <li>操作日志：写 flowengine_process_operate_log</li>
+ *   <li>授权与用户名查询：判断操作人是否为该任务合法办理人、按 id 取用户名</li>
+ * </ol>
  * <p>
  * 其余五个协作类都依赖这一层，故它不依赖任何协作类，避免循环注入。
  * <p>
  * 由 {@link TaskApplicationService} 拆分而来：方法体自拆分起未做任何逻辑改动，
  * 只把原先同类内的直接调用改为对协作类的调用。
+ *
+ * <p>调用约束：本类是纯查询与日志工具，不写业务数据也不开事务，
+ * 供其余五个协作类内部复用；不属于对外 API，不要从 Controller 或门面直接注入。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -313,7 +286,7 @@ public class TaskSupportService {
             processOperateLogMapper.insertSafe(logPO);
         } catch (Exception e) {
             // 日志写入失败不影响主流程，仅记录 warn
-            log.warn("[TaskApplicationService] logTaskAction 写入操作日志失败: instId={}, action={}, err={}",
+            log.warn("[TaskSupportService] logTaskAction 写入操作日志失败: instId={}, action={}, err={}",
                     instId, action, e.getMessage());
         }
     }

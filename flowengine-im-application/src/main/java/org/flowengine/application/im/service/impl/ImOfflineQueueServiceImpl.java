@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -126,7 +125,7 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
         if (userId == null) return;
         // 空集合直接返回：逐条版传单个 msgId 时集合恒非空，这里只是多一道防御
         Set<String> targets = msgIds == null ? Set.of()
-                : msgIds.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+                : msgIds.stream().filter(id -> id != null && !id.isBlank()).collect(Collectors.toSet());
         if (targets.isEmpty()) return;
         // 20260911-修复：加锁 + LRANGE 快照过滤再重建，避免 drain 并发窗口丢入队消息
         String lockKey = LOCK_PREFIX + userId;
@@ -135,8 +134,17 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
         try {
             locked = imRedisTemplate.opsForValue().setIfAbsent(lockKey, lockToken, LOCK_TTL_SECONDS, TimeUnit.SECONDS);
             if (!Boolean.TRUE.equals(locked)) {
-                log.debug("[IM-OfflineQ] 删除跳过（锁占用）: userId={}, count={}", userId, targets.size());
-                return;
+                // 逐条版锁被占时只跳过这一条，下一条消息的删除仍会执行；
+                // 批量版若同样直接放弃，放大效应就是整批都删不掉 ——
+                // Stream 补发路径里消息已从 Stream 删除，残留在这里会导致下次上线重复推送。
+                // 锁 TTL 只有几秒，短退避后重试一次即可。
+                log.warn("[IM-OfflineQ] 删除时锁被占用，短退避后重试: userId={}, count={}", userId, targets.size());
+                if (!acquireAfterBackoff(imRedisTemplate, lockKey, lockToken)) {
+                    log.warn("[IM-OfflineQ] 重试仍未获得锁，本批删除放弃（消息将保留并在下次补发时重试）: userId={}, count={}",
+                            userId, targets.size());
+                    return;
+                }
+                locked = Boolean.TRUE;
             }
             String key = QUEUE_PREFIX + userId;
             List<Object> all = imRedisTemplate.opsForList().range(key, 0, -1);
@@ -186,6 +194,31 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
                     // lock TTL 会兜底释放
                 }
             }
+        }
+    }
+
+    /**
+     * 短退避后重试一次加锁。
+     * <p>
+     * 退避量刻意取小于锁 TTL 的随机值：既给持锁方（drain / 逐条删除）让出执行窗口，
+     * 又不会等到锁自然过期才动手。加锁失败只说明此刻有人在改同一个用户的队列，
+     * 不是错误，所以不抛异常，由调用方决定放弃还是继续。
+     * </p>
+     */
+    private boolean acquireAfterBackoff(RedisTemplate<String, Object> template, String lockKey, String lockToken) {
+        long backoffMs = 30L + (long) (Math.random() * 90);
+        try {
+            Thread.sleep(backoffMs);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+        try {
+            return Boolean.TRUE.equals(template.opsForValue()
+                    .setIfAbsent(lockKey, lockToken, LOCK_TTL_SECONDS, TimeUnit.SECONDS));
+        } catch (Exception e) {
+            log.warn("[IM-OfflineQ] 重试加锁异常: lockKey={}, err={}", lockKey, e.getMessage());
+            return false;
         }
     }
 

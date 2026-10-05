@@ -1,56 +1,31 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.flowable.engine.TaskService;
-import org.flowable.engine.runtime.ProcessInstance;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.domain.cqrs.idempotent.IdempotentService;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
-import org.flowengine.workflow.application.step.StepOperationConfigApplicationServiceImpl;
-import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
-import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
-import org.flowengine.workflow.application.workflow.dto.NextStepVO;
-import org.flowengine.workflow.application.workflow.dto.OfficeGroupVO;
-import org.flowengine.workflow.application.workflow.dto.PagedResult;
-import org.flowengine.workflow.application.workflow.dto.StepUserVO;
-import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
 import org.flowengine.workflow.application.workflow.request.task.TaskBackRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskCompleteRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
-import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ForwardRecordPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +34,16 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>
  * 由 {@link TaskApplicationService} 拆分而来：方法体自拆分起未做任何逻辑改动，
  * 只把原先同类内的直接调用改为对协作类的调用。
+ * <p>
+ * <b>事务</b>：本类方法上的 {@code @Transactional} 只在「经 Spring 代理进入」时生效。
+ * 类内以 {@code this.} 调用的方法（如 handleRejectRoute → rejectTask）不走代理，
+ * 那几处注解实际不生效，与拆分前完全一致。若要让它们各自独立事务，
+ * 需改为经代理调用或注入自引用，那是行为变更（驳回将独立回滚而非随 completeTask 一起回滚），
+ * 要单独提测，不能混在纯重构里改。
+ *
+ * <p>调用约束：事务边界与对 Controller 的暴露面由 {@link TaskApplicationService} 统一收口，
+ * 外部一律通过它进入，不要直接注入本类。绕过门面调用虽然当前也能工作，
+ * 但会跳过门面上标注的 {@code @Transactional}，事务边界就与经门面进来不一致了。</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -244,7 +229,7 @@ public class TaskExecutionService {
             } catch (WorkflowBusinessException e) {
                 throw e;
             } catch (Exception e) {
-                log.error("[TaskApplicationService] 提交后处理异常: taskId={}, err={}",
+                log.error("[TaskExecutionService] 提交后处理异常: taskId={}, err={}",
                         taskId, e.getMessage(), e);
                 throw new WorkflowBusinessException("提交后处理失败: " + e.getMessage());
             }
@@ -257,7 +242,7 @@ public class TaskExecutionService {
                 String snapAction = dto.getActionType() != null ? dto.getActionType() : "next";
                 submitSnapshotService.captureSnapshot(snapInstId, taskId, snapStepId, userId, snapAction);
             } catch (Exception e) {
-                log.warn("[TaskApplicationService] 快照采集异常（不影响主流程）: taskId={}, err={}", taskId, e.getMessage());
+                log.warn("[TaskExecutionService] 快照采集异常（不影响主流程）: taskId={}, err={}", taskId, e.getMessage());
             }
         } finally {
             long duration = System.currentTimeMillis() - startTime;
@@ -286,6 +271,10 @@ public class TaskExecutionService {
      *   <li>Flowable rejectToPreviousStep / rejectTask 调用</li>
      * </ul>
      * 这里只负责分发。
+     *
+     * <p>包级可见是因为 completeTask 需要调用它；这是实现细节，同包其它类不要调用。
+     * 注意它分发到的 rejectTask 是 this. 调用，不经过 Spring 代理，
+     * 那两个方法上的 {@code @Transactional} 因此不生效 —— 与拆分前行为一致。</p>
      */
     void handleRejectRoute(String taskId, TaskActionDTO dto) {
         String mode = dto.getRejectMode();
@@ -340,14 +329,14 @@ public class TaskExecutionService {
                 throw new WorkflowBusinessException("无法识别当前操作人，禁止提交");
             }
             if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.getAssignee())) {
-                log.warn("[TaskApplicationService] 越权提交拦截: operator={}, taskId={}, assignee={}",
+                log.warn("[TaskExecutionService] 越权提交拦截: operator={}, taskId={}, assignee={}",
                         operatorId, taskId, t.getAssignee());
                 throw new WorkflowBusinessException("无权提交该任务：当前用户不是办理人");
             }
         } catch (WorkflowBusinessException e) {
             throw e;
         } catch (Exception e) {
-            log.error("[TaskApplicationService] 提交前校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
+            log.error("[TaskExecutionService] 提交前校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
             throw new WorkflowBusinessException("提交前校验失败: " + e.getMessage());
         }
 
@@ -367,7 +356,7 @@ public class TaskExecutionService {
         // 20260803-修复：兼容外部接口使用 targetUserId 字段的场景
         boolean hasTargetUserId = dto.getTargetUserId() != null && !dto.getTargetUserId().isBlank();
         if (!hasSponsor && !hasParticipants && !hasTargetUserId) {
-            log.warn("[TaskApplicationService] 提交拦截：目标步骤 {} 主办人、经办人、目标用户均为空，taskId={}",
+            log.warn("[TaskExecutionService] 提交拦截：目标步骤 {} 主办人、经办人、目标用户均为空，taskId={}",
                     dto.getNextStepId(), taskId);
             throw new WorkflowBusinessException("下一步用户为空不能提交，请设置办理人员");
         }

@@ -8,6 +8,9 @@ import org.flowengine.infrastructure.im.config.ImAckParticipantGuard;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -86,15 +89,27 @@ public class ImMessageAckController {
             return Map.of("success", false, "error", "未登录");
         }
         try {
-            String[] ids = messageIds.split(",");
+            // 必须先 trim 再交给批量方法：Redis key 是按原始字符串拼的，
+            // 带前导空格的 id 会查不中，而下面用 trim 后的 id 回查就拿到 null，
+            // 塞进 Map.of 会抛 NPE 让整个接口失败。逗号后带空格是最常见的调用格式。
+            List<String> ids = new ArrayList<>();
+            for (String raw : messageIds.split(",")) {
+                String trimmed = raw.trim();
+                if (!trimmed.isEmpty()) {
+                    ids.add(trimmed);
+                }
+            }
+            if (ids.isEmpty()) {
+                return Map.of("success", true, "results", Map.of(),
+                        "timestamp", System.currentTimeMillis());
+            }
             // 一次 MGET 取回全部消息状态，取代逐条 GET；归属校验仍在服务内逐条做
-            Map<String, Map<String, Object>> batch = reliabilityService.getMessageStatusBatch(
-                    java.util.Arrays.asList(ids), currentUserId);
-            Map<String, Object> results = new java.util.HashMap<>();
+            Map<String, Map<String, Object>> batch = reliabilityService.getMessageStatusBatch(ids, currentUserId);
+            Map<String, Object> results = new HashMap<>();
             for (String id : ids) {
-                String trimmed = id.trim();
-                if (trimmed.isEmpty()) continue;
-                results.put(trimmed, batch.get(trimmed));
+                // getOrDefault 兜底：批量结果理论上覆盖全部入参，但万一将来某条被跳过，
+                // 也不要把 null 塞进 Map.of 抛 NPE，而是回一个明确的错误对象
+                results.put(id, batch.getOrDefault(id, Map.of("error", "Message not found", "messageId", id)));
             }
             return Map.of(
                     "success", true,

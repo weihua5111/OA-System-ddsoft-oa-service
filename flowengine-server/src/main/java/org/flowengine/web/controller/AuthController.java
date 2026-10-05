@@ -218,7 +218,7 @@ public class AuthController {
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());
         loginVo.setExpireIn(StpUtil.getTokenTimeout());
-        loginVo.setClientId(loginUser.getClientKey());
+        loginVo.setClientId(loginUser.getClientId());
         loginVo.setTenantId(loginUser.getTenantId());
         loginVo.setRefreshExpireIn(refreshTokenService.getRefreshTimeout());
         return R.ok(loginVo);
