@@ -37,7 +37,9 @@ import org.flowable.engine.RepositoryService;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import cn.dev33.satoken.stp.StpUtil;
@@ -96,6 +98,14 @@ public class FlowModelApplicationService {
  * （{@code fe_wf_step_setting_legacy}）。
  */
     private final org.flowengine.workflow.domain.repository.StepSettingRepository stepSettingLegacyRepository;
+
+    /**
+     * 用于把磁盘IO排除在事务之外后，显式划定数据库部分的边界。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private final PlatformTransactionManager transactionManager;
 
     /**
      * 20260730-best practice：Redisson 分布式锁客户端。
@@ -1511,37 +1521,47 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
 
     /**
      * 导入模型
+     *
+     * 逐字节读取上传文件属不可回滚的磁盘IO，原实现把它包在事务里，
+     * 数据库连接要一直占用到文件读完为止；这里把文件读取移到事务外，
+     * 仅保留「查重 + 落库」这一段需要原子性的数据库操作。
+     * 事务粒度由 TransactionTemplate 显式划定，回滚语义与原先的 rollbackFor=Exception.class 一致。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
      */
-    @Transactional(rollbackFor = Exception.class)
     public String importModel(MultipartFile file, Long categoryId) throws IOException {
+        // 事务外：读取并解析文件内容
         String xml = new String(file.getBytes(), StandardCharsets.UTF_8);
 
-        // 解析基本XML信息
-        String key = extractModelKey(xml);
-        String name = extractModelName(xml);
-        if (name == null || name.isBlank()) {
-            name = file.getOriginalFilename().replace(".bpmn20.xml", "");
-        }
+        return new TransactionTemplate(transactionManager).execute(status -> {
+            // 解析基本XML信息
+            String key = extractModelKey(xml);
+            String name = extractModelName(xml);
+            if (name == null || name.isBlank()) {
+                name = file.getOriginalFilename().replace(".bpmn20.xml", "");
+            }
 
-        // 检查Key唯一性
-        WorkflowModel existing = workflowModelRepository.findByModelKey(key).orElse(null);
-        if (existing != null) {
-            throw new WorkflowBusinessException("模型KEY已存在: " + key);
-        }
+            // 检查Key唯一性
+            WorkflowModel existing = workflowModelRepository.findByModelKey(key).orElse(null);
+            if (existing != null) {
+                throw new WorkflowBusinessException("模型KEY已存在: " + key);
+            }
 
-        // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
-        WorkflowModel model = WorkflowModel.builder()
-                .modelName(name)
-                .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
-                .modelEditorJson(xml)
-                .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
-                .status("draft")
-                .delFlag(0)
-                .createTime(LocalDateTime.now())
-                .createBy("system")
-                .build();
-        model = workflowModelRepository.save(model);
-        return String.valueOf(model.getId());
+            // 2026-09-04 DDD 分层整改：通过 Repository + 领域模型替代 Mapper + PO
+            WorkflowModel model = WorkflowModel.builder()
+                    .modelName(name)
+                    .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
+                    .modelEditorJson(xml)
+                    .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
+                    .status("draft")
+                    .delFlag(0)
+                    .createTime(LocalDateTime.now())
+                    .createBy("system")
+                    .build();
+            model = workflowModelRepository.save(model);
+            return String.valueOf(model.getId());
+        });
     }
 
     /**

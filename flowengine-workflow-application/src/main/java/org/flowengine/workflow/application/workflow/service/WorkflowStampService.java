@@ -15,7 +15,9 @@ import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -41,6 +43,14 @@ public class WorkflowStampService {
     private final WorkflowStampUsageMapper usageMapper;
     private final ProcessOperateLogService processOperateLogService;
 
+    /**
+     * 用于把文件IO排除在事务之外后，显式划定数据库部分的边界。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private final PlatformTransactionManager transactionManager;
+
     private static final String CACHE_NAME = "workflow:stamp";
 
     /**
@@ -62,30 +72,38 @@ public class WorkflowStampService {
 
     /**
      * Upload stamp
+     *
+     * 文件落盘属不可回滚的磁盘IO，原先与方法级事务绑定，慢盘或大文件会把数据库连接
+     * 占用到写入完成为止。这里把文件上传移到事务外，数据库写入仍在一个独立事务中。
+     * 移除 @Transactional 后缓存清除会在事务提交之后才发生，顺序上更安全。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
      */
-    @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long upload(MultipartFile file, String stampName, String stampType, Long userId) throws IOException {
         log.info("Upload stamp: stampName={}, stampType={}, userId={}", stampName, stampType, userId);
 
-        // 20260729-对齐 doc/FILE_UPLOAD_GUIDE.md：走 FlowEngineFileUploadUtils 统一工具类。
+        // 事务外：20260729-对齐 doc/FILE_UPLOAD_GUIDE.md：走 FlowEngineFileUploadUtils 统一工具类。
         // 原实现用 FileStorageUtils 自己 transferTo，文件名生成规则、文件名校验、url 生成等都和统一工具类不一致。
         FlowEngineFileUploadUtils.FileUploadResult uploadResult =
             FlowEngineFileUploadUtils.upload(file, FlowEngineFileUploadUtils.MODULE_WORKFLOW);
 
-        WorkflowStampPO stamp = new WorkflowStampPO();
-        stamp.setUserId(userId);
-        stamp.setStampName(stampName);
-        stamp.setStampPath(uploadResult.getRelativePath());
-        stamp.setStampType(stampType);
-        stamp.setIsDefault(false);
-        stamp.setWidth(100);
-        stamp.setHeight(100);
-        stamp.setCreateTime(LocalDateTime.now());
-        stamp.setUpdateTime(LocalDateTime.now());
+        return new TransactionTemplate(transactionManager).execute(status -> {
+            WorkflowStampPO stamp = new WorkflowStampPO();
+            stamp.setUserId(userId);
+            stamp.setStampName(stampName);
+            stamp.setStampPath(uploadResult.getRelativePath());
+            stamp.setStampType(stampType);
+            stamp.setIsDefault(false);
+            stamp.setWidth(100);
+            stamp.setHeight(100);
+            stamp.setCreateTime(LocalDateTime.now());
+            stamp.setUpdateTime(LocalDateTime.now());
 
-        stampMapper.insert(stamp);
-        return stamp.getId();
+            stampMapper.insert(stamp);
+            return stamp.getId();
+        });
     }
 
     /**

@@ -10,7 +10,9 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileUpload
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -36,12 +38,22 @@ public class FeSliceUploadService {
     private final FileUploadSliceRepository sliceRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
+    /**
+     * 用于把文件IO排除在事务之外后，显式划定数据库部分的边界。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private final PlatformTransactionManager transactionManager;
+
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
                                FileUploadSliceRepository sliceRepository,
-                               @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate) {
+                               @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate,
+                               PlatformTransactionManager transactionManager) {
         this.fileManagerRepository = fileManagerRepository;
         this.sliceRepository = sliceRepository;
         this.redisTemplate = redisTemplate;
+        this.transactionManager = transactionManager;
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -157,8 +169,13 @@ public class FeSliceUploadService {
 
     /**
      * 20260401-上传分片
+     *
+     * 分片写盘与摘要计算属不可回滚的IO，原先处在事务内，慢盘会把数据库连接占用到写完为止。
+     * 这里先完成写盘，再把需要一致性的「落库 + 更新进度」放进事务。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
      */
-    @Transactional(rollbackFor = Exception.class)
     public SliceUploadResult uploadSlice(String uploadId, Integer sliceIndex, byte[] sliceData,
                                           String userId) {
         var result = new SliceUploadResult();
@@ -178,40 +195,45 @@ public class FeSliceUploadService {
         String sliceFile = sliceDir + "slice_" + sliceIndex;
         
         try {
-            // 写入分片文件
+            // 事务外：写盘与摘要计算都不具备回滚意义，不应占用数据库连接
             Files.write(Paths.get(sliceFile), sliceData);
+            String sliceHash = calculateMd5(sliceData);
+
+            return new TransactionTemplate(transactionManager).execute(status -> {
+                // 保存分片记录到数据库
+                FileUploadSlice slice = FileUploadSlice.builder()
+                    .uploadId(uploadId)
+                    .sliceIndex(sliceIndex)
+                    .sliceSize((long) sliceData.length)
+                    .sliceHash(sliceHash)
+                    .slicePath(sliceFile)
+                    .status("1") // 已上传
+                    .createBy(userId)
+                    .createTime(LocalDateTime.now())
+                    .build();
+
+                sliceRepository.save(slice);
+
+                // 更新Redis中的已上传分片
+                @SuppressWarnings("unchecked")
+                Set<Integer> uploadedSlices = (Set<Integer>) uploadContext.get("uploadedSlices");
+                uploadedSlices.add(sliceIndex);
+                uploadContext.put("uploadedSlices", uploadedSlices);
+                redisTemplate.opsForValue().set(cacheKey, uploadContext, SLICE_EXPIRE_HOURS, TimeUnit.HOURS);
             
-            // 保存分片记录到数据库
-            FileUploadSlice slice = FileUploadSlice.builder()
-                .uploadId(uploadId)
-                .sliceIndex(sliceIndex)
-                .sliceSize((long) sliceData.length)
-                .sliceHash(calculateMd5(sliceData))
-                .slicePath(sliceFile)
-                .status("1") // 已上传
-                .createBy(userId)
-                .createTime(LocalDateTime.now())
-                .build();
+                int totalSlices = (Integer) uploadContext.get("totalSlices");
+                result.success = true;
+                result.uploadedCount = uploadedSlices.size();
+                result.totalSlices = totalSlices;
+                result.progress = (int) ((double) uploadedSlices.size() / totalSlices * 100);
+                result.message = "分片" + sliceIndex + "上传成功 (" + uploadedSlices.size() + "/" + totalSlices + ")";
             
-            sliceRepository.save(slice);
-            
-            // 更新Redis中的已上传分片
-            @SuppressWarnings("unchecked")
-            Set<Integer> uploadedSlices = (Set<Integer>) uploadContext.get("uploadedSlices");
-            uploadedSlices.add(sliceIndex);
-            uploadContext.put("uploadedSlices", uploadedSlices);
-            redisTemplate.opsForValue().set(cacheKey, uploadContext, SLICE_EXPIRE_HOURS, TimeUnit.HOURS);
-            
-            int totalSlices = (Integer) uploadContext.get("totalSlices");
-            result.success = true;
-            result.uploadedCount = uploadedSlices.size();
-            result.totalSlices = totalSlices;
-            result.progress = (int) ((double) uploadedSlices.size() / totalSlices * 100);
-            result.message = "分片" + sliceIndex + "上传成功 (" + uploadedSlices.size() + "/" + totalSlices + ")";
-            
-            log.info("分片上传成功: uploadId={}, sliceIndex={}, progress={}%", 
-                uploadId, sliceIndex, result.progress);
-            
+                log.info("分片上传成功: uploadId={}, sliceIndex={}, progress={}%",
+                    uploadId, sliceIndex, result.progress);
+
+                return result;
+            });
+
         } catch (IOException e) {
             log.error("分片写入失败: uploadId={}, sliceIndex={}", uploadId, sliceIndex, e);
             result.success = false;

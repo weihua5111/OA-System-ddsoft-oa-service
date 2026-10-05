@@ -15,7 +15,9 @@ import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineServ
 import org.flowable.bpmn.converter.BpmnXMLConverter;
 import org.flowable.engine.repository.Deployment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
@@ -46,6 +48,14 @@ public class ModelDesignApplicationService {
     private final WorkflowModelRepository workflowModelRepository;
     private final CategoryRepository categoryRepository;
     private final FlowableEngineService flowableEngineService;
+
+    /**
+     * 用于把磁盘IO排除在事务之外后，显式划定数据库部分的边界。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private final PlatformTransactionManager transactionManager;
 
     /**
      * 分页获取模型列表
@@ -366,45 +376,54 @@ public class ModelDesignApplicationService {
 
     /**
      * 导入模型
+     *
+     * 读取上传文件属不可回滚的磁盘IO，不应在持有数据库连接期间执行，故移到事务外；
+     * 数据库部分用 TransactionTemplate 单独划定边界，原子性与回滚语义不变。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     *
      * @param file BPMN文件
      * @param categoryId 分类ID
      * @return 新建模型ID
      * @throws IOException IO异常
      */
-    @Transactional(rollbackFor = Exception.class)
     public Long importModel(MultipartFile file, Long categoryId) throws IOException {
         log.info("导入模型: fileName={}, categoryId={}", file.getOriginalFilename(), categoryId);
 
+        // 事务外：读取文件内容
         String xml = new String(file.getBytes(), StandardCharsets.UTF_8);
 
-        // 解析基本XML信息
-        String key = extractModelKey(xml);
-        String name = extractModelName(xml);
-        if (name == null || name.isBlank()) {
-            name = file.getOriginalFilename().replace(".bpmn20.xml", "");
-        }
+        return new TransactionTemplate(transactionManager).execute(status -> {
+            // 解析基本XML信息
+            String key = extractModelKey(xml);
+            String name = extractModelName(xml);
+            if (name == null || name.isBlank()) {
+                name = file.getOriginalFilename().replace(".bpmn20.xml", "");
+            }
 
-        // 检查Key唯一性
-        if (workflowModelRepository.findByModelKey(key).isPresent()) {
-            throw new WorkflowBusinessException("模型KEY已存在 " + key);
-        }
+            // 检查Key唯一性
+            if (workflowModelRepository.findByModelKey(key).isPresent()) {
+                throw new WorkflowBusinessException("模型KEY已存在 " + key);
+            }
 
-        // 2026-09-04: categoryId 在领域模型中是 String，Long 入参需要转换
-        WorkflowModel model = WorkflowModel.builder()
-                .modelName(name)
-                .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
-                .modelEditorJson(xml)
-                .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
-                .status("draft")
-                .delFlag(0)
-                .createTime(LocalDateTime.now())
-                .createBy("system")
-                .build();
+            // 2026-09-04: categoryId 在领域模型中是 String，Long 入参需要转换
+            WorkflowModel model = WorkflowModel.builder()
+                    .modelName(name)
+                    .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
+                    .modelEditorJson(xml)
+                    .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
+                    .status("draft")
+                    .delFlag(0)
+                    .createTime(LocalDateTime.now())
+                    .createBy("system")
+                    .build();
 
-        WorkflowModel saved = workflowModelRepository.save(model);
+            WorkflowModel saved = workflowModelRepository.save(model);
 
-        log.info("导入模型成功: id={}", saved.getId());
-        return saved.getId();
+            log.info("导入模型成功: id={}", saved.getId());
+            return saved.getId();
+        });
     }
 
     /**

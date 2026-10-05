@@ -9,7 +9,9 @@ import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -34,6 +36,14 @@ public class UserStampService {
     private final UserStampUsageMapper userStampUsageMapper;
     private final IOssUploadService ossUploadService;
 
+    /**
+     * 用于把网络IO排除在事务之外后，显式划定数据库部分的边界。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private final PlatformTransactionManager transactionManager;
+
     public List<UserStampPngPO> getStampListByUserId(String userId) {
         log.info("Get user stamp list: userId={}", userId);
         if (userId == null || userId.isEmpty()) {
@@ -54,7 +64,16 @@ public class UserStampService {
         return userStampPngMapper.selectDefaultByUserId(userId);
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    /**
+     * 上传印章
+     *
+     * 读取文件字节与 OSS 上传都是不可回滚的网络IO，原先被包在事务里，
+     * 一次慢上传会把数据库连接一直占用到上传结束为止。这里把IO移到事务外，
+     * 仅保留「清除旧默认 + 落库」这一段的原子性。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
     public Long uploadStamp(MultipartFile file, String stampName, String type,
                            Integer isDefault, String userId, String validFrom, String validTo) throws IOException {
         String originalFilename = file.getOriginalFilename();
@@ -70,26 +89,30 @@ public class UserStampService {
 
         String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
         String fileName = "stamp/" + userId + "/" + System.currentTimeMillis() + ext;
+
+        // 事务外：读取字节内容并完成OSS上传
         byte[] bytes = file.getBytes();
         // 使用统一OSS上传服务落地文件，确保印章URL可真实访问，避免“上传成功但仅存占位路径”。
         String stampUrl = ossUploadService.upload(bytes, fileName, originalFilename);
 
-        if (isDefault != null && isDefault == 1) {
-            userStampPngMapper.clearDefaultByUserId(userId);
-        }
+        return new TransactionTemplate(transactionManager).execute(status -> {
+            if (isDefault != null && isDefault == 1) {
+                userStampPngMapper.clearDefaultByUserId(userId);
+            }
 
-        UserStampPngPO stamp = new UserStampPngPO();
-        stamp.setUserId(userId);
-        stamp.setStampName(stampName);
-        stamp.setStampUrl(stampUrl);
-        stamp.setIsDefault(isDefault != null ? isDefault : 0);
-        stamp.setCreateTime(LocalDateTime.now());
-        stamp.setDelFlag(0);
+            UserStampPngPO stamp = new UserStampPngPO();
+            stamp.setUserId(userId);
+            stamp.setStampName(stampName);
+            stamp.setStampUrl(stampUrl);
+            stamp.setIsDefault(isDefault != null ? isDefault : 0);
+            stamp.setCreateTime(LocalDateTime.now());
+            stamp.setDelFlag(0);
 
-        userStampPngMapper.insert(stamp);
-        log.info("Stamp uploaded successfully: id={}, userId={}, url={}", stamp.getId(), userId, stampUrl);
+            userStampPngMapper.insert(stamp);
+            log.info("Stamp uploaded successfully: id={}, userId={}, url={}", stamp.getId(), userId, stampUrl);
 
-        return stamp.getId();
+            return stamp.getId();
+        });
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -50,8 +50,14 @@ public class ProcessAttachmentApplicationService {
 
     /**
      * 上传附件：先落 OSS，再写入 fe_wf_attachment
+     *
+     * 此处不再标注 @Transactional：OSS 上传与文件读取属不可回滚的远程/网络IO，
+     * 放在事务里只会把数据库连接占用到上传结束为止。数据库写入由 AttachmentService
+     * 自身的 @Transactional 保证原子性，去掉外层事务不会改变一致性语义。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
      */
-    @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> uploadAttachment(MultipartFile file, String instanceId, String stepId, String userId) {
         if (file == null || file.isEmpty()) {
             throw new WorkflowBusinessException("上传文件不能为空");
