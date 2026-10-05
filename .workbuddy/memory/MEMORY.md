@@ -1,5 +1,26 @@
 # oa-service 项目长期约定
 
+## 提交与推送的既定做法
+
+- **docs/ 与 .workbuddy/ 都是纳入版本库的**（`.gitignore` 第 95 行起显式 `!docs/` `!*/docs/`，
+  已在库 241 个 docs 文件 + 13 个 .workbuddy 文件）。**不要再按「docs 已被 gitignore」判断**，
+  那是旧状态；判断某文件是否入库一律用 `git ls-files --error-unmatch <path>` 实测。
+- 改动按性质分组提交，**不要把不同性质的文件塞进一个提交**：安全加固 / 功能修复 /
+  重命名 / 工作日志各自独立，便于日后按需 revert 或 cherry-pick。
+- 推送前必做两步核对：先 `git fetch origin`，再用 `git ls-remote origin refs/heads/main`
+  取远程真值，然后 `git log origin/main..HEAD` 看待推列表 —— 确认下方没有别人的提交垫着再推。
+- 推送后 `git show HEAD:<file>` 逐项核实入库内容（钩子可能在提交过程中改文件）。
+- 根目录的一次性脚本（`.tag_patch.py` 之类）不入库，留在工作区即可。
+
+## 存量测试失败的基线比对法
+
+- `flowengine-workflow-application`（6 个类）与 `flowengine-workflow-infrastructure`
+  （`FlowableEngineServiceCoreTest` / `FlowableEngineServiceWithdrawTest`，共 23 errors）
+  **存量就是失败的**，原因是 Mockito 桩未命中（`createTaskQuery()` 返回 null）
+  与 `UnnecessaryStubbingException`，与业务改动无关。
+- 判断「是否我引入的」的标准做法：`git stash push -- <改动文件>` 取基线跑一遍，
+  对比失败类集合与计数是否**完全一致**，一致即存量问题。不要改这些测试来"修绿"。
+
 ## 配置写法铁律（用户反复强调，2026-09-26 最终裁决）
 
 - **所有配置项一律「保留默认值 + 支持环境变量覆盖」，即 `${ENV:默认值}` 冒号后的默认值绝不能删。**
