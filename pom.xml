@@ -1558,6 +1558,16 @@
                     <compilerArgs>
                         <arg>-parameters</arg>
                         <arg>-J-Xmx1024m</arg>
+                        <!--
+                            开发时间：2026-10-05
+                            作者：chenweihua
+                            说明：显式开启 deprecation 编译检查，让废弃 API 在编译期可见；
+                                配合流引擎 StringUtils 去 lang3 化改造（消除 300+ 条继承传播的
+                                废弃告警），既保留真实废弃提示，又避免告警淹没。
+                                仅保留 deprecation + unchecked 两类高价值检查；不开启 -Xlint:all，
+                                以免回收 lombok/mapstruct 生成代码的无关告警（如 serial/this-escape）。
+                        -->
+                        <arg>-Xlint:deprecation,unchecked</arg>
                     </compilerArgs>
                     <proc>full</proc>
                     <fork>true</fork>

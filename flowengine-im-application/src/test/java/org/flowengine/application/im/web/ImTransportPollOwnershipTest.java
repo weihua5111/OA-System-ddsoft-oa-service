@@ -5,6 +5,7 @@ import org.flowengine.application.im.service.ImChannelTester;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImSmartChannelSelector;
 import org.flowengine.application.im.service.ImWebTransportService;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
@@ -40,6 +41,8 @@ class ImTransportPollOwnershipTest {
     @Mock private ImClusterPushBridge clusterPushBridge;
     @Mock private ImTransportService transportService;
     @Mock private ImSecurityUtil securityUtil;
+    /** SSE 建连票据服务（控制器第 11 个依赖，20261005 新增） */
+    @Mock private ConnectionTicketService connectionTicketService;
 
     private ImTransportController controller;
 
@@ -55,7 +58,8 @@ class ImTransportPollOwnershipTest {
                 sseService,
                 clusterPushBridge,
                 transportService,
-                securityUtil
+                securityUtil,
+                connectionTicketService
         );
         ReflectionTestUtils.setField(controller, "mqttEnabled", false);
         ReflectionTestUtils.setField(controller, "webTransportEnabled", false);
@@ -75,7 +79,9 @@ class ImTransportPollOwnershipTest {
     @Test
     void pollRejectsWhenNotLoggedIn() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(null);
-        assertThrows(IllegalStateException.class, () -> controller.poll(null));
+        // 未登录 → 抛 NotLoginException（由 handler 映射为 401），
+        // 不再抛 IllegalStateException（后者会变成 500，前端会继续无意义重试）。
+        assertThrows(cn.dev33.satoken.exception.NotLoginException.class, () -> controller.poll(null));
         verify(transportService, never()).poll(any(), any());
     }
 }

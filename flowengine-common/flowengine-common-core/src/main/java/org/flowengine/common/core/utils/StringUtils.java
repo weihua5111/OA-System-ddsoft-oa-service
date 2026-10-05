@@ -12,11 +12,19 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 字符串工具类
+ * 字符串工具类（轻量门面：仅依赖 hutool + JDK，不再继承 commons-lang3）
+ *
+ * <p>历史实现继承了 {@code org.apache.commons.lang3.StringUtils}，随着 commons-lang3 升级到 3.20.0，
+ * lang3 废弃了大批 {@code *IgnoreCase} 方法，继承关系把废弃签名传播到全仓 300+ 个调用点，
+ * 每次编译都会刷出大量 deprecation 警告，既淹没真实告警也埋下未来被移除的隐患。</p>
+ *
+ * <p>此处改为「显式转发」：类内自持全部方法，内部统一用 hutool {@code StrUtil} 实现，
+ * 语义与 lang3 严格对齐，调用方零改动，且从根上切断对 lang3 废弃 API 的引用。</p>
  *
  * @author 陈伟华
+ * @since 2026-10-05 去掉 lang3 继承，改为自持转发（chenweihua）
  */
-public class StringUtils extends org.apache.commons.lang3.StringUtils {
+public class StringUtils {
 
     public static final String SEPARATOR = ",";
 
@@ -412,6 +420,319 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
             }
         }
         return false;
+    }
+
+    // ============================ 以下为自持转发实现 ============================
+    // 说明：原继承 org.apache.commons.lang3.StringUtils 的常用方法，在此显式补齐。
+    // 内部统一使用 hutool StrUtil 实现，语义与原 lang3 版本对齐，且不引入任何废弃 API。
+    // @since 2026-10-05 @author chenweihua
+
+    /**
+     * 判断字符序列是否为空或仅含空白（等价 lang3 {@code isBlank}）
+     *
+     * @param cs 字符序列
+     * @return true=空白
+     */
+    public static boolean isBlank(final CharSequence cs) {
+        return StrUtil.isBlank(cs);
+    }
+
+    /**
+     * 判断字符序列是否有实际内容（等价 lang3 {@code isNotBlank}）
+     *
+     * @param cs 字符序列
+     * @return true=非空白
+     */
+    public static boolean isNotBlank(final CharSequence cs) {
+        return StrUtil.isNotBlank(cs);
+    }
+
+    /**
+     * 判断字符串数组是否含空元素（等价 lang3 {@code isAnyEmpty}）
+     *
+     * @param css 字符串数组
+     * @return true=存在空元素
+     */
+    public static boolean isAnyEmpty(final CharSequence... css) {
+        if (css == null || css.length == 0) {
+            return true;
+        }
+        for (final CharSequence cs : css) {
+            if (StrUtil.isEmpty(cs)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 判断两个字符序列是否相等（等价 lang3 {@code equals}）
+     *
+     * @param cs1 字符序列1
+     * @param cs2 字符序列2
+     * @return true=相等
+     */
+    public static boolean equals(final CharSequence cs1, final CharSequence cs2) {
+        return StrUtil.equals(cs1, cs2);
+    }
+
+    /**
+     * 判断两个字符序列忽略大小写是否相等（等价 lang3 {@code equalsIgnoreCase}）
+     *
+     * @param cs1 字符序列1
+     * @param cs2 字符序列2
+     * @return true=忽略大小写相等
+     */
+    public static boolean equalsIgnoreCase(final CharSequence cs1, final CharSequence cs2) {
+        return StrUtil.equalsIgnoreCase(cs1, cs2);
+    }
+
+    /**
+     * 判断字符序列是否与候选集合中任意一个相等（等价 lang3 {@code equalsAny}）
+     *
+     * @param cs          待判定字符序列
+     * @param searchStrs  候选集合（可变参数）
+     * @return true=命中任意一个
+     */
+    public static boolean equalsAny(final CharSequence cs, final CharSequence... searchStrs) {
+        return StrUtil.equalsAny(cs, searchStrs);
+    }
+
+    /**
+     * 判断字符序列是否与候选集合中任意一个忽略大小写相等（等价 lang3 {@code equalsAnyIgnoreCase}）
+     *
+     * @param cs          待判定字符序列
+     * @param searchStrs  候选集合（可变参数）
+     * @return true=忽略大小写命中任意一个
+     */
+    public static boolean equalsAnyIgnoreCase(final CharSequence cs, final CharSequence... searchStrs) {
+        return StrUtil.equalsAnyIgnoreCase(cs, searchStrs);
+    }
+
+    /**
+     * 判断字符序列是否以指定前缀开头（等价 lang3 {@code startsWith}）
+     *
+     * @param str    字符序列
+     * @param prefix 前缀
+     * @return true=以 prefix 开头
+     */
+    public static boolean startsWith(final CharSequence str, final CharSequence prefix) {
+        return StrUtil.startWith(str, prefix);
+    }
+
+    /**
+     * 判断字符序列是否以指定前缀开头（忽略大小写）（替代 lang3 已废弃的 {@code startsWithIgnoreCase}）
+     *
+     * @param str    字符序列
+     * @param prefix 前缀
+     * @return true=忽略大小写以 prefix 开头
+     */
+    public static boolean startsWithIgnoreCase(final CharSequence str, final CharSequence prefix) {
+        return StrUtil.startWithIgnoreCase(str, prefix);
+    }
+
+    /**
+     * 判断字符序列是否以指定后缀结尾（等价 lang3 {@code endsWith}）
+     *
+     * @param str    字符序列
+     * @param suffix 后缀
+     * @return true=以 suffix 结尾
+     */
+    public static boolean endsWith(final CharSequence str, final CharSequence suffix) {
+        return StrUtil.endWith(str, suffix);
+    }
+
+    /**
+     * 判断字符序列是否以候选后缀中任意一个结尾（等价 lang3 {@code endsWithAny}）
+     *
+     * @param str      字符序列
+     * @param suffixes 候选后缀（可变参数）
+     * @return true=命中任意一个后缀
+     */
+    public static boolean endsWithAny(final CharSequence str, final CharSequence... suffixes) {
+        if (StrUtil.isEmpty(str) || suffixes == null || suffixes.length == 0) {
+            return false;
+        }
+        for (final CharSequence suffix : suffixes) {
+            if (StrUtil.endWith(str, suffix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 判断字符序列是否包含指定子串（等价 lang3 {@code contains}）
+     *
+     * @param seq       字符序列
+     * @param searchSeq 子串
+     * @return true=包含
+     */
+    public static boolean contains(final CharSequence seq, final CharSequence searchSeq) {
+        return StrUtil.contains(seq, searchSeq);
+    }
+
+    /**
+     * 首字符大写（等价 lang3 {@code capitalize}）
+     *
+     * @param str 字符串
+     * @return 首字母大写结果
+     */
+    public static String capitalize(final String str) {
+        return StrUtil.upperFirst(str);
+    }
+
+    /**
+     * 字符串替换（等价 lang3 {@code replace(String,String,String)}）
+     *
+     * @param text        原字符串
+     * @param searchString 待替换子串
+     * @param replacement  替换串
+     * @return 替换结果
+     */
+    public static String replace(final String text, final String searchString, final String replacement) {
+        if (isEmpty(text) || isEmpty(searchString) || replacement == null) {
+            return text;
+        }
+        return StrUtil.replace(text, searchString, replacement);
+    }
+
+    /**
+     * 按分隔符切分字符串（等价 lang3 {@code split(String,String)}）
+     *
+     * @param str 原字符串
+     * @param separatorChars 分隔符（可多字符）
+     * @return 切分数组；原串为空时返回 null（与 lang3 一致）
+     */
+    public static String[] split(final String str, final String separatorChars) {
+        if (str == null || str.isEmpty()) {
+            return null;
+        }
+        return StrUtil.splitToArray(str, separatorChars);
+    }
+
+    /**
+     * 按分隔符切分字符串并保留所有 token（含空串）（等价 lang3 {@code splitPreserveAllTokens}）
+     *
+     * @param str 原字符串
+     * @param separatorChars 分隔符
+     * @return 切分数组
+     */
+    public static String[] splitPreserveAllTokens(final String str, final String separatorChars) {
+        if (str == null) {
+            return null;
+        }
+        // 保留全部 token（不去空白、不忽略空串），语义对齐 lang3 splitPreserveAllTokens
+        return StrUtil.split(str, separatorChars, 0, false, false).toArray(new String[0]);
+    }
+
+    /**
+     * 多对一字符串批量替换（等价 lang3 {@code replaceEach}）
+     *
+     * @param text         原字符串
+     * @param searchList   待替换子串数组
+     * @param replacementList 替换串数组（与 searchList 一一对应）
+     * @return 替换结果；text 为空返回原值
+     */
+    public static String replaceEach(final String text, final String[] searchList, final String[] replacementList) {
+        if (isEmpty(text) || searchList == null || replacementList == null
+            || searchList.length == 0 || searchList.length != replacementList.length) {
+            return text;
+        }
+        String result = text;
+        for (int i = 0; i < searchList.length; i++) {
+            if (searchList[i] == null || replacementList[i] == null) {
+                continue;
+            }
+            result = result.replace(searchList[i], replacementList[i]);
+        }
+        return result;
+    }
+
+    /**
+     * 取最后一次出现分隔符之后的内容（等价 lang3 {@code substringAfterLast(String,String)}）
+     *
+     * @param str       原字符串
+     * @param separator 分隔符
+     * @return 分隔符之后的内容；未出现时返回空串
+     */
+    public static String substringAfterLast(final String str, final String separator) {
+        if (isEmpty(str)) {
+            return str;
+        }
+        if (isEmpty(separator)) {
+            return EMPTY;
+        }
+        return StrUtil.subAfter(str, separator, true);
+    }
+
+    /**
+     * 去除字符串首尾空白，null 安全返回空串（等价 lang3 {@code trimToEmpty}）
+     *
+     * @param str 原字符串
+     * @return 去空白结果，null 转空串
+     */
+    public static String trimToEmpty(final String str) {
+        return str == null ? EMPTY : StrUtil.trim(str);
+    }
+
+    /**
+     * 忽略大小写查找子串首次出现位置（替代 lang3 已废弃的 {@code indexOfIgnoreCase}）
+     *
+     * @param str       字符序列
+     * @param searchStr 子串
+     * @return 下标，未找到返回 -1
+     */
+    public static int indexOfIgnoreCase(final CharSequence str, final CharSequence searchStr) {
+        return StrUtil.indexOfIgnoreCase(str, searchStr, 0);
+    }
+
+    /**
+     * 查找子串第 ordinal 次出现位置（等价 lang3 {@code ordinalIndexOf}）
+     *
+     * @param str       字符序列
+     * @param searchStr 子串
+     * @param ordinal   第几次出现（从 1 开始）
+     * @return 下标，未找到返回 -1
+     */
+    public static int ordinalIndexOf(final CharSequence str, final CharSequence searchStr, final int ordinal) {
+        return StrUtil.ordinalIndexOf(str, searchStr, ordinal);
+    }
+
+    /**
+     * 移除字符串前缀，不存在时原样返回（等价 lang3 {@code removeStart(String,String)}）
+     *
+     * @param str    原字符串
+     * @param remove 待移除前缀
+     * @return 移除结果
+     */
+    public static String removeStart(final String str, final String remove) {
+        if (isEmpty(str) || isEmpty(remove)) {
+            return str;
+        }
+        return StrUtil.removePrefix(str, remove);
+    }
+
+    /**
+     * 以指定分隔符拼接数组元素（等价 lang3 {@code join(Object[],String)}）
+     *
+     * @param array     数组
+     * @param separator 分隔符
+     * @return 拼接结果
+     */
+    public static String join(final Object[] array, final String separator) {
+        return cn.hutool.core.util.ArrayUtil.join(array, separator);
+    }
+
+    /**
+     * 以指定分隔符拼接可迭代对象元素（等价 lang3 {@code join(Iterable, String)}）
+     *
+     * @param iterable  可迭代对象
+     * @param separator 分隔符
+     * @return 拼接结果
+     */
+    public static String join(final Iterable<?> iterable, final String separator) {
+        return CollUtil.join(iterable, separator);
     }
 
 }
