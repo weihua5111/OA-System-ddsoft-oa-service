@@ -7,7 +7,6 @@ import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileSliceInitDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
-import org.flowengine.filemanager.application.filemanager.service.FeFileSliceMergeService;
 import org.flowengine.filemanager.application.filemanager.service.FeSliceUploadService;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.web.bind.annotation.*;
@@ -31,17 +30,14 @@ import java.util.*;
 public class FeFileSliceUploadController {
 
     private final FeFileManagerEnhancedService enhancedService;
-    private final FeFileSliceMergeService mergeService;
     private final FeSliceUploadService sliceUploadService;
     // 20261005-chenweihua：文件存储端口，分片落盘/删除统一走存储抽象
     private final FileStorage fileStorage;
 
     public FeFileSliceUploadController(FeFileManagerEnhancedService enhancedService,
-                                    FeFileSliceMergeService mergeService,
                                     FeSliceUploadService sliceUploadService,
                                     FileStorage fileStorage) {
         this.enhancedService = enhancedService;
-        this.mergeService = mergeService;
         this.sliceUploadService = sliceUploadService;
         this.fileStorage = fileStorage;
     }
