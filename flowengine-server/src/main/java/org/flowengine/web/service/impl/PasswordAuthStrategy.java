@@ -78,6 +78,9 @@ public class PasswordAuthStrategy implements IAuthStrategy {
 
         // 设置登录用户信息
         loginUser.setClientKey(clientKey);
+        // clientid 走 clientId：前端 clientid 头与查询参数送的是 32 位 hex，
+        // 写进 token extra 后要参与 PlusWebSocketInterceptor 的一致性校验
+        loginUser.setClientId(client.getClientId());
         loginUser.setDeviceType(deviceType);
         loginUser.setIpaddr(ipaddr);
         loginUser.setLoginLocation(loginLocation);

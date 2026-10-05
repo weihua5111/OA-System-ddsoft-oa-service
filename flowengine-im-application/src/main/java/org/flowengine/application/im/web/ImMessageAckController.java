@@ -87,11 +87,14 @@ public class ImMessageAckController {
         }
         try {
             String[] ids = messageIds.split(",");
+            // 一次 MGET 取回全部消息状态，取代逐条 GET；归属校验仍在服务内逐条做
+            Map<String, Map<String, Object>> batch = reliabilityService.getMessageStatusBatch(
+                    java.util.Arrays.asList(ids), currentUserId);
             Map<String, Object> results = new java.util.HashMap<>();
             for (String id : ids) {
                 String trimmed = id.trim();
                 if (trimmed.isEmpty()) continue;
-                results.put(trimmed, reliabilityService.getMessageStatus(trimmed, currentUserId));
+                results.put(trimmed, batch.get(trimmed));
             }
             return Map.of(
                     "success", true,

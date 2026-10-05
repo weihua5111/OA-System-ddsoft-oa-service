@@ -18,6 +18,19 @@ public interface ImOfflineMessageService {
     void remove(String userId, String msgId);
 
     /**
+     * 批量删除离线消息（内存载体 + 待补发集合 + Redis List 队列三处同步清理）。
+     * <p>
+     * 与逐条调用 {@link #remove(String, String)} 结果一致，
+     * 区别是把 Redis List 的「全量过滤重建」从 N 次合并为 1 次，
+     * 补发 N 条消息时不再退化成 O(N²)。
+     * </p>
+     *
+     * @param userId 接收者
+     * @param msgIds 推送成功的消息ID集合
+     */
+    void removeBatch(String userId, java.util.Collection<String> msgIds);
+
+    /**
      * 20260902-新增：按 msgId 取离线消息的完整载体（含发送者昵称/头像/消息类型）。
      * <p>
      * 背景：{@link OfflineMessageDTO} 只带 content，补发时发送者信息无从还原，

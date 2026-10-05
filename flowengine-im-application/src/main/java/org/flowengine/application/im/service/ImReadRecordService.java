@@ -40,6 +40,19 @@ public interface ImReadRecordService {
      */
     List<Map<String, Object>> listReaders(String msgId);
 
+    /**
+     * 批量查询多条消息的已读人员列表。
+     * <p>
+     * 与逐条调用 {@link #listReaders(String)} 的元素内容、元素顺序完全一致（顺序即
+     * Redis Set 的返回顺序），区别是把明细读取从「每条消息每个读者一次 GET」
+     * 合并为一次 MGET，用于「已读详情一次查多条消息」的场景。
+     * </p>
+     *
+     * @param msgIds 消息ID列表
+     * @return msgId → 已读人员列表（无已读人的消息对应空列表）
+     */
+    Map<String, List<Map<String, Object>>> listReadersBatch(List<String> msgIds);
+
     /** 删除某条消息的已读记录（消息撤回/删除时调用）。 */
     void remove(String msgId);
 }

@@ -128,6 +128,24 @@ public class LoginUser implements Serializable {
     private String clientKey;
 
     /**
+     * 客户端 ID
+     *
+     * <p>与 {@link #clientKey} 是两个不同字段：clientKey 是 sys_client 表里的短标识
+     * （"pc" / "app"），clientId 是 32 位十六进制串。前端每次请求都带 clientid 头与
+     * clientid 查询参数，取值来自 VITE_APP_CLIENT_ID，存的正是 clientId。
+     * token extra 里的 clientid 必须写 clientId，写成 clientKey 会让
+     * PlusWebSocketInterceptor 的「客户端ID与Token不匹配」校验拒掉握手。</p>
+     *
+     * <p>此前 LoginHelper.login() 往 extra 写的是 clientKey，而各 AuthStrategy
+     * 写的是 clientId，同一含义存在两套口径；令牌内存化后 /auth/refresh
+     * 成为主要签发入口，握手被大面积拒绝。</p>
+     *
+     * <p>开发时间：2026-10-05
+     * 作者：chenweihua</p>
+     */
+    private String clientId;
+
+    /**
      * 设备类型
      */
     private String deviceType;

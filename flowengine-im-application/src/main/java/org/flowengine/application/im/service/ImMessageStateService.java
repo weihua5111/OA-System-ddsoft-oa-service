@@ -165,4 +165,16 @@ public interface ImMessageStateService {
      * @param msgId 消息ID
      */
     void removePendingOfflineMessage(String userId, String msgId);
+
+    /**
+     * 批量移除待补发离线消息（一次 SREM 传全部成员）。
+     * <p>
+     * 与逐条调用 {@link #removePendingOfflineMessage(String, String)} 结果一致，
+     * 区别是把 N 次 Redis 往返合并为一次。
+     * </p>
+     *
+     * @param userId 用户ID
+     * @param msgIds 消息ID集合
+     */
+    void removePendingOfflineMessages(String userId, java.util.Collection<String> msgIds);
 }

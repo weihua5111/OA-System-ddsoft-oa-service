@@ -961,6 +961,10 @@ public class TaskApplicationService {
             }
 
             // 7. 遍历每个 UserTask，填充人员配置（数据源唯一 = inst_info.snapshot_step_settings）
+            // BPMN 兜底候选用户先按流程定义一次性取回：单条 getCandidateUsers 每个 stepId 都要
+            // 查一遍流程定义并解析 BPMN，循环里就是 N 次引擎查询。
+            Map<String, List<String>> bpmnCandidates = loadBpmnCandidates(
+                    baseUserTasks, task == null ? null : task.getProcKey());
             List<Map<String, Object>> result = new ArrayList<>();
             for (Map<String, Object> stepInfo : baseUserTasks) {
                 String stepId = (String) stepInfo.get("stepId");
@@ -1024,8 +1028,8 @@ public class TaskApplicationService {
 
                 // 兜底：如果都没拿到，从 BPMN 节点获取候选用户
                 if (sponsorsOffice.isEmpty() && participantsOffice.isEmpty()) {
-                    List<String> bpmnUsers = flowableEngineService.getCandidateUsers(stepId, task.getProcKey());
-                    if (!bpmnUsers.isEmpty()) {
+                    List<String> bpmnUsers = bpmnCandidates.get(stepId);
+                    if (bpmnUsers != null && !bpmnUsers.isEmpty()) {
                         sponsorsOffice = buildOfficeGroupsByUsers(bpmnUsers);
                         sponsorUserIdsOut = bpmnUsers;
                     }
@@ -1720,6 +1724,8 @@ public class TaskApplicationService {
         }
 
         // 7. 遍历每个下一节点，构建完整的 NextStepVO（数据源唯一 = inst_info.snapshot_step_settings）
+        // BPMN 兜底候选用户先按流程定义一次性取回，循环内只查内存索引
+        Map<String, List<String>> bpmnCandidates = loadBpmnCandidates(baseStepInfos, procKey);
         List<NextStepVO> result = new ArrayList<>();
         for (Map<String, Object> stepInfo : baseStepInfos) {
             String stepId = (String) stepInfo.get("stepId");
@@ -1790,8 +1796,8 @@ public class TaskApplicationService {
 
             // 兜底：以上都没拿到，从 BPMN 节点获取候选用户
             if (vo.getSponsorsOffice().isEmpty() && vo.getParticipantsOffice().isEmpty() && procKey != null) {
-                List<String> bpmnUsers = flowableEngineService.getCandidateUsers(stepId, procKey);
-                if (!bpmnUsers.isEmpty()) {
+                List<String> bpmnUsers = bpmnCandidates.get(stepId);
+                if (bpmnUsers != null && !bpmnUsers.isEmpty()) {
                     vo.setSponsorsOffice(buildOfficeGroupsByUsers(bpmnUsers));
                     vo.setSponsorUserIds(bpmnUsers);
                     vo.setTotalCandidateCount(bpmnUsers.size());
@@ -1803,6 +1809,51 @@ public class TaskApplicationService {
 
         log.info("获取下一节点完成: taskId={}, count={}", taskId, result.size());
         return result;
+    }
+
+    /**
+     * 预先取回一批步骤在 BPMN 里配置的候选用户
+     *
+     * <p>遍历步骤时若在循环体内逐个调 {@code getCandidateUsers}，每个 stepId 都会重新
+     * 查一次流程定义并解析一遍 BPMN XML。这里按流程定义分组，只解析一次模型后在内存里
+     * 分发，循环体内只做 Map 查找。</p>
+     *
+     * <p>返回空 Map 表示没有可用的 BPMN 兜底数据，调用方按「取不到候选用户」处理，
+     * 与逐个调用时全部返回空列表的语义一致。引擎查询失败不向上抛：候选用户只是兜底，
+     * 不该让整个步骤列表接口挂掉，降级为空 Map 并留下日志。</p>
+     *
+     * <p>开发时间：2026-10-05
+     * 作者：chenweihua</p>
+     *
+     * @param stepInfos 步骤信息列表，取其中的 stepId
+     * @param procKey   流程定义 key，为空时直接返回空 Map
+     * @return 步骤ID → 候选用户列表；无数据时为空 Map
+     */
+    private Map<String, List<String>> loadBpmnCandidates(List<Map<String, Object>> stepInfos, String procKey) {
+        if (stepInfos == null || stepInfos.isEmpty() || procKey == null || procKey.isBlank()) {
+            return Collections.emptyMap();
+        }
+        List<String> stepIds = new ArrayList<>(stepInfos.size());
+        for (Map<String, Object> stepInfo : stepInfos) {
+            if (stepInfo == null) {
+                continue;
+            }
+            Object stepId = stepInfo.get("stepId");
+            if (stepId instanceof String text && !text.isBlank()) {
+                stepIds.add(text);
+            }
+        }
+        if (stepIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        try {
+            Map<String, List<String>> candidates = flowableEngineService.getCandidateUsersBatch(stepIds, procKey);
+            return candidates == null ? Collections.emptyMap() : candidates;
+        } catch (Exception e) {
+            log.warn("[BPMN候选用户] 批量查询失败，降级为无兜底: procKey={}, stepCount={}, err={}",
+                    procKey, stepIds.size(), e.getMessage());
+            return Collections.emptyMap();
+        }
     }
 
     /**

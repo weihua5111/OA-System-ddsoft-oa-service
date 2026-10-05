@@ -47,6 +47,20 @@ public interface ImOfflineQueueService {
     /** 删除指定消息（推送成功后调用）。 */
     void remove(String userId, String msgId);
 
+    /**
+     * 批量删除指定消息（一次加锁、一次全量过滤、一次重建）。
+     * <p>
+     * 逐条调用 {@link #remove(String, String)} 在补发 N 条消息时会退化成 O(N²)：
+     * 每次都要 LRANGE 全量 → DEL → 逐条 RPUSH 重建。批量版把整批的删除
+     * 合并成一次重建，语义与逐条删除完全一致（同样只删传入集合命中的消息，
+     * 同样保留未命中的原有顺序）。
+     * </p>
+     *
+     * @param userId 接收者
+     * @param msgIds 待删除的消息ID集合
+     */
+    void removeBatch(String userId, java.util.Collection<String> msgIds);
+
     /** 队列中待补发的消息条数。 */
     long size(String userId);
 

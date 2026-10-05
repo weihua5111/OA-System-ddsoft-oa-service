@@ -7,12 +7,17 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 20260902-新增：Redis List 版离线队列实现。
@@ -113,6 +118,16 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
     @Override
     public void remove(String userId, String msgId) {
         if (userId == null || msgId == null) return;
+        removeBatch(userId, List.of(msgId));
+    }
+
+    @Override
+    public void removeBatch(String userId, Collection<String> msgIds) {
+        if (userId == null) return;
+        // 空集合直接返回：逐条版传单个 msgId 时集合恒非空，这里只是多一道防御
+        Set<String> targets = msgIds == null ? Set.of()
+                : msgIds.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+        if (targets.isEmpty()) return;
         // 20260911-修复：加锁 + LRANGE 快照过滤再重建，避免 drain 并发窗口丢入队消息
         String lockKey = LOCK_PREFIX + userId;
         String lockToken = UUID.randomUUID().toString();
@@ -120,7 +135,7 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
         try {
             locked = imRedisTemplate.opsForValue().setIfAbsent(lockKey, lockToken, LOCK_TTL_SECONDS, TimeUnit.SECONDS);
             if (!Boolean.TRUE.equals(locked)) {
-                log.debug("[IM-OfflineQ] 删除跳过（锁占用）: userId={}, msgId={}", userId, msgId);
+                log.debug("[IM-OfflineQ] 删除跳过（锁占用）: userId={}, count={}", userId, targets.size());
                 return;
             }
             String key = QUEUE_PREFIX + userId;
@@ -129,6 +144,9 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
                 return;
             }
             List<Map<String, String>> remaining = new ArrayList<>(all.size());
+            // 逐条版对同一 msgId 只删首条匹配，这里用 consumed 复刻该行为：
+            // 队列里若存在重复 msgId，批量删除不能比逐条删除删得更多
+            Set<String> consumed = new HashSet<>();
             boolean removed = false;
             for (Object item : all) {
                 if (!(item instanceof Map<?, ?> raw)) {
@@ -136,7 +154,8 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
                 }
                 Map<String, String> normalized = new LinkedHashMap<>();
                 raw.forEach((k, v) -> normalized.put(String.valueOf(k), v == null ? "" : String.valueOf(v)));
-                if (!removed && msgId.equals(normalized.get("msgId"))) {
+                String itemMsgId = normalized.get("msgId");
+                if (targets.contains(itemMsgId) && consumed.add(itemMsgId)) {
                     removed = true;
                     continue;
                 }
@@ -154,7 +173,8 @@ public class ImOfflineQueueServiceImpl implements ImOfflineQueueService {
             }
             imRedisTemplate.expire(key, DEFAULT_QUEUE_TTL_SECONDS, TimeUnit.SECONDS);
         } catch (Exception e) {
-            log.warn("[IM-OfflineQ] 删除离线消息失败: userId={}, msgId={}, err={}", userId, msgId, e.getMessage());
+            log.warn("[IM-OfflineQ] 删除离线消息失败: userId={}, count={}, err={}",
+                    userId, targets.size(), e.getMessage());
         } finally {
             if (Boolean.TRUE.equals(locked)) {
                 try {

@@ -108,24 +108,42 @@ public class SerialNumberApplicationService {
      * @return 下一个序号值
      */
     public Long getNextSequence(Long configId) {
+        return nextSequence(selectConfigOrThrow(configId));
+    }
+
+    /**
+     * 基于已持有的配置取下一个序号，省掉一次按主键回查。
+     * <p>
+     * CAS 失败说明别人抢先把序号推进了，此时必须重新读最新值再试，
+     * 所以重试路径上仍要回查 —— 只有第一次能省。
+     * </p>
+     */
+    private Long nextSequence(SerialNumberPO config) {
         int maxRetries = 3;
         for (int i = 0; i < maxRetries; i++) {
-            SerialNumberPO config = serialNumberMapper.selectById(configId);
-            if (config == null) {
-                throw new IllegalStateException("编号配置不存在: " + configId);
+            if (i > 0) {
+                // 第一次之后必须重读：库里的值已经被别的线程改过
+                config = selectConfigOrThrow(config.getId());
             }
+            // current_sequence 首次使用前是 NULL，按 0 起算，与 mapper 里的 COALESCE 保持一致
+            Long current = config.getCurrentSequence() != null ? config.getCurrentSequence() : 0L;
+            Long nextSeq = current + 1;
 
-            Long nextSeq = config.getCurrentSequence() + 1;
-            config.setCurrentSequence(nextSeq);
-            config.setUpdateTime(LocalDateTime.now());
-
-            int updated = serialNumberMapper.updateSequenceWithOptimisticLock(configId, config.getCurrentSequence() - 1, nextSeq);
+            int updated = serialNumberMapper.updateSequenceWithOptimisticLock(config.getId(), current, nextSeq);
             if (updated > 0) {
                 return nextSeq;
             }
-            log.warn("乐观锁更新失败，重试第{}次: configId={}", i + 1, configId);
+            log.warn("乐观锁更新失败，重试第{}次: configId={}", i + 1, config.getId());
         }
         throw new IllegalStateException("获取序号失败，已达最大重试次数");
+    }
+
+    private SerialNumberPO selectConfigOrThrow(Long configId) {
+        SerialNumberPO config = serialNumberMapper.selectById(configId);
+        if (config == null) {
+            throw new IllegalStateException("编号配置不存在: " + configId);
+        }
+        return config;
     }
 
     /**
@@ -188,7 +206,8 @@ public class SerialNumberApplicationService {
             sb.append(LocalDate.now().format(YEAR_FORMATTER));
         }
 
-        Long sequence = getNextSequence(config.getId());
+        // 直接复用 generateSerialNumber 已查到的 config，避免按主键再查一遍同一行
+        Long sequence = nextSequence(config);
         int length = config.getSequenceLength() != null ? config.getSequenceLength() : 6;
         sb.append(String.format("%0" + length + "d", sequence));
 

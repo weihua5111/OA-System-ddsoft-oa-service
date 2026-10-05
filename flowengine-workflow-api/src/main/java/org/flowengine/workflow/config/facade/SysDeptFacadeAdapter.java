@@ -69,15 +69,9 @@ public class SysDeptFacadeAdapter implements UserResolveDomainService.SysDeptFac
             if (allDeptIds.isEmpty()) {
                 return Collections.emptyList();
             }
-            // 委派 service（service 在实现里完成 dept_id 精确查询 + 状态过滤）
-            List<SysUserVo> users = new java.util.ArrayList<>();
-            for (Long did : allDeptIds) {
-                List<SysUserVo> sub = sysUserService.selectUserListByDept(did);
-                if (sub != null) {
-                    users.addAll(sub);
-                }
-            }
-            if (users.isEmpty()) {
+            // 一次 dept_id IN 查完所有子部门的用户，避免部门数 N 次查询
+            List<SysUserVo> users = sysUserService.selectUserListByDeptIds(allDeptIds);
+            if (users == null || users.isEmpty()) {
                 return Collections.emptyList();
             }
             return users.stream()

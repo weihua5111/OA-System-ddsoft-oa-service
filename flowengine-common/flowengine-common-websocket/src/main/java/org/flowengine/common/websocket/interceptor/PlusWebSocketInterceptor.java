@@ -61,14 +61,17 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
             }
             LoginUser loginUser = LoginHelper.getLoginUser(ticketToken);
             if (loginUser == null) {
+                // 不传 ticketToken：它会被拼进 message 并写进日志，等于泄露握手凭据
                 throw NotLoginException.newInstance(StpUtil.getLoginType(),
                     "-101", "登录状态已失效",
-                    ticketToken);
+                    null);
             }
 
             // 解决 ws 不走 mvc 拦截器问题(cloud 版本不受影响)
-            // 检查 header 与 param 里的 clientid 与 token 里的是否一致
-            // 票据握手时请求上下文本身没有 token，extra 取不到，这段校验自然跳过
+            // 检查 header 与 param 里的 clientid 与 token 里的是否一致。
+            // 票据握手时请求上下文里没有 Authorization，Sa-Token 取不到 token，
+            // 这段校验会自然跳过；真正的凭证校验已经在上面的票据 + LoginUser 完成，
+            // 这里只是防止「拿 A 客户端的票据冒充 B 客户端」的多余防线。
             String headerCid = ServletUtils.getRequest().getHeader(LoginHelper.CLIENT_KEY);
             String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
             String clientId = null;
@@ -78,12 +81,13 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
                 // extra扩展不可用（含票据握手这种无 token 上下文的场景），跳过clientID验证
                 log.trace("Sa-Token extra扩展不可用，跳过clientID验证: {}", e.getMessage());
             }
-            
+
             if (clientId != null && !clientId.equals(headerCid) && !clientId.equals(paramCid)) {
-                // token 无效
+                // token 无效。不把 token 传进异常：NotLoginException 会把它拼到 message 里，
+                // 而下面按 message 打日志，等于把完整 access token 写进日志文件
                 throw NotLoginException.newInstance(StpUtil.getLoginType(),
                     "-100", "客户端ID与Token不匹配",
-                    StpUtil.getTokenValue());
+                    null);
             }
 
             // 20250515-陈伟华-新增：连接限流检查

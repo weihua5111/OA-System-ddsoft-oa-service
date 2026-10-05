@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 import org.flowengine.workflow.infrastructure.workflow.persistence.SerialNumberPO;
 
 import java.util.List;
@@ -58,12 +59,25 @@ public interface SerialNumberMapper extends BaseMapper<SerialNumberPO> {
 
     /**
      * 使用乐观锁更新序列值
+     * <p>
+     * CAS 语义：仅当库里的 current_sequence 仍等于 oldValue 时才写入 newValue，
+     * 影响行数为 0 即表示被其他线程抢先改过，调用方据此重试。
+     * </p>
+     * <p>
+     * current_sequence 允许为 NULL（尚未分配过序号），此时用 COALESCE 当 0 比对，
+     * 否则首次分配永远匹配不上、乐观锁会一直失败。
+     * </p>
      *
      * @param configId  配置ID
      * @param oldValue  旧值(用于乐观锁)
      * @param newValue  新值
      * @return 更新行数
      */
+    @Update("UPDATE fe_wf_serial_number " +
+            "SET current_sequence = #{newValue}, update_time = CURRENT_TIMESTAMP " +
+            "WHERE id = #{configId} " +
+            "  AND COALESCE(current_sequence, 0) = #{oldValue} " +
+            "  AND (del_flag = 0 OR del_flag IS NULL)")
     int updateSequenceWithOptimisticLock(
             @Param("configId") Long configId,
             @Param("oldValue") Long oldValue,

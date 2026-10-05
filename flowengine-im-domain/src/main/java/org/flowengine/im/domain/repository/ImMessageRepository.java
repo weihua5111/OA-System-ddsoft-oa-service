@@ -20,6 +20,18 @@ public interface ImMessageRepository {
     Optional<ImMessage> findById(String msgId);
 
     /**
+     * 根据消息ID集合批量查询。
+     * <p>
+     * 供「一次查多条消息」的接口使用（如已读详情），把逐条 findById 的 N 次查询
+     * 合并为一次 IN 查询。返回结果不含入参中不存在的ID，调用方需自行按ID索引。
+     * </p>
+     *
+     * @param msgIds 消息ID列表（不可为空元素）
+     * @return 命中的消息列表
+     */
+    List<ImMessage> findByIds(List<String> msgIds);
+
+    /**
      * 根据消息ID查询（返回 Message 类型，用于 application 层）
      */
     Optional<Message> findByMsgId(String msgId);

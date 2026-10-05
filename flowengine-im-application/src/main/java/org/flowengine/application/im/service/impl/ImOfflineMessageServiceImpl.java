@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -114,5 +115,21 @@ public class ImOfflineMessageServiceImpl implements ImOfflineMessageService {
         envelopeStore.remove(msgId);
         stateService.removePendingOfflineMessage(userId, msgId);
         offlineQueueService.remove(userId, msgId);
+    }
+
+    @Override
+    public void removeBatch(String userId, Collection<String> msgIds) {
+        if (userId == null || msgIds == null || msgIds.isEmpty()) return;
+        // 去重后再交给各层，避免同一 msgId 重复进集合 / 重复触发队列重建
+        List<String> targets = msgIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+        if (targets.isEmpty()) return;
+        for (String msgId : targets) {
+            envelopeStore.remove(msgId);
+        }
+        stateService.removePendingOfflineMessages(userId, targets);
+        offlineQueueService.removeBatch(userId, targets);
     }
 }

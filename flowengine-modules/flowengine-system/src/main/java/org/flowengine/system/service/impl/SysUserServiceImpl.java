@@ -613,6 +613,22 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     /**
+     * 按一批部门id查询用户
+     *
+     * <p>开发时间：2026-10-05
+     * 作者：chenweihua</p>
+     */
+    @Override
+    public List<SysUserVo> selectUserListByDeptIds(Collection<Long> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return baseMapper.selectVoList(new LambdaQueryWrapper<SysUser>()
+            .in(SysUser::getDeptId, deptIds)
+            .orderByAsc(SysUser::getUserId));
+    }
+
+    /**
      * 根据用户ID列表批量查询用户信息（用于编辑部门等场景：负责人可能是其他部门的用户）
      */
     @Override

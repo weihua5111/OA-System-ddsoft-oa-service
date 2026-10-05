@@ -97,7 +97,11 @@ public class LoginHelper {
                 .setExtra(DEPT_KEY, loginUser.getDeptId())
                 .setExtra(DEPT_NAME_KEY, loginUser.getDeptName())
                 .setExtra(DEPT_CATEGORY_KEY, loginUser.getDeptCategory())
-                .setExtra(CLIENT_KEY, loginUser.getClientKey())
+                // clientid 必须写 clientId：前端在 clientid 头/查询参数里送的是
+                // VITE_APP_CLIENT_ID（32 位 hex），写 clientKey（"pc"）会让
+                // PlusWebSocketInterceptor 的客户端ID一致性校验拒掉握手。
+                // 调用方已显式设过 CLIENT_KEY 时保留其值（SSO 用 appId 区分来源）。
+                .setExtra(CLIENT_KEY, resolveClientIdForToken(loginUser, model))
                 // 20260609-新增：存储浏览器、操作系统、登录IP、登录地点、设备类型
                 .setExtra(BROWSER_KEY, loginUser.getBrowser())
                 .setExtra(OS_KEY, loginUser.getOs())
@@ -107,6 +111,27 @@ public class LoginHelper {
         );
         // 20260507-陈伟华-修复：Mixin 模式下 Session.set() 不持久化，直接写入 Redis
         cacheLoginUser(loginUser);
+    }
+
+    /**
+     * 决定写进 token extra 的 clientid。
+     *
+     * <p>取值优先级：调用方显式设置的 CLIENT_KEY > loginUser.clientId > loginUser.clientKey。
+     * 第一条让 SSO 入口能按 appId 区分登录来源；后两条兼容历史登录用户对象
+     * （clientId 是后加的字段，老会话反序列化出来是 null，只能回退到 clientKey）。</p>
+     *
+     * <p>开发时间：2026-10-05
+     * 作者：chenweihua</p>
+     */
+    private static Object resolveClientIdForToken(LoginUser loginUser, SaLoginParameter model) {
+        Object preset = model.getExtra(CLIENT_KEY);
+        if (preset instanceof CharSequence text && !text.toString().isBlank()) {
+            return preset;
+        }
+        if (loginUser.getClientId() != null && !loginUser.getClientId().isBlank()) {
+            return loginUser.getClientId();
+        }
+        return loginUser.getClientKey();
     }
 
     /**
@@ -222,7 +247,11 @@ public class LoginHelper {
             loginUser.setIpaddr(Convert.toStr(getExtra(IPADDR_KEY)));
             loginUser.setLoginLocation(Convert.toStr(getExtra(LOGIN_LOCATION_KEY)));
             loginUser.setDeviceType(Convert.toStr(getExtra(DEVICE_TYPE_KEY)));
-            loginUser.setClientKey(Convert.toStr(getExtra(CLIENT_KEY)));
+            // 2026-10-05-chenweihua：clientid extra 存的是 clientId，与 clientKey 是两个值，
+            // 重建时不能再把 clientId 塞进 clientKey，否则后续登录会带着错的 clientKey 续发
+            String tokenClientId = Convert.toStr(getExtra(CLIENT_KEY));
+            loginUser.setClientId(tokenClientId);
+            loginUser.setClientKey(tokenClientId);
             // 20261002-chenweihua：补全权限字段（独立容错，见方法内注释）
             fillPermissionFromDb(loginUser);
 

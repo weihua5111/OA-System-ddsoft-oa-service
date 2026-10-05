@@ -25,6 +25,21 @@ public interface ImMessageMapper extends BaseMapper<ImMessagePO> {
     @Select("SELECT * FROM im_message WHERE id = #{msgId}")
     ImMessagePO selectByMsgId(@Param("msgId") String msgId);
 
+    /**
+     * 按消息ID集合批量查询。
+     * <p>
+     * 「谁读过这条消息」这类接口一次要查多条消息，逐条 selectByMsgId 会退化成 N+1。
+     * 用 {@code <script>} 拼 foreach，参数全部走 {@code #{}} 预编译占位符，不做字符串拼接。
+     * </p>
+     */
+    @Select("""
+        <script>
+        SELECT * FROM im_message WHERE id IN
+        <foreach collection="msgIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        </script>
+        """)
+    List<ImMessagePO> selectByMsgIds(@Param("msgIds") List<String> msgIds);
+
     /** 按客户端消息 ID 查重（幂等）；只取未删除的一条 */
     @Select("""
         SELECT * FROM im_message

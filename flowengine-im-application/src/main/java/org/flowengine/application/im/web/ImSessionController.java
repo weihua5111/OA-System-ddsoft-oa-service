@@ -13,9 +13,12 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 20260426-陈伟华-IM会话Controller
@@ -247,11 +250,20 @@ public class ImSessionController {
         if (ids == null || ids.isBlank()) {
             return R.ok(result);
         }
+        // 先收集去重后的 ID 交给批量接口，把 N 次单条 SQL 合并为一次 IN 查询；
+        // 批量接口已按「查不到即 null」返回，这里只做逐个回填与单条异常兜底，
+        // 对外仍保持「单条失败不影响其它 ID」的语义。
+        // 用 LinkedHashSet 去重：入参一般只有几个到几十个，contains 线性查虽可用，
+        // 但这里天然是集合语义，直接用 Set 更直白
+        Set<String> queryIds = new LinkedHashSet<>();
         for (String raw : ids.split(",")) {
             if (raw == null || raw.isBlank()) continue;
-            String id = raw.trim();
+            queryIds.add(raw.trim());
+        }
+        Map<String, Object> batch = sessionService.getIMUserInfoBatch(new ArrayList<>(queryIds));
+        for (String id : queryIds) {
             try {
-                result.put(id, sessionService.getIMUserInfo(id));
+                result.put(id, batch.get(id));
             } catch (Exception e) {
                 log.warn("[Session] 批量用户资料单项失败: id={}, err={}", id, e.getMessage());
                 result.put(id, Map.of());

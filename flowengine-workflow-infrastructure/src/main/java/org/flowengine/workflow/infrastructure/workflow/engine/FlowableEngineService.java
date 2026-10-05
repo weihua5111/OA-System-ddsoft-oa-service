@@ -1300,6 +1300,66 @@ public class FlowableEngineService {
     }
 
     /**
+     * 批量获取多个步骤的候选用户
+     *
+     * <p>单条 {@link #getCandidateUsers} 每次都要查一次流程定义 + 解析一次 BPMN XML，
+     * 在「遍历待办逐个兜底候选用户」的场景里是 N+1 次引擎查询。同一流程定义下的所有步骤
+     * 共用一份模型，这里按流程定义分组，只查一次模型后在内存里分发。</p>
+     *
+     * <p>返回的 Map 里只包含解析出候选人的步骤；查不到定义、模型为空或步骤不是用户任务的
+     * 条目直接不出现，与单条方法返回空列表的语义一致。</p>
+     *
+     * <p>开发时间：2026-10-05
+     * 作者：chenweihua</p>
+     *
+     * @param stepIds  步骤ID集合
+     * @param procKey  流程定义 key
+     * @return 步骤ID → 候选用户列表
+     */
+    public Map<String, List<String>> getCandidateUsersBatch(Collection<String> stepIds, String procKey) {
+        if (stepIds == null || stepIds.isEmpty() || procKey == null || procKey.isBlank()) {
+            return Map.of();
+        }
+
+        var definition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionKey(procKey)
+                .latestVersion()
+                .singleResult();
+        if (definition == null) {
+            return Map.of();
+        }
+
+        BpmnModel model = repositoryService.getBpmnModel(definition.getId());
+        if (model == null || model.getMainProcess() == null) {
+            return Map.of();
+        }
+
+        Map<String, List<String>> result = new HashMap<>(stepIds.size());
+        for (String stepId : stepIds) {
+            if (stepId == null || stepId.isBlank()) {
+                continue;
+            }
+            if (!(model.getMainProcess().getFlowElement(stepId) instanceof UserTask userTask)) {
+                continue;
+            }
+            Set<String> candidates = new HashSet<>();
+            if (userTask.getCandidateUsers() != null) {
+                candidates.addAll(userTask.getCandidateUsers());
+            }
+            if (userTask.getCandidateGroups() != null) {
+                candidates.addAll(userTask.getCandidateGroups());
+            }
+            if (userTask.getAssignee() != null && !userTask.getAssignee().isBlank()) {
+                candidates.add(userTask.getAssignee());
+            }
+            if (!candidates.isEmpty()) {
+                result.put(stepId, new ArrayList<>(candidates));
+            }
+        }
+        return result;
+    }
+
+    /**
      * 获取会签进度
      */
     public Map<String, Object> getSignProgress(String instId, String stepId) {

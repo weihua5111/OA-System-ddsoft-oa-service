@@ -17,6 +17,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -40,6 +41,28 @@ public class ImMessageRepositoryImpl implements ImMessageRepository {
     public Optional<ImMessage> findById(String msgId) {
         ImMessagePO po = mapper.selectByMsgId(msgId);
         return Optional.ofNullable(convertToDomain(po));
+    }
+
+    @Override
+    public List<ImMessage> findByIds(List<String> msgIds) {
+        if (msgIds == null || msgIds.isEmpty()) {
+            return List.of();
+        }
+        List<String> validIds = msgIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+        if (validIds.isEmpty()) {
+            return List.of();
+        }
+        List<ImMessagePO> pos = mapper.selectByMsgIds(validIds);
+        if (pos == null || pos.isEmpty()) {
+            return List.of();
+        }
+        return pos.stream()
+                .map(this::convertToDomain)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     private ImMessage convertToDomain(ImMessagePO po) {

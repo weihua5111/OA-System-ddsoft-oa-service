@@ -57,6 +57,9 @@ public class SmsAuthStrategy implements IAuthStrategy {
             return loginService.buildLoginUser(user);
         });
         loginUser.setClientKey(client.getClientKey());
+        // clientid 走 clientId：前端 clientid 头与查询参数送的是 32 位 hex，
+        // 写进 token extra 后要参与 PlusWebSocketInterceptor 的一致性校验
+        loginUser.setClientId(client.getClientId());
         loginUser.setDeviceType(client.getDeviceType());
         SaLoginParameter model = new SaLoginParameter();
         model.setDeviceType(client.getDeviceType());

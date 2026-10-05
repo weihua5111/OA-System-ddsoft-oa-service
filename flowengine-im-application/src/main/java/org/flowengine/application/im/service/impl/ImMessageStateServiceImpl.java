@@ -19,6 +19,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -399,17 +400,32 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
 
     @Override
     public void removePendingOfflineMessage(String userId, String msgId) {
-        if (userId == null || userId.isBlank() || msgId == null || msgId.isBlank()) {
+        removePendingOfflineMessages(userId, msgId == null ? null : java.util.List.of(msgId));
+    }
+
+    @Override
+    public void removePendingOfflineMessages(String userId, Collection<String> msgIds) {
+        if (userId == null || userId.isBlank() || msgIds == null || msgIds.isEmpty()) {
+            return;
+        }
+        // 过滤空值：Set 存的是消息ID，空白串入队只会污染待补发集合
+        String[] members = msgIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toArray(String[]::new);
+        if (members.length == 0) {
             return;
         }
 
         try {
             String key = PENDING_OFFLINE_KEY_PREFIX + userId;
-            stringRedisTemplate.opsForSet().remove(key, msgId);
-            log.debug("[MessageState] 移除待补发离线消息: userId={}, msgId={}", userId, msgId);
+            // SREM 是变参签名，传数组会被当成「单个 Object 元素」而非展开，
+            // 这里显式转成 Object[] 才是批量删除
+            stringRedisTemplate.opsForSet().remove(key, (Object[]) members);
+            log.debug("[MessageState] 移除待补发离线消息: userId={}, count={}", userId, members.length);
         } catch (Exception e) {
-            log.error("[MessageState] 移除待补发离线消息失败: userId={}, msgId={}, error={}",
-                    userId, msgId, e.getMessage(), e);
+            log.error("[MessageState] 移除待补发离线消息失败: userId={}, count={}, error={}",
+                    userId, members.length, e.getMessage(), e);
         }
     }
 

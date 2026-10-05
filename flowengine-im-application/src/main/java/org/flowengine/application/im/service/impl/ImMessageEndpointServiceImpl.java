@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -97,13 +98,16 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
         if (envelopes == null || envelopes.isEmpty()) return;
 
         log.info("[IM-Endpoint] Redis List 离线队列取到消息: userId={}, count={}", userId, envelopes.size());
+        // 先推送、再统一删除：删除走 Redis List 的「全量过滤重建」，
+        // 逐条删除会让 N 条消息的补发退化成 O(N²)
+        List<String> pushed = new ArrayList<>(envelopes.size());
         for (Map<String, String> envelope : envelopes) {
             String msgId = envelope.get("msgId");
             if (msgId == null || msgId.isBlank() || !replayed.add(msgId)) continue;
             try {
                 realtimePushService.pushToUser(userId, buildFriendMessage(envelope, userId, msgId));
-                // 推送成功才确认删除
-                offlineMessageService.remove(userId, msgId);
+                // 推送成功才计入待删集合
+                pushed.add(msgId);
                 log.info("[IM-Endpoint] Redis List 离线消息补发成功: userId={}, msgId={}", userId, msgId);
             } catch (Exception e) {
                 // 失败不删除，保留在队列待下次补发
@@ -111,6 +115,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
                         userId, msgId, e.getMessage());
             }
         }
+        removePushed(userId, pushed, "Redis List");
     }
 
     /** 从 Redis Stream 补发。Stream 里只有 content，发送者信息缺失，只能标注为未知。 */
@@ -127,6 +132,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
         if (streamMsgs == null || streamMsgs.isEmpty()) return;
 
         log.info("[IM-Endpoint] 从 Redis Stream 读取到离线消息: userId={}, count={}", userId, streamMsgs.size());
+        List<String> pushed = new ArrayList<>(streamMsgs.size());
         for (Map<String, String> m : streamMsgs) {
             String msgId = m.get("msgId");
             if (msgId == null || msgId.isBlank() || !replayed.add(msgId)) continue;
@@ -135,6 +141,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
                 Map<String, String> envelope = ImOfflineQueueService.buildEnvelope(
                         msgId, "", "", "", m.get("content"), m.get("type"), "friend", userId, timestamp);
                 realtimePushService.pushToUser(userId, buildFriendMessage(envelope, userId, msgId));
+                pushed.add(msgId);
 
                 // 推送成功后从 Stream 中删除，避免下次上线重复推送
                 String recordId = m.get("recordId");
@@ -146,13 +153,13 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
                                 userId, msgId, delEx.getMessage());
                     }
                 }
-                offlineMessageService.remove(userId, msgId);
                 log.info("[IM-Endpoint] Stream 离线消息补发成功: userId={}, msgId={}", userId, msgId);
             } catch (Exception pushEx) {
                 log.error("[IM-Endpoint] Stream 离线消息补发失败: userId={}, msgId={}, err={}",
                         userId, msgId, pushEx.getMessage());
             }
         }
+        removePushed(userId, pushed, "Redis Stream");
     }
 
     /** 从内存队列补发，优先用内存里缓存的完整载体还原发送者。 */
@@ -164,6 +171,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
         }
 
         log.info("[IM-Endpoint] 开始补发内存离线消息: userId={}, count={}", userId, pending.size());
+        List<String> pushed = new ArrayList<>(pending.size());
         for (OfflineMessageDTO item : pending) {
             String msgId = item.msgId();
             if (msgId == null || !replayed.add(msgId)) continue;
@@ -179,11 +187,37 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
                                         : System.currentTimeMillis());
 
                 realtimePushService.pushToUser(userId, buildFriendMessage(envelope, userId, msgId));
-                offlineMessageService.remove(userId, msgId);
+                pushed.add(msgId);
                 log.info("[IM-Endpoint] 内存离线消息补发成功: userId={}, msgId={}", userId, msgId);
             } catch (Exception e) {
                 log.error("[IM-Endpoint] 内存离线消息补发失败: userId={}, msgId={}, err={}", userId, msgId, e.getMessage());
             }
+        }
+        removePushed(userId, pushed, "内存队列");
+    }
+
+    /**
+     * 清理本轮推送成功的离线消息。
+     * <p>
+     * 删除动作内部是「LRANGE 全量 → 过滤 → DEL → 逐条 RPUSH 重建」，
+     * 在补发循环里逐条调用会让 N 条消息退化成 O(N²)，因此改成整批一次删除。
+     * 失败不回滚已推送的结果：消息已送达用户，删除失败只是让它下次再补发一次，
+     * 与逐条版的失败表现一致（逐条版的 remove 内部也是吞异常）。
+     * </p>
+     *
+     * @param userId 接收者
+     * @param pushed 本轮推送成功的消息ID
+     * @param source 来源标识，仅用于日志定位
+     */
+    private void removePushed(String userId, List<String> pushed, String source) {
+        if (pushed == null || pushed.isEmpty()) return;
+        try {
+            offlineMessageService.removeBatch(userId, pushed);
+            log.info("[IM-Endpoint] 离线消息补发后统一清理完成: source={}, userId={}, count={}",
+                    source, userId, pushed.size());
+        } catch (Exception e) {
+            log.error("[IM-Endpoint] 清理已补发离线消息失败（消息保留待下次补发）: source={}, userId={}, count={}, err={}",
+                    source, userId, pushed.size(), e.getMessage());
         }
     }
 

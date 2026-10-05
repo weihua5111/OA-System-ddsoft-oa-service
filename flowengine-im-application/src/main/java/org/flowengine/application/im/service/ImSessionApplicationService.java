@@ -4,6 +4,7 @@ import org.flowengine.application.im.dto.ChatSessionDTO;
 import org.flowengine.application.im.dto.MessageDTO;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 会话管理应用服务接口（DDD Application 层）
@@ -49,4 +50,20 @@ public interface ImSessionApplicationService {
      * @return 用户详情
      */
     Object getIMUserInfo(String userId);
+
+    /**
+     * 批量获取IM用户详情（合并转发等场景预热发送者名称）。
+     * <p>
+     * 与逐条调用 {@link #getIMUserInfo(String)} 结果一致：查不到或非系统数字用户ID时值为 null，
+     * 区别只是把 N 次单条 SQL 合并为一次 {@code user_id IN (...)}。
+     * </p>
+     * <p>
+     * 返回的 Map 一定包含入参中每个 id（去重后），缺失的键等价于「查不到」，
+     * 调用方无需再判断 key 是否存在。
+     * </p>
+     *
+     * @param userIds 用户ID列表
+     * @return userId → 用户详情（可能为 null）
+     */
+    Map<String, Object> getIMUserInfoBatch(List<String> userIds);
 }

@@ -42,6 +42,7 @@ import java.time.LocalDateTime;
 
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -966,16 +967,33 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 .filter(s -> !s.isEmpty())
                 .toList();
         if (msgIds.isEmpty()) return List.of();
-        // 前端 ReadReceipt 期望扁平的 ReadRecord[]（id/msgId/userId/userName/userAvatar/readTime），
-        // 这里把多条消息的已读人拍平成一张表，直接对齐。
-        List<Map<String, Object>> result = new ArrayList<>();
+        // 一次 IN 查回所有消息，取代逐条 findById；
+        // 权限校验仍逐条做（非参与者跳过并 warn），不因批量而放宽
+        Map<String, ImMessage> messageById = new HashMap<>();
+        for (ImMessage message : messageRepository.findByIds(msgIds)) {
+            String id = message.getId();
+            if (id != null && !id.isBlank()) {
+                messageById.put(id, message);
+            }
+        }
+        // 通过校验的消息才去读已读人，避免为无权限的消息付出 Redis 查询
+        List<String> allowedIds = new ArrayList<>();
         for (String msgId : msgIds) {
-            Optional<ImMessage> messageOpt = messageRepository.findById(msgId);
-            if (messageOpt.isEmpty() || !canViewMessageReadInfo(messageOpt.get(), uid)) {
+            ImMessage message = messageById.get(msgId);
+            if (message == null || !canViewMessageReadInfo(message, uid)) {
                 log.warn("[Message] 已读详情拒绝非参与者: msgId={}, userId={}", msgId, uid);
                 continue;
             }
-            result.addAll(readRecordService.listReaders(msgId));
+            allowedIds.add(msgId);
+        }
+        if (allowedIds.isEmpty()) return List.of();
+
+        // 前端 ReadReceipt 期望扁平的 ReadRecord[]（id/msgId/userId/userName/userAvatar/readTime），
+        // 这里把多条消息的已读人拍平成一张表，直接对齐。
+        Map<String, List<Map<String, Object>>> readersByMsgId = readRecordService.listReadersBatch(allowedIds);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String msgId : allowedIds) {
+            result.addAll(readersByMsgId.getOrDefault(msgId, List.of()));
         }
         return result;
     }

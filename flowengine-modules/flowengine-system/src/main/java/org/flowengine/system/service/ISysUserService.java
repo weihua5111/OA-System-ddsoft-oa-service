@@ -7,6 +7,7 @@ import org.flowengine.system.domain.bo.SysUserSettingsBo;
 import org.flowengine.system.domain.vo.SysUserExportVo;
 import org.flowengine.system.domain.vo.SysUserVo;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -229,6 +230,21 @@ public interface ISysUserService {
      * @return 结果
      */
     List<SysUserVo> selectUserListByDept(Long deptId);
+
+    /**
+     * 按一批部门id查询用户（跨部门汇总场景，避免逐个部门查一次）
+     *
+     * <p>与 {@link #selectUserListByDept(Long)} 的差别只在于把 N 次单部门查询合并成一次
+     * {@code dept_id IN (...)}，单部门调用也可直接用它替代。排序仍按 user_id 升序，
+     * 保证结果稳定。</p>
+     *
+     * <p>开发时间：2026-10-05
+     * 作者：chenweihua</p>
+     *
+     * @param deptIds 部门id列表；为空时返回空集合
+     * @return 命中这些部门的用户列表
+     */
+    List<SysUserVo> selectUserListByDeptIds(Collection<Long> deptIds);
 
     /**
      * 根据用户ID列表批量查询用户信息（用于编辑部门等场景：负责人可能是其他部门的用户）

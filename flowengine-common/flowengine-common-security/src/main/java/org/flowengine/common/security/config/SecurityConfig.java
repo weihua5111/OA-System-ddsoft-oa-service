@@ -45,6 +45,19 @@ public class SecurityConfig implements WebMvcConfigurer {
     private String ssePath;
 
     /**
+     * 是否强制校验「请求携带的 clientid 与 token 内的是否一致」。
+     *
+     * <p>2026-10-05-chenweihua 新增开关。这条校验此前因 try 块范围写错而被自己的
+     * catch 吞掉，从未真正生效；修正异常边界后它会开始拒绝「带了合法 token 但没带
+     * clientid」的请求，属于收紧动作。为避免一次性打断现有部署（服务端代调、
+     * 第三方按旧协议只带 Authorization 等场景），默认关闭，由部署方显式开启。</p>
+     *
+     * <p>注意：WebSocket 握手走 {@code PlusWebSocketInterceptor}，那里的校验不受本开关影响。</p>
+     */
+    @Value("${flowengine.auth.enforce-clientid:false}")
+    private boolean enforceClientId;
+
+    /**
      * 注册sa-token的拦截器
      */
     @Override
@@ -64,23 +77,33 @@ public class SecurityConfig implements WebMvcConfigurer {
                         // 检查是否登录 是否有token
                         StpUtil.checkLogin();
 
-                        // 检查 header 与 param 里的 clientid 与 token 里的是否一致
-                        String headerCid = request.getHeader(LoginHelper.CLIENT_KEY);
-                        String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
-                        try {
-                            Object clientIdExtra = StpUtil.getExtra(LoginHelper.CLIENT_KEY);
-                            if (clientIdExtra != null) {
-                                String clientId = clientIdExtra.toString();
-                                if (!StringUtils.equalsAny(clientId, headerCid, paramCid)) {
-                                    // token 无效
-                                    throw NotLoginException.newInstance(StpUtil.getLoginType(),
-                                        "-100", "客户端ID与Token不匹配",
-                                        StpUtil.getTokenValue());
-                                }
+                        // 检查 header 与 param 里的 clientid 与 token 里的是否一致。
+                        // 2026-10-05-chenweihua 修正两处：
+                        // 1) 原来 try 块把「比较并抛异常」也包了进去，catch(Exception) 会把
+                        //    刚抛出的 NotLoginException 一并吞掉（它是 RuntimeException），
+                        //    这条校验因此从未真正生效，属于假防线；现在 try 只包 extra 读取。
+                        // 2) 不再把 token 传给 NotLoginException：它会被拼进 message，
+                        //    而 message 会进日志与错误响应，等于泄露完整 access token。
+                        // 校验本身受 enforceClientId 开关控制（默认关闭），
+                        // 避免修正后立刻打断尚未携带 clientid 的存量调用方。
+                        if (enforceClientId) {
+                            String headerCid = request.getHeader(LoginHelper.CLIENT_KEY);
+                            String paramCid = ServletUtils.getParameter(LoginHelper.CLIENT_KEY);
+                            String clientId;
+                            try {
+                                Object clientIdExtra = StpUtil.getExtra(LoginHelper.CLIENT_KEY);
+                                clientId = clientIdExtra == null ? null : clientIdExtra.toString();
+                            } catch (Exception e) {
+                                // extra 功能不可用时跳过客户端ID验证，避免影响正常请求
+                                log.trace("[SecurityConfig] 获取token extra失败，跳过客户端ID验证: {}", e.getMessage());
+                                clientId = null;
                             }
-                        } catch (Exception e) {
-                            // extra 功能不可用时跳过客户端ID验证，避免影响正常请求
-                            log.trace("[SecurityConfig] 获取token extra失败，跳过客户端ID验证: {}", e.getMessage());
+                            if (clientId != null && !StringUtils.equalsAny(clientId, headerCid, paramCid)) {
+                                // token 无效
+                                throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                                    "-100", "客户端ID与Token不匹配",
+                                    null);
+                            }
                         }
 
                     });

@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -412,6 +414,73 @@ public class ImSessionApplicationServiceImpl implements ImSessionApplicationServ
             log.error("[IM-UserInfo] 获取用户详情失败: userId={}, error={}", userId, e.getMessage());
             return null;
         }
+    }
+
+    @Override
+    public Map<String, Object> getIMUserInfoBatch(List<String> userIds) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return result;
+        }
+
+        // 先按入参顺序占位，保证返回值 key 覆盖每个请求 id（查不到的留 null），
+        // 调用方按 key 取即可，不需要再判断是否存在
+        List<Long> queryIds = new ArrayList<>();
+        for (String userId : userIds) {
+            if (userId == null || userId.isBlank()) {
+                continue;
+            }
+            result.put(userId, null);
+            if (!isNumeric(userId)) {
+                // 外部 IM 用户 ID 不是 sys_user.user_id，与单条版一致：跳过详情查询
+                log.debug("[IM-UserInfo] 跳过非系统数字用户ID详情查询: userId={}", userId);
+                continue;
+            }
+            try {
+                queryIds.add(Long.parseLong(userId));
+            } catch (NumberFormatException ignored) {
+                // isNumeric 已判定，理论到不了这里；真出现也只是这条查不到
+            }
+        }
+        if (queryIds.isEmpty()) {
+            return result;
+        }
+
+        String placeholders = queryIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        String sql = """
+            SELECT u.user_id, u.nick_name, u.avatar, u.phonenumber, u.email,
+                   u.sex, u.remark, u.status, u.user_name,
+                   d.dept_id, d.dept_name
+            FROM sys_user u
+            LEFT JOIN sys_dept d ON u.dept_id = d.dept_id
+            WHERE u.user_id IN (%s) AND u.del_flag = '0'
+            """.formatted(placeholders);
+
+        try {
+            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql, queryIds.toArray());
+            for (Map<String, Object> row : rows) {
+                String uid = String.valueOf(row.get("user_id"));
+                Map<String, Object> userInfo = new LinkedHashMap<>();
+                userInfo.put("userId", row.get("user_id"));
+                userInfo.put("nickName", row.get("nick_name"));
+                userInfo.put("userName", row.get("user_name"));
+                // avatar 是 Long 类型，转换为字符串
+                userInfo.put("avatar", row.get("avatar") != null ? String.valueOf(row.get("avatar")) : null);
+                userInfo.put("phonenumber", row.get("phonenumber"));
+                userInfo.put("email", row.get("email"));
+                userInfo.put("sex", row.get("sex"));
+                userInfo.put("remark", row.get("remark"));
+                userInfo.put("status", row.get("status"));
+                userInfo.put("deptId", row.get("dept_id"));
+                userInfo.put("deptName", row.get("dept_name"));
+                result.put(uid, userInfo);
+            }
+            log.info("[IM-UserInfo] 批量获取用户详情: 请求={}, 命中={}", result.size(), rows.size());
+        } catch (Exception e) {
+            // 整批失败时保留已占位的 null，让上层按「查不到」处理，与逐条版的失败隔离等价
+            log.error("[IM-UserInfo] 批量获取用户详情失败: count={}, error={}", queryIds.size(), e.getMessage());
+        }
+        return result;
     }
 
     /**

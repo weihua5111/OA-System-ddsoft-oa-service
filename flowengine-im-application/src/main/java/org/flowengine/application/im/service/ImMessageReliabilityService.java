@@ -546,33 +546,90 @@ public class ImMessageReliabilityService {
         try {
             String key = MESSAGE_PREFIX + messageId;
             ReliableMessage message = (ReliableMessage) redisTemplate.opsForValue().get(key);
-
-            if (message != null) {
-                if (viewerUserId != null && !viewerUserId.isBlank()) {
-                    boolean ok = viewerUserId.equals(message.getFromUserId())
-                            || viewerUserId.equals(message.getToUserId());
-                    if (!ok) {
-                        return Map.of("error", "无权查看该消息状态", "messageId", messageId);
-                    }
-                }
-                return Map.of(
-                        "messageId", message.getMessageId(),
-                        "status", message.getStatus().name(),
-                        "priority", message.getPriority().name(),
-                        "retryCount", message.getRetryCount(),
-                        "attemptedChannels", message.getAttemptedChannels(),
-                        "createdAt", message.getCreatedAt(),
-                        "deliveredTime", message.getDeliveredTime(),
-                        "ackedTime", message.getAckedTime(),
-                        "lastError", message.getLastError() != null ? message.getLastError() : ""
-                );
-            }
-
-            return Map.of("error", "Message not found", "messageId", messageId);
+            return buildStatusView(messageId, message, viewerUserId);
         } catch (Exception e) {
             log.error("[Reliability] 获取消息状态失败: {}", e.getMessage());
             return Map.of("error", e.getMessage() != null ? e.getMessage() : "query failed");
         }
+    }
+
+    /**
+     * 批量获取消息状态。
+     * <p>
+     * 与逐条调用 {@link #getMessageStatus(String, String)} 的返回内容完全一致，
+     * 区别是把 N 次 Redis GET 合并为一次 MGET，键的顺序与入参顺序对齐。
+     * </p>
+     * <p>
+     * 归属校验仍按 viewerUserId 逐条做：非 from/to 的消息返回「无权查看」，
+     * 不因为批量就放宽。
+     * </p>
+     *
+     * @param messageIds  消息ID列表（去重由调用方负责）
+     * @param viewerUserId 非空时校验必须是 from 或 to
+     * @return messageId → 状态详情，顺序与入参一致
+     */
+    public Map<String, Map<String, Object>> getMessageStatusBatch(List<String> messageIds, String viewerUserId) {
+        Map<String, Map<String, Object>> result = new LinkedHashMap<>();
+        if (messageIds == null || messageIds.isEmpty()) {
+            return result;
+        }
+
+        List<String> validIds = messageIds.stream()
+                .filter(id -> id != null && !id.isBlank())
+                .distinct()
+                .toList();
+        if (validIds.isEmpty()) {
+            return result;
+        }
+
+        List<Object> cached;
+        try {
+            List<String> keys = validIds.stream().map(id -> MESSAGE_PREFIX + id).toList();
+            cached = redisTemplate.opsForValue().multiGet(keys);
+        } catch (Exception e) {
+            // 整批读取失败时逐条回退，保证单条失败不影响其它 ID 的既有语义
+            log.error("[Reliability] 批量获取消息状态失败，回退逐条查询: count={}, err={}",
+                    validIds.size(), e.getMessage());
+            for (String id : validIds) {
+                result.put(id, getMessageStatus(id, viewerUserId));
+            }
+            return result;
+        }
+
+        for (int i = 0; i < validIds.size(); i++) {
+            String messageId = validIds.get(i);
+            Object raw = (cached != null && i < cached.size()) ? cached.get(i) : null;
+            result.put(messageId, buildStatusView(messageId, (ReliableMessage) raw, viewerUserId));
+        }
+        return result;
+    }
+
+    /**
+     * 把 Redis 中的可靠消息实体转成对外状态视图；实体为空即视为不存在。
+     * 单条与批量共用，保证两条路径返回结构完全一致。
+     */
+    private Map<String, Object> buildStatusView(String messageId, ReliableMessage message, String viewerUserId) {
+        if (message == null) {
+            return Map.of("error", "Message not found", "messageId", messageId);
+        }
+        if (viewerUserId != null && !viewerUserId.isBlank()) {
+            boolean ok = viewerUserId.equals(message.getFromUserId())
+                    || viewerUserId.equals(message.getToUserId());
+            if (!ok) {
+                return Map.of("error", "无权查看该消息状态", "messageId", messageId);
+            }
+        }
+        return Map.of(
+                "messageId", message.getMessageId(),
+                "status", message.getStatus().name(),
+                "priority", message.getPriority().name(),
+                "retryCount", message.getRetryCount(),
+                "attemptedChannels", message.getAttemptedChannels(),
+                "createdAt", message.getCreatedAt(),
+                "deliveredTime", message.getDeliveredTime(),
+                "ackedTime", message.getAckedTime(),
+                "lastError", message.getLastError() != null ? message.getLastError() : ""
+        );
     }
 
     /**
