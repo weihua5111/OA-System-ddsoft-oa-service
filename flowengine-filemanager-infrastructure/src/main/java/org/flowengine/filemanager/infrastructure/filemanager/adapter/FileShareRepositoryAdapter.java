@@ -79,6 +79,12 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     @Override
+    public java.util.List<FileShare> findSharesContainingFile(Long fileId) {
+        java.util.List<FeFileManagerSharePO> pos = shareMapper.selectSharesContainingFile(fileId);
+        return pos.stream().map(this::toEntity).collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
     public int cleanExpired() {
         return shareMapper.deleteExpired();
     }

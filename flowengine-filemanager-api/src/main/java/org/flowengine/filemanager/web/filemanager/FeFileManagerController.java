@@ -479,6 +479,13 @@ public class FeFileManagerController {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+        // ✅ 20261005-chenweihua：P0-3 越权修复——下载前校验归属/授权/有效分享，
+        // 防止任意登录用户通过 fileId 越权下载他人文件（原实现仅校验文件存在）。
+        String userId = String.valueOf(LoginHelper.getUserId());
+        if (!authShareService.canDownload(fileId, userId)) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         var file = fileOpt.get();
         String physicalPath = FileExistsUtils.resolvePhysicalPath(
             file.getFilePath(), file.getFileHref());
@@ -622,9 +629,16 @@ public class FeFileManagerController {
             if (share == null) {
                 return R.fail("分享不存在或已过期");
             }
-            if (share.getPassword() != null && !share.getPassword().isEmpty()
-                    && !share.getPassword().equals(password)) {
-                return R.fail("密码错误");
+            // 20261005-chenweihua-P0-7：口令已改为 BCrypt 哈希存储，校验用 matches 而非明文 equals；
+            //   空口令（未设密码）直接放行，兼容旧数据明文与空串两种形态。
+            if (share.getPassword() != null && !share.getPassword().isEmpty()) {
+                boolean matched = (share.getPassword().startsWith("$2"))
+                    ? cn.hutool.crypto.digest.BCrypt.checkpw(
+                            password == null ? "" : password, share.getPassword())
+                    : share.getPassword().equals(password);
+                if (!matched) {
+                    return R.fail("密码错误");
+                }
             }
             List<Map<String, Object>> files = authShareService.findShareFiles(shareCode);
             Map<String, Object> result = new HashMap<>();
@@ -1168,31 +1182,39 @@ public class FeFileManagerController {
         }
     }
 
-    /**
-     * ✅ 20260910-扫描物理文件存在状态
-     * 扫描所有文件的物理存在状态并更新数据库标记
-     */
-    @PostMapping("/scan-physical-files")
-    public R<?> scanPhysicalFiles() {
-        try {
-            String userId = String.valueOf(LoginHelper.getUserId());
-            String userName = LoginHelper.getUsername();
-            
-            // 防止 userName 为 null
-            if (userName == null) {
-                userName = "system";
-            }
-            
-            log.info("开始扫描物理文件，操作者: userId={}, userName={}", userId, userName);
-            
-            // 调用扫描服务
-            Map<String, Object> result = enhancedService.scanPhysicalFiles(userId, userName);
-            
-            log.info("物理文件扫描完成: {}", result);
-            return R.ok(result);
-        } catch (Exception e) {
-            log.error("扫描物理文件失败", e);
-            return R.fail("扫描失败: " + e.getMessage());
-        }
-    }
-}
+/**
+      * ✅ 20260910-扫描物理文件存在状态
+      * 扫描所有文件的物理存在状态并更新数据库标记
+      * ✅ 20261005-chenweihua：P1-1 越权修复——全库物理扫描属高风险管理操作，
+      * 仅超管/租户管理员可触发（与前端 isAdmin 按钮展示口径一致），防止普通登录用户扫描全库。
+      */
+     @PostMapping("/scan-physical-files")
+     public R<?> scanPhysicalFiles() {
+         // ✅ 20261005-chenweihua：P1-1 管理权限校验（Sa-Token 注解体系未覆盖此接口，
+         // 用 LoginHelper 管理员判定与前端角色口径保持一致）
+         if (!LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
+             log.warn("[ScanPhysicalFiles] 越权尝试被拒绝: 非管理员触发全库扫描");
+             return R.fail("无权限执行物理文件扫描（仅管理员可用）");
+         }
+         try {
+             String userId = String.valueOf(LoginHelper.getUserId());
+             String userName = LoginHelper.getUsername();
+             
+             // 防止 userName 为 null
+             if (userName == null) {
+                 userName = "system";
+             }
+             
+             log.info("开始扫描物理文件，操作者: userId={}, userName={}", userId, userName);
+             
+             // 调用扫描服务
+             Map<String, Object> result = enhancedService.scanPhysicalFiles(userId, userName);
+             
+             log.info("物理文件扫描完成: {}", result);
+             return R.ok(result);
+         } catch (Exception e) {
+             log.error("扫描物理文件失败", e);
+             return R.fail("扫描失败: " + e.getMessage());
+         }
+     }
+ }

@@ -82,6 +82,15 @@ public interface FileShareRepository {
      */
     List<FileShare> findByFileId(Long fileId);
 
+    /**
+     * 20261005-chenweihua-查询包含指定文件的未删除分享（单文件 file_id 或批量 file_ids）
+     * 用于 P0-3 下载越权校验；批量分享的 file_ids 形如 "1,2,3"，可精确匹配。
+     *
+     * @param fileId 文件ID
+     * @return 分享列表
+     */
+    List<FileShare> findSharesContainingFile(Long fileId);
+
     // ==================== 清理操作 ====================
 
     /**

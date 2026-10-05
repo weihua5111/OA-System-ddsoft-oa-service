@@ -1,7 +1,9 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
+import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.stereotype.Service;
@@ -58,6 +60,10 @@ public class FeFileAuthService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void grantPermission(Long fileId, String authType, String targetId, String permission, boolean granted, String userId) {
+        // 20261005-chenweihua-P0-5 前置校验：仅文件所有者（或已持有 owner 权限位=1 的用户）可授权，
+        //   杜绝任意登录用户通过 /auth/grant 给自己授予任意文件的 owner 权限实现权限无限提升。
+        requireOwnerOrAdmin(fileId, userId);
+
         // 查询是否已存在权限记录
         List<FileAuth> existingAuths = authRepository.findByFileId(fileId);
         FileAuth targetAuth = existingAuths.stream()
@@ -94,6 +100,36 @@ public class FeFileAuthService {
 
         log.info("权限操作完成: fileId={}, authType={}, targetId={}, permission={}, granted={}", 
                 fileId, authType, targetId, permission, granted);
+    }
+
+    /**
+     * 20261005-chenweihua-P0-5 归属断言：授权前必须确认操作者是文件所有者，
+     *   或该文件对操作者已存在 owner 权限记录（owner 授权位=1）。
+     *   文件不存在或未持有 owner 权限时抛 ServiceException，防止越权授权（权限提升）。
+     */
+    private void requireOwnerOrAdmin(Long fileId, String userId) {
+        if (userId == null || fileId == null) {
+            throw new ServiceException("参数异常");
+        }
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isPresent()) {
+            FileLibrary fileLibrary = file.get();
+            if (userId.equals(String.valueOf(fileLibrary.getCreateBy()))) {
+                return;
+            }
+        }
+        // 文件不存在时不放行（避免对已删除文件继续授权），存在但非所有者则继续校验 owner 权限位
+        if (file.isEmpty()) {
+            throw new ServiceException("无权操作该文件");
+        }
+        List<FileAuth> auths = authRepository.findByFileId(fileId);
+        boolean hasOwnerAuth = auths.stream()
+            .anyMatch(a -> AUTH_TYPE_OWNER.equals(a.getAuthType())
+                && "1".equals(a.getOwnerAuth())
+                && userId.equals(String.valueOf(a.getAuthObjId())));
+        if (!hasOwnerAuth) {
+            throw new ServiceException("无权操作该文件");
+        }
     }
 
     /**

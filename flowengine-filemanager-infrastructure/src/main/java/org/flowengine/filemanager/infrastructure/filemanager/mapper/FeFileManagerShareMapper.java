@@ -36,6 +36,12 @@ public interface FeFileManagerShareMapper {
     List<FeFileManagerSharePO> selectByFileId(@Param("fileId") Long fileId);
 
     /**
+     * 20261005-chenweihua-查询包含指定文件的未删除分享（单文件或批量分享）
+     * 用于 P0-3 下载越权校验
+     */
+    List<FeFileManagerSharePO> selectSharesContainingFile(@Param("fileId") Long fileId);
+
+    /**
      * 20260328-陈伟华-查询用户的分享列表
      */
     List<Map<String, Object>> selectMyShareList(@Param("createBy") String createBy,

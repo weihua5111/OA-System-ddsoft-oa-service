@@ -325,6 +325,8 @@
 
     <!-- 20260407-查询最近访问文件 -->
     <!-- ✅ 20261001-陈伟华：补充file_path/file_exists字段，供列表过滤使用 -->
+    <!-- ✅ 20261005-chenweihua-P0-6：WHERE 增加 create_by 用户过滤，杜绝全库最近文件
+         泄露（原实现带 userId 参数但未使用，返回所有用户的最近文件）。 -->
     <select id="selectRecentFiles" resultType="java.util.Map">
         SELECT
             id, file_name AS fileName, file_type AS fileType, file_href AS fileHref, file_path AS filePath,
@@ -334,6 +336,7 @@
         FROM fe_file_manager
         WHERE del_flag = '0'
           AND recycle_flag = '0'
+          AND create_by = CAST(#{userId} AS VARCHAR)
         ORDER BY update_time DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
@@ -342,6 +345,7 @@
     <select id="selectRecentFilesCount" resultType="java.lang.Integer">
         SELECT COUNT(*) FROM fe_file_manager
         WHERE del_flag = '0' AND recycle_flag = '0'
+          AND create_by = CAST(#{userId} AS VARCHAR)
     </select>
 
     <!-- 20260407-查询收藏/常用文件 -->

@@ -132,6 +132,60 @@ public class FeFileAuthShareService {
     }
 
     /**
+     * 20261005-chenweihua-P0-3 下载越权校验：判断指定用户能否下载该文件。
+     * 放行条件（任一满足即允许）：
+     *   1) 文件所有者（fe_file_manager.create_by = 当前用户）；
+     *   2) 该文件存在指向当前用户的授权（user 类型且 down/read 授权位为 1，
+     *      或 owner 授权位为 1）；
+     *   3) 存在未删除且未过期的有效分享，且
+     *      - 分享类型为 public（公开分享直接放行），或
+     *      - 分享类型为 specific 且当前用户在分享用户名单中
+     *      （private 分享需要密码口令，下载前须先通过 /share/get 口令校验，此处不放行）。
+     * 以上任一不满足即拒绝，杜绝任意 fileId 越权下载。
+     */
+    public boolean canDownload(Long fileId, String userId) {
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            return false;
+        }
+
+        // 1) 文件所有者
+        String fileOwner = String.valueOf(fileOpt.get().getCreateBy());
+        if (userId.equals(fileOwner)) {
+            return true;
+        }
+
+        // 2) 显式授权（user 授权 + owner 授权位）
+        java.util.List<FileAuth> auths = authRepository.findByFileId(fileId);
+        for (FileAuth auth : auths) {
+            if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType()) && "1".equals(auth.getOwnerAuth())) {
+                return true;
+            }
+            if (FileAuth.AUTH_TYPE_USER.equals(auth.getAuthType())
+                    && userId.equals(auth.getAuthObjId())
+                    && ("1".equals(auth.getDownAuth()) || "1".equals(auth.getReadAuth()))) {
+                return true;
+            }
+        }
+
+        // 3) 有效分享（single file_id 或批量 file_ids 均覆盖）
+        for (FileShare share : shareRepository.findSharesContainingFile(fileId)) {
+            if (!share.isValid()) {
+                continue;
+            }
+            if (FileShare.SHARE_TYPE_PUBLIC.equals(share.getShareType())) {
+                return true;
+            }
+            if (FileShare.SHARE_TYPE_SPECIFIC.equals(share.getShareType())
+                    && shareUserRepository.findByUserAndShare(share.getId(), userId).isPresent()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * 20260401-授权文件权限
      * ✅ 20260910-完善：使用FileAuth领域对象授权
      */
@@ -140,7 +194,11 @@ public class FeFileAuthShareService {
         if (grants == null || grants.isEmpty()) {
             return true;
         }
-        
+
+        // 20261005-chenweihua-P0-5 前置校验：仅文件所有者（或已持有 owner 权限位=1 的用户）可重写权限，
+        //   杜绝任意登录用户通过 /auth/grant 修改他人文件授权实现权限无限提升。
+        requireOwner(fileId, userId);
+
         // 先删除现有权限
         authRepository.deleteByFileId(fileId);
         
@@ -154,6 +212,33 @@ public class FeFileAuthShareService {
             fileId, grants.size(), insertedCount);
         
         return insertedCount > 0;
+    }
+
+    /**
+     * 20261005-chenweihua-P0-5 归属断言：授权前必须确认操作者是文件所有者，
+     *   或该文件对操作者已存在 owner 权限记录（owner 授权位=1）。
+     *   文件不存在或未持有 owner 权限时抛 ServiceException，防止越权授权（权限提升）。
+     */
+    private void requireOwner(Long fileId, String userId) {
+        if (userId == null || fileId == null) {
+            throw new ServiceException("参数异常");
+        }
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isPresent()
+                && userId.equals(String.valueOf(file.get().getCreateBy()))) {
+            return;
+        }
+        if (file.isEmpty()) {
+            throw new ServiceException("无权操作该文件");
+        }
+        boolean hasOwnerAuth = authRepository.findByFileId(fileId).stream()
+            .anyMatch(a -> org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth.AUTH_TYPE_OWNER
+                    .equals(a.getAuthType())
+                && "1".equals(a.getOwnerAuth())
+                && userId.equals(String.valueOf(a.getAuthObjId())));
+        if (!hasOwnerAuth) {
+            throw new ServiceException("无权操作该文件");
+        }
     }
 
     /**
@@ -206,13 +291,19 @@ public class FeFileAuthShareService {
         LocalDateTime expireTime = parseDateTime(dto.getExpireTime());
         String shareCode = shareRepository.generateUniqueShareCode();
 
+        // 20261005-chenweihua-P0-7：分享口令改为 BCrypt 哈希存储（varchar(64) 足够容纳 60 字符 bcrypt），
+        //   杜绝明文口令泄露；空口令保持空串，校验侧对空值直接放行（见 getShare）。
+        String sharePassword = (dto.getPassword() == null || dto.getPassword().isEmpty())
+            ? ""
+            : cn.hutool.crypto.digest.BCrypt.hashpw(dto.getPassword());
+
         FileShare share = FileShare.builder()
             .shareCode(shareCode)
             .fileId(dto.getFileId())
             .fileIds(fileIdsStr)
             .shareType(dto.getShareType())
             .shareRange(dto.getShareRange())
-            .password(dto.getPassword())
+            .password(sharePassword)
             .effectiveTime(effectiveTime)
             .expireTime(expireTime)
             .btnDown(dto.getBtnDown())

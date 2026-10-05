@@ -180,7 +180,12 @@ public class FeFileOperationService {
         if (fileIds == null || fileIds.isEmpty()) {
             return false;
         }
-        
+
+        // ✅ 20261005-chenweihua：P0-4 越权修复——批量归属断言，任一文件非本人所有即拒绝并回滚
+        for (Long fileId : fileIds) {
+            requireFileOwner(fileId, userId);
+        }
+
         // 批量更新回收标识
         fileManagerRepository.batchUpdateRecycleFlag(fileIds, "1");
 
@@ -328,7 +333,12 @@ public class FeFileOperationService {
         if (fileIds == null || fileIds.isEmpty()) {
             return false;
         }
-        
+
+        // ✅ 20261005-chenweihua：P0-4 越权修复——批量归属断言，任一文件非本人所有即拒绝并回滚
+        for (Long fileId : fileIds) {
+            requireFileOwner(fileId, userId);
+        }
+
         for (Long fileId : fileIds) {
             // 删除记录前先取 filePath 清理物理文件
             var file = fileManagerRepository.findById(fileId);
@@ -364,7 +374,9 @@ public class FeFileOperationService {
         if (file.isEmpty()) {
             return false;
         }
-        
+        // ✅ 20261005-chenweihua：P0-4 越权修复——移动前校验归属
+        requireFileOwner(fileId, userId);
+
         var fileLibrary = file.get();
         var updatedFile = FileLibrary.builder()
                 .id(fileLibrary.getId())
@@ -431,7 +443,9 @@ public class FeFileOperationService {
         if (file.isEmpty()) {
             return false;
         }
-        
+        // ✅ 20261005-chenweihua：P0-4 越权修复——重命名前校验归属
+        requireFileOwner(fileId, userId);
+
         var fileLibrary = file.get();
         var updatedFile = FileLibrary.builder()
                 .id(fileLibrary.getId())
@@ -1141,6 +1155,25 @@ public class FeFileOperationService {
         } else {
             recycleRepository.deleteAllByUserId(userId);
         }
+    }
+
+    /**
+     * 20261005-chenweihua-P0-4 归属断言：文件必须属于当前操作者，否则抛 ServiceException。
+     * 用于 moveToRecycle / permanentDelete / moveFile / renameFile，
+     * 杜绝任意登录用户通过 fileId 操作他人文件（原实现完全不校验归属）。
+     * 文件不存在时返回 null，由调用方按原语义处理（跳过或失败）。
+     */
+    private FileLibrary requireFileOwner(Long fileId, String userId) {
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
+            return null;
+        }
+        FileLibrary fileLibrary = file.get();
+        String owner = String.valueOf(fileLibrary.getCreateBy());
+        if (!userId.equals(owner)) {
+            throw new ServiceException("无权操作该文件");
+        }
+        return fileLibrary;
     }
 
     /**

@@ -31,6 +31,18 @@
         ORDER BY create_time DESC
     </select>
 
+    <!-- 20261005-chenweihua-查询包含指定文件的未删除分享（单文件 file_id 或批量 file_ids 分隔串）：
+         用于 P0-3 下载越权校验，批量分享的 file_ids 形如 "1,2,3"，
+         用 string_to_array 拆分后与目标 fileId 精确比对，避免 LIKE 误匹配。 -->
+    <select id="selectSharesContainingFile" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerSharePO">
+        SELECT * FROM fe_file_manager_share
+        WHERE del_flag = '0'
+          AND (file_id = #{fileId}
+               OR (file_ids IS NOT NULL
+                   AND #{fileId} = ANY(CAST(string_to_array(file_ids, ',') AS BIGINT[]))))
+        ORDER BY create_time DESC
+    </select>
+
     <!-- 20260328-陈伟华-查询用户的分享列表 -->
     <select id="selectMyShareList" resultType="java.util.Map">
         SELECT
