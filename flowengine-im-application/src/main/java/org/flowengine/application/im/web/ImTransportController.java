@@ -1,6 +1,8 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImBrowserSupportDetector;
@@ -225,10 +227,23 @@ public class ImTransportController {
         return transportService.longPoll(uid, lastMessageId);
     }
 
+    /**
+     * 取当前登录用户 ID，取不到即视为未登录。
+     *
+     * <p>20261005-陈伟华：原先抛 {@code IllegalStateException}，它虽然也是 RuntimeException，
+     * 但会被 {@code ApplicationGlobalExceptionHandler#handleRuntimeException} 兜底成
+     * <b>500</b>（该方法带 {@code @ResponseStatus(INTERNAL_SERVER_ERROR)}）。结果就是：
+     * 前端 IM 轮询在 token 缺失/过期时收到 500，而前端的致命状态判定只认 401/403/404
+     * （见 im-transport-poll.ts#isFatalTransportHttpStatus），500 不是致命错误 →
+     * 继续重试、日志刷 ERROR，问题现场反而更难定位。</p>
+     *
+     * <p>改成抛 {@code NotLoginException}：由专门的 handler 映射成 <b>401</b>，
+     * 前端据此立即停止轮询并断连，符合「未登录就该是 401」的语义。</p>
+     */
     private String requireLoginUserId() {
         String uid = securityUtil.getCurrentUserIdString();
         if (uid == null || uid.isBlank()) {
-            throw new IllegalStateException("未登录");
+            throw new NotLoginException("未登录", StpUtil.getLoginType(), NotLoginException.NOT_TOKEN);
         }
         return uid;
     }
