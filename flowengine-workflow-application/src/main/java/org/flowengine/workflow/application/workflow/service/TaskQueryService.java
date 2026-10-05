@@ -277,7 +277,7 @@ public class TaskQueryService {
         return new TaskUserProfile(u.getUserId(), u.getUserName(), u.getNickName(), null);
     }
 
-    TaskVO convertToVO(StepSignUserPO po) {
+    private TaskVO convertToVO(StepSignUserPO po) {
         if (po == null) return null;
         TaskVO vo = new TaskVO();
         vo.setTaskId(po.getTaskId());
@@ -301,7 +301,7 @@ public class TaskQueryService {
      *   <li>userName → sys_user.nick_name（当前待办人 userId 对应的姓名，不是发起人）</li>
      * </ul>
      */
-    List<TaskVO> enrichTasks(List<StepSignUserPO> list) {
+    private List<TaskVO> enrichTasks(List<StepSignUserPO> list) {
         if (list == null || list.isEmpty()) {
             return List.of();
         }
@@ -510,7 +510,7 @@ public class TaskQueryService {
      * 安全地查询 sys_user —— 兼容 String/Long userId，类型转换异常静默降级。
      * 用于 enrichTasks 批量回填 userName/starterName。
      */
-    SysUserPO safeSelectUserById(String userId) {
+    private SysUserPO safeSelectUserById(String userId) {
         if (userId == null || userId.isBlank()) {
             return null;
         }

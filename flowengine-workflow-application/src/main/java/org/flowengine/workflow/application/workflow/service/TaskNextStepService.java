@@ -327,7 +327,7 @@ public class TaskNextStepService {
     /**
      * NextStepVO 转 Map
      */
-    Map<String, Object> nextStepVOToMap(NextStepVO vo) {
+    private Map<String, Object> nextStepVOToMap(NextStepVO vo) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("stepId", vo.getStepId());
         map.put("stepName", vo.getStepName());
@@ -530,7 +530,7 @@ public class TaskNextStepService {
      * 根据用户ID列表构建按部门分组的OfficeGroupVO列表
      * 用于前端 StepSelector 组件的 officeGroup 展示
      */
-    List<OfficeGroupVO> buildOfficeGroupsByUsers(List<String> userIds) {
+    private List<OfficeGroupVO> buildOfficeGroupsByUsers(List<String> userIds) {
         if (userIds == null || userIds.isEmpty()) {
             return Collections.emptyList();
         }
@@ -543,7 +543,7 @@ public class TaskNextStepService {
      *
      * 返回 Map：key 为 "sponsor" / "participant" / "copy"，value 为对应 UserResolveContext 解析后的用户ID列表。
      */
-    Map<String, List<String>> resolveUserGroupsFromStepSettingJson(JsonNode userConfigNode,
+    private Map<String, List<String>> resolveUserGroupsFromStepSettingJson(JsonNode userConfigNode,
                                                                            UserResolveContext ctx,
                                                                            UserResolveAppService userResolveService) {
         Map<String, List<String>> result = new HashMap<>();
@@ -606,7 +606,7 @@ public class TaskNextStepService {
      * 从 inst_info.snapshot_step_settings.doc.userConfig 提取 stepUser 的所有标量配置。
      * 返回 Object 而不是 Boolean，因为 noParticipantStrategy 是字符串。
      */
-    Map<String, Object> extractStepUserFlagsFromJson(JsonNode userConfigNode) {
+    private Map<String, Object> extractStepUserFlagsFromJson(JsonNode userConfigNode) {
         Map<String, Object> result = new HashMap<>();
         if (userConfigNode == null || userConfigNode.isNull() || userConfigNode.isMissingNode()) {
             return result;
@@ -641,7 +641,7 @@ public class TaskNextStepService {
     /**
      * 20260802-新增：从 flags Map 读 boolean，缺失或非 boolean 则返回默认值。
      */
-    Boolean getBoolOrDefault(Map<String, Object> flags, String key, boolean defaultValue) {
+    private Boolean getBoolOrDefault(Map<String, Object> flags, String key, boolean defaultValue) {
         Object v = flags.get(key);
         if (v instanceof Boolean) return (Boolean) v;
         if (v == null) return defaultValue;
@@ -651,7 +651,7 @@ public class TaskNextStepService {
     /**
      * 20260802-新增：从 flags Map 读 String，缺失则返回默认值。
      */
-    String getStringOrDefault(Map<String, Object> flags, String key, String defaultValue) {
+    private String getStringOrDefault(Map<String, Object> flags, String key, String defaultValue) {
         Object v = flags.get(key);
         return v != null ? v.toString() : defaultValue;
     }
@@ -659,7 +659,7 @@ public class TaskNextStepService {
     /**
      * 将 SysUserPO 转换为 StepUserVO
      */
-    StepUserVO convertToStepUserVO(SysUserPO user) {
+    private StepUserVO convertToStepUserVO(SysUserPO user) {
         return StepUserVO.builder()
             .id(user.getUserId() != null ? String.valueOf(user.getUserId()) : null)
             .name(user.getNickName() != null ? user.getNickName() : user.getUserName())
@@ -691,7 +691,7 @@ public class TaskNextStepService {
      * @param procKey   流程定义 key，为空时直接返回空 Map
      * @return 步骤ID → 候选用户列表；无数据时为空 Map
      */
-    Map<String, List<String>> loadBpmnCandidates(List<Map<String, Object>> stepInfos, String procKey) {
+    private Map<String, List<String>> loadBpmnCandidates(List<Map<String, Object>> stepInfos, String procKey) {
         if (stepInfos == null || stepInfos.isEmpty() || procKey == null || procKey.isBlank()) {
             return Collections.emptyMap();
         }

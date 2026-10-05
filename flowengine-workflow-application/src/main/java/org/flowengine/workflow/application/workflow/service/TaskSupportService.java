@@ -245,7 +245,7 @@ public class TaskSupportService {
         return null;
     }
 
-    static String normalizeUserId(String userId) {
+    private static String normalizeUserId(String userId) {
         if (userId == null || userId.isBlank()) {
             return userId;
         }

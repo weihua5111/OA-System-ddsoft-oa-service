@@ -35,11 +35,19 @@ import org.springframework.transaction.annotation.Transactional;
  * 由 {@link TaskApplicationService} 拆分而来：方法体自拆分起未做任何逻辑改动，
  * 只把原先同类内的直接调用改为对协作类的调用。
  * <p>
- * <b>事务</b>：本类方法上的 {@code @Transactional} 只在「经 Spring 代理进入」时生效。
- * 类内以 {@code this.} 调用的方法（如 handleRejectRoute → rejectTask）不走代理，
- * 那几处注解实际不生效，与拆分前完全一致。若要让它们各自独立事务，
- * 需改为经代理调用或注入自引用，那是行为变更（驳回将独立回滚而非随 completeTask 一起回滚），
- * 要单独提测，不能混在纯重构里改。
+ * <b>事务</b>：本类方法上的 {@code @Transactional} 有两条进入路径，只有经 Spring 代理
+ * 的那条才生效。
+ * <ul>
+ *   <li><b>对外入口</b>（Controller → {@link TaskApplicationService} → 本类）：
+ *       走代理，注解生效，方法各自独立事务。这条路径上的注解不能删。</li>
+ *   <li><b>类内 this. 调用</b>（completeTask → handleRejectRoute → rejectTask）：
+ *       不走代理，注解不生效，驳回与 completeTask 共处同一个事务。
+ *       <b>这是期望行为</b>：驳回失败必须让整个 completeTask 一起回滚，
+ *       若让 rejectTask 独立事务，驳回失败时 completeTask 已提交的写入不会撤销，
+ *       反而会留下「任务已完成但没驳回」的脏数据。</li>
+ * </ul>
+ * 也就是说 completeTask 链路上的这几处注解是「有意不生效」，不要为了「让注解生效」
+ * 而改成自注入 / 注入代理调用 —— 那是真正的行为变更，且方向是错的。
  *
  * <p>调用约束：事务边界与对 Controller 的暴露面由 {@link TaskApplicationService} 统一收口，
  * 外部一律通过它进入，不要直接注入本类。绕过门面调用虽然当前也能工作，
@@ -272,11 +280,12 @@ public class TaskExecutionService {
      * </ul>
      * 这里只负责分发。
      *
-     * <p>包级可见是因为 completeTask 需要调用它；这是实现细节，同包其它类不要调用。
+     * <p>private 是因为只有 completeTask 会调它；这是实现细节。
      * 注意它分发到的 rejectTask 是 this. 调用，不经过 Spring 代理，
-     * 那两个方法上的 {@code @Transactional} 因此不生效 —— 与拆分前行为一致。</p>
+     * 那两个方法上的 {@code @Transactional} 在这条链路上不生效 ——
+     * 驳回与 completeTask 同处一个事务，这正是期望行为（详见类注释的「事务」段）。</p>
      */
-    void handleRejectRoute(String taskId, TaskActionDTO dto) {
+    private void handleRejectRoute(String taskId, TaskActionDTO dto) {
         String mode = dto.getRejectMode();
         if (mode == null || mode.isBlank()) {
             // 没有传 rejectMode 默认按"上一步"
@@ -311,7 +320,7 @@ public class TaskExecutionService {
      *
      * @throws WorkflowBusinessException 校验失败
      */
-    void verifyBeforeSubmit(String taskId, TaskActionDTO dto) {
+    private void verifyBeforeSubmit(String taskId, TaskActionDTO dto) {
         if (taskId == null || taskId.isBlank()) {
             throw new WorkflowBusinessException("taskId 不能为空");
         }
