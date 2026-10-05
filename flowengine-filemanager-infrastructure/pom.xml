@@ -82,22 +82,6 @@
                     <compilerArgs>
                         <arg>-parameters</arg>
                     </compilerArgs>
-                    <jvmArgs>
-                        <jvmArg>-XX:+IgnoreUnrecognizedVMOptions</jvmArg>
-                        <jvmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=java.base/java.util=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=java.base/java.lang.reflect=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</jvmArg>
-                        <jvmArg>--add-opens=jdk.compiler/com.sun.tools.javac.jvm=ALL-UNNAMED</jvmArg>
-                    </jvmArgs>
                 </configuration>
             </plugin>
         </plugins>
