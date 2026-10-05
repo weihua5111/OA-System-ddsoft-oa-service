@@ -1,19 +1,30 @@
 package org.flowengine.web.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.dto.PostDTO;
+import org.flowengine.common.core.domain.dto.RoleDTO;
 import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.core.utils.ServletUtils;
-import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -26,6 +37,26 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>服务端只认 Redis 里的记录，cookie 本身只是传输载体；登出或刷新时旧值立即作废，
  * 且每次刷新都会轮换，避免一个 refresh token 长期可复用。</p>
+ *
+ * <h3>存储格式（20261005-chenweihua 改造：消除 Kryo 序列化契约依赖）</h3>
+ * <p>原实现把整个 {@link LoginUser} 交给 {@code RedisUtils.setCacheObject}，
+ * 底层走 Redisson 默认的 {@code Kryo5Codec}。Kryo 的<strong>动态类 ID 注册表是每个 JVM 实例
+ * 独立生成的</strong>：应用一重启（或部署多实例）ID 表就变了，重启前写入的 refresh token
+ * 全部无法解码，{@code redeem()} 抛 {@code KryoException: Encountered unregistered class ID}
+ * → 被兜底成 500，「刷新页面即掉登录」。</p>
+ *
+ * <p>现在改为 {@code StringRedisTemplate} + 应用自身的 {@code ObjectMapper} 存 JSON：
+ * <ul>
+ *   <li>JSON 字段按名字对应，不依赖任何运行时生成的 ID 表，<strong>重启、多实例、跨版本升级都稳定</strong>；</li>
+ *   <li>与 {@code StepSettingCacheService} 的取舍一致（编解码两端同一个 Mapper，往返确定）；</li>
+ *   <li>只存 {@link RefreshTokenSnapshot} 这个轻量快照（12 个字段），不存整个 LoginUser，
+ *       顺带避免把 {@code token}/{@code ipaddr} 等敏感或易变字段塞进长期凭据。</li>
+ * </ul>
+ *
+ * <h3>可用性（硬约定）</h3>
+ * <p>{@link #redeem()} 内部对解码异常做防御：任何反序列化失败一律按「票据已失效」处理
+ * （清脏键 + 清 cookie + 返回 null），让调用方走「重新登录」的正常分支，
+ * 而不是把脏数据升级成 500。</p>
  */
 @Slf4j
 @Service
@@ -37,6 +68,9 @@ public class RefreshTokenService {
 
     private static final String KEY_PREFIX = "auth:refresh:";
 
+    private final StringRedisTemplate stringRedisTemplate;
+    private final ObjectMapper objectMapper;
+
     /** 刷新令牌有效期（秒），默认 7 天；access token 应显著短于它 */
     @Value("${flowengine.auth.refresh-timeout:604800}")
     private long refreshTimeout;
@@ -46,7 +80,7 @@ public class RefreshTokenService {
     private long accessTimeout;
 
     /**
-     * 签发刷新令牌：写入 Redis 并下发给浏览器
+     * 签发刷新令牌：把登录用户快照写入 Redis 并下发给浏览器
      *
      * @param loginUser 刚登录成功的用户
      * @return 刷新令牌明文（仅用于日志/调试，浏览器侧由 cookie 承载）
@@ -58,7 +92,7 @@ public class RefreshTokenService {
         // 轮换语义：同一浏览器重复登录时，先作废旧令牌，避免无限累积有效凭据
         revoke();
         String token = UUID.randomUUID().toString().replace("-", "");
-        RedisUtils.setCacheObject(KEY_PREFIX + token, loginUser, refreshTimeout, TimeUnit.SECONDS);
+        writeSnapshot(token, RefreshTokenSnapshot.from(loginUser));
         writeCookie(token, refreshTimeout);
         return token;
     }
@@ -73,18 +107,24 @@ public class RefreshTokenService {
         if (token == null) {
             return null;
         }
-        LoginUser loginUser = RedisUtils.getCacheObject(KEY_PREFIX + token);
-        if (loginUser == null) {
-            // cookie 还在但服务端记录已过期/被吊销，顺手清掉浏览器里的残留
+
+        RefreshTokenSnapshot snapshot = readSnapshot(token);
+        if (snapshot == null) {
+            // cookie 还在但服务端记录已过期/被吊销/解码失败，顺手清掉浏览器里的残留
             clearCookie();
             return null;
         }
+
         // 一次性消费：旧令牌立刻作废，再发新的，防止重放
-        RedisUtils.deleteObject(KEY_PREFIX + token);
+        try {
+            stringRedisTemplate.delete(KEY_PREFIX + token);
+        } catch (Exception e) {
+            log.warn("[RefreshToken] 旧令牌删除失败（TTL 兜底）: {}", e.getMessage());
+        }
         String next = UUID.randomUUID().toString().replace("-", "");
-        RedisUtils.setCacheObject(KEY_PREFIX + next, loginUser, refreshTimeout, TimeUnit.SECONDS);
+        writeSnapshot(next, snapshot);
         writeCookie(next, refreshTimeout);
-        return loginUser;
+        return snapshot.toLoginUser();
     }
 
     /** 刷新令牌有效期（秒），供登录响应回传给前端展示 */
@@ -101,10 +141,69 @@ public class RefreshTokenService {
     public void revoke() {
         String token = readCookie();
         if (token != null) {
-            RedisUtils.deleteObject(KEY_PREFIX + token);
+            try {
+                stringRedisTemplate.delete(KEY_PREFIX + token);
+            } catch (Exception e) {
+                log.warn("[RefreshToken] 吊销失败（TTL 兜底）: {}", e.getMessage());
+            }
         }
         clearCookie();
     }
+
+    // ==================== 存取（JSON，重启安全） ====================
+
+    /**
+     * 写入登录用户快照。
+     * <p>失败仅记日志：刷新令牌是「附加能力」，写不进去最多让用户下次多登一次，
+     * 不能反过来阻断登录主流程。
+     */
+    private void writeSnapshot(String token, RefreshTokenSnapshot snapshot) {
+        try {
+            String json = objectMapper.writeValueAsString(snapshot);
+            stringRedisTemplate.opsForValue().set(KEY_PREFIX + token, json,
+                    Duration.ofSeconds(refreshTimeout));
+        } catch (Exception e) {
+            log.warn("[RefreshToken] 快照写入失败（忽略）: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 读取登录用户快照。
+     *
+     * <p>关键的防御点：<b>任何</b>读取/解码异常都按「未命中」返回 null，
+     * 绝不向外抛——否则会被全局异常处理器兜底成 500，
+     * 前端拿到 500 又无法判断该不该跳登录页，问题现场更难定位。</p>
+     *
+     * <p>注意这里刻意用 try/catch 而非依赖 RedisUtils：即便将来换回 Redisson 编解码器，
+     * 旧格式的脏数据也只会被静默丢弃，不会再次引发 500。</p>
+     */
+    private RefreshTokenSnapshot readSnapshot(String token) {
+        String json;
+        try {
+            json = stringRedisTemplate.opsForValue().get(KEY_PREFIX + token);
+        } catch (Exception e) {
+            log.warn("[RefreshToken] 读取失败（按失效处理）: {}", e.getMessage());
+            return null;
+        }
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(json, RefreshTokenSnapshot.class);
+        } catch (Exception e) {
+            // 兼容历史遗留：旧版本用 Kryo 写过整个 LoginUser，格式不兼容，这里会解码失败。
+            // 视为票据失效并清掉脏键，让用户重新登录即可（不再升级为 500）。
+            log.warn("[RefreshToken] 快照解码失败，按失效处理并清除脏键: {}", e.getMessage());
+            try {
+                stringRedisTemplate.delete(KEY_PREFIX + token);
+            } catch (Exception ignored) {
+                // 删除失败也有 TTL 兜底，无需处理
+            }
+            return null;
+        }
+    }
+
+    // ==================== cookie ====================
 
     private String readCookie() {
         HttpServletRequest request = ServletUtils.getRequest();
@@ -164,5 +263,102 @@ public class RefreshTokenService {
             return forwarded.split(",")[0].trim().equalsIgnoreCase("https");
         }
         return "https".equalsIgnoreCase(request.getScheme());
+    }
+
+    /**
+     * 刷新令牌的登录用户快照 —— 存 Redis 的 JSON 载体。
+     *
+     * <p>为什么单独建一个类、而不是直接序列化 {@link LoginUser}：
+     * <ul>
+     *   <li><b>字段收敛</b>：只保留续期确实要用的字段。{@code token} 是 access token 明文，
+     *       不该被塞进一个 7 天有效的长期凭据里；{@code ipaddr}/{@code browser} 等审计字段
+     *       会随续期时的真实请求变化，缓存旧值反而误导。</li>
+     *   <li><b>集合类型安全</b>：{@code LoginUser} 的 {@code menuPermission}/{@code rolePermission}
+     *       是 {@code Set<String>}，Jackson 反序列化到 {@code Set} 字段需要显式类型信息，
+     *       纯 JSON 往返容易退化成 {@code LinkedHashSet} 甚至报错。这里用 {@code List} 承载，
+     *       还原时再包成 {@code HashSet}，编解码完全确定。</li>
+     *   <li>新增字段不会影响旧数据解码（未知字段忽略、缺失字段为 null）。</li>
+     * </ul>
+     */
+    @Data
+    @NoArgsConstructor
+    public static class RefreshTokenSnapshot implements Serializable {
+
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        private String tenantId;
+        private Long userId;
+        private Long deptId;
+        private String deptCategory;
+        private String deptName;
+        private String userType;
+        private String username;
+        private String nickname;
+        private List<String> menuPermission;
+        private List<String> rolePermission;
+        private List<RoleDTO> roles;
+        private List<PostDTO> posts;
+        private Long roleId;
+        private String clientKey;
+        private String clientId;
+        private String deviceType;
+        private Long loginTime;
+
+        /** 从登录用户提取快照 */
+        static RefreshTokenSnapshot from(LoginUser user) {
+            RefreshTokenSnapshot s = new RefreshTokenSnapshot();
+            s.tenantId = user.getTenantId();
+            s.userId = user.getUserId();
+            s.deptId = user.getDeptId();
+            s.deptCategory = user.getDeptCategory();
+            s.deptName = user.getDeptName();
+            s.userType = user.getUserType();
+            s.username = user.getUsername();
+            s.nickname = user.getNickname();
+            s.menuPermission = toList(user.getMenuPermission());
+            s.rolePermission = toList(user.getRolePermission());
+            s.roles = user.getRoles();
+            s.posts = user.getPosts();
+            s.roleId = user.getRoleId();
+            s.clientKey = user.getClientKey();
+            s.clientId = user.getClientId();
+            s.deviceType = user.getDeviceType();
+            s.loginTime = user.getLoginTime();
+            return s;
+        }
+
+        /** 还原成登录用户，供 {@code LoginHelper.login()} 重新签发 access token */
+        LoginUser toLoginUser() {
+            LoginUser user = new LoginUser();
+            user.setTenantId(tenantId);
+            user.setUserId(userId);
+            user.setDeptId(deptId);
+            user.setDeptCategory(deptCategory);
+            user.setDeptName(deptName);
+            user.setUserType(userType);
+            user.setUsername(username);
+            user.setNickname(nickname);
+            user.setMenuPermission(toSet(menuPermission));
+            user.setRolePermission(toSet(rolePermission));
+            user.setRoles(roles);
+            user.setPosts(posts);
+            user.setRoleId(roleId);
+            user.setClientKey(clientKey);
+            user.setClientId(clientId);
+            user.setDeviceType(deviceType);
+            user.setLoginTime(loginTime);
+            // expireTime/ipaddr/browser/os 不还原：它们要么由本次续期重新计算，
+            // 要么是续期请求自己的上下文，缓存的旧值没有意义。
+            return user;
+        }
+
+        private static List<String> toList(Set<String> set) {
+            return set == null ? null : new ArrayList<>(set);
+        }
+
+        private static Set<String> toSet(List<String> list) {
+            return list == null ? null : new HashSet<>(list);
+        }
     }
 }
