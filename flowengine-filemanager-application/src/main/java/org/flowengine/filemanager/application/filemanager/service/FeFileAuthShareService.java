@@ -378,14 +378,21 @@ public class FeFileAuthShareService {
      * 20260401-查询发给我的分享
      * 开发时间：2026-09-10
      * 作者：chenweihua
+     * 说明：20261005-chenweihua 补充 unReadCount / hasUnRead。
+     * 原先只返回 list/pageNo/pageSize，前端拿不到真实未读数，只能退化为按
+     * list.size() 估算，翻页即错。这里由独立 count 提供全量未读条数，
+     * 口径与 markRead 的置位方向一致（read_flag='0' 为未读）。
      */
     public Map<String, Object> findToMeShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = shareRepository.selectToMeShareList(userId, offset, pageSize);
+        long unReadCount = shareRepository.countUnReadToMeShare(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);
         result.put("pageNo", pageNo);
         result.put("pageSize", pageSize);
+        result.put("unReadCount", unReadCount);
+        result.put("hasUnRead", unReadCount > 0);
         return result;
     }
 

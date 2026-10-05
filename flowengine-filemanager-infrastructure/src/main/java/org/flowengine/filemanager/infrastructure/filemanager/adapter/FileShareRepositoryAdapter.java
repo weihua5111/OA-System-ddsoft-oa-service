@@ -143,6 +143,15 @@ public class FileShareRepositoryAdapter implements FileShareRepository {
     }
 
     /**
+     * 20261005-chenweihua-统计发给我的未读分享数（不分页）
+     */
+    @Override
+    public long countUnReadToMeShare(String userId) {
+        Long count = shareMapper.countUnReadToMeShare(userId);
+        return count == null ? 0L : count;
+    }
+
+    /**
      * 20260910-chenweihua-增加分享浏览次数
      */
     @Override

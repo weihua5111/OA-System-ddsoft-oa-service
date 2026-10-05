@@ -56,6 +56,13 @@ public interface FeFileManagerShareMapper {
                                                     @Param("limit") int limit);
 
     /**
+     * 20261005-chenweihua-统计发给我的未读分享数
+     * <p>
+     * 与 {@link #selectToMeShareList} 同口径，但不加分页：角标要的是全量未读条数。
+     */
+    Long countUnReadToMeShare(@Param("userId") String userId);
+
+    /**
      * 20260328-陈伟华-查询分享的文件
      */
     List<Map<String, Object>> selectShareFiles(@Param("shareCode") String shareCode);

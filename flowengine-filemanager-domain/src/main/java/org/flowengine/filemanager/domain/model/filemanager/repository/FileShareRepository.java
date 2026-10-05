@@ -178,6 +178,14 @@ public interface FileShareRepository {
     List<java.util.Map<String, Object>> selectToMeShareList(String userId, int offset, int limit);
 
     /**
+     * 20261005-chenweihua-统计发给我的未读分享数（不分页）
+     *
+     * @param userId 用户ID
+     * @return 未读分享条数，无未读时返回 0
+     */
+    long countUnReadToMeShare(String userId);
+
+    /**
      * 20260910-chenweihua-增加分享浏览次数
      *
      * @param shareCode 分享码
