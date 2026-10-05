@@ -73,24 +73,26 @@ public class StudioCollabWebSocketConfig implements WebSocketConfigurer {
                             java.util.Map<String, Object> attributes) {
                         String query = request.getURI().getRawQuery();
                         String projectId = queryValue(query, "projectId");
-                        String token = queryValue(query, "token");
                         String clientId = queryValue(query, "clientId");
                         String name = queryValue(query, "name");
                         if (projectId.isEmpty()) {
                             return false;
                         }
-                        // 票据优先：access token 不该出现在 URL 里（会进浏览历史与访问日志），
-                        // 握手只带短时效票据，服务端凭票换回令牌解析用户
+                        // 只认票据：access token 不该出现在 URL 里（会进浏览历史与访问日志），
+                        // 握手只带短时效票据，服务端凭票换回令牌解析用户。
+                        // 原先「票据优先、?token= 兜底」的写法已拆除：前端改造完毕后兜底分支
+                        // 永不命中，却让凭据继续走 URL，安全改造等于落空。
                         String ticket = queryValue(query, ConnectionTicketService.PARAM);
-                        if (!ticket.isEmpty()) {
-                            String granted = connectionTicketService.resolve(ticket);
-                            if (granted == null) {
-                                log.warn("[StudioCollab] 握手拒绝：票据无效或已过期 project={}", projectId);
-                                return false;
-                            }
-                            token = granted;
+                        if (ticket.isEmpty()) {
+                            log.warn("[StudioCollab] 握手拒绝：缺少连接票据 project={}", projectId);
+                            return false;
                         }
-                        String userId = userIdFromToken(token);
+                        String granted = connectionTicketService.resolve(ticket);
+                        if (granted == null) {
+                            log.warn("[StudioCollab] 握手拒绝：票据无效或已过期 project={}", projectId);
+                            return false;
+                        }
+                        String userId = userIdFromToken(granted);
                         if (userId == null) {
                             if (!allowGuest || clientId.isEmpty()) {
                                 log.warn("[StudioCollab] 握手拒绝 project={}", projectId);

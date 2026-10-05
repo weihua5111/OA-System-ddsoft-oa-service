@@ -84,14 +84,4 @@ public class ConnectionTicketService {
         }
         return tokenValue;
     }
-
-    /**
-     * 主动作废票据（登出、踢下线时调用，防止已下线的会话继续握手）
-     */
-    public void revoke(String ticket) {
-        if (ticket == null || ticket.isBlank() || ticket.length() > MAX_TICKET_LENGTH) {
-            return;
-        }
-        RedisUtils.deleteObject(KEY_PREFIX + ticket);
-    }
 }

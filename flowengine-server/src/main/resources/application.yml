@@ -473,7 +473,7 @@ flowengine:
       require-token: true  # 默认 true；prod 下 false 会拒绝启动（ImRequireTokenPolicy）；CORS/Origin 不收紧
     # 【原生 WebSocket】鉴权与 CORS
     websocket:
-      require-token: true  # 同上；仅本地调试可临时 false（不安全，非 prod 仅 ERROR 日志）
+      require-token: true  # 握手已改为只认连接票据，此项仅用于 prod 启动守卫（ImRequireTokenPolicy）；不再能放开鉴权
       # 允许任意域名（*）；跨域安全依赖 Sa-Token，不强制收紧 Origin
       allowed-origin-patterns: "*"
     # 【遗留开关】legacy-stomp-enabled / legacy-pubsub-push-enabled 默认 false；主路径仅 RealtimePush

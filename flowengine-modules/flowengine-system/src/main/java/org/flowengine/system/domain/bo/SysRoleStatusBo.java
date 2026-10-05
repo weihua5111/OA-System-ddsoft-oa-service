@@ -1,5 +1,6 @@
 package org.flowengine.system.domain.bo;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
@@ -28,7 +29,12 @@ public class SysRoleStatusBo implements Serializable {
 
     /**
      * 状态（0正常 1停用）
+     *
+     * {@code @NotBlank} 不能省：@Pattern 按 Bean Validation 规范对 null 判为合法，
+     * 只写 @Pattern 时「不传 status」能通过校验，随后 service 的
+     * {@code .set(SysRole::getStatus, null)} 会把状态字段清空 —— 静默改坏数据比报错更糟。
      */
+    @NotBlank(message = "角色状态不能为空")
     @Pattern(regexp = "^[01]$", message = "角色状态只能是 0 或 1")
     private String status;
 }

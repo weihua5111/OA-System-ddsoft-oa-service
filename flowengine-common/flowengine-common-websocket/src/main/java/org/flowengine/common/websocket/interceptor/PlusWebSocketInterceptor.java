@@ -49,12 +49,17 @@ public class PlusWebSocketInterceptor implements HandshakeInterceptor {
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Map<String, Object> attributes) {
         try {
-            // 握手优先认一次性票据：URL 上不再出现长期令牌，避免它被写进访问日志
+            // 握手只认连接票据：URL 上不再出现长期令牌，避免它被写进访问日志。
+            // 原先的「无票据则回退到上下文登录态」分支已拆除——前端改造完毕后
+            // 该分支永不命中，却让凭据仍能走 URL，本次安全改造的目标会落空。
             String ticket = ServletUtils.getParameter(ConnectionTicketService.PARAM);
             String ticketToken = connectionTicketService.resolve(ticket);
-            // 兼容旧客户端：仍允许直接带 token 握手，等前端全部改造完再移除
-            LoginUser loginUser =
-                ticketToken != null ? LoginHelper.getLoginUser(ticketToken) : LoginHelper.getLoginUser();
+            if (ticketToken == null) {
+                throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                    "-101", "缺少有效连接票据",
+                    null);
+            }
+            LoginUser loginUser = LoginHelper.getLoginUser(ticketToken);
             if (loginUser == null) {
                 throw NotLoginException.newInstance(StpUtil.getLoginType(),
                     "-101", "登录状态已失效",
