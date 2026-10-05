@@ -1,59 +1,22 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import cn.hutool.extra.spring.SpringUtil;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.application.common.metrics.FlowMetrics;
-import org.flowengine.common.monitor.trace.TraceContext;
-import org.flowengine.workflow.application.step.StepOperationConfigApplicationServiceImpl;
-import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
-import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.dto.NextStepVO;
-import org.flowengine.workflow.application.workflow.dto.OfficeGroupVO;
-import org.flowengine.workflow.application.workflow.dto.StepUserVO;
+import org.flowengine.workflow.application.workflow.dto.PagedResult;
+import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
 import org.flowengine.workflow.application.workflow.request.task.TaskBackRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskCompleteRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.application.workflow.dto.PagedResult;
-import org.flowengine.workflow.application.workflow.dto.TaskUserProfile;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.domain.cqrs.idempotent.IdempotentService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.TempSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ForwardRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ForwardRecordPO;
-import org.flowable.engine.TaskService;
-import org.flowable.engine.runtime.ProcessInstance;
+import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * 任务应用服务 - 对应 flowsvc 的 StepController
@@ -62,8 +25,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class TaskApplicationService {
-
-    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(TaskApplicationService.class);
 
     // ==================== 拆分后的协作类 ====================
     // 本类只保留对外入口与方法委派；具体实现按职责落在下列协作类中。
@@ -153,12 +114,6 @@ public class TaskApplicationService {
         taskExecutionService.rejectTaskToStep(taskId, targetStepId, opinion, userId);
     }
 
-    /**
-     * 获取可驳回的步骤列表
-     *
-     * @param taskId 当前任务ID
-     * @return 可驳回的节点列表
-     */
     /**
      * 20260731-修复：获取可驳回的步骤列表（真正实现）。
      * <p>
