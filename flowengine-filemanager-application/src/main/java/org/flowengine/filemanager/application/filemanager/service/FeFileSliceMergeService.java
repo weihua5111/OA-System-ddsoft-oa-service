@@ -5,6 +5,7 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -25,16 +26,18 @@ public class FeFileSliceMergeService {
     private final FileUploadSliceRepository sliceRepository;
     private final FileManagerRepository fileManagerRepository;
     private final FeFileManagerEnhancedService enhancedService;
+    // 20261005-chenweihua：文件存储端口，分片合并/落盘统一走存储抽象
+    private final FileStorage fileStorage;
 
     public FeFileSliceMergeService(FileUploadSliceRepository sliceRepository,
                                  FileManagerRepository fileManagerRepository,
-                                 FeFileManagerEnhancedService enhancedService) {
+                                 FeFileManagerEnhancedService enhancedService,
+                                 FileStorage fileStorage) {
         this.sliceRepository = sliceRepository;
         this.fileManagerRepository = fileManagerRepository;
         this.enhancedService = enhancedService;
+        this.fileStorage = fileStorage;
     }
-
-    private static final String SLICE_TEMP_DIR = "/tmp/flowengine/slices";
 
     /**
      * 20260330-合并分片并保存文件记录
@@ -49,24 +52,28 @@ public class FeFileSliceMergeService {
         List<FileUploadSlice> slices = sliceRepository.findByUploadId(uploadId);
         slices.sort(Comparator.comparingInt(FileUploadSlice::getSliceIndex));
 
-        try {
-            Files.createDirectories(Paths.get(SLICE_TEMP_DIR));
-        } catch (IOException e) {
-            log.error("创建分片目录失败: {}", SLICE_TEMP_DIR, e);
-            return null;
-        }
+        String dateDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String saveDir = "/tmp/flowengine/file/" + dateDir + "/";
+        fileStorage.ensureDir(saveDir);
         String finalFileName = first.getFileName();
-        File mergedFile = new File(SLICE_TEMP_DIR, finalFileName);
+        String targetPath = saveDir + finalFileName;
 
-        try (OutputStream os = new FileOutputStream(mergedFile)) {
+        // 20261005-chenweihua：顺序读取分片写入最终文件（等价原"先合并到临时目录再 move"），
+        // 每片写完后删除，避免整体驻留内存。
+        try (OutputStream os = fileStorage.openOutputStream(targetPath)) {
             for (FileUploadSlice slice : slices) {
                 if (slice.getSlicePath() == null) {
                     continue;
                 }
-                File sliceFile = new File(slice.getSlicePath());
-                if (sliceFile.exists()) {
-                    Files.copy(sliceFile.toPath(), os);
-                    sliceFile.delete();
+                if (fileStorage.exists(slice.getSlicePath())) {
+                    try (InputStream is = fileStorage.open(slice.getSlicePath())) {
+                        byte[] buffer = new byte[8192];
+                        int bytesRead;
+                        while ((bytesRead = is.read(buffer)) != -1) {
+                            os.write(buffer, 0, bytesRead);
+                        }
+                    }
+                    fileStorage.delete(slice.getSlicePath());
                 }
             }
         } catch (IOException e) {
@@ -74,19 +81,13 @@ public class FeFileSliceMergeService {
             return null;
         }
 
-        String dateDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String saveDir = "/tmp/flowengine/file/" + dateDir + "/";
         try {
-            Files.createDirectories(Paths.get(saveDir));
-            Path targetPath = Paths.get(saveDir, mergedFile.getName());
-            Files.move(mergedFile.toPath(), targetPath, StandardCopyOption.REPLACE_EXISTING);
-
-            String fileHref = "/fe/file/download/" + dateDir + "/" + mergedFile.getName();
-            Long fileId = saveFileRecord(first, targetPath.toString(), fileHref, parentId, userId, userName);
+            String fileHref = "/fe/file/download/" + dateDir + "/" + finalFileName;
+            Long fileId = saveFileRecord(first, targetPath, fileHref, parentId, userId, userName);
 
             sliceRepository.deleteByUploadId(uploadId);
             return fileId;
-        } catch (IOException e) {
+        } catch (Exception e) {
             log.error("文件保存失败: uploadId={}", uploadId, e);
             return null;
         }

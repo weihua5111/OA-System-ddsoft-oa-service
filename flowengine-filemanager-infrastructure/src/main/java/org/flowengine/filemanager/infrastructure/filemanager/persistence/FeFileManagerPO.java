@@ -23,6 +23,9 @@ public class FeFileManagerPO implements Serializable {
 
     private String fileSuffix;
 
+    /** 文件 MD5（秒传 / 去重） */
+    private String fileMd5;
+
     private String fileHref;
 
     private String filePath;

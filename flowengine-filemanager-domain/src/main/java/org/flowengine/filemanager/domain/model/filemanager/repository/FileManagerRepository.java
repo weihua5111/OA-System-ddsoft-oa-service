@@ -88,6 +88,14 @@ public interface FileManagerRepository {
                                  String createBy, Long libraryId, Long fileParentId);
 
     /**
+     * 20261005-陈伟华-按 MD5 查询文件（秒传去重，限定创建者）
+     * @param fileMd5 文件 MD5
+     * @param createBy 创建者 ID
+     * @return 匹配的文件列表（最多 1 条）
+     */
+    List<Map<String, Object>> selectFileByMd5(String fileMd5, String createBy);
+
+    /**
      * 查询根目录文件
      * @param userId 用户ID
      * @param recycleFlag 回收站标志

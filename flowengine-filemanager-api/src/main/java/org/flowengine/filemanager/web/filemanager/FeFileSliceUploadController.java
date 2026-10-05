@@ -9,6 +9,7 @@ import org.flowengine.filemanager.application.filemanager.dto.FeFileSliceInitDTO
 import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileSliceMergeService;
 import org.flowengine.filemanager.application.filemanager.service.FeSliceUploadService;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -32,13 +33,17 @@ public class FeFileSliceUploadController {
     private final FeFileManagerEnhancedService enhancedService;
     private final FeFileSliceMergeService mergeService;
     private final FeSliceUploadService sliceUploadService;
+    // 20261005-chenweihua：文件存储端口，分片落盘/删除统一走存储抽象
+    private final FileStorage fileStorage;
 
     public FeFileSliceUploadController(FeFileManagerEnhancedService enhancedService,
                                     FeFileSliceMergeService mergeService,
-                                    FeSliceUploadService sliceUploadService) {
+                                    FeSliceUploadService sliceUploadService,
+                                    FileStorage fileStorage) {
         this.enhancedService = enhancedService;
         this.mergeService = mergeService;
         this.sliceUploadService = sliceUploadService;
+        this.fileStorage = fileStorage;
     }
 
     private static final String SLICE_UPLOAD_DIR = "/tmp/flowengine/slices";
@@ -123,12 +128,14 @@ public class FeFileSliceUploadController {
                 return R.fail(validation.getMessage());
             }
 
-            Files.createDirectories(Paths.get(SLICE_UPLOAD_DIR));
+            fileStorage.ensureDir(SLICE_UPLOAD_DIR);
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：uploadId 白名单校验，阻断 ../ 逃逸临时分片目录
             SecurityPathUtils.validateSegment(uploadId, "uploadId");
             String fileName = uploadId + "_" + sliceIndex;
             String slicePath = SLICE_UPLOAD_DIR + "/" + fileName;
-            file.transferTo(Paths.get(slicePath));
+            try (InputStream sliceIn = file.getInputStream()) {
+                fileStorage.write(sliceIn, slicePath);
+            }
             enhancedService.saveSliceInfo(uploadId, sliceIndex, slicePath, sliceHash);
             log.info("[分片上传] 成功: uploadId={}, sliceIndex={}, filename={}",
                 uploadId, sliceIndex, validation.getOriginalName());
@@ -171,11 +178,8 @@ public class FeFileSliceUploadController {
             if (slices != null) {
                 for (Map<String, Object> slice : slices) {
                     String slicePath = (String) slice.get("slicePath");
-                    if (slicePath != null) {
-                        File file = new File(slicePath);
-                        if (file.exists()) {
-                            file.delete();
-                        }
+                    if (slicePath != null && fileStorage.exists(slicePath)) {
+                        fileStorage.delete(slicePath);
                     }
                 }
             }

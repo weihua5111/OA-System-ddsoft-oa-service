@@ -8,7 +8,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.application.filemanager.dto.FePdfCoverResultDTO;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
-import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,9 +23,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,13 +39,16 @@ import java.util.concurrent.CompletableFuture;
 public class FePdfCoverService {
 
     private final FileManagerRepository fileManagerRepository;
+    /** 20261005-chenweihua：文件存储端口，替代直接落盘的 FileStorageUtils */
+    private final FileStorage fileStorage;
 
     private static final int DEFAULT_COVER_WIDTH = 190;
     private static final int DEFAULT_COVER_HEIGHT = 229;
     private static final int MAX_COVER_SIZE = 15 * 1024;
 
-    public FePdfCoverService(FileManagerRepository fileManagerRepository) {
+    public FePdfCoverService(FileManagerRepository fileManagerRepository, FileStorage fileStorage) {
         this.fileManagerRepository = fileManagerRepository;
+        this.fileStorage = fileStorage;
     }
 
     /**
@@ -156,22 +156,23 @@ public class FePdfCoverService {
 
             BufferedImage thumbnail = resizeImage(originalImage, targetWidth, targetHeight);
 
-            // 使用统一的文件存储工具类，按PDF模块+年月分类
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_PDF);
+            // 20261005-chenweihua：封面落盘改走存储端口，按 pdf 模块 + 年月分类（对应原 MODULE_PDF）
+            String saveDir = fileStorage.ensureDirectory("pdf");
             String coverFileName = pdfFile.getName().replace(".pdf", "_cover.jpg")
                     .replace(".PDF", "_cover.jpg");
-            File outputFile = new File(saveDir + coverFileName);
+            String coverFullPath = saveDir + coverFileName;
 
-            saveWithSizeLimit(thumbnail, outputFile, MAX_COVER_SIZE, quality);
+            saveWithSizeLimit(thumbnail, coverFullPath, MAX_COVER_SIZE, quality);
 
-            return outputFile.getAbsolutePath();
+            return coverFullPath;
         }
     }
 
     /**
      * 压缩保存图片，确保文件大小不超过限制
+     * 20261005-chenweihua：输出改走存储端口 writeBytes，去掉直接的 FileOutputStream
      */
-    private void saveWithSizeLimit(BufferedImage image, File outputFile, int maxSize, float initialQuality) throws Exception {
+    private void saveWithSizeLimit(BufferedImage image, String coverFullPath, int maxSize, float initialQuality) throws Exception {
         float q = initialQuality;
         byte[] imageBytes;
 
@@ -185,9 +186,7 @@ public class FePdfCoverService {
             imageBytes = compressImage(smaller, 0.7f);
         }
 
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            fos.write(imageBytes);
-        }
+        fileStorage.writeBytes(imageBytes, coverFullPath);
 
         log.info("封面图大小: {} KB", imageBytes.length / 1024);
     }
@@ -251,26 +250,22 @@ public class FePdfCoverService {
 
     /**
      * 解析文件路径
+     * 20261005-chenweihua：判存走存储端口，基线改用 fileStorage.basePath()
      */
     private String resolveFilePath(String fileHref, String filePath) {
-        if (filePath != null && !filePath.isEmpty()) {
-            File file = new File(filePath);
-            if (file.exists()) {
-                return filePath;
-            }
+        if (filePath != null && !filePath.isEmpty() && fileStorage.exists(filePath)) {
+            return filePath;
         }
 
         if (fileHref != null && !fileHref.isEmpty()) {
             // 尝试作为绝对路径
-            File directFile = new File(fileHref);
-            if (directFile.exists()) {
+            if (fileStorage.exists(fileHref)) {
                 return fileHref;
             }
 
             // 尝试拼接基础路径
-            String fullPath = FileStorageUtils.getBasePath() + fileHref;
-            File file = new File(fullPath);
-            if (file.exists()) {
+            String fullPath = fileStorage.join(fileStorage.basePath(), fileHref);
+            if (fileStorage.exists(fullPath)) {
                 return fullPath;
             }
         }
@@ -280,10 +275,11 @@ public class FePdfCoverService {
 
     /**
      * 将文件路径转换为URL
+     * 20261005-chenweihua：基线改用 fileStorage.basePath()
      */
     private String convertPathToUrl(String absolutePath) {
         if (absolutePath == null) return null;
-        String basePath = FileStorageUtils.getBasePath();
+        String basePath = fileStorage.basePath();
         if (absolutePath.startsWith(basePath)) {
             String relativePath = absolutePath.substring(basePath.length());
             return "/" + relativePath.replace("\\", "/");

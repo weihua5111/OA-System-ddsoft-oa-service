@@ -7,6 +7,7 @@ import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -15,8 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -45,20 +44,30 @@ public class FeSliceUploadService {
      * 作者：chenweihua
      */
     private final PlatformTransactionManager transactionManager;
+    // 20261005-chenweihua：文件存储端口，分片写盘/合并/清理统一走存储抽象
+    private final FileStorage fileStorage;
 
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
                                FileUploadSliceRepository sliceRepository,
                                @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate,
-                               PlatformTransactionManager transactionManager) {
+                               PlatformTransactionManager transactionManager,
+                               FileStorage fileStorage) {
         this.fileManagerRepository = fileManagerRepository;
         this.sliceRepository = sliceRepository;
         this.redisTemplate = redisTemplate;
         this.transactionManager = transactionManager;
+        this.fileStorage = fileStorage;
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
-    private static final String SLICE_UPLOAD_DIR = "/tmp/flowengine/slice/";
+    // ✅ 20261005-陈伟华：原硬编码 /tmp/flowengine/slice/ 在 Windows 上不存在，改为 java.io.tmpdir
+    //（分片是临时态，放系统临时目录语义正确；Linux 上同样可写）
+    private static final String SLICE_UPLOAD_DIR =
+            System.getProperty("java.io.tmpdir", "/tmp") + "/flowengine/slice/";
     private static final String SLICE_CACHE_KEY = "file:slice:";
+    // ✅ 20261005-陈伟华：已上传分片集合改用 Redis Set（SADD/SMEMBERS 原子读写），
+    // 消除原「读 hash 内 HashSet → 修改 → 整包回写」的 read-modify-write 并发覆盖竞态
+    private static final String SLICE_SET_KEY_PREFIX = "file:slice:set:";
     private static final long SLICE_EXPIRE_HOURS = 24;
 
     // ==================== 秒传验证 ====================
@@ -71,9 +80,10 @@ public class FeSliceUploadService {
                                                Long parentId, String userId) {
         var result = new QuickUploadResult();
         
-        // 查询是否已存在相同MD5的文件
-        List<Map<String, Object>> existingFiles = fileManagerRepository.selectFileList(
-            null, fileMd5, "0", userId, null, null, 0, 10);
+        // ✅ 20261005-陈伟华：修复秒传查询——原实现把 fileMd5 误传到 selectFileList 的
+        // fileType 参数位，且 SQL 无 md5 条件，导致秒传永远查不到 → 改用专用
+        // file_md5 + create_by 查询（fe_file_manager 已新增 file_md5 列）
+        List<Map<String, Object>> existingFiles = fileManagerRepository.selectFileByMd5(fileMd5, userId);
         
         if (existingFiles != null && !existingFiles.isEmpty()) {
             // 找到相同文件，返回秒传成功
@@ -126,21 +136,13 @@ public class FeSliceUploadService {
         uploadContext.put("userId", userId);
         uploadContext.put("sliceSize", sliceSize);
         uploadContext.put("totalSlices", totalSlices);
-        uploadContext.put("uploadedSlices", new HashSet<Integer>());
         uploadContext.put("createTime", System.currentTimeMillis());
         
         redisTemplate.opsForValue().set(cacheKey, uploadContext, SLICE_EXPIRE_HOURS, TimeUnit.HOURS);
         
         // 创建分片存储目录
         String sliceDir = SLICE_UPLOAD_DIR + uploadId + "/";
-        try {
-            Files.createDirectories(Paths.get(sliceDir));
-        } catch (IOException e) {
-            log.error("创建分片目录失败: dir={}", sliceDir, e);
-            result.success = false;
-            result.message = "初始化上传失败";
-            return result;
-        }
+        fileStorage.ensureDir(sliceDir);
         
         result.success = true;
         result.uploadId = uploadId;
@@ -196,7 +198,7 @@ public class FeSliceUploadService {
         
         try {
             // 事务外：写盘与摘要计算都不具备回滚意义，不应占用数据库连接
-            Files.write(Paths.get(sliceFile), sliceData);
+            fileStorage.writeBytes(sliceData, sliceFile);
             String sliceHash = calculateMd5(sliceData);
 
             return new TransactionTemplate(transactionManager).execute(status -> {
@@ -214,19 +216,21 @@ public class FeSliceUploadService {
 
                 sliceRepository.save(slice);
 
-                // 更新Redis中的已上传分片
-                @SuppressWarnings("unchecked")
-                Set<Integer> uploadedSlices = (Set<Integer>) uploadContext.get("uploadedSlices");
-                uploadedSlices.add(sliceIndex);
-                uploadContext.put("uploadedSlices", uploadedSlices);
-                redisTemplate.opsForValue().set(cacheKey, uploadContext, SLICE_EXPIRE_HOURS, TimeUnit.HOURS);
-            
+                // ✅ 20261005-陈伟华：新增分片用 SADD 原子写入 Redis Set，
+                // 已上传数 = SCARD 实时统计，不再整包回写 hash（消除并发覆盖）
+                String setKey = SLICE_SET_KEY_PREFIX + uploadId;
+                redisTemplate.opsForSet().add(setKey, sliceIndex);
+                Long uploadedCount = redisTemplate.opsForSet().size(setKey);
+                if (uploadedCount == null) {
+                    uploadedCount = 0L;
+                }
+
                 int totalSlices = (Integer) uploadContext.get("totalSlices");
                 result.success = true;
-                result.uploadedCount = uploadedSlices.size();
+                result.uploadedCount = uploadedCount.intValue();
                 result.totalSlices = totalSlices;
-                result.progress = (int) ((double) uploadedSlices.size() / totalSlices * 100);
-                result.message = "分片" + sliceIndex + "上传成功 (" + uploadedSlices.size() + "/" + totalSlices + ")";
+                result.progress = (int) ((double) uploadedCount / totalSlices * 100);
+                result.message = "分片" + sliceIndex + "上传成功 (" + uploadedCount + "/" + totalSlices + ")";
             
                 log.info("分片上传成功: uploadId={}, sliceIndex={}, progress={}%",
                     uploadId, sliceIndex, result.progress);
@@ -234,7 +238,7 @@ public class FeSliceUploadService {
                 return result;
             });
 
-        } catch (IOException e) {
+        } catch (Exception e) {
             log.error("分片写入失败: uploadId={}, sliceIndex={}", uploadId, sliceIndex, e);
             result.success = false;
             result.message = "分片上传失败: " + e.getMessage();
@@ -271,8 +275,8 @@ public class FeSliceUploadService {
         String fileMd5 = (String) uploadContext.get("fileMd5");
         Integer totalSlices = (Integer) uploadContext.get("totalSlices");
         
-        @SuppressWarnings("unchecked")
-        Set<Integer> uploadedSlices = (Set<Integer>) uploadContext.get("uploadedSlices");
+        // ✅ 20261005-陈伟华：完整性判断改为原子读取 Redis Set（兼容旧场景回退 DB 并回填）
+        Set<Integer> uploadedSlices = readUploadedSlices(uploadId);
         
         // ✅ 20260604-已对齐：检查分片完整性
         if (uploadedSlices == null || uploadedSlices.size() != totalSlices) {
@@ -283,18 +287,12 @@ public class FeSliceUploadService {
         
         // 生成最终文件路径
         String dateDir = LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"));
-        String finalDir = "/tmp/flowengine/file/" + dateDir + "/";
+        // ✅ 20261005-陈伟华：原硬编码 /tmp/flowengine/file/ 改为项目统一存储目录（与 /fe/file-manager/upload 同源，Windows/Linux 均可用）
+        String finalDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER) + dateDir + "/";
         String fileSuffix = FileUtil.extName(fileName);
-        
-        try {
-            Files.createDirectories(Paths.get(finalDir));
-        } catch (IOException e) {
-            log.error("创建最终目录失败: dir={}", finalDir, e);
-            result.success = false;
-            result.message = "创建目录失败";
-            return result;
-        }
-        
+
+        fileStorage.ensureDir(finalDir);
+
         String finalFileName = UUID.randomUUID().toString().replace("-", "") + 
                               (fileSuffix.isEmpty() ? "" : "." + fileSuffix);
         String finalPath = finalDir + finalFileName;
@@ -303,15 +301,19 @@ public class FeSliceUploadService {
         try {
             String sliceDir = SLICE_UPLOAD_DIR + uploadId + "/";
             
-            try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(Paths.get(finalPath)))) {
+            try (OutputStream out = new BufferedOutputStream(fileStorage.openOutputStream(finalPath))) {
                 for (int i = 0; i < totalSlices; i++) {
                     String sliceFile = sliceDir + "slice_" + i;
-                    File slice = new File(sliceFile);
-                    if (!slice.exists()) {
+                    if (!fileStorage.exists(sliceFile)) {
                         throw new IOException("分片" + i + "文件不存在");
                     }
-                    byte[] sliceBytes = Files.readAllBytes(slice.toPath());
-                    out.write(sliceBytes);
+                    try (InputStream sliceIn = fileStorage.open(sliceFile)) {
+                        byte[] buffer = new byte[8192];
+                        int bytesRead;
+                        while ((bytesRead = sliceIn.read(buffer)) != -1) {
+                            out.write(buffer, 0, bytesRead);
+                        }
+                    }
                 }
             }
             
@@ -332,6 +334,7 @@ public class FeSliceUploadService {
                     .fileHref("/fe/file/download/" + dateDir + "/" + finalFileName)
                     .fileSize(fileSize)
                     .fileSuffix(fileSuffix)
+                    .fileMd5(finalMd5)
                     .fileType(getFileType(fileSuffix))
                     .fileParentId(parentId)
                     .fileFloor(parentId != null ? 1 : 0)
@@ -350,8 +353,9 @@ public class FeSliceUploadService {
             // 清理分片文件
             cleanUpSlices(sliceDir);
             
-            // 清理Redis缓存
+            // 清理Redis缓存（上下文 + 分片集合）
             redisTemplate.delete(cacheKey);
+            redisTemplate.delete(SLICE_SET_KEY_PREFIX + uploadId);
             
             // 更新分片状态
             sliceRepository.updateStatusByUploadId(uploadId, "2"); // 已完成
@@ -378,14 +382,34 @@ public class FeSliceUploadService {
      * 20260401-查询已上传的分片
      */
     public Set<Integer> getUploadedSlices(String uploadId) {
+        return readUploadedSlices(uploadId);
+    }
+
+    /**
+     * ✅ 20261005-陈伟华：原子读取已上传分片集合（Redis Set，SADD/SMEMBERS）。
+     * 集合为空时回退查 DB（status=1 的有效分片）并回填 Set，兼容旧版 hash 上下文
+     * 已过期/丢失后仍需读取分片集合的场景。
+     */
+    private Set<Integer> readUploadedSlices(String uploadId) {
+        String setKey = SLICE_SET_KEY_PREFIX + uploadId;
+        Set<Object> members = redisTemplate.opsForSet().members(setKey);
+        if (members != null && !members.isEmpty()) {
+            return members.stream()
+                .map(o -> ((Number) o).intValue())
+                .collect(Collectors.toSet());
+        }
         List<FileUploadSlice> slices = sliceRepository.findByUploadId(uploadId);
         if (slices == null || slices.isEmpty()) {
             return new HashSet<>();
         }
-        return slices.stream()
+        Set<Integer> existing = slices.stream()
             .filter(s -> "1".equals(s.getStatus()))
             .map(FileUploadSlice::getSliceIndex)
             .collect(Collectors.toSet());
+        for (Integer idx : existing) {
+            redisTemplate.opsForSet().add(setKey, idx);
+        }
+        return existing;
     }
 
     // ==================== 取消上传 ====================
@@ -397,8 +421,9 @@ public class FeSliceUploadService {
     public boolean cancelUpload(String uploadId) {
         String cacheKey = SLICE_CACHE_KEY + uploadId;
         
-        // 删除Redis缓存
+        // 删除Redis缓存（上下文 + 分片集合）
         redisTemplate.delete(cacheKey);
+        redisTemplate.delete(SLICE_SET_KEY_PREFIX + uploadId);
         
         // 删除分片文件
         String sliceDir = SLICE_UPLOAD_DIR + uploadId + "/";
@@ -452,15 +477,11 @@ public class FeSliceUploadService {
 
     private void cleanUpSlices(String sliceDir) {
         try {
-            File dir = new File(sliceDir);
-            if (dir.exists() && dir.isDirectory()) {
-                File[] files = dir.listFiles();
-                if (files != null) {
-                    for (File file : files) {
-                        file.delete();
-                    }
-                }
-                dir.delete();
+            for (String name : fileStorage.list(sliceDir)) {
+                fileStorage.delete(sliceDir + name);
+            }
+            if (fileStorage.exists(sliceDir)) {
+                fileStorage.delete(sliceDir);
             }
         } catch (Exception e) {
             log.warn("清理分片失败: dir={}", sliceDir, e);

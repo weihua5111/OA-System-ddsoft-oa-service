@@ -27,6 +27,12 @@
             <artifactId>flowengine-filemanager-domain</artifactId>
         </dependency>
 
+        <!-- 20261005-chenweihua：公共核心（存储路径工具 FileStorageUtils / 路径安全校验 SecurityPathUtils） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
         <!-- MyBatis-Plus -->
         <dependency>
             <groupId>com.baomidou</groupId>

@@ -27,6 +27,9 @@ public class FileLibrary {
     /** 文件后缀 */
     private String fileSuffix;
 
+    /** 文件 MD5（秒传 / 去重） */
+    private String fileMd5;
+
     /** 文件访问URL */
     private String fileHref;
 
@@ -155,6 +158,9 @@ public class FileLibrary {
     public String getFileSuffix() { return fileSuffix; }
     public void setFileSuffix(String fileSuffix) { this.fileSuffix = fileSuffix; }
 
+    public String getFileMd5() { return fileMd5; }
+    public void setFileMd5(String fileMd5) { this.fileMd5 = fileMd5; }
+
     public String getFileHref() { return fileHref; }
     public void setFileHref(String fileHref) { this.fileHref = fileHref; }
 
@@ -274,6 +280,7 @@ public class FileLibrary {
         public Builder fileSize(Long fileSize) { instance.fileSize = fileSize; return this; }
         public Builder fileType(String fileType) { instance.fileType = fileType; return this; }
         public Builder fileSuffix(String fileSuffix) { instance.fileSuffix = fileSuffix; return this; }
+        public Builder fileMd5(String fileMd5) { instance.fileMd5 = fileMd5; return this; }
         public Builder fileHref(String fileHref) { instance.fileHref = fileHref; return this; }
         public Builder filePath(String filePath) { instance.filePath = filePath; return this; }
         public Builder fileParentId(Long fileParentId) { instance.fileParentId = fileParentId; return this; }

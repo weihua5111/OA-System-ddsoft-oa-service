@@ -3,7 +3,6 @@ package org.flowengine.filemanager.web.filemanager;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
-import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.BatchRestoreResultDTO;
@@ -19,11 +18,15 @@ import org.flowengine.filemanager.application.filemanager.service.FeFileQuerySer
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileManagerEnhancedService;
+import org.flowengine.filemanager.application.filemanager.service.FeFileLogService;
 import org.flowengine.filemanager.application.filemanager.service.FeFilePreviewService;
-import org.flowengine.filemanager.application.filemanager.service.FileExistsUtils;
+
+import static org.flowengine.filemanager.application.filemanager.service.FeFileLogService.*;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.nio.file.*;
@@ -56,6 +59,8 @@ public class FeFileManagerController {
     private final org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService;
     // ✅ 20260910-陈伟华：注入文件管理仓储
     private final org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository;
+    // 20261005-chenweihua：注入文件存储端口（存储抽象），所有文件读写/路径解析统一收口
+    private final org.flowengine.filemanager.domain.service.filemanager.FileStorage fileStorage;
 
     public FeFileManagerController(FeFileQueryService queryService,
                                  FeFileOperationService operationService,
@@ -67,7 +72,9 @@ public class FeFileManagerController {
                                  // ✅ 20260910-陈伟华：用户记录服务注入
                                  org.flowengine.filemanager.application.filemanager.service.FeFileUserRecordService userRecordService,
                                  // ✅ 20260910-陈伟华：文件管理仓储注入
-                                 org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository) {
+                                 org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository fileManagerRepository,
+                                 // 20261005-chenweihua：文件存储端口注入
+                                 org.flowengine.filemanager.domain.service.filemanager.FileStorage fileStorage) {
         this.queryService = queryService;
         this.operationService = operationService;
         this.authShareService = authShareService;
@@ -76,9 +83,21 @@ public class FeFileManagerController {
         this.logService = logService;
         this.userRecordService = userRecordService;
         this.fileManagerRepository = fileManagerRepository;
+        this.fileStorage = fileStorage;
     }
 
-    private static final String UPLOAD_DIR = FileStorageUtils.getBasePath();
+    /**
+     * ✅ 20261005-陈伟华：审计日志为旁路行为，写失败绝不回滚业务结果、不外抛。
+     * 原因：业务（如 moveToRecycle/upload）已在独立事务中提交，日志失败仅应告警，
+     * 否则前端会收到"失败"而数据实际已变更，造成体验与数据不一致。
+     */
+    private void safeLog(String action, Runnable logAction) {
+        try {
+            logAction.run();
+        } catch (Exception e) {
+            log.warn("[审计日志] {}记录失败（不影响业务结果）: {}", action, e.getMessage());
+        }
+    }
 
     // ==================== 文件查询 ====================
 
@@ -100,10 +119,12 @@ public class FeFileManagerController {
 
     @GetMapping("/root")
     public R<?>  getRootFiles(
-            @RequestParam(required = false, defaultValue = "0") String recycleFlag) {
+            @RequestParam(required = false, defaultValue = "0") String recycleFlag,
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(queryService.findRootFiles(userId, recycleFlag));
+            return R.ok(queryService.findRootFiles(userId, recycleFlag, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询根目录文件失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -113,10 +134,12 @@ public class FeFileManagerController {
     @GetMapping("/children")
     public R<?>  getChildFiles(
             @RequestParam Long parentId,
-            @RequestParam(required = false, defaultValue = "0") String recycleFlag) {
+            @RequestParam(required = false, defaultValue = "0") String recycleFlag,
+            @RequestParam(required = false, defaultValue = "1") int pageNo,
+            @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(queryService.findChildFiles(parentId, userId, recycleFlag));
+            return R.ok(queryService.findChildFiles(parentId, userId, recycleFlag, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询子目录文件失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -126,11 +149,22 @@ public class FeFileManagerController {
     @GetMapping("/detail")
     public R<?> getFileDetail(@RequestParam Long fileId) {
         try {
+            String userId = String.valueOf(LoginHelper.getUserId());
             Map<String, Object> detail = queryService.findById(fileId);
             if (detail == null) {
                 return R.fail("文件不存在");
             }
-            return R.ok(detail);
+            // ✅ 20261005-陈伟华：详情接口补读权限校验（原实现任意登录用户可凭 fileId 取他人文件详情）
+            boolean isOwner = userId.equals(String.valueOf(detail.get("createBy")));
+            boolean isPublic = "1".equals(String.valueOf(detail.get("isPublic")));
+            boolean hasRead = "1".equals(authShareService.checkFileAuth(fileId, userId).get("read"));
+            if (!isOwner && !isPublic && !hasRead) {
+                return R.fail("无权查看该文件详情");
+            }
+            // ✅ 20261005-陈伟华：剔除服务器物理路径，避免目录结构泄露（副本拷贝，不污染缓存对象）
+            Map<String, Object> safeDetail = new HashMap<>(detail);
+            safeDetail.remove("filePath");
+            return R.ok(safeDetail);
         } catch (Exception e) {
             log.error("查询文件详情失败", e);
             return R.fail("查询失败: " + e.getMessage());
@@ -201,7 +235,13 @@ public class FeFileManagerController {
             }
             String userId = String.valueOf(loginUserId);
             String userName = LoginHelper.getUsername();
-            return R.ok(operationService.createFolder(folderName, parentId, userId, userName));
+            Long newFolderId = operationService.createFolder(folderName, parentId, userId, userName);
+            // ✅ 20261005-陈伟华：P1 审计日志——创建文件夹落 CREATE 日志（旁路，失败不阻塞）
+            if (newFolderId != null) {
+                safeLog("创建文件夹", () -> logService.addLog(newFolderId, LOG_TYPE_CREATE, userId, userName,
+                        LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "创建文件夹：" + folderName));
+            }
+            return R.ok(newFolderId);
         } catch (Exception e) {
             log.error("创建文件夹失败", e);
             return R.fail("创建失败: " + e.getMessage());
@@ -216,6 +256,8 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "0") String isPublic,
             @RequestParam(required = false) String description,
             @RequestParam(required = false) String tags) {
+        // ✅ 20261005-陈伟华：savePath 在 try 外声明，供 catch 回滚清理孤儿物理文件
+        String savePath = null;
         try {
             // ⚠️ 安全验证：检查文件类型和内容
             FileSecurityValidator.ValidationResult validation = FileSecurityValidator.validate(file);
@@ -229,15 +271,18 @@ public class FeFileManagerController {
             String userName = LoginHelper.getUsername();
 
             // 保存文件到上传目录（按模块+年月分类）
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_FILEMANAGER);
+            String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
             String originalFilename = file.getOriginalFilename();
             String suffix = extractSuffix(originalFilename);
             String savedName = UUID.randomUUID() + "." + suffix;
-            String savePath = saveDir + savedName;
-            file.transferTo(Paths.get(savePath));
+            savePath = saveDir + savedName;
+            // 20261005-chenweihua：写入统一走 FileStorage 端口（本地实现等价于原 transferTo）
+            try (InputStream uploadIn = file.getInputStream()) {
+                fileStorage.write(uploadIn, savePath);
+            }
 
             // 生成访问URL（使用相对路径）
-            String fileHref = FileStorageUtils.buildRelativePath(FileStorageUtils.MODULE_FILEMANAGER, savedName);
+            String fileHref = fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, savedName);
             String fileType = guessFileType(suffix);
 
             FeFileUploadDTO dto = new FeFileUploadDTO();
@@ -253,8 +298,22 @@ public class FeFileManagerController {
 
             log.info("[文件上传] 成功: filename={}, size={}, type={}, userId={}",
                 originalFilename, file.getSize(), suffix, userId);
-            return R.ok(operationService.saveFile(dto, fileHref, savePath, userId, userName));
+            Long savedFileId = operationService.saveFile(dto, fileHref, savePath, userId, userName);
+            // ✅ 20261005-陈伟华：P1 审计日志——上传成功落 CREATE 日志（旁路，失败不阻塞）
+            if (savedFileId != null) {
+                safeLog("上传文件", () -> logService.addLog(savedFileId, LOG_TYPE_CREATE, userId, userName,
+                        LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "上传文件：" + originalFilename));
+            }
+            return R.ok(savedFileId);
         } catch (Exception e) {
+            // ✅ 20261005-陈伟华：DB 落库失败时删除已写入的物理文件，避免孤儿文件与磁盘泄漏
+            if (savePath != null) {
+                try {
+                    fileStorage.delete(savePath);
+                } catch (Exception cleanupEx) {
+                    log.warn("[文件上传] 清理失败文件 {} 异常: {}", savePath, cleanupEx.getMessage());
+                }
+            }
             log.error("[文件上传] 失败: filename={}", file.getOriginalFilename(), e);
             return R.fail("上传失败: " + e.getMessage());
         }
@@ -264,7 +323,11 @@ public class FeFileManagerController {
     public R<?>  moveToRecycle(@RequestBody List<Long> fileIds) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
             operationService.moveToRecycle(fileIds, userId);
+            // ✅ 20261005-陈伟华：P1 审计日志——移入回收站落 DELETE 日志（旁路，失败不阻塞）
+            safeLog("移入回收站", () -> logService.batchAddLog(fileIds, LOG_TYPE_DELETE, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "移入回收站"));
             return R.ok(true);
         } catch (Exception e) {
             log.error("移动到回收站失败", e);
@@ -309,7 +372,11 @@ public class FeFileManagerController {
     public R<?>  restoreFromRecycle(@RequestBody List<Long> fileIds) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
             operationService.restoreFromRecycle(fileIds, userId);
+            // ✅ 20261005-陈伟华：P1 审计日志——还原落 EDIT 日志（旁路，失败不阻塞）
+            safeLog("还原文件", () -> logService.batchAddLog(fileIds, LOG_TYPE_EDIT, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "从回收站还原"));
             return R.ok(true);
         } catch (Exception e) {
             log.error("还原文件失败", e);
@@ -337,6 +404,10 @@ public class FeFileManagerController {
     public R<?>  permanentDelete(@RequestBody List<Long> fileIds) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
+            // ✅ 20261005-陈伟华：P1 审计日志——永久删除需在物理删除前记录，失败不阻塞后续删除（旁路）
+            safeLog("彻底删除", () -> logService.batchAddLog(fileIds, LOG_TYPE_DELETE, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "彻底删除"));
             operationService.permanentDelete(fileIds, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -427,9 +498,9 @@ public class FeFileManagerController {
     public R<?>  emptyRecycle() {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            Long loginUserId = LoginHelper.getUserId();
-            // 判断是否为管理员（role_id = 1 为超级管理员，可根据实际情况调整）
-            boolean isAdmin = loginUserId != null && loginUserId == 1L;
+            // ✅ 20261005-陈伟华：管理员判定由「userId==1 硬编码」改为统一 LoginHelper.isAdmin()
+            //（与前端 superadmin/admin 角色判断同源，避免依赖特定用户ID）
+            boolean isAdmin = LoginHelper.isAdmin();
             int deletedCount = operationService.emptyRecycle(userId, isAdmin);
             log.info("[EmptyRecycle] 用户 {} 清空回收站，删除 {} 条记录", userId, deletedCount);
             return R.ok(deletedCount);
@@ -443,7 +514,12 @@ public class FeFileManagerController {
     public R<?>  moveFile(@RequestParam Long fileId, @RequestParam(required = false) Long targetParentId) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
             operationService.moveFile(fileId, targetParentId, userId);
+            // ✅ 20261005-陈伟华：P1 审计日志——移动落 MOVE 日志（旁路，失败不阻塞）
+            safeLog("移动文件", () -> logService.addLog(fileId, LOG_TYPE_MOVE, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "移动文件"
+                    + (targetParentId != null ? "至目录 " + targetParentId : "至根目录")));
             return R.ok(true);
         } catch (Exception e) {
             log.error("移动文件失败", e);
@@ -455,7 +531,11 @@ public class FeFileManagerController {
     public R<?>  renameFile(@RequestParam Long fileId, @RequestParam String newName) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
             operationService.renameFile(fileId, newName, userId);
+            // ✅ 20261005-陈伟华：P1 审计日志——重命名落 EDIT 日志（旁路，失败不阻塞）
+            safeLog("重命名", () -> logService.addLog(fileId, LOG_TYPE_EDIT, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "重命名为：" + newName));
             return R.ok(true);
         } catch (Exception e) {
             log.error("重命名失败", e);
@@ -473,6 +553,7 @@ public class FeFileManagerController {
      */
     @GetMapping("/download/byId/{fileId}")
     public void downloadFileById(@PathVariable Long fileId,
+                                 HttpServletRequest request,
                                  HttpServletResponse response) {
         var fileOpt = fileManagerRepository.findById(fileId);
         if (fileOpt.isEmpty()) {
@@ -487,33 +568,78 @@ public class FeFileManagerController {
             return;
         }
         var file = fileOpt.get();
-        String physicalPath = FileExistsUtils.resolvePhysicalPath(
+        String physicalPath = fileStorage.resolvePhysicalPath(
             file.getFilePath(), file.getFileHref());
-        if (physicalPath == null) {
+        if (physicalPath == null || !fileStorage.exists(physicalPath)) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        File fileOnDisk = new File(physicalPath);
-        if (!fileOnDisk.exists() || !fileOnDisk.isFile()) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            return;
+        // ✅ 20261005-陈伟华：HTTP Range 支持（断点续传 / 多线程分段下载，企业级大文件下载基础能力）
+        long fileLen = fileStorage.size(physicalPath);
+        long start = 0;
+        long end = fileLen - 1;
+        boolean partial = false;
+        String rangeHeader = request.getHeader("Range");
+        if (rangeHeader != null && rangeHeader.startsWith("bytes=") && fileLen > 0) {
+            String range = rangeHeader.substring(6).trim();
+            int dash = range.indexOf('-');
+            if (dash >= 0) {
+                try {
+                    if (dash > 0) {
+                        start = Long.parseLong(range.substring(0, dash));
+                        if (dash + 1 < range.length()) {
+                            end = Long.parseLong(range.substring(dash + 1));
+                        }
+                    } else if (range.length() > dash + 1) {
+                        // 后缀区间：bytes=-N 表示最后 N 字节
+                        long suffix = Long.parseLong(range.substring(dash + 1));
+                        start = Math.max(fileLen - suffix, 0);
+                    }
+                    if (start >= fileLen || start > end) {
+                        response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE); // 416
+                        response.setHeader("Content-Range", "bytes */" + fileLen);
+                        return;
+                    }
+                    end = Math.min(end, fileLen - 1);
+                    partial = true;
+                } catch (NumberFormatException ignored) {
+                    // 非法 Range 头：忽略并按整文件下载
+                }
+            }
+        }
+        long length = end - start + 1;
+        response.setHeader("Accept-Ranges", "bytes");
+        if (partial) {
+            response.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT); // 206
+            response.setHeader("Content-Range", "bytes " + start + "-" + end + "/" + fileLen);
+        } else {
+            response.setStatus(HttpServletResponse.SC_OK);
         }
         try {
             // 导出文件名优先取原始文件名，保证中文名/扩展名正确展示
             String exportName = file.getFileName();
             if (exportName == null || exportName.isEmpty()) {
-                exportName = fileOnDisk.getName();
+                exportName = new File(physicalPath).getName();
             }
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment;filename*=utf-8''"
                 + java.net.URLEncoder.encode(exportName, "UTF-8"));
-            response.setHeader("Content-Length", String.valueOf(fileOnDisk.length()));
-            try (InputStream is = new FileInputStream(fileOnDisk);
+            response.setHeader("Content-Length", String.valueOf(length));
+            try (InputStream is = fileStorage.open(physicalPath);
                  OutputStream os = response.getOutputStream()) {
+                if (start > 0 && is.skip(start) < start) {
+                    // 文件偏移无法跳过（文件被截断），按缺数据处理
+                    return;
+                }
+                long remaining = length;
                 byte[] buffer = new byte[8192];
-                int bytesRead;
-                while ((bytesRead = is.read(buffer)) != -1) {
+                while (remaining > 0) {
+                    int bytesRead = is.read(buffer, 0, (int) Math.min(buffer.length, remaining));
+                    if (bytesRead == -1) {
+                        break;
+                    }
                     os.write(buffer, 0, bytesRead);
+                    remaining -= bytesRead;
                 }
                 os.flush();
             }
@@ -531,17 +657,16 @@ public class FeFileManagerController {
             // 阻断 ../、绝对路径越权下载（支持 filemanager/2026-06/xxx.png 格式）。
             SecurityPathUtils.validateSegment(yearMonth, "yearMonth");
             SecurityPathUtils.validateSegment(fileName, "fileName");
-            String relativePath = FileStorageUtils.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName;
-            String filePath = SecurityPathUtils.resolveWithinRoot(UPLOAD_DIR, relativePath);
-            File file = new File(filePath);
-            if (!file.exists()) {
+            String relativePath = FileStorage.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName;
+            String filePath = SecurityPathUtils.resolveWithinRoot(fileStorage.basePath(), relativePath);
+            if (!fileStorage.exists(filePath)) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + java.net.URLEncoder.encode(fileName, "UTF-8"));
-            response.setHeader("Content-Length", String.valueOf(file.length()));
-            try (InputStream is = new FileInputStream(file);
+            response.setHeader("Content-Length", String.valueOf(fileStorage.size(filePath)));
+            try (InputStream is = fileStorage.open(filePath);
                  OutputStream os = response.getOutputStream()) {
                 byte[] buffer = new byte[8192];
                 int bytesRead;
@@ -600,7 +725,12 @@ public class FeFileManagerController {
                                      @RequestBody List<FeFileAuthGrantDTO> grants) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
+            String userName = LoginHelper.getUsername();
             authShareService.grantFileAuth(fileId, grants, userId);
+            // ✅ 20261005-陈伟华：P1 审计日志——授权变更落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
+            safeLog("授权变更", () -> logService.addLog(fileId, LOG_TYPE_UPDATE_PERMISSION, userId, userName,
+                    LoginHelper.getIpaddr(), LoginHelper.getDeviceType(),
+                    "更新权限，授权对象数：" + (grants == null ? 0 : grants.size())));
             return R.ok(true);
         } catch (Exception e) {
             log.error("授权失败", e);
@@ -614,7 +744,20 @@ public class FeFileManagerController {
     public R<?>  createShare(@RequestBody FeFileShareDTO dto) {
         try {
             String userId = String.valueOf(LoginHelper.getUserId());
-            return R.ok(authShareService.createShare(dto, userId));
+            String userName = LoginHelper.getUsername();
+            String shareCode = authShareService.createShare(dto, userId);
+            // ✅ 20261005-陈伟华：P1 审计日志——创建分享落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
+            // 分享支持单文件(fileId)与多文件(fileIds)两种入参，均尝试记录
+            if (shareCode != null) {
+                if (dto.getFileId() != null) {
+                    safeLog("创建分享", () -> logService.addLog(dto.getFileId(), LOG_TYPE_UPDATE_PERMISSION, userId, userName,
+                            LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "创建分享：" + shareCode));
+                } else if (dto.getFileIds() != null) {
+                    safeLog("创建分享", () -> logService.batchAddLog(dto.getFileIds(), LOG_TYPE_UPDATE_PERMISSION, userId, userName,
+                            LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "创建分享：" + shareCode));
+                }
+            }
+            return R.ok(shareCode);
         } catch (Exception e) {
             log.error("创建分享失败", e);
             return R.fail("创建失败: " + e.getMessage());

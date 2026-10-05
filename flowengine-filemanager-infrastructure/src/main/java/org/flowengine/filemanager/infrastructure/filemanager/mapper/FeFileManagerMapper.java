@@ -51,6 +51,12 @@ public interface FeFileManagerMapper {
                                 @Param("fileParentId") Long fileParentId);
 
     /**
+     * 20261005-陈伟华-按 MD5 查询文件（秒传去重，限定创建者，排除回收站）
+     */
+    List<Map<String, Object>> selectFileByMd5(@Param("fileMd5") String fileMd5,
+                                              @Param("createBy") String createBy);
+
+    /**
      * 20260328-陈伟华-查询根目录文件（使用 XML 定义）
      */
     List<Map<String, Object>> selectRootFiles(@Param("userId") String userId,

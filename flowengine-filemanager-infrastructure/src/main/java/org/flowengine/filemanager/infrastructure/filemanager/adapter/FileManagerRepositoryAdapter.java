@@ -69,6 +69,11 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public List<Map<String, Object>> selectFileByMd5(String fileMd5, String createBy) {
+        return fileManagerMapper.selectFileByMd5(fileMd5, createBy);
+    }
+
+    @Override
     public List<Map<String, Object>> selectRootFiles(String userId, String recycleFlag) {
         return fileManagerMapper.selectRootFiles(userId, recycleFlag);
     }
@@ -216,6 +221,7 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
         po.setFileSize(fileLibrary.getFileSize());
         po.setFileType(fileLibrary.getFileType());
         po.setFileSuffix(fileLibrary.getFileSuffix());
+        po.setFileMd5(fileLibrary.getFileMd5());
         po.setFileHref(fileLibrary.getFileHref());
         po.setFilePath(fileLibrary.getFilePath());
         po.setFileParentId(fileLibrary.getFileParentId());
@@ -273,6 +279,7 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
                 .fileSize(po.getFileSize())
                 .fileType(po.getFileType())
                 .fileSuffix(po.getFileSuffix())
+                .fileMd5(po.getFileMd5())
                 .fileHref(po.getFileHref())
                 .filePath(po.getFilePath())
                 .fileParentId(po.getFileParentId())

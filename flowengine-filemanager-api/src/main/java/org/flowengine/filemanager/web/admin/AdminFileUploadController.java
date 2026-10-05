@@ -7,6 +7,7 @@ import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.web.bind.annotation.*;
@@ -47,11 +48,15 @@ public class AdminFileUploadController {
 
     private final FeFileOperationService operationService;
     private final FeFileManagerMapper fileManagerMapper;
+    // 20261005-chenweihua：文件存储端口，上传落盘/预览/下载读取统一走存储抽象
+    private final FileStorage fileStorage;
 
     public AdminFileUploadController(FeFileOperationService operationService,
-                                     FeFileManagerMapper fileManagerMapper) {
+                                     FeFileManagerMapper fileManagerMapper,
+                                     FileStorage fileStorage) {
         this.operationService = operationService;
         this.fileManagerMapper = fileManagerMapper;
+        this.fileStorage = fileStorage;
     }
 
     /**
@@ -94,12 +99,14 @@ public class AdminFileUploadController {
             // 按模块自动生成目录，保存路径与前端返回的 fileHref 保持一致。
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：落盘文件名与展示名解耦，物理文件名使用 UUID，
             // 阻止用户可控文件名携带 ../、绝对路径或特殊字符造成路径穿越/文件覆盖，前端展示仍用原名。
-            String saveDir = FileStorageUtils.ensureDirectory(module);
+            String saveDir = fileStorage.ensureDirectory(module);
             String originalFilename = uploadFile.getOriginalFilename();
             String suffix = extractSuffix(originalFilename);
             String savedName = UUID.randomUUID() + (suffix.isEmpty() ? "" : "." + suffix);
             String savePath = Paths.get(saveDir, savedName).toString();
-            uploadFile.transferTo(Paths.get(savePath));
+            try (InputStream uploadIn = uploadFile.getInputStream()) {
+                fileStorage.write(uploadIn, savePath);
+            }
 
             String fileHref = "/" + FileStorageUtils.buildRelativePath(module, savedName).replace(" ", "%20");
             String fileType = guessFileType(suffix);
@@ -206,7 +213,8 @@ public class AdminFileUploadController {
             // 统一文件管理会记录上传时的真实物理路径。运行目录可能随 IDE/部署方式变化，
             // 因此预览必须以数据库 file_path 为准，不能用当前 user.dir 重新拼接。
             Path filePath = Paths.get(fileRecord.getFilePath()).toAbsolutePath().normalize();
-            if (!Files.isRegularFile(filePath)) {
+            String physicalPath = filePath.toString();
+            if (!fileStorage.exists(physicalPath)) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
@@ -215,8 +223,10 @@ public class AdminFileUploadController {
             response.setContentType(contentType != null ? contentType : "application/octet-stream");
             response.setHeader("Content-Disposition", "inline; filename*=UTF-8''" +
                 java.net.URLEncoder.encode(filePath.getFileName().toString(), java.nio.charset.StandardCharsets.UTF_8));
-            response.setContentLengthLong(Files.size(filePath));
-            Files.copy(filePath, response.getOutputStream());
+            response.setContentLengthLong(fileStorage.size(physicalPath));
+            try (InputStream is = fileStorage.open(physicalPath)) {
+                is.transferTo(response.getOutputStream());
+            }
             response.getOutputStream().flush();
         } catch (Exception e) {
             log.error("文件预览失败: path={}", path, e);
@@ -234,19 +244,18 @@ public class AdminFileUploadController {
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：路径归一化并校验必须位于存储根目录内，
             // 阻断 ../、绝对路径等越权下载；兼容前端 fileHref 以 / 开头的相对路径格式。
             String relPath = path.startsWith("/") || path.startsWith("\\") ? path.substring(1) : path;
-            String fullPath = SecurityPathUtils.resolveWithinRoot(FileStorageUtils.getBasePath(), relPath);
-            File file = new File(fullPath);
-            if (!file.exists()) {
+            String fullPath = SecurityPathUtils.resolveWithinRoot(fileStorage.basePath(), relPath);
+            if (!fileStorage.exists(fullPath)) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
-            
-            String fileName = file.getName();
+
+            String fileName = new File(fullPath).getName();
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + java.net.URLEncoder.encode(fileName, "UTF-8"));
-            response.setHeader("Content-Length", String.valueOf(file.length()));
-            
-            try (InputStream is = new FileInputStream(file);
+            response.setHeader("Content-Length", String.valueOf(fileStorage.size(fullPath)));
+
+            try (InputStream is = fileStorage.open(fullPath);
                  OutputStream os = response.getOutputStream()) {
                 byte[] buffer = new byte[8192];
                 int bytesRead;

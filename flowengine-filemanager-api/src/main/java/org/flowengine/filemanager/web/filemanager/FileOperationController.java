@@ -6,7 +6,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.security.FileSecurityValidator;
-import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.dto.CopyFileRequest;
@@ -14,13 +13,12 @@ import org.flowengine.filemanager.application.filemanager.dto.CopyFileResultDTO;
 import org.flowengine.filemanager.application.filemanager.dto.CreateDocRequest;
 import org.flowengine.filemanager.application.filemanager.dto.FeFileUploadDTO;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.*;
 
 /**
@@ -34,9 +32,12 @@ import java.util.*;
 public class FileOperationController {
 
     private final FeFileOperationService operationService;
+    // 20261005-chenweihua：文件存储端口，上传落盘/下载读取统一走存储抽象
+    private final FileStorage fileStorage;
 
-    public FileOperationController(FeFileOperationService operationService) {
+    public FileOperationController(FeFileOperationService operationService, FileStorage fileStorage) {
         this.operationService = operationService;
+        this.fileStorage = fileStorage;
     }
 
     /**
@@ -89,13 +90,15 @@ public class FileOperationController {
             String fileType = guessFileType(suffix);
 
             // 保存文件到上传目录（按模块+年月分类）
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_FILEMANAGER);
+            String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
             String savedName = UUID.randomUUID() + "." + suffix;
             String savePath = saveDir + savedName;
-            file.transferTo(Paths.get(savePath));
+            try (InputStream uploadIn = file.getInputStream()) {
+                fileStorage.write(uploadIn, savePath);
+            }
 
             // 生成访问URL（使用相对路径）
-            String fileHref = FileStorageUtils.buildRelativePath(FileStorageUtils.MODULE_FILEMANAGER, savedName);
+            String fileHref = fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, savedName);
             String filePath = savePath;
 
             FeFileUploadDTO dto = new FeFileUploadDTO();
@@ -245,17 +248,16 @@ public class FileOperationController {
             // 阻断 ../、绝对路径越权下载（支持 filemanager/2026-06/xxx.png 格式）。
             SecurityPathUtils.validateSegment(yearMonth, "yearMonth");
             SecurityPathUtils.validateSegment(fileName, "fileName");
-            String relativePath = FileStorageUtils.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName;
-            String filePath = SecurityPathUtils.resolveWithinRoot(FileStorageUtils.getBasePath(), relativePath);
-            java.io.File file = new java.io.File(filePath);
-            if (!file.exists()) {
+            String relativePath = FileStorage.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName;
+            String filePath = SecurityPathUtils.resolveWithinRoot(fileStorage.basePath(), relativePath);
+            if (!fileStorage.exists(filePath)) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + java.net.URLEncoder.encode(fileName, "UTF-8"));
-            response.setHeader("Content-Length", String.valueOf(file.length()));
-            try (InputStream is = new java.io.FileInputStream(file);
+            response.setHeader("Content-Length", String.valueOf(fileStorage.size(filePath)));
+            try (InputStream is = fileStorage.open(filePath);
                  OutputStream os = response.getOutputStream()) {
                 byte[] buffer = new byte[8192];
                 int bytesRead;

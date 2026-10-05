@@ -1,8 +1,10 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImBrowserSupportDetector;
@@ -15,9 +17,14 @@ import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
 import org.flowengine.infrastructure.im.config.ImTransportService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +52,8 @@ public class ImTransportController {
     private final ImClusterPushBridge clusterPushBridge;
     private final ImTransportService transportService;
     private final ImSecurityUtil securityUtil;
+    /** 握手票据服务：SSE 建连只能靠 ?ticket= 鉴权（EventSource 发不出自定义请求头） */
+    private final ConnectionTicketService connectionTicketService;
 
     @Value("${flowengine.im.mqtt-enabled:false}")
     private boolean mqttEnabled;
@@ -225,6 +234,46 @@ public class ImTransportController {
     public List<Map<String, Object>> longPoll(@RequestParam(required = false) String lastMessageId) {
         String uid = requireLoginUserId();
         return transportService.longPoll(uid, lastMessageId);
+    }
+
+    /**
+     * IM 专属 SSE 建连（前端降级链 websocket → sse → long-polling → polling 的第二级）
+     *
+     * <p>此前本控制器没有 SSE 映射，前端 {@code /fe/im/transport/sse/connect} 直接 404；
+     * 而 {@link ImSseService#createConnection} 又全仓无调用方，导致 IM 的 SSE 通道
+     * 建连侧一直是死的（推送侧却到处在用，于是 isUserOnline 恒为 false）。</p>
+     *
+     * <p>鉴权只认 {@code ?ticket=}：EventSource 无法携带自定义请求头，早期把 access token
+     * 拼在 URL 上的写法会让长期凭据落进浏览历史、Referer 与网关日志。票据是一次性的短时效凭据，
+     * 服务端凭它换回令牌，令牌不出现在 URL 上，也不回传给客户端。</p>
+     *
+     * <p>userId 一律以票据换回的令牌解析结果为准，<b>不接受客户端自报</b>，杜绝冒充。</p>
+     *
+     * @return 200 + text/event-stream 建立长连；票据无效返回 401，让 EventSource 触发
+     *         onerror 走下一级降级（不能返回 200 + 错误事件：EventSource 会先触发 onopen，
+     *         前端会误判为"已连上"而停在一个死通道上）
+     */
+    @SaIgnore
+    @GetMapping(value = "/sse/connect", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public ResponseEntity<SseEmitter> sseConnect(HttpServletRequest request) {
+        String ticket = request.getParameter(ConnectionTicketService.PARAM);
+        String token = connectionTicketService.resolve(ticket);
+        if (token == null) {
+            log.warn("[Transport] SSE 连接被拒绝: 缺少有效连接票据");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        try {
+            return ResponseEntity.ok(sseService.createConnection(null, token));
+        } catch (IllegalArgumentException e) {
+            // 票据换回的令牌已失效 / 会话过期
+            log.warn("[Transport] SSE 连接被拒绝: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        } catch (IllegalStateException e) {
+            // 单用户连接数已达上限
+            log.warn("[Transport] SSE 连接被拒绝: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
     }
 
     /**

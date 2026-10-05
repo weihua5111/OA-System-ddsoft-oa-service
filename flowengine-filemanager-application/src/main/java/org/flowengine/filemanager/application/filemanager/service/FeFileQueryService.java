@@ -58,7 +58,7 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询根目录文件
+     * 20260401-查询根目录文件（无分页，兼容管理端/旧接口调用）
      * ✅ 20260910-修复：过滤物理文件不存在的记录
      */
     public List<Map<String, Object>> findRootFiles(String userId, String recycleFlag) {
@@ -74,7 +74,17 @@ public class FeFileQueryService {
     }
 
     /**
-     * 20260401-查询子目录文件
+     * 20261005-陈伟华：P1 分页——查询根目录文件（分页版）
+     *   采用「物理过滤后内存分页」：保持 selectRootFiles 权限语义（含授权/公开文件）不变，
+     *   过滤物理缺失文件后再按 pageNo/pageSize 切片，total 为过滤后的真实可见数，避免页码跳变。
+     */
+    public Map<String, Object> findRootFiles(String userId, String recycleFlag,
+                                             int pageNo, int pageSize) {
+        return paginateResult(findRootFiles(userId, recycleFlag), pageNo, pageSize);
+    }
+
+    /**
+     * 20260401-查询子目录文件（无分页，兼容管理端/旧接口调用）
      * ✅ 20260910-修复：过滤物理文件不存在的记录
      */
     public List<Map<String, Object>> findChildFiles(Long parentId, String userId, String recycleFlag) {
@@ -87,6 +97,30 @@ public class FeFileQueryService {
         log.info("过滤后文件数量: {}", filteredFiles.size());
         
         return filteredFiles;
+    }
+
+    /**
+     * 20261005-陈伟华：P1 分页——查询子目录文件（分页版），同上
+     */
+    public Map<String, Object> findChildFiles(Long parentId, String userId, String recycleFlag,
+                                              int pageNo, int pageSize) {
+        return paginateResult(findChildFiles(parentId, userId, recycleFlag), pageNo, pageSize);
+    }
+
+    /**
+     * 20261005-陈伟华：对已过滤的完整列表做内存分页，返回与 findFileList 一致的
+     * {list,total,pageNo,pageSize} 结构，供前端分页组件消费。
+     */
+    private Map<String, Object> paginateResult(List<Map<String, Object>> filteredFiles,
+                                               int pageNo, int pageSize) {
+        int total = filteredFiles.size();
+        int safePageNo = Math.max(pageNo, 1);
+        int safePageSize = Math.max(pageSize, 1);
+        int offset = (safePageNo - 1) * safePageSize;
+        List<Map<String, Object>> pagedList = offset >= total
+                ? java.util.Collections.emptyList()
+                : filteredFiles.subList(offset, Math.min(offset + safePageSize, total));
+        return Map.of("list", pagedList, "total", total, "pageNo", safePageNo, "pageSize", safePageSize);
     }
 
     /**

@@ -6,16 +6,15 @@ import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -43,6 +42,8 @@ public class FeFileIntegrityService {
     
     private final FileRecordRepository fileRecordRepository;
     private final FileManagerRepository fileManagerRepository;
+    // 20261005-chenweihua：文件存储端口，物理存在性/大小/读写统一走存储抽象
+    private final FileStorage fileStorage;
     
     // flowsvc 地址
     @Value("${flowsvc.url:http://localhost:8080}")
@@ -58,10 +59,12 @@ public class FeFileIntegrityService {
 
     public FeFileIntegrityService(FileRecordRepository fileRecordRepository,
                                   FileManagerRepository fileManagerRepository,
-                                  RestTemplate restTemplate) {
+                                  RestTemplate restTemplate,
+                                  FileStorage fileStorage) {
         this.fileRecordRepository = fileRecordRepository;
         this.fileManagerRepository = fileManagerRepository;
         this.restTemplate = restTemplate;
+        this.fileStorage = fileStorage;
     }
 
     /**
@@ -104,10 +107,9 @@ public class FeFileIntegrityService {
                 continue;
             }
 
-            File physicalFile = new File(filePath);
-            if (!physicalFile.exists() || !physicalFile.isFile()) {
+            if (!fileStorage.isFile(filePath)) {
                 missingFiles.add(fileId);
-            } else if (physicalFile.length() == 0 && fileLibrary.getFileSize() != null && fileLibrary.getFileSize() > 0) {
+            } else if (fileStorage.size(filePath) == 0 && fileLibrary.getFileSize() != null && fileLibrary.getFileSize() > 0) {
                 corruptedFiles.add(fileId);
             } else {
                 normalFiles.add(fileId);
@@ -274,11 +276,10 @@ public class FeFileIntegrityService {
         try {
             ensureBlankExcel(filePath, fileName);
             rebuildHistoricalDataFromFlowsvc(fileName, filePath);
-            File physical = new File(filePath);
-            if (physical.exists()) {
+            if (fileStorage.exists(filePath)) {
                 var updateFile = org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
                         .id(fileId)
-                        .fileSize(physical.length())
+                        .fileSize(fileStorage.size(filePath))
                         .updateBy(userId)
                         .updateTime(LocalDateTime.now())
                         .build();
@@ -577,18 +578,17 @@ public class FeFileIntegrityService {
                 if (isSystemFile(fileName)) {
                     rebuildHistoricalDataFromFlowsvc(fileName, filePath);
                 }
-                File physicalFile = new File(filePath);
-                if (!physicalFile.exists()) {
+                if (!fileStorage.exists(filePath)) {
                     return false;
                 }
                 var updateFile = org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
                         .id(fileId)
-                        .fileSize(physicalFile.length())
+                        .fileSize(fileStorage.size(filePath))
                         .updateBy(userId)
                         .updateTime(LocalDateTime.now())
                         .build();
                 fileManagerRepository.update(updateFile);
-                log.info("重建Excel文件成功: fileId={}, newSize={}", fileId, physicalFile.length());
+                log.info("重建Excel文件成功: fileId={}, newSize={}", fileId, fileStorage.size(filePath));
                 return true;
             } catch (Exception e) {
                 log.error("重建Excel文件失败: fileId={}", fileId, e);
@@ -615,13 +615,13 @@ public class FeFileIntegrityService {
                     }
 
                     var fileLibrary = file.get();
-                    File physicalFile = new File(fileLibrary.getFilePath());
-                    if (!physicalFile.exists()) {
+                    String physicalPath = fileLibrary.getFilePath();
+                    if (!fileStorage.exists(physicalPath)) {
                         failed.incrementAndGet();
                         continue;
                     }
 
-                    long fileSize = physicalFile.length();
+                    long fileSize = fileStorage.size(physicalPath);
                     var updateFile = org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary.builder()
                             .id(fileId)
                             .fileSize(fileSize)
@@ -653,12 +653,11 @@ public class FeFileIntegrityService {
     public CompletableFuture<String> calculateFileMd5(String filePath) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                File file = new File(filePath);
-                if (!file.exists()) {
+                if (!fileStorage.exists(filePath)) {
                     return null;
                 }
                 MessageDigest md = MessageDigest.getInstance("MD5");
-                try (java.io.InputStream in = new java.io.BufferedInputStream(new java.io.FileInputStream(file))) {
+                try (InputStream in = fileStorage.open(filePath)) {
                     byte[] buf = new byte[8192];
                     int n;
                     while ((n = in.read(buf)) != -1) {
@@ -733,24 +732,20 @@ public class FeFileIntegrityService {
      * 作者：chenweihua
      */
     private void ensureBlankExcel(String filePath, String fileName) throws Exception {
-        File target = new File(filePath);
-        if (target.exists()) {
+        if (fileStorage.exists(filePath)) {
             return;
         }
-        File parent = target.getParentFile();
-        if (parent != null && !parent.exists() && !parent.mkdirs()) {
-            throw new ServiceException("无法创建目录: " + parent.getAbsolutePath());
-        }
+        fileStorage.ensureDir(filePath);
         boolean xlsx = fileName == null || fileName.toLowerCase().endsWith(".xlsx") || !fileName.toLowerCase().endsWith(".xls");
         if (xlsx) {
             try (org.apache.poi.ss.usermodel.Workbook workbook = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
-                 FileOutputStream out = new FileOutputStream(target)) {
+                 OutputStream out = fileStorage.openOutputStream(filePath)) {
                 workbook.createSheet("Sheet1");
                 workbook.write(out);
             }
         } else {
             try (org.apache.poi.ss.usermodel.Workbook workbook = new org.apache.poi.hssf.usermodel.HSSFWorkbook();
-                 FileOutputStream out = new FileOutputStream(target)) {
+                 OutputStream out = fileStorage.openOutputStream(filePath)) {
                 workbook.createSheet("Sheet1");
                 workbook.write(out);
             }

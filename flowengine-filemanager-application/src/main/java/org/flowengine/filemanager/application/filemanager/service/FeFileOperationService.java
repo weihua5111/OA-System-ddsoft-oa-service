@@ -17,13 +17,12 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -53,6 +52,8 @@ public class FeFileOperationService {
     private final ObjectMapper objectMapper;
     private final FeFileManagerCacheService cacheService;
     private final FileOperationHelper fileOperationHelper;
+    // 20261005-chenweihua：文件存储端口，模板复制/空白文档写入/物理复制统一走存储抽象
+    private final FileStorage fileStorage;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
                                   FileAuthRepository authRepository,
@@ -60,7 +61,8 @@ public class FeFileOperationService {
                                   AsyncTaskRepository asyncTaskRepository,
                                   ObjectMapper objectMapper,
                                   FileOperationHelper fileOperationHelper,
-                                  FeFileManagerCacheService cacheService) {
+                                  FeFileManagerCacheService cacheService,
+                                  FileStorage fileStorage) {
         this.fileManagerRepository = fileManagerRepository;
         this.authRepository = authRepository;
         this.recycleRepository = recycleRepository;
@@ -68,6 +70,7 @@ public class FeFileOperationService {
         this.objectMapper = objectMapper;
         this.fileOperationHelper = fileOperationHelper;
         this.cacheService = cacheService;
+        this.fileStorage = fileStorage;
     }
 
     /**
@@ -543,11 +546,7 @@ public class FeFileOperationService {
         // 创建保存目录
         String dateDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String saveDir = DOC_TEMPLATE_DIR + dateDir + "/";
-        try {
-            Files.createDirectories(Paths.get(saveDir));
-        } catch (IOException e) {
-            throw new ServiceException("创建目录失败: " + e.getMessage(), e);
-        }
+        fileStorage.ensureDir(saveDir);
 
         // 生成物理文件名（防止重名）
         String physicalFileName = System.currentTimeMillis() + "_" + (int)(Math.random() * 10000) + "." + suffix;
@@ -560,12 +559,7 @@ public class FeFileOperationService {
         }
 
         // 获取文件大小
-        long fileSize = 0;
-        try {
-            fileSize = Files.size(Paths.get(savePath));
-        } catch (IOException e) {
-            log.warn("获取文件大小失败: {}", savePath, e);
-        }
+        long fileSize = fileStorage.size(savePath);
 
         // 生成文件访问路径
         String fileHref = "/fe/file/download/" + dateDir + "/" + physicalFileName;
@@ -613,34 +607,23 @@ public class FeFileOperationService {
      * 20260428-复制模板文件到目标路径
      */
     private boolean copyTemplate(String templateType, String targetPath) {
-        InputStream inputStream = null;
-        FileOutputStream outputStream = null;
         try {
             // 优先从classpath读取模板
             String templateResource = "sample/onlyoffice/sample." + templateType;
             ClassPathResource resource = new ClassPathResource(templateResource);
-            
-            if (resource.exists()) {
-                inputStream = resource.getInputStream();
-            } else {
+
+            if (!resource.exists()) {
                 // 如果classpath没有模板，则使用POI创建空白文档
                 return createBlankDocument(templateType, targetPath);
             }
 
-            outputStream = new FileOutputStream(targetPath);
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, bytesRead);
+            try (InputStream inputStream = resource.getInputStream()) {
+                fileStorage.write(inputStream, targetPath);
             }
-            outputStream.flush();
             return true;
         } catch (IOException e) {
             log.warn("[CopyTemplate] 复制模板失败，使用POI创建空白文档: template={}, error={}", templateType, e.getMessage());
             return createBlankDocument(templateType, targetPath);
-        } finally {
-            try { if (inputStream != null) inputStream.close(); } catch (IOException ignored) {}
-            try { if (outputStream != null) outputStream.close(); } catch (IOException ignored) {}
         }
     }
 
@@ -652,14 +635,14 @@ public class FeFileOperationService {
             switch (fileType.toLowerCase()) {
                 case "docx" -> {
                     org.apache.poi.xwpf.usermodel.XWPFDocument document = new org.apache.poi.xwpf.usermodel.XWPFDocument();
-                    try (FileOutputStream out = new FileOutputStream(targetPath)) {
+                    try (OutputStream out = fileStorage.openOutputStream(targetPath)) {
                         document.write(out);
                     }
                 }
                 case "xlsx" -> {
                     org.apache.poi.ss.usermodel.Workbook workbook = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
                     workbook.createSheet("Sheet1");
-                    try (FileOutputStream out = new FileOutputStream(targetPath)) {
+                    try (OutputStream out = fileStorage.openOutputStream(targetPath)) {
                         workbook.write(out);
                     }
                     workbook.close();
@@ -667,14 +650,12 @@ public class FeFileOperationService {
                 case "pptx" -> {
                     org.apache.poi.xslf.usermodel.XMLSlideShow ppt = new org.apache.poi.xslf.usermodel.XMLSlideShow();
                     ppt.createSlide();
-                    try (FileOutputStream out = new FileOutputStream(targetPath)) {
+                    try (OutputStream out = fileStorage.openOutputStream(targetPath)) {
                         ppt.write(out);
                     }
                     ppt.close();
                 }
-                case "txt" -> {
-                    Files.createFile(Paths.get(targetPath));
-                }
+                case "txt" -> fileStorage.writeBytes(new byte[0], targetPath);
                 default -> {
                     log.error("[CreateBlankDoc] 不支持的文件类型: {}", fileType);
                     return false;
@@ -788,12 +769,7 @@ public class FeFileOperationService {
         String fileHref = "/fe/file/download/" + dateDir + "/" + physicalName;
 
         // 获取文件大小
-        long fileSize = 0;
-        try {
-            fileSize = Files.size(Paths.get(newFilePath));
-        } catch (IOException e) {
-            log.warn("获取文件大小失败: {}", newFilePath, e);
-        }
+        long fileSize = fileStorage.size(newFilePath);
 
         // 创建新文件记录
         FileLibrary newFile = FileLibrary.builder()
@@ -871,14 +847,7 @@ public class FeFileOperationService {
         result.setNewFileId(newFile.getId());
         result.setNewFileName(newFile.getFileName());
         result.setFileType(sourceFile.getFileType());
-        
-        long fileSize = 0;
-        try {
-            fileSize = Files.size(Paths.get(newFilePath));
-        } catch (IOException e) {
-            log.warn("获取文件大小失败: {}", newFilePath, e);
-        }
-        result.setFileSize(fileSize);
+        result.setFileSize(fileStorage.size(newFilePath));
         result.setCreateTime(newFile.getCreateTime());
     }
 
@@ -890,8 +859,7 @@ public class FeFileOperationService {
             return null;
         }
 
-        java.io.File sourceFile = new java.io.File(sourcePath);
-        if (!sourceFile.exists()) {
+        if (!fileStorage.exists(sourcePath)) {
             log.warn("[CopyPhysicalFile] 源文件不存在: {}", sourcePath);
             return null;
         }
@@ -899,15 +867,10 @@ public class FeFileOperationService {
         // 创建保存目录
         String dateDir = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String saveDir = DOC_TEMPLATE_DIR + dateDir + "/";
-        try {
-            Files.createDirectories(Paths.get(saveDir));
-        } catch (IOException e) {
-            log.error("[CopyPhysicalFile] 创建目录失败: {}", saveDir, e);
-            return null;
-        }
+        fileStorage.ensureDir(saveDir);
 
         // 生成新文件名
-        String originalName = sourceFile.getName();
+        String originalName = new java.io.File(sourcePath).getName();
         String extension = "";
         int dotIndex = originalName.lastIndexOf('.');
         if (dotIndex > 0) {
@@ -917,8 +880,8 @@ public class FeFileOperationService {
         String targetPath = saveDir + newFileName;
 
         // 复制文件
-        try {
-            Files.copy(sourceFile.toPath(), Paths.get(targetPath));
+        try (InputStream in = fileStorage.open(sourcePath)) {
+            fileStorage.write(in, targetPath);
             return targetPath;
         } catch (IOException e) {
             log.error("[CopyPhysicalFile] 复制文件失败: {} -> {}", sourcePath, targetPath, e);
@@ -1183,9 +1146,8 @@ public class FeFileOperationService {
      */
     private boolean deletePhysicalFile(String filePath) {
         try {
-            java.io.File file = new java.io.File(filePath);
-            if (file.exists()) {
-                boolean deleted = file.delete();
+            if (fileStorage.exists(filePath)) {
+                boolean deleted = fileStorage.delete(filePath);
                 if (deleted) {
                     log.debug("[DeletePhysicalFile] 删除物理文件成功: {}", filePath);
                 } else {

@@ -78,6 +78,24 @@
           </if>
     </select>
 
+    <!-- 20261005-陈伟华-按 MD5 查询文件（秒传去重，限定创建者，排除回收站） -->
+    <select id="selectFileByMd5" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_path AS "filePath",
+            file_md5 AS "fileMd5",
+            file_type AS "fileType"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = '0'
+          AND file_md5 = #{fileMd5}
+          AND create_by = #{createBy}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
     <!-- 20260328-陈伟华-查询根目录文件（file_parent_id IS NULL） -->
     <!-- ✅ 20260910-添加file_exists字段：用于文件存在性检查 -->
     <select id="selectRootFiles" resultType="java.util.Map">
@@ -236,7 +254,7 @@
     <!-- 20260328-陈伟华-插入文件 -->
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO fe_file_manager (
-            file_name, file_size, file_type, file_suffix, file_href, file_path,
+            file_name, file_size, file_md5, file_type, file_suffix, file_href, file_path,
             file_parent_id, file_floor, file_parent_path, file_orig_url,
             version_num, recycle_flag, file_num, library_flag, library_id,
             is_public, description,             tags, is_top, download, browse_count,
@@ -247,6 +265,7 @@
         ) VALUES (
             #{fileName},
             #{fileSize},
+            #{fileMd5,jdbcType=VARCHAR},
             #{fileType,jdbcType=VARCHAR},
             #{fileSuffix}, #{fileHref}, #{filePath},
             #{fileParentId}, #{fileFloor}, #{fileParentPath}, #{fileOrigUrl},

@@ -498,7 +498,7 @@ public class FeFileAuthShareService {
             fileManager.put("shareRange", item.get("share_range"));
             fileManager.put("shareName", item.get("share_name"));
             fileManager.put("shareTypeIcon", item.get("share_type_icon"));
-            fileManager.put("password", item.get("password"));
+            // ✅ 20261005-陈伟华：不向列表输出口令（BCrypt 哈希也会被离线爆破；前端仅创建时输入口令，不读取）
             fileManager.put("effectiveTime", item.get("effective_time"));
             fileManager.put("expireTime", item.get("expire_time"));
             fileManager.put("btnDown", item.get("btn_down"));
@@ -536,7 +536,7 @@ public class FeFileAuthShareService {
             fileManager.put("shareRange", item.get("share_range"));
             fileManager.put("shareName", item.get("share_name"));
             fileManager.put("shareTypeIcon", item.get("share_type_icon"));
-            fileManager.put("password", item.get("password"));
+            // ✅ 20261005-陈伟华：不向列表输出口令（同 findMyShareListForOld）
             fileManager.put("effectiveTime", item.get("effective_time"));
             fileManager.put("expireTime", item.get("expire_time"));
             fileManager.put("btnDown", item.get("btn_down"));

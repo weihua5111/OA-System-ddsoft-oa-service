@@ -6,6 +6,7 @@ import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,6 +28,10 @@ public class ChunkedUploadController {
 
     @Autowired
     private FeFileOperationService operationService;
+
+    // 20261005-chenweihua：文件存储端口，分片临时目录与合并后落盘统一走存储抽象
+    @Autowired
+    private FileStorage fileStorage;
 
     // 存储上传的分片信息 - 使用ConcurrentHashMap保证线程安全
     private static final Map<String, Set<Integer>> UPLOAD_CHUNKS_INFO = new ConcurrentHashMap<>();
@@ -120,25 +125,20 @@ public class ChunkedUploadController {
 
             // 确保上传目录存在
             String uploadDir = FileStorageUtils.getBasePath() + "temp/" + fileHash + "/";
-            File dir = new File(uploadDir);
-            if (!dir.exists()) {
-                boolean created = dir.mkdirs();
-                if (!created) {
-                    log.error("[分片上传] 创建临时目录失败: {}", uploadDir);
-                    return R.fail("创建临时目录失败");
-                }
-            }
+            fileStorage.ensureDir(uploadDir);
 
             // 保存分片
             String chunkFileName = chunkIndex + "_" + fileName;
-            File chunkFile = new File(uploadDir + chunkFileName);
+            String chunkPath = uploadDir + chunkFileName;
 
             // 检查分片是否已存在
-            if (chunkFile.exists()) {
+            if (fileStorage.exists(chunkPath)) {
                 log.info("[分片上传] 分片已存在，跳过: chunkIndex={}", chunkIndex);
             } else {
-                chunk.transferTo(chunkFile);
-                log.info("[分片上传] 分片保存成功: chunkIndex={}, size={}", chunkIndex, chunkFile.length());
+                try (InputStream chunkIn = chunk.getInputStream()) {
+                    fileStorage.write(chunkIn, chunkPath);
+                }
+                log.info("[分片上传] 分片保存成功: chunkIndex={}, size={}", chunkIndex, fileStorage.size(chunkPath));
             }
 
             // 记录已上传的分片
@@ -169,7 +169,7 @@ public class ChunkedUploadController {
             String parentId = (String) params.get("parentId");
 
             String uploadDir = FileStorageUtils.getBasePath() + "temp/" + fileHash + "/";
-            String saveDir = FileStorageUtils.ensureDirectory(FileStorageUtils.MODULE_FILEMANAGER);
+            String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：fileHash 与 fileName 白名单校验，
             // 阻断 ../ 逃逸临时分片目录与最终保存目录（与 uploadChunk 校验保持一致）。
             SecurityPathUtils.validateSegment(fileHash, "fileHash");
@@ -179,8 +179,7 @@ public class ChunkedUploadController {
             log.info("[分片上传] 合并分片参数: fileHash={}, fileName={}, totalChunks={}, parentId={}",
                 fileHash, fileName, totalChunks, parentId);
             for (int i = 0; i < totalChunks; i++) {
-                File chunkFile = new File(uploadDir + i + "_" + fileName);
-                if (!chunkFile.exists()) {
+                if (!fileStorage.exists(uploadDir + i + "_" + fileName)) {
                     log.error("[分片上传] 分片缺失: chunkIndex={}", i);
                     return R.fail("分片缺失: " + i);
                 }
@@ -188,10 +187,9 @@ public class ChunkedUploadController {
 
             // 合并分片
             log.info("[分片上传] 开始合并文件到: {}", savePath);
-            try (FileOutputStream fos = new FileOutputStream(savePath)) {
+            try (OutputStream fos = fileStorage.openOutputStream(savePath)) {
                 for (int i = 0; i < totalChunks; i++) {
-                    File chunkFile = new File(uploadDir + i + "_" + fileName);
-                    try (FileInputStream fis = new FileInputStream(chunkFile)) {
+                    try (InputStream fis = fileStorage.open(uploadDir + i + "_" + fileName)) {
                         byte[] buffer = new byte[8192];
                         int bytesRead;
                         while ((bytesRead = fis.read(buffer)) != -1) {
@@ -207,22 +205,22 @@ public class ChunkedUploadController {
             cleanupChunks(fileHash, fileName, totalChunks);
 
             // 计算文件信息
-            File mergedFile = new File(savePath);
-            if (!mergedFile.exists()) {
+            if (!fileStorage.exists(savePath)) {
                 log.error("[分片上传] 合并后的文件不存在: {}", savePath);
                 return R.fail("合并后的文件不存在");
             }
+            long mergedLength = fileStorage.size(savePath);
 
             String suffix = extractSuffix(fileName);
             String fileType = guessFileType(suffix);
-            String fileHref = "/" + FileStorageUtils.buildRelativePath(FileStorageUtils.MODULE_FILEMANAGER, fileName).replace(" ", "%20");
+            String fileHref = "/" + fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, fileName).replace(" ", "%20");
 
             // 持久化文件记录
             String userId = String.valueOf(LoginHelper.getUserId());
             String userName = LoginHelper.getUsername();
             Long parentIdLong = parentId != null && !parentId.isEmpty() ? Long.parseLong(parentId) : null;
             Long fileId = operationService.saveUploadedFile(
-                fileName, mergedFile.length(), fileType, suffix,
+                fileName, mergedLength, fileType, suffix,
                 fileHref, savePath, parentIdLong, userId, userName
             );
 
@@ -235,12 +233,12 @@ public class ChunkedUploadController {
             long uploadTime = System.currentTimeMillis() - uploadStart;
 
             log.info("[分片上传] 文件上传完成: fileId={}, fileName={}, fileSize={}, uploadTime={}ms",
-                fileId, fileName, mergedFile.length(), uploadTime);
+                fileId, fileName, mergedLength, uploadTime);
 
             Map<String, Object> result = new HashMap<>();
             result.put("id", fileId);
             result.put("fileName", fileName);
-            result.put("fileSize", mergedFile.length());
+            result.put("fileSize", mergedLength);
             result.put("fileType", fileType);
             result.put("fileHref", fileHref);
             return R.ok(result);
@@ -257,21 +255,14 @@ public class ChunkedUploadController {
         try {
             String uploadDir = FileStorageUtils.getBasePath() + "temp/" + fileHash + "/";
             for (int i = 0; i < totalChunks; i++) {
-                File chunkFile = new File(uploadDir + i + "_" + fileName);
-                if (chunkFile.exists()) {
-                    boolean deleted = chunkFile.delete();
-                    if (!deleted) {
-                        log.warn("[分片上传] 删除分片文件失败: {}", chunkFile.getPath());
-                    }
+                String chunkPath = uploadDir + i + "_" + fileName;
+                if (fileStorage.exists(chunkPath) && !fileStorage.delete(chunkPath)) {
+                    log.warn("[分片上传] 删除分片文件失败: {}", chunkPath);
                 }
             }
             // 删除临时目录
-            File dir = new File(uploadDir);
-            if (dir.exists()) {
-                boolean deleted = dir.delete();
-                if (!deleted) {
-                    log.warn("[分片上传] 删除临时目录失败: {}", uploadDir);
-                }
+            if (fileStorage.exists(uploadDir) && !fileStorage.delete(uploadDir)) {
+                log.warn("[分片上传] 删除临时目录失败: {}", uploadDir);
             }
         } catch (Exception e) {
             log.error("[分片上传] 清理分片文件失败", e);
