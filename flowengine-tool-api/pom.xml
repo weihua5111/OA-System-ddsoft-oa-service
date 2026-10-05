@@ -6,7 +6,7 @@
 
     <parent>
         <groupId>org.flowengine</groupId>
-        <artifactId>flowengine-vue-plus</artifactId>
+        <artifactId>flowengine</artifactId>
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -52,7 +52,7 @@
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
-    
+
         <!-- FlowEngine tool domain -->
         <dependency>
             <groupId>org.flowengine</groupId>

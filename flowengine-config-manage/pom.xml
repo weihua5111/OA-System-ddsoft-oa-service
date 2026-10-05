@@ -6,14 +6,14 @@
 
     <parent>
         <groupId>org.flowengine</groupId>
-        <artifactId>flowengine-vue-plus</artifactId>
+        <artifactId>flowengine</artifactId>
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>flowengine-config-manage</artifactId>
     <packaging>pom</packaging>
-    
+
     <description>FlowEngine 配置管理模块聚合 - 2026-09-04 陈伟华创建</description>
 
     <modules>
@@ -22,7 +22,7 @@
         <module>../flowengine-configuration-infrastructure</module>
         <module>../flowengine-configuration-application</module>
         <module>../flowengine-configuration-api</module>
-        
+
         <!-- 动态配置模块的四个子模块 -->
         <module>../flowengine-dynamic-domain</module>
         <module>../flowengine-dynamic-infrastructure</module>

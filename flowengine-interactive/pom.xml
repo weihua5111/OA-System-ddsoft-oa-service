@@ -6,14 +6,14 @@
 
     <parent>
         <groupId>org.flowengine</groupId>
-        <artifactId>flowengine-vue-plus</artifactId>
+        <artifactId>flowengine</artifactId>
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>flowengine-interactive</artifactId>
     <packaging>pom</packaging>
-    
+
     <description>FlowEngine 互动功能模块聚合 - 2026-09-04 陈伟华创建</description>
 
     <modules>
@@ -22,7 +22,7 @@
         <module>../flowengine-vote-infrastructure</module>
         <module>../flowengine-vote-application</module>
         <module>../flowengine-vote-api</module>
-        
+
         <!-- 问卷调查模块的四个子模块 -->
         <module>../flowengine-questionnaire-domain</module>
         <module>../flowengine-questionnaire-infrastructure</module>

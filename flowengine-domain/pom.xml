@@ -6,7 +6,7 @@
     <!-- 新增：flowengine-domain 模块，DDD 领域层核心 -->
     <parent>
         <groupId>org.flowengine</groupId>
-        <artifactId>flowengine-vue-plus</artifactId>
+        <artifactId>flowengine</artifactId>
         <version>6.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
