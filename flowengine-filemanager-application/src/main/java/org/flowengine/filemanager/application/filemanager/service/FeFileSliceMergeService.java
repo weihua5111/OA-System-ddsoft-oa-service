@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -28,15 +29,19 @@ public class FeFileSliceMergeService {
     private final FeFileManagerEnhancedService enhancedService;
     // 20261005-chenweihua：文件存储端口，分片合并/落盘统一走存储抽象
     private final FileStorage fileStorage;
+    // 20261005-陈伟华：层级/父路径推导，避免在本类重复硬编码层级规则
+    private final FileOperationHelper fileOperationHelper;
 
     public FeFileSliceMergeService(FileUploadSliceRepository sliceRepository,
                                  FileManagerRepository fileManagerRepository,
                                  FeFileManagerEnhancedService enhancedService,
-                                 FileStorage fileStorage) {
+                                 FileStorage fileStorage,
+                                 FileOperationHelper fileOperationHelper) {
         this.sliceRepository = sliceRepository;
         this.fileManagerRepository = fileManagerRepository;
         this.enhancedService = enhancedService;
         this.fileStorage = fileStorage;
+        this.fileOperationHelper = fileOperationHelper;
     }
 
     /**
@@ -102,7 +107,9 @@ public class FeFileSliceMergeService {
                 .filePath(filePath)
                 .fileHref(fileHref)
                 .fileParentId(parentId)
-                .fileFloor(parentId == null ? 0 : 1)
+                // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
+                .fileFloor(fileOperationHelper.resolveFloor(parentId))
+                .fileParentPath(fileOperationHelper.resolveParentPath(parentId))
                 .versionNum(1)
                 .recycleFlag("0")
                 .delFlag("0")

@@ -181,20 +181,31 @@ public class FeFileAuthService {
     }
 
     /**
+     * 20261005-陈伟华：父目录权限递归的最大深度
+     * 正常目录树深度远小于此值，此上限只用于兜底「file_parent_id 成环」的脏数据：
+     * 成环时若不设限会栈溢出导致请求500，而不是安静地停在一层。
+     */
+    private static final int MAX_PARENT_DEPTH = 64;
+
+    /**
      * 20260904-开通父级读权限
-     * 
-     * 开发时间：2026-09-09
-     * 作者：chenweihua
-     * 优化：修复NPE风险
+     *
+     * 20261005-chenweihua：终止条件由 file_floor 魔数（<=1 / >2）改为「父节点是否存在」。
+     *   原条件依赖 file_floor 正确，但该字段历史写入点一律取「非根即 1」，
+     *   导致第 3 层父目录的读权限从未真正开通；层级修复后按父链自然上溯至根。
+     *   同时增加深度上限兜底，防止file_parent_id 成环导致栈溢出。
      */
     private void addParentReadAuth(Long parentId, String authType, String targetId, String userId) {
-        var parent = fileManagerRepository.findById(parentId);
-        if (parent.isEmpty()) {
+        addParentReadAuth(parentId, authType, targetId, userId, 0);
+    }
+
+    private void addParentReadAuth(Long parentId, String authType, String targetId,
+                                   String userId, int depth) {
+        if (parentId == null || depth >= MAX_PARENT_DEPTH) {
             return;
         }
-        
-        var parentLibrary = parent.get();
-        if (parentLibrary.getFileFloor() == null || parentLibrary.getFileFloor() <= 1) {
+        var parent = fileManagerRepository.findById(parentId);
+        if (parent.isEmpty()) {
             return;
         }
 
@@ -202,19 +213,28 @@ public class FeFileAuthService {
         setPermissionToFile(parentId, authType, targetId, "read", "1", userId);
 
         // 递归上级
-        if (parentLibrary.getFileParentId() != null && parentLibrary.getFileFloor() > 2) {
-            addParentReadAuth(parentLibrary.getFileParentId(), authType, targetId, userId);
-        }
+        addParentReadAuth(parent.get().getFileParentId(), authType, targetId, userId, depth + 1);
     }
 
     /**
      * 20260904-删除父级读权限
+     *
+     * 20261005-chenweihua：终止条件同上，改为沿父链自然上溯至根
      */
     private void delParentReadAuth(Long parentId, String authType, String targetId, String userId) {
+        delParentReadAuth(parentId, authType, targetId, userId, 0);
+    }
+
+    private void delParentReadAuth(Long parentId, String authType, String targetId,
+                                   String userId, int depth) {
+        if (parentId == null || depth >= MAX_PARENT_DEPTH) {
+            return;
+        }
+
         // 检查同级目录是否还有其他有权限的文件
         List<Map<String, Object>> siblings = fileManagerRepository.selectFileList(
             null, null, "0", null, parentId, null, 0, 1000);
-        
+
         boolean hasOtherReadable = siblings.stream()
             .anyMatch(s -> {
                 Long siblingId = ((Number) s.get("id")).longValue();
@@ -226,19 +246,12 @@ public class FeFileAuthService {
             if (parent.isEmpty()) {
                 return;
             }
-            
-            var parentLibrary = parent.get();
-            if (parentLibrary.getFileFloor() == null || parentLibrary.getFileFloor() < 2) {
-                return;
-            }
-            
+
             // 移除父目录读权限
             setPermissionToFile(parentId, authType, targetId, "read", "0", userId);
 
             // 递归上级
-            if (parentLibrary.getFileParentId() != null && parentLibrary.getFileFloor() > 2) {
-                delParentReadAuth(parentLibrary.getFileParentId(), authType, targetId, userId);
-            }
+            delParentReadAuth(parent.get().getFileParentId(), authType, targetId, userId, depth + 1);
         }
     }
 

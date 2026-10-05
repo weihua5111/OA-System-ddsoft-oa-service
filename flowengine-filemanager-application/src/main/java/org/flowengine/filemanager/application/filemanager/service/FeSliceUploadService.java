@@ -3,6 +3,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
+import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -46,17 +47,21 @@ public class FeSliceUploadService {
     private final PlatformTransactionManager transactionManager;
     // 20261005-chenweihua：文件存储端口，分片写盘/合并/清理统一走存储抽象
     private final FileStorage fileStorage;
+    // 20261005-陈伟华：层级/父路径推导，避免在本类重复硬编码层级规则
+    private final FileOperationHelper fileOperationHelper;
 
     public FeSliceUploadService(FileManagerRepository fileManagerRepository,
                                FileUploadSliceRepository sliceRepository,
                                @Qualifier("fileManagerRedisTemplate") RedisTemplate<String, Object> redisTemplate,
                                PlatformTransactionManager transactionManager,
-                               FileStorage fileStorage) {
+                               FileStorage fileStorage,
+                               FileOperationHelper fileOperationHelper) {
         this.fileManagerRepository = fileManagerRepository;
         this.sliceRepository = sliceRepository;
         this.redisTemplate = redisTemplate;
         this.transactionManager = transactionManager;
         this.fileStorage = fileStorage;
+        this.fileOperationHelper = fileOperationHelper;
     }
 
     private static final int DEFAULT_SLICE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -337,7 +342,9 @@ public class FeSliceUploadService {
                     .fileMd5(finalMd5)
                     .fileType(getFileType(fileSuffix))
                     .fileParentId(parentId)
-                    .fileFloor(parentId != null ? 1 : 0)
+                    // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
+                    .fileFloor(fileOperationHelper.resolveFloor(parentId))
+                    .fileParentPath(fileOperationHelper.resolveParentPath(parentId))
                     .fileNum(generateFileNum())
                     .recycleFlag("0")
                     .delFlag("0")

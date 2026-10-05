@@ -18,6 +18,12 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRe
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
+import org.flowengine.filemanager.domain.service.filemanager.event.FileDeletedEvent;
+import org.flowengine.filemanager.domain.service.filemanager.event.FileMovedEvent;
+import org.flowengine.filemanager.domain.service.filemanager.event.FileRecycledEvent;
+import org.flowengine.filemanager.domain.service.filemanager.event.FileRenamedEvent;
+import org.flowengine.filemanager.domain.service.filemanager.event.FileRestoredEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,6 +60,8 @@ public class FeFileOperationService {
     private final FileOperationHelper fileOperationHelper;
     // 20261005-chenweihua：文件存储端口，模板复制/空白文档写入/物理复制统一走存储抽象
     private final FileStorage fileStorage;
+    // 20261005-chenweihua：领域事件发布器，删除/移动/重命名/还原后发布事实事件，消费方解耦
+    private final ApplicationEventPublisher eventPublisher;
 
     public FeFileOperationService(FileManagerRepository fileManagerRepository,
                                   FileAuthRepository authRepository,
@@ -62,7 +70,8 @@ public class FeFileOperationService {
                                   ObjectMapper objectMapper,
                                   FileOperationHelper fileOperationHelper,
                                   FeFileManagerCacheService cacheService,
-                                  FileStorage fileStorage) {
+                                  FileStorage fileStorage,
+                                  ApplicationEventPublisher eventPublisher) {
         this.fileManagerRepository = fileManagerRepository;
         this.authRepository = authRepository;
         this.recycleRepository = recycleRepository;
@@ -71,6 +80,7 @@ public class FeFileOperationService {
         this.fileOperationHelper = fileOperationHelper;
         this.cacheService = cacheService;
         this.fileStorage = fileStorage;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -115,7 +125,9 @@ public class FeFileOperationService {
                 .fileHref(fileHref)
                 .filePath(filePath)
                 .fileParentId(dto.getFileParentId())
-                .fileFloor(dto.getFileParentId() == null ? 0 : 1)
+                // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
+                .fileFloor(fileOperationHelper.resolveFloor(dto.getFileParentId()))
+                .fileParentPath(fileOperationHelper.resolveParentPath(dto.getFileParentId()))
                 .versionNum(1)
                 .recycleFlag("0")
                 .fileNum(generateFileNum())
@@ -208,6 +220,10 @@ public class FeFileOperationService {
                 r.put("recycleTime", LocalDateTime.now());
                 r.put("deleteBy", userId);
                 recycleRepository.insert(r);
+
+                // 20261005-chenweihua：发布「移入回收站」领域事件（审计/索引/通知消费方解耦）
+                eventPublisher.publishEvent(new FileRecycledEvent(
+                        fileLibrary.getId(), fileLibrary.getFileName(), userId, LocalDateTime.now()));
             }
             
             // 失效缓存
@@ -240,7 +256,11 @@ public class FeFileOperationService {
             } catch (Exception e) {
                 log.error("重置file_exists标记失败: fileId={}, error={}", fileId, e.getMessage());
             }
-            
+
+            // 20261005-chenweihua：发布「从回收站还原」领域事件
+            fileManagerRepository.findById(fileId).ifPresent(fl -> eventPublisher.publishEvent(
+                    new FileRestoredEvent(fl.getId(), fl.getFileName(), userId, LocalDateTime.now())));
+
             // 失效缓存
             cacheService.evictCache(fileId);
         }
@@ -345,8 +365,14 @@ public class FeFileOperationService {
         for (Long fileId : fileIds) {
             // 删除记录前先取 filePath 清理物理文件
             var file = fileManagerRepository.findById(fileId);
+            String deletedName = null;
+            String deletedPath = null;
+            String deletedHref = null;
             if (file.isPresent()) {
                 var fileLibrary = file.get();
+                deletedName = fileLibrary.getFileName();
+                deletedPath = fileLibrary.getFilePath();
+                deletedHref = fileLibrary.getFileHref();
                 if (fileLibrary.getFilePath() != null && !fileLibrary.getFilePath().isEmpty()) {
                     deletePhysicalFile(fileLibrary.getFilePath());
                 }
@@ -361,6 +387,10 @@ public class FeFileOperationService {
             
             // 失效缓存
             cacheService.evictCache(fileId);
+
+            // 20261005-chenweihua：发布「彻底删除」领域事件（审计/索引清理/生命周期治理消费方解耦）
+            eventPublisher.publishEvent(new FileDeletedEvent(
+                    fileId, deletedName, deletedPath, deletedHref, userId, LocalDateTime.now()));
         }
         return true;
     }
@@ -390,8 +420,10 @@ public class FeFileOperationService {
                 .fileHref(fileLibrary.getFileHref())
                 .filePath(fileLibrary.getFilePath())
                 .fileParentId(targetParentId)
-                .fileFloor(targetParentId == null ? 0 : 1)
-                .fileParentPath(fileLibrary.getFileParentPath())
+                // 20261005-陈伟华：移动后层级与父路径必须按「目标父节点」重算，
+                // 原实现沿用旧父路径且把任意目标层级都写成 1
+                .fileFloor(fileOperationHelper.resolveFloor(targetParentId))
+                .fileParentPath(fileOperationHelper.resolveParentPath(targetParentId))
                 .fileOrigUrl(fileLibrary.getFileOrigUrl())
                 .versionNum(fileLibrary.getVersionNum())
                 .delFlag(fileLibrary.getDelFlag())
@@ -430,7 +462,12 @@ public class FeFileOperationService {
         
         // 失效缓存
         cacheService.evictCache(fileId);
-        
+
+        // 20261005-chenweihua：发布「文件移动」领域事件（审计/索引路径变更/权限继承重算消费方解耦）
+        eventPublisher.publishEvent(new FileMovedEvent(
+                fileId, fileLibrary.getFileName(), fileLibrary.getFileParentId(),
+                targetParentId, userId, LocalDateTime.now()));
+
         return true;
     }
 
@@ -499,7 +536,11 @@ public class FeFileOperationService {
         
         // 失效缓存
         cacheService.evictCache(fileId);
-        
+
+        // 20261005-chenweihua：发布「文件重命名」领域事件（审计/索引标题变更消费方解耦）
+        eventPublisher.publishEvent(new FileRenamedEvent(
+                fileId, fileLibrary.getFileName(), newName, userId, LocalDateTime.now()));
+
         return true;
     }
 
@@ -581,7 +622,9 @@ public class FeFileOperationService {
                 .fileHref(fileHref)
                 .filePath(savePath)
                 .fileParentId(parentId)
-                .fileFloor(parentId == null ? 0 : 1)
+                // 20261005-陈伟华：层级与父路径按父节点推导，深层子目录不再被记成第 1 层
+                .fileFloor(fileOperationHelper.resolveFloor(parentId))
+                .fileParentPath(fileOperationHelper.resolveParentPath(parentId))
                 .versionNum(1)
                 .recycleFlag("0")
                 .fileNum(generateFileNum())
@@ -780,7 +823,9 @@ public class FeFileOperationService {
                 .fileHref(fileHref)
                 .filePath(newFilePath)
                 .fileParentId(targetParentId)
-                .fileFloor(1)
+                // 20261005-陈伟华：副本落在目标目录下，层级与父路径按目标父节点推导（原为硬编码 1）
+                .fileFloor(fileOperationHelper.resolveFloor(targetParentId))
+                .fileParentPath(fileOperationHelper.resolveParentPath(targetParentId))
                 .versionNum(1)
                 .recycleFlag("0")
                 .fileNum(generateFileNum())
