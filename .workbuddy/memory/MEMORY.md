@@ -26,6 +26,26 @@
   - `flowengine-server` 单独编译会卡在 `netty-codec-native-quic:${os.detected.classifier}`；
     把 `-Dos.detected.classifier=windows-x86_64` 写进 `MAVEN_OPTS`（写进 mvn 命令行会被拆成非法 lifecycle phase）。
 - yml 语法校验：`C:\Users\45113\.workbuddy\binaries\python\envs\default\Scripts\python.exe`（已装 pyyaml）。
+- **Maven 输出是 GBK，grep `[ERROR]` 会出乱码**。要拿可读错误得用 Python 读日志解码：
+  `open(log,'rb').read().decode('gbk', errors='replace')`。日志路径注意 Git Bash 的 `/tmp`
+  在 Python 侧要写 `C:/Users/<user>/AppData/Local/Temp/xxx.log`。
+- **bash 里 `mvn` 不在 PATH**，要 `export PATH="/d/apache-maven-3.9.14/bin:$PATH"`。
+
+## 大类拆分的做法：写脚本机械迁移，不要手工复制
+
+拆 2000+ 行的巨型类（`TaskApplicationService` 2863 行 / 76 方法 → 6 个协作类）时，
+手工复制必错。写一次性 Python 脚本按大括号配平解析方法边界再机械搬运，
+配一个「逐字比对」脚本做验证，比手工改可靠得多。已落地脚本与完整踩坑记录见
+`docs/task-service-split-plan.md`。核心要点：
+
+- **方法索引必须带重载序号**。只按 `(方法名, 修饰符)` 建索引，重载会互相覆盖，
+  生成出签名完全相同的两份方法（丢参数）。
+- **参数名提取按顶层逗号切分**，不能 `split(",")` —— `Map<String, Object> x` 会被切两半。
+- **返回值判定要覆盖全限定名**（`java.util.Map<...>`），否则非 void 判定失效、委派方法缺 `return`。
+- **常量自动搬运要排除 logger 字段**，它也符合 `private static final X Y = ...` 的正则。
+- 拆完必做**逐字比对**（归一化修饰符 + 补跨类调用前缀后应完全相等）+ 编译 + `git show HEAD:<file>` 核实入库。
+- `@Transactional` 是方法级的，随方法体一起搬；入口类上要保留一份，
+  否则 Controller → 入口这条链的事务边界会丢。
 
 ## 统一响应的既有事实（影响前端判成败，别按直觉写）
 
