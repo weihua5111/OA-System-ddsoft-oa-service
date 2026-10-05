@@ -35,7 +35,14 @@
               AND recycle_flag = #{recycleFlag}
           </if>
           <if test="fileName != null and fileName != ''">
-              AND file_name LIKE '%' || #{fileName} || '%'
+              <!-- 20261005-chenweihua：P3-25 全文检索——文件名/标签/描述三字段匹配。
+                   LIKE '%kw%' 由 pg_trgm GIN 索引（idx_..._name_trgm/tags_trgm/desc_trgm）
+                   加速，语义与原「仅文件名 LIKE」兼容并向标签/描述扩展。 -->
+              AND (
+                  file_name LIKE '%' || #{fileName} || '%'
+                  OR tags LIKE '%' || #{fileName} || '%'
+                  OR description LIKE '%' || #{fileName} || '%'
+              )
           </if>
           <if test="fileType != null and fileType != ''">
               AND file_type = #{fileType}
@@ -49,7 +56,21 @@
           <if test="fileParentId != null">
               AND file_parent_id = #{fileParentId}
           </if>
-        ORDER BY file_floor ASC, create_time DESC
+        <!-- 20261005-chenweihua：有检索词时按相关度排序（文件名命中 > 标签 > 描述），无检索词保持原排序 -->
+        <choose>
+            <when test="fileName != null and fileName != ''">
+                ORDER BY
+                    CASE
+                        WHEN file_name LIKE '%' || #{fileName} || '%' THEN 0
+                        WHEN tags LIKE '%' || #{fileName} || '%' THEN 1
+                        ELSE 2
+                    END ASC,
+                    file_floor ASC, create_time DESC
+            </when>
+            <otherwise>
+                ORDER BY file_floor ASC, create_time DESC
+            </otherwise>
+        </choose>
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
@@ -62,7 +83,12 @@
               AND recycle_flag = #{recycleFlag}
           </if>
           <if test="fileName != null and fileName != ''">
-              AND file_name LIKE '%' || #{fileName} || '%'
+              <!-- 20261005-chenweihua：P3-25 全文检索——与 selectFileList 口径一致，三字段匹配由 trigram 索引加速 -->
+              AND (
+                  file_name LIKE '%' || #{fileName} || '%'
+                  OR tags LIKE '%' || #{fileName} || '%'
+                  OR description LIKE '%' || #{fileName} || '%'
+              )
           </if>
           <if test="fileType != null and fileType != ''">
               AND file_type = #{fileType}
@@ -173,6 +199,128 @@
               )
           )
         ORDER BY file_type ASC, create_time DESC
+    </select>
+
+    <!-- 20261005-陈伟华-P1-列表分页下沉SQL：根目录文件分页查询（ORDER BY 与 selectRootFiles 完全一致，保证顺序稳定） -->
+    <select id="selectRootFilesPage" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_floor AS "fileFloor",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            browse_count AS "browseCount",
+            download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
+            description,
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = #{recycleFlag}
+          AND file_parent_id IS NULL
+          AND (
+              -- 创建者是当前用户
+              create_by = #{userId}
+              -- 或者文件是公开的
+              OR is_public = '1'
+              -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY file_type ASC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20261005-陈伟华-P1-列表分页下沉SQL：根目录文件总数（与 selectRootFilesPage 同 WHERE，保证 total 口径一致） -->
+    <select id="selectRootFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = #{recycleFlag}
+          AND file_parent_id IS NULL
+          AND (
+              -- 创建者是当前用户
+              create_by = #{userId}
+              -- 或者文件是公开的
+              OR is_public = '1'
+              -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+    </select>
+
+    <!-- 20261005-陈伟华-P1-列表分页下沉SQL：子目录文件分页查询（ORDER BY 与 selectChildFiles 完全一致，保证顺序稳定） -->
+    <select id="selectChildFilesPage" resultType="java.util.Map">
+        SELECT
+            id,
+            file_name AS "fileName",
+            file_size AS "fileSize",
+            file_type AS "fileType",
+            file_suffix AS "fileSuffix",
+            file_href AS "fileHref",
+            file_path AS "filePath",
+            file_floor AS "fileFloor",
+            file_num AS "fileNum",
+            library_flag AS "libraryFlag",
+            browse_count AS "browseCount",
+            download,
+            file_exists AS "file_exists",
+            file_exists_check_time AS "file_exists_check_time",
+            description,
+            create_by AS "createBy",
+            create_time AS "createTime"
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = #{recycleFlag}
+          AND file_parent_id = #{parentId}
+          AND (
+              -- 创建者是当前用户
+              create_by = #{userId}
+              -- 或者文件是公开的
+              OR is_public = '1'
+              -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
+        ORDER BY file_type ASC, create_time DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 20261005-陈伟华-P1-列表分页下沉SQL：子目录文件总数（与 selectChildFilesPage 同 WHERE，保证 total 口径一致） -->
+    <select id="selectChildFilesCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM fe_file_manager
+        WHERE del_flag = '0'
+          AND recycle_flag = #{recycleFlag}
+          AND file_parent_id = #{parentId}
+          AND (
+              -- 创建者是当前用户
+              create_by = #{userId}
+              -- 或者文件是公开的
+              OR is_public = '1'
+              -- 或者用户在权限表中有权限
+              OR id IN (
+                  SELECT file_id FROM fe_file_manager_auth
+                  WHERE auth_obj_id = #{userId}
+                    AND auth_obj_type = 'user'
+              )
+          )
     </select>
 
     <!-- 20260328-陈伟华-查询所有文件夹 -->

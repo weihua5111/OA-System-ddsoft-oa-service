@@ -304,6 +304,16 @@ public class FeFileManagerController {
                 safeLog("上传文件", () -> logService.addLog(savedFileId, LOG_TYPE_CREATE, userId, userName,
                         LoginHelper.getIpaddr(), LoginHelper.getDeviceType(), "上传文件：" + originalFilename));
             }
+            // ✅ 20261005-陈伟华-P1-3：图片上传后立即预热缩略图，保证列表缩略图首次访问即有缓存；
+            // 失败仅告警，不影响上传结果
+            if (savedFileId != null && "image".equals(fileType)) {
+                try {
+                    previewService.generateThumbnail(savePath, suffix);
+                } catch (Exception thumbEx) {
+                    log.warn("[文件上传] 缩略图预热失败(不影响上传): fileId={}, error={}",
+                            savedFileId, thumbEx.getMessage());
+                }
+            }
             return R.ok(savedFileId);
         } catch (Exception e) {
             // ✅ 20261005-陈伟华：DB 落库失败时删除已写入的物理文件，避免孤儿文件与磁盘泄漏
@@ -546,11 +556,69 @@ public class FeFileManagerController {
     // ==================== 文件下载 ====================
 
     /**
-     * ✅ 20261002-陈伟华：按 fileId 下载文件（真实下载端点，修复 P1-7 三处下载断链）。
-     * 前端统一入口：/fe/file-manager/download/byId/{fileId}
-     * 依据 fileId 从数据库取物理绝对路径，安全校验通过后输出文件流；
-     * 文件不存在或路径非法一律 404，避免越权下载任意路径。
+     * ✅ 20261005-陈伟华-P1：列表图片缩略图端点（P1-3 缩略图 + P1-4 防盗链预留访问控制）
+     * 仅服务 fe_file_manager.fileType 为图片的记录；生成/复用预览服务缩略图后流式返回；
+     * 访问控制与下载一致（canDownload），防止遍历 fileId 拉取他人图片缩略图。
+     * 与 FeFileQueryService 附加的 thumbHref（/fe/file-manager/thumbnail/{fileId}）对应。
      */
+    @GetMapping("/thumbnail/{fileId}")
+    public void thumbnail(@PathVariable Long fileId, HttpServletResponse response) {
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        var file = fileOpt.get();
+        String suffix = file.getFileSuffix();
+        if (suffix == null || !isImageSuffix(suffix)) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        // 与下载一致的最小权限校验：非归属/授权用户无权拉取缩略图
+        String userId = String.valueOf(LoginHelper.getUserId());
+        if (!authShareService.canDownload(fileId, userId)) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        String thumbPath = previewService.getThumbnailPath(fileId);
+        if (thumbPath == null) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        try {
+            java.io.File thumbFile = new java.io.File(thumbPath);
+            if (!thumbFile.exists()) {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            response.setContentType("image/jpeg");
+            response.setHeader("Cache-Control", "public, max-age=3600");
+            response.setHeader("Content-Length", String.valueOf(thumbFile.length()));
+            try (InputStream is = Files.newInputStream(thumbFile.toPath());
+                 OutputStream os = response.getOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int n;
+                while ((n = is.read(buffer)) != -1) {
+                    os.write(buffer, 0, n);
+                }
+                os.flush();
+            }
+        } catch (Exception e) {
+            log.error("缩略图输出失败: fileId={}", fileId, e);
+        }
+    }
+
+    /** 20261005-陈伟华-P1：判断后缀是否为图片（与 FeFileQueryService.isImageSuffix 清单一致） */
+    private static boolean isImageSuffix(String suffix) {
+        if (suffix == null) {
+            return false;
+        }
+        return switch (suffix.toLowerCase()) {
+            case "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg" -> true;
+            default -> false;
+        };
+    }
+
     @GetMapping("/download/byId/{fileId}")
     public void downloadFileById(@PathVariable Long fileId,
                                  HttpServletRequest request,

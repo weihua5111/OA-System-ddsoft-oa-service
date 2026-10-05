@@ -1,8 +1,8 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
-import org.flowengine.common.core.utils.FileStorageUtils;
+import org.flowengine.common.core.utils.SpringUtils;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 
-import java.io.File;
 import java.util.Map;
 
 /**
@@ -12,6 +12,9 @@ import java.util.Map;
  * 统一 filePath/fileHref 到物理文件的解析规则。
  * 意图：所有“物理文件是否存在”的判断只保留这一处实现，
  * 避免各任务/服务各自 new File() 导致字段名或路径解析不一致（曾引发全库误判）。
+ *
+ * <p>20261005-chenweihua：解析规则已收口到存储端口 {@link FileStorage}，本工具仅做静态转调，
+ * 不再持有独立实现，避免与 {@code LocalFileStorage.resolvePhysicalPath} 双实现漂移。</p>
  */
 public final class FileExistsUtils {
 
@@ -37,49 +40,26 @@ public final class FileExistsUtils {
      * basePath + filemanager/{yearMonth}/{fileName} 映射（与下载控制器一致）；
      * fileHref 为绝对路径直接采用；其余相对路径基于存储根目录拼接。
      * 返回 null 表示无法解析或文件不存在。
+     *
+     * <p>20261005-chenweihua：转发到存储端口，实现唯一。</p>
      */
     public static String resolvePhysicalPath(String filePath, String fileHref) {
-        if (filePath != null && !filePath.isEmpty()) {
-            return new File(filePath).exists() ? filePath : null;
-        }
-        if (fileHref == null || fileHref.isEmpty()) {
-            return null;
-        }
-        String basePath = FileStorageUtils.getBasePath();
-        // 下载 URL 格式：/fe/file/download/{yearMonth}/{fileName} ->
-        // basePath + filemanager/{yearMonth}/{fileName}（与下载控制器映射一致）
-        String DOWNLOAD_PREFIX = "/fe/file/download/";
-        if (fileHref.startsWith(DOWNLOAD_PREFIX)) {
-            if (basePath == null || basePath.isEmpty()) {
-                return null;
-            }
-            String relative = FileStorageUtils.MODULE_FILEMANAGER + "/"
-                + fileHref.substring(DOWNLOAD_PREFIX.length());
-            String joined = joinPath(basePath, relative);
-            return new File(joined).exists() ? joined : null;
-        }
-        File hrefFile = new File(fileHref);
-        if (hrefFile.isAbsolute()) {
-            return hrefFile.exists() ? hrefFile.getAbsolutePath() : null;
-        }
-        if (basePath != null && !basePath.isEmpty()) {
-            String joined = joinPath(basePath, fileHref);
-            return new File(joined).exists() ? joined : null;
-        }
-        return hrefFile.exists() ? hrefFile.getAbsolutePath() : null;
+        return storage().resolvePhysicalPath(filePath, fileHref);
     }
 
     /**
      * 判断文件物理路径是否存在，解析规则见 resolvePhysicalPath。
+     *
+     * <p>20261005-chenweihua：转发到存储端口，实现唯一。</p>
      */
     public static boolean physicalFileExists(String filePath, String fileHref) {
-        return resolvePhysicalPath(filePath, fileHref) != null;
+        return storage().physicalFileExists(filePath, fileHref);
     }
 
-    /** 拼接存储根目录与相对路径，统一 / 分隔符 */
-    static String joinPath(String basePath, String relative) {
-        String base = basePath.replace('\\', '/');
-        String rel = relative.replace('\\', '/');
-        return base.endsWith("/") ? base + rel : base + "/" + rel;
+    /**
+     * 20261005-chenweihua：获取存储端口实现（Spring 单例）。
+     */
+    private static FileStorage storage() {
+        return SpringUtils.getBean(FileStorage.class);
     }
 }

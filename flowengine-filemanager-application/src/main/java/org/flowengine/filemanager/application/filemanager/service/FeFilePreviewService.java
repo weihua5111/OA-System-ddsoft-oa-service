@@ -5,6 +5,7 @@ import org.flowengine.filemanager.application.filemanager.preview.FilePreviewSer
 import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFilePreviewCacheMapper;
 import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFilePreviewCachePO;
@@ -41,6 +42,8 @@ public class FeFilePreviewService {
     private final FileManagerRepository fileManagerRepository;
     private final KkFileViewService kkFileViewService;
     private final FeFileManagerMapper fileManagerMapper;
+    /** 20261005-chenweihua：文件存储端口，用于读取源文件字节（哈希/缩略图源） */
+    private final FileStorage fileStorage;
 
     /** 预览缓存目录 */
     @Value("${flowengine.preview.cache-dir:/tmp/flowengine/preview}")
@@ -53,12 +56,14 @@ public class FeFilePreviewService {
                                 FilePreviewService filePreviewService,
                                 FileManagerRepository fileManagerRepository,
                                 KkFileViewService kkFileViewService,
-                                FeFileManagerMapper fileManagerMapper) {
+                                FeFileManagerMapper fileManagerMapper,
+                                FileStorage fileStorage) {
         this.cacheMapper = cacheMapper;
         this.filePreviewService = filePreviewService;
         this.fileManagerRepository = fileManagerRepository;
         this.kkFileViewService = kkFileViewService;
         this.fileManagerMapper = fileManagerMapper;
+        this.fileStorage = fileStorage;
     }
 
     /** 缩略图最大宽度 */
@@ -76,7 +81,7 @@ public class FeFilePreviewService {
      * @return 预览结果
      */
     public PreviewResult generatePreview(String filePath, String fileType, String fileSuffix) {
-        if (filePath == null || !Files.exists(Paths.get(filePath))) {
+        if (filePath == null || !fileStorage.exists(filePath)) {
             return PreviewResult.fail("文件不存在");
         }
 
@@ -157,6 +162,8 @@ public class FeFilePreviewService {
 
     /**
      * 20260401-生成缩略图
+     * 20261005-陈伟华-P1：命中已存在缩略图直接复用，避免每次预览都重新缩放读图；
+     *   缩略图在「上传后预热」与「列表缩略图端点」两处高频调用，须保证幂等且廉价。
      */
     public String generateThumbnail(String filePath, String fileSuffix) {
         try {
@@ -165,9 +172,19 @@ public class FeFilePreviewService {
                 return generateIconThumbnail(suffix);
             }
 
-            // 图片缩略图
-            File srcFile = new File(filePath);
-            BufferedImage srcImage = ImageIO.read(srcFile);
+            // 缩略图目标路径固定，命中即复用（缓存目录按日期分桶）
+            String thumbnailDir = cacheDir + "/thumbnail/" + getDatePath();
+            Files.createDirectories(Paths.get(thumbnailDir));
+            String thumbnailFile = thumbnailDir + "/" + generateFileName(filePath) + "_thumb.jpg";
+            if (new File(thumbnailFile).exists()) {
+                return thumbnailFile;
+            }
+
+            // 图片缩略图（源文件走存储端口读取）
+            BufferedImage srcImage;
+            try (InputStream srcIn = fileStorage.open(filePath)) {
+                srcImage = ImageIO.read(srcIn);
+            }
             if (srcImage == null) {
                 return generateIconThumbnail(suffix);
             }
@@ -191,9 +208,6 @@ public class FeFilePreviewService {
             g2d.dispose();
 
             // 保存缩略图
-            String thumbnailDir = cacheDir + "/thumbnail/" + getDatePath();
-            Files.createDirectories(Paths.get(thumbnailDir));
-            String thumbnailFile = thumbnailDir + "/" + generateFileName(filePath) + "_thumb.jpg";
             ImageIO.write(thumbnail, "jpg", new File(thumbnailFile));
 
             return thumbnailFile;
@@ -201,6 +215,32 @@ public class FeFilePreviewService {
             log.error("生成缩略图失败: {}", filePath, e);
             return null;
         }
+    }
+
+    /**
+     * 20261005-陈伟华-P1：按 fileId 获取缩略图物理路径（列表缩略图端点使用）。
+     * 图片生成/复用缩略图；非图片或不可见文件返回 null。不暴露源文件绝对路径。
+     *
+     * @return 缩略图物理路径；生成失败或文件不存在返回 null
+     */
+    public String getThumbnailPath(Long fileId) {
+        if (fileId == null) {
+            return null;
+        }
+        var fileOpt = fileManagerRepository.findById(fileId);
+        if (fileOpt.isEmpty()) {
+            return null;
+        }
+        FileLibrary fileLibrary = fileOpt.get();
+        String suffix = fileLibrary.getFileSuffix();
+        String filePath = fileLibrary.getFilePath();
+        if (suffix == null || filePath == null || filePath.isEmpty()) {
+            return null;
+        }
+        if (!isImageFile(suffix.toLowerCase())) {
+            return null;
+        }
+        return generateThumbnail(filePath, suffix);
     }
 
     /**
@@ -340,12 +380,11 @@ public class FeFilePreviewService {
      */
     private String calculateFileHash(String filePath) {
         try {
-            File file = new File(filePath);
-            if (!file.exists()) {
+            if (!fileStorage.exists(filePath)) {
                 return filePath;
             }
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            try (InputStream in = new BufferedInputStream(new FileInputStream(file))) {
+            try (InputStream in = new BufferedInputStream(fileStorage.open(filePath))) {
                 byte[] buf = new byte[8192];
                 int n;
                 while ((n = in.read(buf)) != -1) {

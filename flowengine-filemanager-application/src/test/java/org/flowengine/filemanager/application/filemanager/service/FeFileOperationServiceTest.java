@@ -9,6 +9,7 @@ import org.flowengine.filemanager.domain.model.filemanager.repository.FileManage
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecycleRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.AsyncTaskRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,6 +56,14 @@ class FeFileOperationServiceTest {
 
     @Mock
     private FeFileManagerCacheService cacheService;
+
+    // 20261005-chenweihua：P3-22 存储抽象——FeFileOperationService 新增文件存储端口依赖
+    @Mock
+    private FileStorage fileStorage;
+
+    // 20261005-chenweihua：P3-23 领域事件——FeFileOperationService 新增事件发布器依赖
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private FeFileOperationService feFileOperationService;

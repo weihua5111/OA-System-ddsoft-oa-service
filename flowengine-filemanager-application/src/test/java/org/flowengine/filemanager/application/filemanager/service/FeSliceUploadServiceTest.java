@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
+import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileUploadSliceRepository;
@@ -71,6 +72,9 @@ class FeSliceUploadServiceTest {
     @Mock
     private FileStorage fileStorage;
 
+    @Mock
+    private FileOperationHelper fileOperationHelper;
+
     @InjectMocks
     private FeSliceUploadService feSliceUploadService;
 
@@ -87,9 +91,18 @@ class FeSliceUploadServiceTest {
     @BeforeEach
     void setUp() {
         feSliceUploadService = new FeSliceUploadService(
-                fileManagerRepository, sliceRepository, redisTemplate, transactionManager, fileStorage);
-        // RedisTemplate 的 opsForSet/opsForValue 返回类型为接口，需显式绑定 mock，否则链式调用会因 null 抛 NPE
+                fileManagerRepository, sliceRepository, redisTemplate, transactionManager, fileStorage, fileOperationHelper);
+    }
+
+    /**
+     * RedisTemplate 的 opsForSet/opsForValue 返回类型为接口（K/V 泛型），默认 mock 返回 null，
+     * 链式调用会 NPE。在真正使用 Redis 的测试内按需绑定，避免全局 stub 触发 UnnecessaryStubbing。
+     */
+    private void bindRedisSetOps() {
         when(redisTemplate.opsForSet()).thenReturn(setOperations);
+    }
+
+    private void bindRedisValueOps() {
         when(redisTemplate.opsForValue()).thenReturn(valueOperations);
     }
 
@@ -142,6 +155,7 @@ class FeSliceUploadServiceTest {
     void getUploadedSlices_whenRedisSetNotEmpty_shouldReadAtomically() {
         // SMEMBERS 命中：直接从 Redis Set 原子返回，不触碰 DB
         String uploadId = "upload-001";
+        bindRedisSetOps();
         when(setOperations.members("file:slice:set:" + uploadId)).thenReturn(
                 (Set) new HashSet<>(Set.of(1, 3, 5)));
 
@@ -156,6 +170,7 @@ class FeSliceUploadServiceTest {
     void getUploadedSlices_whenRedisSetEmpty_shouldFallbackDbFilterActiveAndBackfill() {
         // Set 为空/丢失 → 回退 DB 只取 status=1 的有效分片，并回填 Set 供后续 SMEMBERS 直达
         String uploadId = "upload-002";
+        bindRedisSetOps();
         when(setOperations.members("file:slice:set:" + uploadId)).thenReturn(new HashSet<>());
 
         List<FileUploadSlice> dbSlices = new ArrayList<>();
@@ -178,6 +193,7 @@ class FeSliceUploadServiceTest {
     @Test
     void getUploadedSlices_whenDbEmpty_shouldReturnEmptySet() {
         String uploadId = "upload-003";
+        bindRedisSetOps();
         when(setOperations.members("file:slice:set:" + uploadId)).thenReturn(new HashSet<>());
         when(sliceRepository.findByUploadId(uploadId)).thenReturn(null);
 
@@ -193,6 +209,8 @@ class FeSliceUploadServiceTest {
         String cacheKey = "file:slice:" + uploadId;
         Map<String, Object> uploadContext = new HashMap<>();
         uploadContext.put("totalSlices", 4);
+        bindRedisSetOps();
+        bindRedisValueOps();
         when(valueOperations.get(cacheKey)).thenReturn(uploadContext);
         when(transactionManager.getTransaction(any())).thenReturn(mock(TransactionStatus.class));
         when(setOperations.size("file:slice:set:" + uploadId)).thenReturn(3L);

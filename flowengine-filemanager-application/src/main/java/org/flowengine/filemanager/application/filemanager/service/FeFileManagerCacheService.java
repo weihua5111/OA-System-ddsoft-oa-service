@@ -86,4 +86,20 @@ public class FeFileManagerCacheService {
         }
         return count != null ? count : 0;
     }
+
+    /**
+     * 20261005-陈伟华-P1-浏览计数节流（时间窗口内去重）
+     * 同一文件在 windowSeconds 窗口内只放行一次浏览计数；key 带 TTL 自动过期，
+     * Redis setIfAbsent 原子语义保证多实例并发下也只会有一个请求拿到槽位。
+     *
+     * @param fileId        文件ID
+     * @param windowSeconds 节流窗口（秒）
+     * @return true=窗口内首次访问，应执行真实计数；false=窗口内已计数过，应跳过
+     */
+    public boolean tryAcquireBrowseCountSlot(Long fileId, long windowSeconds) {
+        String key = CACHE_KEY_PREFIX + "browse:throttle:" + fileId;
+        Boolean success = fileManagerRedisTemplate.opsForValue()
+                .setIfAbsent(key, "1", windowSeconds, TimeUnit.SECONDS);
+        return Boolean.TRUE.equals(success);
+    }
 }

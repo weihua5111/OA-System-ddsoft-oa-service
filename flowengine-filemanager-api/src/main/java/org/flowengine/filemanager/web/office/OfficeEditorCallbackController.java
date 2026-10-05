@@ -11,17 +11,14 @@ import org.flowengine.filemanager.application.filemanager.service.office.OnlyOff
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeUtil;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
+import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.Closeable;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -41,13 +38,17 @@ public class OfficeEditorCallbackController {
     private final OnlyOfficeService onlyOfficeService;
     private final OnlyOfficeUtil onlyOfficeUtil;
     private final FileRecordRepository fileRecordRepository;
+    /** 20261005-chenweihua：文件存储端口，统一落盘/删除入口 */
+    private final FileStorage fileStorage;
 
     public OfficeEditorCallbackController(OnlyOfficeService onlyOfficeService,
                                        OnlyOfficeUtil onlyOfficeUtil,
-                                       FileRecordRepository fileRecordRepository) {
+                                       FileRecordRepository fileRecordRepository,
+                                       FileStorage fileStorage) {
         this.onlyOfficeService = onlyOfficeService;
         this.onlyOfficeUtil = onlyOfficeUtil;
         this.fileRecordRepository = fileRecordRepository;
+        this.fileStorage = fileStorage;
     }
 
     /**
@@ -209,7 +210,6 @@ public class OfficeEditorCallbackController {
     private boolean downloadAndSaveFile(String downloadUrl, String fileUrl) {
         HttpURLConnection connection = null;
         InputStream inputStream = null;
-        FileOutputStream outputStream = null;
 
         try {
             URL url = new URL(downloadUrl);
@@ -226,18 +226,8 @@ public class OfficeEditorCallbackController {
 
             inputStream = connection.getInputStream();
 
-            // 确保目录存在
-            Path filePath = Paths.get(fileUrl);
-            Files.createDirectories(filePath.getParent());
-
-            // 保存文件
-            outputStream = new FileOutputStream(filePath.toFile());
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, bytesRead);
-            }
-            outputStream.flush();
+            // 20261005-chenweihua：落盘改走存储端口（自动创建父目录），下载流由本方法负责关闭
+            fileStorage.write(inputStream, fileUrl);
 
             log.info("文件下载并保存成功: fileUrl={}", fileUrl);
             return true;
@@ -247,7 +237,6 @@ public class OfficeEditorCallbackController {
             return false;
         } finally {
             closeQuietly(inputStream);
-            closeQuietly(outputStream);
             if (connection != null) {
                 connection.disconnect();
             }
@@ -329,7 +318,8 @@ public class OfficeEditorCallbackController {
             if (callbackData.getTempFileType() != null && callbackData.getTempFileType() == 1) {
                 Object tempUrl = onlyOfficeService.getTempFileUrl(callbackData.getKey());
                 if (tempUrl != null) {
-                    Files.deleteIfExists(Paths.get(tempUrl.toString()));
+                    // 20261005-chenweihua：删除改走存储端口（文件不存在视为成功）
+                    fileStorage.delete(tempUrl.toString());
                     log.info("临时文件已删除: {}", tempUrl);
                 }
             }

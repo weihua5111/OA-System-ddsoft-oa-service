@@ -63,11 +63,41 @@ public interface FeFileManagerMapper {
                                               @Param("recycleFlag") String recycleFlag);
 
     /**
+     * 20261005-陈伟华-P1-根目录文件分页查询（SQL 分页下沉，ORDER BY 与 selectRootFiles 一致）
+     */
+    List<Map<String, Object>> selectRootFilesPage(@Param("userId") String userId,
+                                                  @Param("recycleFlag") String recycleFlag,
+                                                  @Param("offset") int offset,
+                                                  @Param("limit") int limit);
+
+    /**
+     * 20261005-陈伟华-P1-根目录文件总数（与 selectRootFilesPage 同 WHERE，保证 total 口径一致）
+     */
+    Integer selectRootFilesCount(@Param("userId") String userId,
+                                 @Param("recycleFlag") String recycleFlag);
+
+    /**
      * 20260328-陈伟华-查询子目录文件（使用 XML 定义）
      */
     List<Map<String, Object>> selectChildFiles(@Param("parentId") Long parentId,
                                                @Param("userId") String userId,
                                                @Param("recycleFlag") String recycleFlag);
+
+    /**
+     * 20261005-陈伟华-P1-子目录文件分页查询（SQL 分页下沉，ORDER BY 与 selectChildFiles 一致）
+     */
+    List<Map<String, Object>> selectChildFilesPage(@Param("parentId") Long parentId,
+                                                   @Param("userId") String userId,
+                                                   @Param("recycleFlag") String recycleFlag,
+                                                   @Param("offset") int offset,
+                                                   @Param("limit") int limit);
+
+    /**
+     * 20261005-陈伟华-P1-子目录文件总数（与 selectChildFilesPage 同 WHERE，保证 total 口径一致）
+     */
+    Integer selectChildFilesCount(@Param("parentId") Long parentId,
+                                  @Param("userId") String userId,
+                                  @Param("recycleFlag") String recycleFlag);
 
     /**
      * 20260328-陈伟华-根据文件编号查询（使用 XML 定义）

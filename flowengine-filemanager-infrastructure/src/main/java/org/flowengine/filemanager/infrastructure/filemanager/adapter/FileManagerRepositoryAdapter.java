@@ -79,8 +79,28 @@ public class FileManagerRepositoryAdapter implements FileManagerRepository {
     }
 
     @Override
+    public List<Map<String, Object>> selectRootFilesPage(String userId, String recycleFlag, int offset, int limit) {
+        return fileManagerMapper.selectRootFilesPage(userId, recycleFlag, offset, limit);
+    }
+
+    @Override
+    public Integer selectRootFilesCount(String userId, String recycleFlag) {
+        return fileManagerMapper.selectRootFilesCount(userId, recycleFlag);
+    }
+
+    @Override
     public List<Map<String, Object>> selectChildFiles(Long parentId, String userId, String recycleFlag) {
         return fileManagerMapper.selectChildFiles(parentId, userId, recycleFlag);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectChildFilesPage(Long parentId, String userId, String recycleFlag, int offset, int limit) {
+        return fileManagerMapper.selectChildFilesPage(parentId, userId, recycleFlag, offset, limit);
+    }
+
+    @Override
+    public Integer selectChildFilesCount(Long parentId, String userId, String recycleFlag) {
+        return fileManagerMapper.selectChildFilesCount(parentId, userId, recycleFlag);
     }
 
     @Override

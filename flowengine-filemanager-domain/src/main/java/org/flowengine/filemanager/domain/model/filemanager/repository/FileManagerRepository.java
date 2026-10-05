@@ -104,6 +104,24 @@ public interface FileManagerRepository {
     List<Map<String, Object>> selectRootFiles(String userId, String recycleFlag);
 
     /**
+     * 分页查询根目录文件（P1-列表分页下沉 SQL）
+     * @param userId 用户ID
+     * @param recycleFlag 回收站标志
+     * @param offset 偏移量
+     * @param limit 每页条数
+     * @return 当前页文件列表（顺序与 selectRootFiles 一致）
+     */
+    List<Map<String, Object>> selectRootFilesPage(String userId, String recycleFlag, int offset, int limit);
+
+    /**
+     * 查询根目录文件总数（P1-列表分页下沉 SQL，与 selectRootFilesPage 同 WHERE）
+     * @param userId 用户ID
+     * @param recycleFlag 回收站标志
+     * @return 总数
+     */
+    Integer selectRootFilesCount(String userId, String recycleFlag);
+
+    /**
      * 查询子目录文件
      * @param parentId 父目录ID
      * @param userId 用户ID
@@ -111,6 +129,26 @@ public interface FileManagerRepository {
      * @return 文件列表
      */
     List<Map<String, Object>> selectChildFiles(Long parentId, String userId, String recycleFlag);
+
+    /**
+     * 分页查询子目录文件（P1-列表分页下沉 SQL）
+     * @param parentId 父目录ID
+     * @param userId 用户ID
+     * @param recycleFlag 回收站标志
+     * @param offset 偏移量
+     * @param limit 每页条数
+     * @return 当前页文件列表（顺序与 selectChildFiles 一致）
+     */
+    List<Map<String, Object>> selectChildFilesPage(Long parentId, String userId, String recycleFlag, int offset, int limit);
+
+    /**
+     * 查询子目录文件总数（P1-列表分页下沉 SQL，与 selectChildFilesPage 同 WHERE）
+     * @param parentId 父目录ID
+     * @param userId 用户ID
+     * @param recycleFlag 回收站标志
+     * @return 总数
+     */
+    Integer selectChildFilesCount(Long parentId, String userId, String recycleFlag);
 
     /**
      * 查询所有文件夹
