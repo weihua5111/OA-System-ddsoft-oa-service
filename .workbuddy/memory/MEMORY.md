@@ -160,3 +160,26 @@
 - 权限校验链路：`SaInterceptor`（`/**`，只 `checkLogin`）→ `@SaCheckPermission` → `StpUtil.hasPermission`
   → `SaPermissionImpl.getPermissionList` → Sa-Token Session（Redis 时 = 一次 Redis 读，**每次校验都发生**）。
   超管由 `SysPermissionServiceImpl` 直接发 `*:*:*`，所以任何收紧都不影响超管。
+
+## 条件渲染分支的隐藏职责（2026-10-06 踩坑）
+
+**删/改一个 `v-if` 分支前，先确认它除了「显示什么」是否还兼着「什么时候挂载」的职责。**
+
+- 只要下游存在**依赖真实 DOM 尺寸的布局计算**（居中、缩放、fit、测量），挂载时机一变，
+  计算输入就跟着变。这类问题**不报错、不进 lint、不进类型检查**，只表现为视觉抖动。
+- 实例：删预览页「加载预览中…」时把 `v-if="loading"` 一起删了，画框因此从首帧就挂载；
+  而画框尺寸按 `canvasAspect` 算，文档就绪前是默认 16:9、到位后是真实 1.6，画框被拉高，
+  居中偏移要等 `loading=false` 才重算 —— 内容早就显示了，画布才整体下移。
+  只看「删一行文案」完全看不出问题。
+- 判据：改模板条件后，凡是用到了 `clientWidth/clientHeight/getBoundingClientRect` 的计算，
+  都要重新走一遍它的取值时序。
+
+## 前端性能排查：量化收益不能只做「假设它不存在」
+
+- 用 `reach(blocked)` 做可达性差集，只回答「假设该模块不存在能省多少」，
+  **不回答「能不能让它不存在」**。必须反向 BFS 找出**所有**指向该节点的边，
+  否则会高估收益并按错误归因动手（2026-10-06：归因到 `CanvasDom→useCollabSync→auth`，
+  改完依赖图纹丝不动，真正的必经路径是 `request → auth`）。
+- 判断「是否引入新 ESLint error」：`git show HEAD:<f> | npx eslint --stdin --stdin-filename <f>`
+  与当前文件对比 error 条数。注意参数是 **`--stdin-filename`**（写成 `--stdin-filepath`
+  会静默不生效、返回 0，造成「零新增」的假象）。
