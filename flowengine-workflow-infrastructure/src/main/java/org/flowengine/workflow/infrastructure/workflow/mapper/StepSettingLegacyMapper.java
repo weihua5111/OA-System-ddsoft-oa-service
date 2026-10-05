@@ -29,7 +29,7 @@ import java.util.List;
  * <p>索引利用：
  * <ul>
  *   <li>{@link #selectByModelVersionAndStepId} 命中 {@code uk_step_setting_model_ver_step} 唯一索引</li>
- *   <li>{@link #selectActiveStepIds} 命中 {@code idx_step_setting_model_id}</li>
+ *   <li>{@link #listActiveStepIds} 命中 {@code idx_step_setting_model_id}</li>
  *   <li>{@link #maxUpdateTimeByModelId} 用 {@code MAX(update_time)}，配合 {@code idx_step_setting_model_id}</li>
  * </ul>
  *
@@ -491,21 +491,86 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "FROM fe_wf_step_setting_legacy src "
           + "WHERE src.model_id = #{srcModelId} AND src.proc_version = #{srcProcVersion} "
           + "  AND src.del_flag = 0 "
-          + "ON CONFLICT ON CONSTRAINT uk_step_setting_model_ver_step DO NOTHING")
+          + "ON CONFLICT ON CONSTRAINT uk_step_setting_model_ver_step DO UPDATE SET "
+          + "   update_by = EXCLUDED.update_by, "
+          + "   update_time = EXCLUDED.update_time, "
+          + "   evaluate_name = EXCLUDED.evaluate_name, "
+          + "   feedback_copywriting = EXCLUDED.feedback_copywriting, "
+          + "   notice_time = EXCLUDED.notice_time, "
+          + "   opinion_name = EXCLUDED.opinion_name, "
+          + "   opinion_tip = EXCLUDED.opinion_tip, "
+          + "   opinion_style = EXCLUDED.opinion_style, "
+          + "   default_form = EXCLUDED.default_form, "
+          + "   default_version = EXCLUDED.default_version, "
+          + "   first_step = EXCLUDED.first_step, "
+          + "   show_quick = EXCLUDED.show_quick, "
+          + "   show_agree = EXCLUDED.show_agree, "
+          + "   show_evaluate = EXCLUDED.show_evaluate, "
+          + "   show_feedback_time = EXCLUDED.show_feedback_time, "
+          + "   enable_notice = EXCLUDED.enable_notice, "
+          + "   show_custom_label = EXCLUDED.show_custom_label, "
+          + "   show_process_step_chart = EXCLUDED.show_process_step_chart, "
+          + "   show_public_att = EXCLUDED.show_public_att, "
+          + "   show_opinion_edit = EXCLUDED.show_opinion_edit, "
+          + "   backup_opinion_abled = EXCLUDED.backup_opinion_abled, "
+          + "   show_related_data = EXCLUDED.show_related_data, "
+          + "   show_autograph_photo = EXCLUDED.show_autograph_photo, "
+          + "   show_start_time = EXCLUDED.show_start_time, "
+          + "   show_consume_time = EXCLUDED.show_consume_time, "
+          + "   show_edit_del_option = EXCLUDED.show_edit_del_option, "
+          + "   opinion_position = EXCLUDED.opinion_position, "
+          + "   user_select_in_detail = EXCLUDED.user_select_in_detail, "
+          + "   required_option = EXCLUDED.required_option, "
+          + "   required_opinion = EXCLUDED.required_opinion, "
+          + "   agree_required = EXCLUDED.agree_required, "
+          + "   disagree_required = EXCLUDED.disagree_required, "
+          + "   menu_type_id = EXCLUDED.menu_type_id, "
+          + "   pc_step_position = EXCLUDED.pc_step_position, "
+          + "   pc_step_style = EXCLUDED.pc_step_style, "
+          + "   step_show = EXCLUDED.step_show, "
+          + "   step_att_show = EXCLUDED.step_att_show, "
+          + "   opinion_show = EXCLUDED.opinion_show, "
+          + "   show_step_list = EXCLUDED.show_step_list, "
+          + "   show_att_step_list = EXCLUDED.show_att_step_list, "
+          + "   show_opinion_step_list = EXCLUDED.show_opinion_step_list, "
+          + "   limit_time = EXCLUDED.limit_time, "
+          + "   limit_time_cal_mode = EXCLUDED.limit_time_cal_mode, "
+          + "   reminder_time = EXCLUDED.reminder_time, "
+          + "   reminder_number = EXCLUDED.reminder_number, "
+          + "   reminder_interval = EXCLUDED.reminder_interval, "
+          + "   next_step_user = EXCLUDED.next_step_user, "
+          + "   all_step_user = EXCLUDED.all_step_user, "
+          + "   flow_sponsor = EXCLUDED.flow_sponsor, "
+          + "   assign_step_user = EXCLUDED.assign_step_user, "
+          + "   assign_user = EXCLUDED.assign_user, "
+          + "   assign_step_user_model = EXCLUDED.assign_step_user_model, "
+          + "   assign_user_list = EXCLUDED.assign_user_list, "
+          + "   week_day_exclude = EXCLUDED.week_day_exclude, "
+          + "   auto_user_list = EXCLUDED.auto_user_list, "
+          + "   timeout_feedback_user_list = EXCLUDED.timeout_feedback_user_list, "
+          + "   notice_expression = EXCLUDED.notice_expression, "
+          + "   timeout_notice_expression = EXCLUDED.timeout_notice_expression, "
+          + "   efficiency_config = EXCLUDED.efficiency_config, "
+          + "   public_att_authority = EXCLUDED.public_att_authority, "
+          + "   icon_type = EXCLUDED.icon_type, "
+          + "   icon_imgurl = EXCLUDED.icon_imgurl, "
+          + "   icon_imgurl2 = EXCLUDED.icon_imgurl2, "
+          + "   icon_imgurl3 = EXCLUDED.icon_imgurl3, "
+          + "   button_config = EXCLUDED.button_config, "
+          + "   user_config = EXCLUDED.user_config, "
+          + "   form_config = EXCLUDED.form_config, "
+          + "   automation_config = EXCLUDED.automation_config, "
+          + "   attach_config = EXCLUDED.attach_config, "
+          + "   collaboration_config = EXCLUDED.collaboration_config, "
+          + "   storage_config = EXCLUDED.storage_config, "
+          + "   data_operation_config = EXCLUDED.data_operation_config, "
+          + "   ledger_config = EXCLUDED.ledger_config, "
+          + "   operation_config = EXCLUDED.operation_config, "
+          + "   kanban_config = EXCLUDED.kanban_config, "
+          + "   splicing_config = EXCLUDED.splicing_config")
     int copyFromVersion(@Param("srcModelId") String srcModelId,
                         @Param("srcProcVersion") Integer srcProcVersion,
                         @Param("targetModelId") String targetModelId,
                         @Param("targetProcVersion") Integer targetProcVersion,
                         @Param("operatorId") String operatorId);
-
-    /**
-     * 跨模型复制（modelKey 维度的"复制模板"功能）。
-     * <p>应用场景：把 source model 的 step 配置复制到 target model 的指定 proc_version。
-     * <p>实现与 {@link #copyFromVersion} 相同，但 src/target model 不要求相同。
-     */
-    default int copyFromVersionAcrossModel(String srcModelId, Integer srcProcVersion,
-                                          String targetModelId, Integer targetProcVersion,
-                                          String operatorId) {
-        return copyFromVersion(srcModelId, srcProcVersion, targetModelId, targetProcVersion, operatorId);
-    }
 }
