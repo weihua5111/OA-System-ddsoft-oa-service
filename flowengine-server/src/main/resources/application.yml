@@ -393,6 +393,24 @@ sms4j:
 tenant:
   # 是否开启
   enable: true
+  # 兜底租户号：无登录态的请求（开放接口、异步线程）按此租户过滤与写入。
+  # 默认 000000 与初始化数据的默认租户一致；多租户部署用环境变量覆盖为主租户号。
+  default-tenant-id: ${TENANT_DEFAULT_TENANT_ID:000000}
+  # 严格隔离表：仅在「无登录态」场景下改变行为——清单内的表仍按租户过滤，
+  # 清单外的表维持既有放行。
+  # 前提：清单内的表必须已完成 tenant_code 回填，否则原本可见的数据会因
+  # 条件不匹配而消失。回填脚本见 db/migration/20261005_tenant_code_backfill.sql。
+  # 新增表时先回填数据，再加入本清单，顺序不能反。
+  strict-tables:
+    - fe_file_manager
+    - fe_file_manager_auth
+    - fe_file_manager_recycle
+    - fe_file_manager_share
+    - fe_file_manager_share_user
+    - fe_file_copy_rule
+    - fe_file_filtering_rule
+    - fe_file_reading_record
+    - fe_file_record
   # 排除表
   excludes:
     - sys_menu
