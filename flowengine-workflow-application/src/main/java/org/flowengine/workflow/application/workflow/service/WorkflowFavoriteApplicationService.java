@@ -10,12 +10,15 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 流程实例收藏应用服务
@@ -111,9 +114,20 @@ public class WorkflowFavoriteApplicationService {
             return List.of();
         }
 
+        // 批量取回实例，替代循环内逐个 selectByInstId（原本 N 次查询）。
+        // IN 查询不保证顺序，按收藏顺序回填见下方索引查找。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<InstInfoPO> instInfos = BatchQueryUtil.queryInBatches(
+                instIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoMapper::selectByInstIds);
+        Map<String, InstInfoPO> instMap = new HashMap<>(Math.max(16, instInfos.size() * 2));
+        for (InstInfoPO po : instInfos) {
+            instMap.putIfAbsent(po.getInstId(), po);
+        }
+
         List<InstInfoVO> favorites = new ArrayList<>();
         for (String instId : instIds) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfoPO instInfo = instMap.get(instId);
             if (instInfo != null) {
                 if (keyword == null || keyword.isBlank()
                         || instInfo.getName() != null && instInfo.getName().contains(keyword)

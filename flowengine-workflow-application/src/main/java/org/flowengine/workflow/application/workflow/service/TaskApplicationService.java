@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.common.metrics.FlowMetrics;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.flowengine.workflow.application.step.StepOperationConfigApplicationServiceImpl;
+import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.dto.NextStepVO;
@@ -1354,6 +1355,23 @@ public class TaskApplicationService {
             log.warn("[任务列表] 批量查询curhandler失败: {}", e.getMessage());
         }
 
+        // 步骤操作按钮配置：原本每条任务单独查一次（N 次往返）。
+        // 待办列表的流程定义通常只有少数几种，按 procId 去重后批量取回，再由内存索引回填。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Map<String, Map<String, StepOperationConfigDTO>> buttonConfigsByProcId = new HashMap<>();
+        try {
+            List<String> procIdList = instMap.values().stream()
+                    .map(InstInfoPO::getProcId)
+                    .filter(s -> s != null && !s.isBlank())
+                    .distinct()
+                    .toList();
+            buttonConfigsByProcId = new HashMap<>(
+                    stepOperationConfigService.getConfigsByDefinitionIds(procIdList));
+        } catch (Exception e) {
+            log.warn("[任务列表] 批量查询步骤按钮配置失败: {}", e.getMessage());
+        }
+
         // ============== 回填所有字段 ==============
         for (TaskVO vo : baseVOs) {
             // userName —— 当前待办人的姓名（来自 step_sign_user.userId）
@@ -1403,7 +1421,10 @@ public class TaskApplicationService {
                     String procId = inst.getProcId();
                     String currentStepId = inst.getCurrentStepId();
                     if (procId != null && currentStepId != null) {
-                        var buttonConfig = stepOperationConfigService.getConfig(procId, currentStepId);
+                        // 改走上面一次性取回的两级索引，键缺失即视为该步骤没有按钮配置。
+                        StepOperationConfigDTO buttonConfig = buttonConfigsByProcId
+                                .getOrDefault(procId, Map.of())
+                                .get(currentStepId);
                         if (buttonConfig != null && buttonConfig.getButtonConfig() != null) {
                             // 序列化按钮配置为 JSON 数组字符串，兼容前端 linkageButton 字段
                             String buttonJson = objectMapper.writeValueAsString(buttonConfig.getButtonConfig());

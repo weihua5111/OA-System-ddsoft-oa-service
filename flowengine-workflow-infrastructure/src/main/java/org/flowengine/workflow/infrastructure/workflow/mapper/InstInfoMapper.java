@@ -154,6 +154,23 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info WHERE proc_id = #{procId} AND (del_flag = 0 OR del_flag IS NULL)")
     long countByProcId(@Param("procId") String procId);
 
+    /**
+     * 按流程定义统计实例数量（分组）。
+     *
+     * 意图：统计每个流程的发起数时若在循环中调用 {@link #countByProcId}，
+     * 流程数为 N 就要扫 N 次表；这里一次分组聚合取回全部。过滤条件与单查版本一致以保等价。
+     * 注意：此处必须用 proc_id，表中另有 proc_key 列，两者取值并不相同。
+     *
+     * 别名加双引号是因为 PostgreSQL 会把未加引号的别名折叠为小写，
+     * 不加引号 MyBatis 返回 Map 的 key 会是 procid，Java 侧按 procId 取值会落空。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    @Select("SELECT proc_id AS \"procId\", COUNT(*) AS \"count\" FROM fe_wf_inst_info "
+            + "WHERE (del_flag = 0 OR del_flag IS NULL) GROUP BY proc_id")
+    List<Map<String, Object>> countGroupByProcId();
+
     @Select("SELECT COUNT(*) FROM fe_wf_inst_info WHERE (del_flag = 0 OR del_flag IS NULL)")
     long countAllInst();
 

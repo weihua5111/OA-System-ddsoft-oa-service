@@ -9,6 +9,7 @@ import org.flowengine.workflow.application.workflow.vo.CcHistoryVO;
 import org.flowengine.workflow.application.workflow.vo.CcTaskVO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.application.workflow.dto.CcReadTimeResponse;
 import org.flowengine.workflow.application.workflow.dto.CcResponse;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
@@ -255,10 +256,19 @@ public class InstCcApplicationService {
                 ? instPo.getProcessName()
                 : (instPo != null && instPo.getName() != null ? instPo.getName() : "流程");
 
-        for (String ccUserId : request.ccUserIds()) {
+        // 原本在循环里逐条 COUNT 判重，抄送人一多就是 N 次查询；改为进入循环前一次取回本实例已有的抄送对象。
+        // 循环里新增成功的 userId 要回写集合：事务内的新记录在 COUNT 版本里能被下一次迭代查到，
+        // 要保证「同一次请求里的重复抄送人仍然只插入一条」这一行为不变。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<String> ccUserIds = request.ccUserIds() == null ? List.of() : request.ccUserIds();
+        Set<String> existedCcUserIds = new HashSet<>(BatchQueryUtil.queryInBatches(
+                ccUserIds, BatchQueryUtil.DEFAULT_BATCH_SIZE,
+                part -> instCcMapper.selectCcToUserIds(instanceId, part)));
+
+        for (String ccUserId : ccUserIds) {
             // 去重检查
-            int count = instCcMapper.countByInstIdAndUserId(instanceId, ccUserId);
-            if (count > 0) {
+            if (existedCcUserIds.contains(ccUserId)) {
                 log.info("[抄送] 用户已抄送过，跳过: instanceId={}, ccUserId={}", instanceId, ccUserId);
                 continue;
             }
@@ -279,6 +289,10 @@ public class InstCcApplicationService {
 
             instCcMapper.insert(cc);
             log.info("[抄送] 添加抄送成功: id={}, ccUserId={}", cc.getId(), ccUserId);
+            // 为空 userId 不入集合：原逻辑里 COUNT 对 NULL 恒为 0，重复空值会被再次插入，此处保持一致。
+            if (ccUserId != null) {
+                existedCcUserIds.add(ccUserId);
+            }
 
             successList.add(new CcResponse.CcUserInfo(ccUserId, null, cc.getId()));
 

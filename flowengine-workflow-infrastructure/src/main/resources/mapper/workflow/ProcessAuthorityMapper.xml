@@ -186,6 +186,44 @@
           AND del_flag = 0
     </select>
 
+    <!-- 批量去重：取该流程该权限类型下已存在的业务主键，替代循环内逐条 COUNT（原本 N 次查询）。
+         2026-10-05 chenweihua -->
+    <select id="selectUserIdsByFlowIdAndType" resultType="java.lang.String">
+        SELECT user_id
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+          AND user_id IS NOT NULL
+    </select>
+
+    <select id="selectDeptIdsByFlowIdAndType" resultType="java.lang.String">
+        SELECT dept_id
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+          AND dept_id IS NOT NULL
+    </select>
+
+    <select id="selectPostIdsByFlowIdAndType" resultType="java.lang.String">
+        SELECT post_id
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+          AND post_id IS NOT NULL
+    </select>
+
+    <select id="selectRoleIdsByFlowIdAndType" resultType="java.lang.String">
+        SELECT role_id
+        FROM fe_wf_process_authority
+        WHERE flow_id = #{flowId}
+          AND authority_type = #{authorityType}
+          AND del_flag = 0
+          AND role_id IS NOT NULL
+    </select>
+
     <delete id="deleteByFlowIdAndUserIdAndType">
         UPDATE fe_wf_process_authority
         SET del_flag = 1

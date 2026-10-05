@@ -152,6 +152,21 @@ public interface InstCCMapper extends BaseMapper<InstCCPO> {
                                       @Param("end") LocalDateTime end);
 
     /**
+     * 批量去重：一次取回「该实例下已抄送过的目标用户」。
+     * 与 {@link #countByInstIdAndUserId} 用同一套过滤条件，保证把循环里的逐条 COUNT 换成批量后语义不变。
+     * IN 项走 #{id} 预编译；调用方负责分批，避免 IN 列表过长。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    @Select("<script>" +
+            "SELECT cc_to_user_id FROM fe_wf_inst_cc WHERE inst_id = #{instId} AND cc_to_user_id IN " +
+            "<foreach collection='userIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
+            "AND (del_flag = 0 OR del_flag IS NULL)" +
+            "</script>")
+    List<String> selectCcToUserIds(@Param("instId") String instId, @Param("userIds") List<String> userIds);
+
+    /**
      * 根据实例ID和用户ID查询抄送记录
      * 用于 SendMsgApplicationService
      */

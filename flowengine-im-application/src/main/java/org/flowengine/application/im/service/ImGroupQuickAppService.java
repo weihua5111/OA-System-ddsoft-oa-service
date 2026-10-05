@@ -13,7 +13,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.CompletableFuture;
 
@@ -179,8 +182,32 @@ public class ImGroupQuickAppService {
      */
     @Transactional
     public void updateDisplayOrder(String groupId, List<String> quickAppIds, String userId) {
+        // 排序是全量覆盖场景：原本逐个 selectById 会按条目数线性打库。
+        // 改为一次取回后按 id 建索引；写入仍逐条 updateById，保留原有的「仅更新本群应用」过滤。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<Long> appIds = new ArrayList<>(quickAppIds.size());
+        for (String id : quickAppIds) {
+            Long parsed = parseQuickAppId(id);
+            if (parsed != null) {
+                appIds.add(parsed);
+            }
+        }
+        Map<Long, ImGroupQuickAppPO> appById = new HashMap<>();
+        if (!appIds.isEmpty()) {
+            List<ImGroupQuickAppPO> apps = quickAppMapper.selectBatchIds(appIds);
+            if (apps != null) {
+                for (ImGroupQuickAppPO app : apps) {
+                    if (app != null && app.getId() != null) {
+                        appById.put(app.getId(), app);
+                    }
+                }
+            }
+        }
+
         for (int i = 0; i < quickAppIds.size(); i++) {
-            ImGroupQuickAppPO app = quickAppMapper.selectById(quickAppIds.get(i));
+            Long appId = parseQuickAppId(quickAppIds.get(i));
+            ImGroupQuickAppPO app = appId == null ? null : appById.get(appId);
             if (app != null && app.getGroupId().equals(groupId)) {
                 app.setDisplayOrder(i);
                 app.setUpdateBy(userId);
@@ -192,6 +219,28 @@ public class ImGroupQuickAppService {
 
         log.info("[IM-QuickApp] 更新排序: groupId={}, count={}, userId={}",
                 groupId, quickAppIds.size(), userId);
+    }
+
+    /**
+     * 把外部传入的应用ID转成表主键类型。
+     * 表上是 bigint，先在这里转 Long，避免让数据库把字符串隐式转成数字。
+     *
+     * @param id 外部传入的应用ID，允许为空
+     * @return 合法则返回 Long，空值或非法数字返回 null（调用方按「跳过」处理）
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private Long parseQuickAppId(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(id.trim());
+        } catch (NumberFormatException e) {
+            log.info("[IM-QuickApp] 跳过非法应用ID: {}", id);
+            return null;
+        }
     }
 
     /**

@@ -8,12 +8,15 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.InstFavoriteMapper
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstFavoritePO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 流程实例收藏应用服务
@@ -96,9 +99,21 @@ public class InstFavoriteApplicationService {
             return List.of();
         }
 
+        // 批量取回实例，替代循环内逐个 selectByInstId（原本 N 次查询）。
+        // 结果顺序由 selectInstIdsByUser 的收藏顺序决定，而 IN 查询不保证顺序，
+        // 因此先建索引再按 instIds 原序回填，保证列表顺序和空值跳过行为都不变。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<InstInfoPO> instInfos = BatchQueryUtil.queryInBatches(
+                instIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoMapper::selectByInstIds);
+        Map<String, InstInfoPO> instMap = new HashMap<>(Math.max(16, instInfos.size() * 2));
+        for (InstInfoPO po : instInfos) {
+            instMap.putIfAbsent(po.getInstId(), po);
+        }
+
         List<InstInfoVO> result = new ArrayList<>();
         for (String instId : instIds) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            InstInfoPO instInfo = instMap.get(instId);
             if (instInfo == null) {
                 continue;
             }

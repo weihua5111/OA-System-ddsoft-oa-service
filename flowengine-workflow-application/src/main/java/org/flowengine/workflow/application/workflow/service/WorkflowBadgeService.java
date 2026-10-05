@@ -5,6 +5,7 @@ import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverte
 import org.flowengine.workflow.application.workflow.vo.WorkflowBadgeVO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowBadgeMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowBadgePO;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.application.workflow.dto.WorkflowBadgeDTO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -39,11 +40,27 @@ public class WorkflowBadgeService {
 
     /**
      * 批量获取流程定义角标
+     * <p>
+     * 原先循环 selectByProcId 会按流程条数打库。改为一次批量查回后按 procId 归组：
+     * proc_id 与 user_id 是一对多关系，单条查询用 LIMIT 1 取的是「任意一条」，
+     * 这里用 putIfAbsent 取到的同样是其中一条，语义一致；查不到的 procId 仍补 0。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
      */
     public Map<String, Integer> getBatchByProcIds(List<String> procIds) {
         Map<String, Integer> result = new HashMap<>();
+        if (procIds == null || procIds.isEmpty()) {
+            return result;
+        }
+        List<WorkflowBadgePO> rows = BatchQueryUtil.queryInBatches(
+                procIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, badgeMapper::selectByProcIds);
+        Map<String, WorkflowBadgePO> byProcId = new HashMap<>(Math.max(16, rows.size() * 2));
+        for (WorkflowBadgePO row : rows) {
+            byProcId.putIfAbsent(row.getProcId(), row);
+        }
         for (String procId : procIds) {
-            WorkflowBadgePO po = badgeMapper.selectByProcId(procId);
+            WorkflowBadgePO po = byProcId.get(procId);
             result.put(procId, po != null ? po.getTotalCount() : 0);
         }
         return result;

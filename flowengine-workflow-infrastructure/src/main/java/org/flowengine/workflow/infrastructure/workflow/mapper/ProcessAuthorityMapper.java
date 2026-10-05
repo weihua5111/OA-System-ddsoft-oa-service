@@ -81,6 +81,22 @@ public interface ProcessAuthorityMapper extends BaseMapper<ProcessAuthorityPO> {
                                    @Param("authorityType") Integer authorityType);
 
     /**
+     * 批量去重：一次取回该流程该权限类型下已存在的业务主键。
+     * 权限保存原本对每条 dataList 逐次 COUNT，这里换成一次查询后在内存判重；
+     * 过滤条件与对应的 countByFlowIdAndXxx 完全一致（同一流程、同一权限类型、未删除、目标字段非空）。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    List<String> selectUserIdsByFlowIdAndType(@Param("flowId") String flowId, @Param("authorityType") Integer authorityType);
+
+    List<String> selectDeptIdsByFlowIdAndType(@Param("flowId") String flowId, @Param("authorityType") Integer authorityType);
+
+    List<String> selectPostIdsByFlowIdAndType(@Param("flowId") String flowId, @Param("authorityType") Integer authorityType);
+
+    List<String> selectRoleIdsByFlowIdAndType(@Param("flowId") String flowId, @Param("authorityType") Integer authorityType);
+
+    /**
      * 删除指定流程、用户、权限类型的权限
      */
     int deleteByFlowIdAndUserIdAndType(@Param("flowId") String flowId,

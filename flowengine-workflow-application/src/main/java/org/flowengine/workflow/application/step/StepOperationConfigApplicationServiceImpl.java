@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.step.dto.ButtonConfigItemDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigSaveRequest;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.domain.step.StepOperationConfigPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepOperationConfigMapper;
 import org.springframework.stereotype.Service;
@@ -14,7 +15,9 @@ import cn.hutool.core.bean.BeanUtil;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 步骤操作配置应用服务实现
@@ -47,6 +50,43 @@ public class StepOperationConfigApplicationServiceImpl {
         }
 
         return convertToDTO(configList);
+    }
+
+    /**
+     * 按流程定义ID批量取步骤操作配置，按 definitionId → stepId 两级索引返回。
+     * <p>
+     * 任务列表原本对每条任务调用一次 getConfig，列表多大就有多少次查询。
+     * 批量取回后的分组口径与 getConfig(definitionId, stepId) 完全一致：同一定义、同一步骤、未删除、
+     * 组内按 sort_order 升序，缺失的组合按「无配置」处理（调用方取不到就用默认值）。
+     *
+     * @param definitionIds 流程定义ID列表，允许 null
+     * @return 两级索引下的配置 DTO，永不返回 null
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    public Map<String, Map<String, StepOperationConfigDTO>> getConfigsByDefinitionIds(List<String> definitionIds) {
+        if (definitionIds == null || definitionIds.isEmpty()) {
+            return Map.of();
+        }
+        List<StepOperationConfigPO> rows = BatchQueryUtil.queryInBatches(
+                definitionIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, stepOperationConfigMapper::selectByDefinitionIds);
+        Map<String, Map<String, List<StepOperationConfigPO>>> grouped = new HashMap<>();
+        for (StepOperationConfigPO po : rows) {
+            if (po == null || po.getDefinitionId() == null || po.getStepId() == null) {
+                continue;
+            }
+            grouped.computeIfAbsent(po.getDefinitionId(), key -> new HashMap<>())
+                    .computeIfAbsent(po.getStepId(), key -> new ArrayList<>())
+                    .add(po);
+        }
+        Map<String, Map<String, StepOperationConfigDTO>> result = new HashMap<>(grouped.size() * 2);
+        grouped.forEach((definitionId, byStepId) -> {
+            Map<String, StepOperationConfigDTO> dtoByStepId = new HashMap<>(byStepId.size() * 2);
+            byStepId.forEach((stepId, list) -> dtoByStepId.put(stepId, convertToDTO(list)));
+            result.put(definitionId, dtoByStepId);
+        });
+        return result;
     }
 
     @Transactional(rollbackFor = Exception.class)

@@ -10,12 +10,15 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerColumnMa
 import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerColumnPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -50,8 +53,25 @@ public class FlowLedgerService {
         log.info("获取台账配置列表: flowId={}", flowId);
         List<FlowLedgerConfigPO> configs = configMapper.selectByFlowIdList(flowId);
         List<FlowLedgerConfigDTO> result = new ArrayList<>();
+        if (configs == null || configs.isEmpty()) {
+            return result;
+        }
+        // 原本每个配置都单独查一次列（N 次查询）。这里按 configId 批量取回后归组，
+        // 再按 configs 原顺序回填，保证返回顺序和「无列时传空列表」的行为都不变。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<String> configIds = configs.stream()
+                .map(FlowLedgerConfigPO::getConfigId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<String, List<FlowLedgerColumnPO>> columnsByConfigId = new HashMap<>();
+        for (FlowLedgerColumnPO column : BatchQueryUtil.queryInBatches(
+                configIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, columnMapper::selectByConfigIds)) {
+            columnsByConfigId.computeIfAbsent(column.getConfigId(), key -> new ArrayList<>()).add(column);
+        }
         for (FlowLedgerConfigPO config : configs) {
-            List<FlowLedgerColumnPO> columns = columnMapper.selectByConfigId(config.getConfigId());
+            List<FlowLedgerColumnPO> columns = columnsByConfigId.getOrDefault(config.getConfigId(), List.of());
             result.add(convertToDTO(config, columns));
         }
         return result;

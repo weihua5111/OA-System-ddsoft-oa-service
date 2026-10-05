@@ -88,6 +88,12 @@ public interface FeFileManagerMapper {
     FeFileManagerPO selectByFileHref(@Param("fileHref") String fileHref);
 
     /**
+     * 2026-10-05-chenweihua：按访问路径批量查文件。
+     * 批量删除移入回收站时，原本对每个路径单独查一次会按选择的文件数线性打库，这里一次取回。
+     */
+    List<FeFileManagerPO> selectByFileHrefs(@Param("fileHrefs") List<String> fileHrefs);
+
+    /**
      * 20260604-根据文件路径查询文件ID（用于delToRecycle）
      */
     Long selectIdByPath(@Param("path") String path, @Param("userId") String userId);

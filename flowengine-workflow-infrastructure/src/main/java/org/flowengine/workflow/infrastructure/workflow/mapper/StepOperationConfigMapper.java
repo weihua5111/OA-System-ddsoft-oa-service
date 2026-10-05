@@ -34,6 +34,22 @@ public interface StepOperationConfigMapper extends BaseMapper<StepOperationConfi
     List<StepOperationConfigPO> selectByDefinitionId(@Param("definitionId") String definitionId);
 
     /**
+     * 按 definitionId 批量取操作配置。
+     * 任务列表原本对每条任务查一次这里会打满 N 次库；批量取回后由调用方按 stepId 归组。
+     * 排序按 definition_id、step_id、sort_order，保证与单条查询的 ORDER BY sort_order ASC 结果顺序一致。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    @Select("<script>" +
+            "SELECT * FROM fe_wf_step_operation_config WHERE definition_id IN " +
+            "<foreach collection='definitionIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
+            "AND (del_flag = 0 OR del_flag IS NULL) " +
+            "ORDER BY definition_id, step_id, sort_order ASC" +
+            "</script>")
+    List<StepOperationConfigPO> selectByDefinitionIds(@Param("definitionIds") List<String> definitionIds);
+
+    /**
      * 根据定义ID和步骤ID查询操作配置列表
      */
     @Select("SELECT * FROM fe_wf_step_operation_config WHERE definition_id = #{definitionId} AND step_id = #{stepId} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY sort_order ASC")

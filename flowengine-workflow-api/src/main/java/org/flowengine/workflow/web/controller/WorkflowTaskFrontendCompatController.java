@@ -647,15 +647,7 @@ public class WorkflowTaskFrontendCompatController {
                 .map(InstCCPO::getInstId)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        java.util.Map<String, InstInfoPO> instMap = new java.util.HashMap<>();
-        for (String instId : ccInstIds) {
-            try {
-                InstInfoPO po = instInfoMapper.selectByInstId(instId);
-                if (po != null) instMap.put(instId, po);
-            } catch (Exception e) {
-                log.warn("[抄送列表] 查询实例失败 instId={}, err={}", instId, e.getMessage());
-            }
-        }
+        java.util.Map<String, InstInfoPO> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
         java.util.Map<String, String> handlerMap = new java.util.HashMap<>();
         if (!ccInstIds.isEmpty()) {
             try {
@@ -913,15 +905,7 @@ public class WorkflowTaskFrontendCompatController {
                 .map(InstCCPO::getInstId)
                 .filter(Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        java.util.Map<String, InstInfoPO> instMap = new java.util.HashMap<>();
-        for (String instId : ccInstIds) {
-            try {
-                InstInfoPO po = instInfoMapper.selectByInstId(instId);
-                if (po != null) instMap.put(instId, po);
-            } catch (Exception e) {
-                log.warn("[抄送列表/cc] 查询实例失败 instId={}, err={}", instId, e.getMessage());
-            }
-        }
+        java.util.Map<String, InstInfoPO> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
         java.util.Map<String, String> handlerMap = new java.util.HashMap<>();
         if (!ccInstIds.isEmpty()) {
             try {

@@ -10,13 +10,16 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -207,10 +210,18 @@ public class SendMsgApplicationService {
      */
     private void saveCCLog(String instId, String stepId, List<String> ccUserIds,
                            String opinion, String operator, InstInfoPO instInfo) {
-        for (String userId : ccUserIds) {
+        // 原本在循环里逐条 selectByInstIdAndUserId 判重，抄送人一多就是 N 次查询；改为循环前一次取回本实例已有的抄送对象。
+        // 循环里新增成功的 userId 回写集合，保证同一次调用内的重复抄送人仍然只落一条。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<String> targets = ccUserIds == null ? List.of() : ccUserIds;
+        Set<String> existedUserIds = new HashSet<>(BatchQueryUtil.queryInBatches(
+                targets, BatchQueryUtil.DEFAULT_BATCH_SIZE,
+                part -> instCCMapper.selectCcToUserIds(instId, part)));
+
+        for (String userId : targets) {
             // 检查是否已抄送过
-            List<InstCCPO> existingCC = instCCMapper.selectByInstIdAndUserId(instId, userId);
-            if (existingCC != null && !existingCC.isEmpty()) {
+            if (existedUserIds.contains(userId)) {
                 log.warn("用户已抄送过: instId={}, userId={}", instId, userId);
                 continue;
             }
@@ -225,6 +236,10 @@ public class SendMsgApplicationService {
             ccLog.setCreateTime(LocalDateTime.now());
             ccLog.setDelFlag(0);
             instCCMapper.insert(ccLog);
+            // 为空 userId 不入集合：原逻辑的判断对 NULL 恒为「未抄送过」，此处保持一致。
+            if (userId != null) {
+                existedUserIds.add(userId);
+            }
         }
     }
 

@@ -14,8 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -204,6 +206,13 @@ public class ProcessAuthorityService {
             return;
         }
 
+        // 旧数据删除后一次取回存量主键，替代循环内逐条 COUNT（原本 N 次查询）。
+        // 循环里新插入的主键要回写集合：事务内的新记录在 COUNT 版本里能被下一次迭代查到，
+        // 要保证「dataList 内的重复项只插一条」这一行为不变。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Set<String> existedIds = toIdSet(processAuthorityMapper.selectUserIdsByFlowIdAndType(flowId, authorityType));
+
         int insertedCount = 0;
         for (Map<String, String> map : dataList) {
             String userId = map.get("id");
@@ -211,9 +220,7 @@ public class ProcessAuthorityService {
             String userLoginName = map.get("loginName");
             log.info("【权限保存-service.saveProcessUserAuthority】步骤2: 处理 userId={}, userName={}, loginName={}", userId, userName, userLoginName);
 
-            Integer count = processAuthorityMapper.countByFlowIdAndUserId(flowId, userId, authorityType);
-            log.info("【权限保存-service.saveProcessUserAuthority】去重检查 count={}", count);
-            if (count == null || count == 0) {
+            if (!existedIds.contains(userId)) {
                 ProcessAuthorityPO po = new ProcessAuthorityPO();
                 po.setAuthorityId(UUID.randomUUID().toString());
                 po.setFlowId(flowId);
@@ -227,6 +234,7 @@ public class ProcessAuthorityService {
                 log.info("【权限保存-service.saveProcessUserAuthority】步骤3: insert 结果 rows={}, generated flowId={}, authorityId={}",
                         inserted, po.getFlowId(), po.getAuthorityId());
                 insertedCount += inserted;
+                addToSetIfNotNull(existedIds, userId);
             } else {
                 log.info("【权限保存-service.saveProcessUserAuthority】步骤3: 已存在, 跳过 insert");
             }
@@ -314,12 +322,16 @@ public class ProcessAuthorityService {
             return;
         }
 
+        // 同批量判重：删完旧数据后一次取回存量部门，避免循环内逐条 COUNT。详见 saveProcessUserAuthority 的说明。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Set<String> existedIds = toIdSet(processAuthorityMapper.selectDeptIdsByFlowIdAndType(flowId, authorityType));
+
         for (Map<String, String> map : dataList) {
             String deptId = map.get("id");
             String deptName = map.get("name");
 
-            Integer count = processAuthorityMapper.countByFlowIdAndDeptId(flowId, deptId, authorityType);
-            if (count == null || count == 0) {
+            if (!existedIds.contains(deptId)) {
                 ProcessAuthorityPO po = new ProcessAuthorityPO();
                 po.setAuthorityId(UUID.randomUUID().toString());
                 po.setFlowId(flowId);
@@ -329,6 +341,7 @@ public class ProcessAuthorityService {
                 po.setCreateTime(LocalDateTime.now());
                 po.setDelFlag(0);
                 processAuthorityMapper.insert(po);
+                addToSetIfNotNull(existedIds, deptId);
             }
         }
 
@@ -397,12 +410,16 @@ public class ProcessAuthorityService {
             return;
         }
 
+        // 同批量判重：删完旧数据后一次取回存量岗位，避免循环内逐条 COUNT。详见 saveProcessUserAuthority 的说明。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Set<String> existedIds = toIdSet(processAuthorityMapper.selectPostIdsByFlowIdAndType(flowId, authorityType));
+
         for (Map<String, String> map : dataList) {
             String postId = map.get("id");
             String postName = map.get("name");
 
-            Integer count = processAuthorityMapper.countByFlowIdAndPostId(flowId, postId, authorityType);
-            if (count == null || count == 0) {
+            if (!existedIds.contains(postId)) {
                 ProcessAuthorityPO po = new ProcessAuthorityPO();
                 po.setAuthorityId(UUID.randomUUID().toString());
                 po.setFlowId(flowId);
@@ -412,6 +429,7 @@ public class ProcessAuthorityService {
                 po.setCreateTime(LocalDateTime.now());
                 po.setDelFlag(0);
                 processAuthorityMapper.insert(po);
+                addToSetIfNotNull(existedIds, postId);
             }
         }
 
@@ -480,12 +498,16 @@ public class ProcessAuthorityService {
             return;
         }
 
+        // 同批量判重：删完旧数据后一次取回存量角色，避免循环内逐条 COUNT。详见 saveProcessUserAuthority 的说明。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Set<String> existedIds = toIdSet(processAuthorityMapper.selectRoleIdsByFlowIdAndType(flowId, authorityType));
+
         for (Map<String, String> map : dataList) {
             String roleId = map.get("id");
             String roleName = map.get("name");
 
-            Integer count = processAuthorityMapper.countByFlowIdAndRoleId(flowId, roleId, authorityType);
-            if (count == null || count == 0) {
+            if (!existedIds.contains(roleId)) {
                 ProcessAuthorityPO po = new ProcessAuthorityPO();
                 po.setAuthorityId(UUID.randomUUID().toString());
                 po.setFlowId(flowId);
@@ -495,6 +517,7 @@ public class ProcessAuthorityService {
                 po.setCreateTime(LocalDateTime.now());
                 po.setDelFlag(0);
                 processAuthorityMapper.insert(po);
+                addToSetIfNotNull(existedIds, roleId);
             }
         }
 
@@ -654,5 +677,35 @@ public class ProcessAuthorityService {
         dto.setRoleName(po.getRoleName());
         dto.setExpression(po.getExpression());
         return dto;
+    }
+
+    /**
+     * 把批量查回的业务主键转成内存判重集合。
+     *
+     * @param rows Mapper 查回的主键，理论上不为 null，这里兜一层避免个别场景返回 null 时 NPE
+     * @return 可直接 contains 的集合
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private Set<String> toIdSet(List<String> rows) {
+        return rows == null ? new HashSet<>() : new HashSet<>(rows);
+    }
+
+    /**
+     * 插入成功后回写判重集合。
+     * 空主键不入集合：原逻辑里 COUNT 的条件是「字段 = #{id}」，id 为 NULL 时恒不匹配，
+     * 重复空值会被继续插入，改写后必须保留这一行为。
+     *
+     * @param existed 判重集合
+     * @param id      刚插入的业务主键
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private void addToSetIfNotNull(Set<String> existed, String id) {
+        if (id != null) {
+            existed.add(id);
+        }
     }
 }

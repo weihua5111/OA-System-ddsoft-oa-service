@@ -1,11 +1,16 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.redisson.api.BatchResult;
+import org.redisson.api.RBatch;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * 流程统计计数器服务。
@@ -34,19 +39,94 @@ public class WorkflowStatsCounterService {
     }
 
     public long getTodoCountByProc(String userId, String procKey) {
-        return getAtomic(PROC_STATS_PREFIX + procKey + ":user:" + userId + ":todo");
+        return getAtomic(procTodoKey(userId, procKey));
     }
 
     public long getTotalTodoCountByProc(String procKey) {
-        return getAtomic(PROC_STATS_PREFIX + procKey + ":total:todo");
+        return getAtomic(procTotalTodoKey(procKey));
     }
 
     public Map<String, Long> getTodoCountByProcs(String userId, List<String> procKeys) {
-        Map<String, Long> result = new HashMap<>();
-        for (String procKey : procKeys) {
-            result.put(procKey, getTodoCountByProc(userId, procKey));
+        return getAtomicCounts(procKeys, procKey -> procTodoKey(userId, procKey));
+    }
+
+    /**
+     * 批量获取多个流程的待办总数。
+     *
+     * 意图：统计看板逐个流程读取总待办时，N 个流程就是 N 次 Redis 往返，这里改为一次批处理。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    public Map<String, Long> getTotalTodoCountByProcs(List<String> procKeys) {
+        return getAtomicCounts(procKeys, this::procTotalTodoKey);
+    }
+
+    /**
+     * 批量读取计数器。
+     *
+     * 意图：把 N 次 GET 合并为一次网络往返，返回值按入参顺序对齐。
+     * Redis 中不存在的 key 按 0 计，与单 key 读取的缺失语义保持一致。
+     *
+     * 注意：不能改用 RedisUtils.getCacheObjects —— 它内部仍是逐个读取，
+     * 且走对象桶编解码，与本计数器使用的 RAtomicLong 整型编解码不同，取到的值会是错的。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     *
+     * @param keys 计数器完整 key
+     * @return 与入参顺序对应的计数值
+     */
+    public List<Long> getAtomicValues(List<String> keys) {
+        List<String> requested = keys == null ? Collections.emptyList() : keys;
+        List<?> responses = executeBatch(requested);
+        List<Long> values = new ArrayList<>(requested.size());
+        for (Object response : responses) {
+            values.add(response instanceof Number number ? number.longValue() : 0L);
         }
-        return result;
+        // 补齐到入参长度，保证调用方按下标取值时不会发生越界
+        while (values.size() < requested.size()) {
+            values.add(0L);
+        }
+        return values;
+    }
+
+    /**
+     * 用 Redisson 批处理一次性读取多个原子计数器。
+     */
+    private List<?> executeBatch(List<String> keys) {
+        if (keys == null || keys.isEmpty()) {
+            return Collections.emptyList();
+        }
+        RBatch batch = RedisUtils.getClient().createBatch();
+        for (String key : keys) {
+            batch.getAtomicLong(key).getAsync();
+        }
+        BatchResult<?> batchResult = batch.execute();
+        return batchResult.getResponses();
+    }
+
+    /**
+     * 按业务维度批量取计数器，并还原成业务key到计数值的映射。
+     */
+    private Map<String, Long> getAtomicCounts(List<String> businessKeys, Function<String, String> redisKeyResolver) {
+        Map<String, Long> counts = new HashMap<>();
+        if (businessKeys == null || businessKeys.isEmpty()) {
+            return counts;
+        }
+        List<Long> values = getAtomicValues(businessKeys.stream().map(redisKeyResolver).toList());
+        for (int i = 0; i < businessKeys.size(); i++) {
+            counts.put(businessKeys.get(i), i < values.size() ? values.get(i) : 0L);
+        }
+        return counts;
+    }
+
+    private String procTodoKey(String userId, String procKey) {
+        return PROC_STATS_PREFIX + procKey + ":user:" + userId + ":todo";
+    }
+
+    private String procTotalTodoKey(String procKey) {
+        return PROC_STATS_PREFIX + procKey + ":total:todo";
     }
 
     public void onTaskCreated(String userId, String procKey) {

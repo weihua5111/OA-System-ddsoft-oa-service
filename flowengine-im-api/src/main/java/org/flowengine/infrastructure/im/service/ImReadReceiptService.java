@@ -154,9 +154,37 @@ public class ImReadReceiptService {
         // 20260911-修复：按会话分别统计成功条数，禁止把跨会话合计扣到每个会话
         Map<String, Integer> sessionSuccessCounts = new java.util.HashMap<>();
 
+        // 批量已读：消息详情原本在循环里逐条 selectByMsgId，一次标记 N 条就是 N 次查询。
+        // 先去重批量取回并按 msgId 建索引，循环内只读内存；后续逐条 markAsRead 保持不变
+        // （写操作需保留「单条失败不影响其它消息」的容错，不适合合并成一条 UPDATE）。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Map<String, ImMessagePO> messageById = new java.util.HashMap<>();
+        boolean batchLoaded = true;
+        try {
+            List<String> distinctMsgIds = msgIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
+            if (!distinctMsgIds.isEmpty()) {
+                List<ImMessagePO> messages = messageMapper.selectBatchIds(distinctMsgIds);
+                if (messages != null) {
+                    for (ImMessagePO message : messages) {
+                        if (message != null && message.getId() != null) {
+                            messageById.put(message.getId(), message);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            batchLoaded = false;
+            log.warn("[ReadReceipt] 批量查询消息失败，回退逐条查询: size={}, error={}", msgIds.size(), e.getMessage());
+        }
+
         for (String msgId : msgIds) {
             try {
-                ImMessagePO message = messageMapper.selectByMsgId(msgId);
+                ImMessagePO message = messageById.get(msgId);
+                if (!batchLoaded && message == null) {
+                    // 批量查询失败时退化为逐条查询，保证结果不丢；批量成功时不再补查，缺失即消息不存在
+                    message = messageMapper.selectByMsgId(msgId);
+                }
                 if (message == null) {
                     continue;
                 }

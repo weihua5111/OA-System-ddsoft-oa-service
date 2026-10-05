@@ -172,9 +172,18 @@ public class FavoriteProcessApplicationService {
         // 表结构没有独立排序字段，使用 favoriteTime 倒序兼容旧端排序语义。
         LocalDateTime anchor = LocalDateTime.now().plusSeconds(procKeys.size());
         int updated = 0;
+
+        // 原本逐个 selectByUserAndTarget 会随条目数线性打库。用户收藏量本身有限，
+        // 改为一次取回该用户的有效收藏，再按 procKey 建索引。
+        // 匹配条件与 selectByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, STATUS_ACTIVE) 一致：
+        // 只取流程定义类（inst_id 为空）且状态为 ACTIVE 的行。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        Map<String, WfFavoritePO> favoritesByProcKey = loadProcessFavoritesByProcKey(userId);
+
         for (int i = 0; i < procKeys.size(); i++) {
             String procKey = procKeys.get(i);
-            WfFavoritePO existing = wfFavoriteMapper.selectByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, STATUS_ACTIVE);
+            WfFavoritePO existing = favoritesByProcKey.get(procKey);
             if (existing == null) {
                 continue;
             }
@@ -183,5 +192,34 @@ public class FavoriteProcessApplicationService {
             updated++;
         }
         return Map.of("success", true, "count", updated);
+    }
+
+    /**
+     * 取该用户收藏的流程定义，按 procKey 建索引。
+     * <p>
+     * 同一 procKey 出现多条时取第一条：与原先单条查询的 LIMIT 1 语义相同。
+     *
+     * @param userId 用户ID
+     * @return procKey -> 收藏记录
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private Map<String, WfFavoritePO> loadProcessFavoritesByProcKey(String userId) {
+        List<WfFavoritePO> favorites = wfFavoriteMapper.selectByUserIdAndStatus(userId, STATUS_ACTIVE);
+        Map<String, WfFavoritePO> byProcKey = new HashMap<>();
+        if (favorites == null || favorites.isEmpty()) {
+            return byProcKey;
+        }
+        for (WfFavoritePO po : favorites) {
+            if (po == null || po.getProcKey() == null || po.getInstId() != null) {
+                continue;
+            }
+            if (!TYPE_PROCESS_DEF.equals(po.getFavoriteType())) {
+                continue;
+            }
+            byProcKey.putIfAbsent(po.getProcKey(), po);
+        }
+        return byProcKey;
     }
 }

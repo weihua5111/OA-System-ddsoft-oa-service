@@ -14,6 +14,22 @@ public interface WorkflowBadgeMapper extends BaseMapper<WorkflowBadgePO> {
     @Select("SELECT * FROM fe_workflow_badge WHERE proc_id = #{procId} AND (del_flag = 0 OR del_flag IS NULL) LIMIT 1")
     WorkflowBadgePO selectByProcId(@Param("procId") String procId);
 
+    /**
+     * 按 procId 批量取角标。
+     * 列表接口原本逐个 selectByProcId 会按流程条数打库，这里一次取回。
+     * IN 项走 #{id} 预编译；调用方负责分批，避免 IN 列表过长。
+     * 单条 selectByProcId 带的 LIMIT 1 在批量场景下没有对应写法，由调用方按 procId 取其中一条，语义一致。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    @Select("<script>" +
+            "SELECT * FROM fe_workflow_badge WHERE proc_id IN " +
+            "<foreach collection='procIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
+            "AND (del_flag = 0 OR del_flag IS NULL)" +
+            "</script>")
+    List<WorkflowBadgePO> selectByProcIds(@Param("procIds") List<String> procIds);
+
     @Select("SELECT * FROM fe_workflow_badge WHERE user_id = #{userId} AND (del_flag = 0 OR del_flag IS NULL)")
     List<WorkflowBadgePO> selectByUserId(@Param("userId") Long userId);
 

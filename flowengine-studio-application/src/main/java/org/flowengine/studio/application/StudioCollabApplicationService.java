@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -878,19 +879,35 @@ public class StudioCollabApplicationService {
 
     /** 内存页 → 落库 content；与前端 serializePage 同形。20260920-chenweihua */
     private void writePageContents(List<ObjectNode> pages) {
+        // 压实会一次处理全部页，原本每页一次 selectById 就是 N 次查询。
+        // 这里先把合法 pageId 收齐批量取回，循环内只做存在性判断；
+        // 缺失的页按「跳过」处理，与原先 selectById 返回 null 的分支一致。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<Long> pageIds = new ArrayList<>(pages.size());
+        for (ObjectNode page : pages) {
+            Long pageId = parsePageId(page);
+            if (pageId != null) {
+                pageIds.add(pageId);
+            }
+        }
+        Map<Long, StudioPage> existingById = new HashMap<>();
+        if (!pageIds.isEmpty()) {
+            for (StudioPage row : pageMapper.selectBatchIds(pageIds)) {
+                if (row != null && row.getId() != null) {
+                    existingById.put(row.getId(), row);
+                }
+            }
+        }
+
         for (ObjectNode page : pages) {
             String idText = page.path("id").asText("");
-            if (idText.isEmpty()) {
-                continue;
-            }
-            Long pageId;
-            try {
-                pageId = Long.parseLong(idText);
-            } catch (NumberFormatException error) {
+            Long pageId = parsePageId(page);
+            if (pageId == null) {
                 continue;
             }
             try {
-                StudioPage existing = pageMapper.selectById(pageId);
+                StudioPage existing = existingById.get(pageId);
                 if (existing == null) {
                     continue;
                 }
@@ -936,6 +953,27 @@ public class StudioCollabApplicationService {
             } catch (Exception error) {
                 log.warn("[StudioCollab] 写页 content 失败 id={}: {}", idText, error.getMessage());
             }
+        }
+    }
+
+    /**
+     * 取页对象的主键。页 id 在表里是 bigint，非法或缺失一律返回 null（调用方跳过）。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private static Long parsePageId(ObjectNode page) {
+        if (page == null) {
+            return null;
+        }
+        String idText = page.path("id").asText("");
+        if (idText.isEmpty()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(idText);
+        } catch (NumberFormatException error) {
+            return null;
         }
     }
 

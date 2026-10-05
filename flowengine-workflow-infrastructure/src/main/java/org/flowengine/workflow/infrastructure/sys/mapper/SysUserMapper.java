@@ -41,6 +41,27 @@ public interface SysUserMapper extends BaseMapper<SysUserPO> {
             + "WHERE u.dept_id = #{deptId} AND (u.del_flag = '0' OR u.del_flag IS NULL)")
     List<SysUserPO> selectByDeptId(@Param("deptId") Long deptId);
 
+    /**
+     * 批量查询多个部门下的用户。
+     *
+     * 意图：构建部门用户树时每个部门都查一次 {@link #selectByDeptId} 会形成 N+1，
+     * 这里一次取回后由调用方按 dept_id 分组。过滤条件与单查版本一致以保证结果等价。
+     * 单查版本没有 ORDER BY，顺序由数据库自行决定；批量取数必须显式排序，
+     * 否则同一部门内的用户顺序会随执行计划漂移。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    @Select("<script>SELECT u.user_id AS userId, u.dept_id AS deptId, u.user_name AS userName, "
+            + "u.nick_name AS nickName, u.avatar, "
+            + "u.email, u.phonenumber, u.sex, u.post_id AS postId, u.post_name AS postName, "
+            + "u.department_name AS departmentName, u.del_flag AS delFlag "
+            + "FROM sys_user u "
+            + "WHERE u.dept_id IN <foreach collection='deptIds' item='id' open='(' separator=',' close=')'>"
+            + "#{id}</foreach> AND (u.del_flag = '0' OR u.del_flag IS NULL) "
+            + "ORDER BY u.dept_id, u.user_id</script>")
+    List<SysUserPO> selectByDeptIds(@Param("deptIds") List<Long> deptIds);
+
     @Select("SELECT u.user_id AS userId, u.dept_id AS deptId, u.user_name AS userName, "
             + "u.nick_name AS nickName, u.avatar, "
             + "u.email, u.phonenumber, u.sex, u.post_id AS postId, u.post_name AS postName, "

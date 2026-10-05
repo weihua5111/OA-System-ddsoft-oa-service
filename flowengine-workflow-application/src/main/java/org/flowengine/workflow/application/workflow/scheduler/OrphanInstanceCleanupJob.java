@@ -2,6 +2,7 @@ package org.flowengine.workflow.application.workflow.scheduler;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowable.engine.ProcessEngine;
@@ -140,10 +141,26 @@ public class OrphanInstanceCleanupJob {
                         "LIMIT ?",
                 STATUS_RUNNING, thresholdMinutes, batchSize);
         int count = 0;
+        // 批量取回实例，替代循环内逐个 selectByInstId（原本每条候选记录一次查询）。
+        // 后续只以「实例是否存在」作为判据，用索引查找即可，不需要按候选顺序迭代。
+        // 开发时间：2026-10-05
+        // 作者：chenweihua
+        List<String> candidateInstIds = rows.stream()
+                .map(row -> (String) row.get("inst_id"))
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        List<InstInfoPO> instInfos = BatchQueryUtil.queryInBatches(
+                candidateInstIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoMapper::selectByInstIds);
+        Map<String, InstInfoPO> instMap = new java.util.HashMap<>(Math.max(16, instInfos.size() * 2));
+        for (InstInfoPO po : instInfos) {
+            instMap.putIfAbsent(po.getInstId(), po);
+        }
+
         for (Map<String, Object> row : rows) {
             String instId = (String) row.get("inst_id");
             try {
-                InstInfoPO instPo = instInfoMapper.selectByInstId(instId);
+                InstInfoPO instPo = instMap.get(instId);
                 if (instPo == null) {
                     continue;
                 }

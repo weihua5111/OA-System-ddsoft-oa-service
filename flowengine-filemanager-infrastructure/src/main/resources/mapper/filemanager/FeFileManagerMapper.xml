@@ -213,6 +213,18 @@
         LIMIT 1
     </select>
 
+    <!-- 2026-10-05 chenweihua：批量删除按路径定位文件时，原本逐个 selectByFileHref 会按文件数打库，
+         这里一次取回。过滤条件与 selectByFileHref 完全一致；同一 href 有多条时由调用方取其中一条，
+         与单条查询的 LIMIT 1 语义相同。 -->
+    <select id="selectByFileHrefs" resultType="org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO">
+        SELECT * FROM fe_file_manager
+        WHERE file_href IN
+        <foreach collection="fileHrefs" item="href" open="(" separator="," close=")">
+            #{href}
+        </foreach>
+        AND del_flag = '0'
+    </select>
+
     <!-- 20260604-根据文件路径查询文件ID（用于delToRecycle） -->
     <select id="selectIdByPath" resultType="java.lang.Long">
         SELECT id FROM fe_file_manager

@@ -49,31 +49,69 @@ public class AdvancedStatisticsService {
     }
 
     /**
-     * 按流程统计（O(1)性能）
-     * 
-     * 返回每个流程的待办数、已办数、发起数
+     * 按流程统计（每个流程的待办数、已办数、发起数）
+     *
+     * 优化点：发起数原本每个流程单独 COUNT 一次（N 次表扫描），改为一次分组聚合；
+     * 待办类计数从 2N 次 Redis 往返降为 2 次批处理；已办总数是用户级指标，
+     * 原先在循环内被重复读取 N 次，提到循环外。返回内容与优化前逐字段等价。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
      */
     public List<Map<String, Object>> countByProcess(String userId) {
         List<Map<String, Object>> result = new ArrayList<>();
         List<WorkflowModelPO> models = workflowModelMapper.selectAllModels();
-        
+        if (models == null || models.isEmpty()) {
+            return result;
+        }
+
+        // 发起数：一次分组聚合替代逐个 countByProcId
+        Map<String, Long> startCountByProcId = loadStartCountByProcId();
+
+        // 待办类计数：Redis 批处理，两次往返取回全部流程
+        List<String> procKeys = new ArrayList<>(models.size());
+        for (WorkflowModelPO model : models) {
+            procKeys.add(model.getModelKey());
+        }
+        Map<String, Long> todoCountByProcKey = statsCounterService.getTodoCountByProcs(userId, procKeys);
+        Map<String, Long> totalTodoCountByProcKey = statsCounterService.getTotalTodoCountByProcs(procKeys);
+
+        // 已办总数与该流程无关，循环内重复读取没有意义
+        long doneCount = statsCounterService.getDoneCount(userId);
+
         for (WorkflowModelPO model : models) {
             String procKey = model.getModelKey();
             Map<String, Object> item = new HashMap<>();
             item.put("procKey", procKey);
             item.put("procName", model.getModelName());
-            
-            // 使用Redis计数器获取，O(1)性能
-            item.put("todoCount", statsCounterService.getTodoCountByProc(userId, procKey));  // 用户在该流程的待办
-            item.put("totalTodoCount", statsCounterService.getTotalTodoCountByProc(procKey));  // 该流程总待办
-            
-            // 从数据库获取（发起数和已办数不常变，可缓存）
-            item.put("startCount", instInfoMapper.countByProcId(procKey));  // 发起数
-            item.put("doneCount", statsCounterService.getDoneCount(userId));  // 用户已办总数
-            
+            item.put("todoCount", todoCountByProcKey.getOrDefault(procKey, 0L));
+            item.put("totalTodoCount", totalTodoCountByProcKey.getOrDefault(procKey, 0L));
+            item.put("startCount", startCountByProcId.getOrDefault(procKey, 0L));
+            item.put("doneCount", doneCount);
             result.add(item);
         }
         return result;
+    }
+
+    /**
+     * 按流程定义分组统计实例数，并转成 procId 到数量的映射。
+     *
+     * key 按字符串处理，避免不同 JDBC 驱动返回的 proc_id 类型不同导致取不到值。
+     *
+     * 开发时间：2026-10-05
+     * 作者：chenweihua
+     */
+    private Map<String, Long> loadStartCountByProcId() {
+        Map<String, Long> startCountByProcId = new HashMap<>();
+        for (Map<String, Object> row : instInfoMapper.countGroupByProcId()) {
+            Object procId = row.get("procId");
+            if (procId == null) {
+                continue;
+            }
+            Object count = row.get("count");
+            startCountByProcId.put(procId.toString(), count instanceof Number number ? number.longValue() : 0L);
+        }
+        return startCountByProcId;
     }
 
     /**
