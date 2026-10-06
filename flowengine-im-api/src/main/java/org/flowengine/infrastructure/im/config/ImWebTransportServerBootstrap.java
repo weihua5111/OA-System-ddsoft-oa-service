@@ -11,6 +11,8 @@ import java.io.File;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -177,15 +179,26 @@ public class ImWebTransportServerBootstrap {
 
         invokeBuilder(builder, "port", new Class[]{int.class}, port);
         invokeBuilder(builder, "ssl", new Class[]{String.class, String.class}, sslKeyPath, sslCertPath);
+        // 20261006-chenweihua-一次传入全部来源，此前在循环里逐个调用。
+        // 底层 allowedOrigins(List) 是「赋值」而非累加（javap 确认 putfield 直接
+        // 覆盖 allowedOrigins 字段），循环里 N 次调用只有最后一个来源真正生效——
+        // 配了 6~10 个来源，实际只认最后一个，表现是「明明配了却仍被判非法跨域」。
+        // 变参重载 allowedOrigins(String...) 一次接收全部，语义才与配置相符。
+        List<String> origins = new ArrayList<>();
         for (String origin : allowedOrigins.split(",")) {
             String o = origin.trim();
             if (!o.isEmpty()) {
-                try {
-                    invokeBuilder(builder, "allowedOrigins", new Class[]{String[].class}, (Object) new String[]{o});
-                } catch (NoSuchMethodException ex) {
-                    invokeBuilder(builder, "allowedOrigins", new Class[]{String.class}, o);
-                }
+                origins.add(o);
             }
+        }
+        if (origins.isEmpty()) {
+            // 一个来源都不给 = 拒绝所有跨域握手，与 cors 的 fail-closed 口径一致。
+            // 不静默放过：WebTransport 默认关闭，此处只影响显式启用后的跨域访问。
+            log.warn("[WT-Server] flowengine.im.webtransport.allowed-origins 为空，"
+                    + "将拒绝所有跨域握手（Origin 不匹配的客户端连不上）。");
+        } else {
+            invokeBuilder(builder, "allowedOrigins",
+                new Class[]{String[].class}, (Object) origins.toArray(new String[0]));
         }
 
         Class<?> handlerClass = Class.forName("io.github.webtransport4j.api.WebTransportHandler");

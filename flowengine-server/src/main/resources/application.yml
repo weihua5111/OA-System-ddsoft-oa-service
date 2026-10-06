@@ -432,18 +432,20 @@ flowengine:
     # CORS 允许来源白名单，逗号分隔，四处共用：CorsSecurityConfig（MVC 全局 /**）、
     # WebMvcConfig（adapter 的 /** 映射）、ResourcesConfig.corsFilter（Servlet 层过滤器）、
     # SecurityHeaderFilter（WebSocket/SSE）与加密响应包装器。
-    # 白名单属部署相关信息，生产环境必须用环境变量覆盖为真实域名：
-    #   CORS_ALLOWED_ORIGINS=https://oa.example.com,https://admin.example.com
-    # 默认值填本地开发白名单（Vite dev server 9527，以及历史沿用的 5173）。
+    #
+    # 本段是所有环境共用的兜底，缺省不放行任何来源（fail-closed）：
+    # 空串会让 CorsFilter 一个允许来源都不注册，任何带 Origin 的请求直接 403。
+    # 跨域来源属部署相关信息，各环境的白名单写在各自的 application-<env>.yml，
+    # 生产环境必须用环境变量注入真实域名，不要把本地开发端口带进去。
     #
     # 20260930-chenweihua-修复登录 403 Invalid CORS request：
-    # 此前这里写的是 ${CORS_ALLOWED_ORIGINS:}，环境变量未注入时解析为空串。空串是「已配置但值为空」，
-    # 会覆盖 ResourcesConfig/WebMvcConfig 里 @Value 的本地开发默认值，走到 CorsFilter 时
-    # 一个允许来源都没注册（allowCredentials=true 且 allowedOrigins 为空），
-    # 于是任何带 Origin 头的请求都被判为非法跨域直接 403——连默认放行的 5173 也一起被拒。
-    # 把本地白名单写进占位符默认值即可：环境变量仍可覆盖，本地开发开箱可用，
-    # 且不放通任意来源，安全姿态不退化。
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527}
+    # 此前这里写的是 ${CORS_ALLOWED_ORIGINS:本地开发白名单}。占位符默认值本身
+    # 不是问题，问题是它落在通用段里，导致生产环境也会带上localhost 端口；
+    # 且当时的排查只覆盖了「配置项配成什么」，没覆盖「dev server 实际跑在哪个端口」
+    # ——vite 未开 strictPort，端口被占用就静默递增，浏览器 Origin 变成 9528 之类，
+    # 通用段的白名单里没有它，于是该实例所有请求被判非法跨域（登录 403）。
+    # 现改为按环境分置：开发端口在 application-dev.yml，生产靠环境变量注入。
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   studio:
     # 20261001-chenweihua：协作免登录收窄——默认拒绝访客，握手必须携带有效 token
     collab:
@@ -487,7 +489,10 @@ flowengine:
       path: /fe/im/wt
       ssl-key-path: D:/dev/oa-service/certs/webtransport/localhost-key.pem
       ssl-cert-path: D:/dev/oa-service/certs/webtransport/localhost.pem
-      allowed-origins: https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173
+      # 20261006-chenweihua-按环境分置：此前这里把开发端口（5173）写死在通用段，
+      # 生产环境也跟着带上，与 flowengine.cors 同样的毛病。改由各环境自己给：
+      # 开发见 application-dev.yml，生产见 application-prod.yml。
+      allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:https://localhost:443,https://127.0.0.1:443}
       require-token: true  # 默认 true；prod 下 false 会拒绝启动（ImRequireTokenPolicy）；CORS/Origin 不收紧
     # 【原生 WebSocket】鉴权与 CORS
     websocket:

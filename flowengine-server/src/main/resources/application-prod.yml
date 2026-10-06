@@ -163,3 +163,22 @@ kkfileview:
     - png
     - gif
     - bmp
+# ── 跨域来源白名单（生产环境）──────────────────────────────────────
+# 刻意不写本地开发端口：通用段 application.yml 里是空的（不放行任何来源），
+# 同域部署（前后端同站）不需要 CORS，留空即可正常工作。
+#
+# 只有前后端「不同域名」部署时才必须配，且必须用环境变量注入真实域名：
+#   CORS_ALLOWED_ORIGINS=https://oa.example.com,https://admin.example.com
+# CorsOriginUtils 只做精确匹配（明确不支持 *.example.com 通配——通配会把授权扩到
+# 同一域名下所有未受控子站），所以每个来源都要逐个列出。
+#
+# 未配置时 CorsSecurityConfig 会打 WARN 日志并关闭全部跨域授权，这是预期行为，
+# 不是故障：若生产日志出现该告警且前端确实跨域，只需补上环境变量即可。
+flowengine:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  im:
+    webtransport:
+      # 与 cors 同理：生产不预置任何来源。前后端同域时用不到 WebTransport 跨域；
+      # 确实要跨域时按实际来源注入，且每个都要逐个列出（不支持通配）。
+      allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:}

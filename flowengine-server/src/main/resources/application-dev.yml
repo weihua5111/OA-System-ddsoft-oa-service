@@ -382,3 +382,29 @@ kkfileview:
     - png
     - gif
     - bmp
+
+# ── 跨域来源白名单（仅开发环境）────────────────────────────────────
+# 通用段 application.yml 里是空的（fail-closed，不放行任何来源），
+# 本地开发的跨域端口在这里单独放开，避免生产环境跟着带上 localhost。
+#
+# 20261006-chenweihua-修登录 403 Invalid CORS request：
+# 症状是 dev server 跑在 9528 时登录报 403，而同机器跑在 9527 的另一个实例正常。
+# 根因是 vite.config.mts 早期没开 strictPort，端口被占用就静默递增；
+# 浏览器 Origin 带的是真实端口，白名单只有 9527 时该实例所有请求都被判非法跨域。
+# 现在 vite 侧已加 strictPort: true（占用直接报错，不再静默换端口），
+# 下面 9528-9530 只是兜底——本机可能还有别人没重启的旧实例在这几个端口上。
+#
+# 校验方式：Origin 是 dev server 的端口，不是请求路径的端口。
+# curl -s -o /dev/null -w '%{http_code}' -X POST \
+#   http://localhost:9528/dev-api/auth/login \
+#   -H 'Origin: http://localhost:9528' -H 'Content-Type: application/json' \
+#   -d '{"username":"x","password":"y"}'   → 期望 200，403 即表示本机端口未列入
+flowengine:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530}
+  im:
+    webtransport:
+      # 20261006-chenweihua-与 cors 同理按环境分置。WebTransport 握手由独立端口
+      # （4433）承载，但它同样校验 Origin，且此处配的是浏览器 dev server 的来源，
+      # 不是 WebTransport 自己的端口 —— 漏了 9527/9528 会被判非法跨域。
+      allowed-origins: ${IM_WEBTRANSPORT_ALLOWED_ORIGINS:https://localhost:443,https://127.0.0.1:443,http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530}
