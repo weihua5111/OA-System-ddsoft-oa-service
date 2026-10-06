@@ -190,23 +190,42 @@ public class StudioProjectApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioProject entity) {
+        // 20261006-chenweihua：控制台日志级别为 ERROR，INFO 不上屏，这里用 System.out.println
+        // 强制输出。libraryJson 长度能直接反映「组件库 / 变量 / 画板背景」是否随保存落库。
+        System.out.println("[StudioSave] 项目保存请求: projectId=" + entity.getId()
+                + ", revision=" + entity.getRevision()
+                + ", projectName=" + entity.getProjectName()
+                + ", libraryJsonLength=" + (entity.getLibraryJson() == null ? "null" : entity.getLibraryJson().length()));
         if (entity.getId() == null) {
+            System.out.println("[StudioSave] 项目保存失败: 项目ID不能为空");
             throw new ServiceException("项目ID不能为空");
         }
         // 20261001-audit（G4-4）：更新前校验归属，防越权改名 / 改类型
-        studioAccessGuard.assertProjectAccessible(entity.getId());
+        try {
+            studioAccessGuard.assertProjectAccessible(entity.getId());
+        } catch (Exception e) {
+            System.out.println("[StudioSave] 项目保存失败: 项目权限校验不通过, projectId=" + entity.getId());
+            throw e;
+        }
         if (entity.getRevision() == null) {
+            System.out.println("[StudioSave] 项目保存失败: 缺少版本号, projectId=" + entity.getId());
             throw new ServiceException("缺少版本号，无法保存");
         }
         if (StringUtils.isNotBlank(entity.getProjectName()) && entity.getProjectName().length() > 200) {
+            System.out.println("[StudioSave] 项目保存失败: 项目名称过长, projectId=" + entity.getId()
+                    + ", nameLength=" + entity.getProjectName().length());
             throw new ServiceException("项目名称不能超过 200 个字符");
         }
         entity.setUpdateBy(LoginHelper.getUserIdStr());
         int rows = studioProjectRepository.updateWithRevision(entity);
         if (rows == 0) {
+            System.out.println("[StudioSave] 项目保存失败: 乐观锁冲突, projectId=" + entity.getId()
+                    + ", clientRevision=" + entity.getRevision());
             throw new ServiceException("该项目已被其他会话修改，请刷新后重试");
         }
         // 仓储实现固定按 +1 递增，与页面保存保持一致
+        System.out.println("[StudioSave] 项目保存成功: projectId=" + entity.getId()
+                + ", newRevision=" + (entity.getRevision() + 1));
         return entity.getRevision() + 1;
     }
 

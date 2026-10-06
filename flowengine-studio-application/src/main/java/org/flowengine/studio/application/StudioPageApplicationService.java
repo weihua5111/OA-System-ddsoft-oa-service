@@ -174,6 +174,11 @@ public class StudioPageApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioPage entity) {
+        // 20261006-chenweihua：控制台日志级别为 ERROR，INFO 不上屏，用 System.out.println
+        // 强制输出，便于在控制台直接确认页面保存是否真的到达后端。
+        System.out.println("[StudioPage] 保存请求: pageId=" + entity.getId()
+                + ", revision=" + entity.getRevision()
+                + ", contentLength=" + (entity.getContent() == null ? "null" : entity.getContent().length()));
         if (entity.getId() == null) {
             System.out.println("[StudioPage] 保存失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
@@ -216,6 +221,8 @@ public class StudioPageApplicationService {
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
         // 仓储实现固定按 +1 递增，这里与之一致；若将来改成别的递增策略，两处必须同步
+        System.out.println("[StudioPage] 保存成功: pageId=" + entity.getId()
+                + ", newRevision=" + (entity.getRevision() + 1));
         return entity.getRevision() + 1;
     }
 
@@ -236,6 +243,11 @@ public class StudioPageApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int updateByPatch(Long id, Integer revision, List<JsonNode> upserts, Set<String> deletes, JsonNode view) {
+        System.out.println("[StudioPage] 保存补丁请求: pageId=" + id
+                + ", revision=" + revision
+                + ", upserts=" + (upserts == null ? 0 : upserts.size())
+                + ", deletes=" + (deletes == null ? 0 : deletes.size())
+                + ", hasView=" + (view != null));
         if (id == null) {
             System.out.println("[StudioPage] 保存补丁失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
@@ -282,6 +294,7 @@ public class StudioPageApplicationService {
                     ", clientRevision=" + revision + ", dbRevision=" + exist.getRevision());
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
+        System.out.println("[StudioPage] 保存补丁成功: pageId=" + id + ", newRevision=" + (revision + 1));
         return revision + 1;
     }
 

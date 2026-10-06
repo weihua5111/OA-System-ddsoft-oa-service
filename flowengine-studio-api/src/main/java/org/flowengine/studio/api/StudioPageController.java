@@ -66,6 +66,9 @@ public class StudioPageController {
      */
     @PutMapping
     public R<Integer> edit(@RequestBody StudioPage entity) {
+        // 20261006-chenweihua：入口先打一行，确认请求确实到达（与 service 层日志配合定位）。
+        System.out.println("[StudioPage] PUT /studio/page 到达: pageId=" + entity.getId()
+                + ", revision=" + entity.getRevision());
         try {
             int newRevision = studioPageService.update(entity);
             return R.ok(newRevision);
@@ -90,6 +93,8 @@ public class StudioPageController {
     @PutMapping("/patch")
     public R<Integer> patch(@RequestBody StudioPagePatchRequest body) {
         Long id = body.getId() == null ? null : parseIdSafely(body.getId());
+        System.out.println("[StudioPage] PUT /studio/page/patch 到达: pageId=" + body.getId()
+                + ", revision=" + body.getRevision());
         try {
             int newRevision = studioPageService.updateByPatch(
                     id, body.getRevision(), body.getUpserts(),
