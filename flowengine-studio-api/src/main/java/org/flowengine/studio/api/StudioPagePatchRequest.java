@@ -12,6 +12,10 @@ import java.util.List;
  * <p>
  * 用 `List<JsonNode>` 承载 upserts 让 Jackson 原样绑定任意结构的节点对象，
  * 后端无需自己解析节点形状 —— 合入逻辑只关心每个节点是否带 id。
+ * <p>
+ * `view` 是可选视口 {x,y,zoom}：视口提交去重后 pan/zoom 不触发保存，
+ * 视口有变时随 patch 带上新值，避免服务端保留旧视口；不传则不动顶层 view。
+ * 旧客户端不发该字段，语义不变。20261006-chenweihua
  *
  * @author chenweihua
  */
@@ -21,6 +25,15 @@ public class StudioPagePatchRequest {
     private Integer revision;
     private List<JsonNode> upserts;
     private List<String> deletes;
+    private JsonNode view;
+
+    public JsonNode getView() {
+        return view;
+    }
+
+    public void setView(JsonNode view) {
+        this.view = view;
+    }
 
     public String getId() {
         return id;

@@ -14,7 +14,10 @@ import java.util.Set;
  *
  * 契约：前端只传「新增/变更的完整节点（upserts）」与「被删节点 id（deletes）」，
  * 本工具把二者按 id 合入已有 content 的 nodes 数组 —— 先删 deletes，再按 id 替换或追加
- * upserts；其余顶层字段（comments/view/background/guides 等）原样保留，绝不动。
+ * upserts；其余顶层字段（comments/background/guides 等）原样保留，绝不动。
+ * `view`（画布视口）是例外：视口提交去重后 pan/zoom 只改内存不触发保存，
+ * 若 patch 协议带不上 view，服务端会保留旧视口（用户视口丢失）；故 view 有变时
+ * 随 patch 可选携带，非 null 时覆盖顶层 view，null 时不动。20261006-chenweihua
  *
  * 为什么按 id 而不是下标：content 的 nodes 是扁平数组，树靠 parentId 表达、渲染按 zIndex
  * 排序，数组顺序不语义化 ⇒ 按 id 差分确定且不漏，重排不构成内容差异。
@@ -41,6 +44,16 @@ public final class NodePatchApplier {
      * @throws IllegalArgumentException content 无法解析为对象 / upserts 含无 id 节点 / deletes 含空 id
      */
     public static String apply(String content, List<JsonNode> upserts, Set<String> deletes) {
+        return apply(content, upserts, deletes, null);
+    }
+
+    /**
+     * 同上，另支持可选视口覆盖。
+     *
+     * @param view 画布视口 {x,y,zoom}；null 表示本次补丁不动视口（顶层 view 原样保留）
+     * @throws IllegalArgumentException view 非 JSON 对象
+     */
+    public static String apply(String content, List<JsonNode> upserts, Set<String> deletes, JsonNode view) {
         ObjectNode root;
         try {
             JsonNode parsed = MAPPER.readTree(content);
@@ -89,6 +102,12 @@ public final class NodePatchApplier {
             }
         }
 
+        if (view != null) {
+            if (!view.isObject()) {
+                throw new IllegalArgumentException("补丁的 view 必须是 JSON 对象");
+            }
+            root.set("view", view.deepCopy());
+        }
         root.set("nodes", kept);
         return root.toString();
     }

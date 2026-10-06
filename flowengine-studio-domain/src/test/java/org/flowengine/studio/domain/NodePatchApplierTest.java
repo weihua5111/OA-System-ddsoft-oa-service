@@ -52,8 +52,9 @@ class NodePatchApplierTest {
                 Set.of());
         JsonNode root = MAPPER.readTree(out);
         assertEquals(3, root.get("nodes").size());
-        assertEquals("b", root.get("nodes").get(1).get("id").asText());
-        assertEquals(300, root.get("nodes").get(1).get("left").asInt());
+        // 追加在末尾：原 [a,c] + b ⇒ [a,c,b]。20261006-chenweihua
+        assertEquals("b", root.get("nodes").get(2).get("id").asText());
+        assertEquals(300, root.get("nodes").get(2).get("left").asInt());
     }
 
     @Test
@@ -131,5 +132,37 @@ class NodePatchApplierTest {
         JsonNode root = MAPPER.readTree(out);
         assertEquals(1, root.get("nodes").size());
         assertEquals("a", root.get("nodes").get(0).get("id").asText());
+    }
+
+    @Test
+    void viewOverridesTopLevelWhenPresent() throws Exception {
+        String src = "{\"nodes\":[{\"id\":\"a\"}],\"view\":{\"x\":1,\"y\":2,\"zoom\":1}}";
+        String out = NodePatchApplier.apply(
+                src,
+                List.of(),
+                Set.of(),
+                MAPPER.readTree("{\"x\":10,\"y\":20,\"zoom\":3}"));
+        JsonNode root = MAPPER.readTree(out);
+        assertEquals(10, root.get("view").get("x").asInt());
+        assertEquals(3, root.get("view").get("zoom").asInt());
+    }
+
+    @Test
+    void nullViewKeepsTopLevelView() throws Exception {
+        String src = "{\"nodes\":[{\"id\":\"a\"}],\"view\":{\"x\":1,\"y\":2,\"zoom\":1}}";
+        String out = NodePatchApplier.apply(src, List.of(), Set.of(), null);
+        JsonNode root = MAPPER.readTree(out);
+        assertEquals(1, root.get("view").get("x").asInt());
+    }
+
+    @Test
+    void rejectsNonObjectView() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> NodePatchApplier.apply(
+                        content("[{\"id\":\"a\"}]"),
+                        List.of(),
+                        Set.of(),
+                        MAPPER.readTree("[1,2]")));
     }
 }

@@ -235,7 +235,7 @@ public class StudioPageApplicationService {
      * @throws ServiceException 页面不存在 / 权限不符 / 缺版本号 / 差分合并失败 / 内容过大 / 乐观锁冲突
      */
     @Transactional(rollbackFor = Exception.class)
-    public int updateByPatch(Long id, Integer revision, List<JsonNode> upserts, Set<String> deletes) {
+    public int updateByPatch(Long id, Integer revision, List<JsonNode> upserts, Set<String> deletes, JsonNode view) {
         if (id == null) {
             System.out.println("[StudioPage] 保存补丁失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
@@ -260,7 +260,7 @@ public class StudioPageApplicationService {
         Set<String> safeDeletes = deletes == null ? Set.of() : deletes;
         String merged;
         try {
-            merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes);
+            merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes, view);
         } catch (IllegalArgumentException e) {
             System.out.println("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + id + ", error=" + e.getMessage());
             throw new ServiceException("保存补丁失败: " + e.getMessage());
