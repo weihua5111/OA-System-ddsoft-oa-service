@@ -1,5 +1,6 @@
 package org.flowengine.application.im.web;
 
+import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImDeviceKickService;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -39,8 +40,9 @@ class ImDeviceControllerTest {
     @Test
     void listRequiresLogin() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(null);
-        Map<String, Object> r = controller.listDevices();
-        assertEquals(false, r.get("success"));
+        R<Map<String, Object>> r = controller.listDevices();
+        assertEquals(R.FAIL_CODE, r.getCode());
+        assertEquals("未登录", r.getMsg());
         verify(devicePresenceService, never()).listDevices(any());
     }
 
@@ -49,25 +51,27 @@ class ImDeviceControllerTest {
         when(securityUtil.getCurrentUserIdString()).thenReturn("100");
         when(devicePresenceService.listDevices("100"))
                 .thenReturn(List.of(Map.of("deviceId", "d1", "deviceType", "WEB")));
-        Map<String, Object> r = controller.listDevices();
-        assertEquals(true, r.get("success"));
-        assertEquals(1, r.get("count"));
+        R<Map<String, Object>> r = controller.listDevices();
+        assertEquals(R.SUCCESS_CODE, r.getCode());
+        assertEquals(true, r.getData().get("success"));
+        assertEquals(1, r.getData().get("count"));
     }
 
     @Test
     void kickDelegatesToService() {
         when(securityUtil.getCurrentUserIdString()).thenReturn("100");
         when(deviceKickService.kick("100", "d2", "d1")).thenReturn(Map.of("success", true));
-        Map<String, Object> r = controller.kickDevice("d2", "d1");
-        assertEquals(true, r.get("success"));
+        R<Map<String, Object>> r = controller.kickDevice("d2", "d1");
+        assertEquals(R.SUCCESS_CODE, r.getCode());
+        assertEquals(true, r.getData().get("success"));
         verify(deviceKickService).kick("100", "d2", "d1");
     }
 
     @Test
     void kickRejectsWhenNotLogin() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(" ");
-        Map<String, Object> r = controller.kickDevice("d2", "d1");
-        assertEquals(false, r.get("success"));
+        R<Map<String, Object>> r = controller.kickDevice("d2", "d1");
+        assertEquals(R.FAIL_CODE, r.getCode());
         verify(deviceKickService, never()).kick(any(), any(), any());
     }
 }
