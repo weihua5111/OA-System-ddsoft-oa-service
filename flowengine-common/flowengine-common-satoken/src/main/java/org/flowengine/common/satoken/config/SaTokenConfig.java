@@ -6,12 +6,16 @@ import cn.dev33.satoken.jwt.StpLogicJwtForMixin;
 import cn.dev33.satoken.stp.StpInterface;
 import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.StpUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.factory.YmlPropertySourceFactory;
 import org.flowengine.common.satoken.core.dao.PlusSaTokenDao;
 import org.flowengine.common.satoken.core.service.SaPermissionImpl;
 import org.flowengine.common.satoken.handler.SaTokenExceptionHandler;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.bind.BindResult;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.PropertySource;
@@ -22,6 +26,7 @@ import org.springframework.core.env.Environment;
  *
  * @author 陈伟华
  */
+@Slf4j
 @AutoConfiguration
 @PropertySource(value = "classpath:common-satoken.yml", factory = YmlPropertySourceFactory.class)
 public class SaTokenConfig {
@@ -63,6 +68,36 @@ public class SaTokenConfig {
     @Lazy(false)
     public ApplicationRunner saTokenJwtSecretInitializer(Environment environment) {
         return args -> applyJwtSecretKey(environment);
+    }
+
+    /**
+     * 把 application.yml / common-satoken.yml 里的 sa-token 配置显式写进 SaManager。
+     * <p>
+     * 背景：Spring Boot 4 已移除 spring.main.lazy-initialization-exclude-patterns 配置项，
+     * 全局懒加载下 sa-token 自带的组件注入器 SaBeanInject 不会被实例化（它不被任何 Bean 引用），
+     * SaManager 会一直停留在框架内置默认配置：token 名是 satoken、前缀为空、cookie 鉴权打开。
+     * 于是 yml 里写的 token-name/token-prefix/is-read-cookie 等全部失效，表现为前端发
+     * Authorization: Bearer 一律 401「未能读取到有效 token」，而 Satoken 头 / cookie 反而能用。
+     * <p>
+     * 这里不再依赖第三方注入时机，启动末尾自己绑一次；绑定目标是 SaManager 里的现有实例而非新对象，
+     * 避免已经持有 config 引用的组件读到旧值。绑定后重新兜底一次 JWT 密钥，保证密钥非空。
+     */
+    @Bean
+    @Lazy(false)
+    public ApplicationRunner saTokenConfigInitializer(Environment environment) {
+        return args -> {
+            Bindable<cn.dev33.satoken.config.SaTokenConfig> target = Bindable.ofInstance(SaManager.getConfig());
+            BindResult<cn.dev33.satoken.config.SaTokenConfig> result = Binder.get(environment).bind("sa-token", target);
+            applyJwtSecretKey(environment);
+            if (result.isBound()) {
+                log.info("[Sa-Token] 运行参数已按配置生效: tokenName={}, tokenPrefix={}, isReadCookie={}",
+                        SaManager.getConfig().getTokenName(),
+                        SaManager.getConfig().getTokenPrefix(),
+                        SaManager.getConfig().getIsReadCookie());
+            } else {
+                log.warn("[Sa-Token] 未能从配置绑定 sa-token.*，运行参数可能仍是框架默认值");
+            }
+        };
     }
 
     /**

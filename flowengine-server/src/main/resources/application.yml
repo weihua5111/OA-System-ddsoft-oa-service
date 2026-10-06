@@ -136,10 +136,14 @@ spring:
     lazy-initialization: true
     # 20260909-陈伟华-修复：lazy-initialization 导致 SaBeanInject 未实例化，sa-token 自定义
     # StpLogic(JWT)/StpInterface/SaTokenDao 等 Bean 无法注入 SaManager，运行时退化为默认模式
-    # （登录返回 UUID token 而非 JWT，请求全部 401 认证失败）。此处显式排除 sa-token 注入器，
-    # 使其在应用启动时立即创建，完成对 SaManager 的组件注入。
+    # （登录返回 UUID token 而非 JWT，请求全部 401 认证失败）。
     # 20260917-chenweihua：补充排除 SaTokenConfig / getStpLogicJwt，与代码里 @Lazy(false)+setStpLogic 双保险
-    lazy-initialization-exclude-patterns: '*saBeanInject,*SaBeanInject,*SaTokenConfig,*getStpLogicJwt'
+    #
+    # 20261007-chenweihua：⚠️ 上面这项配置在 Spring Boot 4 已不存在，写在这里是无效的（配置元数据里
+    # 只剩 spring.main.lazy-initialization），排除规则实际从未生效，运行期 sa-token 一直退化为内置默认值
+    # （token 名 satoken、cookie 鉴权打开 → 前端 Authorization: Bearer 全部 401）。
+    # 排除规则已改为编程式实现，见 FlowEngineSaTokenConfig#saTokenLazyInitExcludeFilter，此处不再重复配置。
+    # lazy-initialization-exclude-patterns: '*saBeanInject,*SaBeanInject,*SaTokenConfig,*getStpLogicJwt'
   # Web 配置：禁用 NoHandlerFoundException 抛出，避免前端调用不存在接口时后端报错
   web:
     resources:
