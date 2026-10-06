@@ -7,12 +7,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.studio.application.StudioCollabApplicationService;
+import org.flowengine.studio.domain.collab.CollabEditLock;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -27,7 +29,45 @@ import java.util.concurrent.Executors;
 @RequiredArgsConstructor
 public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
 
+    /**
+     * 会改动文档内容的帧类型，受页面独占约束。
+     *
+     * <p>只有 op。逐帧核过另外两个写向动作：
+     * <ul>
+     *   <li>baseline 载荷是整份 pages 数组、不含 pageId，拿不到按页判定的依据；
+     *       而且它自身已有保护 —— 房间非空时直接 return（见 StudioCollabApplicationService
+     *       的 baseline），只在房间空时初始化，不会覆盖任何已有页。
+     *   <li>flush 是把房间内存压实入库的落库动作，不携带页面内容，也不改谁持有编辑权。
+     * </ul>
+     * presence / view / ping 是展示与心跳帧，多人各看各的，本就不该互斥。
+     * 20261006-chenweihua
+     */
+    private static final Set<String> WRITABLE_TYPES = Set.of("op");
+
+    /**
+     * 会占用页面编辑权的 op kind —— 即真正改动文档内容的那几个。
+     *
+     * <p>与前端的 blockedLocal 对齐：那边只对 content 判页占用、comment 直接放行，
+     * 两边口径必须一致，否则会出现「前端放行、服务端拦下」的错配 ——
+     * 用户只是想留评论，却收到 readonly 帧并把自己的页锁死。20261006-chenweihua
+     *
+     * <p>清单来自 CollabApplier 实际支持的 kind，减去两个 comment.*。
+     * 前端还会发 page.upsert / page.delete / document.patch，但它们在 CollabApplier 里
+     * 走default 分支返回 reject（见该类），且 page 级操作传的是空 pageId、不占页，
+     * 故不在此列 —— 列进来只会让锁与实际可写性脱节。
+     *
+     * <p>新增 kind 时务必同步前端 core/collab/apply.ts 的 kind 清单，两边漏一个就会失配。
+     */
+    private static final Set<String> CLAIMING_KINDS = Set.of(
+            "node.patch",
+            "node.upsert",
+            "node.delete",
+            "page.patch"
+    );
+
     private final StudioCollabApplicationService collabService;
+    /** 页面级编辑独占。规则在领域层，本类只做帧拦截与回帧，不含判定规则。20261006-chenweihua */
+    private final CollabEditLock editLock;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ConcurrentHashMap<String, Set<WebSocketSession>> rooms = new ConcurrentHashMap<>();
     /** 房间级串行发送队列：op 帧 fan-out 经它保证房间内总序（见 G5-3）。20261001-chenweihua */
@@ -141,6 +181,37 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
         // 它返回的是带 clientOpId 的 reject，客户端才知道该回退整体落库。20260929-chenweihua
         JsonNode root = objectMapper.readTree(message.getPayload());
         String type = root.path("t").asText("");
+        // 页面级独占：改这一页的人必须是该页的持有者。拦截放在 submit 之前 ——
+        // 让被拦的 op 根本不进房间，客户端收到 readonly 后自己回退本地改动。
+        // 只拦写帧：presence / view 是展示态，多人各看各的，不该互斥。
+        // 20261006-chenweihua
+        if (WRITABLE_TYPES.contains(type)) {
+            // pageId 嵌在op 对象内，不在帧顶层。读错位置会取到空串，
+            // canWrite 会把它当「无页号的帧」直接放行，锁就形同虚设。20261006-chenweihua
+            JsonNode op = root.path("op");
+            String pageId = op.path("pageId").asText("");
+            // 只有改内容的 op 才占页。评论不进锁：留评论不覆盖对方的内容，
+            // 若评论也占页，用户只是想批注却会把自己的页锁死。20261006-chenweihua
+            boolean claimsPage = CLAIMING_KINDS.contains(op.path("kind").asText(""));
+            if (claimsPage) {
+                CollabEditLock.Verdict verdict = editLock.canWrite(projectId, pageId, session.getId(), this::isSessionAlive);
+                // 判定里清掉了陈旧锁（持有者已离线）→ 这一页当场可写。
+                // 必须广播解除：那些会话正是因此前收到 readonly 而卡在只读的，
+                // 不通知它们就等于让页面在无人编辑时也一直只读。20261006-chenweihua
+                if (!verdict.releasedPages().isEmpty()) {
+                    broadcastUnlocked(projectId, verdict.releasedPages());
+                }
+                if (!verdict.writable()) {
+                    send(session, readonlyFrame(session, projectId, pageId).toString());
+                    return;
+                }
+            }
+            // 放行即占位：从这一帧起该页归这个会话，直到它断开。
+            // 没占到也没拦住的情况只可能是并发抢锁的同一瞬间，那一帧按抢到的结果为准。
+            if (claimsPage) {
+                editLock.acquire(projectId, pageId, session.getId());
+            }
+        }
         if ("op".equals(type)) {
             ObjectNode out = collabService.submit(projectId, userId, role, root);
             if ("op".equals(out.path("t").asText())) {
@@ -167,12 +238,26 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
             // 协作期间整页内容只在服务端内存，靠定时压实最快也要 COMPACT_DELAY_MS 才落库，
             // 不等就打开预览，预览页读库读到的必然是几秒前的旧内容。
             // 这里必须等写库真正返回后再回帧 —— ack 就是「服务器已持久化」的凭证。
-            long seq = collabService.compactNow(projectId);
+            String requestId = root.path("requestId").asText("");
+            long seq;
+            boolean persisted;
+            try {
+                seq = collabService.compactNow(projectId);
+                persisted = seq >= 0;
+            } catch (Exception e) {
+                System.out.println("[StudioCollab] flush 处理异常: projectId=" + projectId +
+                        ", requestId=" + requestId + ", error=" + e.getMessage());
+                e.printStackTrace();
+                log.error("[StudioCollab] flush 处理异常: projectId={}, requestId={}, error={}",
+                        projectId, requestId, e.getMessage(), e);
+                seq = -1;
+                persisted = false;
+            }
             ObjectNode ack = objectMapper.createObjectNode();
             ack.put("t", "flushAck");
-            ack.put("requestId", root.path("requestId").asText(""));
+            ack.put("requestId", requestId);
             ack.put("seq", seq);
-            ack.put("persisted", seq >= 0);
+            ack.put("persisted", persisted);
             send(session, ack.toString());
             return;
         }
@@ -244,12 +329,40 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
                 }
                 // 没人立刻压实并卸内存房间。20260920-chenweihua
                 collabService.releaseRoom(projectId);
+                // 房间空了，该项目的页锁也一并回收，避免长期运行累积无用条目。
+                // 此刻没有别的会话，无人需要被通知解除。20261006-chenweihua
+                editLock.releaseProject(projectId);
             }
         }
+        // 无论房间是否已空都要释放这个会话占的页 —— 他可能占着某一页，
+        // 而房间里还有别人在看着那一页。放在 if 外面，否则会漏掉这种常见情形。
+        // 释放后必须广播解除帧：被解除的那些页面是靠 readonly 帧转只读的，
+        // 只在「自己的写入被受理」时才解除，而它们写不了 —— 于是会永久卡在只读。20261006-chenweihua
+        List<String> released = editLock.releaseAll(projectId, session.getId());
+        broadcastUnlocked(projectId, released);
         ObjectNode leave = objectMapper.createObjectNode();
         leave.put("t", "leave");
         leave.put("userId", attr(session, "userId"));
         broadcast(projectId, leave.toString(), null);
+    }
+
+    /**
+     * 广播「这些页的编辑权已释放」，客户端据此撤掉只读标记。
+     *
+     * <p>走房间队列而不是直接广播：解除必须排在仍在途的 op 之后，否则客户端可能在
+     * 同一次渲染里先看到「本页可写」、再收到对方那条还没落地的 op，闪一下又被覆盖回去。
+     * 20261006-chenweihua
+     */
+    private void broadcastUnlocked(String projectId, List<String> pageIds) {
+        for (String pageId : pageIds) {
+            if (pageId.isEmpty()) {
+                continue;
+            }
+            ObjectNode frame = objectMapper.createObjectNode();
+            frame.put("t", "unlocked");
+            frame.put("pageId", pageId);
+            broadcastOrdered(projectId, frame.toString(), null);
+        }
     }
 
     /**
@@ -298,6 +411,52 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
             }
             send(session, message);
         }
+    }
+
+    /**
+     * 会话是否仍在本应用的房间成员表里。供领域层清理陈旧锁时判定持有者是否在线。
+     *
+     * <p>以 rooms 成员关系为准，而不是直接问 {@code session.isOpen()}：只有进过 rooms 的
+     * 才算本应用的人，对一个陌生 sessionId 问 isOpen 可能拿到别的连接的状态。
+     * 20261006-chenweihua
+     */
+    private boolean isSessionAlive(String sessionId) {
+        for (Set<WebSocketSession> set : rooms.values()) {
+            for (WebSocketSession session : set) {
+                if (session.getId().equals(sessionId)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 回一条「本页已有人编辑」帧，客户端据此转只读并提示刷新。
+     *
+     * <p>带上持有者会话 id 与用户名，是为了让提示语能说清是谁在编辑，用户好判断刷新后
+     * 能不能马上接着改；拿不到名字时 holder 为空，前端退化成通用文案。
+     * 20261006-chenweihua
+     */
+    private ObjectNode readonlyFrame(WebSocketSession session, String projectId, String pageId) {
+        String holderSessionId = editLock.ownerOf(projectId, pageId);
+        String holderName = "";
+        if (holderSessionId != null) {
+            Set<WebSocketSession> set = rooms.get(projectId);
+            if (set != null) {
+                for (WebSocketSession peer : set) {
+                    if (peer.getId().equals(holderSessionId)) {
+                        holderName = attr(peer, "name");
+                        break;
+                    }
+                }
+            }
+        }
+        ObjectNode frame = objectMapper.createObjectNode();
+        frame.put("t", "readonly");
+        frame.put("pageId", pageId);
+        frame.put("holder", holderName);
+        return frame;
     }
 
     private void send(WebSocketSession session, String json) {

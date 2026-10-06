@@ -66,7 +66,17 @@ public class StudioPageController {
      */
     @PutMapping
     public R<Integer> edit(@RequestBody StudioPage entity) {
-        return R.ok(studioPageService.update(entity));
+        try {
+            int newRevision = studioPageService.update(entity);
+            return R.ok(newRevision);
+        } catch (Exception e) {
+            System.out.println("[StudioPage] 保存失败: pageId=" + entity.getId() +
+                    ", revision=" + entity.getRevision() + ", error=" + e.getMessage());
+            e.printStackTrace();
+            log.error("[StudioPage] 保存失败: pageId={}, revision={}, error={}",
+                    entity.getId(), entity.getRevision(), e.getMessage(), e);
+            throw e;
+        }
     }
 
     /**

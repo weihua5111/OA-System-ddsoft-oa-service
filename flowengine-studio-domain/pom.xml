@@ -34,6 +34,13 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- CollabEditLock 的页锁语义（释放后必须回哪些页、陈旧锁如何清）需要回归保护，
+             该类无 Spring 依赖，纯 JUnit 即可。20261006-chenweihua -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

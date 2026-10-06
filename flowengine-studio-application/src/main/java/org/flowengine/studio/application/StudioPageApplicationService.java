@@ -172,29 +172,44 @@ public class StudioPageApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioPage entity) {
         if (entity.getId() == null) {
+            System.out.println("[StudioPage] 保存失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
         }
         // 20261001-audit（G4-4）：更新前校验页面所属项目归属
         StudioPage exist = studioPageRepository.selectById(entity.getId());
         if (exist == null) {
+            System.out.println("[StudioPage] 保存失败: 页面不存在或已被删除, pageId=" + entity.getId());
             throw new ServiceException("页面不存在或已被删除");
         }
-        studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+        try {
+            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+        } catch (Exception e) {
+            System.out.println("[StudioPage] 保存失败: 项目权限校验不通过, pageId=" + entity.getId() +
+                    ", projectId=" + exist.getProjectId());
+            throw e;
+        }
         if (entity.getRevision() == null) {
+            System.out.println("[StudioPage] 保存失败: 缺少版本号, pageId=" + entity.getId());
             throw new ServiceException("缺少版本号，无法保存");
         }
         if (entity.getContent() != null) {
             entity.setContent(StudioPageContentSanitizer.stripRuntimeEvents(entity.getContent()));
             if (entity.getContent().length() > MAX_CONTENT_CHARS) {
+                System.out.println("[StudioPage] 保存失败: 页面内容过大, pageId=" + entity.getId() +
+                        ", contentLength=" + entity.getContent().length() + ", maxAllowed=" + MAX_CONTENT_CHARS);
                 throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
             }
         }
         if (StringUtils.isNotBlank(entity.getPageName()) && entity.getPageName().length() > 200) {
+            System.out.println("[StudioPage] 保存失败: 页面名称过长, pageId=" + entity.getId() +
+                    ", nameLength=" + entity.getPageName().length());
             throw new ServiceException("页面名称不能超过 200 个字符");
         }
         entity.setUpdateBy(LoginHelper.getUserIdStr());
         int rows = studioPageRepository.updateWithRevision(entity);
         if (rows == 0) {
+            System.out.println("[StudioPage] 保存失败: 乐观锁冲突, pageId=" + entity.getId() +
+                    ", clientRevision=" + entity.getRevision() + ", dbRevision=" + exist.getRevision());
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
         // 仓储实现固定按 +1 递增，这里与之一致；若将来改成别的递增策略，两处必须同步
