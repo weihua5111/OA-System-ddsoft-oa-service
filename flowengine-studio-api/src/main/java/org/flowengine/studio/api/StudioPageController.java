@@ -80,6 +80,30 @@ public class StudioPageController {
     }
 
     /**
+     * 页面按 id 差分保存（方案 (b)）。
+     * <p>
+     * 请求体形如：{"id":"1859...","revision":12,"upserts":[{节点对象}...],"deletes":["rc_x"...]}
+     * 只传新增/变更的完整节点与被删节点 id，服务端按 id 合入已有 content，走与整页 PUT 相同的乐观锁。
+     * 20261006-chenweihua
+     */
+    @PutMapping("/patch")
+    public R<Integer> patch(@RequestBody StudioPagePatchRequest body) {
+        Long id = body.getId() == null ? null : parseIdSafely(body.getId());
+        try {
+            int newRevision = studioPageService.updateByPatch(
+                    id, body.getRevision(), body.getUpserts(),
+                    body.getDeletes() == null ? null : new java.util.HashSet<>(body.getDeletes()));
+            return R.ok(newRevision);
+        } catch (Exception e) {
+            System.out.println("[StudioPage] 保存补丁失败: pageId=" + body.getId() +
+                    ", revision=" + body.getRevision() + ", error=" + e.getMessage());
+            log.error("[StudioPage] 保存补丁失败: pageId={}, revision={}, error={}",
+                    body.getId(), body.getRevision(), e.getMessage(), e);
+            throw e;
+        }
+    }
+
+    /**
      * 批量更新页面排序
      *
      * 请求体形如：[{"id":"1859...","sortOrder":1},{"id":"1859...","sortOrder":2}]

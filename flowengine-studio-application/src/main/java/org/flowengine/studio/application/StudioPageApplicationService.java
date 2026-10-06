@@ -1,7 +1,9 @@
 package org.flowengine.studio.application;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.studio.domain.NodePatchApplier;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.repository.StudioEventRepository;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Studio 页面应用服务（DDD Application 层）
@@ -214,6 +217,72 @@ public class StudioPageApplicationService {
         }
         // 仓储实现固定按 +1 递增，这里与之一致；若将来改成别的递增策略，两处必须同步
         return entity.getRevision() + 1;
+    }
+
+    /**
+     * 页面按 id 差分保存（方案 (b)）。
+     * <p>
+     * 只接收「新增/变更的完整节点 upserts」与「被删节点 id deletes」，用 {@link NodePatchApplier}
+     * 按 id 合入已有 content，再走与 update 相同的乐观锁落库。这样一次节点级编辑的上行
+     * 从整页 838 KB 降为几 KB，服务端也不再每次整页覆盖写。
+     * <p>
+     * 契约与前端 buildNodePatch 对齐：非 nodes 顶层字段有变 / 差分覆盖全量时，前端会
+     * 回退整页 PUT（update），不会走到这里 —— 本接口只负责「已差分的可靠补丁」。
+     * 缺省时默认按空处理（upserts 空 = 只删；deletes 空 = 只增改），都不写时等同 noop，
+     * 仍走一次乐观锁校验（若 revision 过期会正确报冲突，避免静默丢更新）。
+     *
+     * @return 保存后的新 revision
+     * @throws ServiceException 页面不存在 / 权限不符 / 缺版本号 / 差分合并失败 / 内容过大 / 乐观锁冲突
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int updateByPatch(Long id, Integer revision, List<JsonNode> upserts, Set<String> deletes) {
+        if (id == null) {
+            System.out.println("[StudioPage] 保存补丁失败: 页面ID不能为空");
+            throw new ServiceException("页面ID不能为空");
+        }
+        StudioPage exist = studioPageRepository.selectById(id);
+        if (exist == null) {
+            System.out.println("[StudioPage] 保存补丁失败: 页面不存在或已被删除, pageId=" + id);
+            throw new ServiceException("页面不存在或已被删除");
+        }
+        try {
+            studioAccessGuard.assertProjectAccessible(exist.getProjectId());
+        } catch (Exception e) {
+            System.out.println("[StudioPage] 保存补丁失败: 项目权限校验不通过, pageId=" + id +
+                    ", projectId=" + exist.getProjectId());
+            throw e;
+        }
+        if (revision == null) {
+            System.out.println("[StudioPage] 保存补丁失败: 缺少版本号, pageId=" + id);
+            throw new ServiceException("缺少版本号，无法保存");
+        }
+        List<JsonNode> safeUpserts = upserts == null ? List.of() : upserts;
+        Set<String> safeDeletes = deletes == null ? Set.of() : deletes;
+        String merged;
+        try {
+            merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes);
+        } catch (IllegalArgumentException e) {
+            System.out.println("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + id + ", error=" + e.getMessage());
+            throw new ServiceException("保存补丁失败: " + e.getMessage());
+        }
+        merged = StudioPageContentSanitizer.stripRuntimeEvents(merged);
+        if (merged.length() > MAX_CONTENT_CHARS) {
+            System.out.println("[StudioPage] 保存补丁失败: 页面内容过大, pageId=" + id +
+                    ", contentLength=" + merged.length() + ", maxAllowed=" + MAX_CONTENT_CHARS);
+            throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
+        }
+        StudioPage entity = new StudioPage();
+        entity.setId(id);
+        entity.setRevision(revision);
+        entity.setContent(merged);
+        entity.setUpdateBy(LoginHelper.getUserIdStr());
+        int rows = studioPageRepository.updateWithRevision(entity);
+        if (rows == 0) {
+            System.out.println("[StudioPage] 保存补丁失败: 乐观锁冲突, pageId=" + id +
+                    ", clientRevision=" + revision + ", dbRevision=" + exist.getRevision());
+            throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
+        }
+        return revision + 1;
     }
 
     /**
