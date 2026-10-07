@@ -27,6 +27,14 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+        <!-- 20261007-chenweihua：三个共享 VO（PortalConfigVO / ServiceRuntimeConfigVO / PageResultVO）
+             放在本模块而非 api 模块。理由：VO 是前后端契约的定义，application 与 api 都要引用它，
+             若放 api 模块则 application 反向依赖 api，依赖方向倒转。
+             包名仍保持 org.flowengine.reservation.api.vo 不变，P0-7 契约里写的包路径照旧成立。 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
