@@ -69,6 +69,16 @@
             <artifactId>mockito-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 20261007-chenweihua：防超卖压测必须连真实PG。
+             行锁与条件更新的语义只有真库能验证，内存替身天然没有锁，
+             拿它跑并发测不出任何东西，只会给出虚假的安全感。
+             作用域限 test：运行时数据源由各环境配置提供，这个驱动不该进主依赖 -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.11</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
