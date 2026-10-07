@@ -27,6 +27,17 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- 20261007-chenweihua：接口层 VO 用 @Schema 标注字段，注解来自 swagger-annotations-jakarta。
+             根 pom 的 dependencyManagement 只管版本不引入 jar，必须在此显式声明否则编译找不到符号 -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+        <!-- 20261007-chenweihua：分页外壳复用项目既有的 R/PageResult，不自造第三套 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-result</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
