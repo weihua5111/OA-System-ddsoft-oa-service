@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.reservation.infrastructure.mapper.FeRsvOrderStatQueryMapper">
+
+    <!-- 20261007-chenweihua：P5 只读聚合。
+         口径约定：book_count 排除已取消单（取消不算预约量）；done/cancel/noshow 用 FILTER 直判。
+         del_flag 显式过滤（项目无 @TableLogic 约定）。
+         dept_id 取 applicant_dept_id（预约人部门，部门统计口径）；
+         slot_date 本身就是 date，无需 cast。
+
+         审计修复（20261007-chenweihua）：
+         原GROUP BY 写的是 o.appointment_date::date 与 o.dept_id —— 这两列在 fe_rsv_order 里
+         都不存在（日期列是 slot_date，部门列是 applicant_dept_id），SQL 直接报
+         「字段 o.appointment_date 不存在」，每小时快照任务与每日任务必然全部失败。
+         GROUP BY 必须与 SELECT 的表达式逐字一致，否则PG 报「column must appear in the GROUP BY」。 -->
+    <select id="listOrderAgg"
+            resultType="org.flowengine.reservation.domain.valueobject.OrderStatAggRow">
+        SELECT o.slot_date                                   AS stat_date,
+               COALESCE(o.applicant_dept_id, 0)              AS dept_id,
+               COALESCE(o.service_id, 0)                     AS service_id,
+               COUNT(*) FILTER (WHERE o.status NOT IN ('cancelled', 'cancel'))    AS book_count,
+               COUNT(*) FILTER (WHERE o.status = 'done')                          AS done_count,
+               COUNT(*) FILTER (WHERE o.status IN ('cancelled', 'cancel'))        AS cancel_count,
+               COUNT(*) FILTER (WHERE o.noshow_flag = '1')                        AS noshow_count
+        FROM fe_rsv_order o
+        WHERE o.del_flag = '0'
+          AND o.slot_date &gt;= #{dateFrom}
+          AND o.slot_date &lt;= #{dateTo}
+        GROUP BY o.slot_date, COALESCE(o.applicant_dept_id, 0), COALESCE(o.service_id, 0)
+        ORDER BY stat_date, dept_id, service_id
+    </select>
+</mapper>
