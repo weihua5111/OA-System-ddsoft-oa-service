@@ -27,6 +27,16 @@ public enum OrderActionEnum {
     CANCEL("cancel", "取消", OperatorRoleEnum.APPLICANT),
     RESCHEDULE("reschedule", "改约", OperatorRoleEnum.APPLICANT),
     CHECKIN("checkin", "签到", OperatorRoleEnum.APPLICANT),
+    // 20261007-chenweihua（P3 补充）：转派与重开是运行域必需的两个动作。
+    // 转派由派单员主动发起，与「受约人拒单后重派」的统计口径不同，故独立成动作；
+    // 重开是全状态机唯一的逆向操作，必须能与普通流转区分开留痕。
+    TRANSFER("transfer", "转派", OperatorRoleEnum.DISPATCHER),
+    // 20261007-chenweihua（P3-12）：催办是「不改变状态的内容动作」——
+    // 它只把待办催一次并留痕，状态与待办状态都不变。独立成动作是为了让
+    // 「这张单被催过几次、谁催的」能从轨迹里直接数出来，而不是靠待办表上的
+    // urge_count 一个裸数字（那个数字既没有时间也没有操作人）。
+    URGE("urge", "催办", OperatorRoleEnum.DISPATCHER),
+    REOPEN("reopen", "重开", OperatorRoleEnum.ADMIN),
     MARK_NOSHOW("noshow", "标记爽约", OperatorRoleEnum.SYSTEM),
     MARK_PASSED("passed", "标记过号", OperatorRoleEnum.SYSTEM),
     MARK_EXPIRED("expire", "标记过期", OperatorRoleEnum.SYSTEM);

@@ -33,6 +33,17 @@ public class OrderStateMachine {
     private static final int MAX_ADVANCE_ROUNDS = 12;
 
     /**
+     * 不触发短路推进的动作。
+     * 20261007-chenweihua（P3 补充）：改约、转派、签到只是「改内容不改进度」，
+     * 取消/驳回/爽约/过号/过期则直接落到终态。这两类动作若也走 {@link #autoAdvance}，
+     * 会出现「签到一下订单就从待服务跳到待填表单」这种跳步，
+     * 以及「取消了又被推进到后续环节」这种终态被复活的事故。
+     */
+    private static final Set<Action> NON_ADVANCING = EnumSet.of(Action.CANCEL, Action.REJECT,
+        Action.PROVIDER_REJECT, Action.NOSHOW, Action.PASSED, Action.EXPIRE, Action.RESCHEDULE,
+        Action.TRANSFER, Action.CHECKIN);
+
+    /**
      * 执行一个动作后的落点。
      *
      * @param current 当前状态
@@ -42,7 +53,10 @@ public class OrderStateMachine {
      */
     public OrderStatusEnum targetOf(OrderStatusEnum current, Action action, ServiceFlowConfig flow) {
         OrderStatusEnum landed = landOn(current, action);
-        return landed == null ? null : autoAdvance(landed, flow);
+        if (landed == null) {
+            return null;
+        }
+        return NON_ADVANCING.contains(action) ? landed : autoAdvance(landed, flow);
     }
 
     /**
@@ -58,8 +72,13 @@ public class OrderStateMachine {
         }
         return switch (action) {
             case SUBMIT -> current == OrderStatusEnum.DRAFT ? OrderStatusEnum.SUBMITTED : null;
-            case PAY, APPROVE -> current == OrderStatusEnum.PENDING_PAYMENT
-                ? OrderStatusEnum.SUBMITTED : null;
+            // 待支付的单缴费后回到 submitted 起点，再由推进链决定要不要跳过受理
+            case PAY -> current == OrderStatusEnum.PENDING_PAYMENT ? OrderStatusEnum.SUBMITTED : null;
+            // 审批通过与缴费同落点：审批是 submitted 之前的闸口，通过后仍从 submitted 起步。
+            // 落在 submitted 而不是 accepted，是为了让 need_accept 开关继续生效——
+            // 否则开了审批的服务会强制跳过受理环节。
+            case APPROVE -> current == OrderStatusEnum.SUBMITTED
+                || current == OrderStatusEnum.PENDING_PAYMENT ? OrderStatusEnum.SUBMITTED : null;
             case ACCEPT -> current == OrderStatusEnum.SUBMITTED ? OrderStatusEnum.ACCEPTED : null;
             case DISPATCH -> current == OrderStatusEnum.ACCEPTED ? OrderStatusEnum.ASSIGNED : null;
             case PROVIDER_CONFIRM -> current == OrderStatusEnum.ASSIGNED
@@ -76,7 +95,64 @@ public class OrderStateMachine {
             case REVIEW -> current == OrderStatusEnum.RESULT_CONFIRMED
                 ? OrderStatusEnum.COMPLETED : null;
             case CHECKIN -> checkinableStatuses().contains(current) ? current : null;
+            // ---- 以下为 P3 运行域补充的异常流转与「只改内容不改进度」的动作 ----
+            // 改约与转派不改变进度：改完仍停在原状态等人处理，推进链不参与
+            case RESCHEDULE -> reschedulableStatuses().contains(current) ? current : null;
+            case TRANSFER -> current == OrderStatusEnum.ASSIGNED ? OrderStatusEnum.ASSIGNED : null;
+            case CANCEL -> cancellableStatuses().contains(current) ? OrderStatusEnum.CANCELLED : null;
+            case REJECT -> rejectableStatuses().contains(current) ? OrderStatusEnum.REJECTED : null;
+            // 受约人拒单不判死：退回待派单由派单员重派，重派次数由应用层按 defer_times 控制
+            case PROVIDER_REJECT -> current == OrderStatusEnum.ASSIGNED
+                ? OrderStatusEnum.ACCEPTED : null;
+            case NOSHOW -> noshowableStatuses().contains(current) ? OrderStatusEnum.NOSHOW : null;
+            case PASSED -> passableStatuses().contains(current) ? OrderStatusEnum.PASSED : null;
+            case EXPIRE -> current == OrderStatusEnum.PASSED ? null : OrderStatusEnum.EXPIRED;
         };
+    }
+
+    /**
+     * 可驳回的状态集合。
+     * 20261007-chenweihua：受理驳回在 submitted，受约人驳回走 {@link Action#PROVIDER_REJECT} 单独退回，
+     * 二者语义不同——前者是「申请不合格」，后者是「排不了这单」。
+     */
+    public Set<OrderStatusEnum> rejectableStatuses() {
+        return EnumSet.of(OrderStatusEnum.SUBMITTED, OrderStatusEnum.ASSIGNED);
+    }
+
+    /**
+     * 可被标定爽约的状态集合：预约成立后到服务开始前未签到。
+     * ASSIGNED/PROVIDER_CONFIRMED 不在其中——那时预约还没成立，用户不来属于「没约上」而非爽约。
+     */
+    public Set<OrderStatusEnum> noshowableStatuses() {
+        return EnumSet.of(OrderStatusEnum.CONFIRMED, OrderStatusEnum.PENDING_SERVICE_FORM,
+            OrderStatusEnum.READY);
+    }
+
+    /**
+     * 可被标定过号的状态集合：人已到达但错过叫号窗口。
+     * 与爽约的取值刻意重叠（都是「预约成立后没接上」），区别只在于触发来源与后续策略：
+     * 爽约要进限制名单，过号不惩罚用户而是重排或引导改约。
+     */
+    public Set<OrderStatusEnum> passableStatuses() {
+        return EnumSet.of(OrderStatusEnum.PROVIDER_CONFIRMED, OrderStatusEnum.CONFIRMED,
+            OrderStatusEnum.PENDING_SERVICE_FORM, OrderStatusEnum.READY);
+    }
+
+    /**
+     * 管理员重开的落点。
+     * 20261007-chenweihua：这是全状态机唯一的逆向操作，必须单独开一个方法而不是塞进
+     * {@link #landOn}——{@code landOn} 开头就把终态一律拒了，若在这里放行，
+     * 后续任何人加动作都可能顺手让终态复活。独立方法 + 强制写原因（应用层约束），
+     * 才能让「谁把这张作废单救回来了」永远可追溯。
+     *
+     * @param current 当前状态
+     * @return 重开后的状态（回到 submitted 重新走流程）；过号态重开回原状态
+     */
+    public OrderStatusEnum reopenTarget(OrderStatusEnum current) {
+        if (!current.isTerminal() && current != OrderStatusEnum.PASSED) {
+            return null;
+        }
+        return OrderStatusEnum.SUBMITTED;
     }
 
     /**
@@ -125,6 +201,21 @@ public class OrderStateMachine {
     }
 
     /**
+     * 从指定状态起做短路推进（对外暴露版）。
+     * 20261007-chenweihua：下单是唯一「落点不由动作决定」的流转——它要先看 need_pay 决定去
+     * 待支付还是待受理，再看 need_approval 决定要不要停下等审批，最后才谈开关短路。
+     * 把推进链单独开一个出口，是为了让这段判断留在应用层（它依赖支付与审批这两个
+     * 不属于状态机的业务事实），而「跨过哪些环节」这条规则仍然只有本类一个实现。
+     *
+     * @param start 起点状态
+     * @param flow  服务环节开关
+     * @return 第一个需要停下等人的状态
+     */
+    public OrderStatusEnum advance(OrderStatusEnum start, ServiceFlowConfig flow) {
+        return autoAdvance(start, flow);
+    }
+
+    /**
      * 可取消的状态集合。
      * 20261007-chenweihua：只允许「尚未开始履约」的状态取消。已 SERVICING 说明服务已发生，
      * 提前终止是另一套业务语义（走变更记录而非取消），故不在此列。
@@ -158,6 +249,8 @@ public class OrderStateMachine {
     /** 流转动作。领域内部枚举，不外泄给接口层。 */
     public enum Action {
         SUBMIT, PAY, APPROVE, ACCEPT, DISPATCH, PROVIDER_CONFIRM, APPLICANT_CONFIRM,
-        SUBMIT_SERVICE_FORM, START, FINISH, CONFIRM_RESULT, REVIEW, CHECKIN
+        SUBMIT_SERVICE_FORM, START, FINISH, CONFIRM_RESULT, REVIEW, CHECKIN,
+        // P3 运行域补充：异常终态流转与「只改内容不改进度」的动作
+        RESCHEDULE, TRANSFER, CANCEL, REJECT, PROVIDER_REJECT, NOSHOW, PASSED, EXPIRE
     }
 }
