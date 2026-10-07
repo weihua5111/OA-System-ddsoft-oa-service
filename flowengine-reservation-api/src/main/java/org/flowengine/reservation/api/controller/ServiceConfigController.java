@@ -5,7 +5,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.api.vo.ServiceRuntimeConfigVO;
 import org.flowengine.reservation.application.service.ServiceConfigApplicationService;
+import org.flowengine.reservation.application.service.ServiceRuntimeConfigAssembler;
 import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,6 +34,26 @@ import java.util.List;
 public class ServiceConfigController {
 
     private final ServiceConfigApplicationService service;
+    private final ServiceRuntimeConfigAssembler runtimeConfigAssembler;
+
+    /**
+     * 服务运行时配置：<b>前台页面渲染的唯一依据</b>。
+     *
+     * <p>权限是「登录即可」而非 config 权限：这是给用户侧页面调的，
+     * 普通用户没有后台配置权限却必须能拿到它。接口内部不返回任何管理侧字段，
+     * 只有九项开关、规则摘要与表单定义。
+     *
+     * <p>不存在时返回失败而非空对象：前端拿到 {@code {}} 会以为「这个服务没有开关」
+     * 而按默认值渲染，页面能显示但节点全是错的，比直接报错难查。
+     */
+    @GetMapping("/{id}/runtime-config")
+    public R<ServiceRuntimeConfigVO> runtimeConfig(@PathVariable String id) {
+        ServiceRuntimeConfigVO config = runtimeConfigAssembler.assemble(parseId(id));
+        if (config == null) {
+            return R.fail("服务不存在或已删除");
+        }
+        return R.ok(config);
+    }
 
     /** 服务分页列表（管理端） */
     @SaCheckPermission("reservation:config:service:list")

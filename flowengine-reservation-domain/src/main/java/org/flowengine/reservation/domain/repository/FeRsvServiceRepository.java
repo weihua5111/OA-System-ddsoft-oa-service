@@ -47,6 +47,23 @@ public interface FeRsvServiceRepository {
     List<FeRsvService> listByScene(Long sceneId);
 
     /**
+     * 按条件列出已发布的服务，供服务目录（广场/首页）用。
+     *
+     * <p>与 {@code selectPage} 的差别是<b>不限条数</b>：广场页一次要拿全量卡片自己分页/筛选，
+     * 走分页接口反而要前端处理多页拼接；而目录的数据量天然有界
+     *（一个机构能提供的服务是几十项，不是几万项），一次返回反而少一次往返。
+     *
+     * <p>与 {@code listPublishedByScene} 的差别是多了 bizForm 与 keyword 两个条件，
+     * 三个条件任意组合都走这一个方法，避免为每种组合各开一个端口方法。
+     *
+     * @param sceneId 场景 ID，为空则不限
+     * @param bizForm 业务形态，为空则不限
+     * @param keyword 名称/编码模糊匹配，为空则不限
+     * @return 服务列表，按 sort 升序
+     */
+    List<FeRsvService> listPublished(Long sceneId, String bizForm, String keyword);
+
+    /**
      * 分页查服务。
      * 实现需排除 content/visibleScope 这类大字段——
      * 列表页只展示名称与状态，全量返回既拖慢查询又白占网络。

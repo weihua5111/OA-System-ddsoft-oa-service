@@ -126,6 +126,11 @@ class FormNotifyConfigApplicationServiceTest {
         }
 
         @Override
+        public List<FeRsvService> listPublished(Long sceneId, String bizForm, String keyword) {
+            return List.of();
+        }
+
+        @Override
         public List<FeRsvService> listByScene(Long sceneId) {
             return List.of();
         }

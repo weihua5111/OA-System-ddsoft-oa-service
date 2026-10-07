@@ -29,6 +29,8 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
 
     private static final String NOT_DELETED = "0";
     private static final String DELETED = "1";
+    /** 已发布：前台目录只展示这个状态的服务，草稿与下架不该出现在广场 */
+    private static final String STATUS_PUBLISHED = "published";
 
     @Override
     public FeRsvService selectById(Long id) {
@@ -58,7 +60,7 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
     public List<FeRsvService> listPublishedByScene(Long sceneId) {
         LambdaQueryWrapper<FeRsvService> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(FeRsvService::getDelFlag, NOT_DELETED)
-                .eq(FeRsvService::getStatus, "published")
+                .eq(FeRsvService::getStatus, STATUS_PUBLISHED)
                 .eq(sceneId != null, FeRsvService::getSceneId, sceneId)
                 .orderByAsc(FeRsvService::getSort);
         return mapper.selectList(wrapper);
@@ -70,6 +72,22 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
         wrapper.eq(FeRsvService::getDelFlag, NOT_DELETED)
                 .eq(sceneId != null, FeRsvService::getSceneId, sceneId)
                 .orderByAsc(FeRsvService::getSort);
+        return mapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<FeRsvService> listPublished(Long sceneId, String bizForm, String keyword) {
+        LambdaQueryWrapper<FeRsvService> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvService::getDelFlag, NOT_DELETED)
+                .eq(FeRsvService::getStatus, STATUS_PUBLISHED)
+                .eq(sceneId != null, FeRsvService::getSceneId, sceneId)
+                .eq(StringUtils.hasText(bizForm), FeRsvService::getBizForm, bizForm)
+                .and(StringUtils.hasText(keyword), w -> w
+                        .like(FeRsvService::getName, keyword)
+                        .or().like(FeRsvService::getCode, keyword))
+                // 排序带 id 次序：多个服务 sort 相同时必须有确定顺序，否则卡片墙会随刷新跳位
+                .orderByAsc(FeRsvService::getSort)
+                .orderByAsc(FeRsvService::getId);
         return mapper.selectList(wrapper);
     }
 
