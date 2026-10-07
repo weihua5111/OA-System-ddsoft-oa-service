@@ -1,4 +1,4 @@
-package org.flowengine.reservation.infrastructure.domain.repository.impl;
+package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
