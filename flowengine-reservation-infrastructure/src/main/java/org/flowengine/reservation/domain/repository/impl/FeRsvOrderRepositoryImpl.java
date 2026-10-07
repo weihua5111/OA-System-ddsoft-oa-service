@@ -1,0 +1,337 @@
+package org.flowengine.reservation.domain.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.reservation.domain.common.PageResult;
+import org.flowengine.reservation.domain.entity.FeRsvOrder;
+import org.flowengine.reservation.domain.entity.FeRsvOrderResource;
+import org.flowengine.reservation.domain.entity.FeRsvOrderSlot;
+import org.flowengine.reservation.domain.enums.OrderStatusEnum;
+import org.flowengine.reservation.domain.repository.FeRsvOrderRepository;
+import org.flowengine.reservation.domain.valueobject.DeptStatRow;
+import org.flowengine.reservation.domain.valueobject.OrderPageQuery;
+import org.flowengine.reservation.infrastructure.mapper.FeRsvOrderMapper;
+import org.flowengine.reservation.infrastructure.mapper.FeRsvOrderResourceMapper;
+import org.flowengine.reservation.infrastructure.mapper.FeRsvOrderSlotMapper;
+import org.flowengine.reservation.infrastructure.mapper.RsvDeptStatMapper;
+import org.flowengine.reservation.infrastructure.support.OrderDataScopeSupport;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 预约单仓储实现。
+ * 20261007-chenweihua：与门户仓储同一套约定——显式 del_flag 条件、显式逻辑删除，
+ * 不依赖 @TableLogic（本项目手工创建 SqlSessionFactory，全局逻辑删除配置未必生效）。
+ *
+ * <p>状态更新一律走 {@link #updateStatus} 的条件更新（status + version 双谓词）。
+ * 这里绝不用 {@code updateById}：那会把「并发下后写覆盖先写」这个隐患藏起来，
+ * 表现为两个人都点了受理、都收到成功提示，但轨迹只有一条。
+ */
+@Repository
+@RequiredArgsConstructor
+public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
+
+    private final FeRsvOrderMapper orderMapper;
+    private final FeRsvOrderSlotMapper slotMapper;
+    private final FeRsvOrderResourceMapper resourceMapper;
+    private final OrderDataScopeSupport dataScopeSupport;
+    private final RsvDeptStatMapper deptStatMapper;
+
+    private static final String NOT_DELETED = "0";
+
+    /**
+     * 单批次处理上限。
+     * 20261007-chenweihua：定时任务与批量接口必须带上限，否则一次把几十万行拉进内存，
+     * 表现为定时任务执行到一半 OOM 且没有任何一条被处理（事务回滚）。
+     */
+    private static final int MAX_BATCH = 500;
+
+    @Override
+    public FeRsvOrder selectById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getId, id).eq(FeRsvOrder::getDelFlag, NOT_DELETED).last("LIMIT 1");
+        return orderMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public List<FeRsvOrder> selectByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(FeRsvOrder::getId, ids).eq(FeRsvOrder::getDelFlag, NOT_DELETED);
+        return orderMapper.selectList(wrapper);
+    }
+
+    @Override
+    public FeRsvOrder selectForUpdate(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getId, id).eq(FeRsvOrder::getDelFlag, NOT_DELETED).last("LIMIT 1 FOR UPDATE");
+        return orderMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public FeRsvOrder selectByOrderNo(String orderNo) {
+        if (StringUtils.isBlank(orderNo)) {
+            return null;
+        }
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getOrderNo, orderNo.trim())
+            .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .last("LIMIT 1");
+        return orderMapper.selectOne(wrapper);
+    }
+
+    @Override
+    public PageResult<FeRsvOrder> selectPage(OrderPageQuery query, int pageNum, int pageSize) {
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED);
+        applyQuery(wrapper, query);
+        wrapper.orderByDesc(FeRsvOrder::getCreateTime);
+        long total = orderMapper.selectCount(wrapper);
+        if (total == 0L) {
+            return PageResult.empty(pageNum, pageSize);
+        }
+        wrapper.last("LIMIT " + pageSize + " OFFSET " + (pageNum - 1) * pageSize);
+        return PageResult.of(orderMapper.selectList(wrapper), total, pageNum, pageSize);
+    }
+
+    @Override
+    public int updateStatus(Long id, String expectStatus, int expectVersion, String newStatus, int newStep) {
+        LambdaUpdateWrapper<FeRsvOrder> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(FeRsvOrder::getId, id)
+            .eq(FeRsvOrder::getStatus, expectStatus)
+            .eq(FeRsvOrder::getVersion, expectVersion)
+            .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .set(FeRsvOrder::getStatus, newStatus)
+            .set(FeRsvOrder::getCurrentStep, newStep)
+            .set(FeRsvOrder::getVersion, expectVersion + 1)
+            .set(FeRsvOrder::getUpdateTime, LocalDateTime.now());
+        return orderMapper.update(null, wrapper);
+    }
+
+    @Override
+    public int update(FeRsvOrder order) {
+        LambdaUpdateWrapper<FeRsvOrder> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(FeRsvOrder::getId, order.getId())
+            .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .set(FeRsvOrder::getUpdateTime, LocalDateTime.now());
+        return orderMapper.update(order, wrapper);
+    }
+
+    @Override
+    public int insert(FeRsvOrder order) {
+        return orderMapper.insert(order);
+    }
+
+    @Override
+    public List<FeRsvOrderSlot> listSlots(Long orderId) {
+        LambdaQueryWrapper<FeRsvOrderSlot> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrderSlot::getOrderId, orderId);
+        return slotMapper.selectList(wrapper);
+    }
+
+    @Override
+    public int insertSlots(List<FeRsvOrderSlot> slots) {
+        if (slots == null || slots.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (FeRsvOrderSlot slot : slots) {
+            rows += slotMapper.insert(slot);
+        }
+        return rows;
+    }
+
+    @Override
+    public int deleteSlots(Long orderId) {
+        LambdaQueryWrapper<FeRsvOrderSlot> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrderSlot::getOrderId, orderId);
+        return slotMapper.delete(wrapper);
+    }
+
+    @Override
+    public List<FeRsvOrderResource> listResources(Long orderId) {
+        LambdaQueryWrapper<FeRsvOrderResource> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrderResource::getOrderId, orderId);
+        return resourceMapper.selectList(wrapper);
+    }
+
+    @Override
+    public int insertResources(List<FeRsvOrderResource> resources) {
+        if (resources == null || resources.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (FeRsvOrderResource resource : resources) {
+            rows += resourceMapper.insert(resource);
+        }
+        return rows;
+    }
+
+    @Override
+    public int deleteResources(Long orderId) {
+        LambdaQueryWrapper<FeRsvOrderResource> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrderResource::getOrderId, orderId);
+        return resourceMapper.delete(wrapper);
+    }
+
+    @Override
+    public long countByApplicant(Long userId, Long serviceId, LocalDateTime from, LocalDateTime to,
+                                 List<String> statuses) {
+        if (userId == null) {
+            return 0L;
+        }
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getApplicantUserId, userId)
+            .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .eq(serviceId != null, FeRsvOrder::getServiceId, serviceId)
+            .ge(from != null, FeRsvOrder::getStartTime, from)
+            .le(to != null, FeRsvOrder::getStartTime, to)
+            .in(statuses != null && !statuses.isEmpty(), FeRsvOrder::getStatus, statuses);
+        return orderMapper.selectCount(wrapper);
+    }
+
+    @Override
+    public Map<Long, Long> countInFlightByUser(List<Long> userIds, List<String> statuses) {
+        Map<Long, Long> result = new HashMap<>();
+        if (userIds == null || userIds.isEmpty() || statuses == null || statuses.isEmpty()) {
+            return result;
+        }
+        // 逐用户计数而不是一次 group by：候选受约人通常只有几十个，
+        // group by 需要用字符串列名拼 SELECT，会把列名硬编码进代码里（改字段名时编译期发现不了），
+        // 而 N 次主键级计数走索引，代价可接受。
+        for (Long userId : userIds) {
+            if (userId == null) {
+                continue;
+            }
+            LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(FeRsvOrder::getAssigneeUserId, userId)
+                .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+                .in(FeRsvOrder::getStatus, statuses);
+            result.put(userId, orderMapper.selectCount(wrapper));
+        }
+        return result;
+    }
+
+    @Override
+    public List<FeRsvOrder> listTimeoutCandidates(LocalDateTime deadline, List<String> statuses, int limit) {
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .in(statuses != null && !statuses.isEmpty(), FeRsvOrder::getStatus, statuses)
+            .le(FeRsvOrder::getEndTime, deadline)
+            .last("LIMIT " + Math.min(limit <= 0 ? MAX_BATCH : limit, MAX_BATCH));
+        return orderMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<FeRsvOrder> listByParent(Long parentOrderId) {
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getParentOrderId, parentOrderId)
+            .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .orderByAsc(FeRsvOrder::getStartTime);
+        return orderMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<DeptStatRow> aggregateDeptStat(LocalDate from, LocalDate to, String bizForm,
+                                              List<Long> deptIds) {
+        // from 晚于 to 时返回空而不是报错：区间倒置最常见于用户在日期控件里先点后点，
+        // 报错会把「选反了」变成一次红色 toast，返回空列表让用户自己发现区间反了更自然
+        if (from != null && to != null && from.isAfter(to)) {
+            return List.of();
+        }
+        // deptIds 传空集合与传 null 语义不同，这里统一成「null 表示不限」：
+        // 空集合是调用方明确表达「一个部门都看不到」，但 MyBatis 的 <if size> 判断
+        // 会把空集合当作「不加条件」从而放开全量——那是越权。故在这里显式短路
+        if (deptIds != null && deptIds.isEmpty()) {
+            return List.of();
+        }
+        return deptStatMapper.aggregateDeptStat(from, to,
+            StringUtils.isBlank(bizForm) ? null : bizForm.trim(), deptIds);
+    }
+
+    // ===== 内部方法 =====
+
+    /**
+     * 把查询条件映射到条件构造器。
+     * 工作台 Tab 的语义在此集中定义：pending_accept = 待受理，pending_dispatch = 已受理待派单，
+     * sla_warn = 已过首次响应截止时间仍未响应。集中定义是为了避免同一个 Tab
+     * 在不同页面查出不同结果。
+     */
+    private void applyQuery(LambdaQueryWrapper<FeRsvOrder> wrapper, OrderPageQuery query) {
+        if (query == null) {
+            return;
+        }
+        // 排除周期预约的父单容器。
+        // 20261007-chenweihua：父单只作分组，不占库存、不参与流转，若出现在台账或「我的预约」里，
+        // 用户会看到一张永远停在草稿、点进去也做不了任何操作的记录，只能来问客服。
+        // 用子查询而不是加一个「是否容器」标志位：标志位需要所有写入路径都记得维护，
+        // 而「被别人当作 parent 引用过」这个事实本身就已经唯一标识了容器。
+        //
+        // 20261007-chenweihua 优化：容器永远停在 draft（不占库存、不参与流转），
+        // 因此当查询已把状态钉在非 draft 上时，这个相关子查询不可能命中任何行，
+        // 属于纯开销。工作台三个 Tab 都钉了状态，而工作台是访问最频繁的页面，
+        // 每次省掉一次全表相关子查询的收益是实打实的。
+        if (needContainerExclusion(query)) {
+            wrapper.notInSql(FeRsvOrder::getId,
+                "SELECT parent_order_id FROM fe_rsv_order WHERE parent_order_id IS NOT NULL AND del_flag = '0'");
+        }
+        wrapper.eq(StringUtils.isNotBlank(query.getBizForm()), FeRsvOrder::getBizForm, query.getBizForm());
+        wrapper.eq(StringUtils.isNotBlank(query.getStatus()), FeRsvOrder::getStatus, query.getStatus());
+        wrapper.eq(StringUtils.isNotBlank(query.getOrderNo()), FeRsvOrder::getOrderNo, query.getOrderNo());
+        wrapper.like(StringUtils.isNotBlank(query.getApplicantName()),
+            FeRsvOrder::getApplicantName, StringUtils.trim(query.getApplicantName()));
+        wrapper.eq(StringUtils.isNotBlank(query.getApplicantPhone()),
+            FeRsvOrder::getApplicantPhone, StringUtils.trim(query.getApplicantPhone()));
+        wrapper.eq(query.getDeptId() != null, FeRsvOrder::getApplicantDeptId, query.getDeptId());
+        wrapper.eq(query.getServiceId() != null, FeRsvOrder::getServiceId, query.getServiceId());
+        wrapper.ge(query.getDateFrom() != null, FeRsvOrder::getCreateTime, query.getDateFrom());
+        wrapper.le(query.getDateTo() != null, FeRsvOrder::getCreateTime, query.getDateTo());
+        if (query.getRelatedUserId() != null) {
+            wrapper.and(w -> w.eq(FeRsvOrder::getApplicantUserId, query.getRelatedUserId())
+                .or().eq(FeRsvOrder::getAssigneeUserId, query.getRelatedUserId()));
+        }
+        if (StringUtils.isNotBlank(query.getWorkbenchTab())) {
+            switch (query.getWorkbenchTab()) {
+                case "pending_accept" -> wrapper.eq(FeRsvOrder::getStatus, "submitted");
+                case "pending_dispatch" -> wrapper.eq(FeRsvOrder::getStatus, "accepted");
+                case "sla_warn" -> wrapper.isNotNull(FeRsvOrder::getSlaFirstResponseDue)
+                    .le(FeRsvOrder::getSlaFirstResponseDue, LocalDateTime.now())
+                    .eq(FeRsvOrder::getSlaWarned, "0");
+                default -> {
+                    // 未知 Tab 不加条件而不是报错：后台可能在前端先于后端加了新 Tab，
+                    // 报错会让整页不可用，而不加条件只是多返回一些数据
+                }
+            }
+        }
+        dataScopeSupport.apply(wrapper, query.getDataScope());
+    }
+
+    /**
+     * 判断是否需要排除父单容器。
+     * 20261007-chenweihua：容器恒为 draft，故只要查询把状态钉在非 draft（或走了工作台 Tab），
+     * 就可以安全跳过子查询。判定集中在此，避免各处调用点自己判断而漏掉某一处。
+     */
+    private boolean needContainerExclusion(OrderPageQuery query) {
+        if (StringUtils.isNotBlank(query.getWorkbenchTab())) {
+            // 三个 Tab 分别钉 submitted / accepted / sla_warn，都不是 draft
+            return false;
+        }
+        String status = query.getStatus();
+        return StringUtils.isBlank(status) || OrderStatusEnum.DRAFT.getCode().equals(status);
+    }
+}
