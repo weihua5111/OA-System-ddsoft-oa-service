@@ -6,6 +6,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.api.vo.OrderDetailVO;
+import org.flowengine.reservation.api.vo.RecurringSubmitResultVO;
 import org.flowengine.reservation.api.vo.OrderVO;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.cmd.DispatchTransferCmd;
@@ -14,7 +15,9 @@ import org.flowengine.reservation.application.cmd.OrderCancelCmd;
 import org.flowengine.reservation.application.cmd.OrderConfirmCmd;
 import org.flowengine.reservation.application.cmd.OrderRescheduleCmd;
 import org.flowengine.reservation.application.cmd.OrderSubmitCmd;
+import org.flowengine.reservation.application.cmd.PayRefundCmd;
 import org.flowengine.reservation.application.cmd.RecurringSubmitCmd;
+import org.flowengine.reservation.application.service.PayApplicationService;
 import org.flowengine.reservation.application.support.OrderNotifySupport;
 import org.flowengine.reservation.application.support.OrderTransitionSupport;
 import org.flowengine.reservation.application.support.OrderVoAssembler;
@@ -24,6 +27,7 @@ import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.entity.FeRsvOrderChange;
 import org.flowengine.reservation.domain.entity.FeRsvOrderConfirm;
+import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 import org.flowengine.reservation.domain.entity.FeRsvOrderDispatch;
 import org.flowengine.reservation.domain.entity.FeRsvOrderResource;
 import org.flowengine.reservation.domain.entity.FeRsvOrderSlot;
@@ -39,6 +43,7 @@ import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.gateway.SlotInventoryGateway;
 import org.flowengine.reservation.domain.repository.FeRsvBlacklistRepository;
 import org.flowengine.reservation.domain.repository.FeRsvOrderDispatchRepository;
+import org.flowengine.reservation.domain.repository.FeRsvFormDefRepository;
 import org.flowengine.reservation.domain.repository.FeRsvOrderRepository;
 import org.flowengine.reservation.domain.repository.FeRsvOrderTraceRepository;
 import org.flowengine.reservation.domain.repository.FeRsvWaitingRepository;
@@ -51,6 +56,7 @@ import org.flowengine.reservation.domain.valueobject.SlotReservation;
 import org.flowengine.reservation.infrastructure.support.OrderDataScopeSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +65,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 预约单应用服务（P3 运行域主入口）。
@@ -101,6 +108,15 @@ public class OrderApplicationService {
     /** 默认优先级：多数形态不配优先级规则，按「中」起步 */
     private static final String DEFAULT_PRIORITY = "P3";
 
+    /**
+     * 受约人工作台四 Tab。
+     * 20261007-chenweihua：这四个 Tab 语义是「我现在该做什么」，属个人待办，
+     * 必须按当前登录人过滤；派单员三 Tab（pending_accept/pending_dispatch/sla_warn）
+     * 是岗位待办，靠部门数据权限划范围，不在此列。
+     */
+    private static final Set<String> PROVIDER_TABS = Set.of(
+        "pending_confirm", "pending_service", "serving", "finished");
+
     private final FeRsvOrderRepository orderRepository;
     private final FeRsvOrderTraceRepository traceRepository;
     private final FeRsvOrderDispatchRepository dispatchRepository;
@@ -118,6 +134,7 @@ public class OrderApplicationService {
     private final OrderVoAssembler voAssembler;
     private final ReservationDataScopeResolver dataScopeResolver;
     private final OrderDataScopeSupport dataScopeSupport;
+    private final FeRsvFormDefRepository formDefRepository;
 
     /**
      * 20261007-chenweihua 审计修复：周期预约的「跳过冲突」需要每期独立事务（见 submitIsolated）。
@@ -127,6 +144,14 @@ public class OrderApplicationService {
     @Autowired
     @Lazy
     private OrderApplicationService self;
+
+    /**
+     * 退费在支付子域（PayApplicationService）里，它反过来依赖本类做取消——
+     * 用 @Lazy 打破循环依赖，只在已支付单取消时才走这一条。
+     */
+    @Autowired
+    @Lazy
+    private PayApplicationService payApplicationService;
 
     // ================================================================== 下单
 
@@ -157,7 +182,7 @@ public class OrderApplicationService {
         List<Long> slotIds = resolveSlotIds(cmd);
         List<Long> resourceIds = cmd.resourceIds() == null ? List.of() : cmd.resourceIds();
         FeRsvOrder order = buildOrder(cmd, profile, quantity, slotIds, resourceIds);
-        orderRepository.insert(order);
+        insertOrderWithRetry(order, profile.getOrderNoPrefix());
 
         // 子表与库存：任一失败都整单回滚
         orderRepository.insertSlots(buildSlotRows(order, cmd, slotIds, quantity));
@@ -187,10 +212,10 @@ public class OrderApplicationService {
      * 列表查询里会被排除（见仓储的 notInSql 条件），因此不会污染「我的预约」。
      *
      * @param cmd 周期预约入参
-     * @return 子单主键列表
+     * @return 成功子单列表 + 被跳过期次及原因
      */
     @Transactional(rollbackFor = Exception.class)
-    public List<String> submitRecurring(RecurringSubmitCmd cmd) {
+    public RecurringSubmitResultVO submitRecurring(RecurringSubmitCmd cmd) {
         if (cmd == null || cmd.serviceId() == null) {
             throw new ServiceException("服务不能为空");
         }
@@ -204,10 +229,12 @@ public class OrderApplicationService {
         }
         Long userId = currentUserId();
         int quantity = cmd.quantity() == null || cmd.quantity() <= 0 ? 1 : cmd.quantity();
-        boolean skipConflict = Boolean.TRUE.equals(cmd.skipConflict());
+        // 20261007 深审修复：文档 P3-4 明确「能约几期算几期」，默认改为跳过冲突；
+        // 调用方传 false 时保留整批失败语义。
+        boolean skipConflict = cmd.skipConflict() == null || cmd.skipConflict();
 
         List<String> childIds = new ArrayList<>(dates.size());
-        int skipped = 0;
+        List<RecurringSubmitResultVO.Skipped> skippedItems = new ArrayList<>();
         for (LocalDate date : dates) {
             try {
                 OrderSubmitCmd child = new OrderSubmitCmd(cmd.serviceId(), null, cmd.slotId(), null,
@@ -218,20 +245,19 @@ public class OrderApplicationService {
                 // 独立事务让被跳过的期次干净回滚，成功的期次照常成立。
                 childIds.add(skipConflict ? self.submitIsolated(child) : submit(child));
             } catch (ServiceException e) {
-                // 冲突期次的处理口径由调用方决定：能约几期算几期（skipConflict）还是整批失败。
-                // 默认整批失败——半成功会让用户拿到一串看似成功的单，却不知道哪几期没约上
+                // 冲突期次的处理口径由调用方决定：能约几期算几期（默认）还是整批失败（skipConflict=false）。
                 if (!skipConflict) {
                     throw new ServiceException("第 " + date + " 期预约失败：" + e.getMessage());
                 }
-                skipped++;
+                skippedItems.add(new RecurringSubmitResultVO.Skipped(date.toString(), e.getMessage()));
                 log.info("周期预约跳过冲突期次 date={} 原因={}", date, e.getMessage());
             }
         }
         if (childIds.isEmpty()) {
             throw new ServiceException("所有期次都未能约上，请调整时间或选择其他时段");
         }
-        log.info("周期预约完成 service={} 成功 {} 期 跳过 {} 期", cmd.serviceId(), childIds.size(), skipped);
-        return childIds;
+        log.info("周期预约完成 service={} 成功 {} 期 跳过 {} 期", cmd.serviceId(), childIds.size(), skippedItems.size());
+        return new RecurringSubmitResultVO(childIds, skippedItems);
     }
 
     // ================================================================== 查询
@@ -312,6 +338,11 @@ public class OrderApplicationService {
         credentialGateway.revoke(order.getId(), "订单已取消");
         notifySupport.toApplicant(order, "cancelled", "您的预约已取消：" + order.getOrderNo());
         promoteWaiting(order, profile);
+        // 文档 P3-7：已支付单取消必须触发退费。此时订单已到终态，
+        // refund 内部会跳过再次取消，只做「原流水置 refunded + 记退费流水 + 改 pay_status」
+        if ("paid".equals(order.getPayStatus())) {
+            payApplicationService.refund(new PayRefundCmd(order.getId(), null, reason));
+        }
     }
 
     /**
@@ -519,7 +550,13 @@ public class OrderApplicationService {
      * 20261007-chenweihua：与台账共用查询与装配，只在数据范围上不同（工作台看本部门及下级），
      * 这样「同一张单在台账与工作台显示的状态」永远一致。
      *
-     * @param tab      Tab：pending_accept / pending_dispatch / sla_warn
+     * <p>20261007-chenweihua（审计修复）：受约人四 Tab 原先与派单员三 Tab 共用本方法，
+     * 既不限「与谁相关」，也不被前端识别（后端只认三个 case）→ 任何登录用户打开受约人工作台，
+     * 四个 Tab 拿到的都是全量订单，属于越权。这里按 Tab 语义分流：
+     * 受约人四 Tab 强制限定 relatedUserId 为当前登录人。
+     *
+     * @param tab      Tab：派单员 pending_accept / pending_dispatch / sla_warn；
+     *                 受约人 pending_confirm / pending_service / serving / finished
      * @param keyword  单号或申请人模糊匹配
      * @param bizForm  业务形态，可空
      * @param pageNum  页码
@@ -528,13 +565,28 @@ public class OrderApplicationService {
      */
     public PageResultVO<OrderVO> workbenchPending(String tab, String keyword, String bizForm,
                                                   Integer pageNum, Integer pageSize) {
-        OrderPageQuery query = OrderPageQuery.builder()
-            .bizForm(bizForm)
-            .orderNo(StringUtils.isNotBlank(keyword) ? keyword.trim() : null)
-            .applicantName(StringUtils.isNotBlank(keyword) ? keyword.trim() : null)
-            .workbenchTab(StringUtils.isNotBlank(tab) ? tab : "pending_accept")
-            .build();
-        return page(query, pageNum == null ? 1 : pageNum, pageSize == null ? 20 : pageSize);
+        String resolvedTab = StringUtils.isNotBlank(tab) ? tab : "pending_accept";
+        int page = pageNum == null ? 1 : pageNum;
+        int size = pageSize == null ? 20 : pageSize;
+        String trimmedKeyword = StringUtils.isNotBlank(keyword) ? keyword.trim() : null;
+        // 受约人四 Tab 语义是「我现在该做什么」，只能看到与自己相关的单。
+        // 派单员三 Tab 靠数据权限（部门及下级）划范围，不在此处限定个人。
+        if (PROVIDER_TABS.contains(resolvedTab)) {
+            Long currentUserId = currentUserId();
+            if (currentUserId == null) {
+                // 取不到登录人时返回空而不是放行：relatedUserId 为 null 会让 page()
+                // 回落到 resolveForAdminList()（部门甚至全量口径），
+                // 那正是本次要修的越权——宁可空列表，也不能凭「拿不到身份」就给人看全部单。
+                log.warn("受约人工作台取不到当前登录人，返回空列表 tab={}", resolvedTab);
+                return PageResultVO.empty(page, size);
+            }
+            return page(OrderPageQuery.builder()
+                .bizForm(bizForm).orderNo(trimmedKeyword).applicantName(trimmedKeyword)
+                .workbenchTab(resolvedTab).relatedUserId(currentUserId).build(), page, size);
+        }
+        return page(OrderPageQuery.builder()
+            .bizForm(bizForm).orderNo(trimmedKeyword).applicantName(trimmedKeyword)
+            .workbenchTab(resolvedTab).build(), page, size);
     }
 
     // ================================================================== 受约人待办
@@ -694,6 +746,22 @@ public class OrderApplicationService {
         }
     }
 
+    /**
+     * 落库带单号撞车重试：多实例部署或应用重启后，本地序列重置可能撞
+     * order_no 唯一索引；用当日已单量做种子重生成一次再插，仍失败则如实上抛。
+     */
+    private void insertOrderWithRetry(FeRsvOrder order, String prefix) {
+        try {
+            orderRepository.insert(order);
+        } catch (DuplicateKeyException e) {
+            LocalDateTime dayStart = order.getCreateTime() == null
+                ? transitionSupport.now().toLocalDate().atStartOfDay()
+                : order.getCreateTime().toLocalDate().atStartOfDay();
+            order.setOrderNo(orderNoGenerator.next(prefix, orderRepository.countCreatedSince(dayStart)));
+            orderRepository.insert(order);
+        }
+    }
+
     private FeRsvOrder buildOrder(OrderSubmitCmd cmd, ServiceBookingProfile profile, int quantity,
                                   List<Long> slotIds, List<Long> resourceIds) {
         LocalDateTime now = transitionSupport.now();
@@ -732,7 +800,26 @@ public class OrderApplicationService {
             .setCreateBy(currentUserId())
             .setCreateTime(now);
         applySlaIfNeeded(order, profile, now);
+        applyFormSnapshot(order);
         return order;
+    }
+
+    /**
+     * 落库表单定义快照（判据 6「快照隔离」）：apply_data 只存用户填写的值，
+     * 表单结构（form-create rules）若按 serviceId 现查，后台改模板会让历史单展示跟着变。
+     * 定义读取失败不阻断下单，仅留警告——此时 detail 端会回退到现查逻辑。
+     */
+    private void applyFormSnapshot(FeRsvOrder order) {
+        try {
+            FeRsvFormDef def = formDefRepository.selectByServiceAndType(order.getServiceId(), "apply");
+            if (def != null) {
+                order.setApplyFormId(def.getId());
+                order.setApplyFormVersion(def.getVersion());
+                order.setApplyFormContent(def.getFormContent());
+            }
+        } catch (Exception e) {
+            log.warn("表单定义快照读取失败 serviceId={} 原因={}", order.getServiceId(), e.getMessage());
+        }
     }
 
     /**

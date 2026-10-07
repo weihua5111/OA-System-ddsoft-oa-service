@@ -3,6 +3,7 @@ package org.flowengine.reservation.domain.repository.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
@@ -34,6 +35,7 @@ import java.util.Map;
  * 这里绝不用 {@code updateById}：那会把「并发下后写覆盖先写」这个隐患藏起来，
  * 表现为两个人都点了受理、都收到成功提示，但轨迹只有一条。
  */
+@Slf4j
 @Repository
 @RequiredArgsConstructor
 public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
@@ -206,6 +208,14 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
     }
 
     @Override
+    public long countCreatedSince(LocalDateTime since) {
+        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED)
+            .ge(since != null, FeRsvOrder::getCreateTime, since);
+        return orderMapper.selectCount(wrapper);
+    }
+
+    @Override
     public Map<Long, Long> countInFlightByUser(List<Long> userIds, List<String> statuses) {
         Map<Long, Long> result = new HashMap<>();
         if (userIds == null || userIds.isEmpty() || statuses == null || statuses.isEmpty()) {
@@ -307,14 +317,32 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
         }
         if (StringUtils.isNotBlank(query.getWorkbenchTab())) {
             switch (query.getWorkbenchTab()) {
+                // —— 派单员三Tab：钉单一状态 ——
                 case "pending_accept" -> wrapper.eq(FeRsvOrder::getStatus, "submitted");
                 case "pending_dispatch" -> wrapper.eq(FeRsvOrder::getStatus, "accepted");
                 case "sla_warn" -> wrapper.isNotNull(FeRsvOrder::getSlaFirstResponseDue)
                     .le(FeRsvOrder::getSlaFirstResponseDue, LocalDateTime.now())
                     .eq(FeRsvOrder::getSlaWarned, "0");
+                // —— 受约人四 Tab：钉一段状态区间 ——
+                // 受约人视角是「我现在该做什么」，四栏对应 S3~S11 四段主链，
+                // 不能拿派单员的 pending_accept/pending_dispatch 顶替（那是受理/派单口径）。
+                // 用 in 而不是逐个 case：区间内任一状态都算该栏待办。
+                case "pending_confirm" -> wrapper.in(FeRsvOrder::getStatus,
+                    List.of(OrderStatusEnum.ASSIGNED.getCode()));
+                case "pending_service" -> wrapper.in(FeRsvOrder::getStatus,
+                    List.of(OrderStatusEnum.PROVIDER_CONFIRMED.getCode(), OrderStatusEnum.CONFIRMED.getCode(),
+                        OrderStatusEnum.PENDING_SERVICE_FORM.getCode(), OrderStatusEnum.READY.getCode()));
+                case "serving" -> wrapper.in(FeRsvOrder::getStatus,
+                    List.of(OrderStatusEnum.SERVICING.getCode()));
+                case "finished" -> wrapper.in(FeRsvOrder::getStatus,
+                    List.of(OrderStatusEnum.FINISHED.getCode(), OrderStatusEnum.RESULT_CONFIRMED.getCode(),
+                        OrderStatusEnum.COMPLETED.getCode()));
                 default -> {
                     // 未知 Tab 不加条件而不是报错：后台可能在前端先于后端加了新 Tab，
-                    // 报错会让整页不可用，而不加条件只是多返回一些数据
+                    // 报错会让整页不可用，而不加条件只是多返回一些数据。
+                    // 但这属于「静默降级」，前端会拿到全量数据而不报错——
+                    // 所以新增 Tab 时必须同步在这里加 case，否则页面上四栏拿到同一份数据。
+                    log.warn("未识别的 workbenchTab，该Tab 将不加状态条件（返回全量） tab={}", query.getWorkbenchTab());
                 }
             }
         }
@@ -328,7 +356,8 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
      */
     private boolean needContainerExclusion(OrderPageQuery query) {
         if (StringUtils.isNotBlank(query.getWorkbenchTab())) {
-            // 三个 Tab 分别钉 submitted / accepted / sla_warn，都不是 draft
+            // 派单员三 Tab 分别钉 submitted / accepted / sla_warn，
+            // 受约人四 Tab 钉 S3~S11 四段状态区间，都不是 draft，故一律跳过子查询。
             return false;
         }
         String status = query.getStatus();

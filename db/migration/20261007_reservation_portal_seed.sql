@@ -40,7 +40,11 @@ INSERT INTO fe_rsv_portal (
     '{"submit":"提交预约","cancel":"取消预约","reschedule":"改约","checkin":"签到"}',
     '{"submitted":{"label":"待受理","color":"#F59E0B"},"accepted":{"label":"已受理","color":"#0EA5E9"},"completed":{"label":"已完成","color":"#10B981"},"cancelled":{"label":"已取消","color":"#94A3B8"},"noshow":{"label":"已爽约","color":"#EF4444"}}',
     '{"showReview":false,"needPayDefault":false}',
-    '{"noPrefix":"RSV","needAccept":true,"needDispatch":true,"needDoubleConfirm":true,"needServiceForm":false,"needStart":true,"needFinish":true,"needResultConfirm":false,"needReview":false,"needPay":false,"needApproval":false,"checkinMode":"qrcode","credentialType":null,"qrMode":"dynamic","slaClockType":"single","ledgerName":"预约台账","ticketLabel":"立即预约"}',
+    -- 20261007-chenweihua：credentialType 必须取CredentialTypeEnum 的三个合法值之一
+    -- （visitor_pass / registration_ticket / service_voucher）。该列是普通 VARCHAR、
+    -- 落库链路没有枚举校验，写错值不会报错，只会静默入库后在前端类型上失配。
+    -- 预约形态=访客到场，填visitor_pass。
+    '{"noPrefix":"RSV","needAccept":true,"needDispatch":true,"needDoubleConfirm":true,"needServiceForm":false,"needStart":true,"needFinish":true,"needResultConfirm":false,"needReview":false,"needPay":false,"needApproval":false,"checkinMode":"qrcode","credentialType":"visitor_pass","qrMode":"dynamic","slaClockType":"single","ledgerName":"预约台账","ticketLabel":"立即预约"}',
     '0', '系统预置：预约形态默认门户', '0', now(), now()
 ),
 -- ========== 2. 报名（signup）：名额池为主，服务表单关闭，确认后发电子票 ==========
@@ -59,7 +63,7 @@ INSERT INTO fe_rsv_portal (
     '{"submit":"提交报名","cancel":"取消报名","review":"发表评价"}',
     '{"submitted":{"label":"待审核","color":"#F59E0B"},"accepted":{"label":"已通过","color":"#10B981"},"completed":{"label":"已参加","color":"#0EA5E9"},"cancelled":{"label":"已取消","color":"#94A3B8"}}',
     '{"showReview":true,"autoIssueTicket":true,"needWaitlist":true}',
-    '{"noPrefix":"ENR","needAccept":true,"needDispatch":false,"needDoubleConfirm":true,"needServiceForm":false,"needStart":false,"needFinish":false,"needResultConfirm":false,"needReview":true,"needPay":false,"needApproval":true,"checkinMode":"qrcode","credentialType":"event_ticket","qrMode":"static_inline","slaClockType":"single","ledgerName":"报名台账","ticketLabel":"立即报名"}',
+    '{"noPrefix":"ENR","needAccept":true,"needDispatch":false,"needDoubleConfirm":true,"needServiceForm":false,"needStart":false,"needFinish":false,"needResultConfirm":false,"needReview":true,"needPay":false,"needApproval":true,"checkinMode":"qrcode","credentialType":"registration_ticket","qrMode":"static_inline","slaClockType":"single","ledgerName":"报名台账","ticketLabel":"立即报名"}',
     '0', '系统预置：报名形态默认门户', '0', now(), now()
 ),
 -- ========== 3. 工单（workorder）：SLA 双时钟，逐级升级 ==========
@@ -78,7 +82,7 @@ INSERT INTO fe_rsv_portal (
     '{"submit":"提交工单","cancel":"撤销工单","review":"满意度评价"}',
     '{"submitted":{"label":"待受理","color":"#F59E0B"},"accepted":{"label":"处理中","color":"#0EA5E9"},"completed":{"label":"已解决","color":"#10B981"},"rejected":{"label":"已驳回","color":"#94A3B8"}}',
     '{"slaDualClock":true,"escalation":true,"showReview":true}',
-    '{"noPrefix":"WO","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":false,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"manual","credentialType":"service_code","qrMode":"static_inline","slaClockType":"dual","ledgerName":"工单台账","ticketLabel":"立即叫单"}',
+    '{"noPrefix":"WO","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":false,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"manual","credentialType":"service_voucher","qrMode":"static_inline","slaClockType":"dual","ledgerName":"工单台账","ticketLabel":"立即叫单"}',
     '0', '系统预置：工单形态默认门户', '0', now(), now()
 ),
 -- ========== 4. 报修维修（repair）：关联资产 + 巡检维保 + 配件计费 ==========
@@ -97,7 +101,7 @@ INSERT INTO fe_rsv_portal (
     '{"submit":"提交报修","cancel":"取消报修","review":"服务评价"}',
     '{"submitted":{"label":"待受理","color":"#F59E0B"},"dispatched":{"label":"已派单","color":"#0EA5E9"},"servicing":{"label":"维修中","color":"#F59E0B"},"completed":{"label":"已修复","color":"#10B981"}}',
     '{"needAsset":true,"needPart":true,"slaDualClock":true}',
-    '{"noPrefix":"RP","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":true,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"code","credentialType":"service_code","qrMode":"static_inline","slaClockType":"dual","ledgerName":"维修台账","ticketLabel":"立即报修"}',
+    '{"noPrefix":"RP","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":true,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"code","credentialType":"service_voucher","qrMode":"static_inline","slaClockType":"dual","ledgerName":"维修台账","ticketLabel":"立即报修"}',
     '0', '系统预置：报修形态默认门户', '0', now(), now()
 ),
 -- ========== 5. 上门服务（onsite）：地理围栏派单，按距离排序 ==========
@@ -116,7 +120,7 @@ INSERT INTO fe_rsv_portal (
     '{"submit":"确认叫单","cancel":"取消服务","review":"服务评价"}',
     '{"submitted":{"label":"待派单","color":"#F59E0B"},"dispatched":{"label":"技师已接单","color":"#0EA5E9"},"servicing":{"label":"服务中","color":"#F59E0B"},"completed":{"label":"已完成","color":"#10B981"}}',
     '{"geoFence":true,"dispatchByDistance":true,"needResultConfirm":true}',
-    '{"noPrefix":"OS","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":true,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"code","credentialType":"service_code","qrMode":"static_inline","slaClockType":"dual","ledgerName":"上门服务台账","ticketLabel":"立即叫单"}',
+    '{"noPrefix":"OS","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":true,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"code","credentialType":"service_voucher","qrMode":"static_inline","slaClockType":"dual","ledgerName":"上门服务台账","ticketLabel":"立即叫单"}',
     '0', '系统预置：上门服务形态默认门户', '0', now(), now()
 )
 ON CONFLICT (id) DO NOTHING;

@@ -20,7 +20,8 @@ public interface CredentialGateway {
      * 签发凭证。
      *
      * @param orderId        预约单主键
-     * @param credentialType 凭证类型 visitor_pass / event_ticket / service_code
+     * @param credentialType 凭证类型，取值同 CredentialTypeEnum 的 code：
+     *                      visitor_pass / registration_ticket / service_voucher
      */
     void issue(Long orderId, String credentialType);
 
