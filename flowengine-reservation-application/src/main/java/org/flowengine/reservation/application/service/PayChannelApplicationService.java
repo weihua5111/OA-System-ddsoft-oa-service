@@ -3,6 +3,7 @@ package org.flowengine.reservation.application.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.api.vo.PayChannelVO;
 import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
 import org.flowengine.reservation.domain.repository.FeRsvPayChannelRepository;
@@ -59,18 +60,20 @@ public class PayChannelApplicationService {
     /**
      * 分页查渠道（已脱敏）。
      *
-     * @param page    分页参数
-     * @param channel 渠道类型，为空则不限
-     * @param enabled 启用状态，为空则不限
-     * @param keyword 名称模糊匹配，为空则不限
+     * @param pageNum  页码，从 1 开始
+     * @param pageSize 每页条数
+     * @param channel  渠道类型，为空则不限
+     * @param enabled  启用状态，为空则不限
+     * @param keyword  名称模糊匹配，为空则不限
      * @return 分页结果，records 已脱敏
      */
-    public IPage<PayChannelVO> page(IPage<FeRsvPayChannel> page, String channel, String enabled, String keyword) {
-        IPage<FeRsvPayChannel> result = channelRepository.selectPage(page, channel, enabled, keyword);
-        //直接改records 的元素类型不可行（泛型不变），逐条转换后装回新分页对象
-        Page<PayChannelVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
-        voPage.setRecords(toVoList(result.getRecords()));
-        return voPage;
+    public PageResultVO<PayChannelVO> page(Integer pageNum, Integer pageSize, String channel, String enabled, String keyword) {
+        // 夹逼上下界而非直接透传：前端传 0 或负数会让分页插件抛异常或返回全量数据，
+        // 传超大值则一次性把整表拉进内存
+        int page = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        IPage<FeRsvPayChannel> result = channelRepository.selectPage(new Page<>(page, size), channel, enabled, keyword);
+        return PageResultVO.of(toVoList(result.getRecords()), result.getTotal(), page, size);
     }
 
     /**

@@ -46,13 +46,13 @@ public class RecurringTemplateApplicationService {
     private static final String FREQ_MONTHLY = "monthly";
 
     /**
-     * 单次展开的日期天数上限。
+     * 展开时的天数硬上限。
      *
      * <p>不是安全冗余而是必需的：{@code from} 与 {@code to} 相隔数年时（模板配了 2030 年截止日
-     * 而调用方误传 today..endDate），不设上限就会逐日推进几百万次。
-     * 配合下面按配置直接算期数的设计，正常路径根本走不到这个上限。
+     * 而调用方误传 today..endDate），不设上限就会逐日推进几百万次；
+     * 而 monthly 配了越界月日导致永不命中时，也会靠它兜住不死循环。
      */
-    private static final int MAX_EXPAND_DAYS = 800;
+    private static final int MAX_EXPAND_DAYS = 3660;
 
     /** 无上界时的替身日期，等价于「不限结束」 */
     private static final LocalDate MAX_DATE = LocalDate.of(9999, 12, 31);
@@ -137,6 +137,26 @@ public class RecurringTemplateApplicationService {
     }
 
     /**
+     * 查单个模板。
+     *
+     * @param id 模板主键
+     * @return 模板实体；不存在或已删除返回 null
+     */
+    public FeRsvRecurringTemplate getById(Long id) {
+        return templateRepository.selectById(id);
+    }
+
+    /**
+     * 查某服务下的模板列表（含停用），供管理页展示。
+     *
+     * @param serviceId 服务主键，为空则查全部
+     * @return 模板列表
+     */
+    public List<FeRsvRecurringTemplate> listByServiceId(Long serviceId) {
+        return templateRepository.listByServiceId(serviceId);
+    }
+
+    /**
      * 判断某天是否命中模板的频次规则。
      *
      * <p>只管「这一天的星期/日期对不对」，不管次数与截止日——那两个由
@@ -164,7 +184,7 @@ public class RecurringTemplateApplicationService {
             return weekDaysOf(template).contains(date.getDayOfWeek().getValue());
         }
         if (FREQ_MONTHLY.equals(freq)) {
-            return monthDaysOf(template).contains(effectiveMonthDay(template, date));
+            return matchesMonthly(template, date);
         }
         // 未知频次不生成：宁可漏生成也不要用猜的规则批量建单
         log.warn("周期模板频次非法，跳过匹配 freq={} templateId={}", freq, template.getId());
@@ -289,25 +309,31 @@ public class RecurringTemplateApplicationService {
     }
 
     /**
-     * 某天在 monthly 规则下对应的「配置日」。
+     * monthly 规则下某天是否命中。
      *
-     * <p>用户配 {@code [31]} 时，2 月 28 日应命中——把 31 收口到当月最后一天，
-     * 判「配置里有没有这一天」时也要用收口后的值，否则matchesOn 会在短月集体失配，
-     * 用户会看到「配了每月 31 号，二月四月都没生成」而不知原因。
+     * <p><b>短月收口的口径</b>：配置日 d 大于当月天数时，落在当月最后一天。
+     * 用户配 {@code [31]} 时 2 月应命中 28 日——这是「每月最后一天」的常见意图，
+     * 不收口的话用户会看到「配了每月 31 号，二月四月都没生成」而不知原因。
+     *
+     * <p>判定写成「日号精确命中」或「今天是当月最后一天且配置里有更大的日号」两条，
+     * 而不是在数值上做替换：把 31 换成 28 再去 contains(28) 永远查不到，
+     * 配置里根本没有 28 这个值。
      */
-    private int effectiveMonthDay(FeRsvRecurringTemplate template, LocalDate date) {
-        int lastDay = date.lengthOfMonth();
-        int configured = date.getDayOfMonth();
-        if (configured != lastDay) {
-            return configured;
+    private boolean matchesMonthly(FeRsvRecurringTemplate template, LocalDate date) {
+        Set<Integer> monthDays = monthDaysOf(template);
+        if (monthDays.contains(date.getDayOfMonth())) {
+            return true;
         }
-        // 今天是当月最后一天：只要配置里写了「大于当月天数的日期」就应当命中
-        for (Integer day : monthDaysOf(template)) {
+        if (date.getDayOfMonth() != date.lengthOfMonth()) {
+            return false;
+        }
+        int lastDay = date.lengthOfMonth();
+        for (Integer day : monthDays) {
             if (day > lastDay) {
-                return lastDay;
+                return true;
             }
         }
-        return configured;
+        return false;
     }
 
     /**
