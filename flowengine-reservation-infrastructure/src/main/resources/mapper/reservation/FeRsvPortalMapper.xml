@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.reservation.infrastructure.mapper.FeRsvPortalMapper">
+
+    <!--
+      20261007-chenweihua：jsonb 列显式 ::jsonb cast
+      背景：MyBatis-Plus 自动 insert/update 走 JdbcType.VARCHAR，PG 协议层无法隐式转型，
+            实测报 "column color_tokens is of type jsonb but expression is of type character varying"。
+      解决：jsonb 列在 VALUES/SET 里显式 ::jsonb，交给数据库做类型转换；
+            typeHandler 让 MyBatis 侧以字符串原样传出，不做多余反序列化再序列化。
+
+      注：color_tokens/nav_labels/action_labels/status_labels/layer/feature_flags/default_config 等
+          均为 jsonb，漏写任何一个 cast 都会让整条语句失败，因此这里宁可全列显式写出。
+    -->
+
+    <resultMap id="BaseResultMap" type="org.flowengine.reservation.domain.entity.FeRsvPortal">
+        <id property="id" column="id"/>
+        <result property="code" column="code"/>
+        <result property="name" column="name"/>
+        <result property="bizForm" column="biz_form"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="portalKey" column="portal_key"/>
+        <result property="siteName" column="site_name"/>
+        <result property="siteSubtitle" column="site_subtitle"/>
+        <result property="logoUrl" column="logo_url"/>
+        <result property="logoDarkUrl" column="logo_dark_url"/>
+        <result property="faviconUrl" column="favicon_url"/>
+        <result property="brandColor" column="brand_color"/>
+        <result property="accentColor" column="accent_color"/>
+        <result property="colorTokens" column="color_tokens"/>
+        <result property="themeMode" column="theme_mode"/>
+        <result property="fontFamily" column="font_family"/>
+        <result property="radiusStyle" column="radius_style"/>
+        <result property="density" column="density"/>
+        <result property="loginBgUrl" column="login_bg_url"/>
+        <result property="loginDisplayMode" column="login_display_mode"/>
+        <result property="welcomeText" column="welcome_text"/>
+        <result property="termsText" column="terms_text"/>
+        <result property="showPowerBy" column="show_power_by"/>
+        <result property="heroTitle" column="hero_title"/>
+        <result property="heroSubtitle" column="hero_subtitle"/>
+        <result property="bannerUrls" column="banner_urls"/>
+        <result property="noticeText" column="notice_text"/>
+        <result property="navLabels" column="nav_labels"/>
+        <result property="actionLabels" column="action_labels"/>
+        <result property="statusLabels" column="status_labels"/>
+        <result property="quickEntries" column="quick_entries"/>
+        <result property="layoutBlocks" column="layout_blocks"/>
+        <result property="notifySenderName" column="notify_sender_name"/>
+        <result property="notifyFooter" column="notify_footer"/>
+        <result property="smsSign" column="sms_sign"/>
+        <result property="featureFlags" column="feature_flags"/>
+        <result property="defaultConfig" column="default_config"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="AllColumns">
+        id, code, name, biz_form, parent_id, portal_key,
+        site_name, site_subtitle, logo_url, logo_dark_url, favicon_url,
+        brand_color, accent_color, color_tokens, theme_mode, font_family, radius_style, density,
+        login_bg_url, login_display_mode, welcome_text, terms_text, show_power_by,
+        hero_title, hero_subtitle, banner_urls, notice_text,
+        nav_labels, action_labels, status_labels, quick_entries, layout_blocks,
+        notify_sender_name, notify_footer, sms_sign, feature_flags, default_config,
+        status, remark, del_flag, create_by, create_time, update_by, update_time
+    </sql>
+
+    <insert id="insertWithJsonb">
+        INSERT INTO fe_rsv_portal (
+            <include refid="AllColumns"/>
+        ) VALUES (
+            #{p.id},
+            #{p.code}, #{p.name}, #{p.bizForm}, #{p.parentId}, #{p.portalKey},
+            #{p.siteName}, #{p.siteSubtitle}, #{p.logoUrl}, #{p.logoDarkUrl}, #{p.faviconUrl},
+            #{p.brandColor}, #{p.accentColor},
+            #{p.colorTokens}::jsonb, #{p.themeMode}, #{p.fontFamily}, #{p.radiusStyle}, #{p.density},
+            #{p.loginBgUrl}, #{p.loginDisplayMode}, #{p.welcomeText}, #{p.termsText}, #{p.showPowerBy},
+            #{p.heroTitle}, #{p.heroSubtitle},
+            #{p.bannerUrls}::jsonb, #{p.noticeText},
+            #{p.navLabels}::jsonb, #{p.actionLabels}::jsonb, #{p.statusLabels}::jsonb,
+            #{p.quickEntries}::jsonb, #{p.layoutBlocks}::jsonb,
+            #{p.notifySenderName}, #{p.notifyFooter}, #{p.smsSign},
+            #{p.featureFlags}::jsonb, #{p.defaultConfig}::jsonb,
+            #{p.status}, #{p.remark}, #{p.delFlag},
+            #{p.createBy}, #{p.createTime}, #{p.updateBy}, #{p.updateTime}
+        )
+    </insert>
+
+    <update id="updateWithJsonb">
+        UPDATE fe_rsv_portal SET
+            code = #{p.code},
+            name = #{p.name},
+            biz_form = #{p.bizForm},
+            parent_id = #{p.parentId},
+            portal_key = #{p.portalKey},
+            site_name = #{p.siteName},
+            site_subtitle = #{p.siteSubtitle},
+            logo_url = #{p.logoUrl},
+            logo_dark_url = #{p.logoDarkUrl},
+            favicon_url = #{p.faviconUrl},
+            brand_color = #{p.brandColor},
+            accent_color = #{p.accentColor},
+            color_tokens = #{p.colorTokens}::jsonb,
+            theme_mode = #{p.themeMode},
+            font_family = #{p.fontFamily},
+            radius_style = #{p.radiusStyle},
+            density = #{p.density},
+            login_bg_url = #{p.loginBgUrl},
+            login_display_mode = #{p.loginDisplayMode},
+            welcome_text = #{p.welcomeText},
+            terms_text = #{p.termsText},
+            show_power_by = #{p.showPowerBy},
+            hero_title = #{p.heroTitle},
+            hero_subtitle = #{p.heroSubtitle},
+            banner_urls = #{p.bannerUrls}::jsonb,
+            notice_text = #{p.noticeText},
+            nav_labels = #{p.navLabels}::jsonb,
+            action_labels = #{p.actionLabels}::jsonb,
+            status_labels = #{p.statusLabels}::jsonb,
+            quick_entries = #{p.quickEntries}::jsonb,
+            layout_blocks = #{p.layoutBlocks}::jsonb,
+            notify_sender_name = #{p.notifySenderName},
+            notify_footer = #{p.notifyFooter},
+            sms_sign = #{p.smsSign},
+            feature_flags = #{p.featureFlags}::jsonb,
+            default_config = #{p.defaultConfig}::jsonb,
+            status = #{p.status},
+            remark = #{p.remark},
+            update_by = #{p.updateBy},
+            update_time = #{p.updateTime}
+        WHERE id = #{p.id}
+    </update>
+
+    <!--
+      20261007-chenweihua：按 portal_key 查门户是最高频路径（每次打开门户都要走一遍），
+      单独提供查询而非依赖 MP 自动生成，便于在此处显式声明 resultMap——
+      PG 的 jsonb 读出来是 PGobject，用自动映射时列名到属性名的推导不总是可靠。
+      刻意不叫 selectById：那个方法名会与 BaseMapper.selectById 语义混淆，
+      本查询多了 del_flag 过滤且固定 LIMIT 1。
+    -->
+    <select id="selectByPortalKey" resultMap="BaseResultMap">
+        SELECT <include refid="AllColumns"/>
+        FROM fe_rsv_portal
+        WHERE portal_key = #{portalKey}
+          AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+</mapper>
