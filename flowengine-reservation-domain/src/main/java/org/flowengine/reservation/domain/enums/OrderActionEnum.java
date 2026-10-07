@@ -1,7 +1,7 @@
 package org.flowengine.reservation.domain.enums;
 
 /**
- * 订单流转动作枚举（19 个）
+ * 订单流转动作枚举（21 个）
  * 20261007-chenweihua：依据功能方案 §5.2/§5.3 定义。
  *
  * <p>动作与状态分离：同一动作在主链上可能有多个合法前态（取决于哪些 need_* 开关关闭），

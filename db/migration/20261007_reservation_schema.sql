@@ -255,8 +255,10 @@ CREATE TABLE IF NOT EXISTS fe_rsv_slot (
     session_name  varchar(64),
     capacity      int         NOT NULL DEFAULT 0,
     booked_count  int         NOT NULL DEFAULT 0,
+-- 20261007-chenweihua：remain 是 capacity/booked_count 的派生值，按手册 P2-16「remain 在 Java 侧算、
+-- 不落库」删除该列。落库会产生两个真相来源：扣减只改 booked_count 不改 remain 时，
+-- 两者必然漂移，且漂移后无法判断哪个是真值。查询时在 Java 侧算 capacity - booked_count - locked_count。
     locked_count  int         NOT NULL DEFAULT 0,
-    remain        int         NOT NULL DEFAULT 0,
     waitlist_count int        NOT NULL DEFAULT 0,
     status        varchar(16) NOT NULL DEFAULT 'open',
     version       int         NOT NULL DEFAULT 0,
@@ -268,7 +270,7 @@ CREATE TABLE IF NOT EXISTS fe_rsv_slot (
     update_time   timestamp,
     CONSTRAINT pk_fe_rsv_slot PRIMARY KEY (id)
 );
-COMMENT ON TABLE fe_rsv_slot IS '时段库存。并发扣减必须走条件更新（remain>=n AND version=?），影响行数 0 即抢位失败，严禁先查后写';
+COMMENT ON TABLE fe_rsv_slot IS '时段库存。并发扣减必须走单条条件更新（SET booked_count=booked_count+n, version=version+1 WHERE id=? AND booked_count+n<=capacity AND version=?），影响行数 0 即抢位失败，严禁先查后写；remain 不落库，查询时在 Java 侧算';
 COMMENT ON COLUMN fe_rsv_slot.gen_source IS '生成来源 rule 规则展开 / manual 手工 / exception 例外加场';
 CREATE UNIQUE INDEX IF NOT EXISTS uk_rsv_slot ON fe_rsv_slot (service_id, resource_id, slot_date, start_time, end_time) WHERE del_flag = '0';
 CREATE INDEX IF NOT EXISTS idx_rsv_slot_query ON fe_rsv_slot (service_id, slot_date, status);
