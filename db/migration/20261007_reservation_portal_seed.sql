@@ -12,6 +12,18 @@
 --      不用方案文档早期版本写的 YY/BM/GD/BX/SM——三字母可读性更好且与订单表缩写统一。
 --   4. 幂等：ON CONFLICT DO NOTHING，可重复执行。del_flag='1' 的记录不视为已存在，
 --      允许把删掉的预置门户重新执行脚本恢复。
+--
+-- 20261007-chenweihua 重要提醒（本次核对实测踩到）：
+--   ON CONFLICT DO NOTHING 只保证「不报错」，**不保证「数据是新的」**。
+--   改了脚本里的预置值再重跑，冲突记录会被原样跳过 —— 库里仍是旧值，
+--   而脚本看起来「执行成功」（INSERT 0 0），极易误判成已生效。
+--   本次实证：credentialType 从 event_ticket/service_code 改成合法枚举后，
+--   重跑脚本返回 INSERT 0 0，库里那5 条仍是旧非法值，只能靠下方兜底 UPDATE 修掉。
+--   因此凡预置值有变更，必须同时改 INSERT 与兜底 UPDATE 两处。
+--
+--   下方 UPDATE 的写法：只改default_config 这一个 JSON 键，不整列覆盖。
+--   整列覆盖会连带抹掉用户在门户配置页做过的品牌/配色定制——
+--   这些预置记录是「用户可以直接改的那五条」，不是只读模板。
 
 INSERT INTO fe_rsv_portal (
     id, code, name, biz_form, parent_id, portal_key,
@@ -99,7 +111,7 @@ INSERT INTO fe_rsv_portal (
     '[{"type":"hero","enabled":true,"order":1,"props":{}},{"type":"serviceCatalog","enabled":true,"order":2,"props":{}},{"type":"myOrders","enabled":true,"order":3,"props":{}}]',
     '{"home":"首页","myOrder":"我的维修","create":"立即报修","catalog":"报修服务"}',
     '{"submit":"提交报修","cancel":"取消报修","review":"服务评价"}',
-    '{"submitted":{"label":"待受理","color":"#F59E0B"},"dispatched":{"label":"已派单","color":"#0EA5E9"},"servicing":{"label":"维修中","color":"#F59E0B"},"completed":{"label":"已修复","color":"#10B981"}}',
+    '{"submitted":{"label":"待受理","color":"#F59E0B"},"assigned":{"label":"已派单","color":"#0EA5E9"},"servicing":{"label":"维修中","color":"#F59E0B"},"completed":{"label":"已修复","color":"#10B981"}}',
     '{"needAsset":true,"needPart":true,"slaDualClock":true}',
     '{"noPrefix":"RP","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":true,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"code","credentialType":"service_voucher","qrMode":"static_inline","slaClockType":"dual","ledgerName":"维修台账","ticketLabel":"立即报修"}',
     '0', '系统预置：报修形态默认门户', '0', now(), now()
@@ -118,12 +130,41 @@ INSERT INTO fe_rsv_portal (
     '[{"type":"hero","enabled":true,"order":1,"props":{}},{"type":"serviceCatalog","enabled":true,"order":2,"props":{}},{"type":"myOrders","enabled":true,"order":3,"props":{}}]',
     '{"home":"首页","myOrder":"我的服务","create":"立即叫单","catalog":"可预约服务"}',
     '{"submit":"确认叫单","cancel":"取消服务","review":"服务评价"}',
-    '{"submitted":{"label":"待派单","color":"#F59E0B"},"dispatched":{"label":"技师已接单","color":"#0EA5E9"},"servicing":{"label":"服务中","color":"#F59E0B"},"completed":{"label":"已完成","color":"#10B981"}}',
+    '{"submitted":{"label":"待派单","color":"#F59E0B"},"assigned":{"label":"技师已接单","color":"#0EA5E9"},"servicing":{"label":"服务中","color":"#F59E0B"},"completed":{"label":"已完成","color":"#10B981"}}',
     '{"geoFence":true,"dispatchByDistance":true,"needResultConfirm":true}',
     '{"noPrefix":"OS","needAccept":true,"needDispatch":true,"needDoubleConfirm":false,"needServiceForm":true,"needStart":true,"needFinish":true,"needResultConfirm":true,"needReview":true,"needPay":false,"needApproval":false,"checkinMode":"code","credentialType":"service_voucher","qrMode":"static_inline","slaClockType":"dual","ledgerName":"上门服务台账","ticketLabel":"立即叫单"}',
     '0', '系统预置：上门服务形态默认门户', '0', now(), now()
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- 20261007-chenweihua：预置值的自愈段（务必与上方 INSERT 同步维护）。
+--
+-- 为什么需要：ON CONFLICT DO NOTHING 只保证「不报错」，不保证「数据是新的」。
+-- 改了预置值重跑脚本，冲突记录会被跳过，库里仍是旧值，而脚本输出 INSERT 0 0
+-- 看起来像执行成功。凡预置值有变更，此段必须同步更新。
+--
+-- 只改目标 JSON 键、不整列覆盖：预置记录是「用户可直接改的那五条」，
+-- 整列覆盖会抹掉用户在配置页做过的品牌与配色定制。
+--
+-- credentialType 的值域见 CredentialTypeEnum（visitor_pass / registration_ticket /
+-- service_voucher）。这列是 jsonb 且落库链路无枚举校验，写错值不会报错，
+-- 只会静默入库后在前端 TS 联合类型上失配——两边都不报错，最难查的一类。
+UPDATE fe_rsv_portal SET default_config = jsonb_set(default_config, '{credentialType}', '"visitor_pass"')
+WHERE portal_key = 'booking' AND default_config->>'credentialType' IS NULL;
+
+UPDATE fe_rsv_portal SET default_config = jsonb_set(default_config, '{credentialType}', '"registration_ticket"')
+WHERE portal_key = 'signup' AND default_config->>'credentialType' = 'event_ticket';
+
+UPDATE fe_rsv_portal SET default_config = jsonb_set(default_config, '{credentialType}', '"service_voucher"')
+WHERE portal_key IN ('workorder', 'repair', 'onsite') AND default_config->>'credentialType' = 'service_code';
+
+-- statusLabels 里的 key 是订单状态码，必须与 OrderStatusEnum 的 code 一致。
+-- 原先写的 dispatched 是臆造值（真值 assigned），前端按状态码取文案
+-- （statusLabels[status].label），匹配不上就回落显示裸英文码 dispatched。
+-- jsonb_set 只能改已有键的值，改名要先删旧键再加新键。
+UPDATE fe_rsv_portal
+SET status_labels = (status_labels - 'dispatched') || jsonb_build_object('assigned', status_labels->'dispatched')
+WHERE portal_key IN ('repair', 'onsite') AND status_labels ? 'dispatched';
 
 -- 20261007-chenweihua：为 portal_key 建唯一索引。
 -- 不加唯一约束的话，两个门户可以抢同一个访问地址，外部人员点链接会随机看到其中一套配置，
