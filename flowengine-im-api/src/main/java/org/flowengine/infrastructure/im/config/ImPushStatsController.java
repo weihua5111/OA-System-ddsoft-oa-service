@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaMode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImPushBackPressureService.BackPressureStats;
 import org.flowengine.infrastructure.im.config.ImPushMetricsService.PushMetricsSnapshot;
 import org.flowengine.infrastructure.im.config.ImWebSocketMetrics.ImMetricsSnapshot;
@@ -45,37 +46,29 @@ public class ImPushStatsController {
      * 获取WebSocket 连接统计
      */
     @GetMapping("/websocket")
-    public Map<String, Object> getWebSocketStats() {
+    public R<Map<String, Object>> getWebSocketStats() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("activeConnections", webSocketMetrics.getActiveWebSocketConnections());
         stats.put("timestamp", System.currentTimeMillis());
-        return Map.of(
-            "code", 200,
-            "msg", "success",
-            "data", stats
-        );
+        return R.ok(stats);
     }
 
     /**
      * 获取SSE 连接统计
      */
     @GetMapping("/sse")
-    public Map<String, Object> getSseStats() {
+    public R<Map<String, Object>> getSseStats() {
         Map<String, Object> stats = new HashMap<>();
         stats.put("activeConnections", webSocketMetrics.getActiveSseConnections());
         stats.put("timestamp", System.currentTimeMillis());
-        return Map.of(
-            "code", 200,
-            "msg", "success",
-            "data", stats
-        );
+        return R.ok(stats);
     }
 
     /**
      * 获取消息推送统计
      */
     @GetMapping("/push")
-    public Map<String, Object> getPushStats() {
+    public R<Map<String, Object>> getPushStats() {
         PushMetricsSnapshot snapshot = pushMetrics.getSnapshot();
 
         Map<String, Object> latencyStats = new HashMap<>();
@@ -93,18 +86,14 @@ public class ImPushStatsController {
         stats.put("memoryMaxMB", snapshot.memoryMaxMB());
         stats.put("timestamp", System.currentTimeMillis());
 
-        return Map.of(
-            "code", 200,
-            "msg", "success",
-            "data", stats
-        );
+        return R.ok(stats);
     }
 
     /**
      * 获取背压统计
      */
     @GetMapping("/backpressure")
-    public Map<String, Object> getBackPressureStats() {
+    public R<Map<String, Object>> getBackPressureStats() {
         BackPressureStats stats = backPressureService.getStats();
 
         Map<String, Object> data = new HashMap<>();
@@ -117,18 +106,14 @@ public class ImPushStatsController {
         data.put("activeUserCount", stats.activeUserCount());
         data.put("timestamp", System.currentTimeMillis());
 
-        return Map.of(
-            "code", 200,
-            "msg", "success",
-            "data", data
-        );
+        return R.ok(data);
     }
 
     /**
      * 获取所有统计数据
      */
     @GetMapping("/all")
-    public Map<String, Object> getAllStats() {
+    public R<Map<String, Object>> getAllStats() {
         // WebSocket 指标快照
         ImMetricsSnapshot wsSnapshot = webSocketMetrics.getSnapshot();
 
@@ -176,18 +161,14 @@ public class ImPushStatsController {
 
         allStats.put("timestamp", System.currentTimeMillis());
 
-        return Map.of(
-            "code", 200,
-            "msg", "success",
-            "data", allStats
-        );
+        return R.ok(allStats);
     }
 
     /**
      * 健康检查接口
      */
     @GetMapping("/health")
-    public Map<String, Object> health() {
+    public R<Map<String, Object>> health() {
         BackPressureStats bpStats = backPressureService.getStats();
 
         // 判断健康状态
@@ -205,10 +186,6 @@ public class ImPushStatsController {
         health.put("backpressureUsage", String.format("%.2f%%", bpStats.usagePercent()));
         health.put("blockedUsers", bpStats.blockedUsers());
 
-        return Map.of(
-            "code", 200,
-            "msg", status,
-            "data", health
-        );
+        return R.ok(status, health);
     }
 }

@@ -3,6 +3,7 @@ package org.flowengine.application.im.web;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImUserStatusService;
 import org.springframework.web.bind.annotation.*;
@@ -26,29 +27,29 @@ public class ImStatusController {
 
     @SaCheckLogin
     @PostMapping("/update")
-    public Map<String, Object> updateStatus(@RequestParam String status) {
+    public R<Map<String, Object>> updateStatus(@RequestParam String status) {
         String currentUserId = securityUtil.getCurrentUserIdString();
         if (currentUserId == null || currentUserId.isBlank()) {
-            return Map.of("success", false, "error", "未登录");
+            return R.ok(Map.of("success", false, "error", "未登录"));
         }
         userStatusService.updateStatus(currentUserId, status);
-        return Map.of(
+        return R.ok(Map.of(
                 "success", true,
                 "userId", currentUserId,
                 "status", ImUserStatusService.normalize(status),
                 "timestamp", System.currentTimeMillis()
-        );
+        ));
     }
 
     @SaCheckLogin
     @GetMapping("/user/{userId}")
-    public Map<String, Object> getUserStatus(@PathVariable String userId) {
+    public R<Map<String, Object>> getUserStatus(@PathVariable String userId) {
         String currentUserId = securityUtil.getCurrentUserIdString();
         if (currentUserId == null || currentUserId.isBlank()) {
-            return Map.of("error", "未登录");
+            return R.ok(Map.of("error", "未登录"));
         }
         Map<String, Object> data = userStatusService.getUserStatus(userId);
         data.put("success", true);
-        return data;
+        return R.ok(data);
     }
 }

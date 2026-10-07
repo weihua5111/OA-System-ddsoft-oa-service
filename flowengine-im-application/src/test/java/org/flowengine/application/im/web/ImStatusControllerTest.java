@@ -1,5 +1,6 @@
 package org.flowengine.application.im.web;
 
+import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImUserStatusService;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +37,7 @@ class ImStatusControllerTest {
     @Test
     void updateRequiresLogin() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(null);
-        Map<String, Object> r = controller.updateStatus("busy");
+        Map<String, Object> r = controller.updateStatus("busy").getData();
         assertEquals(false, r.get("success"));
         verify(userStatusService, never()).updateStatus(any(), any());
     }
@@ -44,7 +45,7 @@ class ImStatusControllerTest {
     @Test
     void updateBusyStatus() {
         when(securityUtil.getCurrentUserIdString()).thenReturn("100");
-        Map<String, Object> r = controller.updateStatus("busy");
+        Map<String, Object> r = controller.updateStatus("busy").getData();
         assertEquals(true, r.get("success"));
         assertEquals("busy", r.get("status"));
         verify(userStatusService).updateStatus("100", "busy");
@@ -59,15 +60,28 @@ class ImStatusControllerTest {
         data.put("online", true);
         when(userStatusService.getUserStatus("200")).thenReturn(data);
 
-        Map<String, Object> r = controller.getUserStatus("200");
+        Map<String, Object> r = controller.getUserStatus("200").getData();
         assertEquals(true, r.get("success"));
         assertEquals("away", r.get("status"));
+    }
+
+    /**
+     * 响应必须是统一 R 外壳：前端 axios 包装层靠 code 判定成败，
+     * 缺了 code 会被判成后端失败并弹「the backend request error」。
+     */
+    @Test
+    void responsesAreWrappedInUniformEnvelope() {
+        when(securityUtil.getCurrentUserIdString()).thenReturn("100");
+        R<Map<String, Object>> envelope = controller.updateStatus("busy");
+        assertEquals(R.SUCCESS_CODE, envelope.getCode());
+        assertNotNull(envelope.getData());
+        assertEquals(true, envelope.getData().get("success"));
     }
 
     @Test
     void queryRequiresLogin() {
         when(securityUtil.getCurrentUserIdString()).thenReturn(null);
-        Map<String, Object> r = controller.getUserStatus("200");
+        Map<String, Object> r = controller.getUserStatus("200").getData();
         assertEquals("未登录", r.get("error"));
         verify(userStatusService, never()).getUserStatus(any());
     }

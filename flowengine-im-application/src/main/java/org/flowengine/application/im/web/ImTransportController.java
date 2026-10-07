@@ -12,6 +12,7 @@ import org.flowengine.application.im.service.ImChannelTester;
 import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImSmartChannelSelector;
 import org.flowengine.application.im.service.ImWebTransportService;
+import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImSseService;
@@ -62,7 +63,7 @@ public class ImTransportController {
     private boolean webTransportEnabled;
 
     @GetMapping("/recommend")
-    public Map<String, Object> getRecommendedChannels(
+    public R<Map<String, Object>> getRecommendedChannels(
             @RequestParam(required = false) String userId,
             @RequestParam(required = false) String userAgent) {
 
@@ -75,39 +76,39 @@ public class ImTransportController {
         List<Map<String, Object>> recommendations =
                 smartChannelSelector.getRecommendedChannels(uid, userAgent);
 
-        return Map.of(
+        return R.ok(Map.of(
                 "userId", uid,
                 "userAgent", userAgent != null ? userAgent : "unknown",
                 "recommendations", recommendations,
                 "timestamp", System.currentTimeMillis()
-        );
+        ));
     }
 
     @GetMapping("/stats")
-    public Map<String, Object> getChannelStats() {
-        return Map.of(
+    public R<Map<String, Object>> getChannelStats() {
+        return R.ok(Map.of(
                 "channelStats", smartChannelSelector.getChannelStats(),
                 "websocket", wsRegistry.getStats(),
                 "sse", sseService.getStats(),
                 "cluster", clusterPushBridge.getStats(),
                 "timestamp", System.currentTimeMillis()
-        );
+        ));
     }
 
     @GetMapping("/webtransport/info")
     @ConditionalOnProperty(prefix = "flowengine.im", name = "webtransport-enabled", havingValue = "true")
-    public Map<String, Object> getWebTransportInfo() {
-        return webTransportService.getFeatureDescription();
+    public R<Map<String, Object>> getWebTransportInfo() {
+        return R.ok(webTransportService.getFeatureDescription());
     }
 
     @GetMapping("/webtransport/stats")
     @ConditionalOnProperty(prefix = "flowengine.im", name = "webtransport-enabled", havingValue = "true")
-    public Map<String, Object> getWebTransportStats(@RequestParam(required = false) String userAgent) {
-        return webTransportService.getStats(userAgent);
+    public R<Map<String, Object>> getWebTransportStats(@RequestParam(required = false) String userAgent) {
+        return R.ok(webTransportService.getStats(userAgent));
     }
 
     @GetMapping("/health")
-    public Map<String, Object> healthCheck() {
+    public R<Map<String, Object>> healthCheck() {
         int wsOnline = wsRegistry.onlineCount();
         int sseOnline = ((Number) sseService.getStats().getOrDefault("onlineUsers", 0)).intValue();
         boolean wsComponentUp = true;
@@ -153,29 +154,29 @@ public class ImTransportController {
         health.put("timestamp", System.currentTimeMillis());
 
         log.debug("[Transport] 健康检查: wsOnline={}, sseOnline={}", wsOnline, sseOnline);
-        return health;
+        return R.ok(health);
     }
 
     @GetMapping("/test")
-    public Map<String, Object> testAllChannels() {
+    public R<Map<String, Object>> testAllChannels() {
         log.info("[Transport] 开始通道连通性测试");
-        return channelTester.testAllChannels();
+        return R.ok(channelTester.testAllChannels());
     }
 
     @GetMapping("/diagnostics")
-    public Map<String, Object> getDiagnostics() {
-        return channelTester.getDiagnostics();
+    public R<Map<String, Object>> getDiagnostics() {
+        return R.ok(channelTester.getDiagnostics());
     }
 
     @GetMapping("/browser-support")
-    public Map<String, Object> detectBrowserSupport(@RequestParam String userAgent) {
+    public R<Map<String, Object>> detectBrowserSupport(@RequestParam String userAgent) {
         ImBrowserSupportDetector.ProtocolSupport support =
                 browserDetector.detectProtocolSupport(userAgent);
 
         ImBrowserSupportDetector.BrowserInfo browserInfo =
                 browserDetector.detectBrowser(userAgent);
 
-        return Map.of(
+        return R.ok(Map.of(
                 "userAgent", userAgent,
                 "browserInfo", Map.of(
                         "type", browserInfo.getType().name(),
@@ -193,32 +194,37 @@ public class ImTransportController {
                 "recommendedProtocol", support.getRecommendedProtocol(),
                 "reason", support.getReason(),
                 "timestamp", System.currentTimeMillis()
-        );
+        ));
     }
 
     @GetMapping("/degradation-chain")
-    public Map<String, Object> getDegradationChain(@RequestParam String userAgent) {
+    public R<Map<String, Object>> getDegradationChain(@RequestParam String userAgent) {
         List<ImSmartChannelSelector.ChannelType> chain =
                 smartChannelSelector.getStrictDegradationChain(userAgent);
 
-        return Map.of(
+        return R.ok(Map.of(
                 "userAgent", userAgent,
                 "degradationChain", chain.stream()
                         .map(Enum::name)
                         .toList(),
                 "chainLength", chain.size(),
                 "timestamp", System.currentTimeMillis()
-        );
+        ));
     }
 
     @GetMapping("/reliability/stats")
-    public Map<String, Object> getReliabilityStats() {
-        return reliabilityService.getReliabilityStats();
+    public R<Map<String, Object>> getReliabilityStats() {
+        return R.ok(reliabilityService.getReliabilityStats());
     }
 
     /**
      * 短轮询拉取（仅当前登录用户队列）。
      * 返回消息数组，与前端 {@code data.forEach} 约定一致。
+     *
+     * <p>20261007：本端点<b>刻意保持裸数组</b>，不套 {@code R}。前端轮询走的是原生
+     * {@code fetch}（见 im-transport-poll.ts），不经 axios 包装，且直接用
+     * {@code Array.isArray(data)} 判定响应——一旦套上统一外壳，数组判定恒为 false，
+     * 消息拉取会静默失效。同模块的 sseConnect 同理（SSE 流，不能是 JSON 外壳）。</p>
      */
     @GetMapping("/poll")
     public List<Map<String, Object>> poll(@RequestParam(required = false) String lastMessageId) {
