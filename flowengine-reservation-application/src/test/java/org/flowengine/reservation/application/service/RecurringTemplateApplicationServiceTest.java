@@ -207,9 +207,41 @@ class RecurringTemplateApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("monthly 多个日号收口到同一天时只计一期")
+    void monthlyCollapsedDaysCountOnce() {
+        FeRsvRecurringTemplate template = template(1L, "monthly", null, "[28,30,31]", "2026-01-01");
+        // 2 月只有 28 天，28/30/31 三个日号全部收口到 28 号。
+        // 挨个累加会把 2 月算成 3 期，与 matchesOn 每天只判一次命中自相矛盾，
+        // 高估的期数会让 reachedEnd 提前认定repeat_count 已用尽
+        assertEquals(1, service.countMatched(template, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)));
+    }
+
+    @Test
+    @DisplayName("monthly 收口去重后计数与逐日命中数一致")
+    void monthlyCountMatchesDailyHits() {
+        FeRsvRecurringTemplate template = template(1L, "monthly", null, "[28,30,31]", "2026-01-01");
+        LocalDate from = LocalDate.of(2026, 1, 1);
+        LocalDate to = LocalDate.of(2026, 12, 31);
+        // 逐日命中数作为基准：计数口径必须与它相等，否则 repeat_count 会被误判
+        long hitDays = from.datesUntil(to.plusDays(1))
+                .filter(date -> service.matchesOn(template, date))
+                .count();
+        assertEquals((int) hitDays, service.countMatched(template, from, to));
+    }
+
+    @Test
+    @DisplayName("monthly 收口重复不会让 repeat_count 提前用尽")
+    void monthlyCollapseDoesNotExhaustCountEarly() {
+        FeRsvRecurringTemplate template = template(1L, "monthly", null, "[28,30,31]", "2026-01-01");
+        template.setRepeatCount(12);
+        // 一年恰好 12 期（每月月底一期）。若2 月被误算成 3 期，
+        // 到 11 月底就已用满 12 次，12 月那期会被 reachedEnd 拒掉
+        assertFalse(service.reachedEnd(template, LocalDate.of(2026, 12, 31)));
+    }
+
+    @Test
     @DisplayName("计数区间非法时返回 0")
-    void countMatchedInvalidRange() {
-        FeRsvRecurringTemplate template = template(1L, "daily", null, null, "2026-10-01");
+    void countMatchedInvalidRange() {        FeRsvRecurringTemplate template = template(1L, "daily", null, null, "2026-10-01");
         assertEquals(0, service.countMatched(template, LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 1)));
     }
 
@@ -317,6 +349,20 @@ class RecurringTemplateApplicationServiceTest {
         List<LocalDate> dates = service.expand(template, null, null);
         assertEquals(5, dates.size());
         assertEquals(LocalDate.of(2026, 10, 5), dates.get(4));
+    }
+
+    @Test
+    @DisplayName("展开的期数与 countMatched 口径一致")
+    void expandAgreesWithCountMatched() {
+        // expand 逐日判定、countMatched 按月直算，两条独立路径必须得出同一个数。
+        // 收口去重前的 bug 正是两者不一致：2 月被countMatched 算成 3 期
+        for (String monthDays : new String[]{"[1]", "[15]", "[31]", "[28,30,31]", "[1,15,31]"}) {
+            FeRsvRecurringTemplate template = template(1L, "monthly", null, monthDays, "2026-01-01");
+            template.setEndDate(LocalDateTime.of(2026, 12, 31, 0, 0));
+            List<LocalDate> dates = service.expand(template, null, null);
+            assertEquals(service.countMatched(template, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)),
+                    dates.size(), "monthDays=" + monthDays);
+        }
     }
 
     @Test

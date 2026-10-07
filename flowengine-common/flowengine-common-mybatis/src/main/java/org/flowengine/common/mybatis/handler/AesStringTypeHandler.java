@@ -110,8 +110,13 @@ public class AesStringTypeHandler extends BaseTypeHandler<String> {
     /**
      * 解密，失败返回 null。
      *
-     * <p>必须区分「本就没配」与「配了但解不开」：前者返回 null 属正常（该渠道未填此项），
-     * 后者是配置事故，要靠日志区分出来。
+     * <p>必须区分三种情形：<b>本就没配</b>、<b>配了但存的是历史明文</b>、<b>密文损坏或密钥变更</b>。
+     * 中间那一种是上线切换密钥时必然遇到的：先上线（未配密钥，明文入库），
+     * 后来补上密钥，同一批数据在库里还是明文。
+     *
+     * <p><b>明文必须原样返回而不能返回 null</b>：返回 null 会被上层的
+     * 「编辑时为空则沿用原值」逻辑当成原值是空，改一次别的东西就把商户号写空，
+     * 运维无感知地丢掉已配好的支付配置。
      */
     private String decryptQuietly(String value) {
         if (value == null || value.isEmpty()) {
@@ -122,11 +127,38 @@ public class AesStringTypeHandler extends BaseTypeHandler<String> {
             // 未配置密钥时库里的值本身就是明文（退化为明文写入的必然结果），原样返回
             return value;
         }
+        // 合法密文一定是够长的 base64；长度都不够 12 字节 IV + 16 字节 tag 的，
+        // 只可能是补配密钥之前写进去的明文
+        if (!looksLikeCipherText(value)) {
+            log.warn("敏感字段疑似明文存储（可能是补配密钥前写入的数据），按原值返回。"
+                    + "该行会在下次保存时被加密；若不需要加密请确认密钥配置是否符合预期");
+            return value;
+        }
         try {
             return decrypt(value, secret);
         } catch (Exception ex) {
             log.warn("敏感字段解密失败，返回空值。请检查密钥是否变更（改动密钥会导致历史密文无法解密）");
             return null;
+        }
+    }
+
+    /**
+     * 判断值是否具备密文的外形。
+     *
+     * <p>只做形状判断不做真实性判断：GCM 认证标签的校验要解密才知道，
+     * 而这里的目的只是在解密前分流出「明显不可能是密文」的那些值，
+     * 避免把明文误判成损坏密文而丢配置。
+     */
+    private boolean looksLikeCipherText(String value) {
+        if (value.length() < IV_LENGTH + TAG_LENGTH_BITS / 8) {
+            return false;
+        }
+        try {
+            byte[] decoded = Base64.getDecoder().decode(value);
+            return decoded.length > IV_LENGTH;
+        } catch (IllegalArgumentException ex) {
+            // 含非 base64 字符，base64 编码的密文不可能出现
+            return false;
         }
     }
 

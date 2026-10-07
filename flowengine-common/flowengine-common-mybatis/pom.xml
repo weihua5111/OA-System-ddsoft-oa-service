@@ -45,5 +45,12 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+        <!-- JUnit 不由父 pom 统一提供，各模块需显式声明（与 common-satoken 一致）。
+             缺了它 AesStringTypeHandlerTest 会报「找不到符号 Test」而整个模块编译失败 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 </dependencies>
 </project>

@@ -49,6 +49,10 @@ class ServiceRuntimeConfigAssemblerTest {
     private FeRsvSlaPolicy slaPolicy;
     private Map<String, FeRsvFormDef> formDefs;
 
+    /** 保留为字段以便断言 assemble 对门户/场景各只查一次 */
+    private StubSceneRepository sceneRepository;
+    private StubPortalRepository portalRepository;
+
     @BeforeEach
     void setUp() {
         service = baseService();
@@ -57,9 +61,11 @@ class ServiceRuntimeConfigAssemblerTest {
         portal = new FeRsvPortal();
         slaPolicy = new FeRsvSlaPolicy();
         formDefs = new java.util.HashMap<>();
+        sceneRepository = new StubSceneRepository();
+        portalRepository = new StubPortalRepository();
         assembler = new ServiceRuntimeConfigAssembler(
                 new StubServiceRepository(), new StubRuleRepository(), new StubFormDefRepository(),
-                new StubSceneRepository(), new StubPortalRepository(), new StubSlaRepository(),
+                sceneRepository, portalRepository, new StubSlaRepository(),
                 new ObjectMapper());
     }
 
@@ -358,6 +364,29 @@ class ServiceRuntimeConfigAssemblerTest {
         assertTrue(flags.get("deposit") instanceof Number);
     }
 
+    @Test
+    @DisplayName("单次聚合对门户与场景各只查一次")
+    void assembleQueriesPortalAndSceneOnce() {
+        // featureFlags 会被凭证配置和最终输出各用一次。若 collectFeatureFlags
+        // 接收服务而不是已查好的实体，一次聚合就会对这两张表各发两遍查询
+        service.setPortalId(1L);
+        service.setSceneId(1L);
+        assembler.assemble(1L);
+        assertEquals(1, portalRepository.selectByIdCount);
+        assertEquals(1, sceneRepository.selectByIdCount);
+    }
+
+    @Test
+    @DisplayName("凭证默认值与 featureFlags 覆盖在一次聚合内同时生效")
+    void credentialFlagsAndDefaultsInSinglePass() {
+        // 与上面的查询次数用例配套：去重查询后，两处读的是同一份 flags，
+        // 不能出现「输出里的 featureFlags 有值而凭证配置没读到」的分裂
+        scene.setFeatureFlags("{\"auto_issue_credential\":true}");
+        ServiceRuntimeConfigVO config = assembler.assemble(1L);
+        assertTrue(config.getAutoIssueCredential());
+        assertEquals(true, config.getFeatureFlags().get("auto_issue_credential"));
+    }
+
     // ===== SLA =====
 
     @Test
@@ -641,8 +670,12 @@ class ServiceRuntimeConfigAssemblerTest {
     }
 
     private class StubSceneRepository implements FeRsvSceneRepository {
+        /** selectById 调用次数：用来钉住 assemble 不重复查同一张表 */
+        private int selectByIdCount;
+
         @Override
         public FeRsvScene selectById(Long id) {
+            selectByIdCount++;
             return scene;
         }
 
@@ -658,6 +691,9 @@ class ServiceRuntimeConfigAssemblerTest {
     }
 
     private class StubPortalRepository implements FeRsvPortalRepository {
+        /** selectById 调用次数：用来钉住 assemble 不重复查同一张表 */
+        private int selectByIdCount;
+
         @Override
         public FeRsvPortal selectByPortalKey(String portalKey) {
             return portal;
@@ -665,6 +701,7 @@ class ServiceRuntimeConfigAssemblerTest {
 
         @Override
         public FeRsvPortal selectById(Long id) {
+            selectByIdCount++;
             portal.setPortalKey("default");
             return portal;
         }

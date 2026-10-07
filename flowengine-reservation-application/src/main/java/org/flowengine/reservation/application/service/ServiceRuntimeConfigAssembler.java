@@ -109,15 +109,19 @@ public class ServiceRuntimeConfigAssembler {
         ServiceRuntimeConfigVO config = new ServiceRuntimeConfigVO();
         config.setServiceId(String.valueOf(service.getId()));
         config.setBizForm(service.getBizForm());
-        config.setPortalKey(resolvePortalKey(service));
+        // portalKey 与 featureFlags 都要读门户/场景，各查一次缓存下来复用，
+        // 否则 assemble 会对同两个仓储各发两遍查询
+        FeRsvPortal portal = service.getPortalId() == null ? null : portalRepository.selectById(service.getPortalId());
+        FeRsvScene scene = service.getSceneId() == null ? null : sceneRepository.selectById(service.getSceneId());
+        config.setPortalKey(portal == null ? null : portal.getPortalKey());
 
         fillSwitches(config, service);
         fillReschedule(config, service.getId());
         fillSlotAndResource(config, service);
         fillForms(config, service.getId());
-        fillCredential(config, service);
+        fillCredential(config, service, portal, scene);
         fillSla(config, service.getId(), service.getBizForm());
-        fillFeatureFlags(config, service);
+        config.setFeatureFlags(collectFeatureFlags(portal, scene));
         return config;
     }
 
@@ -212,9 +216,10 @@ public class ServiceRuntimeConfigAssembler {
      * <p>后三项在配置表里没有列——它们是签发行为而非服务属性，
      * 所以给默认值（不自动签发 / 内联静态 / 30 秒）并允许 featureFlags 覆盖。
      */
-    private void fillCredential(ServiceRuntimeConfigVO config, FeRsvService service) {
+    private void fillCredential(ServiceRuntimeConfigVO config, FeRsvService service,
+                                FeRsvPortal portal, FeRsvScene scene) {
         config.setCredentialType(service.getCredentialType());
-        Map<String, Object> flags = collectFeatureFlags(service);
+        Map<String, Object> flags = collectFeatureFlags(portal, scene);
         config.setAutoIssueCredential(boolFlag(flags.get(FLAG_AUTO_ISSUE_CREDENTIAL), false));
         config.setQrMode(strFlag(flags.get(FLAG_QR_MODE), "static_inline"));
         config.setDynamicRefreshSec(intFlag(flags.get(FLAG_DYNAMIC_REFRESH_SEC), DEFAULT_DYNAMIC_REFRESH_SEC));
@@ -248,40 +253,25 @@ public class ServiceRuntimeConfigAssembler {
     }
 
     /**
-     * 扩展开关：场景级与门户级合并，场景覆盖门户。
+     * 收集场景级与门户级的 featureFlags。
      *
      * <p><b>合并而非只取一层</b>：门户级是全站默认（换一个门户改一次），
      * 场景级是这一类服务的差异。场景优先——更具体的配置应该赢。
      * 用 {@code putAll} 让后写入的场景值覆盖门户值，顺序不能反。
+     *
+     * <p>入参是已查好的门户与场景实体而不是服务：一次 assemble 里
+     * featureFlags 会被凭证配置和最终输出各用一次，接收服务就得重查一遍仓储。
      */
-    private void fillFeatureFlags(ServiceRuntimeConfigVO config, FeRsvService service) {
-        Map<String, Object> flags = collectFeatureFlags(service);
-        config.setFeatureFlags(flags);
-    }
-
-    /**
-     * 收集场景级与门户级的featureFlags。
-     */
-    private Map<String, Object> collectFeatureFlags(FeRsvService service) {
+    private Map<String, Object> collectFeatureFlags(FeRsvPortal portal, FeRsvScene scene) {
         Map<String, Object> flags = new HashMap<>();
-        FeRsvPortal portal = service.getPortalId() == null ? null : portalRepository.selectById(service.getPortalId());
         if (portal != null) {
             flags.putAll(readJsonObject(portal.getFeatureFlags(), "门户", portal.getId()));
         }
-        FeRsvScene scene = service.getSceneId() == null ? null : sceneRepository.selectById(service.getSceneId());
         if (scene != null) {
             // 后写入即覆盖：场景级比门户级更具体
             flags.putAll(readJsonObject(scene.getFeatureFlags(), "场景", scene.getId()));
         }
         return flags;
-    }
-
-    private String resolvePortalKey(FeRsvService service) {
-        if (service.getPortalId() == null) {
-            return null;
-        }
-        FeRsvPortal portal = portalRepository.selectById(service.getPortalId());
-        return portal == null ? null : portal.getPortalKey();
     }
 
     /**

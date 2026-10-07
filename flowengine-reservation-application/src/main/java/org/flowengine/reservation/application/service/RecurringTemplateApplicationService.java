@@ -123,15 +123,26 @@ public class RecurringTemplateApplicationService {
         LocalDate end = to != null ? to : (realEndDateOf(template) == null ? MAX_DATE : realEndDateOf(template));
         // repeat_count 扣掉 from 之前已生成的期数，才是本次还能展开的条数
         int remaining = remainingCount(template, cursor);
+        // 日期配置只取决于模板，与循环变量无关：循环外解析一次供每天复用。
+        // 逐日调 matchesOn 会让同一段 jsonb 被 Jackson 解析 MAX_EXPAND_DAYS 遍
+        Set<Integer> weekDays = weekDaysOf(template);
+        Set<Integer> monthDays = monthDaysOf(template);
         for (int i = 0; i < MAX_EXPAND_DAYS && !cursor.isAfter(end); i++) {
             if (remaining == 0) {
                 break;
             }
-            if (matchesOn(template, cursor)) {
+            if (matchesOn(template, cursor, weekDays, monthDays)) {
                 result.add(cursor);
                 remaining--;
             }
             cursor = cursor.plusDays(1);
+        }
+        // 撞到天数硬上限而退出时说明结果是残缺的：调用方（预览接口、建单流程）
+        // 拿到这份列表会以为「后面没有了」，实际只是没扫到。
+        // 不限次数又没配截止日的模板最容易撞上——区间一直延伸到 MAX_DATE。
+        if (!cursor.isAfter(end) && remaining > 0) {
+            log.warn("周期模板展开被天数上限截断，结果不完整 templateId={} freq={} 已生成={} 扫到={}",
+                    template.getId(), template.getFreq(), result.size(), cursor);
         }
         return result;
     }
@@ -177,14 +188,14 @@ public class RecurringTemplateApplicationService {
             return false;
         }
         String freq = template.getFreq();
-        if (FREQ_DAILY.equals(freq)) {
-            return true;
-        }
         if (FREQ_WEEKLY.equals(freq)) {
             return weekDaysOf(template).contains(date.getDayOfWeek().getValue());
         }
         if (FREQ_MONTHLY.equals(freq)) {
-            return matchesMonthly(template, date);
+            return matchesMonthly(monthDaysOf(template), date);
+        }
+        if (FREQ_DAILY.equals(freq)) {
+            return true;
         }
         // 未知频次不生成：宁可漏生成也不要用猜的规则批量建单
         log.warn("周期模板频次非法，跳过匹配 freq={} templateId={}", freq, template.getId());
@@ -287,6 +298,11 @@ public class RecurringTemplateApplicationService {
      *
      * <p>逐月推进而不是逐日：一个月最多贡献 1 期（配置多个日期时另计），
      * 逐日推进在长区间上要循环上千次。
+     *
+     * <p><b>同月内收口后落到同一天的日号必须去重</b>：配置 {@code [28,30,31]} 时
+     * 二月只有 28 天，三个日号收口后都是 28 号。挨个累加会把一个月算成 3 期，
+     * 而 {@link #matchesOn} 对 2 月 28 日只判一次命中——两个口径打架，
+     * 高估的期数会让 {@link #reachedEnd} 提前认定 repeatCount 已用尽而少生成。
      */
     private int countMonthly(FeRsvRecurringTemplate template, LocalDate from, LocalDate to) {
         Set<Integer> monthDays = monthDaysOf(template);
@@ -294,11 +310,19 @@ public class RecurringTemplateApplicationService {
         // 从 from 所在月开始扫，结束月取to 所在月
         LocalDate cursor = from.withDayOfMonth(1);
         LocalDate last = to.withDayOfMonth(1);
+        // 每月一个独立的收口日号集合：不同月份撞到同一个日号时各自都该计，
+        // 所以每月先clear 再填，而不是跨月共用一个集合
+        Set<Integer> effectiveDays = new LinkedHashSet<>();
         while (!cursor.isAfter(last)) {
+            effectiveDays.clear();
             for (Integer day : monthDays) {
                 // 配置 31 号而当月只有 30 天时收口到当月最后一天，
-                // 与 matchesOn 的「每月31 号 = 每月最后一天」口径保持一致
-                LocalDate target = cursor.withDayOfMonth(Math.min(day, cursor.lengthOfMonth()));
+                // 与 matchesMonthly 的「每月 31 号 = 每月最后一天」口径保持一致。
+                // 同月内多个日号收口到同一天时只计一次（见下方 effectiveDays 去重）
+                effectiveDays.add(Math.min(day, cursor.lengthOfMonth()));
+            }
+            for (Integer effectiveDay : effectiveDays) {
+                LocalDate target = cursor.withDayOfMonth(effectiveDay);
                 if (!target.isBefore(from) && !target.isAfter(to)) {
                     total++;
                 }
@@ -319,8 +343,7 @@ public class RecurringTemplateApplicationService {
      * 而不是在数值上做替换：把 31 换成 28 再去 contains(28) 永远查不到，
      * 配置里根本没有 28 这个值。
      */
-    private boolean matchesMonthly(FeRsvRecurringTemplate template, LocalDate date) {
-        Set<Integer> monthDays = monthDaysOf(template);
+    private boolean matchesMonthly(Set<Integer> monthDays, LocalDate date) {
         if (monthDays.contains(date.getDayOfMonth())) {
             return true;
         }
