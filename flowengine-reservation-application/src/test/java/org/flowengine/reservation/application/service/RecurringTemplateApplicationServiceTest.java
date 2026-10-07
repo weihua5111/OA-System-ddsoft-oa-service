@@ -232,11 +232,18 @@ class RecurringTemplateApplicationServiceTest {
     @Test
     @DisplayName("monthly 收口重复不会让 repeat_count 提前用尽")
     void monthlyCollapseDoesNotExhaustCountEarly() {
-        FeRsvRecurringTemplate template = template(1L, "monthly", null, "[28,30,31]", "2026-01-01");
-        template.setRepeatCount(12);
-        // 一年恰好 12 期（每月月底一期）。若2 月被误算成 3 期，
-        // 到 11 月底就已用满 12 次，12 月那期会被 reachedEnd 拒掉
-        assertFalse(service.reachedEnd(template, LocalDate.of(2026, 12, 31)));
+        // 只配「每月最后一天」这一个语义：[30,31] 在 31 天的月份是 30 与31 两天，
+        // 收口只在短月发生（2/4/6/9/11 月都落到月末）。这里取 2 月到 4 月这段：
+        // 2 月(28 天) 收口成 1 期、3 月两期、4 月(30 天) 收口成 1 期，累计 4 期。
+        // 若2 月被误算成 2 期（30 与 31 各计一次），到 3 月中旬就已用满 4 次，
+        // 3 月 31 号那期会被 reachedEnd 拒掉
+        FeRsvRecurringTemplate template = template(1L, "monthly", null, "[30,31]", "2026-02-01");
+        template.setRepeatCount(4);
+        assertEquals(1, service.countMatched(template, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)));
+        assertEquals(2, service.countMatched(template, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31)));
+        assertEquals(1, service.countMatched(template, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30)));
+        // 走到 4 月 30 日（第 4 期当天）仍应允许生成
+        assertFalse(service.reachedEnd(template, LocalDate.of(2026, 4, 30)));
     }
 
     @Test
