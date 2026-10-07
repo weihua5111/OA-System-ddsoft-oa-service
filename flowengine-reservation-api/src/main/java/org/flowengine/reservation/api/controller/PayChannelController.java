@@ -56,11 +56,21 @@ public class PayChannelController {
         return R.ok(payChannelService.page(pageNum, pageSize, channel, enabled, keyword));
     }
 
-    /** 查单个渠道 */
+    /**
+     * 查单个渠道。
+     *
+     * <p>不存在时返回 fail 而不是 {@code R.ok(null)}：编辑页拿到 null 时无法区分
+     * 「渠道不存在」与「存在但某字段为空」，会渲染成一片空白而不是明确报错。
+     * 与 {@code RecurringTemplateController} 的守卫口径保持一致。
+     */
     @SaCheckPermission("reservation:config:payChannel:query")
     @GetMapping("/{id}")
     public R<PayChannelVO> get(@PathVariable Long id) {
-        return R.ok(payChannelService.get(id));
+        PayChannelVO vo = payChannelService.get(id);
+        if (vo == null) {
+            return R.fail("支付渠道不存在或已删除");
+        }
+        return R.ok(vo);
     }
 
     /** 启用渠道列表，供下单页挑选渠道 */
@@ -91,9 +101,20 @@ public class PayChannelController {
         return R.ok(payChannelService.update(channel));
     }
 
+    /**
+     * 逻辑删除渠道。
+     *
+     * <p>影响行数为 0 时明确报错而不是把 0 当成功返回：删一条不存在的记录返回
+     * 「删除成功」，用户会以为渠道已下线而重新配一遍，实际库里那条还在、
+     * 还参与支付渠道挑选。
+     */
     @SaCheckPermission("reservation:config:payChannel:remove")
     @DeleteMapping("/{id}")
     public R<Integer> delete(@PathVariable Long id) {
-        return R.ok(payChannelService.delete(id));
+        int affected = payChannelService.delete(id);
+        if (affected == 0) {
+            return R.fail("支付渠道不存在或已删除");
+        }
+        return R.ok(affected);
     }
 }

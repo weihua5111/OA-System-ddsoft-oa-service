@@ -1,5 +1,6 @@
 package org.flowengine.reservation.application.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +95,16 @@ public class ServiceRuntimeConfigAssembler {
     private static final String FORM_TYPE_APPLY = "apply";
     private static final String FORM_TYPE_SERVICE = "service";
     private static final String FORM_TYPE_REVIEW = "review";
+
+    /**
+     * form-create rule 数组的目标类型。
+     *
+     * <p>用 TypeReference 而不是 {@code List.class}：后者是裸类型，
+     * 转换结果整个降级成 unchecked，元素类型退化为Object，
+     * 编译器无法校验、告警也会淹掉真正的类型问题。
+     */
+    private static final TypeReference<List<Object>> FORM_RULE_TYPE = new TypeReference<>() {
+    };
 
     /**
      * 聚合服务运行时配置。
@@ -294,9 +305,9 @@ public class ServiceRuntimeConfigAssembler {
                 if (rule == null || !rule.isArray()) {
                     return null;
                 }
-                return objectMapper.convertValue(rule, List.class);
+                return objectMapper.convertValue(rule, FORM_RULE_TYPE);
             }
-            return objectMapper.convertValue(node, List.class);
+            return objectMapper.convertValue(node, FORM_RULE_TYPE);
         } catch (Exception ex) {
             log.warn("表单定义解析失败，该表单按空处理 formId={} formType={}", formDef.getId(), formType);
             return null;
@@ -362,7 +373,9 @@ public class ServiceRuntimeConfigAssembler {
                 return Map.of();
             }
             Map<String, Object> result = new HashMap<>();
-            node.fields().forEachRemaining(entry -> result.put(entry.getKey(), toPlainValue(entry.getValue())));
+            // properties() 而非已弃用的 fields()：后者在新版 Jackson 标记为过时。
+            // 返回的是 Set<Entry>，forEach 接的是单参数 Consumer，不是 BiConsumer
+            node.properties().forEach(entry -> result.put(entry.getKey(), toPlainValue(entry.getValue())));
             return result;
         } catch (Exception ex) {
             log.warn("{}级 feature_flags 解析失败，按空处理 id={} json={}", ownerType, ownerId, json);

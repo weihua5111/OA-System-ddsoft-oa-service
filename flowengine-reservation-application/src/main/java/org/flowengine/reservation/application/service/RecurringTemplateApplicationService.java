@@ -131,7 +131,7 @@ public class RecurringTemplateApplicationService {
             if (remaining == 0) {
                 break;
             }
-            if (matchesOn(template, cursor, weekDays, monthDays)) {
+            if (matchByRule(template, cursor, weekDays, monthDays)) {
                 result.add(cursor);
                 remaining--;
             }
@@ -200,6 +200,34 @@ public class RecurringTemplateApplicationService {
         // 未知频次不生成：宁可漏生成也不要用猜的规则批量建单
         log.warn("周期模板频次非法，跳过匹配 freq={} templateId={}", freq, template.getId());
         return false;
+    }
+
+    /**
+     * 复用已解析日期配置的匹配判定，供 {@link #expand} 逐日推进时调用。
+     *
+     * <p>与 {@link #matchesOn} 同口径，只是把解析好的集合接过来：
+     * 展开要连续判定最多 {@code MAX_EXPAND_DAYS} 天，逐日重解析 jsonb 是纯浪费。
+     * 方法名刻意不叫 matchesOn——同名重载会让调用处出现歧义警告。
+     */
+    private boolean matchByRule(FeRsvRecurringTemplate template, LocalDate date,
+                                Set<Integer> weekDays, Set<Integer> monthDays) {
+        if (template == null || date == null) {
+            return false;
+        }
+        LocalDate startDate = startDateOf(template);
+        if (startDate == null || date.isBefore(startDate)) {
+            return false;
+        }
+        String freq = template.getFreq();
+        if (FREQ_WEEKLY.equals(freq)) {
+            return weekDays.contains(date.getDayOfWeek().getValue());
+        }
+        if (FREQ_MONTHLY.equals(freq)) {
+            return matchesMonthly(monthDays, date);
+        }
+        // daily 与未知频次都在这里收口：未知频次返回 false 等同于不生成。
+        // 频次非法已由公开的 matchesOn 打过告警，循环内不重复刷日志
+        return FREQ_DAILY.equals(freq);
     }
 
     /**
