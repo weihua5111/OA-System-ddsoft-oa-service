@@ -2,19 +2,28 @@ package org.flowengine.reservation.api.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaMode;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.write.metadata.WriteSheet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.DeptStatVO;
 import org.flowengine.reservation.application.service.OrderStatApplicationService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -74,21 +83,32 @@ public class StatController {
     }
 
     /**
-     * 部门统计导出（CSV，Excel 直接打开）。
-     * 20261007-chenweihua：不引 POI（xlsx 依赖重、且只需一维表），
-     * CSV 加 UTF-8 BOM 保证 Excel 打开中文不乱码。导出的行集与 /dept 完全一致
-     * （同一个服务同一次口径），否则「页面看到的」与「导出的」会对不上。
+     * 部门统计导出（真 xlsx）。
+     *
+     * <p><b>20261007-chenweihua：为什么从 CSV 改成 xlsx</b>
+     * 原实现输出 text/csv + UTF-8 BOM，理由是「不引POI」。这个前提不成立：
+     * 根 pom 早已统一管理 {@code easyexcel.version}，仓库内7 个模块在用，POI 也已在本地仓库。
+     * CSV 虽能被 Excel 打开，但丢掉了列宽自适应、数字格式与二次统计能力——
+     * 而这个接口的用途恰恰是运营拿去做透视。手册 §5P4-33 写的就是「Excel 导出」。
+     * 导出行集与 /dept 完全一致（同一个服务同一次口径），否则「页面看到的」与「导出的」对不上。
+     *
+     * <p><b>为什么用 POST 而不是 GET</b>：前端统一走 {@code useDownload().download(url, params, filename)}，
+     * 该封装固定发 POST + {@code application/x-www-form-urlencoded}
+     * （见 {@code src/hooks/business/download.ts}，全项目 7 个业务导出统一走它）。
+     * GET 的话前端只能自己 {@code fetch} + 手搓 {@code <a download>}，
+     * 丢掉全局 loading、统一错误提示与 StreamSaver 流式下载 —— 旧实现正是这样绕开的。
+     * 仓库内既有导出端点（{@code PersonnelController#employee/export}）也是 POST。
      *
      * @param dateFrom 起始日期，可空
      * @param dateTo   结束日期，可空
      * @param date     兼容旧的单日入参
      * @param bizForm  业务形态筛选，可空
      * @param deptId   指定部门，可空
-     * @return CSV 文件流
+     * @return xlsx 文件流
      */
     @SaCheckPermission(value = {"reservation:stat:export", "reservation:bi:view"}, mode = SaMode.OR)
-    @GetMapping("/export")
-    public org.springframework.http.ResponseEntity<byte[]> export(
+    @PostMapping("/export")
+    public ResponseEntity<byte[]> export(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -98,41 +118,57 @@ public class StatController {
         LocalDate to = dateTo != null ? dateTo : date;
         List<DeptStatVO> rows = orderStatService.deptStat(from, to, bizForm, deptId);
 
-        StringBuilder csv = new StringBuilder("\uFEFF部门ID,部门名称,预约量,已完成,完成率,已取消,爽约,平均评分\n");
-        for (DeptStatVO r : rows) {
-            csv.append(r.getDeptId() == null ? "" : r.getDeptId()).append(',')
-                .append(csvCell(r.getDeptName())).append(',')
-                .append(nullSafe(r.getTotal())).append(',')
-                .append(nullSafe(r.getCompleted())).append(',')
-                .append(rateText(r.getCompleteRate())).append(',')
-                .append(nullSafe(r.getCancelled())).append(',')
-                .append(nullSafe(r.getNoshow())).append(',')
-                .append(r.getAvgScore() == null ? "" : r.getAvgScore()).append('\n');
+        // 表头用两行 List 表示：EasyExcel 的 List<List<String>> 外层是列、内层是表头行。
+        // 这里一维表只需一行表头，故每个元素写成单元素 List。
+        List<List<String>> head = new ArrayList<>();
+        for (String title : List.of("部门ID", "部门名称", "预约量", "已完成", "完成率", "已取消", "爽约", "平均评分")) {
+            head.add(List.of(title));
         }
-        // 文件名带区间与形态：运营一天导多次时，下载目录里不会出现一堆同名 stat.csv
+        // 数据行同样按列存：EasyExcel 按「列」而不是按「行」写入，给错维度会导出成一列多行
+        List<List<Object>> body = new ArrayList<>(rows.size());
+        for (DeptStatVO r : rows) {
+            List<Object> row = new ArrayList<>(8);
+            row.add(r.getDeptId());
+            row.add(r.getDeptName());
+            row.add(nullSafe(r.getTotal()));
+            row.add(nullSafe(r.getCompleted()));
+            row.add(rateText(r.getCompleteRate()));
+            row.add(nullSafe(r.getCancelled()));
+            row.add(nullSafe(r.getNoshow()));
+            row.add(r.getAvgScore() == null ? "" : r.getAvgScore());
+            body.add(row);
+        }
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ExcelWriter writer = EasyExcel.write(out).build()) {
+            WriteSheet sheet = EasyExcel.writerSheet("部门统计").head(head).build();
+            writer.write(body, sheet);
+        } catch (Exception e) {
+            // ByteArrayOutputStream 理论上不抛，且 ExcelWriter close() 抛的 IOException
+            // 无法被 try-with-resources 的 catch 捕获（catch 只覆盖 try 体）；
+            // 用 Exception 兜底：走到这里说明 EasyExcel 内部出了不可预期的问题，直接抛出让全局异常处理接管
+            log.error("[预约统计] 生成 xlsx 失败 from={} to={} bizForm={}", from, to, bizForm, e);
+            throw new ServiceException("导出失败，请稍后重试");
+        }
+
+        // 文件名带区间与形态：运营一天导多次时，下载目录里不会出现一堆同名文件。
+        // RFC 5987 的 filename* 才能带中文名，这里文件名保持 ASCII，中文放 sheet 名即可。
         String suffix = (from == null ? "all" : from.toString()) + "_" + (to == null ? "all" : to.toString());
-        return org.springframework.http.ResponseEntity.ok()
-            .header("Content-Disposition", "attachment; filename=stat-" + suffix + ".csv")
-            .contentType(org.springframework.http.MediaType.parseMediaType("text/csv;charset=UTF-8"))
-            .body(csv.toString().getBytes(StandardCharsets.UTF_8));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=stat-" + suffix + ".xlsx")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(out.toByteArray());
     }
 
     /** 空值统一输出 0：导出表里出现空白单元格会让 Excel 求和直接跳过该行 */
-    private static String nullSafe(Long v) {
-        return v == null ? "0" : v.toString();
+    private static Long nullSafe(Long v) {
+        return v == null ? 0L : v;
     }
 
     /** 完成率按百分比文本输出；null 表示区间内一单都没有，与「0%」含义不同故留空 */
     private static String rateText(Double rate) {
         return rate == null ? "" : Math.round(rate * 10000d) / 100d + "%";
-    }
-
-    /** CSV 单元格转义：含逗号/引号/换行时加引号 */
-    private static String csvCell(String v) {
-        if (v == null) {
-            return "";
-        }
-        return v.contains(",") || v.contains("\"") || v.contains("\n")
-            ? '"' + v.replace("\"", "\"\"") + '"' : v;
     }
 }

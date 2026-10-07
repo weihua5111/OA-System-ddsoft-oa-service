@@ -38,6 +38,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
+        <!-- 20261007-chenweihua：统计导出走真 xlsx（手册 §5P4-33 要求 Excel；
+             原实现只出 CSV，Excel 虽能打开但丢掉列宽/数字格式/二次统计能力）。
+             版本在根 pom dependencyManagement 已统一管理（easyexcel.version），此处不再写版本号 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
