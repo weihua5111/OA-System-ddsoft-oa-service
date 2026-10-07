@@ -104,14 +104,4 @@ public interface FeRsvServiceRepository {
      * @return true=已存在
      */
     boolean existsByCode(String code, Long excludeId);
-
-    /**
-     * 该服务下是否还有未删除的规则或时段数据。
-     * 删除前必须校验：有子数据时直接删会留下指向空服务的孤儿规则，
-     * 用户预约时命中这些规则会得到难以理解的错误。
-     *
-     * @param serviceId 服务主键
-     * @return true=存在子数据
-     */
-    boolean hasChildConfig(Long serviceId);
 }
