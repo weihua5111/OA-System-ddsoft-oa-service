@@ -113,11 +113,15 @@ public class MaintPlanApplicationService {
         List<Integer> sorted = new ArrayList<>(monthDays);
         sorted.sort(null);
 
-        // 每轮只看一个月，跨月推进由外层循环完成；
+        // monthStep > 1（季度）必须先跨 monthStep 个月再找日号：
+        // 若第一轮仍从 from 当月起找，10 月 7 日起的季度巡检会在本月 15 号就生成，
+        // 与「每三个月一次」的配置意图完全相反，而且不报错——只是跑得比预期频繁
+        LocalDateTime cursor = monthStep > 1 ? from.plusMonths(monthStep) : from;
         // 循环上限按月数算（月均约 28 天），避免配置出「每 31 号」在短月里无限找下去
-        LocalDateTime cursor = from;
         for (int monthGuard = 0; monthGuard < MAX_LOOKAHEAD_DAYS / 28; monthGuard++) {
-            cursor = monthGuard == 0 ? cursor : cursor.plusMonths(monthStep);
+            if (monthGuard > 0) {
+                cursor = cursor.plusMonths(monthStep);
+            }
             for (int day : sorted) {
                 LocalDateTime candidate =
                         atMonthDay(cursor.toLocalDate(), cursor.getMonthValue(), day, cursor.toLocalTime());

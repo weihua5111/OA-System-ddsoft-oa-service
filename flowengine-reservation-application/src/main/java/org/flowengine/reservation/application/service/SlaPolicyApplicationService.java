@@ -203,8 +203,10 @@ public class SlaPolicyApplicationService {
             return null;
         }
         int ratio = normalizeRatio(policy.getWarnRatio());
-        // 已消耗比例 = 100% - 阈值%，触发点 = 起点 + 总时限 × (100% - 阈值%)
-        int consumedMinutes = minutes * (100 - ratio) / 100;
+        // 已消耗时长 = 总时限 × 阈值%。比率与 shouldWarn 同口径：
+        // 这里若写成 (100 - ratio)，两个方法对「阈值」的理解会相反，
+        // 表现是定时提醒按 A 时刻发、行内角标按 B 时刻亮，两处对不上且谁也说不清
+        int consumedMinutes = minutes * ratio / 100;
         LocalDateTime base = startAt == null ? LocalDateTime.now() : startAt;
         return "1".equals(policy.getBusinessHourOnly())
                 ? addBusinessMinutes(base, consumedMinutes)
@@ -337,18 +339,23 @@ public class SlaPolicyApplicationService {
         }
 
         /**
-         * 是否该发预警：剩余时间已不足总时限的 (100 - warn_ratio)%。
-         *
-         * <p>分母必须是总时限。若拿剩余时间自己比自己，算出来恒为「已过 0%」，
-         * 预警会在刚开始就触发，然后每轮都触发，等于没有阈值。
-         * 用整数运算而非浮点，是避免在阈值边界上因精度抖动反复触发/不触发。
-         */
-        public boolean shouldWarn(int warnRatio) {
-            if (!monitored() || breached) {
-                return false;
-            }
-            return remainingSeconds * 100 <= (long) totalSeconds * (100 - warnRatio);
+    /**
+     * 是否该发预警：剩余时间已不足总时限的 (100 - warn_ratio)%。
+     *
+     * <p><b>口径</b>：DDL 注释是「过了 warn_ratio% 时长就预警」，
+     * 已过 80% 等价于只剩 20%，所以判据是 {@code remaining / total <= (100 - warn_ratio) / 100}。
+     * 写成 {@code warn_ratio} 会让它在刚开始就触发——阈值完全失效，
+     * 且这种错配不会抛异常，只表现为「预警一直亮着」，极难自查。
+     *
+     * <p>分母必须是总时限。拿剩余时间自己比自己，算出来恒为「已过 0%」，
+     * 同样会让预警每轮都触发。用整数运算而非浮点，是避免在阈值边界上抖动。
+     */
+    public boolean shouldWarn(int warnRatio) {
+        if (!monitored() || breached) {
+            return false;
         }
+        return remainingSeconds * 100 <= (long) totalSeconds * (100 - warnRatio);
+    }
     }
 
     /**
