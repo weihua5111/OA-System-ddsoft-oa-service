@@ -39,6 +39,16 @@
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
+        <!-- 20261007-chenweihua：领域实体的 jsonb 字段用 @TableField(typeHandler = JsonbTypeHandler.class)
+             声明绑定方式。该 handler 落在 common-mybatis 而非本模块，是因为它属于技术基础设施：
+             PostgreSQL 不接受 varchar 参数直写 jsonb（实测报 "column is of type jsonb but expression is of
+             type character varying"），常规做法是在 XML 里给每个 jsonb 列手写 ::jsonb cast，
+             而预约域有二十余张表含 jsonb 列，散落在几十处 cast 本身就是错误来源。
+             实体层引用它是必要代价：本模块已因 @TableName/@TableId 依赖 MyBatis-Plus，再引 mybatis 核心不再新增耦合层级 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-mybatis</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
