@@ -35,6 +35,19 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- 20261007-chenweihua：状态机是纯领域逻辑，用 JUnit 参数化测试覆盖全部动作与开关组合；
+             它是唯一能证明「状态不可逆跳 + 环节短路」没写错的地方，必须有测试兜底 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
 
     <build>
@@ -43,6 +56,10 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
+                    <!-- 20261007-chenweihua：与 flowengine-avue-domain 保持一致的注解处理器配置。
+                         根 pom 的 processor 列表里 mapstruct-plus-processor 与本模块无关，
+                         在 fork 模式下会让 javac 报「找不到符号 log / getter」，
+                         故用 combine.children="override" 收敛为 lombok 一条。 -->
                     <proc>full</proc>
                     <annotationProcessorPaths combine.children="override">
                         <path>
