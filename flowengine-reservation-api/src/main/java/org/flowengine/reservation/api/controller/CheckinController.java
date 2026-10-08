@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
  * （扫码、定位、人工代签），而叫号是窗口人员操作，两者的权限与使用场景完全不同。
  */
 @Slf4j
-@RestController
+@RestController("reservationCheckinController")
 @RequestMapping("/reservation/checkin")
 @RequiredArgsConstructor
 public class CheckinController {

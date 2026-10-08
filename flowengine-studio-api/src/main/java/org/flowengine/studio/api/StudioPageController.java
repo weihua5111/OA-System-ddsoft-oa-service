@@ -66,16 +66,13 @@ public class StudioPageController {
      */
     @PutMapping
     public R<Integer> edit(@RequestBody StudioPage entity) {
-        // 20261006-chenweihua：入口先打一行，确认请求确实到达（与 service 层日志配合定位）。
-        System.out.println("[StudioPage] PUT /studio/page 到达: pageId=" + entity.getId()
-                + ", revision=" + entity.getRevision());
+        // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
+        log.debug("[StudioPage] PUT /studio/page 到达: pageId={}, revision={}",
+                entity.getId(), entity.getRevision());
         try {
             int newRevision = studioPageService.update(entity);
             return R.ok(newRevision);
         } catch (Exception e) {
-            System.out.println("[StudioPage] 保存失败: pageId=" + entity.getId() +
-                    ", revision=" + entity.getRevision() + ", error=" + e.getMessage());
-            e.printStackTrace();
             log.error("[StudioPage] 保存失败: pageId={}, revision={}, error={}",
                     entity.getId(), entity.getRevision(), e.getMessage(), e);
             throw e;
@@ -93,8 +90,8 @@ public class StudioPageController {
     @PutMapping("/patch")
     public R<Integer> patch(@RequestBody StudioPagePatchRequest body) {
         Long id = body.getId() == null ? null : parseIdSafely(body.getId());
-        System.out.println("[StudioPage] PUT /studio/page/patch 到达: pageId=" + body.getId()
-                + ", revision=" + body.getRevision());
+        log.debug("[StudioPage] PUT /studio/page/patch 到达: pageId={}, revision={}",
+                body.getId(), body.getRevision());
         try {
             int newRevision = studioPageService.updateByPatch(
                     id, body.getRevision(), body.getUpserts(),
@@ -102,8 +99,6 @@ public class StudioPageController {
                     body.getView());
             return R.ok(newRevision);
         } catch (Exception e) {
-            System.out.println("[StudioPage] 保存补丁失败: pageId=" + body.getId() +
-                    ", revision=" + body.getRevision() + ", error=" + e.getMessage());
             log.error("[StudioPage] 保存补丁失败: pageId={}, revision={}, error={}",
                     body.getId(), body.getRevision(), e.getMessage(), e);
             throw e;

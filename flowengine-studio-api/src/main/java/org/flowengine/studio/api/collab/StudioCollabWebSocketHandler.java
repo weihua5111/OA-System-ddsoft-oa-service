@@ -245,9 +245,7 @@ public class StudioCollabWebSocketHandler extends TextWebSocketHandler {
                 seq = collabService.compactNow(projectId);
                 persisted = seq >= 0;
             } catch (Exception e) {
-                System.out.println("[StudioCollab] flush 处理异常: projectId=" + projectId +
-                        ", requestId=" + requestId + ", error=" + e.getMessage());
-                e.printStackTrace();
+                // 20261007-chenweihua：异常只进入统一日志，避免标准输出和堆栈脱离 trace 采集。
                 log.error("[StudioCollab] flush 处理异常: projectId={}, requestId={}, error={}",
                         projectId, requestId, e.getMessage(), e);
                 seq = -1;

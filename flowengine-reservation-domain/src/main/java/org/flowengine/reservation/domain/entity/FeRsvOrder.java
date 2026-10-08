@@ -105,6 +105,9 @@ public class FeRsvOrder implements Serializable {
     private Long applyFormId;
     private Integer applyFormVersion;
 
+    /** 申请表单定义快照（form-create rules JSON 原文），下单时落库，后台改模板不影响存量单 */
+    private String applyFormContent;
+
     /** 申请表单完整内容快照（jsonb 字符串），后台改模板不影响存量单 */
     private String applyData;
 

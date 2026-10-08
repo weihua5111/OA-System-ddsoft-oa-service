@@ -35,7 +35,7 @@ import java.time.LocalDate;
  * 所有校验与状态判定都在应用层与领域层，这样同一条规则不会因为多了一个入口就被写两遍。
  */
 @Slf4j
-@RestController
+@RestController("reservationOrderController")
 @RequestMapping("/reservation/order")
 @RequiredArgsConstructor
 public class OrderController {

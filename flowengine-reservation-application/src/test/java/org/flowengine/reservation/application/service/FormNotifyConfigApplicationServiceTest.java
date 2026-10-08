@@ -103,6 +103,13 @@ class FormNotifyConfigApplicationServiceTest {
         public int deleteById(Long id) {
             return id != null && formStore.remove(id) != null ? 1 : 0;
         }
+
+        /** 本类用例只测通知配置逻辑，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvFormDef> selectPage(
+                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvFormDef> page, Long serviceId, String formType, String keyword) {
+            return page;
+        }
     };
 
     /** 服务替身：始终返回一个存在的服务，让用例聚焦表单逻辑本身 */

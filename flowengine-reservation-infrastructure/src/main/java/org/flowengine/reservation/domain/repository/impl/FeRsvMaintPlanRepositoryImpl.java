@@ -2,7 +2,9 @@ package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
 import org.flowengine.reservation.domain.repository.FeRsvMaintPlanRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvMaintPlanMapper;
@@ -98,5 +100,20 @@ public class FeRsvMaintPlanRepositoryImpl implements FeRsvMaintPlanRepository {
             return 100;
         }
         return Math.min(limit, 1000);
+    }
+
+    @Override
+    public IPage<FeRsvMaintPlan> selectPage(IPage<FeRsvMaintPlan> page, String status, String keyword) {
+        LambdaQueryWrapper<FeRsvMaintPlan> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvMaintPlan::getDelFlag, NOT_DELETED)
+                .eq(StringUtils.isNotBlank(status), FeRsvMaintPlan::getStatus, status)
+                // 20261007-chenweihua：关键字同时匹配 code 与 name——运营按编码找计划、
+                // 按名称找计划都是常态；code 列已由迁移 V20261007_01 补齐。
+                .and(StringUtils.isNotBlank(keyword), w -> w
+                        .like(FeRsvMaintPlan::getCode, keyword)
+                        .or()
+                        .like(FeRsvMaintPlan::getName, keyword))
+                .orderByDesc(FeRsvMaintPlan::getCreateTime);
+        return mapper.selectPage(page, wrapper);
     }
 }

@@ -6,12 +6,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.reservation.application.cmd.RecurringSubmitCmd;
 import org.flowengine.reservation.application.service.OrderApplicationService;
+import org.flowengine.reservation.api.vo.RecurringSubmitResultVO;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 
 /**
  * 周期预约接口。
@@ -33,11 +33,11 @@ public class RecurringOrderController {
      * 提交周期预约。
      *
      * @param cmd 周期预约入参
-     * @return 子单主键列表
+     * @return 成功子单列表 + 被跳过期次及原因
      */
     @SaCheckPermission("reservation:order:add")
     @PostMapping("/submit")
-    public R<List<String>> submit(@RequestBody RecurringSubmitCmd cmd) {
+    public R<RecurringSubmitResultVO> submit(@RequestBody RecurringSubmitCmd cmd) {
         return R.ok(orderService.submitRecurring(cmd));
     }
 }

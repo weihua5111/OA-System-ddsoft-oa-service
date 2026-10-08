@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.reservation.domain.gateway.ResourceQueryGateway;
 import org.flowengine.reservation.domain.repository.FeRsvResourceLeaveRepository;
 import org.flowengine.reservation.domain.valueobject.ResourceCandidate;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -28,7 +27,6 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnMissingBean(ResourceQueryGateway.class)
 public class DefaultResourceQueryGateway implements ResourceQueryGateway {
 
     private final FeRsvResourceLeaveRepository leaveRepository;

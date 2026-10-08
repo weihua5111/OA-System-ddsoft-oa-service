@@ -118,7 +118,7 @@ public class OrderVoAssembler {
         vo.setSteps(buildSteps(order, flow));
         vo.setTraces(buildTraces(order));
         vo.setActions(buildActions(order, flow, profile));
-        vo.setApplyFormSnapshot(buildFormSnapshot(order.getServiceId(), order.getApplyData()));
+        vo.setApplyFormSnapshot(buildFormSnapshot(order, order.getApplyData()));
         vo.setCancelReason(order.getCancelReason());
         vo.setRejectReason(order.getRejectReason());
         vo.setFulfill(buildFulfill(order.getId()));
@@ -218,6 +218,11 @@ public class OrderVoAssembler {
             return actions;
         }
         switch (status) {
+            case PENDING_PAYMENT ->
+                // 20261007-chenweihua（P4 审计修复）：待支付态缺少出口动作，前端详情页永远收不到
+                // 「确认收款/去支付」，订单只能等超时取消。本期为线下收款确认：收费员确认后
+                // PayApplicationService.confirm 将状态推进到 SUBMITTED（状态机 PAY 转移）。
+                actions.add(action("pay", "确认收款", true));
             case SUBMITTED -> {
                 if ("pending".equals(order.getApprovalStatus())) {
                     actions.add(action("approve", "审批通过", true));
@@ -285,36 +290,52 @@ public class OrderVoAssembler {
      * 是审批与纠纷复盘的主要依据。现在把 apply_data 解析成「字段 → 值」的映射，
      * 并把表单定义里的 form-create rules 一并透传，前端可逐项回填。
      *
-     * @param serviceId 服务主键，用于取表单定义；为空则只回值不回规则
-     * @param json      申请表单数据（apply_data）
+     * @param order 订单（含 apply_form_content 快照；为空时回退按 serviceId 现查，兼容存量单）
+     * @param json  申请表单数据（apply_data）
      * @return 快照，apply_data 为空时返回 null
      */
-    private OrderDetailVO.FormSnapshot buildFormSnapshot(Long serviceId, String json) {
+    private OrderDetailVO.FormSnapshot buildFormSnapshot(FeRsvOrder order, String json) {
         if (StringUtils.isBlank(json)) {
             return null;
         }
         OrderDetailVO.FormSnapshot snapshot = new OrderDetailVO.FormSnapshot();
-        snapshot.setRules(loadFormRules(serviceId));
+        snapshot.setRules(loadFormRules(order));
         snapshot.setValues(parseFormValues(json));
         return snapshot;
     }
 
-    /** 取申请表单的 form-create rules 原文透传；定义缺失或解析失败时返回空数组，不影响详情其余部分 */
-    private List<Object> loadFormRules(Long serviceId) {
-        if (serviceId == null) {
+    /**
+     * 取申请表单的 form-create rules 原文透传。
+     * 20261007 深审修复：优先用订单落库的 apply_form_content 快照（判据 6 快照隔离），
+     * 存量单无快照时回退按 serviceId 现查；解析失败返回空数组，不影响详情其余部分。
+     */
+    private List<Object> loadFormRules(FeRsvOrder order) {
+        if (StringUtils.isNotBlank(order.getApplyFormContent())) {
+            return parseFormRules(order.getApplyFormContent(), order.getId());
+        }
+        if (order.getServiceId() == null) {
             return List.of();
         }
         try {
-            FeRsvFormDef def = formDefRepository.selectByServiceAndType(serviceId, FORM_TYPE_APPLY);
+            FeRsvFormDef def = formDefRepository.selectByServiceAndType(order.getServiceId(), FORM_TYPE_APPLY);
             if (def == null || StringUtils.isBlank(def.getFormContent())) {
                 return List.of();
             }
-            List<Object> rules = objectMapper.readValue(def.getFormContent(),
+            return parseFormRules(def.getFormContent(), order.getId());
+        } catch (Exception e) {
+            log.warn("申请表单规则查询失败 serviceId={} 原因={}", order.getServiceId(), e.getMessage());
+            return List.of();
+        }
+    }
+
+    private List<Object> parseFormRules(String content, Long orderId) {
+        try {
+            List<Object> rules = objectMapper.readValue(content,
                 new TypeReference<List<Object>>() {
                 });
             return rules == null ? List.of() : rules;
         } catch (Exception e) {
-            log.warn("申请表单规则解析失败 serviceId={} 原因={}", serviceId, e.getMessage());
+            log.warn("申请表单规则解析失败 orderId={} 原因={}", orderId, e.getMessage());
             return List.of();
         }
     }

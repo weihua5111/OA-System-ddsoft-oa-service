@@ -2,7 +2,9 @@ package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 import org.flowengine.reservation.domain.repository.FeRsvFormDefRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvFormDefMapper;
@@ -111,5 +113,23 @@ public class FeRsvFormDefRepositoryImpl implements FeRsvFormDefRepository {
                 .set(FeRsvFormDef::getDelFlag, DELETED)
                 .set(FeRsvFormDef::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public IPage<FeRsvFormDef> selectPage(IPage<FeRsvFormDef> page, Long serviceId, String formType, String keyword) {
+        LambdaQueryWrapper<FeRsvFormDef> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvFormDef::getDelFlag, NOT_DELETED)
+                .eq(serviceId != null, FeRsvFormDef::getServiceId, serviceId)
+                .eq(StringUtils.isNotBlank(formType), FeRsvFormDef::getFormType, formType)
+                .and(StringUtils.isNotBlank(keyword), w -> w.like(FeRsvFormDef::getFormName, keyword)
+                        .or().like(FeRsvFormDef::getFormType, keyword))
+                // 每种类型只取当前版本，与管理端「一份表单一行」的心智一致
+                .apply("version = (SELECT MAX(f2.version) FROM fe_rsv_form_def f2 "
+                        + "WHERE f2.service_id = fe_rsv_form_def.service_id "
+                        + "AND f2.form_type = fe_rsv_form_def.form_type "
+                        + "AND f2.del_flag = '0')")
+                .orderByAsc(FeRsvFormDef::getServiceId)
+                .orderByAsc(FeRsvFormDef::getFormType);
+        return mapper.selectPage(page, wrapper);
     }
 }

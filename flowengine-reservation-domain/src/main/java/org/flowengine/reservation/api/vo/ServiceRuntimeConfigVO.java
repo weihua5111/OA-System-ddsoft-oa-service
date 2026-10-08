@@ -125,7 +125,7 @@ public class ServiceRuntimeConfigVO implements Serializable {
 
     // ===== 凭证 =====
 
-    @Schema(description = "凭证类型", allowableValues = {"visitor_pass", "event_ticket", "service_code"})
+    @Schema(description = "凭证类型", allowableValues = {"visitor_pass", "registration_ticket", "service_voucher"})
     private String credentialType;
 
     @Schema(description = "二维码模式：动态刷新防截图盗用 / 内联静态票", allowableValues = {"dynamic", "static_inline"})

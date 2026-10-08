@@ -1,9 +1,14 @@
 package org.flowengine.reservation.application.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
 import org.flowengine.reservation.domain.repository.FeRsvMaintPlanRepository;
 import org.springframework.stereotype.Service;
@@ -263,5 +268,49 @@ public class MaintPlanApplicationService {
             }
         }
         return result;
+    }
+
+    // ===== 后台管理 =====
+
+    /**
+     * 分页查计划，供后台管理页。
+     * 复用到期扫描之外的纯列表场景：管理页要翻页、要按名称/编码搜，
+     * 而 listByServiceId/listDuePlans 都不带分页与模糊，另起一个方法避免污染生成逻辑。
+     */
+    public PageResultVO<FeRsvMaintPlan> page(Integer pageNum, Integer pageSize, String status, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        IPage<FeRsvMaintPlan> result = maintPlanRepository.selectPage(new Page<>(num, size), status, keyword);
+        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+    }
+
+    /** 保存计划（新增或更新）。生成相关的 last_generate_time 不在管理页编辑范围，由定时任务维护 */
+    @Transactional(rollbackFor = Exception.class)
+    public Long save(FeRsvMaintPlan plan) {
+        if (plan == null) {
+            throw new ServiceException("计划不能为空");
+        }
+        if (StringUtils.isBlank(plan.getName())) {
+            throw new ServiceException("计划名称不能为空");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (plan.getId() == null) {
+            plan.setDelFlag("0");
+            plan.setCreateTime(now);
+            plan.setUpdateTime(now);
+            return maintPlanRepository.insert(plan);
+        }
+        plan.setUpdateTime(now);
+        maintPlanRepository.update(plan);
+        return plan.getId();
+    }
+
+    /** 逻辑删除计划 */
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id) {
+        if (id == null) {
+            throw new ServiceException("计划主键不能为空");
+        }
+        maintPlanRepository.deleteById(id);
     }
 }

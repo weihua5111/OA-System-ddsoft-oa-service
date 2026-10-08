@@ -1,5 +1,6 @@
 package org.flowengine.reservation.application.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
 import org.flowengine.reservation.domain.entity.FeRsvSlot;
@@ -184,6 +185,12 @@ class SlotInventoryApplicationServiceTest {
         public int deleteById(Long id) {
             return 0;
         }
+
+        /** 本类用例只测库存语义，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public IPage<FeRsvSlotRule> selectPage(IPage<FeRsvSlotRule> page, String keyword) {
+            return page;
+        }
     };
 
     private final FeRsvSlotExceptionRepository slotExceptionRepository = new FeRsvSlotExceptionRepository() {
@@ -215,6 +222,12 @@ class SlotInventoryApplicationServiceTest {
         @Override
         public int deleteById(Long id) {
             return 0;
+        }
+
+        /** 本类用例只测库存语义，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public IPage<FeRsvSlotException> selectPage(IPage<FeRsvSlotException> page, String keyword) {
+            return page;
         }
     };
 

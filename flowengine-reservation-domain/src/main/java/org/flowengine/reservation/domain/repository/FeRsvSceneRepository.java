@@ -1,5 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.entity.FeRsvScene;
 
 import java.util.List;
@@ -35,4 +36,37 @@ public interface FeRsvSceneRepository {
      * @return 场景列表
      */
     List<FeRsvScene> listByParentId(Long parentId);
+
+    /**
+     * 新增场景。
+     *
+     * @param scene 场景实体
+     * @return 场景主键
+     */
+    Long insert(FeRsvScene scene);
+
+    /**
+     * 整行更新场景。
+     *
+     * @param scene 场景实体，必须带 id
+     * @return 影响行数
+     */
+    int update(FeRsvScene scene);
+
+    /**
+     * 逻辑删除场景，带 del_flag='0' 谓词。
+     *
+     * @param id 场景主键
+     * @return 影响行数
+     */
+    int deleteById(Long id);
+
+    /**
+     * 分页查场景（仅未删除），供后台管理页。
+     *
+     * @param page    分页参数
+     * @param keyword 名称/编码模糊匹配，为空则不限
+     * @return 分页结果
+     */
+    IPage<FeRsvScene> selectPage(IPage<FeRsvScene> page, String keyword);
 }

@@ -8,11 +8,14 @@ import org.flowengine.reservation.application.service.SlotInventoryApplicationSe
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -44,14 +47,41 @@ public class SlotInventoryController {
      * @param dateTo    截止日期（含），不传则按服务规则的提前生成天数推算
      * @return 新生成的时段数
      */
+    /**
+     * 生成时段库存（手工触发）。
+     * 正常情况下由定时任务每日滚动生成，此接口用于「配置改完立刻生效」与运维补数据。
+     *
+     * <p><b>兼容两种入参</b>：前端 slot 生成表单只提交 {@code {slotRuleId, from, to}}（body），
+     * 旧运维入口用 {@code serviceId + dateFrom/dateTo}（query param）。
+     * body 优先：带 slotRuleId 时按其所属服务展开；只带 serviceId 时直接按服务展开；
+     * 都没有再退回 query param 的 serviceId。这样不破坏历史调用方，又能对齐 §1.4 冻结契约。
+     *
+     * @param body      前端体：slotRuleId / serviceId / from / to
+     * @param serviceId 服务主键（query param 兜底）
+     * @param dateFrom  起始日期（含），不传则从今天起
+     * @param dateTo    截止日期（含），不传则按服务规则的提前生成天数推算
+     * @return 新生成的时段数
+     */
     @SaCheckPermission("reservation:config:slot:generate")
     @PostMapping("/generate")
-    public R<Integer> generate(@RequestParam String serviceId,
+    public R<Integer> generate(@RequestBody(required = false) GenerateBody body,
+                               @RequestParam(required = false) String serviceId,
                                @RequestParam(required = false)
                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
                                @RequestParam(required = false)
                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
-        return R.ok(slotInventoryService.generate(parseId(serviceId), dateFrom, dateTo));
+        if (body != null && body.slotRuleId != null) {
+            return R.ok(slotInventoryService.generateByRule(body.slotRuleId,
+                    parseDate(body.from, dateFrom), parseDate(body.to, dateTo)));
+        }
+        if (body != null && body.serviceId != null) {
+            return R.ok(slotInventoryService.generate(body.serviceId,
+                    parseDate(body.from, dateFrom), parseDate(body.to, dateTo)));
+        }
+        if (serviceId != null) {
+            return R.ok(slotInventoryService.generate(parseId(serviceId), dateFrom, dateTo));
+        }
+        throw new IllegalArgumentException("slotRuleId 或 serviceId 至少传一个");
     }
 
     /**
@@ -94,5 +124,31 @@ public class SlotInventoryController {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("ID 格式错误：" + raw);
         }
+    }
+
+    /**
+     * 解析日期：body 里的 from/to 可能是 ISO 日期（yyyy-MM-dd）或 epoch 毫秒/秒，
+     * 优先用 body 值，为空时退回 query param 的 LocalDate。
+     */
+    private static LocalDate parseDate(String raw, LocalDate fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.matches("\\d{13}")) {
+            return Instant.ofEpochMilli(Long.parseLong(trimmed)).atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        if (trimmed.matches("\\d{10}")) {
+            return Instant.ofEpochSecond(Long.parseLong(trimmed)).atZone(ZoneId.systemDefault()).toLocalDate();
+        }
+        return LocalDate.parse(trimmed);
+    }
+
+    /** /generate 请求体：规则或服务的其一 + 日期区间 */
+    private static class GenerateBody {
+        public Long serviceId;
+        public Long slotRuleId;
+        public String from;
+        public String to;
     }
 }

@@ -24,6 +24,7 @@ server:
     # HTTP post内容的最大大小。当值为-1时，默认值为大小是无限的
     max-http-form-post-size: -1
 
+# Studio AI 资源治理配置
 # 工作流服务配置（单体架构内部调用）
 workflow:
   service:
@@ -180,6 +181,13 @@ spring:
   #       否则会去 spring.datasource.url 找，但那里只有 dynamic-datasource 配置, Flyway 解析不了。
   flyway:
     enabled: true
+    # 20261007-chenweihua-修复 Flyway 迁移从未执行的问题：
+    # 项目使用 dynamic-datasource，spring.datasource.url 不存在，Spring Boot 的 Flyway
+    # 自动配置拿不到数据源会静默退出（启动日志无任何 flyway 输出，flyway_schema_history 长期停留在 6 条）。
+    # 按本块上方注释与 ADR 0013 的要求，显式绑定 master 数据源 URL/账号，复用与 master 相同的环境变量占位符。
+    url: ${spring.datasource.dynamic.datasource.master.url}
+    user: ${spring.datasource.dynamic.datasource.master.username}
+    password: ${spring.datasource.dynamic.datasource.master.password}
     locations:
       - filesystem:script/ddl/postgresql/migrations
     baseline-on-migrate: true
@@ -454,6 +462,16 @@ flowengine:
     # 20261001-chenweihua：协作免登录收窄——默认拒绝访客，握手必须携带有效 token
     collab:
       allow-guest: ${STUDIO_COLLAB_ALLOW_GUEST:false}
+    # 20261007-chenweihua：AI SSE 使用有界线程池，避免突发请求创建无界线程。
+    # global-max-concurrency 限制同时运行的模型调用数；queue-capacity 只吸收短时突发，队列满时明确拒绝。
+    # tenant/user 限制覆盖运行中与排队中的请求，避免单个租户占满全局资源。
+    # 注：原独立顶层 flowengine 块与其余 flowengine 配置重复，已并入本块（20261007 联调修复）。
+    ai:
+      global-max-concurrency: ${STUDIO_AI_GLOBAL_MAX_CONCURRENCY:32}
+      queue-capacity: ${STUDIO_AI_QUEUE_CAPACITY:128}
+      tenant-max-concurrency: ${STUDIO_AI_TENANT_MAX_CONCURRENCY:4}
+      user-max-concurrency: ${STUDIO_AI_USER_MAX_CONCURRENCY:2}
+      request-timeout-ms: ${STUDIO_AI_REQUEST_TIMEOUT_MS:320000}
   workflow:
     start-authority:
       # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny

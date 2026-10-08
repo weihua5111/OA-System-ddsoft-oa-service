@@ -219,6 +219,13 @@
             <artifactId>flowengine-reservation-application</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261007 联调修复：网关实现在 infrastructure（DefaultServiceConfigGateway 等），
+             不引入则运行时 No qualifying bean of type 'ServiceConfigGateway' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-reservation-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.flowengine.reservation.infrastructure.mapper.FeRsvStatSnapshotMapper">
+
+    <!--
+      20261007-chenweihua：upsert 依赖 uk(snapshot_date,period,dept_id,scene_id,service_id,metric_key)。
+      metric_value jsonb 显式 cast；冲突时只刷值与时间，不动维度（幂等重跑安全）。
+    -->
+    <insert id="upsert">
+        INSERT INTO fe_rsv_stat_snapshot
+            (id, snapshot_date, period, dept_id, scene_id, service_id, biz_form, metric_key, metric_value, refresh_time)
+        VALUES
+            (#{s.id}, #{s.snapshotDate}, #{s.period}, #{s.deptId}, #{s.sceneId},
+             #{s.serviceId}, #{s.bizForm}, #{s.metricKey}, #{s.metricValue}::jsonb, now())
+        ON CONFLICT (snapshot_date, period, dept_id, scene_id, service_id, metric_key)
+        DO UPDATE SET metric_value = EXCLUDED.metric_value, refresh_time = now()
+    </insert>
+</mapper>

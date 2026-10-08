@@ -248,5 +248,12 @@ class PriorityJudgeServiceTest {
         public int deleteById(Long id) {
             return rules.removeIf(r -> r.getId().equals(id)) ? 1 : 0;
         }
+
+        /** 本类用例只测优先级判定，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvTicketPrioRule> selectPage(
+                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvTicketPrioRule> page, Long serviceId, String keyword) {
+            return page;
+        }
     }
 }

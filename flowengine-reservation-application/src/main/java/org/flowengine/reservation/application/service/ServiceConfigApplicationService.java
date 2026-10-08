@@ -8,6 +8,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
+import org.flowengine.reservation.domain.enums.ServiceTypeEnum;
 import org.flowengine.reservation.domain.repository.FeRsvServiceRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceRuleRepository;
 import org.springframework.stereotype.Service;
@@ -132,6 +133,9 @@ public class ServiceConfigApplicationService {
             throw new IllegalArgumentException("服务编码已存在：" + service.getCode());
         }
         applyDefaults(service);
+        // P1-6b：service_type 白名单 fail-closed 校验（applyDefaults 已保证非空，
+        // 显式传入的非法值在此被拒绝，绝不静默入库存出脏数据）
+        ServiceTypeEnum.requireValid(service.getServiceType());
         service.setCreateTime(LocalDateTime.now());
         service.setUpdateTime(LocalDateTime.now());
         serviceRepository.insert(service);
@@ -153,6 +157,11 @@ public class ServiceConfigApplicationService {
         }
         if (serviceRepository.existsByCode(service.getCode(), service.getId())) {
             throw new IllegalArgumentException("服务编码已存在：" + service.getCode());
+        }
+        // P1-6b：更新时只校验显式传入的 service_type；未传（部分字段更新）不校验，
+        // 避免把「没动这个字段」误判成「非法值」（updateById 对 null 列静默跳过）
+        if (service.getServiceType() != null) {
+            ServiceTypeEnum.requireValid(service.getServiceType());
         }
         service.setUpdateTime(LocalDateTime.now());
         serviceRepository.update(service);
@@ -299,7 +308,7 @@ public class ServiceConfigApplicationService {
             service.setSlotModel("fixed_session");
         }
         if (service.getServiceType() == null) {
-            service.setServiceType("person");
+            service.setServiceType(ServiceTypeEnum.PERSON.getCode());
         }
         if (service.getPlaceType() == null) {
             service.setPlaceType("offline");

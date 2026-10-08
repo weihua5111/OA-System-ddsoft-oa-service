@@ -1,5 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.entity.FeRsvSlotRule;
 
 import java.time.LocalDate;
@@ -71,4 +72,13 @@ public interface FeRsvSlotRuleRepository {
      * @return 影响行数
      */
     int deleteById(Long id);
+
+    /**
+     * 分页查时段规则（仅未删除），供后台管理页。
+     *
+     * @param page    分页参数
+     * @param keyword 名称/编码模糊匹配，为空则不限
+     * @return 分页结果
+     */
+    IPage<FeRsvSlotRule> selectPage(IPage<FeRsvSlotRule> page, String keyword);
 }

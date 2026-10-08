@@ -1,5 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
 
 import java.time.LocalDateTime;
@@ -74,4 +75,14 @@ public interface FeRsvMaintPlanRepository {
      * @return 影响行数
      */
     int deleteById(Long id);
+
+    /**
+     * 分页查计划（仅未删除），供后台管理页。
+     *
+     * @param page     分页参数
+     * @param status   状态，为空则不限
+     * @param keyword  名称/编码模糊匹配，为空则不限
+     * @return 分页结果
+     */
+    IPage<FeRsvMaintPlan> selectPage(IPage<FeRsvMaintPlan> page, String status, String keyword);
 }

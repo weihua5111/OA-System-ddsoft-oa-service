@@ -185,6 +185,30 @@ public class SlotInventoryApplicationService {
     }
 
     /**
+     * 按时段规则批量生成库存时段（前端只提交 slotRuleId/from/to）。
+     *
+     * <p>前端 slot 生成表单只持有规则与日期区间，不感知 serviceId；
+     * 这里先按规则主键取回 serviceId 再委托 {@link #generate(Long, LocalDate, LocalDate)}，
+     * 避免把「规则属于哪个服务」这层耦合推到前端。
+     *
+     * @param slotRuleId 时段规则主键
+     * @param dateFrom   起始日期（含）
+     * @param dateTo     截止日期（含）
+     * @return 实际新生成的时段数
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int generateByRule(Long slotRuleId, LocalDate dateFrom, LocalDate dateTo) {
+        if (slotRuleId == null) {
+            throw new ServiceException("时段规则主键不能为空");
+        }
+        FeRsvSlotRule rule = slotRuleRepository.selectById(slotRuleId);
+        if (rule == null) {
+            throw new ServiceException("时段规则不存在或已删除");
+        }
+        return generate(rule.getServiceId(), dateFrom, dateTo);
+    }
+
+    /**
      * 生成某一天的时段。
      * 单独拆出来是因为它必须是「一天内完整算完再落库」——
      * 边算边写会在中途抛异常时留下半天的时段，前台看到「今天有上午、没下午」的怪状态。
@@ -421,12 +445,23 @@ public class SlotInventoryApplicationService {
      * @return 实际插入的条数
      */
     private int insertSkipDuplicate(List<FeRsvSlot> slots) {
+        // 20261007-chenweihua 审计修复：原实现拿第一条的 resourceId 查已存在集合，
+        // 而候选里可含多个资源（多条规则各自 resourceId），其余资源的已有时段查不到，
+        // 只能撞唯一约束兜底——insertBatch 整批一条语句时一个冲突会让该资源本批新时段全部丢失。
+        // 按 resourceId 分组各自预过滤，返回计数才准确。
+        Set<String> existingKeys = new java.util.HashSet<>();
+        // 服务级时段 resourceId 可为 null，分组键走字符串避免 groupingBy 的 null key NPE
+        Map<String, List<FeRsvSlot>> byResource = slots.stream()
+                .collect(Collectors.groupingBy(s -> String.valueOf(s.getResourceId())));
+        for (Map.Entry<String, List<FeRsvSlot>> group : byResource.entrySet()) {
+            Long resourceId = "null".equals(group.getKey()) ? null : Long.valueOf(group.getKey());
+            for (FeRsvSlot existing : slotRepository.listExisting(
+                    slots.get(0).getServiceId(), resourceId, slots.get(0).getSlotDate())) {
+                existingKeys.add(existing.identityKey());
+            }
+        }
         FeRsvSlot sample = slots.get(0);
-        Set<String> existingKeys = slotRepository
-                .listExisting(sample.getServiceId(), sample.getResourceId(), sample.getSlotDate())
-                .stream()
-                .map(FeRsvSlot::identityKey)
-                .collect(Collectors.toSet());
+
         List<FeRsvSlot> toInsert = slots.stream()
                 .filter(s -> !existingKeys.contains(s.identityKey()))
                 .toList();

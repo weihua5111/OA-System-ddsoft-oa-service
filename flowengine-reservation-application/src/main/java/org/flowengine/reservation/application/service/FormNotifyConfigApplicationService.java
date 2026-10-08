@@ -1,5 +1,7 @@
 package org.flowengine.reservation.application.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.StringUtils;
@@ -9,6 +11,7 @@ import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.repository.FeRsvFormDefRepository;
 import org.flowengine.reservation.domain.repository.FeRsvNotifyTplRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceRepository;
+import org.flowengine.reservation.api.vo.PageResultVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -142,6 +145,25 @@ public class FormNotifyConfigApplicationService {
             throw new IllegalArgumentException("表单定义不存在或已删除");
         }
         formDefRepository.deleteById(id);
+    }
+
+    /**
+     * 分页查表单定义，供后台「表单配置」管理页展示（§1.4 冻结 /reservation/form/page）。
+     *
+     * @param pageNum   页码，从 1 起
+     * @param pageSize  每页条数
+     * @param serviceId 服务主键，可空（空则跨服务查）
+     * @param formType  表单类型：apply / service / review，可空
+     * @param keyword   关键字（名称 / 类型模糊），可空
+     * @return 分页结果
+     */
+    public PageResultVO<FeRsvFormDef> pageForms(Integer pageNum, Integer pageSize, Long serviceId,
+                                                String formType, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        IPage<FeRsvFormDef> result = formDefRepository.selectPage(new Page<>(num, size),
+                serviceId, formType, keyword);
+        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
     }
 
     // ===== 通知模板 =====

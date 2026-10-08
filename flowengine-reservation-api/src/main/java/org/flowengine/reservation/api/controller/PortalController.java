@@ -28,7 +28,7 @@ import java.util.List;
  * 权限码 reservation:config:portal:*，分页参数 pageNum/pageSize 从 1 开始。
  */
 @Slf4j
-@RestController
+@RestController("reservationPortalController")
 @RequestMapping("/reservation/portal")
 @RequiredArgsConstructor
 public class PortalController {
@@ -108,6 +108,38 @@ public class PortalController {
                                @RequestParam(defaultValue = "zh-CN") String lang,
                                @RequestBody List<FeRsvPortalI18n> items) {
         return R.ok(portalService.saveCopy(parseId(portalId), lang, items));
+    }
+
+    /**
+     * 保存门户（§1.4 冻结 /reservation/portal/save，AdminCrud 通用入口）。
+     * 按 id 判新增/更新。
+     */
+    @SaCheckPermission("reservation:config:portal:edit")
+    @PostMapping("/save")
+    public R<String> save(@RequestBody FeRsvPortal portal) {
+        if (portal.getId() == null) {
+            return R.ok(String.valueOf(portalService.insert(portal)));
+        }
+        portalService.update(portal);
+        return R.ok(String.valueOf(portal.getId()));
+    }
+
+    /**
+     * 整批保存门户文案（§1.4 冻结 /reservation/portal/copy/save，AdminCrud 通用入口）。
+     * 前端 saveCopy 把 portalId/lang/items 打在一个 body 里 POST，这里拆出后委托 saveCopy。
+     */
+    @SaCheckPermission("reservation:config:portal:edit")
+    @PostMapping("/copy/save")
+    public R<Integer> saveCopyAlias(@RequestBody PortalCopySaveBody body) {
+        String lang = body.lang == null ? "zh-CN" : body.lang;
+        return R.ok(portalService.saveCopy(body.portalId, lang, body.items));
+    }
+
+    /** /copy/save 请求体：门户主键 + 语言 + 文案列表 */
+    private static class PortalCopySaveBody {
+        public Long portalId;
+        public String lang;
+        public List<FeRsvPortalI18n> items;
     }
 
     /**

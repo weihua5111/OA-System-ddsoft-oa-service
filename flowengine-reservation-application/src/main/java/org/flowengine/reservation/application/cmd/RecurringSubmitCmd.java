@@ -18,7 +18,7 @@ import java.util.List;
  * @param endDate      截止日期，可空
  * @param quantity     每次份数
  * @param applyData    申请表单内容快照
- * @param skipConflict 冲突时是否跳过（true=能约几期算几期）
+ * @param skipConflict 冲突时是否跳过（缺省 true=能约几期算几期，文档 P3-4；传 false 则整批失败）
  */
 public record RecurringSubmitCmd(
     Long serviceId,

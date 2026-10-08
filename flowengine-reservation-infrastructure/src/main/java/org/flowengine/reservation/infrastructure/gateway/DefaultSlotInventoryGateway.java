@@ -8,7 +8,6 @@ import org.flowengine.reservation.domain.gateway.SlotInventoryGateway;
 import org.flowengine.reservation.domain.valueobject.SlotReservation;
 import org.flowengine.reservation.infrastructure.mapper.RsvSlotStockMapper;
 import org.flowengine.reservation.infrastructure.po.RsvSlotStockPO;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -26,7 +25,6 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnMissingBean(SlotInventoryGateway.class)
 public class DefaultSlotInventoryGateway implements SlotInventoryGateway {
 
     private final RsvSlotStockMapper slotStockMapper;

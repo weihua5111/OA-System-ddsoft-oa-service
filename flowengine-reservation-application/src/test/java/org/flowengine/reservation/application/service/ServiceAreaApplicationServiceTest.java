@@ -3,6 +3,7 @@ package org.flowengine.reservation.application.service;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.domain.entity.FeRsvAsset;
 import org.flowengine.reservation.domain.entity.FeRsvServiceArea;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.repository.FeRsvAssetRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceAreaRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -414,6 +415,12 @@ class ServiceAreaApplicationServiceTest {
         @Override
         public int deleteById(Long id) {
             return areas.removeIf(a -> a.getId().equals(id)) ? 1 : 0;
+        }
+
+        /** 本类用例只测围栏判定与增删改，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public IPage<FeRsvServiceArea> selectPage(IPage<FeRsvServiceArea> page, String keyword) {
+            return page;
         }
     }
 

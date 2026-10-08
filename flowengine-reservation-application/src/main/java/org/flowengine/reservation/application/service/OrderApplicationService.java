@@ -767,7 +767,11 @@ public class OrderApplicationService {
         LocalDateTime now = transitionSupport.now();
         BizFormEnum bizForm = profile.getBizForm() == null ? BizFormEnum.BOOKING : profile.getBizForm();
         FeRsvOrder order = new FeRsvOrder()
-            .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(), 0L))
+            // 20261007-chenweihua：首插就带当日种子（含软删行，仓储已保证），不能写死 0——
+            // 应用重启后本地序列归零，写死 0 会生成 RSV...000001 与当日已有单撞唯一索引；
+            // 且 PG 事务撞键即中止，insertOrderWithRetry 的补查种子在 PG 上拿不到（25P02）。
+            .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
+                orderRepository.countCreatedSince(now.toLocalDate().atStartOfDay())))
             .setServiceId(cmd.serviceId())
             .setSceneId(cmd.sceneId() == null ? profile.getSceneId() : cmd.sceneId())
             .setBizForm(bizForm.getCode())

@@ -12,6 +12,7 @@ import org.flowengine.reservation.application.cmd.QueuePassedCmd;
 import org.flowengine.reservation.application.cmd.QueueTakeCmd;
 import org.flowengine.reservation.application.cmd.WaitingJoinCmd;
 import org.flowengine.reservation.application.support.OrderNotifySupport;
+import org.springframework.dao.DuplicateKeyException;
 import org.flowengine.reservation.application.support.OrderTransitionSupport;
 import org.flowengine.reservation.domain.entity.FeRsvCheckin;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
@@ -351,7 +352,10 @@ public class QueueApplicationService {
         BizFormEnum bizForm = profile.getBizForm() == null ? BizFormEnum.BOOKING : profile.getBizForm();
         LocalDateTime now = transitionSupport.now();
         FeRsvOrder order = new FeRsvOrder()
-            .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(), 0L))
+            // 20261007-chenweihua：首插带当日种子（含软删行），不能写死 0——重启后本地序列归零会
+            // 撞 order_no 唯一索引，且 PG 事务撞键即中止，下方 catch 里的补查在 PG 上拿不到（25P02）。
+            .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
+                orderRepository.countCreatedSince(now.toLocalDate().atStartOfDay())))
             .setServiceId(cmd.serviceId())
             .setBizForm(bizForm.getCode())
             .setPortalId(profile.getPortalId())
@@ -369,7 +373,14 @@ public class QueueApplicationService {
             .setDelFlag("0")
             .setCreateBy(currentUserId())
             .setCreateTime(now);
-        orderRepository.insert(order);
+        try {
+            orderRepository.insert(order);
+        } catch (DuplicateKeyException e) {
+            // 与 OrderApplicationService.insertOrderWithRetry 同理：序列重置撞 order_no 唯一索引时重生成一次
+            order.setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
+                orderRepository.countCreatedSince(now.toLocalDate().atStartOfDay())));
+            orderRepository.insert(order);
+        }
         return order;
     }
 

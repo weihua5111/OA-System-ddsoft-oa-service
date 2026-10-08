@@ -380,5 +380,12 @@ class MaintPlanApplicationServiceTest {
         public int deleteById(Long id) {
             return plans.removeIf(p -> p.getId().equals(id)) ? 1 : 0;
         }
+
+        /** 本类用例只测周期推进语义，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvMaintPlan> selectPage(
+                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvMaintPlan> page, String status, String keyword) {
+            return page;
+        }
     }
 }

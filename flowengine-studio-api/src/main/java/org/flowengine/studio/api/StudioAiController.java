@@ -17,6 +17,7 @@ import org.flowengine.studio.domain.ai.AiProviderSummary;
 import org.flowengine.studio.domain.ai.AiProviderType;
 import org.flowengine.studio.domain.ai.AiTaskType;
 import org.flowengine.studio.domain.ai.AiUiGenerationMode;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,8 +32,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Studio AI REST / SSE 接口。
@@ -45,13 +47,17 @@ import java.util.concurrent.Executors;
 @RequestMapping("/studio/ai")
 public class StudioAiController {
 
-    private static final ExecutorService AI_EXECUTOR = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "studio-ai-sse");
-        t.setDaemon(true);
-        return t;
-    });
+    /**
+     * 20261007-chenweihua：模型调用最长 5 分钟，略大于应用层 provider 的 60 秒默认连接超时。
+     * 超时由 emitter 回调取消任务，避免浏览器断开后上游请求继续占用线程。
+     */
+    private static final long DEFAULT_STREAM_TIMEOUT_MS = 320_000L;
 
     private final StudioAiApplicationService studioAiApplicationService;
+    private final StudioAiConcurrencyGuard concurrencyGuard;
+
+    @Value("${flowengine.studio.ai.request-timeout-ms:320000}")
+    private long streamTimeoutMs = DEFAULT_STREAM_TIMEOUT_MS;
 
     @GetMapping("/models")
     public R<List<AiProviderSummary>> models() {
@@ -64,25 +70,69 @@ public class StudioAiController {
         String tenantId = currentTenant();
         String userId = LoginHelper.getUserIdStr();
         String providerId = body.getProviderId();
+        SseEmitter emitter = new SseEmitter(streamTimeoutMs);
+        StudioAiConcurrencyGuard.Admission admission = concurrencyGuard.tryAcquire(tenantId, userId);
+        if (admission == null) {
+            completeBusy(emitter);
+            return emitter;
+        }
 
-        // 超时略大于配置上限，避免 emitter 先于上游超时关闭
-        SseEmitter emitter = new SseEmitter(320_000L);
-        AI_EXECUTOR.execute(() -> {
-            try {
-                studioAiApplicationService.generateStreaming(tenantId, userId, providerId, request, event -> send(emitter, event));
-                emitter.complete();
-            } catch (Exception e) {
-                log.warn("[StudioAI] 生成失败: {}", e.getMessage());
-                try {
-                    send(emitter, StudioAiStreamEvent.error(safeMessage(e)));
-                } catch (Exception ignored) {
-                    // emitter 可能已断开
-                }
-                emitter.completeWithError(e);
+        AtomicBoolean taskFinished = new AtomicBoolean();
+        Future<?>[] taskRef = new Future<?>[1];
+        Runnable cancelTask = () -> {
+            Future<?> task = taskRef[0];
+            if (task != null && !taskFinished.get()) {
+                task.cancel(true);
             }
+            admission.close();
+        };
+        emitter.onCompletion(cancelTask);
+        emitter.onTimeout(() -> {
+            cancelTask.run();
+            emitter.complete();
         });
-        emitter.onTimeout(emitter::complete);
+        emitter.onError(error -> cancelTask.run());
+
+        try {
+            taskRef[0] = concurrencyGuard.submit(() -> {
+                try {
+                    studioAiApplicationService.generateStreaming(
+                            tenantId,
+                            userId,
+                            providerId,
+                            request,
+                            event -> send(emitter, event)
+                    );
+                    taskFinished.set(true);
+                    emitter.complete();
+                } catch (Exception error) {
+                    taskFinished.set(true);
+                    log.warn("[StudioAI] 生成失败: {}", error.getMessage());
+                    try {
+                        send(emitter, StudioAiStreamEvent.error(safeMessage(error)));
+                    } catch (Exception ignored) {
+                        // emitter 可能已断开；onCompletion 仍会负责释放额度
+                    }
+                    emitter.completeWithError(error);
+                } finally {
+                    admission.close();
+                }
+            });
+        } catch (RejectedExecutionException error) {
+            admission.close();
+            log.warn("[StudioAI] 全局并发队列已满，拒绝请求");
+            completeBusy(emitter);
+        }
         return emitter;
+    }
+
+    private void completeBusy(SseEmitter emitter) {
+        try {
+            send(emitter, StudioAiStreamEvent.error("AI 服务繁忙，请稍后重试"));
+        } catch (Exception error) {
+            log.warn("[StudioAI] 忙碌提示发送失败: {}", error.getMessage());
+        }
+        emitter.complete();
     }
 
     @GetMapping("/providers")

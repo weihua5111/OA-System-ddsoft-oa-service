@@ -351,4 +351,33 @@ public class ScheduleConfigApplicationService {
         }
         return service;
     }
+
+    // ===== 后台管理分页 =====
+
+    /**
+     * 分页查派单规则，供后台管理页。
+     * 复用 listByServiceId 之外的列表场景：管理页要翻页、要模糊搜，而运行域只按服务列全量。
+     */
+    public PageResultVO<FeRsvDispatchRule> pageDispatchRule(Integer pageNum, Integer pageSize, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        IPage<FeRsvDispatchRule> result = dispatchRuleRepository.selectPage(new Page<>(num, size), keyword);
+        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+    }
+
+    /** 分页查时段规则，供后台管理页 */
+    public PageResultVO<FeRsvSlotRule> pageSlotRule(Integer pageNum, Integer pageSize, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        IPage<FeRsvSlotRule> result = slotRuleRepository.selectPage(new Page<>(num, size), keyword);
+        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+    }
+
+    /** 分页查时段例外，供后台管理页 */
+    public PageResultVO<FeRsvSlotException> pageSlotException(Integer pageNum, Integer pageSize, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        IPage<FeRsvSlotException> result = slotExceptionRepository.selectPage(new Page<>(num, size), keyword);
+        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+    }
 }

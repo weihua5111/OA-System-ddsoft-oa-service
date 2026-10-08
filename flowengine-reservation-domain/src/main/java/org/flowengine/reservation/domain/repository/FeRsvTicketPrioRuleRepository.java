@@ -1,5 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.entity.FeRsvTicketPrioRule;
 
 import java.util.List;
@@ -61,4 +62,14 @@ public interface FeRsvTicketPrioRuleRepository {
      * @return 影响行数
      */
     int deleteById(Long id);
+
+    /**
+     * 分页查优先级规则（仅未删除），供后台管理页。
+     *
+     * @param page      分页参数
+     * @param serviceId 服务主键，为空则不限
+     * @param keyword   名称模糊匹配，为空则不限
+     * @return 分页结果
+     */
+    IPage<FeRsvTicketPrioRule> selectPage(IPage<FeRsvTicketPrioRule> page, Long serviceId, String keyword);
 }

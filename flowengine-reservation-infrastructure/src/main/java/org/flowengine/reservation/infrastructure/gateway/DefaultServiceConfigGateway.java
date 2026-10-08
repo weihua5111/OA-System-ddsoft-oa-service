@@ -15,7 +15,6 @@ import org.flowengine.reservation.domain.repository.FeRsvServiceRuleRepository;
 import org.flowengine.reservation.domain.valueobject.DispatchRuleProfile;
 import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
 import org.flowengine.reservation.domain.valueobject.ServiceFlowConfig;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -31,8 +30,7 @@ import java.util.List;
  * （FeRsvServiceRepository / FeRsvServiceRuleRepository / FeRsvDispatchRuleRepository），
  * 不碰它们的表结构。这样配置域改表只改它自己的实现，运行域一行不动。
  *
- * <p><b>为什么带 {@link ConditionalOnMissingBean}</b>：P2 一旦提供自己的
- * ServiceConfigGateway 实现，本 Bean 自动让位，不需要人工删代码也不会出现两个实现打架。
+ * <p>实现仅此一份，直接注册为单例（全局懒加载下该条件注解在普通组件上评估不可靠，曾致 Bean 静默丢失）。
  *
  * <p><b>规则缺失时的取值口径</b>：服务级规则表为空（未配置规则）时用宽松默认，
  * 宁可让用户能约上，也不要因为缺配置把所有人挡在门外——后者属于系统故障，
@@ -41,7 +39,6 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnMissingBean(ServiceConfigGateway.class)
 public class DefaultServiceConfigGateway implements ServiceConfigGateway {
 
     private final FeRsvServiceRepository serviceRepository;

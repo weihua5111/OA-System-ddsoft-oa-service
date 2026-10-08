@@ -40,6 +40,13 @@ public class FeRsvMaintPlan implements Serializable {
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
+    /**
+     * 计划编码，运营侧可念可抄（如 MP-2026-001），与雪花 id 互补；
+     * 唯一性由 uk_rsv_maint_plan_code 部分索引兼底，未填时不过唯一性判定（NULL 不参与）。
+     * 20261007-chenweihua：P3 原始设计就有的列，当日在实体/表中缺失致关键字检索退化，今日补齐。
+     */
+    private String code;
+
     private String name;
 
     private Long serviceId;

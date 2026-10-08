@@ -2,7 +2,9 @@ package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvSlotRule;
 import org.flowengine.reservation.domain.repository.FeRsvSlotRuleRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvSlotRuleMapper;
@@ -106,5 +108,16 @@ public class FeRsvSlotRuleRepositoryImpl implements FeRsvSlotRuleRepository {
                 .set(FeRsvSlotRule::getDelFlag, DELETED)
                 .set(FeRsvSlotRule::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public IPage<FeRsvSlotRule> selectPage(IPage<FeRsvSlotRule> page, String keyword) {
+        LambdaQueryWrapper<FeRsvSlotRule> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvSlotRule::getDelFlag, NOT_DELETED)
+                .and(StringUtils.isNotBlank(keyword), w -> w.like(FeRsvSlotRule::getRuleName, keyword)
+                        .or().like(FeRsvSlotRule::getWeekdays, keyword))
+                .orderByDesc(FeRsvSlotRule::getPriority)
+                .orderByAsc(FeRsvSlotRule::getId);
+        return mapper.selectPage(page, wrapper);
     }
 }

@@ -2,7 +2,9 @@ package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvTicketPrioRule;
 import org.flowengine.reservation.domain.repository.FeRsvTicketPrioRuleRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvTicketPrioRuleMapper;
@@ -83,5 +85,18 @@ public class FeRsvTicketPrioRuleRepositoryImpl implements FeRsvTicketPrioRuleRep
                 .set(FeRsvTicketPrioRule::getDelFlag, DELETED)
                 .set(FeRsvTicketPrioRule::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public IPage<FeRsvTicketPrioRule> selectPage(IPage<FeRsvTicketPrioRule> page, Long serviceId, String keyword) {
+        LambdaQueryWrapper<FeRsvTicketPrioRule> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvTicketPrioRule::getDelFlag, NOT_DELETED)
+                .and(serviceId != null, w -> w.eq(FeRsvTicketPrioRule::getServiceId, serviceId)
+                        .or().isNull(FeRsvTicketPrioRule::getServiceId))
+                .and(StringUtils.isNotBlank(keyword), w -> w.like(FeRsvTicketPrioRule::getName, keyword)
+                        .or().like(FeRsvTicketPrioRule::getTargetPrio, keyword))
+                .orderByAsc(FeRsvTicketPrioRule::getSort)
+                .orderByAsc(FeRsvTicketPrioRule::getId);
+        return mapper.selectPage(page, wrapper);
     }
 }

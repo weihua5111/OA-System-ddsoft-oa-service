@@ -153,10 +153,10 @@ public class StudioProjectController {
      */
     @PutMapping
     public R<Integer> edit(@RequestBody StudioProject entity) {
-        // 20261006-chenweihua：入口打一行，确认项目保存（含 libraryJson / 画板背景）到达。
-        System.out.println("[StudioSave] PUT /studio/project 到达: projectId=" + entity.getId()
-                + ", revision=" + entity.getRevision()
-                + ", libraryJsonLength=" + (entity.getLibraryJson() == null ? "null" : entity.getLibraryJson().length()));
+        // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免大字段调试进入标准输出。
+        log.debug("[StudioSave] PUT /studio/project 到达: projectId={}, revision={}, libraryJsonLength={}",
+                entity.getId(), entity.getRevision(),
+                entity.getLibraryJson() == null ? null : entity.getLibraryJson().length());
         return R.ok(studioProjectService.update(entity));
     }
 

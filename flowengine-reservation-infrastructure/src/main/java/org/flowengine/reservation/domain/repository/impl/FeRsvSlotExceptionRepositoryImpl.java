@@ -2,7 +2,9 @@ package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvSlotException;
 import org.flowengine.reservation.domain.repository.FeRsvSlotExceptionRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvSlotExceptionMapper;
@@ -85,5 +87,16 @@ public class FeRsvSlotExceptionRepositoryImpl implements FeRsvSlotExceptionRepos
                 .set(FeRsvSlotException::getDelFlag, DELETED)
                 .set(FeRsvSlotException::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public IPage<FeRsvSlotException> selectPage(IPage<FeRsvSlotException> page, String keyword) {
+        LambdaQueryWrapper<FeRsvSlotException> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvSlotException::getDelFlag, NOT_DELETED)
+                .and(StringUtils.isNotBlank(keyword), w -> w.like(FeRsvSlotException::getReason, keyword)
+                        .or().like(FeRsvSlotException::getExceptionType, keyword))
+                .orderByDesc(FeRsvSlotException::getExceptionDate)
+                .orderByAsc(FeRsvSlotException::getId);
+        return mapper.selectPage(page, wrapper);
     }
 }

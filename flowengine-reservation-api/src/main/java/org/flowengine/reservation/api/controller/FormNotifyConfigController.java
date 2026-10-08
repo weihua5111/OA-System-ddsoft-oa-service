@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.service.FormNotifyConfigApplicationService;
 import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 import org.flowengine.reservation.domain.entity.FeRsvNotifyTpl;
@@ -77,6 +78,44 @@ public class FormNotifyConfigController {
     @DeleteMapping("/form/{id}")
     public R<Void> removeForm(@PathVariable String id) {
         config.deleteForm(parseId(id));
+        return R.ok();
+    }
+
+    /**
+     * 表单定义分页列表（后台管理页，§1.4 冻结 /reservation/form/page）。
+     * 与上面的按服务查全部（/form/{serviceId}）不同：这里是跨服务的分页检索，
+     * 管理页需要在不知道 serviceId 的情况下翻页浏览所有表单定义。
+     */
+    @SaCheckPermission("reservation:config:form:list")
+    @GetMapping("/form/page")
+    public R<PageResultVO<FeRsvFormDef>> pageForms(@RequestParam(defaultValue = "1") Integer pageNum,
+                                                  @RequestParam(defaultValue = "20") Integer pageSize,
+                                                  @RequestParam(required = false) Long serviceId,
+                                                  @RequestParam(required = false) String formType,
+                                                  @RequestParam(required = false) String keyword) {
+        return R.ok(config.pageForms(pageNum, pageSize, serviceId, formType, keyword));
+    }
+
+    /**
+     * 保存表单定义（§1.4 冻结 /reservation/form/save）。
+     * 与 /form（按服务+类型）区别：这是 AdminCrud 通用保存入口，按 id 判新增/更新。
+     */
+    @SaCheckPermission("reservation:config:form:edit")
+    @PostMapping("/form/save")
+    public R<String> saveFormAlias(@RequestBody FeRsvFormDef formDef) {
+        return R.ok(String.valueOf(config.saveForm(formDef)));
+    }
+
+    /**
+     * 删除表单定义（§1.4 冻结 /reservation/form/remove，前端以 POST 体 {id} 提交）。
+     */
+    @SaCheckPermission("reservation:config:form:remove")
+    @PostMapping("/form/remove")
+    public R<Void> removeFormAlias(@RequestBody FeRsvFormDef formDef) {
+        if (formDef == null || formDef.getId() == null) {
+            throw new IllegalArgumentException("表单定义主键不能为空");
+        }
+        config.deleteForm(formDef.getId());
         return R.ok();
     }
 

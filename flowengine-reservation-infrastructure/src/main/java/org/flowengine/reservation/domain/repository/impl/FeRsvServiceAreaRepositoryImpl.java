@@ -2,7 +2,9 @@ package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvServiceArea;
 import org.flowengine.reservation.domain.repository.FeRsvServiceAreaRepository;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvServiceAreaMapper;
@@ -74,5 +76,17 @@ public class FeRsvServiceAreaRepositoryImpl implements FeRsvServiceAreaRepositor
                 .set(FeRsvServiceArea::getDelFlag, DELETED)
                 .set(FeRsvServiceArea::getUpdateTime, LocalDateTime.now());
         return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public IPage<FeRsvServiceArea> selectPage(IPage<FeRsvServiceArea> page, String keyword) {
+        LambdaQueryWrapper<FeRsvServiceArea> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvServiceArea::getDelFlag, NOT_DELETED)
+                .and(StringUtils.isNotBlank(keyword), w -> w.like(FeRsvServiceArea::getName, keyword)
+                        .or().like(FeRsvServiceArea::getDistrictCodes, keyword)
+                        .or().like(FeRsvServiceArea::getRemark, keyword))
+                .orderByDesc(FeRsvServiceArea::getUpdateTime)
+                .orderByAsc(FeRsvServiceArea::getId);
+        return mapper.selectPage(page, wrapper);
     }
 }

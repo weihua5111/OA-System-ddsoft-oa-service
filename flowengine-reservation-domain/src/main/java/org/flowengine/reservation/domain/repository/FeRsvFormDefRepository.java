@@ -1,5 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 
 import java.util.List;
@@ -86,4 +87,15 @@ public interface FeRsvFormDefRepository {
      * @return 影响行数
      */
     int deleteById(Long id);
+
+    /**
+     * 分页查表单定义（仅未删除），供后台管理页跨服务浏览。
+     *
+     * @param page      分页参数
+     * @param serviceId 服务主键，为空则不限
+     * @param formType  表单类型，为空则不限
+     * @param keyword   标题/编码模糊匹配，为空则不限
+     * @return 分页结果
+     */
+    IPage<FeRsvFormDef> selectPage(IPage<FeRsvFormDef> page, Long serviceId, String formType, String keyword);
 }

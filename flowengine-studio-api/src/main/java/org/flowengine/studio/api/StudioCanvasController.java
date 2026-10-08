@@ -65,10 +65,9 @@ public class StudioCanvasController {
     /** 更新元信息，返回新 revision */
     @PutMapping
     public R<Integer> edit(@RequestBody StudioCanvas entity) {
-        // 20261006-chenweihua：入口打一行，确认画布保存请求到达（控制台 INFO 不上屏，故用 println）。
-        System.out.println("[StudioSave] PUT /studio/canvas 到达: canvasId=" + entity.getId()
-                + ", revision=" + entity.getRevision()
-                + ", background=" + entity.getBackground());
+        // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
+        log.debug("[StudioSave] PUT /studio/canvas 到达: canvasId={}, revision={}, backgroundPresent={}",
+                entity.getId(), entity.getRevision(), entity.getBackground() != null);
         return R.ok(studioCanvasService.update(entity));
     }
 

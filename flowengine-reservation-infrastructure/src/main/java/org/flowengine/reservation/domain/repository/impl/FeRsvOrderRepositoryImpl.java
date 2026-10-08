@@ -99,16 +99,22 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
 
     @Override
     public PageResult<FeRsvOrder> selectPage(OrderPageQuery query, int pageNum, int pageSize) {
-        LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED);
-        applyQuery(wrapper, query);
-        wrapper.orderByDesc(FeRsvOrder::getCreateTime);
-        long total = orderMapper.selectCount(wrapper);
+        // 20261007 联调修复：count 与 list 必须用两个 wrapper——原实现把 orderBy 挂在 count
+        // 用的 wrapper 上，PG 严格模式下生成 SELECT COUNT(*) ... ORDER BY create_time
+        // 直接报「必须出现在 GROUP BY 子句中」（MySQL 宽松模式掩盖了这个问题）。
+        LambdaQueryWrapper<FeRsvOrder> countWrapper = new LambdaQueryWrapper<>();
+        countWrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED);
+        applyQuery(countWrapper, query);
+        long total = orderMapper.selectCount(countWrapper);
         if (total == 0L) {
             return PageResult.empty(pageNum, pageSize);
         }
-        wrapper.last("LIMIT " + pageSize + " OFFSET " + (pageNum - 1) * pageSize);
-        return PageResult.of(orderMapper.selectList(wrapper), total, pageNum, pageSize);
+        LambdaQueryWrapper<FeRsvOrder> listWrapper = new LambdaQueryWrapper<>();
+        listWrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED);
+        applyQuery(listWrapper, query);
+        listWrapper.orderByDesc(FeRsvOrder::getCreateTime)
+            .last("LIMIT " + pageSize + " OFFSET " + (pageNum - 1) * pageSize);
+        return PageResult.of(orderMapper.selectList(listWrapper), total, pageNum, pageSize);
     }
 
     @Override
@@ -128,9 +134,10 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
     @Override
     public int update(FeRsvOrder order) {
         LambdaUpdateWrapper<FeRsvOrder> wrapper = new LambdaUpdateWrapper<>();
+        // 20261007-联调修复：update_time 交给 InjectionMetaObjectHandler.updateFill 填充，
+        // 这里再 .set(update_time) 会与实体填充各赋一次，PG 报「对同一列进行了多次分配」
         wrapper.eq(FeRsvOrder::getId, order.getId())
-            .eq(FeRsvOrder::getDelFlag, NOT_DELETED)
-            .set(FeRsvOrder::getUpdateTime, LocalDateTime.now());
+            .eq(FeRsvOrder::getDelFlag, NOT_DELETED);
         return orderMapper.update(order, wrapper);
     }
 
@@ -209,9 +216,11 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
 
     @Override
     public long countCreatedSince(LocalDateTime since) {
+        // 20261007-chenweihua：种子计数不过滤 del_flag——软删订单的单号仍占用
+        // uk_rsv_order_no 唯一索引，把它们排除会让重启后生成的候选号
+        // 与软删行撞车，且重试号取同一基数只会继续撞（联调实际发生过：提交 500）。
         LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(FeRsvOrder::getDelFlag, NOT_DELETED)
-            .ge(since != null, FeRsvOrder::getCreateTime, since);
+        wrapper.ge(since != null, FeRsvOrder::getCreateTime, since);
         return orderMapper.selectCount(wrapper);
     }
 

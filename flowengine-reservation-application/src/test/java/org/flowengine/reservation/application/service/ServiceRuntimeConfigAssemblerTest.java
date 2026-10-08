@@ -667,6 +667,12 @@ class ServiceRuntimeConfigAssemblerTest {
         public int deleteById(Long id) {
             return 1;
         }
+
+        /** 本类用例只测聚合装配，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public IPage<FeRsvFormDef> selectPage(IPage<FeRsvFormDef> page, Long serviceId, String formType, String keyword) {
+            return page;
+        }
     }
 
     private class StubSceneRepository implements FeRsvSceneRepository {
@@ -687,6 +693,30 @@ class ServiceRuntimeConfigAssemblerTest {
         @Override
         public List<FeRsvScene> listByParentId(Long parentId) {
             return List.of();
+        }
+
+        /** 本类用例只测聚合装配，分页检索不在覆盖面内，返回空页即可 */
+        @Override
+        public IPage<FeRsvScene> selectPage(IPage<FeRsvScene> page, String keyword) {
+            return page;
+        }
+
+        /** 本类用例不涉及场景写入 */
+        @Override
+        public Long insert(FeRsvScene scene) {
+            return scene.getId();
+        }
+
+        /** 本类用例不涉及场景写入 */
+        @Override
+        public int update(FeRsvScene scene) {
+            return 0;
+        }
+
+        /** 本类用例不涉及删除场景 */
+        @Override
+        public int deleteById(Long id) {
+            return 0;
         }
     }
 

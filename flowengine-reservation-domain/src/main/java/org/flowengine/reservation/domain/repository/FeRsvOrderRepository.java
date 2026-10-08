@@ -173,6 +173,18 @@ public interface FeRsvOrderRepository {
     java.util.Map<Long, Long> countInFlightByUser(List<Long> userIds, List<String> statuses);
 
     /**
+     * 统计某时间点之后创建的订单量（单号生成种子：多实例/重启后让序列从空白段续起，
+     * 降低 order_no 撞唯一索引的概率）。
+     *
+     * <p>20261007-chenweihua：统计含软删在内的全部订单行——软删单的单号仍占用唯一索引，
+     * 排除它们会让新号段与已消费号段重叠。
+     *
+     * @param since 起始时间（含），通常传当日零点
+     * @return 订单数
+     */
+    long countCreatedSince(java.time.LocalDateTime since);
+
+    /**
      * 列出需要标定的超时单（定时任务用）。
      *
      * @param deadline 截止时间早于该值

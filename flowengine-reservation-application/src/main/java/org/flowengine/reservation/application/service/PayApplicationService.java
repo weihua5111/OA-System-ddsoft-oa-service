@@ -14,6 +14,7 @@ import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.entity.FeRsvOrderPay;
 import org.flowengine.reservation.domain.enums.OperatorRoleEnum;
 import org.flowengine.reservation.domain.enums.OrderActionEnum;
+import org.flowengine.reservation.domain.gateway.CredentialGateway;
 import org.flowengine.reservation.domain.enums.OrderStatusEnum;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.repository.FeRsvOrderPayRepository;
@@ -52,6 +53,7 @@ public class PayApplicationService {
     private final ServiceConfigGateway serviceConfigGateway;
     private final OrderNotifySupport notifySupport;
     private final OrderTransitionSupport transitionSupport;
+    private final CredentialGateway credentialGateway;
 
     /**
      * 线下收款确认。
@@ -81,8 +83,14 @@ public class PayApplicationService {
         orderRepository.update(order);
         // 缴费完成后回到主链：状态机从 pending_payment 走 PAY 落到 submitted，
         // 再按九项开关短路推进到第一个需要停下等人的状态
-        transitionSupport.transit(order, OrderStateMachine.Action.PAY, profile.getFlowConfig(),
+        OrderStatusEnum landed = transitionSupport.transit(order, OrderStateMachine.Action.PAY, profile.getFlowConfig(),
             OrderActionEnum.PAY, OperatorRoleEnum.APPLICANT, "线下收款确认");
+        // 20261007-联调修复：与提交/确认链一致，支付后若直接落到 confirmed 及之后，
+        // 也必须按 autoIssueCredential 签发凭证，否则付了钱拿不到凭证
+        if (landed.getStepNo() >= OrderStatusEnum.CONFIRMED.getStepNo()
+            && profile.isAutoIssueCredential()) {
+            credentialGateway.issue(order.getId(), profile.getCredentialType());
+        }
         notifySupport.toApplicant(order, "paid", "您的预约已确认收款：" + order.getOrderNo());
         log.info("线下收款确认 orderId={} amount={} channel={}", order.getId(), amount, channel);
     }

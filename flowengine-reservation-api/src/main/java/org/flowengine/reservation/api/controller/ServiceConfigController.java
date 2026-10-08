@@ -98,6 +98,33 @@ public class ServiceConfigController {
         return R.ok();
     }
 
+    /**
+     * 保存服务（§1.4 冻结 /reservation/service/save，AdminCrud 通用入口）。
+     * 按 id 判新增/更新：无 id 走新增，有 id 走修改。
+     */
+    @SaCheckPermission("reservation:config:service:edit")
+    @PostMapping("/save")
+    public R<String> save(@RequestBody FeRsvService entity) {
+        if (entity.getId() == null) {
+            return R.ok(String.valueOf(service.insert(entity)));
+        }
+        service.update(entity);
+        return R.ok(String.valueOf(entity.getId()));
+    }
+
+    /**
+     * 删除服务（§1.4 冻结 /reservation/service/remove，前端以 POST 体 {id} 提交）。
+     */
+    @SaCheckPermission("reservation:config:service:remove")
+    @PostMapping("/remove")
+    public R<Void> removeAlias(@RequestBody FeRsvService entity) {
+        if (entity == null || entity.getId() == null) {
+            throw new IllegalArgumentException("服务主键不能为空");
+        }
+        service.deleteById(entity.getId());
+        return R.ok();
+    }
+
     /** 删除服务 */
     @SaCheckPermission("reservation:config:service:remove")
     @DeleteMapping("/{id}")
