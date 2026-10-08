@@ -5,12 +5,9 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
-import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -106,13 +103,13 @@ public class StudioProjectController {
 
     /**
      * 预览冷路径一次拉齐包（含全页 content）。
-     * 20261008-chenweihua：由浏览器 ETag/304 协商缓存改为后端 Caffeine 缓存（studioPreviewBundle），
-     * 保存接口主动 @CacheEvict 失效，前端不再依赖 If-None-Match，始终从后台读取最新数据。
-     * 此前 ETag 逻辑：项目/页面/画布 revision 变化后 304 失效，但缓存仍在前端浏览器侧，
-     * 改画布尺寸/背景后前端可能继续复用旧缓存；改由后端统一缓存后，保存即失效、预览即时生效。
+     * 20261009-chenweihua：移除后端 Caffeine 缓存，preview-bundle 每次直查数据库，
+     * 保存后刷新立即呈现最新数据，无任何缓存延迟窗口。
+     * 历史：曾用浏览器 ETag/304 协商缓存（缓存在前端浏览器侧，保存后可能回旧缓存），
+     * 后改后端 Caffeine 缓存（保存时 @CacheEvict 失效）；实测 TTL 缓存仍存在延迟窗口，
+     * 最终直接移除缓存层，保证读取即最新。
      */
     @GetMapping("/{id}/preview-bundle")
-    @Cacheable(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, key = "#id", cacheManager = "studioCacheManager")
     public ResponseEntity<R<StudioPreviewBundle>> previewBundle(@PathVariable String id) {
         Long longId = parseIdSafely(id);
         if (longId == null) {
@@ -123,27 +120,21 @@ public class StudioProjectController {
         return ResponseEntity.ok(R.ok(bundle));
     }
 
-    /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）
-     * 20261008-chenweihua：新增项目改变项目结构，失效 preview-bundle 缓存。
-     */
+    /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失） */
     @PostMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioProject entity) {
         Long id = studioProjectService.insert(entity);
         // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
         return R.ok("操作成功", String.valueOf(id));
     }
 
-    /**
+/**
      * 修改项目（含乐观锁校验）
      * <p>
-     * 20260916-chenweihua: 返回更新后的新 revision，前端需用它覆盖本地值，
+     * 20260916-chenweihua: 返回更新后的新 revision，前端需以此覆盖本地值，
      * 否则连续两次保存会带过期版本号，第二次必然报冲突。
-     * 20261008-chenweihua：保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
-     * 与画布/页面保存统一用 allEntries 全清，避免 Long/String key 形式差异导致失效不命中。
      */
     @PutMapping
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioProject entity) {
         // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免大字段调试进入标准输出。
         log.debug("[StudioSave] PUT /studio/project 到达: projectId={}, revision={}, libraryJsonLength={}",
@@ -169,11 +160,8 @@ public class StudioProjectController {
         return R.ok();
     }
 
-    /** 批量删除项目（逗号分隔的 ID 字符串）
-     * 20261008-chenweihua：删除项目后失效其 preview-bundle 缓存。
-     */
+    /** 批量删除项目（逗号分隔的 ID 字符串） */
     @DeleteMapping("/{ids}")
-    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
         if (idList.isEmpty()) {

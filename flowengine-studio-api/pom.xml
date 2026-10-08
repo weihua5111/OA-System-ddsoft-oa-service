@@ -41,18 +41,6 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
-        <!-- Spring Cache（Caffeine 后端缓存）
-             20261008-chenweihua：preview-bundle 原用浏览器 ETag/304，缓存在前端浏览器侧，
-             画布/页面保存后浏览器仍可能回旧缓存；改由后端 Caffeine 统一缓存，
-             保存时主动失效，前端始终拿到最新数据。 -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-cache</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.ben-manes.caffeine</groupId>
-            <artifactId>caffeine</artifactId>
-        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
