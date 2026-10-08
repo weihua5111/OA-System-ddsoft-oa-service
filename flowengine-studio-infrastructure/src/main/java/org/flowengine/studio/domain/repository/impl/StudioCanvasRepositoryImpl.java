@@ -123,6 +123,19 @@ public class StudioCanvasRepositoryImpl implements StudioCanvasRepository {
     }
 
     @Override
+    public Integer selectMaxRevisionByProject(Long projectId) {
+        LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
+        wrapper.select(StudioCanvas::getRevision)
+                .eq(StudioCanvas::getProjectId, projectId)
+                .eq(StudioCanvas::getDelFlag, NOT_DELETED)
+                .isNull(StudioCanvas::getDeletedAt)
+                .orderByDesc(StudioCanvas::getRevision)
+                .last("LIMIT 1");
+        StudioCanvas last = studioCanvasMapper.selectOne(wrapper);
+        return last == null || last.getRevision() == null ? null : last.getRevision();
+    }
+
+    @Override
     public int countActiveByProject(Long projectId) {
         LambdaQueryWrapper<StudioCanvas> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(StudioCanvas::getProjectId, projectId)

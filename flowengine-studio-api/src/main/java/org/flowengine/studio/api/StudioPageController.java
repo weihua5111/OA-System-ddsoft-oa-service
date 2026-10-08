@@ -2,9 +2,11 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioPageApplicationService;
+import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -49,8 +51,11 @@ public class StudioPageController {
         return R.ok(studioPageService.selectById(longId));
     }
 
-    /** 新建页面（返回字符串 ID） */
+    /** 新建页面（返回字符串 ID）
+     * 20261008-chenweihua：新增页面改变项目结构，失效 preview-bundle 缓存。
+     */
     @PostMapping
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioPage entity) {
         Long id = studioPageService.insert(entity);
         // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
@@ -63,8 +68,11 @@ public class StudioPageController {
      * 20260916-chenweihua: 返回保存后的新 revision 而不是空响应。
      * 乐观锁每成功一次就把 revision 加 1，前端必须拿到新值才能继续下一次保存，
      * 否则第二次保存会带着已过期的版本号，直接报「已被其他会话修改」。
+     * 20261008-chenweihua：保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
+     * 前端保存 body 不含 projectId，故用 allEntries 全清（见 StudioCanvasController 说明）。
      */
     @PutMapping
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioPage entity) {
         // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免标准输出脱离统一采集。
         log.debug("[StudioPage] PUT /studio/page 到达: pageId={}, revision={}",
@@ -86,8 +94,10 @@ public class StudioPageController {
      * view 可选：视口有变时随补丁携带，不传则顶层 view 原样保留。20261006-chenweihua
      * 只传新增/变更的完整节点与被删节点 id，服务端按 id 合入已有 content，走与整页 PUT 相同的乐观锁。
      * 20261006-chenweihua
+     * 20261008-chenweihua：差分保存同样改变页面内容，保存后必须失效 preview-bundle 缓存。
      */
     @PutMapping("/patch")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> patch(@RequestBody StudioPagePatchRequest body) {
         Long id = body.getId() == null ? null : parseIdSafely(body.getId());
         log.debug("[StudioPage] PUT /studio/page/patch 到达: pageId={}, revision={}",
@@ -110,15 +120,22 @@ public class StudioPageController {
      *
      * 请求体形如：[{"id":"1859...","sortOrder":1},{"id":"1859...","sortOrder":2}]
      * ID 用字符串传入，服务端内部转 Long，避免前端精度丢失。
+     * 20261008-chenweihua：排序变化影响预览顺序，失效 preview-bundle 缓存。
      */
     @PutMapping("/order")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> updateOrder(@RequestBody List<Map<String, Object>> orders) {
         studioPageService.updateSortOrders(orders);
         return R.ok();
     }
 
-    /** 批量软删进回收站 */
+    /**
+     * 批量软删进回收站
+     * <p>
+     * 20261008-chenweihua：删除页面改变项目结构，失效 preview-bundle 缓存。
+     */
     @DeleteMapping("/{ids}")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
         if (idList.isEmpty()) {
@@ -140,8 +157,12 @@ public class StudioPageController {
         return R.ok(studioPageService.selectTrashByProject(longId));
     }
 
-    /** 从回收站恢复。20260922-chenweihua */
+    /**
+     * 从回收站恢复。20260922-chenweihua
+     * 20261008-chenweihua：恢复页面改变项目结构，失效 preview-bundle 缓存。
+     */
     @PutMapping("/restore/{ids}")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> restore(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
         if (idList.isEmpty()) {
@@ -151,8 +172,12 @@ public class StudioPageController {
         return R.ok();
     }
 
-    /** 回收站彻底删除。20260922-chenweihua */
+    /**
+     * 回收站彻底删除。20260922-chenweihua
+     * 20261008-chenweihua：彻底删除页面改变项目结构，失效 preview-bundle 缓存。
+     */
     @DeleteMapping("/purge/{ids}")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> purge(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
         if (idList.isEmpty()) {

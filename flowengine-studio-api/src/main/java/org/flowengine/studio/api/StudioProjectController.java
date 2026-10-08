@@ -5,11 +5,12 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
+import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +18,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Studio 项目 REST 接口
@@ -106,39 +106,28 @@ public class StudioProjectController {
 
     /**
      * 预览冷路径一次拉齐包（含全页 content）。
-     * ETag = "proj-{id}-{revision}-{maxPageRevision}"；If-None-Match 命中返回 304。
-     * 20260923-chenweihua（P2-T29-02）
-     * 20261001-audit：页面保存只递增页面 revision，ETag 原只含项目 revision，
-     * 只改页面不动项目时会命中 304 返回旧内容，故叠加页面最大修订号。
+     * 20261008-chenweihua：由浏览器 ETag/304 协商缓存改为后端 Caffeine 缓存（studioPreviewBundle），
+     * 保存接口主动 @CacheEvict 失效，前端不再依赖 If-None-Match，始终从后台读取最新数据。
+     * 此前 ETag 逻辑：项目/页面/画布 revision 变化后 304 失效，但缓存仍在前端浏览器侧，
+     * 改画布尺寸/背景后前端可能继续复用旧缓存；改由后端统一缓存后，保存即失效、预览即时生效。
      */
     @GetMapping("/{id}/preview-bundle")
-    public ResponseEntity<R<StudioPreviewBundle>> previewBundle(
-            @PathVariable String id,
-            @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch) {
+    @Cacheable(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, key = "#id", cacheManager = "studioCacheManager")
+    public ResponseEntity<R<StudioPreviewBundle>> previewBundle(@PathVariable String id) {
         Long longId = parseIdSafely(id);
         if (longId == null) {
             log.warn("[StudioProject] preview-bundle 无效项目ID: {}", id);
             return ResponseEntity.badRequest().body(R.fail("项目ID格式错误"));
         }
-        StudioProject project = studioProjectService.selectById(longId);
-        int revision = project.getRevision() == null ? 0 : project.getRevision();
-        int maxPageRevision = studioProjectService.selectMaxPageRevision(longId);
-        String etag = "\"proj-" + id.trim() + "-" + revision + "-" + maxPageRevision + "\"";
-        if (etagMatches(ifNoneMatch, etag)) {
-            return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
-                    .eTag(etag)
-                    .cacheControl(CacheControl.maxAge(0, TimeUnit.SECONDS).mustRevalidate().cachePrivate())
-                    .build();
-        }
         StudioPreviewBundle bundle = studioProjectService.loadPreviewBundle(longId);
-        return ResponseEntity.ok()
-                .eTag(etag)
-                .cacheControl(CacheControl.maxAge(0, TimeUnit.SECONDS).mustRevalidate().cachePrivate())
-                .body(R.ok(bundle));
+        return ResponseEntity.ok(R.ok(bundle));
     }
 
-    /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失） */
+    /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）
+     * 20261008-chenweihua：新增项目改变项目结构，失效 preview-bundle 缓存。
+     */
     @PostMapping
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioProject entity) {
         Long id = studioProjectService.insert(entity);
         // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
@@ -150,8 +139,11 @@ public class StudioProjectController {
      * <p>
      * 20260916-chenweihua: 返回更新后的新 revision，前端需用它覆盖本地值，
      * 否则连续两次保存会带过期版本号，第二次必然报冲突。
+     * 20261008-chenweihua：保存后主动失效 preview-bundle 缓存，保证预览即时刷新。
+     * 与画布/页面保存统一用 allEntries 全清，避免 Long/String key 形式差异导致失效不命中。
      */
     @PutMapping
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Integer> edit(@RequestBody StudioProject entity) {
         // 20261007-chenweihua：保存入口只写结构化 debug 日志，避免大字段调试进入标准输出。
         log.debug("[StudioSave] PUT /studio/project 到达: projectId={}, revision={}, libraryJsonLength={}",
@@ -177,8 +169,11 @@ public class StudioProjectController {
         return R.ok();
     }
 
-    /** 批量删除项目（逗号分隔的 ID 字符串） */
+    /** 批量删除项目（逗号分隔的 ID 字符串）
+     * 20261008-chenweihua：删除项目后失效其 preview-bundle 缓存。
+     */
     @DeleteMapping("/{ids}")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = parseIdListSafely(ids);
         if (idList.isEmpty()) {
@@ -206,27 +201,6 @@ public class StudioProjectController {
         } catch (NumberFormatException e) {
             return null;
         }
-    }
-
-    /** If-None-Match 与 ETag 比较（兼容弱标签 W/）。20260923-chenweihua */
-    private static boolean etagMatches(String ifNoneMatch, String etag) {
-        if (ifNoneMatch == null || ifNoneMatch.isBlank() || etag == null) {
-            return false;
-        }
-        String raw = ifNoneMatch.trim();
-        if ("*".equals(raw)) {
-            return true;
-        }
-        for (String part : raw.split(",")) {
-            String token = part.trim();
-            if (token.startsWith("W/")) {
-                token = token.substring(2).trim();
-            }
-            if (etag.equals(token)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** body 字段转 int，解析失败则用默认值 */

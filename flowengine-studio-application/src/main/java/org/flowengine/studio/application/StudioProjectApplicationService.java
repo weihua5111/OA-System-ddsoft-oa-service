@@ -269,6 +269,15 @@ public class StudioProjectApplicationService {
     }
 
     /**
+     * 项目内活跃画布的最大修订号（preview-bundle ETag 校验用）。
+     * 20261008-chenweihua：画布保存（含尺寸）只递增画布 revision，ETag 缺此维度时
+     * 改画布尺寸不会引起 ETag 变化，浏览器 304 会命中旧 bundle，预览拿到旧画布尺寸。
+     */
+    public int selectMaxCanvasRevision(Long projectId) {
+        return studioCanvasApplicationService.selectMaxCanvasRevision(projectId);
+    }
+
+    /**
      * 批量删除项目
      * <p>
      * 20260916-chenweihua: 级联逻辑删除项目下的全部页面。

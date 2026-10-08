@@ -149,6 +149,20 @@ public class StudioCanvasApplicationService {
         return entity.getRevision() + 1;
     }
 
+    /**
+     * 项目下活跃画布的最大修订号（preview-bundle ETag 校验用）。
+     * 20261008-chenweihua：画布保存（含尺寸）只递增画布 revision，ETag 原只含项目与页面
+     * revision，改画布尺寸会被 304 缓存命中旧内容，故 ETag 需叠加画布最大修订号。
+     */
+    public int selectMaxCanvasRevision(Long projectId) {
+        if (projectId == null) {
+            throw new ServiceException("项目ID不能为空");
+        }
+        studioAccessGuard.assertProjectAccessible(projectId);
+        Integer maxRevision = studioCanvasRepository.selectMaxRevisionByProject(projectId);
+        return maxRevision == null ? 0 : maxRevision;
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public void updateSortOrders(List<Map<String, Object>> orders) {
         if (orders == null || orders.isEmpty()) {
