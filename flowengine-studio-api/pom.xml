@@ -41,6 +41,20 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- Spring Cache（Redis 后端缓存）
+             20261009-chenweihua：由 Caffeine 本地缓存改为 Redis 分布式缓存。
+             原因：Caffeine expireAfterWrite(1分钟) 导致保存后 @CacheEvict 失效存在延迟窗口，
+             用户反馈"等一会刷新才正常"；改为 Redis 后 @CacheEvict(allEntries=true) 立即删除匹配 key，
+             保证保存后预览即时刷新，同时保留缓存层降低 DB 压力。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <!-- Redis 缓存需要 Spring Data Redis（由 flowengine-common-redis 传递引入） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-redis</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
