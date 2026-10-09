@@ -4,7 +4,7 @@ import cn.dev33.satoken.dao.SaTokenDao;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
 import org.flowengine.common.tenant.core.TenantSaTokenDao;
 import org.flowengine.common.tenant.handle.PlusTenantLineHandler;
-import org.flowengine.common.tenant.manager.TenantSpringCacheManager;
+import org.flowengine.common.tenant.manager.TenantRedisCacheManager;
 import org.flowengine.common.tenant.properties.TenantProperties;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -13,6 +13,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 
 /**
  * 租户配置类
@@ -38,12 +39,16 @@ public class TenantConfig {
     }
 
     /**
-     * 多租户缓存管理器
+     * 多租户 Redis 缓存管理器
+     * <p>20261009-chenweihua：由 TenantSpringCacheManager（ConcurrentMapCacheManager 本地内存）
+     * 改为 TenantRedisCacheManager（RedisCacheManager 分布式），保留多租户 key 前缀隔离。
+     * 所有未显式指定 cacheManager 的 @Cacheable/@CacheEvict 注解全部落到 Redis，
+     * @CacheEvict 立即删除 Redis key，无本地缓存延迟窗口。
      */
     @Primary
     @Bean
-    public CacheManager tenantCacheManager() {
-        return new TenantSpringCacheManager();
+    public CacheManager tenantCacheManager(RedisConnectionFactory connectionFactory) {
+        return new TenantRedisCacheManager(connectionFactory);
     }
 
     /**
