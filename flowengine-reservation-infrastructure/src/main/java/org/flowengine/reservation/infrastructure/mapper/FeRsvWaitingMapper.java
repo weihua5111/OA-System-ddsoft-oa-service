@@ -26,6 +26,6 @@ public interface FeRsvWaitingMapper extends BaseMapper<FeRsvWaiting> {
      *
      * @param slotId 时段主键，不同时段之间互不影响
      */
-    @Select("SELECT pg_advisory_xact_lock(hashtext(concat('rsv:waiting:seq:', #{slotId})))")
-    void lockWaitingSeq(@Param("slotId") Long slotId);
+    @Select("SELECT pg_advisory_xact_lock(hashtext(concat('rsv:waiting:seq:', #{slotId})))::text")
+    String lockWaitingSeq(@Param("slotId") Long slotId);
 }

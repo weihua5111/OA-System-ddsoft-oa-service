@@ -1,8 +1,10 @@
 package org.flowengine.reservation.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -48,7 +50,10 @@ public class FeRsvOrderDispatch implements Serializable {
     private Long toResourceId;
     private Long toUserId;
 
-    /** 命中链路 JSON，供工作台解释「为什么派给他」 */
+    /** 命中链路 JSON，供工作台解释「为什么派给他」。
+     * 20261009-audit：列类型为 jsonb，普通 String 字段会被 MyBatis-Plus 按 varchar 绑定，
+     * PG 报 "jsonb 但表达式为 character varying"。与 FeRsvCatalog.pack 同款修复：走 JsonbTypeHandler 以 OTHER 绑定。 */
+    @TableField(typeHandler = JsonbTypeHandler.class)
     private String hitTrace;
 
     private String reason;

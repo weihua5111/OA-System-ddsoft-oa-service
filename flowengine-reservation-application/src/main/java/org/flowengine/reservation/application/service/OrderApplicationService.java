@@ -10,6 +10,7 @@ import org.flowengine.reservation.api.vo.RecurringSubmitResultVO;
 import org.flowengine.reservation.api.vo.OrderVO;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.cmd.DispatchTransferCmd;
+import org.flowengine.reservation.application.cmd.OrderAcceptCmd;
 import org.flowengine.reservation.application.cmd.OrderApprovalCmd;
 import org.flowengine.reservation.application.cmd.OrderCancelCmd;
 import org.flowengine.reservation.application.cmd.OrderConfirmCmd;
@@ -116,6 +117,10 @@ public class OrderApplicationService {
      */
     private static final Set<String> PROVIDER_TABS = Set.of(
         "pending_confirm", "pending_service", "serving", "finished");
+
+    /** 受约人确认待办的任务类型（与 DispatchApplicationService 派单写待办一致） */
+    private static final String DISPATCH_TASK_TYPE = "confirm";
+    private static final String TASK_STATUS_PENDING = "pending";
 
     private final FeRsvOrderRepository orderRepository;
     private final FeRsvOrderTraceRepository traceRepository;
@@ -427,6 +432,40 @@ public class OrderApplicationService {
     }
 
     /**
+     * 受理 / 受理驳回（submitted → accepted / rejected）。
+     * 20261009-audit 补齐：验收清单 §4 要求受理动作（第246/259行），状态机也有
+     * Action.ACCEPT/REJECT，但此前没有任何接口能触发，前端收不到落点，属接口未实现缺口。
+     * 受理通过后面向后续环节（派单/受约确认…）自动流转；驳回时释放库存并作废凭证，
+     * 与审批驳回到 rejected 的处置保持一致。
+     *
+     * @param cmd 受理入参
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void accept(OrderAcceptCmd cmd) {
+        FeRsvOrder order = requireOrder(cmd.orderId());
+        ServiceBookingProfile profile = requireProfile(order.getServiceId());
+        if (cmd.accepted() == null) {
+            throw new ServiceException("请选择受理结果");
+        }
+        boolean ok = Boolean.TRUE.equals(cmd.accepted());
+        if (!ok && StringUtils.isBlank(cmd.comment())) {
+            throw new ServiceException("驳回时必须填写受理意见");
+        }
+        OrderActionEnum action = ok ? OrderActionEnum.ACCEPT : OrderActionEnum.REJECT;
+        OrderStatusEnum landed = transitionSupport.transit(order,
+            ok ? OrderStateMachine.Action.ACCEPT : OrderStateMachine.Action.REJECT,
+            profile.getFlowConfig(), action, OperatorRoleEnum.DISPATCHER, cmd.comment());
+        if (!ok) {
+            releaseSlots(order, "受理驳回释放");
+            credentialGateway.revoke(order.getId(), "受理未通过");
+        }
+        notifySupport.toApplicant(order,
+            ok ? "accepted" : "rejected",
+            (ok ? "您的预约已受理，当前状态：" : "您的预约被驳回（" + cmd.comment() + "），当前状态：")
+                + landed.getCode() + "，" + order.getOrderNo());
+    }
+
+    /**
      * 确认（受约人确认 / 申请人确认 / 结果确认三处共用）。
      *
      * @param cmd 确认入参
@@ -580,13 +619,39 @@ public class OrderApplicationService {
                 log.warn("受约人工作台取不到当前登录人，返回空列表 tab={}", resolvedTab);
                 return PageResultVO.empty(page, size);
             }
-            return page(OrderPageQuery.builder()
+            PageResultVO<OrderVO> result = page(OrderPageQuery.builder()
                 .bizForm(bizForm).orderNo(trimmedKeyword).applicantName(trimmedKeyword)
                 .workbenchTab(resolvedTab).relatedUserId(currentUserId).build(), page, size);
+            // 20261009-audit 补齐：受约人接单/拒单走 provider/{taskId}/handle，
+            // 入口是待办主键。列表行补 taskId（按订单+受约人+待确认任务取），
+            // 否则 provider 页按钮有动作却凑不出入参。
+            if (result != null && result.getRows() != null && !result.getRows().isEmpty()) {
+                for (OrderVO vo : result.getRows()) {
+                    FeRsvOrderTask task = dispatchRepository.selectPendingTask(
+                        Long.valueOf(vo.getId()), currentUserId, DISPATCH_TASK_TYPE);
+                    if (task != null) {
+                        vo.setTaskId(String.valueOf(task.getId()));
+                    }
+                }
+            }
+            return result;
         }
-        return page(OrderPageQuery.builder()
+        // 20261009-audit 补齐：催办 POST /workbench/{taskId}/urge 的入口是待办主键，
+        // 派单员三 Tab 同样需要 taskId，否则前端有催办按钮却凑不出入参。
+        // 派单员视角不做 assignee 过滤，取该单当前最早到期的一条 pending 任务即可。
+        PageResultVO<OrderVO> result = page(OrderPageQuery.builder()
             .bizForm(bizForm).orderNo(trimmedKeyword).applicantName(trimmedKeyword)
             .workbenchTab(resolvedTab).build(), page, size);
+        if (result != null && result.getRows() != null && !result.getRows().isEmpty()) {
+            for (OrderVO vo : result.getRows()) {
+                List<FeRsvOrderTask> tasks = dispatchRepository.listTaskByOrder(
+                    Long.valueOf(vo.getId()), List.of(TASK_STATUS_PENDING));
+                if (!tasks.isEmpty()) {
+                    vo.setTaskId(String.valueOf(tasks.get(0).getId()));
+                }
+            }
+        }
+        return result;
     }
 
     // ================================================================== 受约人待办
@@ -757,7 +822,7 @@ public class OrderApplicationService {
             LocalDateTime dayStart = order.getCreateTime() == null
                 ? transitionSupport.now().toLocalDate().atStartOfDay()
                 : order.getCreateTime().toLocalDate().atStartOfDay();
-            order.setOrderNo(orderNoGenerator.next(prefix, orderRepository.countCreatedSince(dayStart)));
+            order.setOrderNo(orderNoGenerator.next(prefix, orderRepository.maxSeqCreatedSince(dayStart)));
             orderRepository.insert(order);
         }
     }
@@ -771,7 +836,7 @@ public class OrderApplicationService {
             // 应用重启后本地序列归零，写死 0 会生成 RSV...000001 与当日已有单撞唯一索引；
             // 且 PG 事务撞键即中止，insertOrderWithRetry 的补查种子在 PG 上拿不到（25P02）。
             .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
-                orderRepository.countCreatedSince(now.toLocalDate().atStartOfDay())))
+                orderRepository.maxSeqCreatedSince(now.toLocalDate().atStartOfDay())))
             .setServiceId(cmd.serviceId())
             .setSceneId(cmd.sceneId() == null ? profile.getSceneId() : cmd.sceneId())
             .setBizForm(bizForm.getCode())

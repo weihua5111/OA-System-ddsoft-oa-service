@@ -26,6 +26,15 @@ public class OrderVO implements Serializable {
     @Schema(description = "订单主键")
     private String id;
 
+    /**
+     * 受约人待办主键，接单/拒单入口（provider 页按钮调用 handle 接口）。
+     * 20261009-audit 补齐：此前列表不回 taskId，前端 provider 页无法发起
+     * POST /reservation/provider/{taskId}/handle，受约人承接动作走不通。
+     * 仅受约人 Tab（pending_confirm 等）填充，台账等列表为 null。
+     */
+    @Schema(description = "受约人待办主键（受约人Tab填充）")
+    private String taskId;
+
     @Schema(description = "单号")
     private String orderNo;
 

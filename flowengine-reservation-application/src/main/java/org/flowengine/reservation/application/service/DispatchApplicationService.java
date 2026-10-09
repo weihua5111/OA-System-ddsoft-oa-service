@@ -2,6 +2,7 @@ package org.flowengine.reservation.application.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.api.vo.DispatchCandidateVO;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -297,7 +299,7 @@ public class DispatchApplicationService {
             .setStrategy(strategy)
             .setToResourceId(resourceId == null ? order.getResourceId() : resourceId)
             .setToUserId(userId)
-            .setHitTrace(reason)
+            .setHitTrace(buildHitTrace(mode, strategy, reason))
             .setReason(reason)
             .setDispatchTime(now)
             .setAcceptStatus("pending");
@@ -438,5 +440,27 @@ public class DispatchApplicationService {
 
     private static String str(Long value) {
         return value == null ? null : String.valueOf(value);
+    }
+
+    /**
+     * 组装 hit_trace 命中链路 JSON。
+     * 20261009-audit：列类型为 jsonb，直接塞纯文本 reason 写入报
+     * 「jsonb 但表达式为 character varying」——任何派单路径（manual/auto/claim）都会 500，
+     * 任务表因此始终为 0 行，催办无对象。改为序列化为 JSON 对象，jsonb 可落，
+     * 且工作台可解析「谁派的 / 什么策略 / 为什么」。
+     */
+    static String buildHitTrace(String mode, String strategy, String reason) {
+        Map<String, String> trace = new LinkedHashMap<>();
+        trace.put("mode", mode);
+        if (StringUtils.isNotBlank(strategy)) {
+            trace.put("strategy", strategy);
+        }
+        trace.put("reason", reason);
+        try {
+            return new ObjectMapper().writeValueAsString(trace);
+        } catch (Exception e) {
+            // JsonUtils.toJsonString 依赖 Spring 容器，纯函数/单测场景不可用，这里本地序列化
+            throw new IllegalStateException("hit_trace 序列化失败", e);
+        }
     }
 }

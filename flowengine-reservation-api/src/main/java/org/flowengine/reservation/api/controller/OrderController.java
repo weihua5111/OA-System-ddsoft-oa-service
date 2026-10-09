@@ -8,6 +8,7 @@ import org.flowengine.reservation.api.vo.OrderDetailVO;
 import org.flowengine.reservation.api.vo.OrderVO;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.cmd.DispatchTransferCmd;
+import org.flowengine.reservation.application.cmd.OrderAcceptCmd;
 import org.flowengine.reservation.application.cmd.OrderApprovalCmd;
 import org.flowengine.reservation.application.cmd.OrderCancelCmd;
 import org.flowengine.reservation.application.cmd.OrderConfirmCmd;
@@ -142,6 +143,18 @@ public class OrderController {
     @PostMapping("/approval")
     public R<Void> approval(@RequestBody OrderApprovalCmd cmd) {
         orderService.approval(cmd);
+        return R.ok();
+    }
+
+    /**
+     * 受理 / 受理驳回。
+     * 20261009-audit 补齐：验收清单要求 submitted→accepted（受理）与 submitted→rejected（驳回）
+     * 两个动作，此前无接口可触发。权限码复用 approval（同属管理员对订单的处置）。
+     */
+    @SaCheckPermission("reservation:order:approval")
+    @PostMapping("/accept")
+    public R<Void> accept(@RequestBody OrderAcceptCmd cmd) {
+        orderService.accept(cmd);
         return R.ok();
     }
 

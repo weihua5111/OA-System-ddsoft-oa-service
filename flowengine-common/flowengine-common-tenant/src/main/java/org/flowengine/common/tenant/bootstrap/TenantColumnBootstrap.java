@@ -49,7 +49,8 @@ public class TenantColumnBootstrap implements ApplicationRunner {
      */
     private static final List<String> BUILTIN_EXCLUDES = ListUtil.toList(
         "gen_table",
-        "gen_table_column"
+        "gen_table_column",
+        "flyway_schema_history"   // Flyway 版本控制表，不应被应用层 ALTER
     );
 
     @Override

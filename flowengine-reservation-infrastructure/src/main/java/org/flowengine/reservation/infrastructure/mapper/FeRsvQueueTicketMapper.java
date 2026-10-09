@@ -29,6 +29,6 @@ public interface FeRsvQueueTicketMapper extends BaseMapper<FeRsvQueueTicket> {
      *
      * @param queueType 队列类型，不同队列之间互不影响
      */
-    @Select("SELECT pg_advisory_xact_lock(hashtext(concat('rsv:queue:ticket:', #{queueType})))")
-    void lockTicketSeq(@Param("queueType") String queueType);
+    @Select("SELECT pg_advisory_xact_lock(hashtext(concat('rsv:queue:ticket:', #{queueType})))::text")
+    String lockTicketSeq(@Param("queueType") String queueType);
 }

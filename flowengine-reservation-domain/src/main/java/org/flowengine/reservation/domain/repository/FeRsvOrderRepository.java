@@ -185,6 +185,19 @@ public interface FeRsvOrderRepository {
     long countCreatedSince(java.time.LocalDateTime since);
 
     /**
+     * 取某时间点之后创建的订单中最大序号（单号生成种子，20261009 修复后语义）。
+     *
+     * <p>20261009-audit：OrderNoGenerator 修复为 {@code seq = max(seed, 水位) + 1} 后，
+     * 种子必须是「当日已消费的最大序号」而不是「当日条数」——条数在序号有空洞时
+     * （如删除/软删/失败重试留下的空档）会低于最大序号，导致新号撞已存在的真实单号。
+     * 含软删行：软删单的单号仍占用唯一索引，排除会使新号段与已消费号段重叠。
+     *
+     * @param since 起始时间（含），通常传当日零点
+     * @return 当日最大序号；当日无单时返回 0
+     */
+    long maxSeqCreatedSince(java.time.LocalDateTime since);
+
+    /**
      * 列出需要标定的超时单（定时任务用）。
      *
      * @param deadline 截止时间早于该值

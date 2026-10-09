@@ -1,6 +1,7 @@
 package org.flowengine.reservation.domain.repository.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -222,6 +223,23 @@ public class FeRsvOrderRepositoryImpl implements FeRsvOrderRepository {
         LambdaQueryWrapper<FeRsvOrder> wrapper = new LambdaQueryWrapper<>();
         wrapper.ge(since != null, FeRsvOrder::getCreateTime, since);
         return orderMapper.selectCount(wrapper);
+    }
+
+    @Override
+    public long maxSeqCreatedSince(LocalDateTime since) {
+        // 20261009-audit：单号种子改为「当日最大序号」而非条数。
+        // order_no 形如 RSV20261009000003，尾 6 位为定宽序号；
+        // 聚合取 RIGHT(order_no,6) 的最大值即当日已消费序号的顶格。
+        // 不过滤 del_flag，原因同 countCreatedSince（软删单号仍占用唯一索引）。
+        QueryWrapper<FeRsvOrder> wrapper = new QueryWrapper<>();
+        wrapper.ge("create_time", since)
+            .select("COALESCE(MAX(CAST(RIGHT(order_no, 6) AS INTEGER)), 0) AS max_seq");
+        List<Map<String, Object>> rows = orderMapper.selectMaps(wrapper);
+        if (rows == null || rows.isEmpty()) {
+            return 0L;
+        }
+        Object value = rows.get(0).get("max_seq");
+        return value == null ? 0L : Long.parseLong(value.toString());
     }
 
     @Override
