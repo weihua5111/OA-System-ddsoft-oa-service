@@ -5,12 +5,12 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
+import org.flowengine.studio.application.support.StudioPreviewBundleCache;
 import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioProject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +36,8 @@ import java.util.Objects;
 public class StudioProjectController {
 
     private final StudioProjectApplicationService studioProjectService;
+    /** 20261009-chenweihua：预览包缓存下沉到独立 Bean，避免 Controller 自调用绕过 AOP 缓存切面 */
+    private final StudioPreviewBundleCache studioPreviewBundleCache;
 
     /**
      * 分页查询项目列表
@@ -106,21 +108,28 @@ public class StudioProjectController {
 
     /**
      * 预览冷路径一次拉齐包（含全页 content）。
-     * 20261008-chenweihua：由浏览器 ETag/304 协商缓存改为后端 Caffeine 缓存（studioPreviewBundle），
+     * 20261008-chenweihua：由浏览器 ETag/304 协商缓存改为后端缓存（studioPreviewBundle），
      * 保存接口主动 @CacheEvict 失效，前端不再依赖 If-None-Match，始终从后台读取最新数据。
      * 此前 ETag 逻辑：项目/页面/画布 revision 变化后 304 失效，但缓存仍在前端浏览器侧，
      * 改画布尺寸/背景后前端可能继续复用旧缓存；改由后端统一缓存后，保存即失效、预览即时生效。
+     *
+     * 20261009-chenweihua：修复 Redis 缓存反序列化失败
+     * （SerializationException: Could not read JSON:Cannot construct instance of ResponseEntity）。
+     * 根因：本方法原返回 ResponseEntity 并直接 @Cacheable，而 ResponseEntity 是 Spring 的
+     * HTTP 包装类，无无参构造器且不可 Jackson 反序列化—— Caffeine 内存缓存不做序列化所以
+     * 一直没暴露，20261009 缓存介质换成 Redis（StudioCacheConfig）后必然触发。
+     * 修法：缓存下沉到 {@link StudioPreviewBundleCache}（独立 Bean，跨 Bean 调用以保证
+     * AOP 缓存切面生效），此处只做 HTTP 包装与 R 响应契约。
      */
     @GetMapping("/{id}/preview-bundle")
-    @Cacheable(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, key = "#id", cacheManager = "studioCacheManager")
     public ResponseEntity<R<StudioPreviewBundle>> previewBundle(@PathVariable String id) {
         Long longId = parseIdSafely(id);
         if (longId == null) {
+            // 参数非法不进缓存：否则 badRequest 结果会被写入缓存并留存至 TTL 结束（5 分钟）
             log.warn("[StudioProject] preview-bundle 无效项目ID: {}", id);
             return ResponseEntity.badRequest().body(R.fail("项目ID格式错误"));
         }
-        StudioPreviewBundle bundle = studioProjectService.loadPreviewBundle(longId);
-        return ResponseEntity.ok(R.ok(bundle));
+        return ResponseEntity.ok(R.ok(studioPreviewBundleCache.loadPreviewBundle(longId)));
     }
 
     /** 新建项目（返回字符串 ID，避免前端 JSON Number 精度丢失）

@@ -2,6 +2,7 @@ package org.flowengine.studio.api;
 
 import org.flowengine.studio.application.StudioProjectApplicationService;
 import org.flowengine.studio.application.dto.StudioPreviewBundle;
+import org.flowengine.studio.application.support.StudioPreviewBundleCache;
 import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioPage;
 import org.flowengine.studio.domain.model.entity.StudioProject;
@@ -16,6 +17,7 @@ import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -29,9 +31,9 @@ import static org.mockito.Mockito.when;
  * 用户反馈"等一会刷新才正常"；改为 Redis 后 @CacheEvict(allEntries=true) 立即删除匹配 key，
  * 保证保存后预览即时刷新，同时保留缓存层降低 DB 压力。
  * <p>
- * 本测试锁定该结论：读取接口使用 @Cacheable + studioCacheManager、
- * 写接口使用 @CacheEvict(allEntries=true) + studioCacheManager、
- * 缓存配置使用 RedisCacheManager。
+ * 本测试锁定该结论：缓存挂在独立 Bean（StudioPreviewBundleCache）上并使用
+ * @Cacheable + studioCacheManager、写接口使用 @CacheEvict(allEntries=true) + studioCacheManager、
+ * 缓存配置使用 RedisCacheManager，且 Controller 自身不再挂 @Cacheable。
  */
 @Tag("local")
 class StudioProjectControllerTest {
@@ -44,8 +46,10 @@ class StudioProjectControllerTest {
         StudioProjectApplicationService svc = mock(StudioProjectApplicationService.class);
         StudioPreviewBundle bundle = mock(StudioPreviewBundle.class);
         when(svc.loadPreviewBundle(2100402580249108482L)).thenReturn(bundle);
+        // 20261009-chenweihua：缓存下沉到独立 Bean，Controller 需同时注入它
+        StudioPreviewBundleCache bundleCache = new StudioPreviewBundleCache(svc);
 
-        StudioProjectController controller = new StudioProjectController(svc);
+        StudioProjectController controller = new StudioProjectController(svc, bundleCache);
         ResponseEntity<?> resp = controller.previewBundle("2100402580249108482");
 
         assertEquals(HttpStatus.OK, resp.getStatusCode());
@@ -54,15 +58,31 @@ class StudioProjectControllerTest {
         verify(svc).loadPreviewBundle(2100402580249108482L);
     }
 
-    /** 读取接口必须挂 @Cacheable 并指向 studioPreviewBundle 缓存，key 为项目 id */
+    /**
+     * 预览包缓存必须挂在独立 Bean（StudioPreviewBundleCache）上，而不是 Controller 上。
+     * 20261009-chenweihua：修复 Redis 反序列化失败（Cannot construct instance of ResponseEntity）。
+     * 原因：Controller 直接 @Cacheable 会缓存 ResponseEntity（不可反序列化）；
+     * 且同类自调用在 CGLIB（proxy-target-class=true）下绕过代理，缓存根本不生效。
+     */
     @Test
-    void previewBundle_hasCacheableAnnotation() throws Exception {
-        Method method = StudioProjectController.class.getMethod("previewBundle", String.class);
+    void previewBundle_cacheLivesOnDedicatedBean() throws Exception {
+        Method method = StudioPreviewBundleCache.class.getMethod("loadPreviewBundle", Long.class);
         Cacheable cacheable = method.getAnnotation(Cacheable.class);
-        assertNotNull(cacheable, "previewBundle 必须带 @Cacheable");
+        assertNotNull(cacheable, "预览包缓存必须挂在独立 Bean 上以保证 AOP 代理生效");
         assertEquals(StudioCacheConfig.PREVIEW_BUNDLE_CACHE, cacheable.value()[0]);
-        assertEquals("#id", cacheable.key());
+        assertEquals("#projectId", cacheable.key(), "key 必须用已解析的 Long 主键，避免字符串/数字重复缓存");
         assertEquals("studioCacheManager", cacheable.cacheManager());
+    }
+
+    /**
+     * Controller 的previewBundle 不得再挂 @Cacheable。
+     * 缓存 HTTP 包装类型（ResponseEntity）会在 Redis 读取时抛 SerializationException。
+     */
+    @Test
+    void previewBundle_controllerHasNoCacheable() throws Exception {
+        Method method = StudioProjectController.class.getMethod("previewBundle", String.class);
+        assertNull(method.getAnnotation(Cacheable.class),
+                "Controller 不得缓存 ResponseEntity，缓存已下沉到 StudioPreviewBundleCache");
     }
 
     // ===================== 保存入口缓存失效 =====================
