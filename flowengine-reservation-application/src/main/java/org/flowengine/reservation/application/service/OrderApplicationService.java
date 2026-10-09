@@ -718,8 +718,7 @@ public class OrderApplicationService {
             if (!profile.isHostCanModify()) {
                 throw new ServiceException("该服务的受约人不允许改时间或改人，请先与申请人沟通后再确认");
             }
-            applyHostModify(order, cmd);
-            orderRepository.update(order);
+            applyHostModifyWithInventory(order, profile, cmd);
         }
         writeConfirm(order, "provider", "accept", cmd.opinion());
         transitionSupport.transit(order, OrderStateMachine.Action.PROVIDER_CONFIRM,
@@ -1003,6 +1002,44 @@ public class OrderApplicationService {
         if (order.getSlotId() == null && cmd.newStartTime() != null) {
             log.info("改约未指定新时段，订单 {} 仅调整时间，库存不重占", order.getId());
         }
+    }
+
+    /**
+     * 受约人确认时的改期改人：改字段之外，还必须把库存与凭证跟过来。
+     *
+     * <p>20261009-audit：原先这里只调 {@code applyHostModify} 改字段就流转，
+     * 而语义完全相同的 {@code reschedule}（释放旧时段 → 重建明细 → 占新时段 → 重签凭证）
+     * 与 {@code reopen}（占位 → 重签凭证）都做了这两步。缺掉的后果不是数据不好看，
+     * 而是两处可被利用的不一致：
+     * <ul>
+     *   <li><b>超卖</b>：时段已经挪到新时间，库存还压在旧时段上，旧时段可以被再卖一次；</li>
+     *   <li><b>旧凭证仍可用</b>：凭证上记的还是改前的时间与受约人，旧二维码照样核销通过。</li>
+     * </ul>
+     *
+     * <p><b>为什么只改人不重占库存</b>：受约人换人但时间没动时，占用的是同一批时段，
+     * 名额不该凭空多扣一次。这里以「时间是否变化」为界，与 reschedule 的
+     * {@code timeChanged} 判定保持一致。
+     *
+     * <p>释放必须先于占用：反过来会在「新时段已满」时把旧时段也占着不放，
+     * 受约人既改不成也退不掉。占不到位时由本方法所在事务整体回滚。
+     */
+    private void applyHostModifyWithInventory(FeRsvOrder order, ServiceBookingProfile profile,
+                OrderConfirmCmd cmd) {
+        boolean timeChanged = cmd.newStartTime() != null;
+        if (timeChanged) {
+            releaseSlots(order, "受约人改期释放旧时段");
+        }
+        applyHostModify(order, cmd);
+        orderRepository.update(order);
+        if (timeChanged) {
+            orderRepository.deleteSlots(order.getId());
+            orderRepository.insertSlots(buildSlotRowsFromOrder(order));
+            slotInventoryGateway.reserve(order.getId(),
+                toReservations(order.getSlotId() == null ? List.of() : List.of(order.getSlotId()),
+                    order.getQuantity() == null ? 1 : order.getQuantity()));
+        }
+        // 改期改人都要重签：凭证上记的是受理时的时段与受约人，不重签等于旧码一直有效
+        credentialGateway.reissue(order.getId(), profile.getCredentialType(), "受约人改期改人后重签凭证");
     }
 
     private void applyHostModify(FeRsvOrder order, OrderConfirmCmd cmd) {
