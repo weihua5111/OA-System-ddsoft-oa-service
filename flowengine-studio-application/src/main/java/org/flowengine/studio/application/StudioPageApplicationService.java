@@ -1,6 +1,5 @@
 package org.flowengine.studio.application;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.studio.domain.NodePatchApplier;
@@ -242,12 +241,12 @@ public class StudioPageApplicationService {
      * @throws ServiceException 页面不存在 / 权限不符 / 缺版本号 / 差分合并失败 / 内容过大 / 乐观锁冲突
      */
     @Transactional(rollbackFor = Exception.class)
-    public int updateByPatch(Long id, Integer revision, List<JsonNode> upserts, Set<String> deletes, JsonNode view) {
+    public int updateByPatch(Long id, Integer revision, List<String> upsertsJson, Set<String> deletes, String viewJson) {
         System.out.println("[StudioPage] 保存补丁请求: pageId=" + id
                 + ", revision=" + revision
-                + ", upserts=" + (upserts == null ? 0 : upserts.size())
+                + ", upserts=" + (upsertsJson == null ? 0 : upsertsJson.size())
                 + ", deletes=" + (deletes == null ? 0 : deletes.size())
-                + ", hasView=" + (view != null));
+                + ", hasView=" + (viewJson != null));
         if (id == null) {
             System.out.println("[StudioPage] 保存补丁失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
@@ -268,11 +267,11 @@ public class StudioPageApplicationService {
             System.out.println("[StudioPage] 保存补丁失败: 缺少版本号, pageId=" + id);
             throw new ServiceException("缺少版本号，无法保存");
         }
-        List<JsonNode> safeUpserts = upserts == null ? List.of() : upserts;
+        List<String> safeUpserts = upsertsJson == null ? List.of() : upsertsJson;
         Set<String> safeDeletes = deletes == null ? Set.of() : deletes;
         String merged;
         try {
-            merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes, view);
+            merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes, viewJson);
         } catch (IllegalArgumentException e) {
             System.out.println("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + id + ", error=" + e.getMessage());
             throw new ServiceException("保存补丁失败: " + e.getMessage());

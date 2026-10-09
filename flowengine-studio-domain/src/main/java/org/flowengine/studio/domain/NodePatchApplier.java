@@ -26,6 +26,15 @@ import java.util.Set;
  * 增删替换 —— 这里的输入来自前端序列化的完整节点，结构就是最终形状，无需再加工。
  *
  * 20261006-chenweihua
+ *
+ * 20261009-chenweihua：upserts/view 的入参类型从 Jackson 的 JsonNode 改成 **JSON 字符串**。
+ * 起因是跨Jackson 大版本：请求体走 Spring 消息转换器（Boot 4 = Jackson 3 / tools.jackson），
+ * 而本类内部是 Jackson 2（com.fasterxml）+ 自己的 ObjectMapper。若让 Jackson 3 的节点流进来，
+ * Jackson 2 的树里混着别家节点，add/set 时必然抛 ClassCastException；
+ * 反之把本类整体迁到 Jackson 3 又会牵动这一整套只为本工具服务的解析代码。
+ * 边界上传字符串、内部自己 readTree，是唯一两侧都不用改的解法：
+ * 领域层从此不依赖任何 Jackson 版本，上层怎么反序列化都与它无关。
+ * 语义不变：字符串承载的仍是同一段节点 JSON，deepCopy 等价于重新解析出的独立节点。
  */
 public final class NodePatchApplier {
 
@@ -35,25 +44,25 @@ public final class NodePatchApplier {
     }
 
     /**
-     * 把补丁合入页面 content 字符串，返回合并后的新 content 字符串。
+     * 把补丁合入页面 content 字符串，返回合并后的新content 字符串。
      *
      * @param content 已有页面 content（JSON 字符串；顶层 nodes 数组承载组件）
-     * @param upserts 新增 + 字段有变的完整节点（Jackson JsonNode，每个须带非空 id）
+     * @param upsertsJson 新增 + 字段有变的完整节点，JSON 数组字符串；每个元素须带非空 id
      * @param deletes 被删节点 id 集合
      * @return 合并后的 content 字符串
      * @throws IllegalArgumentException content 无法解析为对象 / upserts 含无 id 节点 / deletes 含空 id
      */
-    public static String apply(String content, List<JsonNode> upserts, Set<String> deletes) {
-        return apply(content, upserts, deletes, null);
+    public static String apply(String content, List<String> upsertsJson, Set<String> deletes) {
+        return apply(content, upsertsJson, deletes, null);
     }
 
     /**
      * 同上，另支持可选视口覆盖。
      *
-     * @param view 画布视口 {x,y,zoom}；null 表示本次补丁不动视口（顶层 view 原样保留）
+     * @param viewJson 画布视口 {x,y,zoom} 的 JSON 对象字符串；null 表示本次补丁不动视口（顶层 view 原样保留）
      * @throws IllegalArgumentException view 非 JSON 对象
      */
-    public static String apply(String content, List<JsonNode> upserts, Set<String> deletes, JsonNode view) {
+    public static String apply(String content, List<String> upsertsJson, Set<String> deletes, String viewJson) {
         ObjectNode root;
         try {
             JsonNode parsed = MAPPER.readTree(content);
@@ -67,7 +76,7 @@ public final class NodePatchApplier {
             throw new IllegalArgumentException("页面内容解析失败，无法差分合并: " + e.getMessage(), e);
         }
 
-        // 顶层字段权威名是 nodes；兼容旧字段名 components（与 StudioPageContentSanitizer 同口径）。
+        // 顶层字段权威名是 nodes；兼容旧字段名 components（与StudioPageContentSanitizer 同口径）。
         JsonNode nodesNode = root.has("nodes") ? root.get("nodes") : root.get("components");
         ArrayNode nodes = nodesNode instanceof ArrayNode
                 ? (ArrayNode) nodesNode
@@ -84,7 +93,10 @@ public final class NodePatchApplier {
         }
 
         // 2) 再按 id 替换或追加 upserts
-        for (JsonNode upsert : upserts) {
+        //入参是 JSON 字符串（见类注释的跨版本说明），逐个解析成独立节点再入树，
+        // 保证树里只有 Jackson 2 自己的节点类型。
+        for (String upsertJson : upsertsJson) {
+            JsonNode upsert = parseUpsert(upsertJson);
             if (!upsert.isObject() || !upsert.hasNonNull("id")) {
                 throw new IllegalArgumentException("补丁节点缺少 id，无法合入");
             }
@@ -92,23 +104,40 @@ public final class NodePatchApplier {
             boolean replaced = false;
             for (int i = 0; i < kept.size(); i++) {
                 if (id.equals(kept.get(i).path("id").asText())) {
-                    kept.set(i, upsert.deepCopy());
+                    kept.set(i, upsert);
                     replaced = true;
                     break;
                 }
             }
             if (!replaced) {
-                kept.add(upsert.deepCopy());
+                kept.add(upsert);
             }
         }
 
-        if (view != null) {
+        if (viewJson != null) {
+            JsonNode view = parseUpsert(viewJson);
             if (!view.isObject()) {
                 throw new IllegalArgumentException("补丁的 view 必须是 JSON 对象");
             }
-            root.set("view", view.deepCopy());
+            root.set("view", view);
         }
         root.set("nodes", kept);
         return root.toString();
+    }
+
+    /** 解析一段补丁 JSON；非法 JSON 统一转成IllegalArgumentException，避免上层见到原始 Jackson 异常 */
+    private static JsonNode parseUpsert(String json) {
+        try {
+            JsonNode node = MAPPER.readTree(json);
+            if (node == null) {
+                throw new IllegalArgumentException("补丁节点不是合法 JSON");
+            }
+
+            return node;
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("补丁节点解析失败: " + e.getMessage(), e);
+        }
     }
 }

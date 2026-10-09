@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +97,12 @@ public class StudioPageController {
      * 只传新增/变更的完整节点与被删节点 id，服务端按 id 合入已有 content，走与整页 PUT 相同的乐观锁。
      * 20261006-chenweihua
      * 20261008-chenweihua：差分保存同样改变页面内容，保存后必须失效 preview-bundle 缓存。
+     *
+     * 20261009-chenweihua：这里把请求体里的 JsonNode（Jackson 3）转成 JSON 字符串再交给应用层。
+     * 起因是跨 Jackson 大版本：请求体由 Spring 消息转换器（Boot 4 = tools.jackson）反序列化，
+     * 而应用层/领域层的合并逻辑是 Jackson 2（com.fasterxml）。让两家的节点对象直接相交会抛
+     * ClassCastException，所以在 HTTP 边界这里统一转成字符串——领域层从此只认字符串，
+     * 与「用哪个 Jackson 反序列化请求体」彻底解耦。
      */
     @PutMapping("/patch")
     @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
@@ -104,15 +112,36 @@ public class StudioPageController {
                 body.getId(), body.getRevision());
         try {
             int newRevision = studioPageService.updateByPatch(
-                    id, body.getRevision(), body.getUpserts(),
+                    id, body.getRevision(), toJsonStrings(body.getUpserts()),
                     body.getDeletes() == null ? null : new java.util.HashSet<>(body.getDeletes()),
-                    body.getView());
+                    toJsonString(body.getView()));
             return R.ok(newRevision);
         } catch (Exception e) {
             log.error("[StudioPage] 保存补丁失败: pageId={}, revision={}, error={}",
                     body.getId(), body.getRevision(), e.getMessage(), e);
             throw e;
         }
+    }
+
+    /** Jackson 3 节点 → JSON 字符串；null 元素/空列表原样交给应用层按「缺省即空」处理 */
+    private static List<String> toJsonStrings(List<JsonNode> nodes) {
+        if (nodes == null || nodes.isEmpty()) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>(nodes.size());
+        for (JsonNode node : nodes) {
+            out.add(node == null || node.isNull() ? null : node.toString());
+        }
+        return out;
+    }
+
+    /** 单个 Jackson 3 节点 → JSON 字符串；null / JSON null 都归一成 null（= 本次不带view） */
+    private static String toJsonString(JsonNode node) {
+        if (node == null || node.isNull()) {
+            return null;
+        }
+
+        return node.toString();
     }
 
     /**

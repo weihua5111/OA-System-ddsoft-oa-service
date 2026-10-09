@@ -2,6 +2,7 @@ package org.flowengine.studio.domain;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,7 +23,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   ⑤ 坏数据拒绝：content 非对象 / upserts 缺 id 都抛 IllegalArgumentException。
  *
  * 20261006-chenweihua
+ *
+ * 20261009-chenweihua：补@Tag("local")。
+ * 本仓库 surefire 用 `<groups>${profiles.active}</groups>` 做分组过滤，匹配不到任何 @Tag
+ * 就默认跑 0 个用例 —— 之前这个类没有 @Tag，`mvn test` 与 `-Plocal test` 都是
+ * 「Tests run: 0、BUILD SUCCESS」，看着绿其实一次都没跑过（本轮改签名后才发现）。
+ * 加了 @Tag 后 `mvn -o -Plocal -pl flowengine-studio-domain test` 才真正执行。
  */
+@Tag("local")
 class NodePatchApplierTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -31,8 +39,14 @@ class NodePatchApplierTest {
         return "{\"nodes\":" + nodesJson + ",\"comments\":[],\"view\":{\"width\":1200,\"height\":800},\"background\":\"#fff\"}";
     }
 
-    /** 轻量负载：仅含 id 与几何，够测合入即可 */
-    private static JsonNode node(String id, int left) {
+    /**
+     * 轻量负载：仅含 id 与几何，够测合入即可。
+     *
+     * 20261009-chenweihua：返回 JSON 字符串而非 JsonNode —— apply 的入参已从
+     * Jackson 节点改成字符串（跨 Jackson 大版本，见 NodePatchApplier 类注释）。
+     * 断言侧仍用 Jackson 2 读回结果，那部分是纯校验，不受影响。
+     */
+    private static String node(String id, int left) {
         return MAPPER.createObjectNode()
                 .put("id", id)
                 .put("type", "rect")
@@ -40,12 +54,13 @@ class NodePatchApplierTest {
                 .put("top", 0)
                 .put("width", 100)
                 .put("height", 80)
-                .put("rotate", 0);
+                .put("rotate", 0)
+                .toString();
     }
 
     @Test
     void addsNewNode() throws Exception {
-        JsonNode newNode = node("b", 300);
+        String newNode = node("b", 300);
         String out = NodePatchApplier.apply(
                 content("[{\"id\":\"a\",\"left\":0},{\"id\":\"c\",\"left\":200}]"),
                 List.of(newNode),
@@ -59,7 +74,7 @@ class NodePatchApplierTest {
 
     @Test
     void replacesChangedNodeById() throws Exception {
-        JsonNode changed = node("a", 999);
+        String changed = node("a", 999);
         String out = NodePatchApplier.apply(
                 content("[{\"id\":\"a\",\"left\":0},{\"id\":\"c\",\"left\":200}]"),
                 List.of(changed),
@@ -106,7 +121,7 @@ class NodePatchApplierTest {
 
     @Test
     void rejectsUpsertWithoutId() {
-        JsonNode noId = MAPPER.createObjectNode().put("left", 1);
+        String noId = MAPPER.createObjectNode().put("left", 1).toString();
         assertThrows(IllegalArgumentException.class,
                 () -> NodePatchApplier.apply(content("[{\"id\":\"a\"}]"), List.of(noId), Set.of()));
     }
@@ -141,7 +156,7 @@ class NodePatchApplierTest {
                 src,
                 List.of(),
                 Set.of(),
-                MAPPER.readTree("{\"x\":10,\"y\":20,\"zoom\":3}"));
+                "{\"x\":10,\"y\":20,\"zoom\":3}");
         JsonNode root = MAPPER.readTree(out);
         assertEquals(10, root.get("view").get("x").asInt());
         assertEquals(3, root.get("view").get("zoom").asInt());
@@ -163,6 +178,6 @@ class NodePatchApplierTest {
                         content("[{\"id\":\"a\"}]"),
                         List.of(),
                         Set.of(),
-                        MAPPER.readTree("[1,2]")));
+                        "[1,2]"));
     }
 }
