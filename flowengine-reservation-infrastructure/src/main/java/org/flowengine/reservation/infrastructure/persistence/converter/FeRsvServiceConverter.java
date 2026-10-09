@@ -20,6 +20,8 @@ public final class FeRsvServiceConverter {
         FeRsvService entity = new FeRsvService();
         entity.setId(po.getId());
         entity.setSceneId(po.getSceneId());
+        entity.setParentId(po.getParentId());
+        entity.setCategoryPath(po.getCategoryPath());
         entity.setCode(po.getCode());
         entity.setName(po.getName());
         entity.setSubTitle(po.getSubTitle());
@@ -75,6 +77,8 @@ public final class FeRsvServiceConverter {
         FeRsvServicePO po = new FeRsvServicePO();
         po.setId(entity.getId());
         po.setSceneId(entity.getSceneId());
+        po.setParentId(entity.getParentId());
+        po.setCategoryPath(entity.getCategoryPath());
         po.setCode(entity.getCode());
         po.setName(entity.getName());
         po.setSubTitle(entity.getSubTitle());

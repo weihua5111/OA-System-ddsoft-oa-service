@@ -75,6 +75,19 @@ public class ServiceConfigController {
         return R.ok(service.listPublished(sceneId));
     }
 
+    /**
+     * 服务分类树（P2-6）。
+     *
+     * <p>返回平铺列表而非嵌套结构，前端按 parentId 自行建树：
+     * 「树要几层」是展示层的事，后端不必为此多开一个 depth 参数。
+     * 与 fault-code/tree 保持同一形态，前端可以复用同一套建树逻辑。
+     */
+    @SaCheckPermission("reservation:config:service:list")
+    @GetMapping("/tree")
+    public R<List<FeRsvService>> tree() {
+        return R.ok(service.listTree());
+    }
+
     /** 取服务详情 */
     @SaCheckPermission("reservation:config:service:query")
     @GetMapping("/{id}")

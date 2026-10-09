@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -38,6 +39,12 @@ public class ServiceConfigApplicationService {
     private static final String STATUS_PUBLISHED = "published";
     /** 逻辑删除标记：未删除 */
     private static final String NOT_DELETED = "0";
+    /** 顶级服务的 parent_id（P2-6 服务树），与 DDL DEFAULT 0 对齐 */
+    private static final Long ROOT_PARENT_ID = 0L;
+    /** 分类路径分隔符 */
+    private static final String PATH_SEP = "/";
+    /** 祖先链遍历上限：数据成环时不能让请求挂死，宁可报业务错也不能死循环 */
+    private static final int MAX_ANCESTOR_DEPTH = 64;
 
     // ===== 查询 =====
 
@@ -139,6 +146,11 @@ public class ServiceConfigApplicationService {
         service.setCreateTime(LocalDateTime.now());
         service.setUpdateTime(LocalDateTime.now());
         serviceRepository.insert(service);
+        // 路径要等主键生成后才能拼，所以必然是先插后补一条路径更新。
+        // 两句话而不是一句：ASSIGN_ID 的主键在插入瞬间才存在，
+        // 想一句写完就得让应用层自己发号，那会把主键策略从数据库搬到应用里。
+        service.setCategoryPath(buildCategoryPath(service.getParentId(), service.getId()));
+        serviceRepository.update(pathOnly(service.getId(), service.getCategoryPath()));
         return service.getId();
     }
 
@@ -151,7 +163,7 @@ public class ServiceConfigApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void update(FeRsvService service) {
-        requireExisting(service.getId());
+        FeRsvService existing = requireExisting(service.getId());
         if (StringUtils.isBlank(service.getCode())) {
             throw new ServiceException("服务编码不能为空");
         }
@@ -162,6 +174,13 @@ public class ServiceConfigApplicationService {
         // 避免把「没动这个字段」误判成「非法值」（updateById 对 null 列静默跳过）
         if (service.getServiceType() != null) {
             ServiceTypeEnum.requireValid(service.getServiceType());
+        }
+        // 只在「显式改了父节点」时重算路径：部分字段更新不带上 parentId 是常态
+        // （后台保存表单常只提交改动过的字段），此时若一并重算会把已有路径清成空。
+        Long newParent = service.getParentId();
+        if (newParent != null && !newParent.equals(normalizeParent(existing.getParentId()))) {
+            assertNoCycle(service.getId(), newParent);
+            service.setCategoryPath(buildCategoryPath(newParent, service.getId()));
         }
         service.setUpdateTime(LocalDateTime.now());
         serviceRepository.update(service);
@@ -178,6 +197,11 @@ public class ServiceConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteById(Long id) {
         requireExisting(id);
+        // P2-6：有子服务时拒绝删除。父节点一删，子服务的 parent_id 指向已删记录，
+        // 整棵子树在列表里消失却查不出原因——比删不掉更难排查。
+        if (serviceRepository.existsChild(id)) {
+            throw new ServiceException("该服务下仍有子服务，请先移除或改挂子服务");
+        }
         if (ruleRepository.existsByServiceId(id)) {
             throw new ServiceException("该服务下仍有预约规则，请先删除规则");
         }
@@ -275,6 +299,96 @@ public class ServiceConfigApplicationService {
      * 不返回 null 让上层继续——上层拿到 null 后往往在几百行之后才 NPE，
      * 那时的报错位置与真正的病因无关。
      */
+    /**
+     * 列出服务树（P2-6）。
+     *
+     * <p>返回平铺列表而非嵌套结构：前端拿到 parentId 自己建树即可，
+     * 后端不必为「前端要几层」再开一个参数。按 category_path 排序是为了让
+     * 平铺结果里的祖先天然排在后代前面——列表页直接顺序渲染就有层级观感。
+     *
+     * @return 全量未删除服务，按路径、sort、id 升序
+     */
+    public List<FeRsvService> listTree() {
+        // 服务是低基数配置（一个机构几十项），一次装载后在内存排序，
+        // 与「按层级逐层查库」相比少 N 次往返。
+        return serviceRepository.listByScene(null).stream()
+                .sorted(Comparator.comparing(FeRsvService::getCategoryPath,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(FeRsvService::getSort,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(FeRsvService::getId,
+                                Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+    }
+
+    /**
+     * 拼分类路径：父路径 + 自身 id。
+     *
+     * <p>父节点路径缺失时兜底用父 id 拼而不是放弃：DDL 已回填存量数据，
+     * 但不能排除通过其他途径写入的行。此时宁可得到一条只有两段的短路径，
+     * 也好过得到空串——空路径的服务在树查询里会永久消失。
+     */
+    private String buildCategoryPath(Long parentId, Long selfId) {
+        if (selfId == null) {
+            return PATH_SEP;
+        }
+        Long normalized = normalizeParent(parentId);
+        if (ROOT_PARENT_ID.equals(normalized)) {
+            return PATH_SEP + selfId + PATH_SEP;
+        }
+        FeRsvService parent = serviceRepository.selectById(normalized);
+        if (parent == null) {
+            throw new ServiceException("上级服务不存在或已删除");
+        }
+        String parentPath = parent.getCategoryPath();
+        if (StringUtils.isBlank(parentPath)) {
+            parentPath = PATH_SEP + normalized + PATH_SEP;
+        }
+        if (!parentPath.endsWith(PATH_SEP)) {
+            parentPath = parentPath + PATH_SEP;
+        }
+        return parentPath + selfId + PATH_SEP;
+    }
+
+    /**
+     * 改挂父节点前校验不成环：沿候选父节点的祖先链上行，撞到自己就拒绝。
+     *
+     * <p>带遍历上限：万一已有数据因历史原因成环，这里宁可抛业务异常也不能让请求挂死。
+     */
+    private void assertNoCycle(Long selfId, Long candidateParentId) {
+        if (selfId == null || candidateParentId == null) {
+            return;
+        }
+        if (selfId.equals(candidateParentId)) {
+            throw new ServiceException("不能把服务挂到自己名下");
+        }
+        Long cursor = candidateParentId;
+        for (int depth = 0; depth < MAX_ANCESTOR_DEPTH && cursor != null
+                && !ROOT_PARENT_ID.equals(cursor); depth++) {
+            if (cursor.equals(selfId)) {
+                throw new ServiceException("不能把服务挂到自己的子服务下");
+            }
+            FeRsvService node = serviceRepository.selectById(cursor);
+            if (node == null) {
+                return;
+            }
+            cursor = node.getParentId();
+        }
+    }
+
+    /** 父节点为空一律按顶级（0）处理：老数据的 parent_id 可能是 null */
+    private Long normalizeParent(Long parentId) {
+        return parentId == null ? ROOT_PARENT_ID : parentId;
+    }
+
+    /** 只带主键与路径的最小实体：走 updateById 时其余 null 字段会被跳过，不会覆盖其它列 */
+    private FeRsvService pathOnly(Long id, String categoryPath) {
+        FeRsvService patch = new FeRsvService();
+        patch.setId(id);
+        patch.setCategoryPath(categoryPath);
+        return patch;
+    }
+
     private FeRsvService requireExisting(Long id) {
         FeRsvService service = serviceRepository.selectById(id);
         if (service == null) {
@@ -309,6 +423,9 @@ public class ServiceConfigApplicationService {
         }
         if (service.getServiceType() == null) {
             service.setServiceType(ServiceTypeEnum.PERSON.getCode());
+        }
+        if (service.getParentId() == null) {
+            service.setParentId(ROOT_PARENT_ID);
         }
         if (service.getPlaceType() == null) {
             service.setPlaceType("offline");

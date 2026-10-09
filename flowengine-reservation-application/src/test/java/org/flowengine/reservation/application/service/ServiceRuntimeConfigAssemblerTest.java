@@ -541,6 +541,21 @@ class ServiceRuntimeConfigAssemblerTest {
         }
 
         @Override
+        public List<FeRsvService> listByParentId(Long parentId) {
+            return List.of();
+        }
+
+        @Override
+        public List<FeRsvService> listByCategoryPrefix(String categoryPath) {
+            return List.of();
+        }
+
+        @Override
+        public boolean existsChild(Long parentId) {
+            return false;
+        }
+
+        @Override
         public PageResult<FeRsvService> selectPage(int pageNum, int pageSize, Long sceneId, String bizForm,
                                               String status, String keyword) {
             return PageResult.of(List.of(service), 1, pageNum, pageSize);

@@ -32,6 +32,12 @@ public class FeRsvServicePO {
 
     private Long sceneId;
 
+    /** 父服务 ID，0 表示顶级服务（P2-6 服务树），语义见 FeRsvService#parentId */
+    private Long parentId;
+
+    /** 分类路径，形如 /1/12/，语义见 FeRsvService#categoryPath */
+    private String categoryPath;
+
     private String code;
 
     private String name;

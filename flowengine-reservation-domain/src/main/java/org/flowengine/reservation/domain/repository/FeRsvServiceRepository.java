@@ -47,6 +47,39 @@ public interface FeRsvServiceRepository {
     List<FeRsvService> listByScene(Long sceneId);
 
     /**
+     * 列出某父服务下的直属子服务（P2-6 服务树）。
+     *
+     * <p>只查一层：调用方逐级展开时才需要下一层，一次返回整棵子树在层级深时
+     * 会把大量用不上的行拉出来。
+     *
+     * @param parentId 父服务主键，0 表示查顶级服务
+     * @return 服务列表，按 sort、id 升序
+     */
+    List<FeRsvService> listByParentId(Long parentId);
+
+    /**
+     * 按分类路径前缀列出整棵子树（P2-6 服务树）。
+     *
+     * <p>与 {@code listByParentId} 的差别是一次拿全子树，供「看某分类下的全部服务」
+     * 这类查询用；前缀必须带首尾斜杠（如 {@code /1/12/}）。
+     *
+     * @param categoryPath 分类路径前缀，为空则返回空列表
+     * @return 服务列表，按路径升序（祖先在前）
+     */
+    List<FeRsvService> listByCategoryPrefix(String categoryPath);
+
+    /**
+     * 是否存在直属子服务（P2-6 服务树）。
+     *
+     * <p>删除前必须校验：有子服务时直接删会让子服务的 parent_id 指向一条已删记录，
+     * 整棵子树在查询里消失却查不出原因。
+     *
+     * @param parentId 父服务主键
+     * @return true=仍有子服务
+     */
+    boolean existsChild(Long parentId);
+
+    /**
      * 按条件列出已发布的服务，供服务目录（广场/首页）用。
      *
      * <p>与 {@code selectPage} 的差别是<b>不限条数</b>：广场页一次要拿全量卡片自己分页/筛选，

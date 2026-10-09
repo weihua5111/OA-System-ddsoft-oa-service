@@ -34,6 +34,8 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
     private static final String DELETED = "1";
     /** 已发布：前台目录只展示这个状态的服务，草稿与下架不该出现在广场 */
     private static final String STATUS_PUBLISHED = "published";
+    /** 顶级服务的 parent_id，与 DDL 的 DEFAULT 0 对齐（P2-6） */
+    private static final Long ROOT_PARENT_ID = 0L;
 
     @Override
     public FeRsvService selectById(Long id) {
@@ -95,6 +97,41 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
     }
 
     @Override
+    public List<FeRsvService> listByParentId(Long parentId) {
+        LambdaQueryWrapper<FeRsvServicePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvServicePO::getDelFlag, NOT_DELETED)
+                .eq(FeRsvServicePO::getParentId, parentId == null ? ROOT_PARENT_ID : parentId)
+                .orderByAsc(FeRsvServicePO::getSort)
+                .orderByAsc(FeRsvServicePO::getId);
+        return mapper.selectList(wrapper).stream().map(FeRsvServiceConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FeRsvService> listByCategoryPrefix(String categoryPath) {
+        if (StringUtils.isBlank(categoryPath)) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeRsvServicePO> wrapper = new LambdaQueryWrapper<>();
+        // 右模糊匹配前缀，走 idx_rsv_service_category（varchar_pattern_ops）
+        wrapper.likeRight(FeRsvServicePO::getCategoryPath, categoryPath)
+                .eq(FeRsvServicePO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeRsvServicePO::getCategoryPath);
+        return mapper.selectList(wrapper).stream().map(FeRsvServiceConverter::toDomain).toList();
+    }
+
+    @Override
+    public boolean existsChild(Long parentId) {
+        if (parentId == null) {
+            return false;
+        }
+        LambdaQueryWrapper<FeRsvServicePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeRsvServicePO::getDelFlag, NOT_DELETED)
+                .eq(FeRsvServicePO::getParentId, parentId)
+                .last("LIMIT 1");
+        return mapper.selectCount(wrapper) > 0;
+    }
+
+    @Override
     public PageResult<FeRsvService> selectPage(int pageNum, int pageSize, Long sceneId, String bizForm,
                                           String status, String keyword) {
         LambdaQueryWrapper<FeRsvServicePO> wrapper = new LambdaQueryWrapper<>();
@@ -105,6 +142,7 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
                 FeRsvServicePO::getServiceType, FeRsvServicePO::getSlotModel, FeRsvServicePO::getBizForm,
                 FeRsvServicePO::getPortalId, FeRsvServicePO::getCredentialType, FeRsvServicePO::getStatus,
                 FeRsvServicePO::getVersion, FeRsvServicePO::getSort,
+                FeRsvServicePO::getParentId, FeRsvServicePO::getCategoryPath,
                 FeRsvServicePO::getCreateBy, FeRsvServicePO::getCreateTime,
                 FeRsvServicePO::getUpdateBy, FeRsvServicePO::getUpdateTime);
         wrapper.eq(FeRsvServicePO::getDelFlag, NOT_DELETED);
@@ -123,7 +161,13 @@ public class FeRsvServiceRepositoryImpl implements FeRsvServiceRepository {
     @Override
     public int insert(FeRsvService service) {
         // jsonb 列由实体上的 JsonbTypeHandler 处理，此处走 MP 自动 insert
-        return mapper.insert(FeRsvServiceConverter.toPO(service));
+        FeRsvServicePO _po = FeRsvServiceConverter.toPO(service);
+        int rows = mapper.insert(_po);
+        // 20261009-audit：主键必须回填。ASSIGN_ID 生成在 PO 上，而 toPO 造的是新对象，
+        // 不回填则调用方拿到的实体 id 恒为 null——新建服务返回的 id 是空，
+        // 且 category_path 依赖 id 拼接，这里不回填路径就永远算不出来。
+        service.setId(_po.getId());
+        return rows;
     }
 
     @Override
