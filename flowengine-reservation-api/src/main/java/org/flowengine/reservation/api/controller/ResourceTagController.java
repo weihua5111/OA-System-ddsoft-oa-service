@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * 资源标签接口。
  * 20261007-chenweihua：路径挂 /reservation/resource-tag/**，权限码
- * reservation:config:resourceTag:{list|add|edit|remove}。
+ * reservation:config:resource:{list|add|edit|remove}。
  * 标签与资源同生命周期，保存为对某资源的全量替换（先删后插）。
  */
 @Slf4j
@@ -32,14 +32,14 @@ public class ResourceTagController {
     private final ResourceTagApplicationService service;
 
     /** 查某资源的全部标签 */
-    @SaCheckPermission("reservation:config:resourceTag:list")
+    @SaCheckPermission("reservation:config:resource:list")
     @GetMapping("/list")
     public R<List<FeRsvResourceTag>> list(@RequestParam Long resourceId) {
         return R.ok(service.listByResource(resourceId));
     }
 
     /** 按标签类型+值反查（派单能力匹配入口） */
-    @SaCheckPermission("reservation:config:resourceTag:list")
+    @SaCheckPermission("reservation:config:resource:list")
     @GetMapping("/pair")
     public R<List<FeRsvResourceTag>> pair(@RequestParam String tagType,
                                           @RequestParam String tagValue) {
@@ -47,7 +47,7 @@ public class ResourceTagController {
     }
 
     /** 全量替换某资源的标签 */
-    @SaCheckPermission("reservation:config:resourceTag:edit")
+    @SaCheckPermission("reservation:config:resource:edit")
     @PostMapping("/save")
     public R<Void> save(@RequestBody ResourceTagSaveRequest request) {
         if (request == null) {
@@ -58,7 +58,7 @@ public class ResourceTagController {
     }
 
     /** 删除单个标签 */
-    @SaCheckPermission("reservation:config:resourceTag:remove")
+    @SaCheckPermission("reservation:config:resource:remove")
     @PostMapping("/remove")
     public R<Void> remove(@RequestBody FeRsvResourceTag body) {
         if (body == null || body.getId() == null) {

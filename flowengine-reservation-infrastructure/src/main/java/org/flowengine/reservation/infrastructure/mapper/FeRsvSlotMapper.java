@@ -25,9 +25,14 @@ public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlotPO> {
      *
      * <p>整个防超卖语义就靠这一条 SQL：
      * <ul>
-     *   <li>{@code booked_count + count <= capacity}——判定与写入在同一条语句内完成。
+     *   <li>{@code capacity - booked_count - locked_count >= count}——判定与写入在同一条语句内完成。
      *       数据库先加行级锁再算条件，两个并发事务里只有一个能让条件成立，
      *       另一个的影响行数必然是 0。这是唯一可靠的判据，先查后写在任何隔离级别下都有窗口。</li>
+     *   <li>必须扣 {@code locked_count}，与 {@link #reserveAll} 同口径。
+     *       20261009-audit：原先这里是 {@code booked_count + count <= capacity}，
+     *       账面余量没把锁定算进去，于是「余量 1 且这1 个已被别人锁定」时本条仍会放行，
+     *       把别人正在处理中的份额抢走且不报错。锁定是别的事务已扣下的预留，
+     *       两条占用路径对同一种状态给出不同答案，就是超卖的定义。</li>
      *   <li>{@code status = 'open'}——已关闭 / 已停诊的时段不接受下单，
      *       否则容量还够但业务上不可约，会出现「有号但约不进来」。</li>
      *   <li>{@code version = version + 1}——每成功一次占用版本自增，
@@ -41,7 +46,7 @@ public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlotPO> {
     @Update("UPDATE fe_rsv_slot "
             + "SET booked_count = booked_count + #{count}, version = version + 1, update_time = NOW() "
             + "WHERE id = #{slotId} AND del_flag = '0' AND status = 'open' "
-            + "AND booked_count + #{count} <= capacity")
+            + "AND capacity - booked_count - locked_count >= #{count}")
     int reserve(@Param("slotId") Long slotId, @Param("count") int count);
 
     /**
@@ -61,13 +66,19 @@ public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlotPO> {
      * PG 在 {@code UPDATE ... FROM (VALUES (?, ?))} 里拿不到参数类型，
      * 不 cast 会直接报 could not determine data type of parameter。
      *
+     * <p>20261009-audit：SET 子句里的目标列<b>不能带关系名限定</b>。
+     * 原先这里写成 {@code s.version = s.version + 1, s.update_time = NOW()}，
+     * PG 直接报「SET target columns cannot be qualified with the relation name」——
+     * 这条语句从未在真库上执行成功过，多时段预约（团体、连号）走到批量路径必然 SQL 报错。
+     * 左值写裸列名（{@code version} / {@code update_time}），右值与 WHERE 里才用 {@code s.} 限定。
+     *
      * @param slotIds 时段主键列表，不可为空且不可含重复元素（空列表会拼出非法 SQL，重复主键会让返回值对不上）
      * @param count   每个时段各占用几份
      * @return 影响行数；等于 slotIds.size() 表示整组成功，少于则整组失败
      */
     @Update("<script>"
             + "UPDATE fe_rsv_slot s SET booked_count = s.booked_count + v.cnt, "
-            + "s.version = s.version + 1, s.update_time = NOW() "
+            + "version = version + 1, update_time = NOW() "
             + "FROM (VALUES "
             + "<foreach collection='slotIds' item='sid' separator=','>"
             + "(CAST(#{sid} AS bigint), CAST(#{count} AS int))</foreach>"

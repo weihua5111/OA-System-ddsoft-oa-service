@@ -72,11 +72,15 @@ class SlotInventoryConcurrencyTest {
      * 刻意不在此测试里调用 Mapper：走MyBatis 需要整个 Spring 上下文，
      * 而本测试要验证的是「这条 SQL 在并发下是否成立」，与框架无关。
      * 写成常量而非内联，是为了让改 SQL 时测试能立刻暴露差异。
+     *
+     * <p>20261009-audit：容量谓词由 {@code booked_count + 1 <= capacity}
+     * 改为 {@code capacity - booked_count - locked_count >= 1}（与 reserveAll 同口径，
+     * 占用不得吃掉锁定中的名额）。本常量随同步更新，否则本压测验的就不是线上那条语句了。
      */
     private static final String RESERVE_SQL =
             "UPDATE fe_rsv_slot SET booked_count = booked_count + 1, version = version + 1, "
                     + "update_time = NOW() WHERE id = ? AND del_flag = '0' AND status = 'open' "
-                    + "AND booked_count + 1 <= capacity";
+                    + "AND capacity - booked_count - locked_count >= 1";
 
     /**
      * 对照组：真正的「先查后写」错误写法——两条独立语句。
