@@ -244,6 +244,12 @@ public class OrderApplicationService {
         // 调用方传 false 时保留整批失败语义。
         boolean skipConflict = cmd.skipConflict() == null || cmd.skipConflict();
 
+        // P3-4：父单是这批子单唯一的分组依据。此前整条链路从不创建父单，
+        // 生成的是一堆互不相识的散单——用户没法「一次性取消整个周期」，
+        // 运营也没法按周期统计，而仓储的 listByParent 与列表查询里
+        // 「排除父单」的条件早就写好了，缺的只是建这一行。
+        Long parentOrderId = createRecurringParent(cmd, profile, userId, quantity);
+
         List<String> childIds = new ArrayList<>(dates.size());
         List<RecurringSubmitResultVO.Skipped> skippedItems = new ArrayList<>();
         for (LocalDate date : dates) {
@@ -254,7 +260,9 @@ public class OrderApplicationService {
                 // 原实现与外层共用一个物理事务，某期在「库存已扣、状态未落」的写库后阶段抛错
                 // 被 catch 后继续，已执行的数据不会回滚——会产生扣了库存却无单（或无库存的 draft 残单）。
                 // 独立事务让被跳过的期次干净回滚，成功的期次照常成立。
-                childIds.add(skipConflict ? self.submitIsolated(child) : submit(child));
+                String childId = skipConflict ? self.submitIsolated(child) : submit(child);
+                linkChildToParent(childId, parentOrderId);
+                childIds.add(childId);
             } catch (ServiceException e) {
                 // 冲突期次的处理口径由调用方决定：能约几期算几期（默认）还是整批失败（skipConflict=false）。
                 if (!skipConflict) {
@@ -268,7 +276,7 @@ public class OrderApplicationService {
             throw new ServiceException("所有期次都未能约上，请调整时间或选择其他时段");
         }
         log.info("周期预约完成 service={} 成功 {} 期 跳过 {} 期", cmd.serviceId(), childIds.size(), skippedItems.size());
-        return new RecurringSubmitResultVO(childIds, skippedItems);
+        return new RecurringSubmitResultVO(String.valueOf(parentOrderId), childIds, skippedItems);
     }
 
     // ================================================================== 查询
@@ -1274,6 +1282,59 @@ public class OrderApplicationService {
      * 20261007-chenweihua：上限 60 期——一次生成上百个订单既拖慢请求，
      * 也几乎一定是用户把「每周一次」误选成了「每天一次」；拦下来让他改对，比生成后逐个取消好。
      */
+    /**
+     * 建周期父单。
+     *
+     * <p>父单刻意<b>不占库存、不建时段明细、不参与流转</b>：它只是分组容器。
+     * 让它走一遍子单的流程会凭空吃掉一份号源，而这份额度并不对应任何真实服务。
+     *
+     * <p>落在 draft 而不是别的中间态：仓储的列表查询已经按
+     * 「id 出现在别人的 parent_order_id 里」把父单排除掉，
+     * 用 draft 能让它在任何按状态统计的口径里都不被算作有效单。
+     */
+    private Long createRecurringParent(RecurringSubmitCmd cmd, ServiceBookingProfile profile,
+                                       Long userId, int quantity) {
+        LocalDateTime now = transitionSupport.now();
+        BizFormEnum bizForm = profile.getBizForm() == null ? BizFormEnum.BOOKING : profile.getBizForm();
+        FeRsvOrder parent = new FeRsvOrder()
+            .setOrderNo(orderNoGenerator.next(profile.getOrderNoPrefix(),
+                orderRepository.maxSeqCreatedSince(now.toLocalDate().atStartOfDay())))
+            .setServiceId(cmd.serviceId())
+            .setSceneId(profile.getSceneId())
+            .setBizForm(bizForm.getCode())
+            .setPortalId(profile.getPortalId())
+            .setApplicantUserId(userId)
+            .setApplicantDeptId(currentDeptId())
+            .setApplicantType(ApplicantTypeEnum.EMPLOYEE.getCode())
+            .setSlotDate(cmd.startDate())
+            .setQuantity(quantity)
+            .setStatus(OrderStatusEnum.DRAFT.getCode())
+            .setCurrentStep(OrderStatusEnum.DRAFT.getStepNo())
+            .setSource("portal")
+            .setVersion(0)
+            .setDelFlag("0")
+            .setCreateBy(userId)
+            .setCreateTime(now)
+            .setUpdateTime(now);
+        insertOrderWithRetry(parent, profile.getOrderNoPrefix());
+        return parent.getId();
+    }
+
+    /**
+     * 把子单挂到父单下。
+     *
+     * <p>只更新 parent_order_id 一个字段：子单其余字段刚由 submit 写好，
+     * 这里用最小实体走 updateById，其余 null 字段会被跳过，不会把子单覆盖成半成品。
+     */
+    private void linkChildToParent(String childId, Long parentOrderId) {
+        if (childId == null || parentOrderId == null) {
+            return;
+        }
+        orderRepository.update(new FeRsvOrder()
+            .setId(Long.valueOf(childId))
+            .setParentOrderId(parentOrderId));
+    }
+
     private List<LocalDate> expandRecurringDates(RecurringSubmitCmd cmd) {
         int limit = cmd.repeatCount() == null || cmd.repeatCount() <= 0
             ? 60 : Math.min(cmd.repeatCount(), 60);

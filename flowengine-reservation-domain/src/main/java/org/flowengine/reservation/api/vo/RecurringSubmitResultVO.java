@@ -8,11 +8,12 @@ import java.util.List;
  * 20261007 深审修复：文档要求「跳过冲突期次，返回成功列表 + 失败原因」，
  * 原实现只返回成功单号列表，被跳过的期次原因只进日志，用户无从知道哪几期没约上、为什么。
  *
+ * @param parentOrderId 父单主键（字符串，防雪花精度丢失）；仅作分组容器，不占库存、不参与流转
  * @param childOrderIds 成功创建的子单主键列表
  * @param skipped       被跳过的期次及原因（skipConflict=false 整批失败时为空列表）
  */
-public record RecurringSubmitResultVO(List<String> childOrderIds, List<Skipped> skipped)
-    implements Serializable {
+public record RecurringSubmitResultVO(String parentOrderId, List<String> childOrderIds,
+                                      List<Skipped> skipped) implements Serializable {
 
     /**
      * 被跳过的期次。
