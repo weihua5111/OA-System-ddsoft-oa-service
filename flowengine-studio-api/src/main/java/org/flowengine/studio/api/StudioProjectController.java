@@ -175,6 +175,11 @@ public class StudioProjectController {
             return R.fail("项目ID格式错误");
         }
         studioProjectService.toggleStarred(longId, starred);
+        // 20261009-chenweihua：starred 是 StudioPreviewBundle.project 的字段之一，
+        // 收藏后必须失效该项目缓存，否则预览里仍显示收藏前的旧值。
+        // 用精确失效而非 allEntries —— 收藏是列表页高频轻操作，
+        // allEntries 会连带清空所有项目的预览包，代价与收益不成比例。
+        studioPreviewBundleCache.evictProject(longId);
         return R.ok();
     }
 

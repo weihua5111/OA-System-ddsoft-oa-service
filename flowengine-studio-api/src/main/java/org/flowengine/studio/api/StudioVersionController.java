@@ -2,9 +2,11 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioVersionApplicationService;
+import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioVersion;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,6 +16,12 @@ import java.util.List;
  * <p>
  * 20260916-chenweihua: 「恢复」用 POST 而不是 PUT —— 它不是在改版本记录本身，
  * 而是以该版本为源去覆盖页面内容，对调用方来说是一次「触发动作」而非「替换资源」。
+ * <p>
+ * 20261009-chenweihua: 「恢复」补@CacheEvict。restore 会经
+ * {@code studioPageApplicationService.update} 覆盖 studio_page.content，
+ * 而 content 正是 StudioPreviewBundle.pages 的字段之一——原先不失效缓存，
+ * 恢复版本后预览仍显示恢复前的旧内容（最长5 分钟）。
+ * save（存版本）只写 studio_version 表、不进 bundle，故不加失效。
  *
  * @author chenweihua
  */
@@ -50,6 +58,7 @@ public class StudioVersionController {
 
     /** 恢复到指定版本 */
     @PostMapping("/restore/{id}")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> restore(@PathVariable String id) {
         Long longId = StudioIds.parse(id);
         if (longId == null) {

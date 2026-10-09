@@ -2,15 +2,23 @@ package org.flowengine.studio.api;
 
 import org.flowengine.common.core.domain.R;
 import org.flowengine.studio.application.StudioFolderApplicationService;
+import org.flowengine.studio.config.StudioCacheConfig;
 import org.flowengine.studio.domain.model.entity.StudioFolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /**
  * Studio 画布文件夹 REST（文档 17 C9）
+ *
+ * 20261009-chenweihua：三个写接口补@CacheEvict。
+ * 原因：StudioPreviewBundle 的 folders 字段来自本控制器所属的 studio_folder 表，
+ * 而本控制器原先完全没有失效注解——新建/改名/删除文件夹后，preview-bundle
+ * 仍返回5 分钟内的旧缓存，导致页面树与后端不一致。
+ * 凡改动 project / pages / canvases / folders 四类数据的写接口，都必须失效该缓存。
  *
  * @author chenweihua
  */
@@ -43,6 +51,7 @@ public class StudioFolderController {
     }
 
     @PostMapping
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<String> add(@RequestBody StudioFolder entity) {
         Long id = studioFolderService.insert(entity);
         // 20260922-chenweihua: 不可 R.ok(String.valueOf(id))——会命中 ok(String msg)，data 为空
@@ -50,6 +59,7 @@ public class StudioFolderController {
     }
 
     @PutMapping
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> edit(@RequestBody StudioFolder entity) {
         studioFolderService.update(entity);
         return R.ok();
@@ -57,6 +67,7 @@ public class StudioFolderController {
 
     /** 删夹：夹内画布回根 */
     @DeleteMapping("/{ids}")
+    @CacheEvict(value = StudioCacheConfig.PREVIEW_BUNDLE_CACHE, allEntries = true, cacheManager = "studioCacheManager")
     public R<Void> remove(@PathVariable String ids) {
         List<Long> idList = StudioIds.parseList(ids);
         if (idList.isEmpty()) {
