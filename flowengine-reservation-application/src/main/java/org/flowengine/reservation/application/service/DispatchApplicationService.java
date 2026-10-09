@@ -63,6 +63,10 @@ public class DispatchApplicationService {
     /** 在途状态：受约人手上还没结束的单 */
     private static final List<String> IN_FLIGHT_STATUSES = List.of("accepted", "assigned",
         "provider_confirmed", "confirmed", "pending_service_form", "ready", "servicing");
+    /** 派单方式：顺延（本轮无人可派，留待下一轮） */
+    private static final String DISPATCH_MODE_DEFERRED = "deferred";
+    /** 派单状态：待派 */
+    private static final String DISPATCH_STATUS_PENDING = "pending";
 
     private final FeRsvOrderRepository orderRepository;
     private final FeRsvOrderDispatchRepository dispatchRepository;
@@ -119,6 +123,21 @@ public class DispatchApplicationService {
                 .setProviderUserName(candidate.getResourceName())
                 .setStrategy(rule.getStrategy())
                 .setMatchReason(candidate.getMatchReason());
+            return vo;
+        }
+        // P3-9 顺延：defer_times 此前只在装配时被读出来，从无代码消费，
+        // 导致「热门资源 10 点全满、10:05 就有人空出来」这类可自救的单被直接抛给人工。
+        // 次数没用完就留一条顺延流水、把单留在待派状态等下一轮；
+        // 用尽后才进抢单池或转人工。
+        int alreadyDeferred = countDeferred(order.getId());
+        if (rule.getDeferTimes() > 0 && alreadyDeferred < rule.getDeferTimes()) {
+            recordDefer(order, rule, alreadyDeferred + 1);
+            vo.setOutcome("deferred")
+                .setStrategy(rule.getStrategy())
+                .setMatchReason("本轮无可派受约人，已顺延（第 " + (alreadyDeferred + 1) + "/"
+                    + rule.getDeferTimes() + " 次）");
+            log.info("自动派单顺延 orderId={} 第 {}/{} 次", order.getId(),
+                alreadyDeferred + 1, rule.getDeferTimes());
             return vo;
         }
         // 无人可派：按规则链兜底。进池与转人工对用户是两件事，必须区分回传，
@@ -346,6 +365,47 @@ public class DispatchApplicationService {
             .setCreateBy(currentUserId())
             .setCreateTime(now);
         dispatchRepository.insertTask(task);
+    }
+
+    /**
+     * 统计本单已顺延过几次。
+     *
+     * <p>以顺延流水为准而不是算派单总次数：一单还会因「受约人拒单」产生转派流水，
+     * 把拒单算进顺延额度，会让被拒过的单更快失去顺延机会——
+     * 而拒单恰恰说明这个单更需要重新找人。
+     */
+    private int countDeferred(Long orderId) {
+        List<FeRsvOrderDispatch> rows = dispatchRepository.listDispatch(orderId);
+        if (rows == null || rows.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (FeRsvOrderDispatch row : rows) {
+            if (DISPATCH_MODE_DEFERRED.equals(row.getDispatchMode())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 记一条顺延流水并保持订单待派。
+     *
+     * <p>必须留痕：下一轮派单要靠它数出「已经顺延几次」，
+     * 否则每轮都以为是第一次，顺延额度形同虚设（等于无限顺延）。
+     */
+    private void recordDefer(FeRsvOrder order, DispatchRuleProfile rule, int seq) {
+        LocalDateTime now = transitionSupport.now();
+        dispatchRepository.insertDispatch(new FeRsvOrderDispatch()
+            .setOrderId(order.getId())
+            .setSeq(seq)
+            .setDispatchMode(DISPATCH_MODE_DEFERRED)
+            .setStrategy(rule.getStrategy())
+            .setDispatchTime(now)
+            .setReason("本轮无可派受约人，按规则顺延")
+            .setAcceptStatus("pending"));
+        order.setDispatchSource("auto").setDispatchStatus(DISPATCH_STATUS_PENDING);
+        orderRepository.update(order);
     }
 
     private FeRsvGrabPool enterPool(FeRsvOrder order, DispatchRuleProfile rule) {
