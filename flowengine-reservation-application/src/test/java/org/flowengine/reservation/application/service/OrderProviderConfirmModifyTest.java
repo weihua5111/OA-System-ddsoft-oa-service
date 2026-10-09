@@ -12,6 +12,7 @@ import org.flowengine.reservation.domain.entity.FeRsvOrderSlot;
 import org.flowengine.reservation.domain.enums.BizFormEnum;
 import org.flowengine.reservation.domain.enums.OrderStatusEnum;
 import org.flowengine.reservation.domain.gateway.CredentialGateway;
+import org.flowengine.reservation.domain.gateway.ResourceQueryGateway;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.gateway.SlotInventoryGateway;
 import org.flowengine.reservation.domain.repository.DeptScopeRepository;
@@ -132,6 +133,7 @@ class OrderProviderConfirmModifyTest {
             serviceConfigGateway,
             slotInventoryGateway,
             credentialGateway,
+            mock(ResourceQueryGateway.class),
             mock(OrderNotifySupport.class),
             mock(ProviderNameSupport.class),
             transitionSupport,

@@ -18,6 +18,7 @@ import org.flowengine.reservation.application.support.OrderTransitionSupport;
 import org.flowengine.reservation.application.support.ProviderNameSupport;
 import org.flowengine.reservation.application.support.ReservationDataScopeResolver;
 import org.flowengine.reservation.domain.gateway.CredentialGateway;
+import org.flowengine.reservation.domain.gateway.ResourceQueryGateway;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.gateway.SlotInventoryGateway;
 import org.flowengine.reservation.domain.service.BookingRuleValidator;
@@ -89,6 +90,7 @@ class OrderWorkbenchQueryTest {
             mock(ServiceConfigGateway.class),
             mock(SlotInventoryGateway.class),
             mock(CredentialGateway.class),
+            mock(ResourceQueryGateway.class),
             mock(OrderNotifySupport.class),
             mock(ProviderNameSupport.class),
             mock(OrderTransitionSupport.class),

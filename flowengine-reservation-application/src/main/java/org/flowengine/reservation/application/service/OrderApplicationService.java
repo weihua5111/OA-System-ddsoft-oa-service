@@ -40,6 +40,7 @@ import org.flowengine.reservation.domain.enums.OperatorRoleEnum;
 import org.flowengine.reservation.domain.enums.OrderActionEnum;
 import org.flowengine.reservation.domain.enums.OrderStatusEnum;
 import org.flowengine.reservation.domain.gateway.CredentialGateway;
+import org.flowengine.reservation.domain.gateway.ResourceQueryGateway;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.gateway.SlotInventoryGateway;
 import org.flowengine.reservation.domain.repository.DeptScopeRepository;
@@ -130,6 +131,7 @@ public class OrderApplicationService {
     private final ServiceConfigGateway serviceConfigGateway;
     private final SlotInventoryGateway slotInventoryGateway;
     private final CredentialGateway credentialGateway;
+    private final ResourceQueryGateway resourceQueryGateway;
     private final OrderNotifySupport notifySupport;
     private final ProviderNameSupport providerNameSupport;
     private final OrderTransitionSupport transitionSupport;
@@ -186,6 +188,10 @@ public class OrderApplicationService {
 
         List<Long> slotIds = resolveSlotIds(cmd);
         List<Long> resourceIds = cmd.resourceIds() == null ? List.of() : cmd.resourceIds();
+        // P3-2：用户自己指定了受约人时不走派单，也就绕过了派单里那道排休过滤
+        // （DispatchApplicationService#loadCandidates），必须在这里补上，
+        // 否则单能建、钱能付，到人休假那天才发现没人来。
+        validateResourcesAvailable(resourceIds, cmd.startTime(), cmd.endTime());
         FeRsvOrder order = buildOrder(cmd, profile, quantity, slotIds, resourceIds);
         insertOrderWithRetry(order, profile.getOrderNoPrefix());
 
@@ -823,6 +829,33 @@ public class OrderApplicationService {
                 : order.getCreateTime().toLocalDate().atStartOfDay();
             order.setOrderNo(orderNoGenerator.next(prefix, orderRepository.maxSeqCreatedSince(dayStart)));
             orderRepository.insert(order);
+        }
+    }
+
+    /**
+     * 校验用户指定的受约资源在该时间窗内可约。
+     *
+     * <p>只在<b>显式指定</b>时校验：resourceIds 为空表示交由派单决定，
+     * 那条路径已经在装候选时用同一端口过滤过一遍，重复校验只是多打一次查询。
+     *
+     * <p>时间窗缺失时跳过而不是报错：号源类预约下单时只有时段没有明确的起止时刻，
+     * 此时无法判断排休，强行校验会把本来能下的单拦死。
+     *
+     * <p>多个资源里只要有一个不可约就整单拒绝：只拒绝那一个会建出「以为全约上了、
+     * 实际少一个人」的单，而用户此刻看到的提示是下单成功。
+     */
+    private void validateResourcesAvailable(List<Long> resourceIds, LocalDateTime startTime,
+                                            LocalDateTime endTime) {
+        if (resourceIds.isEmpty() || startTime == null || endTime == null) {
+            return;
+        }
+        for (Long resourceId : resourceIds) {
+            if (resourceId == null) {
+                continue;
+            }
+            if (!resourceQueryGateway.isAvailable(resourceId, startTime, endTime)) {
+                throw new ServiceException("指定的受约人在该时段不可约（排休或已停用），请改选其他受约人或时间");
+            }
         }
     }
 
