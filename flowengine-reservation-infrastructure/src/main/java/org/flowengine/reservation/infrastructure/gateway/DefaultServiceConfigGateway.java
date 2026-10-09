@@ -2,14 +2,18 @@ package org.flowengine.reservation.infrastructure.gateway;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.domain.entity.FeRsvDispatchRule;
+import org.flowengine.reservation.domain.entity.FeRsvPortal;
 import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
 import org.flowengine.reservation.domain.enums.BizFormEnum;
 import org.flowengine.reservation.domain.enums.DataScopeEnum;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.repository.FeRsvDispatchRuleRepository;
+import org.flowengine.reservation.domain.repository.FeRsvPortalRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceRuleRepository;
 import org.flowengine.reservation.domain.valueobject.DispatchRuleProfile;
@@ -44,6 +48,12 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
     private final FeRsvServiceRepository serviceRepository;
     private final FeRsvServiceRuleRepository serviceRuleRepository;
     private final FeRsvDispatchRuleRepository dispatchRuleRepository;
+    /**
+     * 20261009-audit：新增依赖，用于读门户 default_config 里的单号前缀。
+     * 原先前缀硬取形态默认值，运营在门户后台改noPrefix 不生效。
+     */
+    private final FeRsvPortalRepository portalRepository;
+    private final ObjectMapper objectMapper;
 
     /** 未配置单号前缀时的兜底，与形态无关，保证单号永远有前缀可读 */
     private static final String DEFAULT_ORDER_NO_PREFIX = "RSV";
@@ -81,7 +91,7 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
             .dataScope(DataScopeEnum.ofCode(service.getDataScope()))
             .dispatchMode(StringUtils.isNotBlank(service.getDispatchMode())
                 ? service.getDispatchMode() : "none")
-            .orderNoPrefix(bizForm == null ? DEFAULT_ORDER_NO_PREFIX : bizForm.getOrderNoPrefix())
+            .orderNoPrefix(resolveOrderNoPrefix(service, bizForm))
             .flowConfig(buildFlowConfig(service))
             .leadTimeMin(intOf(rule == null ? null : rule.getLeadTimeMin(), 0))
             .bookWindowDays(intOf(rule == null ? null : rule.getBookWindowDays(),
@@ -159,6 +169,49 @@ public class DefaultServiceConfigGateway implements ServiceConfigGateway {
                 ? rule.getFallbackMode() : "to_manual")
             .cursorValue(rule.getCursorValue())
             .build();
+    }
+
+    /**
+     * 解析单号前缀：门户 default_config 优先，其次形态默认，最后常量兜底。
+     *
+     * <p>20261009-audit：原先这里只有形态默认一档，{@code fe_rsv_portal.default_config}
+     * 里的 {@code noPrefix} 从来没被读过——运营在门户后台把前缀改掉不生效，
+     * 而 {@code BizFormEnum} 与 {@code ServiceBookingProfile} 的注释都写着
+     * 「二者取其一，门户优先」。注释承诺了口径，代码没兑现。
+     *
+     * <p>解析失败（JSON 损坏、键不存在、门户查不到）一律回落到形态默认而不是抛异常：
+     * 配置数据坏掉时让单号少个自定义前缀仍然可用，好过整个下单 500。
+     * 任何一层都不能返回空串——单号失去前缀后既不可读也无法按前缀排查。
+     *
+     * @param service 服务实体，用于取所属门户
+     * @param bizForm 业务形态，可空（服务未配形态时）
+     * @return 永不返回 null 或空串的单号前缀
+     */
+    private String resolveOrderNoPrefix(FeRsvService service, BizFormEnum bizForm) {
+        String fromPortal = readPortalOrderNoPrefix(service.getPortalId());
+        if (StringUtils.isNotBlank(fromPortal)) {
+            return fromPortal;
+        }
+        return bizForm == null ? DEFAULT_ORDER_NO_PREFIX : bizForm.getOrderNoPrefix();
+    }
+
+    /** 读门户 default_config.noPrefix；任何异常路径都返回 null 交调用方回落 */
+    private String readPortalOrderNoPrefix(Long portalId) {
+        if (portalId == null) {
+            return null;
+        }
+        FeRsvPortal portal = portalRepository.selectById(portalId);
+        if (portal == null || StringUtils.isBlank(portal.getDefaultConfig())) {
+            return null;
+        }
+        try {
+            JsonNode node = objectMapper.readTree(portal.getDefaultConfig());
+            JsonNode prefix = node.get("noPrefix");
+            return prefix == null || prefix.isNull() ? null : prefix.asText();
+        } catch (Exception e) {
+            log.warn("门户 {} 的 default_config 解析失败，单号前缀回落到形态默认", portalId);
+            return null;
+        }
     }
 
     /**
