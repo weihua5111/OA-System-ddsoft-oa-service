@@ -1,11 +1,12 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
 import org.flowengine.reservation.domain.repository.FeRsvSlaPolicyRepository;
 import org.springframework.stereotype.Service;
@@ -248,9 +249,13 @@ public class SlaPolicyApplicationService {
 
     // ===== 管理 =====
 
-    /** 分页查策略 */
-    public IPage<FeRsvSlaPolicy> page(IPage<FeRsvSlaPolicy> page, Long serviceId, String status, String keyword) {
-        return slaPolicyRepository.selectPage(page, serviceId, status, keyword);
+    /** 分页查策略（分页参数在应用层夹逼到合法区间） */
+    public PageResultVO<FeRsvSlaPolicy> page(Integer pageNum, Integer pageSize, Long serviceId,
+                                             String status, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        PageResult<FeRsvSlaPolicy> result = slaPolicyRepository.selectPage(num, size, serviceId, status, keyword);
+        return PageResultVO.of(result.getRows(), result.getTotal(), num, size);
     }
 
     /**

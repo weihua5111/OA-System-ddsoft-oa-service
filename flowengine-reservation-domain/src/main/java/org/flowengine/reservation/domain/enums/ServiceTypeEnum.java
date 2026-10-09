@@ -1,5 +1,7 @@
 package org.flowengine.reservation.domain.enums;
 
+import org.flowengine.common.core.exception.ServiceException;
+
 /**
  * 服务资源类型（库存语义）枚举
  * 20261007-chenweihua：依据功能方案 §8.1.2 与任务清单 P1-6b 定义。
@@ -50,7 +52,7 @@ public enum ServiceTypeEnum {
      *
      * @param raw 待校验值，可为空
      * @return 合法值原样
-     * @throws IllegalArgumentException 值非法或为空时抛出，附可读原因
+     * @throws ServiceException 值非法或为空时抛出，附可读原因（规范 §5.5：不用裸抛底层异常）
      */
     public static String requireValid(String raw) {
         for (ServiceTypeEnum item : values()) {
@@ -58,7 +60,7 @@ public enum ServiceTypeEnum {
                 return raw;
             }
         }
-        throw new IllegalArgumentException(
+        throw new ServiceException(
                 "服务资源类型非法：" + raw + "，仅支持 " + joinCodes() + "（person/asset/virtual）");
     }
 

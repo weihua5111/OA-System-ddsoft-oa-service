@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.service.ScheduleConfigApplicationService;
@@ -163,12 +164,12 @@ public class ScheduleConfigController {
 
     private static Long parseId(String raw) {
         if (raw == null || raw.isBlank()) {
-            throw new IllegalArgumentException("ID 不能为空");
+            throw new ServiceException("ID 不能为空");
         }
         try {
             return Long.valueOf(raw.trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("ID 格式错误：" + raw);
+            throw new ServiceException("ID 格式错误：" + raw);
         }
     }
 }

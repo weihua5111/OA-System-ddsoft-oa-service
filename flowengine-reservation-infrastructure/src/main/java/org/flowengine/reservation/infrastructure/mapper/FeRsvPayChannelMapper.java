@@ -2,7 +2,7 @@ package org.flowengine.reservation.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvPayChannelPO;
 
 /**
  * 支付渠道配置 Mapper。
@@ -14,5 +14,5 @@ import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
  * 那既是数据泄露，也会让「证书路径」显示成一串base64 让人以为配错了。
  */
 @Mapper
-public interface FeRsvPayChannelMapper extends BaseMapper<FeRsvPayChannel> {
+public interface FeRsvPayChannelMapper extends BaseMapper<FeRsvPayChannelPO> {
 }

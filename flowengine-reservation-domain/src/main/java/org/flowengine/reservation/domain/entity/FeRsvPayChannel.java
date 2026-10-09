@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.AesStringTypeHandler;
@@ -32,13 +28,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_pay_channel")
 public class FeRsvPayChannel implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private String name;
@@ -47,19 +41,15 @@ public class FeRsvPayChannel implements Serializable {
     private String channel;
 
     /** 商户号，敏感，加密存储 */
-    @TableField(typeHandler = AesStringTypeHandler.class)
     private String merchantNo;
 
     /** 应用 ID，敏感，加密存储 */
-    @TableField(typeHandler = AesStringTypeHandler.class)
     private String appId;
 
     /** 证书路径，敏感，加密存储 */
-    @TableField(typeHandler = AesStringTypeHandler.class)
     private String certPath;
 
     /** 私钥路径，敏感，加密存储 */
-    @TableField(typeHandler = AesStringTypeHandler.class)
     private String privateKeyPath;
 
     /** 网关地址，非敏感：配置错了要能查出来 */

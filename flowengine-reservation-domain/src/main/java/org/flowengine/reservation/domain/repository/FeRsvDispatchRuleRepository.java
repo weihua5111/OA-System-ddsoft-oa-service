@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvDispatchRule;
 
 import java.util.List;
@@ -77,9 +77,10 @@ public interface FeRsvDispatchRuleRepository {
     /**
      * 分页查派单规则（仅未删除），供后台管理页。
      *
-     * @param page    分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param keyword 名称/编码模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvDispatchRule> selectPage(IPage<FeRsvDispatchRule> page, String keyword);
+    PageResult<FeRsvDispatchRule> selectPage(int pageNum, int pageSize, String keyword);
 }

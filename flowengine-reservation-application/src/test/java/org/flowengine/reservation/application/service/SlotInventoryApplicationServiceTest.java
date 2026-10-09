@@ -1,7 +1,7 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
 import org.flowengine.reservation.domain.entity.FeRsvSlot;
 import org.flowengine.reservation.domain.entity.FeRsvSlotException;
@@ -188,8 +188,8 @@ class SlotInventoryApplicationServiceTest {
 
         /** 本类用例只测库存语义，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public IPage<FeRsvSlotRule> selectPage(IPage<FeRsvSlotRule> page, String keyword) {
-            return page;
+        public PageResult<FeRsvSlotRule> selectPage(int pageNum, int pageSize, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     };
 
@@ -226,8 +226,8 @@ class SlotInventoryApplicationServiceTest {
 
         /** 本类用例只测库存语义，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public IPage<FeRsvSlotException> selectPage(IPage<FeRsvSlotException> page, String keyword) {
-            return page;
+        public PageResult<FeRsvSlotException> selectPage(int pageNum, int pageSize, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     };
 

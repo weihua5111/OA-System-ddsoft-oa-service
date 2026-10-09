@@ -2,7 +2,7 @@ package org.flowengine.reservation.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.reservation.domain.entity.FeRsvResource;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvResourcePO;
 
 /**
  * 受约资源 Mapper。
@@ -10,5 +10,5 @@ import org.flowengine.reservation.domain.entity.FeRsvResource;
  * 仅 listByServiceId / page 等带业务过滤的查询走仓储封装（显式 del_flag）。
  */
 @Mapper
-public interface FeRsvResourceMapper extends BaseMapper<FeRsvResource> {
+public interface FeRsvResourceMapper extends BaseMapper<FeRsvResourcePO> {
 }

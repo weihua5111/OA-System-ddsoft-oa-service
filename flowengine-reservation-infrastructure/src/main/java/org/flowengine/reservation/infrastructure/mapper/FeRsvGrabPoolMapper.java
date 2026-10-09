@@ -1,6 +1,7 @@
 package org.flowengine.reservation.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvGrabPoolPO;
 import org.flowengine.reservation.domain.entity.FeRsvGrabPool;
 
 /**
@@ -10,5 +11,5 @@ import org.flowengine.reservation.domain.entity.FeRsvGrabPool;
  * 再多写一个方法就等于把 SQL 从仓储实现挪到 Mapper，
  * 结果是「del_flag 在哪里过滤」变成两处都能写、两处都可能漏。
  */
-public interface FeRsvGrabPoolMapper extends BaseMapper<FeRsvGrabPool> {
+public interface FeRsvGrabPoolMapper extends BaseMapper<FeRsvGrabPoolPO> {
 }

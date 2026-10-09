@@ -1,6 +1,6 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFlowStep;
 import org.flowengine.reservation.domain.entity.FeRsvFlowTemplate;
 import org.flowengine.reservation.domain.repository.FeRsvFlowStepRepository;
@@ -185,7 +185,7 @@ class FlowTemplateApplicationServiceTest {
         }
 
         @Override
-        public IPage<FeRsvFlowTemplate> selectPage(IPage<FeRsvFlowTemplate> page, String status, String keyword) {
+        public PageResult<FeRsvFlowTemplate> selectPage(int pageNum, int pageSize, String status, String keyword) {
             throw new UnsupportedOperationException();
         }
 

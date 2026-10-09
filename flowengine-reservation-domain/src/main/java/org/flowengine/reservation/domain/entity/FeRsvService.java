@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -30,13 +26,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_service")
 public class FeRsvService implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /** 所属场景 ID，一个场景（如「园区访客」）下可挂多个服务 */
@@ -137,7 +131,6 @@ public class FeRsvService implements Serializable {
      * 落 jsonb 而非独立关联表：可见范围的判定只做「能不能看到」的粗筛，
      * 不需要按范围检索，且范围结构（部门树/角色/个人）随业务演进。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String visibleScope;
 
     /** 是否需要审批：走审批流的形态（如用章申请）打开 */

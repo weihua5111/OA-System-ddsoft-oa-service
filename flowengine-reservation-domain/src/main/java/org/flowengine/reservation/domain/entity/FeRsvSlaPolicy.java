@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -31,13 +27,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_sla_policy")
 public class FeRsvSlaPolicy implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private String name;
@@ -85,7 +79,6 @@ public class FeRsvSlaPolicy implements Serializable {
      * 预警通知对象 JSON：{@code [{"type":"user","id":123},{"type":"role","id":2}]}。
      * 落jsonb 因为接收方类型不定且条数不定。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String warnTo;
 
     /**
@@ -93,7 +86,6 @@ public class FeRsvSlaPolicy implements Serializable {
      * 升级链表达的是「超时后找谁」：逐级往上，直到有人接手。
      * 用有序数组而非多行记录，因为升级是严格的线性顺序，顺序本身就是语义。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String escalateTo;
 
     /**

@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -28,13 +24,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_form_def")
 public class FeRsvFormDef implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long serviceId;
@@ -46,7 +40,6 @@ public class FeRsvFormDef implements Serializable {
     private String formName;
 
     /** form-create 的 rule JSON（字段定义、校验、联动） */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String formContent;
 
     /**
@@ -54,7 +47,6 @@ public class FeRsvFormDef implements Serializable {
      * 分开存是因为 rule 是"结构"、option 是"取值"，改选项（如新增一个下拉项）
      * 不应让表单版本号递增——否则每加一个下拉项都会让历史订单的表单版本失效。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String formOption;
 
     /**

@@ -1,11 +1,10 @@
 package org.flowengine.reservation.api.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.service.AssetApplicationService;
 import org.flowengine.reservation.application.service.CatalogApplicationService;
@@ -52,9 +51,8 @@ import java.util.List;
  * <p><b>权限码约定</b>：沿用既有的 reservation:config:{实体}:{list|add|edit|remove} 形态；
  * 这些码需在角色权限种子数据里登记，否则后台管理员会收到 403（属 P1 权限种子范畴，不在本任务内）。
  *
- * <p><b>分页外壳</b>：所有 page 接口统一返回 PageResultVO（前端 axios 解包 R.data 后读 .rows），
- * 与现有 Portal/ServiceConfig 控制器一致；sla/asset/part 的 service.page 返回裸 IPage，
- * 在此显式用 PageResultVO.of 包装。
+ * <p><b>分页外壳</b>：所有 page 接口统一返回 PageResultVO（前端 axios 解包 R.data 后读 .rows）。
+ * 分页参数由各 application service 统一夹逼到合法区间，控制器只做转发，不再自行包壳。
  */
 @Slf4j
 @RestController
@@ -122,7 +120,7 @@ public class ConfigCrudController {
         return R.ok();
     }
 
-    // ===== SLA 策略（service.page 返回裸 IPage，需包 PageResultVO） =====
+    // ===== SLA 策略 =====
 
     @SaCheckPermission("reservation:config:sla:list")
     @GetMapping("/sla/page")
@@ -131,10 +129,7 @@ public class ConfigCrudController {
                                                   @RequestParam(required = false) Long serviceId,
                                                   @RequestParam(required = false) String status,
                                                   @RequestParam(required = false) String keyword) {
-        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
-        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvSlaPolicy> result = slaService.page(new Page<>(num, size), serviceId, status, keyword);
-        return R.ok(PageResultVO.of(result.getRecords(), result.getTotal(), num, size));
+        return R.ok(slaService.page(pageNum, pageSize, serviceId, status, keyword));
     }
 
     @SaCheckPermission("reservation:config:sla:edit")
@@ -150,7 +145,7 @@ public class ConfigCrudController {
         return R.ok();
     }
 
-    // ===== 资产（service.page 返回裸 IPage，需包 PageResultVO） =====
+    // ===== 资产 =====
 
     @SaCheckPermission("reservation:config:asset:list")
     @GetMapping("/asset/page")
@@ -160,10 +155,7 @@ public class ConfigCrudController {
                                                 @RequestParam(required = false) Long deptId,
                                                 @RequestParam(required = false) String status,
                                                 @RequestParam(required = false) String keyword) {
-        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
-        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvAsset> result = assetService.page(new Page<>(num, size), categoryPath, deptId, status, keyword);
-        return R.ok(PageResultVO.of(result.getRecords(), result.getTotal(), num, size));
+        return R.ok(assetService.page(pageNum, pageSize, categoryPath, deptId, status, keyword));
     }
 
     @SaCheckPermission("reservation:config:asset:edit")
@@ -179,7 +171,7 @@ public class ConfigCrudController {
         return R.ok();
     }
 
-    // ===== 配件耗材（service.page 返回裸 IPage，需包 PageResultVO） =====
+    // ===== 配件耗材 =====
 
     @SaCheckPermission("reservation:config:part:list")
     @GetMapping("/part/page")
@@ -187,10 +179,7 @@ public class ConfigCrudController {
                                               @RequestParam(defaultValue = "20") Integer pageSize,
                                               @RequestParam(required = false) String status,
                                               @RequestParam(required = false) String keyword) {
-        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
-        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvPart> result = partService.page(new Page<>(num, size), status, keyword);
-        return R.ok(PageResultVO.of(result.getRecords(), result.getTotal(), num, size));
+        return R.ok(partService.page(pageNum, pageSize, status, keyword));
     }
 
     @SaCheckPermission("reservation:config:part:edit")
@@ -420,7 +409,7 @@ public class ConfigCrudController {
      */
     private static Long requireId(Object entity) {
         if (entity == null) {
-            throw new IllegalArgumentException("主键不能为空");
+            throw new ServiceException("主键不能为空");
         }
         try {
             java.lang.reflect.Method getter = entity.getClass().getMethod("getId");
@@ -432,8 +421,8 @@ public class ConfigCrudController {
                 return Long.valueOf(value.toString());
             }
         } catch (ReflectiveOperationException e) {
-            throw new IllegalArgumentException("无法读取主键：" + e.getMessage());
+            throw new ServiceException("无法读取主键：" + e.getMessage());
         }
-        throw new IllegalArgumentException("主键不能为空");
+        throw new ServiceException("主键不能为空");
     }
 }

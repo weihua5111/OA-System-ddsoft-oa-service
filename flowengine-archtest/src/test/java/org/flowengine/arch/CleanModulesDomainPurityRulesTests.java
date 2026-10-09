@@ -37,6 +37,14 @@ class CleanModulesDomainPurityRulesTests {
     private static final JavaClasses FORMANALYSIS = importAll("org.flowengine.formanalysis..");
     private static final JavaClasses OAPROJECT = importAll("org.flowengine.oaproject..");
 
+    /**
+     * reservation 域:domain / infrastructure / application / api 四模块同根于
+     * {@code org.flowengine.reservation..},domain 包名干净(实体为纯 POJO、
+     * 持久化对象为 *PO 落在 infrastructure、仓储实现在 infrastructure.repository.impl),
+     * 故 R1/R2/R3 三条都能开。
+     */
+    private static final JavaClasses RESERVATION = importAll("org.flowengine.reservation..");
+
     @Test
     @Tag("dev")
     void home_domain_should_not_contain_Mapper_types() {
@@ -119,5 +127,27 @@ class CleanModulesDomainPurityRulesTests {
     @Tag("dev")
     void oaproject_domain_should_not_contain_PO_types() {
         RulesCatalog.domainShallNotContainPO().check(OAPROJECT);
+    }
+
+    // reservation 域 20261009 完成领域纯度重构:
+    // 52 个实体摘除 @TableName/@TableId/@TableField/@TableLogic,迁到 infrastructure.persistence.*PO,
+    // 仓储接口的 IPage 签名改为领域自有的 PageResult,仓储实现包由 ..domain.repository.impl
+    // 迁到 ..infrastructure.repository.impl。三条规则实测全绿,故一并开启(R3 在本批中仅 reservation 可开)。
+    @Test
+    @Tag("dev")
+    void reservation_domain_should_not_contain_Mapper_types() {
+        RulesCatalog.domainShallNotContainMapper().check(RESERVATION);
+    }
+
+    @Test
+    @Tag("dev")
+    void reservation_domain_should_not_contain_PO_types() {
+        RulesCatalog.domainShallNotContainPO().check(RESERVATION);
+    }
+
+    @Test
+    @Tag("dev")
+    void reservation_domain_should_not_depend_on_mybatis_plus() {
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(RESERVATION);
     }
 }

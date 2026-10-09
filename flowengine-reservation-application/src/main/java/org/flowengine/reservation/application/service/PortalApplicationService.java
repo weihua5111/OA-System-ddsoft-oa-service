@@ -1,7 +1,5 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
@@ -9,6 +7,7 @@ import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.api.vo.PortalConfigVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPortal;
 import org.flowengine.reservation.domain.entity.FeRsvPortalI18n;
 import org.flowengine.reservation.domain.repository.FeRsvPortalI18nRepository;
@@ -71,8 +70,8 @@ public class PortalApplicationService {
         // 传超大值则一次性把整表拉进内存
         int page = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvPortal> result = portalRepository.selectPage(new Page<>(page, size), bizForm, keyword);
-        return PageResultVO.of(result.getRecords(), result.getTotal(), page, size);
+        PageResult<FeRsvPortal> result = portalRepository.selectPage(page, size, bizForm, keyword);
+        return PageResultVO.of(result.getRows(), result.getTotal(), page, size);
     }
 
     /**

@@ -1,7 +1,7 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPart;
 import org.flowengine.reservation.domain.repository.FeRsvPartRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -211,7 +211,7 @@ class PartApplicationServiceTest {
         }
 
         @Override
-        public IPage<FeRsvPart> selectPage(IPage<FeRsvPart> page, String status, String keyword) {
+        public PageResult<FeRsvPart> selectPage(int pageNum, int pageSize, String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }
 

@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -23,13 +19,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_catalog")
 public class FeRsvCatalog implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private String name;
@@ -41,7 +35,6 @@ public class FeRsvCatalog implements Serializable {
      * 场景级配置整包（jsonb）。
      * 管理页不编辑此列，更新时由仓储保留存量 pack，避免被 null 覆盖。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String pack;
 
     /** 版本号，默认 1 */

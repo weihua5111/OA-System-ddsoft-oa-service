@@ -1,5 +1,7 @@
 package org.flowengine.reservation.api.controller;
 
+import org.flowengine.common.core.exception.ServiceException;
+
 /**
  * 路径/查询参数里的雪花 ID 解析。
  * 20261007-chenweihua：出参里的 ID 一律是 String（防 JS 精度丢失），入参自然也是 String，
@@ -8,7 +10,7 @@ package org.flowengine.reservation.api.controller;
  * 「Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'」
  * 对前端联调友好得多，后者会被前端当成 500 而不是参数问题。
  *
- * <p>非法格式直接抛 IllegalArgumentException 而不是返回 null：
+ * <p>非法格式直接抛 ServiceException（规范 §5.5：统一业务异常类型）而不是返回 null：
  * 返回 null 会让上层报「订单ID不能为空」，把「ID 写错了」误导成「没传 ID」。
  */
 final class ReservationIds {
@@ -25,12 +27,12 @@ final class ReservationIds {
      */
     static Long required(String raw, String label) {
         if (raw == null || raw.isBlank()) {
-            throw new IllegalArgumentException(label + "不能为空");
+            throw new ServiceException(label + "不能为空");
         }
         try {
             return Long.valueOf(raw.trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(label + "格式错误：" + raw);
+            throw new ServiceException(label + "格式错误：" + raw);
         }
     }
 

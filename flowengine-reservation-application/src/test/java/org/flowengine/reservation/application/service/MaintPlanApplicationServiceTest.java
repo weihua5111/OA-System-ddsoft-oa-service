@@ -1,6 +1,7 @@
 package org.flowengine.reservation.application.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
 import org.flowengine.reservation.domain.repository.FeRsvMaintPlanRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -383,9 +384,10 @@ class MaintPlanApplicationServiceTest {
 
         /** 本类用例只测周期推进语义，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvMaintPlan> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvMaintPlan> page, String status, String keyword) {
-            return page;
+        public PageResult<FeRsvMaintPlan> selectPage(
+                int pageNum, int pageSize,
+                String status, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     }
 }

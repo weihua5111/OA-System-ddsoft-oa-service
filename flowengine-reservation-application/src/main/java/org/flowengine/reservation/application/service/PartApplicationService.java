@@ -1,9 +1,10 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPart;
 import org.flowengine.reservation.domain.repository.FeRsvPartRepository;
 import org.springframework.stereotype.Service;
@@ -55,9 +56,12 @@ public class PartApplicationService {
         return id == null ? null : partRepository.selectById(id);
     }
 
-    /** 分页查配件 */
-    public IPage<FeRsvPart> page(IPage<FeRsvPart> page, String status, String keyword) {
-        return partRepository.selectPage(page, status, keyword);
+    /** 分页查配件（分页参数在应用层夹逼到合法区间） */
+    public PageResultVO<FeRsvPart> page(Integer pageNum, Integer pageSize, String status, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        PageResult<FeRsvPart> result = partRepository.selectPage(num, size, status, keyword);
+        return PageResultVO.of(result.getRows(), result.getTotal(), num, size);
     }
 
     /**

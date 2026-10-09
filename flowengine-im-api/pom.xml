@@ -171,16 +171,6 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-system</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.flowengine</groupId>
-                    <artifactId>flowengine-common-satoken</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.flowengine</groupId>
-                    <artifactId>flowengine-common-core</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <dependency>

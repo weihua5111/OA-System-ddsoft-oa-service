@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -24,13 +20,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_dispatch_rule")
 public class FeRsvDispatchRule implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long serviceId;
@@ -50,7 +44,6 @@ public class FeRsvDispatchRule implements Serializable {
      * 标签主数据在 fe_rsv_resource_tag，本字段只声明「这条规则要哪些标签」，
      * 用 jsonb 表达一次即可，无需为每条规则插 N 行关联记录。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String matchTags;
 
     /** 指定资源 ID：strategy=fixed 时直接派给该资源，不再做能力/负载判断 */
@@ -61,7 +54,6 @@ public class FeRsvDispatchRule implements Serializable {
      * {@code [{"step":1,"strategy":"skill_match"},{"step":2,"strategy":"least_load"}]}。
      * 落 jsonb 是因为链条长度不定、每步参数结构不同（有的带超时、有的带权重）。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String ruleChain;
 
     /** 单资源每日最多承接单数（0=不限），防把单全压给一个人 */

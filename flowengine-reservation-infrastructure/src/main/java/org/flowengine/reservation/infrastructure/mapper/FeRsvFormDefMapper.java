@@ -3,14 +3,14 @@ package org.flowengine.reservation.infrastructure.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-import org.flowengine.reservation.domain.entity.FeRsvFormDef;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvFormDefPO;
 
 /**
  * 表单定义 Mapper。
  * 20261007-chenweihua：jsonb 列（formContent/formOption）由实体上的
  * {@code @TableField(typeHandler = JsonbTypeHandler.class)} 处理，无需手写 XML。
  */
-public interface FeRsvFormDefMapper extends BaseMapper<FeRsvFormDef> {
+public interface FeRsvFormDefMapper extends BaseMapper<FeRsvFormDefPO> {
 
     /**
      * 取某服务某类型的当前最大版本号。

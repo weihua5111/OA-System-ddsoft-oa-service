@@ -1,5 +1,6 @@
 package org.flowengine.reservation.application.service;
 
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.enums.DataScopeEnum;
@@ -96,7 +97,7 @@ class OrderWorkbenchQueryTest {
             mock(BookingRuleValidator.class),
             voAssembler,
             dataScopeResolver,
-            mock(org.flowengine.reservation.infrastructure.support.OrderDataScopeSupport.class),
+            mock(org.flowengine.reservation.domain.repository.DeptScopeRepository.class),
             mock(FeRsvFormDefRepository.class)
         );
     }
@@ -147,7 +148,7 @@ class OrderWorkbenchQueryTest {
         // page() 会走 resolveForAdminList() —— 那等于把越权原样放回来。
         // 这条用例守的就是这个「fail-closed」：拿不到身份就不给数据。
         loginHelper.when(org.flowengine.common.satoken.utils.LoginHelper::getUserId)
-            .thenThrow(new IllegalStateException("未登录"));
+            .thenThrow(new ServiceException("未登录"));
         for (String tab : List.of("pending_confirm", "pending_service", "serving", "finished")) {
             var vo = service.workbenchPending(tab, null, null, 1, 20);
             assertEquals(0L, vo.getTotal(), tab + " 取不到登录人时应返回空列表");

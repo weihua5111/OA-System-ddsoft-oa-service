@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvAsset;
 
 import java.time.LocalDateTime;
@@ -50,14 +50,15 @@ public interface FeRsvAssetRepository {
     /**
      * 分页查资产。
      *
-     * @param page        分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param categoryPath 分类路径前缀，为空则不限
      * @param deptId      归属部门，为空则不限
      * @param status      状态，为空则不限
      * @param keyword     编号/名称/型号模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvAsset> selectPage(IPage<FeRsvAsset> page, String categoryPath, Long deptId,
+    PageResult<FeRsvAsset> selectPage(int pageNum, int pageSize, String categoryPath, Long deptId,
                                  String status, String keyword);
 
     /**

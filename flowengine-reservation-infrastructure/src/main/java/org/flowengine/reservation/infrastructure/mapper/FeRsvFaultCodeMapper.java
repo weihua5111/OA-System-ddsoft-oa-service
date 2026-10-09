@@ -5,7 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-import org.flowengine.reservation.domain.entity.FeRsvFaultCode;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvFaultCodePO;
 
 import java.util.List;
 
@@ -14,7 +14,7 @@ import java.util.List;
  * 20261007-chenweihua：祖先链用递归 CTE 一次查完，不在内存里展开整棵树。
  */
 @Mapper
-public interface FeRsvFaultCodeMapper extends BaseMapper<FeRsvFaultCode> {
+public interface FeRsvFaultCodeMapper extends BaseMapper<FeRsvFaultCodePO> {
 
     /**
      * 递归查询某分类的所有祖先 ID（从根到本级的父节点，不含自身）。

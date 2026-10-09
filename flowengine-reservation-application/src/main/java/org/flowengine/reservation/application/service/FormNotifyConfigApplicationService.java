@@ -1,10 +1,10 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 import org.flowengine.reservation.domain.entity.FeRsvNotifyTpl;
 import org.flowengine.reservation.domain.entity.FeRsvService;
@@ -87,20 +87,20 @@ public class FormNotifyConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long saveForm(FeRsvFormDef formDef) {
         if (formDef.getServiceId() == null) {
-            throw new IllegalArgumentException("服务主键不能为空");
+            throw new ServiceException("服务主键不能为空");
         }
         if (StringUtils.isBlank(formDef.getFormType())) {
-            throw new IllegalArgumentException("表单类型不能为空");
+            throw new ServiceException("表单类型不能为空");
         }
         if (StringUtils.isBlank(formDef.getFormName())) {
-            throw new IllegalArgumentException("表单名称不能为空");
+            throw new ServiceException("表单名称不能为空");
         }
         if (StringUtils.isBlank(formDef.getFormContent())) {
-            throw new IllegalArgumentException("表单内容不能为空");
+            throw new ServiceException("表单内容不能为空");
         }
         FeRsvService service = serviceRepository.selectById(formDef.getServiceId());
         if (service == null) {
-            throw new IllegalArgumentException("服务不存在或已删除");
+            throw new ServiceException("服务不存在或已删除");
         }
 
         FeRsvFormDef current = formDefRepository.selectByServiceAndType(formDef.getServiceId(),
@@ -142,7 +142,7 @@ public class FormNotifyConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteForm(Long id) {
         if (formDefRepository.selectById(id) == null) {
-            throw new IllegalArgumentException("表单定义不存在或已删除");
+            throw new ServiceException("表单定义不存在或已删除");
         }
         formDefRepository.deleteById(id);
     }
@@ -161,9 +161,9 @@ public class FormNotifyConfigApplicationService {
                                                 String formType, String keyword) {
         int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvFormDef> result = formDefRepository.selectPage(new Page<>(num, size),
+        PageResult<FeRsvFormDef> result = formDefRepository.selectPage(num, size,
                 serviceId, formType, keyword);
-        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+        return PageResultVO.of(result.getRows(), result.getTotal(), num, size);
     }
 
     // ===== 通知模板 =====
@@ -199,19 +199,19 @@ public class FormNotifyConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long saveNotifyTemplate(FeRsvNotifyTpl tpl) {
         if (StringUtils.isBlank(tpl.getEventKey())) {
-            throw new IllegalArgumentException("事件键不能为空");
+            throw new ServiceException("事件键不能为空");
         }
         if (StringUtils.isBlank(tpl.getChannel())) {
-            throw new IllegalArgumentException("通知渠道不能为空");
+            throw new ServiceException("通知渠道不能为空");
         }
         if (StringUtils.isBlank(tpl.getContentTpl())) {
-            throw new IllegalArgumentException("通知内容不能为空");
+            throw new ServiceException("通知内容不能为空");
         }
         // 同一服务同一事件同一渠道只能有一条：出现两条时发哪条取决于数据库返回顺序，
         // 用户会收到重复或错配的通知，且没有任何提示
         if (notifyTplRepository.existsByEvent(tpl.getServiceId(), tpl.getEventKey(),
                 tpl.getChannel(), tpl.getId())) {
-            throw new IllegalArgumentException("该事件的同渠道模板已存在");
+            throw new ServiceException("该事件的同渠道模板已存在");
         }
         tpl.setCreateTime(LocalDateTime.now());
         tpl.setUpdateTime(LocalDateTime.now());
@@ -236,7 +236,7 @@ public class FormNotifyConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteNotifyTemplate(Long id) {
         if (notifyTplRepository.selectById(id) == null) {
-            throw new IllegalArgumentException("通知模板不存在或已删除");
+            throw new ServiceException("通知模板不存在或已删除");
         }
         notifyTplRepository.deleteById(id);
     }

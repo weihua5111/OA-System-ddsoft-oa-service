@@ -2,6 +2,7 @@ package org.flowengine.reservation.application.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.reservation.api.vo.PortalConfigVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPortal;
 import org.flowengine.reservation.domain.repository.FeRsvPortalRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,8 +53,9 @@ class PortalConfigAssemblerTest {
         }
 
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvPortal> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvPortal> page, String bizForm, String keyword) {
+        public PageResult<FeRsvPortal> selectPage(
+                int pageNum, int pageSize,
+                String bizForm, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }
 

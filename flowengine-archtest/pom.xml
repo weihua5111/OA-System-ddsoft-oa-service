@@ -112,6 +112,16 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-infrastructure</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-application</artifactId><version>${project.version}</version></dependency>
 
+        <!--
+            模式 C:org.flowengine.reservation.* 四模块同根,20261009 领域纯度 + 分层整改完成后接入门禁:
+            R1/R2/R3(领域层无 Mapper / 无 PO / 不依赖 MyBatis-Plus)与
+            R4/R5(application、api 不得依赖 infrastructure)。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-reservation-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-reservation-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-reservation-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-reservation-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>

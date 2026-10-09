@@ -1,9 +1,9 @@
 package org.flowengine.reservation.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvAsset;
 import org.flowengine.reservation.domain.entity.FeRsvServiceArea;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.reservation.domain.repository.FeRsvAssetRepository;
 import org.flowengine.reservation.domain.repository.FeRsvServiceAreaRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -419,8 +419,8 @@ class ServiceAreaApplicationServiceTest {
 
         /** 本类用例只测围栏判定与增删改，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public IPage<FeRsvServiceArea> selectPage(IPage<FeRsvServiceArea> page, String keyword) {
-            return page;
+        public PageResult<FeRsvServiceArea> selectPage(int pageNum, int pageSize, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     }
 
@@ -454,8 +454,8 @@ class ServiceAreaApplicationServiceTest {
         }
 
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvAsset> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvAsset> page,
+        public PageResult<FeRsvAsset> selectPage(
+                int pageNum, int pageSize,
                 String categoryPath, Long deptId, String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }

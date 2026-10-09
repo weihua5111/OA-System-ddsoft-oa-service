@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
 
 import java.util.List;
@@ -45,13 +45,14 @@ public interface FeRsvSlaPolicyRepository {
     /**
      * 分页查策略。
      *
-     * @param page      分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param serviceId 服务 ID，为空则不限
      * @param status    状态，为空则不限
      * @param keyword   名称/编码模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvSlaPolicy> selectPage(IPage<FeRsvSlaPolicy> page, Long serviceId, String status, String keyword);
+    PageResult<FeRsvSlaPolicy> selectPage(int pageNum, int pageSize, Long serviceId, String status, String keyword);
 
     /**
      * 新增策略。

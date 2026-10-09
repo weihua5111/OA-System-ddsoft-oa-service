@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.application.service.FlowTemplateApplicationService;
 import org.flowengine.reservation.domain.entity.FeRsvFlowStep;
@@ -63,7 +64,7 @@ public class FlowTemplateController {
     @PostMapping("/save")
     public R<String> save(@RequestBody FlowTemplateSaveRequest request) {
         if (request == null || request.getTemplate() == null) {
-            throw new IllegalArgumentException("模板不能为空");
+            throw new ServiceException("模板不能为空");
         }
         return R.ok(String.valueOf(
                 service.save(request.getTemplate(), request.getSteps())));
@@ -74,7 +75,7 @@ public class FlowTemplateController {
     @PostMapping("/remove")
     public R<Void> remove(@RequestBody FeRsvFlowTemplate body) {
         if (body == null || body.getId() == null) {
-            throw new IllegalArgumentException("模板主键不能为空");
+            throw new ServiceException("模板主键不能为空");
         }
         service.delete(body.getId());
         return R.ok();
@@ -89,12 +90,12 @@ public class FlowTemplateController {
 
     private static Long parseId(String raw) {
         if (raw == null || raw.isBlank()) {
-            throw new IllegalArgumentException("ID 不能为空");
+            throw new ServiceException("ID 不能为空");
         }
         try {
             return Long.valueOf(raw.trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("ID 格式错误：" + raw);
+            throw new ServiceException("ID 格式错误：" + raw);
         }
     }
 }

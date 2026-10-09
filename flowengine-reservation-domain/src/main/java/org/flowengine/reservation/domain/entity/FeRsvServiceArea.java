@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -33,13 +29,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_service_area")
 public class FeRsvServiceArea implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private String name;
@@ -60,7 +54,6 @@ public class FeRsvServiceArea implements Serializable {
      * 行政区编码 JSON，如 {@code ["310115","310116"]}，仅 area_type=district 时有意义。
      * 落 jsonb 因为区县数量不定。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String districtCodes;
 
     /**
@@ -69,7 +62,6 @@ public class FeRsvServiceArea implements Serializable {
      * 存原始 GeoJSON 而不是抽成经纬度数组，是为了能直接交给前端地图组件渲染，
      * 不必在前端重复实现一次格式转换。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String polygonGeojson;
 
     private String remark;

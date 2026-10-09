@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.domain.enums.DataScopeEnum;
+import org.flowengine.reservation.domain.repository.DeptScopeRepository;
 import org.flowengine.reservation.domain.valueobject.DataScopeFilter;
 import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
-import org.flowengine.reservation.infrastructure.support.OrderDataScopeSupport;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReservationDataScopeResolver {
 
-    private final OrderDataScopeSupport dataScopeSupport;
+    private final DeptScopeRepository deptScopeRepository;
 
     /**
      * 按服务配置解析过滤条件。
@@ -86,7 +86,7 @@ public class ReservationDataScopeResolver {
     }
 
     private List<Long> resolveDeptIds(Long deptId) {
-        return dataScopeSupport.resolveDeptIds(deptId);
+        return deptScopeRepository.resolveDeptIds(deptId);
     }
 
     private Long currentUserId() {

@@ -6,9 +6,10 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-import org.flowengine.reservation.domain.entity.FeRsvSlot;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvSlotPO;
 
 import java.util.List;
+import org.flowengine.reservation.domain.entity.FeRsvSlot;
 
 /**
  * 时段库存 Mapper。
@@ -17,7 +18,7 @@ import java.util.List;
  * （它拼不出 booked_count + n <= capacity 这种列间比较），硬用会退化成先查后写。
  */
 @Mapper
-public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlot> {
+public interface FeRsvSlotMapper extends BaseMapper<FeRsvSlotPO> {
 
     /**
      * 条件占用名额（防超卖的核心语句）。

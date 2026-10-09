@@ -5,9 +5,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
-import org.flowengine.reservation.domain.repository.impl.FeRsvMaintPlanRepositoryImpl;
+import org.flowengine.reservation.infrastructure.repository.impl.FeRsvMaintPlanRepositoryImpl;
 import org.flowengine.reservation.infrastructure.mapper.FeRsvMaintPlanMapper;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvMaintPlanPO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -39,7 +39,7 @@ class MaintPlanKeywordSearchTest {
     static void initTableInfo() {
         // 单测没有 MyBatis 运行时，手动注册实体列缓存，让 LambdaQueryWrapper 能解析方法引用
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
-        TableInfoHelper.initTableInfo(assistant, FeRsvMaintPlan.class);
+        TableInfoHelper.initTableInfo(assistant, FeRsvMaintPlanPO.class);
     }
 
     @BeforeEach
@@ -51,11 +51,11 @@ class MaintPlanKeywordSearchTest {
     @Test
     @DisplayName("关键字检索条件应同时包含 code 与 name 的 like")
     void keywordCoversCodeAndName() {
-        when(mapper.selectPage(any(), any())).thenReturn(null);
+        when(mapper.selectPage(any(), any())).thenReturn(new Page<FeRsvMaintPlanPO>());
 
-        repository.selectPage(new Page<>(), "0", "关键词");
+        repository.selectPage(1, 20, "0", "关键词");
 
-        ArgumentCaptor<LambdaQueryWrapper<FeRsvMaintPlan>> captor =
+        ArgumentCaptor<LambdaQueryWrapper<FeRsvMaintPlanPO>> captor =
             ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(mapper).selectPage(any(), captor.capture());
         String segment = captor.getValue().getSqlSegment();

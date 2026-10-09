@@ -1,6 +1,7 @@
 package org.flowengine.reservation.application.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
 import org.flowengine.reservation.domain.repository.FeRsvSlaPolicyRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -304,8 +305,8 @@ class SlaPolicyApplicationServiceTest {
         }
 
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvSlaPolicy> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvSlaPolicy> page,
+        public PageResult<FeRsvSlaPolicy> selectPage(
+                int pageNum, int pageSize,
                 Long serviceId, String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }

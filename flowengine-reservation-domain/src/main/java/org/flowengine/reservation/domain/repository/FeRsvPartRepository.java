@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPart;
 
 import java.util.List;
@@ -38,12 +38,13 @@ public interface FeRsvPartRepository {
     /**
      * 分页查配件。
      *
-     * @param page    分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param status  状态，为空则不限
      * @param keyword 编码/名称/规格模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvPart> selectPage(IPage<FeRsvPart> page, String status, String keyword);
+    PageResult<FeRsvPart> selectPage(int pageNum, int pageSize, String status, String keyword);
 
     /**
      * 条件扣减库存。

@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -23,13 +19,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_scene")
 public class FeRsvScene implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /** 父场景，0 表示顶级 */
@@ -50,7 +44,6 @@ public class FeRsvScene implements Serializable {
      * DDL 注释点名的键：apply_remark / service_form / result_fields /
      * checkin_mode / eval_enabled / period_booking / deposit。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String featureFlags;
 
     private Integer sort;

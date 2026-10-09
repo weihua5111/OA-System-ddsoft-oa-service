@@ -42,6 +42,7 @@ import org.flowengine.reservation.domain.enums.OrderStatusEnum;
 import org.flowengine.reservation.domain.gateway.CredentialGateway;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.gateway.SlotInventoryGateway;
+import org.flowengine.reservation.domain.repository.DeptScopeRepository;
 import org.flowengine.reservation.domain.repository.FeRsvBlacklistRepository;
 import org.flowengine.reservation.domain.repository.FeRsvOrderDispatchRepository;
 import org.flowengine.reservation.domain.repository.FeRsvFormDefRepository;
@@ -54,7 +55,6 @@ import org.flowengine.reservation.domain.service.OrderStateMachine;
 import org.flowengine.reservation.domain.valueobject.OrderPageQuery;
 import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
 import org.flowengine.reservation.domain.valueobject.SlotReservation;
-import org.flowengine.reservation.infrastructure.support.OrderDataScopeSupport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DuplicateKeyException;
@@ -138,7 +138,7 @@ public class OrderApplicationService {
     private final BookingRuleValidator bookingRuleValidator;
     private final OrderVoAssembler voAssembler;
     private final ReservationDataScopeResolver dataScopeResolver;
-    private final OrderDataScopeSupport dataScopeSupport;
+    private final DeptScopeRepository deptScopeRepository;
     private final FeRsvFormDefRepository formDefRepository;
 
     /**
@@ -308,7 +308,7 @@ public class OrderApplicationService {
         // 20261007-chenweihua：原实现是 detail.setDeptName(null)，等于把「申请人部门」这一栏
         // 永远置空。订单只存 applicant_dept_id，这里按 ID 换名字。
         // 查不到（部门已删）时保持 null，前端显示为空而不是显示一个部门 ID
-        detail.setDeptName(dataScopeSupport.deptName(order.getApplicantDeptId()));
+        detail.setDeptName(deptScopeRepository.deptName(order.getApplicantDeptId()));
         return detail;
     }
 

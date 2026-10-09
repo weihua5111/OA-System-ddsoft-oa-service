@@ -1,12 +1,11 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvResource;
 import org.flowengine.reservation.domain.repository.FeRsvResourceRepository;
 import org.springframework.stereotype.Service;
@@ -30,8 +29,8 @@ public class ResourceApplicationService {
                                           String type, String keyword) {
         int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvResource> page = resourceRepository.selectPage(new Page<>(num, size), serviceId, type, keyword);
-        return PageResultVO.of(page.getRecords(), page.getTotal(), num, size);
+        PageResult<FeRsvResource> page = resourceRepository.selectPage(num, size, serviceId, type, keyword);
+        return PageResultVO.of(page.getRows(), page.getTotal(), num, size);
     }
 
     /** 资源详情 */

@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFlowTemplate;
 
 /**
@@ -29,12 +29,13 @@ public interface FeRsvFlowTemplateRepository {
     /**
      * 分页查模板（仅未删除），供后台管理页。
      *
-     * @param page    分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param status  状态过滤，为空则不限
      * @param keyword 名称/编码模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvFlowTemplate> selectPage(IPage<FeRsvFlowTemplate> page, String status, String keyword);
+    PageResult<FeRsvFlowTemplate> selectPage(int pageNum, int pageSize, String status, String keyword);
 
     /**
      * 新增模板。

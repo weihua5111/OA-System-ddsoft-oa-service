@@ -1,5 +1,6 @@
 package org.flowengine.reservation.application.service;
 
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvTicketPrioRule;
 import org.flowengine.reservation.domain.enums.PriorityEnum;
 import org.flowengine.reservation.domain.repository.FeRsvTicketPrioRuleRepository;
@@ -251,9 +252,10 @@ class PriorityJudgeServiceTest {
 
         /** 本类用例只测优先级判定，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvTicketPrioRule> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvTicketPrioRule> page, Long serviceId, String keyword) {
-            return page;
+        public PageResult<FeRsvTicketPrioRule> selectPage(
+                int pageNum, int pageSize,
+                Long serviceId, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     }
 }

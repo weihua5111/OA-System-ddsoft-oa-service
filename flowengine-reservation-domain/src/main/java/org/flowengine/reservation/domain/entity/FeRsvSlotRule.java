@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -27,13 +23,11 @@ import java.time.LocalTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_slot_rule")
 public class FeRsvSlotRule implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long serviceId;
@@ -81,7 +75,6 @@ public class FeRsvSlotRule implements Serializable {
      * 如 {@code [{"start":"09:30","end":"10:00"}]}。
      * 落 jsonb 因为档数不定且每档带独立起止；滚动模式不需要此字段。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String sessions;
 
     /** 每档名额数 */
@@ -92,7 +85,6 @@ public class FeRsvSlotRule implements Serializable {
      * 落 jsonb 因为周期表达式的结构随需求扩展（按周/按月/按间隔），
      * 且只在这一行被读取一次，无需独立表。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String repeatWhen;
 
     /** 规则优先级，生成时段时多条规则重叠时数值大的先生效 */

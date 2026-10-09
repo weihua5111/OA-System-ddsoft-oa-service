@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvResource;
 
 import java.util.List;
@@ -12,7 +12,7 @@ import java.util.List;
 public interface FeRsvResourceRepository {
 
     /** 分页查资源（仅未删除） */
-    IPage<FeRsvResource> selectPage(IPage<FeRsvResource> page, Long serviceId, String type, String keyword);
+    PageResult<FeRsvResource> selectPage(int pageNum, int pageSize, Long serviceId, String type, String keyword);
 
     /** 按主键查（仅未删除） */
     FeRsvResource selectById(Long id);

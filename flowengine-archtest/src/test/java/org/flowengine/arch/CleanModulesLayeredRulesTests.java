@@ -42,6 +42,10 @@ class CleanModulesLayeredRulesTests {
     // 模式 C:oaproject 全部代码在 org.flowengine.oaproject.* 下(含 meeting/task 子域)
     private static final JavaClasses OAPROJECT = importAll("org.flowengine.oaproject..");
 
+    // 模式 C:reservation 全部代码在 org.flowengine.reservation.* 下
+    // (domain / infrastructure / application / api 四模块同根)
+    private static final JavaClasses RESERVATION = importAll("org.flowengine.reservation..");
+
     // 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
     // infrastructure 却落在 org.flowengine.infrastructure.<domain> —— 必须同时导入两边子树
     private static final JavaClasses CAROUSEL = importAll(
@@ -213,5 +217,21 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void formanalysis_application_should_not_depend_on_infrastructure() {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(FORMANALYSIS);
+    }
+
+    // reservation 域 20261009 整改完成:原先 OrderApplicationService / ReservationDataScopeResolver
+    // 直接依赖 infrastructure.support.OrderDataScopeSupport 查部门,已抽出领域端口 DeptScopeRepository
+    // (+ infrastructure 实现),应用层不再穿透;实测 application→infrastructure 反向依赖为 0。
+    @Test
+    @Tag("dev")
+    void reservation_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(RESERVATION);
+    }
+
+    // reservation 接口层只依赖 application 服务,不直连 infrastructure
+    @Test
+    @Tag("dev")
+    void reservation_api_should_not_depend_on_infrastructure() {
+        RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.reservation.api..").check(RESERVATION);
     }
 }

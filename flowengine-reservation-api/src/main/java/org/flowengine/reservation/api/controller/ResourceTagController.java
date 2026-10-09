@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.application.service.ResourceTagApplicationService;
 import org.flowengine.reservation.domain.entity.FeRsvResourceTag;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,7 +51,7 @@ public class ResourceTagController {
     @PostMapping("/save")
     public R<Void> save(@RequestBody ResourceTagSaveRequest request) {
         if (request == null) {
-            throw new IllegalArgumentException("请求体不能为空");
+            throw new ServiceException("请求体不能为空");
         }
         service.replaceByResource(request.getResourceId(), request.getTags());
         return R.ok();
@@ -61,7 +62,7 @@ public class ResourceTagController {
     @PostMapping("/remove")
     public R<Void> remove(@RequestBody FeRsvResourceTag body) {
         if (body == null || body.getId() == null) {
-            throw new IllegalArgumentException("标签主键不能为空");
+            throw new ServiceException("标签主键不能为空");
         }
         service.delete(body.getId());
         return R.ok();

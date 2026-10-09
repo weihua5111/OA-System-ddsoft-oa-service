@@ -2,6 +2,7 @@ package org.flowengine.reservation.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvOrderSlotPO;
 import org.flowengine.reservation.domain.entity.FeRsvOrderSlot;
 
 /**
@@ -11,5 +12,5 @@ import org.flowengine.reservation.domain.entity.FeRsvOrderSlot;
  * 反而让「在哪里过滤 del_flag」变成两处可写。查询条件的组装统一放在 Repository 实现里。
  */
 @Mapper
-public interface FeRsvOrderSlotMapper extends BaseMapper<FeRsvOrderSlot> {
+public interface FeRsvOrderSlotMapper extends BaseMapper<FeRsvOrderSlotPO> {
 }

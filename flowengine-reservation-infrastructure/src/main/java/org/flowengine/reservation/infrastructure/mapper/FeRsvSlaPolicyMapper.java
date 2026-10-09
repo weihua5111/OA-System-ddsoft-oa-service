@@ -2,7 +2,7 @@ package org.flowengine.reservation.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
-import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvSlaPolicyPO;
 
 /**
  * SLA 策略 Mapper。
@@ -10,5 +10,5 @@ import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
  * {@code @TableField(typeHandler = JsonbTypeHandler.class)} 处理，无需手写 XML。
  */
 @Mapper
-public interface FeRsvSlaPolicyMapper extends BaseMapper<FeRsvSlaPolicy> {
+public interface FeRsvSlaPolicyMapper extends BaseMapper<FeRsvSlaPolicyPO> {
 }

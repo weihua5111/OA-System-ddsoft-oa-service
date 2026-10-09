@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvResourceLeave;
 
 import java.time.LocalDateTime;
@@ -37,12 +37,13 @@ public interface FeRsvResourceLeaveRepository {
     /**
      * 分页查请假记录，供管理端列表页使用。
      *
-     * @param page       分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param resourceId 资源主键，为空则不限
      * @param status     审批状态，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvResourceLeave> selectPage(IPage<FeRsvResourceLeave> page, Long resourceId, String status);
+    PageResult<FeRsvResourceLeave> selectPage(int pageNum, int pageSize, Long resourceId, String status);
 
     /**
      * 按主键查请假（只查未删除）。

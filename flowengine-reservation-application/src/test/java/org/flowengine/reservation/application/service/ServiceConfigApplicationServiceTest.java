@@ -1,6 +1,7 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
 import org.flowengine.reservation.domain.repository.FeRsvServiceRepository;
@@ -57,7 +58,7 @@ class ServiceConfigApplicationServiceTest {
         s.setCode("SVC_BAD");
         s.setName("坏服务");
         s.setServiceType("room");
-        assertThrows(IllegalArgumentException.class, () -> service.insert(s));
+        assertThrows(ServiceException.class, () -> service.insert(s));
         assertEquals(0, serviceRepo.storedCount);
     }
 
@@ -86,7 +87,7 @@ class ServiceConfigApplicationServiceTest {
         patch.setId(1L);
         patch.setCode("SVC_1");
         patch.setServiceType("invalid_kind");
-        assertThrows(IllegalArgumentException.class, () -> service.update(patch));
+        assertThrows(ServiceException.class, () -> service.update(patch));
         assertEquals("person", serviceRepo.stored.getServiceType());
     }
 
@@ -159,7 +160,7 @@ class ServiceConfigApplicationServiceTest {
         }
 
         @Override
-        public IPage<FeRsvService> selectPage(IPage<FeRsvService> page, Long sceneId, String bizForm,
+        public PageResult<FeRsvService> selectPage(int pageNum, int pageSize, Long sceneId, String bizForm,
                                               String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }

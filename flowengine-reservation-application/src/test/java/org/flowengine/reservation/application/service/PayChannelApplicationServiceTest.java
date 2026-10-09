@@ -1,9 +1,9 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.api.vo.PayChannelVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
 import org.flowengine.reservation.domain.repository.FeRsvPayChannelRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -180,7 +180,7 @@ class PayChannelApplicationServiceTest {
     void createRejectsBlankName() {
         FeRsvPayChannel channel = new FeRsvPayChannel();
         channel.setChannel("wechat");
-        assertThrows(IllegalArgumentException.class, () -> service.create(channel));
+        assertThrows(ServiceException.class, () -> service.create(channel));
     }
 
     @Test
@@ -188,7 +188,7 @@ class PayChannelApplicationServiceTest {
     void createRejectsBlankChannel() {
         FeRsvPayChannel channel = new FeRsvPayChannel();
         channel.setName("微信支付");
-        assertThrows(IllegalArgumentException.class, () -> service.create(channel));
+        assertThrows(ServiceException.class, () -> service.create(channel));
     }
 
     @Test
@@ -198,7 +198,7 @@ class PayChannelApplicationServiceTest {
         channel.setName("微信支付");
         channel.setChannel("wechat");
         channel.setFeeRate(new BigDecimal("-0.01"));
-        assertThrows(IllegalArgumentException.class, () -> service.create(channel));
+        assertThrows(ServiceException.class, () -> service.create(channel));
     }
 
     @Test
@@ -208,7 +208,7 @@ class PayChannelApplicationServiceTest {
         channel.setName("微信支付");
         channel.setChannel("wechat");
         channel.setMinAmount(new BigDecimal("-1"));
-        assertThrows(IllegalArgumentException.class, () -> service.create(channel));
+        assertThrows(ServiceException.class, () -> service.create(channel));
     }
 
     // ---------- 编辑 ----------
@@ -255,7 +255,7 @@ class PayChannelApplicationServiceTest {
         patch.setName("x");
         patch.setChannel("wechat");
         // 返回 0 会让调用方以为「更新成功但没变化」，排查成本高得多
-        assertThrows(IllegalArgumentException.class, () -> service.update(patch));
+        assertThrows(ServiceException.class, () -> service.update(patch));
     }
 
     @Test
@@ -394,11 +394,9 @@ class PayChannelApplicationServiceTest {
         }
 
         @Override
-        public IPage<FeRsvPayChannel> selectPage(IPage<FeRsvPayChannel> page, String channel, String enabled, String keyword) {
-            // 整行覆盖：update 传进来的实体就是库里的那一份（真实实现是 MyBatis 的 updateById）
-            Page<FeRsvPayChannel> result = new Page<>(1, 10, channels.size());
-            result.setRecords(channels);
-            return result;
+        public PageResult<FeRsvPayChannel> selectPage(int pageNum, int pageSize, String channel, String enabled, String keyword) {
+            // 分页替身：把内存里的渠道列表整体当一页返回，total 取列表长度
+            return PageResult.of(channels, channels.size(), pageNum, pageSize);
         }
 
         @Override

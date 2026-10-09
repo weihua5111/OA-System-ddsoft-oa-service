@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -28,13 +24,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_service_rule")
 public class FeRsvServiceRule implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private Long serviceId;
@@ -148,7 +142,6 @@ public class FeRsvServiceRule implements Serializable {
      * 落 jsonb 因为结构随渠道演进（站内信/短信/邮件各自参数不同），
      * 且只在生成提醒任务的瞬间读取一次。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String reminderConfig;
 
     /**

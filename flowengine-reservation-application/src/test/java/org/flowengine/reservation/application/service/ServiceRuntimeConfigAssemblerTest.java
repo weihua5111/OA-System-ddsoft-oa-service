@@ -1,9 +1,8 @@
 package org.flowengine.reservation.application.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.flowengine.reservation.api.vo.ServiceRuntimeConfigVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 import org.flowengine.reservation.domain.entity.FeRsvPortal;
 import org.flowengine.reservation.domain.entity.FeRsvScene;
@@ -542,11 +541,9 @@ class ServiceRuntimeConfigAssemblerTest {
         }
 
         @Override
-        public IPage<FeRsvService> selectPage(IPage<FeRsvService> page, Long sceneId, String bizForm,
+        public PageResult<FeRsvService> selectPage(int pageNum, int pageSize, Long sceneId, String bizForm,
                                               String status, String keyword) {
-            Page<FeRsvService> result = new Page<>(1, 10, 1);
-            result.setRecords(List.of(service));
-            return result;
+            return PageResult.of(List.of(service), 1, pageNum, pageSize);
         }
 
         @Override
@@ -670,8 +667,8 @@ class ServiceRuntimeConfigAssemblerTest {
 
         /** 本类用例只测聚合装配，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public IPage<FeRsvFormDef> selectPage(IPage<FeRsvFormDef> page, Long serviceId, String formType, String keyword) {
-            return page;
+        public PageResult<FeRsvFormDef> selectPage(int pageNum, int pageSize, Long serviceId, String formType, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     }
 
@@ -697,8 +694,8 @@ class ServiceRuntimeConfigAssemblerTest {
 
         /** 本类用例只测聚合装配，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public IPage<FeRsvScene> selectPage(IPage<FeRsvScene> page, String keyword) {
-            return page;
+        public PageResult<FeRsvScene> selectPage(int pageNum, int pageSize, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
 
         /** 本类用例不涉及场景写入 */
@@ -742,10 +739,8 @@ class ServiceRuntimeConfigAssemblerTest {
         }
 
         @Override
-        public IPage<FeRsvPortal> selectPage(IPage<FeRsvPortal> page, String bizForm, String keyword) {
-            Page<FeRsvPortal> result = new Page<>(1, 10, 1);
-            result.setRecords(List.of(portal));
-            return result;
+        public PageResult<FeRsvPortal> selectPage(int pageNum, int pageSize, String bizForm, String keyword) {
+            return PageResult.of(List.of(portal), 1, pageNum, pageSize);
         }
 
         @Override
@@ -791,10 +786,8 @@ class ServiceRuntimeConfigAssemblerTest {
         }
 
         @Override
-        public IPage<FeRsvSlaPolicy> selectPage(IPage<FeRsvSlaPolicy> page, Long serviceId, String status, String keyword) {
-            Page<FeRsvSlaPolicy> result = new Page<>(1, 10, 0);
-            result.setRecords(List.of());
-            return result;
+        public PageResult<FeRsvSlaPolicy> selectPage(int pageNum, int pageSize, Long serviceId, String status, String keyword) {
+            return PageResult.of(List.of(), 0, pageNum, pageSize);
         }
 
         @Override

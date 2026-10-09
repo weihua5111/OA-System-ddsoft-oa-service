@@ -1,7 +1,7 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFaultCode;
 import org.flowengine.reservation.domain.entity.FeRsvKb;
 import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
@@ -375,7 +375,7 @@ class FaultCodeKbApplicationServiceTest {
         }
 
         @Override
-        public IPage<FeRsvKb> selectPage(IPage<FeRsvKb> page, Long faultCodeId, String status, String keyword) {
+        public PageResult<FeRsvKb> selectPage(int pageNum, int pageSize, Long faultCodeId, String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }
 
@@ -437,8 +437,7 @@ class FaultCodeKbApplicationServiceTest {
         }
 
         @Override
-        public IPage<FeRsvSlaPolicy> selectPage(IPage<FeRsvSlaPolicy> page,
-                                                Long serviceId, String status, String keyword) {
+        public PageResult<FeRsvSlaPolicy> selectPage(int pageNum, int pageSize, Long serviceId, String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }
 

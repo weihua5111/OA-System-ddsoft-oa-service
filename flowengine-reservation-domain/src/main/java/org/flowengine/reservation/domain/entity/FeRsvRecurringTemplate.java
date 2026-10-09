@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -33,13 +29,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_recurring_template")
 public class FeRsvRecurringTemplate implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private String name;
@@ -59,11 +53,9 @@ public class FeRsvRecurringTemplate implements Serializable {
     /**
      * 生效星期 JSON，如 {@code [1,3,5]} 表示周一三五（ISO：1=周一，7=周日）。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String weekDays;
 
     /** 生效日 JSON，如 {@code [1,15]}；31 号落在短月时收口到当月最后一天 */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String monthDays;
 
     /**

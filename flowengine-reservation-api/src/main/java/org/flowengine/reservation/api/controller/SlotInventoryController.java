@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.application.service.SlotInventoryApplicationService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -81,7 +82,7 @@ public class SlotInventoryController {
         if (serviceId != null) {
             return R.ok(slotInventoryService.generate(parseId(serviceId), dateFrom, dateTo));
         }
-        throw new IllegalArgumentException("slotRuleId 或 serviceId 至少传一个");
+        throw new ServiceException("slotRuleId 或 serviceId 至少传一个");
     }
 
     /**
@@ -117,12 +118,12 @@ public class SlotInventoryController {
 
     private static Long parseId(String raw) {
         if (raw == null || raw.isBlank()) {
-            throw new IllegalArgumentException("ID 不能为空");
+            throw new ServiceException("ID 不能为空");
         }
         try {
             return Long.valueOf(raw.trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("ID 格式错误：" + raw);
+            throw new ServiceException("ID 格式错误：" + raw);
         }
     }
 

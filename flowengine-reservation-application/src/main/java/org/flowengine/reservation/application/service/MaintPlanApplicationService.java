@@ -1,7 +1,5 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
 import org.flowengine.reservation.domain.repository.FeRsvMaintPlanRepository;
 import org.springframework.stereotype.Service;
@@ -280,8 +279,8 @@ public class MaintPlanApplicationService {
     public PageResultVO<FeRsvMaintPlan> page(Integer pageNum, Integer pageSize, String status, String keyword) {
         int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvMaintPlan> result = maintPlanRepository.selectPage(new Page<>(num, size), status, keyword);
-        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+        PageResult<FeRsvMaintPlan> result = maintPlanRepository.selectPage(num, size, status, keyword);
+        return PageResultVO.of(result.getRows(), result.getTotal(), num, size);
     }
 
     /** 保存计划（新增或更新）。生成相关的 last_generate_time 不在管理页编辑范围，由定时任务维护 */

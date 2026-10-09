@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
-import org.flowengine.reservation.domain.entity.FeRsvRecurringTemplate;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvRecurringTemplatePO;
 
 import java.time.LocalDate;
 
@@ -13,7 +13,7 @@ import java.time.LocalDate;
  * 20261007-chenweihua：补齐坐标必须条件推进，多实例并发下靠它保证一天只生成一次。
  */
 @Mapper
-public interface FeRsvRecurringTemplateMapper extends BaseMapper<FeRsvRecurringTemplate> {
+public interface FeRsvRecurringTemplateMapper extends BaseMapper<FeRsvRecurringTemplatePO> {
 
     /**
      * 条件推进最后生成日期。

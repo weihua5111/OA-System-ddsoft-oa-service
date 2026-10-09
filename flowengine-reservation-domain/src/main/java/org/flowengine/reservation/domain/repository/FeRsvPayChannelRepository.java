@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
 
 import java.util.List;
@@ -44,13 +44,14 @@ public interface FeRsvPayChannelRepository {
     /**
      * 分页查渠道。
      *
-     * @param page    分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param channel 渠道类型，为空则不限
      * @param enabled 启用状态，为空则不限
      * @param keyword 名称模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvPayChannel> selectPage(IPage<FeRsvPayChannel> page, String channel, String enabled, String keyword);
+    PageResult<FeRsvPayChannel> selectPage(int pageNum, int pageSize, String channel, String enabled, String keyword);
 
     /**
      * 新增渠道。

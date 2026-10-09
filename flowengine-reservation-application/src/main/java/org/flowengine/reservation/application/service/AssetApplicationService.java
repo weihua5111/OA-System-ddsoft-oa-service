@@ -1,9 +1,10 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvAsset;
 import org.flowengine.reservation.domain.repository.FeRsvAssetRepository;
 import org.springframework.stereotype.Service;
@@ -116,15 +117,22 @@ public class AssetApplicationService {
     /**
      * 分页查资产。
      *
-     * @param page         分页参数
+     * <p>分页参数在应用层夹逼到合法区间：页码 <1 归 1，页大小 <1 归 20、>200 归 200，
+     * 避免前端传 0 或超大值时把整表拉进内存。
+     *
+     * @param pageNum      页码（从 1 开始）
+     * @param pageSize     每页条数
      * @param categoryPath 分类路径前缀
      * @param deptId       归属部门
      * @param status       状态
      * @param keyword      编号/名称/型号模糊匹配
      */
-    public IPage<FeRsvAsset> page(IPage<FeRsvAsset> page, String categoryPath, Long deptId,
-                                  String status, String keyword) {
-        return assetRepository.selectPage(page, categoryPath, deptId, status, keyword);
+    public PageResultVO<FeRsvAsset> page(Integer pageNum, Integer pageSize, String categoryPath, Long deptId,
+                                         String status, String keyword) {
+        int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
+        int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
+        PageResult<FeRsvAsset> result = assetRepository.selectPage(num, size, categoryPath, deptId, status, keyword);
+        return PageResultVO.of(result.getRows(), result.getTotal(), num, size);
     }
 
     /**

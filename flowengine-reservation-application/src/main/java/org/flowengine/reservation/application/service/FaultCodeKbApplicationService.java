@@ -1,11 +1,10 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFaultCode;
 import org.flowengine.reservation.domain.entity.FeRsvKb;
 import org.flowengine.reservation.domain.entity.FeRsvSlaPolicy;
@@ -273,7 +272,7 @@ public class FaultCodeKbApplicationService {
     public PageResultVO<FeRsvKb> pageKb(Integer pageNum, Integer pageSize, String status, String keyword) {
         int num = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvKb> result = kbRepository.selectPage(new Page<>(num, size), null, status, keyword);
-        return PageResultVO.of(result.getRecords(), result.getTotal(), num, size);
+        PageResult<FeRsvKb> result = kbRepository.selectPage(num, size, null, status, keyword);
+        return PageResultVO.of(result.getRows(), result.getTotal(), num, size);
     }
 }

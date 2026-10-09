@@ -1,10 +1,10 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.reservation.api.vo.PageResultVO;
 import org.flowengine.reservation.api.vo.PayChannelVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPayChannel;
 import org.flowengine.reservation.domain.repository.FeRsvPayChannelRepository;
 import org.springframework.stereotype.Service;
@@ -72,8 +72,8 @@ public class PayChannelApplicationService {
         // 传超大值则一次性把整表拉进内存
         int page = pageNum == null || pageNum < 1 ? 1 : pageNum;
         int size = pageSize == null || pageSize < 1 ? 20 : Math.min(pageSize, 200);
-        IPage<FeRsvPayChannel> result = channelRepository.selectPage(new Page<>(page, size), channel, enabled, keyword);
-        return PageResultVO.of(toVoList(result.getRecords()), result.getTotal(), page, size);
+        PageResult<FeRsvPayChannel> result = channelRepository.selectPage(page, size, channel, enabled, keyword);
+        return PageResultVO.of(toVoList(result.getRows()), result.getTotal(), page, size);
     }
 
     /**
@@ -107,7 +107,7 @@ public class PayChannelApplicationService {
         FeRsvPayChannel existing = channelRepository.selectById(channel.getId());
         if (existing == null) {
             // 目标不存在时不能返回 0 让调用方以为「更新成功但没变化」，语义上应是明确的失败
-            throw new IllegalArgumentException("支付渠道不存在或已删除");
+            throw new ServiceException("支付渠道不存在或已删除");
         }
         keepSensitiveIfAbsent(channel, existing);
         return channelRepository.update(channel);
@@ -171,19 +171,19 @@ public class PayChannelApplicationService {
      */
     private void validate(FeRsvPayChannel channel) {
         if (channel == null) {
-            throw new IllegalArgumentException("支付渠道不能为空");
+            throw new ServiceException("支付渠道不能为空");
         }
         if (isBlank(channel.getName())) {
-            throw new IllegalArgumentException("渠道名称不能为空");
+            throw new ServiceException("渠道名称不能为空");
         }
         if (isBlank(channel.getChannel())) {
-            throw new IllegalArgumentException("渠道类型不能为空");
+            throw new ServiceException("渠道类型不能为空");
         }
         if (channel.getFeeRate() != null && channel.getFeeRate().signum() < 0) {
-            throw new IllegalArgumentException("费率不能为负数");
+            throw new ServiceException("费率不能为负数");
         }
         if (channel.getMinAmount() != null && channel.getMinAmount().signum() < 0) {
-            throw new IllegalArgumentException("起付金额不能为负数");
+            throw new ServiceException("起付金额不能为负数");
         }
     }
 

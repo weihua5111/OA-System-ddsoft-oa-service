@@ -19,6 +19,13 @@
             <artifactId>flowengine-reservation-application</artifactId>
             <version>6.0.0</version>
         </dependency>
+        <!-- 20261009-chenweihua：控制器直接抛 ServiceException（规范 §5.5 统一业务异常）。
+             此前是经 reservation-application 传递进来的，属于「用了未声明」——
+             application 一旦收窄依赖就会编译不过，故显式声明 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-satoken</artifactId>

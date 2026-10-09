@@ -459,8 +459,12 @@ public class DispatchApplicationService {
         try {
             return new ObjectMapper().writeValueAsString(trace);
         } catch (Exception e) {
-            // JsonUtils.toJsonString 依赖 Spring 容器，纯函数/单测场景不可用，这里本地序列化
-            throw new IllegalStateException("hit_trace 序列化失败", e);
+            // JsonUtils.toJsonString 依赖 Spring 容器，纯函数/单测场景不可用，这里本地序列化。
+            // 规范 §5.5：捕获后必须包装为 ServiceException 再抛。ServiceException 无 (String, Throwable)
+            // 构造器，直接传 e 会命中 (String, Object...) 变长参数重载并被当成格式化占位符吃掉，
+            // 因此这里显式 log.error 保留栈，异常本身只带可读文案。
+            log.error("hit_trace 序列化失败，mode={}, strategy={}", mode, strategy, e);
+            throw new ServiceException("派单轨迹序列化失败：" + e.getMessage());
         }
     }
 }

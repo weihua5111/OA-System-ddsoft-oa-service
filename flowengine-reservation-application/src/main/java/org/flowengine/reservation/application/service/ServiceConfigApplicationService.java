@@ -1,11 +1,11 @@
 package org.flowengine.reservation.application.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.reservation.api.vo.PageResultVO;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
 import org.flowengine.reservation.domain.enums.ServiceTypeEnum;
@@ -87,9 +87,9 @@ public class ServiceConfigApplicationService {
         // 夹紧后再传：传超大值会一次性把整表拉进内存
         int page = safePageNum(pageNum);
         int size = safePageSize(pageSize);
-        IPage<FeRsvService> result = serviceRepository.selectPage(new Page<>(page, size),
+        PageResult<FeRsvService> result = serviceRepository.selectPage(page, size,
                 sceneId, bizForm, status, keyword);
-        return PageResultVO.of(result.getRecords(), result.getTotal(), page, size);
+        return PageResultVO.of(result.getRows(), result.getTotal(), page, size);
     }
 
     /**
@@ -127,10 +127,10 @@ public class ServiceConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long insert(FeRsvService service) {
         if (StringUtils.isBlank(service.getCode())) {
-            throw new IllegalArgumentException("服务编码不能为空");
+            throw new ServiceException("服务编码不能为空");
         }
         if (serviceRepository.existsByCode(service.getCode(), null)) {
-            throw new IllegalArgumentException("服务编码已存在：" + service.getCode());
+            throw new ServiceException("服务编码已存在：" + service.getCode());
         }
         applyDefaults(service);
         // P1-6b：service_type 白名单 fail-closed 校验（applyDefaults 已保证非空，
@@ -153,10 +153,10 @@ public class ServiceConfigApplicationService {
     public void update(FeRsvService service) {
         requireExisting(service.getId());
         if (StringUtils.isBlank(service.getCode())) {
-            throw new IllegalArgumentException("服务编码不能为空");
+            throw new ServiceException("服务编码不能为空");
         }
         if (serviceRepository.existsByCode(service.getCode(), service.getId())) {
-            throw new IllegalArgumentException("服务编码已存在：" + service.getCode());
+            throw new ServiceException("服务编码已存在：" + service.getCode());
         }
         // P1-6b：更新时只校验显式传入的 service_type；未传（部分字段更新）不校验，
         // 避免把「没动这个字段」误判成「非法值」（updateById 对 null 列静默跳过）
@@ -179,7 +179,7 @@ public class ServiceConfigApplicationService {
     public void deleteById(Long id) {
         requireExisting(id);
         if (ruleRepository.existsByServiceId(id)) {
-            throw new IllegalStateException("该服务下仍有预约规则，请先删除规则");
+            throw new ServiceException("该服务下仍有预约规则，请先删除规则");
         }
         serviceRepository.deleteById(id);
     }
@@ -196,7 +196,7 @@ public class ServiceConfigApplicationService {
     public void publish(Long id) {
         FeRsvService service = requireExisting(id);
         if (!ruleRepository.existsByServiceId(id)) {
-            throw new IllegalStateException("服务尚未配置预约规则，无法发布");
+            throw new ServiceException("服务尚未配置预约规则，无法发布");
         }
         FeRsvService update = new FeRsvService();
         update.setId(id);
@@ -263,7 +263,7 @@ public class ServiceConfigApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteRule(Long id) {
         if (ruleRepository.selectById(id) == null) {
-            throw new IllegalArgumentException("规则不存在或已删除");
+            throw new ServiceException("规则不存在或已删除");
         }
         ruleRepository.deleteById(id);
     }
@@ -278,7 +278,7 @@ public class ServiceConfigApplicationService {
     private FeRsvService requireExisting(Long id) {
         FeRsvService service = serviceRepository.selectById(id);
         if (service == null) {
-            throw new IllegalArgumentException("服务不存在或已删除");
+            throw new ServiceException("服务不存在或已删除");
         }
         return service;
     }

@@ -1,7 +1,7 @@
 package org.flowengine.reservation.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.flowengine.reservation.domain.entity.FeRsvDispatchRule;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvDispatchRulePO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Update;
  * 20261007-chenweihua：jsonb 列（matchTags/ruleChain）由实体上的
  * {@code @TableField(typeHandler = JsonbTypeHandler.class)} 处理，无需手写 XML。
  */
-public interface FeRsvDispatchRuleMapper extends BaseMapper<FeRsvDispatchRule> {
+public interface FeRsvDispatchRuleMapper extends BaseMapper<FeRsvDispatchRulePO> {
 
     /**
      * 条件推进轮流派单游标。

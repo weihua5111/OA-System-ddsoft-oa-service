@@ -1,5 +1,7 @@
 package org.flowengine.reservation.application.service;
 
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvFormDef;
 import org.flowengine.reservation.domain.entity.FeRsvService;
 import org.flowengine.reservation.domain.entity.FeRsvServiceRule;
@@ -106,9 +108,10 @@ class FormNotifyConfigApplicationServiceTest {
 
         /** 本类用例只测通知配置逻辑，分页检索不在覆盖面内，返回空页即可 */
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvFormDef> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvFormDef> page, Long serviceId, String formType, String keyword) {
-            return page;
+        public PageResult<FeRsvFormDef> selectPage(
+                int pageNum, int pageSize,
+                Long serviceId, String formType, String keyword) {
+            return PageResult.empty(pageNum, pageSize);
         }
     };
 
@@ -143,8 +146,8 @@ class FormNotifyConfigApplicationServiceTest {
         }
 
         @Override
-        public com.baomidou.mybatisplus.core.metadata.IPage<FeRsvService> selectPage(
-                com.baomidou.mybatisplus.core.metadata.IPage<FeRsvService> page,
+        public PageResult<FeRsvService> selectPage(
+                int pageNum, int pageSize,
                 Long sceneId, String bizForm, String status, String keyword) {
             throw new UnsupportedOperationException("本测试不涉及分页");
         }
@@ -254,7 +257,7 @@ class FormNotifyConfigApplicationServiceTest {
         form.setFormName("申请表单");
         form.setFormContent("  ");
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        ServiceException e = assertThrows(ServiceException.class,
                 () -> service().saveForm(form));
         assertTrue(e.getMessage().contains("表单内容"), "报错要指向具体字段，实际：" + e.getMessage());
     }
@@ -269,7 +272,7 @@ class FormNotifyConfigApplicationServiceTest {
         form.setFormName("申请表单");
         form.setFormContent("{}");
 
-        assertThrows(IllegalArgumentException.class, () -> service().saveForm(form));
+        assertThrows(ServiceException.class, () -> service().saveForm(form));
     }
 
     @Test

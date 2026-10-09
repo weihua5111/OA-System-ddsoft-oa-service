@@ -4,14 +4,14 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
-import org.flowengine.reservation.domain.entity.FeRsvKb;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvKbPO;
 
 /**
  * 知识库 Mapper。
  * 20261007-chenweihua：浏览与有用计数走单条累加，不做「先查后写再回填」。
  */
 @Mapper
-public interface FeRsvKbMapper extends BaseMapper<FeRsvKb> {
+public interface FeRsvKbMapper extends BaseMapper<FeRsvKbPO> {
 
     /**
      * 累加浏览次数。

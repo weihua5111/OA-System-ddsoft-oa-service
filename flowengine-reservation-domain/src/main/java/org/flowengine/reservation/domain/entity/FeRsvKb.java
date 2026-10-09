@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -28,13 +24,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_kb")
 public class FeRsvKb implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     private String title;
@@ -50,7 +44,6 @@ public class FeRsvKb implements Serializable {
      * 不做标签表：标签只是辅助检索维度，不需要独立管理、权限与统计，
      * 拆表带来的关联成本高于收益。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String tags;
 
     private Integer viewCount;

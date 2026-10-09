@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvPortal;
 
 import java.util.List;
@@ -41,12 +41,13 @@ public interface FeRsvPortalRepository {
      * 实现需排除 jsonb 大字段（colorTokens/layoutBlocks 等）——
      * 列表页只展示名称与状态，拉全文既拖慢查询又白占网络。
      *
-     * @param page    分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param bizForm 业务形态，为空则不限
      * @param keyword 名称/编码模糊匹配，为空则不限
      * @return 分页结果
      */
-    IPage<FeRsvPortal> selectPage(IPage<FeRsvPortal> page, String bizForm, String keyword);
+    PageResult<FeRsvPortal> selectPage(int pageNum, int pageSize, String bizForm, String keyword);
 
     /**
      * 新增门户。jsonb 列走手写 SQL。

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
-import org.flowengine.reservation.domain.entity.FeRsvMaintPlan;
+import org.flowengine.reservation.infrastructure.persistence.FeRsvMaintPlanPO;
 
 import java.time.LocalDateTime;
 
@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * 20261007-chenweihua：下次生成时间必须条件推进，多实例并发下靠它保证一轮只生成一次。
  */
 @Mapper
-public interface FeRsvMaintPlanMapper extends BaseMapper<FeRsvMaintPlan> {
+public interface FeRsvMaintPlanMapper extends BaseMapper<FeRsvMaintPlanPO> {
 
     /**
      * 条件推进下次生成时间。

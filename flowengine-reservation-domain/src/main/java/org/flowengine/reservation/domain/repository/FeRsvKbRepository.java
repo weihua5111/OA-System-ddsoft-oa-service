@@ -1,6 +1,6 @@
 package org.flowengine.reservation.domain.repository;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.flowengine.reservation.domain.common.PageResult;
 import org.flowengine.reservation.domain.entity.FeRsvKb;
 
 import java.util.List;
@@ -31,13 +31,14 @@ public interface FeRsvKbRepository {
     /**
      * 分页查知识库。
      *
-     * @param page       分页参数
+     * @param pageNum  页码（从 1 开始）
+     * @param pageSize 每页条数
      * @param faultCodeId 故障分类，为空则不限
      * @param status     状态，为空则不限
      * @param keyword    标题模糊匹配，为空则不限
      * @return 分页结果，实现需排除 content 大字段——列表页只展示标题与摘要
      */
-    IPage<FeRsvKb> selectPage(IPage<FeRsvKb> page, Long faultCodeId, String status, String keyword);
+    PageResult<FeRsvKb> selectPage(int pageNum, int pageSize, Long faultCodeId, String status, String keyword);
 
     /**
      * 新增条目。

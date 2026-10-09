@@ -1,9 +1,5 @@
 package org.flowengine.reservation.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.flowengine.common.mybatis.handler.JsonbTypeHandler;
@@ -31,13 +27,11 @@ import java.time.LocalDateTime;
  */
 @Data
 @Accessors(chain = true)
-@TableName("fe_rsv_maint_plan")
 public class FeRsvMaintPlan implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
@@ -64,7 +58,6 @@ public class FeRsvMaintPlan implements Serializable {
      * 生效星期 JSON，如 {@code [1,3,5]} 表示周一三五。
      * 落 jsonb 因为条数不定且与 month_days 结构不同。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String weekDays;
 
     /**
@@ -72,7 +65,6 @@ public class FeRsvMaintPlan implements Serializable {
      * 只在 freq=monthly 时有意义；月末要表达「每月最后一天」用 31，
      * 由生成侧按月份天数收口（2 月没有 30 号就顺延到 28/29）。
      */
-    @TableField(typeHandler = JsonbTypeHandler.class)
     private String monthDays;
 
     /** 提前生成天数：提前几天把下个周期的工单准备好 */
