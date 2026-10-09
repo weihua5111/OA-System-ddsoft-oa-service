@@ -97,27 +97,29 @@ public class PlusTenantLineHandler implements TenantLineHandler {
     /**
      * 判断是否跳过 INSERT 的租户列处理。
      *
-     * <p>开发时间：2026-10-05，作者：chenweihua</p>
+     * <p>开发时间：2026-10-09，作者：chenweihua</p>
      *
-     * <p>框架默认实现在 INSERT 已含租户列时返回 true（不处理）。filemanager 的 mapper
-     * 有 16 处 INSERT 显式写了 {@code #{tenantCode}}，而 PO 的该字段无人赋值，
-     * 于是写进去的是 NULL，拦截器也不纠正，数据从此带不上租户号。
-     * 这里改为只要语句里出现了租户列就接管，交由拦截器用租户条件覆盖它。</p>
+     * <p>【关键修复】MP 3.5.x 的 TenantLineInnerInterceptor.processInsert 内部用
+     * {@code columns.indexOf(tenantIdColumn)} 查找列，但 columns 是 {@link Column}
+     * 对象列表，tenantIdColumn 是 String，两者永远不会 equals，因此 indexOf 永远返回 -1。
+     * 若 ignoreInsert 返回 false（接管），拦截器会误判为"列不存在"，于是再添加一次
+     * tenant_id，导致 SQL 报错 "字段 tenant_id 被指定多次"。</p>
      *
-     * <p>框架只传入列清单与列名，不传表名，因此无法按表白名单收窄；
-     * 但未含租户列的 INSERT 本就不需要处理，只有含该列的语句行为会变，
-     * 范围限定在「显式写了 tenant_code 的 INSERT」这一类。</p>
+     * <p>正确做法：INSERT 已含租户列时返回 true（跳过），让拦截器完全不碰该语句。
+     * 实体类中已含 tenantId 字段的表，应在 Service 层确保赋值，而不是依赖拦截器覆盖。
+     * 未含租户列的 INSERT 返回 false，由拦截器自动追加列与值。</p>
      *
      * @param columns     INSERT 语句的列清单
      * @param tenantIdColumn  租户列名
-     * @return 列清单中已含租户列时返回 false（接管），否则返回 true（跳过）
+     * @return 列清单中已含租户列时返回 true（跳过），否则返回 false（由拦截器追加）
      */
     @Override
     public boolean ignoreInsert(List<Column> columns, String tenantIdColumn) {
         if (columns == null || tenantIdColumn == null) {
             return true;
         }
-        return columns.stream().noneMatch(column -> StringUtils.equalsIgnoreCase(tenantIdColumn, column.getColumnName()));
+        // true = 跳过（不处理），false = 由拦截器追加
+        return columns.stream().anyMatch(column -> StringUtils.equalsIgnoreCase(tenantIdColumn, column.getColumnName()));
     }
 
 }
