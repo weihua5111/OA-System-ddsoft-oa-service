@@ -437,6 +437,75 @@ tenant:
     # 图标库为全局共享（不按租户隔离，与 sys_icon_collection 表无 tenant_id 列保持一致）
     - sys_icon
     - sys_icon_collection
+    # 20261009-fix：预约模块 fe_rsv_* 全部 51 张表按 DDD schema 设计不含租户列
+    # （20261007_reservation_schema.sql 无 tenant 字段），登录态租户拦截器强加
+    # tenant_id 条件导致所有需登录的预约接口 500（首页门户走 @SaIgnore 无登录态
+    # 放行路径才免遭此劫）。预约模块作为单租户业务模块整体排除租户过滤。
+    - fe_rsv_access_log
+    - fe_rsv_asset
+    - fe_rsv_bi_metric
+    - fe_rsv_bi_panel
+    - fe_rsv_blacklist
+    - fe_rsv_catalog
+    - fe_rsv_checkin
+    - fe_rsv_credential
+    - fe_rsv_dispatch_rule
+    - fe_rsv_external_applicant
+    - fe_rsv_fault_code
+    - fe_rsv_flow_step
+    - fe_rsv_flow_template
+    - fe_rsv_form_def
+    - fe_rsv_grab_pool
+    - fe_rsv_kb
+    - fe_rsv_maint_plan
+    - fe_rsv_notification
+    - fe_rsv_notify_tpl
+    - fe_rsv_order
+    - fe_rsv_order_change
+    - fe_rsv_order_confirm
+    - fe_rsv_order_dispatch
+    - fe_rsv_order_pay
+    - fe_rsv_order_resource
+    - fe_rsv_order_review
+    - fe_rsv_order_slot
+    - fe_rsv_order_task
+    - fe_rsv_order_trace
+    - fe_rsv_part
+    - fe_rsv_pay_channel
+    - fe_rsv_portal
+    - fe_rsv_portal_i18n
+    - fe_rsv_queue_ticket
+    - fe_rsv_recurring_template
+    - fe_rsv_resource
+    - fe_rsv_resource_leave
+    - fe_rsv_resource_tag
+    - fe_rsv_scene
+    - fe_rsv_service
+    - fe_rsv_service_area
+    - fe_rsv_service_attachment
+    - fe_rsv_service_record
+    - fe_rsv_service_result
+    - fe_rsv_service_rule
+    - fe_rsv_sla_policy
+    - fe_rsv_slot
+    - fe_rsv_slot_exception
+    - fe_rsv_slot_rule
+    - fe_rsv_stat_snapshot
+    - fe_rsv_ticket_prio_rule
+    - fe_rsv_waiting
+    # 20261009-fix：日志/备份/演示类表不参与租户隔离（数据量巨大或使用默认值无意义，
+    # 统一由 default-tenant-id 兜底写入或本就不应带租户条件），从第二批开始加入排除，
+    # 避免拦截器为其强加 tenant_id 条件导致冗余查列或写入默认值污染。
+    - sys_database_backup_config
+    - sys_database_backup_record
+    - sys_database_backup_setting
+    - sys_demo_config
+    - sys_demo_data
+    - sys_im_helper_reply_log
+    - sys_menu_access_log
+    - sys_monitor_alert
+    - sys_monitor_cleanup_history
+    - sys_monitor_config
 
 # FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
 flowengine:
