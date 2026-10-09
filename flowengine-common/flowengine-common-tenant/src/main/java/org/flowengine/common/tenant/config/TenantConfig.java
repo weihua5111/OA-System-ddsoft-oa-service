@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 
@@ -20,6 +21,7 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
  *
  * @author 陈伟华
  */
+@Configuration
 @EnableConfigurationProperties(TenantProperties.class)
 @ConditionalOnProperty(value = "tenant.enable", havingValue = "true")
 public class TenantConfig {
