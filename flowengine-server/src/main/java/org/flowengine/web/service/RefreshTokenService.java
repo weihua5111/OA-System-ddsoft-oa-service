@@ -68,6 +68,22 @@ public class RefreshTokenService {
 
     private static final String KEY_PREFIX = "auth:refresh:";
 
+    /**
+     * 轮换宽限期的别名键前缀：{@code auth:refresh:alias:<旧令牌>} → 新令牌明文。
+     *
+     * <p>见 {@link #redeem()} 里的并发说明。</p>
+     */
+    private static final String ALIAS_PREFIX = "auth:refresh:alias:";
+
+    /**
+     * 轮换宽限时长（秒）。
+     *
+     * <p>取 10 秒：够覆盖同一浏览器里并发 /auth/refresh 的到达间隔（毫秒级），
+     * 又足够短，短到令牌即便被截获也无法长期重放。宽限期内旧令牌不会被二次消费，
+     * 只是允许「拿旧令牌的重复请求」换回轮换后的那一张。</p>
+     */
+    private static final long ROTATION_GRACE_SECONDS = 10L;
+
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
 
@@ -100,7 +116,22 @@ public class RefreshTokenService {
     /**
      * 用当前请求的 refresh cookie 换取登录用户，并轮换令牌
      *
-     * @return 登录用户；cookie 缺失或已失效时返回 null
+     * <p><b>一次性消费 + 轮换宽限（20261009-chenweihua）</b></p>
+     *
+     * <p>旧实现是「查到即删、查不到就清 cookie」。前端有三条各自独立的换发路径
+     * （守卫冷启动、请求层 401 重试、App.vue 续期定时器），并发时会把<b>同一个旧 cookie</b>
+     * 发来两次：先到的那次消费成功并轮换出��张新 cookie，后到的那次查不到记录，
+     * 于是走 {@code clearCookie()} —— 而浏览器的 {@code Set-Cookie} 是<b>按响应到达顺序</b>
+     * 应用的，后到的这次响应一旦落地，就把前一次刚写出的新 cookie 抹成空值。
+     * 前端于是拿到换发失败、判定会话失效、清掉登录态。用户侧表现是「已经登录了却
+     * 偶尔被弹回登录页」，且刷新一下又好了 —— 典型的竞态特征。</p>
+     *
+     * <p>修法：消费旧令牌时留一条 {@link #ROTATION_GRACE_SECONDS} 秒的别名
+     * {@code 旧令牌 → 新令牌}。重复请求落在宽限期内就换回<b>同一张</b>新令牌（并重新下发
+     * cookie），既不会作废对方，也仍然作废旧令牌本身 —— 重放防护没有被削弱，
+     * 因为别名只对「已经在宽限期内轮换过一次」的旧令牌生效，且过期即失效。</p>
+     *
+     * @return 登录用户；cookie 缺失或已失效（且不在宽限期内）时返回 null
      */
     public LoginUser redeem() {
         String token = readCookie();
@@ -110,7 +141,14 @@ public class RefreshTokenService {
 
         RefreshTokenSnapshot snapshot = readSnapshot(token);
         if (snapshot == null) {
-            // cookie 还在但服务端记录已过期/被吊销/解码失败，顺手清掉浏览器里的残留
+            // 记录已不在，但可能是并发重复请求：若落在宽限期内，换回轮换后的那张新令牌。
+            RefreshTokenSnapshot rotated = readRotatedSnapshot(token);
+            if (rotated != null) {
+                String current = readAlias(token);
+                writeCookie(current, refreshTimeout);
+                return rotated.toLoginUser();
+            }
+            // 真正失效（过期/吊销/解码失败），顺手清掉浏览器里的残留
             clearCookie();
             return null;
         }
@@ -123,6 +161,7 @@ public class RefreshTokenService {
         }
         String next = UUID.randomUUID().toString().replace("-", "");
         writeSnapshot(next, snapshot);
+        writeAlias(token, next);
         writeCookie(next, refreshTimeout);
         return snapshot.toLoginUser();
     }
@@ -151,6 +190,45 @@ public class RefreshTokenService {
     }
 
     // ==================== 存取（JSON，重启安全） ====================
+
+    /**
+     * 记录「旧令牌已轮换为哪张新令牌」，仅在宽限期内有效。
+     *
+     * <p>失败仅记日志：写不进去只是退回并发会失败的老行为，不会让正常单请求换发受影响。</p>
+     */
+    private void writeAlias(String oldToken, String newToken) {
+        try {
+            stringRedisTemplate.opsForValue().set(ALIAS_PREFIX + oldToken, newToken,
+                    Duration.ofSeconds(ROTATION_GRACE_SECONDS));
+        } catch (Exception e) {
+            log.warn("[RefreshToken] 轮换别名写入失败（并发重复请求将失败）: {}", e.getMessage());
+        }
+    }
+
+    /** 读回宽限期内旧令牌对应的新令牌；不在宽限期或读失败返回 null */
+    private String readAlias(String oldToken) {
+        try {
+            String next = stringRedisTemplate.opsForValue().get(ALIAS_PREFIX + oldToken);
+            return next == null || next.isBlank() ? null : next;
+        } catch (Exception e) {
+            log.warn("[RefreshToken] 轮换别名读取失败（按失效处理）: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 宽限期内重复请求携带的旧令牌所能换回的快照。
+     *
+     * <p>要连读两层：别名指向新令牌，再取新令牌的快照。任一层缺失都返回 null
+     * （宁可让这次请求失败，也不要拿一份对不上的用户信息去签发令牌）。</p>
+     */
+    private RefreshTokenSnapshot readRotatedSnapshot(String oldToken) {
+        String next = readAlias(oldToken);
+        if (next == null) {
+            return null;
+        }
+        return readSnapshot(next);
+    }
 
     /**
      * 写入登录用户快照。
