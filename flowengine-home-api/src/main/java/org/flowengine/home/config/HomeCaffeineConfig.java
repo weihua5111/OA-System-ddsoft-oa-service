@@ -19,8 +19,16 @@ import java.util.concurrent.TimeUnit;
  *
  * @author 陈伟华
  * @note 20260402-新增：L1 Caffeine本地缓存实现
- */
-@AutoConfiguration
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */@AutoConfiguration
+
+@Deprecated
 public class HomeCaffeineConfig {
 
     // ==================== 缓存名称常量 ====================
@@ -47,8 +55,14 @@ public class HomeCaffeineConfig {
      * - 容量：5000条
      * - TTL：10分钟
      * - 适用：首页面板配置
-     */
-    @Bean("homePanelCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("homePanelCache")
     public Cache<String, Object> homePanelCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -62,8 +76,14 @@ public class HomeCaffeineConfig {
      * - 容量：10000条
      * - TTL：5分钟
      * - 适用：用户收藏数据
-     */
-    @Bean("homeUserFavoriteCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("homeUserFavoriteCache")
     public Cache<String, Object> homeUserFavoriteCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)
@@ -77,8 +97,14 @@ public class HomeCaffeineConfig {
      * - 容量：5000条
      * - TTL：15分钟
      * - 适用：用户分组数据
-     */
-    @Bean("homeUserGroupCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("homeUserGroupCache")
     public Cache<String, Object> homeUserGroupCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -92,8 +118,14 @@ public class HomeCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：用户常用功能
-     */
-    @Bean("homeUserOftenCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("homeUserOftenCache")
     public Cache<String, Object> homeUserOftenCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -107,8 +139,14 @@ public class HomeCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：用户选择器数据
-     */
-    @Bean("homeUserSelectorCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("homeUserSelectorCache")
     public Cache<String, Object> homeUserSelectorCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)

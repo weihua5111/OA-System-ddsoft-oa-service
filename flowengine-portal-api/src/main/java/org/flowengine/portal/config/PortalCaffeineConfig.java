@@ -17,8 +17,16 @@ import java.util.concurrent.TimeUnit;
  *
  * @author 陈伟华
  * @note 20260402-新增：L1 Caffeine本地缓存实现
- */
-@Configuration
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */@Configuration
+
+@Deprecated
 public class PortalCaffeineConfig {
 
     // ==================== 缓存名称常量 ====================
@@ -60,8 +68,14 @@ public class PortalCaffeineConfig {
      * - 容量：2000条
      * - TTL：15分钟
      * - 适用：门户面板配置
-     */
-    @Bean("portalPanelCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalPanelCache")
     public Cache<String, Object> portalPanelCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
@@ -75,8 +89,14 @@ public class PortalCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：用户门户布局
-     */
-    @Bean("portalUserLayoutCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalUserLayoutCache")
     public Cache<String, Object> portalUserLayoutCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)
@@ -90,8 +110,14 @@ public class PortalCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：面板展示数据
-     */
-    @Bean("portalPanelDataCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalPanelDataCache")
     public Cache<String, Object> portalPanelDataCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -105,8 +131,14 @@ public class PortalCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：门户主题配置
-     */
-    @Bean("portalThemeConfigCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalThemeConfigCache")
     public Cache<String, Object> portalThemeConfigCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)
@@ -120,8 +152,14 @@ public class PortalCaffeineConfig {
      * - 容量：100条
      * - TTL：30分钟
      * - 适用：登录页面配置
-     */
-    @Bean("portalLoginConfigCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalLoginConfigCache")
     public Cache<String, Object> portalLoginConfigCache() {
         return Caffeine.newBuilder()
                 .maximumSize(100)
@@ -135,8 +173,14 @@ public class PortalCaffeineConfig {
      * - 容量：1000条
      * - TTL：10分钟
      * - 适用：门户公告
-     */
-    @Bean("portalAnnouncementCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalAnnouncementCache")
     public Cache<String, Object> portalAnnouncementCache() {
         return Caffeine.newBuilder()
                 .maximumSize(1_000)
@@ -150,8 +194,14 @@ public class PortalCaffeineConfig {
      * - 容量：2000条
      * - TTL：30分钟
      * - 适用：图标配置数据
-     */
-    @Bean("portalIconConfigCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalIconConfigCache")
     public Cache<String, Object> portalIconConfigCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
@@ -165,8 +215,14 @@ public class PortalCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：导航配置
-     */
-    @Bean("portalNavigationCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalNavigationCache")
     public Cache<String, Object> portalNavigationCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)
@@ -180,8 +236,14 @@ public class PortalCaffeineConfig {
      * - 容量：1000条
      * - TTL：15分钟
      * - 适用：图集数据
-     */
-    @Bean("portalAtlasCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalAtlasCache")
     public Cache<String, Object> portalAtlasCache() {
         return Caffeine.newBuilder()
                 .maximumSize(1_000)
@@ -195,8 +257,14 @@ public class PortalCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：系统配置参数
-     */
-    @Bean("portalSystemConfigCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("portalSystemConfigCache")
     public Cache<String, Object> portalSystemConfigCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)

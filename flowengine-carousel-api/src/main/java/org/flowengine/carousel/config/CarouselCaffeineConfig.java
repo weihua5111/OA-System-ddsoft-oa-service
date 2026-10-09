@@ -17,8 +17,16 @@ import java.util.concurrent.TimeUnit;
  *
  * @author 陈伟华
  * @note 20260402-新增：L1 Caffeine本地缓存实现
- */
-@Configuration
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */@Configuration
+
+@Deprecated
 public class CarouselCaffeineConfig {
 
     // ==================== 缓存名称常量 ====================
@@ -36,8 +44,14 @@ public class CarouselCaffeineConfig {
      * - 容量：500条
      * - TTL：15分钟
      * - 适用：轮播图配置
-     */
-    @Bean("carouselCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("carouselCache")
     public Cache<String, Object> carouselCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)
@@ -51,8 +65,14 @@ public class CarouselCaffeineConfig {
      * - 容量：2000条
      * - TTL：15分钟
      * - 适用：轮播图片数据
-     */
-    @Bean("carouselImageCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("carouselImageCache")
     public Cache<String, Object> carouselImageCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)

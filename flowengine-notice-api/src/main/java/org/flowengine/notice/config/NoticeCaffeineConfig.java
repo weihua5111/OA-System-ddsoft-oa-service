@@ -20,8 +20,16 @@ import java.util.concurrent.TimeUnit;
  *
  * @author 陈伟华
  * @note 20260402-新增：L1 Caffeine本地缓存实现
- */
-@AutoConfiguration
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */@AutoConfiguration
+
+@Deprecated
 public class NoticeCaffeineConfig {
 
     // ==================== 缓存名称常量 ====================
@@ -42,8 +50,14 @@ public class NoticeCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：系统通知数据
-     */
-    @Bean("noticeSysNoticeCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("noticeSysNoticeCache")
     public Cache<String, Object> noticeSysNoticeCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -57,8 +71,14 @@ public class NoticeCaffeineConfig {
      * - 容量：1000条
      * - TTL：30分钟
      * - 适用：通知选项配置
-     */
-    @Bean("noticeOptionsCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("noticeOptionsCache")
     public Cache<String, Object> noticeOptionsCache() {
         return Caffeine.newBuilder()
                 .maximumSize(1_000)
@@ -72,8 +92,14 @@ public class NoticeCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：通知模块配置
-     */
-    @Bean("noticeModuleCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("noticeModuleCache")
     public Cache<String, Object> noticeModuleCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)

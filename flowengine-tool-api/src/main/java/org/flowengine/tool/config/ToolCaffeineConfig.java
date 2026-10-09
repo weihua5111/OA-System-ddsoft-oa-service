@@ -19,8 +19,16 @@ import java.util.concurrent.TimeUnit;
  *
  * @author 陈伟华
  * @note 20260402-新增：L1 Caffeine本地缓存实现
- */
-@AutoConfiguration
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */@AutoConfiguration
+
+@Deprecated
 public class ToolCaffeineConfig {
 
     // ==================== 缓存名称常量 ====================
@@ -50,8 +58,14 @@ public class ToolCaffeineConfig {
      * - 容量：1000条
      * - TTL：30分钟
      * - 适用：工具栏配置
-     */
-    @Bean("toolCatalogueCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("toolCatalogueCache")
     public Cache<String, Object> toolCatalogueCache() {
         return Caffeine.newBuilder()
                 .maximumSize(1_000)
@@ -65,8 +79,14 @@ public class ToolCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：悬浮框配置
-     */
-    @Bean("toolBouncingCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("toolBouncingCache")
     public Cache<String, Object> toolBouncingCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)
@@ -80,8 +100,14 @@ public class ToolCaffeineConfig {
      * - 容量：5000条
      * - TTL：15分钟
      * - 适用：二维码数据
-     */
-    @Bean("toolQrcodeCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("toolQrcodeCache")
     public Cache<String, Object> toolQrcodeCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -95,8 +121,14 @@ public class ToolCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：用户足迹数据
-     */
-    @Bean("toolFootprintCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("toolFootprintCache")
     public Cache<String, Object> toolFootprintCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)
@@ -110,8 +142,14 @@ public class ToolCaffeineConfig {
      * - 容量：2000条
      * - TTL：15分钟
      * - 适用：Tab页签数据
-     */
-    @Bean("toolTabsCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("toolTabsCache")
     public Cache<String, Object> toolTabsCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
@@ -125,8 +163,14 @@ public class ToolCaffeineConfig {
      * - 容量：500条
      * - TTL：30分钟
      * - 适用：悬浮球配置
-     */
-    @Bean("toolSuspensionCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("toolSuspensionCache")
     public Cache<String, Object> toolSuspensionCache() {
         return Caffeine.newBuilder()
                 .maximumSize(500)

@@ -17,8 +17,16 @@ import java.util.concurrent.TimeUnit;
  *
  * @author 陈伟华
  * @note 20260402-新增：L1 Caffeine本地缓存实现
- */
-@Configuration
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */@Configuration
+
+@Deprecated
 public class OaprojectApiCaffeineConfig {
 
     // ==================== 缓存名称常量 ====================
@@ -72,8 +80,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：5000条
      * - TTL：2分钟
      * - 适用：项目列表查询
-     */
-    @Bean("oaprojectApiProjectListCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiProjectListCache")
     public Cache<String, Object> oaprojectApiProjectListCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -87,8 +101,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：2000条
      * - TTL：10分钟
      * - 适用：项目详情
-     */
-    @Bean("oaprojectApiProjectDetailCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiProjectDetailCache")
     public Cache<String, Object> oaprojectApiProjectDetailCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
@@ -102,8 +122,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：1000条
      * - TTL：5分钟
      * - 适用：项目统计数据
-     */
-    @Bean("oaprojectApiProjectStatCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiProjectStatCache")
     public Cache<String, Object> oaprojectApiProjectStatCache() {
         return Caffeine.newBuilder()
                 .maximumSize(1_000)
@@ -117,8 +143,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：10000条
      * - TTL：2分钟
      * - 适用：任务列表
-     */
-    @Bean("oaprojectApiTaskListCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiTaskListCache")
     public Cache<String, Object> oaprojectApiTaskListCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)
@@ -132,8 +164,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：任务详情
-     */
-    @Bean("oaprojectApiTaskDetailCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiTaskDetailCache")
     public Cache<String, Object> oaprojectApiTaskDetailCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -147,8 +185,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：3000条
      * - TTL：5分钟
      * - 适用：甘特图数据
-     */
-    @Bean("oaprojectApiGanttDataCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiGanttDataCache")
     public Cache<String, Object> oaprojectApiGanttDataCache() {
         return Caffeine.newBuilder()
                 .maximumSize(3_000)
@@ -162,8 +206,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：3000条
      * - TTL：10分钟
      * - 适用：会议详情
-     */
-    @Bean("oaprojectApiMeetingCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiMeetingCache")
     public Cache<String, Object> oaprojectApiMeetingCache() {
         return Caffeine.newBuilder()
                 .maximumSize(3_000)
@@ -177,8 +227,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：2000条
      * - TTL：15分钟
      * - 适用：会议分享信息
-     */
-    @Bean("oaprojectApiMeetingShareCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiMeetingShareCache")
     public Cache<String, Object> oaprojectApiMeetingShareCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
@@ -192,8 +248,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：2000条
      * - TTL：10分钟
      * - 适用：会议投票
-     */
-    @Bean("oaprojectApiMeetingVoteCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiMeetingVoteCache")
     public Cache<String, Object> oaprojectApiMeetingVoteCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
@@ -207,8 +269,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：5000条
      * - TTL：5分钟
      * - 适用：任务评论
-     */
-    @Bean("oaprojectApiTaskCommentCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiTaskCommentCache")
     public Cache<String, Object> oaprojectApiTaskCommentCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -222,8 +290,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：项目成员
-     */
-    @Bean("oaprojectApiProjectMemberCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiProjectMemberCache")
     public Cache<String, Object> oaprojectApiProjectMemberCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)
@@ -237,8 +311,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：10000条
      * - TTL：10分钟
      * - 适用：任务成员
-     */
-    @Bean("oaprojectApiTaskMemberCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiTaskMemberCache")
     public Cache<String, Object> oaprojectApiTaskMemberCache() {
         return Caffeine.newBuilder()
                 .maximumSize(10_000)
@@ -252,8 +332,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：5000条
      * - TTL：10分钟
      * - 适用：工作节点数据
-     */
-    @Bean("oaprojectApiWorkNodeCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiWorkNodeCache")
     public Cache<String, Object> oaprojectApiWorkNodeCache() {
         return Caffeine.newBuilder()
                 .maximumSize(5_000)
@@ -267,8 +353,14 @@ public class OaprojectApiCaffeineConfig {
      * - 容量：2000条
      * - TTL：5分钟
      * - 适用：订餐记录
-     */
-    @Bean("oaprojectApiDiningRecordCache")
+ * <p><b>20261009-chenweihua 迁移说明：</b>当前 0 引用（业务代码未接入），属于预留配置。
+ * 已全局迁移至 { org.flowengine.common.tenant.manager.TenantRedisCacheManager}。
+ * <ul>
+ *   <li>新缓存需求：请使用 Spring Cache 注解（/），自动走 Redis，无需模块级配置</li>
+ *   <li>若本模块确需独立 CacheManager：参考 flowengine-studio-api/config/StudioCacheConfig.java 创建专属 RedisCacheManager</li>
+ *   <li>本文件保留以方便后续业务接入时复用 cacheName 常量，但 bean 已废弃</li>
+ * </ul>
+ */    @Bean("oaprojectApiDiningRecordCache")
     public Cache<String, Object> oaprojectApiDiningRecordCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2_000)
