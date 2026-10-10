@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -39,19 +40,50 @@ import static org.junit.jupiter.api.Assertions.fail;
 @DisplayName("OKR 端点权限覆盖（越权）")
 class OkrPermissionCoverageTest {
 
-    /** 全部 OKR Controller：新增控制器必须登记在这里，否则下面的穷举断言不会覆盖它 */
-    private static final List<Class<?>> CONTROLLERS = List.of(
-            CycleController.class,
-            ObjectiveController.class,
-            KeyResultController.class,
-            CheckinController.class,
-            BlockerController.class,
-            ScoreController.class,
-            ReviewController.class,
-            StatController.class,
-            TaskLinkController.class,
-            ProjectGatewayController.class
-    );
+    /**
+     * 全部 OKR Controller。
+     *
+     * <p>20261010-chenweihua：<b>改为目录扫描而不是手写清单</b>。
+     * 原来手写 List.of(...) 时漏登记了 ChangeLogController 与 InterventionController，
+     * 也就是说「防止新增控制器绕过本测试」的那道断言本身就在漏——典型的假绿。
+     * 扫描源码目录后，新增 Controller 会被自动纳入，无需人工登记。
+     */
+    private static final List<Class<?>> CONTROLLERS = discoverControllers();
+
+    /** 扫描 okr-api 的 controller 包，反射加载全部 @RestController */
+    private static List<Class<?>> discoverControllers() {
+        java.io.File dir = new java.io.File(
+                "src/main/java/org/flowengine/okr/api/controller");
+        if (!dir.isDirectory()) {
+            throw new IllegalStateException(
+                    "找不到 controller 源码目录，工作目录应为 flowengine-okr-api：" + dir.getAbsolutePath());
+        }
+        List<Class<?>> found = new ArrayList<>();
+        for (java.io.File f : java.util.Objects.requireNonNull(
+                dir.listFiles((d, n) -> n.endsWith(".java")))) {
+            String simple = f.getName().replace(".java", "");
+            try {
+                Class<?> c = Class.forName("org.flowengine.okr.api.controller." + simple);
+                if (c.getAnnotation(RestController.class) != null) {
+                    found.add(c);
+                }
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException("控制器源码存在但类未编译：" + simple, e);
+            }
+        }
+        if (found.isEmpty()) {
+            throw new IllegalStateException("未扫描到任何 Controller，扫描逻辑已失效");
+        }
+        return List.copyOf(found);
+    }
+
+    @Test
+    @Tag("dev")
+    @DisplayName("必须至少扫到 10 个控制器（防止扫描逻辑失效导致本测试空转）")
+    void discoveryMustNotBeEmpty() {
+        assertTrue(CONTROLLERS.size() >= 10,
+                "只扫到 " + CONTROLLERS.size() + " 个控制器，扫描逻辑可能已失效");
+    }
 
     @Test
     @Tag("dev")
@@ -142,32 +174,6 @@ class OkrPermissionCoverageTest {
         if (!offenders.isEmpty()) {
             fail("任务关联域出现了疑似「同步进度」的端点，这违反「任务完成 ≠ KR 达成」红线：\n  "
                     + String.join("\n  ", offenders));
-        }
-    }
-
-    @Test
-    @Tag("dev")
-    @DisplayName("Controller 必须登记在 CONTROLLERS 清单里（防止新增控制器绕过本测试）")
-    void allControllersAreRegistered() {
-        // 用包扫描发现实际存在的 Controller，与清单比对。
-        // 没有这道断言，新增一个 Controller 时本测试会「静静地」不覆盖它——假绿。
-        List<Class<?>> discovered = new ArrayList<>();
-        for (String name : List.of(
-                "CycleController", "ObjectiveController", "KeyResultController",
-                "CheckinController", "BlockerController", "ScoreController",
-                "ReviewController", "StatController", "TaskLinkController",
-                "ProjectGatewayController")) {
-            try {
-                discovered.add(Class.forName(
-                        "org.flowengine.okr.api.controller." + name));
-            } catch (ClassNotFoundException e) {
-                // 类还没建出来时跳过，不算失败
-            }
-        }
-        for (Class<?> c : discovered) {
-            assertTrue(CONTROLLERS.contains(c),
-                    "新增的 OKR Controller 未登记到本测试的 CONTROLLERS 清单，权限覆盖会漏掉它："
-                            + c.getSimpleName());
         }
     }
 
