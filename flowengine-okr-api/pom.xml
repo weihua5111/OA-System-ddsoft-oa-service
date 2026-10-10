@@ -46,5 +46,12 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
         </dependency>
+        <!-- 20261010-chenweihua：S5 越权单测（OkrPermissionCoverageTest）扫 Controller 注解，
+             需要 JUnit5。本模块此前无测试目录，故补上测试依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

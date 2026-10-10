@@ -7,6 +7,7 @@ import org.flowengine.common.core.domain.R;
 import org.flowengine.okr.application.service.TaskLinkApplicationService;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
+import org.flowengine.okr.domain.gateway.OkrTaskCreateCmd;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -48,6 +49,25 @@ public class TaskLinkController {
         return R.ok(taskLinkService.countTaskSignal(keyResultId));
     }
 
+    /**
+     * 防误判联动提示（M11）。
+     * 20261010-chenweihua：文案由后端生成，前端不得自行拼接——
+     * 否则「什么算完成」「何时该催打卡」这两条红线口径会在各页面各写一遍。
+     * 本端点<b>只读</b>，不会改 KR 的任何字段，也没有「同步进度」这类兄弟端点。
+     */
+    @SaCheckPermission("okr:link:list")
+    @GetMapping("/suggestion/{keyResultId}")
+    public R<TaskLinkApplicationService.LinkSuggestion> suggestion(@PathVariable Long keyResultId) {
+        return R.ok(taskLinkService.suggest(keyResultId));
+    }
+
+    /** 关联画像：支撑度 / 里程碑 / 逾期分布（M11） */
+    @SaCheckPermission("okr:link:list")
+    @GetMapping("/profile/{keyResultId}")
+    public R<TaskLinkApplicationService.LinkProfile> profile(@PathVariable Long keyResultId) {
+        return R.ok(taskLinkService.profile(keyResultId));
+    }
+
     /** 某任务被哪些 KR 关联（任务侧反向查看） */
     @SaCheckPermission("okr:link:list")
     @GetMapping("/keyResults")
@@ -76,5 +96,30 @@ public class TaskLinkController {
     public R<Void> unlink(@RequestParam Long keyResultId, @RequestParam Long taskId) {
         taskLinkService.unlink(keyResultId, taskId);
         return R.ok();
+    }
+
+    /**
+     * 一键拆解：把 KR 拆成若干任务，建在任务域并自动挂回本 KR（M11）。
+     * 20261010-chenweihua：这是 OKR 侧唯一向任务域写入的端点，因此单独用 :link 权限
+     * （不是 :list）——能看不能建的角色不应拿到它。
+     */
+    @SaCheckPermission("okr:link:link")
+    @PostMapping("/decompose")
+    public R<List<Long>> decompose(@RequestParam Long keyResultId,
+                                   @RequestBody List<OkrTaskCreateCmd> cmds) {
+        return R.ok(taskLinkService.decompose(keyResultId, cmds));
+    }
+
+    /**
+     * 挂载任务并校验周期一致性（M11「周期任务」）。
+     * 20261010-chenweihua：taskCycleId 允许不传——任务域不保证每个任务都有周期，
+     * 缺失放行、不一致才拒绝。
+     */
+    @SaCheckPermission("okr:link:link")
+    @PostMapping("/linkChecked")
+    public R<Long> linkChecked(@RequestParam Long keyResultId,
+                               @RequestParam Long taskId,
+                               @RequestParam(required = false) Long taskCycleId) {
+        return R.ok(taskLinkService.linkWithCycleCheck(keyResultId, taskId, taskCycleId));
     }
 }

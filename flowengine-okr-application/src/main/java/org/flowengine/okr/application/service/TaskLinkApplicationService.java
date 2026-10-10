@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -362,6 +363,162 @@ public class TaskLinkApplicationService {
             sb.append("，其中 ").append(overdue).append(" 个已逾期，存在风险");
         }
         return sb.toString();
+    }
+
+    /**
+     * 挂载任务，并校验任务与 KR 属于同一周期（M11「周期任务」）。
+     *
+     * <p>20261010-chenweihua：与 {@link #link} 的区别只有一条——多了周期一致性校验，
+     * 因此把校验放在调 link 之前，写盘逻辑完全复用。
+     *
+     * <p><b>为什么必须校验周期</b>：KR 从属于某周期，而任务在任务域里也归属某个周期
+     * （或干脆没有周期概念）。把 A 周期的任务挂到 B 周期的 KR 上，会产生两个后果：
+     * ① B 周期的统计里凭空多出一项本不属于它的工作量；
+     * ② 双向跳转会把用户带到一个在当前周期视图里根本看不到的任务，看起来像链接坏了。
+     *
+     * <p><b>taskCycleId 为 null 时放行</b>：任务域不保证每个任务都有周期。
+     * 因「对方没有这个概念」而拒绝挂载，会让不做周期管理的团队完全用不了这个功能。
+     * 缺失不等于冲突——只有明确不一致才是冲突。
+     *
+     * @param keyResultId  KR 主键
+     * @param taskId       任务主键
+     * @param taskCycleId  任务所属周期；null 表示任务域未提供，放行
+     * @return 新建关联行主键
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long linkWithCycleCheck(Long keyResultId, Long taskId, Long taskCycleId) {
+        if (keyResultId == null || taskId == null) {
+            throw new ServiceException("挂载必须指定关键结果与任务");
+        }
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        if (kr == null) {
+            throw new ServiceException("关键结果不存在或已删除");
+        }
+        if (taskCycleId != null && kr.getCycleId() != null
+                && !taskCycleId.equals(kr.getCycleId())) {
+            throw new ServiceException("任务所属周期与关键结果不一致，不可跨周期挂载");
+        }
+        return link(new FeOkrTaskLink().setKeyResultId(keyResultId).setTaskId(taskId));
+    }
+
+    /**
+     * 关联画像（M11 支撑度 / 里程碑型 / 逾期联动）。
+     *
+     * <p>20261010-chenweihua：本方法与 {@link #suggest} 是同一个东西的两个粒度：
+     * suggest 回答「现在该做什么」，profile 回答「这个 KR 的关联结构长什么样」。
+     * 两者都<b>只读</b>，且都刻意不产出任何比例字段——见 {@link LinkProfile} 的说明。
+     *
+     * @param keyResultId KR 主键
+     * @return 画像；无关联任务时各项均为 0
+     */
+    public LinkProfile profile(Long keyResultId) {
+        if (keyResultId == null) {
+            throw new ServiceException("关键结果 id 不能为空");
+        }
+        List<FeOkrTaskLink> links = taskLinkRepository.selectByKeyResultId(keyResultId);
+        if (CollectionUtils.isEmpty(links)) {
+            return LinkProfile.empty();
+        }
+        // 关联行上的 linkType / milestoneFlag 是 OKR 侧自己的数据，权威来源就是关联行本身，
+        // 不必经网关——网关只提供任务域的信息（完成/逾期）
+        Map<Long, String> linkTypeByTask = new HashMap<>();
+        Map<Long, String> milestoneByTask = new HashMap<>();
+        for (FeOkrTaskLink l : links) {
+            if (l.getTaskId() == null) {
+                continue;
+            }
+            linkTypeByTask.put(l.getTaskId(), l.getLinkType());
+            milestoneByTask.put(l.getTaskId(), l.getMilestoneFlag());
+        }
+        List<Long> taskIds = linkTypeByTask.keySet().stream().toList();
+        Map<Long, OkrTaskBriefDTO> briefs = okrTaskGateway.mapTaskBriefs(taskIds);
+
+        int support = 0;
+        int milestone = 0;
+        int finished = 0;
+        int overdue = 0;
+        int reachedMilestone = 0;
+        int overdueMilestone = 0;
+        for (Map.Entry<Long, String> e : milestoneByTask.entrySet()) {
+            OkrTaskBriefDTO brief = briefs.get(e.getKey());
+            if (brief == null) {
+                // 任务已删除：关联行还在但任务没了。不计入任何统计，
+                // 否则「3 个支撑任务」里会有 1 个永远不可能完成
+                continue;
+            }
+            boolean isMilestone = "1".equals(e.getValue());
+            if (isMilestone) {
+                milestone++;
+            } else {
+                support++;
+            }
+            if (Boolean.TRUE.equals(brief.getFinished())) {
+                finished++;
+                if (isMilestone) {
+                    // 里程碑只认 finished，不认 progress=100。见类注释：里程碑必须被「跨过」
+                    reachedMilestone++;
+                }
+            }
+            if (Boolean.TRUE.equals(brief.getOverdue())) {
+                overdue++;
+                if (isMilestone) {
+                    overdueMilestone++;
+                }
+            }
+        }
+
+        // 「可以催更新指标了」的判据：
+        // - 有里程碑时，里程碑全部跨过（里程碑是路径节点，跨完说明路走完了）
+        // - 无里程碑时，全部任务完成
+        // 两种情况都要求至少有一个关联任务，避免空 KR 常驻提示
+        int total = support + milestone;
+        boolean suggestUpdate;
+        if (milestone > 0) {
+            suggestUpdate = reachedMilestone == milestone;
+        } else {
+            suggestUpdate = total > 0 && finished == total;
+        }
+
+        return new LinkProfile(support, milestone, finished, reachedMilestone,
+                overdue, overdueMilestone, suggestUpdate, overdue > 0);
+    }
+
+    /**
+     * 关联画像（只读）。
+     *
+     * <p>20261010-chenweihua：<b>刻意不提供任何 ratio / rate / 占比字段</b>。
+     * 「3 个支撑任务中 1 个已完成」是事实；「完成率 33%」是一个看起来可以直接
+     * 塞进 KR 进度条的数字。本类存在的全部意义就是不让后者的诞生——
+     * 一旦有了这个字段，迟早会有页面拿它当 KR 进度，红线就此失守。
+     * 需要展示比例时由前端用计数自行呈现，且必须在 UI 上明确标注是「任务完成情况」。
+     *
+     * @param supportCount          支撑型任务数（link_type=support 且任务存活）
+     * @param milestoneCount        里程碑型任务数
+     * @param finishedCount         已完成任务数（两类合计）
+     * @param reachedMilestoneCount 已跨过的里程碑数
+     * @param overdueCount          逾期任务数（两类合计）
+     * @param overdueMilestoneCount 逾期里程碑数（单独暴露：路径上的断点最该被看见）
+     * @param suggestUpdate         是否建议更新指标值
+     * @param risk                  是否进入风险信号
+     */
+    public record LinkProfile(int supportCount, int milestoneCount, int finishedCount,
+                              int reachedMilestoneCount, int overdueCount,
+                              int overdueMilestoneCount, boolean suggestUpdate, boolean risk) {
+
+        /** 空画像：无关联任务 */
+        static LinkProfile empty() {
+            return new LinkProfile(0, 0, 0, 0, 0, 0, false, false);
+        }
+
+        /** 是否登记了里程碑。没有里程碑的 KR 走「全部任务完成」这条判据 */
+        public boolean hasMilestone() {
+            return milestoneCount > 0;
+        }
+
+        /** 里程碑是否全部跨过。无里程碑时返回 false（因为「没有里程碑」不等于「跨完了」） */
+        public boolean milestonesAllReached() {
+            return milestoneCount > 0 && reachedMilestoneCount == milestoneCount;
+        }
     }
 
     /**
