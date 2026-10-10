@@ -12,15 +12,19 @@ import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.KrDirectionEnum;
 import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
 import org.flowengine.okr.domain.enums.KrTypeEnum;
+import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
 import org.flowengine.okr.domain.service.ScoringEngine;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,6 +43,7 @@ public class KeyResultApplicationService {
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrObjectiveRepository objectiveRepository;
     private final FeOkrCycleRepository cycleRepository;
+    private final OkrDataScopeResolver dataScopeResolver;
 
     /**
      * 创建 KR。
@@ -146,23 +151,124 @@ public class KeyResultApplicationService {
         keyResultRepository.update(exist);
     }
 
-    /** 查详情 */
+    /**
+     * 查详情（越权抛异常，方案 §4 M10）。
+     *
+     * <p>20261010-chenweihua：KR 的部门可能为空（继承目标），因此判定顺序是
+     * 「先看 KR 自己的部门，为空则回退到所属目标」——只判 KR 会让大量
+     * dept_id 未填的历史 KR 全部被误拒，而只判目标则漏掉 KR 被单独指定到
+     * 别的部门的情况。两者都要判，且 KR 优先。
+     */
     public FeOkrKeyResult detail(Long id) {
-        return requireExists(id);
+        FeOkrKeyResult exist = requireExists(id);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        Long effectiveDept = exist.getDeptId();
+        if (effectiveDept == null && exist.getObjectiveId() != null) {
+            FeOkrObjective parent = objectiveRepository.selectById(exist.getObjectiveId());
+            effectiveDept = parent == null ? null : parent.getDeptId();
+        }
+        boolean readable = scope.allowsDept(effectiveDept) || scope.allowsOwner(exist.getOwnerId());
+        if (!readable) {
+            throw new ServiceException("无权访问该关键结果：超出你的数据可见范围");
+        }
+        return exist;
     }
 
-    /** 查某目标下全部 KR */
+    /**
+     * 查某目标下全部 KR（按数据范围过滤）。
+     *
+     * <p>20261010-chenweihua：先确认目标本身可读，再取 KR。
+     * <b>否则会出现「目标无权看，但它的 KR 列表能拉出来」</b>——
+     * 前端只要知道 objectiveId 就能绕过详情接口拿到全部 KR。
+     */
     public List<FeOkrKeyResult> listByObjective(Long objectiveId) {
         if (objectiveId == null) {
             throw new ServiceException("目标 id 不能为空");
         }
-        return keyResultRepository.selectByObjectiveId(objectiveId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            return List.of();
+        }
+        FeOkrObjective objective = objectiveRepository.selectById(objectiveId);
+        if (objective == null) {
+            throw new ServiceException("目标不存在或已删除");
+        }
+        boolean objectiveReadable = "1".equals(objective.getIsPublic())
+                || scope.allowsDept(objective.getDeptId())
+                || scope.allowsOwner(objective.getOwnerId());
+        if (!objectiveReadable) {
+            // 与 detail 同口径：越权读一个已知 id 的目标，报权限问题而不是「目标不存在」
+            throw new ServiceException("无权访问该目标下的关键结果：超出你的数据可见范围");
+        }
+        return keyResultRepository.selectByObjectiveId(objectiveId).stream()
+                .filter(kr -> scope.allowsDept(kr.getDeptId()) || scope.allowsOwner(kr.getOwnerId()))
+                .toList();
     }
 
-    /** 分页查 KR */
+    /**
+     * 分页查 KR（按数据范围收窄，方案 §4 M10）。
+     *
+     * <p>20261010-chenweihua：KR 的可见性由「所属目标」与「KR 自身部门」共同决定。
+     * 这里采用<b>取可见目标 → 取这些目标下的 KR → 再按 KR 部门过滤</b>的顺序，
+     * 与 StatApplicationService.scopedKeyResults 保持同一口径——
+     * 两处口径不一致会让「看板里的 KR 数」与「KR 列表里的条数」对不上，
+     * 而使用者一定会去比对。
+     */
     public PageResult<FeOkrKeyResult> page(int pageNum, int pageSize, Long cycleId, Long objectiveId,
                                             Long ownerId, String status, String keyword) {
-        return keyResultRepository.selectPage(pageNum, pageSize, cycleId, objectiveId, ownerId, status, keyword);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            return PageResult.empty(pageNum, pageSize);
+        }
+        if (scope.scope() == OkrDataScopeEnum.SELF && scope.userId() != null) {
+            ownerId = scope.userId();
+        }
+        if (cycleId == null) {
+            // 无法在缺少周期的情况下算出可见目标集合，退化为按部门/负责人直接过滤
+            return keyResultRepository.selectPage(pageNum, pageSize, null, objectiveId, ownerId,
+                    status, keyword);
+        }
+        List<FeOkrObjective> visibleObjectives = objectiveRepository.selectByCycleId(cycleId).stream()
+                .filter(o -> "1".equals(o.getIsPublic())
+                        || scope.allowsDept(o.getDeptId())
+                        || scope.allowsOwner(o.getOwnerId()))
+                .toList();
+        if (visibleObjectives.isEmpty()) {
+            return PageResult.empty(pageNum, pageSize);
+        }
+        java.util.Set<Long> visibleObjectiveIds = visibleObjectives.stream()
+                .map(FeOkrObjective::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        if (objectiveId != null && !visibleObjectiveIds.contains(objectiveId)) {
+            return PageResult.empty(pageNum, pageSize);
+        }
+        // SELF 档位下 ownerId 会被重新赋值为当前用户，lambda 里要用最终值，
+        // 故先落成 effectively-final 的局部变量（Java 不允许在 lambda 里捕获被改过的形参）
+        final Long effectiveOwnerId = ownerId;
+        List<Long> targetObjectiveIds = objectiveId != null
+                ? List.of(objectiveId)
+                : new ArrayList<>(visibleObjectiveIds);
+        List<FeOkrKeyResult> rows = keyResultRepository.selectByObjectiveIds(targetObjectiveIds).stream()
+                .filter(kr -> scope.allowsDept(kr.getDeptId()) || scope.allowsOwner(kr.getOwnerId()))
+                .filter(kr -> effectiveOwnerId == null || effectiveOwnerId.equals(kr.getOwnerId()))
+                .filter(kr -> org.flowengine.common.core.utils.StringUtils.isBlank(status)
+                        || status.equals(kr.getStatus()))
+                .filter(kr -> org.flowengine.common.core.utils.StringUtils.isBlank(keyword)
+                        || (kr.getTitle() != null && kr.getTitle().contains(keyword)))
+                .toList();
+        return slice(rows, pageNum, pageSize);
+    }
+
+    /** 内存分页（页码从 1 开始，越界返回空） */
+    private <T> PageResult<T> slice(List<T> rows, int pageNum, int pageSize) {
+        int page = Math.max(1, pageNum);
+        int size = pageSize <= 0 ? 10 : pageSize;
+        int from = (page - 1) * size;
+        if (from >= rows.size()) {
+            return PageResult.of(List.of(), rows.size(), page, size);
+        }
+        return PageResult.of(rows.subList(from, Math.min(rows.size(), from + size)),
+                rows.size(), page, size);
     }
 
     /** 逻辑删除 */

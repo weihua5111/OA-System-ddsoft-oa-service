@@ -45,7 +45,11 @@ class KeyResultApplicationServiceTest {
         cycleRepository = new StubCycleRepository();
         objectiveRepository.insert(newObjective(1L));
         cycleRepository.insert(newCycle(1L, "active"));
-        service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository);
+        // 20261010-chenweihua：本类测的是 KR 写路径（进度三值推算、任务完成≠KR 达成），
+        // 数据权限不该干扰它们，故注入 ALL 档位的 Resolver——相当于「有全公司权限的人」。
+        // 数据权限自身的接线由 KeyResultDataScopeTest 单独覆盖。
+        service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository,
+                Scopes.permissive());
     }
 
     private FeOkrCycle newCycle(Long id, String status) {

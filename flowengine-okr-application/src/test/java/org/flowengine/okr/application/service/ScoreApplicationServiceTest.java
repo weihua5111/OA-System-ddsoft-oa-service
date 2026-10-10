@@ -45,7 +45,9 @@ class ScoreApplicationServiceTest {
     void setUp() {
         scoreRepo = new StubScoreRepository();
         krRepo = new StubKeyResultRepository();
-        service = new ScoreApplicationService(scoreRepo, krRepo);
+        // 20261010-chenweihua：本类测评分算法（零基线、两阶段、锁定终态），
+        // 数据权限自身由 ScoreDataScopeTest 覆盖；这里用 ALL 档位避免干扰。
+        service = new ScoreApplicationService(scoreRepo, krRepo, Scopes.permissive());
     }
 
     private FeOkrKeyResult kr(String start, String target, String current) {

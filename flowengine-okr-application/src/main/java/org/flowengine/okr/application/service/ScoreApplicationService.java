@@ -10,6 +10,8 @@ import org.flowengine.okr.domain.enums.KrDirectionEnum;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
 import org.flowengine.okr.domain.service.ScoringEngine;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -48,6 +50,7 @@ public class ScoreApplicationService {
 
     private final FeOkrScoreRepository scoreRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
+    private final OkrDataScopeResolver dataScopeResolver;
 
     /**
      * 由引擎算出建议分（不落库，供预览）。
@@ -212,7 +215,18 @@ public class ScoreApplicationService {
         if (cycleId == null) {
             throw new ServiceException("周期 id 不能为空");
         }
-        List<FeOkrKeyResult> keyResults = keyResultRepository.selectByCycleId(cycleId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            // 评分表逐行带 ownerId / deptId / 分数，是比看板更敏感的明细，
+            // 拿不到可见范围时必须整表返回空，而不是照常算
+            return List.of();
+        }
+        List<FeOkrKeyResult> keyResults = keyResultRepository.selectByCycleId(cycleId).stream()
+                // 20261010-chenweihua（M10 接线）：评分属于绩效信息，
+                // 跨部门可见性必须与目标/KR 一致，否则会出现
+                // 「目标看不到但分数查得到」这种绕过路径
+                .filter(kr -> scope.allowsDept(kr.getDeptId()) || scope.allowsOwner(kr.getOwnerId()))
+                .toList();
         if (keyResults.isEmpty()) {
             return List.of();
         }

@@ -11,6 +11,8 @@ import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -42,6 +44,7 @@ public class BlockerApplicationService {
     private final FeOkrBlockerRepository blockerRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrCycleRepository cycleRepository;
+    private final OkrDataScopeResolver dataScopeResolver;
 
     /**
      * 登记阻塞项。
@@ -205,7 +208,21 @@ public class BlockerApplicationService {
         if (cycleId == null) {
             throw new ServiceException("周期 id 不能为空");
         }
-        return blockerRepository.selectOpenByCycle(cycleId, deptId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            return List.of();
+        }
+        // 指定了无权看的部门 → 拒绝，而不是忽略参数放大范围
+        if (deptId != null && !scope.allowsDept(deptId)) {
+            return List.of();
+        }
+        List<FeOkrBlocker> rows = blockerRepository.selectOpenByCycle(cycleId, deptId);
+        // 20261010-chenweihua（M10 接线）：selectOpenByCycle 本身没有权限约束，
+        // 只在 deptId 非空时才收窄。风险看板会把阻塞标题、影响描述这类
+        // 敏感内容直接铺开，因此这里必须再按可见范围过滤一次。
+        // 不用 narrowDeptIds 下推的原因：该仓库方法只接受单个 deptId，
+        // 表达不了「多个可见部门」，只能在上层过滤。
+        return rows.stream().filter(b -> scope.allowsDept(b.getDeptId())).toList();
     }
 
     /**

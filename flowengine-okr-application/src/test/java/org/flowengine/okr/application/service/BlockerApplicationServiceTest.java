@@ -46,7 +46,9 @@ class BlockerApplicationServiceTest {
         blockerRepo = new StubBlockerRepository();
         krRepo = new StubKeyResultRepository();
         cycleRepo = new StubCycleRepository();
-        service = new BlockerApplicationService(blockerRepo, krRepo, cycleRepo);
+        // 20261010-chenweihua：本类测阻塞项状态流转与升级历史，数据权限不参与；
+        // 注入 ALL 档位保持原有断言口径不变。
+        service = new BlockerApplicationService(blockerRepo, krRepo, cycleRepo, Scopes.permissive());
 
         krRepo.store(new FeOkrKeyResult().setId(200L)
                 .setObjectiveId(300L).setCycleId(100L).setOwnerId(1L)
