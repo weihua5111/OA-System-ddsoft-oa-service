@@ -4,9 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.entity.FeOkrBlocker;
+import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.enums.BlockerStatusEnum;
+import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
+import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +41,7 @@ public class BlockerApplicationService {
 
     private final FeOkrBlockerRepository blockerRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
+    private final FeOkrCycleRepository cycleRepository;
 
     /**
      * 登记阻塞项。
@@ -62,6 +66,8 @@ public class BlockerApplicationService {
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
         }
+        // 归档只读：阻塞挂到 KR 上，KR 挂到周期上，写之前一路问到周期状态
+        assertCycleWritable(requireCycle(kr.getCycleId()));
         blocker.setObjectiveId(kr.getObjectiveId());
         blocker.setCycleId(kr.getCycleId());
         blocker.setOwnerId(blocker.getOwnerId() == null ? kr.getOwnerId() : blocker.getOwnerId());
@@ -114,6 +120,7 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void withdrawEscalation(Long blockerId) {
         FeOkrBlocker blocker = requireExists(blockerId);
+        assertCycleWritable(requireCycleOfBlocker(blocker));
         blocker.setEscalateTo(null);
         blocker.setEscalateTime(null);
         blockerRepository.update(blocker);
@@ -128,6 +135,7 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void resolve(Long blockerId, String resolveDesc) {
         FeOkrBlocker blocker = requireExists(blockerId);
+        assertCycleWritable(requireCycleOfBlocker(blocker));
         if (!StringUtils.hasText(resolveDesc)) {
             throw new ServiceException("解决阻塞项必须填写解决说明");
         }
@@ -143,6 +151,7 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void markResolving(Long blockerId) {
         FeOkrBlocker blocker = requireExists(blockerId);
+        assertCycleWritable(requireCycleOfBlocker(blocker));
         if (!BlockerStatusEnum.OPEN.getCode().equals(blocker.getStatus())) {
             throw new ServiceException("只有未解决的阻塞项可以标记为处理中");
         }
@@ -158,6 +167,7 @@ public class BlockerApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void close(Long blockerId, String reason) {
         FeOkrBlocker blocker = requireExists(blockerId);
+        assertCycleWritable(requireCycleOfBlocker(blocker));
         if (!StringUtils.hasText(reason)) {
             throw new ServiceException("关闭阻塞项必须填写原因");
         }
@@ -181,7 +191,8 @@ public class BlockerApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long blockerId) {
-        requireExists(blockerId);
+        FeOkrBlocker blocker = requireExists(blockerId);
+        assertCycleWritable(requireCycleOfBlocker(blocker));
         blockerRepository.deleteById(blockerId);
     }
 
@@ -195,6 +206,40 @@ public class BlockerApplicationService {
             throw new ServiceException("周期 id 不能为空");
         }
         return blockerRepository.selectOpenByCycle(cycleId, deptId);
+    }
+
+    /**
+     * 取阻塞项所属周期。
+     *
+     * <p>20261010-chenweihua：<b>经 KR 反查而不是直接用 blocker.cycleId</b>。
+     * blocker.cycle_id 是 raise() 时从 KR 复制下来的冗余列，历史数据或异常写入都可能为空；
+     * KR 才是「这条阻塞属于哪个周期」的权威来源。用冗余列做守卫会有一个静默漏洞：
+     * cycle_id 为空的行守卫直接放行，归档周期照样能被改。
+     */
+    private FeOkrCycle requireCycleOfBlocker(FeOkrBlocker blocker) {
+        FeOkrKeyResult kr = keyResultRepository.selectById(blocker.getKeyResultId());
+        if (kr == null) {
+            throw new ServiceException("阻塞项关联的关键结果不存在或已删除");
+        }
+        return requireCycle(kr.getCycleId());
+    }
+
+    private FeOkrCycle requireCycle(Long cycleId) {
+        if (cycleId == null) {
+            throw new ServiceException("阻塞项所属周期不能为空");
+        }
+        FeOkrCycle cycle = cycleRepository.selectById(cycleId);
+        if (cycle == null) {
+            throw new ServiceException("阻塞项所属周期不存在或已删除");
+        }
+        return cycle;
+    }
+
+    /** 归档周期只读（方案 §4 M1）：归档季度内的执行轨迹不允许被重写 */
+    private void assertCycleWritable(FeOkrCycle cycle) {
+        if (CycleStatusEnum.ofCode(cycle.getStatus()) == CycleStatusEnum.ARCHIVED) {
+            throw new ServiceException("周期已归档，归档后不可修改阻塞项");
+        }
     }
 
     private FeOkrBlocker requireExists(Long blockerId) {

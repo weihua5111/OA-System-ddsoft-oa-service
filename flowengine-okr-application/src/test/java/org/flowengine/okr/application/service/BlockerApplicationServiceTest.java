@@ -2,9 +2,11 @@ package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.entity.FeOkrBlocker;
+import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.enums.BlockerStatusEnum;
 import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
+import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,19 +38,27 @@ class BlockerApplicationServiceTest {
 
     private StubBlockerRepository blockerRepo;
     private StubKeyResultRepository krRepo;
+    private StubCycleRepository cycleRepo;
     private BlockerApplicationService service;
 
     @BeforeEach
     void setUp() {
         blockerRepo = new StubBlockerRepository();
         krRepo = new StubKeyResultRepository();
-        service = new BlockerApplicationService(blockerRepo, krRepo);
+        cycleRepo = new StubCycleRepository();
+        service = new BlockerApplicationService(blockerRepo, krRepo, cycleRepo);
 
         krRepo.store(new FeOkrKeyResult().setId(200L)
                 .setObjectiveId(300L).setCycleId(100L).setOwnerId(1L)
                 .setMetricType("numeric").setDirection("increase")
                 .setStartValue(BigDecimal.ZERO).setTargetValue(new BigDecimal("100"))
                 .setDelFlag("0"));
+        cycleRepo.store(new FeOkrCycle().setId(100L).setCycleName("2026 Q4")
+                .setStatus("active").setDelFlag("0"));
+    }
+
+    private void archiveCycle() {
+        cycleRepo.byId.get(100L).setStatus("archived");
     }
 
     @Nested
@@ -195,10 +205,87 @@ class BlockerApplicationServiceTest {
         }
     }
 
+    /**
+     * 归档只读收口（方案 §4 M1）。
+     *
+     * <p>20261010-chenweihua：与 KR 一样，阻塞项的 raise/escalate/withdrawEscalation/
+     * resolve/markResolving/close/remove 七个写方法原先一个归档守卫都没有。
+     * 归档季度下还能「新登记一个阻塞」「把已了结的阻塞改回处理中」，
+     * 等于归档周期内的执行轨迹仍可被重写。
+     *
+     * <p>这里只钉住最危险的 raise（无中生有）与 resolve/markResolving（改写已了结的事实），
+     * 其余写方法共用同一个守卫，不逐条重复。
+     */
+    @Nested
+    @Tag("dev")
+    @DisplayName("归档只读收口")
+    class ArchiveReadOnly {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("归档周期下新登记阻塞 → 拒绝")
+        void shouldRejectRaiseWhenArchived() {
+            archiveCycle();
+            ServiceException ex = assertThrows(ServiceException.class, () ->
+                    service.raise(new FeOkrBlocker().setKeyResultId(200L).setTitle("新问题")));
+            assertTrue(ex.getMessage().contains("归档"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("归档周期下解决阻塞 → 拒绝")
+        void shouldRejectResolveWhenArchived() {
+            blockerRepo.store(new FeOkrBlocker().setId(9L).setKeyResultId(200L).setCycleId(100L)
+                    .setStatus("open").setEscalated("0").setDelFlag("0"));
+            archiveCycle();
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service.resolve(9L, "归档后补登的说明"));
+            assertTrue(ex.getMessage().contains("归档"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("归档周期下把阻塞标回处理中 → 拒绝（改写已了结的事实）")
+        void shouldRejectMarkResolvingWhenArchived() {
+            blockerRepo.store(new FeOkrBlocker().setId(9L).setKeyResultId(200L).setCycleId(100L)
+                    .setStatus("resolved").setEscalated("0").setDelFlag("0"));
+            archiveCycle();
+            assertThrows(ServiceException.class, () -> service.markResolving(9L));
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("归档周期下删除阻塞 → 拒绝")
+        void shouldRejectRemoveWhenArchived() {
+            blockerRepo.store(new FeOkrBlocker().setId(9L).setKeyResultId(200L).setCycleId(100L)
+                    .setStatus("open").setEscalated("0").setDelFlag("0"));
+            archiveCycle();
+            assertThrows(ServiceException.class, () -> service.remove(9L));
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("归档周期下只读查询仍放行（归档只挡写，不挡看）")
+        void shouldAllowReadWhenArchived() {
+            blockerRepo.store(new FeOkrBlocker().setId(9L).setKeyResultId(200L).setCycleId(100L)
+                    .setStatus("open").setEscalated("0").setDelFlag("0"));
+            archiveCycle();
+            assertEquals(1, service.listByKeyResult(200L).size());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周期不存在 → 拒绝（不能因为取不到状态就默认放行）")
+        void shouldRejectRaiseWhenCycleMissing() {
+            cycleRepo.byId.clear();
+            assertThrows(ServiceException.class, () ->
+                    service.raise(new FeOkrBlocker().setKeyResultId(200L).setTitle("新问题")));
+        }
+    }
+
     // ---------- 内存桩 ----------
 
-    private static class StubBlockerRepository implements FeOkrBlockerRepository {
-        final List<FeOkrBlocker> rows = new ArrayList<>();
+    private static class StubBlockerRepository implements FeOkrBlockerRepository {        final List<FeOkrBlocker> rows = new ArrayList<>();
 
         void store(FeOkrBlocker b) {
             rows.add(b);
@@ -318,6 +405,58 @@ class BlockerApplicationServiceTest {
         @Override
         public long countByObjectiveId(Long objectiveId) {
             return byId.values().stream().filter(k -> objectiveId.equals(k.getObjectiveId())).count();
+        }
+    }
+
+    private static class StubCycleRepository implements FeOkrCycleRepository {
+        final Map<Long, FeOkrCycle> byId = new HashMap<>();
+
+        void store(FeOkrCycle cycle) {
+            byId.put(cycle.getId(), cycle);
+        }
+
+        @Override
+        public FeOkrCycle selectById(Long id) {
+            return byId.get(id);
+        }
+
+        @Override
+        public FeOkrCycle selectCurrent() {
+            return null;
+        }
+
+        @Override
+        public List<FeOkrCycle> selectAll() {
+            return new ArrayList<>(byId.values());
+        }
+
+        @Override
+        public org.flowengine.okr.domain.common.PageResult<FeOkrCycle> selectPage(
+                int pageNum, int pageSize, String status, String keyword) {
+            return org.flowengine.okr.domain.common.PageResult.of(
+                    new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
+        }
+
+        @Override
+        public Long insert(FeOkrCycle cycle) {
+            byId.put(cycle.getId(), cycle);
+            return cycle.getId();
+        }
+
+        @Override
+        public int update(FeOkrCycle cycle) {
+            byId.put(cycle.getId(), cycle);
+            return 1;
+        }
+
+        @Override
+        public int deleteById(Long id) {
+            return byId.remove(id) != null ? 1 : 0;
+        }
+
+        @Override
+        public int clearCurrentExcept(Long keepId) {
+            return 1;
         }
     }
 }

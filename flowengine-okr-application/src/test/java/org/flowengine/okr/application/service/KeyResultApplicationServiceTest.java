@@ -1,8 +1,10 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,14 +35,26 @@ class KeyResultApplicationServiceTest {
 
     private StubKrRepository krRepository;
     private StubObjectiveRepository objectiveRepository;
+    private StubCycleRepository cycleRepository;
     private KeyResultApplicationService service;
 
     @BeforeEach
     void setUp() {
         krRepository = new StubKrRepository();
         objectiveRepository = new StubObjectiveRepository();
+        cycleRepository = new StubCycleRepository();
         objectiveRepository.insert(newObjective(1L));
-        service = new KeyResultApplicationService(krRepository, objectiveRepository);
+        cycleRepository.insert(newCycle(1L, "active"));
+        service = new KeyResultApplicationService(krRepository, objectiveRepository, cycleRepository);
+    }
+
+    private FeOkrCycle newCycle(Long id, String status) {
+        FeOkrCycle c = new FeOkrCycle();
+        c.setId(id);
+        c.setCycleName("2026 Q4");
+        c.setStatus(status);
+        c.setDelFlag("0");
+        return c;
     }
 
     private FeOkrObjective newObjective(Long id) {
@@ -186,6 +200,85 @@ class KeyResultApplicationServiceTest {
         }
     }
 
+    /**
+     * 归档只读收口（方案 §4 M1「归档后全周期只读」）。
+     *
+     * <p>20261010-chenweihua：这组用例是<b>补漏</b>来的。原先归档守卫只写在
+     * CycleApplicationService（周期自身）与 ObjectiveApplicationService（目标）上，
+     * 而 KR 的 create/update/remove/calcAndFillProgress 四个写方法一个守卫都没有 ——
+     * 归档周期下的 KR 可以被随意改标题、改目标值，甚至再补一次打卡把进度改掉，
+     * 「历史季度不可篡改」这句话在当时是不成立的。
+     *
+     * <p>判据是「写操作是否经过本服务」而非「前端有没有灰掉按钮」：
+     * 前端禁用只挡正常点击，接口依旧可以被直接调用。
+     */
+    @Nested
+    @DisplayName("归档只读收口")
+    class ArchiveReadOnly {
+
+        private void archiveCycle() {
+            cycleRepository.selectById(1L).setStatus("archived");
+        }
+
+        @Test
+        @DisplayName("归档周期下新建 KR → 拒绝")
+        void createRejectedWhenArchived() {
+            archiveCycle();
+            ServiceException ex = assertThrows(ServiceException.class, () ->
+                    service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100"))));
+            assertTrue(ex.getMessage().contains("归档"), "实际：" + ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("归档周期下修改 KR → 拒绝（含标题等任意字段）")
+        void updateRejectedWhenArchived() {
+            Long id = service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100")));
+            archiveCycle();
+            FeOkrKeyResult edit = newKr("改过的标题", BigDecimal.ZERO, new BigDecimal("200"));
+            edit.setId(id);
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.update(edit));
+            assertTrue(ex.getMessage().contains("归档"), "实际：" + ex.getMessage());
+            assertEquals("KR1", krRepository.selectById(id).getTitle(), "标题不应被改动");
+        }
+
+        @Test
+        @DisplayName("归档周期下删除 KR → 拒绝")
+        void removeRejectedWhenArchived() {
+            Long id = service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100")));
+            archiveCycle();
+            assertThrows(ServiceException.class, () -> service.remove(id));
+            assertEquals("0", krRepository.selectById(id).getDelFlag(), "不应被逻辑删除");
+        }
+
+        @Test
+        @DisplayName("归档周期下打卡回填进度 → 拒绝（这是最危险的一条：改了进度分数就变了）")
+        void calcProgressRejectedWhenArchived() {
+            Long id = service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100")));
+            archiveCycle();
+            ServiceException ex = assertThrows(ServiceException.class, () ->
+                    service.calcAndFillProgress(id, new BigDecimal("100")));
+            assertTrue(ex.getMessage().contains("归档"), "实际：" + ex.getMessage());
+            assertEquals(0, krRepository.selectById(id).getProgress(), "进度不应被回填");
+        }
+
+        @Test
+        @DisplayName("归档周期下只读查询仍放行（归档只挡写，不挡看）")
+        void readStillAllowedWhenArchived() {
+            Long id = service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100")));
+            archiveCycle();
+            assertNotNull(service.detail(id));
+            assertEquals(1, service.listByObjective(1L).size());
+        }
+
+        @Test
+        @DisplayName("周期不存在 → 拒绝（不能因为取不到状态就默认放行）")
+        void createRejectedWhenCycleMissing() {
+            cycleRepository.clear();
+            assertThrows(ServiceException.class, () ->
+                    service.create(newKr("KR1", BigDecimal.ZERO, new BigDecimal("100"))));
+        }
+    }
+
     // ---------------- 内存替身 ----------------
 
     private static class StubKrRepository implements FeOkrKeyResultRepository {
@@ -246,5 +339,23 @@ class KeyResultApplicationServiceTest {
         @Override public int update(FeOkrObjective o) { return 1; }
         @Override public int deleteById(Long id) { return 1; }
         @Override public long countByCycleAndOwner(Long cycleId, Long ownerId) { return 0; }
+    }
+
+    private static class StubCycleRepository implements FeOkrCycleRepository {
+        private final List<FeOkrCycle> store = new ArrayList<>();
+        void clear() { store.clear(); }
+        @Override public FeOkrCycle selectById(Long id) {
+            return store.stream().filter(c -> c.getId().equals(id)).findFirst().orElse(null);
+        }
+        @Override public FeOkrCycle selectCurrent() { return null; }
+        @Override public List<FeOkrCycle> selectAll() { return List.copyOf(store); }
+        @Override public org.flowengine.okr.domain.common.PageResult<FeOkrCycle> selectPage(
+                int p, int s, String st, String kw) {
+            return org.flowengine.okr.domain.common.PageResult.of(List.copyOf(store), store.size(), p, s);
+        }
+        @Override public Long insert(FeOkrCycle c) { store.add(c); return c.getId(); }
+        @Override public int update(FeOkrCycle c) { return 1; }
+        @Override public int deleteById(Long id) { return 1; }
+        @Override public int clearCurrentExcept(Long id) { return 1; }
     }
 }

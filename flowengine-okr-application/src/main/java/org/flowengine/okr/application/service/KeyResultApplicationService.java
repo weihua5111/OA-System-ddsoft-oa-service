@@ -5,11 +5,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.KrDirectionEnum;
 import org.flowengine.okr.domain.enums.KrMetricTypeEnum;
 import org.flowengine.okr.domain.enums.KrTypeEnum;
+import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
@@ -35,6 +38,7 @@ public class KeyResultApplicationService {
 
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrObjectiveRepository objectiveRepository;
+    private final FeOkrCycleRepository cycleRepository;
 
     /**
      * 创建 KR。
@@ -61,6 +65,8 @@ public class KeyResultApplicationService {
         if (objective == null) {
             throw new ServiceException("目标不存在或已删除");
         }
+        // 归档只读：KR 挂在目标上，目标挂在周期上，写之前必须一路问到周期状态
+        assertCycleWritable(requireCycle(objective.getCycleId()));
         // 周期继承自目标，避免 KR 与 O 分属不同周期造成统计口径分裂
         kr.setCycleId(objective.getCycleId());
         kr.setDeptId(kr.getDeptId() == null ? objective.getDeptId() : kr.getDeptId());
@@ -93,6 +99,7 @@ public class KeyResultApplicationService {
             throw new ServiceException("关键结果 id 不能为空");
         }
         FeOkrKeyResult exist = requireExists(kr.getId());
+        assertCycleWritable(requireCycle(exist.getCycleId()));
         if (StringUtils.isBlank(kr.getTitle())) {
             throw new ServiceException("关键结果标题不能为空");
         }
@@ -128,6 +135,9 @@ public class KeyResultApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void calcAndFillProgress(Long keyResultId, BigDecimal currentValue) {
         FeOkrKeyResult exist = requireExists(keyResultId);
+        // 归档只读：这是本类最危险的一条写路径 —— 归档后补一次打卡就能把已成定论的
+        // 进度与建议分一起改掉，而分数已经上报，改完没有任何痕迹对得上
+        assertCycleWritable(requireCycle(exist.getCycleId()));
         exist.setCurrentValue(currentValue);
         exist.setProgress(computeProgress(exist));
         // 同步建议分：分数派生自三值，三值一变分数就过期，留在库里会是错的
@@ -158,7 +168,8 @@ public class KeyResultApplicationService {
     /** 逻辑删除 */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
-        requireExists(id);
+        FeOkrKeyResult exist = requireExists(id);
+        assertCycleWritable(requireCycle(exist.getCycleId()));
         keyResultRepository.deleteById(id);
     }
 
@@ -210,6 +221,30 @@ public class KeyResultApplicationService {
     private int computeProgress(FeOkrKeyResult kr) {
         return ProgressCalculator.calcPercent(kr.getStartValue(), kr.getTargetValue(),
                 kr.getCurrentValue(), KrDirectionEnum.ofCode(kr.getDirection()));
+    }
+
+    /** 取 KR 所属周期，取不到就是数据不一致，不能默认放行（放行等于归档守卫失效） */
+    private FeOkrCycle requireCycle(Long cycleId) {
+        if (cycleId == null) {
+            throw new ServiceException("关键结果所属周期不能为空");
+        }
+        FeOkrCycle cycle = cycleRepository.selectById(cycleId);
+        if (cycle == null) {
+            throw new ServiceException("关键结果所属周期不存在或已删除");
+        }
+        return cycle;
+    }
+
+    /**
+     * 归档周期只读（方案 §4 M1）。
+     * 20261010-chenweihua：判据挂在周期状态上而不是 KR 自身的 status ——
+     * 归档是周期级决定，KR 的 active/closed 是执行态，两者混用会让「这个 KR 为什么不能改」
+     * 变成要先看两个字段才能回答的问题。
+     */
+    private void assertCycleWritable(FeOkrCycle cycle) {
+        if (CycleStatusEnum.ofCode(cycle.getStatus()) == CycleStatusEnum.ARCHIVED) {
+            throw new ServiceException("周期已归档，归档后不可修改关键结果");
+        }
     }
 
     private FeOkrKeyResult requireExists(Long id) {
