@@ -181,6 +181,11 @@ class ReviewApplicationServiceTest {
         }
 
         @Override
+        public List<FeOkrReview> selectSharedAll(int limit) {
+            return selectShared(limit);
+        }
+
+        @Override
         public PageResult<FeOkrReview> selectPage(int pageNum, int pageSize, Long cycleId,
                                                   Long deptId, String status) {
             return PageResult.of(rows, rows.size(), pageNum, pageSize);

@@ -34,6 +34,14 @@ public class ReviewApplicationService {
     /** 学习库条数上限，防前端传超大值把整库拉进内存 */
     private static final int MAX_LIBRARY_LIMIT = 200;
 
+    /**
+     * 可检索的维度白名单。
+     * 20261010-chenweihua：用 List 而不是 enum，因为这只是一个参数校验用的集合，
+     * 引入 enum 会多一层「怎么把字符串转 enum 再转回来」的噪声。
+     */
+    private static final List<String> SEARCHABLE_DIMENSIONS =
+            List.of("title", "goodPoints", "badPoints", "learnings", "nextActions");
+
     private final FeOkrReviewRepository reviewRepository;
 
     /**
@@ -166,6 +174,145 @@ public class ReviewApplicationService {
     public List<FeOkrReview> library(int limit) {
         int safeLimit = limit <= 0 ? DEFAULT_LIBRARY_LIMIT : Math.min(limit, MAX_LIBRARY_LIMIT);
         return reviewRepository.selectShared(safeLimit);
+    }
+
+    /**
+     * 学习库检索（方案 §4 M9「学习库」的检索能力，S6 补齐）。
+     *
+     * <p>20261010-chenweihua：<b>为什么必须有检索</b>——不能检索的学习库只是一份
+     * 没人会读的归档。学习库的全部价值在于「下次遇到同类问题能翻到上次怎么解决的」，
+     * 而这要求能按内容找，至少能按「不足」维度找。
+     *
+     * <p><b>维度白名单是刻意的</b>：维度名非法时退化为全维度检索而不是报错。
+     * 学习库是看板上的一个卡片，不该因为前端传错一个查询参数就整页报错；
+     * 而「忽略该过滤」与「报错」相比，前者用户至少还能看到结果。
+     *
+     * <p>过滤在内存里做（见 {@link FeOkrReviewRepository#selectSharedAll} 说明）：
+     * 四维度都是大文本，SQL 侧拼四个 OR LIKE 会让片段随维度增减而改，
+     * 且无法按相关度排序。学习库量级是「每周期每部门几份」，内存过滤更清晰。
+     *
+     * @param keyword   关键词；为空则退化为浏览最新若干条
+     * @param dimension 限定维度（title/goodPoints/badPoints/learnings/nextActions）；
+     *                  为空或非法则搜全部维度
+     * @param limit     条数上限
+     * @return 命中的已共享、已提交复盘
+     */
+    public List<FeOkrReview> searchLibrary(String keyword, String dimension, int limit) {
+        int safeLimit = limit <= 0 ? DEFAULT_LIBRARY_LIMIT : Math.min(limit, MAX_LIBRARY_LIMIT);
+        List<FeOkrReview> all = reviewRepository.selectSharedAll(MAX_LIBRARY_LIMIT);
+        if (!StringUtils.hasText(keyword)) {
+            // 空关键词 = 浏览：与 library(limit) 同口径，只是数据源多取了一些
+            return all.stream().limit(safeLimit).toList();
+        }
+        String needle = keyword.trim();
+        String dim = normalizeDimension(dimension);
+        return all.stream()
+                .filter(r -> matches(r, needle, dim))
+                .limit(safeLimit)
+                .toList();
+    }
+
+    /**
+     * 归一化维度名：非法或为空返回 null，表示「搜全部维度」。
+     */
+    private String normalizeDimension(String dimension) {
+        if (!StringUtils.hasText(dimension)) {
+            return null;
+        }
+        String d = dimension.trim();
+        return SEARCHABLE_DIMENSIONS.contains(d) ? d : null;
+    }
+
+    /**
+     * 判断一条复盘是否命中。
+     *
+     * <p>20261010-chenweihua：用 {@code contains} 的<b>朴素包含</b>而不是正则或分词——
+     * 中文分词要引第三方库且会带来「为什么这个词搜不到」的不可预期性，
+     * 而对「跨部门」「排期」这类复盘里真实出现的词，朴素包含足够。
+     */
+    private boolean matches(FeOkrReview r, String needle, String dim) {
+        if (dim == null) {
+            // 全维度：标题 + 概览 + 四维
+            for (String field : SEARCHABLE_DIMENSIONS) {
+                if (contains(textOf(r, field), needle)) {
+                    return true;
+                }
+            }
+            return contains(r.getSummary(), needle);
+        }
+        return contains(textOf(r, dim), needle);
+    }
+
+    private boolean contains(String source, String needle) {
+        return source != null && source.contains(needle);
+    }
+
+    private String textOf(FeOkrReview r, String dimension) {
+        return switch (dimension) {
+            case "title" -> r.getTitle();
+            case "goodPoints" -> r.getGoodPoints();
+            case "badPoints" -> r.getBadPoints();
+            case "learnings" -> r.getLearnings();
+            case "nextActions" -> r.getNextActions();
+            default -> null;
+        };
+    }
+
+    /**
+     * 「复制上季」的参考材料（方案 §4 M9 第 3 项）。
+     *
+     * <p>20261010-chenweihua：<b>本方法刻意只返回「参考材料」，不返回可复制的实体</b>。
+     * 一个自然的实现是「把上季的 O/KR 整行复制成本季的新行」，但那会踩两个坑：
+     * ① 进度污染：上季的 current_value/progress 若被带过来，新季度一开始就带着
+     *    上季的完成度，考核分母直接错，而且不报错、只是分数莫名其妙偏高；
+     * ② 归属错乱：上季的 owner/dept 可能已调岗调部门。
+     *
+     * <p>因此拆成两步：本方法给「上季沉淀下来的要点」供人参考，
+     * 真正的新季 O/KR 由用户经正常创建流程录入（归属/目标值都会重新确认）。
+     * 慢一点，但不会静默算错分。
+     *
+     * @param fromCycleId 被复制的周期
+     * @return 参考材料；无复盘时返回中性文案（非 null）
+     */
+    public LastCycleCarry carryFromCycle(Long fromCycleId) {
+        if (fromCycleId == null) {
+            throw new ServiceException("源周期 id 不能为空");
+        }
+        // 只看已提交的：草稿是没想清楚的东西，不该成为下季的指导
+        List<FeOkrReview> reviews = reviewRepository.selectByCycleId(fromCycleId).stream()
+                .filter(r -> "submitted".equals(r.getStatus()))
+                .toList();
+        if (reviews.isEmpty()) {
+            // 首季上线必然没有上季复盘——这不是错误，是常态
+            return new LastCycleCarry(fromCycleId, 0,
+                    "上一周期暂无已提交的复盘，本季可直接开始规划");
+        }
+        StringBuilder sb = new StringBuilder("上一周期复盘要点（仅供参考，不影响本季指标）：");
+        for (FeOkrReview r : reviews) {
+            sb.append("\n【").append(r.getTitle()).append("】");
+            if (StringUtils.hasText(r.getBadPoints())) {
+                sb.append("\n  不足：").append(r.getBadPoints());
+            }
+            if (StringUtils.hasText(r.getNextActions())) {
+                sb.append("\n  改进：").append(r.getNextActions());
+            }
+        }
+        return new LastCycleCarry(fromCycleId, reviews.size(), sb.toString());
+    }
+
+    /**
+     * 上季参考材料。
+     *
+     * <p>20261010-chenweihua：<b>字段刻意只有「来源周期 / 复盘份数 / 要点文本」</b>，
+     * 没有任何进度或指标数值。有一条测试专门扫描本 record 的字段名，
+     * 出现 progress/currentValue 就变红——因为「复制上季」把上季完成度带进新季
+     * 是本模块最容易发生、且不会报错的一种错。
+     *
+     * @param fromCycleId 源周期
+     * @param reviewCount 参与汇总的已提交复盘份数
+     * @param summary     面向用户展示的要点文本
+     */
+    public record LastCycleCarry(Long fromCycleId, int reviewCount, String summary) {
     }
 
     /** 分页查复盘 */

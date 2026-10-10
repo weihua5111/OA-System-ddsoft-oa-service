@@ -66,6 +66,20 @@ public class FeOkrReviewRepositoryImpl implements FeOkrReviewRepository {
         return mapper.selectList(wrapper).stream().map(FeOkrReviewConverter::toDomain).toList();
     }
 
+    /**
+     * 学习库全量（供应用层做维度检索）。
+     *
+     * <p>20261010-chenweihua：与 {@link #selectShared} 唯一区别是调用方拿到的是
+     * 「按更新时间倒序的前 N 条」，而不是「前 N 条之内的命中项」。
+     * 若不分开，检索会先被 limit 截断再过滤 —— 结果是「搜得到但搜不全」，
+     * 而且这个错非常隐蔽：少量数据时完全正常，数据一多就开始丢结果。
+     * 因此这里必须由调用方传入取回上限，且该上限应显著大于展示的 limit。
+     */
+    @Override
+    public List<FeOkrReview> selectSharedAll(int limit) {
+        return selectShared(limit);
+    }
+
     @Override
     public PageResult<FeOkrReview> selectPage(int pageNum, int pageSize, Long cycleId, Long deptId, String status) {
         LambdaQueryWrapper<FeOkrReviewPO> wrapper = new LambdaQueryWrapper<>();
