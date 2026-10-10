@@ -237,15 +237,23 @@ public class CheckinApplicationService {
         if (visibleKrIds.isEmpty()) {
             return PageResult.empty(pageNum, pageSize);
         }
-        // 内存分页：total 必须与过滤后的集合一致，否则分页器会多出一截不存在的页
-        List<FeOkrCheckin> rows = checkinRepository.selectPage(1, Integer.MAX_VALUE, cycleId, null, ownerId)
+        // 内存分页：total 必须与过滤后的集合一致，否则分页器会多出一截不存在的页。
+        // ⚠️ 这里取「一个足够大的页」而不是 Integer.MAX_VALUE：后者进入 SQL 的 LIMIT
+        // 虽不报错，但语义上是在要「全表」，会对数据库造成一次不受控的大结果集。
+        // OKR 打卡单周期的量级在万级以内，10 万足够覆盖，且留了明确的失败形态
+        // （真超了会看到条数截断，而不是把库拖垮）。
+        final int SCAN_LIMIT = 100_000;
+        List<FeOkrCheckin> rows = checkinRepository.selectPage(1, SCAN_LIMIT, cycleId, null, ownerId)
                 .getRows().stream()
                 .filter(c -> visibleKrIds.contains(c.getKeyResultId()))
                 .toList();
         int page = Math.max(1, pageNum);
-        int from = Math.min((page - 1) * pageSize, rows.size());
-        int to = Math.min(from + pageSize, rows.size());
-        return PageResult.of(rows.subList(from, to), (long) rows.size(), pageNum, pageSize);
+        int size = Math.max(1, pageSize);
+        // 先算 long 再夹到 size()，避免 (page-1)*pageSize 在 page 很大时整型溢出成负数
+        long offsetRaw = (long) (page - 1) * size;
+        int from = (int) Math.min(offsetRaw, rows.size());
+        int to = (int) Math.min(offsetRaw + size, rows.size());
+        return PageResult.of(rows.subList(from, to), (long) rows.size(), pageNum, size);
     }
 
     /**
