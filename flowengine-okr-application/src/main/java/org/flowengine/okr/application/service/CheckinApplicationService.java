@@ -22,8 +22,11 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -184,6 +187,74 @@ public class CheckinApplicationService {
         return checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId);
     }
 
+    /**
+     * 打卡日历（方案 §4 M4 第 3 项）。
+     *
+     * <p>20261010-chenweihua：日历必须<b>铺满周期全部周次</b>，未打卡的周次也要占格。
+     * 只返回有打卡的周次会让日历变成一份普通列表——日历的价值恰恰在于
+     * 「一眼看出第 4、7、9 周是空的」，缺格会让使用者误以为那几周不存在。
+     *
+     * <p>未打卡格子的指标值刻意返回 {@code null} 而不是 0：0 是一个合法读数
+     * （本期真的做到 0），用它表示「没填」会让两者无法区分。
+     *
+     * @param keyResultId KR 主键
+     * @return 按周次升序的格子列表；整周期一格的默认入口见重载
+     */
+    public List<CalendarCell> calendar(Long keyResultId) {
+        return calendar(keyResultId, null, null);
+    }
+
+    /**
+     * 打卡日历（可收窄周次区间）。
+     *
+     * @param keyResultId KR 主键
+     * @param weekFrom    起始周次（含）；为 null 时从第 1 周开始
+     * @param weekTo      结束周次（含）；为 null 时到周期末（或最后一条打卡所在周）
+     */
+    public List<CalendarCell> calendar(Long keyResultId, Integer weekFrom, Integer weekTo) {
+        if (keyResultId == null) {
+            throw new ServiceException("关键结果 id 不能为空");
+        }
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        if (kr == null) {
+            throw new ServiceException("关键结果不存在或已删除");
+        }
+
+        List<FeOkrCheckin> history = checkinRepository.selectByKeyResultId(keyResultId);
+        Map<Integer, FeOkrCheckin> byWeek = new HashMap<>();
+        int maxCheckedWeek = 0;
+        for (FeOkrCheckin c : history) {
+            if (c.getCycleWeek() == null) {
+                continue;
+            }
+            byWeek.put(c.getCycleWeek(), c);
+            maxCheckedWeek = Math.max(maxCheckedWeek, c.getCycleWeek());
+        }
+
+        FeOkrCycle cycle = kr.getCycleId() == null ? null : cycleRepository.selectById(kr.getCycleId());
+        int totalWeeks = cycle == null || cycle.getWeekCount() == null ? 0 : cycle.getWeekCount();
+        if (totalWeeks <= 0) {
+            // 周期未设总周数：退化为「按已有打卡的最大周次铺格」，避免返回一张空日历
+            totalWeeks = maxCheckedWeek;
+        }
+
+        int from = weekFrom == null ? 1 : Math.max(1, weekFrom);
+        int to = weekTo == null ? totalWeeks : weekTo;
+        if (to < from) {
+            return List.of();
+        }
+
+        List<CalendarCell> cells = new ArrayList<>();
+        for (int week = from; week <= to; week++) {
+            FeOkrCheckin hit = byWeek.get(week);
+            cells.add(new CalendarCell(week, hit != null,
+                    hit == null ? null : hit.getCurrentValue(),
+                    hit == null ? null : hit.getConfidence(),
+                    hit == null ? null : hit.getCheckinDate()));
+        }
+        return cells;
+    }
+
     /** 逻辑删除打卡。20261010-chenweihua：删卡不回滚 KR 的 currentValue 是刻意的—— */
     @Transactional(rollbackFor = Exception.class)
     public void remove(Long id) {
@@ -263,5 +334,19 @@ public class CheckinApplicationService {
             }
         }
         throw new ServiceException("非法信心度：" + confidence);
+    }
+
+    /**
+     * 打卡日历的一格（一周）。
+     * 20261010-chenweihua：record 而非实体——这是一次查询的投影，不落库。
+     *
+     * @param cycleWeek    第几周
+     * @param checked      该周是否已打卡
+     * @param currentValue 当周指标值；未打卡为 {@code null}（不填 0，避免与「达成 0」混淆）
+     * @param confidence   当周信心度；未打卡为 {@code null}
+     * @param checkinDate  打卡日期；未打卡为 {@code null}
+     */
+    public record CalendarCell(Integer cycleWeek, boolean checked, BigDecimal currentValue,
+                               String confidence, LocalDate checkinDate) {
     }
 }

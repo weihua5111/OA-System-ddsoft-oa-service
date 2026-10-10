@@ -50,6 +50,24 @@ public class CheckinController {
         return R.ok(checkinService.history(keyResultId));
     }
 
+    /**
+     * 打卡日历（按周铺格，未打卡周次也占位）。
+     * 20261010-chenweihua：与 /history 的区别——history 只回有记录的周次（明细），
+     * calendar 铺满整个周期（视图）。前端画日历要的是后者，用 history 自己补空格
+     * 会在「周期中途改变总周数」时补错。
+     *
+     * @param weekFrom 起始周次（可空，默认第 1 周）
+     * @param weekTo   结束周次（可空，默认周期末）
+     */
+    @SaCheckPermission("okr:checkin:list")
+    @GetMapping("/calendar/{keyResultId}")
+    public R<List<CheckinApplicationService.CalendarCell>> calendar(
+            @PathVariable Long keyResultId,
+            @RequestParam(required = false) Integer weekFrom,
+            @RequestParam(required = false) Integer weekTo) {
+        return R.ok(checkinService.calendar(keyResultId, weekFrom, weekTo));
+    }
+
     /** 最新信心度（看板信号，无记录时返回空值而非报错） */
     @SaCheckPermission("okr:checkin:list")
     @GetMapping("/confidence/{keyResultId}")

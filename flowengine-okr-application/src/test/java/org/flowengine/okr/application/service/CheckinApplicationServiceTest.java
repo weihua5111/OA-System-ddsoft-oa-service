@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -249,6 +251,99 @@ class CheckinApplicationServiceTest {
         @DisplayName("无打卡记录时返回空 Optional 而不是抛异常")
         void shouldReturnEmptyWhenNoCheckin() {
             assertTrue(service.latestConfidence(888L).isEmpty());
+        }
+    }
+
+    @Nested
+    @Tag("dev")
+    @DisplayName("打卡日历")
+    class Calendar {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("未打卡的周次也必须占位，否则日历会缺格")
+        void missingWeeksAreStillListed() {
+            // 周期共 12 周，只在第 2、5 周打过卡
+            checkinRepo.store(new FeOkrCheckin().setId(1L).setKeyResultId(200L).setCycleId(100L)
+                    .setCycleWeek(2).setCurrentValue(new BigDecimal("20")).setConfidence("on_track"));
+            checkinRepo.store(new FeOkrCheckin().setId(2L).setKeyResultId(200L).setCycleId(100L)
+                    .setCycleWeek(5).setCurrentValue(new BigDecimal("45")).setConfidence("at_risk"));
+
+            List<CheckinApplicationService.CalendarCell> cells = service.calendar(200L);
+
+            assertEquals(12, cells.size(), "日历必须铺满周期全部周次");
+            // 列表按周次升序，下标 0 = 第 1 周
+            assertFalse(cells.get(0).checked(), "第 1 周未打卡");
+            assertTrue(cells.get(1).checked(), "第 2 周已打卡");
+            assertFalse(cells.get(2).checked(), "第 3 周未打卡");
+            assertEquals(1, cells.get(0).cycleWeek());
+            assertEquals(2, cells.get(1).cycleWeek());
+            assertEquals(5, cells.get(4).cycleWeek());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("单元格带上当周指标值与信心度")
+        void cellCarriesValueAndConfidence() {
+            checkinRepo.store(new FeOkrCheckin().setId(1L).setKeyResultId(200L).setCycleId(100L)
+                    .setCycleWeek(1).setCurrentValue(new BigDecimal("20")).setConfidence("on_track"));
+
+            CheckinApplicationService.CalendarCell first = service.calendar(200L).getFirst();
+
+            assertTrue(first.checked());
+            assertEquals(0, new BigDecimal("20").compareTo(first.currentValue()));
+            assertEquals("on_track", first.confidence());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("未打卡单元格的指标值为 null，不是 0（0 会被误读为「本期做到 0」）")
+        void uncheckedCellHasNullValue() {
+            CheckinApplicationService.CalendarCell cell = service.calendar(200L).getFirst();
+
+            assertFalse(cell.checked());
+            assertNull(cell.currentValue(), "未打卡不能给 0，否则与「本期达成 0」混淆");
+            assertNull(cell.confidence());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周次区间可由调用方收窄（只看前 6 周）")
+        void weekRangeCanBeNarrowed() {
+            List<CheckinApplicationService.CalendarCell> cells = service.calendar(200L, 1, 6);
+
+            assertEquals(6, cells.size());
+            assertEquals(1, cells.getFirst().cycleWeek());
+            assertEquals(6, cells.getLast().cycleWeek());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("KR 不存在必须拒绝")
+        void missingKrRejected() {
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.calendar(999L));
+            assertTrue(ex.getMessage().contains("关键结果"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周期未设总周数时按已有打卡的最大周次铺格，不返回空日历")
+        void noWeekCountFallsBackToMaxCheckinWeek() {
+            cycleRepo.store(new FeOkrCycle().setId(101L)
+                    .setStartDate(LocalDate.of(2026, 1, 5))
+                    .setEndDate(LocalDate.of(2026, 3, 29))
+                    .setWeekCount(0).setStatus("active"));
+            krRepo.store(new FeOkrKeyResult().setId(201L).setObjectiveId(300L).setCycleId(101L)
+                    .setOwnerId(1L).setMetricType("numeric").setDirection("increase")
+                    .setStartValue(BigDecimal.ZERO).setTargetValue(new BigDecimal("100"))
+                    .setDelFlag("0"));
+            checkinRepo.store(new FeOkrCheckin().setId(9L).setKeyResultId(201L).setCycleId(101L)
+                    .setCycleWeek(4).setCurrentValue(new BigDecimal("30")).setConfidence("on_track"));
+
+            List<CheckinApplicationService.CalendarCell> cells = service.calendar(201L);
+
+            assertEquals(4, cells.size(), "无总周数时按最大已打卡周次铺格");
+            assertTrue(cells.getLast().checked());
         }
     }
 

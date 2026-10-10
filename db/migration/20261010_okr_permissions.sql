@@ -273,12 +273,29 @@ SELECT 9697, '任务关系编辑', 1, '', NULL, '1', '0', 'F', '0', '0', 'task:r
 WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'task:relation:edit');
 
 -- ----------------------------------------------------------------------------
+-- okr:intervention:* 中期干预（方案 §4 M5）—— menu_id 9698 起续排
+-- 20261010-chenweihua：S2 落地时补登。中期干预是独立能力（第6周健康检查 + 三选一强制决策），
+-- 语义上不属于 blocker/score 任何一个既有族，故单独成组；
+-- 复用既有权限码会让「谁能做强制决策」无法单独授权——而这是最需要按角色收口的动作。
+-- 动作收敛集：list（看强制清单）/ edit（做决策）。
+-- ----------------------------------------------------------------------------
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
+                      menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show)
+SELECT 9698, 'OKR中期干预清单', 1, '', NULL, '1', '0', 'F', '0', '0', 'okr:intervention:list', '#', 1, NOW(), '第6周健康检查与强制干预清单', 268, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'okr:intervention:list');
+
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, path, component, is_frame, is_cache,
+                      menu_type, visible, status, perms, icon, create_by, create_time, remark, sort, del_flag, is_show)
+SELECT 9699, 'OKR中期干预决策', 1, '', NULL, '1', '0', 'F', '0', '0', 'okr:intervention:edit', '#', 1, NOW(), '三选一强制决策（调整目标/调整资源/放弃）', 269, '0', 1
+WHERE NOT EXISTS (SELECT 1 FROM sys_menu WHERE perms = 'okr:intervention:edit');
+
+-- ----------------------------------------------------------------------------
 -- 超级管理员 role_id=1 绑定（若已有则跳过）
 -- ----------------------------------------------------------------------------
 INSERT INTO sys_role_menu (role_id, menu_id)
 SELECT 1, m.menu_id
 FROM sys_menu m
-WHERE (m.menu_id BETWEEN 9640 AND 9670 OR m.menu_id BETWEEN 9680 AND 9697)
+WHERE (m.menu_id BETWEEN 9640 AND 9670 OR m.menu_id BETWEEN 9680 AND 9699)
   AND NOT EXISTS (SELECT 1 FROM sys_role_menu rm WHERE rm.role_id = 1 AND rm.menu_id = m.menu_id);
 
 COMMIT;
