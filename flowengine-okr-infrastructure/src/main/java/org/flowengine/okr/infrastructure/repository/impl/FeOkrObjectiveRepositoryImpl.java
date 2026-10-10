@@ -1,0 +1,159 @@
+package org.flowengine.okr.infrastructure.repository.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
+import org.flowengine.okr.infrastructure.mapper.FeOkrObjectiveMapper;
+import org.flowengine.okr.infrastructure.persistence.FeOkrObjectivePO;
+import org.flowengine.okr.infrastructure.persistence.converter.FeOkrObjectiveConverter;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 目标仓储实现。
+ * 20261010-chenweihua：selectByCycleId 一次取回整个周期的对齐树 ——
+ * 对齐树按父子关系渲染，逐层查询会产生随层级数增长的 N+1，而树本身规模有限（单周期几十到几百）。
+ */
+@RequiredArgsConstructor
+@Repository
+public class FeOkrObjectiveRepositoryImpl implements FeOkrObjectiveRepository {
+
+    private final FeOkrObjectiveMapper mapper;
+
+    private static final String NOT_DELETED = "0";
+    private static final String DELETED = "1";
+
+    @Override
+    public FeOkrObjective selectById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getId, id)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .last("LIMIT 1");
+        return FeOkrObjectiveConverter.toDomain(mapper.selectOne(wrapper));
+    }
+
+    @Override
+    public List<FeOkrObjective> selectByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(FeOkrObjectivePO::getId, ids)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED);
+        return mapper.selectList(wrapper).stream().map(FeOkrObjectiveConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FeOkrObjective> selectByCycleId(Long cycleId) {
+        if (cycleId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getCycleId, cycleId)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeOkrObjectivePO::getLevel)
+                .orderByAsc(FeOkrObjectivePO::getSortOrder)
+                .orderByAsc(FeOkrObjectivePO::getId);
+        return mapper.selectList(wrapper).stream().map(FeOkrObjectiveConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FeOkrObjective> selectByCycleAndOwner(Long cycleId, Long ownerId) {
+        if (cycleId == null || ownerId == null) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getCycleId, cycleId)
+                .eq(FeOkrObjectivePO::getOwnerId, ownerId)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeOkrObjectivePO::getSortOrder);
+        return mapper.selectList(wrapper).stream().map(FeOkrObjectiveConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FeOkrObjective> selectByCycleAndDept(Long cycleId, Collection<Long> deptIds) {
+        if (cycleId == null || deptIds == null || deptIds.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getCycleId, cycleId)
+                .in(FeOkrObjectivePO::getDeptId, deptIds)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED);
+        return mapper.selectList(wrapper).stream().map(FeOkrObjectiveConverter::toDomain).toList();
+    }
+
+    @Override
+    public List<FeOkrObjective> selectByParentId(Long parentId) {
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        // parentId 为 null 时按 0 处理：顶层目标的父约定为 0，而非 null
+        wrapper.eq(FeOkrObjectivePO::getParentId, parentId == null ? 0L : parentId)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .orderByAsc(FeOkrObjectivePO::getSortOrder);
+        return mapper.selectList(wrapper).stream().map(FeOkrObjectiveConverter::toDomain).toList();
+    }
+
+    @Override
+    public PageResult<FeOkrObjective> selectPage(int pageNum, int pageSize, Long cycleId, Long ownerId,
+                                                   Long deptId, String status, String keyword) {
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .eq(cycleId != null, FeOkrObjectivePO::getCycleId, cycleId)
+                .eq(ownerId != null, FeOkrObjectivePO::getOwnerId, ownerId)
+                .eq(deptId != null, FeOkrObjectivePO::getDeptId, deptId)
+                .eq(StringUtils.isNotBlank(status), FeOkrObjectivePO::getStatus, status)
+                .like(StringUtils.isNotBlank(keyword), FeOkrObjectivePO::getTitle, keyword)
+                .orderByAsc(FeOkrObjectivePO::getLevel)
+                .orderByAsc(FeOkrObjectivePO::getSortOrder)
+                .orderByDesc(FeOkrObjectivePO::getId);
+        Page<FeOkrObjectivePO> poPage = mapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return PageResult.of(poPage.getRecords().stream().map(FeOkrObjectiveConverter::toDomain).toList(),
+                poPage.getTotal(), pageNum, pageSize);
+    }
+
+    @Override
+    public Long insert(FeOkrObjective objective) {
+        FeOkrObjectivePO po = FeOkrObjectiveConverter.toPO(objective);
+        mapper.insert(po);
+        objective.setId(po.getId());
+        return objective.getId();
+    }
+
+    @Override
+    public int update(FeOkrObjective objective) {
+        return mapper.updateById(FeOkrObjectiveConverter.toPO(objective));
+    }
+
+    @Override
+    public int deleteById(Long id) {
+        LambdaUpdateWrapper<FeOkrObjectivePO> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getId, id)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED)
+                .set(FeOkrObjectivePO::getDelFlag, DELETED)
+                .set(FeOkrObjectivePO::getUpdateTime, LocalDateTime.now());
+        return mapper.update(null, wrapper);
+    }
+
+    @Override
+    public long countByCycleAndOwner(Long cycleId, Long ownerId) {
+        if (cycleId == null || ownerId == null) {
+            return 0L;
+        }
+        LambdaQueryWrapper<FeOkrObjectivePO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeOkrObjectivePO::getCycleId, cycleId)
+                .eq(FeOkrObjectivePO::getOwnerId, ownerId)
+                .eq(FeOkrObjectivePO::getDelFlag, NOT_DELETED);
+        Long count = mapper.selectCount(wrapper);
+        return count == null ? 0L : count;
+    }
+}

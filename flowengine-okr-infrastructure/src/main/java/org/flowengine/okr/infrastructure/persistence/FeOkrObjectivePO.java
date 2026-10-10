@@ -1,0 +1,75 @@
+package org.flowengine.okr.infrastructure.persistence;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+/**
+ * 20261010-chenweihua
+ * OKR 目标 O持久化对象（fe_okr_objective）。
+ * 规范 §5.3：表映射注解只允许出现在 infrastructure 侧 PO，领域实体保持纯 POJO。
+ *
+ * <p>规范 §5.7：主键用雪花 ID（@TableId(type = IdType.ASSIGN_ID)）；
+ * 条件查询全走 LambdaQueryWrapper，零 XML、零裸 SQL。
+ */
+@Data
+@Accessors(chain = true)
+@TableName("fe_okr_objective")
+public class FeOkrObjectivePO {
+
+    @TableId(type = IdType.ASSIGN_ID)
+    private Long id;
+
+    private Long cycleId;
+
+    private Long parentId;
+
+    private String objectiveNo;
+
+    private String title;
+
+    private String description;
+
+    private Integer level;
+
+    private Long ownerId;
+
+    private Long deptId;
+
+    private BigDecimal weight;
+
+    private Integer progress;
+
+    private String status;
+
+    private String objectiveType;
+
+    private Long projectId;
+
+    private String projectNo;
+
+    private String isPublic;
+
+    private String abandonReason;
+
+    private Integer sortOrder;
+
+    private String delFlag;
+
+    private String tenantId;
+
+    private Integer version;
+
+    private Long createBy;
+
+    private LocalDateTime createTime;
+
+    private Long updateBy;
+
+    private LocalDateTime updateTime;
+}

@@ -1,0 +1,433 @@
+package org.flowengine.okr.application.service;
+
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.okr.domain.entity.FeOkrCheckin;
+import org.flowengine.okr.domain.entity.FeOkrCycle;
+import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
+import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
+import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * 打卡应用服务测试。
+ *
+ * <p>20261010-chenweihua：打卡是 KR 进度<b>唯一</b>的合法写入口，
+ * 因此本测试的重点不是「能存进去」，而是「什么情况下必须存不进去」。
+ */
+@Tag("dev")
+@DisplayName("打卡应用服务")
+class CheckinApplicationServiceTest {
+
+    private StubCheckinRepository checkinRepo;
+    private StubCycleRepository cycleRepo;
+    private StubKeyResultRepository krRepo;
+    private CheckinApplicationService service;
+
+    @BeforeEach
+    void setUp() {
+        checkinRepo = new StubCheckinRepository();
+        cycleRepo = new StubCycleRepository();
+        krRepo = new StubKeyResultRepository();
+        service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo);
+
+        cycleRepo.store(new FeOkrCycle().setId(100L)
+                .setStartDate(LocalDate.of(2026, 1, 5))
+                .setEndDate(LocalDate.of(2026, 3, 29))
+                .setWeekCount(12)
+                .setStatus("active"));
+
+        krRepo.store(new FeOkrKeyResult().setId(200L)
+                .setObjectiveId(300L).setCycleId(100L).setOwnerId(1L)
+                .setMetricType("numeric").setDirection("increase")
+                .setStartValue(new BigDecimal("0"))
+                .setTargetValue(new BigDecimal("100"))
+                .setCurrentValue(new BigDecimal("30"))
+                .setDelFlag("0"));
+    }
+
+    @Nested
+    @Tag("dev")
+    @DisplayName("打卡写入")
+    class Submit {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("正常打卡：写入记录并回写 KR 的 currentValue")
+        void shouldPersistAndBackfillKr() {
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L)
+                    .setCycleWeek(3)
+                    .setCheckinDate(LocalDate.of(2026, 1, 21))
+                    .setCurrentValue(new BigDecimal("60"))
+                    .setConfidence("on_track")
+                    .setOwnerId(1L);
+
+            Long id = service.submit(c);
+
+            assertNotNull(id);
+            assertEquals(1, checkinRepo.rows.size());
+            // 红线：KR 的 currentValue 只能由打卡回写
+            assertEquals(0, new BigDecimal("60").compareTo(krRepo.byId.get(200L).getCurrentValue()));
+            // progress 随之重算：(60-0)/(100-0) = 60%
+            assertEquals(60, krRepo.byId.get(200L).getProgress());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("同一 KR 同一周重复打卡必须拒绝")
+        void shouldRejectDuplicateWeek() {
+            FeOkrCheckin exist = new FeOkrCheckin().setId(1L).setKeyResultId(200L)
+                    .setCycleWeek(3).setDelFlag("0");
+            checkinRepo.store(exist);
+
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L).setCycleWeek(3)
+                    .setCurrentValue(new BigDecimal("60"));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("本周已打卡"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("补卡：允许为过去的周次打卡，且周次落库不被反算成当前周")
+        void shouldAllowBackfillForPastWeek() {
+            // 当前是第 5 周，补第 2 周的卡
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L)
+                    .setCycleWeek(2)
+                    .setCheckinDate(LocalDate.of(2026, 1, 14))
+                    .setCurrentValue(new BigDecimal("40"));
+
+            service.submit(c);
+
+            assertEquals(2, checkinRepo.rows.getFirst().getCycleWeek());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周次超出周期范围必须拒绝")
+        void shouldRejectWeekOutOfRange() {
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L).setCycleWeek(99)
+                    .setCurrentValue(new BigDecimal("60"));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("周期"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周次小于 1 必须拒绝")
+        void shouldRejectWeekBelowOne() {
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L).setCycleWeek(0)
+                    .setCurrentValue(new BigDecimal("60"));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("周次"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("KR 不存在必须拒绝")
+        void shouldRejectMissingKr() {
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(999L).setCycleWeek(3)
+                    .setCurrentValue(new BigDecimal("60"));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("关键结果"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("数值型 KR 未填本次指标值必须拒绝")
+        void shouldRejectMissingValueForNumeric() {
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L).setCycleWeek(3);
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("指标值"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("信心度非法必须拒绝")
+        void shouldRejectInvalidConfidence() {
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L).setCycleWeek(3)
+                    .setCurrentValue(new BigDecimal("60"))
+                    .setConfidence("very_good");
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("信心度"), "实际消息：" + ex.getMessage());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("周期归档后不允许再打卡")
+        void shouldRejectCheckinOnArchivedCycle() {
+            cycleRepo.byId.get(100L).setStatus("archived");
+
+            FeOkrCheckin c = new FeOkrCheckin()
+                    .setKeyResultId(200L).setCycleWeek(3)
+                    .setCurrentValue(new BigDecimal("60"));
+
+            ServiceException ex = assertThrows(ServiceException.class, () -> service.submit(c));
+            assertTrue(ex.getMessage().contains("归档"), "实际消息：" + ex.getMessage());
+        }
+    }
+
+    @Nested
+    @Tag("dev")
+    @DisplayName("打卡更新")
+    class Update {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("更新打卡：KR 的 currentValue 随最新打卡重新回写")
+        void shouldRecomputeKrOnUpdate() {
+            checkinRepo.store(new FeOkrCheckin().setId(500L).setKeyResultId(200L)
+                    .setObjectiveId(300L).setCycleId(100L).setCycleWeek(3)
+                    .setCurrentValue(new BigDecimal("60")).setOwnerId(1L).setDelFlag("0"));
+
+            service.updateCurrentValue(500L, new BigDecimal("80"));
+
+            assertEquals(0, new BigDecimal("80").compareTo(krRepo.byId.get(200L).getCurrentValue()));
+            assertEquals(80, krRepo.byId.get(200L).getProgress());
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("更新不存在的打卡必须拒绝")
+        void shouldRejectUpdateMissing() {
+            ServiceException ex = assertThrows(ServiceException.class,
+                    () -> service.updateCurrentValue(999L, new BigDecimal("80")));
+            assertTrue(ex.getMessage().contains("打卡"), "实际消息：" + ex.getMessage());
+        }
+    }
+
+    @Nested
+    @Tag("dev")
+    @DisplayName("最新信心度")
+    class LatestConfidence {
+
+        @Test
+        @Tag("dev")
+        @DisplayName("取周次最大的那条信心度作为最新")
+        void shouldTakeLatestByWeek() {
+            checkinRepo.store(new FeOkrCheckin().setId(1L).setKeyResultId(200L)
+                    .setCycleWeek(2).setConfidence("at_risk").setDelFlag("0"));
+            checkinRepo.store(new FeOkrCheckin().setId(2L).setKeyResultId(200L)
+                    .setCycleWeek(5).setConfidence("on_track").setDelFlag("0"));
+
+            assertEquals("on_track", service.latestConfidence(200L).orElse(null));
+        }
+
+        @Test
+        @Tag("dev")
+        @DisplayName("无打卡记录时返回空 Optional 而不是抛异常")
+        void shouldReturnEmptyWhenNoCheckin() {
+            assertTrue(service.latestConfidence(888L).isEmpty());
+        }
+    }
+
+    // ---------- 内存桩 ----------
+
+    private static class StubCheckinRepository implements FeOkrCheckinRepository {
+        final List<FeOkrCheckin> rows = new ArrayList<>();
+
+        void store(FeOkrCheckin c) {
+            rows.add(c);
+        }
+
+        @Override
+        public FeOkrCheckin selectById(Long id) {
+            return rows.stream().filter(r -> id.equals(r.getId())).findFirst().orElse(null);
+        }
+
+        @Override
+        public List<FeOkrCheckin> selectByKeyResultId(Long keyResultId) {
+            return rows.stream().filter(r -> keyResultId.equals(r.getKeyResultId())).toList();
+        }
+
+        @Override
+        public FeOkrCheckin selectByKrAndWeek(Long keyResultId, Integer cycleWeek) {
+            return rows.stream()
+                    .filter(r -> keyResultId.equals(r.getKeyResultId()) && cycleWeek.equals(r.getCycleWeek()))
+                    .findFirst().orElse(null);
+        }
+
+        @Override
+        public List<FeOkrCheckin> selectByKeyResultIds(Collection<Long> keyResultIds) {
+            return rows.stream().filter(r -> keyResultIds.contains(r.getKeyResultId())).toList();
+        }
+
+        @Override
+        public List<FeOkrCheckin> selectByCycleAndWeek(Long cycleId, Integer cycleWeek) {
+            return rows.stream()
+                    .filter(r -> cycleId.equals(r.getCycleId()) && cycleWeek.equals(r.getCycleWeek()))
+                    .toList();
+        }
+
+        @Override
+        public PageResult<FeOkrCheckin> selectPage(int pageNum, int pageSize, Long cycleId,
+                                                   Long keyResultId, Long ownerId) {
+            return PageResult.of(rows, rows.size(), pageNum, pageSize);
+        }
+
+        @Override
+        public Long insert(FeOkrCheckin checkin) {
+            checkin.setId((long) (rows.size() + 1000));
+            rows.add(checkin);
+            return checkin.getId();
+        }
+
+        @Override
+        public int update(FeOkrCheckin checkin) {
+            for (int i = 0; i < rows.size(); i++) {
+                if (rows.get(i).getId().equals(checkin.getId())) {
+                    rows.set(i, checkin);
+                    return 1;
+                }
+            }
+            return 0;
+        }
+
+        @Override
+        public int deleteById(Long id) {
+            return rows.removeIf(r -> id.equals(r.getId())) ? 1 : 0;
+        }
+    }
+
+    private static class StubCycleRepository implements FeOkrCycleRepository {
+        final Map<Long, FeOkrCycle> byId = new HashMap<>();
+
+        void store(FeOkrCycle c) {
+            byId.put(c.getId(), c);
+        }
+
+        @Override
+        public FeOkrCycle selectById(Long id) {
+            return byId.get(id);
+        }
+
+        @Override
+        public FeOkrCycle selectCurrent() {
+            return byId.values().stream().filter(c -> "1".equals(c.getIsCurrent())).findFirst().orElse(null);
+        }
+
+        @Override
+        public PageResult<FeOkrCycle> selectPage(int pageNum, int pageSize, String status, String keyword) {
+            return PageResult.of(new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
+        }
+
+        @Override
+        public List<FeOkrCycle> selectAll() {
+            return new ArrayList<>(byId.values());
+        }
+
+        @Override
+        public Long insert(FeOkrCycle cycle) {
+            byId.put(cycle.getId(), cycle);
+            return cycle.getId();
+        }
+
+        @Override
+        public int update(FeOkrCycle cycle) {
+            byId.put(cycle.getId(), cycle);
+            return 1;
+        }
+
+        @Override
+        public int deleteById(Long id) {
+            return byId.remove(id) != null ? 1 : 0;
+        }
+
+        @Override
+        public int clearCurrentExcept(Long keepId) {
+            return 0;
+        }
+    }
+
+    private static class StubKeyResultRepository implements FeOkrKeyResultRepository {
+        final Map<Long, FeOkrKeyResult> byId = new HashMap<>();
+
+        void store(FeOkrKeyResult kr) {
+            byId.put(kr.getId(), kr);
+        }
+
+        @Override
+        public FeOkrKeyResult selectById(Long id) {
+            return byId.get(id);
+        }
+
+        @Override
+        public List<FeOkrKeyResult> selectByIds(Collection<Long> ids) {
+            return byId.values().stream().filter(k -> ids.contains(k.getId())).toList();
+        }
+
+        @Override
+        public List<FeOkrKeyResult> selectByObjectiveId(Long objectiveId) {
+            return byId.values().stream().filter(k -> objectiveId.equals(k.getObjectiveId())).toList();
+        }
+
+        @Override
+        public List<FeOkrKeyResult> selectByObjectiveIds(Collection<Long> objectiveIds) {
+            return byId.values().stream().filter(k -> objectiveIds.contains(k.getObjectiveId())).toList();
+        }
+
+        @Override
+        public List<FeOkrKeyResult> selectByCycleId(Long cycleId) {
+            return byId.values().stream().filter(k -> cycleId.equals(k.getCycleId())).toList();
+        }
+
+        @Override
+        public PageResult<FeOkrKeyResult> selectPage(int pageNum, int pageSize, Long cycleId, Long objectiveId,
+                                                      Long ownerId, String status, String keyword) {
+            return PageResult.of(new ArrayList<>(byId.values()), byId.size(), pageNum, pageSize);
+        }
+
+        @Override
+        public Long insert(FeOkrKeyResult keyResult) {
+            byId.put(keyResult.getId(), keyResult);
+            return keyResult.getId();
+        }
+
+        @Override
+        public int update(FeOkrKeyResult keyResult) {
+            byId.put(keyResult.getId(), keyResult);
+            return 1;
+        }
+
+        @Override
+        public int deleteById(Long id) {
+            return byId.remove(id) != null ? 1 : 0;
+        }
+
+        @Override
+        public long countByObjectiveId(Long objectiveId) {
+            return byId.values().stream().filter(k -> objectiveId.equals(k.getObjectiveId())).count();
+        }
+    }
+}

@@ -1,0 +1,68 @@
+package org.flowengine.okr.domain.entity;
+
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/**
+ * 每周打卡记录。
+ * 20261010-chenweihua：KR 进度唯一的合法写入口。
+ *
+ * <p>cycle_week 落库而非按 checkin_date 反算：补卡场景下打卡时间与归属周次必然不一致
+ * （周三补上周的卡），反算会把补的卡算进当前周，导致「上周缺卡」的统计永远修不掉。
+ *
+ * <p>confidence 单独成列而不是从数值推断：「数值在涨但负责人没信心」恰恰是最该被
+ * 提前发现的信号，而它与数值方向相反，推断不出来。且信心度<b>不参与考核</b>
+ * （方案 §4 M4），只作看板信号。
+ */
+@Data
+@Accessors(chain = true)
+public class FeOkrCheckin implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private Long id;
+
+    private Long keyResultId;
+
+    private Long objectiveId;
+
+    private Long cycleId;
+
+    /** 归属第几周，落库 */
+    private Integer cycleWeek;
+
+    private LocalDate checkinDate;
+
+    /** 本次打卡后的指标值，回写 KR.currentValue */
+    private BigDecimal currentValue;
+
+    /** on_track / at_risk / off_track */
+    private String confidence;
+
+    private String progressDesc;
+
+    /** 1 本次打卡同时登记了阻塞项 */
+    private String blockerFlag;
+
+    private Long ownerId;
+
+    private Long deptId;
+
+    private String delFlag;
+
+    private String tenantId;
+
+    private Integer version;
+
+    private Long createBy;
+    private LocalDateTime createTime;
+    private Long updateBy;
+    private LocalDateTime updateTime;
+}

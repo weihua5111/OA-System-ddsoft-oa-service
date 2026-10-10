@@ -26,6 +26,8 @@
         <module>../flowengine-studio</module>
         <!-- 20261007-chenweihua：综合预约服务系统（四层聚合，五形态合一） -->
         <module>../flowengine-reservation</module>
+        <!-- 20261010-chenweihua：OKR 目标管理系统（四层聚合，8 表 12 模块） -->
+        <module>../flowengine-okr</module>
     </modules>
 
 </project>

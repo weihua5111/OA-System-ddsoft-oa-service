@@ -226,6 +226,24 @@
             <artifactId>flowengine-reservation-infrastructure</artifactId>
             <type>jar</type>
         </dependency>
+        <!-- 20261010-chenweihua：OKR 目标管理系统（api 传递依赖 application，显式声明保证反应堆顺序） -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-okr-api</artifactId>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-okr-application</artifactId>
+            <type>jar</type>
+        </dependency>
+        <!-- 20261010 装配需要：Gateway 与 Repository 实现在 infrastructure，
+             不引入则运行时 No qualifying bean of type 'OkrTaskGateway' -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-okr-infrastructure</artifactId>
+            <type>jar</type>
+        </dependency>
         <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具（api 传递依赖 application，显式声明保证反应堆顺序） -->
         <dependency>
             <groupId>org.flowengine</groupId>

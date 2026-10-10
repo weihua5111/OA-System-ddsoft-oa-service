@@ -46,6 +46,10 @@ class CleanModulesLayeredRulesTests {
     // (domain / infrastructure / application / api 四模块同根)
     private static final JavaClasses RESERVATION = importAll("org.flowengine.reservation..");
 
+    // 模式 C:okr 全部代码在 org.flowengine.okr.* 下
+    // (domain / infrastructure / application / api 四模块同根,与 reservation 同布局)
+    private static final JavaClasses OKR = importAll("org.flowengine.okr..");
+
     // 模式 B:application 在 org.flowengine.application.<domain>(或 org.flowengine.<domain>.application),
     // infrastructure 却落在 org.flowengine.infrastructure.<domain> —— 必须同时导入两边子树
     private static final JavaClasses CAROUSEL = importAll(
@@ -233,5 +237,29 @@ class CleanModulesLayeredRulesTests {
     @Tag("dev")
     void reservation_api_should_not_depend_on_infrastructure() {
         RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.reservation.api..").check(RESERVATION);
+    }
+
+    // okr 域自 20261010 建域即按端口/适配器分层:Application 只注入 domain 的 Repository 与 Gateway 端口,
+    // 全部持久化与跨域读写在 infrastructure 落地(实测 application→infrastructure 反向依赖为 0)。
+    // 这三条规则从第一天就纳入强校验,避免像 oaproject/workflow 那样事后补 1500+ 处整改。
+    @Test
+    @Tag("dev")
+    void okr_domain_should_be_pure() {
+        RulesCatalog.domainShallNotContainMapper().check(OKR);
+        RulesCatalog.domainShallNotContainPO().check(OKR);
+        RulesCatalog.domainShallNotDependOnMybatisPlus().check(OKR);
+    }
+
+    @Test
+    @Tag("dev")
+    void okr_application_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructure().check(OKR);
+    }
+
+    // okr 接口层只依赖 application 服务,不直连 infrastructure
+    @Test
+    @Tag("dev")
+    void okr_api_should_not_depend_on_infrastructure() {
+        RulesCatalog.apiShallNotDependOnInfrastructure("org.flowengine.okr.api..").check(OKR);
     }
 }

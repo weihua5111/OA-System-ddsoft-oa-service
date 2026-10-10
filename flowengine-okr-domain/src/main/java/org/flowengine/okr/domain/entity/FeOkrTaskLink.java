@@ -1,0 +1,57 @@
+package org.flowengine.okr.domain.entity;
+
+import lombok.Data;
+import lombok.experimental.Accessors;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+/**
+ * 任务关联（KR ↔ 任务多对多）。
+ * 20261010-chenweihua：方案 §1.3 方案 C —— 自建关联表，任务域零侵入。
+ *
+ * <p><b>task_id 用 Long(bigint)</b> 对齐 collab_task.id。不用 collab_task_relation：
+ * 其 external_no 是 varchar，承载不了雪花 bigint，且那是任务域所有的表，
+ * 跨域写违反规范 §5.4。
+ *
+ * <p>明确不做：不在 OKR 侧注入 CollabTaskMapper。读写任务必须走 OkrTaskGateway 端口，
+ * 因为任务域是草稿版会变，且仓库已有 3 套任务实现的前车之鉴。
+ */
+@Data
+@Accessors(chain = true)
+public class FeOkrTaskLink implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private Long id;
+
+    private Long keyResultId;
+
+    private Long objectiveId;
+
+    private Long cycleId;
+
+    /** 关联任务 id，bigint 对齐 collab_task.id */
+    private Long taskId;
+
+    /** support 支撑 / milestone 里程碑 */
+    private String linkType;
+
+    /** 1 里程碑型任务 */
+    private String milestoneFlag;
+
+    private Integer sortOrder;
+
+    private String delFlag;
+
+    private String tenantId;
+
+    private Integer version;
+
+    private Long createBy;
+    private LocalDateTime createTime;
+    private Long updateBy;
+    private LocalDateTime updateTime;
+}

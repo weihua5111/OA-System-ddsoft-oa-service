@@ -1090,6 +1090,27 @@
                 <artifactId>flowengine-reservation-application</artifactId>
                 <version>6.0.0</version>
             </dependency>
+            <!-- 20261010-chenweihua：OKR 目标管理系统四层模块（周期/目标/KR/打卡/评分/统计/复盘） -->
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-okr-api</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-okr-domain</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-okr-infrastructure</artifactId>
+                <version>6.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowengine</groupId>
+                <artifactId>flowengine-okr-application</artifactId>
+                <version>6.0.0</version>
+            </dependency>
             <!-- 2026-09-16 陈伟华添加：Studio 综合设计工具四层模块 -->
             <dependency>
                 <groupId>org.flowengine</groupId>

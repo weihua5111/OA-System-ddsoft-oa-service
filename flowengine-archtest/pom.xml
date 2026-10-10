@@ -122,6 +122,17 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-reservation-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-reservation-api</artifactId><version>${project.version}</version></dependency>
 
+        <!--
+            模式 C:org.flowengine.okr.* 四模块同根,20261010 建域即按端口/适配器分层,
+            无需整改期:领域纯度(R1/R2/R3)与 R4/R5 从第一天就纳入强校验。
+            注:四模块 jar 必须在这里显式声明,否则 ArchUnit importPackages("org.flowengine.okr..")
+            会导入空集,规则以 failOnEmptyShould 报「failed to check any classes」假红。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-okr-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-okr-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-okr-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-okr-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- ArchUnit 1.4 + JUnit5 -->
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
