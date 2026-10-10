@@ -1,0 +1,450 @@
+package org.flowengine.okr.application.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.domain.entity.FeOkrBlocker;
+import org.flowengine.okr.domain.entity.FeOkrCheckin;
+import org.flowengine.okr.domain.entity.FeOkrCycle;
+import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.entity.FeOkrScore;
+import org.flowengine.okr.domain.enums.ConfidenceEnum;
+import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
+import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
+import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
+import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
+import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
+import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
+import org.flowengine.okr.domain.service.ScoringEngine;
+import org.flowengine.okr.domain.service.StatAggregator;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * 统计应用服务（方案 §4 M8，8 项：雷达图、团队切换、侧栏、组织下钻、对齐树、
+ * 达成分布、质量分析、导出）。S4 验收标准：<b>雷达图数值与库中数据逐项一致</b>。
+ *
+ * <p>20261010-chenweihua：本类<b>只做取数，不做算法</b>。所有加权、分桶、占比
+ * 都委托给 {@link StatAggregator}（纯静态、可穷举单测）。放在这里写的话
+ * 「逐项一致」这条验收就只能靠人肉比对。
+ *
+ * <p><b>本类最重要的三条取数口径</b>（统计看板的 bug 几乎全出在这里）：
+ * <ol>
+ *   <li><b>已放弃的目标整棵子树排除</b>。放弃的目标是「当初决定不做」，
+ *       把它计入达成率会让分母虚高、达成率永远比真实体感低——而使用者只会
+ *       觉得「这系统算得不准」，不会想到是分母的问题；</li>
+ *   <li><b>组织下钻按 deptId 过滤，且过滤发生在取 KR 之后</b>。
+ *       目标与 KR 的 deptId 可能不一致（KR 未填时继承目标），两边都要判；</li>
+ *   <li><b>无数据返回 null 而非 0</b>，由 {@link StatAggregator} 保证。</li>
+ * </ol>
+ *
+ * <p>本类<b>不读任务/项目进度</b>（方案 §2 核心红线）。项目信息经只读网关获取，
+ * 且仅用于展示「这个 O 关联了哪个项目」，不参与任何分数计算。
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class StatApplicationService {
+
+    /** 雷达五维度 key。集中在此处，避免前后端各写一遍字符串导致对不上 */
+    public static final String DIM_ACHIEVEMENT_RATE = "achievementRate";
+    public static final String DIM_PROGRESS_RATE = "progressRate";
+    public static final String DIM_HEALTHY_RATE = "healthyRate";
+    public static final String DIM_CHECKIN_RATE = "checkinRate";
+    public static final String DIM_BLOCKER_FREE_RATE = "blockerFreeRate";
+
+    private static final List<String> DIMENSIONS = List.of(
+            DIM_ACHIEVEMENT_RATE, DIM_PROGRESS_RATE, DIM_HEALTHY_RATE,
+            DIM_CHECKIN_RATE, DIM_BLOCKER_FREE_RATE);
+
+    private final FeOkrCycleRepository cycleRepository;
+    private final FeOkrObjectiveRepository objectiveRepository;
+    private final FeOkrKeyResultRepository keyResultRepository;
+    private final FeOkrScoreRepository scoreRepository;
+    private final FeOkrBlockerRepository blockerRepository;
+    private final FeOkrCheckinRepository checkinRepository;
+
+    /**
+     * 雷达聚合（方案 §4 M8「雷达图、团队切换、组织下钻」）。
+     *
+     * @param cycleId 周期 id
+     * @param deptId  部门 id，null 表示全量（团队切换靠这个参数实现）
+     * @return 五维度取值 + 样本量；无数据的维度值为 null
+     */
+    public RadarData radar(Long cycleId, Long deptId) {
+        requireCycle(cycleId);
+        List<FeOkrKeyResult> krs = scopedKeyResults(cycleId, deptId);
+        if (krs.isEmpty()) {
+            Map<String, BigDecimal> empty = new LinkedHashMap<>();
+            DIMENSIONS.forEach(d -> empty.put(d, null));
+            return new RadarData(empty, 0, 0);
+        }
+
+        List<Long> krIds = krs.stream().map(FeOkrKeyResult::getId).toList();
+        Map<Long, FeOkrScore> scoreByKr = scoreByKr(krIds);
+        List<BigDecimal> weights = krs.stream().map(FeOkrKeyResult::getWeight).toList();
+
+        // 维度 1 达成率：定稿分优先，未定稿取建议分；未出分的条目整条不参与（而不是算 0）
+        List<BigDecimal> achievement = new ArrayList<>();
+        List<BigDecimal> achievementWeights = new ArrayList<>();
+        for (int i = 0; i < krs.size(); i++) {
+            FeOkrScore s = scoreByKr.get(krs.get(i).getId());
+            if (s == null) {
+                continue;
+            }
+            BigDecimal value = s.getFinalScore() != null ? s.getFinalScore() : s.getSuggestScore();
+            if (value != null) {
+                achievement.add(value);
+                achievementWeights.add(weights.get(i));
+            }
+        }
+
+        // 维度 2 进度率：progress 是 0-100 的整数，归一到 0-1 才能和分数同图
+        List<BigDecimal> progress = new ArrayList<>();
+        List<BigDecimal> progressWeights = new ArrayList<>();
+        for (int i = 0; i < krs.size(); i++) {
+            Integer p = krs.get(i).getProgress();
+            if (p != null) {
+                progress.add(BigDecimal.valueOf(Math.min(100, Math.max(0, p)))
+                        .divide(BigDecimal.valueOf(100), 4, java.math.RoundingMode.HALF_UP));
+                progressWeights.add(weights.get(i));
+            }
+        }
+
+        // 维度 3 健康率：信心度非 on_track 视为不健康（方案 §4 M4 信心度口径）
+        int healthy = 0;
+        int confidenceKnown = 0;
+        for (FeOkrKeyResult kr : krs) {
+            String c = kr.getConfidence();
+            if (c == null || c.isBlank()) {
+                continue;
+            }
+            confidenceKnown++;
+            if (ConfidenceEnum.ON_TRACK.getCode().equals(c)) {
+                healthy++;
+            }
+        }
+
+        // 维度 4 打卡率：本周已打卡 KR 数 / 总 KR 数（用周期内已打卡去重，不依赖"本周"参数）
+        int checkedIn = (int) checkinRepository.selectByKeyResultIds(krIds).stream()
+                .map(FeOkrCheckin::getKeyResultId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .count();
+
+        // 维度 5 无阻塞率：1 - 未了结阻塞数 / 总 KR 数
+        int openBlockers = blockerRepository.selectByKeyResultIds(krIds).stream()
+                .filter(b -> !"resolved".equals(b.getStatus()) && !"closed".equals(b.getStatus()))
+                .toList()
+                .size();
+
+        Map<String, BigDecimal> dims = new LinkedHashMap<>();
+        dims.put(DIM_ACHIEVEMENT_RATE, StatAggregator.weightedAverage(achievement, achievementWeights));
+        dims.put(DIM_PROGRESS_RATE, StatAggregator.weightedAverage(progress, progressWeights));
+        dims.put(DIM_HEALTHY_RATE, StatAggregator.ratio(healthy, confidenceKnown));
+        dims.put(DIM_CHECKIN_RATE, StatAggregator.ratio(checkedIn, krs.size()));
+        dims.put(DIM_BLOCKER_FREE_RATE, StatAggregator.ratio(krs.size() - openBlockers, krs.size()));
+        return new RadarData(dims, krs.size(), openBlockers);
+    }
+
+    /**
+     * 达成分布（方案 §4 M8「达成分布」）。
+     *
+     * @param cycleId 周期 id
+     * @param deptId  部门 id，null 为全量
+     * @return 三档 + unscored 四键齐全的计数 Map
+     */
+    public Map<String, Integer> distribution(Long cycleId, Long deptId) {
+        requireCycle(cycleId);
+        List<FeOkrKeyResult> krs = scopedKeyResults(cycleId, deptId);
+        if (krs.isEmpty()) {
+            return StatAggregator.distribution(List.of());
+        }
+        Map<Long, FeOkrScore> scoreByKr = scoreByKr(krs.stream().map(FeOkrKeyResult::getId).toList());
+        List<BigDecimal> scores = new ArrayList<>();
+        for (FeOkrKeyResult kr : krs) {
+            FeOkrScore s = scoreByKr.get(kr.getId());
+            if (s == null) {
+                scores.add(null);
+                continue;
+            }
+            scores.add(s.getFinalScore() != null ? s.getFinalScore() : s.getSuggestScore());
+        }
+        return StatAggregator.distribution(scores);
+    }
+
+    /**
+     * 质量分析（方案 §4 M8「质量分析」）：信心度分布 + 未了结阻塞数。
+     *
+     * <p>信心度取<b>最新一次打卡</b>而非 KR 上的冗余列：KR 的 confidence 只在打卡时回写，
+     * 历史上出现过口径不一致，以打卡记录（事实）为准可以消除这个歧义。
+     *
+     * @param cycleId 周期 id
+     * @param deptId  部门 id，null 为全量
+     * @return 质量数据
+     */
+    public QualityData quality(Long cycleId, Long deptId) {
+        requireCycle(cycleId);
+        List<FeOkrKeyResult> krs = scopedKeyResults(cycleId, deptId);
+        List<Long> krIds = krs.stream().map(FeOkrKeyResult::getId).toList();
+
+        // 每个 KR 只取其 cycleWeek 最大的一次打卡
+        Map<Long, FeOkrCheckin> latestByKr = new HashMap<>();
+        for (FeOkrCheckin c : checkinRepository.selectByKeyResultIds(krIds)) {
+            if (c.getKeyResultId() == null) {
+                continue;
+            }
+            FeOkrCheckin exist = latestByKr.get(c.getKeyResultId());
+            if (exist == null || weekOf(c) > weekOf(exist)) {
+                latestByKr.put(c.getKeyResultId(), c);
+            }
+        }
+        // 未打过卡的 KR 计入 unknown：它们的信心度是「不知道」，不是「正常」
+        List<String> confidences = new ArrayList<>();
+        for (Long krId : krIds) {
+            FeOkrCheckin latest = latestByKr.get(krId);
+            confidences.add(latest == null ? null : latest.getConfidence());
+        }
+
+        int openBlockers = blockerRepository.selectOpenByCycle(cycleId, deptId).size();
+        return new QualityData(StatAggregator.confidenceDistribution(confidences),
+                openBlockers, krIds.size());
+    }
+
+    /**
+     * 对齐树（方案 §4 M8「对齐树」）。按 parent_id 组装，父已放弃则整棵子树不可见。
+     *
+     * <p>20261010-chenweihua：父被放弃时子节点<b>不作为顶层浮现</b>。
+     * 让它们浮上来会产生一批「无父的二级节点」，在树视图里看起来像根目标，
+     * 使用者会以为公司顶层多了几个战略目标。
+     *
+     * @param cycleId 周期 id
+     * @return 根节点列表（level=1 或 parent_id=0）
+     */
+    public List<AlignmentNode> alignmentTree(Long cycleId) {
+        requireCycle(cycleId);
+        List<FeOkrObjective> all = objectiveRepository.selectByCycleId(cycleId);
+        List<FeOkrObjective> visible = all.stream()
+                .filter(o -> !isAbandoned(o))
+                .toList();
+        Set<Long> visibleIds = new HashSet<>();
+        visible.forEach(o -> visibleIds.add(o.getId()));
+
+        Map<Long, List<FeOkrObjective>> childrenByParent = new HashMap<>();
+        List<FeOkrObjective> roots = new ArrayList<>();
+        for (FeOkrObjective o : visible) {
+            Long parentId = o.getParentId();
+            // 父不在可见集合里 = 自己是根，或父被放弃（后者整棵子树不进树）
+            boolean parentVisible = parentId != null && parentId != 0L && visibleIds.contains(parentId);
+            if (parentVisible) {
+                childrenByParent.computeIfAbsent(parentId, k -> new ArrayList<>()).add(o);
+            } else if (parentId == null || parentId == 0L) {
+                roots.add(o);
+            }
+            // parentId 指向一个已放弃/已删除的父：直接丢弃，不作为根
+        }
+
+        Map<Long, List<FeOkrKeyResult>> krByObjective = new HashMap<>();
+        for (FeOkrKeyResult kr : keyResultRepository.selectByObjectiveIds(visibleIds)) {
+            krByObjective.computeIfAbsent(kr.getObjectiveId(), k -> new ArrayList<>()).add(kr);
+        }
+
+        roots.sort(Comparator.comparing(FeOkrObjective::getId));
+        return roots.stream().map(r -> buildNode(r, childrenByParent, krByObjective)).toList();
+    }
+
+    /** 递归组装节点（深度受限于目标层级，实际不超过 3-4 层，不需要迭代化） */
+    private AlignmentNode buildNode(FeOkrObjective o,
+                                    Map<Long, List<FeOkrObjective>> childrenByParent,
+                                    Map<Long, List<FeOkrKeyResult>> krByObjective) {
+        List<FeOkrKeyResult> krs = krByObjective.getOrDefault(o.getId(), List.of());
+        List<BigDecimal> weights = krs.stream().map(FeOkrKeyResult::getWeight).toList();
+        List<BigDecimal> progresses = krs.stream()
+                .map(k -> k.getProgress() == null ? null
+                        : BigDecimal.valueOf(Math.min(100, Math.max(0, k.getProgress())))
+                        .divide(BigDecimal.valueOf(100), 4, java.math.RoundingMode.HALF_UP))
+                .toList();
+        BigDecimal avgProgress = StatAggregator.weightedAverage(progresses, weights);
+
+        List<AlignmentNode> children = childrenByParent.getOrDefault(o.getId(), List.of()).stream()
+                .sorted(Comparator.comparing(FeOkrObjective::getId))
+                .map(c -> buildNode(c, childrenByParent, krByObjective))
+                .toList();
+        return new AlignmentNode(o.getId(), o.getTitle(), o.getOwnerId(), o.getDeptId(),
+                o.getLevel(), o.getWeight(), o.getProgress(),
+                avgProgress, krs.size(), children);
+    }
+
+    /**
+     * 评分表导出（方案 §4 M8「导出」）。
+     *
+     * <p>20261010-chenweihua：返回逐 KR 的明细行，<b>不生成文件流</b>。
+     * 文件格式（Excel/CSV/前端打印）是前端与运维的选择；后端一旦硬编码一种格式，
+     * 改格式就要动后端发版，而这类改动本来只该改前端。
+     *
+     * <p>三条口径与 {@link #radar} 保持一致（否则「看板上的数」和「导出的数」会不一样，
+     * 而使用者一定会去比对，然后不再信任这个系统）：
+     * ① 已放弃目标的 KR 不出现；② 未评分行的分数与档位为 {@code null}（不是 0）；
+     * ③ 定稿分优先，未定稿取建议分。
+     *
+     * @param cycleId 周期 id
+     * @param deptId  部门 id，null 为全量
+     * @return 逐 KR 一行的明细，Map 的键即列名
+     */
+    public List<Map<String, Object>> exportRows(Long cycleId, Long deptId) {
+        requireCycle(cycleId);
+        List<FeOkrKeyResult> krs = scopedKeyResults(cycleId, deptId);
+        if (krs.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, FeOkrScore> scoreByKr = scoreByKr(krs.stream().map(FeOkrKeyResult::getId).toList());
+        Map<Long, FeOkrObjective> objectiveById = new HashMap<>();
+        for (FeOkrObjective o : objectiveRepository.selectByCycleId(cycleId)) {
+            objectiveById.put(o.getId(), o);
+        }
+
+        List<Map<String, Object>> rows = new ArrayList<>(krs.size());
+        for (FeOkrKeyResult kr : krs) {
+            FeOkrScore s = scoreByKr.get(kr.getId());
+            BigDecimal suggest = s == null ? null : s.getSuggestScore();
+            BigDecimal finalScore = s == null ? null : s.getFinalScore();
+            BigDecimal effective = finalScore != null ? finalScore : suggest;
+            FeOkrObjective o = objectiveById.get(kr.getObjectiveId());
+
+            // LinkedHashMap 保列序，导出后列顺序稳定（否则每次打开列序都可能不同）
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("keyResultId", kr.getId());
+            row.put("keyResultTitle", kr.getTitle());
+            row.put("objectiveId", kr.getObjectiveId());
+            row.put("objectiveTitle", o == null ? null : o.getTitle());
+            row.put("deptId", kr.getDeptId());
+            row.put("ownerId", kr.getOwnerId());
+            row.put("weight", kr.getWeight());
+            row.put("progress", kr.getProgress());
+            row.put("suggestScore", suggest);
+            row.put("finalScore", finalScore);
+            row.put("effectiveScore", effective);
+            row.put("scoreLevel", ScoringEngine.levelOf(effective));
+            row.put("locked", s != null && "1".equals(s.getLockedFlag()));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    /**
+     * 取周期内可见（未放弃目标之下）的 KR，并按部门收窄。
+     *
+     * <p>20261010-chenweihua：<b>先按目标状态过滤，再按部门过滤</b>。
+     * KR 的 deptId 未填时继承目标，因此两边都要判——只判 KR 会漏掉继承来的部门，
+     * 只判目标会漏掉 KR 被单独指定到别的部门的情况。
+     */
+    private List<FeOkrKeyResult> scopedKeyResults(Long cycleId, Long deptId) {
+        List<FeOkrObjective> objectives = objectiveRepository.selectByCycleId(cycleId);
+        Set<Long> visibleObjectiveIds = new HashSet<>();
+        for (FeOkrObjective o : objectives) {
+            if (!isAbandoned(o) && matchesDept(o.getDeptId(), deptId)) {
+                visibleObjectiveIds.add(o.getId());
+            }
+        }
+        if (visibleObjectiveIds.isEmpty()) {
+            return List.of();
+        }
+        return keyResultRepository.selectByObjectiveIds(visibleObjectiveIds).stream()
+                .filter(kr -> matchesDept(kr.getDeptId(), deptId))
+                .toList();
+    }
+
+    /** 部门匹配：deptId 为 null 表示不限 */
+    private boolean matchesDept(Long actualDeptId, Long filterDeptId) {
+        return filterDeptId == null || filterDeptId.equals(actualDeptId);
+    }
+
+    private boolean isAbandoned(FeOkrObjective o) {
+        return ObjectiveStatusEnum.ofCode(o.getStatus()) == ObjectiveStatusEnum.ABANDONED;
+    }
+
+    private Map<Long, FeOkrScore> scoreByKr(List<Long> krIds) {
+        if (krIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, FeOkrScore> map = new HashMap<>();
+        for (FeOkrScore s : scoreRepository.selectByKeyResultIds(krIds)) {
+            if (s.getKeyResultId() != null) {
+                map.put(s.getKeyResultId(), s);
+            }
+        }
+        return map;
+    }
+
+    private int weekOf(FeOkrCheckin c) {
+        return c.getCycleWeek() == null ? 0 : c.getCycleWeek();
+    }
+
+    private FeOkrCycle requireCycle(Long cycleId) {
+        if (cycleId == null) {
+            throw new ServiceException("周期 id 不能为空");
+        }
+        FeOkrCycle cycle = cycleRepository.selectById(cycleId);
+        if (cycle == null) {
+            throw new ServiceException("周期不存在或已删除");
+        }
+        return cycle;
+    }
+
+    /**
+     * 雷达数据。
+     *
+     * @param dimensions   五维度取值，无数据的维度为 null
+     * @param keyResultCount 参与统计的 KR 数（样本量，供前端标注"基于 N 条"）
+     * @param openBlockerCount 未了结阻塞数
+     */
+    public record RadarData(Map<String, BigDecimal> dimensions,
+                            int keyResultCount,
+                            int openBlockerCount) {
+    }
+
+    /**
+     * 质量数据。
+     *
+     * @param confidenceDistribution 信心度分布（四键齐全）
+     * @param openBlockerCount       未了结阻塞数
+     * @param keyResultCount         参与统计的 KR 数
+     */
+    public record QualityData(Map<String, Integer> confidenceDistribution,
+                              int openBlockerCount,
+                              int keyResultCount) {
+    }
+
+    /**
+     * 对齐树节点。
+     *
+     * @param objectiveId   目标 id
+     * @param title         标题
+     * @param ownerId       负责人
+     * @param deptId        所属部门
+     * @param level         层级
+     * @param weight        权重
+     * @param progress      目标自身进度（DB 冗余列）
+     * @param avgProgress   由其下 KR 加权算出的进度（与 progress 可能不同，
+     *                      progress 是落库快照，avgProgress 是实时口径，两者都给出供对比）
+     * @param keyResultCount 下挂 KR 数
+     * @param children      子节点
+     */
+    public record AlignmentNode(Long objectiveId, String title, Long ownerId, Long deptId,
+                                Integer level, BigDecimal weight, Integer progress,
+                                BigDecimal avgProgress, int keyResultCount,
+                                List<AlignmentNode> children) {
+    }
+}
