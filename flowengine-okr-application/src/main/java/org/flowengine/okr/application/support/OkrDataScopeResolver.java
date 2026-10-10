@@ -69,6 +69,38 @@ public class OkrDataScopeResolver {
     }
 
     /**
+     * 直接返回可用的应用点（推荐给查询链路使用）。
+     *
+     * <p>20261010-chenweihua：业务侧注入本 Resolver 后调这几个方法即可，
+     * 不必自己 new Applier，也不必记「先判 deniesAll 再过滤」的顺序——
+     * 顺序搞错正是越权的主要来源。把顺序封进 Applier。
+     */
+    public OkrDataScopeApplier applier(OkrDataScopeEnum scope) {
+        return new OkrDataScopeApplier(resolve(scope));
+    }
+
+    /** 默认档位（本部门及下级）的应用点 */
+    public OkrDataScopeApplier applierDefault() {
+        return applier(OkrDataScopeEnum.DEPT);
+    }
+
+    /**
+     * 显式申请全公司口径的应用点。
+     *
+     * <p>20261010-chenweihua：<b>命名刻意啰嗦</b>。ALL 是唯一会放开跨部门可见性的档位，
+     * 每个调用点都应当在 code review 时被单独讨论；叫 {@code applierPublic()} 而不是
+     * 给 {@code applier(null)} 一个默认全放行的语义，就是为了让调用点必须被 grep 出来。
+     */
+    public OkrDataScopeApplier applierPublic() {
+        return applier(OkrDataScopeEnum.ALL);
+    }
+
+    /** 仅本人的应用点 */
+    public OkrDataScopeApplier applierSelf() {
+        return applier(OkrDataScopeEnum.SELF);
+    }
+
+    /**
      * 取当前登录人所在的部门及其全部下级。
      *
      * <p>20261010-chenweihua：部门取自登录会话而不是查库——

@@ -10,10 +10,13 @@ import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.ObjectiveStatusEnum;
+import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.service.ProgressCalculator;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +42,7 @@ public class ObjectiveApplicationService {
     private final FeOkrObjectiveRepository objectiveRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrCycleRepository cycleRepository;
+    private final OkrDataScopeResolver dataScopeResolver;
 
     /** 单级权重合计上限 */
     private static final BigDecimal MAX_WEIGHT = new BigDecimal("100");
@@ -146,29 +150,140 @@ public class ObjectiveApplicationService {
         objectiveRepository.update(exist);
     }
 
-    /** 查目标详情，进度按下属 KR 推算回填（不落库） */
+    /**
+     * 查目标详情，越权访问抛异常（方案 §4 M10 数据权限）。
+     *
+     * <p>20261010-chenweihua：<b>这里必须抛异常而不是返回 null</b>。
+     * 返回 null 会让调用方把「无权看」当成「不存在」，继续往下走变成空指针，
+     * 把一个权限问题伪装成数据问题——排查成本天差地别。
+     * 实际可读性按「部门命中 或 本人负责」判定：OKR 里本人负责的目标
+     * 即便跨了部门也应当能看（例如借调期间），反之亦然。
+     */
     public FeOkrObjective detail(Long id) {
-        return requireExists(id);
+        FeOkrObjective exist = requireExists(id);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        // 公开墙的目标对全公司可见，这是方案 §4 M10 明确要求的例外。
+        // ⚠️ 这里的判定必须与 listByCycle 完全一致：若列表放行、详情拦截，
+        // 用户会看到一条点进去就报错的目标，且报错理由是「无权」——比看不到更令人困惑。
+        boolean readable = isPublic(exist)
+                || scope.allowsDept(exist.getDeptId())
+                || scope.allowsOwner(exist.getOwnerId());
+        if (!readable) {
+            throw new ServiceException("无权访问该目标：超出你的数据可见范围");
+        }
+        return exist;
     }
 
     /**
      * 查对齐树（某周期全量目标，按父子装配）。
      * 20261010-chenweihua：一次取回整个周期再在内存装配，避免逐层查库的 N+1。
      *
+     * <p>20261010-chenweihua（M10 接线）：取回后<b>在内存里按可见范围过滤</b>，
+     * 而不是把范围下推到 SQL —— 对齐树必须保持父子完整，把子节点过滤掉会
+     * 留下指向不可见父节点的悬空节点；先取全树再滤，可保证滤完的结构仍然是树。
+     *
      * @param cycleId 周期主键
-     * @return 目标列表（平铺，含 parentId，由前端或上层装配树）
+     * @return 可见的目标列表（平铺，含 parentId，由前端或上层装配树）
      */
     public List<FeOkrObjective> listByCycle(Long cycleId) {
         if (cycleId == null) {
             throw new ServiceException("周期 id 不能为空");
         }
-        return objectiveRepository.selectByCycleId(cycleId);
+        List<FeOkrObjective> all = objectiveRepository.selectByCycleId(cycleId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        // 公开墙上的目标（is_public='1'）对全公司可见，这是方案 §4 M10 明确要求的例外，
+        // 因此不能简单按部门一刀切——否则公开墙就永远看不到别的部门的目标
+        return all.stream()
+                .filter(o -> isPublic(o) || scope.allowsDept(o.getDeptId()) || scope.allowsOwner(o.getOwnerId()))
+                .toList();
     }
 
-    /** 分页查目标 */
+    /**
+     * 分页查目标（按当前登录人的数据范围收窄）。
+     *
+     * <p>20261010-chenweihua（M10 接线）：<b>三处同时下手，缺一不可</b>——
+     * <ol>
+     *   <li>未登录 / 账号无部门时直接返回空页，不能把空集合丢给 SQL；
+     *       空 {@code IN ()} 会被 MyBatis-Plus 忽略，等于取消过滤、全公司可见；</li>
+     *   <li>调用方指定的 deptId 与可见部门取交集，超范围的部分被剔除；</li>
+     *   <li>调用方没指定 deptId 时用可见部门<b>全量收窄</b>——
+     *       「不传 = 看我能看的全部」，不是「不传 = 看全部」。</li>
+     * </ol>
+     */
     public PageResult<FeOkrObjective> page(int pageNum, int pageSize, Long cycleId, Long ownerId,
                                             Long deptId, String status, String keyword) {
-        return objectiveRepository.selectPage(pageNum, pageSize, cycleId, ownerId, deptId, status, keyword);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            // 明确「查不到」而不是「不过滤」——这两者在 SQL 层只差一个 if，风险却相反
+            return PageResult.empty(pageNum, pageSize);
+        }
+        // SELF 档位：ownerId 强制成当前用户，否则调用方传别人的 id 就绕过了「仅本人」
+        if (scope.scope() == OkrDataScopeEnum.SELF && scope.userId() != null) {
+            ownerId = scope.userId();
+        }
+        // DEPT 档位：收窄部门。调用方没指定时用「我可见的全部部门」，
+        // 这与「不传就不限」是两回事——后者会把跨部门数据一并返回
+        Long effectiveDeptId = deptId;
+        if (scope.scope() == OkrDataScopeEnum.DEPT) {
+            if (deptId == null) {
+                // 不传部门时无法用单个 deptId 表达「多个可见部门」，
+                // 退化为按可见部门白名单在内存里过滤（见 listByCycle 同口径）
+                return narrowPageByDepts(pageNum, pageSize, cycleId, ownerId, status, keyword, scope);
+            }
+            if (!scope.deptIds().contains(deptId)) {
+                return PageResult.empty(pageNum, pageSize);
+            }
+        }
+        return objectiveRepository.selectPage(pageNum, pageSize, cycleId, ownerId,
+                effectiveDeptId, status, keyword);
+    }
+
+    /**
+     * 按可见部门白名单在内存里分页。
+     *
+     * <p>20261010-chenweihua：只在「DEPT 档位且调用方没指定单个部门」时走这条路。
+     * 为什么不下推成 SQL 的 {@code IN (多个部门)}：分页总数（total）必须与过滤后的
+     * 结果集一致，而 selectPage 的 total 是按未过滤条件算的，两者会对不上，
+     * 前端会看到「共 50 条但只有 3 行」。宁可多取一次内存分页，也不要一个自相矛盾的分页条。
+     */
+    private PageResult<FeOkrObjective> narrowPageByDepts(int pageNum, int pageSize, Long cycleId,
+                                                          Long ownerId, String status, String keyword,
+                                                          OkrDataScopeApplier scope) {
+        List<FeOkrObjective> visible = pageAllForScope(cycleId, ownerId, status, keyword).stream()
+                .filter(o -> scope.allowsDept(o.getDeptId()))
+                .toList();
+        return slice(visible, pageNum, pageSize);
+    }
+
+    /** 取某周期内符合非部门条件的全部目标（供内存分页使用） */
+    private List<FeOkrObjective> pageAllForScope(Long cycleId, Long ownerId, String status, String keyword) {
+        if (cycleId == null) {
+            return List.of();
+        }
+        return objectiveRepository.selectByCycleId(cycleId).stream()
+                .filter(o -> ownerId == null || ownerId.equals(o.getOwnerId()))
+                .filter(o -> org.flowengine.common.core.utils.StringUtils.isBlank(status)
+                        || status.equals(o.getStatus()))
+                .filter(o -> org.flowengine.common.core.utils.StringUtils.isBlank(keyword)
+                        || (o.getTitle() != null && o.getTitle().contains(keyword)))
+                .toList();
+    }
+
+    /** 内存分页（页码从 1 开始，越界返回空） */
+    private <T> PageResult<T> slice(List<T> rows, int pageNum, int pageSize) {
+        int page = Math.max(1, pageNum);
+        int size = pageSize <= 0 ? 10 : pageSize;
+        int from = (page - 1) * size;
+        if (from >= rows.size()) {
+            return PageResult.of(List.of(), rows.size(), page, size);
+        }
+        int to = Math.min(rows.size(), from + size);
+        return PageResult.of(rows.subList(from, to), rows.size(), page, size);
+    }
+
+    /** 公开墙标记 */
+    private boolean isPublic(FeOkrObjective o) {
+        return "1".equals(o.getIsPublic());
     }
 
     /** 逻辑删除 */

@@ -45,7 +45,12 @@ class ObjectiveApplicationServiceTest {
         keyResultRepository = new StubKeyResultRepository();
         cycleRepository = new StubCycleRepository();
         cycleRepository.insert(newCycle(1L));
-        service = new ObjectiveApplicationService(objectiveRepository, keyResultRepository, cycleRepository);
+        // 20261010-chenweihua：本类测的是写路径（创建/权重/归档只读），
+        // 数据权限不该干扰它们，故注入一个 ALL 档位的 Resolver——
+        // 相当于「有全公司权限的人」，这是写路径的常规前提。
+        // 数据权限自身的接线由 OkrDataScopeWiringTest 单独覆盖。
+        service = new ObjectiveApplicationService(objectiveRepository, keyResultRepository,
+                cycleRepository, Scopes.permissive());
     }
 
     private org.flowengine.okr.domain.entity.FeOkrCycle newCycle(Long id) {
