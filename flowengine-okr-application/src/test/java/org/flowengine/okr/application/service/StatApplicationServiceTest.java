@@ -66,7 +66,10 @@ class StatApplicationServiceTest {
         blockerRepo = new StubBlockerRepository();
         checkinRepo = new StubCheckinRepository();
         service = new StatApplicationService(cycleRepo, objectiveRepo, krRepo,
-                scoreRepo, blockerRepo, checkinRepo);
+                scoreRepo, blockerRepo, checkinRepo,
+                // 20261010-chenweihua：本类测取数口径（放弃子树、部门下钻、未评分处理），
+                // 数据权限不该干扰，故给 ALL 档位。权限接线由 StatDataScopeTest 单独覆盖。
+                Scopes.permissive());
 
         cycleRepo.store(new FeOkrCycle().setId(100L).setCycleName("2026 Q4")
                 .setStatus("active").setWeekCount(13).setDelFlag("0"));

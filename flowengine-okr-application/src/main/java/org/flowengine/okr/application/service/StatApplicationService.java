@@ -19,6 +19,8 @@ import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.FeOkrScoreRepository;
 import org.flowengine.okr.domain.service.ScoringEngine;
 import org.flowengine.okr.domain.service.StatAggregator;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -75,6 +77,7 @@ public class StatApplicationService {
     private final FeOkrScoreRepository scoreRepository;
     private final FeOkrBlockerRepository blockerRepository;
     private final FeOkrCheckinRepository checkinRepository;
+    private final OkrDataScopeResolver dataScopeResolver;
 
     /**
      * 雷达聚合（方案 §4 M8「雷达图、团队切换、组织下钻」）。
@@ -218,7 +221,14 @@ public class StatApplicationService {
             confidences.add(latest == null ? null : latest.getConfidence());
         }
 
-        int openBlockers = blockerRepository.selectOpenByCycle(cycleId, deptId).size();
+        // 阻塞数只统计在可见 KR 上的。⚠️ 不能直接 selectOpenByCycle(cycleId, deptId)：
+        // 那个查询没有任何数据权限约束，前端不传 deptId 时会把全公司的遗留阻塞数
+        // 混进来，而信心度分布又是按可见 KR 算的——两个数字口径不一致，
+        // 看板上会呈现「信心度样本 3 条、未了结阻塞 47 个」这种自相矛盾的组合。
+        int openBlockers = krIds.isEmpty() ? 0
+                : (int) blockerRepository.selectByKeyResultIds(krIds).stream()
+                        .filter(b -> !"resolved".equals(b.getStatus()) && !"closed".equals(b.getStatus()))
+                        .count();
         return new QualityData(StatAggregator.confidenceDistribution(confidences),
                 openBlockers, krIds.size());
     }
@@ -230,14 +240,25 @@ public class StatApplicationService {
      * 让它们浮上来会产生一批「无父的二级节点」，在树视图里看起来像根目标，
      * 使用者会以为公司顶层多了几个战略目标。
      *
+     * <p>20261010-chenweihua（M10 接线）：<b>可见性过滤发生在组装树之前</b>，
+     * 且被过滤掉的目标不会把子节点「顶」成根节点——否则跨部门的子目标会以
+     * 根目标的形式浮上来，看上去像公司多了几个战略目标。
+     * 这与「父被放弃则整棵子树不可见」用的是同一套判定，可复用同一段逻辑。
+     *
      * @param cycleId 周期 id
      * @return 根节点列表（level=1 或 parent_id=0）
      */
     public List<AlignmentNode> alignmentTree(Long cycleId) {
         requireCycle(cycleId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            return List.of();
+        }
         List<FeOkrObjective> all = objectiveRepository.selectByCycleId(cycleId);
         List<FeOkrObjective> visible = all.stream()
                 .filter(o -> !isAbandoned(o))
+                // 公开墙目标对全公司可见，与 ObjectiveApplicationService 同口径
+                .filter(o -> "1".equals(o.getIsPublic()) || scope.allowsDept(o.getDeptId()))
                 .toList();
         Set<Long> visibleIds = new HashSet<>();
         visible.forEach(o -> visibleIds.add(o.getId()));
@@ -349,12 +370,37 @@ public class StatApplicationService {
      * <p>20261010-chenweihua：<b>先按目标状态过滤，再按部门过滤</b>。
      * KR 的 deptId 未填时继承目标，因此两边都要判——只判 KR 会漏掉继承来的部门，
      * 只判目标会漏掉 KR 被单独指定到别的部门的情况。
+     *
+     * <p>20261010-chenweihua（M10 接线）：<b>本方法是统计看板唯一的取数闸门</b>，
+     * radar / distribution / quality / exportRows / alignmentTree 全部经此。
+     * 所以数据权限接在这一处，就等于同时护住五个端点——看板会聚合全量数据，
+     * 是越权读收益最高的地方，也是最不该依赖「每个端点都记得自己过滤」的地方。
+     *
+     * <p>两条独立的条件必须同时满足：
+     * <ol>
+     *   <li>{@code deptId}：调用方（前端团队切换）指定的部门；</li>
+     *   <li>登录人的数据范围：即便前端不传 deptId，也不能看到超出可见范围的数据。</li>
+     * </ol>
+     * 只判其一都会留下越权口子：只判 ①，前端不传 deptId 就是全公司；
+     * 只判 ②，前端传一个自己无权看的 deptId 反而把范围放大了。
      */
     private List<FeOkrKeyResult> scopedKeyResults(Long cycleId, Long deptId) {
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            // 拿不到部门 = 明确「统计不出任何数据」。返回空集合而不是继续查，
+            // 否则空 IN () 会被 SQL 层忽略，看板会显示全公司数字
+            return List.of();
+        }
+        // 调用方指定了部门：先确认该部门在可见范围内，超出即拒绝（而不是忽略这个参数）
+        if (deptId != null && !scope.allowsDept(deptId)) {
+            return List.of();
+        }
         List<FeOkrObjective> objectives = objectiveRepository.selectByCycleId(cycleId);
         Set<Long> visibleObjectiveIds = new HashSet<>();
         for (FeOkrObjective o : objectives) {
-            if (!isAbandoned(o) && matchesDept(o.getDeptId(), deptId)) {
+            if (!isAbandoned(o)
+                    && matchesDept(o.getDeptId(), deptId)
+                    && scope.allowsDept(o.getDeptId())) {
                 visibleObjectiveIds.add(o.getId());
             }
         }
@@ -363,6 +409,7 @@ public class StatApplicationService {
         }
         return keyResultRepository.selectByObjectiveIds(visibleObjectiveIds).stream()
                 .filter(kr -> matchesDept(kr.getDeptId(), deptId))
+                .filter(kr -> scope.allowsDept(kr.getDeptId()))
                 .toList();
     }
 
