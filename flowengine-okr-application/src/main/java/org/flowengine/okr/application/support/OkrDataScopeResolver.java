@@ -1,0 +1,101 @@
+package org.flowengine.okr.application.support;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
+import org.flowengine.okr.domain.repository.OkrDeptScopeRepository;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * OKR 数据权限解析器（应用层，方案 §4 M10「自建 sys_dept 数据权限」）。
+ *
+ * <p>20261010-chenweihua：与 reservation 域的 ReservationDataScopeResolver 同构，
+ * 同样把「当前登录人」翻译成可下推到 SQL 的过滤条件。
+ *
+ * <p><b>取不到登录人时的口径</b>：一律按最严处理，结果是<b>查不到任何数据</b>
+ * 而不是查到全部。免登链路与定时任务不应走本方法；一旦被误用，
+ * 宁可看到空列表也不要看到越权数据。
+ *
+ * <p><b>为什么不做成 AOP 注解自动注入过滤条件</b>：OKR 的查询口径差异极大——
+ * 公开墙要 ALL、个人清单要 SELF、部门看板要 DEPT，同一个接口还可能根据
+ * 「是不是自己的目标」给不同档位。注解只能表达一种固定档位，
+ * 反而会逼着人在注解上开各种例外，最后没人说得清某接口到底什么口径。
+ * 显式调用 + 每个调用点都能被 grep 出来，对这个规模更合适。
+ */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class OkrDataScopeResolver {
+
+    private final OkrDeptScopeRepository deptScopeRepository;
+
+    /**
+     * 按指定档位解析过滤条件。
+     *
+     * @param scope 数据权限档位；为 null 回落 DEPT
+     * @return 过滤条件；可能是 deniesAll 状态（调用方必须先判）
+     */
+    public OkrDataScopeFilter resolve(OkrDataScopeEnum scope) {
+        OkrDataScopeEnum effective = scope == null ? OkrDataScopeEnum.DEPT : scope;
+        Long userId = currentUserId();
+        return switch (effective) {
+            case ALL -> OkrDataScopeFilter.all();
+            case SELF -> OkrDataScopeFilter.self(userId);
+            case DEPT -> OkrDataScopeFilter.dept(resolveDeptIds(currentDeptId()), userId);
+        };
+    }
+
+    /**
+     * 默认档位：本部门及下级。
+     *
+     * <p>20261010-chenweihua：这是绝大多数列表页该用的口径——
+     * 比 ALL 安全（拦住跨部门窥视），比 SELF 实用（OKR 天然是团队级的东西）。
+     */
+    public OkrDataScopeFilter resolveDefault() {
+        return resolve(OkrDataScopeEnum.DEPT);
+    }
+
+    /** 公开墙 / 公司级看板：全公司可见 */
+    public OkrDataScopeFilter resolvePublic() {
+        return resolve(OkrDataScopeEnum.ALL);
+    }
+
+    /** 我的目标 / 我的 KR：仅本人负责 */
+    public OkrDataScopeFilter resolveSelf() {
+        return resolve(OkrDataScopeEnum.SELF);
+    }
+
+    /**
+     * 取当前登录人所在的部门及其全部下级。
+     *
+     * <p>20261010-chenweihua：部门取自登录会话而不是查库——
+     * 登录人的部门是会话的一部分，每次查询都回查 sys_user 既慢又可能
+     * 与登录时的上下文不一致（例如用户刚被调岗但 token 未刷新）。
+     */
+    private List<Long> resolveDeptIds(Long deptId) {
+        if (deptId == null) {
+            return List.of();
+        }
+        return deptScopeRepository.resolveDeptIds(deptId);
+    }
+
+    private Long currentUserId() {
+        try {
+            return LoginHelper.getUserId();
+        } catch (Exception e) {
+            // 免登 / 定时任务场景：拿不到就返回 null，由 Filter 判定为 deniesAll
+            return null;
+        }
+    }
+
+    private Long currentDeptId() {
+        try {
+            return LoginHelper.getDeptId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}
