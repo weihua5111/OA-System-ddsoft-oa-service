@@ -107,6 +107,30 @@
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-application</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-vote-api</artifactId><version>${project.version}</version></dependency>
 
+        <!--
+            20261010-chenweihua：以下三个域（filemanager / community / market）的规则测试
+            一直带 @Disabled（R4 反向依赖待整改），但 pom 里从未声明它们的 jar。
+            这意味着一旦解除 @Disabled，规则会因导入空集报 「failed to check any classes」 假红，
+            而不是真实反映整改进度——正好掉进本模块注释里写的那个坑。
+            现按 ArchScanTargetIntegrityTests 的核对结果补齐（该自检发现的第二轮问题）。
+            注意：这三条只是让字节码可被导入；规则本身仍保持 @Disabled，
+            待各域 application→infrastructure 反向依赖清零后再逐个启用。
+        -->
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-filemanager-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-filemanager-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-filemanager-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-filemanager-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-community-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-community-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-community-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-community-api</artifactId><version>${project.version}</version></dependency>
+
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-domain</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-infrastructure</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-application</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-market-api</artifactId><version>${project.version}</version></dependency>
+
         <!-- 模式 A:org.flowengine.workflow.* 整改期接入,跟踪 application→infrastructure 反向依赖减少进度 -->
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-domain</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-workflow-infrastructure</artifactId><version>${project.version}</version></dependency>

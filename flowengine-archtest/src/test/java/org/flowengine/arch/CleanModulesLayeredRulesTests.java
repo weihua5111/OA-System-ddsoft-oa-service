@@ -20,6 +20,12 @@ import org.junit.jupiter.api.Test;
  * 而 infrastructure 却落在 {@code org.flowengine.infrastructure.carousel}(不同子树),
  * 漏掉任一前缀都会让 R4 因看不到 infra 类而假绿。所以每个域的 importPackages 都显式列出
  * 其 application 与 infrastructure 所在的全部子树。
+ *
+ * <p><b>20261010-chenweihua：本文件每个 importAll 分组的可见性由
+ * {@link ArchScanTargetIntegrityTests} 强制校验</b>——该自检会核对「规则里声明的每个分组
+ * 是否真能导入到类」。新增/删除/改名域时若忘记同步 pom 依赖或漏删前缀，
+ * 自检会直接给出该补哪个 artifact / 该删哪个前缀，不会再退化成 {@code failed to check any classes} 这种
+ * 把矛头指向规则的假红。@Disabled 的分组不参与该校验（其依赖与 CI 结果无关）。
  */
 class CleanModulesLayeredRulesTests {
 
@@ -60,9 +66,10 @@ class CleanModulesLayeredRulesTests {
             "org.flowengine.application.report..",
             "org.flowengine.report.application..",
             "org.flowengine.infrastructure.report..");
-    private static final JavaClasses TOPOLOGY = importAll(
-            "org.flowengine.application.topology..",
-            "org.flowengine.infrastructure.topology..");
+    // 20261010-chenweihua：原 TOPOLOGY 分组已删除。topology 模块在 b77c7a89(2026-09-05) 被整体移除，
+    // 当次提交只清理了 archtest/pom.xml 的 4 条依赖，漏删了这里的 importAll 与测试方法，
+    // 于是留下一个「前缀存在但仓库无此模块」的空扫面（application/infrastructure 两前缀均导入 0 类）。
+    // 该测试当时已被 @Disabled，所以假绿藏了很久。ArchScanTargetIntegrityTests 上线后即刻暴露。
     private static final JavaClasses VOTE = importAll(
             "org.flowengine.application.vote..",
             "org.flowengine.infrastructure.vote..");
@@ -129,14 +136,9 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(REPORT);
     }
 
-    // topology 域 R4 整改完成(2026-09-04 TopologyApplicationServiceImpl 改用 3 个 Repository 端口:
-    // TopologyRepository / TopologyMemberRepository / TopologyShareInfoRepository),
-    // 实测 0 处反向依赖,纳入强校验
-    @Test
-    @Tag("dev")
-    void topology_application_should_not_depend_on_infrastructure() {
-        RulesCatalog.applicationShallNotDependOnInfrastructure().allowEmptyShould(true).check(TOPOLOGY);
-    }
+    // topology 域 R4 的测试已于 20261010 删除：该模块在 b77c7a89(2026-09-05) 被整体移除，
+    // 原测试留在这里只会扫一个不存在的包（导入 0 类），既无守护价值又掩盖了清理遗漏。
+    // 相关说明见上方 VOTE 分组前的注释。
 
     // vote 域 R4 整改完成(2026-09-04 VoteApplicationServiceImpl 改用 4 个 Repository 端口:
     // VoteRepository / VoteOptionRepository / VoteUserAnswerRepository / VoteUserAuthRepository),

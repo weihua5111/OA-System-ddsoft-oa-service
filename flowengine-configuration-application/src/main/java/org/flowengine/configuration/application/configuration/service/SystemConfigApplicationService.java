@@ -7,8 +7,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.configuration.application.configuration.dto.*;
 import org.flowengine.configuration.domain.model.configuration.entity.*;
+import org.flowengine.configuration.domain.model.configuration.repository.PersonalConfigKVRepository;
 import org.flowengine.configuration.domain.model.configuration.repository.SystemConfigRepository;
-import org.flowengine.configuration.infrastructure.configuration.mapper.PersonalConfigKVMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +33,10 @@ public class SystemConfigApplicationService {
 
     private final ObjectMapper objectMapper;
 
-    private final PersonalConfigKVMapper personalConfigKVMapper;
+    // 20261010-chenweihua：原为 infrastructure 的 PersonalConfigKVMapper，
+    // 撞 R4 红线故改注入领域端口（实现 PersonalConfigKVRepositoryImpl 在 infrastructure）。
+    // 端口方法与原 Mapper 一一对应，SQL 与 upsert 语义未变。
+    private final PersonalConfigKVRepository personalConfigKVRepository;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -563,19 +566,11 @@ public class SystemConfigApplicationService {
      * 20261002-整改：批量读 KV。一次 IN 查询 + 本地映射，替代 N 次单键查询
      */
     private Map<String, String> batchReadKv(String... keys) {
-        Map<String, String> result = new HashMap<>();
         if (keys.length == 0) {
-            return result;
+            return new HashMap<>();
         }
-        List<java.util.Map<String, String>> rows = personalConfigKVMapper.selectBatch(java.util.Arrays.asList(keys));
-        if (rows != null) {
-            for (java.util.Map<String, String> row : rows) {
-                if (row != null) {
-                    result.put(row.get("configKey"), row.get("configValue"));
-                }
-            }
-        }
-        return result;
+        // 20261010-chenweihua：批量读下沉到端口实现，命中行拼 Map 的循环随之移走
+        return personalConfigKVRepository.findValues(java.util.Arrays.asList(keys));
     }
 
     /**
@@ -798,11 +793,11 @@ public class SystemConfigApplicationService {
     }
 
     private Map<String, Object> readKvJson(String key) {
-        return parseKvJson(personalConfigKVMapper.selectValue(key));
+        return parseKvJson(personalConfigKVRepository.findValue(key));
     }
 
     private List<Map<String, Object>> readKvList(String key) {
-        return parseKvList(personalConfigKVMapper.selectValue(key));
+        return parseKvList(personalConfigKVRepository.findValue(key));
     }
 
     /** 解析 KV JSON 为 Map，空值/解析失败返回 null（不查库） */
@@ -861,7 +856,7 @@ public class SystemConfigApplicationService {
 
     /** 存在则更新、不存在则插入；单条原子 upsert（PG 部分唯一索引兜底并发双插），返回真实写库结果，杜绝假成功 */
     private boolean writeKv(String key, String json, String desc, String userId) {
-        int rows = personalConfigKVMapper.upsert(IdWorker.getId(), key, json, desc, userId);
+        int rows = personalConfigKVRepository.upsert(IdWorker.getId(), key, json, desc, userId);
         if (rows <= 0) {
             log.error("业务配置落库失败(假成功风险)：configKey={}", key);
         }
