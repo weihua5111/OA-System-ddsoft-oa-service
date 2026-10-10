@@ -1,0 +1,80 @@
+package org.flowengine.okr.api.controller;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.okr.application.service.TaskLinkApplicationService;
+import org.flowengine.okr.domain.entity.FeOkrTaskLink;
+import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * 任务关联接口（方案 §4 M9）。
+ * 20261010-chenweihua：<b>本控制器刻意不提供「把任务完成度同步到 KR 进度」的端点</b>。
+ * 任务完成情况只以信号形式返回（/signal），是否更新 KR 由人经打卡决定。
+ */
+@Slf4j
+@RestController("okrTaskLinkController")
+@RequestMapping("/okr/link")
+@RequiredArgsConstructor
+public class TaskLinkController {
+
+    private final TaskLinkApplicationService taskLinkService;
+
+    /** 某 KR 关联任务的只读视图（含完成状态信号） */
+    @SaCheckPermission("okr:link:list")
+    @GetMapping("/tasks/{keyResultId}")
+    public R<List<OkrTaskBriefDTO>> listTasks(@PathVariable Long keyResultId) {
+        return R.ok(taskLinkService.listTaskBriefs(keyResultId));
+    }
+
+    /**
+     * 关联任务完成情况信号：{关联任务总数, 已完成数}。
+     * 20261010-chenweihua：命名与语义都刻意避开「进度」二字——
+     * 一旦叫 progress，就会有人把它填进 KR 的 progress 字段，红线失守。
+     */
+    @SaCheckPermission("okr:link:list")
+    @GetMapping("/signal/{keyResultId}")
+    public R<int[]> taskSignal(@PathVariable Long keyResultId) {
+        return R.ok(taskLinkService.countTaskSignal(keyResultId));
+    }
+
+    /** 某任务被哪些 KR 关联（任务侧反向查看） */
+    @SaCheckPermission("okr:link:list")
+    @GetMapping("/keyResults")
+    public R<List<FeOkrTaskLink>> listByTask(@RequestParam Long taskId) {
+        return R.ok(taskLinkService.listByTask(taskId));
+    }
+
+    /** 挂载任务到 KR */
+    @SaCheckPermission("okr:link:link")
+    @PostMapping
+    public R<Long> link(@RequestBody FeOkrTaskLink link) {
+        return R.ok(taskLinkService.link(link));
+    }
+
+    /** 批量挂载任务 */
+    @SaCheckPermission("okr:link:link")
+    @PostMapping("/batch")
+    public R<List<Long>> linkBatch(@RequestParam Long keyResultId,
+                                   @RequestBody List<Long> taskIds) {
+        return R.ok(taskLinkService.linkBatch(keyResultId, taskIds));
+    }
+
+    /** 解绑任务（只删关联行，不删任务） */
+    @SaCheckPermission("okr:link:link")
+    @PostMapping("/unlink")
+    public R<Void> unlink(@RequestParam Long keyResultId, @RequestParam Long taskId) {
+        taskLinkService.unlink(keyResultId, taskId);
+        return R.ok();
+    }
+}

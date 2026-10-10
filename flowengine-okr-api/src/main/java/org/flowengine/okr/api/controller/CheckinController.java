@@ -1,0 +1,92 @@
+package org.flowengine.okr.api.controller;
+
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.R;
+import org.flowengine.okr.api.vo.PageResultVO;
+import org.flowengine.okr.application.service.CheckinApplicationService;
+import org.flowengine.okr.domain.common.PageResult;
+import org.flowengine.okr.domain.entity.FeOkrCheckin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * 打卡接口（方案 §4 M4）。
+ * 20261010-chenweihua：打卡是 KR 进度的唯一写入口，故除读接口外全部需要 edit 权限。
+ */
+@Slf4j
+@RestController("okrCheckinController")
+@RequestMapping("/okr/checkin")
+@RequiredArgsConstructor
+public class CheckinController {
+
+    private final CheckinApplicationService checkinService;
+
+    /** 打卡分页列表 */
+    @SaCheckPermission("okr:checkin:list")
+    @GetMapping("/page")
+    public R<PageResultVO<FeOkrCheckin>> page(@RequestParam(defaultValue = "1") int pageNum,
+                                              @RequestParam(defaultValue = "10") int pageSize,
+                                              @RequestParam(required = false) Long cycleId,
+                                              @RequestParam(required = false) Long keyResultId,
+                                              @RequestParam(required = false) Long ownerId) {
+        PageResult<FeOkrCheckin> result = checkinService.page(pageNum, pageSize, cycleId, keyResultId, ownerId);
+        return R.ok(PageResultVO.of(result.getRows(), result.getTotal(), result.getPageNum(), result.getPageSize()));
+    }
+
+    /** 某 KR 的打卡历史（打卡日历） */
+    @SaCheckPermission("okr:checkin:list")
+    @GetMapping("/history/{keyResultId}")
+    public R<List<FeOkrCheckin>> history(@PathVariable Long keyResultId) {
+        return R.ok(checkinService.history(keyResultId));
+    }
+
+    /** 最新信心度（看板信号，无记录时返回空值而非报错） */
+    @SaCheckPermission("okr:checkin:list")
+    @GetMapping("/confidence/{keyResultId}")
+    public R<String> latestConfidence(@PathVariable Long keyResultId) {
+        return R.ok(checkinService.latestConfidence(keyResultId).orElse(null));
+    }
+
+    /** 提交周打卡（同时回写 KR 的当前值/进度/建议分） */
+    @SaCheckPermission("okr:checkin:add")
+    @PostMapping
+    public R<Long> submit(@RequestBody FeOkrCheckin checkin) {
+        return R.ok(checkinService.submit(checkin));
+    }
+
+    /** 修正打卡指标值 */
+    @SaCheckPermission("okr:checkin:edit")
+    @PostMapping("/{id}/value")
+    public R<Void> updateValue(@PathVariable Long id, @RequestParam BigDecimal currentValue) {
+        checkinService.updateCurrentValue(id, currentValue);
+        return R.ok();
+    }
+
+    /** 更新打卡的文字描述与信心度（不改指标值） */
+    @SaCheckPermission("okr:checkin:edit")
+    @PostMapping("/{id}/narrative")
+    public R<Void> updateNarrative(@PathVariable Long id,
+                                   @RequestParam(required = false) String confidence,
+                                   @RequestParam(required = false) String progressDesc) {
+        checkinService.updateNarrative(id, confidence, progressDesc);
+        return R.ok();
+    }
+
+    /** 删除打卡 */
+    @SaCheckPermission("okr:checkin:remove")
+    @PostMapping("/{id}/remove")
+    public R<Void> remove(@PathVariable Long id) {
+        checkinService.remove(id);
+        return R.ok();
+    }
+}

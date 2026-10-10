@@ -1,0 +1,219 @@
+package org.flowengine.okr.application.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.okr.domain.entity.FeOkrBlocker;
+import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.enums.BlockerStatusEnum;
+import org.flowengine.okr.domain.repository.FeOkrBlockerRepository;
+import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * 阻塞项应用服务（方案 §4 M5，7 项：登记、分级、升级、解决、关闭、三选一强制决策、风险看板）。
+ *
+ * <p>20261010-chenweihua：阻塞项与打卡是两种截然不同的信号——
+ * 打卡是<b>周期性正面汇报</b>（每周重置），阻塞是<b>事件性负面信号</b>（跨周存在直到被了结）。
+ * 把二者混在一张表会让「本周打卡几次」和「当前有几个未了结阻塞」两个语义打架，
+ * 所以独立成 fe_okr_blocker。
+ *
+ * <p><b>为什么单独维护 escalated 列</b>：升级后可能被撤回，撤回时若靠 escalate_to 是否为空
+ * 来推断「是否升级过」，这段历史就永久消失了。而「这个 KR 曾经升级过阻塞」正是复盘与
+ * 复盘后追责时最该看到的信息，因此升级标记一旦置位就不再回落。
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class BlockerApplicationService {
+
+    /** 合法严重程度。20261010-chenweihua：白名单式校验，不用 enum 是为了让前端能自由扩展文案 */
+    private static final Set<String> SEVERITIES = Set.of("low", "medium", "high", "critical");
+
+    private final FeOkrBlockerRepository blockerRepository;
+    private final FeOkrKeyResultRepository keyResultRepository;
+
+    /**
+     * 登记阻塞项。
+     *
+     * <p>20261010-chenweihua：objectiveId/cycleId 继承自 KR，不接受调用方传入——
+     * 允许传入就等于允许把阻塞挂到别的目标下，风险看板会漏掉它真实的归属。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Long raise(FeOkrBlocker blocker) {
+        if (blocker == null) {
+            throw new ServiceException("阻塞项信息不能为空");
+        }
+        if (blocker.getKeyResultId() == null) {
+            throw new ServiceException("阻塞项必须关联关键结果");
+        }
+        if (!StringUtils.hasText(blocker.getTitle())) {
+            throw new ServiceException("阻塞项标题不能为空");
+        }
+        validateSeverity(blocker.getSeverity());
+
+        FeOkrKeyResult kr = keyResultRepository.selectById(blocker.getKeyResultId());
+        if (kr == null) {
+            throw new ServiceException("关键结果不存在或已删除");
+        }
+        blocker.setObjectiveId(kr.getObjectiveId());
+        blocker.setCycleId(kr.getCycleId());
+        blocker.setOwnerId(blocker.getOwnerId() == null ? kr.getOwnerId() : blocker.getOwnerId());
+        blocker.setDeptId(blocker.getDeptId() == null ? kr.getDeptId() : blocker.getDeptId());
+        if (!StringUtils.hasText(blocker.getStatus())) {
+            blocker.setStatus(BlockerStatusEnum.OPEN.getCode());
+        }
+        // escalated 初始必为 '0'：靠 null 判断「是否升级过」会让历史查询三态化
+        if (!StringUtils.hasText(blocker.getEscalated())) {
+            blocker.setEscalated("0");
+        }
+        if (!StringUtils.hasText(blocker.getSeverity())) {
+            blocker.setSeverity("medium");
+        }
+        blocker.setDelFlag("0");
+        return blockerRepository.insert(blocker);
+    }
+
+    /**
+     * 升级到上级（进入上级风险看板）。
+     *
+     * <p>20261010-chenweihua：已解决/已关闭的阻塞不允许升级——把一个已经了结的问题
+     * 推给上级只会制造无效告警，且上级看到后无法处理（问题已经没了）。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void escalate(Long blockerId, Long escalateTo) {
+        FeOkrBlocker blocker = requireExists(blockerId);
+        if (escalateTo == null) {
+            throw new ServiceException("升级对象不能为空");
+        }
+        BlockerStatusEnum status = BlockerStatusEnum.ofCode(blocker.getStatus());
+        if (status == BlockerStatusEnum.RESOLVED) {
+            throw new ServiceException("阻塞项已解决，不能升级");
+        }
+        if (status == BlockerStatusEnum.CLOSED) {
+            throw new ServiceException("阻塞项已关闭，不能升级");
+        }
+        blocker.setEscalated("1");
+        blocker.setEscalateTo(escalateTo);
+        blocker.setEscalateTime(LocalDateTime.now());
+        blockerRepository.update(blocker);
+    }
+
+    /**
+     * 撤回升级。
+     *
+     * <p>20261010-chenweihua：只清 escalateTo 与 escalateTime，
+     * <b>escalated 保持 '1'</b>——「曾经升级过」是事实，撤回的是升级动作而非历史。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void withdrawEscalation(Long blockerId) {
+        FeOkrBlocker blocker = requireExists(blockerId);
+        blocker.setEscalateTo(null);
+        blocker.setEscalateTime(null);
+        blockerRepository.update(blocker);
+    }
+
+    /**
+     * 解决阻塞项。
+     *
+     * <p>20261010-chenweihua：解决说明必填。无说明的「已解决」在复盘阶段毫无价值——
+     * 复盘要回答的是「当时是怎么解的」，一个光秃秃的 resolved 状态回答不了这个问题。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void resolve(Long blockerId, String resolveDesc) {
+        FeOkrBlocker blocker = requireExists(blockerId);
+        if (!StringUtils.hasText(resolveDesc)) {
+            throw new ServiceException("解决阻塞项必须填写解决说明");
+        }
+        if (BlockerStatusEnum.CLOSED.getCode().equals(blocker.getStatus())) {
+            throw new ServiceException("阻塞项已关闭，不能再解决");
+        }
+        blocker.setStatus(BlockerStatusEnum.RESOLVED.getCode());
+        blocker.setResolveDesc(resolveDesc);
+        blockerRepository.update(blocker);
+    }
+
+    /** 标记处理中。20261010-chenweihua：单独方法而非通用 setStatus，避免绕过状态语义校验 */
+    @Transactional(rollbackFor = Exception.class)
+    public void markResolving(Long blockerId) {
+        FeOkrBlocker blocker = requireExists(blockerId);
+        if (!BlockerStatusEnum.OPEN.getCode().equals(blocker.getStatus())) {
+            throw new ServiceException("只有未解决的阻塞项可以标记为处理中");
+        }
+        blocker.setStatus(BlockerStatusEnum.RESOLVING.getCode());
+        blockerRepository.update(blocker);
+    }
+
+    /**
+     * 关闭阻塞项（承认不解决了）。
+     * 20261010-chenweihua：关闭也必须留原因——「不解决」在 OKR 复盘里是一个需要解释的决定，
+     * 不能是一条无声的状态变更。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void close(Long blockerId, String reason) {
+        FeOkrBlocker blocker = requireExists(blockerId);
+        if (!StringUtils.hasText(reason)) {
+            throw new ServiceException("关闭阻塞项必须填写原因");
+        }
+        blocker.setStatus(BlockerStatusEnum.CLOSED.getCode());
+        blocker.setResolveDesc(reason);
+        blockerRepository.update(blocker);
+    }
+
+    /** 查某 KR 的阻塞项 */
+    public List<FeOkrBlocker> listByKeyResult(Long keyResultId) {
+        if (keyResultId == null) {
+            throw new ServiceException("关键结果 id 不能为空");
+        }
+        return blockerRepository.selectByKeyResultId(keyResultId);
+    }
+
+    /**
+     * 逻辑删除阻塞项。
+     * 20261010-chenweihua：误登记（填错 KR、重复登记）是常态，需要删除出口。
+     * 但已了结的阻塞项不建议删——它是复盘材料，删掉会让「这个季度遇到什么问题」缺失。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void remove(Long blockerId) {
+        requireExists(blockerId);
+        blockerRepository.deleteById(blockerId);
+    }
+
+    /**
+     * 风险看板：查周期内未了结的阻塞项。
+     * 20261010-chenweihua：只捞未了结的——已解决的挂在看板上会让风险面板永远不清零，
+     * 使用者会逐渐无视整个面板。
+     */
+    public List<FeOkrBlocker> listOpen(Long cycleId, Long deptId) {
+        if (cycleId == null) {
+            throw new ServiceException("周期 id 不能为空");
+        }
+        return blockerRepository.selectOpenByCycle(cycleId, deptId);
+    }
+
+    private FeOkrBlocker requireExists(Long blockerId) {
+        if (blockerId == null) {
+            throw new ServiceException("阻塞项 id 不能为空");
+        }
+        FeOkrBlocker blocker = blockerRepository.selectById(blockerId);
+        if (blocker == null) {
+            throw new ServiceException("阻塞项不存在或已删除");
+        }
+        return blocker;
+    }
+
+    private void validateSeverity(String severity) {
+        if (!StringUtils.hasText(severity)) {
+            return;
+        }
+        if (!SEVERITIES.contains(severity)) {
+            throw new ServiceException("非法严重程度：" + severity);
+        }
+    }
+}
