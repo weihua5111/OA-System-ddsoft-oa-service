@@ -14,6 +14,8 @@ import org.flowengine.okr.domain.enums.InterventionTypeEnum;
 import org.flowengine.okr.domain.repository.FeOkrChangeLogRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.domain.service.HealthChecker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +71,35 @@ public class MidTermInterventionService {
     private final FeOkrCycleRepository cycleRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
     private final FeOkrChangeLogRepository changeLogRepository;
+    private final org.flowengine.okr.domain.repository.FeOkrObjectiveRepository objectiveRepository;
+    private final org.flowengine.okr.application.support.OkrDataScopeResolver dataScopeResolver;
+
+    /**
+     * KR 是否在当前可见范围内。
+     *
+     * <p>20261010-chenweihua（M10 接线）：干预决策记录含 <b>operatorName、
+     * changeReason（为什么认定这个 KR 需要纠偏）</b>，是典型的「对人的判断」——
+     * 哪个部门被点名、谁拍了板、理由是什么，这些内容跨部门可见性最低。
+     *
+     * <p>判定规则与其余链路字面一致：KR 自身部门优先，为空回退所属目标。
+     */
+    private boolean isKeyResultVisible(org.flowengine.okr.application.support.OkrDataScopeApplier scope,
+                                       Long keyResultId) {
+        if (keyResultId == null) {
+            return false;
+        }
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        if (kr == null) {
+            return false;
+        }
+        Long effectiveDept = kr.getDeptId();
+        if (effectiveDept == null && kr.getObjectiveId() != null) {
+            org.flowengine.okr.domain.entity.FeOkrObjective parent =
+                    objectiveRepository.selectById(kr.getObjectiveId());
+            effectiveDept = parent == null ? null : parent.getDeptId();
+        }
+        return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
+    }
 
     /**
      * 扫描某周期中被判定为危险且尚未决策的 KR（风险看板的强制干预清单）。
@@ -192,6 +223,13 @@ public class MidTermInterventionService {
         if (keyResultId == null) {
             return Optional.empty();
         }
+        // M10 接线：越权探某个 KR 的决策时返回 empty 而非异常。
+        // 与详情接口不同——这里 empty 是「本就没有决策」的正常语义，
+        // 调用方（scanCritical 的已决策集合）本就把它当空处理，抛异常会打断整批扫描
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (!isKeyResultVisible(scope, keyResultId)) {
+            return Optional.empty();
+        }
         return changeLogRepository.selectByTarget(TARGET_TYPE_KEY_RESULT, keyResultId).stream()
                 .filter(e -> INTERVENTION_FIELD.equals(e.getFieldName()))
                 .findFirst()
@@ -205,10 +243,16 @@ public class MidTermInterventionService {
         if (cycleId == null) {
             throw new ServiceException("周期 id 不能为空");
         }
+        // M10 接线：周期级审计会把全公司被干预的 KR 铺成一张榜，
+        // 必须只保留当前身份可见的那些，否则等于把「哪个部门绩效被点名」公示出去
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
         List<Decision> decisions = new ArrayList<>();
         for (FeOkrChangeLog e : changeLogRepository.selectByCycleId(cycleId)) {
             if (!TARGET_TYPE_KEY_RESULT.equals(e.getTargetType())
                     || !INTERVENTION_FIELD.equals(e.getFieldName())) {
+                continue;
+            }
+            if (!isKeyResultVisible(scope, e.getTargetId())) {
                 continue;
             }
             decisions.add(new Decision(e.getTargetId(),

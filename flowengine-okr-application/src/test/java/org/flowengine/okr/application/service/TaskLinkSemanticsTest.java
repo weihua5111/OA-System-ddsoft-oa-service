@@ -57,7 +57,10 @@ class TaskLinkSemanticsTest {
         linkRepo = new StubLinkRepository();
         krRepo = new StubKeyResultRepository();
         taskGateway = new StubTaskGateway();
-        service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway);
+        // 20261010-chenweihua：本类测关联语义与红线（任务完成率不得回流 KR），
+        // 数据权限不参与，故传空目标仓库 + ALL 档位；权限接线由 TaskLinkDataScopeTest 覆盖。
+        service = new TaskLinkApplicationService(linkRepo, krRepo, taskGateway,
+                Scopes.noObjectives(), Scopes.permissive());
 
         // 周期 100 的两个 KR
         krRepo.store(kr(200L, 300L, 100L));

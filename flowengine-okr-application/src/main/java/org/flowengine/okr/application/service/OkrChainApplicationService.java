@@ -13,6 +13,8 @@ import org.flowengine.okr.domain.gateway.OkrTaskGateway;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -52,9 +54,19 @@ public class OkrChainApplicationService {
     private final FeOkrTaskLinkRepository taskLinkRepository;
     private final OkrTaskGateway okrTaskGateway;
     private final OkrProjectGateway okrProjectGateway;
+    private final OkrDataScopeResolver dataScopeResolver;
 
     /**
      * 查单个 KR 的完整链路。
+     *
+     * <p>20261010-chenweihua（M10 接线）：<b>本方法泄露的信息量比 KR 详情接口更大</b>——
+     * 它一次性铺开目标、KR 指标值、关联任务标题、任务负责人、项目名称。
+     * 因此必须在入口就挡住跨部门访问，而不是「先查出来再过滤」：
+     * 一旦组装完成，任何前端逻辑都无法把已经下发的数据收回。
+     *
+     * <p>判定顺序与 {@code KeyResultApplicationService.detail} 完全一致
+     * （先看 KR 自身部门，为空回退到所属目标），两处口径不一致会让
+     * 「KR 详情看得了、链路看不了」这种自相矛盾的表现出现在同一页面。
      *
      * @param keyResultId KR 主键
      * @return 三层链路；任务层可能为空、项目层可能为 null
@@ -67,8 +79,16 @@ public class OkrChainApplicationService {
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
         }
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            // 拿不到可见部门 = 什么都不能看。这里必须显式抛出而不是返回空链路：
+            // 空链路会被前端渲染成一个「没有任务也没有项目」的正常 KR，
+            // 使用者完全意识不到自己被拦了。
+            throw new ServiceException("无权访问该链路视图：超出你的数据可见范围");
+        }
         FeOkrObjective objective = kr.getObjectiveId() == null
                 ? null : objectiveRepository.selectById(kr.getObjectiveId());
+        assertKrReadable(scope, kr, objective);
         return build(kr, objective);
     }
 
@@ -86,17 +106,70 @@ public class OkrChainApplicationService {
         if (objective == null) {
             throw new ServiceException("目标不存在或已删除");
         }
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            throw new ServiceException("无权访问该链路视图：超出你的数据可见范围");
+        }
+        // 整批拒绝而非返回空列表：空列表与「该目标下没有 KR」不可区分，
+        // 使用者会去别处找原因，而真实原因是越权
+        if (!isObjectiveReadable(scope, objective)) {
+            throw new ServiceException("无权访问该目标下的链路视图：超出你的数据可见范围");
+        }
         List<FeOkrKeyResult> keyResults = keyResultRepository.selectByObjectiveId(objectiveId);
         if (CollectionUtils.isEmpty(keyResults)) {
             return List.of();
         }
+        // 目标可见不等于其下每条 KR 都可见：KR 可以被单独指定到别的部门，
+        // 因此这里逐条再判一次，与 chainOfKeyResult 同口径
+        List<FeOkrKeyResult> visible = keyResults.stream()
+                .filter(kr -> isKrReadable(scope, kr, objective))
+                .toList();
+        if (visible.isEmpty()) {
+            return List.of();
+        }
         // 项目只需查一次：同一目标下所有 KR 共用同一个项目（项目挂在 O 上，不在 KR 上）
         OkrProjectBriefDTO project = loadProject(objective);
-        List<OkrChainView> views = new ArrayList<>(keyResults.size());
-        for (FeOkrKeyResult kr : keyResults) {
+        List<OkrChainView> views = new ArrayList<>(visible.size());
+        for (FeOkrKeyResult kr : visible) {
             views.add(new OkrChainView(toKeyResultNode(kr), loadTasks(kr.getId()), project));
         }
         return views;
+    }
+
+    /** 目标是否在当前可见范围内（公开墙对全公司可见，与列表/详情同口径） */
+    private boolean isObjectiveReadable(OkrDataScopeApplier scope, FeOkrObjective objective) {
+        return "1".equals(objective.getIsPublic())
+                || scope.allowsDept(objective.getDeptId())
+                || scope.allowsOwner(objective.getOwnerId());
+    }
+
+    /**
+     * KR 是否可读。
+     *
+     * <p>20261010-chenweihua：<b>KR 自身部门优先，为空才回退到所属目标</b>。
+     * 只判 KR 会让大量 dept_id 未填的历史数据被误拒；只判目标则会漏掉
+     * 「KR 被单独指定到别的部门」（一个本部门目标下挂着别部门的 KR）。
+     * 两种都要判，且 KR 优先——与 Krdetail 的实现保持字面一致。
+     */
+    private boolean isKrReadable(OkrDataScopeApplier scope, FeOkrKeyResult kr,
+                                 FeOkrObjective parent) {
+        Long effectiveDept = kr.getDeptId();
+        if (effectiveDept == null && parent != null) {
+            effectiveDept = parent.getDeptId();
+        }
+        // 公开墙上的目标，其下的 KR 一并可见（否则公开墙点进去是空的）
+        if (parent != null && "1".equals(parent.getIsPublic())
+                && kr.getDeptId() == null) {
+            return true;
+        }
+        return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
+    }
+
+    private void assertKrReadable(OkrDataScopeApplier scope, FeOkrKeyResult kr,
+                                  FeOkrObjective parent) {
+        if (!isKrReadable(scope, kr, parent)) {
+            throw new ServiceException("无权访问该链路视图：超出你的数据可见范围");
+        }
     }
 
     /** 组装单条链路 */

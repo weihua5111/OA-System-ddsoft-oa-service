@@ -1,7 +1,9 @@
 package org.flowengine.okr.application.service;
 
 import org.flowengine.okr.application.support.OkrDataScopeResolver;
+import org.flowengine.okr.domain.entity.FeOkrObjective;
 import org.flowengine.okr.domain.enums.OkrDataScopeEnum;
+import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.OkrDeptScopeRepository;
 
 import java.util.List;
@@ -86,4 +88,75 @@ final class Scopes {
 
     /** 测试不查库，部门解析端口给个空实现 */
     private static final OkrDeptScopeRepository NO_OP_DEPT_SCOPE = deptId -> List.of();
+
+    /**
+     * 空实现的目标仓库，供「本类不关心目标」的服务构造使用。
+     *
+     * <p>20261010-chenweihua：M10 接线后，多个服务需要目标仓库仅为在
+     * 「KR 自身 dept 为空时回退判目标部门」这一条路径上取值。
+     * 若某个测试的所有 KR 都自带 dept（或走 ALL 档位），该路径根本不会触发，
+     * 这时传一个只返回 null 的仓库即可——它<strong>不能</strong>被换成
+     * 「返回一个部门」的实现，否则会让权限判定悄悄走另一条分支。
+     */
+    static FeOkrObjectiveRepository noObjectives() {
+        return new FeOkrObjectiveRepository() {
+            @Override
+            public FeOkrObjective selectById(Long id) {
+                return null;
+            }
+
+            @Override
+            public List<FeOkrObjective> selectByIds(java.util.Collection<Long> ids) {
+                return List.of();
+            }
+
+            @Override
+            public List<FeOkrObjective> selectByCycleId(Long cycleId) {
+                return List.of();
+            }
+
+            @Override
+            public List<FeOkrObjective> selectByCycleAndOwner(Long cycleId, Long ownerId) {
+                return List.of();
+            }
+
+            @Override
+            public List<FeOkrObjective> selectByCycleAndDept(Long cycleId,
+                                                             java.util.Collection<Long> deptIds) {
+                return List.of();
+            }
+
+            @Override
+            public List<FeOkrObjective> selectByParentId(Long parentId) {
+                return List.of();
+            }
+
+            @Override
+            public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
+                    int pageNum, int pageSize, Long cycleId, Long ownerId, Long deptId,
+                    String status, String keyword) {
+                return org.flowengine.okr.domain.common.PageResult.empty(pageNum, pageSize);
+            }
+
+            @Override
+            public Long insert(FeOkrObjective objective) {
+                return objective == null ? null : objective.getId();
+            }
+
+            @Override
+            public int update(FeOkrObjective objective) {
+                return 1;
+            }
+
+            @Override
+            public int deleteById(Long id) {
+                return 1;
+            }
+
+            @Override
+            public long countByCycleAndOwner(Long cycleId, Long ownerId) {
+                return 0;
+            }
+        };
+    }
 }

@@ -54,7 +54,10 @@ class MidTermInterventionServiceTest {
         cycleRepo = new StubCycleRepository();
         krRepo = new StubKeyResultRepository();
         changeLogRepo = new StubChangeLogRepository();
-        service = new MidTermInterventionService(cycleRepo, krRepo, changeLogRepo);
+        // 20261010-chenweihua：本类测健康检查与三选一强制决策，数据权限不参与，
+        // 故传空目标仓库 + ALL 档位；权限接线由 InterventionDataScopeTest 覆盖。
+        service = new MidTermInterventionService(cycleRepo, krRepo, changeLogRepo,
+                Scopes.noObjectives(), Scopes.permissive());
 
         // 13 周季度，第 6 周为中期干预点
         cycleRepo.store(new FeOkrCycle().setId(100L).setCycleName("2026 Q4")

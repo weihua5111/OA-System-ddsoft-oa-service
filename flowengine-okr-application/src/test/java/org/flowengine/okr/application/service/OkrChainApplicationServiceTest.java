@@ -60,8 +60,10 @@ class OkrChainApplicationServiceTest {
         linkRepo = new StubLinkRepository();
         taskGateway = new StubTaskGateway();
         projectGateway = new StubProjectGateway();
+        // 20261010-chenweihua：本类测链路组装与「不合并三层进度」的红线，
+        // 数据权限不参与，故注入 ALL 档位；权限接线由 ChainDataScopeTest 单独覆盖。
         service = new OkrChainApplicationService(
-                objectiveRepo, krRepo, linkRepo, taskGateway, projectGateway);
+                objectiveRepo, krRepo, linkRepo, taskGateway, projectGateway, Scopes.permissive());
 
         objectiveRepo.store(new FeOkrObjective().setId(300L).setCycleId(100L)
                 .setTitle("提升用户活跃").setOwnerId(1L).setDeptId(9L).setLevel(1)

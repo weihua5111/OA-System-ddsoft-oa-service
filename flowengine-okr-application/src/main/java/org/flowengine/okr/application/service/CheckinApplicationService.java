@@ -7,6 +7,9 @@ import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.flowengine.okr.domain.enums.ConfidenceEnum;
 import org.flowengine.okr.domain.enums.CycleStatusEnum;
 import org.flowengine.okr.domain.enums.KrDirectionEnum;
@@ -28,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * 打卡应用服务（方案 §4 M4，6 项：周打卡、补卡、信心度、阻塞登记、漏填提醒、打卡历史）。
@@ -48,6 +52,8 @@ public class CheckinApplicationService {
     private final FeOkrCheckinRepository checkinRepository;
     private final FeOkrCycleRepository cycleRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
+    private final org.flowengine.okr.domain.repository.FeOkrObjectiveRepository objectiveRepository;
+    private final org.flowengine.okr.application.support.OkrDataScopeResolver dataScopeResolver;
 
     /**
      * 提交周打卡。
@@ -157,11 +163,18 @@ public class CheckinApplicationService {
         checkinRepository.update(exist);
     }
 
-    /** 查某 KR 的打卡历史，按周次升序（打卡日历按周排列） */
+    /**
+     * 查某 KR 的打卡历史，按周次升序（打卡日历按周排列）。
+     *
+     * <p>20261010-chenweihua（M10 接线）：打卡历史逐周带<b>指标读数、信心度、
+     * 进度描述</b>，是比 KR 列表更细的绩效过程数据——一个部门的能力短板
+     * 从「连续几周低信心度 + 描述里的困难」里一眼可见。因此跨部门必须拦住。
+     */
     public List<FeOkrCheckin> history(Long keyResultId) {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
+        assertKeyResultReadable(keyResultId);
         return checkinRepository.selectByKeyResultId(keyResultId).stream()
                 .sorted(Comparator.comparing(FeOkrCheckin::getCycleWeek,
                         Comparator.nullsLast(Comparator.naturalOrder())))
@@ -172,8 +185,25 @@ public class CheckinApplicationService {
      * 最新信心度。
      * 20261010-chenweihua：返回 Optional 而非 null 或抛异常——
      * 「还没打过卡」是完全正常的状态（周期刚开始），调用方不应为此写 try/catch。
+     *
+     * <p>M10 接线：<b>本方法刻意「失败即空」而不是抛异常</b>，与 history 的处理相反。
+     * 原因是本方法的契约就是「拿不到就返回空」——它已经被调用方（风险信号计算）
+     * 当作「无信心度」消费。若这里改成抛异常，越权者与「这个 KR 没打过卡」
+     * 的表现会完全不同，反而成为一个探测接口：抛异常 = 该 KR 存在但无权，
+     * 返回空 = 存在且无打卡。两者都返回空，就无法据此判断 KR 是否存在。
+     *
+     * <p>代价是「无权」被静默成「无数据」。这是可接受的：需要区分时，
+     * 调用方走 {@link #history}（那里明确抛异常）。
      */
     public Optional<String> latestConfidence(Long keyResultId) {
+        if (keyResultId == null) {
+            throw new ServiceException("关键结果 id 不能为空");
+        }
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (!isKeyResultReadable(scope, keyResultId)) {
+            // 不存在 / 无权 / deniesAll 一律归一为「空」——见方法注释
+            return Optional.empty();
+        }
         return checkinRepository.selectByKeyResultId(keyResultId).stream()
                 .filter(c -> StringUtils.hasText(c.getConfidence()))
                 .max(Comparator.comparing(FeOkrCheckin::getCycleWeek,
@@ -181,10 +211,81 @@ public class CheckinApplicationService {
                 .map(FeOkrCheckin::getConfidence);
     }
 
-    /** 分页查打卡 */
+    /**
+     * 分页查打卡。
+     *
+     * <p>20261010-chenweihua（M10 接线）：先取可见 KR 集合，再按集合过滤。
+     * 不把部门条件下推给 SQL 的原因与 StatApplicationService 相同：
+     * 空集合下推会被 MyBatis-Plus 静默忽略，反而放出全公司打卡。
+     */
     public PageResult<FeOkrCheckin> page(int pageNum, int pageSize, Long cycleId,
                                          Long keyResultId, Long ownerId) {
-        return checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId);
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (scope.deniesAll()) {
+            return PageResult.empty(pageNum, pageSize);
+        }
+        if (keyResultId != null) {
+            // 指定了某个 KR 却无权看 ⇒ 空结果，而不是忽略参数后在更大范围里翻找
+            return isKeyResultReadable(scope, keyResultId)
+                    ? checkinRepository.selectPage(pageNum, pageSize, cycleId, keyResultId, ownerId)
+                    : PageResult.empty(pageNum, pageSize);
+        }
+        if (cycleId == null) {
+            return checkinRepository.selectPage(pageNum, pageSize, null, null, ownerId);
+        }
+        Set<Long> visibleKrIds = visibleKeyResultIds(scope, cycleId);
+        if (visibleKrIds.isEmpty()) {
+            return PageResult.empty(pageNum, pageSize);
+        }
+        // 内存分页：total 必须与过滤后的集合一致，否则分页器会多出一截不存在的页
+        List<FeOkrCheckin> rows = checkinRepository.selectPage(1, Integer.MAX_VALUE, cycleId, null, ownerId)
+                .getRows().stream()
+                .filter(c -> visibleKrIds.contains(c.getKeyResultId()))
+                .toList();
+        int page = Math.max(1, pageNum);
+        int from = Math.min((page - 1) * pageSize, rows.size());
+        int to = Math.min(from + pageSize, rows.size());
+        return PageResult.of(rows.subList(from, to), (long) rows.size(), pageNum, pageSize);
+    }
+
+    /**
+     * 断言某 KR 在当前可见范围内，否则抛异常。
+     *
+     * <p>20261010-chenweihua：KR 部门为空时回退到所属目标，与
+     * {@code KeyResultApplicationService.detail} 同一口径——两处不一致会出现
+     * 「KR 详情打不开、但它的打卡历史能翻」这种绕过路径。
+     */
+    private void assertKeyResultReadable(Long keyResultId) {
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (!isKeyResultReadable(scope, keyResultId)) {
+            throw new ServiceException("无权访问该关键结果的打卡数据：超出你的数据可见范围");
+        }
+    }
+
+    private boolean isKeyResultReadable(OkrDataScopeApplier scope, Long keyResultId) {
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        if (kr == null) {
+            // 不存在与无权在这里合并为不可见：不区分反而更安全（不泄露「这个 id 存在」）
+            return false;
+        }
+        Long effectiveDept = kr.getDeptId();
+        if (effectiveDept == null && kr.getObjectiveId() != null) {
+            FeOkrObjective parent = objectiveRepository.selectById(kr.getObjectiveId());
+            effectiveDept = parent == null ? null : parent.getDeptId();
+            // 公开墙目标下的 KR 对全公司可见，与列表/详情/链路视图同口径
+            if (parent != null && "1".equals(parent.getIsPublic()) && kr.getDeptId() == null) {
+                return true;
+            }
+        }
+        return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
+    }
+
+    /** 某周期内可见的 KR id 集合 */
+    private Set<Long> visibleKeyResultIds(OkrDataScopeApplier scope, Long cycleId) {
+        return keyResultRepository.selectByCycleId(cycleId).stream()
+                .map(FeOkrKeyResult::getId)
+                .filter(id -> isKeyResultReadable(scope, id))
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     /**

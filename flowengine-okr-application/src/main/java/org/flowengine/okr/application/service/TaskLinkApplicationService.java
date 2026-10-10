@@ -10,6 +10,8 @@ import org.flowengine.okr.domain.gateway.OkrTaskCreateCmd;
 import org.flowengine.okr.domain.gateway.OkrTaskGateway;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository;
+import org.flowengine.okr.application.support.OkrDataScopeApplier;
+import org.flowengine.okr.application.support.OkrDataScopeResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -47,6 +49,42 @@ public class TaskLinkApplicationService {
     private final FeOkrTaskLinkRepository taskLinkRepository;
     private final FeOkrKeyResultRepository keyResultRepository;
     private final OkrTaskGateway okrTaskGateway;
+    private final org.flowengine.okr.domain.repository.FeOkrObjectiveRepository objectiveRepository;
+    private final org.flowengine.okr.application.support.OkrDataScopeResolver dataScopeResolver;
+
+    /**
+     * 断言某 KR 在当前可见范围内，否则抛异常。
+     *
+     * <p>20261010-chenweihua（M10 接线）：本类的所有展示方法都围绕某个 KR 展开，
+     * 而「某个 KR 关联了哪些任务」本身就带业务含义——任务标题往往直接写出
+     * 项目代号、客户名、内部代号。因此本类是必须收窄的一处。
+     *
+     * <p>判定规则与 {@code KeyResultApplicationService.detail} 字面一致：
+     * KR 自身部门优先，为空回退到所属目标，公开墙目标下的 KR 对全公司可见。
+     */
+    private void assertKeyResultReadable(Long keyResultId) {
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        if (!isKeyResultReadable(scope, keyResultId)) {
+            throw new ServiceException("无权访问该关键结果的关联任务：超出你的数据可见范围");
+        }
+    }
+
+    private boolean isKeyResultReadable(OkrDataScopeApplier scope, Long keyResultId) {
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        if (kr == null) {
+            return false;
+        }
+        Long effectiveDept = kr.getDeptId();
+        if (effectiveDept == null && kr.getObjectiveId() != null) {
+            org.flowengine.okr.domain.entity.FeOkrObjective parent =
+                    objectiveRepository.selectById(kr.getObjectiveId());
+            effectiveDept = parent == null ? null : parent.getDeptId();
+            if (parent != null && "1".equals(parent.getIsPublic()) && kr.getDeptId() == null) {
+                return true;
+            }
+        }
+        return scope.allowsDept(effectiveDept) || scope.allowsOwner(kr.getOwnerId());
+    }
 
     /**
      * 挂载任务到 KR。
@@ -152,6 +190,8 @@ public class TaskLinkApplicationService {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
+        // M10 接线：任务标题/负责人直接暴露业务内容，入口先挡一次
+        assertKeyResultReadable(keyResultId);
         List<FeOkrTaskLink> links = taskLinkRepository.selectByKeyResultId(keyResultId);
         if (CollectionUtils.isEmpty(links)) {
             return List.of();
@@ -415,6 +455,8 @@ public class TaskLinkApplicationService {
         if (keyResultId == null) {
             throw new ServiceException("关键结果 id 不能为空");
         }
+        // M10 接线：profile 直接读关联行（不经 listTaskBriefs），因此必须自己挡一次
+        assertKeyResultReadable(keyResultId);
         List<FeOkrTaskLink> links = taskLinkRepository.selectByKeyResultId(keyResultId);
         if (CollectionUtils.isEmpty(links)) {
             return LinkProfile.empty();
@@ -543,7 +585,12 @@ public class TaskLinkApplicationService {
         if (taskId == null) {
             throw new ServiceException("任务 id 不能为空");
         }
-        return taskLinkRepository.selectByTaskId(taskId);
+        // M10 接线：这条路径从「任务」反向查 OKR，是跨部门探测的入口——
+        // 拿任意 taskId 就能问出它属于哪个 KR/部门，因此逐条按 KR 可见性过滤
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        return taskLinkRepository.selectByTaskId(taskId).stream()
+                .filter(l -> l.getKeyResultId() != null && isKeyResultReadable(scope, l.getKeyResultId()))
+                .toList();
     }
 
     /** 查某周期的全部关联（报表用） */
@@ -551,6 +598,10 @@ public class TaskLinkApplicationService {
         if (cycleId == null) {
             throw new ServiceException("周期 id 不能为空");
         }
-        return taskLinkRepository.selectByCycleId(cycleId);
+        // M10 接线：报表会汇总整周期的关联关系，必须只保留可见 KR 的部分
+        OkrDataScopeApplier scope = dataScopeResolver.applierDefault();
+        return taskLinkRepository.selectByCycleId(cycleId).stream()
+                .filter(l -> l.getKeyResultId() != null && isKeyResultReadable(scope, l.getKeyResultId()))
+                .toList();
     }
 }

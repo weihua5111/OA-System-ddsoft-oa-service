@@ -5,6 +5,8 @@ import org.flowengine.okr.domain.common.PageResult;
 import org.flowengine.okr.domain.entity.FeOkrCheckin;
 import org.flowengine.okr.domain.entity.FeOkrCycle;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
+import org.flowengine.okr.domain.entity.FeOkrObjective;
+import org.flowengine.okr.domain.repository.FeOkrObjectiveRepository;
 import org.flowengine.okr.domain.repository.FeOkrCheckinRepository;
 import org.flowengine.okr.domain.repository.FeOkrCycleRepository;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
@@ -49,7 +51,10 @@ class CheckinApplicationServiceTest {
         checkinRepo = new StubCheckinRepository();
         cycleRepo = new StubCycleRepository();
         krRepo = new StubKeyResultRepository();
-        service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo);
+        // 20261010-chenweihua：本类测打卡写路径与「任务完成≠KR 达成」红线，
+        // 数据权限不参与，注入 ALL 档位；权限接线由 CheckinDataScopeTest 单独覆盖。
+        service = new CheckinApplicationService(checkinRepo, cycleRepo, krRepo,
+                new StubObjectiveRepository(), Scopes.permissive());
 
         cycleRepo.store(new FeOkrCycle().setId(100L)
                 .setStartDate(LocalDate.of(2026, 1, 5))
@@ -523,6 +528,70 @@ class CheckinApplicationServiceTest {
         @Override
         public long countByObjectiveId(Long objectiveId) {
             return byId.values().stream().filter(k -> objectiveId.equals(k.getObjectiveId())).count();
+        }
+    }
+
+    /**
+     * 20261010-chenweihua：打卡服务在 M10 接线后需要目标仓库（KR 无 dept 时回退判目标部门）。
+     * 本类用例的 KR 都自带 dept 或走 ALL 档位，此桩只需「查不到就返回 null」这一行为，
+     * 权限本身由 CheckinDataScopeTest 覆盖。
+     */
+    private static class StubObjectiveRepository implements FeOkrObjectiveRepository {
+        @Override
+        public FeOkrObjective selectById(Long id) {
+            return null;
+        }
+
+        @Override
+        public List<FeOkrObjective> selectByIds(Collection<Long> ids) {
+            return List.of();
+        }
+
+        @Override
+        public List<FeOkrObjective> selectByCycleId(Long cycleId) {
+            return List.of();
+        }
+
+        @Override
+        public List<FeOkrObjective> selectByCycleAndOwner(Long cycleId, Long ownerId) {
+            return List.of();
+        }
+
+        @Override
+        public List<FeOkrObjective> selectByCycleAndDept(Long cycleId, Collection<Long> deptIds) {
+            return List.of();
+        }
+
+        @Override
+        public List<FeOkrObjective> selectByParentId(Long parentId) {
+            return List.of();
+        }
+
+        @Override
+        public org.flowengine.okr.domain.common.PageResult<FeOkrObjective> selectPage(
+                int pageNum, int pageSize, Long cycleId, Long ownerId, Long deptId,
+                String status, String keyword) {
+            return org.flowengine.okr.domain.common.PageResult.empty(pageNum, pageSize);
+        }
+
+        @Override
+        public Long insert(FeOkrObjective objective) {
+            return objective.getId();
+        }
+
+        @Override
+        public int update(FeOkrObjective objective) {
+            return 1;
+        }
+
+        @Override
+        public int deleteById(Long id) {
+            return 1;
+        }
+
+        @Override
+        public long countByCycleAndOwner(Long cycleId, Long ownerId) {
+            return 0;
         }
     }
 }
