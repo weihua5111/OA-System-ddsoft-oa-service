@@ -6,6 +6,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.okr.domain.entity.FeOkrKeyResult;
 import org.flowengine.okr.domain.entity.FeOkrTaskLink;
 import org.flowengine.okr.domain.gateway.OkrTaskBriefDTO;
+import org.flowengine.okr.domain.gateway.OkrTaskCreateCmd;
 import org.flowengine.okr.domain.gateway.OkrTaskGateway;
 import org.flowengine.okr.domain.repository.FeOkrKeyResultRepository;
 import org.flowengine.okr.domain.repository.FeOkrTaskLinkRepository;
@@ -71,6 +72,8 @@ public class TaskLinkApplicationService {
         if (kr == null) {
             throw new ServiceException("关键结果不存在或已删除");
         }
+        // 标题快照仅用于失败定位，不落库（见下方说明）
+        link.setTaskTitleSnapshot(resolveTitle(link.getTaskId()));
 
         // 经网关确认任务存在。网关对不存在的 id 不返回 entry（而非返回 null 值），故用 containsKey 判定
         Map<Long, OkrTaskBriefDTO> briefs = okrTaskGateway.mapTaskBriefs(List.of(link.getTaskId()));
@@ -82,6 +85,8 @@ public class TaskLinkApplicationService {
         if (exist != null) {
             throw new ServiceException("该任务已关联到此关键结果");
         }
+        log.info("挂载任务：kr={}, task={}, 标题={}", link.getKeyResultId(), link.getTaskId(),
+                link.getTaskTitleSnapshot());
 
         // 继承 KR 的归属，不接受调用方传入——否则关联行会挂在别的 O/周期下，统计漏掉
         link.setObjectiveId(kr.getObjectiveId());
@@ -171,6 +176,209 @@ public class TaskLinkApplicationService {
         List<OkrTaskBriefDTO> briefs = listTaskBriefs(keyResultId);
         long finished = briefs.stream().filter(b -> Boolean.TRUE.equals(b.getFinished())).count();
         return new int[]{briefs.size(), (int) finished};
+    }
+
+    /**
+     * 一键拆解：把 KR 拆成若干任务，建在任务域并自动挂回本 KR。
+     *
+     * <p>20261010-chenweihua：这是 M11 中<b>唯一一处 OKR 向任务域写入</b>的能力，
+     * 跨域风险最集中，因此三条约束都写死在这里：
+     *
+     * <p><b>① 先校验、后写盘。</b>标题为空这类错误必须在调任务域之前全部拦掉。
+     * 若先建了前两个任务、第三个才发现标题为空，事务虽能回滚，但任务域可能已经
+     * 生成了任务编号/触发了通知——那些是回滚不掉的。能白嫖的校验就白嫖。
+     *
+     * <p><b>② 建完必须回挂。</b>不回挂的话「一键拆解」只是换了个地方建任务，
+     * 用户还得手动挂一遍，功能等于没做。回挂沿用 {@link #link}，
+     * 从而自动继承 KR 的目标与周期，并复用同一套重复校验。
+     *
+     * <p><b>③ 拆解不得改 KR。</b>任务建出来只是「为达成 KR 而做的工作」，
+     * 不是「KR 的达成」。本方法从头到尾不碰 fe_okr_key_result。
+     *
+     * <p>整批失败（同一事务）是刻意的：部分成功会让用户面对半截数据，
+     * 且不知道该删掉已建的那几个还是补齐剩下的。
+     *
+     * @param keyResultId 目标 KR
+     * @param cmds        建任务命令；按顺序对应返回的关联 id
+     * @return 新建关联行的主键列表，顺序与 cmds 一致
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public List<Long> decompose(Long keyResultId, List<OkrTaskCreateCmd> cmds) {
+        if (keyResultId == null) {
+            throw new ServiceException("关键结果 id 不能为空");
+        }
+        if (CollectionUtils.isEmpty(cmds)) {
+            throw new ServiceException("请至少填写一个待拆解的任务");
+        }
+        FeOkrKeyResult kr = keyResultRepository.selectById(keyResultId);
+        if (kr == null) {
+            throw new ServiceException("关键结果不存在或已删除");
+        }
+        // 先做完整校验，再动任务域（见方法注释 ①）
+        for (int i = 0; i < cmds.size(); i++) {
+            OkrTaskCreateCmd cmd = cmds.get(i);
+            if (cmd == null || !StringUtils.hasText(cmd.getTitle())) {
+                throw new ServiceException("第 " + (i + 1) + " 个任务的标题不能为空");
+            }
+        }
+        // 拆解出的任务默认归属 KR 的负责人与部门：它们是「谁对这个 KR 负责」的体现，
+        // 让前端逐条传等于把归属口径交给页面，多个页面必然填得不一样
+        for (OkrTaskCreateCmd cmd : cmds) {
+            if (cmd.getOwnerId() == null) {
+                cmd.setOwnerId(kr.getOwnerId());
+            }
+            if (cmd.getDeptId() == null) {
+                cmd.setDeptId(kr.getDeptId());
+            }
+        }
+
+        Map<Integer, Long> created = okrTaskGateway.createTasksBatch(cmds);
+        List<Long> linkIds = new ArrayList<>(cmds.size());
+        for (int i = 0; i < cmds.size(); i++) {
+            Long taskId = created.get(i);
+            if (taskId == null) {
+                // 任务域没回传 id 说明建失败了。这里必须显式炸掉而不是 continue——
+                // continue 会让用户看到「拆解成功」却少挂一个任务，且没有任何线索
+                throw new ServiceException("任务创建失败，未返回任务 id：第 " + (i + 1) + " 个");
+            }
+            linkIds.add(linkInternal(keyResultId, taskId, kr, cmds.get(i).getTitle()));
+        }
+        log.info("一键拆解完成：kr={}, 任务数={}", keyResultId, linkIds.size());
+        return linkIds;
+    }
+
+    /**
+     * 内部挂载：已知任务刚由本方法在同一事务内创建，跳过网关存在性校验。
+     *
+     * <p>20261010-chenweihua：<b>这里必须绕开 {@link #link} 的网关校验，不是偷懒</b>。
+     * 任务刚 insert 进任务域，缓存/读写分离都可能让随后的一次查询查不到它，
+     * 于是「创建成功 → 马上挂载 → 报『任务不存在』」，一键拆解会稳定失败。
+     * 既然 id 是任务域刚刚亲口返回的，它就是存在的——校验只会带来假阴性。
+     *
+     * <p>其余处理与 {@link #link} 完全一致：归属继承 KR + 重复校验，
+     * 保证走这条路建出来的关联行与手动挂载的形状一模一样。
+     */
+    private Long linkInternal(Long keyResultId, Long taskId, FeOkrKeyResult kr, String title) {
+        FeOkrTaskLink exist = taskLinkRepository.selectByKrAndTask(keyResultId, taskId);
+        if (exist != null) {
+            // 同一次拆解里出现重复任务（用户填了两行一样的标题）时，任务域会建出两个任务，
+            // 不该因为重名就整批失败——只跳过重复的挂载
+            log.warn("拆解出的任务已关联，跳过：kr={}, task={}", keyResultId, taskId);
+            return exist.getId();
+        }
+        FeOkrTaskLink link = new FeOkrTaskLink()
+                .setKeyResultId(keyResultId)
+                .setTaskId(taskId)
+                .setObjectiveId(kr.getObjectiveId())
+                .setCycleId(kr.getCycleId())
+                .setLinkType("support")
+                .setMilestoneFlag("0")
+                .setDelFlag("0");
+        link.setTaskTitleSnapshot(title);
+        return taskLinkRepository.insert(link);
+    }
+
+    /**
+     * 防误判联动提示（方案 §二「联动只提示，绝不自动改分」）。
+     *
+     * <p>20261010-chenweihua：<b>本方法是红线唯一允许的自动化形态</b>。
+     * 方案 §二给的三条规则在这里落地为<b>纯推导</b>——只读、只算、只给文案，
+     * 不写 fe_okr_task_link、不写 fe_okr_key_result、不写 fe_okr_checkin。
+     *
+     * <p><b>为什么文案必须在后端生成，而不是把 [总数,已完成] 丢给前端自己拼</b>：
+     * 前端拼句子意味着「什么算完成」「何时该催打卡」这两条口径要在每个页面各写一遍，
+     * 而它们正是红线本身。文案一旦分散到前端，某天就会出现某个页面写着
+     * 「任务已完成，KR 达成」——而这是本项目唯一的、不可接受的错误表述。
+     *
+     * <p>三条规则的判定口径：
+     * <ul>
+     *   <li><b>全部完成</b>：完成数 == 总数 且总数 &gt; 0。刻意要求总数非空——
+     *       没有任何关联任务时若也提示「请更新指标值」，等于每个 KR 都常驻一条无用提示。</li>
+     *   <li><b>部分完成不提示</b>：每完成一个任务就催一次打卡会让人麻木，
+     *       提示的价值在于「所有铺垫都做完了，该看指标了」这个时刻。</li>
+     *   <li><b>逾期</b>：进入风险信号但<b>不</b>催更新指标。逾期说明事情没按计划走，
+     *       此时该做的是暴露风险而不是催人打卡报数——催打卡会把风险掩盖成一个进度数字。</li>
+     * </ul>
+     *
+     * @param keyResultId KR 主键
+     * @return 提示对象；无关联任务时返回中性提示（非 null）
+     */
+    public LinkSuggestion suggest(Long keyResultId) {
+        if (keyResultId == null) {
+            throw new ServiceException("关键结果 id 不能为空");
+        }
+        // 复用 listTaskBriefs：它已经负责「已删除任务直接跳过」的口径，这里不再重复一遍
+        List<OkrTaskBriefDTO> briefs = listTaskBriefs(keyResultId);
+        int total = briefs.size();
+        if (total == 0) {
+            return new LinkSuggestion(0, 0, 0, false, false,
+                    "尚未关联任务，可考虑把支撑本关键结果的工作拆成任务");
+        }
+        int finished = 0;
+        int overdue = 0;
+        for (OkrTaskBriefDTO b : briefs) {
+            if (Boolean.TRUE.equals(b.getFinished())) {
+                finished++;
+            }
+            if (Boolean.TRUE.equals(b.getOverdue())) {
+                overdue++;
+            }
+        }
+        boolean allFinished = finished == total;
+        // 逾期只看「尚未完成且逾期」的，全完成时 overdue 必然为 0（网关已保证已终结任务不计逾期）
+        boolean risk = overdue > 0;
+
+        return new LinkSuggestion(total, finished, overdue, allFinished, risk,
+                buildMessage(total, finished, overdue, allFinished, risk));
+    }
+
+    /**
+     * 经网关取任务标题，取不到返回 null。
+     *
+     * <p>20261010-chenweihua：标题<b>只用于日志与失败定位，不落库</b>。
+     * 落库会形成一个不受任务域维护的冗余字段（任务改名后两边不一致），
+     * 与「OKR 对任务只读」的边界直接冲突。需要标题时经网关实时取。
+     */
+    private String resolveTitle(Long taskId) {
+        Map<Long, OkrTaskBriefDTO> briefs = okrTaskGateway.mapTaskBriefs(List.of(taskId));
+        OkrTaskBriefDTO brief = briefs.get(taskId);
+        return brief == null ? null : brief.getTitle();
+    }
+
+    /**
+     * 生成提示文案。
+     *
+     * <p>20261010-chenweihua：措辞刻意区分「任务的事实」与「KR 的结论」。
+     * 「3 个关联任务已完成」陈述的是任务域的事实；「请更新当前指标值」是请求人的动作；
+     * 两者之间没有「所以 KR 达成了」这一步——这一步只能由人打卡来完成。
+     */
+    private String buildMessage(int total, int finished, int overdue,
+                                boolean allFinished, boolean risk) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("关联任务 ").append(finished).append('/').append(total).append(" 已完成");
+        if (allFinished) {
+            sb.append("，请更新当前指标值");
+        } else if (risk) {
+            sb.append("，其中 ").append(overdue).append(" 个已逾期，存在风险");
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 联动提示（只读信号）。
+     *
+     * <p>20261010-chenweihua：字段名刻意避开 progress / rate / 达成率。
+     * 只要出现「率」，就会有人把它当作 KR 的进度填进去——本类的整个存在意义就是阻止这件事。
+     *
+     * @param totalCount    关联任务总数
+     * @param finishedCount 已完成任务数（仅任务域 status=6 计入）
+     * @param overdueCount  逾期任务数
+     * @param suggestUpdate 是否建议更新指标值（关联任务全部完成时为 true）
+     * @param risk          是否进入风险信号（存在逾期任务时为 true）
+     * @param message       面向用户的提示文案，由后端统一生成以保证口径一致
+     */
+    public record LinkSuggestion(int totalCount, int finishedCount, int overdueCount,
+                                 boolean suggestUpdate, boolean risk, String message) {
     }
 
     /** 查某任务的关联 KR（任务侧反向查看「这个任务为哪个 OKR 服务」） */

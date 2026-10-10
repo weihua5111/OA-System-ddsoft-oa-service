@@ -54,4 +54,12 @@ public class FeOkrTaskLink implements Serializable {
     private LocalDateTime createTime;
     private Long updateBy;
     private LocalDateTime updateTime;
+
+    /**
+     * 任务标题（<b>仅内存</b>，不落库）。
+     * 20261010-chenweihua：用于日志与失败定位。刻意不映射到数据库列——
+     * 任务标题归任务域所有，在 OKR 侧存一份副本会在任务改名后不一致，
+     * 与「OKR 对任务只读」的边界冲突。需要时经 OkrTaskGateway 实时取。
+     */
+    private transient String taskTitleSnapshot;
 }
