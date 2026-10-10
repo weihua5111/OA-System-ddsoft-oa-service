@@ -15,8 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 评分应用服务（方案 §4 M6，8 项：引擎算分、三档达成、人工定稿、改分留因、
@@ -185,6 +191,144 @@ public class ScoreApplicationService {
     public PageResult<FeOkrScore> page(int pageNum, int pageSize, Long cycleId,
                                        String targetType, Long deptId) {
         return scoreRepository.selectPage(pageNum, pageSize, cycleId, targetType, deptId);
+    }
+
+    /**
+     * 周期评分表（方案 §4 M6「权重汇总、评分表导出」）。
+     *
+     * <p>20261010-chenweihua：<b>只返回「有分可算」的行</b>。
+     * 未出分的 KR（典型是 0 基线，引擎刻意不出分）如果留在表里、
+     * 加权时又当 0 处理，就会把整个周期分数往下拽——那等于用「无法评定」
+     * 去惩罚一个本来就没法评定的 KR。正确做法是整条剔除，并让调用方
+     * 通过 {@code totalKeyResults} 与行数之差看出「有几个没算进去」。
+     *
+     * <p>未定稿的行取建议分：评分中周期里绝大多数 KR 只有建议分，
+     * 当作 0 会把「还没评分」静默变成「得了 0 分」，这是最难发现的一类错。
+     *
+     * @param cycleId 周期 id
+     * @return 按加权分数降序的评分行，无数据时返回空表
+     */
+    public List<CycleScoreRow> scoreSheet(Long cycleId) {
+        if (cycleId == null) {
+            throw new ServiceException("周期 id 不能为空");
+        }
+        List<FeOkrKeyResult> keyResults = keyResultRepository.selectByCycleId(cycleId);
+        if (keyResults.isEmpty()) {
+            return List.of();
+        }
+        List<Long> krIds = keyResults.stream().map(FeOkrKeyResult::getId).toList();
+        Map<Long, FeOkrScore> scoreByKr = new HashMap<>();
+        for (FeOkrScore s : scoreRepository.selectByKeyResultIds(krIds)) {
+            if (s.getKeyResultId() != null) {
+                scoreByKr.put(s.getKeyResultId(), s);
+            }
+        }
+
+        List<CycleScoreRow> rows = new ArrayList<>();
+        BigDecimal totalWeight = BigDecimal.ZERO;
+        for (FeOkrKeyResult kr : keyResults) {
+            FeOkrScore s = scoreByKr.get(kr.getId());
+            if (s == null) {
+                continue;
+            }
+            boolean finalized = s.getFinalScore() != null;
+            BigDecimal effective = finalized ? s.getFinalScore() : s.getSuggestScore();
+            if (effective == null) {
+                // 建议分与定稿分都没有 = 引擎未出分（0 基线等），剔除
+                continue;
+            }
+            BigDecimal weight = kr.getWeight() == null ? BigDecimal.ONE : kr.getWeight();
+            totalWeight = totalWeight.add(weight);
+            // share 先占位为 1，循环结束后统一按 totalWeight 归一化（此处还不知道总量）
+            rows.add(new CycleScoreRow(kr.getId(), kr.getObjectiveId(), kr.getTitle(),
+                    kr.getOwnerId(), kr.getDeptId(), weight,
+                    s.getSuggestScore(), s.getFinalScore(), effective,
+                    finalized, "1".equals(s.getLockedFlag()),
+                    ScoringEngine.levelOf(effective), BigDecimal.ONE));
+        }
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        // 权重归一化：weight 是 0-100 的绝对权重（见 DDL 注释），
+        // 直接乘会得到 0-100 的分而不是 0-1 的分。归一化后 weightedScore 才是分数本身，
+        // 各行相加即为周期总分，不必再除一次
+        //
+        // ⚠️ 全零权重必须退化为等权：fe_okr_key_result.weight 是 NOT NULL DEFAULT 0，
+        // 「一个周期里所有 KR 权重都是 0」是真实可达的状态（新建 KR 未填权重）。
+        // 直接除以 totalWeight 会抛 ArithmeticException 把整个评分表接口打挂 ——
+        // 而这时候最该被看到的就是这张表。退化为等权至少给出一个可解释的分数。
+        BigDecimal total = totalWeight.compareTo(BigDecimal.ZERO) == 0
+                ? BigDecimal.valueOf(rows.size())
+                : totalWeight;
+        List<CycleScoreRow> normalized = new ArrayList<>(rows.size());
+        for (CycleScoreRow row : rows) {
+            BigDecimal shareBase = totalWeight.compareTo(BigDecimal.ZERO) == 0
+                    ? BigDecimal.ONE
+                    : row.weight();
+            normalized.add(row.withShare(shareBase.divide(total, 6, RoundingMode.HALF_UP)));
+        }
+        // 加权分降序：评分表的第一屏应当是「最高的和最低的」，与明细顺序无关
+        normalized.sort(Comparator.comparing(CycleScoreRow::weightedScore).reversed());
+        return normalized;
+    }
+
+    /**
+     * 按目标汇总周期分数（目标级加权平均）。
+     *
+     * <p>20261010-chenweihua：与 {@link ObjectiveApplicationService} 的进度加权
+     * 保持同一口径（权重取 KR 权重，缺失按 1），否则「进度 80% 但得分 60%」
+     * 这类现象会被误当成 bug 去查。
+     *
+     * @param cycleId 周期 id
+     * @return 目标 id → 目标分；无数据的周期返回空 Map
+     */
+    public Map<Long, BigDecimal> objectiveScoreSummary(Long cycleId) {
+        Map<Long, BigDecimal[]> acc = new HashMap<>();
+        for (CycleScoreRow row : scoreSheet(cycleId)) {
+            if (row.objectiveId() == null) {
+                continue;
+            }
+            BigDecimal[] bucket = acc.computeIfAbsent(row.objectiveId(),
+                    k -> new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            bucket[0] = bucket[0].add(row.effectiveScore().multiply(row.weight()));
+            bucket[1] = bucket[1].add(row.weight());
+        }        Map<Long, BigDecimal> result = new LinkedHashMap<>();
+        acc.forEach((objectiveId, bucket) -> {
+            if (bucket[1].compareTo(BigDecimal.ZERO) > 0) {
+                result.put(objectiveId, bucket[0].divide(bucket[1], 4, RoundingMode.HALF_UP));
+            }
+        });
+        return result;
+    }
+
+    /**
+     * 周期评分表的一行。
+     *
+     * <p>20261010-chenweihua：{@code weight} 是库里存的绝对权重（0-100），
+     * {@code weightShare} 是在本周期已出分 KR 中归一化后的占比（合计 1）。
+     * 两个都留着是因为它们的用途不同：展示要给人看「这个 KR 占 30 分权重」，
+     * 计算要用占比。只留绝对权重会诱使调用方直接相乘得到 0-100 的分，
+     * 这种事在只有一个 KR 时看起来是对的（100 × 0.8 = 80，恰好像 80 分）。
+     *
+     * <p>{@code weightedScore} = effectiveScore × weightShare，即该行对周期总分的贡献。
+     * 所有行的 weightedScore 之和就是周期加权总分，不需要再除一次分母。
+     */
+    public record CycleScoreRow(Long keyResultId, Long objectiveId, String title,
+                                Long ownerId, Long deptId, BigDecimal weight,
+                                BigDecimal suggestScore, BigDecimal finalScore,
+                                BigDecimal effectiveScore, boolean finalized, boolean locked,
+                                String scoreLevel, BigDecimal weightShare) {
+
+        /** 该行对周期总分的贡献 = 实际分 × 归一化占比；各行之和即周期总分 */
+        public BigDecimal weightedScore() {
+            return effectiveScore.multiply(weightShare);
+        }
+
+        /** 归一化占比（构造时还不知道总权重，故用副本方式补上） */
+        CycleScoreRow withShare(BigDecimal share) {
+            return new CycleScoreRow(keyResultId, objectiveId, title, ownerId, deptId, weight,
+                    suggestScore, finalScore, effectiveScore, finalized, locked, scoreLevel, share);
+        }
     }
 
     private FeOkrScore requireScore(Long scoreId) {

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 评分接口（方案 §4 M6）。
@@ -49,6 +50,28 @@ public class ScoreController {
     @GetMapping("/list")
     public R<List<FeOkrScore>> listByCycle(@RequestParam Long cycleId) {
         return R.ok(scoreService.listByCycle(cycleId));
+    }
+
+    /**
+     * 周期评分表（含权重汇总）。
+     * 20261010-chenweihua：与 /list 的区别是 /list 给原始行、本端点给「算好的口径」——
+     * 权重归一、未定稿取建议分、未出分剔除。前端评分表页直接用这个，
+     * 不必自己再实现一遍汇总逻辑（两处实现必然口径漂移）。
+     */
+    @SaCheckPermission("okr:score:list")
+    @GetMapping("/sheet")
+    public R<List<ScoreApplicationService.CycleScoreRow>> sheet(@RequestParam Long cycleId) {
+        return R.ok(scoreService.scoreSheet(cycleId));
+    }
+
+    /**
+     * 按目标汇总的周期分数（目标级加权平均）。
+     * 20261010-chenweihua：返回 Map 的 key 是目标 id。
+     */
+    @SaCheckPermission("okr:score:list")
+    @GetMapping("/objectiveSummary")
+    public R<Map<Long, BigDecimal>> objectiveSummary(@RequestParam Long cycleId) {
+        return R.ok(scoreService.objectiveScoreSummary(cycleId));
     }
 
     /** 某 KR 的评分详情 */
