@@ -46,7 +46,7 @@ public class SysRegisterService {
         String password = registerBody.getPassword();
         String userType = UserType.getUserType(registerBody.getUserType()).getUserType();
 
-        boolean captchaEnabled = captchaProperties.getEnable();
+        boolean captchaEnabled = captchaProperties.isEnable();
         if (captchaEnabled) {
             validateCaptcha(tenantId, username, registerBody.getCode(), registerBody.getUuid());
         }

@@ -59,8 +59,10 @@ flowable:
 
 # 验证码配置
 captcha:
-  # 是否启用验证码校验
-  enable: true
+  # 是否启用验证码校验。默认关闭，方便本地开发测试（免去每次登录都要读图算式）。
+  # 前后端同时生效：后端 /auth/code 不再生成、登录不再校验；前端登录页隐藏验证码输入框。
+  # 生产环境通过环境变量 CAPTCHA_ENABLE=true 打开（也可直接改此处）。
+  enable: ${CAPTCHA_ENABLE:false}
   # 验证码类型 math 数组计算 char 字符验证
   type: math
   # 数字验证码位数

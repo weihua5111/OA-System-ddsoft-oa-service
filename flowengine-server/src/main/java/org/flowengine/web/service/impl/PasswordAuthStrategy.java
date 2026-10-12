@@ -60,7 +60,7 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         String code = loginBody.getCode();
         String uuid = loginBody.getUuid();
 
-        boolean captchaEnabled = captchaProperties.getEnable();
+        boolean captchaEnabled = captchaProperties.isEnable();
         if (captchaEnabled) {
             validateCaptcha(tenantId, username, code, uuid);
         }

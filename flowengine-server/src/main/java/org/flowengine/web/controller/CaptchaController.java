@@ -110,7 +110,7 @@ public class CaptchaController {
      */
     @GetMapping("/auth/code")
     public R<CaptchaVo> getCode() {
-        boolean captchaEnabled = captchaProperties.getEnable();
+        boolean captchaEnabled = captchaProperties.isEnable();
         if (!captchaEnabled) {
             CaptchaVo captchaVo = new CaptchaVo();
             captchaVo.setCaptchaEnabled(false);
