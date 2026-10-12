@@ -37,6 +37,8 @@ public class StepDefinitionApplicationService {
     private final StepDefinitionMapper stepDefinitionMapper;
     /** PR #4 替代 v3 表：所有 step setting 读改走 legacy 表 */
     private final StepSettingRepository stepSettingLegacyRepository;
+    /** 20261012-chenweihua：从 BPMN 回填真实步骤名（step_name 落库时写成了 step_id） */
+    private final BpmnStepNameResolver bpmnStepNameResolver;
 
     private static final String STATUS_DRAFT = "DRAFT";
     private static final String STATUS_ACTIVE = "ACTIVE";
@@ -120,7 +122,53 @@ public class StepDefinitionApplicationService {
         // 关键：把每一步保存到 fe_wf_step_setting.step_set 的 JSON 带回前端，
         // 解决「保存后刷新配置丢失」的问题。
         fillStepSetting(result);
+        // 20261012-chenweihua：用 BPMN 的 name 回填"其实是 step_id"的 step_name。
+        // 见 BpmnStepNameResolver 的类注释：步骤名有三个来源且历史上互不同步，
+        // fe_wf_step_definition.step_name 实测全是 step_id，前端步骤设置页据此渲染标签页，
+        // 于是用户看到的是 Activity_06zu5b0 而不是"申请填单"。权威名称只在 BPMN 里。
+        backfillStepNamesFromBpmn(definitionId, result);
         return result;
+    }
+
+    /**
+     * 用 BPMN 中的节点名称回填 step_name。
+     *
+     * <p>只在「当前 step_name 为空 或 与 step_id 完全相同」时覆盖 ——
+     * 用户在步骤定义里真正自定义过的名字（与 ID 不同）一律保留，
+     * 避免把业务侧维护的名称覆盖成设计器里的节点名。
+     *
+     * <p>纯读取时修正，不落库：解析失败 / BPMN 缺 name 时保持原值，
+     * 前端仍有 step_id 兜底，不会出现"名称变空"的新问题。
+     */
+    private void backfillStepNamesFromBpmn(String definitionId, List<StepDefinitionDTO> result) {
+        if (result == null || result.isEmpty()) {
+            return;
+        }
+        try {
+            Map<String, String> stepIdToName = bpmnStepNameResolver.resolveStepNames(definitionId);
+            if (stepIdToName.isEmpty()) {
+                return;
+            }
+            int fixed = 0;
+            for (StepDefinitionDTO dto : result) {
+                String stepId = dto.getStepId() != null ? dto.getStepId() : dto.getStepKey();
+                if (!bpmnStepNameResolver.needsBackfill(stepId, dto.getStepName())) {
+                    continue;
+                }
+                String realName = stepIdToName.get(stepId);
+                if (realName != null && !realName.isBlank()) {
+                    dto.setStepName(realName);
+                    fixed++;
+                }
+            }
+            if (fixed > 0) {
+                log.info("backfillStepNamesFromBpmn: 用 BPMN 节点名回填 {} / {} 个步骤, definitionId={}",
+                        fixed, result.size(), definitionId);
+            }
+        } catch (Exception e) {
+            log.warn("backfillStepNamesFromBpmn: 回填失败，保持原 step_name: definitionId={}, err={}",
+                    definitionId, e.getMessage());
+        }
     }
 
     /**
