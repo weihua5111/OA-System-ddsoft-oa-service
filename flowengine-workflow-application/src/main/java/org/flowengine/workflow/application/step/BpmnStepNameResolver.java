@@ -67,6 +67,18 @@ public class BpmnStepNameResolver {
         Pattern.compile("\\bname=\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
 
     /**
+     * 匹配 model_step_json 顶层结构里的 {@code "stepId":"..."} 与紧邻的 {@code "stepName":"..."}。
+     * <p>刻意不按 {@code {...}} 块切分：步骤对象内嵌了一大片 stepSet 配置，用块匹配会在
+     * stepSet 之前就截断，反而取不到 name。改为直接按字段本身在全文扫描，
+     * 用「两字段间距不超过 N 个字符」约束它们属于同一个步骤对象，
+     * 这样 stepSet 内部的同名字段不会被误当成顶��字段。
+     */
+    private static final Pattern CACHED_STEP_PAIR =
+        Pattern.compile(
+            "\"stepId\"\\s*:\\s*\"([^\"]+)\"[^\\]{}]*?\"stepName\"\\s*:\\s*\"([^\"]+)\"",
+            Pattern.CASE_INSENSITIVE);
+
+    /**
      * 查询某流程定义下 BPMN 节点 id → 真实名称 的映射。
      *
      * @param definitionId 流程定义 ID / 模型 ID / 模型 Key（三种都能解析）
@@ -78,15 +90,52 @@ public class BpmnStepNameResolver {
         }
         try {
             WorkflowModelPO model = findModel(definitionId.trim());
-            if (model == null || !StringUtils.hasText(model.getBpmnXml())) {
+            if (model == null) {
                 return Map.of();
             }
-            return parseStepNames(model.getBpmnXml());
+            // 权威链：BPMN（设计器画节点时填的名字，唯一权威）→ model_step_json（前端保存时同步的缓存，
+            // 覆盖 StartEvent 这类不在 userTask 里的节点）。BPMN 优先，同名不覆盖。
+            Map<String, String> names = new LinkedHashMap<>();
+            if (StringUtils.hasText(model.getBpmnXml())) {
+                names.putAll(parseStepNames(model.getBpmnXml()));
+            }
+            names.putAll(parseCachedStepNames(model.getModelStepJson()));
+            return names;
         } catch (Exception e) {
             // 兜底解析失败不能影响主流程（前端仍会退化显示 step_id）
             log.warn("[BpmnStepNameResolver] 解析步骤名称失败: definitionId={}, err={}", definitionId, e.getMessage());
             return Map.of();
         }
+    }
+
+    /**
+     * 解析 {@code fe_wf_model.model_step_json} 里的 {@code stepId -> stepName}。
+     *
+     * <p>为什么需要它：BPMN 里只有 {@code <bpmn:userTask>} 这类任务节点带 name，
+     * 而「开始事件」{@code StartEvent_1} 在 BPMN 中是 {@code <bpmn:startEvent>}，
+     * 常常没有 name。但 {@code model_step_json} 由前端 bpmn-editor 保存时同步写入，
+     * 里面存的是 {@code {"stepId":"StartEvent_1","stepName":"开始事件"}}，名字是完整的。
+     *
+     * <p>纯文本扫描而非 Jackson 反序列化：这份 JSON 里有大量嵌套的 stepSet 配置，
+     * 只需取出顶层两个短字段，引入 ObjectMapper 反而会因结构演进而失败。
+     */
+    private Map<String, String> parseCachedStepNames(String modelStepJson) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (!StringUtils.hasText(modelStepJson)) {
+            return result;
+        }
+        Matcher pairMatcher = CACHED_STEP_PAIR.matcher(modelStepJson);
+        while (pairMatcher.find()) {
+            String id = pairMatcher.group(1);
+            String name = pairMatcher.group(2);
+            if (StringUtils.hasText(id) && StringUtils.hasText(name)) {
+                result.put(id, name);
+            }
+        }
+        if (!result.isEmpty()) {
+            log.info("[BpmnStepNameResolver] 从 model_step_json 解析到 {} 个步骤名", result.size());
+        }
+        return result;
     }
 
     /**
