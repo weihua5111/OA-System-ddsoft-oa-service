@@ -1,14 +1,19 @@
 package org.flowengine.workflow.web.controller;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.satoken.ticket.ConnectionTicketService;
 import org.flowengine.workflow.application.workflow.event.StepSettingChangedEvent;
 import org.flowengine.workflow.application.workflow.service.stepsetting.StepSettingCacheService;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -48,6 +53,13 @@ import java.util.function.Consumer;
  * <h3>性能</h3>
  * <p>单次 save 触发推送 → 0 SQL（如果订阅者无变更）；30 秒轮询 → 每分钟 2 次 SQL。
  * 在 100 用户并发编辑场景下：120 SQL/min → 0 SQL/min。
+ *
+ * <h3>鉴权（2026-10-12-chenweihua）</h3>
+ * <p>订阅端点 {@code /stream} 只认连接票据（{@code ?ticket=}）：EventSource 发不出
+ * Authorization 头，sa-token 亦关闭了 cookie 读取（is-read-cookie: false，防 CSRF），
+ * 沿用 SaInterceptor 的 header 鉴权在浏览器里必然 401。票据由
+ * {@code POST /auth/connection-ticket} 从已登录会话签发（60 秒短时效），
+ * 与 IM SSE、通用 {@code /api/sse} 同一套机制，详见 {@link #stream}。
  *
  * <p>【20260806-P1-fix #F2】
  * @author 陈伟华
@@ -100,6 +112,15 @@ public class StepSettingChangeStreamController {
     private final StepSettingCacheService stepSettingCacheService;
 
     /**
+     * 2026-10-12-chenweihua：长连接票据服务。
+     * <p>sa-token 已关闭 cookie 鉴权（is-read-cookie: false，从源头防 CSRF），而 EventSource
+     * 发不出 Authorization 请求头——本端点若继续只靠 SaInterceptor 从 header 取 token，
+     * 浏览器里永远 401。改用 POST /auth/connection-ticket 从已登录会话签发的 60 秒短时效票据，
+     * 与 IM SSE（ImTransportController#sseConnect）、通用 /api/sse（SseController#connect）同一套机制。
+     */
+    private final ConnectionTicketService connectionTicketService;
+
+    /**
      * 2026-10-05-chenweihua（审计 §9.3 C3）：把本机的投递回调注册进广播桥。
      * <p>用 setter 注册而非构造注入，避免与 {@link StepSettingClusterBridge} 形成循环依赖。
      * <p>该回调只在"他机发来的消息"上触发（origin 自跳过在桥内完成）。
@@ -130,10 +151,26 @@ public class StepSettingChangeStreamController {
      *
      * @param modelId     模型 ID（必填）
      * @param procVersion 流程版本号（可空；为空时退化为"该模型全部版本"的旧行为）
+     *
+     * <p><b>鉴权（2026-10-12-chenweihua）</b>：只认连接票据 {@code ?ticket=xxx}。
+     * EventSource 无法携带自定义请求头，sa-token 又关闭了 cookie 读取
+     * （is-read-cookie: false，防 CSRF），此前依赖 SaInterceptor 从 header 取 token 的
+     * 写法在浏览器里必然 401，页面表现为 SSE 无限重连。票据由前端先用带 Authorization 头的
+     * {@code POST /auth/connection-ticket} 换取，60 秒失效；票据无效时返回 401，
+     * 让 EventSource 触发 onerror，前端重连时会重新换票自愈。
      */
+    @SaIgnore
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter stream(@RequestParam("modelId") String modelId,
-                             @RequestParam(value = "procVersion", required = false) Integer procVersion) {
+    public ResponseEntity<SseEmitter> stream(@RequestParam("modelId") String modelId,
+                                             @RequestParam(value = "procVersion", required = false) Integer procVersion,
+                                             HttpServletRequest request) {
+        // 票据换回的 access token 只在本方法内使用，不会回传给客户端
+        String ticket = request.getParameter(ConnectionTicketService.PARAM);
+        String ticketToken = connectionTicketService.resolve(ticket);
+        if (ticketToken == null) {
+            log.warn("[SSE/stream] 连接被拒绝: 缺少有效连接票据, modelId={}", modelId);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         // 0L 表示客户端永不超时（依赖心跳 + 主动 complete）
         SseEmitter emitter = new SseEmitter(0L);
         // 订阅键按版本隔离，与前端"按版本编辑"的语义严格对齐
@@ -172,7 +209,7 @@ public class StepSettingChangeStreamController {
             emitter.completeWithError(e);
         }
 
-        return emitter;
+        return ResponseEntity.ok(emitter);
     }
 
     /** 订阅键：有版本 → {@code modelId#procVersion}；无版本 → {@code modelId}（兼容旧客户端） */
