@@ -26,6 +26,15 @@ import java.util.concurrent.atomic.AtomicLong;
  * 默认只对 /workflow/** 和 /admin/devtools/** 路径生效，避免控制台被噪音淹没。
  * 想关闭: application-dev.yml 加 flowengine.devtools.request-trace.enabled=false
  *
+ * <p>20261012-陈伟华：默认<b>只输出异常响应</b>（status >= 400）与处理链抛出的异常。
+ * 原因：正常请求的「📥 入参 / 📤 出参」会把控制台刷满 —— 打开步骤设置页
+ * 一次就是十几对 REQ/RESP，真正的报错（401/404/500）被淹没在噪音里，
+ * 排查时不得不先翻日志文件。改为「成功静默、失败才打」后，
+ * 控制台直接呈现异常，配合 logs/sys-console.log 里的 INFO 级
+ * ModuleLoggingInterceptor 记录，成功请求依然可追溯。
+ *
+ * <p>如需临时打开全部请求日志：flowengine.devtools.request-trace.all=true
+ *
  * @author devtools-auto (20260801)
  */
 @Component
@@ -48,6 +57,14 @@ public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
     /** 请求追踪子开关 (默认 true) */
     @Value("${flowengine.devtools.request-trace:true}")
     private boolean requestTraceEnabled;
+
+    /**
+     * 是否打印成功请求（2xx/3xx）的 REQ/RESP 摘要。
+     *
+     * 20261012-陈伟华：默认 false —— 控制台只留异常，避免刷屏淹没真正的报错。
+     */
+    @Value("${flowengine.devtools.request-trace.all:false}")
+    private boolean traceAll;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -73,24 +90,37 @@ public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
         String query = request.getQueryString();
         String user = request.getRemoteUser();
 
-        System.out.println(COLOR_PURPLE + "📥 [REQ#" + reqId + "] "
-                + new SimpleDateFormat("HH:mm:ss.SSS").format(new Date(start))
+        // 20261012-陈伟华：进入日志改为「延迟打印」——
+        // 事先不知道状态码就无法判断是否需要输出，先记下上下文，
+        // 待filterChain 执行完再按 status 决定打不打（成功静默、失败才打）。
+        String reqLine = new SimpleDateFormat("HH:mm:ss.SSS").format(new Date(start))
                 + "  " + method + " " + path
                 + (query != null ? "?" + query : "")
-                + (user != null ? "  user=" + user : "")
-                + COLOR_RESET);
+                + (user != null ? "  user=" + user : "");
+
+        if (traceAll) {
+            System.out.println(COLOR_PURPLE + "📥 [REQ#" + reqId + "] " + reqLine + COLOR_RESET);
+        }
 
         try {
             filterChain.doFilter(request, response);
             long elapsed = System.currentTimeMillis() - start;
             int status = response.getStatus();
-            String color = status >= 500 ? COLOR_YELLOW : (status >= 400 ? COLOR_YELLOW : COLOR_GREEN);
 
-            System.out.println(color + "📤 [RESP#" + reqId + "] "
-                    + new SimpleDateFormat("HH:mm:ss.SSS").format(new Date())
-                    + "  HTTP " + status
-                    + "  ⏱ " + elapsed + "ms"
-                    + COLOR_RESET);
+            // 20261012-陈伟华：只输出异常响应；traceAll=true 时恢复全量打印
+            if (traceAll || status >= 400) {
+                String color = status >= 500 ? COLOR_YELLOW : (status >= 400 ? COLOR_YELLOW : COLOR_GREEN);
+                // 失败时才补打进入日志，让「哪个请求失败了」在控制台自成一体
+                String head = (traceAll ? "" : COLOR_PURPLE + "📥 [REQ#" + reqId + "] " + COLOR_RESET);
+                System.out.println(head
+                        + color + "📤 [RESP#" + reqId + "] "
+                        + new SimpleDateFormat("HH:mm:ss.SSS").format(new Date())
+                        + "  HTTP " + status
+                        + "  ⏱ " + elapsed + "ms"
+                        + (traceAll ? "" : "   ← " + method + " " + path
+                        + (query != null ? "?" + query : ""))
+                        + COLOR_RESET);
+            }
         } catch (Exception e) {
             long elapsed = System.currentTimeMillis() - start;
             System.out.println(COLOR_YELLOW + "❌ [ERR#" + reqId + "] "
