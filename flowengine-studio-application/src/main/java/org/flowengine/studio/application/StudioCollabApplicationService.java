@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.infrastructure.studio.mapper.StudioCollabOpMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioCollabSnapshotMapper;
 import org.flowengine.infrastructure.studio.mapper.StudioMemberMapper;
@@ -415,7 +416,7 @@ public class StudioCollabApplicationService {
             // 原来 persist 同步跑在回帧之前，一次 INSERT 的耗时直接算进所有人的实时时延，
             // DB 一慢整个房间的操作都变钝；入队是纯内存操作，不影响锁的持有时间，
             // 单线程执行又保住了操作日志的写入顺序。
-            persistExecutor.execute(() -> persist(projectId, actorId, seq, stored));
+            persistExecutor.execute(() -> TenantHelper.ignore(() -> persist(projectId, actorId, seq, stored)));
         }
         // 回帧只依赖内存状态与序号，不再等落库。20260930-chenweihua
         if (seq % COMPACT_EVERY == 0) {
@@ -841,8 +842,21 @@ public class StudioCollabApplicationService {
      * 20260930-chenweihua：锁内只取「深拷贝快照 + 序号」，序列化与 DB 写全部在锁外。
      * 一次压实要写快照行加整个项目的页 content，放在锁里会让同房间所有人的 op
      * 排队等这一轮 IO；深拷贝是纯内存操作，比落库快得多，用它换掉锁内的 DB 等待。
+     *
+     * 20261013-chenweihua：整段包 TenantHelper.ignore —— 本方法有两个调用来源，
+     * 其中 compactScheduler 那条是**后台守护线程**，没有 SaToken 上下文，
+     * LoginHelper.getTenantId() 必然返回 null，多租户拦截器随即抛
+     * 「动态租户为空，登录状态获取失败」，压实被 catch 吞掉只留一行 warn。
+     * 后果是协作态下整页 content 永远写不回库：前端 flushAck 拿到的是「已压实」的
+     * 回音，可库里还是旧内容 —— 表现为「保存提示成功，预览打开却是旧版本」。
+     * 这里显式忽略租户隔离：写的是哪个项目由入参 projectId 唯一确定，房间本身
+     * 也已在 openRoom 做过归属校验，不需要再按当前登录人的租户过滤。
      */
     private void compact(String projectId, Room room) {
+        TenantHelper.ignore(() -> doCompact(projectId, room));
+    }
+
+    private void doCompact(String projectId, Room room) {
         // 20261002-chenweihua: 项目已删除就不再压实。压实会把快照与整页 content 写回库，
         // 对着一个已删项目写就是把刚清掉的孤儿重新造回来。
         if (droppedProjects.contains(projectId)) {
