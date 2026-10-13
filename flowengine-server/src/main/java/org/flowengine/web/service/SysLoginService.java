@@ -254,8 +254,18 @@ public class SysLoginService {
         if (!TenantHelper.isEnable()) {
             return;
         }
+        // 20261013-chenweihua：这四处原来写成 new TenantException("tenant.xxx")，
+        // 那是**defaultMessage** 构造（code=null）。而 BaseException.getMessage() 的逻辑是
+        //     code 非空 → MessageUtils.message(code) 查 i18n；否则直接用 defaultMessage
+        // 于是这里把 i18n **key** 塞进了 defaultMessage，code 为 null，i18n 压根不会被查，
+        // 结果用户和日志拿到的都是原始 key（"tenant.number.not.blank"）而不是
+        // messages.properties 里写好的「租户编号不能为空」。这四处全都中招。
+        //
+        // 修法：显式走 code 构造 new TenantException(code, args)，让 getMessage() 走 i18n 分支。
+        // 用 (Object[]) null 而不是省略第二个参数：省略会命中 defaultMessage 那个重载，
+        // 等于什么都没改。
         if (StringUtils.isBlank(tenantId)) {
-            throw new TenantException("tenant.number.not.blank");
+            throw new TenantException("tenant.number.not.blank", (Object[]) null);
         }
         if (TenantConstants.DEFAULT_TENANT_ID.equals(tenantId)) {
             return;
@@ -263,14 +273,14 @@ public class SysLoginService {
         SysTenantVo tenant = tenantService.queryByTenantId(tenantId);
         if (ObjectUtil.isNull(tenant)) {
             log.info("登录租户：{} 不存在.", tenantId);
-            throw new TenantException("tenant.not.exists");
+            throw new TenantException("tenant.not.exists", (Object[]) null);
         } else if (SystemConstants.DISABLE.equals(tenant.getStatus())) {
             log.info("登录租户：{} 已被停用.", tenantId);
-            throw new TenantException("tenant.blocked");
+            throw new TenantException("tenant.blocked", (Object[]) null);
         } else if (ObjectUtil.isNotNull(tenant.getExpireTime())
             && new Date().after(tenant.getExpireTime())) {
             log.info("登录租户：{} 已超过有效期.", tenantId);
-            throw new TenantException("tenant.expired");
+            throw new TenantException("tenant.expired", (Object[]) null);
         }
     }
 

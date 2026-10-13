@@ -11,7 +11,9 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.exception.base.BaseException;
 import org.flowengine.common.core.utils.StreamUtils;
+import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.json.utils.JsonUtils;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.exception.BusinessException;
@@ -93,6 +95,37 @@ public class GlobalExceptionHandler {
         log.error(e.getMessage(), e);
         Integer code = e.getCode();
         return ObjectUtil.isNotNull(code) ? R.fail(code, e.getMessage()) : R.fail(e.getMessage());
+    }
+
+    /**
+     * 模块化业务异常（BaseException 子类）
+     *
+     * 20261013-chenweihua-新增。
+     *
+     * 背景：TenantException / FileException 都继承 BaseException（→ RuntimeException），
+     * 而本类原先只按UserException / ServiceException 这些具体子类注册 handler，
+     * 于是它们全部落到兜底的 handleRuntimeException，被记成「发生未知异常」并打整页堆栈。
+     *
+     * 两个具体后果：
+     * 1. 日志噪音。租户校验失败是**用户输入问题**（tenantId 没传/传空），
+     *    属于正常的业务拒绝，记 ERROR + 145 行堆栈会淹没真正的系统故障。
+     * 2. 排查误导。「未知异常」会让人往框架层、序列化、代理方向找，
+     *    而实际根因只是请求体里少一个字段。
+     *
+     * 注意返回体仍用 e.getMessage()：BaseException.getMessage() 内部会先按 code 走
+     * MessageUtils i18n，TenantException("tenant.number.not.blank") 这种
+     * 传 key 作 defaultMessage 的用法才能拿到「租户编号不能为空」中文文案；
+     * 一旦在这里自己拼 key，日志和响应里就永远只剩 i18n key 了。
+     *
+     * 用 BaseException 而不是 TenantException：common-web 不依赖 common-tenant
+     * （依赖方向是 tenant → web，反向引用会造成循环），
+     * 且这样能一并覆盖 FileException 等同族异常。
+     */
+    @ExceptionHandler(BaseException.class)
+    public R<Void> handleBaseModuleException(BaseException e, HttpServletRequest request) {
+        log.warn("请求地址'{}',{}异常: {}", request.getRequestURI(),
+            StringUtils.isBlank(e.getModule()) ? "业务" : e.getModule(), e.getMessage());
+        return R.fail(e.getMessage());
     }
 
     /**
