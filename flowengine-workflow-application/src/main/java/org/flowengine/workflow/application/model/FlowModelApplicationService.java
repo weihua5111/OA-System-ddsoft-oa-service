@@ -30,7 +30,7 @@ import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.ProcInfoRepository;
 import org.flowengine.workflow.domain.repository.WorkNameExpressionRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.DeploymentBuilder;
 import org.flowable.engine.RepositoryService;
@@ -85,7 +85,7 @@ public class FlowModelApplicationService {
     private final ModelOpLogRepository modelOpLogRepository;
     private final CategoryRepository categoryRepository;
     private final ProcInfoRepository procInfoRepository;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final RepositoryService repositoryService;
     private final WorkNameExpressionRepository workNameExpressionRepository;
     private final SysUserRepository sysUserRepository;
@@ -1011,7 +1011,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         // 删除 Flowable 中的流程定义（如有运行中实例会抛业务异常）
         if (po.getModelKey() != null && !po.getModelKey().isBlank()) {
             try {
-                flowableEngineService.deleteProcessDefinitionByKey(po.getModelKey());
+                flowableEngineGateway.undeployProcess(po.getModelKey());
             } catch (Exception e) {
                 throw new WorkflowBusinessException("存在运行中的流程实例，无法取消发布: " + e.getMessage());
             }

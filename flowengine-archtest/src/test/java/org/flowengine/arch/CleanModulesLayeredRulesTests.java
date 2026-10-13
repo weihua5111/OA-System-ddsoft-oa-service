@@ -195,7 +195,6 @@ class CleanModulesLayeredRulesTests {
      * <p>本批三个包内**没有任何** {@code @CQRSQueryService} 类，
      * 故 {@code RulesCatalog} 里「R4 是否带 CQRS 豁免」那处文档与代码不一致，对本批违规数无影响。
      */
-    @Disabled("A0-2 第1批整改期:workflow.scheduler/model/stepsetting 尚未切干净,先放开避免 CI 红灯")
     @Test
     @Tag("dev")
     void workflow_batch1_scheduler_model_stepsetting_should_not_depend_on_infrastructure() {

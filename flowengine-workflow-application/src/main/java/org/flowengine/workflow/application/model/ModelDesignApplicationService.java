@@ -11,9 +11,8 @@ import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowable.bpmn.converter.BpmnXMLConverter;
-import org.flowable.engine.repository.Deployment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +46,7 @@ public class ModelDesignApplicationService {
 
     private final WorkflowModelRepository workflowModelRepository;
     private final CategoryRepository categoryRepository;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
 
     /**
      * 用于把磁盘IO排除在事务之外后，显式划定数据库部分的边界。
@@ -276,9 +275,9 @@ public class ModelDesignApplicationService {
         }
 
         // 调用Flowable部署（传 version 使 deployment key 唯一，避免 procdef 版本混乱）
-        Deployment deployment;
+        String deploymentId;
         try {
-            deployment = flowableEngineService.deployProcess(
+            deploymentId = flowableEngineGateway.deployProcess(
                     model.getModelKey(),
                     model.getModelName(),
                     xml,
@@ -298,8 +297,8 @@ public class ModelDesignApplicationService {
         model.setVersion(model.getVersion() == null || model.getVersion() < 1 ? 1 : model.getVersion() + 1);
         workflowModelRepository.update(model);
 
-        log.info("部署模型成功: id={}, deploymentId={}", id, deployment.getId());
-        return deployment.getId();
+        log.info("部署模型成功: id={}, deploymentId={}", id, deploymentId);
+        return deploymentId;
     }
 
     /**
