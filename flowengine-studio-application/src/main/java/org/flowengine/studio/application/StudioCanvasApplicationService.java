@@ -105,46 +105,52 @@ public class StudioCanvasApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioCanvas entity) {
-        // 20261006-chenweihua：控制台日志级别为 ERROR，INFO 不上屏，这里用 System.out.println
+        // ⚠️ 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
+        //    log.info/debug 在控制台不上屏。
+        //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、
+        //    不参与异步与脱敏，生产上等于把内部状态裸打到 stdout。
+        //    现已改为 log.debug —— 调试时把 o.flowengine.studio 调成 DEBUG 即可看到，
+        //    且会进 sys-console.log 文件，比 println 更可控。
         // 强制输出，便于在控制台直接确认画布保存（含画板背景）是否真的到达后端。
-        System.out.println("[StudioSave] 画布保存请求: canvasId=" + entity.getId()
+        log.debug("[StudioSave] 画布保存请求: canvasId=" + entity.getId()
                 + ", revision=" + entity.getRevision()
                 + ", canvasName=" + entity.getCanvasName()
                 + ", background=" + entity.getBackground());
         if (entity.getId() == null) {
-            System.out.println("[StudioSave] 画布保存失败: 画布ID不能为空");
+            log.debug("[StudioSave] 画布保存失败: 画布ID不能为空");
             throw new ServiceException("画布ID不能为空");
         }
         // 20261001-audit（G4-4）：更新前校验画布归属
         StudioCanvas exist = studioCanvasRepository.selectById(entity.getId());
         if (exist == null || exist.getDeletedAt() != null) {
-            System.out.println("[StudioSave] 画布保存失败: 画布不存在或已在回收站, canvasId=" + entity.getId());
+            log.debug("[StudioSave] 画布保存失败: 画布不存在或已在回收站, canvasId=" + entity.getId());
             throw new ServiceException("画布不存在或已在回收站");
         }
         try {
             studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         } catch (Exception e) {
-            System.out.println("[StudioSave] 画布保存失败: 项目权限校验不通过, canvasId=" + entity.getId()
+            log.debug("[StudioSave] 画布保存失败: 项目权限校验不通过, canvasId=" + entity.getId()
                     + ", projectId=" + exist.getProjectId());
             throw e;
         }
         if (entity.getRevision() == null) {
-            System.out.println("[StudioSave] 画布保存失败: 缺少版本号, canvasId=" + entity.getId());
+            log.debug("[StudioSave] 画布保存失败: 缺少版本号, canvasId=" + entity.getId());
             throw new ServiceException("缺少版本号，无法保存");
         }
         if (StringUtils.isNotBlank(entity.getCanvasName()) && entity.getCanvasName().length() > 200) {
-            System.out.println("[StudioSave] 画布保存失败: 画布名称过长, canvasId=" + entity.getId()
+            log.debug("[StudioSave] 画布保存失败: 画布名称过长, canvasId=" + entity.getId()
                     + ", nameLength=" + entity.getCanvasName().length());
             throw new ServiceException("画布名称不能超过 200 个字符");
         }
         entity.setUpdateBy(LoginHelper.getUserIdStr());
         int rows = studioCanvasRepository.updateWithRevision(entity);
         if (rows == 0) {
-            System.out.println("[StudioSave] 画布保存失败: 乐观锁冲突, canvasId=" + entity.getId()
+            log.debug("[StudioSave] 画布保存失败: 乐观锁冲突, canvasId=" + entity.getId()
                     + ", clientRevision=" + entity.getRevision() + ", dbRevision=" + exist.getRevision());
             throw new ServiceException("该画布已被其他会话修改，请刷新后重试");
         }
-        System.out.println("[StudioSave] 画布保存成功: canvasId=" + entity.getId()
+        log.debug("[StudioSave] 画布保存成功: canvasId=" + entity.getId()
                 + ", newRevision=" + (entity.getRevision() + 1));
         return entity.getRevision() + 1;
     }

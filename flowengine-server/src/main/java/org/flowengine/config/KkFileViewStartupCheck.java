@@ -28,15 +28,15 @@ public class KkFileViewStartupCheck implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        System.out.println("===========================================");
-        System.out.println("KkFileViewStartupCheck.run() 已调用");
-        System.out.println("kkfileview.enabled: " + enabled);
-        System.out.println("kkfileview.server-url: " + serverUrl);
-        System.out.println("===========================================");
+        log.info("===========================================");
+        log.info("KkFileViewStartupCheck.run() 已调用");
+        log.info("kkfileview.enabled: " + enabled);
+        log.info("kkfileview.server-url: " + serverUrl);
+        log.info("===========================================");
 
         if (!enabled) {
             log.info("kkFileView服务未启用，跳过健康检查");
-            System.out.println("kkFileView服务未启用，跳过健康检查");
+            log.info("kkFileView服务未启用，跳过健康检查");
             return;
         }
 
@@ -51,7 +51,7 @@ public class KkFileViewStartupCheck implements CommandLineRunner {
                 log.info("✓ kkFileView服务连接成功，端口{}已监听", KKFILEVIEW_PORT);
                 log.info("✓ kkFileView服务地址: {}", serverUrl);
                 log.info("✓ 文件预览功能可用");
-                System.out.println("✓ kkFileView服务连接成功，端口" + KKFILEVIEW_PORT + "已监听");
+                log.info("✓ kkFileView服务连接成功，端口" + KKFILEVIEW_PORT + "已监听");
             } else {
                 log.warn("✗ kkFileView服务连接失败，端口{}未监听", KKFILEVIEW_PORT);
                 log.warn("✗ 可能的原因：");
@@ -63,11 +63,11 @@ public class KkFileViewStartupCheck implements CommandLineRunner {
                 log.warn("  - 或运行: start-all.bat");
                 log.warn("  - 检查日志: third-party/kkfileview.log");
                 log.warn("✗ 文件预览功能将降级为下载模式");
-                System.out.println("✗ kkFileView服务连接失败，端口" + KKFILEVIEW_PORT + "未监听");
+                log.info("✗ kkFileView服务连接失败，端口" + KKFILEVIEW_PORT + "未监听");
             }
         } catch (Exception e) {
             log.error("检查kkFileView服务健康状态时发生异常", e);
-            System.out.println("✗ kkFileView服务检查异常: " + e.getMessage());
+            log.info("✗ kkFileView服务检查异常: " + e.getMessage());
         }
     }
 

@@ -435,8 +435,17 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
             String effectiveSql = applyRowLimitHint(sql);
             int offset = (safePageNum - 1) * safePageSize;
 
-            // 驱动最多读到的位置 = 偏移 + 页大小，但仍受硬上限约束
-            long scanLimit = (long) offset + safePageSize;
+            // 🔴 20261013-chenweihua: 扫描上限要**多取 1 行**作「探测行」。
+            //
+            // 原写法是 offset + pageSize 刚好停在本页末尾，于是永远无法回答
+            // 「后面还有没有」—— 只能靠猜，直接后果是 total 恒等于
+            // offset+scanned：真实 10000 行第 1 页报 50（偏小，让人以为只有 1 页），
+            // 10 行小结果集翻到第 2 页 rows=0 却报 60（虚高）。
+            // 多读 1 行后，判据变成确定的事实而非猜测：
+            //   读到 offset+pageSize+1 行 ⇒ 后面确实还有 ⇒ total 未知(-1)，truncated=true
+            //   读不到           ⇒ 结果集已读完 ⇒ total = offset+scanned 精确
+            // 代价只有 1 行，且这 1 行不进 rows（见 streamQuery）。
+            long scanLimit = (long) offset + safePageSize + 1;
             boolean hardCapReached = scanLimit > MAX_RESULT_ROWS;
             int maxRowsForDriver = hardCapReached ? MAX_RESULT_ROWS : (int) scanLimit;
 
@@ -604,20 +613,33 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     scanned++;
                 }
 
-                // 🔴 20261013-chenweihua: total 语义必须诚实，不能报假总数
+                // 🔴 20261013-chenweihua: total 语义必须诚实，不能报假总数。
                 //
-                // 实测发现的问题：本表只有 10 万行，请求 offset=49900 时，
-                // 朴素算法 offset+scanned 会得到 99900 —— 恰好等于「最后一个读到的行号」，
-                // 看起来像总数其实是错的（真实总数 10 万，而且我们根本没读完）。
+                // 判据是「有没有读到探测行」，这是事实而非猜测：
                 //
-                // 分两种情况：
-                //  - 自然读完（scanned < maxScanRows）：offset+scanned 就是**精确总数**
-                //  - 读满了扫描上限：结果不完整，total 置 -1（未知），靠 truncated 告知前端
-                if (scanned >= maxScanRows && maxScanRows >= MAX_RESULT_ROWS) {
+                //  - 读到超过 (offset + pageSize) 行 ⇒ 后面确实还有数据。
+                //    此时**真实总数无法在流式读取下得知**（驱动已在服务端停住，
+                //    且不做 COUNT 全表统计），所以置 -1 并置 truncated=true ——
+                //    宁可明确说「未知」，也不报一个看起来像总数的错数字。
+                //  - 没读到 ⇔ 结果集已被读完 ⇒ offset + scanned 就是**精确总数**。
+                //
+                // 为什么不能像旧代码那样用 maxScanRows >= MAX_RESULT_ROWS 判断：
+                // 那个条件只在撞到 5 万硬上限时才成立，而绝大多数分页查询
+                // 根本到不了 5 万 —— 于是走了 else 分支，把「本页累计行数」
+                // 当成总数报出去，偏小和虚高两种情况都会出现。
+                int wantedEnd = offset + pageSize;
+                if (scanned > wantedEnd) {
+                    // 探测行存在 ⇒ 还有下一页
                     result.total = -1L;
                     result.truncated = true;
                     result.truncatedRows = -1; // 确切行数未知
+                } else if (scanned >= maxScanRows && maxScanRows >= MAX_RESULT_ROWS) {
+                    // 撞到 5 万硬上限：同样是「还有，但不知道多少」
+                    result.total = -1L;
+                    result.truncated = true;
+                    result.truncatedRows = -1;
                 } else {
+                    // 已读完结果集 ⇒ 这是精确总数
                     result.total = offset + scanned;
                 }
             }

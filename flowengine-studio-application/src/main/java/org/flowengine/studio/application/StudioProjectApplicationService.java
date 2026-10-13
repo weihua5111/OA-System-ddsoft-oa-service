@@ -13,6 +13,7 @@ import org.flowengine.studio.domain.repository.StudioProjectPreferenceRepository
 import org.flowengine.studio.domain.repository.StudioProjectRepository;
 import org.flowengine.studio.domain.repository.StudioViewSessionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ import java.util.Map;
  * @author chenweihua
  */
 @RequiredArgsConstructor
+@Slf4j
 @Service
 public class StudioProjectApplicationService {
 
@@ -190,41 +192,47 @@ public class StudioProjectApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioProject entity) {
-        // 20261006-chenweihua：控制台日志级别为 ERROR，INFO 不上屏，这里用 System.out.println
+        // ⚠️ 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
+        //    log.info/debug 在控制台不上屏。
+        //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、
+        //    不参与异步与脱敏，生产上等于把内部状态裸打到 stdout。
+        //    现已改为 log.debug —— 调试时把 o.flowengine.studio 调成 DEBUG 即可看到，
+        //    且会进 sys-console.log 文件，比 println 更可控。
         // 强制输出。libraryJson 长度能直接反映「组件库 / 变量 / 画板背景」是否随保存落库。
-        System.out.println("[StudioSave] 项目保存请求: projectId=" + entity.getId()
+        log.debug("[StudioSave] 项目保存请求: projectId=" + entity.getId()
                 + ", revision=" + entity.getRevision()
                 + ", projectName=" + entity.getProjectName()
                 + ", libraryJsonLength=" + (entity.getLibraryJson() == null ? "null" : entity.getLibraryJson().length()));
         if (entity.getId() == null) {
-            System.out.println("[StudioSave] 项目保存失败: 项目ID不能为空");
+            log.debug("[StudioSave] 项目保存失败: 项目ID不能为空");
             throw new ServiceException("项目ID不能为空");
         }
         // 20261001-audit（G4-4）：更新前校验归属，防越权改名 / 改类型
         try {
             studioAccessGuard.assertProjectAccessible(entity.getId());
         } catch (Exception e) {
-            System.out.println("[StudioSave] 项目保存失败: 项目权限校验不通过, projectId=" + entity.getId());
+            log.debug("[StudioSave] 项目保存失败: 项目权限校验不通过, projectId=" + entity.getId());
             throw e;
         }
         if (entity.getRevision() == null) {
-            System.out.println("[StudioSave] 项目保存失败: 缺少版本号, projectId=" + entity.getId());
+            log.debug("[StudioSave] 项目保存失败: 缺少版本号, projectId=" + entity.getId());
             throw new ServiceException("缺少版本号，无法保存");
         }
         if (StringUtils.isNotBlank(entity.getProjectName()) && entity.getProjectName().length() > 200) {
-            System.out.println("[StudioSave] 项目保存失败: 项目名称过长, projectId=" + entity.getId()
+            log.debug("[StudioSave] 项目保存失败: 项目名称过长, projectId=" + entity.getId()
                     + ", nameLength=" + entity.getProjectName().length());
             throw new ServiceException("项目名称不能超过 200 个字符");
         }
         entity.setUpdateBy(LoginHelper.getUserIdStr());
         int rows = studioProjectRepository.updateWithRevision(entity);
         if (rows == 0) {
-            System.out.println("[StudioSave] 项目保存失败: 乐观锁冲突, projectId=" + entity.getId()
+            log.debug("[StudioSave] 项目保存失败: 乐观锁冲突, projectId=" + entity.getId()
                     + ", clientRevision=" + entity.getRevision());
             throw new ServiceException("该项目已被其他会话修改，请刷新后重试");
         }
         // 仓储实现固定按 +1 递增，与页面保存保持一致
-        System.out.println("[StudioSave] 项目保存成功: projectId=" + entity.getId()
+        log.debug("[StudioSave] 项目保存成功: projectId=" + entity.getId()
                 + ", newRevision=" + (entity.getRevision() + 1));
         return entity.getRevision() + 1;
     }

@@ -27,21 +27,21 @@ public class MqttStartupCheck implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        System.out.println("===========================================");
-        System.out.println("MqttStartupCheck.run() 已调用");
-        System.out.println("flowengine.im.mqtt-enabled: " + mqttEnabled);
-        System.out.println("flowengine.im.mqtt-broker-url: " + mqttBrokerUrl);
-        System.out.println("===========================================");
+        log.info("===========================================");
+        log.info("MqttStartupCheck.run() 已调用");
+        log.info("flowengine.im.mqtt-enabled: " + mqttEnabled);
+        log.info("flowengine.im.mqtt-broker-url: " + mqttBrokerUrl);
+        log.info("===========================================");
 
         if (!mqttEnabled) {
             log.info("MQTT服务未启用，跳过健康检查");
-            System.out.println("MQTT服务未启用，跳过健康检查");
+            log.info("MQTT服务未启用，跳过健康检查");
             return;
         }
 
         if (mqttService == null) {
             log.warn("✗ MQTT服务Bean未创建，请检查配置");
-            System.out.println("✗ MQTT服务Bean未创建，请检查配置");
+            log.info("✗ MQTT服务Bean未创建，请检查配置");
             return;
         }
 
@@ -49,14 +49,14 @@ public class MqttStartupCheck implements CommandLineRunner {
             // 检查MQTT连接状态
             if (checkMqttConnection()) {
                 log.info("✓ MQTT服务连接成功");
-                System.out.println("✓ MQTT服务连接成功");
+                log.info("✓ MQTT服务连接成功");
             } else {
                 log.warn("✗ MQTT服务连接失败");
-                System.out.println("✗ MQTT服务连接失败");
+                log.info("✗ MQTT服务连接失败");
             }
         } catch (Exception e) {
             log.error("检查MQTT服务健康状态时发生异常", e);
-            System.out.println("✗ MQTT服务检查异常: " + e.getMessage());
+            log.info("✗ MQTT服务检查异常: " + e.getMessage());
         }
     }
 

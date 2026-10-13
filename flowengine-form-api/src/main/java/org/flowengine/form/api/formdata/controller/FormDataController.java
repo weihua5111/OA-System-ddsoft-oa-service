@@ -81,23 +81,26 @@ public class FormDataController {
      */
     @PostMapping("/save")
     public R<Map<String, Object>> save(@RequestBody SaveFormDataRequest req) {
-        // 20260801-System.out.println：完整打印原始请求体（绕过 Lombok getter 包装，直接看 JSON 是什么）
-        System.out.println("[FormDataController.save] ========== 收到请求 ==========");
+        // 20261013-chenweihua: 原为 30 处 System.out.println 逐字段调试打印。
+        // 改用 log.debug —— System.out 不受日志级别/异步/脱敏管控，
+        // 生产会把整份请求体（可能含敏感字段）打到控制台且不落文件。
+        // 调试内容本身有价值（排查入参是什么），故保留但降级为 debug。
+        log.debug("[FormDataController.save] ========== 收到请求 ==========");
         if (req == null) {
-            System.out.println("  req is null");
+            log.debug("  req is null");
             return R.fail("req 不能为空");
         }
-        System.out.println("  instId          = " + req.getInstId());
-        System.out.println("  procId          = " + req.getProcId());
-        System.out.println("  procKey         = " + req.getProcKey());
-        System.out.println("  taskId          = " + req.getTaskId());
-        System.out.println("  currentStepId   = " + req.getCurrentStepId());
-        System.out.println("  shareStepId     = " + req.getShareStepId());
-        System.out.println("  formKey(入参)   = " + req.getFormKey());
-        System.out.println("  formVersion(入参)= " + req.getFormVersion());
-        System.out.println("  isDraft         = " + req.getIsDraft());
-        System.out.println("  operator        = " + req.getOperator());
-        System.out.println("  formData.size   = " + (req.getFormData() == null ? "null" : req.getFormData().size()));
+        log.debug("  instId          = " + req.getInstId());
+        log.debug("  procId          = " + req.getProcId());
+        log.debug("  procKey         = " + req.getProcKey());
+        log.debug("  taskId          = " + req.getTaskId());
+        log.debug("  currentStepId   = " + req.getCurrentStepId());
+        log.debug("  shareStepId     = " + req.getShareStepId());
+        log.debug("  formKey(入参)   = " + req.getFormKey());
+        log.debug("  formVersion(入参)= " + req.getFormVersion());
+        log.debug("  isDraft         = " + req.getIsDraft());
+        log.debug("  operator        = " + req.getOperator());
+        log.debug("  formData.size   = " + (req.getFormData() == null ? "null" : req.getFormData().size()));
         if (req.getFormData() != null && !req.getFormData().isEmpty()) {
             int n = 0;
             for (Map.Entry<String, Object> e : req.getFormData().entrySet()) {
@@ -105,7 +108,7 @@ public class FormDataController {
                 Object v = e.getValue();
                 String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
                 if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
-                System.out.println("    [" + e.getKey() + "] = " + vs);
+                log.debug("    [" + e.getKey() + "] = " + vs);
             }
         }
         // 20260801-源处理：表单绑定到具体步骤，保存时 stepId 必传。空值直接拒绝。
@@ -113,12 +116,12 @@ public class FormDataController {
             return R.fail("instId 不能为空");
         }
         if (req.getFormKey() == null || req.getFormKey().isBlank()) {
-            System.out.println("[FormDataController.save] ❌ 拒绝: formKey 为空");
+            log.debug("[FormDataController.save] ❌ 拒绝: formKey 为空");
             log.warn("[FormData] save 拒绝: formKey 为空, instId={}", req.getInstId());
             return R.fail("formKey 不能为空（前端必须从 profile.formConfig.formList 解析）");
         }
         if (req.getCurrentStepId() == null || req.getCurrentStepId().isBlank()) {
-            System.out.println("[FormDataController.save] ❌ 拒绝: currentStepId 为空");
+            log.debug("[FormDataController.save] ❌ 拒绝: currentStepId 为空");
             log.warn("[FormData] save 拒绝: currentStepId 为空, instId={}, formKey={}", req.getInstId(), req.getFormKey());
             return R.fail("currentStepId 不能为空（表单绑定到具体步骤，必须传步骤 ID）");
         }
@@ -153,16 +156,16 @@ public class FormDataController {
             req.getIsDraft() == null ? true : req.getIsDraft(),
             req.getOperator()
         );
-        System.out.println("[FormDataController.save] ========== 返回结果 ==========");
-        System.out.println("  success         = " + result.success);
-        System.out.println("  tableName       = " + result.tableName);
-        System.out.println("  formKey(实际)   = " + result.formKey);
-        System.out.println("  formVersion(实际)= " + result.formVersion);
-        System.out.println("  instId          = " + result.instId);
-        System.out.println("  isDraft         = " + result.isDraft);
-        System.out.println("  effectiveStepId = " + result.effectiveStepId);
-        System.out.println("  sharedMode      = " + result.sharedMode);
-        System.out.println("  error           = " + result.error);
+        log.debug("[FormDataController.save] ========== 返回结果 ==========");
+        log.debug("  success         = " + result.success);
+        log.debug("  tableName       = " + result.tableName);
+        log.debug("  formKey(实际)   = " + result.formKey);
+        log.debug("  formVersion(实际)= " + result.formVersion);
+        log.debug("  instId          = " + result.instId);
+        log.debug("  isDraft         = " + result.isDraft);
+        log.debug("  effectiveStepId = " + result.effectiveStepId);
+        log.debug("  sharedMode      = " + result.sharedMode);
+        log.debug("  error           = " + result.error);
         Map<String, Object> data = new HashMap<>();
         data.put("success", result.success);
         data.put("tableName", result.tableName);
@@ -202,10 +205,10 @@ public class FormDataController {
         @RequestParam String instId,
         @RequestParam(required = false) String stepId
     ) {
-        System.out.println("[FormDataController.load] formKey=" + formKey + " formVersion=" + formVersion +
+        log.debug("[FormDataController.load] formKey=" + formKey + " formVersion=" + formVersion +
             " instId=" + instId + " stepId=" + stepId);
         Map<String, Object> data = saveService.loadFormData(formKey, formVersion, instId, stepId);
-        System.out.println("[FormDataController.load] → 返回 " + (data == null ? "null" : data.size() + " 个字段"));
+        log.debug("[FormDataController.load] → 返回 " + (data == null ? "null" : data.size() + " 个字段"));
         if (data != null && !data.isEmpty()) {
             int n = 0;
             for (Map.Entry<String, Object> e : data.entrySet()) {
@@ -213,7 +216,7 @@ public class FormDataController {
                 Object v = e.getValue();
                 String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
                 if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
-                System.out.println("    [" + e.getKey() + "] = " + vs);
+                log.debug("    [" + e.getKey() + "] = " + vs);
             }
         }
         return R.ok(data);

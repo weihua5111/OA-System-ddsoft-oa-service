@@ -173,54 +173,60 @@ public class StudioPageApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int update(StudioPage entity) {
-        // 20261006-chenweihua：控制台日志级别为 ERROR，INFO 不上屏，用 System.out.println
+        // ⚠️ 20261013-chenweihua: 这里原作者刻意用 System.out.println，
+        //    因为 logback-plus.xml 的 console appender 配了 <level>ERROR</level>，
+        //    log.info/debug 在控制台不上屏。
+        //    但 System.out 不受日志框架管控：不能按包调级别、不能落文件、
+        //    不参与异步与脱敏，生产上等于把内部状态裸打到 stdout。
+        //    现已改为 log.debug —— 调试时把 o.flowengine.studio 调成 DEBUG 即可看到，
+        //    且会进 sys-console.log 文件，比 println 更可控。
         // 强制输出，便于在控制台直接确认页面保存是否真的到达后端。
-        System.out.println("[StudioPage] 保存请求: pageId=" + entity.getId()
+        log.debug("[StudioPage] 保存请求: pageId=" + entity.getId()
                 + ", revision=" + entity.getRevision()
                 + ", contentLength=" + (entity.getContent() == null ? "null" : entity.getContent().length()));
         if (entity.getId() == null) {
-            System.out.println("[StudioPage] 保存失败: 页面ID不能为空");
+            log.debug("[StudioPage] 保存失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
         }
         // 20261001-audit（G4-4）：更新前校验页面所属项目归属
         StudioPage exist = studioPageRepository.selectById(entity.getId());
         if (exist == null) {
-            System.out.println("[StudioPage] 保存失败: 页面不存在或已被删除, pageId=" + entity.getId());
+            log.debug("[StudioPage] 保存失败: 页面不存在或已被删除, pageId=" + entity.getId());
             throw new ServiceException("页面不存在或已被删除");
         }
         try {
             studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         } catch (Exception e) {
-            System.out.println("[StudioPage] 保存失败: 项目权限校验不通过, pageId=" + entity.getId() +
+            log.debug("[StudioPage] 保存失败: 项目权限校验不通过, pageId=" + entity.getId() +
                     ", projectId=" + exist.getProjectId());
             throw e;
         }
         if (entity.getRevision() == null) {
-            System.out.println("[StudioPage] 保存失败: 缺少版本号, pageId=" + entity.getId());
+            log.debug("[StudioPage] 保存失败: 缺少版本号, pageId=" + entity.getId());
             throw new ServiceException("缺少版本号，无法保存");
         }
         if (entity.getContent() != null) {
             entity.setContent(StudioPageContentSanitizer.stripRuntimeEvents(entity.getContent()));
             if (entity.getContent().length() > MAX_CONTENT_CHARS) {
-                System.out.println("[StudioPage] 保存失败: 页面内容过大, pageId=" + entity.getId() +
+                log.debug("[StudioPage] 保存失败: 页面内容过大, pageId=" + entity.getId() +
                         ", contentLength=" + entity.getContent().length() + ", maxAllowed=" + MAX_CONTENT_CHARS);
                 throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
             }
         }
         if (StringUtils.isNotBlank(entity.getPageName()) && entity.getPageName().length() > 200) {
-            System.out.println("[StudioPage] 保存失败: 页面名称过长, pageId=" + entity.getId() +
+            log.debug("[StudioPage] 保存失败: 页面名称过长, pageId=" + entity.getId() +
                     ", nameLength=" + entity.getPageName().length());
             throw new ServiceException("页面名称不能超过 200 个字符");
         }
         entity.setUpdateBy(LoginHelper.getUserIdStr());
         int rows = studioPageRepository.updateWithRevision(entity);
         if (rows == 0) {
-            System.out.println("[StudioPage] 保存失败: 乐观锁冲突, pageId=" + entity.getId() +
+            log.debug("[StudioPage] 保存失败: 乐观锁冲突, pageId=" + entity.getId() +
                     ", clientRevision=" + entity.getRevision() + ", dbRevision=" + exist.getRevision());
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
         // 仓储实现固定按 +1 递增，这里与之一致；若将来改成别的递增策略，两处必须同步
-        System.out.println("[StudioPage] 保存成功: pageId=" + entity.getId()
+        log.debug("[StudioPage] 保存成功: pageId=" + entity.getId()
                 + ", newRevision=" + (entity.getRevision() + 1));
         return entity.getRevision() + 1;
     }
@@ -242,29 +248,29 @@ public class StudioPageApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int updateByPatch(Long id, Integer revision, List<String> upsertsJson, Set<String> deletes, String viewJson) {
-        System.out.println("[StudioPage] 保存补丁请求: pageId=" + id
+        log.debug("[StudioPage] 保存补丁请求: pageId=" + id
                 + ", revision=" + revision
                 + ", upserts=" + (upsertsJson == null ? 0 : upsertsJson.size())
                 + ", deletes=" + (deletes == null ? 0 : deletes.size())
                 + ", hasView=" + (viewJson != null));
         if (id == null) {
-            System.out.println("[StudioPage] 保存补丁失败: 页面ID不能为空");
+            log.debug("[StudioPage] 保存补丁失败: 页面ID不能为空");
             throw new ServiceException("页面ID不能为空");
         }
         StudioPage exist = studioPageRepository.selectById(id);
         if (exist == null) {
-            System.out.println("[StudioPage] 保存补丁失败: 页面不存在或已被删除, pageId=" + id);
+            log.debug("[StudioPage] 保存补丁失败: 页面不存在或已被删除, pageId=" + id);
             throw new ServiceException("页面不存在或已被删除");
         }
         try {
             studioAccessGuard.assertProjectAccessible(exist.getProjectId());
         } catch (Exception e) {
-            System.out.println("[StudioPage] 保存补丁失败: 项目权限校验不通过, pageId=" + id +
+            log.debug("[StudioPage] 保存补丁失败: 项目权限校验不通过, pageId=" + id +
                     ", projectId=" + exist.getProjectId());
             throw e;
         }
         if (revision == null) {
-            System.out.println("[StudioPage] 保存补丁失败: 缺少版本号, pageId=" + id);
+            log.debug("[StudioPage] 保存补丁失败: 缺少版本号, pageId=" + id);
             throw new ServiceException("缺少版本号，无法保存");
         }
         List<String> safeUpserts = upsertsJson == null ? List.of() : upsertsJson;
@@ -273,12 +279,12 @@ public class StudioPageApplicationService {
         try {
             merged = NodePatchApplier.apply(exist.getContent(), safeUpserts, safeDeletes, viewJson);
         } catch (IllegalArgumentException e) {
-            System.out.println("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + id + ", error=" + e.getMessage());
+            log.debug("[StudioPage] 保存补丁失败: 差分合并被拒, pageId=" + id + ", error=" + e.getMessage());
             throw new ServiceException("保存补丁失败: " + e.getMessage());
         }
         merged = StudioPageContentSanitizer.stripRuntimeEvents(merged);
         if (merged.length() > MAX_CONTENT_CHARS) {
-            System.out.println("[StudioPage] 保存补丁失败: 页面内容过大, pageId=" + id +
+            log.debug("[StudioPage] 保存补丁失败: 页面内容过大, pageId=" + id +
                     ", contentLength=" + merged.length() + ", maxAllowed=" + MAX_CONTENT_CHARS);
             throw new ServiceException("页面内容过大，请拆分为多个页面后再保存");
         }
@@ -289,11 +295,11 @@ public class StudioPageApplicationService {
         entity.setUpdateBy(LoginHelper.getUserIdStr());
         int rows = studioPageRepository.updateWithRevision(entity);
         if (rows == 0) {
-            System.out.println("[StudioPage] 保存补丁失败: 乐观锁冲突, pageId=" + id +
+            log.debug("[StudioPage] 保存补丁失败: 乐观锁冲突, pageId=" + id +
                     ", clientRevision=" + revision + ", dbRevision=" + exist.getRevision());
             throw new ServiceException("该页面已被其他会话修改，请刷新后重试");
         }
-        System.out.println("[StudioPage] 保存补丁成功: pageId=" + id + ", newRevision=" + (revision + 1));
+        log.debug("[StudioPage] 保存补丁成功: pageId=" + id + ", newRevision=" + (revision + 1));
         return revision + 1;
     }
 
