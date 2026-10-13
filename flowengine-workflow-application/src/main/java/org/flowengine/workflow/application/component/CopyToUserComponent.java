@@ -5,8 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowCcMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowCcPO;
+import org.flowengine.workflow.domain.model.instance.WorkflowCc;
+import org.flowengine.workflow.domain.repository.WorkflowCcRepository;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -25,32 +25,32 @@ public class CopyToUserComponent {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CopyToUserComponent.class);
 
-    private final WorkflowCcMapper workflowCcMapper;
+    private final WorkflowCcRepository workflowCcRepository;
 
     public String createCcRecord(CcRecordDTO dto) {
-        WorkflowCcPO po = new WorkflowCcPO();
-        po.setInstId(dto.getInstId());
-        po.setStepInstId(dto.getStepInstId());
-        po.setTaskId(dto.getTaskId());
-        po.setProcId(dto.getProcId());
-        po.setProcName(dto.getProcName());
-        po.setStepName(dto.getStepName());
-        po.setStarterId(dto.getStarterId());
-        po.setStarterName(dto.getStarterName());
-        po.setStartTime(dto.getStartTime());
-        po.setTitle(dto.getTitle());
-        po.setUrgency(dto.getUrgency());
-        po.setCcUserId(dto.getCcUserId());
-        po.setCcUserName(dto.getCcUserName());
-        po.setTenantId(dto.getTenantId());
-        po.setReadStatus(0);
-        po.setDelFlag(0);
-        po.setCreateTime(LocalDateTime.now());
+        WorkflowCc cc = new WorkflowCc();
+        cc.setInstId(dto.getInstId());
+        cc.setStepInstId(dto.getStepInstId());
+        cc.setTaskId(dto.getTaskId());
+        cc.setProcId(dto.getProcId());
+        cc.setProcName(dto.getProcName());
+        cc.setStepName(dto.getStepName());
+        cc.setStarterId(dto.getStarterId());
+        cc.setStarterName(dto.getStarterName());
+        cc.setStartTime(dto.getStartTime());
+        cc.setTitle(dto.getTitle());
+        cc.setUrgency(dto.getUrgency());
+        cc.setCcUserId(dto.getCcUserId());
+        cc.setCcUserName(dto.getCcUserName());
+        cc.setTenantId(dto.getTenantId());
+        cc.setReadStatus(0);
+        cc.setDelFlag(0);
+        cc.setCreateTime(LocalDateTime.now());
 
-        workflowCcMapper.insert(po);
-        log.info("[抄送组件] 创建抄送记录成功: id={}", po.getId());
+        WorkflowCc saved = workflowCcRepository.save(cc);
+        log.info("[抄送组件] 创建抄送记录成功: id={}", saved.getId());
 
-        return String.valueOf(po.getId());
+        return String.valueOf(saved.getId());
     }
 
     public List<String> batchCreateCcRecords(BatchCcRecordDTO dto) {
@@ -84,51 +84,53 @@ public class CopyToUserComponent {
         return ids;
     }
 
-    public List<WorkflowCcPO> getByCcUserId(String ccUserId) {
-        return workflowCcMapper.selectByCcUserId(ccUserId);
+    public List<WorkflowCc> getByCcUserId(String ccUserId) {
+        return workflowCcRepository.findByCcUserId(ccUserId);
     }
 
-    public List<WorkflowCcPO> getByInstId(String instId) {
-        return workflowCcMapper.selectByInstId(instId);
+    public List<WorkflowCc> getByInstId(String instId) {
+        return workflowCcRepository.findByInstId(instId);
     }
 
-    public List<WorkflowCcPO> getCcListWithFilter(CcFilterDTO filter) {
-        return workflowCcMapper.selectByCcUserIdAndReadStatus(filter.getCcUserId(), filter.getReadStatus());
+    public List<WorkflowCc> getCcListWithFilter(CcFilterDTO filter) {
+        return workflowCcRepository.findByCcUserIdAndReadStatus(filter.getCcUserId(), filter.getReadStatus());
     }
 
     public boolean markAsRead(String ccId) {
-        WorkflowCcPO po = workflowCcMapper.selectByCcId(ccId);
-        if (po == null) {
+        // 20261013-A0-2 保持原「先查后写」语义：查不到直接返回 false，查到则整条写回。
+        // 注意 save 走的是整条 updateById，不是只 update read_status/read_time 两列。
+        WorkflowCc cc = workflowCcRepository.findByCcId(ccId).orElse(null);
+        if (cc == null) {
             return false;
         }
-        po.setReadStatus(1);
-        po.setReadTime(LocalDateTime.now());
-        workflowCcMapper.updateById(po);
+        cc.setReadStatus(1);
+        cc.setReadTime(LocalDateTime.now());
+        workflowCcRepository.save(cc);
         return true;
     }
 
     public int markAllAsRead(String ccUserId) {
-        return workflowCcMapper.updateAllToReadByCcUserId(ccUserId, LocalDateTime.now());
+        return workflowCcRepository.markAllAsRead(ccUserId, LocalDateTime.now());
     }
 
     public long getUnreadCount(String ccUserId) {
-        return workflowCcMapper.countUnreadByCcUserId(ccUserId);
+        return workflowCcRepository.countUnreadByCcUserId(ccUserId);
     }
 
     public CcStatistics getStatistics(String ccUserId) {
         CcStatistics stats = new CcStatistics();
-        stats.setTotalCount(workflowCcMapper.countByCcUserId(ccUserId));
-        stats.setUnreadCount(workflowCcMapper.countUnreadByCcUserId(ccUserId));
+        stats.setTotalCount(workflowCcRepository.countByCcUserId(ccUserId));
+        stats.setUnreadCount(workflowCcRepository.countUnreadByCcUserId(ccUserId));
         stats.setReadCount(stats.getTotalCount() - stats.getUnreadCount());
         return stats;
     }
 
     public boolean deleteCcRecord(String ccId) {
-        return workflowCcMapper.deleteByCcId(ccId) > 0;
+        return workflowCcRepository.deleteByCcId(ccId);
     }
 
-    public WorkflowCcPO getByCcId(String ccId) {
-        return workflowCcMapper.selectByCcId(ccId);
+    public WorkflowCc getByCcId(String ccId) {
+        return workflowCcRepository.findByCcId(ccId).orElse(null);
     }
 
     @Data

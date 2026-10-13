@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.component.ShareStepComponent;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ShareStepConfigPO;
+import org.flowengine.workflow.domain.model.step.ShareStepConfig;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
@@ -77,7 +77,7 @@ public class ShareStepController {
     @GetMapping("/my-list")
     @Operation(summary = "获取我的共享配置", description = "获取当前用户的共享配置列表")
     @SaCheckPermission("workflow:share:query")
-    public R<List<ShareStepConfigPO>> getMyShareConfigs(
+    public R<List<ShareStepConfig>> getMyShareConfigs(
             @Parameter(description = "用户ID") @RequestParam Long userId) {
         log.info("获取我的共享配置: userId={}", userId);
         var list = shareStepComponent.getMyShareConfigs(userId);
@@ -90,7 +90,7 @@ public class ShareStepController {
     @GetMapping("/public-list")
     @Operation(summary = "获取公开共享配置", description = "获取所有公开的共享配置列表")
     @SaCheckPermission("workflow:share:query")
-    public R<List<ShareStepConfigPO>> getPublicShareConfigs() {
+    public R<List<ShareStepConfig>> getPublicShareConfigs() {
         log.info("获取公开共享配置列表");
         var list = shareStepComponent.getPublicShareConfigs();
         return R.ok(list);
@@ -102,7 +102,7 @@ public class ShareStepController {
     @GetMapping("/by-proc")
     @Operation(summary = "获取流程共享配置", description = "获取指定流程的共享配置列表")
     @SaCheckPermission("workflow:share:query")
-    public R<List<ShareStepConfigPO>> getShareConfigsByProcId(
+    public R<List<ShareStepConfig>> getShareConfigsByProcId(
             @Parameter(description = "流程定义ID") @RequestParam String procId) {
         log.info("获取流程共享配置: procId={}", procId);
         var list = shareStepComponent.getShareConfigsByProcId(procId);
@@ -115,7 +115,7 @@ public class ShareStepController {
     @GetMapping("/{id}")
     @Operation(summary = "获取共享配置详情", description = "获取共享配置的详细信息")
     @SaCheckPermission("workflow:share:query")
-    public R<ShareStepConfigPO> getShareConfigDetail(
+    public R<ShareStepConfig> getShareConfigDetail(
             @Parameter(description = "配置ID") @PathVariable Long id) {
         log.info("获取共享配置详情: id={}", id);
         var detail = shareStepComponent.getShareConfigDetail(id);

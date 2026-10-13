@@ -5,6 +5,7 @@ import org.flowengine.workflow.application.component.ShareStepComponent;
 import org.flowengine.workflow.application.component.ShareStepComponent.ShareStepConfigDTO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ShareStepConfigMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ShareStepConfigPO;
+import org.flowengine.workflow.domain.model.step.ShareStepConfig;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
@@ -91,7 +92,7 @@ public class ShareStepService {
     /**
      * 获取我的共享配置列表
      */
-    public List<ShareStepConfigPO> getMyShareConfigs(Long userId) {
+    public List<ShareStepConfig> getMyShareConfigs(Long userId) {
         log.info("[共享步骤服务] 获取我的配置: userId={}", userId);
         return shareStepComponent.getMyShareConfigs(userId);
     }
@@ -100,7 +101,7 @@ public class ShareStepService {
      * 获取公开共享配置列表
      */
     @Cacheable(value = CACHE_NAME, key = "'public_list'")
-    public List<ShareStepConfigPO> getPublicShareConfigs() {
+    public List<ShareStepConfig> getPublicShareConfigs() {
         log.info("[共享步骤服务] 获取公开配置列表");
         return shareStepComponent.getPublicShareConfigs();
     }
@@ -108,7 +109,7 @@ public class ShareStepService {
     /**
      * 获取流程共享配置
      */
-    public List<ShareStepConfigPO> getShareConfigsByProcId(String procId) {
+    public List<ShareStepConfig> getShareConfigsByProcId(String procId) {
         log.info("[共享步骤服务] 获取流程配置: procId={}", procId);
         return shareStepComponent.getShareConfigsByProcId(procId);
     }
@@ -117,7 +118,7 @@ public class ShareStepService {
      * 获取共享配置详情
      */
     @Cacheable(value = CACHE_NAME, key = "'detail_' + #id")
-    public ShareStepConfigPO getShareConfigDetail(Long id) {
+    public ShareStepConfig getShareConfigDetail(Long id) {
         log.info("[共享步骤服务] 获取配置详情: id={}", id);
         return shareStepComponent.getShareConfigDetail(id);
     }

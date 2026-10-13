@@ -204,6 +204,23 @@ class CleanModulesLayeredRulesTests {
                 "org.flowengine.workflow.application.workflow.service.stepsetting..").check(WORKFLOW);
     }
 
+    /**
+     * A0-2 第 2 批：{@code application.component}（抄送组件 + 共享步骤组件）。
+     * <p>本批只有2 个类，但两者都是「纯 CRUD 穿透」形态：直接注入 Mapper、
+     * 直接返回 PO，连上层 Service / Controller 都跟着漏 PO 类型。
+     * <p>整改方式按整改清单 A1「绞杀者 + 适配器」范式：domain 出领域模型 + 端口，
+     * infrastructure 出薄委托适配器，component 只面向端口。
+     * <p>注意本批会连带修改 application 层 Service 与 api 层 Controller 的方法签名
+     * （它们的返回类型是 PO），否则无法编译——这属于「消除 PO 泄漏」的必要连带改动，
+     * 不是顺手扩大范围。
+     */
+    @Test
+    @Tag("dev")
+    void workflow_batch2_component_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructureIn(
+                "org.flowengine.workflow.application.component..").check(WORKFLOW);
+    }
+
     // CQRS 查询服务豁免测试
     // 2026-09-05 新增：验证标记 @CQRSQueryService 的服务可以依赖 infrastructure 层
     // 说明：此测试验证 CQRS 模式的合理性，统计类和复杂查询服务可以依赖 infrastructure 层

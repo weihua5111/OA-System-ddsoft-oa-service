@@ -3,8 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.component.CopyToUserComponent;
 import org.flowengine.workflow.application.component.CopyToUserComponent.*;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowCcMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowCcPO;
+import org.flowengine.workflow.domain.model.instance.WorkflowCc;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -31,7 +30,6 @@ public class CopyToUserService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CopyToUserService.class);
 
     private final CopyToUserComponent copyToUserComponent;
-    private final WorkflowCcMapper workflowCcMapper;
 
     private static final String CACHE_NAME = "workflow:copyto:service";
 
@@ -93,7 +91,7 @@ public class CopyToUserService {
     /**
      * 获取用户的抄送列表
      */
-    public List<WorkflowCcPO> getUserCcList(String ccUserId, Integer readStatus) {
+    public List<WorkflowCc> getUserCcList(String ccUserId, Integer readStatus) {
         if (readStatus != null) {
             CcFilterDTO filter = new CcFilterDTO();
             filter.setCcUserId(ccUserId);
@@ -106,7 +104,7 @@ public class CopyToUserService {
     /**
      * 获取流程实例的抄送列表
      */
-    public List<WorkflowCcPO> getInstCcList(String instId) {
+    public List<WorkflowCc> getInstCcList(String instId) {
         return copyToUserComponent.getByInstId(instId);
     }
 
@@ -152,7 +150,7 @@ public class CopyToUserService {
      * 获取抄送详情
      */
     @Cacheable(value = CACHE_NAME, key = "'detail_' + #ccId")
-    public WorkflowCcPO getCcDetail(String ccId) {
+    public WorkflowCc getCcDetail(String ccId) {
         return copyToUserComponent.getByCcId(ccId);
     }
 

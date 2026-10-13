@@ -1,13 +1,14 @@
 package org.flowengine.workflow.application.component;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ShareStepConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ShareStepConfigPO;
+import org.flowengine.workflow.domain.model.step.ShareStepConfig;
+import org.flowengine.workflow.domain.repository.ShareStepConfigRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 共享步骤组件
@@ -21,81 +22,78 @@ public class ShareStepComponent {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ShareStepComponent.class);
 
-    private final ShareStepConfigMapper shareStepConfigMapper;
+    private final ShareStepConfigRepository shareStepConfigRepository;
 
     public Long saveShareConfig(ShareStepConfigDTO dto) {
-        ShareStepConfigPO po = new ShareStepConfigPO();
-        po.setUserId(dto.getUserId());
-        po.setUserName(dto.getUserName());
-        po.setProcId(dto.getProcId());
-        po.setProcName(dto.getProcName());
-        po.setStepKey(dto.getStepKey());
-        po.setStepName(dto.getStepName());
-        po.setStepConfig(dto.getStepConfig());
-        po.setShareType(dto.getShareType());
-        po.setCreateTime(LocalDateTime.now());
-        po.setDelFlag(0);
+        ShareStepConfig config = new ShareStepConfig();
+        config.setUserId(dto.getUserId());
+        config.setUserName(dto.getUserName());
+        config.setProcId(dto.getProcId());
+        config.setProcName(dto.getProcName());
+        config.setStepKey(dto.getStepKey());
+        config.setStepName(dto.getStepName());
+        config.setStepConfig(dto.getStepConfig());
+        config.setShareType(dto.getShareType());
+        config.setCreateTime(LocalDateTime.now());
+        config.setDelFlag(0);
 
-        shareStepConfigMapper.insert(po);
-        log.info("[共享步骤] 保存成功: id={}", po.getId());
+        ShareStepConfig saved = shareStepConfigRepository.save(config);
+        log.info("[共享步骤] 保存成功: id={}", saved.getId());
 
-        return po.getId();
+        return saved.getId();
     }
 
     public void updateShareConfig(ShareStepConfigDTO dto) {
-        ShareStepConfigPO po = shareStepConfigMapper.selectById(dto.getId());
-        if (po == null) {
-            throw new WorkflowBusinessException("共享配置不存在");
-        }
+        Optional<ShareStepConfig> existing = shareStepConfigRepository.findById(dto.getId());
+        ShareStepConfig config = existing.orElseThrow(() -> new WorkflowBusinessException("共享配置不存在"));
 
-        po.setUserName(dto.getUserName());
-        po.setStepConfig(dto.getStepConfig());
-        po.setShareType(dto.getShareType());
-        po.setUpdateTime(LocalDateTime.now());
+        // 20261013-A0-2 既有语义：只覆盖这四个字段，stepKey/stepName/procId 保持库中原值
+        config.setUserName(dto.getUserName());
+        config.setStepConfig(dto.getStepConfig());
+        config.setShareType(dto.getShareType());
+        config.setUpdateTime(LocalDateTime.now());
 
-        shareStepConfigMapper.updateById(po);
-        log.info("[共享步骤] 更新成功: id={}", po.getId());
+        shareStepConfigRepository.update(config);
+        log.info("[共享步骤] 更新成功: id={}", config.getId());
     }
 
     public void deleteShareConfig(Long id, Long userId) {
-        ShareStepConfigPO po = shareStepConfigMapper.selectById(id);
-        if (po == null) {
-            throw new WorkflowBusinessException("共享配置不存在");
-        }
+        ShareStepConfig config = shareStepConfigRepository.findById(id)
+                .orElseThrow(() -> new WorkflowBusinessException("共享配置不存在"));
 
-        if (!po.getUserId().equals(userId)) {
+        if (!config.getUserId().equals(userId)) {
             throw new WorkflowBusinessException("无权删除他人的共享配置");
         }
 
-        po.setDelFlag(1);
-        po.setUpdateTime(LocalDateTime.now());
-        shareStepConfigMapper.updateById(po);
+        // 20261013-A0-2 软删：delFlag=1 + 整条 update，不是物理 delete
+        config.setDelFlag(1);
+        config.setUpdateTime(LocalDateTime.now());
+        shareStepConfigRepository.update(config);
         log.info("[共享步骤] 删除成功: id={}", id);
     }
 
-    public List<ShareStepConfigPO> getShareConfigsByProcId(String procId) {
-        return shareStepConfigMapper.selectByProcId(procId);
+    public List<ShareStepConfig> getShareConfigsByProcId(String procId) {
+        return shareStepConfigRepository.findByProcId(procId);
     }
 
-    public List<ShareStepConfigPO> getMyShareConfigs(Long userId) {
-        return shareStepConfigMapper.selectByUserId(userId);
+    public List<ShareStepConfig> getMyShareConfigs(Long userId) {
+        return shareStepConfigRepository.findByUserId(userId);
     }
 
-    public List<ShareStepConfigPO> getPublicShareConfigs() {
-        return shareStepConfigMapper.selectPublicConfigs();
+    public List<ShareStepConfig> getPublicShareConfigs() {
+        return shareStepConfigRepository.findPublicConfigs();
     }
 
-    public ShareStepConfigPO getShareConfigDetail(Long id) {
-        return shareStepConfigMapper.selectById(id);
+    public ShareStepConfig getShareConfigDetail(Long id) {
+        // 20261013-A0-2 端口用 Optional 表达"查不到"，此处摊平回 null 保持原返回契约
+        return shareStepConfigRepository.findById(id).orElse(null);
     }
 
     public String applyShareConfig(Long shareConfigId, String targetProcId, String targetStepKey) {
-        ShareStepConfigPO sourceConfig = shareStepConfigMapper.selectById(shareConfigId);
-        if (sourceConfig == null) {
-            throw new WorkflowBusinessException("Config not found");
-        }
+        ShareStepConfig sourceConfig = shareStepConfigRepository.findById(shareConfigId)
+                .orElseThrow(() -> new WorkflowBusinessException("Config not found"));
 
-        ShareStepConfigPO newConfig = new ShareStepConfigPO();
+        ShareStepConfig newConfig = new ShareStepConfig();
         newConfig.setUserId(sourceConfig.getUserId());
         newConfig.setUserName(sourceConfig.getUserName());
         newConfig.setProcId(targetProcId);
@@ -108,17 +106,15 @@ public class ShareStepComponent {
         newConfig.setCreateTime(LocalDateTime.now());
         newConfig.setDelFlag(0);
 
-        shareStepConfigMapper.insert(newConfig);
+        shareStepConfigRepository.save(newConfig);
         return "Applied successfully";
     }
 
     public Long copyShareConfig(Long shareConfigId, Long targetUserId, String targetUserName) {
-        ShareStepConfigPO sourceConfig = shareStepConfigMapper.selectById(shareConfigId);
-        if (sourceConfig == null) {
-            throw new WorkflowBusinessException("Config not found");
-        }
+        ShareStepConfig sourceConfig = shareStepConfigRepository.findById(shareConfigId)
+                .orElseThrow(() -> new WorkflowBusinessException("Config not found"));
 
-        ShareStepConfigPO newConfig = new ShareStepConfigPO();
+        ShareStepConfig newConfig = new ShareStepConfig();
         newConfig.setUserId(targetUserId);
         newConfig.setUserName(targetUserName);
         newConfig.setProcId(sourceConfig.getProcId());
@@ -131,21 +127,21 @@ public class ShareStepComponent {
         newConfig.setCreateTime(LocalDateTime.now());
         newConfig.setDelFlag(0);
 
-        shareStepConfigMapper.insert(newConfig);
-        return newConfig.getId();
+        ShareStepConfig saved = shareStepConfigRepository.save(newConfig);
+        return saved.getId();
     }
 
-    public ShareStepConfigDTO toDTO(ShareStepConfigPO po) {
+    public ShareStepConfigDTO toDTO(ShareStepConfig config) {
         ShareStepConfigDTO dto = new ShareStepConfigDTO();
-        dto.setId(po.getId());
-        dto.setUserId(po.getUserId());
-        dto.setUserName(po.getUserName());
-        dto.setProcId(po.getProcId());
-        dto.setProcName(po.getProcName());
-        dto.setStepKey(po.getStepKey());
-        dto.setStepName(po.getStepName());
-        dto.setStepConfig(po.getStepConfig());
-        dto.setShareType(po.getShareType());
+        dto.setId(config.getId());
+        dto.setUserId(config.getUserId());
+        dto.setUserName(config.getUserName());
+        dto.setProcId(config.getProcId());
+        dto.setProcName(config.getProcName());
+        dto.setStepKey(config.getStepKey());
+        dto.setStepName(config.getStepName());
+        dto.setStepConfig(config.getStepConfig());
+        dto.setShareType(config.getShareType());
         return dto;
     }
 
