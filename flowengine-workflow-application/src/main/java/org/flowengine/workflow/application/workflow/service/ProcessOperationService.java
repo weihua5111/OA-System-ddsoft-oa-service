@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 流程实例操作服务 - 退回/催办/抄送
@@ -206,17 +207,24 @@ public class ProcessOperationService {
             return;
         }
 
-        for (String toUserId : dto.getToUserIds()) {
-            InstCCPO cc = new InstCCPO();
-            cc.setInstId(dto.getInstId());
-            cc.setStepId(dto.getStepId());
-            cc.setTaskId(dto.getTaskId());
-            cc.setCcFormUserId(dto.getFromUserId());
-            cc.setCcToUserId(toUserId);
-            cc.setCcTime(LocalDateTime.now());
-            cc.setReadStatus(0);
-            instCCMapper.insert(cc);
-        }
+        // 20261013-性能整改(T1)：原为 for 循环内逐条 insert，抄送 N 人 = N 次数据库往返
+        //          （规范 §4.3「批量写用 batch 接口，禁止逐条提交」）。
+        //          改为收集后一次 MyBatis-Plus insert(Collection) 批量提交。
+        //          注意 LocalDateTime.now() 保留在 map 内部，与原实现一致（每条各自取时间）。
+        List<InstCCPO> ccList = dto.getToUserIds().stream()
+                .map(toUserId -> {
+                    InstCCPO cc = new InstCCPO();
+                    cc.setInstId(dto.getInstId());
+                    cc.setStepId(dto.getStepId());
+                    cc.setTaskId(dto.getTaskId());
+                    cc.setCcFormUserId(dto.getFromUserId());
+                    cc.setCcToUserId(toUserId);
+                    cc.setCcTime(LocalDateTime.now());
+                    cc.setReadStatus(0);
+                    return cc;
+                })
+                .collect(Collectors.toList());
+        instCCMapper.insert(ccList);
 
         log.info("流程抄送成功");
     }
