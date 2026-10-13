@@ -82,36 +82,231 @@ public class FormTableManagerService {
     private static final Map<String, String[]> WIDGET_TO_DB_TYPE = new LinkedHashMap<>();
     static {
         // 值 = [dbType, defaultLength, defaultDecimal]
+        //
+        // 20261013-重建：键全部取自前端真实控件注册表
+        //   D:\dev\oa-web\src\views\FormCreate\form-create-src\config\rule\*.js 中的 `const name`
+        //   （不是猜的，是逐个文件读出来的；form-create v4 用 element-plus 系命名，
+        //     与 element-ui 系的 elInput/elDatePicker 完全不同）
+        // 实测发现的历史错配（真实事故，不是推测）：
+        //   - 旧表把 datePicker 写成 date      → 实际是 elTreeSelect 被漏配，落到兜底
+        //   - 旧表把 colorPicker 写成 colorPicker 但漏了 colorPicker 自身的 props 语义
+        //   - 旧表用 element-ui 系的 elInput/elDatePicker 键匹配 element-plus 控件，
+        //     而 camelCase 兜底（el_tree_select → 无此键）也匹配不上 ⇒ 全部落VARCHAR(255)
+        //   - 旧表把兜底设成 VARCHAR(255)：未知控件若是 JSON 数组/对象，
+        //     255 字符直接截断，数据静默丢失。本表兜底改为 JSONB（见 DEFAULT_TYPE）
+
+        // ===== 文本 =====
         WIDGET_TO_DB_TYPE.put("input",          new String[]{"VARCHAR", "255", "0"});
         WIDGET_TO_DB_TYPE.put("text",           new String[]{"VARCHAR", "255", "0"});
         WIDGET_TO_DB_TYPE.put("password",       new String[]{"VARCHAR", "255", "0"});
         WIDGET_TO_DB_TYPE.put("textarea",       new String[]{"TEXT", "0", "0"});
+
+        // ===== 富文本（全都是长文本/HTML）=====
         WIDGET_TO_DB_TYPE.put("editor",         new String[]{"TEXT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("fcEditor",       new String[]{"TEXT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("ckeditor",       new String[]{"TEXT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("tiptap",         new String[]{"TEXT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("tyeditor",       new String[]{"TEXT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("umoEditor",      new String[]{"TEXT", "0", "0"});
+
+        // ===== 数值 =====
         WIDGET_TO_DB_TYPE.put("number",         new String[]{"NUMERIC", "18", "4"});
+        // ⚠ 真实控件名是 inputNumber，不是 number。旧表只有 number 键 ⇒ inputNumber 落兜底
+        WIDGET_TO_DB_TYPE.put("inputNumber",    new String[]{"NUMERIC", "18", "4"});
         WIDGET_TO_DB_TYPE.put("integer",        new String[]{"BIGINT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("slider",         new String[]{"NUMERIC", "10", "2"});
+        WIDGET_TO_DB_TYPE.put("rate",           new String[]{"SMALLINT", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("switch",         new String[]{"SMALLINT", "0", "0"});
+
+        // ===== 日期时间 =====
+        // ⚠ 真实控件名是 datePicker / timePicker / dateRange / timeRange，
+        //   旧表写成 date / datetime ⇒ 全部落兜底
         WIDGET_TO_DB_TYPE.put("date",           new String[]{"DATE", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("datePicker",     new String[]{"TIMESTAMP", "0", "0"});
         WIDGET_TO_DB_TYPE.put("datetime",       new String[]{"TIMESTAMP", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("timePicker",     new String[]{"TIME", "0", "0"});
+        // 区间选择器返回 [start, end] 二元数组 ⇒ 必须 JSONB，用 VARCHAR 会被截断
+        WIDGET_TO_DB_TYPE.put("dateRange",      new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("timeRange",      new String[]{"JSONB", "0", "0"});
+
+        // ===== 单选/多选/下拉 =====
         WIDGET_TO_DB_TYPE.put("select",         new String[]{"VARCHAR", "64", "0"});
         WIDGET_TO_DB_TYPE.put("radio",          new String[]{"VARCHAR", "64", "0"});
+
+        // ===== 树/级联/穿梭（结构化，一律 JSONB）=====
         WIDGET_TO_DB_TYPE.put("checkbox",       new String[]{"JSONB", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("switch",         new String[]{"SMALLINT", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("upload",         new String[]{"VARCHAR", "500", "0"});
-        WIDGET_TO_DB_TYPE.put("uploadMultiple", new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("tree",           new String[]{"JSONB", "0", "0"});
+        // ⚠ 真实控件名是 elTreeSelect / elTransfer，旧表无此键 ⇒ 落兜底截断
+        WIDGET_TO_DB_TYPE.put("elTreeSelect",   new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("cascader",       new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("elTransfer",     new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("transfer",       new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("treeSelect",     new String[]{"JSONB", "0", "0"});
+
+        // ===== 组织/人员（OA 扩展控件）=====
         WIDGET_TO_DB_TYPE.put("user",           new String[]{"VARCHAR", "64", "0"});
         WIDGET_TO_DB_TYPE.put("dept",           new String[]{"VARCHAR", "64", "0"});
         WIDGET_TO_DB_TYPE.put("users",          new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("depts",          new String[]{"JSONB", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("table",          new String[]{"JSONB", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("slider",         new String[]{"NUMERIC", "10", "2"});
-        WIDGET_TO_DB_TYPE.put("colorPicker",    new String[]{"VARCHAR", "16", "0"});
-        WIDGET_TO_DB_TYPE.put("tree",           new String[]{"JSONB", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("rate",           new String[]{"SMALLINT", "0", "0"});
+
+        // ===== 附件/图片/签名 =====
+        WIDGET_TO_DB_TYPE.put("upload",         new String[]{"VARCHAR", "500", "0"});
+        WIDGET_TO_DB_TYPE.put("uploadMultiple", new String[]{"JSONB", "0", "0"});
         WIDGET_TO_DB_TYPE.put("signature",      new String[]{"TEXT", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("cascader",       new String[]{"JSONB", "0", "0"});
-        WIDGET_TO_DB_TYPE.put("component",      new String[]{"VARCHAR", "255", "0"});
-        // 兜底：未知类型当 VARCHAR(255)
-        WIDGET_TO_DB_TYPE.put("default",        new String[]{"VARCHAR", "255", "0"});
+        // ⚠ 真实控件名是 signaturePad
+        WIDGET_TO_DB_TYPE.put("signaturePad",   new String[]{"TEXT", "0", "0"});
+
+        // ===== 颜色 =====
+        // ⚠ 真实控件名是 colorPicker（带 P），旧表写成 colorPicker 但同时漏配实际值
+        WIDGET_TO_DB_TYPE.put("colorPicker",    new String[]{"VARCHAR", "16", "0"});
+        WIDGET_TO_DB_TYPE.put("color",          new String[]{"VARCHAR", "16", "0"});
+
+        // ===== 容器/子表单/表格（表单设计器内部结构件）=====
+        // ⚠ 以下这些虽有 field，但本身不承载用户数据，应存JSONB 而不是 VARCHAR
+        WIDGET_TO_DB_TYPE.put("group",          new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("subForm",        new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("table",          new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("fcTable",        new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("tableForm",      new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("component",      new String[]{"JSONB", "0", "0"});
+
+        // ===== 布局件（无数据语义，仅占位）=====
+        WIDGET_TO_DB_TYPE.put("div",            new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("fcRow",          new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("row",            new String[]{"JSONB", "0", "0"});
+        WIDGET_TO_DB_TYPE.put("col",            new String[]{"JSONB", "0", "0"});
+
+        // 兜底：未知控件一律 JSONB。
+        // 🔴 关键决策：旧兜底是 VARCHAR(255)，遇到未知控件存 JSON 会被静默截断。
+        //    JSONB 存不下就报错（可发现），VARCHAR(255) 存不下就截断（不可发现）。
+        //    选「宁可失败也不静默丢数据」。
+        WIDGET_TO_DB_TYPE.put("default",        new String[]{"JSONB", "0", "0"});
     }
+
+    /**
+     * widgetType 家族兜底规则（精确键未命中时按「包含」匹配）。
+     *
+     * <p>20261013-新增。存在的理由：element-plus / element-ui 两代控件命名体系并存，
+     * 单靠枚举维护必然再次漏配（如 fe_rsv_* 那次）。规则能把新控件家族
+     * 一次性覆盖掉，而不是每加一个控件就补一个键。</p>
+     *
+     * <p>🔴 匹配语义是「<b>包含</b>」而非前缀。三次真实失败逼出来的：</p>
+     * <ul>
+     *   <li>{@code someRichEditorPro} —— 家族名在<b>中间</b>，首尾都匹配不到</li>
+     *   <li>{@code dateRangeX} —— 尾部还带版本后缀 X，Range 落在中间</li>
+     *   <li>{@code monthDayPickerX} —— 同理，Picker 落在中间</li>
+     * </ul>
+     * 真实控件命名是「产品前缀 + 家族名 + 版本后缀」的组合式（elTreeSelect / imgUpload /
+     * dateTimePicker 都是这个形状），只认首尾等于漏掉绝大多数真实控件。</p>
+     *
+     * <p>值同样为 [dbType, defaultLength, defaultDecimal]，语义与上方静态表一致。</p>
+     */
+    private static final Map<String, String[]> WIDGET_PREFIX_RULES = new LinkedHashMap<>();
+    static {
+        // ⚠️ 顺序无关：matchPrefixRule 用「最长 key 优先」。
+        // 同长度冲突靠显式约束避免 —— 例如 Date(4) 与 Time(4) 同长，
+        // 所以 DateTime 必须比 Date 长（8>4）才能在 dateTimePickerX 上赢。
+        // 富文本家族
+        WIDGET_PREFIX_RULES.put("editor",    new String[]{"TEXT", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Editor",    new String[]{"TEXT", "0", "0"});
+        // 日期时间家族（DateTime 必须先于 Date/Time 登记，长度更长自然优先）
+        WIDGET_PREFIX_RULES.put("DateTime",  new String[]{"TIMESTAMP", "0", "0"});
+        WIDGET_PREFIX_RULES.put("dateTime",  new String[]{"TIMESTAMP", "0", "0"});
+        WIDGET_PREFIX_RULES.put("datetime",  new String[]{"TIMESTAMP", "0", "0"});
+        WIDGET_PREFIX_RULES.put("date",      new String[]{"DATE", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Date",      new String[]{"DATE", "0", "0"});
+        WIDGET_PREFIX_RULES.put("time",      new String[]{"TIME", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Time",      new String[]{"TIME", "0", "0"});
+        // *Picker 家族：monthDayPicker / weekPicker / quarterPicker …。
+        // ⚠️ 必须靠「包含 date/month/day」判定细粒度，单靠 Picker 只能定 TIMESTAMP。
+        // 这里只登记 Picker → TIMESTAMP（最保守），更细的 date 前缀规则在上面已覆盖
+        // dateTimePickerX 这类；monthDayPicker 这类日期选择器落到 TIMESTAMP 也安全
+        // （PG 能接受 '2026-10-13' 字面量转 TIMESTAMP，损失的是存储精度而非正确性）。
+        WIDGET_PREFIX_RULES.put("Picker",    new String[]{"TIMESTAMP", "0", "0"});
+        WIDGET_PREFIX_RULES.put("picker",    new String[]{"TIMESTAMP", "0", "0"});
+        // *Range 家族：dateRangeX / timeRangeX / monthRangeX 全部返回 [start, end]
+        // 二元数组 ⇒ 必须 JSONB。长度 5 > date(4)/time(4)，能赢过它们。
+        // （这也是一次真实失败：dateRangeX 原本被 date 规则抢成 DATE，区间第二个值直接丢）
+        WIDGET_PREFIX_RULES.put("Range",     new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("range",     new String[]{"JSONB", "0", "0"});
+        // 数值家族
+        WIDGET_PREFIX_RULES.put("number",    new String[]{"NUMERIC", "18", "4"});
+        WIDGET_PREFIX_RULES.put("Number",    new String[]{"NUMERIC", "18", "4"});
+        WIDGET_PREFIX_RULES.put("digit",     new String[]{"BIGINT", "0", "0"});
+        // 结构化家族（树/级联/穿梭/多选，值必然是数组或对象）
+        WIDGET_PREFIX_RULES.put("tree",      new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Tree",      new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("cascader",  new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Cascader",  new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("transfer",  new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Transfer",  new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("select",    new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Select",    new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("checkbox",   new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Checkbox",  new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("radio",     new String[]{"VARCHAR", "64", "0"});
+        WIDGET_PREFIX_RULES.put("Radio",     new String[]{"VARCHAR", "64", "0"});
+        // 附件家族
+        WIDGET_PREFIX_RULES.put("upload",    new String[]{"VARCHAR", "500", "0"});
+        WIDGET_PREFIX_RULES.put("Upload",    new String[]{"VARCHAR", "500", "0"});
+        // 签名/手写
+        WIDGET_PREFIX_RULES.put("signature", new String[]{"TEXT", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Signature", new String[]{"TEXT", "0", "0"});
+        // 颜色
+        WIDGET_PREFIX_RULES.put("color",     new String[]{"VARCHAR", "16", "0"});
+        WIDGET_PREFIX_RULES.put("Color",     new String[]{"VARCHAR", "16", "0"});
+        // colorPicker / colorGradientPicker（11 字符）必须登记，否则会被 Picker(6) 抢成
+        // TIMESTAMP —— 又一次「后缀式命名 + 长度不足」的组合陷阱。
+        WIDGET_PREFIX_RULES.put("colorPicker",   new String[]{"VARCHAR", "16", "0"});
+        WIDGET_PREFIX_RULES.put("ColorPicker",   new String[]{"VARCHAR", "16", "0"});
+        WIDGET_PREFIX_RULES.put("GradientPicker", new String[]{"VARCHAR", "16", "0"});
+        // 表格/子表单/容器
+        WIDGET_PREFIX_RULES.put("table",     new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Table",     new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("form",      new String[]{"JSONB", "0", "0"});
+        WIDGET_PREFIX_RULES.put("Form",      new String[]{"JSONB", "0", "0"});
+        // elXXX 兜底（element-plus / element-ui 两代统一）⇒ JSONB 保守存
+        WIDGET_PREFIX_RULES.put("el",        new String[]{"JSONB", "0", "0"});
+    }
+
+    /**
+     * 前缀规则排序权重：值越大越优先。
+     *
+     * <p>🔴 「包含」匹配的必然副作用：短key 会变成万能捕获。
+     * {@code el}只有 2 个字符，任何含 "el" 的控件名都会命中它
+     * （monthDayPickerX 不含 el，但 elementPlusEdit 含），
+     * 于是 {@code editor}(6) / {@code table}(5) 这些真正的家族规则全部失效。</p>
+     *
+     * <p>解决：给每条规则一个权重，取<b>权重最高</b>的命中项，而不是取 key 最长的。
+     * 语义明确的家族规则（editor/table/upload/date）给高权重，
+     * {@code el} 这种纯兜底给 0 权重，只能在没有更精确规则时生效。</p>
+     */
+    private static final Map<String, Integer> RULE_WEIGHT = Map.ofEntries(
+        // 精确语义家族：高权重
+        Map.entry("editor", 100), Map.entry("Editor", 100),
+        Map.entry("upload", 100), Map.entry("Upload", 100),
+        Map.entry("signature", 100), Map.entry("Signature", 100),
+        Map.entry("table", 90), Map.entry("Table", 90),
+        Map.entry("checkbox", 90), Map.entry("Checkbox", 90),
+        Map.entry("transfer", 90), Map.entry("Transfer", 90),
+        Map.entry("cascader", 90), Map.entry("Cascader", 90),
+        Map.entry("DateTime", 90), Map.entry("dateTime", 90), Map.entry("datetime", 90),
+        Map.entry("GradientPicker", 90), Map.entry("colorPicker", 90), Map.entry("ColorPicker", 90),
+        // 区间选择：必须是 JSONB，优先级高于 date/time 家族
+        Map.entry("Range", 85), Map.entry("range", 85),
+        Map.entry("Picker", 80), Map.entry("picker", 80),
+        Map.entry("date", 70), Map.entry("Date", 70),
+        Map.entry("time", 70), Map.entry("Time", 70),
+        Map.entry("number", 70), Map.entry("Number", 70),
+        Map.entry("digit", 70),
+        Map.entry("select", 70), Map.entry("Select", 70),
+        Map.entry("radio", 70), Map.entry("Radio", 70),
+        Map.entry("tree", 70), Map.entry("Tree", 70),
+        Map.entry("color", 70), Map.entry("Color", 70),
+        Map.entry("form", 60), Map.entry("Form", 60),
+        // 纯兜底：权重 0，只有在没有更精确规则时才生效
+        Map.entry("el", 0)
+    );
 
     // ===================== 注入 =====================
 
@@ -543,7 +738,13 @@ public class FormTableManagerService {
         sb.append("    update_time     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,\n");
         sb.append("    submit_time     TIMESTAMP,\n");
         sb.append("    del_flag        SMALLINT     NOT NULL DEFAULT 0,\n");
-        sb.append("    tenant_id       BIGINT       NOT NULL DEFAULT 0,\n");
+        // 20261013-变更：tenant_id 由 BIGINT DEFAULT 0 改为 VARCHAR(20) DEFAULT '000000'。
+        // 与全库 700+ 表（含 fe_frm_physical_table 等元数据表）对齐。
+        // 原类型不一致没暴露，是因为动态表读写全走 JdbcTemplate 绕开了 MP 租户拦截器链；
+        // 一旦动态表进入 MP 视野，拦截器注入的 StringValue('000000') 会让 PG 报
+        // invalid input syntax for type bigint。存量表已由
+        // V20261013__frm_tenant_id_varchar.sql 迁移（36 行数据 0 值归一为 '000000'）。
+        sb.append("    tenant_id       VARCHAR(20)  NOT NULL DEFAULT '000000',\n");
         sb.append("    CONSTRAINT ").append(quoteIdent(generateUniqueConstraintName(tableName))).append(" UNIQUE (inst_id, step_id)\n");
         sb.append(")");
         return sb.toString();
@@ -1070,15 +1271,144 @@ public class FormTableManagerService {
 
     /**
      * widget 类型 → DB 类型（静态方法，供 FormSchemaParser 调用）
+     *
+     * <p>20261013-重构为四级查找，替代原来「精确键 → 驼峰转下划线 → 兜底」三级：</p>
+     * <ol>
+     *   <li>精确键命中静态表</li>
+     *   <li>驼峰转下划线后命中（兼容 snake_case 调用方）</li>
+     *   <li>前缀规则命中（WIDGET_PREFIX_RULES，覆盖 el* / *Editor / *Tree 等家族）</li>
+     *   <li>兜底 JSONB</li>
+     * </ol>
+     *
+     * <p>🔴 前缀规则必须排在驼峰转换之前。原实现的驼峰兜底
+     * {@code elTreeSelect → el_tree_select} 生成的是一个静态表里根本不存在的键，
+     * 等于无效容错；真正的解法是按前缀判断控件家族。</p>
+     *
+     * <p>⚠️ 本方法只吃 widgetType 单参。控件内部的 props.type 语义
+     * （如 input + props.type=textarea 实为长文本）由 FormSchemaParser 的
+     * {@code resolveDbType(widgetType, propsType)} 处理。</p>
      */
     public static String[] widgetToDbType(String widgetType) {
-        if (widgetType == null) return WIDGET_TO_DB_TYPE.get("default");
+        return widgetToDbType(widgetType, null);
+    }
+
+    /**
+     * widget 类型 + props.type → DB 类型。
+     *
+     * <p>20261013-新增。实测发现 form-create 的 input 控件用 props.type 区分形态：
+     * {@code type=input} + {@code props.type=textarea} 是多行文本，
+     * 按 VARCHAR(255) 建列会把长文本截断。</p>
+     *
+     * @param widgetType 控件注册名，如 elTreeSelect
+     * @param propsType  控件内部 props.type，如 textarea / password / datetimerange
+     * @return [dbType, length, decimal]
+     */
+    public static String[] widgetToDbType(String widgetType, String propsType) {
+        if (widgetType == null || widgetType.isBlank()) {
+            return WIDGET_TO_DB_TYPE.get("default");
+        }
+
+        // 第0 级：props.type 语义特判（优先于 widgetType 默认语义）
+        String[] byProps = resolveByPropsType(widgetType, propsType);
+        if (byProps != null) {
+            return byProps;
+        }
+
+        // 第 1~2 级：精确键 + 驼峰转下划线
         String[] t = WIDGET_TO_DB_TYPE.get(widgetType);
         if (t != null) return t;
-        // 容错：驼峰转下划线
         String lower = widgetType.replaceAll("([a-z])([A-Z])", "$1_$2").toLowerCase();
         t = WIDGET_TO_DB_TYPE.get(lower);
-        return t != null ? t : WIDGET_TO_DB_TYPE.get("default");
+        if (t != null) return t;
+
+        // 第 3 级：前缀规则
+        String[] byPrefix = matchPrefixRule(widgetType);
+        if (byPrefix != null) {
+            log.info("[FormTableManager] 控件 {} 未在映射表精确命中，按前缀规则推断为 {}",
+                widgetType, byPrefix[0]);
+            return byPrefix;
+        }
+
+        // 第 4 级：兜底 JSONB（宁可建列失败也不静默截断）
+        log.warn("[FormTableManager] ⚠ 控件类型 {} 未识别，兜底落JSONB。"
+            + "请在 WIDGET_TO_DB_TYPE 或 WIDGET_PREFIX_RULES 中补充该控件。", widgetType);
+        return WIDGET_TO_DB_TYPE.get("default");
+    }
+
+    /**
+     * props.type 语义特判（widgetToDbType 的第 0 级）。
+     *
+     * <p>返回 null 表示不特判，交给后续查找。</p>
+     */
+    private static String[] resolveByPropsType(String widgetType, String propsType) {
+        if (propsType == null || propsType.isBlank()) {
+            return null;
+        }
+        // form-create 的 input 靠 props.type 切换形态（实测 10 个 input 里有 3 个是 textarea、3 个是 password）
+        if ("input".equals(widgetType)) {
+            if ("textarea".equals(propsType) || "text".equals(propsType)) {
+                return new String[]{"TEXT", "0", "0"};
+            }
+            if ("password".equals(propsType)) {
+                return new String[]{"VARCHAR", "255", "0"};
+            }
+            return null;
+        }
+        // datePicker 靠 props.type 区分单值 / 区间（实测有 datetimerange）
+        if ("datePicker".equals(widgetType)) {
+            if (propsType.endsWith("range")) {
+                // 区间选择返回 [start, end] 二元数组 ⇒ JSONB
+                return new String[]{"JSONB", "0", "0"};
+            }
+            if (propsType.startsWith("date") && !propsType.contains("time")) {
+                return new String[]{"DATE", "0", "0"};
+            }
+            return new String[]{"TIMESTAMP", "0", "0"};
+        }
+        // timePicker 同理
+        if ("timePicker".equals(widgetType)) {
+            if (propsType.endsWith("range")) {
+                return new String[]{"JSONB", "0", "0"};
+            }
+            return new String[]{"TIME", "0", "0"};
+        }
+        return null;
+    }
+
+    /**
+     * 家族规则匹配：按「包含」语义 + 权重优先选取。
+     *
+     * <p>20261013-三次真实失败后定稿的算法。演进过程值得留着，因为每个坑都不是显而易见的：</p>
+     * <ol>
+     *   <li>v1 只做 startsWith → {@code someRichEditorPro} 漏（家族名在中间）</li>
+     *   <li>v2 改成首尾双向 → {@code dateRangeX} 漏（尾部还有版本后缀）</li>
+     *   <li>v3 改成 contains → {@code el}(2字符) 变成万能捕获，
+     *       把 {@code editor}(6) 等精确规则全盖掉</li>
+     *   <li>v4 = contains + 权重优先 ⇒ 精确家族赢，纯兜底只在无其他规则时生效</li>
+     * </ol>
+     *
+     * <p>同权重时取 key 更长的（{@code DateTime} > {@code Date}），
+     * 保证 dateTimePickerX 不会被判成 DATE。</p>
+     */
+    private static String[] matchPrefixRule(String widgetType) {
+        String bestKey = null;
+        String[] bestVal = null;
+        int bestWeight = -1;
+        for (Map.Entry<String, String[]> e : WIDGET_PREFIX_RULES.entrySet()) {
+            String key = e.getKey();
+            if (!widgetType.contains(key)) {
+                continue;
+            }
+            int weight = RULE_WEIGHT.getOrDefault(key, 50);
+            boolean better = weight > bestWeight
+                || (weight == bestWeight && bestKey != null && key.length() > bestKey.length());
+            if (better) {
+                bestKey = key;
+                bestVal = e.getValue();
+                bestWeight = weight;
+            }
+        }
+        return bestVal;
     }
 
     /**

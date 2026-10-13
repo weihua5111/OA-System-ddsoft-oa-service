@@ -402,12 +402,22 @@ public class FormDesignApplicationService {
                     return;
                 }
 
+                // 20261013-chenweihua: 必须在 DDL **之前**取业务列数快照。
+                // 「本次新增 N 列」只能靠 after - before 得出；DDL 一旦执行完，
+                // schema 字段数就等于物理列数，差值恒为 0（实测加 2 列却显示「新增 0 列」）。
+                // 表名可由 formKey + version 静态推导（generateTableName 是纯函数），
+                // 不必先问 FormTableManagerService 拿，避免多一次往返。
+                String pendingTableName = FormTableManagerService.generateTableName(myFormKey, ver);
+                int beforeColumns = tableSyncStatusService != null
+                        ? tableSyncStatusService.countBusinessColumns(pendingTableName)
+                        : -1;
+
                 String tableName = formTableManagerService.ensurePhysicalTable(schema);
 
                 // ③ 成功：统计值由服务内部查库实测，不在这里传估算值
                 if (tableSyncStatusService != null) {
                     tableSyncStatusService.markSuccessWithMeasuredStats(
-                            myFormKey, ver, tableName, schema.getFields().size());
+                            myFormKey, ver, tableName, schema.getFields().size(), beforeColumns);
                 }
                 log.info("[Hook] 设计器钩子建表成功: formId={}, version={}, table={}",
                     fId, ver, tableName);

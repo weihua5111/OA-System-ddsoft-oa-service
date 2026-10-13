@@ -283,7 +283,10 @@ public class FormDataSaveService {
         bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("del_flag", (short) 0);
-        bizData.putIfAbsent("tenant_id", 0L);
+        // 20261013-变更：tenant_id 由数值 0L 改为字符串 '000000'。
+        // 动态表 tenant_id 已是 VARCHAR(20)，写 0L 会触发
+        // invalid input syntax for type bigint / 无法把数值隐式转成 varchar。
+        bizData.putIfAbsent("tenant_id", "000000");
 
         // formData 为空 + isDraft=true：仅写系统列占位
         // formData 为空 + isDraft=false：直接拒绝（不能让"空提交"产生一条"submitted" 记录）；

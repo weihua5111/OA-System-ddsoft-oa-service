@@ -133,7 +133,9 @@ public class FormSubTableManagerService {
         cols.put("update_by", "update_by VARCHAR(64)");
         cols.put("update_time", "update_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP");
         cols.put("del_flag", "del_flag SMALLINT NOT NULL DEFAULT 0");
-        cols.put("tenant_id", "tenant_id BIGINT NOT NULL DEFAULT 0");
+        // 20261013-变更：与主表引擎 FormTableManagerService 对齐为 VARCHAR(20)。
+        // 子表列必须与主表同类型，否则子表 INSERT 会因类型不匹配失败。
+        cols.put("tenant_id", "tenant_id VARCHAR(20) NOT NULL DEFAULT '000000'");
         return cols;
     }
 

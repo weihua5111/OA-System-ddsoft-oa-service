@@ -473,7 +473,8 @@ public class FormDataMigrationService {
             bizData.putIfAbsent("create_time", LocalDateTime.now());
             bizData.putIfAbsent("update_time", LocalDateTime.now());
             bizData.putIfAbsent("del_flag", (short) 0);
-            bizData.putIfAbsent("tenant_id", 0L);
+            // 20261013-变更：tenant_id 已由 BIGINT 改为 VARCHAR(20)，写入值必须同步改字符串
+            bizData.putIfAbsent("tenant_id", "000000");
 
             boolean ok = dataRepository.upsertByInstIdAndStepId(formKey, po.getFormVersion(), instId, stepId, bizData);
             writeLog(po, instId, source, ok, vars.size(), 0, null);

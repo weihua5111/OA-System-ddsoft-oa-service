@@ -204,7 +204,15 @@ public class FormSchemaParser {
                 String widgetType = textOrNull(f, "type");
                 if (widgetType == null || widgetType.isBlank()) widgetType = "input";
 
-                String[] dbTypeInfo = FormTableManagerService.widgetToDbType(widgetType);
+                // 20261013-新增：透传 props.type，让映射表能识别控件内部形态。
+                // 实测：form-create 的 input 靠 props.type 区分 textarea/password，
+                // datePicker 靠 props.type 区分 date/datetimerange。不透传会把
+                // 多行文本建成 VARCHAR(255) 造成截断、把区间选择建成单值列。
+                String propsType = f.path("props").path("type").isMissingNode()
+                    || f.path("props").path("type").isNull()
+                    ? null : f.path("props").path("type").asText();
+
+                String[] dbTypeInfo = FormTableManagerService.widgetToDbType(widgetType, propsType);
                 FormSchema.FieldSchema fs = new FormSchema.FieldSchema();
                 fs.setFieldName(field);
                 fs.setTitle(textOrNull(f, "title"));
@@ -270,7 +278,12 @@ public class FormSchemaParser {
                 String sw = textOrNull(sub, "type");
                 if (sw == null || sw.isBlank()) sw = "input";
 
-                String[] info = FormTableManagerService.widgetToDbType(sw);
+                // 20261013-与主表单解析保持一致：子表内部同样透传 props.type
+                String subPropsType = sub.path("props").path("type").isMissingNode()
+                    || sub.path("props").path("type").isNull()
+                    ? null : sub.path("props").path("type").asText();
+
+                String[] info = FormTableManagerService.widgetToDbType(sw, subPropsType);
                 FormSchema.FieldSchema s = new FormSchema.FieldSchema();
                 s.setFieldName(field);
                 s.setTitle(textOrNull(sub, "title"));

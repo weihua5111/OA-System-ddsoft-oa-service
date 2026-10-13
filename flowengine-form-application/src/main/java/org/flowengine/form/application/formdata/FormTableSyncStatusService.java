@@ -113,39 +113,36 @@ public class FormTableSyncStatusService {
      * 而前端提示「新增 0 列」会让用户困惑「我明明加了 3 个字段」。
      * 与其传假数据，不如在这里查一次数据库拿真实值。</p>
      *
-     * <p>统计口径：
-     * <ul>
-     *   <li>{@code schemaFieldsCount} —— 调用方给出（它手上有 schema）</li>
-     *   <li>{@code physicalColumns} —— 直接 count information_schema</li>
-     *   <li>{@code addedFields} = max(0, schemaFieldsCount - physicalColumns + 历史退役列数)</li>
-     * </ul>
+     * <p>🔴 <b>addedFields 必须靠 DDL 前后快照差，不能靠「字段数减列数」</b>：
+     * 增量加列场景下，DDL 执行完时 {@code schema 字段数 == 物理列数}，
+     * 差值恒为 0，前端会显示「新增 0 列」，而用户明明刚加了两列 ——
+     * 实测 fd_6 加 2 列后前端就显示「新增 0 列」。
+     * 正确口径：{@code addedFields = after - before}，
+     * 其中 {@code before} 由调用方<b>在执行 DDL 之前</b>调 {@link #countBusinessColumns} 取到。</p>
      *
-     * <p>⚠️ <b>关于 addedFields 口径的诚实说明</b>：
-     * 「本次新增」需要对比建表前后的快照，而 DDL 是异步的，
-     * 调用时刻<b>已经建完了</b>，拿不到 before 值。
-     * 因此这里改成「schema 字段数与物理表列数的差值」，
-     * 它在<b>新建表</b>场景恰好等于本次新增列数，
-     * 在<b>增量同步</b>场景表示「待补齐的列数」（可能为 0）。
-     * 前端提示文案应写成「本次同步字段 N 个」而非「新增 N 列」，
-     * 避免语义误导。这是实测能拿到的最准确口径。</p>
-     *
-     * @param tableName      物理表名
+     * @param tableName         物理表名
      * @param schemaFieldsCount schema 字段总数
+     * @param beforeColumns     DDL 执行<b>前</b>的业务列数；-1 表示未取到（表当时不存在），
+     *                         此时退化为「本次全部字段均为新增」
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void markSuccessWithMeasuredStats(String formKey, Integer formVersion,
-                                            String tableName, int schemaFieldsCount) {
+                                            String tableName, int schemaFieldsCount,
+                                            int beforeColumns) {
         try {
-            int physicalColumns = countPhysicalColumns(tableName);
-            // 差值 = 需要补齐的列数。负数说明物理表比 schema 还多
-            // （历史退役列），夹到 0，前端显示「无需新增」。
-            int pendingColumns = Math.max(0, schemaFieldsCount - physicalColumns);
+            int afterColumns = countBusinessColumns(tableName);
+            // before = -1 ⇒ 表刚创建 ⇒ 本次新增列数 = schema 字段数
+            int baseline = beforeColumns < 0 ? 0 : beforeColumns;
+            int addedFields = Math.max(0, afterColumns - baseline);
+            // 退役列 = 建表时存在的列里，本次 schema 已不再包含的
+            //（版本内只 ADD COLUMN 不 DROP，所以这里恒为 0，保留字段仅为口径完整）
+            int retiredFields = Math.max(0, baseline - schemaFieldsCount);
 
             syncStatusMapper.markSuccess(formKey, formVersion, tableName,
                     schemaFieldsCount,
-                    pendingColumns,          // 实测差值，非猜测
-                    Math.max(0, physicalColumns - schemaFieldsCount), // 多出来的列 = 退役保留列
-                    physicalColumns,
+                    addedFields,
+                    retiredFields,
+                    afterColumns,
                     countRecords(tableName));
         } catch (Exception e) {
             log.warn("[FormSyncStatus] 写 SUCCESS 失败 formKey={} version={}: {}",
@@ -154,15 +151,27 @@ public class FormTableSyncStatusService {
     }
 
     /**
-     * 统计物理表的业务列数（排除审计列）
+     * 统计物理表的业务列数（DDL 前后快照都调它）
      *
-     * <p>⚠️ 必须排除系统审计列：{@code id / create_by / create_time / update_by /
-     * update_time / del_flag / tenant_id / inst_id / step_id / biz_key / f_ext}
-     * 这些是建表模板固定加的，不属于用户表单字段，算进去会让「字段数」虚高。</p>
+     * <p>🔴 口径必须是「按 {@code f_} 前缀正向统计」，不能按系统列黑名单排除</p>
      *
-     * @return 列数；表不存在时返回 -1
+     * <p>黑名单版本漏了 {@code proc_id / proc_key / step_key / form_id / form_key /
+     * form_version / starter / dept_id / data_status / business_status / submit_time}
+     * 共 11 个建表模板固定列。实测 {@code fe_frm_fd_6_v1}：真实 28 列中黑名单只命中 10 个，
+     * 统计出 18，而业务列其实只有 7 —— 前端会显示「字段 7 个 / 退役 11 列」，两个数字都错。</p>
+     *
+     * <p>为什么前缀法更抗漂移：{@code FormTableManagerService} 里用户字段列名
+     * 一律是 {@code COLUMN_PREFIX + fieldName}（即 {@code f_} 前缀），
+     * 而 {@code SYSTEM_COLUMNS} 是<b>无前缀</b>的固定集合。
+     * 前缀是建表的硬规则，系统列是可能随版本增删的清单 ——
+     * 拿「硬规则」当判据，拿「易变清单」当判据才是本 bug 的根因。</p>
+     *
+     * <p>用 {@code left(column_name, 2) = 'f_'} 而非 {@code LIKE 'f\_%'}：
+     * 避开 LIKE 下划线转义在不同客户端/方言下的差异。</p>
+     *
+     * @return 业务列数；表不存在或表名非法时返回 -1
      */
-    private int countPhysicalColumns(String tableName) {
+    public int countBusinessColumns(String tableName) {
         if (tableName == null || !tableName.matches("^[a-z_][a-z0-9_]{0,62}$")) {
             return -1;
         }
@@ -170,9 +179,7 @@ public class FormTableSyncStatusService {
                 SELECT count(*) FROM information_schema.columns
                  WHERE table_schema = current_schema()
                    AND table_name = ?
-                   AND column_name NOT IN ('id','create_by','create_time','update_by',
-                       'update_time','del_flag','tenant_id','inst_id','step_id',
-                       'biz_key','f_ext','proc_inst_id','task_id')
+                   AND left(column_name, 2) = 'f_'
                 """;
         try {
             Integer cnt = jdbcTemplate.queryForObject(sql, Integer.class, tableName);

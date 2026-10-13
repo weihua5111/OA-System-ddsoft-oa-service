@@ -22,6 +22,24 @@ import java.util.List;
 @AllArgsConstructor
 public class PlusTenantLineHandler implements TenantLineHandler {
 
+    /** 表单物理表统一前缀（与 FormTableManagerService.TABLE_PREFIX 保持一致） */
+    private static final String FORM_DATA_TABLE_PREFIX = "fe_frm_";
+
+    /**
+     * fe_frm_* 中的元数据表前缀黑名单。
+     * 这些表走 MyBatis-Plus、有正常的 tenant_id varchar(20)，必须保留租户隔离；
+     * 只有 fe_frm_&lt;formKey&gt;_v&lt;n&gt; 形态的数据表才豁免。
+     */
+    private static final List<String> FRM_META_TABLE_PREFIXES = List.of(
+        "fe_frm_physical_table",
+        "fe_frm_field_meta",
+        "fe_frm_sub_table",
+        "fe_frm_ddl_log",
+        "fe_frm_migration_log",
+        "fe_frm_index_meta",
+        "fe_frm_field_rename"
+    );
+
     private final TenantProperties tenantProperties;
 
     /**
@@ -49,6 +67,23 @@ public class PlusTenantLineHandler implements TenantLineHandler {
 
     @Override
     public boolean ignoreTable(String tableName) {
+        // 20261013-新增：表单动态物理表前缀豁免（必须在所有分支之前判断）。
+        //
+        // 【为什么必须前缀豁免，不能靠 yml 的 tenant.excludes】
+        // 动态表名是运行期生成的（fe_frm_<formKey>_v<n>），而 application.yml 的
+        // tenant.excludes 是启动期静态清单。原理上就穷举不到 —— 表是用户保存表单时
+        // 才建出来的，配置文件里不可能预先列出。
+        // 前车之鉴：fe_rsv_* 系列因此漏配，导致 51 张表全部 500。
+        //
+        // 【为什么必须豁免而不是过滤】
+        // 动态表的读写走 JdbcTemplate + 字段白名单（FormDataRepository），
+        // 本就不经过 MP 租户拦截器链；而一旦将来有代码路径让这些表进入 MP 视野，
+        // 拦截器会注入 StringValue('000000')，与历史 bigint 类型冲突
+        // （invalid input syntax for type bigint）。租户隔离由业务层的
+        // form_key + dept_id 维度保证，不依赖 MP 拦截器。
+        if (isFormDataTable(tableName)) {
+            return true;
+        }
         // 判断是否有租户
         if (StringUtils.isNotBlank(TenantHelper.getTenantId())) {
             // 不需要过滤租户的表
@@ -92,6 +127,36 @@ public class PlusTenantLineHandler implements TenantLineHandler {
     private boolean isStrictTable(String tableName) {
         List<String> strictTables = tenantProperties.getStrictTables();
         return strictTables != null && StringUtils.equalsAnyIgnoreCase(tableName, strictTables.toArray(new String[0]));
+    }
+
+    /**
+     * 判断是否为表单动态物理数据表。
+     *
+     * <p>开发时间：2026-10-13，作者：chenweihua</p>
+     *
+     * <p>识别规则：表名以 {@code fe_frm_} 开头但<b>不是</b> fe_frm_ 元数据表。
+     * 元数据表（fe_frm_physical_table / fe_frm_field_meta / fe_frm_sub_table /
+     * fe_frm_ddl_log / fe_frm_migration_log）走MP，有正常的 tenant_id varchar(20)，
+     * 应当参与租户隔离；只有 {@code fe_frm_<formKey>_v<n>} 形态的数据表才豁免。</p>
+     *
+     * <p>不能简单地 startsWith("fe_frm_") 就全部放行——那等于把元数据表的租户隔离
+     * 也关掉了，属于权限事故。这里用「白名单式排除」精确只放过数据表。</p>
+     */
+    private boolean isFormDataTable(String tableName) {
+        if (StringUtils.isBlank(tableName)) {
+            return false;
+        }
+        String lower = tableName.toLowerCase();
+        if (!lower.startsWith(FORM_DATA_TABLE_PREFIX)) {
+            return false;
+        }
+        // 元数据表前缀黑名单：这些是普通业务表，必须保留租户过滤
+        for (String meta : FRM_META_TABLE_PREFIXES) {
+            if (lower.startsWith(meta)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

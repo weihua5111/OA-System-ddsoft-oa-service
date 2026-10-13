@@ -177,13 +177,18 @@ public class FormDataRepository {
                 }
                 if (c.equals("form_version")) return "?::int";
                 if (c.equals("del_flag")) return "?::smallint";
-                if (c.equals("tenant_id")) return "?::bigint";
+                // 20261013-变更：tenant_id 已由 BIGINT 改为 VARCHAR(20)，
+                // 强转若还写 ?::bigint，PG 直接报 invalid input syntax for type bigint。
+                // 见 V20261013__frm_tenant_id_varchar.sql。
+                if (c.equals("tenant_id")) return "?::varchar";
                 return "?";
             }
             switch (dbType) {
                 case "JSONB": return "?::jsonb";
                 case "TIMESTAMP": return "?::timestamp";
                 case "DATE": return "?::date";
+                // 20261013-新增：TIME 是本次映射表新增的类型（timePicker 落 TIME）
+                case "TIME": return "?::time";
                 case "BIGINT": return "?::bigint";
                 case "NUMERIC": return "?::numeric";
                 case "SMALLINT": return "?::smallint";
