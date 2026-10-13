@@ -308,11 +308,43 @@ public class SqlEditorController {
         }
     }
 
+    /**
+     * 20261013-chenweihua: 取真实来源 IP。
+     *
+     * <p>🔴 此前这个方法<b>名不副实</b>：方法名叫 {@code getClientIp}，
+     * 实际返回的是 {@code StpUtil.getTokenValue()} —— 把<b>登录令牌</b>
+     * 写进了 sys_sql_execute_log.ip_address。两个后果：</p>
+     * <ol>
+     *   <li><b>审计完全失效</b>：JWT 令牌长 500+ 字符，而该列是
+     *       {@code varchar(50)} ⇒ 每条日志插入都报「值太长了(50)」。
+     *       实测该表 0 行 —— SQL 执行日志一条都没存下来。</li>
+     *   <li><b>凭据落库</b>：令牌属于凭据，写进日志表即扩大泄露面。</li>
+     * </ol>
+     *
+     * <p>修法与 {@code TableDataController.clientIp()} 保持一致（那边已修，
+     * 本方法是当时漏改的孪生代码）。X-Forwarded-For 取第一段 —— 多级代理下
+     * 后面几段是代理自己，不是客户端。</p>
+     */
     private String getClientIp() {
         try {
-            return cn.dev33.satoken.stp.StpUtil.getTokenValue();
+            var request = org.springframework.web.context.request.RequestContextHolder
+                    .getRequestAttributes();
+            if (request instanceof org.springframework.web.context.request.ServletRequestAttributes attrs) {
+                var http = attrs.getRequest();
+                String forwarded = http.getHeader("X-Forwarded-For");
+                if (forwarded != null && !forwarded.isBlank()) {
+                    // X-Forwarded-For 可能是「客户端, 代理1, 代理2」，第一段才是客户端
+                    return forwarded.split(",")[0].trim();
+                }
+                String realIp = http.getHeader("X-Real-IP");
+                if (realIp != null && !realIp.isBlank()) {
+                    return realIp.trim();
+                }
+                return http.getRemoteAddr();
+            }
         } catch (Exception e) {
-            return "127.0.0.1";
+            log.debug("获取客户端 IP 失败: {}", e.getMessage());
         }
+        return "127.0.0.1";
     }
 }

@@ -190,5 +190,22 @@ WHERE m.menu_id BETWEEN 9701 AND 9719
 ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS charset VARCHAR(20) DEFAULT 'UTF-8';
 ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS socket_timeout INTEGER DEFAULT NULL;
 ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS ssl BOOLEAN DEFAULT NULL;
+-- ============================================================
+-- 加宽 sys_sql_execute_log.ip_address：varchar(50) 存不下真实 IP
+--
+-- 现象：每条 SQL 执行日志都报「对于可变字符类型来说，值太长了(50)」，
+--      实测该表 0 行 —— 日志一条都没存下来，SQL 审计形同虚设。
+-- 根因：这是 varchar(50) 的列来自整库导出脚本 db/public.fixed.sql，
+--      而真实来源可能是「客户端, 代理1, 代理2」形式的整条 XFF 链，
+--      50 字符不够。
+-- 为什么改成 255 而不是刚好够：IPv6 最长 39 字符，加上 XFF 多级代理拼接，
+-- 50 属于「刚好卡在边缘」的值 —— 不同代理链长度不同，必然还会再撞一次。
+-- ⚠️ 加宽是纯放宽，不涉及数据转换，不存在丢数据的风险。
+-- ============================================================
+ALTER TABLE sys_sql_execute_log
+    ALTER COLUMN ip_address TYPE VARCHAR(255);
+
+COMMENT ON COLUMN sys_sql_execute_log.ip_address IS
+    '客户端来源 IP。取 X-Forwarded-For 第一段（多级代理下后面几段是代理本身）；255 是为容纳长代理链，非刻意冗余';
 
 COMMIT;
