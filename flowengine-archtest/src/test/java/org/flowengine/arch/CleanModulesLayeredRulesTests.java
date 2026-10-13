@@ -221,6 +221,19 @@ class CleanModulesLayeredRulesTests {
                 "org.flowengine.workflow.application.component..").check(WORKFLOW);
     }
 
+    /**
+     * A0-2 第 3 批：{@code application.definition}（流程定义相关的 8 个应用服务 + dto）。
+     * <p>本批违规形态预计仍以「注入 Mapper + 方法签名返回 PO」为主，
+     * 但可能混入统计类（跨表count）⇒ 那类应打 {@code @CQRSQueryService}，
+     * 而非硬切端口。开灯前先按 §6 逐类判形态。
+     */
+    @Test
+    @Tag("dev")
+    void workflow_batch3_definition_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructureIn(
+                "org.flowengine.workflow.application.definition..").check(WORKFLOW);
+    }
+
     // CQRS 查询服务豁免测试
     // 2026-09-05 新增：验证标记 @CQRSQueryService 的服务可以依赖 infrastructure 层
     // 说明：此测试验证 CQRS 模式的合理性，统计类和复杂查询服务可以依赖 infrastructure 层

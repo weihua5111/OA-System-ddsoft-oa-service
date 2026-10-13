@@ -4,8 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.step.dto.DataOperationDTO;
 import org.flowengine.workflow.application.step.dto.DataOperationSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.DataOperationMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.DataOperationPO;
+import org.flowengine.workflow.domain.model.definition.DataOperation;
+import org.flowengine.workflow.domain.repository.DataOperationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +31,7 @@ public class DataOperationApplicationService {
     private static final String TRIGGER_TIMING_END = "END";
     private static final Set<String> ALLOWED_SQL_PREFIX = Set.of("UPDATE", "INSERT", "DELETE");
 
-    private final DataOperationMapper dataOperationMapper;
+    private final DataOperationRepository dataOperationRepository;
 
     /**
      * 获取流程数据操作配置
@@ -41,7 +41,7 @@ public class DataOperationApplicationService {
             log.warn("查询数据操作配置失败: definitionId为空");
             return Collections.emptyList();
         }
-        List<DataOperationPO> list = dataOperationMapper.selectByDefinitionId(definitionId);
+        List<DataOperation> list = dataOperationRepository.findByDefinitionId(definitionId);
         log.info("查询流程数据操作配置: definitionId={}, count={}", definitionId, list.size());
         return list.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
@@ -49,21 +49,21 @@ public class DataOperationApplicationService {
     /**
      * 获取流程定义启动时的数据操作配置
      */
-    public List<DataOperationPO> getStartOperations(String definitionId) {
+    public List<DataOperation> getStartOperations(String definitionId) {
         if (StrUtil.isBlank(definitionId)) {
             return Collections.emptyList();
         }
-        return dataOperationMapper.selectByDefinitionIdAndTriggerTiming(definitionId, TRIGGER_TIMING_START);
+        return dataOperationRepository.findByDefinitionIdAndTriggerTiming(definitionId, TRIGGER_TIMING_START);
     }
 
     /**
      * 获取流程结束时的数据操作配置
      */
-    public List<DataOperationPO> getEndOperations(String definitionId) {
+    public List<DataOperation> getEndOperations(String definitionId) {
         if (StrUtil.isBlank(definitionId)) {
             return Collections.emptyList();
         }
-        return dataOperationMapper.selectByDefinitionIdAndTriggerTiming(definitionId, TRIGGER_TIMING_END);
+        return dataOperationRepository.findByDefinitionIdAndTriggerTiming(definitionId, TRIGGER_TIMING_END);
     }
 
     /**
@@ -74,7 +74,7 @@ public class DataOperationApplicationService {
             log.warn("查询数据操作配置失败: stepId为空");
             return Collections.emptyList();
         }
-        List<DataOperationPO> list = dataOperationMapper.selectByStepId(stepId);
+        List<DataOperation> list = dataOperationRepository.findByStepId(stepId);
         log.info("按步骤ID查询数据操作配置: stepId={}, count={}", stepId, list.size());
         return list.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
@@ -93,43 +93,44 @@ public class DataOperationApplicationService {
         log.info("保存流程数据操作配置: definitionId={}", definitionId);
         
         // 逻辑删除旧配置
-        int deletedCount = dataOperationMapper.deleteByDefinitionId(definitionId);
+        int deletedCount = dataOperationRepository.deleteByDefinitionId(definitionId);
         log.debug("删除旧配置: count={}", deletedCount);
         
         // 解析并保存新配置
         List<DataOperationDTO> operations = request.getOperations();
         if (operations != null && !operations.isEmpty()) {
-            List<DataOperationPO> poList = new ArrayList<>();
+            List<DataOperation> list = new ArrayList<>();
             for (DataOperationDTO dto : operations) {
-                DataOperationPO po = new DataOperationPO();
-                po.setDefinitionId(definitionId);
-                po.setStepId(dto.getStepId());
-                po.setOperationName(dto.getOperationName());
-                po.setOperationType(dto.getOperationType());
-                po.setTableName(dto.getTableName());
-                po.setFieldName(dto.getFieldName());
-                po.setOperationValue(dto.getOperationValue());
-                po.setValueType(dto.getValueType());
-                po.setTriggerTiming(dto.getTriggerTiming());
-                po.setConditionExpression(dto.getConditionExpression());
-                po.setSqlContent(dto.getSqlContent());
-                po.setApiEndpoint(dto.getApiEndpoint());
-                po.setApiMethod(dto.getApiMethod());
-                po.setExtraConfig(dto.getExtraConfig());
-                po.setRemark(dto.getRemark());
-                po.setIsEnabled(dto.getIsEnabled() != null ? dto.getIsEnabled() : true);
-                po.setCreateBy(userId);
-                po.setUpdateBy(userId);
-                po.setCreateTime(LocalDateTime.now());
-                po.setUpdateTime(LocalDateTime.now());
-                po.setDelFlag(0);
-                poList.add(po);
+                DataOperation dataOperation = new DataOperation();
+                dataOperation.setDefinitionId(definitionId);
+                dataOperation.setStepId(dto.getStepId());
+                dataOperation.setOperationName(dto.getOperationName());
+                dataOperation.setOperationType(dto.getOperationType());
+                dataOperation.setTableName(dto.getTableName());
+                dataOperation.setFieldName(dto.getFieldName());
+                dataOperation.setOperationValue(dto.getOperationValue());
+                dataOperation.setValueType(dto.getValueType());
+                dataOperation.setTriggerTiming(dto.getTriggerTiming());
+                dataOperation.setConditionExpression(dto.getConditionExpression());
+                dataOperation.setSqlContent(dto.getSqlContent());
+                dataOperation.setApiEndpoint(dto.getApiEndpoint());
+                dataOperation.setApiMethod(dto.getApiMethod());
+                dataOperation.setExtraConfig(dto.getExtraConfig());
+                dataOperation.setRemark(dto.getRemark());
+                dataOperation.setIsEnabled(dto.getIsEnabled() != null ? dto.getIsEnabled() : true);
+                dataOperation.setCreateBy(userId);
+                dataOperation.setUpdateBy(userId);
+                // 20261013-A0-2 时间戳仍在应用层逐次取（两处独立 now()），与整改前逐字一致；不下沉到适配器
+                dataOperation.setCreateTime(LocalDateTime.now());
+                dataOperation.setUpdateTime(LocalDateTime.now());
+                dataOperation.setDelFlag(0);
+                list.add(dataOperation);
             }
-            if (!poList.isEmpty()) {
-                for (DataOperationPO po : poList) {
-                    dataOperationMapper.insert(po);
+            if (!list.isEmpty()) {
+                for (DataOperation dataOperation : list) {
+                    dataOperationRepository.save(dataOperation);
                 }
-                log.info("保存数据操作配置成功: count={}", poList.size());
+                log.info("保存数据操作配置成功: count={}", list.size());
             }
         }
     }
@@ -145,13 +146,13 @@ public class DataOperationApplicationService {
         
         log.info("执行数据操作: procId={}, triggerTiming={}", procId, triggerTiming);
         
-        List<DataOperationPO> operations = dataOperationMapper.selectByProcIdAndTriggerTiming(procId, triggerTiming);
+        List<DataOperation> operations = dataOperationRepository.findByProcIdAndTriggerTiming(procId, triggerTiming);
         if (operations == null || operations.isEmpty()) {
             log.debug("没有需要执行的数据操作: procId={}, triggerTiming={}", procId, triggerTiming);
             return;
         }
-        
-        for (DataOperationPO operation : operations) {
+
+        for (DataOperation operation : operations) {
             try {
                 executeSingleOperation(operation, context);
             } catch (Exception e) {
@@ -163,7 +164,7 @@ public class DataOperationApplicationService {
     /**
      * 执行单个数据操作
      */
-    private void executeSingleOperation(DataOperationPO operation, Map<String, Object> context) {
+    private void executeSingleOperation(DataOperation operation, Map<String, Object> context) {
         String operationType = operation.getOperationType();
         if (StrUtil.isBlank(operationType)) {
             log.warn("操作类型为空: operationId={}", operation.getId());
@@ -193,7 +194,7 @@ public class DataOperationApplicationService {
     /**
      * 执行更新字段操作
      */
-    private void executeUpdateField(DataOperationPO operation, Map<String, Object> context) {
+    private void executeUpdateField(DataOperation operation, Map<String, Object> context) {
         String fieldName = operation.getFieldName();
         if (StrUtil.isBlank(fieldName)) {
             throw new IllegalArgumentException("UPDATE_FIELD缺少fieldName");
@@ -207,7 +208,7 @@ public class DataOperationApplicationService {
     /**
      * 执行设置变量操作
      */
-    private void executeSetVariable(DataOperationPO operation, Map<String, Object> context) {
+    private void executeSetVariable(DataOperation operation, Map<String, Object> context) {
         String variableName = operation.getFieldName();
         if (StrUtil.isBlank(variableName)) {
             throw new IllegalArgumentException("SET_VARIABLE缺少fieldName");
@@ -220,7 +221,7 @@ public class DataOperationApplicationService {
     /**
      * 执行调用API操作
      */
-    private void executeCallApi(DataOperationPO operation, Map<String, Object> context) {
+    private void executeCallApi(DataOperation operation, Map<String, Object> context) {
         String endpoint = operation.getApiEndpoint();
         if (StrUtil.isBlank(endpoint)) {
             throw new IllegalArgumentException("CALL_API缺少apiEndpoint");
@@ -264,7 +265,7 @@ public class DataOperationApplicationService {
     /**
      * 执行SQL操作
      */
-    private void executeSql(DataOperationPO operation, Map<String, Object> context) {
+    private void executeSql(DataOperation operation, Map<String, Object> context) {
         String sql = operation.getSqlContent();
         if (StrUtil.isBlank(sql)) {
             throw new IllegalArgumentException("EXECUTE_SQL缺少sqlContent");
@@ -280,7 +281,7 @@ public class DataOperationApplicationService {
         log.debug("执行EXECUTE_SQL校验通过: sql={}", sql);
     }
 
-    private Object resolveOperationValue(DataOperationPO operation, Map<String, Object> context) {
+    private Object resolveOperationValue(DataOperation operation, Map<String, Object> context) {
         String valueType = StrUtil.blankToDefault(operation.getValueType(), "CONSTANT").toUpperCase(Locale.ROOT);
         String rawValue = operation.getOperationValue();
         if ("FORM_FIELD".equals(valueType) || "VARIABLE".equals(valueType) || "EXPRESSION".equals(valueType)) {
@@ -348,34 +349,34 @@ public class DataOperationApplicationService {
     /**
      * 转换为DTO
      */
-    private DataOperationDTO convertToDTO(DataOperationPO po) {
-        if (po == null) {
+    private DataOperationDTO convertToDTO(DataOperation dataOperation) {
+        if (dataOperation == null) {
             return null;
         }
         DataOperationDTO dto = new DataOperationDTO();
-        dto.setId(po.getId());
-        dto.setDefinitionId(po.getDefinitionId());
-        dto.setOperationName(po.getOperationName());
-        dto.setOperationType(po.getOperationType());
-        dto.setTableName(po.getTableName());
-        dto.setFieldName(po.getFieldName());
-        dto.setOperationValue(po.getOperationValue());
-        dto.setValueType(po.getValueType());
-        dto.setTriggerTiming(po.getTriggerTiming());
-        dto.setConditionExpression(po.getConditionExpression());
-        dto.setSqlContent(po.getSqlContent());
-        dto.setApiEndpoint(po.getApiEndpoint());
-        dto.setApiMethod(po.getApiMethod());
-        dto.setIsEnabled(po.getIsEnabled());
-        dto.setSortOrder(po.getSortOrder());
-        dto.setRemark(po.getRemark());
-        dto.setExtraConfig(po.getExtraConfig());
-        dto.setStepId(po.getStepId());
-        if (po.getCreateTime() != null) {
-            dto.setCreateTime(po.getCreateTime().toString());
+        dto.setId(dataOperation.getId());
+        dto.setDefinitionId(dataOperation.getDefinitionId());
+        dto.setOperationName(dataOperation.getOperationName());
+        dto.setOperationType(dataOperation.getOperationType());
+        dto.setTableName(dataOperation.getTableName());
+        dto.setFieldName(dataOperation.getFieldName());
+        dto.setOperationValue(dataOperation.getOperationValue());
+        dto.setValueType(dataOperation.getValueType());
+        dto.setTriggerTiming(dataOperation.getTriggerTiming());
+        dto.setConditionExpression(dataOperation.getConditionExpression());
+        dto.setSqlContent(dataOperation.getSqlContent());
+        dto.setApiEndpoint(dataOperation.getApiEndpoint());
+        dto.setApiMethod(dataOperation.getApiMethod());
+        dto.setIsEnabled(dataOperation.getIsEnabled());
+        dto.setSortOrder(dataOperation.getSortOrder());
+        dto.setRemark(dataOperation.getRemark());
+        dto.setExtraConfig(dataOperation.getExtraConfig());
+        dto.setStepId(dataOperation.getStepId());
+        if (dataOperation.getCreateTime() != null) {
+            dto.setCreateTime(dataOperation.getCreateTime().toString());
         }
-        if (po.getUpdateTime() != null) {
-            dto.setUpdateTime(po.getUpdateTime().toString());
+        if (dataOperation.getUpdateTime() != null) {
+            dto.setUpdateTime(dataOperation.getUpdateTime().toString());
         }
         return dto;
     }

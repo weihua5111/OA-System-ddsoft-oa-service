@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.common.mybatis.utils.IdGeneratorUtil;
 import org.flowengine.workflow.application.step.dto.FormFieldAttriLinkDTO;
 import org.flowengine.workflow.application.step.dto.FormFieldAttriLinkSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FormFieldAttriLinkMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FormFieldAttriLinkPO;
+import org.flowengine.workflow.domain.model.definition.FormFieldAttriLink;
+import org.flowengine.workflow.domain.repository.FormFieldAttriLinkRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -26,7 +26,7 @@ public class FormFieldAttriLinkApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FormFieldAttriLinkApplicationService.class);
 
-    private final FormFieldAttriLinkMapper formFieldAttriLinkMapper;
+    private final FormFieldAttriLinkRepository formFieldAttriLinkRepository;
 
     /**
      * 获取表单字段属性链接列表
@@ -40,7 +40,7 @@ public class FormFieldAttriLinkApplicationService {
             return List.of();
         }
         log.info("查询表单字段属性链接配置: definitionId={}", definitionId);
-        List<FormFieldAttriLinkPO> list = formFieldAttriLinkMapper.selectByDefinitionId(definitionId);
+        List<FormFieldAttriLink> list = formFieldAttriLinkRepository.findByDefinitionId(definitionId);
         return list.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -56,7 +56,7 @@ public class FormFieldAttriLinkApplicationService {
             return List.of();
         }
         log.info("查询表单字段属性链接配置: stepId={}", stepId);
-        List<FormFieldAttriLinkPO> list = formFieldAttriLinkMapper.selectByStepId(stepId);
+        List<FormFieldAttriLink> list = formFieldAttriLinkRepository.findByStepId(stepId);
         return list.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -72,7 +72,7 @@ public class FormFieldAttriLinkApplicationService {
             return List.of();
         }
         log.info("查询表单字段属性链接配置: formId={}", formId);
-        List<FormFieldAttriLinkPO> list = formFieldAttriLinkMapper.selectByFormId(formId);
+        List<FormFieldAttriLink> list = formFieldAttriLinkRepository.findByFormId(formId);
         return list.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -95,15 +95,15 @@ public class FormFieldAttriLinkApplicationService {
         LocalDateTime now = LocalDateTime.now();
 
         // 先删除旧数据（逻辑删除）
-        int deletedCount = formFieldAttriLinkMapper.deleteByDefinitionId(request.getDefinitionId());
+        int deletedCount = formFieldAttriLinkRepository.deleteByDefinitionId(request.getDefinitionId());
         log.info("删除旧数据: {}条", deletedCount);
 
         // 插入新数据
         if (request.getLinks() != null && !request.getLinks().isEmpty()) {
-            List<FormFieldAttriLinkPO> poList = request.getLinks().stream()
-                    .map(dto -> convertToPO(dto, request, userName, now))
+            List<FormFieldAttriLink> poList = request.getLinks().stream()
+                    .map(dto -> convertToDomain(dto, request, userName, now))
                     .collect(Collectors.toList());
-            formFieldAttriLinkMapper.batchInsert(poList);
+            formFieldAttriLinkRepository.batchInsert(poList);
             log.info("插入新数据: {}条", poList.size());
         }
     }
@@ -121,13 +121,13 @@ public class FormFieldAttriLinkApplicationService {
             return 0;
         }
         log.info("删除表单字段属性链接配置: definitionId={}", definitionId);
-        return formFieldAttriLinkMapper.deleteByDefinitionId(definitionId);
+        return formFieldAttriLinkRepository.deleteByDefinitionId(definitionId);
     }
 
     /**
-     * PO转DTO
+     * 领域模型转DTO
      */
-    private FormFieldAttriLinkDTO convertToDTO(FormFieldAttriLinkPO po) {
+    private FormFieldAttriLinkDTO convertToDTO(FormFieldAttriLink po) {
         if (po == null) {
             return null;
         }
@@ -156,13 +156,13 @@ public class FormFieldAttriLinkApplicationService {
     }
 
     /**
-     * DTO转PO
+     * DTO转领域模型
      */
-    private FormFieldAttriLinkPO convertToPO(FormFieldAttriLinkDTO dto,
-                                            FormFieldAttriLinkSaveRequest request,
-                                            String userName,
-                                            LocalDateTime now) {
-        FormFieldAttriLinkPO po = new FormFieldAttriLinkPO();
+    private FormFieldAttriLink convertToDomain(FormFieldAttriLinkDTO dto,
+                                               FormFieldAttriLinkSaveRequest request,
+                                               String userName,
+                                               LocalDateTime now) {
+        FormFieldAttriLink po = new FormFieldAttriLink();
         po.setDefinitionId(request.getDefinitionId());
         po.setStepId(request.getStepId() != null ? request.getStepId() : dto.getStepId());
         po.setProcId(request.getFormId() != null ? request.getFormId() : dto.getProcId());

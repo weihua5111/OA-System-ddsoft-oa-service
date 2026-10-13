@@ -4,10 +4,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.domain.model.definition.FormMacro;
+import org.flowengine.workflow.domain.repository.FormMacroRepository;
 import org.flowengine.workflow.domain.service.FormMacroComputeService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FormMacroMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FormMacroPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +33,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FormMacroApplicationService {
 
-    private final FormMacroMapper formMacroMapper;
+    private final FormMacroRepository formMacroRepository;
     private final ObjectMapper objectMapper;
     private final FormMacroComputeService formMacroComputeService = new FormMacroComputeService();
 
@@ -41,9 +41,9 @@ public class FormMacroApplicationService {
      * 获取宏列表
      */
     public List<Map<String, Object>> getMacroList() {
-        List<FormMacroPO> list = formMacroMapper.selectActiveList();
+        List<FormMacro> list = formMacroRepository.findActiveList();
         List<Map<String, Object>> result = new ArrayList<>(list.size());
-        for (FormMacroPO po : list) {
+        for (FormMacro po : list) {
             result.add(toMap(po));
         }
         return result;
@@ -53,7 +53,7 @@ public class FormMacroApplicationService {
      * 获取宏详情
      */
     public Map<String, Object> getMacro(String id) {
-        FormMacroPO po = formMacroMapper.selectByMacroId(id);
+        FormMacro po = formMacroRepository.findByMacroId(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("宏不存在: " + id);
         }
@@ -72,7 +72,7 @@ public class FormMacroApplicationService {
         if (name == null || name.isBlank()) {
             throw new WorkflowBusinessException("宏名称不能为空");
         }
-        FormMacroPO po = new FormMacroPO();
+        FormMacro po = new FormMacro();
         po.setMacroId("MACRO_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16));
         po.setName(name);
         po.setType(asString(macro.get("type")) != null ? asString(macro.get("type")) : "text");
@@ -83,7 +83,7 @@ public class FormMacroApplicationService {
         po.setCreateBy(userId);
         po.setCreateTime(LocalDateTime.now());
         po.setDelFlag(0);
-        formMacroMapper.insert(po);
+        formMacroRepository.save(po);
         log.info("保存宏成功: macroId={}, userId={}", po.getMacroId(), userId);
     }
 
@@ -92,7 +92,7 @@ public class FormMacroApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateMacro(String id, Map<String, Object> macro, String userId) {
-        FormMacroPO po = formMacroMapper.selectByMacroId(id);
+        FormMacro po = formMacroRepository.findByMacroId(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("宏不存在: " + id);
         }
@@ -120,7 +120,7 @@ public class FormMacroApplicationService {
         }
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        formMacroMapper.updateById(po);
+        formMacroRepository.updateById(po);
         log.info("更新宏成功: macroId={}, userId={}", id, userId);
     }
 
@@ -129,7 +129,7 @@ public class FormMacroApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteMacro(String id, String userId) {
-        int rows = formMacroMapper.softDeleteByMacroId(id, userId);
+        int rows = formMacroRepository.softDeleteByMacroId(id, userId);
         if (rows <= 0) {
             throw new WorkflowBusinessException("宏不存在或已删除: " + id);
         }
@@ -140,7 +140,7 @@ public class FormMacroApplicationService {
      * 预览宏：有公式则计算，否则返回已存预览 HTML
      */
     public Map<String, Object> previewMacro(String id, String data) {
-        FormMacroPO po = formMacroMapper.selectByMacroId(id);
+        FormMacro po = formMacroRepository.findByMacroId(id).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("宏不存在: " + id);
         }
@@ -166,7 +166,7 @@ public class FormMacroApplicationService {
         }
         String formula = asString(macro.get("formula"));
         if ((formula == null || formula.isBlank()) && macro.get("id") != null) {
-            FormMacroPO po = formMacroMapper.selectByMacroId(asString(macro.get("id")));
+            FormMacro po = formMacroRepository.findByMacroId(asString(macro.get("id"))).orElse(null);
             if (po != null) {
                 formula = po.getFormula();
             }
@@ -185,7 +185,7 @@ public class FormMacroApplicationService {
         return result;
     }
 
-    private Map<String, Object> toMap(FormMacroPO po) {
+    private Map<String, Object> toMap(FormMacro po) {
         Map<String, Object> map = new HashMap<>(10);
         map.put("id", po.getMacroId());
         map.put("name", po.getName());

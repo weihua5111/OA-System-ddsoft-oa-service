@@ -1,12 +1,11 @@
 package org.flowengine.workflow.application.definition;
 
 import cn.hutool.core.lang.Snowflake;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.SerialNumberMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.SerialNumberRecordMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.SerialNumberPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.SerialNumberRecordPO;
+import org.flowengine.workflow.domain.model.definition.SerialNumber;
+import org.flowengine.workflow.domain.model.definition.SerialNumberRecord;
+import org.flowengine.workflow.domain.repository.SerialNumberRecordRepository;
+import org.flowengine.workflow.domain.repository.SerialNumberRepository;
 import org.flowengine.workflow.application.definition.dto.SerialNumberDTO;
 import org.flowengine.workflow.application.definition.dto.SerialNumberSaveRequest;
 import org.springframework.stereotype.Service;
@@ -15,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * 编号配置应用服务
@@ -30,8 +28,8 @@ public class SerialNumberApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(SerialNumberApplicationService.class);
 
-    private final SerialNumberMapper serialNumberMapper;
-    private final SerialNumberRecordMapper serialNumberRecordMapper;
+    private final SerialNumberRepository serialNumberRepository;
+    private final SerialNumberRecordRepository serialNumberRecordRepository;
     private final Snowflake snowflake = new Snowflake(1, 1);
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -46,7 +44,7 @@ public class SerialNumberApplicationService {
      */
     public SerialNumberDTO getSerialNumberConfig(String definitionId) {
         log.info("查询流程编号配置: definitionId={}", definitionId);
-        SerialNumberPO po = serialNumberMapper.selectByDefinitionId(definitionId);
+        SerialNumber po = serialNumberRepository.findByDefinitionId(definitionId).orElse(null);
         return convertToDTO(po);
     }
 
@@ -59,22 +57,22 @@ public class SerialNumberApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void saveSerialNumberConfig(SerialNumberSaveRequest request, Long userId) {
         log.info("保存流程编号配置: definitionId={}, userId={}", request.getDefinitionId(), userId);
-        SerialNumberPO existingPO = serialNumberMapper.selectByDefinitionId(request.getDefinitionId());
+        SerialNumber existingPO = serialNumberRepository.findByDefinitionId(request.getDefinitionId()).orElse(null);
 
         if (existingPO != null) {
             existingPO.setConfig(request.getConfig());
             existingPO.setUpdateTime(LocalDateTime.now());
-            serialNumberMapper.updateById(existingPO);
+            serialNumberRepository.updateById(existingPO);
             log.info("更新编号配置成功: id={}", existingPO.getId());
         } else {
-            SerialNumberPO po = new SerialNumberPO();
+            SerialNumber po = new SerialNumber();
             po.setId(snowflake.nextId());
             po.setDefinitionId(request.getDefinitionId());
             po.setConfig(request.getConfig());
             po.setDelFlag(0);
             po.setCreateTime(LocalDateTime.now());
             po.setUpdateTime(LocalDateTime.now());
-            serialNumberMapper.insert(po);
+            serialNumberRepository.insert(po);
             log.info("新增编号配置成功: id={}", po.getId());
         }
     }
@@ -89,7 +87,7 @@ public class SerialNumberApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public String generateSerialNumber(String definitionId, String instId) {
         log.info("生成流水号: definitionId={}, instId={}", definitionId, instId);
-        SerialNumberPO config = serialNumberMapper.selectByDefinitionId(definitionId);
+        SerialNumber config = serialNumberRepository.findByDefinitionId(definitionId).orElse(null);
         if (config == null) {
             log.warn("编号配置不存在，使用默认格式: definitionId={}", definitionId);
             return generateDefaultNumber(instId);
@@ -118,7 +116,7 @@ public class SerialNumberApplicationService {
      * 所以重试路径上仍要回查 —— 只有第一次能省。
      * </p>
      */
-    private Long nextSequence(SerialNumberPO config) {
+    private Long nextSequence(SerialNumber config) {
         int maxRetries = 3;
         for (int i = 0; i < maxRetries; i++) {
             if (i > 0) {
@@ -129,7 +127,8 @@ public class SerialNumberApplicationService {
             Long current = config.getCurrentSequence() != null ? config.getCurrentSequence() : 0L;
             Long nextSeq = current + 1;
 
-            int updated = serialNumberMapper.updateSequenceWithOptimisticLock(config.getId(), current, nextSeq);
+            // 20261013-A0-2 端口原样透传 CAS（期望旧值+新值+影响行数），没有改成读-改-写
+            int updated = serialNumberRepository.updateSequenceWithOptimisticLock(config.getId(), current, nextSeq);
             if (updated > 0) {
                 return nextSeq;
             }
@@ -138,8 +137,8 @@ public class SerialNumberApplicationService {
         throw new IllegalStateException("获取序号失败，已达最大重试次数");
     }
 
-    private SerialNumberPO selectConfigOrThrow(Long configId) {
-        SerialNumberPO config = serialNumberMapper.selectById(configId);
+    private SerialNumber selectConfigOrThrow(Long configId) {
+        SerialNumber config = serialNumberRepository.findById(configId).orElse(null);
         if (config == null) {
             throw new IllegalStateException("编号配置不存在: " + configId);
         }
@@ -151,16 +150,17 @@ public class SerialNumberApplicationService {
      *
      * @param definitionId 流程定义ID
      * @param resetType    重置类型: DAILY-每天, MONTHLY-每月, YEARLY-每年, NEVER-永不
-     * @return 记录PO
+     * @return 记录
      */
     @Transactional(rollbackFor = Exception.class)
-    public SerialNumberRecordPO getOrCreateRecord(String definitionId, String resetType) {
+    public SerialNumberRecord getOrCreateRecord(String definitionId, String resetType) {
         LocalDate today = LocalDate.now();
         String periodKey = getPeriodKey(today, resetType);
 
-        SerialNumberRecordPO record = serialNumberRecordMapper.selectByDefinitionIdAndPeriod(definitionId, periodKey);
+        SerialNumberRecord record = serialNumberRecordRepository
+                .findByDefinitionIdAndPeriod(definitionId, periodKey).orElse(null);
         if (record == null) {
-            record = new SerialNumberRecordPO();
+            record = new SerialNumberRecord();
             record.setId(snowflake.nextId());
             record.setDefinitionId(definitionId);
             record.setPeriodKey(periodKey);
@@ -168,7 +168,7 @@ public class SerialNumberApplicationService {
             record.setCreateTime(LocalDateTime.now());
             record.setUpdateTime(LocalDateTime.now());
             record.setDelFlag(0);
-            serialNumberRecordMapper.insert(record);
+            serialNumberRecordRepository.insert(record);
             log.info("创建编号记录: definitionId={}, periodKey={}", definitionId, periodKey);
         }
         return record;
@@ -183,15 +183,15 @@ public class SerialNumberApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Long incrementAndGet(String definitionId, String resetType) {
-        SerialNumberRecordPO record = getOrCreateRecord(definitionId, resetType);
+        SerialNumberRecord record = getOrCreateRecord(definitionId, resetType);
         Long nextValue = record.getCurrentValue() + 1;
         record.setCurrentValue(nextValue);
         record.setUpdateTime(LocalDateTime.now());
-        serialNumberRecordMapper.updateById(record);
+        serialNumberRecordRepository.updateById(record);
         return nextValue;
     }
 
-    private String buildSerialNumber(SerialNumberPO config, String instId) {
+    private String buildSerialNumber(SerialNumber config, String instId) {
         StringBuilder sb = new StringBuilder();
 
         if (config.getPrefix() != null && !config.getPrefix().isEmpty()) {
@@ -234,7 +234,7 @@ public class SerialNumberApplicationService {
         };
     }
 
-    private SerialNumberDTO convertToDTO(SerialNumberPO po) {
+    private SerialNumberDTO convertToDTO(SerialNumber po) {
         if (po == null) {
             return null;
         }
