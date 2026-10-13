@@ -1,6 +1,6 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import cn.hutool.http.HttpUtil;
+import cn.hutool.http.HttpRequest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +25,16 @@ public class FlowLedgerDataService {
 
     private final FlowLedgerConfigMapper configMapper;
     private final ObjectMapper objectMapper;
+
+    /**
+     * 20261013-可靠性整改(T2)：调用外部台账 API 的读超时（毫秒）。
+     * <p>推导：改造前用的是 hutool 单参版 {@code HttpUtil.get(url)}，它内部取
+     * {@code HttpGlobalConfig.getTimeout()}，而该全局默认值是 {@code -1}，
+     * 即<b>不设超时</b>——下游不响应时会一直占住线程（虚拟线程下会拖垮整个用例流程）。
+     * 这里取 5s，与本仓 {@code DataOperationApplicationService} 的同类远程调用量级一致：
+     * 足够容纳台账接口的正常响应，又不会无限期挂起。
+     */
+    private static final int REMOTE_TIMEOUT_MS = 5000;
 
     /**
      * 查询台账数据
@@ -169,7 +179,7 @@ public class FlowLedgerDataService {
         log.info("通过API查询台账数据: {}", apiUrl);
 
         try {
-            String response = HttpUtil.get(apiUrl);
+            String response = HttpRequest.get(apiUrl).timeout(REMOTE_TIMEOUT_MS).execute().body();
             if (response != null && !response.isEmpty()) {
                 JsonNode json = objectMapper.readTree(response);
                 if (json.has("list")) {
