@@ -234,6 +234,21 @@ class CleanModulesLayeredRulesTests {
                 "org.flowengine.workflow.application.definition..").check(WORKFLOW);
     }
 
+    /**
+     * A0-2 第 4 批：{@code application.portal..}（门户：桌面配置 / 全局搜索 / 轮播 / 便签）。
+     * <p>⚠️ 本批含一个必须先说清的点：`GlobalSearchApplicationService` **已打**
+     * {@code @CQRSQueryService}，但按 20261013 实测结论——真正生效的 R4
+     * **不含**该豁免（豁免在独立规则 `cqrsQueryServiceExempt()` 里且当前注释掉）——
+     * 它仍然会被判违规。用户已拍板「按实际生效（不含豁免）」，
+     * 故本批不以注解为由放过它。
+     */
+    @Test
+    @Tag("dev")
+    void workflow_batch4_portal_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructureIn(
+                "org.flowengine.workflow.application.portal..").check(WORKFLOW);
+    }
+
     // CQRS 查询服务豁免测试
     // 2026-09-05 新增：验证标记 @CQRSQueryService 的服务可以依赖 infrastructure 层
     // 说明：此测试验证 CQRS 模式的合理性，统计类和复杂查询服务可以依赖 infrastructure 层

@@ -1,19 +1,18 @@
 package org.flowengine.workflow.application.portal.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.portal.dto.SearchHistoryDTO;
 import org.flowengine.workflow.application.portal.dto.SearchFavoriteDTO;
 import org.flowengine.workflow.application.portal.dto.SearchResultDTO;
-import org.flowengine.workflow.infrastructure.portal.mapper.SearchHistoryMapper;
-import org.flowengine.workflow.infrastructure.portal.mapper.SearchFavoriteMapper;
-import org.flowengine.workflow.infrastructure.portal.persistence.SearchHistoryPO;
-import org.flowengine.workflow.infrastructure.portal.persistence.SearchFavoritePO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
+import org.flowengine.workflow.domain.model.definition.ProcInfo;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.portal.SearchFavorite;
+import org.flowengine.workflow.domain.model.portal.SearchHistory;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.ProcInfoRepository;
+import org.flowengine.workflow.domain.repository.SearchFavoriteRepository;
+import org.flowengine.workflow.domain.repository.SearchHistoryRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,10 +41,10 @@ public class GlobalSearchApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalSearchApplicationService.class);
 
-    private final SearchHistoryMapper historyMapper;
-    private final SearchFavoriteMapper favoriteMapper;
-    private final ProcInfoMapper procInfoMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final SearchHistoryRepository historyRepository;
+    private final SearchFavoriteRepository favoriteRepository;
+    private final ProcInfoRepository procInfoRepository;
+    private final InstInfoRepository instInfoRepository;
     private final JdbcTemplate jdbcTemplate;
 
     private static final int DEFAULT_HISTORY_LIMIT = 50;
@@ -88,14 +87,14 @@ public class GlobalSearchApplicationService {
     public List<SearchHistoryDTO> getSearchHistory(String userId, int limit) {
         log.info("获取搜索历史: userId={}, limit={}", userId, limit);
         int fetchLimit = (limit > 0 && limit <= DEFAULT_HISTORY_LIMIT) ? limit : DEFAULT_HISTORY_LIMIT;
-        return historyMapper.selectDistinctByUserId(userId, fetchLimit).stream()
+        return historyRepository.findDistinctByUserId(userId, fetchLimit).stream()
             .map(this::toHistoryDTO)
             .collect(Collectors.toList());
     }
 
     public List<SearchFavoriteDTO> getSearchFavorites(String userId) {
         log.info("获取搜索收藏: userId={}", userId);
-        return favoriteMapper.selectByUserId(userId).stream()
+        return favoriteRepository.findByUserId(userId).stream()
             .map(this::toFavoriteDTO)
             .collect(Collectors.toList());
     }
@@ -103,26 +102,25 @@ public class GlobalSearchApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long favoriteKeyword(String userId, String keyword, String name, String searchType, String remark) {
         log.info("收藏关键词: userId={}, keyword={}, name={}", userId, keyword, name);
-        if (favoriteMapper.countByUserIdAndKeyword(userId, keyword) > 0) {
+        if (favoriteRepository.countByUserIdAndKeyword(userId, keyword) > 0) {
             throw new IllegalArgumentException("该关键词已在收藏列表中");
         }
-        SearchFavoritePO po = new SearchFavoritePO();
-        po.setUserId(userId);
-        po.setKeyword(keyword);
-        po.setName(name != null && !name.isBlank() ? name : keyword);
-        po.setSearchType(searchType != null ? searchType : "all");
-        po.setRemark(remark);
-        po.setSortOrder(0);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateTime(LocalDateTime.now());
-        favoriteMapper.insert(po);
-        return po.getId();
+        SearchFavorite favorite = new SearchFavorite();
+        favorite.setUserId(userId);
+        favorite.setKeyword(keyword);
+        favorite.setName(name != null && !name.isBlank() ? name : keyword);
+        favorite.setSearchType(searchType != null ? searchType : "all");
+        favorite.setRemark(remark);
+        favorite.setSortOrder(0);
+        favorite.setCreateTime(LocalDateTime.now());
+        favorite.setUpdateTime(LocalDateTime.now());
+        return favoriteRepository.insert(favorite).getId();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void unfavoriteKeyword(Long id, String userId) {
         log.info("取消收藏: id={}, userId={}", id, userId);
-        int deleted = favoriteMapper.deleteByIdAndUserId(id, userId);
+        int deleted = favoriteRepository.deleteByIdAndUserId(id, userId);
         if (deleted == 0) {
             throw new IllegalArgumentException("收藏记录不存在或无权操作");
         }
@@ -131,19 +129,19 @@ public class GlobalSearchApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteSearchHistory(String userId, String keyword) {
         log.info("删除搜索历史: userId={}, keyword={}", userId, keyword);
-        historyMapper.deleteByUserIdAndKeyword(userId, keyword);
+        historyRepository.deleteByUserIdAndKeyword(userId, keyword);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void clearSearchHistory(String userId) {
         log.info("清空搜索历史: userId={}", userId);
-        historyMapper.deleteAllByUserId(userId);
+        historyRepository.deleteAllByUserId(userId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void clearSearchFavorites(String userId) {
         log.info("清空搜索收藏: userId={}", userId);
-        favoriteMapper.deleteAllByUserId(userId);
+        favoriteRepository.deleteAllByUserId(userId);
     }
 
     // ==================== 搜索构建 ====================
@@ -242,13 +240,8 @@ public class GlobalSearchApplicationService {
 
         List<SearchResultDTO.WorkflowSearchItem> result = new ArrayList<>();
 
-        LambdaQueryWrapper<ProcInfoPO> procWrapper = new LambdaQueryWrapper<ProcInfoPO>()
-            .eq(ProcInfoPO::getDelFlag, 0)
-            .and(w -> w.like(ProcInfoPO::getName, keyword).or().like(ProcInfoPO::getProcKey, keyword))
-            .orderByDesc(ProcInfoPO::getId)
-            .last("LIMIT " + DEFAULT_RESULT_LIMIT);
-        List<ProcInfoPO> procInfos = procInfoMapper.selectList(procWrapper);
-        for (ProcInfoPO proc : procInfos) {
+        List<ProcInfo> procInfos = procInfoRepository.searchByKeyword(keyword, DEFAULT_RESULT_LIMIT);
+        for (ProcInfo proc : procInfos) {
             result.add(new SearchResultDTO.WorkflowSearchItem(
                 proc.getProcId(),
                 safeText(proc.getName()),
@@ -268,16 +261,8 @@ public class GlobalSearchApplicationService {
             return result;
         }
 
-        LambdaQueryWrapper<InstInfoPO> instWrapper = new LambdaQueryWrapper<InstInfoPO>()
-            .eq(InstInfoPO::getDelFlag, 0)
-            .eq(InstInfoPO::getDeleteStatus, 0)
-            .and(w -> w.like(InstInfoPO::getName, keyword)
-                .or().like(InstInfoPO::getSn, keyword)
-                .or().like(InstInfoPO::getProcKey, keyword))
-            .orderByDesc(InstInfoPO::getCreateTime)
-            .last("LIMIT " + remain);
-        List<InstInfoPO> instInfos = instInfoMapper.selectList(instWrapper);
-        for (InstInfoPO inst : instInfos) {
+        List<InstInfo> instInfos = instInfoRepository.searchByKeyword(keyword, remain);
+        for (InstInfo inst : instInfos) {
             result.add(new SearchResultDTO.WorkflowSearchItem(
                 inst.getProcId(),
                 safeText(inst.getName()),
@@ -833,49 +818,49 @@ public class GlobalSearchApplicationService {
 
     private void recordSearchHistory(String keyword, String searchType, String userId, int resultCount) {
         try {
-            if (historyMapper.countByUserIdAndKeyword(userId, keyword) > 0) {
-                historyMapper.deleteByUserIdAndKeyword(userId, keyword);
+            if (historyRepository.countByUserIdAndKeyword(userId, keyword) > 0) {
+                historyRepository.deleteByUserIdAndKeyword(userId, keyword);
             }
-            SearchHistoryPO po = new SearchHistoryPO();
-            po.setUserId(userId);
-            po.setKeyword(keyword.trim());
-            po.setSearchType(searchType != null ? searchType : "all");
-            po.setSourceModule("global_search");
-            po.setResultCount(resultCount);
-            po.setClickCount(0);
-            po.setCreateTime(LocalDateTime.now());
-            historyMapper.insert(po);
-            historyMapper.deleteOldRecords(userId, MAX_HISTORY_KEEP);
+            SearchHistory history = new SearchHistory();
+            history.setUserId(userId);
+            history.setKeyword(keyword.trim());
+            history.setSearchType(searchType != null ? searchType : "all");
+            history.setSourceModule("global_search");
+            history.setResultCount(resultCount);
+            history.setClickCount(0);
+            history.setCreateTime(LocalDateTime.now());
+            historyRepository.insert(history);
+            historyRepository.deleteOldRecords(userId, MAX_HISTORY_KEEP);
         } catch (Exception e) {
             log.warn("记录搜索历史失败: {}", e.getMessage());
         }
     }
 
-    private SearchHistoryDTO toHistoryDTO(SearchHistoryPO po) {
+    private SearchHistoryDTO toHistoryDTO(SearchHistory history) {
         return SearchHistoryDTO.builder()
-            .id(po.getId())
-            .userId(po.getUserId())
-            .keyword(po.getKeyword())
-            .searchType(po.getSearchType())
-            .sourceModule(po.getSourceModule())
-            .resultCount(po.getResultCount())
-            .clickCount(po.getClickCount())
-            .createTime(po.getCreateTime())
+            .id(history.getId())
+            .userId(history.getUserId())
+            .keyword(history.getKeyword())
+            .searchType(history.getSearchType())
+            .sourceModule(history.getSourceModule())
+            .resultCount(history.getResultCount())
+            .clickCount(history.getClickCount())
+            .createTime(history.getCreateTime())
             .build();
     }
 
-    private SearchFavoriteDTO toFavoriteDTO(SearchFavoritePO po) {
+    private SearchFavoriteDTO toFavoriteDTO(SearchFavorite favorite) {
         return SearchFavoriteDTO.builder()
-            .id(po.getId())
-            .userId(po.getUserId())
-            .keyword(po.getKeyword())
-            .name(po.getName())
-            .searchType(po.getSearchType())
-            .filterParams(po.getFilterParams())
-            .remark(po.getRemark())
-            .sortOrder(po.getSortOrder())
-            .createTime(po.getCreateTime())
-            .updateTime(po.getUpdateTime())
+            .id(favorite.getId())
+            .userId(favorite.getUserId())
+            .keyword(favorite.getKeyword())
+            .name(favorite.getName())
+            .searchType(favorite.getSearchType())
+            .filterParams(favorite.getFilterParams())
+            .remark(favorite.getRemark())
+            .sortOrder(favorite.getSortOrder())
+            .createTime(favorite.getCreateTime())
+            .updateTime(favorite.getUpdateTime())
             .build();
     }
 }

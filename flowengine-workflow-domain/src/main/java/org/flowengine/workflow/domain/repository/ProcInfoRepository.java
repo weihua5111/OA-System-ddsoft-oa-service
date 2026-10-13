@@ -2,6 +2,8 @@ package org.flowengine.workflow.domain.repository;
 
 import org.flowengine.workflow.domain.model.definition.ProcInfo;
 
+import java.util.List;
+
 /**
  * 流程定义信息仓储接口（DDD 端口）
  * <p>
@@ -10,6 +12,8 @@ import org.flowengine.workflow.domain.model.definition.ProcInfo;
  *
  * @author 陈伟华
  * @date 2026-09-04
+ * @update 20261013-A0-2 新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
+ *         LambdaQueryWrapper 条件收进 infrastructure，application 层不再出现 MP 的 Wrapper 类型
  */
 public interface ProcInfoRepository {
 
@@ -52,4 +56,17 @@ public interface ProcInfoRepository {
      * @return 受影响行数
      */
     int deleteByModelKey(String modelKey);
+
+    /**
+     * 按关键词模糊搜索流程定义（全局搜索用）
+     * <p>
+     * 20261013-A0-2：等价替换原 application 层的 Wrapper 条件——
+     * {@code del_flag = 0 AND (name LIKE ? OR proc_key LIKE ?)}，按 {@code id DESC} 排序，取前 limit 条。
+     * 具体 SQL 口径由 infrastructure 侧实现，端口只描述"要什么"。
+     *
+     * @param keyword 搜索关键词（已 trim，不做模糊符包装）
+     * @param limit   返回条数上限
+     * @return 命中的流程定义列表
+     */
+    List<ProcInfo> searchByKeyword(String keyword, int limit);
 }

@@ -7,16 +7,16 @@ import org.flowengine.workflow.application.portal.dto.NoteShareDTO;
 import org.flowengine.workflow.application.portal.dto.NoteRecordDTO;
 import org.flowengine.workflow.application.portal.dto.NoteAppendixDTO;
 import org.flowengine.workflow.application.portal.dto.NoteAppendixAddDTO;
-import org.flowengine.workflow.infrastructure.portal.mapper.NoteMapper;
-import org.flowengine.workflow.infrastructure.portal.mapper.NoteLabelMapper;
-import org.flowengine.workflow.infrastructure.portal.mapper.NoteShareMapper;
-import org.flowengine.workflow.infrastructure.portal.mapper.NoteRecordMapper;
-import org.flowengine.workflow.infrastructure.portal.mapper.NoteAppendixMapper;
-import org.flowengine.workflow.infrastructure.portal.persistence.NotePO;
-import org.flowengine.workflow.infrastructure.portal.persistence.NoteLabelPO;
-import org.flowengine.workflow.infrastructure.portal.persistence.NoteSharePO;
-import org.flowengine.workflow.infrastructure.portal.persistence.NoteRecordPO;
-import org.flowengine.workflow.infrastructure.portal.persistence.NoteAppendixPO;
+import org.flowengine.workflow.domain.model.portal.Note;
+import org.flowengine.workflow.domain.model.portal.NoteLabel;
+import org.flowengine.workflow.domain.model.portal.NoteShare;
+import org.flowengine.workflow.domain.model.portal.NoteRecord;
+import org.flowengine.workflow.domain.model.portal.NoteAppendix;
+import org.flowengine.workflow.domain.repository.NoteRepository;
+import org.flowengine.workflow.domain.repository.NoteLabelRepository;
+import org.flowengine.workflow.domain.repository.NoteShareRepository;
+import org.flowengine.workflow.domain.repository.NoteRecordRepository;
+import org.flowengine.workflow.domain.repository.NoteAppendixRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +27,9 @@ import java.util.stream.Collectors;
 
 /**
  * 笔记应用服务
+ * <p>
+ * 20261013-A0-2 lane A：R4 整改——本类只依赖 domain 层的领域模型与仓储端口，
+ * 不再穿透下层 Mapper/PO。
  */
 @Service
 @RequiredArgsConstructor
@@ -34,11 +37,11 @@ public class NoteApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NoteApplicationService.class);
 
-    private final NoteMapper noteMapper;
-    private final NoteLabelMapper labelMapper;
-    private final NoteShareMapper shareMapper;
-    private final NoteRecordMapper recordMapper;
-    private final NoteAppendixMapper appendixMapper;
+    private final NoteRepository noteRepository;
+    private final NoteLabelRepository labelRepository;
+    private final NoteShareRepository shareRepository;
+    private final NoteRecordRepository recordRepository;
+    private final NoteAppendixRepository appendixRepository;
 
     private static final int DEFAULT_PAGE_SIZE = 20;
 
@@ -51,7 +54,7 @@ public class NoteApplicationService {
         log.info("获取笔记列表: userId={}, page={}, pageSize={}", userId, page, pageSize);
         int offset = (page - 1) * pageSize;
         int limit = pageSize > 0 ? pageSize : DEFAULT_PAGE_SIZE;
-        return noteMapper.selectByUserIdPaginated(userId, limit, offset).stream()
+        return noteRepository.findByUserIdPaginated(userId, limit, offset).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
     }
@@ -61,7 +64,7 @@ public class NoteApplicationService {
      */
     public List<NoteDTO> getTopNotes(String userId) {
         log.info("获取置顶笔记: userId={}", userId);
-        return noteMapper.selectTopNotesByUserId(userId).stream()
+        return noteRepository.findTopNotesByUserId(userId).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
     }
@@ -71,7 +74,7 @@ public class NoteApplicationService {
      */
     public List<NoteDTO> getStarNotes(String userId) {
         log.info("获取星标笔记: userId={}", userId);
-        return noteMapper.selectStarNotesByUserId(userId).stream()
+        return noteRepository.findStarNotesByUserId(userId).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
     }
@@ -81,13 +84,13 @@ public class NoteApplicationService {
      */
     public NoteDTO getNoteById(Long id, String userId) {
         log.info("获取笔记详情: id={}, userId={}", id, userId);
-        NotePO po = noteMapper.selectByIdAndUserId(id, userId);
-        if (po == null) {
+        Note note = noteRepository.findByIdAndUserId(id, userId).orElse(null);
+        if (note == null) {
             return null;
         }
-        NoteDTO dto = toDTO(po);
+        NoteDTO dto = toDTO(note);
         // 增量阅读数
-        noteMapper.incrementViewCount(id);
+        noteRepository.incrementViewCount(id);
         return dto;
     }
 
@@ -97,7 +100,7 @@ public class NoteApplicationService {
     public List<NoteDTO> searchNotes(String userId, String keyword) {
         log.info("搜索笔记: userId={}, keyword={}", userId, keyword);
         String pattern = "%" + keyword + "%";
-        return noteMapper.searchByKeyword(userId, pattern, 50).stream()
+        return noteRepository.searchByKeyword(userId, pattern, 50).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
     }
@@ -108,21 +111,21 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long createNote(NoteDTO dto, String operator) {
         log.info("创建笔记: title={}, operator={}", dto.getTitle(), operator);
-        NotePO po = toPO(dto);
-        po.setDelFlag(0);
-        po.setStatus(dto.getStatus() != null ? dto.getStatus() : 0);
-        po.setCreateBy(operator);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        po.setLikeCount(0);
-        po.setCommentCount(0);
-        po.setViewCount(0);
-        noteMapper.insert(po);
+        Note note = toDomain(dto);
+        note.setDelFlag(0);
+        note.setStatus(dto.getStatus() != null ? dto.getStatus() : 0);
+        note.setCreateBy(operator);
+        note.setCreateTime(LocalDateTime.now());
+        note.setUpdateBy(operator);
+        note.setUpdateTime(LocalDateTime.now());
+        note.setLikeCount(0);
+        note.setCommentCount(0);
+        note.setViewCount(0);
+        Note saved = noteRepository.insert(note);
 
         // 记录操作日志
-        recordOperation(po.getId(), "create", "创建笔记", operator, null);
-        return po.getId();
+        recordOperation(saved.getId(), "create", "创建笔记", operator, null);
+        return saved.getId();
     }
 
     /**
@@ -131,26 +134,26 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateNote(Long id, NoteDTO dto, String operator) {
         log.info("更新笔记: id={}, operator={}", id, operator);
-        NotePO po = noteMapper.selectByIdAndUserId(id, dto.getUserId());
-        if (po == null) {
+        Note note = noteRepository.findByIdAndUserId(id, dto.getUserId()).orElse(null);
+        if (note == null) {
             throw new IllegalArgumentException("笔记不存在或无权修改: " + id);
         }
-        po.setTitle(dto.getTitle());
-        po.setContent(dto.getContent());
-        po.setSummary(dto.getSummary());
-        po.setNoteType(dto.getNoteType() != null ? dto.getNoteType() : 0);
-        po.setCategory(dto.getCategory() != null ? dto.getCategory() : "personal");
-        po.setProjectId(dto.getProjectId());
+        note.setTitle(dto.getTitle());
+        note.setContent(dto.getContent());
+        note.setSummary(dto.getSummary());
+        note.setNoteType(dto.getNoteType() != null ? dto.getNoteType() : 0);
+        note.setCategory(dto.getCategory() != null ? dto.getCategory() : "personal");
+        note.setProjectId(dto.getProjectId());
         if (dto.getLabelIds() != null && !dto.getLabelIds().isEmpty()) {
-            po.setLabelIds(dto.getLabelIds().stream().map(String::valueOf).collect(Collectors.joining(",")));
+            note.setLabelIds(dto.getLabelIds().stream().map(String::valueOf).collect(Collectors.joining(",")));
         }
-        po.setColorTag(dto.getColorTag());
-        po.setIsTop(dto.getIsTop() != null ? dto.getIsTop() : 0);
-        po.setIsStar(dto.getIsStar() != null ? dto.getIsStar() : 0);
-        po.setVisibility(dto.getVisibility() != null ? dto.getVisibility() : "private");
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        noteMapper.updateById(po);
+        note.setColorTag(dto.getColorTag());
+        note.setIsTop(dto.getIsTop() != null ? dto.getIsTop() : 0);
+        note.setIsStar(dto.getIsStar() != null ? dto.getIsStar() : 0);
+        note.setVisibility(dto.getVisibility() != null ? dto.getVisibility() : "private");
+        note.setUpdateBy(operator);
+        note.setUpdateTime(LocalDateTime.now());
+        noteRepository.updateById(note);
 
         // 记录操作日志
         recordOperation(id, "update", "更新笔记内容", operator, null);
@@ -162,7 +165,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteNote(Long id, String userId, String operator) {
         log.info("删除笔记: id={}, userId={}, operator={}", id, userId, operator);
-        int affected = noteMapper.softDelete(id, userId, operator);
+        int affected = noteRepository.softDelete(id, userId, operator);
         if (affected == 0) {
             throw new IllegalArgumentException("笔记不存在或无权删除: " + id);
         }
@@ -175,7 +178,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void permanentDeleteNote(Long id, String userId) {
         log.info("永久删除笔记: id={}, userId={}", id, userId);
-        noteMapper.permanentDelete(id, userId);
+        noteRepository.permanentDelete(id, userId);
     }
 
     /**
@@ -184,7 +187,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void restoreNote(Long id, String userId, String operator) {
         log.info("恢复笔记: id={}, userId={}, operator={}", id, userId, operator);
-        noteMapper.restore(id, userId, operator);
+        noteRepository.restore(id, userId, operator);
         recordOperation(id, "restore", "恢复已删除笔记", operator, null);
     }
 
@@ -194,14 +197,14 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void toggleTop(Long id, String userId, String operator) {
         log.info("切换置顶状态: id={}, userId={}", id, userId);
-        NotePO po = noteMapper.selectByIdAndUserId(id, userId);
-        if (po == null) {
+        Note note = noteRepository.findByIdAndUserId(id, userId).orElse(null);
+        if (note == null) {
             throw new IllegalArgumentException("笔记不存在: " + id);
         }
-        po.setIsTop(po.getIsTop() == 1 ? 0 : 1);
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        noteMapper.updateById(po);
+        note.setIsTop(note.getIsTop() == 1 ? 0 : 1);
+        note.setUpdateBy(operator);
+        note.setUpdateTime(LocalDateTime.now());
+        noteRepository.updateById(note);
     }
 
     /**
@@ -210,14 +213,14 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void toggleStar(Long id, String userId, String operator) {
         log.info("切换星标状态: id={}, userId={}", id, userId);
-        NotePO po = noteMapper.selectByIdAndUserId(id, userId);
-        if (po == null) {
+        Note note = noteRepository.findByIdAndUserId(id, userId).orElse(null);
+        if (note == null) {
             throw new IllegalArgumentException("笔记不存在: " + id);
         }
-        po.setIsStar(po.getIsStar() == 1 ? 0 : 1);
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        noteMapper.updateById(po);
+        note.setIsStar(note.getIsStar() == 1 ? 0 : 1);
+        note.setUpdateBy(operator);
+        note.setUpdateTime(LocalDateTime.now());
+        noteRepository.updateById(note);
     }
 
     // -------------------- 标签管理 --------------------
@@ -227,7 +230,7 @@ public class NoteApplicationService {
      */
     public List<NoteLabelDTO> getLabels(String userId) {
         log.info("获取标签列表: userId={}", userId);
-        return labelMapper.selectByUserId(userId).stream()
+        return labelRepository.findByUserId(userId).stream()
             .map(this::toLabelDTO)
             .collect(Collectors.toList());
     }
@@ -238,20 +241,20 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long createLabel(NoteLabelDTO dto, String userId) {
         log.info("创建标签: name={}, userId={}", dto.getName(), userId);
-        if (labelMapper.countByUserIdAndName(userId, dto.getName()) > 0) {
+        if (labelRepository.countByUserIdAndName(userId, dto.getName()) > 0) {
             throw new IllegalArgumentException("标签名称已存在: " + dto.getName());
         }
-        NoteLabelPO po = new NoteLabelPO();
-        po.setName(dto.getName());
-        po.setColor(dto.getColor() != null ? dto.getColor() : "#1890ff");
-        po.setIcon(dto.getIcon());
-        po.setUserId(userId);
-        po.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
-        po.setUseCount(0);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateTime(LocalDateTime.now());
-        labelMapper.insert(po);
-        return po.getId();
+        NoteLabel label = new NoteLabel();
+        label.setName(dto.getName());
+        label.setColor(dto.getColor() != null ? dto.getColor() : "#1890ff");
+        label.setIcon(dto.getIcon());
+        label.setUserId(userId);
+        label.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
+        label.setUseCount(0);
+        label.setCreateTime(LocalDateTime.now());
+        label.setUpdateTime(LocalDateTime.now());
+        NoteLabel saved = labelRepository.insert(label);
+        return saved.getId();
     }
 
     /**
@@ -260,7 +263,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteLabel(Long id, String userId) {
         log.info("删除标签: id={}, userId={}", id, userId);
-        int deleted = labelMapper.deleteByIdAndUserId(id, userId);
+        int deleted = labelRepository.deleteByIdAndUserId(id, userId);
         if (deleted == 0) {
             throw new IllegalArgumentException("标签不存在或无权删除: " + id);
         }
@@ -273,7 +276,7 @@ public class NoteApplicationService {
      */
     public List<NoteShareDTO> getShares(Long noteId) {
         log.info("获取笔记分享: noteId={}", noteId);
-        return shareMapper.selectByNoteId(noteId).stream()
+        return shareRepository.findByNoteId(noteId).stream()
             .map(this::toShareDTO)
             .collect(Collectors.toList());
     }
@@ -285,32 +288,32 @@ public class NoteApplicationService {
     public String createShare(Long noteId, NoteShareDTO dto, String operator) {
         log.info("创建分享: noteId={}, operator={}", noteId, operator);
         String shareCode = generateShareCode();
-        NoteSharePO po = new NoteSharePO();
-        po.setNoteId(noteId);
-        po.setShareCode(shareCode);
-        po.setShareTitle(dto.getShareTitle());
-        po.setShareType(dto.getShareType() != null ? dto.getShareType() : "link");
-        po.setShareScope(dto.getShareScope() != null ? dto.getShareScope() : "public");
-        po.setAccessPassword(dto.getAccessPassword());
-        po.setExpireType(dto.getExpireType() != null ? dto.getExpireType() : "forever");
-        po.setExpireValue(dto.getExpireValue());
-        po.setMaxAccessTimes(dto.getMaxAccessTimes());
-        po.setAccessTimes(0);
-        po.setShareBy(operator);
-        po.setShareTo(dto.getShareTo());
-        po.setEnabled(1);
-        po.setCreateTime(LocalDateTime.now());
+        NoteShare share = new NoteShare();
+        share.setNoteId(noteId);
+        share.setShareCode(shareCode);
+        share.setShareTitle(dto.getShareTitle());
+        share.setShareType(dto.getShareType() != null ? dto.getShareType() : "link");
+        share.setShareScope(dto.getShareScope() != null ? dto.getShareScope() : "public");
+        share.setAccessPassword(dto.getAccessPassword());
+        share.setExpireType(dto.getExpireType() != null ? dto.getExpireType() : "forever");
+        share.setExpireValue(dto.getExpireValue());
+        share.setMaxAccessTimes(dto.getMaxAccessTimes());
+        share.setAccessTimes(0);
+        share.setShareBy(operator);
+        share.setShareTo(dto.getShareTo());
+        share.setEnabled(1);
+        share.setCreateTime(LocalDateTime.now());
 
         // 计算过期时间
         if ("days".equals(dto.getExpireType()) && dto.getExpireValue() != null) {
-            po.setExpireTime(LocalDateTime.now().plusDays(dto.getExpireValue()));
+            share.setExpireTime(LocalDateTime.now().plusDays(dto.getExpireValue()));
         } else if ("times".equals(dto.getExpireType())) {
-            po.setExpireTime(null);
+            share.setExpireTime(null);
         } else {
-            po.setExpireTime(null);
+            share.setExpireTime(null);
         }
 
-        shareMapper.insert(po);
+        shareRepository.insert(share);
         recordOperation(noteId, "share", "创建分享链接: " + shareCode, operator, null);
         return shareCode;
     }
@@ -320,21 +323,21 @@ public class NoteApplicationService {
      */
     public NoteShareDTO getShareByCode(String shareCode) {
         log.info("获取分享: shareCode={}", shareCode);
-        NoteSharePO po = shareMapper.selectByShareCode(shareCode);
-        if (po == null) {
+        NoteShare share = shareRepository.findByShareCode(shareCode).orElse(null);
+        if (share == null) {
             return null;
         }
         // 检查是否过期
-        if (po.getExpireTime() != null && po.getExpireTime().isBefore(LocalDateTime.now())) {
+        if (share.getExpireTime() != null && share.getExpireTime().isBefore(LocalDateTime.now())) {
             throw new IllegalStateException("分享链接已过期");
         }
         // 检查访问次数
-        if (po.getMaxAccessTimes() != null && po.getAccessTimes() >= po.getMaxAccessTimes()) {
+        if (share.getMaxAccessTimes() != null && share.getAccessTimes() >= share.getMaxAccessTimes()) {
             throw new IllegalStateException("分享链接访问次数已用尽");
         }
         // 增量访问次数
-        shareMapper.incrementAccessTimes(po.getId());
-        return toShareDTO(po);
+        shareRepository.incrementAccessTimes(share.getId());
+        return toShareDTO(share);
     }
 
     /**
@@ -343,7 +346,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void disableShare(Long id) {
         log.info("禁用分享: id={}", id);
-        shareMapper.disable(id);
+        shareRepository.disable(id);
     }
 
     // -------------------- 操作记录 --------------------
@@ -354,7 +357,7 @@ public class NoteApplicationService {
     public List<NoteRecordDTO> getNoteRecords(Long noteId, int limit) {
         log.info("获取笔记操作记录: noteId={}, limit={}", noteId, limit);
         int fetchLimit = (limit > 0 && limit <= 100) ? limit : 50;
-        return recordMapper.selectByNoteId(noteId, fetchLimit).stream()
+        return recordRepository.findByNoteId(noteId, fetchLimit).stream()
             .map(this::toRecordDTO)
             .collect(Collectors.toList());
     }
@@ -366,7 +369,7 @@ public class NoteApplicationService {
      */
     public List<NoteAppendixDTO> getAppendixList(Long noteId) {
         log.info("获取笔记附件列表: noteId={}", noteId);
-        return appendixMapper.selectByNoteId(noteId).stream()
+        return appendixRepository.findByNoteId(noteId).stream()
             .map(this::toAppendixDTO)
             .collect(Collectors.toList());
     }
@@ -376,11 +379,11 @@ public class NoteApplicationService {
      */
     public NoteAppendixDTO getAppendixById(Long noteId, Long appendixId) {
         log.info("获取附件详情: noteId={}, appendixId={}", noteId, appendixId);
-        NoteAppendixPO po = appendixMapper.selectByIdAndNoteId(appendixId, noteId);
-        if (po == null) {
+        NoteAppendix appendix = appendixRepository.findByIdAndNoteId(appendixId, noteId).orElse(null);
+        if (appendix == null) {
             return null;
         }
-        return toAppendixDTO(po);
+        return toAppendixDTO(appendix);
     }
 
     /**
@@ -389,40 +392,40 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long addAppendix(Long noteId, NoteAppendixAddDTO dto, String operator) {
         log.info("添加笔记附件: noteId={}, fileId={}, operator={}", noteId, dto.getFileId(), operator);
-        
+
         // 检查笔记是否存在
-        NotePO note = noteMapper.selectByIdAndUserId(noteId, operator);
+        Note note = noteRepository.findByIdAndUserId(noteId, operator).orElse(null);
         if (note == null) {
             // 笔记可能以其他方式存在，尝试直接检查
-            note = noteMapper.selectById(noteId);
+            note = noteRepository.findById(noteId).orElse(null);
             if (note == null) {
                 throw new IllegalArgumentException("笔记不存在: " + noteId);
             }
         }
 
         // 检查附件是否已存在
-        if (appendixMapper.existsByNoteIdAndFileId(noteId, dto.getFileId()) > 0) {
+        if (appendixRepository.existsByNoteIdAndFileId(noteId, dto.getFileId())) {
             throw new IllegalStateException("该文件已关联到此笔记");
         }
 
-        NoteAppendixPO po = new NoteAppendixPO();
-        po.setNoteId(noteId);
-        po.setFileId(dto.getFileId());
-        po.setFileName(dto.getFileName());
-        po.setFileSize(dto.getFileSize());
-        po.setFileType(dto.getFileType());
-        po.setFileUrl(dto.getFileUrl());
-        po.setFileExt(dto.getFileExt());
-        po.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
-        po.setRemark(dto.getRemark());
-        po.setCreateBy(operator);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        
-        appendixMapper.insert(po);
+        NoteAppendix appendix = new NoteAppendix();
+        appendix.setNoteId(noteId);
+        appendix.setFileId(dto.getFileId());
+        appendix.setFileName(dto.getFileName());
+        appendix.setFileSize(dto.getFileSize());
+        appendix.setFileType(dto.getFileType());
+        appendix.setFileUrl(dto.getFileUrl());
+        appendix.setFileExt(dto.getFileExt());
+        appendix.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
+        appendix.setRemark(dto.getRemark());
+        appendix.setCreateBy(operator);
+        appendix.setCreateTime(LocalDateTime.now());
+        appendix.setUpdateBy(operator);
+        appendix.setUpdateTime(LocalDateTime.now());
+
+        NoteAppendix saved = appendixRepository.insert(appendix);
         recordOperation(noteId, "appendix_add", "添加附件: " + dto.getFileName(), operator, null);
-        return po.getId();
+        return saved.getId();
     }
 
     /**
@@ -431,7 +434,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteAppendix(Long noteId, Long appendixId, String operator) {
         log.info("删除笔记附件: noteId={}, appendixId={}, operator={}", noteId, appendixId, operator);
-        int deleted = appendixMapper.deleteByIdAndNoteId(appendixId, noteId);
+        int deleted = appendixRepository.deleteByIdAndNoteId(appendixId, noteId);
         if (deleted == 0) {
             throw new IllegalArgumentException("附件不存在或无权删除");
         }
@@ -445,7 +448,7 @@ public class NoteApplicationService {
     public void deleteAppendixBatch(Long noteId, List<Long> appendixIds, String operator) {
         log.info("批量删除笔记附件: noteId={}, count={}, operator={}", noteId, appendixIds.size(), operator);
         for (Long appendixId : appendixIds) {
-            appendixMapper.deleteByIdAndNoteId(appendixId, noteId);
+            appendixRepository.deleteByIdAndNoteId(appendixId, noteId);
         }
         recordOperation(noteId, "appendix_delete_batch", "批量删除附件: " + appendixIds.size() + "个", operator, null);
     }
@@ -456,7 +459,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateAppendixSortOrder(Long noteId, Long appendixId, Integer sortOrder, String operator) {
         log.info("更新附件排序: noteId={}, appendixId={}, sortOrder={}", noteId, appendixId, sortOrder);
-        appendixMapper.updateSortOrder(appendixId, sortOrder, operator);
+        appendixRepository.updateSortOrder(appendixId, sortOrder, operator);
     }
 
     // -------------------- 私有方法 --------------------
@@ -466,16 +469,16 @@ public class NoteApplicationService {
      */
     private void recordOperation(Long noteId, String operateType, String operateDesc, String operator, String detail) {
         try {
-            NoteRecordPO po = new NoteRecordPO();
-            po.setNoteId(noteId);
-            po.setOperateType(operateType);
-            po.setOperateDesc(operateDesc);
-            po.setOperateDetail(detail);
-            po.setOperateBy(operator);
-            po.setOperateName(operator);
-            po.setOperateIp("127.0.0.1");
-            po.setCreateTime(LocalDateTime.now());
-            recordMapper.insert(po);
+            NoteRecord record = new NoteRecord();
+            record.setNoteId(noteId);
+            record.setOperateType(operateType);
+            record.setOperateDesc(operateDesc);
+            record.setOperateDetail(detail);
+            record.setOperateBy(operator);
+            record.setOperateName(operator);
+            record.setOperateIp("127.0.0.1");
+            record.setCreateTime(LocalDateTime.now());
+            recordRepository.insert(record);
         } catch (Exception e) {
             log.warn("记录操作日志失败: {}", e.getMessage());
         }
@@ -489,131 +492,131 @@ public class NoteApplicationService {
     }
 
     /**
-     * PO -> DTO 转换
+     * 领域模型 -> DTO 转换
      */
-    private NoteDTO toDTO(NotePO po) {
+    private NoteDTO toDTO(Note note) {
         List<Long> labelIdList = null;
-        if (po.getLabelIds() != null && !po.getLabelIds().isBlank()) {
-            labelIdList = Arrays.stream(po.getLabelIds().split(","))
+        if (note.getLabelIds() != null && !note.getLabelIds().isBlank()) {
+            labelIdList = Arrays.stream(note.getLabelIds().split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
         }
         return NoteDTO.builder()
-            .id(po.getId())
-            .title(po.getTitle())
-            .content(po.getContent())
-            .summary(po.getSummary())
-            .noteType(po.getNoteType())
-            .category(po.getCategory())
-            .projectId(po.getProjectId())
+            .id(note.getId())
+            .title(note.getTitle())
+            .content(note.getContent())
+            .summary(note.getSummary())
+            .noteType(note.getNoteType())
+            .category(note.getCategory())
+            .projectId(note.getProjectId())
             .labelIds(labelIdList)
-            .colorTag(po.getColorTag())
-            .isTop(po.getIsTop())
-            .isStar(po.getIsStar())
-            .visibility(po.getVisibility())
-            .likeCount(po.getLikeCount())
-            .commentCount(po.getCommentCount())
-            .viewCount(po.getViewCount())
-            .status(po.getStatus())
-            .userId(po.getUserId())
-            .createBy(po.getCreateBy())
-            .createTime(po.getCreateTime())
-            .updateBy(po.getUpdateBy())
-            .updateTime(po.getUpdateTime())
+            .colorTag(note.getColorTag())
+            .isTop(note.getIsTop())
+            .isStar(note.getIsStar())
+            .visibility(note.getVisibility())
+            .likeCount(note.getLikeCount())
+            .commentCount(note.getCommentCount())
+            .viewCount(note.getViewCount())
+            .status(note.getStatus())
+            .userId(note.getUserId())
+            .createBy(note.getCreateBy())
+            .createTime(note.getCreateTime())
+            .updateBy(note.getUpdateBy())
+            .updateTime(note.getUpdateTime())
             .labels(null)
             .build();
     }
 
     /**
-     * DTO -> PO 转换
+     * DTO -> 领域模型 转换
      */
-    private NotePO toPO(NoteDTO dto) {
-        NotePO po = new NotePO();
-        po.setId(dto.getId());
-        po.setTitle(dto.getTitle());
-        po.setContent(dto.getContent());
-        po.setSummary(dto.getSummary());
-        po.setNoteType(dto.getNoteType() != null ? dto.getNoteType() : 0);
-        po.setCategory(dto.getCategory() != null ? dto.getCategory() : "personal");
-        po.setProjectId(dto.getProjectId());
+    private Note toDomain(NoteDTO dto) {
+        Note note = new Note();
+        note.setId(dto.getId());
+        note.setTitle(dto.getTitle());
+        note.setContent(dto.getContent());
+        note.setSummary(dto.getSummary());
+        note.setNoteType(dto.getNoteType() != null ? dto.getNoteType() : 0);
+        note.setCategory(dto.getCategory() != null ? dto.getCategory() : "personal");
+        note.setProjectId(dto.getProjectId());
         if (dto.getLabelIds() != null && !dto.getLabelIds().isEmpty()) {
-            po.setLabelIds(dto.getLabelIds().stream().map(String::valueOf).collect(Collectors.joining(",")));
+            note.setLabelIds(dto.getLabelIds().stream().map(String::valueOf).collect(Collectors.joining(",")));
         }
-        po.setColorTag(dto.getColorTag());
-        po.setIsTop(dto.getIsTop() != null ? dto.getIsTop() : 0);
-        po.setIsStar(dto.getIsStar() != null ? dto.getIsStar() : 0);
-        po.setVisibility(dto.getVisibility() != null ? dto.getVisibility() : "private");
-        po.setUserId(dto.getUserId());
-        return po;
+        note.setColorTag(dto.getColorTag());
+        note.setIsTop(dto.getIsTop() != null ? dto.getIsTop() : 0);
+        note.setIsStar(dto.getIsStar() != null ? dto.getIsStar() : 0);
+        note.setVisibility(dto.getVisibility() != null ? dto.getVisibility() : "private");
+        note.setUserId(dto.getUserId());
+        return note;
     }
 
-    private NoteLabelDTO toLabelDTO(NoteLabelPO po) {
+    private NoteLabelDTO toLabelDTO(NoteLabel label) {
         return NoteLabelDTO.builder()
-            .id(po.getId())
-            .name(po.getName())
-            .color(po.getColor())
-            .icon(po.getIcon())
-            .userId(po.getUserId())
-            .sortOrder(po.getSortOrder())
-            .useCount(po.getUseCount())
-            .createTime(po.getCreateTime())
-            .updateTime(po.getUpdateTime())
+            .id(label.getId())
+            .name(label.getName())
+            .color(label.getColor())
+            .icon(label.getIcon())
+            .userId(label.getUserId())
+            .sortOrder(label.getSortOrder())
+            .useCount(label.getUseCount())
+            .createTime(label.getCreateTime())
+            .updateTime(label.getUpdateTime())
             .build();
     }
 
-    private NoteShareDTO toShareDTO(NoteSharePO po) {
+    private NoteShareDTO toShareDTO(NoteShare share) {
         return NoteShareDTO.builder()
-            .id(po.getId())
-            .noteId(po.getNoteId())
-            .shareCode(po.getShareCode())
-            .shareTitle(po.getShareTitle())
-            .shareType(po.getShareType())
-            .shareScope(po.getShareScope())
+            .id(share.getId())
+            .noteId(share.getNoteId())
+            .shareCode(share.getShareCode())
+            .shareTitle(share.getShareTitle())
+            .shareType(share.getShareType())
+            .shareScope(share.getShareScope())
             .accessPassword(null)
-            .expireType(po.getExpireType())
-            .expireValue(po.getExpireValue())
-            .maxAccessTimes(po.getMaxAccessTimes())
-            .accessTimes(po.getAccessTimes())
-            .shareBy(po.getShareBy())
-            .shareTo(po.getShareTo())
-            .enabled(po.getEnabled())
-            .expireTime(po.getExpireTime())
-            .createTime(po.getCreateTime())
+            .expireType(share.getExpireType())
+            .expireValue(share.getExpireValue())
+            .maxAccessTimes(share.getMaxAccessTimes())
+            .accessTimes(share.getAccessTimes())
+            .shareBy(share.getShareBy())
+            .shareTo(share.getShareTo())
+            .enabled(share.getEnabled())
+            .expireTime(share.getExpireTime())
+            .createTime(share.getCreateTime())
             .build();
     }
 
-    private NoteRecordDTO toRecordDTO(NoteRecordPO po) {
+    private NoteRecordDTO toRecordDTO(NoteRecord record) {
         return NoteRecordDTO.builder()
-            .id(po.getId())
-            .noteId(po.getNoteId())
-            .operateType(po.getOperateType())
-            .operateDesc(po.getOperateDesc())
-            .operateDetail(po.getOperateDetail())
-            .operateBy(po.getOperateBy())
-            .operateName(po.getOperateName())
-            .operateIp(po.getOperateIp())
-            .createTime(po.getCreateTime())
+            .id(record.getId())
+            .noteId(record.getNoteId())
+            .operateType(record.getOperateType())
+            .operateDesc(record.getOperateDesc())
+            .operateDetail(record.getOperateDetail())
+            .operateBy(record.getOperateBy())
+            .operateName(record.getOperateName())
+            .operateIp(record.getOperateIp())
+            .createTime(record.getCreateTime())
             .build();
     }
 
-    private NoteAppendixDTO toAppendixDTO(NoteAppendixPO po) {
+    private NoteAppendixDTO toAppendixDTO(NoteAppendix appendix) {
         return NoteAppendixDTO.builder()
-            .id(po.getId())
-            .noteId(po.getNoteId())
-            .fileId(po.getFileId())
-            .fileName(po.getFileName())
-            .fileSize(po.getFileSize())
-            .fileType(po.getFileType())
-            .fileUrl(po.getFileUrl())
-            .fileExt(po.getFileExt())
-            .sortOrder(po.getSortOrder())
-            .remark(po.getRemark())
-            .createBy(po.getCreateBy())
-            .createTime(po.getCreateTime())
-            .updateBy(po.getUpdateBy())
-            .updateTime(po.getUpdateTime())
+            .id(appendix.getId())
+            .noteId(appendix.getNoteId())
+            .fileId(appendix.getFileId())
+            .fileName(appendix.getFileName())
+            .fileSize(appendix.getFileSize())
+            .fileType(appendix.getFileType())
+            .fileUrl(appendix.getFileUrl())
+            .fileExt(appendix.getFileExt())
+            .sortOrder(appendix.getSortOrder())
+            .remark(appendix.getRemark())
+            .createBy(appendix.getCreateBy())
+            .createTime(appendix.getCreateTime())
+            .updateBy(appendix.getUpdateBy())
+            .updateTime(appendix.getUpdateTime())
             .build();
     }
 }

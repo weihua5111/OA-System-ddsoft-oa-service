@@ -115,4 +115,16 @@ public class InstInfo {
 
     /** 本实例启动时的快照 SHA-256 */
     private String snapshotHash;
+
+    // ==================== 20261013-A0-2 新增 ====================
+    // 全局搜索的"实例"结果项要展示发起时间(start_time)与更新时间(update_time)，
+    // 原 GlobalSearchApplicationService 直接读 InstInfoPO 拿这两个值；
+    // 改成走领域端口后 PO 不再出 infrastructure，故在此补上这两个只读字段，
+    // 否则搜索结果的 createTime/updateTime 会退化成空串（行为漂移）。
+
+    /** 发起时间（fe_wf_inst_info.start_time） */
+    private LocalDateTime startime;
+
+    /** 更新时间（fe_wf_inst_info.update_time） */
+    private LocalDateTime updateTime;
 }

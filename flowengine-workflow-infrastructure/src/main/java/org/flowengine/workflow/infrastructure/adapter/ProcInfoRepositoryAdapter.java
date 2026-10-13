@@ -1,11 +1,15 @@
 package org.flowengine.workflow.infrastructure.adapter;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.definition.ProcInfo;
 import org.flowengine.workflow.domain.repository.ProcInfoRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcInfoPO;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 流程定义信息仓储适配器（DDD Infrastructure 层）
@@ -15,6 +19,7 @@ import org.springframework.stereotype.Component;
  *
  * @author weihua
  * @date 2026-09-04
+ * @update 20261013-A0-2 新增 searchByKeyword（全局搜索），把 MP Wrapper 收进 infrastructure
  */
 @Component
 @RequiredArgsConstructor
@@ -45,6 +50,59 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
     @Override
     public int deleteByModelKey(String modelKey) {
         return procInfoMapper.deleteByModelKey(modelKey);
+    }
+
+    /**
+     * 全局搜索：按关键词模糊搜索流程定义。
+     * <p>
+     * 20261013-A0-2：条件逐条等价于原 GlobalSearchApplicationService 里那段 Wrapper——
+     * {@code eq(del_flag, 0) AND (name LIKE kw OR proc_key LIKE kw) ORDER BY id DESC LIMIT n}。
+     * Wrapper 只能出现在 infrastructure：它要引用 {@code ProcInfoPO::getName} 这类 PO 方法引用，
+     * 而 PO 不允许越过基础设施层。
+     */
+    @Override
+    public List<ProcInfo> searchByKeyword(String keyword, int limit) {
+        LambdaQueryWrapper<ProcInfoPO> wrapper = new LambdaQueryWrapper<ProcInfoPO>()
+            .eq(ProcInfoPO::getDelFlag, 0)
+            .and(w -> w.like(ProcInfoPO::getName, keyword).or().like(ProcInfoPO::getProcKey, keyword))
+            .orderByDesc(ProcInfoPO::getId)
+            .last("LIMIT " + limit);
+        List<ProcInfoPO> poList = procInfoMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    /**
+     * 持久化对象转领域模型（逐字段手写，不用反射/BeanUtils，避免静默漏字段）
+     */
+    private ProcInfo toDomain(ProcInfoPO po) {
+        if (po == null) {
+            return null;
+        }
+        ProcInfo domain = new ProcInfo();
+        domain.setId(po.getId());
+        domain.setProcId(po.getProcId());
+        domain.setProcKey(po.getProcKey());
+        domain.setVersion(po.getVersion());
+        domain.setProcVersion(po.getProcVersion());
+        domain.setName(po.getName());
+        domain.setCateid(po.getCateid());
+        domain.setModelid(po.getModelid());
+        domain.setDeployid(po.getDeployid());
+        domain.setStepid(po.getStepid());
+        domain.setFormid(po.getFormid());
+        domain.setFrmver(po.getFrmver());
+        domain.setCreator(po.getCreator());
+        domain.setCreatime(po.getCreatime());
+        domain.setDescription(po.getDescription());
+        domain.setLatest(po.getLatest());
+        domain.setStatus(po.getStatus());
+        domain.setDelFlag(po.getDelFlag());
+        return domain;
     }
 
     /**

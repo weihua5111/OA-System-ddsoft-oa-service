@@ -1,5 +1,6 @@
 package org.flowengine.workflow.infrastructure.adapter;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
@@ -126,6 +127,50 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         // 当前阶段暂不实现，返回空列表
         // 如需实现，需要在 InstInfoMapper 中添加相应的 SQL 查询
         return List.of();
+    }
+
+    /**
+     * 全局搜索：按关键词模糊搜索流程实例。
+     * <p>
+     * 20261013-A0-2：条件逐条等价于原 GlobalSearchApplicationService 里那段 Wrapper——
+     * {@code eq(del_flag, 0) AND eq(delete_status, 0) AND (name LIKE kw OR sn LIKE kw OR proc_key LIKE kw)
+     * ORDER BY create_time DESC LIMIT n}。
+     * Wrapper 只能出现在 infrastructure：它要引用 {@code InstInfoPO::getName} 这类 PO 方法引用，
+     * 而 PO 不允许越过基础设施层。
+     */
+    @Override
+    public List<InstInfo> searchByKeyword(String keyword, int limit) {
+        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<InstInfoPO>()
+            .eq(InstInfoPO::getDelFlag, 0)
+            .eq(InstInfoPO::getDeleteStatus, 0)
+            .and(w -> w.like(InstInfoPO::getName, keyword)
+                .or().like(InstInfoPO::getSn, keyword)
+                .or().like(InstInfoPO::getProcKey, keyword))
+            .orderByDesc(InstInfoPO::getCreateTime)
+            .last("LIMIT " + limit);
+        List<InstInfoPO> poList = instInfoMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toSearchDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * PO 转领域模型（搜索场景）——在 {@link #toDomain(InstInfoPO)} 之上补齐发起/更新时间。
+     * <p>
+     * 20261013-A0-2：全局搜索结果项要展示 start_time 与 update_time，而这两个字段此前只有
+     * 搜索路径需要，故不改动既有 toDomain 的字段集合，只在这里补两个字段，避免影响其它调用方。
+     */
+    private InstInfo toSearchDomain(InstInfoPO po) {
+        InstInfo domain = toDomain(po);
+        if (domain == null) {
+            return null;
+        }
+        domain.setStartime(po.getStartime());
+        domain.setUpdateTime(po.getUpdateTime());
+        return domain;
     }
 
     /**

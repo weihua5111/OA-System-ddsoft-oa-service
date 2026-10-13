@@ -2,8 +2,8 @@ package org.flowengine.workflow.application.portal.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.portal.dto.HomeCarouselDTO;
-import org.flowengine.workflow.infrastructure.portal.mapper.HomeCarouselMapper;
-import org.flowengine.workflow.infrastructure.portal.persistence.HomeCarouselPO;
+import org.flowengine.workflow.domain.model.portal.HomeCarousel;
+import org.flowengine.workflow.domain.repository.HomeCarouselRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,14 +20,14 @@ public class HomeCarouselApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(HomeCarouselApplicationService.class);
 
-    private final HomeCarouselMapper carouselMapper;
+    private final HomeCarouselRepository carouselRepository;
 
     /**
      * 获取已启用的轮播图列表（公开接口）
      */
     public List<HomeCarouselDTO> getActiveCarousels() {
         log.info("获取已启用的轮播图列表");
-        return carouselMapper.selectActiveList().stream()
+        return carouselRepository.findActiveList().stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
     }
@@ -37,7 +37,7 @@ public class HomeCarouselApplicationService {
      */
     public List<HomeCarouselDTO> getAllCarousels() {
         log.info("获取所有轮播图列表");
-        return carouselMapper.selectAllList().stream()
+        return carouselRepository.findAllList().stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
     }
@@ -47,8 +47,8 @@ public class HomeCarouselApplicationService {
      */
     public HomeCarouselDTO getCarouselById(Long id) {
         log.info("获取轮播图详情: id={}", id);
-        HomeCarouselPO po = carouselMapper.selectById(id);
-        return po != null ? toDTO(po) : null;
+        HomeCarousel carousel = carouselRepository.findById(id).orElse(null);
+        return carousel != null ? toDTO(carousel) : null;
     }
 
     /**
@@ -57,12 +57,12 @@ public class HomeCarouselApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public Long createCarousel(HomeCarouselDTO dto, String operator) {
         log.info("创建轮播图: title={}, operator={}", dto.getTitle(), operator);
-        HomeCarouselPO po = toPO(dto);
-        po.setCreateBy(operator);
-        po.setCreateTime(LocalDateTime.now());
-        po.setDelFlag(0);
-        carouselMapper.insert(po);
-        return po.getId();
+        HomeCarousel carousel = toDomain(dto);
+        carousel.setCreateBy(operator);
+        carousel.setCreateTime(LocalDateTime.now());
+        carousel.setDelFlag(0);
+        // 20261013-A0-2 端口返回"insert 后含回填 id"的领域模型，id 在这里取
+        return carouselRepository.insert(carousel).getId();
     }
 
     /**
@@ -71,20 +71,20 @@ public class HomeCarouselApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateCarousel(Long id, HomeCarouselDTO dto, String operator) {
         log.info("更新轮播图: id={}, operator={}", id, operator);
-        HomeCarouselPO po = carouselMapper.selectById(id);
-        if (po == null) {
+        HomeCarousel carousel = carouselRepository.findById(id).orElse(null);
+        if (carousel == null) {
             throw new IllegalArgumentException("轮播图不存在: " + id);
         }
-        po.setTitle(dto.getTitle());
-        po.setImageUrl(dto.getImageUrl());
-        po.setLinkUrl(dto.getLinkUrl());
-        po.setTarget(dto.getTarget() != null ? dto.getTarget() : "_self");
-        po.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
-        po.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
-        po.setRemark(dto.getRemark());
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        carouselMapper.updateById(po);
+        carousel.setTitle(dto.getTitle());
+        carousel.setImageUrl(dto.getImageUrl());
+        carousel.setLinkUrl(dto.getLinkUrl());
+        carousel.setTarget(dto.getTarget() != null ? dto.getTarget() : "_self");
+        carousel.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
+        carousel.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
+        carousel.setRemark(dto.getRemark());
+        carousel.setUpdateBy(operator);
+        carousel.setUpdateTime(LocalDateTime.now());
+        carouselRepository.updateById(carousel);
     }
 
     /**
@@ -93,14 +93,14 @@ public class HomeCarouselApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteCarousel(Long id, String operator) {
         log.info("删除轮播图: id={}, operator={}", id, operator);
-        HomeCarouselPO po = carouselMapper.selectById(id);
-        if (po == null) {
+        HomeCarousel carousel = carouselRepository.findById(id).orElse(null);
+        if (carousel == null) {
             throw new IllegalArgumentException("轮播图不存在: " + id);
         }
-        po.setDelFlag(1);
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        carouselMapper.updateById(po);
+        carousel.setDelFlag(1);
+        carousel.setUpdateBy(operator);
+        carousel.setUpdateTime(LocalDateTime.now());
+        carouselRepository.updateById(carousel);
     }
 
     /**
@@ -109,49 +109,49 @@ public class HomeCarouselApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void toggleStatus(Long id, String operator) {
         log.info("切换轮播图状态: id={}, operator={}", id, operator);
-        HomeCarouselPO po = carouselMapper.selectById(id);
-        if (po == null) {
+        HomeCarousel carousel = carouselRepository.findById(id).orElse(null);
+        if (carousel == null) {
             throw new IllegalArgumentException("轮播图不存在: " + id);
         }
-        po.setStatus(po.getStatus() == 1 ? 0 : 1);
-        po.setUpdateBy(operator);
-        po.setUpdateTime(LocalDateTime.now());
-        carouselMapper.updateById(po);
+        carousel.setStatus(carousel.getStatus() == 1 ? 0 : 1);
+        carousel.setUpdateBy(operator);
+        carousel.setUpdateTime(LocalDateTime.now());
+        carouselRepository.updateById(carousel);
     }
 
     /**
-     * PO -> DTO 转换
+     * 领域模型 -> DTO 转换
      */
-    private HomeCarouselDTO toDTO(HomeCarouselPO po) {
+    private HomeCarouselDTO toDTO(HomeCarousel carousel) {
         return HomeCarouselDTO.builder()
-            .id(po.getId())
-            .title(po.getTitle())
-            .imageUrl(po.getImageUrl())
-            .linkUrl(po.getLinkUrl())
-            .target(po.getTarget())
-            .sortOrder(po.getSortOrder())
-            .status(po.getStatus())
-            .remark(po.getRemark())
-            .createBy(po.getCreateBy())
-            .createTime(po.getCreateTime())
-            .updateBy(po.getUpdateBy())
-            .updateTime(po.getUpdateTime())
+            .id(carousel.getId())
+            .title(carousel.getTitle())
+            .imageUrl(carousel.getImageUrl())
+            .linkUrl(carousel.getLinkUrl())
+            .target(carousel.getTarget())
+            .sortOrder(carousel.getSortOrder())
+            .status(carousel.getStatus())
+            .remark(carousel.getRemark())
+            .createBy(carousel.getCreateBy())
+            .createTime(carousel.getCreateTime())
+            .updateBy(carousel.getUpdateBy())
+            .updateTime(carousel.getUpdateTime())
             .build();
     }
 
     /**
-     * DTO -> PO 转换（用于新增）
+     * DTO -> 领域模型转换（用于新增）
      */
-    private HomeCarouselPO toPO(HomeCarouselDTO dto) {
-        HomeCarouselPO po = new HomeCarouselPO();
-        po.setId(dto.getId());
-        po.setTitle(dto.getTitle());
-        po.setImageUrl(dto.getImageUrl());
-        po.setLinkUrl(dto.getLinkUrl());
-        po.setTarget(dto.getTarget() != null ? dto.getTarget() : "_self");
-        po.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
-        po.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
-        po.setRemark(dto.getRemark());
-        return po;
+    private HomeCarousel toDomain(HomeCarouselDTO dto) {
+        HomeCarousel carousel = new HomeCarousel();
+        carousel.setId(dto.getId());
+        carousel.setTitle(dto.getTitle());
+        carousel.setImageUrl(dto.getImageUrl());
+        carousel.setLinkUrl(dto.getLinkUrl());
+        carousel.setTarget(dto.getTarget() != null ? dto.getTarget() : "_self");
+        carousel.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
+        carousel.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
+        carousel.setRemark(dto.getRemark());
+        return carousel;
     }
 }

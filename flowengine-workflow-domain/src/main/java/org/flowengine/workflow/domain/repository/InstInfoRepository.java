@@ -15,6 +15,8 @@ import java.util.Optional;
  * @author 陈伟华
  * @date 2026-09-04
  * @update 2026-09-05 扩展业务字段查询方法
+ * @update 20261013-A0-2 新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
+ *         LambdaQueryWrapper 条件收进 infrastructure，application 层不再出现 MP 的 Wrapper 类型
  */
 public interface InstInfoRepository {
 
@@ -89,4 +91,18 @@ public interface InstInfoRepository {
      * @return 每行 {categoryId: String, cnt: Long}
      */
     List<Map<String, Object>> countActiveByStarterGroupedByCategory(String userId);
+
+    /**
+     * 按关键词模糊搜索流程实例（全局搜索用）
+     * <p>
+     * 20261013-A0-2：等价替换原 application 层的 Wrapper 条件——
+     * {@code del_flag = 0 AND delete_status = 0 AND (name LIKE ? OR sn LIKE ? OR proc_key LIKE ?)}，
+     * 按 {@code create_time DESC} 排序，取前 limit 条。
+     * 具体 SQL 口径由 infrastructure 侧实现，端口只描述"要什么"。
+     *
+     * @param keyword 搜索关键词（已 trim，不做模糊符包装）
+     * @param limit   返回条数上限
+     * @return 命中的流程实例列表
+     */
+    List<InstInfo> searchByKeyword(String keyword, int limit);
 }
