@@ -9,6 +9,7 @@ import org.flowengine.database.domain.entity.SqlExecuteLog;
 import org.flowengine.database.domain.vo.ColumnInfoVo;
 import org.flowengine.database.domain.vo.SqlResultVo;
 import org.flowengine.database.domain.vo.TableInfoVo;
+import org.flowengine.database.security.SqlValidator;
 import org.flowengine.database.service.ISqlEditorService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,10 @@ import java.util.List;
 public class SqlEditorController {
 
     private final ISqlEditorService sqlEditorService;
+
+    // 20261013-chenweihua: /query/paged 是对外端点，必须在 Controller 层再卡一道只读校验。
+    // 不可依赖 service 内部 —— 分页路径绕开了 executeSql 的校验分支。
+    private final SqlValidator sqlValidator;
 
     // ==================== 元数据查询 ====================
 
@@ -153,6 +158,8 @@ public class SqlEditorController {
 
     /**
      * 执行查询(只读模式)
+     *
+     * <p>20261013-chenweihua: 保留旧签名兼容存量调用方，内部转调分页实现。</p>
      */
     @SaCheckPermission("database:sql:query")
     @PostMapping("/query")
@@ -168,6 +175,37 @@ public class SqlEditorController {
         } catch (Exception e) {
             log.error("查询执行失败: {}", e.getMessage());
             return R.fail("查询执行失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 分页执行查询【20261013-chenweihua 新增，前端分页表格专用】
+     *
+     * <p>🔴 与 {@code /query} 的区别：{@code /query} 会被兼容层夹成单页，
+     * 而本端点让前端能真正翻页 —— 大结果集不会再一次性返回。</p>
+     *
+     * <p>返回体中 {@code truncated=true} 表示结果已被 50000 行硬上限截断，
+     * <b>前端必须提示用户</b>，否则用户会误以为看到的就是全部数据。</p>
+     */
+    @SaCheckPermission("database:sql:query")
+    @PostMapping("/query/paged")
+    public R<SqlResultVo> executeQueryPaged(@RequestBody SqlExecuteBo bo) {
+        Long userId = getCurrentUserId();
+        String userName = getCurrentUsername();
+        String ipAddress = getClientIp();
+
+        try {
+            SqlValidator.ValidationResult validation = sqlValidator.validateReadOnly(bo.getSql());
+            if (!validation.passed()) {
+                return R.fail(validation.message());
+            }
+            return R.ok(sqlEditorService.executeQueryPaged(
+                    bo.getConnectionId(), bo.getSql(),
+                    bo.getPageNum(), bo.getPageSize(), bo.getTimeoutSeconds(),
+                    userId, userName, ipAddress));
+        } catch (Exception e) {
+            log.error("分页查询执行失败: {}", e.getMessage());
+            return R.fail("分页查询执行失败: " + e.getMessage());
         }
     }
 

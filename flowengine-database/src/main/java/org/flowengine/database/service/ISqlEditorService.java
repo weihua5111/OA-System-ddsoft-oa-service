@@ -101,6 +101,26 @@ public interface ISqlEditorService extends IService<SqlExecuteLog> {
                              Long userId, String userName, String ipAddress);
 
     /**
+     * 分页流式执行查询（20261013-chenweihua 新增）
+     *
+     * <p>与 {@link #executeQuery} 的区别：只把当前页的行读进内存，
+     * 配合驱动 {@code setMaxRows} 保护服务端内存。</p>
+     *
+     * @param connectionId  连接ID
+     * @param sql           SQL语句
+     * @param pageNum       页码，从1开始；null或≤0 视为 1
+     * @param pageSize      每页条数；null 取 100，上限 1000
+     * @param timeoutSeconds 超时秒数；null 时取连接配置，再默认 30
+     * @param userId        用户ID
+     * @param userName      用户名称
+     * @param ipAddress     IP地址
+     * @return 查询结果（含 total/truncated/truncatedRows）
+     */
+    SqlResultVo executeQueryPaged(Long connectionId, String sql, Integer pageNum, Integer pageSize,
+                                  Integer timeoutSeconds,
+                                  Long userId, String userName, String ipAddress);
+
+    /**
      * 执行更新
      *
      * @param connectionId 连接ID

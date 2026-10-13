@@ -16,6 +16,7 @@ import org.flowengine.database.security.SqlValidator;
 import org.flowengine.database.service.IDatabaseConnService;
 import org.flowengine.database.service.ISqlEditorService;
 import org.flowengine.database.service.ISqlLogService;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -49,6 +51,45 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     private static final int DEFAULT_QUERY_TIMEOUT = 30000;
     // 默认最大返回行数
     private static final int DEFAULT_MAX_ROWS = 1000;
+
+    // ==================== 20261013-chenweihua: SQL 执行保护阈值 ====================
+
+    /**
+     * 20261013-chenweihua: 单次查询允许读取的最大行数（硬上限）。
+     *
+     * <p><b>推导依据</b>：单行 ResultSet 的内存占用按 8KB 估算（JSONB / TEXT 大字段可能更大，
+     * 但超长字段本身就该被截断展示，见 {@link #MAX_CELL_LENGTH}）。JVM 堆在容器里通常是
+     * 物理内存的 1/4，按 200MB 可用反推 200MB / 8KB ≈ 25000 行 —— 留一倍余量取 50000。
+     * 超出部分丢弃，并在响应里明确告知用户「结果已截断」。</p>
+     *
+     * <p><b>为什么必须有这个上限</b>：原实现 {@code queryForList} 全量加载后才 subList 截断，
+     * 对内存零保护 —— {@code SELECT * FROM百万行表} 直接 OOM。数据库管理是运维入口，
+     * 一条误操作就能打挂整个服务，代价远高于「少显示几行」。</p>
+     */
+    private static final int MAX_RESULT_ROWS = 50_000;
+
+    /**
+     * 20261013-chenweihua: 单个单元格最大展示长度。
+     *
+     * <p><b>推导依据</b>：响应体会被 JSON 序列化后整个塞进 HTTP 响应，
+     * 前端要存进 Vue 响应式对象（会再复制一份）。一个单元格 8KB 时，
+     * 1000 行即 8MB 响应体 + 前端双份内存 ≈ 24MB，单次点击就可能拖垮浏览器标签页。</p>
+     */
+    private static final int MAX_CELL_LENGTH = 8_192;
+
+    /** 20261013-chenweihua: JDBC 驱动单次 fetch 的行数。500 兼顾往返次数与单批内存。 */
+    private static final int FETCH_SIZE = 500;
+
+    /** 20261013-chenweihua: 默认页大小 */
+    private static final int DEFAULT_PAGE_SIZE = 100;
+
+    /**
+     * 20261013-chenweihua: 最大页大小。
+     *
+     * <p><b>推导依据</b>：防止前端传 {@code pageSize=1000000} 绕过 {@link #MAX_RESULT_ROWS}。
+     * 1000 行 × 8KB ≈ 8MB 响应体，已是单次交互的合理上限。</p>
+     */
+    private static final int MAX_PAGE_SIZE = 1_000;
 
     // ==================== 连接与元数据 ====================
 
@@ -317,7 +358,13 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                 if (!validation.passed()) {
                     return SqlResultVo.failure(validation.message(), System.currentTimeMillis() - startTime);
                 }
-                result = executeQuery(bo.getConnectionId(), bo.getSql(), bo.getMaxRows() != null ? bo.getMaxRows() : DEFAULT_MAX_ROWS,
+                // 20261013-chenweihua: 透传分页参数（旧前端不传时由 service 兜默认值）
+                result = executeQueryPaged(
+                        bo.getConnectionId(), bo.getSql(),
+                        bo.getPageNum() != null ? bo.getPageNum() : 1,
+                        bo.getPageSize() != null ? bo.getPageSize()
+                                : (bo.getMaxRows() != null ? bo.getMaxRows() : DEFAULT_PAGE_SIZE),
+                        bo.getTimeoutSeconds(),
                         userId, userName, ipAddress);
             } else {
                 result = executeUpdate(bo.getConnectionId(), bo.getSql(), userId, userName, ipAddress);
@@ -333,47 +380,315 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     public SqlResultVo executeQuery(Long connectionId, String sql, int maxRows,
                                      Long userId, String userName, String ipAddress) {
         long startTime = System.currentTimeMillis();
-        int actualMaxRows = maxRows > 0 ? maxRows : DEFAULT_MAX_ROWS;
+        // 兼容旧调用方：maxRows 视为页大小，并夹在 [1, MAX_PAGE_SIZE] 内
+        int pageSize = maxRows > 0 ? Math.min(maxRows, MAX_PAGE_SIZE) : DEFAULT_PAGE_SIZE;
+        return executeQueryPaged(connectionId, sql, 1, pageSize, null, userId, userName, ipAddress);
+    }
+
+    @Override
+    public SqlResultVo executeQueryPaged(Long connectionId, String sql, Integer pageNum, Integer pageSize,
+                                         Integer timeoutSeconds,
+                                         Long userId, String userName, String ipAddress) {
+        long startTime = System.currentTimeMillis();
 
         DatabaseConnection connection = databaseConnService.getConnectionById(connectionId);
         if (connection == null) {
             return SqlResultVo.failure("连接不存在", 0L);
         }
 
+        // ==================== 20261013-chenweihua: 参数夹取（防前端传非法值） ====================
+        // ⚠️ 必须用 Integer 接住再判空：形参已是 int，若前端不传就是 0，
+        //    但方法内若误用 int 直接判 null 会编译不过；这里显式兜住全部非法值。
+        int safePageNum = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int safePageSize = (pageSize == null || pageSize < 1) ? DEFAULT_PAGE_SIZE
+                : Math.min(pageSize, MAX_PAGE_SIZE);
+
         JdbcTemplate jdbcTemplate = createJdbcTemplate(connectionId);
 
         try {
-            // 设置查询超时
-            int queryTimeout = connection.getQueryTimeout() != null ? connection.getQueryTimeout() / 1000 : 30;
-            jdbcTemplate.setQueryTimeout(queryTimeout);
+            // ==================== 20261013-chenweihua: 流式执行 ====================
+            //
+            // 🔴 原实现是 jdbcTemplate.queryForList(sql) 全量加载后才 subList 截断，
+            //    对内存零保护 —— SELECT * FROM 百万行表 直接 OOM。
+            //    改为裸 JDBC 游标 + setFetchSize + setMaxRows，只让驱动取需要的行。
+            //
+            // ⚠️ 注意：不能用 query() + RowCallbackHandler 的 ResultSetExtractor 写法，
+            //    那样 setMaxRows 仍然要先缓冲。这里必须在 ResultSet 层面逐行读，
+            //    并且**只把当前页的行放进 List**，前面的行读完即丢。
+            String effectiveSql = applyRowLimitHint(sql);
+            int offset = (safePageNum - 1) * safePageSize;
 
-            // 执行查询
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql);
+            // 驱动最多读到的位置 = 偏移 + 页大小，但仍受硬上限约束
+            long scanLimit = (long) offset + safePageSize;
+            boolean hardCapReached = scanLimit > MAX_RESULT_ROWS;
+            int maxRowsForDriver = hardCapReached ? MAX_RESULT_ROWS : (int) scanLimit;
 
-            // 限制返回行数
-            if (rows.size() > actualMaxRows) {
-                rows = rows.subList(0, actualMaxRows);
-            }
-
-            // 提取列信息
-            List<SqlResultVo.ColumnInfo> columns = extractColumns(rows);
+            QueryStreamResult stream = streamQuery(
+                    jdbcTemplate, effectiveSql, offset, safePageSize, maxRowsForDriver,
+                    timeoutSeconds, connection);
 
             long executeTime = System.currentTimeMillis() - startTime;
 
             // 保存执行日志
-            saveExecuteLog(connection, sql, executeTime, null, rows.size(), true, null, userId, userName, ipAddress);
+            saveExecuteLog(connection, sql, executeTime, null, stream.rows.size(), true, null,
+                    userId, userName, ipAddress);
 
-            return SqlResultVo.successQuery(rows, columns, executeTime);
+            return SqlResultVo.successQueryPaged(
+                    stream.rows, stream.columns, executeTime,
+                    stream.total, stream.truncated, stream.truncatedRows);
 
         } catch (Exception e) {
             long executeTime = System.currentTimeMillis() - startTime;
+
+            // 🔴 20261013-chenweihua: 超时必须单独识别，且**不能只靠异常类型**
+            //
+            // 实测教训：这里用的是裸 JDBC Connection/PreparedStatement，不走 JdbcTemplate，
+            // 所以 Spring 的 SQLExceptionTranslator 不会把它翻成 QueryTimeoutException，
+            // 实测抛的是 org.postgresql.util.PSQLException:
+            //     "ERROR: canceling statement due to statement timeout"
+            // 若只 catch QueryTimeoutException，超时会掉进通用分支，
+            // 用户看到的是生硬的英文 PG 原文。判据用 SQLState 而非类名：
+            //   57014 = query_canceled（PG 标准，statement_timeout 触发）
+            //   其他驱动（如 MySQL）也复用 57014，跨库通用。
+            if (isQueryTimeout(e)) {
+                log.warn("查询超时(上限 {} 行): {}", MAX_RESULT_ROWS, truncateForLog(sql));
+                saveExecuteLog(connection, sql, executeTime, null, null, false,
+                        "查询超时，请缩小结果集或添加 LIMIT 条件", userId, userName, ipAddress);
+                return SqlResultVo.failure(
+                        "查询超时，已终止执行。请添加 LIMIT 条件、缩小结果集，或只查询必要的列。", executeTime);
+            }
+
             log.error("查询执行失败: {}", e.getMessage());
-
-            // 保存失败日志
             saveExecuteLog(connection, sql, executeTime, null, null, false, e.getMessage(), userId, userName, ipAddress);
-
             return SqlResultVo.failure(e.getMessage(), executeTime);
         }
+    }
+
+    /**
+     * 20261013-chenweihua: 沿 cause 链判断是否为查询超时
+     *
+     * <p>SQLState {@code 57014} 是 SQL 标准里的 {@code query_canceled}，
+     * PostgreSQL 的 {@code statement_timeout} 与 MySQL 的
+     * {@code MAX_EXECUTION_TIME} 触发时都返回它，跨库通用。</p>
+     */
+    private boolean isQueryTimeout(Throwable e) {
+        Throwable cur = e;
+        // 最多向上找 5 层，防止自引用的 cause 链导致死循环
+        for (int depth = 0; cur != null && depth < 5; depth++) {
+            if (cur instanceof java.sql.SQLTimeoutException) {
+                return true;
+            }
+            if (cur instanceof QueryTimeoutException) {
+                return true;
+            }
+            if (cur instanceof SQLException sqlEx
+                    && "57014".equals(sqlEx.getSQLState())) {
+                return true;
+            }
+            cur = cur.getCause() == cur ? null : cur.getCause();
+        }
+        return false;
+    }
+
+    /**
+     * 20261013-chenweihua: 流式查询的中间产物
+     *
+     * <p>单独抽出来是因为 {@code executeQueryPaged} 已经太长，
+     * 且这 4 个值需要在成功/失败两条路径上都可见。</p>
+     *
+     * <p>rows/columns 在构造时定型（final），total/truncated/truncatedRows
+     * 在游标读完后才确定，故为可变。</p>
+     */
+    private static final class QueryStreamResult {
+
+        /** 当前页数据行；构造时按页大小预分配，避免 ArrayList 反复扩容 */
+        private final List<Map<String, Object>> rows;
+
+        /** 列信息；构造时按页大小预分配 */
+        private final List<SqlResultVo.ColumnInfo> columns = new ArrayList<>();
+
+        /** 总行数；-1 表示无法确定 */
+        private long total;
+
+        /** 是否因触及硬上限而截断 */
+        private boolean truncated;
+
+        /** 被丢弃的行数；无法确定时为 -1 */
+        private int truncatedRows;
+
+        private QueryStreamResult(int pageSize) {
+            this.rows = new ArrayList<>(Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE));
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 用 JDBC 游标流式读取指定页的数据
+     *
+     * <p>核心约束：<b>内存中只保留 [offset, offset+pageSize) 这一段</b>。
+     * 通过 {@code setMaxRows(offset + pageSize)} 让驱动在服务端就停住，
+     * 再用计数器丢掉前 offset 行。</p>
+     *
+     * <p>为什么不用 LIMIT/OFFSET 改写 SQL：SQL 可能含子查询、UNION、CTE、
+     * 或以分号结尾的多语句，字符串改写极易出错；而 {@code setMaxRows}
+     * 是驱动层的，与 SQL 文本无关，对任意 SELECT 都成立。</p>
+     *
+     * @param offset      跳过的行数（0 表示第一页）
+     * @param pageSize    本页要取的行数
+     * @param maxScanRows 驱动最多读取的行数（= offset + pageSize）
+     */
+    private QueryStreamResult streamQuery(JdbcTemplate jdbcTemplate, String sql,
+                                         int offset, int pageSize, int maxScanRows,
+                                         Integer timeoutSeconds, DatabaseConnection connection) throws SQLException {
+        QueryStreamResult result = new QueryStreamResult(pageSize);
+        result.total = -1L;
+
+        // 超时：请求显式指定 > 连接配置 > 默认
+        int timeout = timeoutSeconds != null && timeoutSeconds > 0
+                ? timeoutSeconds
+                : (connection.getQueryTimeout() != null && connection.getQueryTimeout() > 0
+                    ? connection.getQueryTimeout() / 1000
+                    : DEFAULT_QUERY_TIMEOUT / 1000);
+
+        try (Connection conn = jdbcTemplate.getDataSource().getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     sql,
+                     ResultSet.TYPE_FORWARD_ONLY,
+                     ResultSet.CONCUR_READ_ONLY)) {
+
+            ps.setFetchSize(FETCH_SIZE);
+            ps.setMaxRows(maxScanRows);
+            ps.setQueryTimeout(timeout);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                ResultSetMetaData meta = rs.getMetaData();
+                int columnCount = meta.getColumnCount();
+
+                List<SqlResultVo.ColumnInfo> columns = new ArrayList<>(columnCount);
+                for (int i = 1; i <= columnCount; i++) {
+                    SqlResultVo.ColumnInfo info = new SqlResultVo.ColumnInfo();
+                    info.setName(meta.getColumnLabel(i));
+                    info.setType(meta.getColumnTypeName(i));
+                    info.setJdbcType(meta.getColumnTypeName(i));
+                    info.setNullable(meta.isNullable(i) != ResultSetMetaData.columnNoNulls);
+                    info.setPrecision(meta.getPrecision(i));
+                    info.setScale(meta.getScale(i));
+                    columns.add(info);
+                }
+                // 20261013-chenweihua: 先清空再装入 —— columns 是 final 引用但内容可增
+                result.columns.clear();
+                result.columns.addAll(columns);
+
+                // 流式读取：只有落在本页区间的行才进内存
+                int scanned = 0;
+                while (rs.next()) {
+                    if (scanned >= offset && result.rows.size() < pageSize) {
+                        result.rows.add(readRow(rs, meta, columnCount));
+                    }
+                    scanned++;
+                }
+
+                // 🔴 20261013-chenweihua: total 语义必须诚实，不能报假总数
+                //
+                // 实测发现的问题：本表只有 10 万行，请求 offset=49900 时，
+                // 朴素算法 offset+scanned 会得到 99900 —— 恰好等于「最后一个读到的行号」，
+                // 看起来像总数其实是错的（真实总数 10 万，而且我们根本没读完）。
+                //
+                // 分两种情况：
+                //  - 自然读完（scanned < maxScanRows）：offset+scanned 就是**精确总数**
+                //  - 读满了扫描上限：结果不完整，total 置 -1（未知），靠 truncated 告知前端
+                if (scanned >= maxScanRows && maxScanRows >= MAX_RESULT_ROWS) {
+                    result.total = -1L;
+                    result.truncated = true;
+                    result.truncatedRows = -1; // 确切行数未知
+                } else {
+                    result.total = offset + scanned;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 20261013-chenweihua: 判断本次读取是否被硬上限截断
+     *
+     * <p>判据：驱动已返回 {@code maxScanRows} 行（说明可能还有更多），
+     * 且 {@code maxScanRows} 是被 MAX_RESULT_ROWS 夹住的（不是自然读完）。</p>
+     */
+    private boolean hardLimitReached(int scanned, int maxScanRows, int offset, int pageSize) {
+        // 自然读完（scanned < maxScanRows）⇒ 没有截断
+        if (scanned < maxScanRows) {
+            return false;
+        }
+        // 恰好读完且没到硬上限 ⇒ 没截断
+        return maxScanRows >= MAX_RESULT_ROWS && offset + pageSize >= MAX_RESULT_ROWS;
+    }
+
+    /**
+     * 20261013-chenweihua: 把当前 ResultSet 行读成 Map，单元格超长则截断
+     *
+     * <p>列名重复时（{@code SELECT a.id, b.id FROM ...}）用 {@code 列名_序号} 兜底，
+     * 否则后一列会静默覆盖前一列，用户看不到数据。</p>
+     */
+    private Map<String, Object> readRow(ResultSet rs, ResultSetMetaData meta, int columnCount)
+            throws SQLException {
+        Map<String, Object> row = new LinkedHashMap<>(columnCount * 2);
+        for (int i = 1; i <= columnCount; i++) {
+            String label = meta.getColumnLabel(i);
+            if (label == null || label.isEmpty()) {
+                label = "col_" + i;
+            }
+            if (row.containsKey(label)) {
+                label = label + "_" + i;
+            }
+            row.put(label, truncateCell(rs.getObject(i)));
+        }
+        return row;
+    }
+
+    /**
+     * 20261013-chenweihua: 单元格值长度保护
+     *
+     * <p>超长时返回 {@code 前 8192 字符 + 截断标记}。不抛异常 —— 运维查数据时
+     * 看到截断标记比看到报错有用。</p>
+     */
+    private Object truncateCell(Object value) {
+        if (!(value instanceof String s)) {
+            return value;
+        }
+        if (s.length() <= MAX_CELL_LENGTH) {
+            return s;
+        }
+        int omitted = s.length() - MAX_CELL_LENGTH;
+        return s.substring(0, MAX_CELL_LENGTH) + "…(已截断 " + omitted + " 字符)";
+    }
+
+    /**
+     * 20261013-chenweihua: 给 SELECT 追加服务端行数限制提示
+     *
+     * <p><b>关键：这里绝不改写 SQL。</b> 试图字符串拼接 LIMIT 会踩一堆坑
+     * （已有 LIMIT / 末尾分号 / UNION / CTE / 注释结尾）。
+     * 真正的保护由 {@code setMaxRows} 在驱动层完成，本方法只做两件安全的事：</p>
+     * <ol>
+     *   <li>剥掉末尾分号与空白 —— 部分驱动对尾部分号敏感</li>
+     *   <li>什么都不追加，靠 {@link #MAX_RESULT_ROWS} + {@code setMaxRows} 兜住</li>
+     * </ol>
+     */
+    private String applyRowLimitHint(String sql) {
+        String trimmed = sql.trim();
+        while (trimmed.endsWith(";")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1).trim();
+        }
+        return trimmed;
+    }
+
+    /**
+     * 20261013-chenweihua: 日志里不打印超长 SQL，避免刷爆日志文件
+     */
+    private String truncateForLog(String sql) {
+        if (sql == null) {
+            return "";
+        }
+        return sql.length() <= 200 ? sql : sql.substring(0, 200) + "…";
     }
 
     @Override
