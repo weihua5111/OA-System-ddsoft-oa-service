@@ -67,6 +67,8 @@ public class FormDataSaveService {
     /** 20261003-G2：行级子表物理化（子表 DDL + 子表数据读写） */
     private final FormSubTableManagerService subTableManager;
     private final FormSubTableDataService subTableDataService;
+    /** 20261013-chenweihua（F5.3）：同名字段关联映射（读路径用它把值挂到新字段名下） */
+    private final FrmFieldRenameMapService renameMapService;
 
     @Autowired
     public FormDataSaveService(JdbcTemplate jdbcTemplate,
@@ -76,7 +78,8 @@ public class FormDataSaveService {
                                FormSchemaParser schemaParser,
                                ObjectMapper objectMapper,
                                FormSubTableManagerService subTableManager,
-                               FormSubTableDataService subTableDataService) {
+                               FormSubTableDataService subTableDataService,
+                               FrmFieldRenameMapService renameMapService) {
         this.jdbcTemplate = jdbcTemplate;
         this.tableManager = tableManager;
         this.dataRepository = dataRepository;
@@ -85,6 +88,7 @@ public class FormDataSaveService {
         this.objectMapper = objectMapper;
         this.subTableManager = subTableManager;
         this.subTableDataService = subTableDataService;
+        this.renameMapService = renameMapService;
     }
 
     /**
@@ -119,27 +123,31 @@ public class FormDataSaveService {
                                     String currentStepId, String shareStepId,
                                     String formKey, Integer formVersion,
                                     Map<String, Object> formData, boolean isDraft, String operator) {
-        // 20260801-System.out.println 全量调试：便于追踪保存流程
-        System.out.println("[FormDataSave] ========== saveFormData 入参 ==========");
-        System.out.println("  instId         = " + instId);
-        System.out.println("  procId         = " + procId);
-        System.out.println("  procKey        = " + procKey);
-        System.out.println("  taskId         = " + taskId);
-        System.out.println("  currentStepId  = " + currentStepId);
-        System.out.println("  shareStepId    = " + shareStepId);
-        System.out.println("  formKey(入参)  = " + formKey);
-        System.out.println("  formVersion    = " + formVersion);
-        System.out.println("  isDraft        = " + isDraft);
-        System.out.println("  operator       = " + operator);
-        System.out.println("  formData.size  = " + (formData == null ? "null" : formData.size()));
-        if (formData != null && !formData.isEmpty()) {
+        // 20260801-原为 System.out.println 全量调试：便于追踪保存流程
+        // 20261013-chenweihua: 改走 log.debug。落 stdout 会绕过 logback 的级别与
+        // appender 配置（生产按 warn 过滤时它照样刷屏），且不带 instId 上下文无法定位。
+        if (log.isDebugEnabled()) {
+            log.debug("[FormDataSave] ========== saveFormData 入参 ==========");
+            log.debug("  instId         = {}", instId);
+            log.debug("  procId         = {}", procId);
+            log.debug("  procKey        = {}", procKey);
+            log.debug("  taskId         = {}", taskId);
+            log.debug("  currentStepId  = {}", currentStepId);
+            log.debug("  shareStepId    = {}", shareStepId);
+            log.debug("  formKey(入参)  = {}", formKey);
+            log.debug("  formVersion    = {}", formVersion);
+            log.debug("  isDraft        = {}", isDraft);
+            log.debug("  operator       = {}", operator);
+            log.debug("  formData.size  = {}", formData == null ? "null" : formData.size());
+        }
+        if (log.isDebugEnabled() && formData != null && !formData.isEmpty()) {
             int n = 0;
             for (Map.Entry<String, Object> e : formData.entrySet()) {
                 if (n++ >= 5) break;
                 Object v = e.getValue();
                 String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
                 if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
-                System.out.println("    [" + e.getKey() + "] = " + vs);
+                log.debug("    [{}] = {}", e.getKey(), vs);
             }
         }
         SaveResult result = new SaveResult();
@@ -338,22 +346,21 @@ public class FormDataSaveService {
             result.error = "UPSERT 影响 0 行，可能是物理表不存在或字段白名单过滤掉了所有字段";
             log.error("[FormDataSave] ❌ 保存失败: formKey={}, version={}, table={}, instId={}, stepId={}, error={}",
                 formKey, formVersion, tableName, instId, effectiveStepId, result.error);
-            System.out.println("[FormDataSave] ❌ UPSERT 影响 0 行 formKey=" + formKey + " table=" + tableName);
         } else {
-            log.info("[FormDataSave] ✅ 保存完成 formKey={}, version={}, table={}, instId={}, stepId={}, sharedMode={}, draft={}, ok={}",
-                formKey, formVersion, tableName, instId, effectiveStepId, isSharedMode, isDraft, ok);
-            System.out.println("[FormDataSave] ✅ UPSERT 成功 formKey=" + formKey + " table=" + tableName +
-                " instId=" + instId + " stepId=" + effectiveStepId);
-            System.out.println("  共写入 " + bizData.size() + " 个字段（含系统列）");
-            // 打印前 5 个业务字段写入的值
-            int n = 0;
-            for (Map.Entry<String, Object> e : bizData.entrySet()) {
-                if (!e.getKey().startsWith("f_")) continue;
-                if (n++ >= 5) break;
-                Object v = e.getValue();
-                String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
-                if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
-                System.out.println("    [写入 " + e.getKey() + "] = " + vs);
+            log.info("[FormDataSave] ✅ 保存完成 formKey={}, version={}, table={}, instId={}, stepId={}, sharedMode={}, draft={}, ok={}, fields={}",
+                formKey, formVersion, tableName, instId, effectiveStepId, isSharedMode, isDraft, ok, bizData.size());
+            // 20261013-chenweihua: 逐字段打印原为 System.out，与上一行 log.info 完全重复，
+            // 且落 stdout 绕过日志级别配置。降级为 debug，只在排查写入内容时开。
+            if (log.isDebugEnabled()) {
+                int n = 0;
+                for (Map.Entry<String, Object> e : bizData.entrySet()) {
+                    if (!e.getKey().startsWith("f_")) continue;
+                    if (n++ >= 5) break;
+                    Object v = e.getValue();
+                    String vs = v == null ? "null" : (v instanceof String ? "\"" + v + "\"" : v.toString());
+                    if (vs.length() > 100) vs = vs.substring(0, 100) + "...";
+                    log.debug("    [写入 {}] = {}", e.getKey(), vs);
+                }
             }
         }
         // 20260724-新增：物理表调试日志（多步骤 / 共享表单场景验证用）
@@ -718,14 +725,15 @@ public class FormDataSaveService {
                 formKey, instId, json, json, operator, operator,
                 java.time.LocalDateTime.now(), operator, java.time.LocalDateTime.now()
             );
-            System.out.println("[FormDataSave] ✅ fe_wf_instance_draft 写入/更新 " + rows + " 行 formKey=" + formKey + " instId=" + instId);
-            System.out.println("  form_data JSON 长度 = " + json.length());
+            // 20261013-chenweihua: 原为 System.out —— 草稿表属兼容逻辑，
+            // 成功走 debug 即可，失败已在 catch 里用 log.error 记录（含异常堆栈）。
+            log.debug("[FormDataSave] fe_wf_instance_draft 写入/更新 {} 行 formKey={}, instId={}, jsonLen={}",
+                rows, formKey, instId, json.length());
         } catch (Exception e) {
             // ⚠ 草稿表是兼容旧逻辑（业务已切到物理表），失败不应阻塞主流程
             // 但要记录 ERROR 级别让运维能发现
-            log.error("[FormDataSave] 写 fe_wf_instance_draft 失败（兼容逻辑）formKey={}, instId={}",
-                formKey, instId, e);
-            System.out.println("[FormDataSave] ❌ fe_wf_instance_draft 写入失败 formKey=" + formKey + " instId=" + instId + " err=" + e.getMessage());
+            log.error("[FormDataSave] 写 fe_wf_instance_draft 失败（兼容逻辑）formKey={}, instId={}, err={}",
+                formKey, instId, e.getMessage(), e);
         }
     }
 
@@ -795,47 +803,41 @@ public class FormDataSaveService {
      *   - stepId 为空 → 报错返回 empty（不 fallback 到 'legacy'，避免不同步骤读到同一行）
      */
     public Map<String, Object> loadFormData(String formKey, Integer formVersion, String instId, String stepId) {
-        System.out.println("[FormDataSave.loadFormData] formKey=" + formKey + " formVersion=" + formVersion +
-            " instId=" + instId + " stepId=" + stepId);
+        // 20261013-chenweihua: 原为 System.out —— 读路径每次打开表单都会打，
+        // 落 stdout 既绕过日志级别又无结构，落 log.debug 便于按 instId 定位。
+        log.debug("[FormDataSave.loadFormData] formKey={} formVersion={} instId={} stepId={}",
+            formKey, formVersion, instId, stepId);
         if (formKey == null) {
-            System.out.println("[FormDataSave.loadFormData] ❌ formKey 为空");
+            log.warn("[FormDataSave.loadFormData] 拒绝: formKey 为空 instId={}, stepId={}", instId, stepId);
             return Collections.emptyMap();
         }
         if (instId == null || instId.isBlank()) {
-            System.out.println("[FormDataSave.loadFormData] ❌ instId 为空");
+            log.warn("[FormDataSave.loadFormData] 拒绝: instId 为空 formKey={}, stepId={}", formKey, stepId);
             return Collections.emptyMap();
         }
         if (stepId == null || stepId.isBlank()) {
-            System.out.println("[FormDataSave.loadFormData] ❌ stepId 为空");
             log.warn("[FormDataSave] loadFormData 拒绝: stepId 为空 formKey={}, instId={}", formKey, instId);
             return Collections.emptyMap();
         }
         FrmPhysicalTablePO po = migrationService.findActivePhysicalTable(formKey);
         if (po == null) {
-            System.out.println("[FormDataSave.loadFormData] ❌ 物理表不存在 formKey=" + formKey);
             log.warn("[FormDataSave] 物理表不存在 formKey={}", formKey);
             return Collections.emptyMap();
         }
         int v = formVersion != null ? formVersion : po.getFormVersion();
         String tableName = po.getTableName();
-        System.out.println("[FormDataSave.loadFormData] → 查物理表 " + tableName + " (formKey=" + formKey + " v=" + v +
-            " instId=" + instId + " stepId=" + stepId + ")");
+        log.debug("[FormDataSave.loadFormData] 查物理表 {} (formKey={} v={} instId={} stepId={})",
+            tableName, formKey, v, instId, stepId);
         Map<String, Object> row = dataRepository.findByInstIdAndStepId(formKey, v, instId, stepId);
         if (row == null || row.isEmpty()) {
-            System.out.println("[FormDataSave.loadFormData] → 物理表无此行，返回空 map");
+            log.debug("[FormDataSave.loadFormData] 物理表无此行，返回空 map table={}", tableName);
             return Collections.emptyMap();
         }
-        System.out.println("[FormDataSave.loadFormData] → 物理表返回 " + row.size() + " 列");
+        log.debug("[FormDataSave.loadFormData] 物理表返回 {} 列 table={}", row.size(), tableName);
         // 去掉 f_ 前缀、剥系统列、得到 {field → value}
-        Map<String, Object> result = new LinkedHashMap<>();
-        for (Map.Entry<String, Object> e : row.entrySet()) {
-            String k = e.getKey();
-            if (k.startsWith("f_")) {
-                result.put(k.substring(2), e.getValue());
-            }
-        }
-        System.out.println("[FormDataSave.loadFormData] → 返回 " + result.size() + " 个业务字段: " +
-            (result.size() > 0 ? String.join(",", result.keySet()) : "(空)"));
+        Map<String, Object> result = applyFieldRenameMapping(row, formKey);
+        log.debug("[FormDataSave.loadFormData] 返回 {} 个业务字段: {}",
+            result.size(), result.isEmpty() ? "(空)" : String.join(",", result.keySet()));
 
         // 20261003-G2：physical 子表回填
         //   语义：物理化后子表是唯一事实源——有记录回填数组（覆盖主表），无记录回填空数组
@@ -851,6 +853,64 @@ public class FormDataSaveService {
             }
         } catch (Exception e) {
             log.warn("[FormDataSave] 子表数据回填失败（忽略）: {}", e.getMessage());
+        }
+        return result;
+    }
+
+    /**
+     * 20261013-chenweihua（F5.3）：把物理行按「同名字段关联映射」转成 {field → value}。
+     *
+     * <p><b>为什么必须有这一步</b>：用户删掉「备注」(Fabc) 又新建「备注」(Fxyz)，
+     * 两者在库里是两列。没接线时新字段去找 {@code f_Fxyz} —— 该列不存在，
+     * 于是历史值<b>静默变空</b>：不抛异常、不打 error，页面只表现为「数据没了」。
+     * 关联后新组件读 {@code f_Fabc} 的列，历史值立即可见，无需数据迁移。</p>
+     *
+     * <p><b>为什么要反向映射</b>：本方法遍历的是「库里真实存在的列」，
+     * 而映射表给的是 new_field → old_field（正向）。
+     * 直接拿正向表去查列会全部落空，必须先反转成 old_field → new_field 才能逐列命中。
+     * 这也是 {@code FrmFieldRenameMapService.resolveDbColumn}（正向、给写路径用）
+     * 不能直接复用的原因 —— 方向相反。</p>
+     *
+     * <p><b>降级方向</b>：映射表读不到就按「无映射」直读。多显示一个空字段，
+     * 远好过整页表单报错；此时打 error 级日志，避免把「映射表挂了」伪装成「没有关联」。</p>
+     *
+     * @param row     物理表原始行，key 为真实列名（含 {@code f_} 前缀）
+     * @param formKey 表单 key，用于查映射
+     * @return {fieldName → value}，已剥掉 {@code f_} 前缀与系统列
+     */
+    private Map<String, Object> applyFieldRenameMapping(Map<String, Object> row, String formKey) {
+        Map<String, String> renameMappings = Collections.emptyMap();
+        try {
+            Map<String, String> loaded = renameMapService.loadRenameMappings(formKey);
+            if (loaded != null) {
+                renameMappings = loaded;
+            }
+        } catch (Exception e) {
+            log.error("[FormDataSave] 读取同名字段关联映射失败，降级为直读 formKey={}", formKey, e);
+        }
+
+        // 反转：old_field → new_field，让「遍历真实列」能命中映射
+        Map<String, String> columnToField = new HashMap<>();
+        for (Map.Entry<String, String> e : renameMappings.entrySet()) {
+            if (e.getKey() != null && e.getValue() != null) {
+                columnToField.put(e.getValue(), e.getKey());
+            }
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : row.entrySet()) {
+            String k = e.getKey();
+            if (k == null || !k.startsWith("f_")) {
+                continue;
+            }
+            String fieldName = k.substring(2);
+            // 有映射但新字段自己的列也存在 ⇒ 以新列为准（列已建好，映射不该覆盖新数据）
+            String mapped = columnToField.get(fieldName);
+            if (mapped != null && !row.containsKey("f_" + mapped)) {
+                result.put(mapped, e.getValue());
+            } else {
+                result.put(fieldName, e.getValue());
+            }
         }
         return result;
     }

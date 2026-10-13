@@ -4,6 +4,22 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 15s
 
+--- # 数据库管理模块（F6.4 密钥外置）
+# 20261013-chenweihua：本地开发显式降级到内置密钥，否则整个 /database/** 不可用。
+#
+# 症状与根因：application-database.yml 里 allow-default-key 恒为 false（生产要求），
+# 而本机没有注入 DB_PASSWORD_KEY ⇒ DatabasePasswordEncryptor 构造器抛异常。
+# 又因 application.yml 开了 spring.main.lazy-initialization: true，bean 延迟到
+# 首次请求才创建，于是「本该启动期失败」变成「首个 /database 请求 500」，
+# 表现为 tableObjectController / sqlEditorController 全部 Unsatisfied dependency。
+#
+# 为什么这里可以降级：密钥只用于解密 sys_database_connection.password，
+# 该表本地实测 0 行；且本文件是 dev profile，生产 profile 不读它。
+# 写法沿用本文件既有的 ${ENV:dev默认值} 惯例（同 sa-token.jwt-secret-key）。
+database:
+  encrypt:
+    allow-default-key: true
+
 --- # Sa-Token JWT 配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
