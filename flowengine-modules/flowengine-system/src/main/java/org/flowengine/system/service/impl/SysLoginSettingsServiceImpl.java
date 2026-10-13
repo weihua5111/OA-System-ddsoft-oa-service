@@ -44,9 +44,10 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
     private final SysConfigMapper configMapper;
     private final ISysConfigService configService;
 
-    // ── 7 个模板的 ID 列表 ──
+    // ── 8 个模板的 ID 列表 ──
+    // 20261013-chenweihua：新增 custom「全自定义」，详见 LoginSettingsBo#activeTemplate。
     private static final List<String> TEMPLATE_IDS = List.of(
-        "system", "default", "feishu", "modern", "darktech", "minimal", "gradient"
+        "system", "default", "feishu", "modern", "darktech", "minimal", "gradient", "custom"
     );
 
     // ═══════════════════════════════════════════════
@@ -263,6 +264,10 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         merged.setFooterLinks(stored.getFooterLinks() != null && !stored.getFooterLinks().isEmpty()
             ? stored.getFooterLinks() : defaults.getFooterLinks());
         merged.setPrimaryColor(StrUtil.blankToDefault(stored.getPrimaryColor(), defaults.getPrimaryColor()));
+        // 20261013-chenweihua：customRoute 刻意**不**做 blankToDefault 兜底。
+        // 其余字段留空意味着「用默认值」，而自定义路由留空意味着「回退内置登录页」，
+        // 语义不同：若把空值补成默认值，管理员清空路由想恢复内置登录页就会失效。
+        merged.setCustomRoute(StrUtil.trimToEmpty(stored.getCustomRoute()));
         return merged;
     }
 
@@ -368,6 +373,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
             case "darktech"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("安全登录"); }
             case "minimal"   -> { t.setWelcomeText("登录"); t.setLoginButtonText("继续登录"); }
             case "gradient"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("立即登录"); }
+            case "custom"    -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
             default          -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
         }
     }
@@ -382,6 +388,7 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
             case "darktech"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("安全登录"); }
             case "minimal"   -> { t.setWelcomeText("登录"); t.setLoginButtonText("继续登录"); }
             case "gradient"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("立即登录"); }
+            case "custom"    -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
             default          -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
         }
     }

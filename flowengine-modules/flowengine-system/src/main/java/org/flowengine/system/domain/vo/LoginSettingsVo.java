@@ -21,6 +21,6 @@ public class LoginSettingsVo implements Serializable {
     /** 当前选中的模板 ID */
     private String activeTemplate;
 
-    /** 7 个模板的配置，key 为模板 ID */
+    /** 8 个模板的配置，key 为模板 ID */
     private Map<String, LoginTemplateConfigVo> templates;
 }

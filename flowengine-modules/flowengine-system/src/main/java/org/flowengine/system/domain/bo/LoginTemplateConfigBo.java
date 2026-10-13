@@ -21,7 +21,7 @@ public class LoginTemplateConfigBo implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** 模板 ID：system / default / feishu / modern / darktech / minimal / gradient */
+    /** 模板 ID：system / default / feishu / modern / darktech / minimal / gradient / custom */
     private String templateId;
 
     // ── 品牌区 ──
@@ -91,4 +91,12 @@ public class LoginTemplateConfigBo implements Serializable {
     // ── 主题色 ──
     /** 主题色（6 位 HEX，如 #165DFF），空字符串表示使用模板默认色 */
     private String primaryColor;
+
+    // ── 全自定义（templateId = custom 时生效，其余模板忽略）──
+    /**
+     * 自定义登录页路由（站内路径，如 /studio/preview/xxx/yyy）。
+     * <p>20261013-chenweihua：未登录访问系统、或登录状态失效时直接落地到该路由，
+     * 不经过内置 /login。为空字符串时前端回退到内置登录页。</p>
+     */
+    private String customRoute;
 }

@@ -23,16 +23,19 @@ public class LoginSettingsBo implements Serializable {
 
     /**
      * 当前选中的模板 ID
-     * 枚举值：system / default / feishu / modern / darktech / minimal / gradient
+     * 枚举值：system / default / feishu / modern / darktech / minimal / gradient / custom
+     *
+     * 20261013-chenweihua：新增 custom「全自定义」—— 不使用内置模板渲染，
+     * 把未登录 / 登录失效时的落地路由交给管理员配置的任意站内页面。
      */
     @NotBlank(message = "activeTemplate 不能为空")
     @Pattern(
-        regexp = "^(system|default|feishu|modern|darktech|minimal|gradient)$",
+        regexp = "^(system|default|feishu|modern|darktech|minimal|gradient|custom)$",
         message = "activeTemplate 值不合法"
     )
     private String activeTemplate;
 
-    /** 7 个模板的配置，key 为模板 ID */
+    /** 8 个模板的配置，key 为模板 ID */
     @NotNull(message = "templates 不能为空")
     private Map<String, LoginTemplateConfigBo> templates;
 }

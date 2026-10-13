@@ -18,7 +18,8 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 登录页面设置 Controller
  * <p>
- * 前端 7 套登录模板的个性化配置（Logo、背景图、文案、第三方登录、主题色、页脚链接等）。
+ * 前端 8 套登录风格的个性化配置（Logo、背景图、文案、第三方登录、主题色、页脚链接等），
+ * 以及「全自定义」风格的自定义登录页路由。
  * 数据存储在 {@code sys_config} 表，configKey = 'sys.login.settings'。
  * </p>
  *
@@ -52,7 +53,7 @@ public class SysLoginSettingsController extends BaseController {
      * 获取单个模板配置
      * <p>无需鉴权，登录页渲染指定模板时调用</p>
      *
-     * @param templateId 模板 ID：system / default / feishu / modern / darktech / minimal / gradient
+     * @param templateId 模板 ID：system / default / feishu / modern / darktech / minimal / gradient / custom
      */
     @GetMapping("/template/{templateId}")
     public R<LoginTemplateConfigVo> getTemplate(@PathVariable String templateId) {
