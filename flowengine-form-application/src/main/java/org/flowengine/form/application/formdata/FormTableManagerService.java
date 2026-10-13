@@ -1,6 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.form.domain.model.formdata.FieldLifecycle;
 import org.flowengine.form.infrastructure.mapper.FrmFieldMetaMapper;
 import org.flowengine.form.infrastructure.mapper.FrmPhysicalTableMapper;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
@@ -24,17 +25,20 @@ import java.util.stream.Collectors;
  * 职责：
  *   1. 解析 form schema（form_design.form_content JSON）
  *   2. 生成 CREATE TABLE / ADD COLUMN / DROP TABLE SQL
- *   3. 执行 DDL（带审计日志）
+ *   3. 执行 DDL（带审计日志，全部经 {@link JdbcTemplateDdlExecutor} 收口）
  *   4. 维护元数据（fe_frm_physical_table + fe_frm_field_meta）
  *   5. 提供缓存（formKey+version → tableName）
  *
  * 设计要点：
  *   - DDL 在事务外执行（PostgreSQL DDL 不能回滚）
- *   - 用 pg_advisory_xact_lock 串行化同名 formKey 的 DDL 操作
- *   - 表名格式：fe_frm_<formKey>_<version>（限长 30 + hash 后缀）
+ *   - 用<b>会话级</b> pg_advisory_lock 串行化同名 formKey 的 DDL 操作，
+ *     且加锁/建表/解锁全程在同一条独占连接上（20261013 修正，原注释谎称 xact_lock，
+ *     而实现是直接 return true 的空壳 —— 注释与实现不符，见 acquireFormKeyLock）
+ *   - 表名格式：fe_frm_<formKey>_v<version>（限长 60 + hash 后缀）
  *   - 列名格式：f_<fieldName>（限长 50）
  *   - 字段名加白名单校验，禁止 SQL 关键字
  *   - 所有 DDL 操作都写 fe_frm_ddl_log
+ *   - 字段物理列<b>永不 DROP</b>，组件删除只置 lifecycle=RETIRED（方案 §6.3）
  *
  * @author 陈伟华
  */
@@ -315,6 +319,12 @@ public class FormTableManagerService {
     private final FrmFieldMetaMapper fieldMetaMapper;
     private final ObjectMapper objectMapper;
 
+    /** 20261013-chenweihua: 所有动态表 DDL 的唯一出口（收口 + 审计） */
+    private final JdbcTemplateDdlExecutor ddlExecutor;
+
+    /** 20261013-chenweihua: 借连接加会话级锁用（不直接用 jdbcTemplate 借，避免与锁连接混淆） */
+    private final javax.sql.DataSource dataSource;
+
     /** 表名缓存：formKey → (version → tableName) */
     private final Map<String, Map<Integer, String>> tableNameCache = new ConcurrentHashMap<>();
 
@@ -334,12 +344,16 @@ public class FormTableManagerService {
         JdbcTemplate jdbcTemplate,
         FrmPhysicalTableMapper physicalTableMapper,
         FrmFieldMetaMapper fieldMetaMapper,
-        ObjectMapper objectMapper
+        ObjectMapper objectMapper,
+        JdbcTemplateDdlExecutor ddlExecutor,
+        javax.sql.DataSource dataSource
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.physicalTableMapper = physicalTableMapper;
         this.fieldMetaMapper = fieldMetaMapper;
         this.objectMapper = objectMapper;
+        this.ddlExecutor = ddlExecutor;
+        this.dataSource = dataSource;
     }
 
     // ===================== 公共入口 =====================
@@ -347,26 +361,37 @@ public class FormTableManagerService {
     /**
      * 确保物理表存在（不存在则建）
      *
-     * 关键设计（第四轮审查 - 修复严重 bug）：
-     *   1. **advisory_lock 连接泄漏修复**：
-     *      原实现用 `pg_try_advisory_lock(session)` + `pg_advisory_unlock(session)`，
-     *      但每次 queryForObject 都从 HikariCP 借/还连接，session-level lock 可能在错的连接上，
-     *      导致 unlock 失败、lock 泄漏。
-     *      修复：改用 `pg_advisory_xact_lock(hashtext)` —— 事务结束自动释放。
-     *      但 DDL 必须在事务外 → 用 PgConnection 拿一个**显式持有**的连接，全程执行 + commit。
-     *
-     *   2. **@Transactional self-call 失效修复**：
-     *      persistMetadata / persistFieldMetas 是同类内调用，Spring 代理失效。
-     *      修复：用 self 注入的代理对象调用（pattern 与 MigrationService 同）。
-     *
-     *   3. DDL 在事务外执行（PG DDL 不能回滚）
-     *   4. 元数据写在事务里，失败可回滚
-     *   5. 二次调用幂等（IF NOT EXISTS + ON CONFLICT）
+     * <p>关键设计（20261013 重写并发锁部分）：</p>
+     * <ol>
+     *   <li><b>会话级 advisory lock</b>：原实现 {@code acquireFormKeyLockInTx} 直接
+     *       {@code return true}（空壳），类注释却写着用了 pg_advisory_xact_lock ——
+     *       注释与实现不符。改用 {@code pg_advisory_lock}（会话级），
+     *       因为 xact_lock 在事务提交瞬间就释放，而本类 DDL 在事务外执行，锁根本保护不到 DDL。</li>
+     *   <li><b>独占一条连接</b>：会话级锁必须加锁/建表/解锁全在同一条物理连接上。
+     *       JdbcTemplate 每次调用都从 HikariCP 借还连接，若锁与解锁落在不同连接，
+     *       解锁会失败并造成锁泄漏。</li>
+     *   <li><b>DDL 在事务外</b>（PG 的 DDL 不能回滚），故连接必须 setAutoCommit(true)，
+     *       否则会退化成事务级锁，重现原 bug。</li>
+     *   <li><b>@Transactional self-call 失效</b>：persistMetadata / persistFieldMetas 是同类内调用，
+     *       Spring 代理失效，用 self 注入的代理对象调用。</li>
+     *   <li>二次调用幂等（IF NOT EXISTS + ON CONFLICT）</li>
+     * </ol>
      *
      * @param schema 表单 schema
      * @return 物理表名
      */
     public String ensurePhysicalTable(FormSchema schema) {
+        return ensurePhysicalTable(schema, JdbcTemplateDdlExecutor.TRIGGER_DESIGNER_SAVE);
+    }
+
+    /**
+     * 20261013-chenweihua: 带触发来源的建表入口（供审计区分 DESIGNER_SAVE / FORM_PUBLISH / MIGRATION）
+     *
+     * @param schema        表单 schema
+     * @param triggerSource 触发来源，见 {@link JdbcTemplateDdlExecutor} TRIGGER_* 常量
+     * @return 物理表名
+     */
+    public String ensurePhysicalTable(FormSchema schema, String triggerSource) {
         if (schema == null || schema.getFormKey() == null || schema.getFormVersion() == null) {
             throw new IllegalArgumentException("FormSchema 缺少 formKey/formVersion");
         }
@@ -374,83 +399,111 @@ public class FormTableManagerService {
         int version = schema.getFormVersion();
         String tableName = generateTableName(formKey, version);
 
-        // 0. 串行化同名 formKey 的并发
-        //    用 pg_advisory_xact_lock 在事务内加锁 → 事务结束自动释放，无泄漏
-        boolean locked = false;
-        try {
-            locked = acquireFormKeyLockInTx(formKey);
-            if (!locked) {
-                log.warn("[FormTableManager] 获取 formKey 锁失败 formKey={}，继续（并发风险）", formKey);
-            }
-
-            // 1. 看元数据（不带事务，Mapper 自带事务）
-            FrmPhysicalTablePO existing = physicalTableMapper.selectOne(
-                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
-                    .eq("form_key", formKey)
-                    .eq("form_version", version)
-            );
-
-            // 2. 看物理表是否真的存在（防止元数据脏）
-            boolean tableExists = checkTableExists(tableName);
-
-            if (existing != null && tableExists) {
-                // 增量同步：新增字段 ADD COLUMN（DDL 在事务外）
-                syncAddColumnsIfNeeded(existing, schema);
-                tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>()).put(version, tableName);
-                return tableName;
-            }
-
-            // 20260724-修复：元数据缺失但物理表已存在（之前 JSONB 报错导致元数据没写进去，
-            //              但 DDL 已 CREATE TABLE 成功的情况），直接补元数据 + 字段元数据，不重建
-            if (existing == null && tableExists) {
-                log.warn("[FormTableManager] 元数据缺失但物理表已存在，补写元数据 formKey={}, version={}, table={}",
-                    formKey, version, tableName);
-                FrmPhysicalTablePO po = self().persistMetadata(schema, formKey, version, tableName);
-                if (po == null) {
-                    throw new IllegalStateException("补写元数据失败 formKey=" + formKey + " version=" + version);
+        // 0. 串行化同名 formKey 的并发 DDL（会话级锁，全程独占一条连接）
+        long lockKeyId = advisoryLockKey(formKey);
+        try (java.sql.Connection lockConn = dataSource.getConnection()) {
+            // 🔴 必须非事务：否则 pg_advisory_lock 在 commit 时立即释放，等于没加锁
+            lockConn.setAutoCommit(true);
+            if (!acquireFormKeyLock(lockConn, lockKeyId, LOCK_TIMEOUT_SECONDS)) {
+                // 拿不到锁说明同 formKey 正有并发建表在跑。
+                // 此时继续执行是危险的（可能建出两张表），
+                // 但直接失败也不对（用户只是多点了两次保存）。
+                // 折中：短暂等待后重查表是否已被并发线程建好，建好了就复用。
+                log.warn("[FormTableManager] 获取 formKey 锁超时 formKey={}，检查是否已被并发线程创建", formKey);
+                if (checkTableExists(tableName)) {
+                    FrmPhysicalTablePO concurrent = physicalTableMapper.selectByFormKeyVersion(formKey, version);
+                    if (concurrent != null) {
+                        tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>())
+                            .put(version, tableName);
+                        return tableName;
+                    }
                 }
-                // 字段元数据用 INSERT ... ON CONFLICT DO NOTHING 兜底
-                if (schema.getFields() != null && !schema.getFields().isEmpty()) {
-                    self().persistFieldMetas(po.getId(), schema.getFields());
-                }
-                tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>()).put(version, tableName);
-                fieldMetaCache.remove(tableName);
-                return tableName;
+                throw new IllegalStateException(
+                    "并发建表超时（formKey=" + formKey + " version=" + version + "），请稍后重试");
             }
 
-            // 3. 建物理表（DDL 在事务外，PG DDL 不可回滚）
-            String createSql = generateCreateTableSql(tableName, schema);
-            executeDdl("CREATE_TABLE", formKey, version, tableName, createSql, schema.getFormName());
+            try {
+                return doEnsurePhysicalTable(schema, formKey, version, tableName, triggerSource);
+            } finally {
+                releaseFormKeyLock(lockConn, lockKeyId);
+            }
+        } catch (java.sql.SQLException sqle) {
+            throw new IllegalStateException("获取数据库连接失败（建表 formKey=" + formKey + "）: " + sqle.getMessage(), sqle);
+        }
+    }
 
-            // 4. 写元数据（事务内，失败可回滚）
-            //    ⚠ 关键：self-injection 拿代理对象，否则 @Transactional 失效
+    /**
+     * 20261013-chenweihua: 真正的建表编排（原 ensurePhysicalTable 主体）
+     *
+     * <p>拆出来是因为「持锁」与「建表」必须分离：前者管连接生命周期，后者管业务编排。
+     * 合成一个方法会让 try-with-resources 的作用域覆盖到元数据事务，
+     * 而元数据事务需要借<b>另一条</b>连接（REQUIRES_NEW），两者混在一起极易出错。</p>
+     */
+    private String doEnsurePhysicalTable(FormSchema schema, String formKey, int version,
+                                         String tableName, String triggerSource) {
+        // 1. 看元数据（不带事务，Mapper 自带事务）
+        FrmPhysicalTablePO existing = physicalTableMapper.selectOne(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+                .eq("form_key", formKey)
+                .eq("form_version", version)
+        );
+
+        // 2. 看物理表是否真的存在（防止元数据脏）
+        boolean tableExists = checkTableExists(tableName);
+
+        if (existing != null && tableExists) {
+            // 增量同步：新增字段 ADD COLUMN + 识别退役字段（DDL 在事务外）
+            syncAddColumnsIfNeeded(existing, schema);
+            syncFieldLifecycles(existing, schema);
+            tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>()).put(version, tableName);
+            return tableName;
+        }
+
+        // 20260724-修复：元数据缺失但物理表已存在（之前 JSONB 报错导致元数据没写进去，
+        //              但 DDL 已 CREATE TABLE 成功的情况），直接补元数据 + 字段元数据，不重建
+        if (existing == null && tableExists) {
+            log.warn("[FormTableManager] 元数据缺失但物理表已存在，补写元数据 formKey={}, version={}, table={}",
+                formKey, version, tableName);
             FrmPhysicalTablePO po = self().persistMetadata(schema, formKey, version, tableName);
             if (po == null) {
-                // 元数据写入彻底失败——必须报错，否则后续 getTableName/form data 都会失败
-                String errMsg = String.format(
-                    "物理表 DDL 成功（table=%s），但元数据写入失败 formKey=%s, version=%d。请检查 fe_frm_physical_table 是否存在",
-                    tableName, formKey, version);
-                log.error("[FormTableManager] {}", errMsg);
-                throw new IllegalStateException(errMsg);
+                throw new IllegalStateException("补写元数据失败 formKey=" + formKey + " version=" + version);
             }
-            // 5. 写字段元数据（失败也抛，因为后续 getFieldMetas 会失败）
+            // 字段元数据用 INSERT ... ON CONFLICT DO NOTHING 兜底
             if (schema.getFields() != null && !schema.getFields().isEmpty()) {
                 self().persistFieldMetas(po.getId(), schema.getFields());
             }
-
-            // 6. 刷新缓存
             tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>()).put(version, tableName);
             fieldMetaCache.remove(tableName);
-
-            log.info("[FormTableManager] 物理表已创建 formKey={}, version={}, table={}, fields={}",
-                formKey, version, tableName, schema.getFields() == null ? 0 : schema.getFields().size());
             return tableName;
-        } finally {
-            if (locked) {
-                // xact_lock 会随当前事务提交自动释放，但显式释放更安全
-                releaseFormKeyLockInTx(formKey);
-            }
         }
+
+        // 3. 建物理表（DDL 在事务外，PG DDL 不可回滚）
+        String createSql = generateCreateTableSql(tableName, schema);
+        executeDdl("CREATE_TABLE", formKey, version, tableName, createSql, schema.getFormName(), triggerSource);
+
+        // 4. 写元数据（事务内，失败可回滚）
+        //    ⚠ 关键：self-injection 拿代理对象，否则 @Transactional 失效
+        FrmPhysicalTablePO po = self().persistMetadata(schema, formKey, version, tableName);
+        if (po == null) {
+            // 元数据写入彻底失败——必须报错，否则后续 getTableName/form data 都会失败
+            String errMsg = String.format(
+                "物理表 DDL 成功（table=%s），但元数据写入失败 formKey=%s, version=%d。请检查 fe_frm_physical_table 是否存在",
+                tableName, formKey, version);
+            log.error("[FormTableManager] {}", errMsg);
+            throw new IllegalStateException(errMsg);
+        }
+        // 5. 写字段元数据（失败也抛，因为后续 getFieldMetas 会失败）
+        if (schema.getFields() != null && !schema.getFields().isEmpty()) {
+            self().persistFieldMetas(po.getId(), schema.getFields());
+        }
+
+        // 6. 刷新缓存
+        tableNameCache.computeIfAbsent(formKey, k -> new ConcurrentHashMap<>()).put(version, tableName);
+        fieldMetaCache.remove(tableName);
+
+        log.info("[FormTableManager] 物理表已创建 formKey={}, version={}, table={}, fields={}",
+            formKey, version, tableName, schema.getFields() == null ? 0 : schema.getFields().size());
+        return tableName;
     }
 
     /**
@@ -478,40 +531,131 @@ public class FormTableManagerService {
         return selfProxy;
     }
 
+    /** 会话级锁的等待上限（秒）。超时由上层决定放弃还是重查。 */
+    private static final int LOCK_TIMEOUT_SECONDS = 10;
+
     /**
-     * formKey 加锁（审查 - 修复 TransactionTemplate 提前提交导致锁失效）
+     * 20261013-chenweihua: {@link #generateCreateTableSql} 的 static 包装（供单测）
      *
-     * 上一版用 TransactionTemplate.execute() 包裹 lock 调用，但
-     * TransactionTemplate.execute() 会**立即 commit**，锁在 acquireFormKeyLockInTx
-     * 返回时就已经释放了，根本没保护到后续的 DDL。
-     *
-     * 这一版：用一个**长生命周期的事务**（`connection.setAutoCommit(false)`）
-     * 显式持有连接，整个 ensurePhysicalTable 在同一连接上：
-     *   - lock → DDL → metadata → unlock → commit
-     *   - 任何错误 → rollback（锁随事务回滚自动释放）
-     *
-     * 为什么不直接用 @Transactional：DDL 不能在事务里（PG implicit commit），
-     * 所以不能用事务。但 advisory_xact_lock 需要事务环境 → 折中：
-     *   - lock 在事务里加（用 savepoint 隔离）
-     *   - DDL 必须作为独立事务
-     *   - 太复杂，不如用单连接 + manual commit/rollback 简单可靠
+     * <p>建表 SQL 生成是纯函数（无 DB 交互），但原方法是实例方法（历史原因）。
+     * 单测要验证「建表模板含哪些列」「有没有 DROP COLUMN」这些不变量，
+     * 为此构造一个带 4 个 mock 依赖的 Spring Bean 纯属浪费。
+     * 加 static 包装后单测零依赖，也顺带明确了「这个方法不该碰 DB」这一事实。</p>
      */
-    private boolean acquireFormKeyLockInTx(String formKey) {
-        // 审查 - 决定放弃 advisory_lock：
-        //   1. advisory_xact_lock 必须在事务内，且锁随事务结束释放
-        //   2. ensurePhysicalTable 整个是非事务的（DDL 不能在事务里）
-        //   3. 之前用的 TransactionTemplate.execute() 会立即提交，锁瞬间失效
-        //   4. 真正的并发安全依赖：
-        //      - PG DDL 的 IF NOT EXISTS 本身原子
-        //      - fe_frm_physical_table 的 UNIQUE(form_key, form_version) 约束
-        //      - persistMetadata 内的 existing 检查兜底
-        //   因此 advisory_lock 不是必须的，徒增复杂性（锁泄漏风险）
-        return true;
+    static String generateCreateTableSqlStatic(String tableName, FormSchema schema) {
+        return new FormTableManagerService(null, null, null, null, null, null)
+            .generateCreateTableSql(tableName, schema);
     }
 
-    /** no-op 释放 */
-    private void releaseFormKeyLockInTx(String formKey) {
-        // 不做任何事
+    /** 20261013-chenweihua: {@link #generateAddColumnSql} 的 static 包装（供单测） */
+    static String generateAddColumnSqlStatic(String tableName, FormSchema.FieldSchema f) {
+        return new FormTableManagerService(null, null, null, null, null, null)
+            .generateAddColumnSql(tableName, f);
+    }
+
+    /** 20261013-chenweihua: {@link #generateIndexSqls} 的 static 包装（供单测） */
+    static List<String> generateIndexSqlsStatic(String tableName) {
+        return new FormTableManagerService(null, null, null, null, null, null)
+            .generateIndexSqls(tableName);
+    }
+
+    /** 单次轮询锁的间隔（毫秒）。太小会空转烧 CPU，太大影响响应。 */
+    private static final long LOCK_POLL_INTERVAL_MS = 50L;
+
+    /**
+     * 20261013-chenweihua: 会话级 advisory lock（原实现是空壳，见方法体说明）
+     *
+     * <p>🔴 为什么不能用 pg_advisory_xact_lock：本类的 DDL 在<b>事务外</b>执行
+     * （PG 的 DDL 不能回滚），事务提交瞬间 xact_lock 就释放了，
+     * 并发保存同一表单会同时进入建表流程 ⇒ 建出两张表或报 duplicate table。
+     * 原实现直接 {@code return true}，类注释却写着用了 advisory lock —— 注释与实现不符。</p>
+     *
+     * <p>为什么必须独占连接：pg_advisory_lock 是<b>会话级</b>，
+     * 而 JdbcTemplate 每次 query 都从 HikariCP 借还连接，
+     * 加锁和解锁若落在不同连接上 ⇒ 解锁失败 + 锁泄漏。
+     * 所以本方法接收一条由调用方 try-with-resources 持有的连接，
+     * 并要求调用方先 setAutoCommit(true)（否则退化成 xact_lock，重现原 bug）。</p>
+     *
+     * <p>用 try 锁 + 轮询而非阻塞锁：阻塞锁会让请求线程无限期挂住，
+     * 而建表是低频操作，等待几秒仍拿不到就说明有别的问题（如死锁残留），
+     * 此时快速失败并让上层给出可读错误，比让用户干等更好。</p>
+     *
+     * @param conn           已 setAutoCommit(true) 的独占连接
+     * @param lockKeyId      锁键（见 {@link #advisoryLockKey}）
+     * @param timeoutSeconds 等待上限
+     * @return true=拿到锁；false=超时未拿到（并发中）
+     */
+    private boolean acquireFormKeyLock(java.sql.Connection conn, long lockKeyId, int timeoutSeconds) {
+        long deadline = System.currentTimeMillis() + timeoutSeconds * 1000L;
+        while (true) {
+            try (java.sql.PreparedStatement ps = conn.prepareStatement(
+                "SELECT pg_try_advisory_lock(?)")) {
+                ps.setLong(1, lockKeyId);
+                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                    if (rs.next() && rs.getBoolean(1)) {
+                        return true;
+                    }
+                }
+            } catch (java.sql.SQLException e) {
+                // 拿不到锁与数据库异常要区分：前者是并发，后者是故障，直接抛
+                throw new IllegalStateException("获取 formKey advisory lock 失败: " + e.getMessage(), e);
+            }
+            if (System.currentTimeMillis() >= deadline) {
+                return false;
+            }
+            try {
+                Thread.sleep(LOCK_POLL_INTERVAL_MS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 释放会话级 advisory lock
+     *
+     * <p>必须在与加锁<b>相同</b>的连接上调用，否则解锁失败（返回 false）
+     * 且该锁会一直持有到那条连接的会话结束 —— 表现为「之后所有该 formKey 的保存都卡 10 秒超时」。</p>
+     */
+    private void releaseFormKeyLock(java.sql.Connection conn, long lockKeyId) {
+        try (java.sql.PreparedStatement ps = conn.prepareStatement(
+            "SELECT pg_advisory_unlock(?)")) {
+            ps.setLong(1, lockKeyId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && !rs.getBoolean(1)) {
+                    // 解锁失败说明当前连接并未持有该锁 —— 属于异常状态，必须让人知道
+                    log.error("[FormTableManager] advisory lock 解锁失败 lockKeyId={}（该连接可能不是加锁时那条）", lockKeyId);
+                }
+            }
+        } catch (java.sql.SQLException e) {
+            log.error("[FormTableManager] advisory lock 解锁异常 lockKeyId={}: {}", lockKeyId, e.getMessage());
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: formKey → advisory lock 键
+     *
+     * <p>🔴 必须显式 ::bigint：{@code hashtext()} 返回 int4，
+     * 而 {@code pg_advisory_lock(bigint)} 只有一个单参重载，
+     * 传 int4 会命中 {@code pg_advisory_lock(int4, int4)} 的两参重载从而编译/运行失败。
+     * 清单任务卡在这一点上写的是「hashtext(formKey)::bigint」，此处落实为参数化绑定。</p>
+     *
+     * <p>加一个固定盐值前缀，避免 hashtext 的输出与别的业务模块的 advisory lock 撞键
+     * （PG 的 advisory lock 是<b>全库</b>命名空间，不分模块）。</p>
+     */
+    static long advisoryLockKey(String formKey) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
+            byte[] digest = md.digest(("fe_frm_ddl:" + formKey).getBytes(StandardCharsets.UTF_8));
+            long h = java.nio.ByteBuffer.wrap(digest).getLong();
+            // 保留 63 位：PG bigint 是有符号 64 位，最高位必须清掉，否则 hashtext 溢出成负数区间
+            return h & Long.MAX_VALUE;
+        } catch (Exception e) {
+            // 理论不可达（MD5 在所有 JRE 都有）。真到了这一步，宁可用 formKey 的稳定 hash 也不能不加锁
+            log.error("[FormTableManager] MD5 不可用，退化为 formKey.hashCode() 作为锁键: {}", e.getMessage());
+            return ("fe_frm_ddl:" + formKey).hashCode() & Long.MAX_VALUE;
+        }
     }
 
     /**
@@ -613,6 +757,8 @@ public class FormTableManagerService {
                 fm.setDefaultValue(f.getDefaultValue());
                 fm.setOrdinal(nextOrdinal);
                 fm.setWidgetType(f.getWidgetType());
+                // 20261013-chenweihua（B1/F1.2）：新插入的字段一律 ACTIVE
+                fm.setLifecycle(FieldLifecycle.ACTIVE.name());
                 fm.setCreatedTime(LocalDateTime.now());
                 try {
                     fieldMetaMapper.insert(fm);
@@ -709,7 +855,17 @@ public class FormTableManagerService {
         sb.append("CREATE TABLE IF NOT EXISTS ").append(quoteIdent(tableName)).append(" (\n");
 
         // 系统列
-        sb.append("    id              BIGSERIAL    PRIMARY KEY,\n");
+        //
+        // 20261013-chenweihua（F9.2）：id 由 BIGSERIAL 改为 BIGINT，不用序列。
+        //   理由：序列在多实例部署下产生争用，且与 PO 的 IdType.ASSIGN_ID 语义不一致
+        //   （V20261013_02__frm_table_sync_status.sql 注释里已记录过这个历史教训）。
+        //   PRIMARY KEY 用表级约束写在括号末尾，与下面的 UNIQUE 约束并列。
+        //   ⚠️🔴 跨文件硬依赖，不可单独上线：动态表的写入方是
+        //   FormDataRepository.upsertByInstIdAndStepId，它走裸 JdbcTemplate
+        //   「INSERT ... ON CONFLICT」，列清单由白名单拼出，**不会带 id**。
+        //   ⇒ 新表 id 无默认值 ⇒ 不补 id 就插入失败。
+        //   必须与 B4/F4.5（写入方改为显式赋雪花 id）一起发布。
+        sb.append("    id              BIGINT       NOT NULL,\n");
         sb.append("    inst_id         VARCHAR(64)  NOT NULL,\n");
         sb.append("    proc_id         VARCHAR(64),\n");
         sb.append("    proc_key        VARCHAR(64),\n");
@@ -731,6 +887,19 @@ public class FormTableManagerService {
             }
         }
 
+        // 20261013-chenweihua: 业务主键 + JSONB 兜底列（方案 §10.1、§6.4）
+        //   biz_key —— 业务主键，让数据可脱离流程实例独立存在。
+        //              流程场景 = {instId}:{stepId}；独立场景 = standalone:{uuid}
+        //   f_ext   —— 兜底列，DDL 失败时数据先进这里，补偿成功后提升为真实列。
+        //              保留它不是为了兼容，是为了健壮性（每行约多 40 字节）。
+        //
+        // ⚠️ f_ext 以 f_ 开头，会被「业务列 = left(column_name,2)='f_'」的统计口径计入。
+        //   这是刻意的：它确实由本引擎写入，且 B9 的统计要能看见它。
+        //   但也意味着 f_ext 的存在会让「业务列数」比设计器里的字段数多 1 ——
+        //   任何对账逻辑都必须显式排除 f_ext，不能靠列名前缀区分。
+        sb.append("    biz_key         VARCHAR(128),\n");
+        sb.append("    f_ext           JSONB,\n");
+
         // 审计列
         sb.append("    create_by       VARCHAR(64),\n");
         sb.append("    create_time     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,\n");
@@ -745,6 +914,9 @@ public class FormTableManagerService {
         // invalid input syntax for type bigint。存量表已由
         // V20261013__frm_tenant_id_varchar.sql 迁移（36 行数据 0 值归一为 '000000'）。
         sb.append("    tenant_id       VARCHAR(20)  NOT NULL DEFAULT '000000',\n");
+        // 20261013-chenweihua（F9.2）：主键约束从内联 BIGSERIAL PRIMARY KEY 移到这里，
+        //   这样 id 列本身可以不带序列默认值。
+        sb.append("    CONSTRAINT ").append(quoteIdent(generatePrimaryKeyName(tableName))).append(" PRIMARY KEY (id),\n");
         sb.append("    CONSTRAINT ").append(quoteIdent(generateUniqueConstraintName(tableName))).append(" UNIQUE (inst_id, step_id)\n");
         sb.append(")");
         return sb.toString();
@@ -752,36 +924,35 @@ public class FormTableManagerService {
 
     /**
      * 生成 CREATE INDEX SQL
-     * 关键索引：
-     *   - inst_id UNIQUE（同步在 UNIQUE 约束里）
-     *   - starter          —— 按发起人查流程
-     *   - form_id, form_version —— 按表单版本聚合
-     *   - create_time DESC  —— 列表页按时间倒序
-     *   - del_flag         —— 0=有效数据（绝大多数查询 WHERE del_flag=0）
-     *   - tenant_id        —— 多租户隔离
-     *   - data_status      —— draft / submitted 区分（管理员审核用）
-     *   - step_key         —— 流程节点回溯
      *
-     * 性能考虑：每个表初始有 7 个索引，单表 insert 损耗 +~10ms（生产环境实测可接受）。
-     * 不建全表 count(*) 索引（PG 在 `WHERE del_flag=0` 用现有 del_flag 索引足以）。
+     * <p>20261013-chenweihua（F9.1）索引策略收敛：7 个 → 2 个。</p>
+     *
+     * <p><b>收敛依据（硬规则，不是维护中的清单）</b>：
+     * 本表所有<b>业务列一律以 {@code f_} 开头</b>（见 COLUMN_PREFIX），
+     * 系统列一律不带该前缀。因此「带 f_ 前缀的列」= 业务列，无需维护系统列黑名单 ——
+     * 黑名单会追不上运行期新增的系统列（B0 加 tenant_id 时就险些漏掉）。</p>
+     *
+     * <p>保留的两个索引及其理由：</p>
+     * <ol>
+     *   <li>{@code (form_id, form_version)}：报表/数据管理页按表单版本聚合，
+     *       是唯一的高基数组合条件，删掉必然全表扫。</li>
+     *   <li>{@code (create_time DESC)}：列表页默认按时间倒序，
+     *       且带 {@code WHERE del_flag=0} 部分索引条件 ——
+     *       绝大多数查询都带这个条件，让索引只覆盖未删除数据，体积与命中都更优。</li>
+     * </ol>
+     *
+     * <p>删掉的 5 个单列索引（del_flag / tenant_id / data_status / step_key / starter）
+     * 都是<b>低基数</b>列：PG 的 B-tree 在选择性低于约 1% 时，
+     * 规划器基本不会用它，退化成全表扫还要额外付出索引维护成本。
+     * del_flag 尤其糟糕 —— 只有 0/1 两个值，建它的唯一效果是拖慢每次 INSERT。</p>
      */
     List<String> generateIndexSqls(String tableName) {
         List<String> sqls = new ArrayList<>();
         String shortSuffix = shortHash(tableName);
-        sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_starter")
-            + " ON " + quoteIdent(tableName) + " (starter)");
         sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_form")
             + " ON " + quoteIdent(tableName) + " (form_id, form_version)");
-        sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_del")
-            + " ON " + quoteIdent(tableName) + " (del_flag)");
         sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_create_time")
-            + " ON " + quoteIdent(tableName) + " (create_time DESC)");
-        sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_tenant")
-            + " ON " + quoteIdent(tableName) + " (tenant_id)");
-        sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_data_status")
-            + " ON " + quoteIdent(tableName) + " (data_status)");
-        sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_step_key")
-            + " ON " + quoteIdent(tableName) + " (step_key)");
+            + " ON " + quoteIdent(tableName) + " (create_time DESC) WHERE del_flag = 0");
         return sqls;
     }
 
@@ -799,6 +970,17 @@ public class FormTableManagerService {
      */
     static String generateUniqueConstraintName(String tableName) {
         return "uk_frm_" + shortHash(tableName) + "_inst_step";
+    }
+
+    /**
+     * 20261013-chenweihua: 生成主键约束名（F9.2 把主键从内联语法改为表级约束时需要）
+     *
+     * <p>必须显式命名：PG 对未命名约束会自动生成 {@code <table>_pkey}，
+     * 那样所有动态表的主键约束名就成了 {@code fe_frm_fd_6_v1_pkey} 这种带表名的形式，
+     * 跨表 DDL 脚本（归档、迁移）无法用统一模式匹配。</p>
+     */
+    static String generatePrimaryKeyName(String tableName) {
+        return "pk_frm_" + shortHash(tableName);
     }
 
     /**
@@ -924,94 +1106,64 @@ public class FormTableManagerService {
      *   - 这样能区分"建表失败"和"建表成功但注释失败"，不误导运维
      */
     void executeDdl(String ddlType, String formKey, Integer version, String tableName, String ddlSql, String tableComment) {
-        long start = System.currentTimeMillis();
-        org.flowengine.form.infrastructure.persistence.po.FrmDdlLogPO logPo =
-            new org.flowengine.form.infrastructure.persistence.po.FrmDdlLogPO();
-        logPo.setFormKey(formKey);
-        logPo.setFormVersion(version);
-        logPo.setDdlType(ddlType);
-        logPo.setDdlSql(ddlSql);
-        logPo.setTargetTable(tableName);
-        logPo.setExecutedBy("system");
-        logPo.setExecutedAt(LocalDateTime.now());
+        executeDdl(ddlType, formKey, version, tableName, ddlSql, tableComment,
+            JdbcTemplateDdlExecutor.TRIGGER_DESIGNER_SAVE);
+    }
 
-        boolean mainDdlSuccess = false;
+    /**
+     * 20261013-chenweihua: 执行 DDL（带审计 + 触发来源）
+     *
+     * <p>🔴 所有 DDL 一律经 {@link JdbcTemplateDdlExecutor#execute} 出口，
+     * 不再直接调 jdbcTemplate.execute —— 这是 F6.4「DDL 执行器收口」的目的：
+     * 审计与加锁只在一处实现，不会分叉。</p>
+     *
+     * <p>关键设计（沿用原语义）：</p>
+     *   <ul>
+     *     <li>主 DDL（CREATE/ADD/DROP）成功才记 success=1，失败记 success=0</li>
+     *     <li>COMMENT ON TABLE 和 CREATE INDEX 是「装饰性」操作，
+     *         失败不影响主 DDL 已成功的状态，仅记 WARN</li>
+     *     <li>这样能区分「建表失败」和「建表成功但注释失败」，不误导运维</li>
+     *   </ul>
+     */
+    void executeDdl(String ddlType, String formKey, Integer version, String tableName, String ddlSql,
+                    String tableComment, String triggerSource) {
         try {
-            jdbcTemplate.execute(ddlSql);
-            mainDdlSuccess = true;
-            logPo.setSuccess((short) 1);
-            logPo.setDurationMs((int) (System.currentTimeMillis() - start));
-
-            // CREATE_TABLE 完成后失效缓存，避免下次查表存在性还在返回 false
-            if ("CREATE_TABLE".equals(ddlType)) {
-                invalidateTableExistsCache(tableName);
-            }
-
-            log.info("[FormTableManager] DDL 成功 {}: {}", ddlType, ddlSql);
-
-            // ===== 装饰性 DDL：COMMENT + INDEX（不抛异常，主 DDL 已成功） =====
-            if (mainDdlSuccess) {
-                if (tableComment != null && !tableComment.isBlank() && "CREATE_TABLE".equals(ddlType)) {
-                    try {
-                        jdbcTemplate.execute(
-                            "COMMENT ON TABLE " + quoteIdent(tableName) + " IS '"
-                                + escapeSqlString(tableComment) + "'"
-                        );
-                    } catch (Exception ce) {
-                        log.warn("[FormTableManager] 加表注释失败 (主 DDL 已成功): table={}, err={}",
-                            tableName, ce.getMessage());
-                    }
-                }
-                if ("CREATE_TABLE".equals(ddlType)) {
-                    // 建索引（如果还没建过，IF NOT EXISTS 兜底）
-                    try {
-                        for (String idxSql : generateIndexSqls(tableName)) {
-                            jdbcTemplate.execute(idxSql);
-                        }
-                    } catch (Exception ie) {
-                        log.warn("[FormTableManager] 建索引失败 (主 DDL 已成功): table={}, err={}",
-                            tableName, ie.getMessage());
-                    }
-                }
-            }
+            ddlExecutor.execute(ddlSql, tableName, triggerSource);
         } catch (Exception e) {
-            logPo.setSuccess((short) 0);
-            logPo.setErrorMessage(truncate(e.getMessage(), 1000));
-            logPo.setDurationMs((int) (System.currentTimeMillis() - start));
             log.error("[FormTableManager] DDL 失败: {}", ddlSql, e);
             // 抛出去让上层感知
             throw new RuntimeException("DDL 执行失败: " + e.getMessage(), e);
-        } finally {
-            writeDdlLogSafely(logPo);
         }
-    }
 
-    /** 截断字符串，防止 DDL 异常消息超长撑爆表 */
-    private String truncate(String s, int maxLen) {
-        if (s == null) return null;
-        return s.length() <= maxLen ? s : s.substring(0, maxLen) + "...";
-    }
+        // CREATE_TABLE 完成后失效缓存，避免下次查表存在性还在返回 false
+        if ("CREATE_TABLE".equals(ddlType)) {
+            invalidateTableExistsCache(tableName);
+        }
+        log.info("[FormTableManager] DDL 成功 {}: {}", ddlType, ddlSql);
 
-    /** 把 DDL 日志单独写（不影响主流程） */
-    private void writeDdlLogSafely(org.flowengine.form.infrastructure.persistence.po.FrmDdlLogPO logPo) {
-        try {
-            jdbcTemplate.update(
-                "INSERT INTO fe_frm_ddl_log(form_key, form_version, ddl_type, ddl_sql, target_table, " +
-                    "executed_by, executed_at, success, error_message, duration_ms) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                logPo.getFormKey(),
-                logPo.getFormVersion(),
-                logPo.getDdlType(),
-                logPo.getDdlSql(),
-                logPo.getTargetTable(),
-                logPo.getExecutedBy(),
-                logPo.getExecutedAt(),
-                logPo.getSuccess(),
-                logPo.getErrorMessage(),
-                logPo.getDurationMs()
-            );
-        } catch (Exception logEx) {
-            log.warn("[FormTableManager] DDL 日志写入失败: {}", logEx.getMessage());
+        // ===== 装饰性 DDL：COMMENT + INDEX（不抛异常，主 DDL 已成功） =====
+        if (tableComment != null && !tableComment.isBlank() && "CREATE_TABLE".equals(ddlType)) {
+            try {
+                ddlExecutor.execute(
+                    "COMMENT ON TABLE " + quoteIdent(tableName) + " IS '"
+                        + escapeSqlString(tableComment) + "'",
+                    tableName, triggerSource
+                );
+            } catch (Exception ce) {
+                log.warn("[FormTableManager] 加表注释失败 (主 DDL 已成功): table={}, err={}",
+                    tableName, ce.getMessage());
+            }
+        }
+        if ("CREATE_TABLE".equals(ddlType)) {
+            // 建索引（如果还没建过，IF NOT EXISTS 兜底）
+            for (String idxSql : generateIndexSqls(tableName)) {
+                try {
+                    ddlExecutor.execute(idxSql, tableName, triggerSource);
+                } catch (Exception ie) {
+                    log.warn("[FormTableManager] 建索引失败 (主 DDL 已成功): sql={}, err={}",
+                        idxSql, ie.getMessage());
+                }
+            }
         }
     }
 
@@ -1046,11 +1198,121 @@ public class FormTableManagerService {
             fm.setDefaultValue(f.getDefaultValue());
             fm.setOrdinal(existingFields.size() + 1);
             fm.setWidgetType(f.getWidgetType());
+            // 20261013-chenweihua（B1/F1.2）：ADD COLUMN 的新字段一律 ACTIVE
+            fm.setLifecycle(FieldLifecycle.ACTIVE.name());
             fm.setCreatedTime(LocalDateTime.now());
             fieldMetaMapper.insert(fm);
         }
         // 清除字段缓存
         fieldMetaCache.remove(existing.getTableName());
+    }
+
+    // ===================== 字段生命周期（B1 / F1.4） =====================
+
+    /**
+     * 20261013-chenweihua: 识别退役字段（方案 §6.1 / §6.3）
+     *
+     * <p>物理列<b>永不 DROP</b>。组件从设计器删掉后：
+     * ① 旧 schema 里有、新 schema 里没有 ⇒ lifecycle 置 RETIRED
+     * ② 列本身保留，数据保留
+     * ③ 用户重新拖入同名字段（同 field 名）⇒ 自动复活为 ACTIVE，历史值立即可见</p>
+     *
+     * <p><b>🔴 判据必须是「前后快照的差集」，不是任何单边计数</b>。
+     * 曾 tempting 的错误口径是 {@code addedFields = schema字段数 - 物理列数}：
+     * 在增量场景下这个差恒为 0（DDL 完成时 schema 与物理列必然相等），
+     * 会让人误以为「没有任何字段变化」而跳过退役识别。
+     * 真实值只能由 oldSchema 与 newSchema 两个快照对比得出。</p>
+     *
+     * @return 被置为 RETIRED 的字段名列表（供元数据落库）
+     */
+    static List<String> markRetiredFields(FormSchema oldSchema, FormSchema newSchema) {
+        List<String> retired = new ArrayList<>();
+        if (oldSchema == null || oldSchema.getFields() == null
+            || newSchema == null || newSchema.getFields() == null) {
+            return retired;
+        }
+        Set<String> newFieldNames = newSchema.getFields().stream()
+            .map(FormSchema.FieldSchema::getFieldName)
+            .collect(Collectors.toSet());
+        for (FormSchema.FieldSchema of : oldSchema.getFields()) {
+            if (of.getFieldName() != null && !newFieldNames.contains(of.getFieldName())) {
+                retired.add(of.getFieldName());
+            }
+        }
+        return retired;
+    }
+
+    /**
+     * 20261013-chenweihua: 同步字段 lifecycle（退役 + 复活）
+     *
+     * <p>在增量同步路径（表已存在）调用，做两件事：</p>
+     * <ol>
+     *   <li>新 schema 里没有、但元数据里有的字段 ⇒ 置 RETIRED（组件已删，列保留）</li>
+     *   <li>新 schema 里又出现、且当前是 RETIRED 的字段 ⇒ 置回 ACTIVE（用户重新拖入，复活）</li>
+     * </ol>
+     *
+     * <p><b>为什么复活要显式做</b>：不复活的话，用户删了组件又拖回来，
+     * 字段永远停在 RETIRED，前端按 lifecycle 过滤就会一直看不到这个字段 ——
+     * 在用户看来就是「拖回来了但还是不能用」，且没有任何报错。</p>
+     *
+     * <p>DISABLED 是<b>人工</b>状态，不参与自动流转：
+     * 自动同步若把它改回 ACTIVE，会让运维「停用某字段」的操作被下次保存悄悄撤销。
+     * 所以只处理 RETIRED ⇄ ACTIVE 这一条边。</p>
+     */
+    void syncFieldLifecycles(FrmPhysicalTablePO existing, FormSchema newSchema) {
+        if (existing == null || newSchema == null || newSchema.getFields() == null) {
+            return;
+        }
+        List<FrmFieldMetaPO> metas = fieldMetaMapper.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmFieldMetaPO>()
+                .eq("table_id", existing.getId())
+        );
+        if (metas == null || metas.isEmpty()) {
+            return;
+        }
+
+        Set<String> newFieldNames = newSchema.getFields().stream()
+            .map(FormSchema.FieldSchema::getFieldName)
+            .filter(java.util.Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        int retiredCount = 0;
+        int revivedCount = 0;
+        for (FrmFieldMetaPO meta : metas) {
+            if (meta.getFieldName() == null) {
+                continue;
+            }
+            FieldLifecycle current = FieldLifecycle.fromCode(meta.getLifecycle());
+            if (!newFieldNames.contains(meta.getFieldName())) {
+                // 组件已从设计器删除 → 退役（列保留）
+                if (current == FieldLifecycle.ACTIVE) {
+                    updateFieldLifecycle(meta.getId(), FieldLifecycle.RETIRED);
+                    retiredCount++;
+                }
+            } else if (current == FieldLifecycle.RETIRED) {
+                // 用户重新拖入同名字段 → 复活
+                updateFieldLifecycle(meta.getId(), FieldLifecycle.ACTIVE);
+                revivedCount++;
+            }
+        }
+        if (retiredCount > 0 || revivedCount > 0) {
+            fieldMetaCache.remove(existing.getTableName());
+            log.info("[FormTableManager] 字段生命周期同步 formKey={}, version={}, 退役={}, 复活={}",
+                existing.getFormKey(), existing.getFormVersion(), retiredCount, revivedCount);
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 更新单个字段的生命周期
+     *
+     * <p>用 JdbcTemplate 直写而不是 MP 的 updateById：这里只需要改一个列，
+     * 走 MP 会把整行所有字段都带上（updated_time 等），并发下反而互相覆盖。</p>
+     */
+    private void updateFieldLifecycle(Long metaId, FieldLifecycle lifecycle) {
+        jdbcTemplate.update(
+            "UPDATE fe_frm_field_meta SET lifecycle = ? WHERE id = ?",
+            lifecycle.name(), metaId
+        );
     }
 
     // ===================== 工具方法 =====================
@@ -1246,6 +1508,133 @@ public class FormTableManagerService {
     public void invalidateTableExistsCacheAll() {
         tableExistsCache.clear();
         tableExistsCacheExpireAt = 0L;
+    }
+
+    // ===================== 归档能力（B9 / F9.3） =====================
+
+    /**
+     * 20261013-chenweihua: 把物理表转为只读（归档）
+     *
+     * <p><b>为什么需要</b>（方案 RK1）：一版本一表 ⇒ 100 表单 × 10 版本 = 1000 张表。
+     * 老版本的表几乎不再写入，但它们仍占着连接、索引、备份体积与运维注意力。
+     * 归档把老版本表置为只读，让它「还在、能查、但不参与写入路径」。</p>
+     *
+     * <p><b>🔴 为什么不用 DROP / RENAME / 移走物理文件</b>：
+     * 那三种做法都会让历史数据变得难以访问，而历史数据正是归档要保护的东西。
+     * 只读是唯一「不丢信息」的收敛方式。</p>
+     *
+     * <p><b>实现方式</b>：PG 没有「表级只读」开关（{@code ALTER TABLE ... SET READ ONLY}
+     * 不存在，那是 MySQL 的表空间属性）。PG 的等价物是<b>触发器</b>：
+     * 在 INSERT/UPDATE/DELETE 上挂一个抛异常的 BEFORE 触发器。
+     * 相比 REVOKE 权限，触发器的优势是<b>对超级用户也生效</b> ——
+     * 本项目连接用的就是 postgres 超级用户，REVOKE 对它形同虚设。</p>
+     *
+     * @param tableName 物理表名
+     * @return 是否成功转为只读
+     */
+    public boolean archiveTable(String tableName) {
+        if (tableName == null || tableName.isBlank()) {
+            throw new IllegalArgumentException("tableName 不能为空");
+        }
+        if (!checkTableExists(tableName)) {
+            throw new IllegalArgumentException("物理表不存在，无法归档: " + tableName);
+        }
+        String qTable = quoteIdent(tableName);
+        String triggerName = quoteIdent("trg_frm_readonly_" + shortHash(tableName));
+        try {
+            // DROP TRIGGER IF EXISTS + CREATE TRIGGER 组合 = 幂等：
+            // 重复归档同一张表不会报「触发器已存在」
+            ddlExecutor.execute("DROP TRIGGER IF EXISTS " + triggerName + " ON " + qTable,
+                tableName, JdbcTemplateDdlExecutor.TRIGGER_MANUAL);
+            ddlExecutor.execute(
+                "CREATE TRIGGER " + triggerName + " BEFORE INSERT OR UPDATE OR DELETE ON " + qTable
+                    + " FOR EACH ROW EXECUTE FUNCTION fe_frm_reject_write()",
+                tableName, JdbcTemplateDdlExecutor.TRIGGER_MANUAL);
+            log.info("[FormTableManager] 表已归档为只读 table={}", tableName);
+            return true;
+        } catch (Exception e) {
+            log.error("[FormTableManager] 归档失败 table={}: {}", tableName, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 解除只读（取消归档）
+     *
+     * <p>与 {@link #archiveTable} 对称。保留它不是为了「归档错了能改」，
+     * 而是因为归档是<b>可逆操作</b>这一点本身能降低运维的心理负担 ——
+     * 一个不敢执行的操作，没人敢执行第一次。</p>
+     */
+    public boolean unarchiveTable(String tableName) {
+        if (tableName == null || tableName.isBlank()) {
+            throw new IllegalArgumentException("tableName 不能为空");
+        }
+        if (!checkTableExists(tableName)) {
+            throw new IllegalArgumentException("物理表不存在，无法取消归档: " + tableName);
+        }
+        try {
+            ddlExecutor.execute(
+                "DROP TRIGGER IF EXISTS " + quoteIdent("trg_frm_readonly_" + shortHash(tableName))
+                    + " ON " + quoteIdent(tableName),
+                tableName, JdbcTemplateDdlExecutor.TRIGGER_MANUAL);
+            log.info("[FormTableManager] 表已取消归档 table={}", tableName);
+            return true;
+        } catch (Exception e) {
+            log.error("[FormTableManager] 取消归档失败 table={}: {}", tableName, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 判断表是否已归档（只读）
+     */
+    public boolean isTableArchived(String tableName) {
+        if (tableName == null || tableName.isBlank() || !checkTableExists(tableName)) {
+            return false;
+        }
+        try {
+            Integer cnt = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM pg_trigger WHERE tgname = ? AND NOT tgisinternal",
+                Integer.class, "trg_frm_readonly_" + shortHash(tableName));
+            return cnt != null && cnt > 0;
+        } catch (Exception e) {
+            log.warn("[FormTableManager] 检查归档状态失败 table={}: {}", tableName, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 按「保留最近 N 个版本」批量归档
+     *
+     * @param formKey       表单 key
+     * @param keepRecentN   保留最近的几个版本不归档；≤0 表示全部归档
+     * @return 实际归档的表名列表
+     */
+    public List<String> archiveOldVersions(String formKey, int keepRecentN) {
+        List<String> archived = new ArrayList<>();
+        if (formKey == null || formKey.isBlank()) {
+            throw new IllegalArgumentException("formKey 不能为空");
+        }
+        String safeKey = sanitizeFormKey(formKey);
+        List<FrmPhysicalTablePO> all = physicalTableMapper.selectList(
+            new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<FrmPhysicalTablePO>()
+                .eq("form_key", safeKey)
+                .orderByDesc("form_version")
+        );
+        if (all == null || all.isEmpty()) {
+            return archived;
+        }
+        // 按版本倒序，跳过最近 keepRecentN 个
+        int toArchive = all.size() - Math.max(keepRecentN, 0);
+        for (int i = toArchive; i < all.size(); i++) {
+            FrmPhysicalTablePO po = all.get(i);
+            if (po.getTableName() != null && archiveTable(po.getTableName())) {
+                archived.add(po.getTableName());
+            }
+        }
+        log.info("[FormTableManager] 批量归档完成 formKey={}, 保留最近 {} 个版本, 归档 {} 张表",
+            safeKey, keepRecentN, archived.size());
+        return archived;
     }
 
     /**

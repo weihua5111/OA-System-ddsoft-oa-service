@@ -26,6 +26,14 @@
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
 
+        <!-- 20261013-chenweihua: 显式声明，原来只靠 flowengine-common-result 传递进来。
+             新增的 IdentifierValidator / DynamicTableGuard 直接抛 ServiceException，
+             依赖传递来的编译期依赖属于隐式契约，上游一旦调整依赖树就会突然编译失败。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-core</artifactId>
+        </dependency>
+
         <!-- RuoYi Common MyBatis -->
         <dependency>
             <groupId>org.flowengine</groupId>

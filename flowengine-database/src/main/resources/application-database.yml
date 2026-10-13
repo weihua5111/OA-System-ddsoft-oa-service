@@ -1,13 +1,25 @@
 # ===========================================================
 # FlowEngine 数据库管理模块 - 配置文件
 # ===========================================================
+#
+# 🔴 20261013-chenweihua（F6.4 加密密钥外置）：
+# 原先这里是 database.encrypt.key=FlowEngine@2026 —— 密钥硬编码在配置文件里，
+# 而配置文件是要进 git 的。密钥进 git 等于密钥公开：任何拿到仓库的人都能解密
+# sys_database_connection 表里的全部连接密码。
+#
+# 现在改为环境变量注入：
+#   生产：export DB_PASSWORD_KEY=<真实密钥>，不设置则**启动失败**（不会静默用默认值）
+#   本地：设置 database.encrypt.allow-default-key=true 可临时降级到内置密钥
 
-# 数据库加密密钥
-database.encrypt.key=FlowEngine@2026
-
-# SQL执行配置
 database:
-  # 最大返回行数
+  encrypt:
+    # 🔴 密钥从环境变量注入，不给默认值。
+    #    刻意写成 ${DB_PASSWORD_KEY:}（空串兜底）而不是 ${DB_PASSWORD_KEY:FlowEngine@2026}：
+    #    后者会让「忘记配置」表现得一切正常，运维永远发现不了自己在用公开密钥。
+    key: ${DB_PASSWORD_KEY:}
+    # 是否允许降级到代码内置默认密钥。仅本地开发用，生产必须 false（默认值）。
+    allow-default-key: false
+
   sql:
     max-rows: 1000
     # 查询超时时间(毫秒)
@@ -20,6 +32,9 @@ database:
     enable-log: true
     # 日志保留天数
     log-retention-days: 90
+    # 🔴 20261013-chenweihua：破坏性 DDL（DROP 表/删列/TRUNCATE）默认拒绝。
+    #    需要维护时由运维临时置 true，模块启动时会打 WARN 告警留痕。
+    allow-destructive-ddl: false
 
   # 只读模式配置
   read-only:

@@ -24,19 +24,74 @@ import java.util.Base64;
 @Component
 public class DatabasePasswordEncryptor {
 
-    // 默认密钥（实际使用时应在配置文件中配置）
-    private static final String DEFAULT_KEY = "FlowEngine@2026";
+    /**
+     * 20261013-chenweihua: 已废弃的硬编码默认密钥，<b>仅用于兼容存量密文</b>。
+     *
+     * <p>🔴 这个常量曾被直接当作加密密钥使用。密钥硬编码在代码里等于没有加密：
+     * 只要 jar 包被反编译，密钥与算法一起暴露，任何人都能解密库里的连接密码。</p>
+     *
+     * <p>现在它的唯一用途是：配置里没给 {@code database.encrypt.key} 时，
+     * 降级到旧密钥以保证<b>存量密文仍能解密</b>（换密钥会让所有已存的密码变成乱码）。
+     * 生产环境必须显式配置 {@code DB_PASSWORD_KEY}，否则启动即失败（见构造器）。</p>
+     *
+     * @deprecated 20261013-chenweihua: 仅保留兼容能力，不要在新增代码里引用
+     */
+    @Deprecated
+    static final String LEGACY_DEFAULT_KEY = "FlowEngine@2026";
+
+    /**
+     * 20261013-chenweihua: 未配置密钥时是否允许降级到旧默认密钥。
+     *
+     * <p>取值 {@code database.encrypt.allow-default-key}，默认 {@code false}：
+     * 生产环境没配密钥就在启动时失败，而不是悄悄用代码里的默认密钥把服务跑起来 ——
+     * 后者会让人误以为「已经加密了」，实际上一行 git log 就能拿到密钥。</p>
+     */
+    @org.springframework.beans.factory.annotation.Value(
+            "${database.encrypt.allow-default-key:false}")
+    private boolean allowDefaultKey;
 
     private final SymmetricCrypto aes;
 
-    public DatabasePasswordEncryptor() {
-        // 使用默认密钥初始化（生产环境应从配置读取）
-        this(DEFAULT_KEY);
-    }
+    private final String activeKey;
 
-    public DatabasePasswordEncryptor(@Value("${database.encrypt.key:FlowEngine@2026}") String key) {
-        byte[] keyBytes = padKey(key);
+    /**
+     * 20261013-chenweihua: 生产环境缺密钥即启动失败（F6.4）。
+     *
+     * <p>判定逻辑：
+     * <ul>
+     *   <li>配置了 {@code DB_PASSWORD_KEY} → 正常使用</li>
+     *   <li>没配且 {@code allow-default-key=true} → 降级到旧密钥 + 打 WARN（本地开发用）</li>
+     *   <li>没配且未显式允许 → <b>抛异常，启动失败</b></li>
+     * </ul></p>
+     *
+     * <p>为什么必须失败而不是打条日志继续跑：静默降级会让部署看起来是成功的，
+     * 直到某天密钥泄露、存量密文被批量解密，才被发现「原来一直在用默认密钥」。</p>
+     */
+    public DatabasePasswordEncryptor(
+            @Value("${database.encrypt.key:}") String key,
+            @org.springframework.beans.factory.annotation.Value(
+                    "${database.encrypt.allow-default-key:false}") boolean allowDefaultKey) {
+        this.allowDefaultKey = allowDefaultKey;
+        String effective;
+        if (key != null && !key.isBlank()) {
+            effective = key.trim();
+        } else if (allowDefaultKey) {
+            effective = LEGACY_DEFAULT_KEY;
+            log.warn("[安全告警] 未配置 database.encrypt.key，已降级使用代码内置的默认密钥。"
+                    + "该密钥在 jar 包里可见，等同于未加密。仅限本地开发，生产环境必须通过 "
+                    + "环境变量 DB_PASSWORD_KEY 注入。");
+        } else {
+            throw new IllegalStateException(
+                    "🔴 缺少数据库密码加密密钥：未配置 database.encrypt.key（环境变量 DB_PASSWORD_KEY）。"
+                            + "出于安全考虑，服务拒绝使用代码内置的默认密钥启动。"
+                            + "请通过环境变量注入密钥，例如：DB_PASSWORD_KEY=<你的密钥>；"
+                            + "本地开发如需临时降级，可设置 database.encrypt.allow-default-key=true。");
+        }
+        this.activeKey = effective;
+        byte[] keyBytes = padKey(effective);
         this.aes = new SymmetricCrypto(SymmetricAlgorithm.AES, keyBytes);
+        log.info("数据库密码加密器已初始化（密钥来源: {}）",
+                (key != null && !key.isBlank()) ? "环境变量/配置注入" : "代码内置默认密钥（不推荐）");
     }
 
     /**

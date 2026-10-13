@@ -2,10 +2,14 @@ package org.flowengine.database.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.HikariPoolMXBean;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -112,6 +116,76 @@ public class DynamicDataSourceRegistry {
      */
     public java.util.Set<String> getAllKeys() {
         return new java.util.HashSet<>(dataSourceCache.keySet());
+    }
+
+    /**
+     * 20261013-chenweihua: 获取单个连接池的健康指标（F7.4）。
+     *
+     * <p>数据来源是 {@link com.zaxxer.hikari.HikariDataSource#getHikariPoolMXBean()}，
+     * 也就是 Hikari 自己统计的运行时状态 ——
+     * 与「查 pg_stat_activity 数连接数」不同，前者能看到<b>连接池是否已经打满</b>
+     * （等待队列长度），后者只能看到数据库那边有多少会话，看不到「应用在排队等连接」。</p>
+     *
+     * @param key 数据源标识（db_conn_{connectionId}）
+     * @return 指标 Map；数据源不存在时返回带 error 的 Map
+     *（不抛异常 —— 列表页不该因某一个连接失败就整页报错）
+     */
+    public Map<String, Object> getPoolMetrics(String key) {
+        Map<String, Object> metrics = new LinkedHashMap<>();
+        DataSource ds = dataSourceCache.get(key);
+        if (ds == null) {
+            metrics.put("key", key);
+            metrics.put("available", false);
+            metrics.put("error", "连接池尚未创建（该连接从未被使用过）");
+            return metrics;
+        }
+        metrics.put("key", key);
+        metrics.put("available", true);
+
+        if (!(ds instanceof HikariDataSource hikariDs)) {
+            metrics.put("driver", ds.getClass().getSimpleName());
+            return metrics;
+        }
+
+        metrics.put("driver", "HikariCP");
+        HikariPoolMXBean mxBean = hikariDs.getHikariPoolMXBean();
+        if (mxBean == null) {
+            metrics.put("error", "HikariPool 尚未启动（minimumIdle 还没建立连接）");
+            return metrics;
+        }
+
+        // 🔴 这几个值是 Hikari 的权威口径，直接取，不自己推算
+        metrics.put("activeConnections", mxBean.getActiveConnections());
+        metrics.put("idleConnections", mxBean.getIdleConnections());
+        metrics.put("totalConnections", mxBean.getTotalConnections());
+        metrics.put("threadsAwaitingConnection", mxBean.getThreadsAwaitingConnection());
+        metrics.put("maxPoolSize", hikariDs.getMaximumPoolSize());
+        metrics.put("minimumIdle", hikariDs.getMinimumIdle());
+
+        // 🔴 空闲数为 0 且有人在排队 ⇒ 连接池已打满，后续请求会超时。
+        //    这是最值得告警的组合，单独给布尔值方便前端直接标红。
+        boolean saturated = mxBean.getThreadsAwaitingConnection() > 0
+                && mxBean.getIdleConnections() == 0;
+        metrics.put("saturated", saturated);
+        if (saturated) {
+            log.warn("[连接池告警] {} 已打满：活跃 {}/{}，等待线程 {} 个",
+                    key, mxBean.getActiveConnections(), hikariDs.getMaximumPoolSize(),
+                    mxBean.getThreadsAwaitingConnection());
+        }
+        return metrics;
+    }
+
+    /**
+     * 20261013-chenweihua: 获取全部连接池的健康指标（F7.4 列表页用）。
+     *
+     * @return 每个连接池一条指标记录
+     */
+    public List<Map<String, Object>> getAllPoolMetrics() {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String key : dataSourceCache.keySet()) {
+            result.add(getPoolMetrics(key));
+        }
+        return result;
     }
 
     /**

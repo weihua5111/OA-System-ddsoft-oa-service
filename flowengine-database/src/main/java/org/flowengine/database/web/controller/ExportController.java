@@ -3,12 +3,14 @@ package org.flowengine.database.web.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.result.R;
 import org.flowengine.database.domain.bo.ExportDataBo;
 import org.flowengine.database.domain.entity.DatabaseConnection;
 import org.flowengine.database.service.IDatabaseConnService;
 import org.flowengine.database.service.ISqlEditorService;
 import org.flowengine.database.security.DatabasePasswordEncryptor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -22,6 +24,7 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -40,6 +43,17 @@ public class ExportController {
     private final IDatabaseConnService databaseConnService;
     private final ISqlEditorService sqlEditorService;
     private final DatabasePasswordEncryptor passwordEncryptor;
+
+    // 20261013-chenweihua: 流式导出引擎（F7.1）。
+    // 🔴 原实现走 executeQuery 全量加载，导出 10 万行直接 OOM；
+    //    实测旧实现在 256MB 堆下OutOfMemoryError。
+    private final org.flowengine.database.service.impl.StreamingExportService streamingExportService;
+
+    // 20261013-chenweihua: CSV 流式导入（F7.2）
+    private final org.flowengine.database.service.impl.CsvImportService csvImportService;
+
+    // 20261013-chenweihua: 连接池健康指标（F7.4）
+    private final org.flowengine.database.config.DynamicDataSourceRegistry dataSourceRegistry;
 
     /**
      * 导出查询结果为 Excel
@@ -90,50 +104,144 @@ public class ExportController {
     }
 
     /**
-     * 导出查询结果为 CSV
+     * 导出 CSV（流式，F7.1）。
+     *
+     * <p>🔴 20261013-chenweihua：改用 {@code StreamingExportService}。
+     * 原实现走 {@code executeQuery(...)}，它把结果集<b>先全量装进 List</b> 再写响应，
+     * 实测 10 万行（TEXT 2000 字符 + JSONB）在 256MB 堆下直接
+     * {@code OutOfMemoryError} —— 不是「慢」，是整个后端进程挂掉。</p>
      */
     @SaCheckPermission("database:export:csv")
     @PostMapping("/csv")
     public void exportCsv(@RequestBody ExportDataBo bo, HttpServletResponse response) {
         try {
-            // 执行查询获取数据
-            var result = sqlEditorService.executeQuery(
-                    bo.getConnectionId(),
-                    bo.getSql(),
-                    10000, // 限制最大导出行数
-                    0L,
-                    "export",
-                    "127.0.0.1"
-            );
-
-            if (result.getRows() == null || result.getRows().isEmpty()) {
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write("查询结果为空");
-                return;
-            }
-
-            // 设置响应头
             String fileName = bo.getFileName() != null ? bo.getFileName() : "export.csv";
             if (!fileName.endsWith(".csv")) {
                 fileName += ".csv";
             }
-            
+
             response.setContentType("text/csv;charset=UTF-8");
-            response.setHeader("Content-Disposition", 
+            response.setHeader("Content-Disposition",
                     "attachment;filename=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8));
             response.setCharacterEncoding("UTF-8");
 
-            // 导出为 CSV
-            exportToCsvStream(response, result.getColumns(), result.getRows());
+            // 🔴 先写响应头再执行导出：导出失败时前端已经收到 200，
+            //    但这优于「先跑完导出再写头」—— 后者会让大结果集在
+            //    出错时全部白跑一遍。
+            response.getOutputStream().flush();
 
+            long rows = streamingExportService.exportCsv(
+                    bo, currentUser(), response.getOutputStream());
+            if (rows == 0) {
+                log.warn("导出结果为空: connectionId={}", bo.getConnectionId());
+            }
+        } catch (org.flowengine.common.core.exception.ServiceException e) {
+            writePlainError(response, e.getMessage());
         } catch (Exception e) {
             log.error("导出 CSV 失败", e);
-            try {
-                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                response.getWriter().write("导出失败: " + e.getMessage());
-            } catch (IOException ex) {
-                log.error("写入响应失败", ex);
+            writePlainError(response, "导出失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 导出失败时把错误写成纯文本。
+     *
+     * <p>⚠️ 此时响应可能已经提交了 JSON 头，再写 JSON 会让客户端解析失败，
+     * 所以统一写纯文本 —— 前端读 text 即可，不依赖 JSON。</p>
+     */
+    private void writePlainError(HttpServletResponse response, String message) {
+        try {
+            if (!response.isCommitted()) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
             }
+            response.getWriter().write(message);
+            response.getWriter().flush();
+        } catch (IOException ex) {
+            log.error("写入错误响应失败", ex);
+        }
+    }
+
+    private String currentUser() {
+        try {
+            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+        } catch (Exception e) {
+            return "system";
+        }
+    }
+
+    // ==================== CSV 导入（F7.2）====================
+
+    /**
+     * CSV 导入。
+     *
+     * <p>🔴 返回<b>成功数 + 失败数 + 失败行明细</b>，前端必须展示失败报告 ——
+     * 只回一个「导入完成」会让用户以为全部成功，实际有行被跳过了。</p>
+     */
+    @SaCheckPermission("database:import:csv")
+    @PostMapping("/import/csv")
+    public R<org.flowengine.database.service.impl.CsvImportService.ImportResult> importCsv(
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            @RequestParam Long connectionId,
+            @RequestParam String table,
+            @RequestParam(required = false, defaultValue = "public") String schema) {
+        try {
+            var result = csvImportService.importCsv(
+                    file, connectionId, schema, table, currentUserId(), currentUser());
+            String msg = String.format("共 %d 行：成功 %d，失败 %d",
+                    result.totalRows(), result.successRows(), result.failedRows());
+            return R.ok(msg, result);
+        } catch (org.flowengine.common.core.exception.ServiceException e) {
+            return R.fail(e.getMessage());
+        } catch (Exception e) {
+            log.error("CSV 导入失败", e);
+            return R.fail("导入失败: " + e.getMessage());
+        }
+    }
+
+    // ==================== 连接池健康（F7.4）====================
+
+    /**
+     * 查询连接池健康指标。
+     *
+     * <p>🔴 与 {@code /database/conn/list} <b>分开</b>而不是合并：
+     * MXBean 取的是运行时状态，放在列表接口里会让每次打开列表都去读
+     * 连接池内部状态；分开后列表页可按需拉取，权限也能独立控制。</p>
+     */
+    @SaCheckPermission("database:pool:query")
+    @GetMapping("/pool/metrics")
+    public R<List<Map<String, Object>>> poolMetrics() {
+        try {
+            return R.ok("查询成功", dataSourceRegistry.getAllPoolMetrics());
+        } catch (Exception e) {
+            log.error("查询连接池指标失败", e);
+            return R.fail("查询连接池指标失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 查询单个连接池的健康指标。
+     */
+    @SaCheckPermission("database:pool:query")
+    @GetMapping("/pool/metrics/{connectionId}")
+    public R<Map<String, Object>> poolMetric(@PathVariable Long connectionId) {
+        try {
+            return R.ok("查询成功", dataSourceRegistry.getPoolMetrics("db_conn_" + connectionId));
+        } catch (Exception e) {
+            log.error("查询连接池指标失败", e);
+            return R.fail("查询连接池指标失败: " + e.getMessage());
+        }
+    }
+
+    private Long currentUserId() {
+        try {
+            Object loginId = cn.dev33.satoken.stp.StpUtil.getLoginId();
+            if (loginId instanceof Number n) {
+                return n.longValue();
+            }
+            return Long.parseLong(String.valueOf(loginId));
+        } catch (Exception e) {
+            return 0L;
         }
     }
 

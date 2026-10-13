@@ -12,6 +12,7 @@ import org.flowengine.database.domain.vo.ColumnInfoVo;
 import org.flowengine.database.domain.vo.SqlResultVo;
 import org.flowengine.database.domain.vo.TableInfoVo;
 import org.flowengine.database.mapper.SqlLogMapper;
+import org.flowengine.database.security.DynamicTableGuard;
 import org.flowengine.database.security.SqlValidator;
 import org.flowengine.database.service.IDatabaseConnService;
 import org.flowengine.database.service.ISqlEditorService;
@@ -46,6 +47,14 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
     private final SqlValidator sqlValidator;
     private final DynamicDataSourceRegistry dataSourceRegistry;
     private final org.flowengine.database.security.DatabasePasswordEncryptor passwordEncryptor;
+
+    // 20261013-chenweihua: 动态表单物理表的 Web DDL 保护闸门。
+    // 🔴 缺了它，SQL 工作台就能对 fe_frm_fd_*_v1 执行 ALTER/DROP，
+    //    元数据 fe_frm_field_meta 与物理列漂移后表单功能整体不可用且无法自愈。
+    private final DynamicTableGuard dynamicTableGuard;
+
+    // 20261013-chenweihua: PG 建表 DDL 生成器（原先 getTableDDL 对 PG 返回 null）。
+    private final PostgresDdlGenerator postgresDdlGenerator;
 
     // 默认超时时间(毫秒)
     private static final int DEFAULT_QUERY_TIMEOUT = 30000;
@@ -328,6 +337,14 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     }
                 }
             }
+        } else if ("POSTGRESQL".equalsIgnoreCase(conn.getConnectionType())) {
+            // 20261013-chenweihua: PG 原来走 else 分支返回 null ⇒ 主库（就是 PG）
+            // 完全拿不到 DDL，「查看建表语句」是个死功能。这里补上 PG 分支。
+            String sch = schema != null && !schema.isBlank()
+                    ? schema
+                    : (conn.getSchema() != null && !conn.getSchema().isBlank()
+                        ? conn.getSchema() : "public");
+            ddl = postgresDdlGenerator.generate(jdbcTemplate, sch, tableName);
         }
 
         return ddl;
@@ -705,6 +722,21 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
         SqlValidator.ValidationResult validation = sqlValidator.validate(sql, true, true, false);
         if (!validation.passed()) {
             return SqlResultVo.failure(validation.message(), 0L);
+        }
+
+        // ==================== 20261013-chenweihua: 动态表单表 DDL 保护 ====================
+        //
+        // 🔴 必须在真正执行前拦截，且**在服务层而不是只靠前端禁用按钮**：
+        //    SQL 工作台是用户直接写 ALTER TABLE … DROP COLUMN 的入口，
+        //    绕过 F2.3 的表对象管理接口同样会让元数据与物理列漂移。
+        //    校验失败按普通失败返回（不抛异常），与本方法既有的失败语义保持一致。
+        try {
+            dynamicTableGuard.assertNoDdlOnDynamicFormTables(sql);
+        } catch (org.flowengine.common.core.exception.ServiceException e) {
+            long elapsed = System.currentTimeMillis() - startTime;
+            saveExecuteLog(connection, sql, elapsed, null, null, false, e.getMessage(),
+                    userId, userName, ipAddress);
+            return SqlResultVo.failure(e.getMessage(), elapsed);
         }
 
         JdbcTemplate jdbcTemplate = createJdbcTemplate(connectionId);

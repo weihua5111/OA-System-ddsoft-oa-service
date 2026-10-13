@@ -7,11 +7,15 @@ import org.flowengine.common.security.SecurityContext;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.flowengine.form.api.formdata.dto.MigrationStatusVO;
+import org.flowengine.form.api.formdata.dto.CrossVersionQueryRequest;
+import org.flowengine.form.api.formdata.dto.FieldRenameRequest;
 import org.flowengine.form.api.formdata.dto.PhysicalTableInfoVO;
 import org.flowengine.form.api.formdata.dto.PhysicalTableReportVO;
 import org.flowengine.form.api.formdata.dto.SaveFormDataRequest;
+import org.flowengine.form.api.formdata.dto.StandaloneSaveRequest;
 import org.flowengine.form.application.formdata.*;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -61,6 +65,11 @@ public class FormDataController {
     private final FormDataMigrationService migrationService;
     private final FormDataRepository dataRepository;
     private final FormDataReportService reportService;
+    private final FrmFieldRenameMapService renameMapService;
+    private final FormDataCrossVersionQueryService crossVersionQueryService;
+    private final FormDataDataScopeResolver dataScopeResolver;
+    private final FormDataQueryService queryService;
+    private final FormDataFieldLineageService fieldLineageService;
 
     /**
      * 保存表单数据（草稿/提交）
@@ -322,6 +331,188 @@ public class FormDataController {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    // =================================================================
+    // 20261013-chenweihua: 字段关联映射（批次 B5 / F5.4）
+    // =================================================================
+
+    /**
+     * 保存字段关联映射（新建同名字段 → 历史退役字段）
+     *
+     * <p>语义：用户删了「备注」又新建「备注」，勾选"关联到历史字段"后调本接口，
+     * 新组件就会读旧字段的列 ⇒ 历史值立即可见，<b>无需数据迁移</b>。</p>
+     *
+     * <p>校验失败抛 {@code ServiceException}，由全局异常处理器转成
+     * {@code {code:500, msg:"具体原因"}}（业务码 500，HTTP 仍 200）。</p>
+     */
+    @PostMapping("/fields/rename")
+    @SaCheckPermission("formdata:field:edit")
+    public R<Map<String, Object>> saveFieldRename(@RequestBody FieldRenameRequest req) {
+        if (req == null || req.getFormKey() == null || req.getFormKey().isBlank()) {
+            return R.fail("formKey 不能为空");
+        }
+        if (req.getNewField() == null || req.getNewField().isBlank()) {
+            return R.fail("newField 不能为空");
+        }
+        if (req.getOldField() == null || req.getOldField().isBlank()) {
+            return R.fail("oldField 不能为空");
+        }
+        FrmFieldRenameMapPO po = renameMapService.saveMapping(
+            req.getFormKey(), req.getNewField(), req.getOldField(),
+            req.getOldVersion(), SecurityContext.getCurrentUsername());
+        Map<String, Object> data = new HashMap<>();
+        data.put("id", po.getId());
+        data.put("formKey", po.getFormKey());
+        data.put("newField", po.getNewField());
+        data.put("oldField", po.getOldField());
+        data.put("oldVersion", po.getOldVersion());
+        data.put("oldDbColumn", po.getOldDbColumn());
+        return R.ok(data);
+    }
+
+    /**
+     * 删除（撤销）一条字段关联映射。
+     *
+     * <p>只删指定 {@code newField} 的那一条，不影响同表单下其它已关联的字段。</p>
+     */
+    @DeleteMapping("/fields/rename/{formKey}/{newField}")
+    @SaCheckPermission("formdata:field:edit")
+    public R<Map<String, Object>> deleteFieldRename(@PathVariable String formKey,
+                                                     @PathVariable String newField) {
+        boolean removed = renameMapService.deleteMapping(formKey, newField);
+        return R.ok(Map.of("removed", removed));
+    }
+
+    /** 查某表单下全部字段关联映射（前端对话框需要列出已有关联） */
+    @GetMapping("/fields/rename/{formKey}")
+    @SaCheckPermission("formdata:field:edit")
+    public R<Map<String, String>> listFieldRenames(@PathVariable String formKey) {
+        return R.ok(renameMapService.loadRenameMappings(formKey));
+    }
+
+    // =================================================================
+    // 20261013-chenweihua: 跨版本查询 / 退役字段裁剪 / 记录数刷新（批次 B7）
+    // =================================================================
+
+    /**
+     * F7.1: 跨版本查询。
+     *
+     * <p>⚠️ 默认只查当前激活版本。全版本查询需显式传 {@code versions}，
+     * 且带 3s/版本 的超时保护；超时返回部分结果并置 {@code partial:true}。</p>
+     */
+    @PostMapping("/query/cross-version")
+    @SaCheckPermission("formdata:data:query")
+    public R<Map<String, Object>> queryCrossVersion(@RequestBody CrossVersionQueryRequest req) {
+        if (req == null || req.getFormKey() == null || req.getFormKey().isBlank()) {
+            return R.fail("formKey 不能为空");
+        }
+        return R.ok(crossVersionQueryService.query(
+            req.getFormKey(), req.getVersions(), req.getPageNum(), req.getPageSize(),
+            FormDataScopeEnum.fromCode(req.getScope())));
+    }
+
+    /**
+     * F7.2/F7.3: 分页查询某版本数据（自动剔除退役字段 + 注入数据权限）。
+     */
+    @PostMapping("/query/list")
+    @SaCheckPermission("formdata:data:query")
+    public R<Map<String, Object>> queryList(@RequestBody CrossVersionQueryRequest req) {
+        if (req == null || req.getFormKey() == null || req.getFormKey().isBlank()) {
+            return R.fail("formKey 不能为空");
+        }
+        if (req.getVersions() == null || req.getVersions().isEmpty()) {
+            return R.fail("versions 不能为空（本接口查单版本）");
+        }
+        return R.ok(queryService.pageQuery(
+            req.getFormKey(), req.getVersions().get(0),
+            req.getPageNum(), req.getPageSize(),
+            FormDataScopeEnum.fromCode(req.getScope())));
+    }
+
+    /**
+     * F7.4: 跨版本字段血缘查询。
+     *
+     * <p>返回 {@code [{version, exists, dbColumn, rowCount, lifecycle}]}。</p>
+     */
+    @GetMapping("/fields/lineage")
+    @SaCheckPermission("formdata:data:query")
+    public R<List<Map<String, Object>>> fieldLineage(
+        @RequestParam String formKey,
+        @RequestParam String field) {
+        return R.ok(fieldLineageService.lineage(formKey, field));
+    }
+
+    /**
+     * F7.5: 手动刷新某张物理表的 record_count。
+     *
+     * <p>🔴 {@code fe_frm_physical_table.record_count} 长期不可信
+     * （实测 fd_1 元数据为 0，实际 31 行）。本接口以实时 {@code count(*)} 为准回写。</p>
+     */
+    @PostMapping("/table/{formKey}/{version}/refresh-count")
+    @SaCheckPermission("workflow:formTable:report")
+    public R<Map<String, Object>> refreshCount(@PathVariable String formKey,
+                                               @PathVariable Integer version) {
+        return R.ok(queryService.refreshRecordCount(formKey, version));
+    }
+
+    /**
+     * F7.5: 只查实时行数，不写库
+     */
+    @GetMapping("/table/{formKey}/{version}/real-count")
+    @SaCheckPermission("workflow:formTable:report")
+    public R<Map<String, Object>> realCount(@PathVariable String formKey,
+                                            @PathVariable Integer version) {
+        return R.ok(Map.of("formKey", formKey, "formVersion", version,
+            "realCount", queryService.countRealRows(formKey, version)));
+    }
+
+    // =================================================================
+    // 20261013-chenweihua: 脱离流程的表单数据写入（批次 B4 / F4.6）
+    // =================================================================
+
+    /**
+     * 不经过任何流程直接保存表单数据。
+     *
+     * <p>用途：数据收集、独立填报等没有流程实例的场景。</p>
+     *
+     * <p>⚠️ 返回的 {@code data.bizKey} <b>必须保存下来</b>：独立场景没有 instId，
+     * 它是后续读取/更新这一条数据的唯一依据，丢了就只能靠列表里翻。</p>
+     */
+    @PostMapping("/save-standalone")
+    @SaCheckLogin
+    public R<Map<String, Object>> saveStandalone(@RequestBody StandaloneSaveRequest req) {
+        if (req == null || req.getFormKey() == null || req.getFormKey().isBlank()) {
+            return R.fail("formKey 不能为空");
+        }
+        int version = req.getFormVersion() == null ? 1 : req.getFormVersion();
+        boolean isDraft = req.getIsDraft() == null || req.getIsDraft();
+        String operator = req.getOperator() != null ? req.getOperator() : SecurityContext.getCurrentUsername();
+
+        FormDataSaveService.SaveResult result = saveService.saveStandalone(
+            req.getFormKey(), version, req.getFormData(), isDraft, operator);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("success", result.success);
+        data.put("tableName", result.tableName);
+        data.put("formKey", result.formKey);
+        data.put("formVersion", result.formVersion);
+        data.put("bizKey", result.bizKey);
+        data.put("isDraft", isDraft);
+        if (result.error != null) {
+            data.put("error", result.error);
+        }
+        return R.ok(data);
+    }
+
+    /** 按 biz_key 读取独立场景写入的数据 */
+    @GetMapping("/load-standalone")
+    @SaCheckLogin
+    public R<Map<String, Object>> loadStandalone(@RequestParam String formKey,
+                                                 @RequestParam(required = false) Integer formVersion,
+                                                 @RequestParam String bizKey) {
+        return R.ok(saveService.loadStandalone(formKey,
+            formVersion == null ? 1 : formVersion, bizKey));
     }
 
     /**

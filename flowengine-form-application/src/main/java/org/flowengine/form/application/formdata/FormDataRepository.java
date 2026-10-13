@@ -36,6 +36,25 @@ public class FormDataRepository {
      */
     private static final boolean DEBUG = org.flowengine.form.application.formdata.FormDataSaveService.DEBUG;
 
+    /**
+     * 20261013-chenweihua: 系统列白名单（两个 upsert 共用）
+     *
+     * <p>🔴 这份名单必须与建表模板里的系统列保持同步。少加一个（如 {@code biz_key}），
+     * 后果是调用方传入该列时被 {@link #filterToAllowedColumns} 当成非法列静默丢弃：
+     * <b>SQL 不报错、数据不写入、日志只有 debug 级别</b>，用户表现为"字段没保存"。
+     * 多加一个（如业务列名）则会被拼进 SQL，导致 SQL 错误或污染数据。</p>
+     *
+     * <p>注意 {@code biz_key} 是本次新增的：它与 form_key 一起构成业务唯一索引的冲突列，
+     * 不在白名单里就永远传不进 INSERT，upsert 会退化成每次新增一行。</p>
+     */
+    private static final Set<String> SYSTEM_COLUMNS = Set.of(
+        "inst_id", "proc_id", "proc_key", "step_id", "step_key", "task_id",
+        "form_id", "form_key", "form_version", "starter", "dept_id",
+        "data_status", "business_status",
+        "create_by", "update_by", "submit_time",
+        "tenant_id", "biz_key"
+    );
+
     private final JdbcTemplate jdbcTemplate;
     private final FormTableManagerService tableManager;
     private final ObjectMapper objectMapper;
@@ -107,24 +126,173 @@ public class FormDataRepository {
             return false;
         }
 
-        // 字段白名单：f_ 前缀 + 系统列
+        // 20261013-chenweihua：字段白名单与系统列白名单抽到共用方法，与 upsertByBizKey 保持一致。
+        //   两处各写一份白名单是典型的「改了一处忘了另一处」隐患：
+        //   业务字段判定一旦漂移，同一个字段在流程链路能存、在独立链路存不进去，
+        //   而且没有任何报错——只是字段静默丢失。
         List<FrmFieldMetaPO> fieldMetas = tableManager.getFieldMetas(tableName);
+        Map<String, Object> safeData = filterToAllowedColumns(bizData, fieldMetas);
+
+        // 自动填充
+        safeData.putIfAbsent("inst_id", instId);
+        safeData.putIfAbsent("form_key", formKey);
+        safeData.putIfAbsent("form_version", version);
+        safeData.putIfAbsent("update_time", LocalDateTime.now());
+        if (!safeData.containsKey("create_time")) {
+            safeData.put("create_time", LocalDateTime.now());
+        }
+
+        return doUpsert(tableName, formKey, version, safeData, fieldMetas,
+            List.of("inst_id", "step_id"),
+            "inst_id=" + instId + ", step_id=" + stepId);
+    }
+
+    /**
+     * 20261013-chenweihua: 按业务主键 upsert（表单驱动场景）
+     *
+     * <p>与 {@link #upsertByInstIdAndStepId} 的区别：后者要求流程上下文（instId + stepId 都非空），
+     * 本方法只要求一个与流程无关的 bizKey，因此可在没有任何流程实例的场景下写入
+     * （独立填报、数据收集、迁移导入等）。</p>
+     *
+     * <p><b>为什么 bizKey 可以为空而 instId 不行</b>：本方法的全部意义就是"无流程上下文也能写"。
+     * 若这里也强制 bizKey 非空，独立场景就又退回到"必须先有流程实例"，等于没做 F4。
+     * 真正的兜底在数据库：biz_key 可空 ⇒ 唯一索引不约束这些行 ⇒ 行为与迁移前一致，
+     * 不会因为新代码而让原本能写的数据写不进去。</p>
+     *
+     * <p><b>create_time / create_by 不被覆盖</b>：与 instId 版本保持同一语义。
+     * 一条业务数据被反复保存时，首次创建者是这条数据的创建者，
+     * 每次保存都刷新 create_time 会让"这数据是谁什么时候建的"永久丢失。</p>
+     *
+     * @return 是否写入成功（影响行数 &gt; 0）
+     */
+    @Transactional
+    public boolean upsertByBizKey(String formKey, int version, String bizKey,
+                                   Map<String, Object> bizData) {
+        String tableName = tableManager.getTableName(formKey, version);
+        if (tableName == null) {
+            log.warn("[FormDataRepository] 物理表不存在 formKey={}, version={}", formKey, version);
+            return false;
+        }
+
+        List<FrmFieldMetaPO> fieldMetas = tableManager.getFieldMetas(tableName);
+        Map<String, Object> safeData = filterToAllowedColumns(bizData, fieldMetas);
+
+        // biz_key 走 putIfAbsent：调用方显式传入的 bizKey 优先（续写既有数据时必须显式传）
+        safeData.putIfAbsent("form_key", formKey);
+        safeData.putIfAbsent("form_version", version);
+        if (bizKey != null && !bizKey.isBlank()) {
+            safeData.putIfAbsent("biz_key", bizKey);
+        }
+        safeData.putIfAbsent("update_time", LocalDateTime.now());
+        if (!safeData.containsKey("create_time")) {
+            safeData.put("create_time", LocalDateTime.now());
+        }
+
+        return doUpsert(tableName, formKey, version, safeData, fieldMetas,
+            List.of("form_key", "biz_key"),
+            "biz_key=" + bizKey);
+    }
+
+    /**
+     * 20261013-chenweihua: 两个 upsert 共用的执行体
+     *
+     * <p>抽出这个方法的原因是：SQL 拼装里藏着两处极容易写错的细节 ——
+     * ① 各类列的 {@code ?::type} 占位符强转；② ON CONFLICT 里必须跳过
+     * create_time / create_by。复制一份就意味着将来改强转规则时会漏改一处，
+     * 而漏改的那一处只表现为"某个类型的字段写入失败"，排查成本极高。</p>
+     *
+     * @param conflictColumns ON CONFLICT 的冲突列（顺序与物理表的 partial unique index 对应）
+     */
+    private boolean doUpsert(String tableName, String formKey, int version,
+                             Map<String, Object> safeData, List<FrmFieldMetaPO> fieldMetas,
+                             List<String> conflictColumns, String debugLabel) {
+        // 构造 UPSERT SQL
+        Map<String, String> typeCastMap = new HashMap<>();
+        for (FrmFieldMetaPO f : fieldMetas) {
+            typeCastMap.put(f.getDbColumn(), f.getDbType());
+        }
+
+        List<String> cols = new ArrayList<>(safeData.keySet());
+        StringBuilder sql = new StringBuilder("INSERT INTO ");
+        sql.append(FormTableManagerService.quoteIdent(tableName)).append(" (");
+        sql.append(String.join(", ", cols.stream().map(FormTableManagerService::quoteIdent).toArray(String[]::new)));
+        sql.append(") VALUES (");
+        sql.append(String.join(", ", buildPlaceholders(cols, typeCastMap)));
+        // 20260724-重构：ON CONFLICT 子句改用冲突列（inst_id+step_id 或 form_key+biz_key）
+        //   - 共享模式：所有共享步骤 stepId 相同 → 命中同一行 UPDATE
+        //   - 独立模式：每个步骤 stepId 不同 → 各自 INSERT/UPDATE
+        //   - biz_key 模式：与流程无关，同一业务数据始终落在同一行
+        sql.append(") ON CONFLICT (")
+           .append(String.join(", ", conflictColumns.stream().map(FormTableManagerService::quoteIdent).toArray(String[]::new)))
+           .append(") DO UPDATE SET ");
+        // 🔴 不更新 create_time 和 create_by：见 doUpsert 的 Javadoc
+        List<String> updateClauses = new ArrayList<>();
+        for (String c : cols) {
+            if (c.equals("create_time") || c.equals("create_by")) continue;
+            updateClauses.add(FormTableManagerService.quoteIdent(c) + " = EXCLUDED." + FormTableManagerService.quoteIdent(c));
+        }
+        sql.append(String.join(", ", updateClauses));
+
+        // 构造参数（按 cols 顺序）
+        Object[] args = cols.stream()
+            .map(c -> convertForJdbc(c, safeData.get(c), fieldMetas))
+            .toArray();
+
+        try {
+            int rows = jdbcTemplate.update(sql.toString(), args);
+            log.debug("[FormDataRepository] UPSERT 成功: table={}, {}, rows={}",
+                tableName, debugLabel, rows);
+
+            // 20260724-新增：物理表调试日志（区分 INSERT vs UPDATE）
+            if (DEBUG) {
+                // 先检查写入前是否存在（best-effort，不影响性能）
+                Integer existCount = null;
+                try {
+                    existCount = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
+                            + " WHERE form_key = ? AND biz_key = ? AND del_flag = 0",
+                        Integer.class, formKey, safeData.get("biz_key"));
+                } catch (Exception ignore) {
+                    // biz_key 列可能还没建（迁移未执行），不影响主流程
+                }
+                String opType = (existCount != null && existCount > 0) ? "UPDATE" : "INSERT";
+                log.info("[FormDataRepository:DEBUG] ┌─ UPSERT ───────────────────────");
+                log.info("[FormDataRepository:DEBUG] │ table          = {}", tableName);
+                log.info("[FormDataRepository:DEBUG] │ formKey        = {}_v{}", formKey, version);
+                log.info("[FormDataRepository:DEBUG] │ {}", debugLabel);
+                log.info("[FormDataRepository:DEBUG] │ operation      = {}", opType);
+                log.info("[FormDataRepository:DEBUG] │ affectedRows   = {}", rows);
+                log.info("[FormDataRepository:DEBUG] │ colCount       = {}", cols.size());
+                log.info("[FormDataRepository:DEBUG] └─────────────────────────────────");
+            }
+            return rows > 0;
+        } catch (Exception e) {
+            log.error("[FormDataRepository] UPSERT 失败: table={}, {}", tableName, debugLabel, e);
+            throw new RuntimeException("物理表写入失败: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 按字段白名单过滤并做类型安全转换
+     *
+     * <p>白名单 = 物理表元数据里的业务列（f_xxx）+ 固定系统列。白名单之外的一律丢弃：
+     * 这是防 SQL 注入与字段污染的第一道闸门（列名会直接拼进 SQL 文本）。</p>
+     *
+     * <p><b>为什么 null 的业务字段要跳过、系统列不跳过</b>：业务字段为 null 通常意味着
+     * "用户没填这个字段"，若照写会把已有值清掉（表单改了个字段就丢历史数据）；
+     * 而系统列即使是 null 也是有意为之（如 inst_id 可空），必须写进去。</p>
+     */
+    private Map<String, Object> filterToAllowedColumns(Map<String, Object> bizData,
+                                                        List<FrmFieldMetaPO> fieldMetas) {
         Set<String> fCols = fieldMetas.stream()
             .map(FrmFieldMetaPO::getDbColumn)
             .collect(Collectors.toSet());
 
-        // 系统列白名单
-        Set<String> systemCols = Set.of(
-            "inst_id", "proc_id", "proc_key", "step_id", "step_key", "task_id",
-            "form_id", "form_key", "form_version", "starter", "dept_id",
-            "data_status", "business_status",
-            "create_by", "update_by", "submit_time",
-            "tenant_id"
-        );
+        Set<String> systemCols = SYSTEM_COLUMNS;
+
         Set<String> allowed = new HashSet<>(fCols);
         allowed.addAll(systemCols);
 
-        // 过滤 + 转换
         Map<String, Object> safeData = new LinkedHashMap<>();
         if (bizData != null) {
             for (Map.Entry<String, Object> e : bizData.entrySet()) {
@@ -145,30 +313,19 @@ public class FormDataRepository {
                 safeData.put(k, v);
             }
         }
-        // 自动填充
-        safeData.putIfAbsent("inst_id", instId);
-        safeData.putIfAbsent("form_key", formKey);
-        safeData.putIfAbsent("form_version", version);
-        safeData.putIfAbsent("update_time", LocalDateTime.now());
-        if (!safeData.containsKey("create_time")) {
-            safeData.put("create_time", LocalDateTime.now());
-        }
+        return safeData;
+    }
 
-        // 构造 UPSERT SQL
-        // PostgreSQL: INSERT ... ON CONFLICT (inst_id) DO UPDATE SET ...
-        // 对 JSONB/TIMESTAMP/DATE 列加 ?::type 强制转换
-        Map<String, String> typeCastMap = new HashMap<>();
-        for (FrmFieldMetaPO f : fieldMetas) {
-            typeCastMap.put(f.getDbColumn(), f.getDbType());
-        }
-
-        List<String> cols = new ArrayList<>(safeData.keySet());
-        StringBuilder sql = new StringBuilder("INSERT INTO ");
-        sql.append(FormTableManagerService.quoteIdent(tableName)).append(" (");
-        sql.append(String.join(", ", cols.stream().map(FormTableManagerService::quoteIdent).toArray(String[]::new)));
-        sql.append(") VALUES (");
-        // 根据字段类型决定是否加 ::type
-        String[] placeholders = cols.stream().map(c -> {
+    /**
+     * 20261013-chenweihua: 生成 VALUES 段的占位符
+     *
+     * <p>🔴 这一段是本类最不能动的代码。列值是 {@code Object}，JDBC 传给 PG 时
+     * 只能推断成 text，于是 PG 会报「column "f_xxx" is of type numeric but expression is of type text」。
+     * 必须显式 {@code ?::type} 强转。业务字段的类型来自元数据，
+     * 系统列的类型是固定的（写死在这里）。</p>
+     */
+    private String[] buildPlaceholders(List<String> cols, Map<String, String> typeCastMap) {
+        return cols.stream().map(c -> {
             String dbType = typeCastMap.get(c);
             if (dbType == null) {
                 // 系统列按类型判定
@@ -181,6 +338,10 @@ public class FormDataRepository {
                 // 强转若还写 ?::bigint，PG 直接报 invalid input syntax for type bigint。
                 // 见 V20261013__frm_tenant_id_varchar.sql。
                 if (c.equals("tenant_id")) return "?::varchar";
+                // 20261013-新增：biz_key 是新增的 varchar 系统列。
+                // 不加显式强转时，PG 可能把它推成 text，与 varchar 比较时报
+                // 「操作符不存在: character varying = text」。
+                if (c.equals("biz_key")) return "?::varchar";
                 return "?";
             }
             switch (dbType) {
@@ -196,58 +357,6 @@ public class FormDataRepository {
                 default: return "?";
             }
         }).toArray(String[]::new);
-        sql.append(String.join(", ", placeholders));
-        // 20260724-重构：ON CONFLICT 子句改用 (inst_id, step_id) 双键
-        //   - 共享模式：所有共享步骤 stepId 相同 → 命中同一行 UPDATE
-        //   - 独立模式：每个步骤 stepId 不同 → 各自 INSERT/UPDATE
-        sql.append(") ON CONFLICT (inst_id, step_id) DO UPDATE SET ");
-        // 不更新 create_time 和 create_by
-        List<String> updateClauses = new ArrayList<>();
-        for (String c : cols) {
-            if (c.equals("create_time") || c.equals("create_by")) continue;
-            updateClauses.add(FormTableManagerService.quoteIdent(c) + " = EXCLUDED." + FormTableManagerService.quoteIdent(c));
-        }
-        sql.append(String.join(", ", updateClauses));
-
-        // 构造参数（按 cols 顺序）
-        Object[] args = cols.stream()
-            .map(c -> convertForJdbc(c, safeData.get(c), fieldMetas))
-            .toArray();
-
-        try {
-            int rows = jdbcTemplate.update(sql.toString(), args);
-            log.debug("[FormDataRepository] UPSERT 成功: table={}, inst_id={}, step_id={}, rows={}",
-                tableName, instId, stepId, rows);
-
-            // 20260724-新增：物理表调试日志（区分 INSERT vs UPDATE）
-            if (DEBUG) {
-                // 先检查写入前是否存在（best-effort，不影响性能）
-                Integer existCount = null;
-                try {
-                    existCount = jdbcTemplate.queryForObject(
-                        "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
-                            + " WHERE inst_id = ? AND step_id = ? AND del_flag = 0",
-                        Integer.class, instId, stepId);
-                } catch (Exception ignore) {
-                    // 表可能还没建好（schema 错误），不影响主流程
-                }
-                String opType = (existCount != null && existCount > 0) ? "UPDATE" : "INSERT";
-                log.info("[FormDataRepository:DEBUG] ┌─ UPSERT ───────────────────────");
-                log.info("[FormDataRepository:DEBUG] │ table          = {}", tableName);
-                log.info("[FormDataRepository:DEBUG] │ formKey        = {}_v{}", formKey, version);
-                log.info("[FormDataRepository:DEBUG] │ instId         = {}", instId);
-                log.info("[FormDataRepository:DEBUG] │ stepId         = {}", stepId);
-                log.info("[FormDataRepository:DEBUG] │ operation      = {}", opType);
-                log.info("[FormDataRepository:DEBUG] │ affectedRows   = {}", rows);
-                log.info("[FormDataRepository:DEBUG] │ colCount       = {}", cols.size());
-                log.info("[FormDataRepository:DEBUG] └─────────────────────────────────");
-            }
-            return rows > 0;
-        } catch (Exception e) {
-            log.error("[FormDataRepository] UPSERT 失败: table={}, inst_id={}, step_id={}",
-                tableName, instId, stepId, e);
-            throw new RuntimeException("物理表写入失败: " + e.getMessage(), e);
-        }
     }
 
     /**
@@ -325,6 +434,40 @@ public class FormDataRepository {
         } catch (Exception e) {
             log.error("[FormDataRepository] findByInstIdAndStepId 失败: table={}, inst_id={}, step_id={}",
                 tableName, instId, stepId, e);
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * 20261013-chenweihua: 按业务主键查一行（表单驱动场景）
+     *
+     * <p>与 {@link #findByInstIdAndStepId} 的区别：后者要求流程上下文，
+     * 本方法只要求 biz_key，因此独立填报等无流程场景也能读回自己的数据。</p>
+     *
+     * <p>读失败返回空 map（与本类既有读方法一致）：读路径可容错，
+     * 但<b>日志必须是 error 级</b> —— 适配器吞异常会把「表不存在」「列不存在」
+     * 伪装成「查无数据」，只看返回值的调用方永远发现不了。</p>
+     */
+    public Map<String, Object> findByBizKey(String formKey, int version, String bizKey) {
+        String tableName = tableManager.getTableName(formKey, version);
+        if (tableName == null) {
+            log.debug("[FormDataRepository] 物理表不存在 formKey={}, version={}, 返回空", formKey, version);
+            return Collections.emptyMap();
+        }
+        if (bizKey == null || bizKey.isBlank()) {
+            log.warn("[FormDataRepository] bizKey 为空 formKey={}", formKey);
+            return Collections.emptyMap();
+        }
+        try {
+            String sql = "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
+                + " WHERE form_key = ? AND biz_key = ? AND del_flag = 0";
+            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, formKey, bizKey);
+            if (list.isEmpty()) {
+                return Collections.emptyMap();
+            }
+            return postProcessRow(formKey, version, list.get(0));
+        } catch (Exception e) {
+            log.error("[FormDataRepository] findByBizKey 失败: table={}, biz_key={}", tableName, bizKey, e);
             return Collections.emptyMap();
         }
     }

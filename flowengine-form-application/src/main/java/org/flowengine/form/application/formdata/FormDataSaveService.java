@@ -166,11 +166,13 @@ public class FormDataSaveService {
         result.effectiveStepId = effectiveStepId;
         result.sharedMode = isSharedMode;
 
-        if (instId == null || instId.isBlank()) {
-            result.error = "instId 不能为空";
-            log.warn("[FormDataSave] {}", result.error);
-            return result;
-        }
+        // 20261013-chenweihua: instId 不再强制非空（方案 §10.1）
+        //   原因：表单驱动的数据不必然有流程实例。独立填报、数据收集这类场景
+        //   没有 instId，此前在这里直接返回失败 ⇒ 数据根本存不进物理表，
+        //   用户需求「不管什么地方用这个表单新建的数据都保存到这个表中」无法实现。
+        //   现在：无 instId 的写入走 upsertByBizKey，业务唯一性由 biz_key 承担。
+        //   ⚠️ inst_id / step_id 降级为普通可空属性列；依赖 DB 侧 DROP NOT NULL
+        //     （见 V20261013_21__frm_inst_id_nullable.sql）与 Agent A 的建表模板改造。
 
         // 20260801-源处理：表单绑定到具体步骤，formKey/formVersion 都是必须的
         //   - 都给：用入参值，不调 resolveFormKey（避免被错误覆盖）
@@ -297,12 +299,34 @@ public class FormDataSaveService {
             return result;
         }
 
-        // 4. UPSERT 物理业务表（按 inst_id + step_id 双键）
-        //    - 共享模式：所有共享步骤的 effectiveStepId 相同 → 写同一行
-        //    - 独立模式：每个步骤 effectiveStepId 不同 → 写不同行
+        // 4. UPSERT 物理业务表
+        //    - 有流程上下文：按 inst_id + step_id 双键（共享模式写同一行，独立模式各写一行）
+        //    - 无流程上下文：按 biz_key 走表单驱动的唯一键（方案 §10.1）
+        //      🔴 这两条路径不能混：upsertByInstIdAndStepId 对空 instId 是直接抛异常的，
+        //         若无条件调它，独立场景会以「写物理业务表失败」告终 ——
+        //         看起来像 DB 问题，实际是路由没分对。
         boolean ok;
+        boolean standaloneRoute = (instId == null || instId.isBlank());
+        if (standaloneRoute) {
+            // bizKey 优先取调用方显式传入的（续写既有数据必须显式传，重新生成会变成新行）；
+            // 没传才生成一个 standalone 键
+            Object explicitBizKey = bizData.get("biz_key");
+            String bizKey = (explicitBizKey == null || explicitBizKey.toString().isBlank())
+                ? BizKeyGenerator.standalone()
+                : explicitBizKey.toString();
+            bizData.put("biz_key", bizKey);
+            result.bizKey = bizKey;
+            // 无流程上下文 ⇒ 不设置 inst_id / step_id / proc_id，保持 NULL
+            bizData.remove("inst_id");
+            bizData.remove("step_id");
+            bizData.remove("proc_id");
+            bizData.remove("proc_key");
+            bizData.remove("task_id");
+        }
         try {
-            ok = dataRepository.upsertByInstIdAndStepId(formKey, formVersion, instId, effectiveStepId, bizData);
+            ok = standaloneRoute
+                ? dataRepository.upsertByBizKey(formKey, formVersion, result.bizKey, bizData)
+                : dataRepository.upsertByInstIdAndStepId(formKey, formVersion, instId, effectiveStepId, bizData);
         } catch (Exception e) {
             result.error = "写物理业务表失败: " + e.getMessage();
             log.error("[FormDataSave] {}", result.error, e);
@@ -356,7 +380,13 @@ public class FormDataSaveService {
         // 20261003-G2：physical 子表级联保存（与主表同一事务）
         //   先保证子表存在（幂等建表/列同步），再全量替换行数据；
         //   失败抛 RuntimeException → @Transactional 整体回滚（主表 upsert 一并回滚）
-        if (schema != null && !physicalFieldNames.isEmpty()) {
+        //
+        //   20261013-chenweihua：独立场景跳过子表级联。
+        //   子表以 (inst_id, step_id) 作为行定位键，而独立场景这两者都是 NULL ——
+        //   强行级联会把所有独立场景的子表数据堆到同一行，且主表已经成功、
+        //   只有子表报错，用户看到的是"表单存了但明细丢了"，比整体失败更难排查。
+        //   子表按 biz_key 维度物理化属于独立需求，不在本批次范围内。
+        if (schema != null && !physicalFieldNames.isEmpty() && !standaloneRoute) {
             try {
                 subTableManager.ensureSubTables(schema, operator);
                 subTableDataService.saveSubTables(schema, instId, effectiveStepId, formData, operator);
@@ -369,8 +399,154 @@ public class FormDataSaveService {
 
         // 5. 写 fe_wf_instance_draft（兼容旧逻辑）
         //    注意：写到草稿表如果失败不影响主流程（外层 try 隔离）
-        saveDraftRow(formKey, instId, formData, isDraft, operator);
+        //    20261013-chenweihua：独立场景不写草稿表 ——
+        //      该表以 business_key(=instId) 定位行，独立场景 instId 为 NULL，
+        //      写进去会产生一堆无法区分的空键行。
+        if (!standaloneRoute) {
+            saveDraftRow(formKey, instId, formData, isDraft, operator);
+        }
 
+        return result;
+    }
+
+    // =================================================================
+    // 20261013-chenweihua: 脱离流程的表单数据读写（方案 §10.1 / 批次 B4 F4.6）
+    // =================================================================
+
+    /**
+     * 脱离流程的表单数据写入。
+     *
+     * <p>用户需求原文：「以后不管什么地方用这个表单新建的数据都保存到这个表中」。
+     * 本方法是不依赖 FormEngine 上下文（无 instId / procId / taskId）的写入入口，
+     * 供数据收集、独立填报、迁移导入等场景调用。</p>
+     *
+     * <p><b>与 {@link #saveFormData} 的关系</b>：本方法是薄封装，复用同一条
+     * upsertByBizKey 写入路径，而不是复制一份保存逻辑。两份保存逻辑意味着
+     * 「空提交防护」「tenant_id 占位」「字段白名单」这些规则将来会各改一处，
+     * 漏改的那一处只表现为数据静默丢失或写入失败。</p>
+     *
+     * @param formKey  表单标识，如 fd_6
+     * @param version  表单版本
+     * @param formData 字段值 Map，key 为 field 名（如 Fabc123，不带 f_ 前缀）
+     * @param isDraft  true=草稿；false=正式提交（空数据会被拒绝）
+     * @param operator 操作人，可空
+     * @return 保存结果；{@code result.bizKey} 必须回传给调用方，否则无法再定位这一行
+     */
+    @Transactional
+    public SaveResult saveStandalone(String formKey, int version, Map<String, Object> formData,
+                                     boolean isDraft, String operator) {
+        SaveResult result = new SaveResult();
+        result.formKey = formKey;
+        result.formVersion = version;
+        result.instId = null;
+        result.isDraft = isDraft;
+
+        if (formKey == null || formKey.isBlank()) {
+            result.error = "formKey 不能为空";
+            return result;
+        }
+        String safeKey = FormTableManagerService.sanitizeFormKeyStatic(formKey);
+
+        // ① 确保物理表存在（schema 解析 + 自动建表/加列）
+        String tableName;
+        try {
+            tableName = ensureTableForForm(safeKey, version);
+        } catch (Exception e) {
+            result.error = "确保物理表失败: " + e.getMessage();
+            log.error("[FormDataSaveStandalone] {}", result.error, e);
+            return result;
+        }
+        result.tableName = tableName;
+
+        // ② 业务字段：前端 field 名 → f_ 前缀列名；null 值跳过（不清空已有值）
+        Map<String, Object> bizData = new LinkedHashMap<>();
+        int validFieldCount = 0;
+        if (formData != null) {
+            for (Map.Entry<String, Object> e : formData.entrySet()) {
+                String k = e.getKey();
+                if (k == null || k.startsWith("__")) continue;
+                if (e.getValue() == null) continue;
+                bizData.put("f_" + k, e.getValue());
+                validFieldCount++;
+            }
+        }
+
+        // ⚠️ 空提交防护：与 saveFormData 同一语义。
+        //   正式提交却没有有效字段 ⇒ 拒绝。否则每次点"提交"都会留下一条空行，
+        //   用户清空表单重填，库里就攒下一串无意义记录。
+        if (validFieldCount == 0 && !isDraft) {
+            result.error = "提交数据为空，拒绝写入";
+            log.warn("[FormDataSaveStandalone] 拒绝空提交 formKey={}, version={}", safeKey, version);
+            return result;
+        }
+
+        // ③ 系统列：⚠️ 绝不设置 inst_id / step_id / proc_id / task_id —— 保持 NULL，
+        //    这正是"数据可脱离流程实例存在"的体现，也与 F4.4 放宽 NOT NULL 配套。
+        String bizKey = BizKeyGenerator.standalone();
+        bizData.put("biz_key", bizKey);
+        bizData.put("form_key", safeKey);
+        bizData.put("form_version", version);
+        bizData.put("data_status", isDraft ? "draft" : "submitted");
+        bizData.putIfAbsent("starter", operator);
+        bizData.put("create_by", operator == null ? "system" : operator);
+        bizData.put("update_by", operator == null ? "system" : operator);
+        if (!isDraft) {
+            bizData.putIfAbsent("submit_time", java.time.LocalDateTime.now());
+        }
+        bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
+        bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
+        bizData.putIfAbsent("del_flag", (short) 0);
+        // tenant_id 占位符必须与动态表列类型一致（VARCHAR(20)），写 0L 会直接报错
+        bizData.putIfAbsent("tenant_id", "000000");
+        result.bizKey = bizKey;
+
+        // ④ 按 biz_key upsert
+        boolean ok;
+        try {
+            ok = dataRepository.upsertByBizKey(safeKey, version, bizKey, bizData);
+        } catch (Exception e) {
+            result.error = "写物理业务表失败: " + e.getMessage();
+            log.error("[FormDataSaveStandalone] {}", result.error, e);
+            throw new RuntimeException(result.error, e);
+        }
+        result.success = ok;
+        if (!ok) {
+            result.error = "UPSERT 影响 0 行，可能是物理表不存在或字段白名单过滤掉了所有字段";
+            log.error("[FormDataSaveStandalone] ❌ 保存失败 formKey={}, version={}, table={}, bizKey={}",
+                safeKey, version, tableName, bizKey);
+        } else {
+            log.info("[FormDataSaveStandalone] ✅ 保存完成 formKey={}, version={}, table={}, bizKey={}, draft={}",
+                safeKey, version, tableName, bizKey, isDraft);
+        }
+        return result;
+    }
+
+    /**
+     * 20261013-chenweihua: 脱离流程的表单数据读取（按 biz_key）
+     *
+     * <p>独立场景没有 instId，唯一能定位到行的就是 biz_key
+     * （由 {@link #saveStandalone} 在保存时返回给调用方）。</p>
+     *
+     * <p>读不到时返回空 map 而非抛异常：与 loadFormData 的既有语义一致 ——
+     * 「取不到数据」对表单页就是「显示空白表单」，不是错误。</p>
+     */
+    public Map<String, Object> loadStandalone(String formKey, int version, String bizKey) {
+        if (formKey == null || formKey.isBlank() || bizKey == null || bizKey.isBlank()) {
+            return Collections.emptyMap();
+        }
+        String safeKey = FormTableManagerService.sanitizeFormKeyStatic(formKey);
+        Map<String, Object> row = dataRepository.findByBizKey(safeKey, version, bizKey);
+        if (row == null || row.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        // 去掉 f_ 前缀，得到 {field → value}
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : row.entrySet()) {
+            String k = e.getKey();
+            if (k.startsWith("f_")) {
+                result.put(k.substring(2), e.getValue());
+            }
+        }
         return result;
     }
 
@@ -389,6 +565,13 @@ public class FormDataSaveService {
         public String effectiveStepId;
         /** 20260724-新增：是否共享模式（true=共享到 shareStepId 那行，false=独立） */
         public Boolean sharedMode;
+        /**
+         * 20261013-chenweihua：本次写入用的业务主键。
+         *
+         * <p>独立场景下调用方拿不到 biz_key 就无法后续读取/更新这一条数据
+         * （独立场景没有 instId 可供定位），所以它必须回传给调用方。</p>
+         */
+        public String bizKey;
     }
 
     /**
