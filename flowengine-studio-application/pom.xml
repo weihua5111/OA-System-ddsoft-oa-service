@@ -48,6 +48,13 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
+        <!-- 20261013-chenweihua：读取登录页设置（sys.login.settings），供「全自定义」登录入口
+             动态白名单判定「自定义路由是否指向 Studio 预览页」。先例：flowengine-workflow-api
+             同样直接依赖 flowengine-system 使用其领域服务；system 不依赖 studio，不成环。 -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-system</artifactId>
+        </dependency>
         <!-- MyBatis-Plus ORM -->
         <dependency>
             <groupId>com.baomidou</groupId>

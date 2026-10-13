@@ -17,8 +17,10 @@ import org.flowengine.common.core.utils.ServletUtils;
 import org.flowengine.common.core.utils.SpringUtils;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.satoken.whitelist.LoginEntryWhitelist;
 import org.flowengine.common.security.config.properties.SecurityProperties;
 import org.flowengine.common.security.handler.AllUrlHandler;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -58,6 +60,17 @@ public class SecurityConfig implements WebMvcConfigurer {
     private boolean enforceClientId;
 
     /**
+     * 20261013-chenweihua：自定义登录入口的动态免登录白名单（可选 Bean）。
+     *
+     * <p>由按需引入的特性模块提供（如 Studio 把预览页配成登录页时，放行预览页要拉的
+     * 只读接口）。common 层不假设任何实现存在：没有实现时字段为 null，
+     * 拦截器行为与加上本开关前完全一致。刻意用字段注入而非构造器：本类是
+     * {@code @AutoConfiguration}，可选依赖进构造器会强迫所有部署方都带上实现模块。</p>
+     */
+    @Autowired(required = false)
+    private LoginEntryWhitelist loginEntryWhitelist;
+
+    /**
      * 注册sa-token的拦截器
      */
     @Override
@@ -74,6 +87,13 @@ public class SecurityConfig implements WebMvcConfigurer {
                         HttpServletRequest request = ServletUtils.getRequest();
                         HttpServletResponse response = ServletUtils.getResponse();
                         response.setContentType(SaTokenConsts.CONTENT_TYPE_APPLICATION_JSON);
+                        // 20261013-chenweihua：未登录时先问「自定义登录入口」动态白名单。
+                        // 管理员把登录风格配成「全自定义」并指向某个站内页面（典型：Studio 预览页）
+                        // 时，该页面要拉的只读接口对匿名用户必须可达，否则用户被送到一个 401 白屏页。
+                        // 已登录请求不走这一问（isLogin 为真直接跳过），行为与原来完全一致。
+                        if (!StpUtil.isLogin() && loginEntryWhitelist != null && loginEntryWhitelist.allows(request)) {
+                            return;
+                        }
                         // 检查是否登录 是否有token
                         StpUtil.checkLogin();
 
