@@ -27,6 +27,20 @@ public interface InstInfoRepository {
     Optional<InstInfo> findByInstId(String instId);
 
     /**
+     * 按一组 instId 批量查询实例
+     * <p>
+     * 过滤条件与单查版本 {@link #findByInstId(String)} 一致：{@code del_flag = 0 OR del_flag IS NULL}。
+     * <p>
+     * <b>调用方契约</b>：{@code IN} 列表长度随业务数据增长，一次性下发会撑爆数据库的绑定变量上限，
+     * 因此<b>调用方必须自行分批</b>后再调用本方法（见 application 层 BatchQueryUtil）。
+     * 本方法只负责"按给定的一批 id 查询"，不分批、不吞异常。
+     *
+     * @param instIds 实例 ID 列表，允许为 null 或空（此时返回空列表，不下发 SQL）
+     * @return 命中的实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByInstIds(List<String> instIds);
+
+    /**
      * 按 taskid 查询流程实例
      *
      * @param taskid 任务 ID

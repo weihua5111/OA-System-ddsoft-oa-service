@@ -72,6 +72,34 @@ public final class RulesCatalog {
     }
 
     /**
+     * R4 分批开灯版(A0-2 策略「甲」)：按子包逐批点亮 application→infrastructure 红线。
+     * <p>
+     * 2026-10-13 新增。{@code applicationShallNotDependOnInfrastructure()} 一开就是
+     * 7667 条依赖边 / 1599 个类(见整改清单 A0-1 实测),一次改完不现实,故按子包分批。
+     * <p>
+     * <b>本方法刻意与上面那条规则保持逐字一致，只把 {@code .that()} 的扫描范围收窄</b>——
+     * 谓词、{@code should()}、{@code because()} 都不动。收窄范围是「减少一批要整改的类」，
+     * 放宽谓词才是「把监考老师弄瞎」，两者性质完全不同，不可混为一谈。
+     * <p>
+     * ⚠️ 已知与文档不一致之处（以代码为准）：整改清单称「R4 谓词已带
+     * {@code .areNotAnnotatedWith(CQRSQueryService)}，13 个类自动豁免」。实际上那条豁免在
+     * {@link #cqrsQueryServiceExempt()} 这个<b>独立规则</b>里，而它当前在测试中是<b>注释掉的</b>；
+     * 真正生效的 {@code applicationShallNotDependOnInfrastructure()} <b>不含</b>该豁免。
+     * 因此本方法也不含豁免 —— 与实际生效规则对齐。第 1 批所涉三个包内无任何
+     * {@code @CQRSQueryService} 类，故该差异对第 1 批的违规数无影响；后续批次若涉及
+     * 已打注解的类，必须先请用户拍板是「按实际生效规则（无豁免）」还是「按文档意图（有豁免）」。
+     *
+     * @param applicationSubPackages 要单独开灯的 application 子包，末尾用 {@code ..} 表示含子包
+     */
+    public static ArchRule applicationShallNotDependOnInfrastructureIn(String... applicationSubPackages) {
+        return noClasses()
+                .that().resideInAnyPackage(applicationSubPackages)
+                .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
+                .as("Application 子包依赖端口而非实现")
+                .because("应用层应面向 domain 的 Repository 端口,基础设施负责适配实现");
+    }
+
+    /**
      * R5:接口层代码包不得依赖 infrastructure 层。
      * {@code apiSubPackages} 为该模块 api 实际暴露的代码路径(各模块不一:
      * home 用 {@code home.config} / {@code home.web},其余多用 {@code <domain>.web} /

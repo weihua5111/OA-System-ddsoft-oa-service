@@ -5,9 +5,9 @@ import org.flowengine.workflow.application.workflow.dto.StepSettingSaveRequest.S
 import org.flowengine.workflow.application.workflow.dto.StepSettingSaveResponse;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -47,9 +47,12 @@ import static org.mockito.Mockito.when;
  *       且用独立事务 helper 重新定位主键</li>
  *   <li><b>乐观锁</b>：{@code If-Match} 不匹配 → ETAG_MISMATCH（HTTP 412）；{@code *} 无条件通过</li>
  *   <li><b>版本校验</b>：model 不存在 / procVersion 不匹配 → PROC_VERSION_NOT_FOUND</li>
+ *   <li><b>A0-2 端口穿透</b>：model 查询一律走领域端口 {@link WorkflowModelRepository}，
+ *       三条分支各自锁定对应方法（{@code findById} / {@code findByModelKeyAndVersion} /
+ *       {@code findLatestByModelKey}），换端口前后断言语义保持一致</li>
  * </ul>
  *
- * <p>不启动 Spring：仓储、model Mapper、独立事务 helper 均为 mock；事件发布器不注入（保持 null），
+ * <p>不启动 Spring：仓储、model 端口、独立事务 helper 均为 mock；事件发布器不注入（保持 null），
  * 因此 save 不会触发 SSE 推送分支，测试聚焦"数据一致性"本身。
  *
  * @author chenweihua
@@ -64,9 +67,12 @@ class StepSettingCommandApplicationServiceTest {
     private static final Integer VER = 8;
     /** computeModelEtag 非空分支的输出格式："<毫秒时间戳>-<行数>-<16位hex>" */
     private static final Pattern ETAG_PATTERN = Pattern.compile("\"\\d+-\\d+-[0-9a-f]{16}\"");
+    /** 非数字 modelId 的形态：按 modelKey 走另外两条查询分支 */
+    private static final String MODEL_KEY = "leave_apply";
+    private static final Long MODEL_KEY_ID = 7701L;
 
     private StepSettingRepository repository;
-    private WorkflowModelMapper workflowModelMapper;
+    private WorkflowModelRepository workflowModelRepository;
     private StepSettingTxHelper txHelper;
     private StepSettingCacheService cacheService;
     private StepSettingCommandApplicationService service;
@@ -74,18 +80,23 @@ class StepSettingCommandApplicationServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(StepSettingRepository.class);
-        workflowModelMapper = mock(WorkflowModelMapper.class);
+        workflowModelRepository = mock(WorkflowModelRepository.class);
         txHelper = mock(StepSettingTxHelper.class);
         cacheService = mock(StepSettingCacheService.class);
-        service = new StepSettingCommandApplicationService(repository, workflowModelMapper, txHelper, cacheService);
+        service = new StepSettingCommandApplicationService(repository, workflowModelRepository, txHelper, cacheService);
 
         // 默认：model 存在且版本匹配；etag 预检为空（等价于"该版本尚无配置"）
-        WorkflowModelPO model = new WorkflowModelPO();
-        model.setId(Long.parseLong(MODEL));
-        model.setProcVersion(VER);
-        when(workflowModelMapper.selectById(Long.parseLong(MODEL))).thenReturn(model);
+        when(workflowModelRepository.findById(Long.parseLong(MODEL))).thenReturn(Optional.of(model(Long.parseLong(MODEL), VER)));
         when(repository.findByModelAndVersion(MODEL, VER)).thenReturn(new ArrayList<>());
         when(repository.maxUpdateTimeByVersion(MODEL, VER)).thenReturn(LocalDateTime.of(2026, 10, 5, 6, 0, 0));
+    }
+
+    private static WorkflowModel model(Long id, Integer procVersion) {
+        return WorkflowModel.builder()
+                .id(id)
+                .modelKey(MODEL_KEY)
+                .procVersion(procVersion)
+                .build();
     }
 
     // ==================== B3：空行拦截 ====================
@@ -255,7 +266,7 @@ class StepSettingCommandApplicationServiceTest {
     @Test
     @DisplayName("版本校验：model 不存在 → PROC_VERSION_NOT_FOUND，不触碰 step 表")
     void save_modelNotFound() {
-        when(workflowModelMapper.selectById(anyLong())).thenReturn(null);
+        when(workflowModelRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         StepPayload p = payload("S1");
         p.setOpinionName("x");
@@ -265,6 +276,70 @@ class StepSettingCommandApplicationServiceTest {
         assertEquals("PROC_VERSION_NOT_FOUND", ex.getErrorCode());
         verify(repository, never()).findByModelAndVersion(anyString(), anyInt());
         verify(repository, never()).insertDraft(any());
+    }
+
+    // ==================== A0-2：model 查询走领域端口 ====================
+
+    @Test
+    @DisplayName("A0-2：modelId 为数字 → 只调端口 findById，不走 modelKey 分支")
+    void save_numericModelIdUsesPortFindById() {
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload p = payload("S1");
+        p.setOpinionName("数字 ID");
+
+        service.save(request(p), "*");
+
+        verify(workflowModelRepository, times(1)).findById(Long.parseLong(MODEL));
+        verify(workflowModelRepository, never()).findByModelKeyAndVersion(anyString(), anyInt());
+        verify(workflowModelRepository, never()).findLatestByModelKey(anyString());
+    }
+
+    @Test
+    @DisplayName("A0-2：modelId 非数字 + 带 procVersion → 只调端口 findByModelKeyAndVersion")
+    void save_modelKeyWithVersionUsesPortFindByModelKeyAndVersion() {
+        when(workflowModelRepository.findByModelKeyAndVersion(MODEL_KEY, VER)).thenReturn(Optional.of(model(MODEL_KEY_ID, VER)));
+        when(repository.findByModelAndVersion(MODEL_KEY, VER)).thenReturn(new ArrayList<>());
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload p = payload("S1");
+        p.setOpinionName("带版本");
+
+        StepSettingSaveResponse resp = service.save(keyRequest(VER, p), "*");
+
+        verify(workflowModelRepository, times(1)).findByModelKeyAndVersion(MODEL_KEY, VER);
+        verify(workflowModelRepository, never()).findLatestByModelKey(anyString());
+        verify(workflowModelRepository, never()).findById(anyLong());
+        assertEquals(List.of("S1"), resp.getSavedStepIds());
+    }
+
+    @Test
+    @DisplayName("A0-2：modelId 非数字 + 无 procVersion → 只调端口 findLatestByModelKey")
+    void save_modelKeyWithoutVersionUsesPortFindLatestByModelKey() {
+        when(workflowModelRepository.findLatestByModelKey(MODEL_KEY)).thenReturn(Optional.of(model(MODEL_KEY_ID, null)));
+        when(repository.findByModelAndVersion(MODEL_KEY, null)).thenReturn(new ArrayList<>());
+        when(repository.insertDraft(any())).thenReturn(1);
+        StepPayload p = payload("S1");
+        p.setOpinionName("无版本");
+
+        StepSettingSaveResponse resp = service.save(keyRequest(null, p), "*");
+
+        verify(workflowModelRepository, times(1)).findLatestByModelKey(MODEL_KEY);
+        verify(workflowModelRepository, never()).findByModelKeyAndVersion(anyString(), anyInt());
+        verify(workflowModelRepository, never()).findById(anyLong());
+        assertEquals(List.of("S1"), resp.getSavedStepIds());
+    }
+
+    @Test
+    @DisplayName("A0-2：端口返回 empty 时必须报错（不能因 Optional 包装漏判而 NPE / 静默继续）")
+    void save_portEmptyThrowsVersionNotFound() {
+        when(workflowModelRepository.findLatestByModelKey(MODEL_KEY)).thenReturn(Optional.empty());
+        StepPayload p = payload("S1");
+        p.setOpinionName("空结果");
+
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> service.save(keyRequest(null, p), "*"));
+        assertEquals("PROC_VERSION_NOT_FOUND", ex.getErrorCode());
+        verify(repository, never()).insertDraft(any());
+        verify(repository, never()).updateById(any());
     }
 
     @Test
@@ -346,6 +421,15 @@ class StepSettingCommandApplicationServiceTest {
         StepSettingSaveRequest req = new StepSettingSaveRequest();
         req.setModelId(MODEL);
         req.setProcVersion(VER);
+        req.setSteps(new ArrayList<>(List.of(payloads)));
+        return req;
+    }
+
+    /** modelId 传非数字 modelKey（触发端口的另外两条查询分支）。 */
+    private static StepSettingSaveRequest keyRequest(Integer procVersion, StepPayload... payloads) {
+        StepSettingSaveRequest req = new StepSettingSaveRequest();
+        req.setModelId(MODEL_KEY);
+        req.setProcVersion(procVersion);
         req.setSteps(new ArrayList<>(List.of(payloads)));
         return req;
     }

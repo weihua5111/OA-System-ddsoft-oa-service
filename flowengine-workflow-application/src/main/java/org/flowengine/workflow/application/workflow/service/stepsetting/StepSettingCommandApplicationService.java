@@ -8,9 +8,9 @@ import org.flowengine.workflow.application.workflow.dto.StepSettingSaveResponse;
 import org.flowengine.workflow.application.workflow.event.StepSettingChangedEvent;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -53,7 +53,8 @@ import java.util.regex.Pattern;
 public class StepSettingCommandApplicationService {
 
     private final StepSettingRepository stepSettingRepository;
-    private final WorkflowModelMapper workflowModelMapper;
+    /** A0-2：model 查询走领域端口，application 层不再感知 infrastructure 持久化类型 */
+    private final WorkflowModelRepository workflowModelRepository;
     /** 20260805-P0-fix (#11)：独立事务读取 helper（避 REPEATABLE_READ 不可见） */
     private final StepSettingTxHelper txHelper;
     /** 2026-10-05-chenweihua（审计 §9.3 C1）：读缓存，写成功后精确失效本机对应 step */
@@ -76,18 +77,18 @@ public class StepSettingCommandApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public StepSettingSaveResponse save(StepSettingSaveRequest request, String ifMatch) {
         // 1. 查询 fe_wf_model（兼容：前端可能传数字 ID 或 modelKey 字符串）
-        WorkflowModelPO model = null;
+        WorkflowModel model;
         String modelKey = request.getModelId();
 
         if (isNumeric(modelKey)) {
             // 数字 ID → 按 ID 查询
-            model = workflowModelMapper.selectById(Long.parseLong(modelKey));
+            model = workflowModelRepository.findById(Long.parseLong(modelKey)).orElse(null);
         } else {
             // 字符串 → 当作 modelKey 查询
             if (request.getProcVersion() != null) {
-                model = workflowModelMapper.selectByModelKeyAndVersion(modelKey, request.getProcVersion());
+                model = workflowModelRepository.findByModelKeyAndVersion(modelKey, request.getProcVersion()).orElse(null);
             } else {
-                model = workflowModelMapper.selectLatestByModelKey(modelKey);
+                model = workflowModelRepository.findLatestByModelKey(modelKey).orElse(null);
             }
         }
 

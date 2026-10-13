@@ -35,6 +35,29 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         return Optional.ofNullable(toDomain(instInfoMapper.selectByInstId(instId)));
     }
 
+    /**
+     * 按一组 instId 批量查询，委托给 {@link InstInfoMapper#selectByInstIds(List)}。
+     * <p>
+     * <b>过滤条件逐字保留</b>：本方法不自加任何 WHERE 条件，删除可见性完全由 Mapper 侧
+     * {@code AND (del_flag = 0 OR del_flag IS NULL)} 决定，与 {@link #findByInstId(String)}
+     * 走同一套口径；IN 项在 Mapper 里走 {@code #{id}} 预编译占位符。
+     * <p>
+     * <b>不分批</b>：分批由调用方完成（见 application 层 BatchQueryUtil），本方法只处理给定的一批。
+     */
+    @Override
+    public List<InstInfo> findByInstIds(List<String> instIds) {
+        if (instIds == null || instIds.isEmpty()) {
+            return List.of();
+        }
+        List<InstInfoPO> poList = instInfoMapper.selectByInstIds(instIds);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public Optional<InstInfo> findByTaskid(String taskid) {
         if (taskid == null || taskid.isBlank()) {

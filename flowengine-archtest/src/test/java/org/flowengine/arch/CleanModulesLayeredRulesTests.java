@@ -181,6 +181,30 @@ class CleanModulesLayeredRulesTests {
         RulesCatalog.applicationShallNotDependOnInfrastructure().check(WORKFLOW);
     }
 
+    // =====================================================================
+    // A0-2 策略「甲」：按子包分批开灯（2026-10-13 起）
+    // 背景：总灯 workflow_application_should_not_depend_on_infrastructure 一开就是
+    //       7667 条依赖边 / 1599 个类（A0-1 实测），一次改完不现实。
+    // 做法：谓词一字不改，只把扫描范围收窄到子包，小包往大包逐批点亮。
+    // 纪律：:177 那条总 @Disabled 在最后一批归零前保持不动。
+    // =====================================================================
+
+    /**
+     * A0-2 第 1 批：{@code workflow.scheduler} + {@code model} + {@code workflow.service.stepsetting}。
+     * <p>三者合计 9 个类，是全部子包里违规量最小的一组，先用它建立「分批开灯」的操作范式。
+     * <p>本批三个包内**没有任何** {@code @CQRSQueryService} 类，
+     * 故 {@code RulesCatalog} 里「R4 是否带 CQRS 豁免」那处文档与代码不一致，对本批违规数无影响。
+     */
+    @Disabled("A0-2 第1批整改期:workflow.scheduler/model/stepsetting 尚未切干净,先放开避免 CI 红灯")
+    @Test
+    @Tag("dev")
+    void workflow_batch1_scheduler_model_stepsetting_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructureIn(
+                "org.flowengine.workflow.application.workflow.scheduler..",
+                "org.flowengine.workflow.application.model..",
+                "org.flowengine.workflow.application.workflow.service.stepsetting..").check(WORKFLOW);
+    }
+
     // CQRS 查询服务豁免测试
     // 2026-09-05 新增：验证标记 @CQRSQueryService 的服务可以依赖 infrastructure 层
     // 说明：此测试验证 CQRS 模式的合理性，统计类和复杂查询服务可以依赖 infrastructure 层

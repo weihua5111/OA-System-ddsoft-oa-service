@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.scheduler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.engine.runtime.Execution;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,7 +52,7 @@ import java.util.Map;
 public class OrphanInstanceCleanupJob {
 
     private final JdbcTemplate jdbcTemplate;
-    private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
     private final ProcessEngine processEngine;
 
     /** 阈值：启动后超过这个分钟还没"引擎完整"就视为可疑。默认 5 分钟。 */
@@ -150,18 +150,18 @@ public class OrphanInstanceCleanupJob {
                 .filter(java.util.Objects::nonNull)
                 .distinct()
                 .toList();
-        List<InstInfoPO> instInfos = BatchQueryUtil.queryInBatches(
-                candidateInstIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoMapper::selectByInstIds);
-        Map<String, InstInfoPO> instMap = new java.util.HashMap<>(Math.max(16, instInfos.size() * 2));
-        for (InstInfoPO po : instInfos) {
-            instMap.putIfAbsent(po.getInstId(), po);
+        List<InstInfo> instInfos = BatchQueryUtil.queryInBatches(
+                candidateInstIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoRepository::findByInstIds);
+        Map<String, InstInfo> instMap = new java.util.HashMap<>(Math.max(16, instInfos.size() * 2));
+        for (InstInfo inst : instInfos) {
+            instMap.putIfAbsent(inst.getInstId(), inst);
         }
 
         for (Map<String, Object> row : rows) {
             String instId = (String) row.get("inst_id");
             try {
-                InstInfoPO instPo = instMap.get(instId);
-                if (instPo == null) {
+                InstInfo inst = instMap.get(instId);
+                if (inst == null) {
                     continue;
                 }
                 // 检查 Flowable 是否有 active task
