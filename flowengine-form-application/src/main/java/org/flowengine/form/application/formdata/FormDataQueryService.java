@@ -98,12 +98,29 @@ public class FormDataQueryService {
             total = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName)
                     + " WHERE " + whereSql, Long.class, args.toArray());
+            // 🔴 20261013-chenweihua: LIMIT/OFFSET 必须**并入同一个参数数组**，
+            //    不能写成 queryForList(sql, args.toArray(), size, offset)。
+            //
+            // 为什么：JdbcTemplate 没有 (String, Object[], 追加参数...) 这个签名，
+            //    上面那种写法实际匹配的是 queryForList(String sql, Object... args)，
+            //    于是实参变成 Object[]{ 参数数组, size, offset } ——
+            //    **第一个 ? 被绑定到了一个数组对象上**。
+            //    症状是 PgPreparedStatement.setObject 抛错、整条 SQL bad grammar，
+            //    而调用方 catch 后又返回空列表，界面表现为「查询成功但没有数据」，
+            //    极易被误判成「表里没数据」。实测在 fd_6 上就是这样：库里 10000 行，
+            //    接口恒返回 rows=[] / total=0。
+            Object[] dataArgs = new Object[args.size() + 2];
+            for (int i = 0; i < args.size(); i++) {
+                dataArgs[i] = args.get(i);
+            }
+            dataArgs[args.size()] = size;
+            dataArgs[args.size() + 1] = (page - 1) * size;
             rows = jdbcTemplate.queryForList(
                 "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
                     + " WHERE " + whereSql
                     + " ORDER BY update_time DESC NULLS LAST, id DESC"
                     + " LIMIT ?::int OFFSET ?::int",
-                args.toArray(), size, (page - 1) * size);
+                dataArgs);
         } catch (Exception e) {
             // 🔴 读失败必须 error 级日志：返回空列表会让"表不存在"伪装成"没有数据"
             log.error("[FormDataQuery] 查询失败 table={}", tableName, e);
