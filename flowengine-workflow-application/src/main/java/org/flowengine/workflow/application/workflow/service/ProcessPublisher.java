@@ -68,7 +68,7 @@ public class ProcessPublisher {
      * @param operatorId 发布操作者 user_id
      * @param comment    提交说明
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public PublishResult publish(String modelKey, String operatorId, String comment) {
         // 1. 找当前 latest model.id
         WorkflowModelPO latest = modelMapper.selectLatestByModelKey(modelKey);
@@ -142,7 +142,7 @@ public class ProcessPublisher {
      * @param operatorId     操作者
      * @return 新草稿的 (modelId, procVersion)
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public ForkResult forkToDraft(Long srcModelId, Integer srcProcVersion, String operatorId) {
         // 1. 找源 model 行
         WorkflowModelPO src = modelMapper.selectById(srcModelId);
