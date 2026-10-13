@@ -10,6 +10,7 @@ import org.flowengine.workflow.application.workflow.vo.CategoryVO;
 import org.flowengine.workflow.domain.model.definition.Category;
 import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.ProcessDefinitionQueryRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
 import org.springframework.cache.annotation.CacheEvict;
@@ -40,6 +41,11 @@ public class CategoryApplicationService {
     private final CategoryRepository categoryRepository;
     private final ProcessDefinitionMapper processDefinitionMapper;
     private final InstInfoRepository instInfoRepository;
+    // 20261013-DDD分层整改(A1-1)：删除分类前的"是否存在关联流程定义"判断改走领域查询端口，
+    //          不再由 application 层自己拼 MyBatis-Plus Wrappers 查 PO。
+    //          ProcessDefinitionMapper 仍保留（countDeployByCategory/countMonitorByCategory 两处统计在用），
+    //          待 A1-2 把两个 count 也迁到端口后再删除该字段。
+    private final ProcessDefinitionQueryRepository processDefinitionQueryRepository;
     // 20260719-新增：分类树"可发起流程数(含子分类)"需要走 processDefinitionApplicationService
     //          复用 list(kind=query) 的权限过滤/草稿过滤/收藏过滤口径,而不是裸表数流程定义。
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
@@ -761,12 +767,10 @@ public class CategoryApplicationService {
             throw new IllegalStateException("存在子分类，无法删除，请先删除子分类");
         }
 
-        List<ProcessDefinitionPO> relatedProcess = processDefinitionMapper.selectList(
-                Wrappers.<ProcessDefinitionPO>lambdaQuery()
-                        .eq(ProcessDefinitionPO::getCategoryId, categoryId.toString())
-                        .eq(ProcessDefinitionPO::getDelFlag, 0)
-        );
-        if (relatedProcess != null && !relatedProcess.isEmpty()) {
+        // 20261013-DDD分层整改(A1-1)：原为 application 层直接拼 Wrappers 查 ProcessDefinitionPO
+        //          （category_id = ? AND del_flag = 0）再判空；现改为调用领域查询端口 existsActiveByCategory，
+        //          条件在 infrastructure 的 ProcessDefinitionQueryAdapter 内逐字保留，行为等价。
+        if (processDefinitionQueryRepository.existsActiveByCategory(categoryId.toString())) {
             throw new IllegalStateException("存在关联的流程定义，无法删除");
         }
 
