@@ -14,6 +14,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
+// 20261013-chenweihua: 建表状态可观测
+import org.flowengine.form.application.formdata.FormTableSyncStatusService;
 import org.flowengine.form.application.formmarket.dto.FormMarketPublishDTO;
 import org.flowengine.form.application.formmarket.service.IFormMarketAppService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,18 @@ public class FormDesignApplicationService {
     private FormSchemaParser formSchemaParser;
     @Autowired(required = false)
     private FormTableManagerService formTableManagerService;
+
+    /**
+     * 20261013-chenweihua: 物理表同步状态服务
+     *
+     * <p>用途：让异步建表过程<b>可观测</b>。原实现失败只打 log.warn，
+     * 用户点保存看到「成功」但表可能没建起来（E13）。</p>
+     *
+     * <p>用 {@code required = false}：状态服务是观测设施，
+     * 它缺失不应导致表单设计器整体不可用。</p>
+     */
+    @Autowired(required = false)
+    private FormTableSyncStatusService tableSyncStatusService;
     /**
      * 20260730-新增：表单市场应用服务。saveForm 保存后调用其 syncFromFormDesign()，
      * 根据 shelvesMarket/recommend/boutique/selected/useMost/justIn 等标记自动
@@ -343,12 +357,30 @@ public class FormDesignApplicationService {
         final Integer fId = formId;
         final Integer ver = version;
         final String myFormContent = formContent;
+
+        // 20261013-chenweihua: 表单 key 推导（与 FormSchemaParser 内部一致）
+        //   formKey = "fd_" + formId。提前算出来是为了能在提交异步任务**之前**
+        //   就写 PENDING —— 前端保存后立即轮询，若此时状态表还没记录，
+        //   会拿到 null 并误判为「这个表单不需要建表」。
+        final String myFormKey = "fd_" + fId;
+
+        // 20261013-chenweihua: ① 入口写 PENDING（同步调用，最先发生）
+        if (tableSyncStatusService != null) {
+            tableSyncStatusService.markPending(myFormKey, ver);
+        }
+
         HOOK_EXECUTOR.submit(() -> {
             try {
                 if (formSchemaParser == null || formTableManagerService == null) {
                     log.debug("[Hook] formdata 模块未加载，跳过 ensurePhysicalTable: formId={}", fId);
                     return;
                 }
+
+                // ② 开始同步
+                if (tableSyncStatusService != null) {
+                    tableSyncStatusService.markSyncing(myFormKey, ver, null);
+                }
+
                 FormSchema schema;
                 if (myFormContent != null && !myFormContent.isBlank()) {
                     schema = formSchemaParser.parseFromFormContentJson(fId, ver, myFormContent);
@@ -357,18 +389,36 @@ public class FormDesignApplicationService {
                 }
                 if (schema == null || schema.getFormKey() == null) {
                     log.warn("[Hook] 无法解析表单 schema, formId={}, version={}", fId, ver);
+                    if (tableSyncStatusService != null) {
+                        tableSyncStatusService.markFailed(myFormKey, ver, null, "无法解析表单结构");
+                    }
                     return;
                 }
                 if (schema.getFields() == null || schema.getFields().isEmpty()) {
                     log.info("[Hook] 表单无字段定义, 跳过建表: formId={}, version={}", fId, ver);
+                    if (tableSyncStatusService != null) {
+                        tableSyncStatusService.markNotRequired(myFormKey, ver);
+                    }
                     return;
                 }
+
                 String tableName = formTableManagerService.ensurePhysicalTable(schema);
+
+                // ③ 成功：统计值由服务内部查库实测，不在这里传估算值
+                if (tableSyncStatusService != null) {
+                    tableSyncStatusService.markSuccessWithMeasuredStats(
+                            myFormKey, ver, tableName, schema.getFields().size());
+                }
                 log.info("[Hook] 设计器钩子建表成功: formId={}, version={}, table={}",
                     fId, ver, tableName);
+
             } catch (Exception e) {
                 // 关键：用 formHookTasksQueueFailed 监控任务失败，但**不抛**
                 log.warn("[Hook] ensurePhysicalTable 失败 (前台已保存): formId={}, err={}", fId, e.getMessage());
+                // ④ 失败：状态必须落库（文案含数据安全说明，前端直接展示）
+                if (tableSyncStatusService != null) {
+                    tableSyncStatusService.markFailed(myFormKey, ver, null, e.getMessage());
+                }
             }
         });
     }
