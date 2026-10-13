@@ -5,6 +5,11 @@ alwaysApply: true
 
 # TDD 开发执行规范（Vue3 + SpringBoot）
 
-完整规范见单一主文件：
+完整规范见**单一主文件**（唯一权威）：
 
-@D:/dev/.ai-rules/tdd-standard.md
+@D:/dev/oa-web/docs/20261006-项目编码规范-定制版.md
+
+> 20261013：`D:\dev\.ai-rules\tdd-standard.md` 已合并进主文件并降为指针，不再单独维护。
+> 本规则随之改指主文件，与两仓 `CLAUDE.md` 指针链保持一致。
+
+要点速记见本仓 `.cursor/rules/01-workflow.mdc`（六步执行协议、测试分层、门禁、一票否决）。

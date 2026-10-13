@@ -1,0 +1,30 @@
+---
+description: oa-service 全仓工作流红线——六步执行协议、测试分层、门禁命令、交付报告、一票否决。AI 每轮必须遵守。
+alwaysApply: true
+---
+
+# oa-service 工作流（AI 执行协议）
+
+主规范（唯一权威，先读）：`D:\dev\oa-web\docs\20261006-项目编码规范-定制版.md`
+本规则是主规范提炼的速记，冲突时以主规范为准。
+
+## 六步执行（禁止跳步）
+0 符号先验 → 1 拆 Given/When/Then 清单并**停下等确认** → 2 红灯（必须是断言失败，贴 `文件:行` + expected/actual）→ 3 绿灯（最小实现，贴 `Test Files / Tests` 统计行）→ 3.5 **变异自检**（改坏实现须变红→还原）→ 5 收口（全部门禁 + 交付报告）。
+- 编译错误 / Cannot find module / TS2304 = **假红**，回 Step0，禁止当红灯用。
+- 看不到统计行 = 没真跑 = 一票否决。
+
+## 测试分层（§5.1）
+- 后端全部业务代码：TDD 红-绿-重构；**Service 业务逻辑必测**（JUnit5 + Mockito，不连真实数据库；集成测试才用 Testcontainers）。
+
+## 门禁命令（收口前全跑；先设 MAVEN_OPTS，见 §2.4）
+`./mvnw -pl <module> -am test-compile` · `./mvnw -pl <module> test` · `./mvnw -pl flowengine-archtest test`
+- 编译通过别加 `-q`（会吞掉 `[ERROR] <文件>:<行>` 明细）。
+
+## 交付报告（§6.2 八节）与一票否决（§6.3）
+无终端输出却声称完成 / 红灯是编译错误 / 绿灯无统计行 / 变异自检不变红 / 先实现后补测试 / diff 超范围 / 新增禁止模仿写法 / 门禁不过未说明 / 报告缺项 —— **命中任一即驳回**。
+
+## 反退化与绝对禁止（§1.5 / §1.6）
+禁 `@Disabled` / `@Ignore` / `assumeTrue(true)` / `Assertions.assertTrue(true)` / 恒真断言 / `--no-verify` / `TODO` / `FIXME` / `System.out.println` / 占位代码。
+
+## 只管增量（§3.3）
+只约束本次 diff；存量违规不追溯、不顺手改；发现可重构点只写进交付报告第 7 节，**不动手**。

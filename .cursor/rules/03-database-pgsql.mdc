@@ -1,0 +1,39 @@
+---
+description: oa-service PostgreSQL 数据访问规范——分页、索引、N+1、防注入、虚拟线程。
+globs: ["**/*.java", "**/*.sql"]
+---
+
+# oa-service PostgreSQL 规范
+
+主规范（唯一权威）：`D:\dev\oa-web\docs\20261006-项目编码规范-定制版.md`（§4.3 数据访问性能）
+
+## 性能红线（§4.3）
+- **禁止 N+1**：列表查询禁止循环内单条查，必须批量一次取回后内存组装。
+- 分页必须带上限，**禁止无 `limit` 的全量查询**；导出 / 批处理走流式或分片。
+- **事务内禁止**远程调用、大循环、文件 I/O；事务边界与聚合一致，不跨应用服务开事务。
+- 新增查询条件必须有对应索引（PostgreSQL），慢查询需附执行计划（EXPLAIN）。
+- 热点读走缓存；禁止在循环里查库 / RPC。
+- 批量写用 batch 接口，禁止逐条提交。
+- **只查需要的字段，禁 `SELECT *`**。
+
+## 深分页：keyset（游标）替代 OFFSET
+OFFSET 大偏移会线性退化（要扫描并丢弃前面所有行）；keyset 用索引列直接 seek，O(1)。
+```sql
+-- ✅ keyset：WHERE (created_at, id) > (prev_created, prev_id) ORDER BY created_at, id LIMIT 20
+-- ❌ OFFSET 100000：数据量大时严禁
+```
+LIMIT / OFFSET 仅限小结果集。
+
+## 命名（PostgreSQL）
+- **snake_case 小写**（未加引号的标识符被折叠为小写）；除非必要，**不要用双引号标识符**。
+- 表：复数（`users`、`orders`）或团队统一单数。
+- 索引：`idx_{table}_{columns}`（如 `idx_orders_customer_id`）。
+- 约束：`{table}_{columns}_{type}`（如 `orders_customer_id_fkey`）。
+- 复合索引可支撑过滤分页：如 `(status, created_at, id)`。
+
+## 防注入（§2.3）
+- SQL 防注入由框架保证（`LambdaQueryWrapper` 方法引用），**不接受字符串拼接的 SQL 条件**。
+
+## 虚拟线程（§4.3）
+- 项目已开启虚拟线程（`application.yml` 自定义属性 `virtualThreadEnabled: true`，非 Spring Boot 标准项）：
+  **禁止在虚拟线程内做 `synchronized` 长阻塞**（会 pin 住载体线程），并发路径须有区分性测试。

@@ -1,0 +1,41 @@
+---
+description: oa-service 后端 Spring Boot DDD 代码规范——四层、入参校验、异常、事务、仓储、常量、编译排障、正面范例。
+globs: ["**/*.java"]
+---
+
+# oa-service 后端规范（Spring Boot DDD）
+
+主规范（唯一权威）：`D:\dev\oa-web\docs\20261006-项目编码规范-定制版.md`
+
+## 四层四模块（§2.3 / §3.1）
+- **Controller**（接口层）：只做参数接收 → 转发 → 组装返回，**不写业务规则**。
+- **应用层**：编排领域动作、**不含核心业务规则**；**只注入 Repository 接口，出现 `*Mapper` 字段即违规**。
+- **领域层**：放业务规则与校验。
+- **基础设施层**：做仓储实现、外部调用。
+- 分层靠 **Maven 模块边界**判定，不靠包名。
+
+## 关键约束
+- 入参校验：**手写 `if` + `ServiceException`**（存量无 jakarta validation，不擅自引入 `@Valid`）。
+- 事务：`@Transactional(rollbackFor = Exception.class)` **只放应用层** public 方法，接口 / 领域 / 仓储不写。
+- 仓储：接口在 domain、实现在 infrastructure；`BaseMapper<T>` + `LambdaQueryWrapper` 方法引用，**零 XML、零裸 SQL**；主键雪花 ID。
+- **新增领域实体禁 `@TableName` / `@TableId` / `@TableField`**（表映射放 infrastructure，实体保持纯 POJO）；Repository 接口**禁 `IPage`**。
+- 常量：`private static final` 就地定义在所属类内，不建常量类；**禁魔法值**，阈值须注释写推导依据。
+- 异常：统一 `ServiceException`；**禁裸抛底层异常**（捕获后包装再抛）；禁 `System.out.println`，用 `log.error(...)`（`@Slf4j`）。
+- SQL 防注入由框架保证，**不接受字符串拼接的 SQL 条件**。
+- 新增模块注册 4 处：`flowengine-studio/pom.xml` `<modules>`（用 `../`）、根 pom `<dependencyManagement>`（api→domain→infrastructure→application）、`flowengine-ui/pom.xml`、`flowengine-server/pom.xml`。**坑**：根 pom `<modules>` 不含 studio，须经 `flowengine-ui` 引入。
+
+## 编译排障（Windows，§2.4）
+1. javac 报错 GBK 乱码成 `????` → `export MAVEN_OPTS="--enable-native-access=ALL-UNNAMED -Duser.language=en -Duser.country=US"`。
+2. `mvn -q` 吞明细，排错别加 `-q`。
+3. 增量编译失败清空 `target/classes` → 假报「找不到符号」，看 `.class` 是否生成。
+4. `-sourcepath` 单文件校验隐式加载源文件不过 Lombok → 假报 `variable xxx not initialized`；要让 Lombok 生效须显式列源文件。
+5. 多 AI 并行改同一模块：先看报错文件 mtime，几秒内＝对端正在编辑，等其收敛。
+
+## 正面范例（写不出照抄这些）
+| 层 | 范例文件 | 学什么 |
+|---|---|---|
+| 应用服务 | `flowengine-okr-application/.../BlockerApplicationService.java` | 只注 Repository、常量抽取、手写校验抛 ServiceException |
+| 应用服务 | `flowengine-reservation-application/.../PartApplicationService.java` | 149 行最小完整样例 |
+| Controller | `flowengine-okr-api/.../CycleController.java` | 只做接收→转发→组装 |
+| Repository 实现 | `flowengine-okr-infrastructure/.../FeOkrBlockerRepositoryImpl.java` | LambdaQueryWrapper 方法引用、零裸 SQL |
+| 后端单测 | `flowengine-reservation-application/src/test/.../PartApplicationServiceTest.java` | AAA + 中文 @DisplayName、测行为 |
