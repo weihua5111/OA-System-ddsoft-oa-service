@@ -59,7 +59,7 @@
         FROM form_design_content
         WHERE form_id = #{formId} AND del_flag = 0
         ORDER BY form_version DESC
-        LIMIT #{offset}, #{limit}
+        LIMIT #{limit} OFFSET #{offset}
     </select>
 
 </mapper>

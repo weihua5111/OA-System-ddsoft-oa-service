@@ -173,5 +173,22 @@ SELECT 1, m.menu_id
 FROM sys_menu m
 WHERE m.menu_id BETWEEN 9701 AND 9719
   AND NOT EXISTS (SELECT 1 FROM sys_role_menu rm WHERE rm.role_id = 1 AND rm.menu_id = m.menu_id);
+-- ============================================================
+-- 补列：sys_database_connection 缺 3 列导致 SQL 工作台全挂
+--
+-- 现象：新增数据源连接后，SQL 工作台的 /database/sql/** 全部 500，
+--      报「column ... does not exist」。
+-- 根因：DatabaseConnection 实体与数据源注册表会读写 charset / socket_timeout / ssl，
+--      但建表脚本里没有这三列。
+-- 为什么之前没暴露：本地库的表是更早手工建的，后来这 3 个字段才加进实体 ——
+--      实体加了、DDL 没跟上，于是「本地能跑（表早就被人补过列）、
+--      重建库就炸」。本次是把本地库的手工 ALTER 补进脚本，让新环境一次到位。
+--
+-- ⚠️ 用 IF NOT EXISTS：本地库已手工加过列，再跑一次必须无副作用，
+--    否则这个脚本就只能在「全新库」上跑，本地反而跑不通。
+-- ============================================================
+ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS charset VARCHAR(20) DEFAULT 'UTF-8';
+ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS socket_timeout INTEGER DEFAULT NULL;
+ALTER TABLE sys_database_connection ADD COLUMN IF NOT EXISTS ssl BOOLEAN DEFAULT NULL;
 
 COMMIT;

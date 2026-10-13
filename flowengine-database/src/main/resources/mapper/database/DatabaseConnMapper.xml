@@ -119,7 +119,7 @@
             AND connection_type = #{type}
         </if>
         ORDER BY is_default DESC, create_time DESC
-        LIMIT #{offset}, #{pageSize}
+        LIMIT #{pageSize} OFFSET #{offset}
     </select>
 
     <!-- 查询总数 -->
