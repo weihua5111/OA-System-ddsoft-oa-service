@@ -20,8 +20,13 @@ import java.util.stream.Collectors;
  * <p>原 application 层 StepSettingLegacyRepository 的全部逻辑下沉到此类，
  * application 层改为注入 StepSettingRepository 端口，不再直接依赖 Mapper/PO。
  *
- * <p>异常处理策略与原实现一致：Mapper 抛 SQL 异常时捕获后 log warn 返回空值，
- * 绝不把 SQL 异常冒泡到 application 层。
+ * <p>异常处理策略：读路径捕获 SQL 异常后 log warn 返回空值（不让读失败打断页面渲染）；
+ * <b>写路径（2026-10-13 修正）必须把 SQL 异常抛出</b>。
+ * 原因：写路径此前也返回 0，Service 层据此判定"行不存在"并抛 STEP_SETTING_NOT_FOUND，
+ * 真实的数据库错误（如 PG 22001 值太长）被降级成 WARN 日志，前端只收到
+ * "不存在任何 step 配置"这种与真实原因无关的文案，排查成本极高。
+ * 更严重的是 PG 事务在首个 SQL 失败后已 aborted，后续语句只会报 25P02
+ * "当前事务被终止"，把一个明确的首因变成级联噪音。
  *
  * @author 陈伟华
  * @date 2026-09-04
@@ -142,45 +147,33 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (stepSetting == null || isBlank(stepSetting.getModelId()) || isBlank(stepSetting.getStepId())) return 0;
         if (stepSetting.getDelFlag() == null) stepSetting.setDelFlag(0);
         if (stepSetting.getProcVersion() == null) stepSetting.setProcVersion(1);
-        try {
-            int n = mapper.insertDraft(toPO(stepSetting));
-            log.debug("[StepSetting] insertDraft: modelId={}, procVersion={}, stepId={}, rows={}",
-                    stepSetting.getModelId(), stepSetting.getProcVersion(), stepSetting.getStepId(), n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] insertDraft SQL 异常: modelId={}, stepId={}, err={}",
-                    stepSetting.getModelId(), stepSetting.getStepId(), ex.getMessage());
-            return 0;
-        }
+        // 2026-10-13：写路径不再吞异常。返回值 0 只表示"ON CONFLICT DO NOTHING 未插入"
+        //（即该 (model_id, proc_version, step_id) 已存在），这是 Service 转更新分支的唯一依据。
+        int n = mapper.insertDraft(toPO(stepSetting));
+        log.debug("[StepSetting] insertDraft: modelId={}, procVersion={}, stepId={}, rows={}",
+                stepSetting.getModelId(), stepSetting.getProcVersion(), stepSetting.getStepId(), n);
+        return n;
     }
 
     @Override
     public int updateById(StepSetting stepSetting) {
         if (stepSetting == null || stepSetting.getId() == null) return 0;
-        try {
-            int n = mapper.updateById(toPO(stepSetting));
-            log.debug("[StepSetting] updateById: id={}, stepId={}, rows={}",
-                    stepSetting.getId(), stepSetting.getStepId(), n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] updateById SQL 异常: id={}, stepId={}, err={}",
-                    stepSetting.getId(), stepSetting.getStepId(), ex.getMessage());
-            return 0;
-        }
+        // 2026-10-13：同上，写路径 SQL 异常直接抛出，让 Service 能区分
+        // "影响 0 行（并发删除）" 与 "SQL 本身失败"。
+        int n = mapper.updateById(toPO(stepSetting));
+        log.debug("[StepSetting] updateById: id={}, stepId={}, rows={}",
+                stepSetting.getId(), stepSetting.getStepId(), n);
+        return n;
     }
 
     @Override
     public int batchUpsert(List<StepSetting> stepSettings) {
         if (stepSettings == null || stepSettings.isEmpty()) return 0;
-        try {
-            List<StepSettingPO> pos = stepSettings.stream().map(StepSettingRepositoryAdapter::toPO).collect(Collectors.toList());
-            int n = mapper.batchUpsert(pos);
-            log.debug("[StepSetting] batchUpsert: size={}, rows={}", stepSettings.size(), n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] batchUpsert SQL 异常: size={}, err={}", stepSettings.size(), ex.getMessage());
-            return 0;
-        }
+        // 2026-10-13：写路径不再吞异常（与 insertDraft / updateById 一致）。
+        List<StepSettingPO> pos = stepSettings.stream().map(StepSettingRepositoryAdapter::toPO).collect(Collectors.toList());
+        int n = mapper.batchUpsert(pos);
+        log.debug("[StepSetting] batchUpsert: size={}, rows={}", stepSettings.size(), n);
+        return n;
     }
 
     @Override

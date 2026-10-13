@@ -97,6 +97,23 @@ public class WorkflowBusinessException extends RuntimeException {
             "modelId=" + modelId + " stepId=" + stepId + " 不存在任何 step 配置");
     }
 
+    /**
+     * 404 步骤配置不存在，附带补充说明（2026-10-13）。
+     *
+     * <p>用于"确实是记录不存在、但需要说清为什么不存在"的场景。
+     * 此前调用点把 payload 的主键 id 传进 {@link #stepSettingNotFound} 的第一个形参，
+     * 而该形参语义是 modelId，报错文案便输出 {@code modelId=36}（实际是主键），
+     * 与真实 modelId（19 位雪花 ID）完全对不上，极易把排查带偏。
+     *
+     * @param modelId 真实模型 ID
+     * @param stepId  BPMN 节点 ID
+     * @param reason  附加原因（主键失效 / 并发删除 等）
+     */
+    public static WorkflowBusinessException stepSettingNotFound(String modelId, String stepId, String reason) {
+        return new WorkflowBusinessException("STEP_SETTING_NOT_FOUND",
+            "modelId=" + modelId + " stepId=" + stepId + " 不存在任何 step 配置：" + reason);
+    }
+
     /** 400 步骤未配置审批人（PR #3，硬阻塞） */
     public static WorkflowBusinessException stepHasNoApprover(String stepId) {
         return new WorkflowBusinessException("STEP_HAS_NO_APPROVER",

@@ -280,8 +280,16 @@ public class StepSettingCommandApplicationService {
         }
         int rows = stepSettingRepository.updateById(po);
         if (rows == 0) {
-            // 并发删除场景：主键已不存在
-            throw WorkflowBusinessException.stepSettingNotFound(String.valueOf(payload.getId()), payload.getStepId());
+            // 2026-10-13：SQL 异常已由适配器抛出，这里 rows==0 只剩一种语义 —— 主键确实不存在。
+            // 原实现把 payload.getId() 塞进 stepSettingNotFound(modelId, stepId) 的第一个形参，
+            // 报出 "modelId=36" 却是主键值，把排查方向直接带偏（实际 modelId 是 19 位雪花 ID）。
+            // 改用独立异常，避免再有人把第一个参数当 modelId 读。
+            log.warn("[StepSetting/save] updateById 影响 0 行（主键不存在或已软删）: modelId={}, stepId={}, id={}",
+                    request.getModelId(), payload.getStepId(), payload.getId());
+            throw WorkflowBusinessException.stepSettingNotFound(
+                    String.valueOf(request.getModelId()),
+                    payload.getStepId(),
+                    "主键 " + payload.getId() + " 不存在或已删除");
         }
     }
 
