@@ -163,6 +163,33 @@ public final class IdentifierValidator {
     }
 
     /**
+     * 20261014-chenweihua: 把任意文本转成<b>可安全拼入 DDL 的字符串字面量</b>。
+     *
+     * <p>🔴 与 {@link #validateDefaultValue} 的区别是本质的：那个方法校验的是
+     * 「默认值字面量」，只放行数字/关键字/<b>带引号的</b>字符串/无参函数；
+     * 而表注释、列注释是**自由文本**（中文、空格、括号都合法），
+     * 用默认值校验器去卡它必然把正常注释判成非法 —— 实测
+     * {@code tableComment="A表复验临时表"} 会被拒为「默认值非法」。</p>
+     *
+     * <p>本方法走的是「转义 + 加引号」路线：单引号按 SQL 标准写成两个，
+     * 于是注释内容<b>不可能逃出字符串</b>改变语句结构
+     * （{@code 'a'; DROP TABLE x; --} 会变成一整段字符串），
+     * 这正是字符串字面量该有的安全模型。</p>
+     *
+     * @param text 自由文本，可为 null
+     * @return 带引号的字面量；入参为 null 时返回 {@code NULL}（配合 {@code IS NULL} 语义）
+     */
+    public static String quoteStringLiteral(String text) {
+        if (text == null) {
+            return "NULL";
+        }
+        if (text.indexOf('\0') >= 0) {
+            throw new ServiceException("文本包含非法字符 NUL，已拒绝");
+        }
+        return "'" + text.replace("'", "''") + "'";
+    }
+
+    /**
      * 20261013-chenweihua: 校验级联动作（外键 ON DELETE / ON UPDATE）。
      *
      * <p>这几个值原样拼进 DDL，必须走枚举白名单，不能信任前端传值。</p>

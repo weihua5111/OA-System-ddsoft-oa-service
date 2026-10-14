@@ -675,7 +675,11 @@ public class TableObjectServiceImpl implements ITableObjectService {
     /** 表注释。DDL 里不能内联，必须单独 COMMENT；注释里的引号要转义 */
     private void commentTable(JdbcTemplate jdbc, String schema, String table, String comment) {
         jdbc.execute("COMMENT ON TABLE " + qualified(schema, table) + " IS "
-                + IdentifierValidator.validateDefaultValue(comment));
+                // 20261014-chenweihua: 注释是自由文本，必须走字符串字面量转义。
+                // 原实现用 validateDefaultValue（那是给「默认值字面量」用的白名单校验），
+                // 把中文/空格/括号的注释全判成非法；而且它要求字符串自带引号，
+                // 前端传纯文本必然失败 —— 表现为「建表 500，但表其实已经建好了」。
+                + IdentifierValidator.quoteStringLiteral(comment));
     }
 
     private void commentColumn(JdbcTemplate jdbc, String schema, String table,
@@ -683,7 +687,7 @@ public class TableObjectServiceImpl implements ITableObjectService {
         String col = IdentifierValidator.validateExisting(column, "列名");
         jdbc.execute("COMMENT ON COLUMN " + qualified(schema, table) + "."
                 + IdentifierValidator.quote(col) + " IS "
-                + IdentifierValidator.validateDefaultValue(comment));
+                + IdentifierValidator.quoteStringLiteral(comment));
     }
 
     /** 生成索引名：tbl_col1_col2_idx，超长时截断加 hash */

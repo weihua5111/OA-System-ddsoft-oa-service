@@ -100,7 +100,13 @@ public class TableDataServiceImpl implements ITableDataService {
         Map<String, String> columnTypes = resolveColumns(jdbc, schema, tbl,
                 dto.getRow() == null ? Map.of() : dto.getRow(),
                 dto.getPkColumns() == null ? Map.of() : dto.getPkColumns());
-        assertPkNotInUpdateColumns(dto, columnTypes.keySet());
+        // 20261014-chenweihua: 这里必须传「被更新的列」= row 的 key。
+        // 🔴 原来传的是 resolveColumns 的合并结果（业务列 + 主键列），
+        //    于是「主键出现在被更新列里」这条判断**恒为真**，
+        //    只要按契约传 pkColumns（它是 WHERE 条件，必传）就必然抛「不允许修改主键列」
+        //    ⇒ 行更新 100% 失败，且报错信息把用户指向「你在改主键」，方向完全错了。
+        assertPkNotInUpdateColumns(dto,
+                dto.getRow() == null ? List.of() : new ArrayList<>(dto.getRow().keySet()));
 
         // 读取改前值（审计必需，且用于乐观锁检测）
         Map<String, Object> before = selectRowByPk(jdbc, schema, tbl, dto.getPkColumns());
@@ -281,7 +287,9 @@ public class TableDataServiceImpl implements ITableDataService {
                 Map<String, String> types = resolveColumns(jdbc, schema, tbl,
                         dto.getRow() == null ? Map.of() : dto.getRow(),
                         dto.getPkColumns() == null ? Map.of() : dto.getPkColumns());
-                assertPkNotInUpdateColumns(dto, types.keySet());
+                // 同 updateRow：只把 row 的 key 当作「被更新的列」，不能带 pkColumns
+                assertPkNotInUpdateColumns(dto,
+                        dto.getRow() == null ? List.of() : new ArrayList<>(dto.getRow().keySet()));
                 List<String> setCols = new ArrayList<>();
                 List<Object> setVals = new ArrayList<>();
                 RowSqlBuilder.split(dto.getRow(), setCols, setVals);
@@ -522,7 +530,9 @@ public class TableDataServiceImpl implements ITableDataService {
         if (value instanceof Map || value instanceof List) {
             // 已经是结构化对象，直接序列化成 JSON 文本交给驱动
             try {
-                return JSON.writeValueAsString(value);
+                return toJsonbParameter(JSON.writeValueAsString(value), table, column);
+            } catch (ServiceException e) {
+                throw e;
             } catch (Exception e) {
                 throw new ServiceException("表 " + table + " 的列 " + column
                         + " 是 JSONB 类型，序列化失败: " + e.getMessage());
@@ -532,11 +542,40 @@ public class TableDataServiceImpl implements ITableDataService {
         try {
             // 只校验语法，不改变内容 —— 保留用户输入的原始排版
             JSON.readTree(text);
-            return text;
+            return toJsonbParameter(text, table, column);
+        } catch (ServiceException e) {
+            throw e;
         } catch (Exception e) {
             throw new ServiceException("表 " + table + " 的列 " + column
                     + " 是 JSONB 类型，但提交的内容不是合法 JSON，已拒绝保存。原因: " + e.getMessage()
                     + "。请检查 JSON 语法（注意引号、逗号、括号必须配对）。");
+        }
+    }
+
+    /**
+     * 20261014-chenweihua: 把已校验的 JSON 文本包成<b>驱动可识别为 jsonb 的参数</b>。
+     *
+     * <p>🔴 不包会怎样：{@code jdbc.update(sql, String)} 走 {@code setString}，
+     * PG 收到的是 {@code character varying}，而目标是 jsonb 列
+     * ⇒ 报 {@code 42804 字段 "j" 的类型为 jsonb, 但表达式的类型为 character varying}。
+     * 这个错误号被 Spring 归入 {@code BadSqlGrammarException}，
+     * 于是现象变成「bad SQL grammar [INSERT INTO … VALUES (?, ?)]」——
+     * **SQL 语法其实完全正确**，凭这句话找不到病因（与 A5 的 42P10 是同一类翻译陷阱）。</p>
+     *
+     * <p>用驱动原生的 {@code PGobject} 而不是给占位符加 {@code ::jsonb} 强转：
+     * 后者要改 {@code RowSqlBuilder} 的签名把列类型传进去，而这些 SQL 同时用于
+     * 执行与预览两条路，改签名会把类型细节泄漏到只做展示的预览里。
+     * 本模块已经以编译期依赖引入 PostgreSQL 驱动，用 PGobject 是更小的改动面。</p>
+     */
+    private Object toJsonbParameter(String jsonText, String table, String column) {
+        try {
+            org.postgresql.util.PGobject pg = new org.postgresql.util.PGobject();
+            pg.setType(JSONB);
+            pg.setValue(jsonText);
+            return pg;
+        } catch (Exception e) {
+            throw new ServiceException("表 " + table + " 的列 " + column
+                    + " 是 JSONB 类型，参数构造失败: " + e.getMessage());
         }
     }
 
