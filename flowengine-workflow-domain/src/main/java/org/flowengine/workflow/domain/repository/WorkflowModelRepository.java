@@ -1,5 +1,6 @@
 package org.flowengine.workflow.domain.repository;
 
+import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 
 import java.util.List;
@@ -170,4 +171,38 @@ public interface WorkflowModelRepository {
      * @return 影响行数
      */
     int deleteById(Long id);
+
+    /**
+     * 原子插入新版本行并返回新行主键。
+     * <p>
+     * 等价替换原 {@code WorkflowModelMapper.insertReturningId}（PG {@code INSERT ... RETURNING id}），
+     * SQL 口径不变。
+     *
+     * @param model 待插入的流程模型（id 允许为 null）
+     * @return 新行主键
+     */
+    Long insertReturningId(WorkflowModel model);
+
+    /**
+     * 把 model 行降级为指定状态（发布链路用：旧行降级为 archived）。
+     * <p>
+     * 等价替换原 {@code WorkflowModelMapper.updateStatus} 自定义 SQL 原样转发。
+     *
+     * @param modelId    模型ID
+     * @param status     目标状态
+     * @param operatorId 操作者
+     * @return 影响行数
+     */
+    int updateStatus(Long modelId, String status, String operatorId);
+
+    /**
+     * 写入发布快照行（{@code fe_wf_process_definition}）。
+     * <p>
+     * 等价替换原 {@code WorkflowModelMapper.insertProcessDefinition} 自定义 SQL 原样转发
+     * （含 {@code step_settings_snapshot::jsonb} 强制转型与 {@code NOW()} 时间写入口径）。
+     *
+     * @param snapshot 快照（承载 modelId / modelKey / version / stepSettingsSnapshot / snapshotHash 等）
+     * @return 影响行数
+     */
+    int insertProcessDefinitionSnapshot(ProcessDefinitionVersion snapshot);
 }

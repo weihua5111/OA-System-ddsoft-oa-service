@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.RelatedDataVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstRelatedDataPO;
+import org.flowengine.workflow.domain.model.instance.InstRelatedData;
+import org.flowengine.workflow.domain.repository.InstRelatedDataRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 public class InstRelatedDataService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(InstRelatedDataService.class);
 
-    private final InstRelatedDataMapper instRelatedDataMapper;
+    private final InstRelatedDataRepository instRelatedDataRepository;
     private final ProcessOperateLogService processOperateLogService;
 
     @Transactional(rollbackFor = Exception.class)
@@ -43,14 +43,14 @@ public class InstRelatedDataService {
 
         try {
             if (stepId != null && !stepId.isEmpty()) {
-                instRelatedDataMapper.deleteInstRelatedData(instId, stepId);
+                instRelatedDataRepository.deleteByInstIdAndStepId(instId, stepId);
             }
 
             if (dataList != null && !dataList.isEmpty()) {
                 LocalDateTime now = LocalDateTime.now();
                 for (int i = 0; i < dataList.size(); i++) {
                     Map<String, Object> data = dataList.get(i);
-                    InstRelatedDataPO po = new InstRelatedDataPO();
+                    InstRelatedData po = new InstRelatedData();
                     po.setId(UUID.randomUUID().toString());
                     po.setInstId(instId);
                     po.setStepId(stepId);
@@ -63,7 +63,7 @@ public class InstRelatedDataService {
                     po.setCreateTime(now);
                     po.setIsDelete(false);
 
-                    instRelatedDataMapper.saveInstRelatedData(po);
+                    instRelatedDataRepository.save(po);
                 }
             }
 
@@ -90,25 +90,25 @@ public class InstRelatedDataService {
 
     public List<RelatedDataVO> getInstRelatedDataList(String instId, String stepId) {
         log.info("获取相关数据列表: instId={}, stepId={}", instId, stepId);
-        List<InstRelatedDataPO> poList = instRelatedDataMapper.getInstRelatedDataList(instId, stepId);
-        return WorkflowPOConverter.INSTANCE.toRelatedDataVOListFromInst(poList);
+        List<InstRelatedData> poList = instRelatedDataRepository.findByInstIdAndStepId(instId, stepId);
+        return WorkflowPOConverter.INSTANCE.toRelatedDataVOListFromInstDomain(poList);
     }
 
     public RelatedDataVO getInstRelatedDataOne(String id) {
         log.info("获取单条相关数据: id={}", id);
-        InstRelatedDataPO po = instRelatedDataMapper.getInstRelatedDataOne(id);
-        return po != null ? WorkflowPOConverter.INSTANCE.toRelatedDataVOFromInst(po) : null;
+        InstRelatedData po = instRelatedDataRepository.findById(id);
+        return po != null ? WorkflowPOConverter.INSTANCE.toRelatedDataVOFromInstDomain(po) : null;
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteInstRelatedData(String instId, String stepId) {
         log.info("删除相关数据: instId={}, stepId={}", instId, stepId);
-        instRelatedDataMapper.deleteInstRelatedData(instId, stepId);
+        instRelatedDataRepository.deleteByInstIdAndStepId(instId, stepId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteInstRelatedDataById(String id) {
         log.info("删除相关数据: id={}", id);
-        instRelatedDataMapper.deleteInstRelatedDataById(id);
+        instRelatedDataRepository.deleteById(id);
     }
 }

@@ -12,7 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.UrgeProcessDTO;
 import org.flowengine.workflow.application.workflow.service.InstCcApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;
 import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicationService;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.flowengine.workflow.domain.model.instance.InstCc;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -60,10 +60,10 @@ public class WorkflowOperationCompatController {
 
     @GetMapping("/cc/my")
     @Operation(summary = "获取我的抄送")
-    public R<List<InstCCPO>> myCc(@RequestParam(required = false) String userId,
+    public R<List<InstCc>> myCc(@RequestParam(required = false) String userId,
                                   @RequestParam(required = false) String type) {
         String me = pickUserId(userId);
-        List<InstCCPO> list = instCcApplicationService.getByUserId(me);
+        List<InstCc> list = instCcApplicationService.getByUserId(me);
         if ("received".equalsIgnoreCase(type) || type == null || type.isBlank()) {
             return R.ok(list);
         }
@@ -73,9 +73,9 @@ public class WorkflowOperationCompatController {
 
     @GetMapping("/cc/unread")
     @Operation(summary = "获取未读抄送")
-    public R<List<InstCCPO>> unreadCc(@RequestParam(required = false) String userId) {
+    public R<List<InstCc>> unreadCc(@RequestParam(required = false) String userId) {
         String me = pickUserId(userId);
-        List<InstCCPO> list = instCcApplicationService.getByUserId(me)
+        List<InstCc> list = instCcApplicationService.getByUserId(me)
                 .stream()
                 .filter(x -> x.getReadStatus() == null || x.getReadStatus() == 0)
                 .toList();

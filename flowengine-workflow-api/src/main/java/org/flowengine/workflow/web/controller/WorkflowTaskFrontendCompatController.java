@@ -23,7 +23,7 @@ import org.flowengine.workflow.application.workflow.service.FavoriteProcessAppli
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.application.workflow.service.OpinionApplicationService;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.flowengine.workflow.domain.model.instance.InstCc;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
@@ -397,30 +397,30 @@ public class WorkflowTaskFrontendCompatController {
             capListInPlace(myApplyList, perSourceCap);
 
             // 4) 抄送我的（fe_wf_inst_cc.cc_to_user_id = me，type=received）
-            java.util.List<InstCCPO> receivedCc = instCcApplicationService.getByUserId(uid).stream()
+            java.util.List<InstCc> receivedCc = instCcApplicationService.getByUserId(uid).stream()
                     .filter(item -> safeEquals(uid, item.getCcToUserId()))
                     .toList();
             java.util.Map<String, InstInfoPO> receivedInstMap = batchInstInfo(receivedCc.stream()
-                    .map(InstCCPO::getInstId).filter(java.util.Objects::nonNull).toList());
+                    .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
             java.util.Map<String, String> receivedHandlerMap = batchCurhandler(receivedCc.stream()
-                    .map(InstCCPO::getInstId).filter(java.util.Objects::nonNull).toList());
+                    .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
             List<TaskVO> receivedList = new java.util.ArrayList<>();
-            for (InstCCPO cc : receivedCc) {
+            for (InstCc cc : receivedCc) {
                 TaskVO vo = toCcTask(cc, receivedInstMap, receivedHandlerMap);
                 if (vo != null) receivedList.add(vo);
             }
             capListInPlace(receivedList, perSourceCap);
 
             // 5) 我抄送的（fe_wf_inst_cc.cc_form_user_id = me，type=sent）
-            java.util.List<InstCCPO> sentCc = instCcApplicationService.getByUserId(uid).stream()
+            java.util.List<InstCc> sentCc = instCcApplicationService.getByUserId(uid).stream()
                     .filter(item -> safeEquals(uid, item.getCcFormUserId()))
                     .toList();
             java.util.Map<String, InstInfoPO> sentInstMap = batchInstInfo(sentCc.stream()
-                    .map(InstCCPO::getInstId).filter(java.util.Objects::nonNull).toList());
+                    .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
             java.util.Map<String, String> sentHandlerMap = batchCurhandler(sentCc.stream()
-                    .map(InstCCPO::getInstId).filter(java.util.Objects::nonNull).toList());
+                    .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
             List<TaskVO> sentList = new java.util.ArrayList<>();
-            for (InstCCPO cc : sentCc) {
+            for (InstCc cc : sentCc) {
                 TaskVO vo = toCcTask(cc, sentInstMap, sentHandlerMap);
                 if (vo != null) sentList.add(vo);
             }
@@ -611,8 +611,8 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        List<InstCCPO> all = instCcApplicationService.getByUserId(userId);
-        List<InstCCPO> filtered = all.stream().filter(item -> {
+        List<InstCc> all = instCcApplicationService.getByUserId(userId);
+        List<InstCc> filtered = all.stream().filter(item -> {
             if ("sent".equalsIgnoreCase(type) && !safeEquals(userId, item.getCcFormUserId())) {
                 return false;
             }
@@ -644,7 +644,7 @@ public class WorkflowTaskFrontendCompatController {
         // 20260717-修复：批量查询 inst_info 补全抄送列表字段（对齐旧端 /process/instlist 的抄送返回结构）
         // 旧端返回字段：instid/name/sn/status/urgency/curstep/curhandler/userName/startdate/ccTime/readTime
         java.util.Set<String> ccInstIds = filtered.stream()
-                .map(InstCCPO::getInstId)
+                .map(InstCc::getInstId)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
         java.util.Map<String, InstInfoPO> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
@@ -882,8 +882,8 @@ public class WorkflowTaskFrontendCompatController {
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
         String typeStr = type != null ? String.valueOf(type) : null;
-        List<InstCCPO> all = instCcApplicationService.getByUserId(userId);
-        List<InstCCPO> filtered = all.stream().filter(item -> {
+        List<InstCc> all = instCcApplicationService.getByUserId(userId);
+        List<InstCc> filtered = all.stream().filter(item -> {
             if ("sent".equalsIgnoreCase(typeStr) || "1".equals(String.valueOf(type))) {
                 if (!safeEquals(userId, item.getCcFormUserId())) return false;
             } else {
@@ -902,7 +902,7 @@ public class WorkflowTaskFrontendCompatController {
 
         // 批量查询 inst_info 和 curhandler
         java.util.Set<String> ccInstIds = filtered.stream()
-                .map(InstCCPO::getInstId)
+                .map(InstCc::getInstId)
                 .filter(Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
         java.util.Map<String, InstInfoPO> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
@@ -1595,7 +1595,7 @@ public class WorkflowTaskFrontendCompatController {
      * @param instMap    实例ID→实例信息的映射（用于补全 name/sn/status/urgency/startdate/userName 等字段）
      * @param handlerMap 实例ID→当前办理人的映射（用于补全 curhandler 字段）
      */
-    private TaskVO toCcTask(InstCCPO cc,
+    private TaskVO toCcTask(InstCc cc,
                            java.util.Map<String, InstInfoPO> instMap,
                            java.util.Map<String, String> handlerMap) {
         if (cc == null) {

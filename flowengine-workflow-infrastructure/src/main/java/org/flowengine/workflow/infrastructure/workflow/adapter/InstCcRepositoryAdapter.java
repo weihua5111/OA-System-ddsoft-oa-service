@@ -1,0 +1,191 @@
+package org.flowengine.workflow.infrastructure.workflow.adapter;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 流程实例抄送仓储适配器实现。
+ *
+ * <p>20261014-A0-2 第 6 批新增：领域模型 {@link InstCc} 与持久化模型
+ * {@link InstCCPO} 之间手写逐字段互转，通过 {@link InstCCMapper} 落库。
+ * 不使用反射/BeanUtils，不吞异常。
+ *
+ * @author chenweihua
+ * @since JDK 25
+ */
+@Component
+@RequiredArgsConstructor
+public class InstCcRepositoryAdapter implements InstCcRepository {
+
+    private final InstCCMapper instCCMapper;
+
+    @Override
+    public List<InstCc> findByInstId(String instId) {
+        return toDomainList(instCCMapper.selectByInstId(instId));
+    }
+
+    @Override
+    public List<InstCc> findByUserId(String userId) {
+        return toDomainList(instCCMapper.selectByUserId(userId));
+    }
+
+    @Override
+    public List<InstCc> findByInstIdAndUserId(String instId, String userId) {
+        return toDomainList(instCCMapper.selectByInstIdAndUserId(instId, userId));
+    }
+
+    @Override
+    public InstCc findById(Long id) {
+        return toDomain(instCCMapper.selectById(id));
+    }
+
+    @Override
+    public int insert(InstCc cc) {
+        InstCCPO po = toPO(cc);
+        int rows = instCCMapper.insert(po);
+        // 回写 MyBatis-Plus 生成的 id，保持调用方 insert 后立即读 cc.getId() 的语义不变。
+        if (cc != null) {
+            cc.setId(po.getId());
+        }
+        return rows;
+    }
+
+    @Override
+    public int updateReadTimeByInstIdAndUserId(String instId, String userId, LocalDateTime readTime) {
+        return instCCMapper.updateReadTimeByInstIdAndUserId(instId, userId, readTime);
+    }
+
+    @Override
+    public int updateReadTimeByCcId(Long ccId, LocalDateTime readTime) {
+        return instCCMapper.updateReadTimeByCcId(ccId, readTime);
+    }
+
+    @Override
+    public int batchMarkAsReadByUserId(String userId, LocalDateTime readTime) {
+        return instCCMapper.batchMarkAsReadByUserId(userId, readTime);
+    }
+
+    @Override
+    public long countUnreadByCcUserId(String userId) {
+        return instCCMapper.countUnreadByCcUserId(userId);
+    }
+
+    @Override
+    public List<String> findCcToUserIds(String instId, List<String> userIds) {
+        return instCCMapper.selectCcToUserIds(instId, userIds);
+    }
+
+    @Override
+    public List<InstCc> findByUserIdWithPage(String userId, int limit, int offset) {
+        return toDomainList(instCCMapper.selectByUserIdWithPage(userId, limit, offset));
+    }
+
+    @Override
+    public long countByUserId(String userId) {
+        return instCCMapper.countByUserId(userId);
+    }
+
+    @Override
+    public List<InstCc> findByCcFormUserIdWithPage(String userId, int limit, int offset) {
+        return toDomainList(instCCMapper.selectByCcFormUserIdWithPage(userId, limit, offset));
+    }
+
+    @Override
+    public long countCcFromUserActive(String userId) {
+        return instCCMapper.countCcFromUserActive(userId);
+    }
+
+    @Override
+    public int deleteByCcId(Long ccId) {
+        return instCCMapper.deleteByCcId(ccId);
+    }
+
+    @Override
+    public long countCcToUserActive(String userId) {
+        return instCCMapper.countCcToUserActive(userId);
+    }
+
+    /**
+     * PO 列表转领域模型列表。
+     */
+    private List<InstCc> toDomainList(List<InstCCPO> poList) {
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 持久化模型转领域模型（逐字段，禁反射/BeanUtils）。
+     */
+    private InstCc toDomain(InstCCPO po) {
+        if (po == null) {
+            return null;
+        }
+        return InstCc.builder()
+                .id(po.getId())
+                .instId(po.getInstId())
+                .stepId(po.getStepId())
+                .stepName(po.getStepName())
+                .taskId(po.getTaskId())
+                .ccFormUserId(po.getCcFormUserId())
+                .ccToUserId(po.getCcToUserId())
+                .ccUserId(po.getCcUserId())
+                .operator(po.getOperator())
+                .opinion(po.getOpinion())
+                .ccTime(po.getCcTime())
+                .createTime(po.getCreateTime())
+                .readStatus(po.getReadStatus())
+                .readTime(po.getReadTime())
+                .delFlag(po.getDelFlag())
+                .procName(po.getProcName())
+                .title(po.getTitle())
+                .starterId(po.getStarterId())
+                .starterName(po.getStarterName())
+                .urgency(po.getUrgency())
+                .procId(po.getProcId())
+                .build();
+    }
+
+    /**
+     * 领域模型转持久化模型（逐字段，禁反射/BeanUtils）。
+     */
+    private InstCCPO toPO(InstCc cc) {
+        if (cc == null) {
+            return null;
+        }
+        InstCCPO po = new InstCCPO();
+        po.setId(cc.getId());
+        po.setInstId(cc.getInstId());
+        po.setStepId(cc.getStepId());
+        po.setStepName(cc.getStepName());
+        po.setTaskId(cc.getTaskId());
+        po.setCcFormUserId(cc.getCcFormUserId());
+        po.setCcToUserId(cc.getCcToUserId());
+        po.setCcUserId(cc.getCcUserId());
+        po.setOperator(cc.getOperator());
+        po.setOpinion(cc.getOpinion());
+        po.setCcTime(cc.getCcTime());
+        po.setCreateTime(cc.getCreateTime());
+        po.setReadStatus(cc.getReadStatus());
+        po.setReadTime(cc.getReadTime());
+        po.setDelFlag(cc.getDelFlag());
+        po.setProcName(cc.getProcName());
+        po.setTitle(cc.getTitle());
+        po.setStarterId(cc.getStarterId());
+        po.setStarterName(cc.getStarterName());
+        po.setUrgency(cc.getUrgency());
+        po.setProcId(cc.getProcId());
+        return po;
+    }
+}

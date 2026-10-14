@@ -2,10 +2,11 @@ package org.flowengine.workflow.application.workflow.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -43,7 +44,10 @@ public class ProcessPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(ProcessPublisher.class);
 
-    private final WorkflowModelMapper modelMapper;
+    /**
+     * 20261014-A0-2 第 6 批：数据访问由 WorkflowModelMapper 收敛到领域端口 WorkflowModelRepository。
+     */
+    private final WorkflowModelRepository modelRepository;
     /**
      * PR #5 修复：v3 docRepo → legacy repository。
      */
@@ -51,11 +55,11 @@ public class ProcessPublisher {
     private final ApplicationEventPublisher springEventPublisher;
     private final ObjectMapper objectMapper;
 
-    public ProcessPublisher(WorkflowModelMapper modelMapper,
+    public ProcessPublisher(WorkflowModelRepository modelRepository,
                              StepSettingRepository stepSettingRepository,
                              ApplicationEventPublisher springEventPublisher,
                              ObjectMapper objectMapper) {
-        this.modelMapper = modelMapper;
+        this.modelRepository = modelRepository;
         this.stepSettingRepository = stepSettingRepository;
         this.springEventPublisher = springEventPublisher;
         this.objectMapper = objectMapper;
@@ -71,7 +75,7 @@ public class ProcessPublisher {
     @Transactional(rollbackFor = Exception.class)
     public PublishResult publish(String modelKey, String operatorId, String comment) {
         // 1. 找当前 latest model.id
-        WorkflowModelPO latest = modelMapper.selectLatestByModelKey(modelKey);
+        WorkflowModel latest = modelRepository.findLatestByModelKey(modelKey).orElse(null);
         if (latest == null) {
             throw WorkflowBusinessException.procVersionNotFound(null, null);
         }
@@ -79,7 +83,7 @@ public class ProcessPublisher {
         int oldProcVersion = latest.getProcVersion() == null ? 1 : latest.getProcVersion();
 
         // 2. 计算新版本号 = max(同 model_key 下所有 proc_version) + 1
-        Integer maxVersion = modelMapper.selectMaxProcVersionByModelKey(modelKey);
+        Integer maxVersion = modelRepository.findMaxProcVersionByModelKey(modelKey);
         int newProcVersion = (maxVersion == null ? oldProcVersion : maxVersion) + 1;
 
         // 3. 校验：当前 model 必须是 draft，且存在至少一个 step 配置
@@ -99,8 +103,8 @@ public class ProcessPublisher {
         String snapshotHash = computeHash(currentSettings);
 
         // 5. 克隆 model 行 → 新行（proc_version=newProcVersion, latest=true, status=published）
-        WorkflowModelPO newModel = cloneForPublish(latest, newProcVersion, operatorId);
-        Long newModelId = modelMapper.insertReturningId(newModel);
+        WorkflowModel newModel = cloneForPublish(latest, newProcVersion, operatorId);
+        Long newModelId = modelRepository.insertReturningId(newModel);
         log.info("publish: cloned model. oldModelId={}, oldVersion={}, newModelId={}, newVersion={}",
             oldModelId, oldProcVersion, newModelId, newProcVersion);
 
@@ -119,8 +123,8 @@ public class ProcessPublisher {
         publishSnapshot(newModelId, modelKey, newProcVersion, currentSettings, snapshotHash, operatorId);
 
         // 8. 旧 model 行降级（latest=false, status=archived）
-        modelMapper.updateStatus(oldModelId, "archived", operatorId);
-        modelMapper.clearLatestVersion(modelKey, newModelId);
+        modelRepository.updateStatus(oldModelId, "archived", operatorId);
+        modelRepository.clearLatestVersion(modelKey, newModelId);
 
         // 9. 广播 PROC_PUBLISHED 通知前端刷新（v3 控制器已下线，无 WS 订阅者，仅 log）
         log.info("publish event: type=PROC_PUBLISHED, modelKey={}, newModelId={}, newVersion={}",
@@ -145,7 +149,7 @@ public class ProcessPublisher {
     @Transactional(rollbackFor = Exception.class)
     public ForkResult forkToDraft(Long srcModelId, Integer srcProcVersion, String operatorId) {
         // 1. 找源 model 行
-        WorkflowModelPO src = modelMapper.selectById(srcModelId);
+        WorkflowModel src = modelRepository.findById(srcModelId).orElse(null);
         if (src == null) {
             throw WorkflowBusinessException.procVersionNotFound(srcModelId, srcProcVersion);
         }
@@ -153,12 +157,12 @@ public class ProcessPublisher {
         int srcVer = srcProcVersion == null ? 1 : srcProcVersion;
 
         // 2. 算新版本号
-        Integer maxVersion = modelMapper.selectMaxProcVersionByModelKey(modelKey);
+        Integer maxVersion = modelRepository.findMaxProcVersionByModelKey(modelKey);
         int newProcVersion = (maxVersion == null ? srcVer : maxVersion) + 1;
 
         // 3. 克隆 model 行（draft + latest=true）
-        WorkflowModelPO newModel = cloneForDraft(src, newProcVersion, operatorId);
-        Long newModelId = modelMapper.insertReturningId(newModel);
+        WorkflowModel newModel = cloneForDraft(src, newProcVersion, operatorId);
+        Long newModelId = modelRepository.insertReturningId(newModel);
 
         // 4. 复制 stepSetting 到新版本（走 legacy.copyFromVersion）
         int copied = stepSettingRepository.copyFromVersion(
@@ -178,56 +182,56 @@ public class ProcessPublisher {
 
     // ============ 内部辅助 ============
 
-    private WorkflowModelPO cloneForPublish(WorkflowModelPO src, int newVersion, String operatorId) {
-        WorkflowModelPO m = new WorkflowModelPO();
-        m.setModelKey(src.getModelKey());
-        m.setModelName(src.getModelName());
-        m.setBpmnXml(src.getBpmnXml());
-        m.setCategoryId(src.getCategoryId());
-        m.setFormJson(src.getFormJson());
-        m.setFormType(src.getFormType());
-        m.setDescription(src.getDescription());
-        m.setBpmnXmlHash(src.getBpmnXmlHash());
-        m.setModelEditorJson(src.getModelEditorJson());
-        m.setTenantId(src.getTenantId());
-        m.setProcVersion(newVersion);
-        m.setLatestVersion(true);
-        m.setIsDraft(false);
-        m.setStatus("published");
-        m.setPublishedBy(operatorId);
-        m.setPublishedTime(LocalDateTime.now());
-        m.setCreateBy(operatorId);
-        m.setCreateTime(LocalDateTime.now());
-        m.setUpdateBy(operatorId);
-        m.setUpdateTime(LocalDateTime.now());
-        m.setDelFlag(0);
-        return m;
+    private WorkflowModel cloneForPublish(WorkflowModel src, int newVersion, String operatorId) {
+        return WorkflowModel.builder()
+                .modelKey(src.getModelKey())
+                .modelName(src.getModelName())
+                .bpmnXml(src.getBpmnXml())
+                .categoryId(src.getCategoryId())
+                .formJson(src.getFormJson())
+                .formType(src.getFormType())
+                .description(src.getDescription())
+                .bpmnXmlHash(src.getBpmnXmlHash())
+                .modelEditorJson(src.getModelEditorJson())
+                .tenantId(src.getTenantId())
+                .procVersion(newVersion)
+                .latestVersion(true)
+                .isDraft(false)
+                .status("published")
+                .publishedBy(operatorId)
+                .publishedTime(LocalDateTime.now())
+                .createBy(operatorId)
+                .createTime(LocalDateTime.now())
+                .updateBy(operatorId)
+                .updateTime(LocalDateTime.now())
+                .delFlag(0)
+                .build();
     }
 
-    private WorkflowModelPO cloneForDraft(WorkflowModelPO src, int newVersion, String operatorId) {
-        WorkflowModelPO m = new WorkflowModelPO();
-        m.setModelKey(src.getModelKey());
-        m.setModelName(src.getModelName());
-        m.setBpmnXml(src.getBpmnXml());
-        m.setCategoryId(src.getCategoryId());
-        m.setFormJson(src.getFormJson());
-        m.setFormType(src.getFormType());
-        m.setDescription(src.getDescription());
-        m.setBpmnXmlHash(src.getBpmnXmlHash());
-        m.setModelEditorJson(src.getModelEditorJson());
-        m.setTenantId(src.getTenantId());
-        m.setProcVersion(newVersion);
-        m.setLatestVersion(true);
-        m.setIsDraft(true);
-        m.setStatus("draft");
-        m.setPublishedBy(null);
-        m.setPublishedTime(null);
-        m.setCreateBy(operatorId);
-        m.setCreateTime(LocalDateTime.now());
-        m.setUpdateBy(operatorId);
-        m.setUpdateTime(LocalDateTime.now());
-        m.setDelFlag(0);
-        return m;
+    private WorkflowModel cloneForDraft(WorkflowModel src, int newVersion, String operatorId) {
+        return WorkflowModel.builder()
+                .modelKey(src.getModelKey())
+                .modelName(src.getModelName())
+                .bpmnXml(src.getBpmnXml())
+                .categoryId(src.getCategoryId())
+                .formJson(src.getFormJson())
+                .formType(src.getFormType())
+                .description(src.getDescription())
+                .bpmnXmlHash(src.getBpmnXmlHash())
+                .modelEditorJson(src.getModelEditorJson())
+                .tenantId(src.getTenantId())
+                .procVersion(newVersion)
+                .latestVersion(true)
+                .isDraft(true)
+                .status("draft")
+                .publishedBy(null)
+                .publishedTime(null)
+                .createBy(operatorId)
+                .createTime(LocalDateTime.now())
+                .updateBy(operatorId)
+                .updateTime(LocalDateTime.now())
+                .delFlag(0)
+                .build();
     }
 
     /**
@@ -240,8 +244,7 @@ public class ProcessPublisher {
         try {
             String stepSettingsJson = objectMapper.writeValueAsString(settings);
 
-            org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO def =
-                new org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO();
+            ProcessDefinitionVersion def = new ProcessDefinitionVersion();
             def.setModelId(newModelId);
             def.setModelKey(modelKey);
             def.setVersion(newProcVersion);
@@ -252,7 +255,7 @@ public class ProcessPublisher {
             def.setDelFlag(0);
             // step_setting_revision_min/max 字段（v3.0 新增）—— 暂填 0
             // 实际实现可用 mapper 设置
-            modelMapper.insertProcessDefinition(def);
+            modelRepository.insertProcessDefinitionSnapshot(def);
 
             log.info("publishSnapshot inserted: modelId={}, version={}, hash={}",
                 newModelId, newProcVersion, hash);

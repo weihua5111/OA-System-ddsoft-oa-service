@@ -5,8 +5,8 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.RelatedDataVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowRelatedDataPO;
+import org.flowengine.workflow.domain.model.instance.WorkflowRelatedData;
+import org.flowengine.workflow.domain.repository.WorkflowRelatedDataRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ public class RelatedDataApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RelatedDataApplicationService.class);
 
-    private final WorkflowRelatedDataMapper relatedDataMapper;
+    private final WorkflowRelatedDataRepository relatedDataRepository;
 
     private static final String CACHE_NAME = "workflow:relateddata";
 
@@ -42,8 +42,8 @@ public class RelatedDataApplicationService {
      */
     public List<RelatedDataVO> getByInstId(String instId) {
         log.info("Get process instance related data: instId={}", instId);
-        List<WorkflowRelatedDataPO> poList = relatedDataMapper.selectByInstId(instId);
-        return WorkflowPOConverter.INSTANCE.toRelatedDataVOList(poList);
+        List<WorkflowRelatedData> dataList = relatedDataRepository.findByInstId(instId);
+        return WorkflowPOConverter.INSTANCE.toRelatedDataVOListFromDomain(dataList);
     }
 
     /**
@@ -51,8 +51,8 @@ public class RelatedDataApplicationService {
      */
     public List<RelatedDataVO> getByInstIdAndStepId(String instId, String stepId) {
         log.info("Get step related data: instId={}, stepId={}", instId, stepId);
-        List<WorkflowRelatedDataPO> poList = relatedDataMapper.selectByInstIdAndStepId(instId, stepId);
-        return WorkflowPOConverter.INSTANCE.toRelatedDataVOList(poList);
+        List<WorkflowRelatedData> dataList = relatedDataRepository.findByInstIdAndStepId(instId, stepId);
+        return WorkflowPOConverter.INSTANCE.toRelatedDataVOListFromDomain(dataList);
     }
 
     /**
@@ -61,8 +61,8 @@ public class RelatedDataApplicationService {
     @Cacheable(value = CACHE_NAME, key = "'detail_' + #id")
     public RelatedDataVO getById(Long id) {
         log.info("Get related data detail: id={}", id);
-        WorkflowRelatedDataPO po = relatedDataMapper.selectById(id);
-        return WorkflowPOConverter.INSTANCE.toRelatedDataVO(po);
+        WorkflowRelatedData data = relatedDataRepository.findById(id);
+        return WorkflowPOConverter.INSTANCE.toRelatedDataVOFromDomain(data);
     }
 
     /**
@@ -70,8 +70,8 @@ public class RelatedDataApplicationService {
      */
     public List<RelatedDataVO> getByDataType(String instId, String dataType) {
         log.info("Get type related data: instId={}, dataType={}", instId, dataType);
-        List<WorkflowRelatedDataPO> poList = relatedDataMapper.selectByInstIdAndType(instId, dataType);
-        return WorkflowPOConverter.INSTANCE.toRelatedDataVOList(poList);
+        List<WorkflowRelatedData> dataList = relatedDataRepository.findByInstIdAndDataType(instId, dataType);
+        return WorkflowPOConverter.INSTANCE.toRelatedDataVOListFromDomain(dataList);
     }
 
     /**
@@ -83,7 +83,7 @@ public class RelatedDataApplicationService {
         log.info("Create related data: instId={}, dataType={}, dataKey={}",
                 request.getInstId(), request.getDataType(), request.getDataKey());
 
-        WorkflowRelatedDataPO data = new WorkflowRelatedDataPO();
+        WorkflowRelatedData data = new WorkflowRelatedData();
         data.setInstId(request.getInstId());
         data.setStepId(request.getStepId());
         data.setDataType(request.getDataType());
@@ -92,7 +92,7 @@ public class RelatedDataApplicationService {
         data.setCreateUser(request.getCreateUser());
         data.setCreateTime(LocalDateTime.now());
 
-        relatedDataMapper.insert(data);
+        data = relatedDataRepository.insert(data);
         log.info("Related data created successfully: id={}", data.getId());
 
         return data.getId();
@@ -106,7 +106,7 @@ public class RelatedDataApplicationService {
     public void update(Long id, RelatedDataUpdateRequest request) {
         log.info("Update related data: id={}", id);
 
-        WorkflowRelatedDataPO data = relatedDataMapper.selectById(id);
+        WorkflowRelatedData data = relatedDataRepository.findById(id);
         if (data == null) {
             throw new WorkflowBusinessException("Related data not found");
         }
@@ -115,7 +115,7 @@ public class RelatedDataApplicationService {
         data.setDataKey(request.getDataKey());
         data.setDataValue(request.getDataValue());
 
-        relatedDataMapper.updateById(data);
+        relatedDataRepository.update(data);
         log.info("Related data updated successfully: id={}", id);
     }
 
@@ -127,12 +127,12 @@ public class RelatedDataApplicationService {
     public void delete(Long id) {
         log.info("Delete related data: id={}", id);
 
-        WorkflowRelatedDataPO data = relatedDataMapper.selectById(id);
+        WorkflowRelatedData data = relatedDataRepository.findById(id);
         if (data == null) {
             throw new WorkflowBusinessException("Related data not found");
         }
 
-        relatedDataMapper.deleteById(id);
+        relatedDataRepository.deleteById(id);
         log.info("Related data deleted successfully: id={}", id);
     }
 
@@ -181,16 +181,16 @@ public class RelatedDataApplicationService {
     /**
      * Query by data type
      */
-    public List<WorkflowRelatedDataPO> listByDataType(String instId, String dataType) {
+    public List<WorkflowRelatedData> listByDataType(String instId, String dataType) {
         log.info("Query by data type: instId={}, dataType={}", instId, dataType);
-        return relatedDataMapper.selectByInstIdAndType(instId, dataType);
+        return relatedDataRepository.findByInstIdAndDataType(instId, dataType);
     }
 
     /**
      * Check if data key exists
      */
     public boolean checkDataKeyExists(String instId, String stepId, String dataKey) {
-        List<WorkflowRelatedDataPO> dataList = relatedDataMapper.selectByInstIdAndStepId(instId, stepId);
+        List<WorkflowRelatedData> dataList = relatedDataRepository.findByInstIdAndStepId(instId, stepId);
         return dataList.stream().anyMatch(d -> dataKey.equals(d.getDataKey()));
     }
 
@@ -202,9 +202,9 @@ public class RelatedDataApplicationService {
     public void deleteByInstId(String instId) {
         log.info("Delete all related data for process instance: instId={}", instId);
 
-        List<WorkflowRelatedDataPO> dataList = relatedDataMapper.selectByInstId(instId);
-        for (WorkflowRelatedDataPO data : dataList) {
-            relatedDataMapper.deleteById(data.getId());
+        List<WorkflowRelatedData> dataList = relatedDataRepository.findByInstId(instId);
+        for (WorkflowRelatedData data : dataList) {
+            relatedDataRepository.deleteById(data.getId());
         }
 
         log.info("Process instance related data deletion completed: count={}", dataList.size());

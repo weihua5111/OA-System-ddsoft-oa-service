@@ -1,13 +1,12 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.notify.NotifyChannel;
 import org.flowengine.workflow.application.workflow.notify.NotifyEventType;
 import org.flowengine.workflow.application.workflow.notify.NotifyLevel;
 import org.flowengine.workflow.application.workflow.notify.NotifyStandard;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO;
+import org.flowengine.workflow.domain.model.subscription.WfSubscribeNotify;
+import org.flowengine.workflow.domain.repository.WfSubscribeNotifyRepository;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -48,7 +47,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
     private static final String SENT = "SENT";
     private static final String IN_APP = "IN_APP";
 
-    private final WfSubscribeNotifyMapper notifyMapper;
+    private final WfSubscribeNotifyRepository notifyRepository;
 
     /**
      * Spring 容器上下文（用于可选依赖查找）。
@@ -71,7 +70,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
 
     @Transactional(rollbackFor = Exception.class)
     public void sendNotification(String userId, String title, String content, String type) {
-        WfSubscribeNotifyPO po = new WfSubscribeNotifyPO();
+        WfSubscribeNotify po = new WfSubscribeNotify();
         po.setNotifyId(UUID.randomUUID().toString().replace("-", ""));
         po.setUserId(userId);
         po.setTitle(title);
@@ -83,7 +82,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         po.setReadStatus(UNREAD);
         po.setCreateTime(LocalDateTime.now());
         po.setDelFlag(0);
-        notifyMapper.insert(po);
+        notifyRepository.insert(po);
     }
 
     public void sendUrgeNotification(String userId, String instId, String taskId, String title, String message) {
@@ -205,7 +204,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         // 1) 写站内通知
         String notifyId;
         try {
-            WfSubscribeNotifyPO po = new WfSubscribeNotifyPO();
+            WfSubscribeNotify po = new WfSubscribeNotify();
             String numericId = String.valueOf(System.currentTimeMillis())
                     + String.format("%06d", NOTIFY_SEQ.incrementAndGet());
             po.setNotifyId(numericId);
@@ -220,7 +219,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
             po.setReadStatus(UNREAD);
             po.setCreateTime(LocalDateTime.now());
             po.setDelFlag(0);
-            notifyMapper.insert(po);
+            notifyRepository.insert(po);
             notifyId = po.getNotifyId();
             log.info("[通知] 已写入: userId={}, instId={}, notifyId={}, eventType={}, level={}",
                     userId, instId, notifyId, eventTypeCode, level.getCode());
@@ -348,7 +347,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         if (userId == null || userId.isBlank()) {
             return 0;
         }
-        return notifyMapper.countUnreadByUserId(userId);
+        return notifyRepository.countUnreadByUserId(userId);
     }
 
     /**
@@ -363,13 +362,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
 
     private long countByUserAndStatus(String userId, String readStatus) {
         if (userId == null || userId.isBlank()) return 0L;
-        var query = Wrappers.<WfSubscribeNotifyPO>lambdaQuery()
-                .eq(WfSubscribeNotifyPO::getUserId, userId)
-                .eq(WfSubscribeNotifyPO::getDelFlag, 0);
-        if (readStatus != null && !readStatus.isBlank()) {
-            query.eq(WfSubscribeNotifyPO::getReadStatus, readStatus);
-        }
-        return notifyMapper.selectCount(query);
+        return notifyRepository.countByUserIdAndStatus(userId, readStatus);
     }
 
     /**
@@ -400,15 +393,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
     public List<Map<String, Object>> getNotificationList(String userId, int page, int size, String readStatus) {
         int pageNo = page < 1 ? 1 : page;
         int pageSize = size < 1 ? 20 : size;
-        var query = Wrappers.<WfSubscribeNotifyPO>lambdaQuery()
-                .eq(WfSubscribeNotifyPO::getUserId, userId)
-                .eq(WfSubscribeNotifyPO::getDelFlag, 0)
-                .orderByDesc(WfSubscribeNotifyPO::getCreateTime);
-        if (readStatus != null && !readStatus.isBlank()) {
-            query.eq(WfSubscribeNotifyPO::getReadStatus, readStatus);
-        }
-        return notifyMapper.selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize), query)
-                .getRecords()
+        return notifyRepository.findPageByUserId(userId, readStatus, pageNo, pageSize)
                 .stream()
                 .map(this::toMap)
                 .toList();
@@ -419,7 +404,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         if (notificationId == null || notificationId.isBlank()) {
             return;
         }
-        notifyMapper.markAsRead(notificationId);
+        notifyRepository.markAsRead(notificationId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -427,7 +412,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         if (userId == null || userId.isBlank()) {
             return;
         }
-        notifyMapper.markAllAsReadByUserId(userId);
+        notifyRepository.markAllAsReadByUserId(userId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -435,24 +420,13 @@ public class NotificationApplicationService implements ApplicationContextAware {
         if (notificationId == null || notificationId.isBlank()) {
             return;
         }
-        notifyMapper.deleteById(notificationId);
+        notifyRepository.deleteById(notificationId);
     }
 
     public List<Map<String, Object>> getNotificationListByType(String userId, String eventType, String readStatus, int page, int size) {
         int pageNo = page < 1 ? 1 : page;
         int pageSize = size < 1 ? 20 : size;
-        var query = Wrappers.<WfSubscribeNotifyPO>lambdaQuery()
-                .eq(WfSubscribeNotifyPO::getUserId, userId)
-                .eq(WfSubscribeNotifyPO::getDelFlag, 0)
-                .orderByDesc(WfSubscribeNotifyPO::getCreateTime);
-        if (eventType != null && !eventType.isBlank()) {
-            query.eq(WfSubscribeNotifyPO::getEventType, eventType);
-        }
-        if (readStatus != null && !readStatus.isBlank()) {
-            query.eq(WfSubscribeNotifyPO::getReadStatus, readStatus);
-        }
-        return notifyMapper.selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize), query)
-                .getRecords()
+        return notifyRepository.findPageByUserIdAndEventType(userId, eventType, readStatus, pageNo, pageSize)
                 .stream()
                 .map(this::toMap)
                 .toList();
@@ -473,7 +447,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         persistAndPush(userId, instId, "", "", eventType, std, title, content);
     }
 
-    private Map<String, Object> toMap(WfSubscribeNotifyPO po) {
+    private Map<String, Object> toMap(WfSubscribeNotify po) {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", po.getNotifyId());
         item.put("notifyId", po.getNotifyId());

@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowStepDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStepDefinitionPO;
+import org.flowengine.workflow.domain.model.definition.WorkflowStepDefinition;
+import org.flowengine.workflow.domain.repository.WorkflowStepDefinitionRepository;
 import org.flowengine.workflow.application.step.dto.StepDefinitionDTO;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
@@ -27,7 +27,11 @@ public class WorkflowStepDefinitionService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowStepDefinitionService.class);
 
-    private final WorkflowStepDefinitionMapper stepDefinitionMapper;
+    /**
+     * 20261014-A0-2 第 6 批：数据访问由 WorkflowStepDefinitionMapper 收敛到
+     * WorkflowStepDefinitionRepository 端口（fe_workflow_step_definition 表）。
+     */
+    private final WorkflowStepDefinitionRepository stepDefinitionRepository;
 
     private static final String CACHE_NAME = "workflow:step:definition";
 
@@ -35,7 +39,7 @@ public class WorkflowStepDefinitionService {
      * Get step list
      */
     public List<StepDefinitionDTO> list(String procId) {
-        List<WorkflowStepDefinitionPO> steps = stepDefinitionMapper.selectByProcId(procId);
+        List<WorkflowStepDefinition> steps = stepDefinitionRepository.findByProcId(procId);
         return steps.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -44,8 +48,8 @@ public class WorkflowStepDefinitionService {
      */
     @Cacheable(value = CACHE_NAME, key = "'id:' + #stepId")
     public StepDefinitionDTO getById(Long stepId) {
-        WorkflowStepDefinitionPO po = stepDefinitionMapper.selectById(stepId);
-        return convertToDTO(po);
+        WorkflowStepDefinition step = stepDefinitionRepository.findById(stepId);
+        return convertToDTO(step);
     }
 
     /**
@@ -56,7 +60,7 @@ public class WorkflowStepDefinitionService {
     public Long save(StepDefinitionDTO dto) {
         log.info("Save step definition: procId={}, stepKey={}", dto.getProcId(), dto.getStepKey());
 
-        WorkflowStepDefinitionPO step = new WorkflowStepDefinitionPO();
+        WorkflowStepDefinition step = new WorkflowStepDefinition();
         step.setProcId(dto.getProcId());
         step.setStepKey(dto.getStepKey());
         step.setStepName(dto.getStepName());
@@ -73,8 +77,8 @@ public class WorkflowStepDefinitionService {
         step.setCreateTime(LocalDateTime.now());
         step.setUpdateTime(LocalDateTime.now());
 
-        stepDefinitionMapper.insert(step);
-        return step.getId();
+        WorkflowStepDefinition saved = stepDefinitionRepository.save(step);
+        return saved.getId();
     }
 
     /**
@@ -100,7 +104,7 @@ public class WorkflowStepDefinitionService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void update(Long stepId, StepDefinitionDTO dto) {
         log.info("Update step definition: stepId={}", stepId);
-        WorkflowStepDefinitionPO step = stepDefinitionMapper.selectById(stepId);
+        WorkflowStepDefinition step = stepDefinitionRepository.findById(stepId);
         if (step == null) {
             throw new WorkflowBusinessException("Step definition not found");
         }
@@ -118,7 +122,7 @@ public class WorkflowStepDefinitionService {
         step.setAllowCc(dto.getAllowCc());
         step.setUpdateTime(LocalDateTime.now());
 
-        stepDefinitionMapper.updateById(step);
+        stepDefinitionRepository.update(step);
     }
 
     /**
@@ -128,7 +132,7 @@ public class WorkflowStepDefinitionService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void delete(Long stepId) {
         log.info("Delete step definition: stepId={}", stepId);
-        stepDefinitionMapper.deleteById(stepId);
+        stepDefinitionRepository.deleteById(stepId);
     }
 
     /**
@@ -139,11 +143,11 @@ public class WorkflowStepDefinitionService {
     public void updateSort(String procId, List<Long> stepIds) {
         log.info("Update step order: procId={}, stepIds={}", procId, stepIds);
         for (int i = 0; i < stepIds.size(); i++) {
-            stepDefinitionMapper.updateStepOrder(stepIds.get(i), i);
+            stepDefinitionRepository.updateStepOrder(stepIds.get(i), i);
         }
     }
 
-    private StepDefinitionDTO convertToDTO(WorkflowStepDefinitionPO po) {
+    private StepDefinitionDTO convertToDTO(WorkflowStepDefinition po) {
         if (po == null) {
             return null;
         }
@@ -198,7 +202,7 @@ public class WorkflowStepDefinitionService {
      */
     public List<StepDefinitionDTO> getOaSteps(String procId) {
         log.info("Get OA step list: procId={}", procId);
-        List<WorkflowStepDefinitionPO> steps = stepDefinitionMapper.selectByProcId(procId);
+        List<WorkflowStepDefinition> steps = stepDefinitionRepository.findByProcId(procId);
         return steps.stream()
                 .filter(s -> "OA".equals(s.getStepType()))
                 .map(this::convertToDTO)
@@ -259,9 +263,9 @@ public class WorkflowStepDefinitionService {
      */
     public List<Map<String, Object>> getProcStepList(String modelId, String procid, String instId, String taskId) {
         log.info("Get process step list: modelId={}, procid={}, instId={}, taskId={}", modelId, procid, instId, taskId);
-        List<WorkflowStepDefinitionPO> steps = stepDefinitionMapper.selectByProcId(procid != null ? procid : modelId);
+        List<WorkflowStepDefinition> steps = stepDefinitionRepository.findByProcId(procid != null ? procid : modelId);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (WorkflowStepDefinitionPO step : steps) {
+        for (WorkflowStepDefinition step : steps) {
             Map<String, Object> item = new HashMap<>();
             item.put("stepId", step.getId());
             item.put("stepName", step.getStepName());

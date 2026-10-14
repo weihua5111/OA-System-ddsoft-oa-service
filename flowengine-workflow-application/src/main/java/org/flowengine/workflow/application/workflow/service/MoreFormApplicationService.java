@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.MoreFormSaveRequest;
 import org.flowengine.workflow.application.workflow.vo.MoreFormVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.MoreFormMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.MoreFormPO;
+import org.flowengine.workflow.domain.model.form.MoreForm;
+import org.flowengine.workflow.domain.repository.MoreFormRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -50,9 +50,9 @@ import java.util.stream.Collectors;
 public class MoreFormApplicationService {
 
     /**
-     * 关联表单Mapper
+     * 关联表单仓储
      */
-    private final MoreFormMapper moreFormMapper;
+    private final MoreFormRepository moreFormRepository;
 
     /**
      * 系统默认用户ID（用于操作记录）。
@@ -101,7 +101,7 @@ public class MoreFormApplicationService {
         String currentUserName = getCurrentUserName();
 
         // 3. 判断是否已存在关联记录（同一流程实例+同一表单）
-        int existingCount = moreFormMapper.countByInstIdAndFormId(
+        int existingCount = moreFormRepository.countByInstIdAndFormId(
                 request.getFlowInstId(),
                 request.getFormId(),
                 request.getFormVersion() != null ? request.getFormVersion() : 1
@@ -115,7 +115,7 @@ public class MoreFormApplicationService {
         }
 
         // 4. 新增关联记录
-        MoreFormPO po = new MoreFormPO();
+        MoreForm po = new MoreForm();
         po.setInstId(request.getFlowInstId());
         po.setProcId(request.getFlowId());
         po.setStepId(request.getFlowStepId());
@@ -128,7 +128,7 @@ public class MoreFormApplicationService {
         // updateTime 在新增时为 null，由后续更新操作填充
         po.setDelFlag(0);
 
-        moreFormMapper.insert(po);
+        po = moreFormRepository.insert(po);
 
         log.info("[MoreForm] 关联表单保存成功: id={}, instId={}, formId={}",
                 po.getId(), po.getInstId(), po.getFormId());
@@ -156,7 +156,7 @@ public class MoreFormApplicationService {
         if (!StringUtils.hasText(instId)) {
             return new ArrayList<>();
         }
-        List<MoreFormPO> poList = moreFormMapper.selectByInstId(instId, 100);
+        List<MoreForm> poList = moreFormRepository.findByInstId(instId, 100);
         if (poList != null && poList.size() >= 100) {
             log.warn("[MoreForm] 查询结果达到上限(100条), instId={}, 请考虑分页查询", instId);
         }
@@ -177,9 +177,9 @@ public class MoreFormApplicationService {
         if (!StringUtils.hasText(procId) && !StringUtils.hasText(stepId)) {
             return new ArrayList<>();
         }
-        List<MoreFormPO> poList;
+        List<MoreForm> poList;
         if (StringUtils.hasText(procId) && StringUtils.hasText(stepId)) {
-            poList = moreFormMapper.selectByProcIdAndStepId(procId, stepId, 100);
+            poList = moreFormRepository.findByProcIdAndStepId(procId, stepId, 100);
             if (poList != null && poList.size() >= 100) {
                 log.warn("[MoreForm] 查询结果达到上限(100条), procId={}, stepId={}", procId, stepId);
             }
@@ -196,9 +196,9 @@ public class MoreFormApplicationService {
     // ============================================================
 
     /**
-     * 将 PO 列表转换为 VO 列表
+     * 将领域模型列表转换为 VO 列表
      */
-    private List<MoreFormVO> convertToVOList(List<MoreFormPO> poList) {
+    private List<MoreFormVO> convertToVOList(List<MoreForm> poList) {
         if (poList == null || poList.isEmpty()) {
             return new ArrayList<>();
         }
@@ -206,9 +206,9 @@ public class MoreFormApplicationService {
     }
 
     /**
-     * 将 PO 转换为 VO
+     * 将领域模型转换为 VO
      */
-    private MoreFormVO convertToVO(MoreFormPO po) {
+    private MoreFormVO convertToVO(MoreForm po) {
         if (po == null) return null;
         MoreFormVO vo = new MoreFormVO();
         vo.setId(po.getId());

@@ -7,8 +7,10 @@ import org.flowengine.workflow.application.workflow.dto.CcReadTimeDTO;
 import org.flowengine.workflow.application.workflow.dto.InstCcSaveDTO;
 import org.flowengine.workflow.application.workflow.vo.CcHistoryVO;
 import org.flowengine.workflow.application.workflow.vo.CcTaskVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.application.workflow.dto.CcReadTimeResponse;
 import org.flowengine.workflow.application.workflow.dto.CcResponse;
@@ -40,11 +42,11 @@ import java.util.*;
 @RequiredArgsConstructor
 public class InstCcApplicationService {
 
-    private final InstCCMapper instCcMapper;
+    private final InstCcRepository instCcRepository;
     // 20260723-新增：抄送通知服务，每写一条 fe_wf_inst_cc 立刻发通知给抄送人
     private final NotificationApplicationService notificationApplicationService;
     // 20260723-新增：实例信息查询，用于通知里展示 processName
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
     private final ProcessOperateLogService processOperateLogService;
 
     /**
@@ -57,7 +59,7 @@ public class InstCcApplicationService {
     public CcReadTimeDTO testCcReadTime(String userId) {
         log.info("[抄送] 测试阅读时间: userId={}", userId);
         
-        List<InstCCPO> ccList = instCcMapper.selectByUserId(userId);
+        List<InstCc> ccList = instCcRepository.findByUserId(userId);
         
         if (ccList == null || ccList.isEmpty()) {
             return CcReadTimeDTO.of(0, 0, 0, 0, List.of());
@@ -71,7 +73,7 @@ public class InstCcApplicationService {
         List<CcReadTimeDTO.ReadRecord> readRecords = new ArrayList<>();
         double avgReadDuration = 0;
         
-        for (InstCCPO cc : ccList) {
+        for (InstCc cc : ccList) {
             if (cc.getReadStatus() != null && cc.getReadStatus() == 1
                     && cc.getCcTime() != null && cc.getReadTime() != null) {
                 long minutes = Duration.between(cc.getCcTime(), cc.getReadTime()).toMinutes();
@@ -114,7 +116,7 @@ public class InstCcApplicationService {
     public boolean updateCcReadTime(String instId, String userId) {
         log.info("[抄送] 更新阅读时间: instId={}, userId={}", instId, userId);
         
-        int updateCount = instCcMapper.updateReadTimeByInstIdAndUserId(
+        int updateCount = instCcRepository.updateReadTimeByInstIdAndUserId(
                 instId, userId, LocalDateTime.now());
         
         log.info("[抄送] 更新阅读时间完成: instId={}, userId={}, count={}", 
@@ -132,7 +134,7 @@ public class InstCcApplicationService {
     public boolean updateCcReadTimeByCcId(Long ccId) {
         log.info("[抄送] 按抄送ID更新阅读时间: ccId={}", ccId);
         
-        int rows = instCcMapper.updateReadTimeByCcId(ccId, LocalDateTime.now());
+        int rows = instCcRepository.updateReadTimeByCcId(ccId, LocalDateTime.now());
         return rows > 0;
     }
 
@@ -146,7 +148,7 @@ public class InstCcApplicationService {
     public int markAllAsRead(String userId) {
         log.info("[抄送] 批量标记已读: userId={}", userId);
         
-        int rows = instCcMapper.batchMarkAsReadByUserId(userId, LocalDateTime.now());
+        int rows = instCcRepository.batchMarkAsReadByUserId(userId, LocalDateTime.now());
         log.info("[抄送] 批量标记已读完成: userId={}, count={}", userId, rows);
         return rows;
     }
@@ -163,7 +165,7 @@ public class InstCcApplicationService {
         log.info("[抄送] 保存实例抄送: instId={}, ccUserId={}", dto.getInstId(), dto.getCcUserId());
 
         // 检查是否已存在相同的抄送记录
-        List<InstCCPO> existingRecords = instCcMapper.selectByInstIdAndUserId(
+        List<InstCc> existingRecords = instCcRepository.findByInstIdAndUserId(
                 dto.getInstId(), dto.getCcUserId());
 
         if (existingRecords != null && !existingRecords.isEmpty()) {
@@ -172,7 +174,7 @@ public class InstCcApplicationService {
             return existingRecords.get(0).getId();
         }
 
-        InstCCPO cc = new InstCCPO();
+        InstCc cc = new InstCc();
         cc.setInstId(dto.getInstId());
         cc.setStepId(dto.getStepId());
         cc.setStepName(dto.getStepName());
@@ -186,7 +188,7 @@ public class InstCcApplicationService {
         cc.setReadStatus(0); // 默认未读
         cc.setDelFlag(0);
 
-        instCcMapper.insert(cc);
+        instCcRepository.insert(cc);
 
         log.info("[抄送] 保存实例抄送成功: id={}, instId={}, ccUserId={}",
                 cc.getId(), dto.getInstId(), dto.getCcUserId());
@@ -199,8 +201,8 @@ public class InstCcApplicationService {
      * @param instId 流程实例ID
      * @return 抄送列表
      */
-    public List<InstCCPO> getByInstId(String instId) {
-        return instCcMapper.selectByInstId(instId);
+    public List<InstCc> getByInstId(String instId) {
+        return instCcRepository.findByInstId(instId);
     }
 
     /**
@@ -209,8 +211,8 @@ public class InstCcApplicationService {
      * @param userId 用户ID
      * @return 抄送列表
      */
-    public List<InstCCPO> getByUserId(String userId) {
-        return instCcMapper.selectByUserId(userId);
+    public List<InstCc> getByUserId(String userId) {
+        return instCcRepository.findByUserId(userId);
     }
 
     /**
@@ -220,7 +222,7 @@ public class InstCcApplicationService {
      * @return 未读数量
      */
     public long getUnreadCount(String userId) {
-        return instCcMapper.countUnreadByCcUserId(userId);
+        return instCcRepository.countUnreadByCcUserId(userId);
     }
 
     /**
@@ -230,7 +232,7 @@ public class InstCcApplicationService {
      * @return 抄送总数
      */
     public long getTotalCount(String userId) {
-        return instCcMapper.selectByUserId(userId).size();
+        return instCcRepository.findByUserId(userId).size();
     }
 
     // ========== 新增方法 ==========
@@ -250,8 +252,7 @@ public class InstCcApplicationService {
         List<CcResponse.CcUserInfo> successList = new ArrayList<>();
 
         // 20260723-新增：用于通知里展示 processName / stepName
-        org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO instPo =
-                instInfoMapper.selectByInstId(instanceId);
+        InstInfo instPo = instInfoRepository.findByInstId(instanceId).orElse(null);
         final String processName = (instPo != null && instPo.getProcessName() != null && !instPo.getProcessName().isBlank())
                 ? instPo.getProcessName()
                 : (instPo != null && instPo.getName() != null ? instPo.getName() : "流程");
@@ -264,7 +265,7 @@ public class InstCcApplicationService {
         List<String> ccUserIds = request.ccUserIds() == null ? List.of() : request.ccUserIds();
         Set<String> existedCcUserIds = new HashSet<>(BatchQueryUtil.queryInBatches(
                 ccUserIds, BatchQueryUtil.DEFAULT_BATCH_SIZE,
-                part -> instCcMapper.selectCcToUserIds(instanceId, part)));
+                part -> instCcRepository.findCcToUserIds(instanceId, part)));
 
         for (String ccUserId : ccUserIds) {
             // 去重检查
@@ -273,7 +274,7 @@ public class InstCcApplicationService {
                 continue;
             }
 
-            InstCCPO cc = new InstCCPO();
+            InstCc cc = new InstCc();
             cc.setInstId(instanceId);
             cc.setStepId(request.stepId());
             cc.setStepName(request.stepName());
@@ -287,7 +288,7 @@ public class InstCcApplicationService {
             cc.setReadStatus(0);
             cc.setDelFlag(0);
 
-            instCcMapper.insert(cc);
+            instCcRepository.insert(cc);
             log.info("[抄送] 添加抄送成功: id={}, ccUserId={}", cc.getId(), ccUserId);
             // 为空 userId 不入集合：原逻辑里 COUNT 对 NULL 恒为 0，重复空值会被再次插入，此处保持一致。
             if (ccUserId != null) {
@@ -334,7 +335,7 @@ public class InstCcApplicationService {
     public List<CcHistoryVO> getCcHistoryByInstId(String instanceId) {
         log.info("[抄送] 获取抄送历史: instanceId={}", instanceId);
 
-        List<InstCCPO> ccList = instCcMapper.selectByInstId(instanceId);
+        List<InstCc> ccList = instCcRepository.findByInstId(instanceId);
         return ccList.stream()
                 .map(cc -> new CcHistoryVO(
                         cc.getId(),
@@ -366,8 +367,8 @@ public class InstCcApplicationService {
         String userIdStr = String.valueOf(userId);
         int offset = (pageNum - 1) * pageSize;
 
-        List<InstCCPO> ccList = instCcMapper.selectByUserIdWithPage(userIdStr, pageSize, offset);
-        long total = instCcMapper.countByUserId(userIdStr);
+        List<InstCc> ccList = instCcRepository.findByUserIdWithPage(userIdStr, pageSize, offset);
+        long total = instCcRepository.countByUserId(userIdStr);
 
         List<CcTaskVO> voList = ccList.stream()
                 .map(cc -> new CcTaskVO(
@@ -405,8 +406,8 @@ public class InstCcApplicationService {
         String userIdStr = String.valueOf(userId);
         int offset = (pageNum - 1) * pageSize;
 
-        List<InstCCPO> ccList = instCcMapper.selectByCcFormUserIdWithPage(userIdStr, pageSize, offset);
-        long total = instCcMapper.countCcFromUserActive(userIdStr);
+        List<InstCc> ccList = instCcRepository.findByCcFormUserIdWithPage(userIdStr, pageSize, offset);
+        long total = instCcRepository.countCcFromUserActive(userIdStr);
 
         List<CcTaskVO> voList = ccList.stream()
                 .map(cc -> new CcTaskVO(
@@ -440,7 +441,7 @@ public class InstCcApplicationService {
         log.info("[抄送] 更新阅读时间: instanceId={}, userId={}", instanceId, userId);
 
         LocalDateTime readTime = LocalDateTime.now();
-        instCcMapper.updateReadTimeByInstIdAndUserId(instanceId, userId, readTime);
+        instCcRepository.updateReadTimeByInstIdAndUserId(instanceId, userId, readTime);
 
         return CcReadTimeResponse.ok(readTime);
     }
@@ -457,7 +458,7 @@ public class InstCcApplicationService {
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
-            InstCCPO cc = instCcMapper.selectById(ccId);
+            InstCc cc = instCcRepository.findById(ccId);
             if (cc != null) {
                 processOperateLogService.addInstOperateLog(
                         cc.getInstId(), cc.getStepId(), cc.getTaskId(),
@@ -473,7 +474,7 @@ public class InstCcApplicationService {
             log.warn("[抄送] 操作日志写入失败（不影响删除）: ccId={}, err={}", ccId, logErr.getMessage());
         }
 
-        int rows = instCcMapper.deleteByCcId(ccId);
+        int rows = instCcRepository.deleteByCcId(ccId);
         boolean success = rows > 0;
 
         log.info("[抄送] 删除抄送完成: ccId={}, success={}", ccId, success);

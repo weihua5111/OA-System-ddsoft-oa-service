@@ -1,0 +1,166 @@
+package org.flowengine.workflow.domain.repository;
+
+import org.flowengine.workflow.domain.model.instance.InstCc;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 流程实例抄送仓储接口（domain 端口）。
+ *
+ * <p>20261014-A0-2 第 6 批新增：把 InstCcApplicationService 对 infrastructure
+ * InstCCMapper/InstCCPO 的依赖收敛为领域语义，出参统一复用领域模型 {@link InstCc}。
+ * 只放当前真正被调用的方法（绞杀者模式），后续调用点迁移时按需追加到接口末尾。
+ *
+ * <p>删除可见性（{@code del_flag = 0 OR del_flag IS NULL}）、
+ * BaseMapper 的 id 生成/逻辑删除语义全部由 infrastructure 侧适配器决定，端口不再重复表达。
+ *
+ * @author chenweihua
+ * @since JDK 25
+ */
+public interface InstCcRepository {
+
+    /**
+     * 根据实例ID查询抄送记录。
+     *
+     * @param instId 流程实例ID
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findByInstId(String instId);
+
+    /**
+     * 根据被抄送人ID查询抄送记录（抄送时间倒序）。
+     *
+     * @param userId 被抄送人ID
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findByUserId(String userId);
+
+    /**
+     * 根据实例ID + 被抄送人ID查询抄送记录。
+     *
+     * @param instId 流程实例ID
+     * @param userId 被抄送人ID
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findByInstIdAndUserId(String instId, String userId);
+
+    /**
+     * 按主键查询抄送记录（等价 MyBatis-Plus BaseMapper.selectById，带逻辑删除过滤）。
+     *
+     * @param id 抄送记录主键
+     * @return 抄送记录，不存在时返回 null
+     */
+    InstCc findById(Long id);
+
+    /**
+     * 新增一条抄送记录。
+     * <p>
+     * 等价替换原 {@code InstCCMapper.insert}：id 由 MyBatis-Plus ASSIGN_ID 生成后
+     * 回写到传入的领域对象 {@code cc}，保持调用方 insert 后立即使用 {@code cc.getId()} 的语义不变。
+     *
+     * @param cc 待写入的抄送记录（id 允许为 null）
+     * @return 受影响行数
+     */
+    int insert(InstCc cc);
+
+    /**
+     * 按实例ID + 被抄送人ID 将该实例下未读抄送置为已读。
+     *
+     * @param instId   流程实例ID
+     * @param userId   被抄送人ID
+     * @param readTime 阅读时间
+     * @return 受影响行数
+     */
+    int updateReadTimeByInstIdAndUserId(String instId, String userId, LocalDateTime readTime);
+
+    /**
+     * 按抄送记录ID置为已读。
+     *
+     * @param ccId     抄送记录ID
+     * @param readTime 阅读时间
+     * @return 受影响行数
+     */
+    int updateReadTimeByCcId(Long ccId, LocalDateTime readTime);
+
+    /**
+     * 批量把某用户全部未读抄送置为已读。
+     *
+     * @param userId   被抄送人ID
+     * @param readTime 阅读时间
+     * @return 受影响行数
+     */
+    int batchMarkAsReadByUserId(String userId, LocalDateTime readTime);
+
+    /**
+     * 统计某用户未读抄送数量。
+     *
+     * @param userId 被抄送人ID
+     * @return 未读数量
+     */
+    long countUnreadByCcUserId(String userId);
+
+    /**
+     * 批量去重：一次取回「该实例下已抄送过的目标用户」。
+     *
+     * @param instId  流程实例ID
+     * @param userIds 目标用户ID（调用方负责分批）
+     * @return 已抄送过的目标用户ID列表，未命中时返回空列表
+     */
+    List<String> findCcToUserIds(String instId, List<String> userIds);
+
+    /**
+     * 分页查询某用户作为被抄送人的记录（关联实例表补流程信息，抄送时间倒序）。
+     *
+     * @param userId 被抄送人ID
+     * @param limit  每页数量
+     * @param offset 偏移量
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findByUserIdWithPage(String userId, int limit, int offset);
+
+    /**
+     * 统计某用户作为被抄送人的记录总数。
+     *
+     * @param userId 被抄送人ID
+     * @return 记录总数
+     */
+    long countByUserId(String userId);
+
+    /**
+     * 分页查询某用户作为抄送发起人的记录（关联实例表补流程信息，抄送时间倒序）。
+     *
+     * @param userId 抄送发起人ID
+     * @param limit  每页数量
+     * @param offset 偏移量
+     * @return 抄送记录列表，未命中时返回空列表
+     */
+    List<InstCc> findByCcFormUserIdWithPage(String userId, int limit, int offset);
+
+    /**
+     * 统计某用户作为抄送发起人的有效记录数（仅未删除）。
+     *
+     * @param userId 抄送发起人ID
+     * @return 记录总数
+     */
+    long countCcFromUserActive(String userId);
+
+    /**
+     * 逻辑删除抄送记录。
+     *
+     * @param ccId 抄送记录ID
+     * @return 受影响行数
+     */
+    int deleteByCcId(Long ccId);
+
+    /**
+     * 统计某用户作为抄送接收人的有效记录数（仅未删除），供门户抄送角标使用。
+     * <p>
+     * 20261014-A0-2 第 6 批追加：WorkflowBadgeApplicationService 原直连
+     * {@code InstCCMapper.countCcToUserActive}，收敛到本端口，SQL 口径原样转发。
+     *
+     * @param userId 被抄送人ID
+     * @return 有效抄送记录数
+     */
+    long countCcToUserActive(String userId);
+}

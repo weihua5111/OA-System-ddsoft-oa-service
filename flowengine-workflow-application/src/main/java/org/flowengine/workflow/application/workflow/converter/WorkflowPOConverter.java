@@ -119,6 +119,20 @@ public interface WorkflowPOConverter {
     RelatedDataVO toRelatedDataVO(WorkflowRelatedDataPO po);
     List<RelatedDataVO> toRelatedDataVOList(List<WorkflowRelatedDataPO> poList);
 
+    /**
+     * 20261014-A0-2 第 6 批新增：接收领域模型 WorkflowRelatedData（WorkflowRelatedDataRepository 端口出参）。
+     * 字段映射与上方 toRelatedDataVO(WorkflowRelatedDataPO) 逐字对齐。
+     */
+    @Mappings({
+        @Mapping(target = "dataId", ignore = true),
+        @Mapping(target = "updateTime", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    RelatedDataVO toRelatedDataVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.WorkflowRelatedData data);
+    List<RelatedDataVO> toRelatedDataVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.WorkflowRelatedData> dataList);
+
     // ========== InstRelatedData PO/VO (兼容oa-jees…系统) ==========
     @Mappings({
         @Mapping(target = "id", ignore = true),
@@ -132,6 +146,25 @@ public interface WorkflowPOConverter {
     })
     RelatedDataVO toRelatedDataVOFromInst(InstRelatedDataPO po);
     List<RelatedDataVO> toRelatedDataVOListFromInst(List<InstRelatedDataPO> poList);
+
+    /**
+     * 20261014-A0-2 第 6 批新增：接收领域模型 InstRelatedData（InstRelatedDataRepository 端口出参）。
+     * 字段映射与上方 toRelatedDataVOFromInst(InstRelatedDataPO) 逐字对齐（dataValue 取 dataContent）。
+     */
+    @Mappings({
+        @Mapping(target = "id", ignore = true),
+        @Mapping(target = "dataId", ignore = true),
+        @Mapping(target = "dataType", ignore = true),
+        @Mapping(target = "dataKey", ignore = true),
+        @Mapping(target = "dataValue", source = "dataContent"),
+        @Mapping(target = "createUser", ignore = true),
+        @Mapping(target = "updateTime", ignore = true),
+        @Mapping(target = "delFlag", ignore = true)
+    })
+    RelatedDataVO toRelatedDataVOFromInstDomain(
+            org.flowengine.workflow.domain.model.instance.InstRelatedData data);
+    List<RelatedDataVO> toRelatedDataVOListFromInstDomain(
+            List<org.flowengine.workflow.domain.model.instance.InstRelatedData> dataList);
 
     // ========== Stamp PO/VO ==========
     @Mappings({

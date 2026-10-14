@@ -1,9 +1,11 @@
 package org.flowengine.workflow.infrastructure.adapter;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
 import org.flowengine.workflow.domain.model.definition.WorkflowModel;
 import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.springframework.stereotype.Component;
 
@@ -143,6 +145,71 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
     @Override
     public int deleteById(Long id) {
         return workflowModelMapper.deleteById(id);
+    }
+
+    @Override
+    public Long insertReturningId(WorkflowModel model) {
+        return workflowModelMapper.insertReturningId(toPO(model));
+    }
+
+    @Override
+    public int updateStatus(Long modelId, String status, String operatorId) {
+        return workflowModelMapper.updateStatus(modelId, status, operatorId);
+    }
+
+    @Override
+    public int insertProcessDefinitionSnapshot(ProcessDefinitionVersion snapshot) {
+        return workflowModelMapper.insertProcessDefinition(toProcessDefinitionPO(snapshot));
+    }
+
+    /**
+     * 快照领域模型转 fe_wf_process_definition 持久化对象
+     * <p>
+     * 逐字段手写，不用反射/BeanUtils；未在快照中赋值的列保持 null，与原
+     * {@code new ProcessDefinitionPO()} 直接赋值的口径一致（insertProcessDefinition
+     * 只读取列清单里的那几个属性）。
+     */
+    private ProcessDefinitionPO toProcessDefinitionPO(ProcessDefinitionVersion snapshot) {
+        if (snapshot == null) {
+            return null;
+        }
+        ProcessDefinitionPO po = new ProcessDefinitionPO();
+        po.setId(snapshot.getId());
+        po.setDefinitionId(snapshot.getDefinitionId());
+        po.setDefinitionKey(snapshot.getDefinitionKey());
+        po.setName(snapshot.getName());
+        po.setVersion(snapshot.getVersion());
+        po.setCategoryId(snapshot.getCategoryId());
+        po.setDescription(snapshot.getDescription());
+        po.setBpmnResourceName(snapshot.getBpmnResourceName());
+        po.setDiagramResourceName(snapshot.getDiagramResourceName());
+        po.setFormKey(snapshot.getFormKey());
+        po.setFormType(snapshot.getFormType());
+        po.setSuspensionState(snapshot.getSuspensionState());
+        po.setStartableInTaskList(snapshot.getStartableInTaskList());
+        po.setDeploymentTime(snapshot.getDeploymentTime());
+        po.setTenantId(snapshot.getTenantId());
+        po.setModelId(snapshot.getModelId());
+        po.setModelKey(snapshot.getModelKey());
+        po.setDeploymentId(snapshot.getDeploymentId());
+        po.setBpmnXmlSnapshot(snapshot.getBpmnXmlSnapshot());
+        po.setStepSettingsSnapshot(snapshot.getStepSettingsSnapshot());
+        po.setStepDefinitionsSnapshot(snapshot.getStepDefinitionsSnapshot());
+        po.setFormConfigsSnapshot(snapshot.getFormConfigsSnapshot());
+        po.setButtonConfigsSnapshot(snapshot.getButtonConfigsSnapshot());
+        po.setParticipantRulesSnapshot(snapshot.getParticipantRulesSnapshot());
+        po.setTimingRulesSnapshot(snapshot.getTimingRulesSnapshot());
+        po.setGuideConfigSnapshot(snapshot.getGuideConfigSnapshot());
+        po.setSnapshotHash(snapshot.getSnapshotHash());
+        po.setPublishedTime(snapshot.getPublishedTime());
+        po.setPublishedBy(snapshot.getPublishedBy());
+        po.setInstanceCount(snapshot.getInstanceCount());
+        po.setCreateTime(snapshot.getCreateTime());
+        po.setUpdateTime(snapshot.getUpdateTime());
+        po.setCreateBy(snapshot.getCreateBy());
+        po.setUpdateBy(snapshot.getUpdateBy());
+        po.setDelFlag(snapshot.getDelFlag());
+        return po;
     }
 
     /**

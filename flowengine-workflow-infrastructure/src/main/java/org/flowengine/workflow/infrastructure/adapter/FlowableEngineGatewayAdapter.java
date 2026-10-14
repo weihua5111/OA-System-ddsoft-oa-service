@@ -187,4 +187,10 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
     public String getProcessTraceSvg(String processInstanceId) {
         return flowableEngineService.getProcessTraceSvg(processInstanceId);
     }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public long countTasksByAssigneeAndProcKey(String userId, String procKey) {
+        return flowableEngineService.countTasksByAssigneeAndProcKey(userId, procKey);
+    }
 }

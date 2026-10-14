@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -27,8 +27,8 @@ public class WorkflowBadgeApplicationService {
 
     private final ProcessInstanceStatisticsService statisticsService;
     private final FavoriteProcessApplicationService favoriteProcessApplicationService;
-    private final InstCCMapper instCCMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final InstCcRepository instCcRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
 
     /**
      * 获取待办数量
@@ -71,7 +71,7 @@ public class WorkflowBadgeApplicationService {
         if (userId == null || userId.isBlank()) {
             return 0L;
         }
-        return instCCMapper.countCcToUserActive(userId);
+        return instCcRepository.countCcToUserActive(userId);
     }
 
     /**
@@ -107,7 +107,7 @@ public class WorkflowBadgeApplicationService {
         if (procKey == null || procKey.isBlank() || userId == null || userId.isBlank()) {
             return 0L;
         }
-        return flowableEngineService.countTasksByAssigneeAndProcKey(userId, procKey);
+        return flowableEngineGateway.countTasksByAssigneeAndProcKey(userId, procKey);
     }
 
     private ProcessInstanceStatisticsDTO safeStats(String userId) {

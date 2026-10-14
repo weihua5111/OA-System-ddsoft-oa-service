@@ -251,4 +251,13 @@ public interface FlowableEngineGateway {
      * @return SVG 字符串；未命中返回实现方约定值（调用方按空值处理）
      */
     String getProcessTraceSvg(String processInstanceId);
+
+    /**
+     * 统计某人在指定流程下的待办任务数。
+     *
+     * @param userId  用户 ID
+     * @param procKey 流程定义 Key
+     * @return 待办任务数量
+     */
+    long countTasksByAssigneeAndProcKey(String userId, String procKey);
 }
