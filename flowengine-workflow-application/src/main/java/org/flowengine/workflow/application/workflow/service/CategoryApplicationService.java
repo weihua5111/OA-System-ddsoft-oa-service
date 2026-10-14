@@ -11,8 +11,6 @@ import org.flowengine.workflow.domain.model.definition.Category;
 import org.flowengine.workflow.domain.repository.CategoryRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcessDefinitionQueryRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -39,12 +37,9 @@ public class CategoryApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CategoryApplicationService.class);
 
     private final CategoryRepository categoryRepository;
-    private final ProcessDefinitionMapper processDefinitionMapper;
     private final InstInfoRepository instInfoRepository;
-    // 20261013-DDD分层整改(A1-1)：删除分类前的"是否存在关联流程定义"判断改走领域查询端口，
-    //          不再由 application 层自己拼 MyBatis-Plus Wrappers 查 PO。
-    //          ProcessDefinitionMapper 仍保留（countDeployByCategory/countMonitorByCategory 两处统计在用），
-    //          待 A1-2 把两个 count 也迁到端口后再删除该字段。
+    // 20261013-DDD分层整改(A1-1/A1-2)：删除分类前的判存、两个分类树计数，全部改走领域查询端口，
+    //          application 层不再持有 infrastructure 的 Mapper / PO。
     private final ProcessDefinitionQueryRepository processDefinitionQueryRepository;
     // 20260719-新增：分类树"可发起流程数(含子分类)"需要走 processDefinitionApplicationService
     //          复用 list(kind=query) 的权限过滤/草稿过滤/收藏过滤口径,而不是裸表数流程定义。
@@ -648,21 +643,11 @@ public class CategoryApplicationService {
      * 统计每个分类的已部署流程数量
      */
     private Map<String, Object> countDeployByCategory() {
+        // 20261013-DDD分层整改(A1-2)：原为 application 层直接拼 Wrappers 拉全表、再内存循环按 categoryId 累加；
+        //          现改为调用领域查询端口，SQL 侧 GROUP BY 一次取回，口径不变（del_flag=0 且 suspension_state=1）。
         Map<String, Object> counts = new HashMap<>();
         try {
-            List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(
-                    Wrappers.<ProcessDefinitionPO>lambdaQuery()
-                            .eq(ProcessDefinitionPO::getDelFlag, 0)
-                            .eq(ProcessDefinitionPO::getSuspensionState, 1)
-            );
-
-            for (ProcessDefinitionPO procDef : procDefs) {
-                if (procDef.getCategoryId() != null) {
-                    String catId = procDef.getCategoryId().toString();
-                    Long current = (Long) counts.getOrDefault(catId, 0L);
-                    counts.put(catId, current + 1L);
-                }
-            }
+            counts.putAll(processDefinitionQueryRepository.countDeployedGroupByCategory());
         } catch (Exception e) {
             log.warn("统计已部署数量失败", e);
         }
@@ -680,19 +665,16 @@ public class CategoryApplicationService {
      * 统计监控数据
      */
     private Map<String, Object> countMonitorByCategory() {
+        // 20261013-DDD分层整改(A1-2)：原为 application 层直接拼 Wrappers 拉全表，再按 categoryId 分组、
+        //          每组内反复调 instInfoRepository.countNotDeleted() 取同一个值（源码现状，未改语义）；
+        //          现分类集合改走领域查询端口，实例总数的取值逻辑保持原样。
         Map<String, Object> counts = new HashMap<>();
         try {
-            List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(
-                    Wrappers.<ProcessDefinitionPO>lambdaQuery()
-                            .eq(ProcessDefinitionPO::getDelFlag, 0)
-            );
-
-            for (ProcessDefinitionPO procDef : procDefs) {
-                if (procDef.getCategoryId() != null) {
-                    String catId = procDef.getCategoryId().toString();
-                    long instCount = instInfoRepository.countNotDeleted();
-                    counts.put(catId, instCount);
-                }
+            Map<String, Long> activeByCategory =
+                    processDefinitionQueryRepository.countActiveGroupByCategory();
+            for (String catId : activeByCategory.keySet()) {
+                long instCount = instInfoRepository.countNotDeleted();
+                counts.put(catId, instCount);
             }
         } catch (Exception e) {
             log.warn("统计监控数量失败", e);

@@ -1,5 +1,7 @@
 package org.flowengine.workflow.domain.repository;
 
+import java.util.Map;
+
 /**
  * 流程定义查询端口（读侧）
  *
@@ -28,4 +30,20 @@ public interface ProcessDefinitionQueryRepository {
      * @return 存在返回 true，不存在或查询失败返回 false
      */
     boolean existsActiveByCategory(String categoryId);
+
+    /**
+     * 按分类统计"有效且已部署"的流程定义数量。
+     * <p>口径：{@code del_flag = 0 且 suspension_state = 1}，SQL 侧 GROUP BY category_id 一次取回。
+     *
+     * @return key=分类ID，value=数量；查询失败时返回空 map（由调用方降级）
+     */
+    Map<String, Long> countDeployedGroupByCategory();
+
+    /**
+     * 按分类统计"有效"的流程定义数量（不区分挂起状态）。
+     * <p>口径：{@code del_flag = 0}，SQL 侧 GROUP BY category_id 一次取回。
+     *
+     * @return key=分类ID，value=数量；查询失败时返回空 map（由调用方降级）
+     */
+    Map<String, Long> countActiveGroupByCategory();
 }

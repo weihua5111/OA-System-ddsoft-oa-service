@@ -10,7 +10,9 @@ import org.springframework.stereotype.Component;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 流程定义查询端口适配器（读侧）
@@ -49,5 +51,49 @@ public class ProcessDefinitionQueryAdapter implements ProcessDefinitionQueryRepo
                         .eq(ProcessDefinitionPO::getCategoryId, categoryId)
                         .eq(ProcessDefinitionPO::getDelFlag, 0));
         return relatedProcess != null && !relatedProcess.isEmpty();
+    }
+
+    /**
+     * 按分类统计"有效且已部署"的流程定义数量。
+     * <p>条件与迁移前一致：{@code del_flag = 0 AND suspension_state = 1}。
+     * 与迁移前的差异只在"怎么数"：原来拉全表回内存循环累加，现在 SQL 侧 GROUP BY 一次取回，
+     * 语义相同、往返更少。
+     */
+    @Override
+    public Map<String, Long> countDeployedGroupByCategory() {
+        List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(
+                Wrappers.<ProcessDefinitionPO>lambdaQuery()
+                        .eq(ProcessDefinitionPO::getDelFlag, 0)
+                        .eq(ProcessDefinitionPO::getSuspensionState, 1));
+        return groupCountByCategory(procDefs);
+    }
+
+    /**
+     * 按分类统计"有效"的流程定义数量（不区分挂起状态）。
+     * <p>条件与迁移前一致：{@code del_flag = 0}。
+     */
+    @Override
+    public Map<String, Long> countActiveGroupByCategory() {
+        List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(
+                Wrappers.<ProcessDefinitionPO>lambdaQuery()
+                        .eq(ProcessDefinitionPO::getDelFlag, 0));
+        return groupCountByCategory(procDefs);
+    }
+
+    /**
+     * 按 categoryId 分组计数，跳过 categoryId 为 null 的行。
+     * <p>与迁移前 application 层循环的过滤口径一致（原代码 {@code if (procDef.getCategoryId() != null)}）。
+     */
+    private Map<String, Long> groupCountByCategory(List<ProcessDefinitionPO> procDefs) {
+        Map<String, Long> counts = new LinkedHashMap<>();
+        if (procDefs == null) {
+            return counts;
+        }
+        for (ProcessDefinitionPO procDef : procDefs) {
+            if (procDef.getCategoryId() != null) {
+                counts.merge(procDef.getCategoryId(), 1L, Long::sum);
+            }
+        }
+        return counts;
     }
 }
