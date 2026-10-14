@@ -1,6 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.core.exception.ServiceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -309,7 +310,11 @@ public class FormSubTableManagerService {
             log.info("[FormSubTable] DDL 成功 {}: {}", ddlType, ddlSql);
         } catch (Exception e) {
             log.error("[FormSubTable] DDL 失败: {}", ddlSql, e);
-            throw new RuntimeException("子表 DDL 执行失败: " + e.getMessage(), e);
+            // 20261014-chenweihua（《规范》§1.1）：异常统一 ServiceException，不裸抛运行时异常。
+            // 不把 e 作为第二参传入：ServiceException(String, Object...) 会走
+            // StrFormatter.format，既丢 cause、又可能被 e.getMessage() 里的 {} 误当占位符；
+            // 堆栈由上一行 log.error 保留（与本包 FrmFieldRenameMapService 写法一致）。
+            throw new ServiceException("子表 DDL 执行失败: " + e.getMessage());
         }
     }
 }
