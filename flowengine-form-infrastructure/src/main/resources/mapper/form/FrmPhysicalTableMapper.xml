@@ -12,13 +12,27 @@
       - 同时加 ON CONFLICT DO NOTHING 兜底并发（MP 原生 insert 会抛 DuplicateKeyException）
     -->
 
+    <!--
+      20261014-修正：显式写入主键 id
+      - 根因：本语句是手写 SQL（非 MP BaseMapper.insert），不会触发 IdType.ASSIGN_ID
+        的雪花回填，原 SQL 列清单里也没有 id 列，于是 id 由表 DDL 的
+        nextval('fe_frm_physical_table_id_seq') 生成 —— Java 侧 po.getId() 恒为 null。
+        紧接着 persistFieldMetas(po.getId(), ...) 会往 fe_frm_field_meta.table_id
+        写 null，直接违反外键 fk_fe_frm_fm_table（并发建表用例实测踩到）。
+      - 解法：用 selectKey(order=BEFORE) 预先取一次序列值回填到 po.id，
+        再随 INSERT 一起落库。Java 侧一条语句即拿到与库内一致的主键，无需回查。
+      - 注：ON CONFLICT 命中时会消耗掉一个序列值（id 不连续），这是可接受的代价。
+    -->
     <insert id="insertWithJsonb" parameterType="org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO">
+        <selectKey keyProperty="id" resultType="java.lang.Long" order="BEFORE">
+            SELECT nextval('fe_frm_physical_table_id_seq')
+        </selectKey>
         INSERT INTO fe_frm_physical_table (
-            form_key, form_version, table_name, table_comment,
+            id, form_key, form_version, table_name, table_comment,
             schema_json, proc_keys, status, activated,
             record_count, created_by, created_time, updated_time
         ) VALUES (
-            #{formKey}, #{formVersion}, #{tableName}, #{tableComment},
+            #{id}, #{formKey}, #{formVersion}, #{tableName}, #{tableComment},
             #{schemaJson, typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}::jsonb,
             #{procKeys,  typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}::jsonb,
             #{status}, #{activated}, #{recordCount},
