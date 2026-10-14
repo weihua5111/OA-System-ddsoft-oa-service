@@ -37,7 +37,7 @@ public class FeUserBrowseController {
                                @RequestParam Long browseId,
                                HttpServletRequest request) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String ipAddress = getClientIp(request);
             String userAgent = request.getHeader("User-Agent");
             String deviceType = detectDeviceType(userAgent);
@@ -66,7 +66,7 @@ public class FeUserBrowseController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = browseService.getBrowseHistory(userId, browseType, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
@@ -85,7 +85,7 @@ public class FeUserBrowseController {
     public R<?>  getRecentBrowse(
             @RequestParam(defaultValue = "10") int limit) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> result = browseService.getRecentBrowse(userId, limit);
             return R.ok(result);
         } catch (Exception e) {
@@ -103,7 +103,7 @@ public class FeUserBrowseController {
     @PostMapping("/clear")
     public R<?>  clearBrowseHistory(@RequestParam(required = false) String browseType) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             if (browseType != null && !browseType.isEmpty()) {
                 browseService.clearBrowseHistoryByType(userId, browseType);
                 log.info("[浏览足迹] 清除指定类型成功: userId={}, browseType={}", userId, browseType);
@@ -127,7 +127,7 @@ public class FeUserBrowseController {
     @PostMapping("/clear/old")
     public R<?>  clearOldBrowseHistory(@RequestParam(defaultValue = "30") int days) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             browseService.clearOldBrowseHistory(userId, days);
             log.info("[浏览足迹] 清除旧记录成功: userId={}, days={}", userId, days);
             return R.ok(true);
@@ -144,7 +144,7 @@ public class FeUserBrowseController {
     @GetMapping("/stats")
     public R<?>  getBrowseStats() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = browseService.getBrowseStats(userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -164,7 +164,7 @@ public class FeUserBrowseController {
     public R<?>  updateBrowseDuration(@RequestParam Long browseId,
                                           @RequestParam Integer duration) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Boolean result = browseService.updateBrowseDuration(browseId, duration, userId);
             return R.ok(result);
         } catch (Exception e) {

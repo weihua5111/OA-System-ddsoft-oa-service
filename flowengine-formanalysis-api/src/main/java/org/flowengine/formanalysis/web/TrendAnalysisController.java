@@ -35,7 +35,7 @@ public class TrendAnalysisController {
     @Operation(summary = "创建趋势分析", description = "创建新的趋势分析配置")
     @PostMapping("/create")
     public R<TrendAnalysisVO> createTrend(@Valid @RequestBody TrendAnalysisRequestDTO request) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         TrendAnalysisVO result = trendAnalysisService.createTrend(request, userId);
         return R.ok(result);
     }
@@ -43,7 +43,7 @@ public class TrendAnalysisController {
     @Operation(summary = "更新趋势分析", description = "更新已存在的趋势分析配置")
     @PutMapping("/update")
     public R<TrendAnalysisVO> updateTrend(@Valid @RequestBody TrendAnalysisRequestDTO request) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         TrendAnalysisVO result = trendAnalysisService.updateTrend(request, userId);
         return R.ok(result);
     }
@@ -72,7 +72,7 @@ public class TrendAnalysisController {
             @Parameter(description = "时间维度") @RequestParam(required = false) String timeDimension,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNo,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") Integer pageSize) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         TrendAnalysisRequestDTO request = TrendAnalysisRequestDTO.builder()
                 .formId(formId)
                 .indicatorId(indicatorId)
@@ -157,7 +157,7 @@ public class TrendAnalysisController {
     @PostMapping("/follow/{id}")
     public R<Boolean> toggleFollow(
             @Parameter(description = "趋势分析ID") @PathVariable Long id) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         boolean result = trendAnalysisService.toggleTrendFollow(id, userId);
         return R.ok(result);
     }

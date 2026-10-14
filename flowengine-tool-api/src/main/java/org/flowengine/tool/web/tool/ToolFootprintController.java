@@ -33,7 +33,7 @@ public class ToolFootprintController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<ToolFootprint> list = footprintService.listByUser(userId, pageNo, pageSize);
             int total = footprintService.countByUser(userId);
             Map<String, Object> result = new HashMap<>();
@@ -54,7 +54,7 @@ public class ToolFootprintController {
     @PostMapping
     public R<Void> save(@RequestBody ToolFootprint footprint, HttpServletRequest request) {
         try {
-            footprint.setUserId(String.valueOf(LoginHelper.getUserId()));
+            footprint.setUserId(LoginHelper.getUserIdStr());
             footprint.setIp(request.getRemoteAddr());
             footprint.setUserAgent(request.getHeader("User-Agent"));
             footprintService.save(footprint);
@@ -87,7 +87,7 @@ public class ToolFootprintController {
     @DeleteMapping("/clear")
     public R<Void> clear() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             footprintService.deleteByUser(userId);
             return R.ok();
         } catch (Exception e) {

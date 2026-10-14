@@ -49,7 +49,7 @@ public class FeFileReadingRecordController {
             @RequestParam @NotNull(message = "文件ID不能为空") Long fileId,
             HttpServletRequest request) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             String ipAddress = getClientIp(request);
             String deviceType = getDeviceType(request);
@@ -82,7 +82,7 @@ public class FeFileReadingRecordController {
             @Parameter(description = "阅读记录ID", required = true)
             @RequestParam @NotNull(message = "阅读记录ID不能为空") Long recordId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[结束阅读] userId={}, recordId={}", userId, recordId);
 
             Map<String, Object> result = readingRecordService.endReading(recordId, userId);
@@ -116,7 +116,7 @@ public class FeFileReadingRecordController {
             @Parameter(description = "阅读记录ID", required = true)
             @RequestParam @NotNull(message = "阅读记录ID不能为空") Long recordId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = readingRecordService.pauseReading(recordId, userId);
 
             if ((Boolean) result.get("success")) {
@@ -142,7 +142,7 @@ public class FeFileReadingRecordController {
             @Parameter(description = "阅读记录ID", required = true)
             @RequestParam @NotNull(message = "阅读记录ID不能为空") Long recordId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = readingRecordService.resumeReading(recordId, userId);
 
             if ((Boolean) result.get("success")) {
@@ -185,7 +185,7 @@ public class FeFileReadingRecordController {
             @Parameter(description = "每页数量")
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[获取阅读历史] userId={}, fileId={}, fileName={}", userId, fileId, fileName);
 
             Map<String, Object> result = readingRecordService.getReadingHistory(
@@ -210,7 +210,7 @@ public class FeFileReadingRecordController {
             @Parameter(description = "数量限制")
             @RequestParam(required = false, defaultValue = "10") int limit) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<FeFileReadingRecordPO> result = readingRecordService.getRecentReading(userId, limit);
             return R.ok(result);
         } catch (Exception e) {
@@ -231,7 +231,7 @@ public class FeFileReadingRecordController {
             @Parameter(description = "阅读记录ID", required = true)
             @PathVariable Long recordId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean success = readingRecordService.deleteReadingRecord(recordId, userId);
 
             if (success) {
@@ -259,7 +259,7 @@ public class FeFileReadingRecordController {
     @GetMapping("/statistics")
     public R<?>  getReadingStatistics() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[获取阅读统计] userId={}", userId);
 
             Map<String, Object> statistics = readingRecordService.getUserReadingStatistics(userId);

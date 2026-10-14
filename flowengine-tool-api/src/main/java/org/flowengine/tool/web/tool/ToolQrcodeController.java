@@ -60,7 +60,7 @@ public class ToolQrcodeController {
     @PostMapping
     public R<Void> save(@RequestBody ToolQrcode qrcode) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             qrcodeService.save(qrcode, userId);
             return R.ok();
         } catch (Exception e) {

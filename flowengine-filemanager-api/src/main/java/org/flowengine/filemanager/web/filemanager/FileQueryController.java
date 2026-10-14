@@ -34,7 +34,7 @@ public class FileQueryController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findFileList(fileName, fileType, recycleFlag, userId, libraryId, parentId, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
@@ -47,7 +47,7 @@ public class FileQueryController {
     public R<?>  getRootFiles(
             @RequestParam(required = false, defaultValue = "0") String recycleFlag) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> list = queryService.findRootFiles(userId, recycleFlag);
             return R.ok(list);
         } catch (Exception e) {
@@ -61,7 +61,7 @@ public class FileQueryController {
             @RequestParam Long parentId,
             @RequestParam(required = false, defaultValue = "0") String recycleFlag) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> list = queryService.findChildFiles(parentId, userId, recycleFlag);
             return R.ok(list);
         } catch (Exception e) {
@@ -87,7 +87,7 @@ public class FileQueryController {
     @GetMapping("/folders")
     public R<?>  getAllFolders() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> list = queryService.findAllFolders(userId);
             return R.ok(list);
         } catch (Exception e) {
@@ -101,7 +101,7 @@ public class FileQueryController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findRecycleList(userId, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {

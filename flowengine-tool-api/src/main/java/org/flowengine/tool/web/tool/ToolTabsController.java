@@ -61,7 +61,7 @@ public class ToolTabsController {
     @PostMapping
     public R<Void> save(@RequestBody ToolTabs tabs) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             tabsService.save(tabs, userId);
             return R.ok();
         } catch (Exception e) {
@@ -105,7 +105,7 @@ public class ToolTabsController {
     @PostMapping("/children")
     public R<Void> saveChild(@RequestBody ToolTabsChild child) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             tabsService.saveChild(child, userId);
             return R.ok();
         } catch (Exception e) {

@@ -35,7 +35,7 @@ public class CompositionAnalysisController {
     @Operation(summary = "创建组成分析", description = "创建新的组成分析配置")
     @PostMapping("/create")
     public R<CompositionAnalysisVO> createComposition(@Valid @RequestBody CompositionAnalysisRequestDTO request) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         CompositionAnalysisVO result = compositionService.createComposition(request, userId);
         return R.ok(result);
     }
@@ -43,7 +43,7 @@ public class CompositionAnalysisController {
     @Operation(summary = "更新组成分析", description = "更新已存在的组成分析配置")
     @PutMapping("/update")
     public R<CompositionAnalysisVO> updateComposition(@Valid @RequestBody CompositionAnalysisRequestDTO request) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         CompositionAnalysisVO result = compositionService.updateComposition(request, userId);
         return R.ok(result);
     }
@@ -71,7 +71,7 @@ public class CompositionAnalysisController {
             @Parameter(description = "报表ID") @RequestParam(required = false) Integer reportId,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNo,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") Integer pageSize) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         CompositionAnalysisRequestDTO request = CompositionAnalysisRequestDTO.builder()
                 .formId(formId)
                 .reportId(reportId)

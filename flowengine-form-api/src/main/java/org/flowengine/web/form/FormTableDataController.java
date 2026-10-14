@@ -31,7 +31,7 @@ public class FormTableDataController {
             @RequestParam Integer formId,
             @RequestParam(required = false) String dataId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = formTableDataService.openTableForm(formId, dataId, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -46,7 +46,7 @@ public class FormTableDataController {
     @PostMapping("/save")
     public R<String> save(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Integer formId = params.get("formId") != null ? Integer.parseInt(params.get("formId").toString()) : null;
             String dataId = params.get("dataId") != null ? params.get("dataId").toString() : null;
             String dataJson = params.get("dataJson") != null ? params.get("dataJson").toString() : null;
@@ -70,7 +70,7 @@ public class FormTableDataController {
     @DeleteMapping("/delete")
     public R<Void> delete(@RequestParam String id) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = formTableDataService.deleteData(null, id);
             if (result) {
                 return R.ok();
@@ -129,7 +129,7 @@ public class FormTableDataController {
             @RequestParam Integer formId,
             @RequestParam(required = false, defaultValue = "1") String type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Integer> result = formTableDataService.getUserTaskNum(userId, formId, Integer.parseInt(type));
             return R.ok(result);
         } catch (Exception e) {
@@ -210,7 +210,7 @@ public class FormTableDataController {
     @GetMapping("/getAllTableTotalNum")
     public R<Map<String, Object>> getAllTableTotalNum() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = formTableDataService.getAllTableTotalNum(userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -241,7 +241,7 @@ public class FormTableDataController {
             @RequestParam Integer formId,
             @RequestParam(required = false) String dataId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String result = formTableDataService.openAppForm(formId, dataId, userId);
             return R.ok("获取成功", result);
         } catch (Exception e) {

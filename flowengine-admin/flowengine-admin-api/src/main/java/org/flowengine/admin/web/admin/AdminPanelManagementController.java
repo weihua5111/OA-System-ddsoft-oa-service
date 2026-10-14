@@ -48,7 +48,7 @@ public class AdminPanelManagementController {
     @PostMapping
     public R<Void> save(@RequestBody AdminPanelManagement panel) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             panelManagementService.save(panel, userId);
             return R.ok();
         } catch (Exception e) {

@@ -43,7 +43,7 @@ public class SysNoticeController {
             m.setDisplayMode(req.getDisplayMode());
             m.setRing(req.getRing());
             m.setOptionType(req.getOptionType());
-            noticeService.addModule(m, String.valueOf(LoginHelper.getUserId()));
+            noticeService.addModule(m, LoginHelper.getUserIdStr());
             return R.ok();
         } catch (IllegalStateException e) {
             log.error("[SysNotice] 新增模块失败(业务异常): {}", e.getMessage());
@@ -95,7 +95,7 @@ public class SysNoticeController {
     @PostMapping("/initUserNoticeOption")
     public R<Void> initUserNoticeOption(@RequestBody List<ModuleRequest> list) {
         try {
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             for (ModuleRequest req : list) {
                 if (req.getOptionType() != null) {
                     noticeService.initUserNoticeOption(uid, req.getOptionType(), uid);
@@ -118,7 +118,7 @@ public class SysNoticeController {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findOptionsList(uid, req.getOptionType()));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询用户选项失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -154,7 +154,7 @@ public class SysNoticeController {
     @PostMapping("/markAllAsRead")
     public R<Void> markAllAsRead() {
         try {
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             noticeService.markAllAsRead(uid);
             return R.ok();
         } catch (ServiceException e) {
@@ -172,7 +172,7 @@ public class SysNoticeController {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findSystemNoticeList(uid, req.getOptionType()));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询系统消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -189,7 +189,7 @@ public class SysNoticeController {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findNoticeList(
                     uid, uid, req.getModuleCode(), req.getFunctionCode(),
                     req.getReadFlag(), req.getContent(), req.getOptionType()));
@@ -208,7 +208,7 @@ public class SysNoticeController {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findTotalNoticeList(uid, req.getOptionType()));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询首页消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -225,7 +225,7 @@ public class SysNoticeController {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findUnreadCountList(uid, req.getOptionType()));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询未读数失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -242,7 +242,7 @@ public class SysNoticeController {
             if (req.getOptionType() == null || req.getOptionType().isBlank()) {
                 return R.fail("optionType不能为空");
             }
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findPcTotalNoticeList(uid, req.getOptionType(), req.getReadFlag()));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询PC消息失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -256,7 +256,7 @@ public class SysNoticeController {
     @GetMapping("/findUnReadTotal")
     public R<Map<String, Object>> findUnReadTotal() {
         try {
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findUnReadTotal(uid));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询总未读数失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -270,7 +270,7 @@ public class SysNoticeController {
     @GetMapping("/findUnReadCount")
     public R<Integer> findUnReadCount() {
         try {
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findUnReadCount(uid));
         } catch (ServiceException e) {
             log.error("[SysNotice] 查询总未读数失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
@@ -284,7 +284,7 @@ public class SysNoticeController {
     @PostMapping("/findNoticeAssemblyList")
     public R<List<Map<String, Object>>> findNoticeAssemblyList(@RequestBody NoticeRequest req) {
         try {
-            String uid = String.valueOf(LoginHelper.getUserId());
+            String uid = LoginHelper.getUserIdStr();
             return R.ok(noticeService.findNoticeAssemblyList(
                     uid, uid, req.getModuleCode(), req.getFunctionCode(),
                     req.getReadFlag(), req.getContent()));

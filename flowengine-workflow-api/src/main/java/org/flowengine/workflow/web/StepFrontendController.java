@@ -214,7 +214,7 @@ public class StepFrontendController {
         String resolvedUserName = request.getUserName();
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                resolvedUserId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
             }
         }
@@ -258,7 +258,7 @@ public class StepFrontendController {
         log.info("更新审批意见: opinionId={}, userId={}", opinionId, userId);
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
                 // ignore
             }
@@ -275,7 +275,7 @@ public class StepFrontendController {
         log.info("删除审批意见: opinionId={}, userId={}", opinionId, userId);
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
                 // ignore
             }

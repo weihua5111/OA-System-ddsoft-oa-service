@@ -159,7 +159,7 @@ public class CommunityQuestionAdminController {
 
     private String currentUserId() {
         try {
-            return String.valueOf(LoginHelper.getUserId());
+            return LoginHelper.getUserIdStr();
         }
         catch (Exception e) {
             throw new IllegalStateException("\u672a\u83b7\u53d6\u5230\u767b\u5f55\u7ba1\u7406\u5458\u4fe1\u606f\uff0c\u8bf7\u5148\u767b\u5f55", e);

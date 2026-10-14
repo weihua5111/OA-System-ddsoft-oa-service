@@ -30,7 +30,7 @@ public class FileInheritController {
     @PostMapping("/apply")
     public R<?>  inheritPermissions(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long parentId = ((Number) params.get("parentId")).longValue();
             
             int count = inheritService.inheritPermissions(parentId, userId);
@@ -47,7 +47,7 @@ public class FileInheritController {
     @PostMapping("/remove")
     public R<?>  removeInheritedPermissions(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long parentId = ((Number) params.get("parentId")).longValue();
             
             int count = inheritService.removeInheritedPermissions(parentId, userId);
@@ -64,7 +64,7 @@ public class FileInheritController {
     @PostMapping("/update")
     public R<?>  updateInheritedPermissions(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long parentId = ((Number) params.get("parentId")).longValue();
             
             int count = inheritService.updateInheritedPermissions(parentId, userId);
@@ -98,7 +98,7 @@ public class FileInheritController {
             @RequestParam(required = false) String targetUserId,
             @RequestParam(required = false) String targetType) {
         try {
-            String userId = targetUserId != null ? targetUserId : String.valueOf(LoginHelper.getUserId());
+            String userId = targetUserId != null ? targetUserId : LoginHelper.getUserIdStr();
             String type = targetType != null ? targetType : "user";
             
             Map<String, Boolean> permissions = inheritService.getFinalPermissions(fileId, userId, type);
@@ -115,7 +115,7 @@ public class FileInheritController {
     @PostMapping("/batch-apply")
     public R<?>  batchInheritPermissions(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             @SuppressWarnings("unchecked")
             List<Long> fileIds = (List<Long>) params.get("fileIds");
             

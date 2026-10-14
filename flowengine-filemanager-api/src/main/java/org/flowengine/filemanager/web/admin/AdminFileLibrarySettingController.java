@@ -34,7 +34,7 @@ public class AdminFileLibrarySettingController {
     @PostMapping("/haoFileManagerSetting/add")
     public R<?> saveLibrary(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
             // ✅ 20260604-100%对齐：解析j系统14个参数
@@ -93,7 +93,7 @@ public class AdminFileLibrarySettingController {
                             @RequestParam(required = false) Integer pageSize,
                             @RequestParam(required = false) String libraryName) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> all = libraryService.findLibraryList(userId);
             if (all == null) {
                 all = new ArrayList<>();
@@ -168,7 +168,7 @@ public class AdminFileLibrarySettingController {
     @GetMapping("/haoFileManagerSetting/queryByhaoFileManagerId")
     public R<?> getLibraryDetail(@RequestParam String haoFileManagerId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> detail = libraryService.findLibraryDetail(Long.parseLong(haoFileManagerId), userId);
             return R.ok(detail);
         } catch (Exception e) {
@@ -185,7 +185,7 @@ public class AdminFileLibrarySettingController {
     @GetMapping("/getFileChildLevelInfoById")
     public R<?> getChildDirs(@RequestParam String haoFileManagerId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long libraryId = Long.parseLong(haoFileManagerId);
 
             // ✅ 20260604-100%对齐：获取栏目列表（dir 类型）
@@ -210,7 +210,7 @@ public class AdminFileLibrarySettingController {
     @GetMapping("/getFileChildLevelFileInfoById")
     public R<?> getChildFiles(@RequestParam String haoFileManagerId, @RequestParam(required = false) String columnId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long libraryId = Long.parseLong(haoFileManagerId);
             Long colId = columnId != null && !"".equals(columnId) ? Long.parseLong(columnId) : null;
 
@@ -236,7 +236,7 @@ public class AdminFileLibrarySettingController {
     @GetMapping("/seleteFileChildLevelFileInfoByIdAndName")
     public R<?> searchFiles(@RequestParam String haoFileManagerId, @RequestParam String fileName) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long libraryId = Long.parseLong(haoFileManagerId);
 
             // ✅ 20260604-100%对齐：在文库中搜索文件
@@ -261,7 +261,7 @@ public class AdminFileLibrarySettingController {
     @PostMapping("/getLibraryFullInfo")
     public R<?> getLibraryFullInfo(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Object libraryIdObj = params.get("haoFileManagerId");
             Object tabPageSizeObj = params.get("tabPageSize");
             Object needCoversObj = params.get("needCovers");
@@ -306,7 +306,7 @@ public class AdminFileLibrarySettingController {
     @DeleteMapping("/haoFileManagerSetting/{haoFileManagerId}")
     public R<?> deleteLibrary(@PathVariable String haoFileManagerId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             libraryService.deleteLibrary(Long.parseLong(haoFileManagerId), userId);
             return R.ok(true);
         } catch (Exception e) {

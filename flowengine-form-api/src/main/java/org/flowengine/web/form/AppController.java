@@ -108,7 +108,7 @@ public class AppController {
     @Operation(summary = "保存应用", description = "新增或编辑应用")
     public R<Void> save(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             R<String> result = appService.save(params, userId, userName);
             if (result.getCode() != 200) {
@@ -205,7 +205,7 @@ public class AppController {
     public R<Map<String, Object>> recentlyUsed(@RequestBody(required = false) Map<String, Object> params) {
         try {
             String source = params != null ? (String) params.get("source") : null;
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = appService.findUsedApplication(source, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -224,7 +224,7 @@ public class AppController {
         try {
             String appId = (String) params.get("appId");
             String source = (String) params.get("source");
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             appService.insertUsedApplication(appId, userId, source);
             return R.ok();
         } catch (Exception e) {
@@ -246,7 +246,7 @@ public class AppController {
             @RequestParam(required = false) String source,
             @RequestParam(required = false, defaultValue = "app_group asc, sort_no asc") String order) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = appService.findSubscriptAppList(id, appName, appGroup, source, order, userId);
             return R.ok(result);
         } catch (Exception e) {

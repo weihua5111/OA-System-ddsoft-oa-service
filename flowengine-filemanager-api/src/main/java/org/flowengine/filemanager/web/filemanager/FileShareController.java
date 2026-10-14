@@ -29,7 +29,7 @@ public class FileShareController {
     @PostMapping("/create")
     public R<?>  createShare(@RequestBody FeFileShareDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String shareCode = authShareService.createShare(dto, userId);
             return R.ok(shareCode);
         } catch (Exception e) {
@@ -66,7 +66,7 @@ public class FileShareController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = authShareService.findToMeShareList(userId, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {

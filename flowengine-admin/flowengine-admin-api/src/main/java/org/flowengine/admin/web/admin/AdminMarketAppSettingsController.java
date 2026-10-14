@@ -45,7 +45,7 @@ public class AdminMarketAppSettingsController {
     @PostMapping
     public R<Void> save(@RequestBody AdminMarketAppSettings settings) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             marketAppSettingsService.save(settings, userId);
             return R.ok();
         } catch (Exception e) {

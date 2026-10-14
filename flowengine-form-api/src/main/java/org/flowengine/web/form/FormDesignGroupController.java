@@ -31,7 +31,7 @@ public class FormDesignGroupController {
     @PostMapping("/save")
     public R<Void> save(@RequestBody FormDesignGroupSaveDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             boolean result = formDesignService.saveGroup(dto, userId, userName);
             if (result) {
@@ -114,7 +114,7 @@ public class FormDesignGroupController {
     @GetMapping("/treeDataMyInterest")
     public R<List<Map<String, Object>>> treeDataMyInterest() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> result = formDesignService.findGroupTreeMyInterest(userId);
             return R.ok(result);
         } catch (Exception e) {

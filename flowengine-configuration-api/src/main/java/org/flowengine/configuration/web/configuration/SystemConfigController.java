@@ -155,7 +155,7 @@ public class SystemConfigController {
     @GetMapping("/getPersion")
     public R<PersonalInfoVO> getPersonalInfo() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             PersonalInfoVO vo = configService.getPersonalInfo(userId);
             return R.ok(vo);
         } catch (Exception e) {
@@ -172,7 +172,7 @@ public class SystemConfigController {
     @SaCheckPermission("system:config:edit")
     public R<Void> savePersonalInfo(@RequestBody PersonalInfoVO vo) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             configService.savePersonalInfo(vo, userId);
             return R.ok();
         } catch (Exception e) {

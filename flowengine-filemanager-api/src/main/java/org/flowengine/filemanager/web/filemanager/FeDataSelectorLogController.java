@@ -118,7 +118,7 @@ public class FeDataSelectorLogController {
     @GetMapping("/my-permissions")
     public R<List<Long>> getMyPermissions() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Long> selectors = logService.getSelectorsByUser(userId);
             return R.ok(selectors);
         } catch (Exception e) {
@@ -135,7 +135,7 @@ public class FeDataSelectorLogController {
     public R<Boolean> checkPermission(@RequestParam Long selectorId,
                                      @RequestParam(required = false) String userId) {
         try {
-            String targetUserId = userId != null ? userId : String.valueOf(LoginHelper.getUserId());
+            String targetUserId = userId != null ? userId : LoginHelper.getUserIdStr();
             boolean hasPermission = logService.hasPermission(selectorId, targetUserId);
             return R.ok(hasPermission);
         } catch (Exception e) {

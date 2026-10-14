@@ -110,7 +110,7 @@ public class FaAppAdminController {
     @Operation(summary = "保存FaApp配置")
     public R<Void> saveFaAppSetting(@RequestBody Map<String, Object> body) {
         try {
-            String operator = String.valueOf(LoginHelper.getUserId());
+            String operator = LoginHelper.getUserIdStr();
             String json = objectMapper.writeValueAsString(body == null ? Map.of() : body);
             LambdaQueryWrapper<PersonalConfigEntity> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(PersonalConfigEntity::getConfigKey, KV_FA_APP_SETTING);

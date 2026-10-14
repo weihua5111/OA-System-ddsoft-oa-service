@@ -48,7 +48,7 @@ public class PortalIconController {
     @PostMapping
     public R<Void> save(@RequestBody PortalIcon icon) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             iconService.save(icon, userId);
             return R.ok();
         } catch (Exception e) {

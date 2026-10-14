@@ -73,7 +73,7 @@ public class ToolSuspensionController {
     @PostMapping
     public R<Void> save(@RequestBody ToolSuspension suspension) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             suspensionService.save(suspension, userId);
             return R.ok();
         } catch (Exception e) {

@@ -121,7 +121,7 @@ public class FileExcelController {
     @PostMapping("/data-selector/save")
     public R<?>  saveDataSelector(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String selectorName = (String) params.get("selectorName");
             String filePath = (String) params.get("filePath");
             Integer sheetIndex = (Integer) params.get("sheetIndex");
@@ -154,7 +154,7 @@ public class FileExcelController {
     @GetMapping("/data-selector/list")
     public R<?>  getDataSelectorList() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<FeExcelService.DataSelectorConfig> configs = excelService.getDataSelectorList(userId);
             return R.ok(configs);
         } catch (Exception e) {

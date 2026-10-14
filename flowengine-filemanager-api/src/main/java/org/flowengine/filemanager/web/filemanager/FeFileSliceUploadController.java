@@ -52,7 +52,7 @@ public class FeFileSliceUploadController {
     @PostMapping("/init")
     public R<FeSliceUploadService.SliceInitResult> initUpload(@RequestBody FeFileSliceInitDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             // ✅ 20260604-已对齐：使用 FeSliceUploadService 进行初始化，保持与 merge 一致
             FeSliceUploadService.SliceInitResult result = sliceUploadService.initSliceUpload(
                 dto.getFileName(),
@@ -83,7 +83,7 @@ public class FeFileSliceUploadController {
             @RequestParam String fileMd5,
             @RequestParam(required = false) Long parentId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             FeSliceUploadService.QuickUploadResult result = 
                 sliceUploadService.checkQuickUpload(fileName, fileSize, fileMd5, parentId, userId);
             return R.ok(result);
@@ -150,7 +150,7 @@ public class FeFileSliceUploadController {
     public R<FeSliceUploadService.MergeResult> mergeSlices(@RequestParam String uploadId,
                                 @RequestParam(required = false) Long parentId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             // ✅ 20260604-已对齐：使用 FeSliceUploadService 进行合并，返回完整结果
             FeSliceUploadService.MergeResult result = sliceUploadService.mergeSlices(uploadId, parentId, userId);

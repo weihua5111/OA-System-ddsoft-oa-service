@@ -43,7 +43,7 @@ public class FeFileUserRecordController {
     @GetMapping("/getFileUserRecently")
     public R<Map<String, Object>> getFileUserRecently() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[获取最近访问] userId={}", userId);
             return R.ok(userRecordService.findRecentFilesWithRows(userId));
         } catch (Exception e) {
@@ -63,7 +63,7 @@ public class FeFileUserRecordController {
             @Parameter(description = "文件ID", required = true)
             @RequestParam @NotNull(message = "文件ID不能为空") Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[添加最近访问] userId={}, fileId={}", userId, fileId);
             userRecordService.recordAccess(userId, fileId);
             return R.ok();
@@ -84,7 +84,7 @@ public class FeFileUserRecordController {
     @GetMapping("/getFileInCommonUse")
     public R<Map<String, Object>> getFileInCommonUse() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[获取常用文件] userId={}", userId);
             return R.ok(userRecordService.findCommonUseFilesWithRows(userId));
         } catch (Exception e) {
@@ -106,7 +106,7 @@ public class FeFileUserRecordController {
             @Parameter(description = "类型: 2-常用", required = true)
             @RequestParam(defaultValue = "2") Integer type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[添加常用文件] userId={}, fileId={}, type={}", userId, fileId, type);
             userRecordService.addToCommonUse(userId, fileId);
             return R.ok();
@@ -127,7 +127,7 @@ public class FeFileUserRecordController {
     @GetMapping("/getFileInCollect")
     public R<Map<String, Object>> getFileInCollect() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[获取收藏文件] userId={}", userId);
             return R.ok(userRecordService.findFavoriteFilesWithRows(userId));
         } catch (Exception e) {
@@ -149,7 +149,7 @@ public class FeFileUserRecordController {
             @Parameter(description = "类型: 1-收藏", required = true)
             @RequestParam(defaultValue = "1") Integer type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[添加收藏] userId={}, fileId={}, type={}", userId, fileId, type);
             userRecordService.addToFavorite(userId, fileId);
             return R.ok();
@@ -170,7 +170,7 @@ public class FeFileUserRecordController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.findRecentFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("[获取最近访问] 失败", e);
@@ -187,7 +187,7 @@ public class FeFileUserRecordController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.findCommonUseFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("[获取常用文件] 失败", e);
@@ -204,7 +204,7 @@ public class FeFileUserRecordController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.findFavoriteFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("[获取收藏文件] 失败", e);
@@ -219,7 +219,7 @@ public class FeFileUserRecordController {
     public R<Void> addFavorite(
             @RequestParam @NotNull(message = "文件ID不能为空") Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.addToFavorite(userId, fileId);
             return R.ok();
         } catch (Exception e) {
@@ -235,7 +235,7 @@ public class FeFileUserRecordController {
     public R<Void> removeFavorite(
             @RequestParam @NotNull(message = "文件ID不能为空") Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.removeFromFavorite(userId, fileId);
             return R.ok();
         } catch (Exception e) {
@@ -251,7 +251,7 @@ public class FeFileUserRecordController {
     @GetMapping("/favorite/ids")
     public R<Map<String, Object>> getFavoriteIds() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Long> ids = userRecordService.findFavoriteFileIds(userId);
             return R.ok(Map.of("rows", ids));
         } catch (Exception e) {
@@ -267,7 +267,7 @@ public class FeFileUserRecordController {
     public R<Void> addCommonUse(
             @RequestParam @NotNull(message = "文件ID不能为空") Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.addToCommonUse(userId, fileId);
             return R.ok();
         } catch (Exception e) {
@@ -283,7 +283,7 @@ public class FeFileUserRecordController {
     public R<Void> removeCommonUse(
             @RequestParam @NotNull(message = "文件ID不能为空") Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.removeFromCommonUse(userId, fileId);
             return R.ok();
         } catch (Exception e) {
@@ -299,7 +299,7 @@ public class FeFileUserRecordController {
     @GetMapping("/common-use/ids")
     public R<Map<String, Object>> getCommonUseIds() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Long> ids = userRecordService.findCommonUseFileIds(userId);
             return R.ok(Map.of("rows", ids));
         } catch (Exception e) {

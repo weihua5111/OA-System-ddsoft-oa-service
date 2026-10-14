@@ -32,7 +32,7 @@ public class FileLogController {
     @GetMapping("/file-path")
     public R<?>  getFileShowNameUrl(@RequestParam Long fileId) {
         try {
-            List<Map<String, Object>> logs = fileLogService.getFileLogs(fileId, null, String.valueOf(LoginHelper.getUserId()));
+            List<Map<String, Object>> logs = fileLogService.getFileLogs(fileId, null, LoginHelper.getUserIdStr());
             if (logs != null && !logs.isEmpty()) {
                 return R.ok(logs.get(0).get("fileFullPath"));
             }
@@ -53,7 +53,7 @@ public class FileLogController {
             @RequestParam(required = false) Long fileId,
             @RequestParam(required = false) Integer type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> logs = fileId != null
                 ? fileLogService.getFolderLogs(fileId, type, userId)
                 : fileLogService.getRootLogs(type, userId);
@@ -74,7 +74,7 @@ public class FileLogController {
             @RequestParam Long fileId,
             @RequestParam Integer type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> logs = fileLogService.getFileLogs(fileId, type, userId);
             return R.<List<Map<String, Object>>>ok(logs);
         } catch (Exception e) {
@@ -108,7 +108,7 @@ public class FileLogController {
     public R<?>  addLog(
             @RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long fileId = ((Number) params.get("fileId")).longValue();
             Integer logType = ((Number) params.get("logType")).intValue();
             String description = (String) params.get("description");
@@ -174,7 +174,7 @@ public class FileLogController {
     @GetMapping("/permission")
     public R<?>  checkLogPermission(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean hasPermission = fileLogService.checkLogPermission(fileId, userId);
             return R.ok(hasPermission);
         } catch (Exception e) {

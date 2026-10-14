@@ -40,7 +40,7 @@ public class AdminFileDeleteController {
     @PostMapping("/delToRecycle")
     public R<?> delToRecycle(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
 
             @SuppressWarnings("unchecked")
             List<String> paths = (List<String>) params.get("path");
@@ -93,7 +93,7 @@ public class AdminFileDeleteController {
             @RequestParam(value = "pageNo", defaultValue = "1") int pageNo,
             @RequestParam(value = "pageSize", defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findRecycleList(userId, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
@@ -110,7 +110,7 @@ public class AdminFileDeleteController {
     @PostMapping("/restoreRecycle")
     public R<?> restoreRecycle(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             
             @SuppressWarnings("unchecked")
             List<String> fileIdList = (List<String>) params.get("fileId");
@@ -139,7 +139,7 @@ public class AdminFileDeleteController {
     @PostMapping("/deleteRecycle")
     public R<?> deleteRecycle(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
 
             @SuppressWarnings("unchecked")
             List<String> fileIdList = (List<String>) params.get("fileId");

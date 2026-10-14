@@ -51,7 +51,7 @@ public class TopicApplicationSpecialController {
     @PostMapping
     public R<Void> save(@RequestBody TopicApplicationSpecial special) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             applicationSpecialService.save(special, userId);
             return R.ok();
         } catch (Exception e) {

@@ -56,7 +56,7 @@ public class FileOperationController {
     public R<Long> createFolder(@RequestParam String folderName,
                                  @RequestParam(required = false) Long parentId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             Long id = operationService.createFolder(folderName, parentId, userId, userName);
             return R.ok(id);
@@ -81,7 +81,7 @@ public class FileOperationController {
                 return R.fail(validation.getMessage());
             }
 
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             String originalFilename = file.getOriginalFilename();
             String suffix = originalFilename != null && originalFilename.contains(".")
@@ -123,7 +123,7 @@ public class FileOperationController {
     @PostMapping("/recycle")
     public R<Boolean> moveToRecycle(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.moveToRecycle(fileIds, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -135,7 +135,7 @@ public class FileOperationController {
     @PostMapping("/restore")
     public R<Boolean> restoreFromRecycle(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.restoreFromRecycle(fileIds, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -147,7 +147,7 @@ public class FileOperationController {
     @PostMapping("/delete")
     public R<Boolean> permanentDelete(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.permanentDelete(fileIds, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -159,7 +159,7 @@ public class FileOperationController {
     @PostMapping("/move")
     public R<Boolean> moveFile(@RequestParam Long fileId, @RequestParam(required = false) Long targetParentId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.moveFile(fileId, targetParentId, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -172,7 +172,7 @@ public class FileOperationController {
     @Operation(summary = "更新文件排序", description = "更新文件的排序值")
     public R<Boolean> updateSortOrder(@RequestParam Long fileId, @RequestParam Integer sortOrder) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.updateSortOrder(fileId, sortOrder, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -185,7 +185,7 @@ public class FileOperationController {
     @Operation(summary = "重命名文件", description = "重命名指定ID的文件")
     public R<Boolean> renameFile(@RequestParam Long fileId, @RequestParam String newName) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.renameFile(fileId, newName, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -202,7 +202,7 @@ public class FileOperationController {
     @Operation(summary = "创建Office文档", description = "创建空白Word/Excel/PPT/TXT文档")
     public R<Long> createDocument(@Valid @RequestBody CreateDocRequest request) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             Long fileId = operationService.createOfficeDocument(request, userId, userName);
             return R.ok(fileId);
@@ -223,7 +223,7 @@ public class FileOperationController {
     @Operation(summary = "复制文件", description = "将一个或多个文件复制到目标目录")
     public R<List<CopyFileResultDTO>> copyFiles(@Valid @RequestBody CopyFileRequest request) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             List<CopyFileResultDTO> results = operationService.copyFiles(request, userId, userName);
             return R.ok(results);

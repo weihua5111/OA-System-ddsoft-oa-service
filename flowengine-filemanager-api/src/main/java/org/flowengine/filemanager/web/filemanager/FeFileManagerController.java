@@ -104,7 +104,7 @@ public class FeFileManagerController {
     @PostMapping("/list")
     public R<?>  getFileList(@RequestBody FeFileQueryDTO query) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findFileList(
                 query.getFileName(), query.getFileType(), query.getRecycleFlag(),
                 userId, query.getLibraryId(), query.getFileParentId(),
@@ -123,7 +123,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(queryService.findRootFiles(userId, recycleFlag, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询根目录文件失败", e);
@@ -138,7 +138,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(queryService.findChildFiles(parentId, userId, recycleFlag, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询子目录文件失败", e);
@@ -149,7 +149,7 @@ public class FeFileManagerController {
     @GetMapping("/detail")
     public R<?> getFileDetail(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> detail = queryService.findById(fileId);
             if (detail == null) {
                 return R.fail("文件不存在");
@@ -174,7 +174,7 @@ public class FeFileManagerController {
     @GetMapping("/folders")
     public R<?>  getAllFolders() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(queryService.findAllFolders(userId));
         } catch (Exception e) {
             log.error("查询文件夹失败", e);
@@ -201,7 +201,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.searchAllFiles(keyword, fileType, userId, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
@@ -215,7 +215,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(queryService.findRecycleList(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询回收站失败", e);
@@ -267,7 +267,7 @@ public class FeFileManagerController {
                 return R.fail(validation.getMessage());
             }
 
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
             // 保存文件到上传目录（按模块+年月分类）
@@ -332,7 +332,7 @@ public class FeFileManagerController {
     @PostMapping("/recycle")
     public R<?>  moveToRecycle(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.moveToRecycle(fileIds, userId);
             // ✅ 20261005-陈伟华：P1 审计日志——移入回收站落 DELETE 日志（旁路，失败不阻塞）
@@ -381,7 +381,7 @@ public class FeFileManagerController {
     @PostMapping("/restore")
     public R<?>  restoreFromRecycle(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.restoreFromRecycle(fileIds, userId);
             // ✅ 20261005-陈伟华：P1 审计日志——还原落 EDIT 日志（旁路，失败不阻塞）
@@ -400,7 +400,7 @@ public class FeFileManagerController {
     @PostMapping("/recycle/restore/batch")
     public R<?>  batchRestore(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             List<BatchRestoreResultDTO> results = operationService.batchRestore(fileIds, userId, userName);
             return R.ok(results);
@@ -413,7 +413,7 @@ public class FeFileManagerController {
     @PostMapping("/delete")
     public R<?>  permanentDelete(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             // ✅ 20261005-陈伟华：P1 审计日志——永久删除需在物理删除前记录，失败不阻塞后续删除（旁路）
             safeLog("彻底删除", () -> logService.batchAddLog(fileIds, LOG_TYPE_DELETE, userId, userName,
@@ -507,7 +507,7 @@ public class FeFileManagerController {
     @DeleteMapping("/recycle/empty")
     public R<?>  emptyRecycle() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             // ✅ 20261005-陈伟华：管理员判定由「userId==1 硬编码」改为统一 LoginHelper.isAdmin()
             //（与前端 superadmin/admin 角色判断同源，避免依赖特定用户ID）
             boolean isAdmin = LoginHelper.isAdmin();
@@ -523,7 +523,7 @@ public class FeFileManagerController {
     @PostMapping("/move")
     public R<?>  moveFile(@RequestParam Long fileId, @RequestParam(required = false) Long targetParentId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.moveFile(fileId, targetParentId, userId);
             // ✅ 20261005-陈伟华：P1 审计日志——移动落 MOVE 日志（旁路，失败不阻塞）
@@ -540,7 +540,7 @@ public class FeFileManagerController {
     @PostMapping("/rename")
     public R<?>  renameFile(@RequestParam Long fileId, @RequestParam String newName) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             operationService.renameFile(fileId, newName, userId);
             // ✅ 20261005-陈伟华：P1 审计日志——重命名落 EDIT 日志（旁路，失败不阻塞）
@@ -575,7 +575,7 @@ public class FeFileManagerController {
             return;
         }
         // 与下载一致的最小权限校验：非归属/授权用户无权拉取缩略图
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         if (!authShareService.canDownload(fileId, userId)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return;
@@ -630,7 +630,7 @@ public class FeFileManagerController {
         }
         // ✅ 20261005-chenweihua：P0-3 越权修复——下载前校验归属/授权/有效分享，
         // 防止任意登录用户通过 fileId 越权下载他人文件（原实现仅校验文件存在）。
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         if (!authShareService.canDownload(fileId, userId)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return;
@@ -780,7 +780,7 @@ public class FeFileManagerController {
     @GetMapping("/auth/check")
     public R<?>  checkFileAuth(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(authShareService.checkFileAuth(fileId, userId));
         } catch (Exception e) {
             log.error("检查权限失败", e);
@@ -792,7 +792,7 @@ public class FeFileManagerController {
     public R<?>  grantFileAuth(@RequestParam Long fileId,
                                      @RequestBody List<FeFileAuthGrantDTO> grants) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             authShareService.grantFileAuth(fileId, grants, userId);
             // ✅ 20261005-陈伟华：P1 审计日志——授权变更落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
@@ -811,7 +811,7 @@ public class FeFileManagerController {
     @PostMapping("/share/create")
     public R<?>  createShare(@RequestBody FeFileShareDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             String shareCode = authShareService.createShare(dto, userId);
             // ✅ 20261005-陈伟华：P1 审计日志——创建分享落 UPDATE_PERMISSION 日志（旁路，失败不阻塞）
@@ -867,7 +867,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(authShareService.findMyShareList(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询我的分享失败", e);
@@ -880,7 +880,7 @@ public class FeFileManagerController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(authShareService.findToMeShareList(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("查询发给我的分享失败", e);
@@ -891,7 +891,7 @@ public class FeFileManagerController {
     @PostMapping("/share/read")
     public R<?>  markShareRead(@RequestParam Long shareId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             authShareService.markShareRead(shareId, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -918,7 +918,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(queryService.findRecentFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取最近访问列表失败", e);
@@ -929,7 +929,7 @@ public class FeFileManagerController {
     @PostMapping("/recent/access")
     public R<?>  recordRecentAccess(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             queryService.recordRecentAccess(userId, fileId);
             return R.ok();
         } catch (Exception e) {
@@ -1004,7 +1004,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.findCommonUseFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取常用文件失败", e);
@@ -1016,7 +1016,7 @@ public class FeFileManagerController {
     @PostMapping("/common-use/remove")
     public R<?>  removeFromCommonUse(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.removeFromCommonUse(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
@@ -1028,7 +1028,7 @@ public class FeFileManagerController {
     @PostMapping("/common-use/batch-remove")
     public R<?>  batchRemoveFromCommonUse(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.batchRemoveFromCommonUse(userId, fileIds);
             return R.ok(true);
         } catch (Exception e) {
@@ -1040,7 +1040,7 @@ public class FeFileManagerController {
     @PostMapping("/common-use/add")
     public R<?>  addToCommonUse(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.addToCommonUse(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
@@ -1052,7 +1052,7 @@ public class FeFileManagerController {
     @GetMapping("/common-use/check")
     public R<?>  checkCommonUse(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.isCommonUse(userId, fileId));
         } catch (Exception e) {
             log.error("检查常用文件状态失败", e);
@@ -1064,7 +1064,7 @@ public class FeFileManagerController {
     @GetMapping("/favorite/ids")
     public R<?>  getFavoriteIds() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.findFavoriteFileIds(userId));
         } catch (Exception e) {
             log.error("获取收藏文件ID列表失败", e);
@@ -1077,7 +1077,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.findFavoriteFiles(userId, pageNo, pageSize));
         } catch (Exception e) {
             log.error("获取收藏列表失败", e);
@@ -1088,7 +1088,7 @@ public class FeFileManagerController {
     @PostMapping("/favorite/add")
     public R<?>  addToFavorite(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.addToFavorite(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
@@ -1100,7 +1100,7 @@ public class FeFileManagerController {
     @PostMapping("/favorite/remove")
     public R<?>  removeFromFavorite(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             userRecordService.removeFromFavorite(userId, fileId);
             return R.ok(true);
         } catch (Exception e) {
@@ -1112,7 +1112,7 @@ public class FeFileManagerController {
     @GetMapping("/favorite/check")
     public R<?>  checkFavorite(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             return R.ok(userRecordService.isFavorite(userId, fileId));
         } catch (Exception e) {
             log.error("检查收藏状态失败", e);
@@ -1163,7 +1163,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result;
             if (fileId == null) {
                 // ✅ 20260604-已对齐：查询根目录日志
@@ -1193,7 +1193,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = logService.getLogsPage(fileId, type, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
@@ -1217,7 +1217,7 @@ public class FeFileManagerController {
             @RequestParam(defaultValue = "1") int pageNo,
             @RequestParam(defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             if (fileId != null) {
                 Map<String, Object> result = logService.getLogsPage(fileId, logType, pageNo, pageSize);
                 return R.ok(result);
@@ -1297,7 +1297,7 @@ public class FeFileManagerController {
     @GetMapping("/log/permission")
     public R<?> checkLogPermission(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean hasPermission = logService.checkLogPermission(fileId, userId);
             return R.ok(hasPermission);
         } catch (Exception e) {
@@ -1334,7 +1334,7 @@ public class FeFileManagerController {
             String ip = data.get("ip") != null ? data.get("ip").toString() : null;
             String device = data.get("device") != null ? data.get("device").toString() : null;
 
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
             Long logId = logService.addLog(fileId, logType, userId, userName, ip, device, description);
@@ -1408,7 +1408,7 @@ public class FeFileManagerController {
              return R.fail("无权限执行物理文件扫描（仅管理员可用）");
          }
          try {
-             String userId = String.valueOf(LoginHelper.getUserId());
+             String userId = LoginHelper.getUserIdStr();
              String userName = LoginHelper.getUsername();
              
              // 防止 userName 为 null

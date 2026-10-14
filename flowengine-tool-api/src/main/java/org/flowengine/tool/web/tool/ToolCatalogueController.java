@@ -73,7 +73,7 @@ public class ToolCatalogueController {
     @PostMapping
     public R<Void> save(@RequestBody ToolCatalogue catalogue) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             catalogueService.save(catalogue, userId);
             return R.ok();
         } catch (Exception e) {

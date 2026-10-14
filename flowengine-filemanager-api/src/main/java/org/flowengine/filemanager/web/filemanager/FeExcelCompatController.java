@@ -29,7 +29,7 @@ public class FeExcelCompatController {
     @GetMapping("/dataSelector/list")
     public R<?> getDataSelectorList() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<FeExcelService.DataSelectorConfig> configs = excelService.getDataSelectorList(userId);
             return R.ok(configs);
         } catch (Exception e) {

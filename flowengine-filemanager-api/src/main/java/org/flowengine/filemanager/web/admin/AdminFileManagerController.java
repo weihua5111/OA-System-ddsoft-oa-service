@@ -65,7 +65,7 @@ public class AdminFileManagerController {
     @GetMapping("/")
     public R<?> getRoot() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = new HashMap<>();
             
             // 获取根目录文件列表
@@ -91,7 +91,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFileInfoById")
     public R<?> getFileInfoById(@RequestParam String fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = new HashMap<>();
             
             Long id = Long.parseLong(fileId);
@@ -122,7 +122,7 @@ public class AdminFileManagerController {
     @PostMapping("/rename")
     public R<?>  rename(@RequestParam String fileId, @RequestParam String newName) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             operationService.renameFile(Long.parseLong(fileId), newName, userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -140,7 +140,7 @@ public class AdminFileManagerController {
                                              @RequestParam(required = false) String parentId,
                                              @RequestParam(required = false) String parentPath) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             Long parentIdLong = parentId != null && !parentId.isEmpty() ? Long.parseLong(parentId) : null;
             
@@ -163,7 +163,7 @@ public class AdminFileManagerController {
     @GetMapping("/private/getMeShareFile")
     public R<?>  getMeShareFile() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> shares = authShareService.findMyShareList(userId, 1, 100);
             
             Map<String, Object> result = new HashMap<>();
@@ -184,7 +184,7 @@ public class AdminFileManagerController {
     @GetMapping("/private/getToMeShare")
     public R<?>  getToMeShare() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> shares = authShareService.findToMeShareList(userId, 1, 100);
             
             Map<String, Object> result = new HashMap<>();
@@ -205,7 +205,7 @@ public class AdminFileManagerController {
     @GetMapping("/private/readShareDir")
     public R<?>  readShareDir(@RequestParam String shareId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             authShareService.markShareRead(Long.parseLong(shareId), userId);
             return R.ok(true);
         } catch (Exception e) {
@@ -221,7 +221,7 @@ public class AdminFileManagerController {
     @PostMapping("/private/shareToUser")
     public R<?>  shareToUser(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             
             FeFileShareDTO dto = new FeFileShareDTO();
             dto.setFileId(Long.parseLong(String.valueOf(params.get("fileId"))));
@@ -246,7 +246,7 @@ public class AdminFileManagerController {
     @PostMapping("/paste")
     public R<?>  paste(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             
             @SuppressWarnings("unchecked")
             List<String> sourcePaths = (List<String>) params.get("copyOrMoveSourcePath");
@@ -270,7 +270,7 @@ public class AdminFileManagerController {
     @PostMapping("/createFileDoc")
     public R<?>  createFileDoc(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             
             String fileName = (String) params.get("fileName");
@@ -305,7 +305,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFileUserRecently")
     public R<?>  getFileUserRecently() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findRecentFiles(userId, 1, 20);
             return R.ok(result.get("list") != null ? (List<Map<String, Object>>) result.get("list") : new ArrayList<Map<String, Object>>());
         } catch (Exception e) {
@@ -321,7 +321,7 @@ public class AdminFileManagerController {
     @GetMapping("/addFileUserRecently")
     public R<?>  addFileUserRecently(@RequestParam String fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             queryService.recordRecentAccess(userId, Long.parseLong(fileId));
             return R.ok(true);
         } catch (Exception e) {
@@ -337,7 +337,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFileInCommonUse")
     public R<?>  getFileInCommonUse() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findFavoriteFiles(userId, 1, 20);
             return R.ok(result.get("list") != null ? (List<Map<String, Object>>) result.get("list") : new ArrayList<Map<String, Object>>());
         } catch (Exception e) {
@@ -353,7 +353,7 @@ public class AdminFileManagerController {
     @GetMapping("/addFileInCommonUse")
     public R<?>  addFileInCommonUse(@RequestParam String fileId, @RequestParam String type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             authShareService.toggleFavorite(userId, Long.parseLong(fileId), Integer.parseInt(type));
             return R.ok(true);
         } catch (Exception e) {
@@ -369,7 +369,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFileInCollect")
     public R<?>  getFileInCollect() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = queryService.findFavoriteFiles(userId, 1, 20);
             return R.ok(result.get("list") != null ? (List<Map<String, Object>>) result.get("list") : new ArrayList<Map<String, Object>>());
         } catch (Exception e) {
@@ -385,7 +385,7 @@ public class AdminFileManagerController {
     @GetMapping("/addFileInCollect")
     public R<?>  addFileInCollect(@RequestParam String fileId, @RequestParam String type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             authShareService.toggleFavorite(userId, Long.parseLong(fileId), Integer.parseInt(type));
             return R.ok(true);
         } catch (Exception e) {
@@ -403,7 +403,7 @@ public class AdminFileManagerController {
     @PostMapping("/updateFileTemplate")
     public R<?>  updateFileTemplate(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             
             String fileName = (String) params.get("fileName");
             Long id = Long.parseLong(String.valueOf(params.get("id")));
@@ -425,7 +425,7 @@ public class AdminFileManagerController {
     @PostMapping("/getTreeCatalog")
     public R<?> getTreeCatalog(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> folders = queryService.findAllFolders(userId);
             return R.ok(folders);
         } catch (Exception e) {
@@ -442,7 +442,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFolderTree")
     public R<?> getFolderTree() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> folders = queryService.findAllFolders(userId);
             return R.ok(folders);
         } catch (Exception e) {
@@ -460,7 +460,7 @@ public class AdminFileManagerController {
                                                      @RequestParam(required = false, defaultValue = "12") Integer tabPageSize,
                                                      @RequestParam(required = false, defaultValue = "false") Boolean needCovers) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> fullInfo = libraryService.getLibraryFullInfo(Long.parseLong(haoFileManagerId), userId);
             return R.ok(fullInfo);
         } catch (Exception e) {
@@ -478,7 +478,7 @@ public class AdminFileManagerController {
                                                                  @RequestParam(required = false, defaultValue = "1") Integer pageNo,
                                                                  @RequestParam(required = false, defaultValue = "12") Integer pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> files = queryService.findChildFiles(Long.parseLong(fileId), userId, "0");
             
             Map<String, Object> result = new HashMap<>();
@@ -500,7 +500,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFileChildLevelInfoById")
     public R<?> getFileChildLevelInfoById(@RequestParam String fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> folders = queryService.findChildFolders(Long.parseLong(fileId), userId);
             return R.ok(folders);
         } catch (Exception e) {
@@ -517,7 +517,7 @@ public class AdminFileManagerController {
     public R<?> searchFileInLibrary(@RequestParam String fileName,
                                                               @RequestParam String haoFileManagerId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> results = queryService.searchFilesInLibrary(Long.parseLong(haoFileManagerId), fileName, userId);
             return R.ok(results);
         } catch (Exception e) {
@@ -533,7 +533,7 @@ public class AdminFileManagerController {
     @GetMapping("/getFileInfoToById")
     public R<?> getFileInfoToById(@RequestParam String fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> detail = queryService.findById(Long.parseLong(fileId));
             return R.ok(detail);
         } catch (Exception e) {
@@ -578,7 +578,7 @@ public class AdminFileManagerController {
             @Parameter(description = "文件ID", required = true) @RequestParam String fileId,
             @Parameter(description = "是否置顶 (0=取消置顶, 1=置顶)", required = true) @RequestParam String isTop) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = operationService.updateFileTop(Long.parseLong(fileId), isTop, userId);
             log.info("[updateFileWeight] fileId={}, isTop={}, result={}", fileId, isTop, result);
             return R.ok(result);
@@ -623,7 +623,7 @@ public class AdminFileManagerController {
     public R<?>  iterationFileVersionNum(
             @Parameter(description = "文件ID", required = true) @RequestParam String fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Integer newVersion = operationService.iterationFileVersionNum(Long.parseLong(fileId), userId);
             log.info("[iterationFileVersionNum] fileId={}, newVersion={}", fileId, newVersion);
             return R.ok((Object) newVersion);

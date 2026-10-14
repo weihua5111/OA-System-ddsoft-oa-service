@@ -42,7 +42,7 @@ public class FeFileLibraryManagerController {
     public R<Map<String, Object>> getLibraryList(
             @Parameter(description = "查询条件") FeFileLibraryQueryDTO query) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = libraryManagerService.queryLibraryPage(query, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -59,7 +59,7 @@ public class FeFileLibraryManagerController {
     @Operation(summary = "获取所有文库", description = "获取当前用户的所有文库(不分页)")
     public R<List<FeFileLibraryDTO>> getAllLibraries() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<FeFileLibraryDTO> result = libraryManagerService.getAllLibraries(userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -77,7 +77,7 @@ public class FeFileLibraryManagerController {
     public R<FeFileLibraryDTO> getLibraryDetail(
             @Parameter(description = "文库ID", required = true) @PathVariable Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             FeFileLibraryDTO library = libraryManagerService.getLibraryById(libraryId, userId);
             if (library == null) {
                 return R.fail("文库不存在");
@@ -98,7 +98,7 @@ public class FeFileLibraryManagerController {
     public R<Long> createLibrary(
             @Parameter(description = "文库信息") @Valid @RequestBody FeFileLibraryDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             Long libraryId = libraryManagerService.createLibrary(dto, userId, userName);
             log.info("创建文库成功: id={}, name={}, userId={}", libraryId, dto.getLibraryName(), userId);
@@ -119,7 +119,7 @@ public class FeFileLibraryManagerController {
             @Parameter(description = "文库ID", required = true) @PathVariable Long libraryId,
             @Parameter(description = "文库信息") @Valid @RequestBody FeFileLibraryDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             libraryManagerService.updateLibrary(libraryId, dto, userId);
             log.info("更新文库成功: id={}, userId={}", libraryId, userId);
             return R.ok(true);
@@ -138,7 +138,7 @@ public class FeFileLibraryManagerController {
     public R<Boolean> deleteLibrary(
             @Parameter(description = "文库ID", required = true) @PathVariable Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             libraryManagerService.deleteLibrary(libraryId, userId);
             log.info("删除文库成功: id={}, userId={}", libraryId, userId);
             return R.ok(true);

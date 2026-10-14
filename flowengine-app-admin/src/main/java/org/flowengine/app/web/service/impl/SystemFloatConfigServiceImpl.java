@@ -30,7 +30,7 @@ public class SystemFloatConfigServiceImpl extends ServiceImpl<SystemFloatConfigM
     public Long create(SystemFloatConfigBo bo) {
         SystemFloatConfig entity = convertToEntity(bo);
         entity.setTenantId(StringUtils.hasText(LoginHelper.getTenantId()) ? Long.valueOf(LoginHelper.getTenantId()) : null);
-        entity.setCreateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setCreateUser(LoginHelper.getUserIdStr());
         baseMapper.insert(entity);
         return entity.getId();
     }
@@ -39,7 +39,7 @@ public class SystemFloatConfigServiceImpl extends ServiceImpl<SystemFloatConfigM
     public boolean update(SystemFloatConfigBo bo) {
         if (bo.getId() == null) return false;
         SystemFloatConfig entity = convertToEntity(bo);
-        entity.setUpdateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setUpdateUser(LoginHelper.getUserIdStr());
         return baseMapper.updateById(entity) > 0;
     }
 

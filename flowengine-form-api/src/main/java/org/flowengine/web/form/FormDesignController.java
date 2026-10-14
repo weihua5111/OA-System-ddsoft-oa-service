@@ -39,7 +39,7 @@ public class FormDesignController {
     @PostMapping("/formSave")
     public R<Integer> formSave(@RequestBody FormDesignSaveDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             FormDesignVO result = formDesignService.saveForm(dto, userId, userName);
             return R.ok(result.getFormId());
@@ -115,7 +115,7 @@ public class FormDesignController {
     @PostMapping("/formContentSave")
     public R<Map<String, Integer>> formContentSave(@RequestBody FormDesignContentSaveDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Integer savedVersion = formDesignService.saveContent(dto, userId);
             return R.ok("保存成功", Map.of("version", savedVersion));
         } catch (Exception e) {
@@ -282,6 +282,9 @@ public class FormDesignController {
 
     /**
      * 20260328-陈伟华-表单分页列表
+     *
+     * 20261014-chenweihua：可见范围收敛在应用服务内完成——
+     * 管理员看全部，非管理员只看自己创建的（按 form_design.create_by 过滤）。
      */
     @PostMapping("/findFormPage")
     public R<Map<String, Object>> findFormPage(@RequestBody FormDesignQueryDTO query) {
@@ -291,6 +294,22 @@ public class FormDesignController {
         } catch (Exception e) {
             log.error("查询表单分页列表失败", e);
             return R.fail("查询失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 20261014-chenweihua-当前登录用户是否为管理员
+     *
+     * 用途：表单选择器（如项目配置页「绑定表单」）据此决定展示全部表单还是仅本人创建的表单，
+     * 并给出对应提示文案。数据可见范围仍由后端强制控制，此接口仅用于前端展示层适配。
+     */
+    @GetMapping("/isAdmin")
+    public R<Boolean> isAdmin() {
+        try {
+            return R.ok(formDesignService.isCurrentUserAdmin());
+        } catch (Exception e) {
+            log.error("判断当前用户管理员身份失败", e);
+            return R.fail("判断失败：" + e.getMessage());
         }
     }
 
@@ -340,7 +359,7 @@ public class FormDesignController {
     @PostMapping("/publish/{formId}")
     public R<FormDesignVO> publish(@PathVariable Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             FormDesignVO result = formDesignService.publish(formId, userId, userName);
             return R.ok(result);

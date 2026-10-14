@@ -67,7 +67,7 @@ public class CarouselController {
     @PostMapping("/add")
     public R<Map<String, String>> add(@Valid @RequestBody CarouselAddDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long id = carouselService.add(dto, userId);
             Map<String, String> result = new HashMap<>();
             result.put("id", String.valueOf(id));
@@ -85,7 +85,7 @@ public class CarouselController {
     @PutMapping("/update")
     public R<Void> update(@Valid @RequestBody CarouselUpdateDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean success = carouselService.update(dto, userId);
             if (!success) {
                 return R.fail("轮播图不存在");
@@ -140,7 +140,7 @@ public class CarouselController {
     @PostMapping("/image/add")
     public R<Map<String, String>> addImage(@Valid @RequestBody CarouselImageAddDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long id = carouselService.addImage(dto, userId);
             Map<String, String> result = new HashMap<>();
             result.put("id", String.valueOf(id));
@@ -158,7 +158,7 @@ public class CarouselController {
     @PutMapping("/image/update")
     public R<Void> updateImage(@Valid @RequestBody CarouselImageUpdateDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean success = carouselService.updateImage(dto, userId);
             if (!success) {
                 return R.fail("图片不存在");

@@ -109,7 +109,7 @@ public class FormTablePermissionController {
     @GetMapping("/checkUser")
     public R<Boolean> checkUser(@RequestParam Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Integer count = formTablePermissionMapper.existsTableUser(formId, userId);
             return R.ok(count != null && count > 0);
         } catch (Exception e) {
@@ -138,7 +138,7 @@ public class FormTablePermissionController {
     @PostMapping("/savePermission")
     public R<Void> savePermission(@RequestBody FormPermissionDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             formPermissionService.savePermission(dto, userId);
             return R.ok();
         } catch (Exception e) {

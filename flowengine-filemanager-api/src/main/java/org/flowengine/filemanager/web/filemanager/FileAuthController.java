@@ -114,7 +114,7 @@ public class FileAuthController {
     @PostMapping("/operation")
     public R<?> operation(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String fileName = (String) params.get("fileName");
             String method = (String) params.get("method");
             Integer type = (Integer) params.get("type");
@@ -211,7 +211,7 @@ public class FileAuthController {
     @PostMapping("/batchOperation")
     public R<?> batchOperation(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String fileUrl = (String) params.get("fileUrl");
             
             // 根据文件路径获取fileId
@@ -274,7 +274,7 @@ public class FileAuthController {
     @PostMapping("/grant")
     public R<?> grantPermission(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long fileId = ((Number) params.get("fileId")).longValue();
             String authType = (String) params.get("authType");
             String targetId = (String) params.get("targetId");
@@ -295,7 +295,7 @@ public class FileAuthController {
     @PostMapping("/batch-grant")
     public R<?> batchGrantPermission(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long fileId = ((Number) params.get("fileId")).longValue();
             
             @SuppressWarnings("unchecked")
@@ -355,7 +355,7 @@ public class FileAuthController {
             @RequestParam(required = false) String roleId,
             @RequestParam(required = false) String deptId) {
         try {
-            String currentUserId = userId != null ? userId : String.valueOf(LoginHelper.getUserId());
+            String currentUserId = userId != null ? userId : LoginHelper.getUserIdStr();
             Map<String, Boolean> permissions = fileAuthService.getUserFinalPermissions(fileId, currentUserId, roleId, deptId, null, null, null);
             return R.ok(permissions);
         } catch (Exception e) {

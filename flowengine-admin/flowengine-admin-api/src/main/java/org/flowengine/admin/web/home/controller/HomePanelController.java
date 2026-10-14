@@ -80,7 +80,7 @@ public class HomePanelController {
     @Operation(summary = "保存首页模板", description = "新建或更新首页模板")
     public R<HomePanelDTO> saveHomePanel(@RequestBody @Valid SaveHomePanelRequest request) {
         log.info("保存首页模板: panelName={}", request.getPanelName());
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         HomePanelDTO panel = homePanelAppService.saveHomePanel(request, userId);
         return R.ok(panel);
     }
@@ -107,7 +107,7 @@ public class HomePanelController {
     @Operation(summary = "获取用户首页模板", description = "获取当前用户有权限使用的首页模板")
     public R<HomePanelDTO> getUserHomePanel() {
         log.info("获取用户首页模板");
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         HomePanelDTO panel = homePanelAppService.getUserHomePanel(userId);
         return R.ok(panel);
     }

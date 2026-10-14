@@ -44,7 +44,7 @@ public class FileIntegrityController {
     @GetMapping("/checkFileIntegrity")
     public R<?> checkFileIntegrity(@RequestParam(required = false) String parentPath) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.checkFileIntegrityFull(parentPath, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -62,7 +62,7 @@ public class FileIntegrityController {
     @PostMapping("/batchDeleteMissingFiles")
     public R<?> batchDeleteMissingFiles(@RequestBody List<Long> fileIds) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.batchDeleteMissingFilesResult(fileIds, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -79,7 +79,7 @@ public class FileIntegrityController {
     @PostMapping("/regenerateSystemFile")
     public R<?> regenerateSystemFile(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean success = integrityService.regenerateSystemFile(fileId, userId);
             Map<String, Object> result = new HashMap<>();
             result.put("success", success);
@@ -98,7 +98,7 @@ public class FileIntegrityController {
     @PostMapping("/rebuildHistoricalExcelFileById")
     public R<?> rebuildHistoricalExcelFileById(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.rebuildHistoricalDataResult(fileId, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -117,7 +117,7 @@ public class FileIntegrityController {
     @PostMapping("/forceRebuildHistoricalExcelFileById")
     public R<?> forceRebuildHistoricalExcelFileById(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long fileId = ((Number) params.get("fileId")).longValue();
             Map<String, Object> result = integrityService.forceRebuildHistoricalDataResult(fileId, userId);
             return R.ok(result);

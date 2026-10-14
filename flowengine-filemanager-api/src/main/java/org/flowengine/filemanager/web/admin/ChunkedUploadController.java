@@ -216,7 +216,7 @@ public class ChunkedUploadController {
             String fileHref = "/" + fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, fileName).replace(" ", "%20");
 
             // 持久化文件记录
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             Long parentIdLong = parentId != null && !parentId.isEmpty() ? Long.parseLong(parentId) : null;
             Long fileId = operationService.saveUploadedFile(

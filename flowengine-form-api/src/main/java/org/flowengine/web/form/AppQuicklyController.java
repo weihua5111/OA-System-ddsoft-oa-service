@@ -35,7 +35,7 @@ public class AppQuicklyController {
     @Operation(summary = "查询快捷应用列表", description = "查询当前用户的快捷应用列表")
     public R<List<Map<String, Object>>> list() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> result = appQuicklyService.findList(userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -52,7 +52,7 @@ public class AppQuicklyController {
     @Operation(summary = "保存快捷应用", description = "添加应用到快捷应用")
     public R<Void> save(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String error = appQuicklyService.save(params, userId);
             if (error != null) {
                 return R.fail(error);
@@ -72,7 +72,7 @@ public class AppQuicklyController {
     @Operation(summary = "删除快捷应用", description = "从快捷应用中移除")
     public R<Void> delete(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String appId = (String) params.get("appId");
             if (appId != null) {
                 appQuicklyService.deleteByUserIdAndAppId(userId, appId);

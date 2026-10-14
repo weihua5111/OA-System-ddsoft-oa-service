@@ -54,7 +54,7 @@ public class FileSharePrivateController {
     @GetMapping("/getMeShareFile")
     public R<Map<String, Object>> getMeShareFile() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[我分享的文件] userId={}", userId);
             
             // ✅ 20260604-100%对齐：调用Service获取数据
@@ -79,7 +79,7 @@ public class FileSharePrivateController {
     @GetMapping("/getToMeShare")
     public R<Map<String, Object>> getToMeShare() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[分享给我的文件] userId={}", userId);
             
             // ✅ 20260604-100%对齐：调用Service获取数据
@@ -104,7 +104,7 @@ public class FileSharePrivateController {
     @PostMapping("/shareToUser")
     public R<Map<String, Object>> shareToUser(@RequestBody @Validated ShareToUserRequest request) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             
             log.info("[分享给用户] fileId={}, users={}, pcAccessUrl={}, appAccessUrl={}, operator={}",
@@ -145,7 +145,7 @@ public class FileSharePrivateController {
             @Parameter(description = "分享ID", required = true)
             @RequestParam @NotNull(message = "分享ID不能为空") Long shareId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             log.info("[标记已读] shareId={}, userId={}", shareId, userId);
             
             authShareService.markShareRead(shareId, userId);

@@ -172,7 +172,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(LoginHelper.getUserId());
+                resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 return R.ok(Map.of("todo", 0, "done", 0, "myApply", 0, "myApplyRunning", 0, "doneRunning", 0, "cc", 0, "myCc", 0));
             }
@@ -224,7 +224,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(LoginHelper.getUserId());
+                resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 // 20260804-超过 Map.of 10-entry 上限，改用 HashMap
                 java.util.Map<String, Object> empty = new HashMap<>();
@@ -309,7 +309,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(LoginHelper.getUserId());
+                resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[我申请] 无法获取用户ID");
                 return R.ok(Map.of("list", java.util.List.of(), "total", 0,
@@ -358,7 +358,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(LoginHelper.getUserId());
+                resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[全部] 无法获取用户ID");
                 return R.ok(Map.of("list", List.of(), "total", 0,
@@ -709,7 +709,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(LoginHelper.getUserId());
+                resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[我发起] 无法获取用户ID");
                 return R.ok(java.util.Map.of("list", java.util.List.of(), "total", 0, "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
@@ -777,7 +777,7 @@ public class WorkflowTaskFrontendCompatController {
         String userId = data.get("userId") != null ? String.valueOf(data.get("userId")) : null;
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
             }
         }
@@ -817,7 +817,7 @@ public class WorkflowTaskFrontendCompatController {
         String userId = data.get("userId") != null ? String.valueOf(data.get("userId")) : null;
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
             }
         }
@@ -1118,7 +1118,7 @@ public class WorkflowTaskFrontendCompatController {
         // 获取当前用户
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[收藏流程] 获取用户失败");
                 return R.fail("用户未登录");
@@ -1147,7 +1147,7 @@ public class WorkflowTaskFrontendCompatController {
         // 获取当前用户
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[取消收藏] 获取用户失败");
                 return R.fail("用户未登录");
@@ -1182,7 +1182,7 @@ public class WorkflowTaskFrontendCompatController {
         // 获取当前用户
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[收藏列表] 获取当前用户失败");
                 return R.ok(Map.of("list", List.of(), "total", 0));
@@ -1301,7 +1301,7 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedOperatorId = operatorId;
         if (resolvedOperatorId == null || resolvedOperatorId.isBlank()) {
             try {
-                resolvedOperatorId = String.valueOf(LoginHelper.getUserId());
+                resolvedOperatorId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[删除流程] 获取用户失败");
                 // 不阻断，继续执行
@@ -1692,7 +1692,7 @@ public class WorkflowTaskFrontendCompatController {
         String userId = body.getUserId();
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
             }
         }
@@ -1727,7 +1727,7 @@ public class WorkflowTaskFrontendCompatController {
         String userId = body.getUserId();
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[撤回] 获取用户失败");
                 return R.fail("用户未登录");
@@ -1750,7 +1750,7 @@ public class WorkflowTaskFrontendCompatController {
         String userId = body.getUserId();
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(LoginHelper.getUserId());
+                userId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 log.warn("[委托] 获取用户失败");
                 return R.fail("用户未登录");
@@ -1830,7 +1830,7 @@ public class WorkflowTaskFrontendCompatController {
         // userId 可选
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
-                resolvedUserId = String.valueOf(LoginHelper.getUserId());
+                resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 return R.<String>fail("用户ID不能为空");
             }

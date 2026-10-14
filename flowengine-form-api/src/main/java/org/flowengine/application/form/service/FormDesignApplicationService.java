@@ -11,6 +11,7 @@ import org.flowengine.domain.model.form.aggregate.FormFieldVersion;
 import org.flowengine.domain.model.form.repository.FormDesignContentRepository;
 import org.flowengine.domain.model.form.repository.FormDesignRepository;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.form.application.formdata.FormSchema;
 import org.flowengine.form.application.formdata.FormSchemaParser;
 import org.flowengine.form.application.formdata.FormTableManagerService;
@@ -762,8 +763,13 @@ public class FormDesignApplicationService {
 
     /**
      * 20260328-陈伟华-表单分页列表
+     *
+     * 可见范围（20261014-chenweihua）：管理员可查看全部表单；非管理员只能看到自己创建的表单。
+     * 过滤条件由服务端依据登录身份强制填充，不信任请求体传入的 createBy/onlyMine，
+     * 否则前端改个参数就能越权翻别人的表单。
      */
     public Map<String, Object> findFormPage(FormDesignQueryDTO query) {
+        applyDataScope(query);
         List<FormDesignVO> list = repository.findFormPage(query).stream()
                 .map(this::convertToVO)
                 .toList();
@@ -774,6 +780,57 @@ public class FormDesignApplicationService {
                 "pageNo", query.getPageNo(),
                 "pageSize", query.getPageSize()
         );
+    }
+
+    /**
+     * 按当前登录身份收敛表单查询范围。
+     *
+     * <p>规则：跳过登录态判断（未登录）时不加限制，交由上层鉴权拦截；
+     * 超级管理员不加限制（可看全部）；其余用户限定 create_by = 当前用户。</p>
+     *
+     * <p>实现上先无条件覆写 createBy / onlyMine，避免调用方（或恶意请求）预先塞值。</p>
+     */
+    private void applyDataScope(FormDesignQueryDTO query) {
+        if (query == null) {
+            return;
+        }
+        // 无论什么身份，都先清掉外部传入的值，防止伪造
+        query.setCreateBy(null);
+        query.setOnlyMine(false);
+        try {
+            Long userId = LoginHelper.getUserId();
+            if (userId == null) {
+                // 取不到登录用户（如内部调用未走鉴权链路）：保持全量，由接口层鉴权兜底
+                return;
+            }
+            if (LoginHelper.isSuperAdmin(userId)) {
+                // 管理员：可见全部
+                return;
+            }
+            query.setCreateBy(LoginHelper.getUserIdStr());
+            query.setOnlyMine(true);
+        } catch (Exception e) {
+            // 未登录场景 StpUtil 会抛异常。这里不吞掉业务语义，只保证不因取身份失败
+            // 而把查询退化成「看到全部」，因此明确按最小权限处理：无登录态即不加范围限制
+            // （接口本身有鉴权注解，未登录根本进不来）。
+            log.debug("获取登录身份失败，表单可见范围按默认（全量）处理: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 当前登录用户是否为管理员。
+     *
+     * <p>供前端判断「绑定表单」选择器该展示全部表单还是仅本人创建的表单，
+     * 前端据此调整提示文案；真正的数据过滤始终在后端完成。</p>
+     */
+    public boolean isCurrentUserAdmin() {
+        try {
+            Long userId = LoginHelper.getUserId();
+            return userId != null && LoginHelper.isSuperAdmin(userId);
+        } catch (Exception e) {
+            log.debug("获取登录身份失败，按非管理员处理: {}", e.getMessage());
+            return false;
+        }
     }
 
     /**

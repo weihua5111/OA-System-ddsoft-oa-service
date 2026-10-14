@@ -34,7 +34,7 @@ public class FeUserFollowController {
     public R<?>  follow(@RequestParam String followType,
                                @RequestParam String followId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             boolean result = followService.follow(userId, followType, followId, userName);
             return R.ok(result);
@@ -54,7 +54,7 @@ public class FeUserFollowController {
     public R<?>  unfollow(@RequestParam String followType,
                                  @RequestParam String followId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = followService.unfollow(userId, followType, followId);
             return R.ok(result);
         } catch (Exception e) {
@@ -101,7 +101,7 @@ public class FeUserFollowController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = followService.getFollowingList(userId, followType, pageNo, pageSize);
             return R.ok(result);
         } catch (Exception e) {
@@ -125,7 +125,7 @@ public class FeUserFollowController {
             @RequestParam(required = false) String followId,
             @RequestParam(required = false, defaultValue = "1") String followType) {
         try {
-            String currentUserId = String.valueOf(LoginHelper.getUserId());
+            String currentUserId = LoginHelper.getUserIdStr();
             // 如果没有指定userId，使用当前用户
             String targetUserId = (userId != null && !userId.isEmpty()) ? userId : currentUserId;
             Map<String, Object> result = followService.getFollowStats(targetUserId, followId, followType);
@@ -146,7 +146,7 @@ public class FeUserFollowController {
     public R<?>  checkFollowing(@RequestParam String followType,
                                      @RequestParam String followId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = followService.isFollowing(userId, followType, followId);
             return R.ok(result);
         } catch (Exception e) {
@@ -181,7 +181,7 @@ public class FeUserFollowController {
     @GetMapping("/fans/count/me")
     public R<?>  getMyFansCount() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             int count = followService.getFollowersCount(userId, FeUserFollowService.FOLLOW_TYPE_USER);
             return R.ok(count);
         } catch (Exception e) {

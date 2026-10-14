@@ -93,7 +93,7 @@ public class InstStepFrontendController {
         // 避免附件列表显示"system/system"占位数据。
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
                 // ignore
             }

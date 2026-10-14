@@ -51,7 +51,7 @@ public class FeFileLogController {
             @Parameter(description = "设备信息") @RequestParam(required = false) String device,
             HttpServletRequest request) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
             // 如果未传入IP，从请求中获取
@@ -95,7 +95,7 @@ public class FeFileLogController {
             @Parameter(description = "页码") @RequestParam(required = false, defaultValue = "1") Integer pageNo,
             @Parameter(description = "每页条数") @RequestParam(required = false, defaultValue = "20") Integer pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
 
             if (keyword == null || keyword.trim().isEmpty()) {
                 return R.fail("搜索关键词不能为空");
@@ -127,7 +127,7 @@ public class FeFileLogController {
             @Parameter(description = "父目录ID") @RequestParam(required = false) Long parentId,
             @Parameter(description = "是否递归获取子目录") @RequestParam(required = false, defaultValue = "true") Boolean recursive) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
 
             List<Map<String, Object>> tree;
             if (parentId == null) {

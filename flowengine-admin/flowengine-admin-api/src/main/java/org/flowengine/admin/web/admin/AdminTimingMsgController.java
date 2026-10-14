@@ -47,7 +47,7 @@ public class AdminTimingMsgController {
     @PostMapping
     public R<Void> save(@RequestBody AdminTimingMsg msg) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             timingMsgService.save(msg, userId);
             return R.ok();
         } catch (Exception e) {

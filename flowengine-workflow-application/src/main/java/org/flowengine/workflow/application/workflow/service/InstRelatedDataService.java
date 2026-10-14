@@ -28,7 +28,7 @@ public class InstRelatedDataService {
         // 20260720-修复：兜底取当前登录用户，避免 userName 为空导致列表展示"null"
         if (userId == null || userId.isBlank()) {
             try {
-                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             } catch (Exception ignore) {
                 // ignore
             }

@@ -359,7 +359,7 @@ public class HomeDashboardAppService {
      * 如果数据库无数据，直接返回空列表，不再兜底 mock。
      */
     public List<MessageDTO> getMessageList(String readFlag, String moduleCode, String functionCode, int pageNo, int pageSize) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         log.info("获取消息列表: userId={}, readFlag={}, moduleCode={}, functionCode={}, pageNo={}, pageSize={}",
                 userId, readFlag, moduleCode, functionCode, pageNo, pageSize);
 
@@ -435,7 +435,7 @@ public class HomeDashboardAppService {
      * <p>20260723-改造：从 fe_wf_subscribe_notify 表读真实数据。</p>
      */
     public UnreadCountDTO getUnreadCount() {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         log.info("获取未读消息数量: userId={}", userId);
 
         long unread = 0;
@@ -460,7 +460,7 @@ public class HomeDashboardAppService {
      * <p>20260723-改造：直接调 notifyMapper.markAsRead(String)，三渠道共用同一条记录。</p>
      */
     public boolean markMessageRead(Long messageId) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         log.info("标记消息已读: userId={}, messageId={}", userId, messageId);
         if (messageId == null) {
             return false;

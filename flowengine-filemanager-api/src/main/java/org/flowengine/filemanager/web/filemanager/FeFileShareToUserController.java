@@ -49,7 +49,7 @@ public class FeFileShareToUserController {
             @Parameter(description = "权限级别: 1=只读, 2=可下载, 3=可编辑")
             @RequestParam(required = false, defaultValue = "1") Integer permission) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             log.info("[分享给用户] fileId={}, userIds={}, permission={}, operator={}",
                     fileId, userIds, permission, userId);
@@ -79,7 +79,7 @@ public class FeFileShareToUserController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @Parameter(description = "每页数量")
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         try {
             return R.ok(authShareService.findToMeShareList(userId, pageNo, pageSize));
         } catch (Exception e) {
@@ -102,7 +102,7 @@ public class FeFileShareToUserController {
             @RequestParam(required = false, defaultValue = "1") int pageNo,
             @Parameter(description = "每页数量")
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         try {
             return R.ok(authShareService.findMyShareList(userId, pageNo, pageSize));
         } catch (Exception e) {
@@ -123,7 +123,7 @@ public class FeFileShareToUserController {
             @Parameter(description = "分享ID", required = true)
             @RequestParam @NotNull(message = "分享ID不能为空") Long shareId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             authShareService.markShareRead(shareId, userId);
             return R.ok(true);
         } catch (Exception e) {

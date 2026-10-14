@@ -33,7 +33,7 @@ public class FileLibraryController {
     @PostMapping("/create")
     public R<?> createLibrary(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             String libraryName = (String) params.get("libraryName");
             String description = (String) params.getOrDefault("description", "");
@@ -56,7 +56,7 @@ public class FileLibraryController {
     @GetMapping("/list")
     public R<?>  getLibraryList() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> libraries = libraryService.findLibraryList(userId);
             return R.ok(libraries);
         } catch (Exception e) {
@@ -71,7 +71,7 @@ public class FileLibraryController {
     @GetMapping("/detail")
     public R<?>  getLibraryDetail(@RequestParam Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> detail = libraryService.findLibraryDetail(libraryId, userId);
             return R.ok(detail);
         } catch (Exception e) {
@@ -86,7 +86,7 @@ public class FileLibraryController {
     @PutMapping("/update")
     public R<?> updateLibrary(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long libraryId = ((Number) params.get("libraryId")).longValue();
             String libraryName = (String) params.get("libraryName");
             String description = (String) params.getOrDefault("description", "");
@@ -109,7 +109,7 @@ public class FileLibraryController {
     @DeleteMapping("/delete")
     public R<?>  deleteLibrary(@RequestParam Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean success = libraryService.deleteLibrary(libraryId, userId);
             return R.ok(success);
         } catch (Exception e) {
@@ -124,7 +124,7 @@ public class FileLibraryController {
     @GetMapping("/full-info")
     public R<?>  getLibraryFullInfo(@RequestParam Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> fullInfo = libraryService.getLibraryFullInfo(libraryId, userId);
             return R.ok(fullInfo);
         } catch (Exception e) {
@@ -139,7 +139,7 @@ public class FileLibraryController {
     @GetMapping("/all-full-info")
     public R<?>  getAllLibraryFullInfo() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> fullInfoList = libraryService.getAllLibraryFullInfo(userId);
             return R.ok(fullInfoList);
         } catch (Exception e) {
@@ -156,7 +156,7 @@ public class FileLibraryController {
     @PostMapping("/column/create")
     public R<?>  createColumn(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             Long libraryId = ((Number) params.get("libraryId")).longValue();
             String columnName = (String) params.get("columnName");
@@ -175,7 +175,7 @@ public class FileLibraryController {
     @GetMapping("/column/list")
     public R<?>  getColumnList(@RequestParam Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> columns = libraryService.findColumnList(libraryId, userId);
             return R.ok(columns);
         } catch (Exception e) {
@@ -190,7 +190,7 @@ public class FileLibraryController {
     @PutMapping("/column/update")
     public R<?>  updateColumn(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long columnId = ((Number) params.get("columnId")).longValue();
             String columnName = (String) params.get("columnName");
             
@@ -208,7 +208,7 @@ public class FileLibraryController {
     @DeleteMapping("/column/delete")
     public R<?>  deleteColumn(@RequestParam Long columnId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean success = libraryService.deleteColumn(columnId, userId);
             return R.ok(success);
         } catch (Exception e) {
@@ -227,7 +227,7 @@ public class FileLibraryController {
     @GetMapping("/search")
     public R<?> searchInLibrary(@RequestParam Long libraryId, @RequestParam String fileName) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> results = libraryService.searchFilesInLibrary(libraryId, fileName, userId);
             return R.ok(results);
         } catch (Exception e) {
@@ -243,7 +243,7 @@ public class FileLibraryController {
     @GetMapping("/file/preview")
     public R<?> getFilePreview(@RequestParam Long fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Map<String, Object> previewInfo = libraryService.getFilePreviewInfo(fileId, userId);
             return R.ok(previewInfo);
         } catch (Exception e) {
@@ -259,7 +259,7 @@ public class FileLibraryController {
     @DeleteMapping("/file/delete")
     public R<?> deleteLibraryFiles(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<?> fileIdList = (List<?>) params.get("fileIds");
             List<Long> fileIds = fileIdList.stream()
                     .map(id -> ((Number) id).longValue())
@@ -281,7 +281,7 @@ public class FileLibraryController {
     @GetMapping("/auth/list")
     public R<?> getLibraryAuthList(@RequestParam Long libraryId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> authList = libraryService.getLibraryAuthList(libraryId, userId);
             return R.ok(authList);
         } catch (Exception e) {
@@ -297,7 +297,7 @@ public class FileLibraryController {
     @PostMapping("/auth/grant")
     public R<?> grantLibraryAuth(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long libraryId = ((Number) params.get("libraryId")).longValue();
             String authType = (String) params.get("authType");
             String targetId = String.valueOf(params.get("targetId"));
@@ -319,7 +319,7 @@ public class FileLibraryController {
     @PostMapping("/auth/batch-grant")
     public R<?> batchGrantLibraryAuth(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long libraryId = ((Number) params.get("libraryId")).longValue();
             List<String> authTypes = (List<String>) params.get("authTypes");
             List<String> targetIds = (List<String>) params.get("targetIds");

@@ -53,7 +53,7 @@ public class AdminFileLogController {
                            @RequestParam(required = false, defaultValue = "100") Integer pageSize,
                            @RequestParam(required = false, defaultValue = "1") Integer pageNo) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             // ✅ 20260604-100%对齐：传递type参数进行过滤
             List<Map<String, Object>> logs = logService.findFileLogs(Long.parseLong(fileId), userId, type, pageNo, pageSize);
 
@@ -76,7 +76,7 @@ public class AdminFileLogController {
                              // ✅ 20260604-100%对齐：添加type参数支持
                              @RequestParam(required = false) Integer type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
 
             List<Map<String, Object>> logs;
             if (fileId == null || fileId.isEmpty()) {
@@ -101,7 +101,7 @@ public class AdminFileLogController {
     @GetMapping("/addLogByFileId")
     public R<?>  addLogByFileId(@RequestParam String fileId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             logService.addLog(Long.parseLong(fileId), userId, userName, "查看", "用户查看了文件");
             return R.ok(true);

@@ -51,7 +51,7 @@ public class TopicWorkSpecialController {
     @PostMapping
     public R<Void> save(@RequestBody TopicWorkSpecial special) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             workSpecialService.save(special, userId);
             return R.ok();
         } catch (Exception e) {

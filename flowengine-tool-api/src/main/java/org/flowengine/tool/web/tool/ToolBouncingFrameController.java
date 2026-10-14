@@ -71,7 +71,7 @@ public class ToolBouncingFrameController {
     @PostMapping
     public R<Void> save(@RequestBody ToolBouncingFrame frame) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             bouncingFrameService.save(frame, userId);
             return R.ok();
         } catch (Exception e) {

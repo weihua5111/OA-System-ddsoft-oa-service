@@ -93,7 +93,7 @@ public class AdminFileUploadController {
             // 防止恶意传参（如 ../../、绝对路径）造成目录穿越。
             String module = resolveModule(type);
 
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
             // 按模块自动生成目录，保存路径与前端返回的 fileHref 保持一致。

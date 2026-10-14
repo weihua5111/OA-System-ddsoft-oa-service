@@ -212,7 +212,7 @@ public class FormApplicationController {
     @GetMapping("/insertUsedApplication")
     public R<Void> insertUsedApplication(@RequestParam String appId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             formApplicationService.insertUsedApplication(userId, appId);
             return R.ok();
         } catch (Exception e) {
@@ -277,7 +277,7 @@ public class FormApplicationController {
     @PostMapping("/saveMyApp")
     public R<Void> saveMyApp(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String appId = params.get("appId") != null ? params.get("appId").toString() : null;
             boolean result = formApplicationService.saveMyApp(userId, appId);
             if (result) {
@@ -297,7 +297,7 @@ public class FormApplicationController {
     @DeleteMapping("/deleteMyApp")
     public R<Void> deleteMyApp(@RequestBody Map<String, Object> params) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             String appId = params.get("appId") != null ? params.get("appId").toString() : null;
             boolean result = formApplicationService.deleteMyApp(userId, appId);
             if (result) {
@@ -317,7 +317,7 @@ public class FormApplicationController {
     @GetMapping("/findMyAppList")
     public R<List<Map<String, Object>>> findMyAppList() {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> result = formApplicationService.findMyAppList(userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -346,7 +346,7 @@ public class FormApplicationController {
     @PostMapping("/updateDesc")
     public R<Void> updateDesc(@RequestBody List<Map<String, Object>> list) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             formApplicationService.updateDesc(userId, list);
             return R.ok();
         } catch (Exception e) {

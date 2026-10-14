@@ -59,7 +59,7 @@ public class InstStepController {
             String userName = dto.userName();
             if (userId == null || userId.isBlank()) {
                 try {
-                    userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                    userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
                 } catch (Exception ignore) { /* 取不到就算了 */ }
             }
             if (userName == null || userName.isBlank()) {
@@ -130,7 +130,7 @@ public class InstStepController {
             String userId = null;
             String userName = null;
             try {
-                userId = String.valueOf(org.flowengine.common.satoken.utils.LoginHelper.getUserId());
+                userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             } catch (Throwable t) {
                 log.warn("[logButtonClick] LoginHelper.getUserId() 异常: {}", t.getMessage());
             }

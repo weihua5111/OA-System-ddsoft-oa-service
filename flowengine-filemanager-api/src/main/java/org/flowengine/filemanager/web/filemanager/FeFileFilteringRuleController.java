@@ -32,7 +32,7 @@ public class FeFileFilteringRuleController {
     @PostMapping("/save")
     public R<Long> saveRule(@RequestBody FeFilteringRuleDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             Long ruleId = ruleService.saveRule(dto, userId);
             return R.ok(ruleId);
         } catch (Exception e) {
@@ -149,7 +149,7 @@ public class FeFileFilteringRuleController {
             @RequestParam(required = false) String roleIds,
             @RequestParam(required = false) String deptId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean passed = ruleService.applyRules(fileName, fileSize, fileSuffix, userId, roleIds, deptId);
 
             Map<String, Object> result = new java.util.HashMap<>();
@@ -184,7 +184,7 @@ public class FeFileFilteringRuleController {
             String roleIds = (String) request.get("roleIds");
             String deptId = (String) request.get("deptId");
 
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<Map<String, Object>> passedFiles = ruleService.applyRulesToFileList(files, userId, roleIds, deptId);
 
             Map<String, Object> result = new java.util.HashMap<>();
@@ -213,7 +213,7 @@ public class FeFileFilteringRuleController {
             @RequestParam Long fileSize,
             @RequestParam(required = false) String fileSuffix) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             List<String> reasons = ruleService.getFilterFailureReasons(fileName, fileSize, fileSuffix, userId, null, null);
             return R.ok(reasons);
         } catch (Exception e) {

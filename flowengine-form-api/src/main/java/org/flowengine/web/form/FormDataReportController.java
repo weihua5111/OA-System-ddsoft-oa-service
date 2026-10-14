@@ -51,7 +51,7 @@ public class FormDataReportController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             FormDataReportRequestDTO req = FormDataReportRequestDTO.builder()
                     .formName(formName)
                     .personResponsible(personResponsible)
@@ -91,7 +91,7 @@ public class FormDataReportController {
     @PostMapping("/indicator/config")
     public R<Void> configIndicator(@RequestBody IndicatorConfigRequestDTO config) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             formDataReportService.saveIndicatorConfig(config, userId);
             return R.ok();
         } catch (Exception e) {
@@ -120,7 +120,7 @@ public class FormDataReportController {
     @PostMapping("/indicator/follow/{id}")
     public R<Boolean> toggleFollow(@PathVariable Integer id) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = formDataReportService.toggleFollow(id, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -138,7 +138,7 @@ public class FormDataReportController {
             @RequestParam(required = false) Integer warningStatus,
             @RequestParam(defaultValue = "1") Integer type) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             var overview = formDataReportService.getIndicatorOverview(formGroupId, warningStatus, type, userId);
             return R.ok(overview);
         } catch (Exception e) {
@@ -174,7 +174,7 @@ public class FormDataReportController {
     @GetMapping("/formDataAuthority")
     public R<Boolean> formDataAuthority(@RequestParam Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = formDataReportService.checkDataAuthority(formId, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -189,7 +189,7 @@ public class FormDataReportController {
     @GetMapping("/formDataExportDetailsButton")
     public R<Boolean> formDataExportDetailsButton(@RequestParam Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             FormDataReportVO report = formDataReportService.getFormDataReport(formId, userId, null, null, null);
             return R.ok(report != null && Boolean.TRUE.equals(report.getHasExportDetailsButton()));
         } catch (Exception e) {
@@ -267,7 +267,7 @@ public class FormDataReportController {
             @RequestParam(defaultValue = "1") Integer pageNo,
             @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             FormDataReportRequestDTO req = FormDataReportRequestDTO.builder()
                     .formName(formName)
                     .personResponsible(personResponsible)
@@ -293,7 +293,7 @@ public class FormDataReportController {
     @GetMapping("/formDataReportListByFormId")
     public R<List<FormDesign>> formDataReportListByFormId(@RequestParam Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             var list = formDataReportService.getReportsByFormId(userId, formId);
             return R.ok(list);
         } catch (Exception e) {
@@ -332,7 +332,7 @@ public class FormDataReportController {
                                      @RequestParam(required = false) String endTime,
                                      jakarta.servlet.http.HttpServletResponse response) {
         try {
-            String currentUserId = String.valueOf(LoginHelper.getUserId());
+            String currentUserId = LoginHelper.getUserIdStr();
             formDataReportService.exportFormDetailData(formId, userId != null ? userId : currentUserId, deptId, startTime, endTime, response);
         } catch (Exception e) {
             log.error("导出明细数据失败", e);
@@ -348,7 +348,7 @@ public class FormDataReportController {
     @PostMapping("/toggleFormFollow")
     public R<Boolean> toggleFormFollow(@RequestParam Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = formDataReportService.toggleFollow(formId, userId);
             return R.ok(result);
         } catch (Exception e) {
@@ -380,7 +380,7 @@ public class FormDataReportController {
     public R<Void> saveWarnings(@RequestParam Integer formId,
                                  @RequestBody List<FormDesignWarningDTO> warnings) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             formDataReportService.saveWarnings(formId, warnings, userId);
             return R.ok();
         } catch (Exception e) {
@@ -411,7 +411,7 @@ public class FormDataReportController {
     @PostMapping("/savePermission")
     public R<Void> savePermission(@RequestBody FormPermissionDTO dto) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             formPermissionService.savePermission(dto, userId);
             return R.ok();
         } catch (Exception e) {
@@ -426,7 +426,7 @@ public class FormDataReportController {
     @GetMapping("/checkPermission")
     public R<Boolean> checkPermission(@RequestParam Integer formId) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             boolean result = formPermissionService.hasPermission(formId, userId);
             return R.ok(result);
         } catch (Exception e) {

@@ -66,6 +66,24 @@ public class FormDesignQueryDTO implements Serializable {
     @Schema(description = "表单ID列表")
     private List<Integer> formIds;
 
+    /**
+     * 限定创建人（用户ID）。为 null 表示不按创建人过滤。
+     *
+     * 这个字段由服务端根据登录身份自行填充，不从请求体接收，
+     * 避免客户端伪造 userId 越权查看他人的表单。
+     */
+    @Schema(description = "创建人ID（服务端内部填充，外部传入无效）", accessMode = Schema.AccessMode.READ_ONLY)
+    private String createBy;
+
+    /**
+     * 是否只查当前用户创建的表单。
+     *
+     * 非管理员在查询表单列表时置为 true，配合 createBy 形成「只看自己的」约束；
+     * 管理员保持 false，可查看全部表单。
+     */
+    @Schema(description = "是否仅查询本人创建的表单", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean onlyMine;
+
     public FormDesignQueryDTO() {
         this.orderBy = "create_date desc";
         this.pageNo = 1;
@@ -123,4 +141,10 @@ public class FormDesignQueryDTO implements Serializable {
 
     public List<Integer> getFormIds() { return formIds; }
     public void setFormIds(List<Integer> formIds) { this.formIds = formIds; }
+
+    public String getCreateBy() { return createBy; }
+    public void setCreateBy(String createBy) { this.createBy = createBy; }
+
+    public Boolean getOnlyMine() { return onlyMine; }
+    public void setOnlyMine(Boolean onlyMine) { this.onlyMine = onlyMine; }
 }

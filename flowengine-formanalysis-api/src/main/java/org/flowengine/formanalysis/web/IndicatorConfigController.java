@@ -34,7 +34,7 @@ public class IndicatorConfigController {
     @Operation(summary = "创建指标配置", description = "创建新的指标配置")
     @PostMapping("/create")
     public R<IndicatorConfigVO> createIndicator(@Valid @RequestBody IndicatorConfigRequestDTO request) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         IndicatorConfigVO result = indicatorConfigService.createIndicator(request, userId);
         return R.ok(result);
     }
@@ -42,7 +42,7 @@ public class IndicatorConfigController {
     @Operation(summary = "更新指标配置", description = "更新已存在的指标配置")
     @PutMapping("/update")
     public R<IndicatorConfigVO> updateIndicator(@Valid @RequestBody IndicatorConfigRequestDTO request) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         IndicatorConfigVO result = indicatorConfigService.updateIndicator(request, userId);
         return R.ok(result);
     }
@@ -67,7 +67,7 @@ public class IndicatorConfigController {
     @GetMapping("/list/byFormId")
     public R<List<IndicatorConfigVO>> listIndicatorsByFormId(
             @Parameter(description = "表单ID") @RequestParam Integer formId) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         List<IndicatorConfigVO> result = indicatorConfigService.listIndicatorsByFormId(formId, userId);
         return R.ok(result);
     }
@@ -80,7 +80,7 @@ public class IndicatorConfigController {
             @Parameter(description = "预警状态") @RequestParam(required = false) String warningStatus,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer pageNo,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") Integer pageSize) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         IndicatorConfigRequestDTO request = IndicatorConfigRequestDTO.builder()
                 .formId(formId)
                 .categoryId(categoryId)
@@ -108,7 +108,7 @@ public class IndicatorConfigController {
     @PostMapping("/follow/{id}")
     public R<Boolean> toggleFollow(
             @Parameter(description = "指标配置ID") @PathVariable Long id) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         boolean result = indicatorConfigService.toggleIndicatorFollow(id, userId);
         return R.ok(result);
     }
@@ -149,7 +149,7 @@ public class IndicatorConfigController {
     @Operation(summary = "获取关注的指标列表", description = "获取当前用户关注的指标列表")
     @GetMapping("/followed/list")
     public R<List<IndicatorConfigVO>> getFollowedIndicators() {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         List<IndicatorConfigVO> result = indicatorConfigService.getFollowedIndicators(userId);
         return R.ok(result);
     }
@@ -158,7 +158,7 @@ public class IndicatorConfigController {
     @GetMapping("/accessible/list")
     public R<List<IndicatorConfigVO>> getAccessibleIndicators(
             @Parameter(description = "部门ID列表") @RequestParam(required = false) List<Long> deptIds) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         List<IndicatorConfigVO> result = indicatorConfigService.getAccessibleIndicators(userId, deptIds);
         return R.ok(result);
     }
@@ -168,7 +168,7 @@ public class IndicatorConfigController {
     public R<IndicatorOverviewVO> getIndicatorOverview(
             @Parameter(description = "分类ID") @RequestParam(required = false) String categoryId,
             @Parameter(description = "预警状态") @RequestParam(required = false) String warningStatus) {
-        String userId = String.valueOf(LoginHelper.getUserId());
+        String userId = LoginHelper.getUserIdStr();
         IndicatorOverviewVO result = indicatorConfigService.getIndicatorOverview(categoryId,
                 warningStatus, userId);
         return R.ok(result);

@@ -513,6 +513,12 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
         if (StringUtils.isNotBlank(query.getBoutique())) {
             wrapper.eq(FormDesignPO::getBoutique, query.getBoutique());
         }
+        // 按创建人过滤：仅当服务端判定为「只看本人」且拿到了创建人标识时才生效。
+        // 这里刻意要求两个条件同时成立——避免出现「开关开了但 createBy 为空」时
+        // 退化成 eq(null) 把全部数据挡掉（表现为列表莫名空白，很难排查）。
+        if (Boolean.TRUE.equals(query.getOnlyMine()) && StringUtils.isNotBlank(query.getCreateBy())) {
+            wrapper.eq(FormDesignPO::getCreateBy, query.getCreateBy());
+        }
         wrapper.eq(FormDesignPO::getDelFlag, 0);
         if (!withOrderBy) {
             // COUNT 查询专用短路 - 不加 ORDER BY, 避免 PostgreSQL 报错

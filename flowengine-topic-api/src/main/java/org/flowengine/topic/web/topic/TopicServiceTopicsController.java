@@ -50,7 +50,7 @@ public class TopicServiceTopicsController {
     @PostMapping
     public R<Void> save(@RequestBody TopicServiceTopics topics) {
         try {
-            String userId = String.valueOf(LoginHelper.getUserId());
+            String userId = LoginHelper.getUserIdStr();
             serviceTopicsService.save(topics, userId);
             return R.ok();
         } catch (Exception e) {

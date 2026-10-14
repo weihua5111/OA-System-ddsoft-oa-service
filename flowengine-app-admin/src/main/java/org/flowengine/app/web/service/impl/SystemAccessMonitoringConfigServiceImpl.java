@@ -29,7 +29,7 @@ public class SystemAccessMonitoringConfigServiceImpl extends ServiceImpl<SystemA
     public Long create(SystemAccessMonitoringConfigBo bo) {
         SystemAccessMonitoringConfig entity = convertToEntity(bo);
         entity.setTenantId(StringUtils.hasText(LoginHelper.getTenantId()) ? Long.valueOf(LoginHelper.getTenantId()) : null);
-        entity.setCreateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setCreateUser(LoginHelper.getUserIdStr());
         baseMapper.insert(entity);
         return entity.getId();
     }
@@ -38,7 +38,7 @@ public class SystemAccessMonitoringConfigServiceImpl extends ServiceImpl<SystemA
     public boolean update(SystemAccessMonitoringConfigBo bo) {
         if (bo.getId() == null) return false;
         SystemAccessMonitoringConfig entity = convertToEntity(bo);
-        entity.setUpdateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setUpdateUser(LoginHelper.getUserIdStr());
         return baseMapper.updateById(entity) > 0;
     }
 

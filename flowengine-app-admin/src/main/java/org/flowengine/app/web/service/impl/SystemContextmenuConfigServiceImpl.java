@@ -30,7 +30,7 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
     public Long create(SystemContextmenuConfigBo bo) {
         SystemContextmenuConfig entity = convertToEntity(bo);
         entity.setTenantId(StringUtils.hasText(LoginHelper.getTenantId()) ? Long.valueOf(LoginHelper.getTenantId()) : null);
-        entity.setCreateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setCreateUser(LoginHelper.getUserIdStr());
         baseMapper.insert(entity);
         return entity.getId();
     }
@@ -39,7 +39,7 @@ public class SystemContextmenuConfigServiceImpl extends ServiceImpl<SystemContex
     public boolean update(SystemContextmenuConfigBo bo) {
         if (bo.getId() == null) return false;
         SystemContextmenuConfig entity = convertToEntity(bo);
-        entity.setUpdateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setUpdateUser(LoginHelper.getUserIdStr());
         return baseMapper.updateById(entity) > 0;
     }
 

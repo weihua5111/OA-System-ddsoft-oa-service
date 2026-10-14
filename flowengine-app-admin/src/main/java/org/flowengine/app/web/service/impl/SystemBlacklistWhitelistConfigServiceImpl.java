@@ -30,7 +30,7 @@ public class SystemBlacklistWhitelistConfigServiceImpl extends ServiceImpl<Syste
     public Long create(SystemBlacklistWhitelistConfigBo bo) {
         SystemBlacklistWhitelistConfig entity = convertToEntity(bo);
         entity.setTenantId(StringUtils.hasText(LoginHelper.getTenantId()) ? Long.valueOf(LoginHelper.getTenantId()) : null);
-        entity.setCreateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setCreateUser(LoginHelper.getUserIdStr());
         baseMapper.insert(entity);
         return entity.getId();
     }
@@ -39,7 +39,7 @@ public class SystemBlacklistWhitelistConfigServiceImpl extends ServiceImpl<Syste
     public boolean update(SystemBlacklistWhitelistConfigBo bo) {
         if (bo.getId() == null) return false;
         SystemBlacklistWhitelistConfig entity = convertToEntity(bo);
-        entity.setUpdateUser(String.valueOf(LoginHelper.getUserId()));
+        entity.setUpdateUser(LoginHelper.getUserIdStr());
         return baseMapper.updateById(entity) > 0;
     }
 
