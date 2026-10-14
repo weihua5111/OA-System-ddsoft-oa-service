@@ -8,7 +8,7 @@ import org.flowengine.workflow.application.workflow.enums.TriggerScene;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -46,7 +46,7 @@ class ProcessInstanceLifecycleServiceTest {
     private ProcessInstanceRepository processInstanceRepository;
 
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
 
     @Mock
     private ApplicationEventPublisher applicationEventPublisher;
@@ -103,7 +103,7 @@ class ProcessInstanceLifecycleServiceTest {
         // Then: 验证调用
         assertNotNull(result);
         verify(processInstanceRepository).save(any(ProcessInstance.class));
-        verify(flowableEngineService).startProcessInstance(eq("test-process"), eq("test-inst-001"), any(Map.class));
+        verify(flowableEngineGateway).startProcessInstance(eq("test-process"), eq("test-inst-001"), any(Map.class));
         verify(workflowStartStepApplicationService).initStartStep(any(StartStepInitContext.class));
     }
 
@@ -127,7 +127,7 @@ class ProcessInstanceLifecycleServiceTest {
         lifecycleService.start(createDTO, "user-001");
 
         // Then: 验证变量传递
-        verify(flowableEngineService).startProcessInstance(eq("test-process"), eq("test-inst-001"), argThat(vars -> {
+        verify(flowableEngineGateway).startProcessInstance(eq("test-process"), eq("test-inst-001"), argThat(vars -> {
             assertTrue(vars.containsKey("instId"));
             assertTrue(vars.containsKey("starter"));
             assertTrue(vars.containsKey("var1"));
@@ -141,7 +141,7 @@ class ProcessInstanceLifecycleServiceTest {
         // Given: Flowable 引擎抛出异常
         when(processInstanceRepository.save(any(ProcessInstance.class))).thenReturn(mockInstance);
         doThrow(new RuntimeException("Flowable 启动失败"))
-                .when(flowableEngineService).startProcessInstance(anyString(), anyString(), any(Map.class));
+                .when(flowableEngineGateway).startProcessInstance(anyString(), anyString(), any(Map.class));
 
         // When & Then: 抛出异常
         assertThrows(WorkflowBusinessException.class, () -> 

@@ -4,13 +4,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
+import org.flowengine.workflow.domain.model.definition.FlowButtonConfig;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.StepInstance;
+import org.flowengine.workflow.domain.repository.FlowButtonConfigRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowButtonConfigMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -50,7 +51,7 @@ public class ProcessInstanceConfigService {
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
     private final StepInstanceRepository stepInstanceRepository;
-    private final FlowButtonConfigMapper flowButtonConfigMapper;
+    private final FlowButtonConfigRepository flowButtonConfigRepository;
     private final JdbcTemplate jdbcTemplate;
     private final org.flowengine.workflow.domain.repository.ProcessInstanceRepository processInstanceRepository;
     private final ProcessInstanceLifecycleService lifecycleService;
@@ -560,10 +561,10 @@ public class ProcessInstanceConfigService {
         
         // 从数据库查询
         try {
-            var dbButtons = flowButtonConfigMapper.selectVisibleByDefinitionId(modelId);
+            List<FlowButtonConfig> dbButtons = flowButtonConfigRepository.findVisibleByDefinitionId(modelId);
             if (dbButtons != null && !dbButtons.isEmpty()) {
                 List<Map<String, Object>> funList = new ArrayList<>();
-                for (var button : dbButtons) {
+                for (FlowButtonConfig button : dbButtons) {
                     Map<String, Object> btn = new HashMap<>();
                     btn.put("key", button.getButtonCode());
                     btn.put("label", button.getButtonName());
@@ -756,7 +757,7 @@ public class ProcessInstanceConfigService {
             
             if (!validData.isEmpty()) {
                 for (Map.Entry<String, Object> entry : validData.entrySet()) {
-                    lifecycleService.getFlowableEngineService().setVariable(instId, entry.getKey(), entry.getValue());
+                    lifecycleService.getFlowableEngineGateway().setVariable(instId, entry.getKey(), entry.getValue());
                 }
                 log.info("表单数据保存成功: instId={}, validFields={}", instId, validData.size());
             }

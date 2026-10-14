@@ -6,8 +6,8 @@ import org.flowable.engine.RepositoryService;
 import org.flowable.image.ProcessDiagramGenerator;
 import org.flowable.image.impl.DefaultProcessDiagramGenerator;
 import org.flowengine.workflow.application.workflow.config.ChineseFontRegistrar;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.domain.model.definition.WorkflowModel;
+import org.flowengine.workflow.domain.repository.WorkflowModelRepository;
 import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
@@ -36,7 +36,7 @@ public class FlowModelImageService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowModelImageService.class);
 
     private final RepositoryService repositoryService;
-    private final WorkflowModelMapper workflowModelMapper;
+    private final WorkflowModelRepository workflowModelRepository;
     private final org.flowable.engine.RuntimeService runtimeService;
     private final org.flowable.engine.HistoryService historyService;
 
@@ -52,7 +52,7 @@ public class FlowModelImageService {
 
             String modelKey = null;
             if (modelId != null) {
-                WorkflowModelPO model = workflowModelMapper.selectByIdIncludeDeleted(modelId);
+                WorkflowModel model = workflowModelRepository.findByIdIncludeDeleted(modelId).orElse(null);
                 if (model == null) {
                     log.warn("Step1: fe_wf_model 表无记录, id={}", id);
                 } else {

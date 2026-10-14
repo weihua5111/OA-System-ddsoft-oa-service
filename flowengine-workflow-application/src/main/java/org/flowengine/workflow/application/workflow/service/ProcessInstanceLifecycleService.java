@@ -8,11 +8,11 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.enums.StartMode;
 import org.flowengine.workflow.application.workflow.enums.TriggerScene;
 import org.flowengine.workflow.application.workflow.event.InstanceStartedEvent;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +36,7 @@ import java.util.Set;
 public class ProcessInstanceLifecycleService {
 
     private final ProcessInstanceRepository processInstanceRepository;
-    private final FlowableEngineService flowableEngineService;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
     private final ProcessOperateLogService processOperateLogService;
@@ -73,7 +73,7 @@ public class ProcessInstanceLifecycleService {
             variables.put("instId", instance.getId());
             variables.put("starter", userId);
             
-            flowableEngineService.startProcessInstance(dto.getProcKey(), instance.getId(), variables);
+            flowableEngineGateway.startProcessInstance(dto.getProcKey(), instance.getId(), variables);
         } catch (Exception e) {
             log.error("Flowable 流程实例启动失败: instId={}, error={}", instance.getId(), e.getMessage(), e);
             // 即使 Flowable 启动失败，业务实例已保存，通过定时任务清理
@@ -185,7 +185,7 @@ public class ProcessInstanceLifecycleService {
         }
 
         try {
-            flowableEngineService.suspendProcessInstance(instId);
+            flowableEngineGateway.suspendProcessInstance(instId);
             instance.suspend();
             processInstanceRepository.update(instance);
             log.info("挂起流程实例成功: instId={}", instId);
@@ -213,7 +213,7 @@ public class ProcessInstanceLifecycleService {
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
         try {
-            flowableEngineService.activateProcessInstance(instId);
+            flowableEngineGateway.activateProcessInstance(instId);
             instance.activate();
             processInstanceRepository.update(instance);
             log.info("激活流程实例成功: instId={}", instId);
@@ -255,7 +255,7 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
 
-        flowableEngineService.deleteProcessInstance(instId, reason);
+        flowableEngineGateway.deleteProcessInstance(instId, reason);
 
         instance.cancel(reason, userId);
         processInstanceRepository.update(instance);
@@ -307,12 +307,16 @@ public class ProcessInstanceLifecycleService {
     }
 
     /**
-     * 获取 Flowable 引擎服务（供外部调用）
-     * 
-     * @return Flowable 引擎服务
+     * 获取 Flowable 引擎网关（供外部调用）
+     *
+     * <p>20261014-A0-2 第 6 批：由返回 infrastructure 的 {@code FlowableEngineService}
+     * 收敛为 domain 端口 {@link FlowableEngineGateway}——原方法会让调用方（application/api）
+     * 直接依赖 infrastructure 类型，违反 R4/R5。
+     *
+     * @return Flowable 引擎网关（domain 端口）
      */
-    public org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService getFlowableEngineService() {
-        return flowableEngineService;
+    public FlowableEngineGateway getFlowableEngineGateway() {
+        return flowableEngineGateway;
     }
 
     /**
@@ -361,7 +365,7 @@ public class ProcessInstanceLifecycleService {
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
         try {
-            flowableEngineService.deleteProcessInstance(instId, reason);
+            flowableEngineGateway.deleteProcessInstance(instId, reason);
         } catch (Exception e) {
             log.warn("Flowable引擎删除失败，继续标记逻辑删除: instId={}, error={}", instId, e.getMessage());
         }
@@ -403,7 +407,7 @@ public class ProcessInstanceLifecycleService {
         processInstanceRepository.update(instance);
 
         try {
-            flowableEngineService.activateProcessInstance(instId);
+            flowableEngineGateway.activateProcessInstance(instId);
             log.info("Flowable引擎激活成功: instId={}", instId);
         } catch (Exception e) {
             log.warn("Flowable引擎激活失败，本地恢复已完成: instId={}, error={}", instId, e.getMessage());
@@ -434,15 +438,14 @@ public class ProcessInstanceLifecycleService {
         // 检查 Flowable 引擎中是否存在该实例
         boolean engineHasInstance = false;
         try {
-            var histInst = flowableEngineService.getHistoricProcessInstance(instId);
-            engineHasInstance = (histInst != null && histInst.getEndTime() == null);
+            engineHasInstance = flowableEngineGateway.isInstanceRunningInEngine(instId);
         } catch (Exception e) {
             log.warn("检查Flowable引擎实例失败: instId={}, error={}", instId, e.getMessage());
         }
 
         try {
             if (engineHasInstance) {
-                flowableEngineService.stopProcessInstance(instId, reason);
+                flowableEngineGateway.stopProcessInstance(instId, reason);
             } else {
                 log.warn("流程实例在Flowable引擎中不存在，仅更新本地状态: instId={}", instId);
             }

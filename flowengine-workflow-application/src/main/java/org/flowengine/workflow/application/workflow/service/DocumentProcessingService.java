@@ -8,9 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.flowengine.workflow.application.workflow.dto.ExportFlowDataDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
+import org.flowengine.workflow.domain.gateway.OssUploadGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.springframework.stereotype.Service;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,8 +31,8 @@ public class DocumentProcessingService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DocumentProcessingService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final IOssUploadService ossUploadService;
+    private final InstInfoRepository instInfoRepository;
+    private final OssUploadGateway ossUploadGateway;
 
     private static final DateTimeFormatter FILE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -44,7 +44,7 @@ public class DocumentProcessingService {
         log.info("导出流程数据: flowId={}, startDate={}, endDate={}",
                 params.getFlowId(), params.getStartDate(), params.getEndDate());
 
-        List<InstInfoPO> dataList = queryFlowData(params);
+        List<InstInfo> dataList = queryFlowData(params);
         writeExcelResponse(dataList, response, params.getFlowName());
     }
 
@@ -54,12 +54,12 @@ public class DocumentProcessingService {
     public String exportFlowDataToOss(ExportFlowDataDTO params) throws IOException {
         log.info("导出流程数据到OSS: flowId={}", params.getFlowId());
 
-        List<InstInfoPO> dataList = queryFlowData(params);
+        List<InstInfo> dataList = queryFlowData(params);
         byte[] excelData = generateExcelData(dataList);
 
         String fileName = generateFileName(params.getFlowName());
         String ossPath = "excel/export/" + fileName;
-        String url = ossUploadService.upload(excelData, ossPath, fileName);
+        String url = ossUploadGateway.upload(excelData, ossPath, fileName);
 
         log.info("导出Excel到OSS成功: path={}, url={}", ossPath, url);
         return url;
@@ -68,13 +68,13 @@ public class DocumentProcessingService {
     /**
      * 查询流程数据
      */
-    private List<InstInfoPO> queryFlowData(ExportFlowDataDTO params) {
-        List<InstInfoPO> dataList;
+    private List<InstInfo> queryFlowData(ExportFlowDataDTO params) {
+        List<InstInfo> dataList;
 
         if (params.getFlowId() != null && !params.getFlowId().isEmpty()) {
-            dataList = instInfoMapper.selectByProcIdWithPage(params.getFlowId(), 0, 10000);
+            dataList = instInfoRepository.findByProcIdWithPage(params.getFlowId(), 0, 10000);
         } else {
-            dataList = instInfoMapper.selectAll(0, 10000);
+            dataList = instInfoRepository.findAll(0, 10000);
         }
 
         // 过滤日期范围
@@ -109,15 +109,15 @@ public class DocumentProcessingService {
     /**
      * 按日期范围过滤
      */
-    private List<InstInfoPO> filterByDateRange(List<InstInfoPO> list,
-                                               LocalDateTime startDate,
-                                               LocalDateTime endDate) {
+    private List<InstInfo> filterByDateRange(List<InstInfo> list,
+                                             LocalDateTime startDate,
+                                             LocalDateTime endDate) {
         if (list == null || list.isEmpty()) {
             return list;
         }
 
-        List<InstInfoPO> filtered = new ArrayList<>();
-        for (InstInfoPO item : list) {
+        List<InstInfo> filtered = new ArrayList<>();
+        for (InstInfo item : list) {
             LocalDateTime createTime = item.getCreateTime();
             if (createTime == null) {
                 continue;
@@ -142,7 +142,7 @@ public class DocumentProcessingService {
     /**
      * 生成Excel字节数据
      */
-    private byte[] generateExcelData(List<InstInfoPO> dataList) throws IOException {
+    private byte[] generateExcelData(List<InstInfo> dataList) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
         EasyExcel.write(outputStream)
@@ -157,7 +157,7 @@ public class DocumentProcessingService {
     /**
      * 写入HTTP响应
      */
-    private void writeExcelResponse(List<InstInfoPO> dataList,
+    private void writeExcelResponse(List<InstInfo> dataList,
                                     HttpServletResponse response,
                                     String fileName) throws IOException {
         String baseName = (fileName != null && !fileName.isEmpty()) ? fileName : "流程数据导出";
@@ -200,10 +200,10 @@ public class DocumentProcessingService {
     /**
      * 创建Excel数据列表
      */
-    private List<List<Object>> createExcelDataList(List<InstInfoPO> dataList) {
+    private List<List<Object>> createExcelDataList(List<InstInfo> dataList) {
         List<List<Object>> data = new ArrayList<>();
 
-        for (InstInfoPO item : dataList) {
+        for (InstInfo item : dataList) {
             List<Object> row = new ArrayList<>();
             row.add(item.getInstId());
             row.add(item.getName());

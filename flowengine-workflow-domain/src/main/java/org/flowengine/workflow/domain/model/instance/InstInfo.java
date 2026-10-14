@@ -127,4 +127,47 @@ public class InstInfo {
 
     /** 更新时间（fe_wf_inst_info.update_time） */
     private LocalDateTime updateTime;
+
+    // ==================== 20261014-A0-2 第 6 批新增 ====================
+    // 背景：DocumentProcessingService / FreeFlowApplicationService / ProcessInstanceDraftService /
+    // ProcessInstanceQueryService / SubscriptionApplicationService 五个 application service
+    // 从直连 InstInfoMapper 改为走 InstInfoRepository 端口后，PO 不再出 infrastructure，
+    // 以下字段按需从 InstInfoPO 逐字（含拼写）补齐到领域模型，保证行为等价：
+    // - processName：fe_wf_inst_info.process_name 列（PO 字段名拼写同左）
+    // - num：实例编号（NOT NULL 列，插入必须赋值）
+    // - holdUpStatus / timeOutStatus：挂起/超时状态（草稿创建与监控列表需要）
+
+    /** 流程名称（fe_wf_inst_info.process_name） */
+    private String processName;
+
+    /** 编号（fe_wf_inst_info.num，NOT NULL） */
+    private String num;
+
+    /** 挂起状态: 0-未挂起, 1-已挂起 */
+    private Integer holdUpStatus;
+
+    /** 超时状态: 0-未超时, 1-已超时 */
+    private Integer timeOutStatus;
+
+    // 20261014-A0-2 第 6 批补充（ProcessInstanceQueryService 迁移需要）：
+    // InstInfoVO 的字段集与旧 PO→VO 映射逐字对齐，以下字段名与 PO 拼写一致，
+    // 保证 queryPage/监控列表返回前端的 VO 行为不变。
+
+    /** 工作名称表达式 */
+    private String workNameExpression;
+
+    /** 步骤表单信息 */
+    private String stepFormInfo;
+
+    /** Excel总表地址 */
+    private String excelTotalAddress;
+
+    /** Excel月份表地址 */
+    private String excelMonthAddress;
+
+    /** 步骤ID（PO 中为非持久化别名字段，表中无此列；与 PO 拼写一致） */
+    private String stepid;
+
+    /** 租户ID */
+    private Long tenantId;
 }

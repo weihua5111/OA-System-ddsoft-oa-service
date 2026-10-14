@@ -5,12 +5,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftCallbackDTO;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftResultVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,8 +33,8 @@ public class ProcessInstanceDraftService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     
     private final ProcessInstanceRepository processInstanceRepository;
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
     private final ProcessOperateLogService processOperateLogService;
     private final org.flowengine.workflow.application.definition.SerialNumberApplicationService serialNumberApplicationService;
 
@@ -73,12 +73,12 @@ public class ProcessInstanceDraftService {
             for (Map.Entry<String, Object> entry : draftMap.entrySet()) {
                 String key = entry.getKey();
                 if (key == null || key.isBlank()) continue;
-                boolean ok = flowableEngineService.setVariable(instId, "draft_" + key, entry.getValue());
+                boolean ok = flowableEngineGateway.setVariable(instId, "draft_" + key, entry.getValue());
                 if (ok) varsWritten++; else varsFailed++;
             }
-            boolean verOk = flowableEngineService.setVariable(instId, "_draft_version", System.currentTimeMillis());
+            boolean verOk = flowableEngineGateway.setVariable(instId, "_draft_version", System.currentTimeMillis());
             if (verOk) varsWritten++; else varsFailed++;
-            boolean autoOk = flowableEngineService.setVariable(instId, "_draft_auto_save", 
+            boolean autoOk = flowableEngineGateway.setVariable(instId, "_draft_auto_save", 
                     dto.getAutoSave() != null ? dto.getAutoSave() : false);
             if (autoOk) varsWritten++; else varsFailed++;
         }
@@ -119,7 +119,7 @@ public class ProcessInstanceDraftService {
 
         Map<String, Object> result = new HashMap<>();
         try {
-            Map<String, Object> variables = flowableEngineService.getVariables(instId);
+            Map<String, Object> variables = flowableEngineGateway.getVariables(instId);
             if (variables != null) {
                 for (Map.Entry<String, Object> entry : variables.entrySet()) {
                     if (entry.getKey() != null && entry.getKey().startsWith("draft_") && entry.getValue() != null) {
@@ -147,8 +147,8 @@ public class ProcessInstanceDraftService {
                 .orElseThrow(() -> new WorkflowBusinessException("流程不存在 " + dto.getProcKey()));
 
         // 创建草稿实例记录
-        InstInfoPO instInfo = new InstInfoPO();
-        String draftInstId = flowableEngineService.generateInstId();
+        InstInfo instInfo = new InstInfo();
+        String draftInstId = flowableEngineGateway.generateInstId();
         instInfo.setInstId(draftInstId);
         instInfo.setName(dto.getTitle() != null ? dto.getTitle() : processInstance.getName());
         instInfo.setStarter(dto.getUserId());
@@ -168,7 +168,7 @@ public class ProcessInstanceDraftService {
         instInfo.setNum("NUM" + System.currentTimeMillis());
         instInfo.setSn(serialNumberApplicationService.generateSerialNumber(processInstance.getProcId(), draftInstId));
 
-        instInfoMapper.insert(instInfo);
+        instInfoRepository.insert(instInfo);
         log.info("创建草稿实例成功: instId={}", draftInstId);
 
         return draftInstId;
@@ -181,7 +181,7 @@ public class ProcessInstanceDraftService {
      * @param dto 草稿数据
      */
     private void updateDraftInstance(String instId, SaveDraftCallbackDTO dto) {
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在 " + instId);
         }
@@ -195,7 +195,7 @@ public class ProcessInstanceDraftService {
         }
         po.setUpdateTime(LocalDateTime.now());
 
-        instInfoMapper.updateById(po);
+        instInfoRepository.updateById(po);
         log.info("更新草稿实例成功: instId={}", instId);
     }
 

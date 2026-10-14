@@ -1,13 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.mybatis.utils.IdGeneratorUtil;
 import org.flowengine.workflow.application.workflow.dto.AuthorityMatrixDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessAuthorityDTO;
+import org.flowengine.workflow.domain.model.definition.ProcessAuthority;
+import org.flowengine.workflow.domain.repository.ProcessAuthorityRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessAuthorityMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessAuthorityPO;
 import org.flowengine.workflow.domain.service.WorkflowErrorCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,14 +37,14 @@ import java.util.stream.Collectors;
 public class ProcessAuthorityService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessAuthorityService.class);
 
-    private final ProcessAuthorityMapper processAuthorityMapper;
+    private final ProcessAuthorityRepository processAuthorityRepository;
 
     /**
      * 获取流程的所有权限
      */
     public List<ProcessAuthorityDTO> getAuthorityByFlowId(String flowId) {
         log.info("获取流程权限: flowId={}", flowId);
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectByFlowId(flowId);
+        List<ProcessAuthority> list = processAuthorityRepository.findByFlowId(flowId);
         return list.stream().map(this::convertToDTO).toList();
     }
 
@@ -55,7 +53,7 @@ public class ProcessAuthorityService {
      */
     public List<ProcessAuthorityDTO> getAuthorityByType(String flowId, Integer authorityType) {
         log.info("获取流程权限: flowId={}, type={}", flowId, authorityType);
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectByFlowIdAndType(flowId, authorityType);
+        List<ProcessAuthority> list = processAuthorityRepository.findByFlowIdAndType(flowId, authorityType);
         return list.stream().map(this::convertToDTO).toList();
     }
 
@@ -64,16 +62,16 @@ public class ProcessAuthorityService {
      */
     public AuthorityMatrixDTO getAuthorityMatrix(String flowId, Integer authorityType) {
         log.info("查询权限矩阵: flowId={}, type={}", flowId, authorityType);
-        List<ProcessAuthorityPO> userPO = processAuthorityMapper.selectUserByFlowIdAndType(flowId, authorityType);
-        List<ProcessAuthorityPO> deptPO = processAuthorityMapper.selectDeptByFlowIdAndType(flowId, authorityType);
-        List<ProcessAuthorityPO> postPO = processAuthorityMapper.selectPostByFlowIdAndType(flowId, authorityType);
-        List<ProcessAuthorityPO> rolePO = processAuthorityMapper.selectRoleByFlowIdAndType(flowId, authorityType);
+        List<ProcessAuthority> userAuthorities = processAuthorityRepository.findUserByFlowIdAndType(flowId, authorityType);
+        List<ProcessAuthority> deptAuthorities = processAuthorityRepository.findDeptByFlowIdAndType(flowId, authorityType);
+        List<ProcessAuthority> postAuthorities = processAuthorityRepository.findPostByFlowIdAndType(flowId, authorityType);
+        List<ProcessAuthority> roleAuthorities = processAuthorityRepository.findRoleByFlowIdAndType(flowId, authorityType);
 
         AuthorityMatrixDTO matrix = new AuthorityMatrixDTO();
-        matrix.setUserList(userPO.stream().map(this::convertToDTO).toList());
-        matrix.setDeptList(deptPO.stream().map(this::convertToDTO).toList());
-        matrix.setPostList(postPO.stream().map(this::convertToDTO).toList());
-        matrix.setRoleList(rolePO.stream().map(this::convertToDTO).toList());
+        matrix.setUserList(userAuthorities.stream().map(this::convertToDTO).toList());
+        matrix.setDeptList(deptAuthorities.stream().map(this::convertToDTO).toList());
+        matrix.setPostList(postAuthorities.stream().map(this::convertToDTO).toList());
+        matrix.setRoleList(roleAuthorities.stream().map(this::convertToDTO).toList());
         return matrix;
     }
 
@@ -101,16 +99,16 @@ public class ProcessAuthorityService {
             boolean hasDept = typeRules.stream().anyMatch(r -> r.getDeptId() != null && !r.getDeptId().isBlank());
             boolean hasPost = typeRules.stream().anyMatch(r -> r.getPostId() != null && !r.getPostId().isBlank());
             boolean hasRole = typeRules.stream().anyMatch(r -> r.getRoleId() != null && !r.getRoleId().isBlank());
-            if (hasUser) processAuthorityMapper.deleteUserByFlowIdAndType(flowId, authType);
-            if (hasDept) processAuthorityMapper.deleteDeptByFlowIdAndType(flowId, authType);
-            if (hasPost) processAuthorityMapper.deletePostByFlowIdAndType(flowId, authType);
-            if (hasRole) processAuthorityMapper.deleteRoleByFlowIdAndType(flowId, authType);
-            // 插入新数据（toPO 已预生成 id，避免 MyBatis Plus IdentifierGenerator 在批量插入时为 null）
-            List<ProcessAuthorityPO> poList = typeRules.stream()
-                    .map(dto -> toPO(flowId, dto))
+            if (hasUser) processAuthorityRepository.deleteUserByFlowIdAndType(flowId, authType);
+            if (hasDept) processAuthorityRepository.deleteDeptByFlowIdAndType(flowId, authType);
+            if (hasPost) processAuthorityRepository.deletePostByFlowIdAndType(flowId, authType);
+            if (hasRole) processAuthorityRepository.deleteRoleByFlowIdAndType(flowId, authType);
+            // 插入新数据（toDomain 已预生成 id，避免 MyBatis Plus IdentifierGenerator 在批量插入时为 null）
+            List<ProcessAuthority> authorityList = typeRules.stream()
+                    .map(dto -> toDomain(flowId, dto))
                     .toList();
-            if (!poList.isEmpty()) {
-                processAuthorityMapper.batchInsert(poList);
+            if (!authorityList.isEmpty()) {
+                processAuthorityRepository.batchInsert(authorityList);
             }
         }
         log.info("流程权限保存成功: flowId={}", flowId);
@@ -125,12 +123,12 @@ public class ProcessAuthorityService {
         if (authorities == null || authorities.isEmpty()) {
             return;
         }
-        List<ProcessAuthorityPO> poList = authorities.stream()
-                .map(dto -> toPO(flowId, dto))
+        List<ProcessAuthority> authorityList = authorities.stream()
+                .map(dto -> toDomain(flowId, dto))
                 .toList();
-        if (!poList.isEmpty()) {
-            // toPO 已预生成 id，避免 MyBatis Plus IdentifierGenerator 在批量插入时为 null
-            processAuthorityMapper.batchInsert(poList);
+        if (!authorityList.isEmpty()) {
+            // toDomain 已预生成 id，避免 MyBatis Plus IdentifierGenerator 在批量插入时为 null
+            processAuthorityRepository.batchInsert(authorityList);
         }
         log.info("按类型保存流程权限成功: flowId={}, authorityType={}", flowId, authorityType);
     }
@@ -141,7 +139,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteByFlowIdAndType(String flowId, Integer authorityType) {
         log.info("按类型删除流程权限: flowId={}, authorityType={}", flowId, authorityType);
-        processAuthorityMapper.deleteByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -150,7 +148,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteUserByFlowIdAndType(String flowId, Integer authorityType) {
         log.info("细粒度删除人员权限: flowId={}, authorityType={}", flowId, authorityType);
-        processAuthorityMapper.deleteUserByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteUserByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -159,7 +157,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteDeptByFlowIdAndType(String flowId, Integer authorityType) {
         log.info("细粒度删除部门权限: flowId={}, authorityType={}", flowId, authorityType);
-        processAuthorityMapper.deleteDeptByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteDeptByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -168,7 +166,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public void deletePostByFlowIdAndType(String flowId, Integer authorityType) {
         log.info("细粒度删除岗位权限: flowId={}, authorityType={}", flowId, authorityType);
-        processAuthorityMapper.deletePostByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deletePostByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -177,7 +175,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteRoleByFlowIdAndType(String flowId, Integer authorityType) {
         log.info("细粒度删除角色权限: flowId={}, authorityType={}", flowId, authorityType);
-        processAuthorityMapper.deleteRoleByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteRoleByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -198,7 +196,7 @@ public class ProcessAuthorityService {
         }
 
         log.info("【权限保存-service.saveProcessUserAuthority】步骤1: 删除该 flowId+authorityType 的旧 user 数据");
-        int deletedRows = processAuthorityMapper.deleteUserByFlowIdAndType(flowId, authorityType);
+        int deletedRows = processAuthorityRepository.deleteUserByFlowIdAndType(flowId, authorityType);
         log.info("【权限保存-service.saveProcessUserAuthority】步骤1 结果: 删除了 {} 行", deletedRows);
 
         if (dataList == null || dataList.isEmpty()) {
@@ -211,7 +209,7 @@ public class ProcessAuthorityService {
         // 要保证「dataList 内的重复项只插一条」这一行为不变。
         // 开发时间：2026-10-05
         // 作者：chenweihua
-        Set<String> existedIds = toIdSet(processAuthorityMapper.selectUserIdsByFlowIdAndType(flowId, authorityType));
+        Set<String> existedIds = toIdSet(processAuthorityRepository.findUserIdsByFlowIdAndType(flowId, authorityType));
 
         int insertedCount = 0;
         for (Map<String, String> map : dataList) {
@@ -221,18 +219,18 @@ public class ProcessAuthorityService {
             log.info("【权限保存-service.saveProcessUserAuthority】步骤2: 处理 userId={}, userName={}, loginName={}", userId, userName, userLoginName);
 
             if (!existedIds.contains(userId)) {
-                ProcessAuthorityPO po = new ProcessAuthorityPO();
-                po.setAuthorityId(UUID.randomUUID().toString());
-                po.setFlowId(flowId);
-                po.setAuthorityType(authorityType);
-                po.setUserId(userId);
-                po.setUserName(userName);
-                po.setUserLoginName(userLoginName);
-                po.setCreateTime(LocalDateTime.now());
-                po.setDelFlag(0);
-                int inserted = processAuthorityMapper.insert(po);
+                ProcessAuthority authority = new ProcessAuthority();
+                authority.setAuthorityId(UUID.randomUUID().toString());
+                authority.setFlowId(flowId);
+                authority.setAuthorityType(authorityType);
+                authority.setUserId(userId);
+                authority.setUserName(userName);
+                authority.setUserLoginName(userLoginName);
+                authority.setCreateTime(LocalDateTime.now());
+                authority.setDelFlag(0);
+                int inserted = processAuthorityRepository.insert(authority);
                 log.info("【权限保存-service.saveProcessUserAuthority】步骤3: insert 结果 rows={}, generated flowId={}, authorityId={}",
-                        inserted, po.getFlowId(), po.getAuthorityId());
+                        inserted, authority.getFlowId(), authority.getAuthorityId());
                 insertedCount += inserted;
                 addToSetIfNotNull(existedIds, userId);
             } else {
@@ -255,7 +253,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteByFlowIdAndUserIdAndType(flowId, userId, authorityType);
+        processAuthorityRepository.deleteByFlowIdAndUserIdAndType(flowId, userId, authorityType);
     }
 
     /**
@@ -269,7 +267,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteUserByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteUserByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -283,18 +281,18 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectUserByFlowIdAndType(flowId, authorityType);
-        log.info("【权限查询-service.findProcessUserAuthorityList】mapper 返回 {} 条, flowId={}, authorityType={}",
+        List<ProcessAuthority> list = processAuthorityRepository.findUserByFlowIdAndType(flowId, authorityType);
+        log.info("【权限查询-service.findProcessUserAuthorityList】仓储返回 {} 条, flowId={}, authorityType={}",
                 list == null ? 0 : list.size(), flowId, authorityType);
 
         if (list != null && !list.isEmpty()) {
             for (int i = 0; i < Math.min(list.size(), 5); i++) {
-                ProcessAuthorityPO po = list.get(i);
-                log.info("【权限查询-service.findProcessUserAuthorityList】PO[{}]: id={}, authorityId={}, flowId={}, userId={}, userName={}, delFlag={}",
-                        i, po.getId(), po.getAuthorityId(), po.getFlowId(), po.getUserId(), po.getUserName(), po.getDelFlag());
+                ProcessAuthority authority = list.get(i);
+                log.info("【权限查询-service.findProcessUserAuthorityList】记录[{}]: id={}, authorityId={}, flowId={}, userId={}, userName={}, delFlag={}",
+                        i, authority.getId(), authority.getAuthorityId(), authority.getFlowId(), authority.getUserId(), authority.getUserName(), authority.getDelFlag());
             }
         } else {
-            log.warn("【权限查询-service.findProcessUserAuthorityList】PO 列表为空！flowId={}, authorityType={} - 数据库里查不到数据",
+            log.warn("【权限查询-service.findProcessUserAuthorityList】记录列表为空！flowId={}, authorityType={} - 数据库里查不到数据",
                     flowId, authorityType);
         }
 
@@ -316,7 +314,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteDeptByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteDeptByFlowIdAndType(flowId, authorityType);
 
         if (dataList == null || dataList.isEmpty()) {
             return;
@@ -325,22 +323,22 @@ public class ProcessAuthorityService {
         // 同批量判重：删完旧数据后一次取回存量部门，避免循环内逐条 COUNT。详见 saveProcessUserAuthority 的说明。
         // 开发时间：2026-10-05
         // 作者：chenweihua
-        Set<String> existedIds = toIdSet(processAuthorityMapper.selectDeptIdsByFlowIdAndType(flowId, authorityType));
+        Set<String> existedIds = toIdSet(processAuthorityRepository.findDeptIdsByFlowIdAndType(flowId, authorityType));
 
         for (Map<String, String> map : dataList) {
             String deptId = map.get("id");
             String deptName = map.get("name");
 
             if (!existedIds.contains(deptId)) {
-                ProcessAuthorityPO po = new ProcessAuthorityPO();
-                po.setAuthorityId(UUID.randomUUID().toString());
-                po.setFlowId(flowId);
-                po.setAuthorityType(authorityType);
-                po.setDeptId(deptId);
-                po.setDeptName(deptName);
-                po.setCreateTime(LocalDateTime.now());
-                po.setDelFlag(0);
-                processAuthorityMapper.insert(po);
+                ProcessAuthority authority = new ProcessAuthority();
+                authority.setAuthorityId(UUID.randomUUID().toString());
+                authority.setFlowId(flowId);
+                authority.setAuthorityType(authorityType);
+                authority.setDeptId(deptId);
+                authority.setDeptName(deptName);
+                authority.setCreateTime(LocalDateTime.now());
+                authority.setDelFlag(0);
+                processAuthorityRepository.insert(authority);
                 addToSetIfNotNull(existedIds, deptId);
             }
         }
@@ -359,7 +357,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteByFlowIdAndDeptIdAndType(flowId, deptId, authorityType);
+        processAuthorityRepository.deleteByFlowIdAndDeptIdAndType(flowId, deptId, authorityType);
     }
 
     /**
@@ -373,7 +371,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteDeptByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteDeptByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -386,8 +384,8 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectDeptByFlowIdAndType(flowId, authorityType);
-        log.info("【权限查询-service.findProcessDeptAuthorityList】mapper 返回 {} 条", list == null ? 0 : list.size());
+        List<ProcessAuthority> list = processAuthorityRepository.findDeptByFlowIdAndType(flowId, authorityType);
+        log.info("【权限查询-service.findProcessDeptAuthorityList】仓储返回 {} 条", list == null ? 0 : list.size());
         return list.stream().map(this::convertToDTO).toList();
     }
 
@@ -404,7 +402,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deletePostByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deletePostByFlowIdAndType(flowId, authorityType);
 
         if (dataList == null || dataList.isEmpty()) {
             return;
@@ -413,22 +411,22 @@ public class ProcessAuthorityService {
         // 同批量判重：删完旧数据后一次取回存量岗位，避免循环内逐条 COUNT。详见 saveProcessUserAuthority 的说明。
         // 开发时间：2026-10-05
         // 作者：chenweihua
-        Set<String> existedIds = toIdSet(processAuthorityMapper.selectPostIdsByFlowIdAndType(flowId, authorityType));
+        Set<String> existedIds = toIdSet(processAuthorityRepository.findPostIdsByFlowIdAndType(flowId, authorityType));
 
         for (Map<String, String> map : dataList) {
             String postId = map.get("id");
             String postName = map.get("name");
 
             if (!existedIds.contains(postId)) {
-                ProcessAuthorityPO po = new ProcessAuthorityPO();
-                po.setAuthorityId(UUID.randomUUID().toString());
-                po.setFlowId(flowId);
-                po.setAuthorityType(authorityType);
-                po.setPostId(postId);
-                po.setPostName(postName);
-                po.setCreateTime(LocalDateTime.now());
-                po.setDelFlag(0);
-                processAuthorityMapper.insert(po);
+                ProcessAuthority authority = new ProcessAuthority();
+                authority.setAuthorityId(UUID.randomUUID().toString());
+                authority.setFlowId(flowId);
+                authority.setAuthorityType(authorityType);
+                authority.setPostId(postId);
+                authority.setPostName(postName);
+                authority.setCreateTime(LocalDateTime.now());
+                authority.setDelFlag(0);
+                processAuthorityRepository.insert(authority);
                 addToSetIfNotNull(existedIds, postId);
             }
         }
@@ -447,7 +445,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteByFlowIdAndPostIdAndType(flowId, postId, authorityType);
+        processAuthorityRepository.deleteByFlowIdAndPostIdAndType(flowId, postId, authorityType);
     }
 
     /**
@@ -461,7 +459,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deletePostByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deletePostByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -474,8 +472,8 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectPostByFlowIdAndType(flowId, authorityType);
-        log.info("【权限查询-service.findProcessPostAuthorityList】mapper 返回 {} 条", list == null ? 0 : list.size());
+        List<ProcessAuthority> list = processAuthorityRepository.findPostByFlowIdAndType(flowId, authorityType);
+        log.info("【权限查询-service.findProcessPostAuthorityList】仓储返回 {} 条", list == null ? 0 : list.size());
         return list.stream().map(this::convertToDTO).toList();
     }
 
@@ -492,7 +490,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteRoleByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteRoleByFlowIdAndType(flowId, authorityType);
 
         if (dataList == null || dataList.isEmpty()) {
             return;
@@ -501,22 +499,22 @@ public class ProcessAuthorityService {
         // 同批量判重：删完旧数据后一次取回存量角色，避免循环内逐条 COUNT。详见 saveProcessUserAuthority 的说明。
         // 开发时间：2026-10-05
         // 作者：chenweihua
-        Set<String> existedIds = toIdSet(processAuthorityMapper.selectRoleIdsByFlowIdAndType(flowId, authorityType));
+        Set<String> existedIds = toIdSet(processAuthorityRepository.findRoleIdsByFlowIdAndType(flowId, authorityType));
 
         for (Map<String, String> map : dataList) {
             String roleId = map.get("id");
             String roleName = map.get("name");
 
             if (!existedIds.contains(roleId)) {
-                ProcessAuthorityPO po = new ProcessAuthorityPO();
-                po.setAuthorityId(UUID.randomUUID().toString());
-                po.setFlowId(flowId);
-                po.setAuthorityType(authorityType);
-                po.setRoleId(roleId);
-                po.setRoleName(roleName);
-                po.setCreateTime(LocalDateTime.now());
-                po.setDelFlag(0);
-                processAuthorityMapper.insert(po);
+                ProcessAuthority authority = new ProcessAuthority();
+                authority.setAuthorityId(UUID.randomUUID().toString());
+                authority.setFlowId(flowId);
+                authority.setAuthorityType(authorityType);
+                authority.setRoleId(roleId);
+                authority.setRoleName(roleName);
+                authority.setCreateTime(LocalDateTime.now());
+                authority.setDelFlag(0);
+                processAuthorityRepository.insert(authority);
                 addToSetIfNotNull(existedIds, roleId);
             }
         }
@@ -535,7 +533,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteByFlowIdAndRoleIdAndType(flowId, roleId, authorityType);
+        processAuthorityRepository.deleteByFlowIdAndRoleIdAndType(flowId, roleId, authorityType);
     }
 
     /**
@@ -549,7 +547,7 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        processAuthorityMapper.deleteRoleByFlowIdAndType(flowId, authorityType);
+        processAuthorityRepository.deleteRoleByFlowIdAndType(flowId, authorityType);
     }
 
     /**
@@ -562,8 +560,8 @@ public class ProcessAuthorityService {
             throw new WorkflowBusinessException(WorkflowErrorCode.FLOW_DEFINE_ID_NULL.getMessage());
         }
 
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectRoleByFlowIdAndType(flowId, authorityType);
-        log.info("【权限查询-service.findProcessRoleAuthorityList】mapper 返回 {} 条", list == null ? 0 : list.size());
+        List<ProcessAuthority> list = processAuthorityRepository.findRoleByFlowIdAndType(flowId, authorityType);
+        log.info("【权限查询-service.findProcessRoleAuthorityList】仓储返回 {} 条", list == null ? 0 : list.size());
         return list.stream().map(this::convertToDTO).toList();
     }
 
@@ -571,35 +569,35 @@ public class ProcessAuthorityService {
      * 验证权限（对齐jiusysgetProcessAuthority）
      */
     public List<Map<String, Long>> getProcessAuthority(String flowId, String loginName, String deptId, Integer authorityType) {
-        return processAuthorityMapper.getProcessAuthority(flowId, loginName, deptId, authorityType);
+        return processAuthorityRepository.countAuthorityByLoginNameAndDeptId(flowId, loginName, deptId, authorityType);
     }
 
     /**
      * 验证超级管理员权限（对齐jiusysgetProcessAdminAuthority）
      */
     public List<Map<String, Long>> getProcessAdminAuthority(String flowId, String loginName, String deptId) {
-        return processAuthorityMapper.getProcessAdminAuthority(flowId, loginName, deptId);
+        return processAuthorityRepository.countAdminAuthorityByLoginNameAndDeptId(flowId, loginName, deptId);
     }
 
-    private ProcessAuthorityPO toPO(String flowId, ProcessAuthorityDTO dto) {
-        ProcessAuthorityPO po = new ProcessAuthorityPO();
-        po.setAuthorityId(dto.getAuthorityId() != null && !dto.getAuthorityId().isBlank() ? dto.getAuthorityId() : UUID.randomUUID().toString());
-        po.setFlowId(flowId);
-        po.setStepId(dto.getStepId());
-        po.setAuthorityType(dto.getAuthorityType());
-        po.setUserId(dto.getUserId());
-        po.setUserName(dto.getUserName());
-        po.setUserLoginName(dto.getUserLoginName());
-        po.setDeptId(dto.getDeptId());
-        po.setDeptName(dto.getDeptName());
-        po.setPostId(dto.getPostId());
-        po.setPostName(dto.getPostName());
-        po.setRoleId(dto.getRoleId());
-        po.setRoleName(dto.getRoleName());
-        po.setExpression(dto.getExpression());
-        po.setCreateTime(LocalDateTime.now());
-        po.setDelFlag(0);
-        return po;
+    private ProcessAuthority toDomain(String flowId, ProcessAuthorityDTO dto) {
+        ProcessAuthority authority = new ProcessAuthority();
+        authority.setAuthorityId(dto.getAuthorityId() != null && !dto.getAuthorityId().isBlank() ? dto.getAuthorityId() : UUID.randomUUID().toString());
+        authority.setFlowId(flowId);
+        authority.setStepId(dto.getStepId());
+        authority.setAuthorityType(dto.getAuthorityType());
+        authority.setUserId(dto.getUserId());
+        authority.setUserName(dto.getUserName());
+        authority.setUserLoginName(dto.getUserLoginName());
+        authority.setDeptId(dto.getDeptId());
+        authority.setDeptName(dto.getDeptName());
+        authority.setPostId(dto.getPostId());
+        authority.setPostName(dto.getPostName());
+        authority.setRoleId(dto.getRoleId());
+        authority.setRoleName(dto.getRoleName());
+        authority.setExpression(dto.getExpression());
+        authority.setCreateTime(LocalDateTime.now());
+        authority.setDelFlag(0);
+        return authority;
     }
 
     /**
@@ -608,7 +606,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteAuthority(String authorityId) {
         log.info("删除权限: authorityId={}", authorityId);
-        processAuthorityMapper.deleteByAuthorityId(authorityId);
+        processAuthorityRepository.deleteByAuthorityId(authorityId);
     }
 
     /**
@@ -621,7 +619,7 @@ public class ProcessAuthorityService {
         }
         log.info("批量删除权限: count={}", authorityIds.size());
         for (String authorityId : authorityIds) {
-            processAuthorityMapper.deleteByAuthorityId(authorityId);
+            processAuthorityRepository.deleteByAuthorityId(authorityId);
         }
     }
 
@@ -631,7 +629,7 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public int deleteAllProcessUserAuthority(String flowId) {
         log.info("删除流程所有用户权限: flowId={}", flowId);
-        return processAuthorityMapper.deleteByFlowIdAndUserNotNull(flowId);
+        return processAuthorityRepository.deleteByFlowIdAndUserNotNull(flowId);
     }
 
     /**
@@ -640,14 +638,14 @@ public class ProcessAuthorityService {
     @Transactional(rollbackFor = Exception.class)
     public int deleteAllProcessDeptAuthority(String flowId) {
         log.info("删除流程所有部门权限: flowId={}", flowId);
-        return processAuthorityMapper.deleteByFlowIdAndDeptNotNull(flowId);
+        return processAuthorityRepository.deleteByFlowIdAndDeptNotNull(flowId);
     }
 
     /**
      * 检查用户是否有发起权限
      */
     public boolean hasStartAuthority(String flowId, String userId) {
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectByFlowIdAndType(flowId, 1);
+        List<ProcessAuthority> list = processAuthorityRepository.findByFlowIdAndType(flowId, 1);
         return list.stream().anyMatch(p -> userId.equals(p.getUserId()));
     }
 
@@ -656,33 +654,33 @@ public class ProcessAuthorityService {
      */
     public boolean hasHandleAuthority(String stepId, String userId) {
         // authority_type=2 表示办理权限，按 stepId + type 精确过滤
-        List<ProcessAuthorityPO> list = processAuthorityMapper.selectByStepIdAndType(stepId, 2);
+        List<ProcessAuthority> list = processAuthorityRepository.findByStepIdAndType(stepId, 2);
         return list.stream().anyMatch(p -> userId.equals(p.getUserId()));
     }
 
-    private ProcessAuthorityDTO convertToDTO(ProcessAuthorityPO po) {
-        if (po == null) return null;
+    private ProcessAuthorityDTO convertToDTO(ProcessAuthority authority) {
+        if (authority == null) return null;
         ProcessAuthorityDTO dto = new ProcessAuthorityDTO();
-        dto.setAuthorityId(po.getAuthorityId());
-        dto.setFlowId(po.getFlowId());
-        dto.setStepId(po.getStepId());
-        dto.setAuthorityType(po.getAuthorityType());
-        dto.setUserId(po.getUserId());
-        dto.setUserName(po.getUserName());
-        dto.setDeptId(po.getDeptId());
-        dto.setDeptName(po.getDeptName());
-        dto.setPostId(po.getPostId());
-        dto.setPostName(po.getPostName());
-        dto.setRoleId(po.getRoleId());
-        dto.setRoleName(po.getRoleName());
-        dto.setExpression(po.getExpression());
+        dto.setAuthorityId(authority.getAuthorityId());
+        dto.setFlowId(authority.getFlowId());
+        dto.setStepId(authority.getStepId());
+        dto.setAuthorityType(authority.getAuthorityType());
+        dto.setUserId(authority.getUserId());
+        dto.setUserName(authority.getUserName());
+        dto.setDeptId(authority.getDeptId());
+        dto.setDeptName(authority.getDeptName());
+        dto.setPostId(authority.getPostId());
+        dto.setPostName(authority.getPostName());
+        dto.setRoleId(authority.getRoleId());
+        dto.setRoleName(authority.getRoleName());
+        dto.setExpression(authority.getExpression());
         return dto;
     }
 
     /**
      * 把批量查回的业务主键转成内存判重集合。
      *
-     * @param rows Mapper 查回的主键，理论上不为 null，这里兜一层避免个别场景返回 null 时 NPE
+     * @param rows 仓储查回的主键，理论上不为 null，这里兜一层避免个别场景返回 null 时 NPE
      * @return 可直接 contains 的集合
      *
      * 开发时间：2026-10-05

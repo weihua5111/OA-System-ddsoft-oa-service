@@ -1,6 +1,8 @@
 package org.flowengine.arch;
 
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.syntax.elements.ClassesThat;
+import com.tngtech.archunit.lang.syntax.elements.GivenClassesConjunction;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -95,6 +97,41 @@ public final class RulesCatalog {
         return noClasses()
                 .that().resideInAnyPackage(applicationSubPackages)
                 .should().dependOnClassesThat().resideInAPackage("..infrastructure..")
+                .as("Application 子包依赖端口而非实现")
+                .because("应用层应面向 domain 的 Repository 端口,基础设施负责适配实现");
+    }
+
+    /**
+     * R4 分批开灯版·带类名排除（A0-2 第 6 批专用）：在
+     * {@link #applicationShallNotDependOnInfrastructureIn(String...)} 基础上，把个别
+     * 「大爆炸类」排除出本批扫描范围，留给后续批次单独处理。
+     * <p>
+     * 2026-10-14 新增。第 6 批范围是扁平的 {@code workflow.service} 包（131 个类），其中
+     * {@code ProcessInfoApplicationService}（138 边）与 {@code TaskForwardService}（116 边）
+     * 体量远超其他类；整改清单既定拆分为「第 6 批 = 非这两个类的部分，第 7 批 = 这两个类」。
+     * ArchUnit 包谓词无法表达「包减类」，故用简单名前缀排除，排除清单<b>显式写死、逐条可审</b>：
+     * 被排除类的违规并未消失，只是换个批次点灯（第 7 批的灯用不带排除的
+     * {@link #applicationShallNotDependOnInfrastructureIn(String...)} 全覆盖，含这两个类）。
+     * <p>
+     * ⚠️ 这与「放宽谓词消灯」性质不同：{@code should()} / {@code because()} 与总规则逐字一致，
+     * 排除的是<b>扫描范围</b>（本轮检查哪些类）而非<b>判定条件</b>（什么算违规），
+     * 且被排除类在第 7 批必须转绿，不是永久豁免。
+     *
+     * @param applicationPackage    要开灯的 application 包（末尾 {@code ..} 表示含子包）
+     * @param excludedNamePrefixes 本批排除的类简单名前缀（逐条写死，如 {@code "ProcessInfo"}）
+     */
+    public static ArchRule applicationShallNotDependOnInfrastructureInExcept(
+            String applicationPackage, String... excludedNamePrefixes) {
+        if (excludedNamePrefixes.length == 0) {
+            return applicationShallNotDependOnInfrastructureIn(applicationPackage);
+        }
+        ClassesThat<GivenClassesConjunction> that =
+                noClasses().that().resideInAPackage(applicationPackage).and();
+        GivenClassesConjunction conjunction = that.haveSimpleNameNotStartingWith(excludedNamePrefixes[0]);
+        for (int i = 1; i < excludedNamePrefixes.length; i++) {
+            conjunction = conjunction.and().haveSimpleNameNotStartingWith(excludedNamePrefixes[i]);
+        }
+        return conjunction.should().dependOnClassesThat().resideInAPackage("..infrastructure..")
                 .as("Application 子包依赖端口而非实现")
                 .because("应用层应面向 domain 的 Repository 端口,基础设施负责适配实现");
     }

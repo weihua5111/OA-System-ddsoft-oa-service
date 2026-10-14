@@ -1,5 +1,8 @@
 package org.flowengine.workflow.domain.gateway;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * Flowable 流程引擎网关（domain 端口）。
  *
@@ -61,4 +64,143 @@ public interface FlowableEngineGateway {
      * @throws RuntimeException 存在运行中的流程实例导致删除失败时抛出
      */
     void undeployProcess(String processDefinitionKey);
+
+    // ==================== 20261014-A0-2 第 6 批新增 ====================
+    // 背景：FreeFlowApplicationService / ProcessInstanceDraftService / ProcessInstanceQueryService
+    // 此前直接注入 FlowableEngineService 产生 application→infrastructure 反向依赖。
+    // 按绞杀者范式，只把这三个 service 当前真正调用的引擎动作逐个提升为端口方法，
+    // 返回类型一律收敛为 JDK 类型或 void（引擎的 ProcessInstance 等 Flowable 原生类型不外泄）。
+
+    /**
+     * 启动流程实例。
+     *
+     * <p><b>做什么</b>：按流程定义 Key 启动一个新实例，businessKey 用业务侧生成的实例 ID，
+     * variables 为流程变量（null 时引擎侧按空 Map 处理）。
+     * <p><b>不做什么</b>：不写业务库任何一张表（fe_wf_inst_info 由调用方负责）；
+     * <b>不吞异常</b>——启动失败（定义不存在、引擎异常）原样上抛。
+     * <p>底层引擎返回 {@code org.flowable.engine.runtime.ProcessInstance}，当前调用方
+     * （FreeFlowApplicationService）不消费该返回值，故端口声明为 void，做类型收敛。
+     *
+     * @param processDefinitionKey 流程定义 Key
+     * @param businessKey         业务键（此处传 instId）
+     * @param variables           流程变量，可为 null
+     */
+    void startProcessInstance(String processDefinitionKey, String businessKey, Map<String, Object> variables);
+
+    /**
+     * 办理（完成）指定任务。
+     *
+     * <p><b>做什么</b>：把 taskId 对应的任务标记为完成，variables 为本次办理提交的流程变量
+     * （null 时引擎侧按空 Map 处理）。
+     * <p><b>不做什么</b>：不改业务库实例状态（由调用方决定）；<b>不吞异常</b>。
+     *
+     * @param taskId    任务 ID
+     * @param variables 流程变量，可为 null
+     */
+    void completeTask(String taskId, Map<String, Object> variables);
+
+    /**
+     * 删除（终止）运行中的流程实例。
+     *
+     * <p><b>做什么</b>：按实例 ID 删除流程实例，deleteReason 记录删除原因。
+     * <p><b>不做什么</b>：不碰业务库；<b>不吞异常</b>。
+     *
+     * @param processInstanceId 流程实例 ID
+     * @param deleteReason      删除原因
+     */
+    void deleteProcessInstance(String processInstanceId, String deleteReason);
+
+    /**
+     * 查询实例的历史任务时间线（已办节点）。
+     *
+     * @param processInstanceId 流程实例 ID
+     * @return 时间线条目列表，每项为字段名→值的 Map；未命中返回空列表
+     */
+    List<Map<String, Object>> getHistoricTaskTimeline(String processInstanceId);
+
+    /**
+     * 查询实例的运行中任务时间线（待办节点）。
+     *
+     * @param processInstanceId 流程实例 ID
+     * @return 时间线条目列表，每项为字段名→值的 Map；未命中返回空列表
+     */
+    List<Map<String, Object>> getRunningTaskTimeline(String processInstanceId);
+
+    /**
+     * 查询用户办理过的流程实例 ID 列表。
+     *
+     * @param userId 用户 ID
+     * @return 实例 ID 列表；未命中返回空列表
+     */
+    List<String> getHandledInstanceIds(String userId);
+
+    /**
+     * 生成流程实例 ID（业务侧 instId，非引擎主键）。
+     *
+     * @return 实例 ID
+     */
+    String generateInstId();
+
+    /**
+     * 设置流程变量。
+     *
+     * @param executionId  执行 ID（流程实例 ID）
+     * @param variableName 变量名
+     * @param value        变量值
+     * @return 是否写入成功
+     */
+    boolean setVariable(String executionId, String variableName, Object value);
+
+    /**
+     * 查询流程实例的全部变量。
+     *
+     * @param executionId 执行 ID（流程实例 ID）
+     * @return 变量 Map；未命中返回空 Map
+     */
+    Map<String, Object> getVariables(String executionId);
+
+    // ==================== 20261014-A0-2 第 6 批（第二批新增） ====================
+    // 背景：ProcessInstanceLifecycleService 此前直接注入 FlowableEngineService，
+    // 按绞杀者范式把它的引擎动作逐个提升为端口方法。返回类型一律收敛为 JDK 类型或 void。
+
+    /**
+     * 挂起（暂停）流程实例。
+     *
+     * <p><b>不做什么</b>：不碰业务库状态；<b>不吞异常</b>。
+     *
+     * @param processInstanceId 流程实例 ID
+     */
+    void suspendProcessInstance(String processInstanceId);
+
+    /**
+     * 激活（恢复）被挂起的流程实例。
+     *
+     * <p><b>不做什么</b>：不碰业务库状态；<b>不吞异常</b>。
+     *
+     * @param processInstanceId 流程实例 ID
+     */
+    void activateProcessInstance(String processInstanceId);
+
+    /**
+     * 终止流程实例（业务语义的「停止流程」，与 delete 的区别由引擎实现决定）。
+     *
+     * <p><b>不做什么</b>：不碰业务库；<b>不吞异常</b>。
+     *
+     * @param processInstanceId 流程实例 ID
+     * @param reason            终止原因
+     */
+    void stopProcessInstance(String processInstanceId, String reason);
+
+    /**
+     * 判断流程实例当前是否仍在引擎中运行（未结束）。
+     *
+     * <p><b>为什么是这个签名</b>：调用方原本拿引擎的
+     * {@code org.flowable.engine.history.HistoricProcessInstance} 只做
+     * {@code histInst != null && histInst.getEndTime() == null} 判断，
+     * Flowable 类型不能漏进 domain，故收敛为布尔语义。
+     *
+     * @param processInstanceId 流程实例 ID
+     * @return {@code true} 表示引擎中存在该实例且尚未结束；不存在或已结束返回 {@code false}
+     */
+    boolean isInstanceRunningInEngine(String processInstanceId);
 }

@@ -4,24 +4,25 @@ import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.workflow.infrastructure.workflow.mapper.SerialNumberMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.SerialNumberPO;
+import org.flowengine.workflow.domain.model.definition.SerialNumber;
+import org.flowengine.workflow.domain.repository.SerialNumberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * 流程编号配置（前端兼容）应用服务。
  * <p>
- * 业务域：把"前端最简 VO"（autoBeginNumber / autoNumberLength）适配到后端 {@link SerialNumberPO}
+ * 业务域：把"前端最简 VO"（autoBeginNumber / autoNumberLength）适配到后端 {@link SerialNumber}
  * （startValue / sequenceLength），并承担原本写在 {@code NumberConfigCompatController} 里的事务 / 反查校验。
  * <p>
  * 事务 + 同事务内反查校验契约：
  * <ul>
- *   <li>UPSERT 流程：先 selectByDefinitionId（限定 del_flag=0 的活跃记录），存在则更新，不存在则插入；</li>
- *   <li>insert/update 后必须在同一事务内 selectById 校验 definitionId / startValue / sequenceLength 字段值；</li>
+ *   <li>UPSERT 流程：先 findByDefinitionId（限定 del_flag=0 的活跃记录），存在则更新，不存在则插入；</li>
+ *   <li>insert/update 后必须在同一事务内 findById 校验 definitionId / startValue / sequenceLength 字段值；</li>
  *   <li>校验失败抛 {@link IllegalStateException} 触发整体回滚，由 Controller 映射为 R.fail。</li>
  * </ul>
  *
@@ -32,7 +33,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class NumberConfigApplicationService {
 
-    private final SerialNumberMapper serialNumberMapper;
+    private final SerialNumberRepository serialNumberRepository;
 
     /**
      * 简化的 DTO：与前端的 {@code NumberConfigVO} 同形（自动适配）。
@@ -71,11 +72,11 @@ public class NumberConfigApplicationService {
         if (definitionId == null || definitionId.isBlank()) {
             throw new IllegalArgumentException("definitionId 不能为空");
         }
-        SerialNumberPO po = serialNumberMapper.selectByDefinitionId(definitionId);
+        Optional<SerialNumber> existing = serialNumberRepository.findByDefinitionId(definitionId);
         NumberConfigCommand cmd = new NumberConfigCommand();
         cmd.setDefinitionId(definitionId);
-        cmd.setAutoBeginNumber(po == null || po.getStartValue() == null ? 1L : po.getStartValue());
-        cmd.setAutoNumberLength(po == null || po.getSequenceLength() == null ? 0 : po.getSequenceLength());
+        cmd.setAutoBeginNumber(existing.map(SerialNumber::getStartValue).orElse(1L));
+        cmd.setAutoNumberLength(existing.map(SerialNumber::getSequenceLength).orElse(0));
         return cmd;
     }
 
@@ -94,46 +95,47 @@ public class NumberConfigApplicationService {
         Long startValue = cmd.getAutoBeginNumber() == null ? 1L : cmd.getAutoBeginNumber();
         Integer seqLen = cmd.getAutoNumberLength() == null ? 0 : cmd.getAutoNumberLength();
 
-        SerialNumberPO po = serialNumberMapper.selectByDefinitionId(cmd.getDefinitionId());
+        Optional<SerialNumber> existing = serialNumberRepository.findByDefinitionId(cmd.getDefinitionId());
         Long userId = currentUserId();
         LocalDateTime now = LocalDateTime.now();
 
         Long persistedId;
-        boolean isNew = po == null;
+        boolean isNew = existing.isEmpty();
         if (isNew) {
-            po = new SerialNumberPO();
-            po.setDefinitionId(cmd.getDefinitionId());
-            po.setStartValue(startValue);
-            po.setSequenceLength(seqLen);
-            po.setIsEnabled(Boolean.TRUE);
-            po.setDelFlag(0);
-            po.setCreateBy(userId);
-            po.setCreateTime(now);
-            po.setUpdateBy(userId);
-            po.setUpdateTime(now);
-            int rows = serialNumberMapper.insert(po);
-            if (rows <= 0 || po.getId() == null) {
+            SerialNumber serialNumber = new SerialNumber();
+            serialNumber.setDefinitionId(cmd.getDefinitionId());
+            serialNumber.setStartValue(startValue);
+            serialNumber.setSequenceLength(seqLen);
+            serialNumber.setIsEnabled(Boolean.TRUE);
+            serialNumber.setDelFlag(0);
+            serialNumber.setCreateBy(userId);
+            serialNumber.setCreateTime(now);
+            serialNumber.setUpdateBy(userId);
+            serialNumber.setUpdateTime(now);
+            SerialNumber inserted = serialNumberRepository.insert(serialNumber);
+            if (inserted == null || inserted.getId() == null) {
                 throw new IllegalStateException("新增流程编号配置失败(影响行数=0): definitionId=" + cmd.getDefinitionId());
             }
-            persistedId = po.getId();
+            persistedId = inserted.getId();
             log.info("新增流程编号配置(应用服务): definitionId={}, id={}", cmd.getDefinitionId(), persistedId);
         } else {
-            po.setStartValue(startValue);
-            po.setSequenceLength(seqLen);
-            po.setIsEnabled(Boolean.TRUE);
-            po.setUpdateBy(userId);
-            po.setUpdateTime(now);
-            int rows = serialNumberMapper.updateById(po);
+            SerialNumber serialNumber = existing.get();
+            serialNumber.setStartValue(startValue);
+            serialNumber.setSequenceLength(seqLen);
+            serialNumber.setIsEnabled(Boolean.TRUE);
+            serialNumber.setUpdateBy(userId);
+            serialNumber.setUpdateTime(now);
+            int rows = serialNumberRepository.updateById(serialNumber);
             if (rows <= 0) {
                 throw new IllegalStateException("更新流程编号配置失败(影响行数=0): definitionId=" + cmd.getDefinitionId()
-                        + ", id=" + po.getId());
+                        + ", id=" + serialNumber.getId());
             }
-            persistedId = po.getId();
+            persistedId = serialNumber.getId();
             log.info("更新流程编号配置(应用服务): definitionId={}, id={}", cmd.getDefinitionId(), persistedId);
         }
 
         // 同事务内反查：definitionId / startValue / sequenceLength 必须一致。
-        SerialNumberPO verified = serialNumberMapper.selectById(persistedId);
+        SerialNumber verified = serialNumberRepository.findById(persistedId).orElse(null);
         if (verified == null || verified.getId() == null
                 || !cmd.getDefinitionId().equals(verified.getDefinitionId())) {
             throw new IllegalStateException("流程编号配置持久化校验失败: definitionId=" + cmd.getDefinitionId()

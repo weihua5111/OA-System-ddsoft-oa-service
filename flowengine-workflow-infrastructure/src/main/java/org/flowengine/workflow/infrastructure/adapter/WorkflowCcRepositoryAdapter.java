@@ -84,6 +84,16 @@ public class WorkflowCcRepositoryAdapter implements WorkflowCcRepository {
         return workflowCcMapper.deleteByCcId(ccId) > 0;
     }
 
+    @Override
+    public int updateReadTime(String ccId, LocalDateTime readTime) {
+        return workflowCcMapper.updateReadTime(ccId, readTime);
+    }
+
+    @Override
+    public int updateReadTimeByInstAndUser(String instId, String userId, LocalDateTime readTime) {
+        return workflowCcMapper.updateReadTimeByInstAndUser(instId, userId, readTime);
+    }
+
     /**
      * PO 转领域模型（逐字段手写，不用反射/BeanUtils，避免静默漏字段）
      */

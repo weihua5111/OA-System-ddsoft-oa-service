@@ -3,6 +3,7 @@ package org.flowengine.workflow.domain.repository;
 import org.flowengine.workflow.domain.model.definition.WorkNameExpression;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 工作名称表达式仓储接口（DDD 端口）
@@ -63,4 +64,20 @@ public interface WorkNameExpressionRepository {
      * @return 受影响行数
      */
     int clearDefaultByProcId(String procId);
+
+    /**
+     * 根据主键查询表达式配置
+     *
+     * @param id 主键
+     * @return 表达式配置，不存在时返回空
+     */
+    Optional<WorkNameExpression> findById(Long id);
+
+    /**
+     * 根据流程定义 ID 删除表达式配置
+     *
+     * @param procId 流程定义 ID
+     * @return 受影响行数
+     */
+    int deleteByProcId(String procId);
 }

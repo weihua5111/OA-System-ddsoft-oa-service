@@ -249,6 +249,40 @@ class CleanModulesLayeredRulesTests {
                 "org.flowengine.workflow.application.portal..").check(WORKFLOW);
     }
 
+    /**
+     * A0-2 第 5 批：{@code workflow.converter}（PO→VO 的 MapStruct 转换器）。
+     * <p>⚠️ 本批形态与前四批都不同：违规不来自「注入 Mapper」，而来自**方法签名里的 PO 类型引用**
+     * （{@code WorkflowPOConverter} 约 40 个 PO 入参/返回参，被 33 个 Service 调用；
+     * {@code OpinionFrontendConverter} 另注入 {@code JdbcTemplate}/{@code ISysOssService} 直查 sys_user）。
+     * <p>实测 523 条边（文档 1046 折半），两种标准手段均不适用，换领域模型签名的前置是
+     * 34 个调用方先完成切端口（= 第 6/7 批）。**用户 20261014 拍板改期**：第 5 批随各 Service
+     * 迁移收尾，故本测试暂挂 {@code @Disabled}，不计入门禁；第 6/7 批完成后重新启用。
+     */
+    @Disabled("A0-2 第5批 converter 改期:523 条边全是转换器签名里的 PO 类型引用,正解(换领域模型签名)以第 6/7 批 Service 切端口为前置,用户 20261014 拍板随迁收尾")
+    @Test
+    @Tag("dev")
+    void workflow_batch5_converter_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructureIn(
+                "org.flowengine.workflow.application.workflow.converter..").check(WORKFLOW);
+    }
+
+    /**
+     * A0-2 第 6 批：{@code workflow.service} 中非 {@code ProcessInfo*}/{@code TaskForward*} 部分
+     * （整改清单既定拆分：这两个类体量远超其他类，留第 7 批单独点灯）。
+     * <p>排除清单走 {@code RulesCatalog.applicationShallNotDependOnInfrastructureInExcept}——
+     * {@code should()}/{@code because()} 与总规则逐字一致，只把 {@code that()} 的扫描范围
+     * 收窄（排除两个类名前缀），且第 7 批会用不带排除的规则全覆盖（含这两个类）。
+     * <p>本批预计是迄今为止最大的一批：service 扁平包 131 个类，违规形态以
+     * 「注入 Mapper + 方法签名返回 PO」为主，需先逐类判形态再分组派工。
+     */
+    @Test
+    @Tag("dev")
+    void workflow_batch6_service_should_not_depend_on_infrastructure() {
+        RulesCatalog.applicationShallNotDependOnInfrastructureInExcept(
+                "org.flowengine.workflow.application.workflow.service..",
+                "ProcessInfo", "TaskForward").check(WORKFLOW);
+    }
+
     // CQRS 查询服务豁免测试
     // 2026-09-05 新增：验证标记 @CQRSQueryService 的服务可以依赖 infrastructure 层
     // 说明：此测试验证 CQRS 模式的合理性，统计类和复杂查询服务可以依赖 infrastructure 层

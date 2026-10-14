@@ -98,4 +98,29 @@ public interface WorkflowCcRepository {
      * @return 是否真的删掉（影响行数 &gt; 0）
      */
     boolean deleteByCcId(String ccId);
+
+    /**
+     * 根据抄送ID更新阅读时间
+     * <p>
+     * 语义为 Mapper 既有 {@code updateReadTime}：只置该条已读，
+     * 是否命中原记录由 SQL 自身的 {@code del_flag} 可见性条件决定。
+     *
+     * @param ccId     抄送ID
+     * @param readTime 已读时间
+     * @return 更新行数
+     */
+    int updateReadTime(String ccId, LocalDateTime readTime);
+
+    /**
+     * 根据实例ID和用户ID更新阅读时间
+     * <p>
+     * 语义为 Mapper 既有 {@code updateReadTimeByInstAndUser}：
+     * 将该用户在实例下的未读抄送标记为已读。
+     *
+     * @param instId   流程实例ID
+     * @param userId   用户ID
+     * @param readTime 已读时间
+     * @return 更新行数
+     */
+    int updateReadTimeByInstAndUser(String instId, String userId, LocalDateTime readTime);
 }

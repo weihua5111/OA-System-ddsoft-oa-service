@@ -1,6 +1,7 @@
 package org.flowengine.workflow.domain.repository;
 
 import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
 
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,11 @@ import java.util.Optional;
  * @update 2026-09-05 扩展业务字段查询方法
  * @update 20261013-A0-2 新增 searchByKeyword：把原 GlobalSearchApplicationService 里的
  *         LambdaQueryWrapper 条件收进 infrastructure，application 层不再出现 MP 的 Wrapper 类型
+ * @update 20261014-A0-2 第 6 批 追加 findByProcIdWithPage/findAll/insert/updateStatus/
+ *         findByStarter/updateByInstId/updateById/findOneByProcKey/findByCriteria/countByCriteria：
+ *         供 DocumentProcessingService、FreeFlowApplicationService、ProcessInstanceDraftService、
+ *         ProcessInstanceQueryService、SubscriptionApplicationService 五个 application service
+ *         消除 InstInfoMapper 穿透
  */
 public interface InstInfoRepository {
 
@@ -105,4 +111,132 @@ public interface InstInfoRepository {
      * @return 命中的流程实例列表
      */
     List<InstInfo> searchByKeyword(String keyword, int limit);
+
+    /**
+     * 按流程定义ID分页查询实例（文档导出用）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 DocumentProcessingService 里的
+     * {@code instInfoMapper.selectByProcIdWithPage} 直连——自定义 SQL 原样转发，
+     * 条件与排序逐字保留：{@code WHERE proc_id = ? ORDER BY create_time DESC LIMIT ? OFFSET ?}，
+     * 端口不追加任何额外过滤。
+     *
+     * @param procId 流程定义ID（proc_id 列）
+     * @param offset 偏移量
+     * @param limit  返回条数上限
+     * @return 实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByProcIdWithPage(String procId, int offset, int limit);
+
+    /**
+     * 分页查询全部实例（文档导出用）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 DocumentProcessingService / FreeFlowApplicationService 里的
+     * {@code instInfoMapper.selectAll} 直连——自定义 SQL 原样转发，条件与排序逐字保留：
+     * {@code WHERE (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT ? OFFSET ?}。
+     *
+     * @param offset 偏移量
+     * @param limit  返回条数上限
+     * @return 实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findAll(int offset, int limit);
+
+    /**
+     * 插入流程实例记录。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService / ProcessInstanceDraftService 里的
+     * {@code instInfoMapper.insert} 直连——MyBatis-Plus BaseMapper 语义原样转发
+     * （id 由 ASSIGN_ID 生成，仅插入非 null 字段），不追加任何默认值加工。
+     *
+     * @param instInfo 待插入的实例（id 允许为 null，由存储端生成）
+     * @return 受影响行数
+     */
+    int insert(InstInfo instInfo);
+
+    /**
+     * 按 instId 更新流程实例状态。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService 里的
+     * {@code instInfoMapper.updateStatus} 直连——自定义 SQL 原样转发：
+     * {@code UPDATE fe_wf_inst_info SET status = ?, update_time = CURRENT_TIMESTAMP WHERE inst_id = ?}。
+     *
+     * @param instId 实例 ID
+     * @param status 目标状态
+     */
+    void updateStatus(String instId, Integer status);
+
+    /**
+     * 按发起人分页查询实例。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService 里的
+     * {@code instInfoMapper.selectByStarter} 直连——自定义 SQL 原样转发（见 InstInfoMapper.xml），
+     * 过滤条件与排序逐字保留，端口不追加任何额外过滤。
+     *
+     * @param starter 发起人
+     * @param offset  偏移量
+     * @param limit   返回条数上限
+     * @return 实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByStarter(String starter, int offset, int limit);
+
+    /**
+     * 按 instId 更新流程实例（整记录更新）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService 里的
+     * {@code instInfoMapper.updateByInstId} 直连——自定义 SQL 原样转发，
+     * 传入对象的字段集由适配器从领域模型逐字段转换，调用方语义与旧 PO 直连一致。
+     *
+     * @param instInfo 待更新的实例（按 inst_id 定位）
+     * @return 受影响行数
+     */
+    int updateByInstId(InstInfo instInfo);
+
+    /**
+     * 按主键更新流程实例（MyBatis-Plus updateById 语义）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceDraftService 里的
+     * {@code instInfoMapper.updateById} 直连——MP BaseMapper 语义原样转发
+     * （仅更新非 null 字段，WHERE id = 主键），不追加任何默认值加工。
+     *
+     * @param instInfo 待更新的实例（id 必须非空）
+     * @return 受影响行数
+     */
+    int updateById(InstInfo instInfo);
+
+    /**
+     * 按条件组合查询流程实例。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceQueryService 里 5 处
+     * {@code LambdaQueryWrapper + selectPage/selectList} 直连——Wrapper 构建下沉到
+     * infrastructure，application 层只描述条件（见 {@link InstInfoQueryCriteria}）。
+     * {@code criteria.limit > 0} 时按 offset/limit 分页（selectPage 语义，offset/limit
+     * 与迁移前 {@code Page<>(offset / limit + 1, limit)} 等价），否则不分页。
+     *
+     * @param criteria 查询条件
+     * @return 命中的实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByCriteria(InstInfoQueryCriteria criteria);
+
+    /**
+     * 按条件组合统计流程实例数量（条件口径与 {@link #findByCriteria(InstInfoQueryCriteria)} 一致，
+     * 不含分页，对应迁移前各调用点的 {@code selectCount}）。
+     *
+     * @param criteria 查询条件
+     * @return 命中数量
+     */
+    long countByCriteria(InstInfoQueryCriteria criteria);
+
+    /**
+     * 按 procKey 查询单条流程实例。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 SubscriptionApplicationService 里的
+     * {@code instInfoMapper.selectByProcKey} 直连——自定义 SQL 原样转发
+     * （{@code WHERE proc_key = ? AND (del_flag = 0 OR del_flag IS NULL)}，命中多条时
+     * 由 MyBatis 抛 TooManyResults，与旧代码行为一致），端口不追加任何额外过滤。
+     * <p>注意与 {@link #findByProcKey(String)}（List 版，无 del_flag 过滤）语义不同，
+     * 按调用点原语义分别保留，避免互相污染。
+     *
+     * @param procKey 流程键
+     * @return 实例信息，不存在时返回空
+     */
+    Optional<InstInfo> findOneByProcKey(String procKey);
 }

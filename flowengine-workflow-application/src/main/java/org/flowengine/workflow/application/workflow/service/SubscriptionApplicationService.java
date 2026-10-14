@@ -1,7 +1,6 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.FavoriteRequest;
 import org.flowengine.workflow.application.workflow.dto.FavoriteResult;
 import org.flowengine.workflow.application.workflow.dto.SubscribeRequest;
@@ -10,9 +9,13 @@ import org.flowengine.workflow.application.workflow.vo.FavoriteVO;
 import org.flowengine.workflow.application.workflow.vo.SubscribeVO;
 import org.flowengine.workflow.domain.enums.FavoriteTypeEnum;
 import org.flowengine.workflow.domain.enums.SubscribeTypeEnum;
-import org.flowengine.workflow.infrastructure.service.SubscriptionInfraService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.gateway.SubscriptionGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.subscription.FavoriteOutcome;
+import org.flowengine.workflow.domain.model.subscription.SubscribeOutcome;
+import org.flowengine.workflow.domain.model.subscription.WfFavorite;
+import org.flowengine.workflow.domain.model.subscription.WfSubscribe;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +32,8 @@ public class SubscriptionApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(SubscriptionApplicationService.class);
 
-    private final SubscriptionInfraService subscriptionInfraService;
-    private final InstInfoMapper instInfoMapper;
+    private final SubscriptionGateway subscriptionGateway;
+    private final InstInfoRepository instInfoRepository;
 
     // ==================== 订阅相关 ====================
 
@@ -55,7 +58,7 @@ public class SubscriptionApplicationService {
         String procName = null;
 
         if (request.getInstId() != null && !request.getInstId().isBlank()) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(request.getInstId());
+            InstInfo instInfo = instInfoRepository.findByInstId(request.getInstId()).orElse(null);
             if (instInfo != null) {
                 procId = instInfo.getProcId();
                 procName = instInfo.getProcessName();
@@ -65,7 +68,7 @@ public class SubscriptionApplicationService {
                 }
             }
         } else if (request.getProcKey() != null && !request.getProcKey().isBlank()) {
-            InstInfoPO procInfo = instInfoMapper.selectByProcKey(request.getProcKey());
+            InstInfo procInfo = instInfoRepository.findOneByProcKey(request.getProcKey()).orElse(null);
             if (procInfo != null) {
                 procId = procInfo.getProcId();
                 procName = procInfo.getProcessName();
@@ -73,7 +76,7 @@ public class SubscriptionApplicationService {
         }
 
         // 调用领域服务订阅
-        var result = subscriptionInfraService.subscribe(
+        SubscribeOutcome result = subscriptionGateway.subscribe(
                 subscribeType,
                 request.getProcKey(),
                 procId,
@@ -97,15 +100,15 @@ public class SubscriptionApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public boolean unsubscribe(String subscribeType, String procKey, String instId, String userId) {
         SubscribeTypeEnum type = SubscribeTypeEnum.getByCode(subscribeType);
-        return subscriptionInfraService.unsubscribe(userId, type, procKey, instId);
+        return subscriptionGateway.unsubscribe(userId, type, procKey, instId);
     }
 
     /**
      * 获取用户的订阅列表
      */
     public List<SubscribeVO> getUserSubscriptions(String userId, String status) {
-        return subscriptionInfraService.getUserSubscriptions(userId, status).stream()
-                .map(WorkflowPOConverter.INSTANCE::toSubscribeVO)
+        return subscriptionGateway.getUserSubscriptions(userId, status).stream()
+                .map(this::toSubscribeVO)
                 .toList();
     }
 
@@ -114,7 +117,7 @@ public class SubscriptionApplicationService {
      */
     public boolean isSubscribed(String userId, String subscribeType, String procKey, String instId) {
         SubscribeTypeEnum type = SubscribeTypeEnum.getByCode(subscribeType);
-        return subscriptionInfraService.isSubscribed(userId, type, procKey, instId);
+        return subscriptionGateway.isSubscribed(userId, type, procKey, instId);
     }
 
     // ==================== 收藏相关 ====================
@@ -141,14 +144,14 @@ public class SubscriptionApplicationService {
         String instName = null;
 
         if (request.getInstId() != null && !request.getInstId().isBlank()) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(request.getInstId());
+            InstInfo instInfo = instInfoRepository.findByInstId(request.getInstId()).orElse(null);
             if (instInfo != null) {
                 procId = instInfo.getProcId();
                 procName = instInfo.getProcessName();
                 instName = instInfo.getName();
             }
         } else if (request.getProcKey() != null && !request.getProcKey().isBlank()) {
-            InstInfoPO procInfo = instInfoMapper.selectByProcKey(request.getProcKey());
+            InstInfo procInfo = instInfoRepository.findOneByProcKey(request.getProcKey()).orElse(null);
             if (procInfo != null) {
                 procId = procInfo.getProcId();
                 procName = procInfo.getProcessName();
@@ -156,7 +159,7 @@ public class SubscriptionApplicationService {
         }
 
         // 调用领域服务收藏
-        var result = subscriptionInfraService.favorite(
+        FavoriteOutcome result = subscriptionGateway.favorite(
                 favoriteType,
                 request.getProcKey(),
                 procId,
@@ -182,15 +185,15 @@ public class SubscriptionApplicationService {
     public boolean cancelFavoriteProcess(String favoriteType, String procKey, String instId, String userId) {
         log.info("取消收藏: procKey={}, instId={}, userId={}", procKey, instId, userId);
         FavoriteTypeEnum type = FavoriteTypeEnum.getByCode(favoriteType);
-        return subscriptionInfraService.cancelFavorite(userId, type, procKey, instId);
+        return subscriptionGateway.cancelFavorite(userId, type, procKey, instId);
     }
 
     /**
      * 获取用户的收藏列表
      */
     public List<FavoriteVO> getUserFavorites(String userId, String status) {
-        return subscriptionInfraService.getUserFavorites(userId, status).stream()
-                .map(WorkflowPOConverter.INSTANCE::toFavoriteVO)
+        return subscriptionGateway.getUserFavorites(userId, status).stream()
+                .map(this::toFavoriteVO)
                 .toList();
     }
 
@@ -198,7 +201,7 @@ public class SubscriptionApplicationService {
      * 获取用户收藏夹列表
      */
     public List<String> getUserFavoriteFolders(String userId) {
-        return subscriptionInfraService.getUserFavoriteFolders(userId);
+        return subscriptionGateway.getUserFavoriteFolders(userId);
     }
 
     /**
@@ -206,6 +209,60 @@ public class SubscriptionApplicationService {
      */
     public boolean isFavorited(String userId, String favoriteType, String procKey, String instId) {
         FavoriteTypeEnum type = FavoriteTypeEnum.getByCode(favoriteType);
-        return subscriptionInfraService.isFavorited(userId, type, procKey, instId);
+        return subscriptionGateway.isFavorited(userId, type, procKey, instId);
+    }
+
+    // ==================== 领域模型 → VO（20261014-A0-2 第 6 批，复刻原 PO→VO 映射） ====================
+
+    /**
+     * 订阅领域模型转 VO（映射口径与迁移前 WorkflowPOConverter.toSubscribeVO 逐字一致：
+     * subscribeUserId←userId、subscribeUserName←userName，其余同名字段直映）。
+     */
+    private SubscribeVO toSubscribeVO(WfSubscribe subscribe) {
+        if (subscribe == null) {
+            return null;
+        }
+        SubscribeVO vo = new SubscribeVO();
+        vo.setId(subscribe.getId());
+        vo.setSubscribeId(subscribe.getSubscribeId());
+        vo.setSubscribeType(subscribe.getSubscribeType());
+        vo.setSubscribeUserId(subscribe.getUserId());
+        vo.setSubscribeUserName(subscribe.getUserName());
+        vo.setProcKey(subscribe.getProcKey());
+        vo.setProcName(subscribe.getProcName());
+        vo.setInstId(subscribe.getInstId());
+        vo.setStatus(subscribe.getStatus());
+        vo.setSubscribeTime(subscribe.getSubscribeTime());
+        vo.setCreateTime(subscribe.getCreateTime());
+        vo.setUpdateTime(subscribe.getUpdateTime());
+        vo.setDelFlag(subscribe.getDelFlag());
+        return vo;
+    }
+
+    /**
+     * 收藏领域模型转 VO（映射口径与迁移前 WorkflowPOConverter.toFavoriteVO 逐字一致：
+     * favoriteUserId←userId、favoriteUserName←userName、updateTime←removeTime，
+     * sortOrder 无数据源保持 null）。
+     */
+    private FavoriteVO toFavoriteVO(WfFavorite favorite) {
+        if (favorite == null) {
+            return null;
+        }
+        FavoriteVO vo = new FavoriteVO();
+        vo.setId(favorite.getId());
+        vo.setFavoriteId(favorite.getFavoriteId());
+        vo.setFavoriteType(favorite.getFavoriteType());
+        vo.setFavoriteUserId(favorite.getUserId());
+        vo.setFavoriteUserName(favorite.getUserName());
+        vo.setProcKey(favorite.getProcKey());
+        vo.setProcName(favorite.getProcName());
+        vo.setInstId(favorite.getInstId());
+        vo.setFolderName(favorite.getFolderName());
+        vo.setStatus(favorite.getStatus());
+        vo.setFavoriteTime(favorite.getFavoriteTime());
+        vo.setCreateTime(favorite.getCreateTime());
+        vo.setUpdateTime(favorite.getRemoveTime());
+        vo.setDelFlag(favorite.getDelFlag());
+        return vo;
     }
 }

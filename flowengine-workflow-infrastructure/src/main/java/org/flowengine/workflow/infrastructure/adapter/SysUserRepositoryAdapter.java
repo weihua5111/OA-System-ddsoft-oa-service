@@ -7,6 +7,9 @@ import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * 系统用户仓储适配器（DDD Infrastructure 层 / 防腐层实现）
  * <p>
@@ -26,6 +29,26 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     public SysUser findByUserId(Long userId) {
         SysUserPO po = sysUserMapper.selectByUserId(userId);
         return po == null ? null : toDomain(po);
+    }
+
+    /**
+     * 批量查询。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessInstanceQueryService 直连
+     * {@code sysUserMapper.selectByUserIds}，自定义 SQL 原样转发，空列表不下发 SQL。
+     */
+    @Override
+    public List<SysUser> findByUserIds(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return List.of();
+        }
+        List<SysUserPO> poList = sysUserMapper.selectByUserIds(userIds);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(SysUserRepositoryAdapter::toDomain)
+                .collect(Collectors.toList());
     }
 
     /**

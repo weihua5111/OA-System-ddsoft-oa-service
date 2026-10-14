@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowCcMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowCcPO;
+import org.flowengine.workflow.domain.model.instance.WorkflowCc;
+import org.flowengine.workflow.domain.repository.WorkflowCcRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +24,7 @@ import java.util.UUID;
 public class WorkflowCcService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowCcService.class);
 
-    private final WorkflowCcMapper workflowCcMapper;
+    private final WorkflowCcRepository workflowCcRepository;
 
     /**
      * 保存抄送信息
@@ -33,7 +33,7 @@ public class WorkflowCcService {
     public String saveCc(Map<String, Object> data) {
         String ccId = UUID.randomUUID().toString().replace("-", "");
 
-        WorkflowCcPO cc = new WorkflowCcPO();
+        WorkflowCc cc = new WorkflowCc();
         cc.setCcId(ccId);
         cc.setInstId((String) data.get("instId"));
         cc.setStepInstId((String) data.get("stepInstId"));
@@ -53,7 +53,7 @@ public class WorkflowCcService {
         cc.setReadStatus(0);
         cc.setDelFlag(0);
 
-        workflowCcMapper.insert(cc);
+        workflowCcRepository.save(cc);
         log.info("[抄送] 保存成功: ccId={}, instId={}, ccUserId={}", ccId, data.get("instId"), data.get("ccUserId"));
         return ccId;
     }
@@ -61,36 +61,36 @@ public class WorkflowCcService {
     /**
      * 根据抄送ID查询
      */
-    public WorkflowCcPO getByCcId(String ccId) {
-        return workflowCcMapper.selectByCcId(ccId);
+    public WorkflowCc getByCcId(String ccId) {
+        return workflowCcRepository.findByCcId(ccId).orElse(null);
     }
 
     /**
      * 根据抄送人ID查询抄送列表
      */
-    public List<WorkflowCcPO> getByCcUserId(String ccUserId) {
-        return workflowCcMapper.selectByCcUserId(ccUserId);
+    public List<WorkflowCc> getByCcUserId(String ccUserId) {
+        return workflowCcRepository.findByCcUserId(ccUserId);
     }
 
     /**
      * 根据流程实例ID查询抄送列表
      */
-    public List<WorkflowCcPO> getByInstId(String instId) {
-        return workflowCcMapper.selectByInstId(instId);
+    public List<WorkflowCc> getByInstId(String instId) {
+        return workflowCcRepository.findByInstId(instId);
     }
 
     /**
      * 获取抄送人未读数量
      */
     public long getUnreadCount(String ccUserId) {
-        return workflowCcMapper.countUnreadByCcUserId(ccUserId);
+        return workflowCcRepository.countUnreadByCcUserId(ccUserId);
     }
 
     /**
      * 获取抄送人抄送总数
      */
     public long getTotalCount(String ccUserId) {
-        return workflowCcMapper.countTotalByCcUserId(ccUserId);
+        return workflowCcRepository.countByCcUserId(ccUserId);
     }
 
     /**
@@ -98,7 +98,7 @@ public class WorkflowCcService {
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean updateReadTime(String ccId) {
-        int rows = workflowCcMapper.updateReadTime(ccId, LocalDateTime.now());
+        int rows = workflowCcRepository.updateReadTime(ccId, LocalDateTime.now());
         if (rows > 0) {
             log.info("[抄送] 更新阅读时间: ccId={}", ccId);
             return true;
@@ -117,7 +117,7 @@ public class WorkflowCcService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int updateReadTimeByInstAndUser(String instId, String userId) {
-        int rows = workflowCcMapper.updateReadTimeByInstAndUser(instId, userId, LocalDateTime.now());
+        int rows = workflowCcRepository.updateReadTimeByInstAndUser(instId, userId, LocalDateTime.now());
         log.info("[抄送] 按实例用户更新阅读时间: instId={}, userId={}, count={}", instId, userId, rows);
         return rows;
     }
@@ -127,7 +127,7 @@ public class WorkflowCcService {
      */
     @Transactional(rollbackFor = Exception.class)
     public int markAllAsRead(String ccUserId) {
-        int rows = workflowCcMapper.batchMarkAsRead(ccUserId, LocalDateTime.now());
+        int rows = workflowCcRepository.markAllAsRead(ccUserId, LocalDateTime.now());
         log.info("[抄送] 批量标记已读: ccUserId={}, count={}", ccUserId, rows);
         return rows;
     }
@@ -138,7 +138,7 @@ public class WorkflowCcService {
     public Map<String, Object> testCcReadTime(String ccUserId) {
         Map<String, Object> result = new HashMap<>();
 
-        List<WorkflowCcPO> ccList = workflowCcMapper.selectByCcUserId(ccUserId);
+        List<WorkflowCc> ccList = workflowCcRepository.findByCcUserId(ccUserId);
         if (ccList == null || ccList.isEmpty()) {
             result.put("total", 0);
             result.put("readCount", 0);

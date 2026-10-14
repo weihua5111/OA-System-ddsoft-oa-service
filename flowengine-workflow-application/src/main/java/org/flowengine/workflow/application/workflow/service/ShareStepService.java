@@ -3,9 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.component.ShareStepComponent;
 import org.flowengine.workflow.application.component.ShareStepComponent.ShareStepConfigDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ShareStepConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ShareStepConfigPO;
 import org.flowengine.workflow.domain.model.step.ShareStepConfig;
+import org.flowengine.workflow.domain.repository.ShareStepConfigRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
@@ -35,7 +34,7 @@ public class ShareStepService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ShareStepService.class);
 
     private final ShareStepComponent shareStepComponent;
-    private final ShareStepConfigMapper shareStepConfigMapper;
+    private final ShareStepConfigRepository shareStepConfigRepository;
 
     private static final String CACHE_NAME = "workflow:sharestep:service";
 
@@ -171,10 +170,8 @@ public class ShareStepService {
     public void changeShareType(Long id, Long userId, String newShareType) {
         log.info("[共享步骤服务] 切换共享类型: id={}, newShareType={}", id, newShareType);
 
-        ShareStepConfigPO config = shareStepConfigMapper.selectById(id);
-        if (config == null) {
-            throw new WorkflowBusinessException("共享配置不存在");
-        }
+        ShareStepConfig config = shareStepConfigRepository.findById(id)
+                .orElseThrow(() -> new WorkflowBusinessException("共享配置不存在"));
 
         if (!config.getUserId().equals(userId)) {
             throw new WorkflowBusinessException("无权修改此共享配置");
@@ -182,7 +179,7 @@ public class ShareStepService {
 
         config.setShareType(newShareType);
         config.setUpdateTime(LocalDateTime.now());
-        shareStepConfigMapper.updateById(config);
+        shareStepConfigRepository.update(config);
 
         log.info("共享类型切换成功: id={}, newShareType={}", id, newShareType);
     }
@@ -194,7 +191,7 @@ public class ShareStepService {
     public Long importStepConfig(Long userId, String userName, ImportStepConfigRequest request) {
         log.info("[共享步骤服务] 导入配置: userId={}, stepName={}", userId, request.getStepName());
 
-        ShareStepConfigPO config = new ShareStepConfigPO();
+        ShareStepConfig config = new ShareStepConfig();
         config.setUserId(userId);
         config.setUserName(userName);
         config.setProcId(request.getProcId());
@@ -206,25 +203,25 @@ public class ShareStepService {
         config.setCreateTime(LocalDateTime.now());
         config.setDelFlag(0);
 
-        shareStepConfigMapper.insert(config);
-        log.info("步骤配置导入成功: id={}", config.getId());
+        ShareStepConfig saved = shareStepConfigRepository.save(config);
+        log.info("步骤配置导入成功: id={}", saved.getId());
 
-        return config.getId();
+        return saved.getId();
     }
 
     /**
      * 导出步骤配置
      */
-    public ShareStepConfigPO exportStepConfig(Long id) {
+    public ShareStepConfig exportStepConfig(Long id) {
         log.info("[共享步骤服务] 导出配置: id={}", id);
-        return shareStepConfigMapper.selectById(id);
+        return shareStepConfigRepository.findById(id).orElse(null);
     }
 
     /**
      * 检查步骤配置是否存在
      */
     public boolean checkStepConfigExists(Long userId, String procId, String stepKey) {
-        List<ShareStepConfigPO> configs = shareStepConfigMapper.selectByUserId(userId);
+        List<ShareStepConfig> configs = shareStepConfigRepository.findByUserId(userId);
         return configs.stream()
                 .anyMatch(c -> procId.equals(c.getProcId()) && stepKey.equals(c.getStepKey()));
     }

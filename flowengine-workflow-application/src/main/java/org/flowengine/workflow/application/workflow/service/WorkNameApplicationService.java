@@ -1,9 +1,9 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.definition.WorkNameExpression;
+import org.flowengine.workflow.domain.repository.WorkNameExpressionRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowWorkNameExpressionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowWorkNameExpressionPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +26,7 @@ public class WorkNameApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkNameApplicationService.class);
 
-    private final WorkflowWorkNameExpressionMapper workNameExpressionMapper;
+    private final WorkNameExpressionRepository workNameExpressionRepository;
 
     /**
      * 获取工作名称表达式列表
@@ -35,9 +35,9 @@ public class WorkNameApplicationService {
      */
     public List<Map<String, Object>> getExpressions(String procId) {
         log.info("获取工作名称表达式列表 procId={}", procId);
-        List<WorkflowWorkNameExpressionPO> expressions = workNameExpressionMapper.selectByProcId(procId);
+        List<WorkNameExpression> expressions = workNameExpressionRepository.findByProcId(procId);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (WorkflowWorkNameExpressionPO expr : expressions) {
+        for (WorkNameExpression expr : expressions) {
             result.add(convertToMap(expr));
         }
         return result;
@@ -223,21 +223,21 @@ public class WorkNameApplicationService {
 
         // 如果设为默认，先取消其他默认
         if (Boolean.TRUE.equals(isDefault)) {
-            workNameExpressionMapper.clearDefaultByProcId(procId);
+            workNameExpressionRepository.clearDefaultByProcId(procId);
         }
 
         // 检查是否存在
         if (data.get("id") != null) {
             Long id = ((Number) data.get("id")).longValue();
-            WorkflowWorkNameExpressionPO existing = workNameExpressionMapper.selectById(id);
+            WorkNameExpression existing = workNameExpressionRepository.findById(id).orElse(null);
             if (existing != null) {
-                workNameExpressionMapper.updateExpression(id, expressionText, expressionName, isDefault);
+                workNameExpressionRepository.updateExpression(id, expressionText, expressionName, isDefault);
                 return;
             }
         }
 
         // 新增
-        workNameExpressionMapper.insertExpression(procId, expressionText, expressionName, isDefault, createUser);
+        workNameExpressionRepository.insertExpression(procId, expressionText, expressionName, isDefault, createUser);
     }
 
     /**
@@ -275,7 +275,7 @@ public class WorkNameApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteExpression(Long id) {
         log.info("删除工作名称表达式 id={}", id);
-        workNameExpressionMapper.deleteById(id);
+        workNameExpressionRepository.deleteById(id);
     }
 
     /**
@@ -285,7 +285,7 @@ public class WorkNameApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteWorkNameExpression(String procId) {
         log.info("删除工作名称表达式 procId={}", procId);
-        workNameExpressionMapper.deleteByProcId(procId);
+        workNameExpressionRepository.deleteByProcId(procId);
     }
 
     /**
@@ -295,7 +295,7 @@ public class WorkNameApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteByProcId(String procId) {
         log.info("删除流程所有工作名称表达式: procId={}", procId);
-        workNameExpressionMapper.deleteByProcId(procId);
+        workNameExpressionRepository.deleteByProcId(procId);
     }
 
     /**
@@ -305,8 +305,8 @@ public class WorkNameApplicationService {
      */
     public Map<String, Object> getDefaultExpression(String procId) {
         log.info("获取默认工作名称表达式 procId={}", procId);
-        List<WorkflowWorkNameExpressionPO> expressions = workNameExpressionMapper.selectByProcId(procId);
-        for (WorkflowWorkNameExpressionPO expr : expressions) {
+        List<WorkNameExpression> expressions = workNameExpressionRepository.findByProcId(procId);
+        for (WorkNameExpression expr : expressions) {
             if (Boolean.TRUE.equals(expr.getIsDefault())) {
                 return convertToMap(expr);
             }
@@ -314,16 +314,16 @@ public class WorkNameApplicationService {
         return null;
     }
 
-    private Map<String, Object> convertToMap(WorkflowWorkNameExpressionPO po) {
+    private Map<String, Object> convertToMap(WorkNameExpression expr) {
         Map<String, Object> map = new HashMap<>();
-        map.put("id", po.getId());
-        map.put("procId", po.getProcId());
-        map.put("expressionText", po.getExpressionText());
-        map.put("expressionName", po.getExpressionName());
-        map.put("isDefault", po.getIsDefault());
-        map.put("createUser", po.getCreateUser());
-        map.put("createTime", po.getCreateTime());
-        map.put("updateTime", po.getUpdateTime());
+        map.put("id", expr.getId());
+        map.put("procId", expr.getProcId());
+        map.put("expressionText", expr.getExpressionText());
+        map.put("expressionName", expr.getExpressionName());
+        map.put("isDefault", expr.getIsDefault());
+        map.put("createUser", expr.getCreateUser());
+        map.put("createTime", expr.getCreateTime());
+        map.put("updateTime", expr.getUpdateTime());
         return map;
     }
 }

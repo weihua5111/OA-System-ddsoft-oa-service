@@ -2,12 +2,12 @@ package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.SaveDraftCallbackDTO;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftResultVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -40,10 +40,10 @@ class ProcessInstanceDraftServiceTest {
     private ProcessInstanceRepository processInstanceRepository;
 
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
 
     @Mock
-    private InstInfoMapper instInfoMapper;
+    private InstInfoRepository instInfoRepository;
 
     @Mock
     private ProcessOperateLogService processOperateLogService;
@@ -80,12 +80,12 @@ class ProcessInstanceDraftServiceTest {
     @Test
     void testSaveDraftCallback_WithExistingInstId() {
         // Given
-        InstInfoPO instInfoPO = new InstInfoPO();
-        instInfoPO.setInstId("test-inst-001");
-        instInfoPO.setName("测试草稿");
-        
-        when(instInfoMapper.selectByInstId("test-inst-001")).thenReturn(instInfoPO);
-        when(flowableEngineService.setVariable(anyString(), anyString(), any())).thenReturn(true);
+        InstInfo instInfo = new InstInfo();
+        instInfo.setInstId("test-inst-001");
+        instInfo.setName("测试草稿");
+
+        when(instInfoRepository.findByInstId("test-inst-001")).thenReturn(Optional.of(instInfo));
+        when(flowableEngineGateway.setVariable(anyString(), anyString(), any())).thenReturn(true);
 
         // When
         SaveDraftResultVO result = draftService.saveDraftCallback(testDraftDTO);
@@ -94,19 +94,19 @@ class ProcessInstanceDraftServiceTest {
         assertNotNull(result);
         assertEquals("test-inst-001", result.getInstId());
         assertTrue(result.getSuccess());
-        verify(instInfoMapper, times(1)).selectByInstId("test-inst-001");
+        verify(instInfoRepository, times(1)).findByInstId("test-inst-001");
     }
 
     @Test
     void testSaveDraftCallback_WithNewInstId() {
         // Given
         testDraftDTO.setInstId(null);
-        
+
         when(processInstanceRepository.findByProcKey("test-process")).thenReturn(Optional.of(testInstance));
-        when(flowableEngineService.generateInstId()).thenReturn("new-inst-001");
+        when(flowableEngineGateway.generateInstId()).thenReturn("new-inst-001");
         when(serialNumberApplicationService.generateSerialNumber(anyString(), anyString())).thenReturn("SN-001");
-        when(instInfoMapper.insert(any(InstInfoPO.class))).thenReturn(1);
-        when(flowableEngineService.setVariable(anyString(), anyString(), any())).thenReturn(true);
+        when(instInfoRepository.insert(any(InstInfo.class))).thenReturn(1);
+        when(flowableEngineGateway.setVariable(anyString(), anyString(), any())).thenReturn(true);
 
         // When
         SaveDraftResultVO result = draftService.saveDraftCallback(testDraftDTO);
@@ -116,7 +116,7 @@ class ProcessInstanceDraftServiceTest {
         assertEquals("new-inst-001", result.getInstId());
         assertTrue(result.getSuccess());
         verify(processInstanceRepository, times(1)).findByProcKey("test-process");
-        verify(instInfoMapper, times(1)).insert(any(InstInfoPO.class));
+        verify(instInfoRepository, times(1)).insert(any(InstInfo.class));
     }
 
     @Test
@@ -138,7 +138,7 @@ class ProcessInstanceDraftServiceTest {
         variables.put("draft_field2", "value2");
         variables.put("other_field", "other_value");
         
-        when(flowableEngineService.getVariables("test-inst-001")).thenReturn(variables);
+        when(flowableEngineGateway.getVariables("test-inst-001")).thenReturn(variables);
 
         // When
         Map<String, Object> result = draftService.getDraftData("test-inst-001");
@@ -149,13 +149,13 @@ class ProcessInstanceDraftServiceTest {
         assertEquals("value1", result.get("field1"));
         assertEquals("value2", result.get("field2"));
         assertFalse(result.containsKey("other_field"));
-        verify(flowableEngineService, times(1)).getVariables("test-inst-001");
+        verify(flowableEngineGateway, times(1)).getVariables("test-inst-001");
     }
 
     @Test
     void testGetDraftData_EmptyVariables() {
         // Given
-        when(flowableEngineService.getVariables("test-inst-001")).thenReturn(new HashMap<>());
+        when(flowableEngineGateway.getVariables("test-inst-001")).thenReturn(new HashMap<>());
 
         // When
         Map<String, Object> result = draftService.getDraftData("test-inst-001");
@@ -163,13 +163,13 @@ class ProcessInstanceDraftServiceTest {
         // Then
         assertNotNull(result);
         assertTrue(result.isEmpty());
-        verify(flowableEngineService, times(1)).getVariables("test-inst-001");
+        verify(flowableEngineGateway, times(1)).getVariables("test-inst-001");
     }
 
     @Test
     void testGetDraftData_Exception() {
         // Given
-        when(flowableEngineService.getVariables("test-inst-001")).thenThrow(new RuntimeException("DB error"));
+        when(flowableEngineGateway.getVariables("test-inst-001")).thenThrow(new RuntimeException("DB error"));
 
         // When
         Map<String, Object> result = draftService.getDraftData("test-inst-001");
@@ -177,7 +177,7 @@ class ProcessInstanceDraftServiceTest {
         // Then
         assertNotNull(result);
         assertTrue(result.isEmpty());
-        verify(flowableEngineService, times(1)).getVariables("test-inst-001");
+        verify(flowableEngineGateway, times(1)).getVariables("test-inst-001");
     }
 
 }

@@ -2,10 +2,10 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,14 +25,14 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class FreeFlowApplicationService {
 
-    private final FlowableEngineService flowableEngineService;
-    private final InstInfoMapper instInfoMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstInfoRepository instInfoRepository;
 
     public List<Map<String, Object>> getFreeFlowList(String status) {
         log.info("获取自由流程列表: status={}", status);
-        List<InstInfoPO> list = instInfoMapper.selectAll(0, 200);
+        List<InstInfo> list = instInfoRepository.findAll(0, 200);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (InstInfoPO po : list) {
+        for (InstInfo po : list) {
             if (!"freeflow".equalsIgnoreCase(po.getBusinessType())) {
                 continue;
             }
@@ -87,7 +87,7 @@ public class FreeFlowApplicationService {
         }
 
         String instId = "INST_" + System.currentTimeMillis();
-        InstInfoPO instInfo = new InstInfoPO();
+        InstInfo instInfo = new InstInfo();
         instInfo.setInstId(instId);
         instInfo.setName(title);
         instInfo.setProcessName(title);
@@ -107,7 +107,7 @@ public class FreeFlowApplicationService {
         // 保证不改表结构也能还原“申请原因+目标办理人”。
         instInfo.setBusinessKey(buildBusinessKey(reason, targetUserId, targetUserName));
 
-        instInfoMapper.insert(instInfo);
+        instInfoRepository.insert(instInfo);
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("title", title);
@@ -117,7 +117,7 @@ public class FreeFlowApplicationService {
         variables.put("starter", userId);
         variables.put("urgency", urgency);
 
-        flowableEngineService.startProcessInstance(definitionId, instId, variables);
+        flowableEngineGateway.startProcessInstance(definitionId, instId, variables);
         log.info("申请自由流程成功: instId={}", instId);
         return instId;
     }
@@ -136,7 +136,7 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("任务ID不能为空");
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -150,12 +150,12 @@ public class FreeFlowApplicationService {
         Map<String, Object> variables = new HashMap<>();
         variables.put("opinion", opinion);
         variables.put("approvalResult", approvalResult);
-        flowableEngineService.completeTask(taskId, variables);
+        flowableEngineGateway.completeTask(taskId, variables);
 
         if ("pass".equalsIgnoreCase(approvalResult) || "agree".equalsIgnoreCase(approvalResult)) {
-            instInfoMapper.updateStatus(instId, 3);
+            instInfoRepository.updateStatus(instId, 3);
         } else if ("reject".equalsIgnoreCase(approvalResult) || "disagree".equalsIgnoreCase(approvalResult)) {
-            instInfoMapper.updateStatus(instId, 9);
+            instInfoRepository.updateStatus(instId, 9);
         }
 
         log.info("审批自由流程成功: instId={}, taskId={}", instId, taskId);
@@ -169,9 +169,9 @@ public class FreeFlowApplicationService {
         int safeSize = Math.max(1, size);
         int offset = (safePage - 1) * safeSize;
 
-        List<InstInfoPO> list = instInfoMapper.selectByStarter(userId, offset, safeSize);
+        List<InstInfo> list = instInfoRepository.findByStarter(userId, offset, safeSize);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (InstInfoPO po : list) {
+        for (InstInfo po : list) {
             if (!"freeflow".equalsIgnoreCase(po.getBusinessType())) {
                 continue;
             }
@@ -184,7 +184,7 @@ public class FreeFlowApplicationService {
         if (instId == null || instId.isBlank()) {
             throw new WorkflowBusinessException("流程实例ID不能为空");
         }
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -202,8 +202,8 @@ public class FreeFlowApplicationService {
         detail.put("currentStepName", po.getCurrentStepName());
         detail.put("createTime", po.getCreateTime());
         detail.put("businessMeta", parseBusinessMeta(po.getBusinessKey()));
-        detail.put("historyTimeline", flowableEngineService.getHistoricTaskTimeline(instId));
-        detail.put("runningTimeline", flowableEngineService.getRunningTaskTimeline(instId));
+        detail.put("historyTimeline", flowableEngineGateway.getHistoricTaskTimeline(instId));
+        detail.put("runningTimeline", flowableEngineGateway.getRunningTaskTimeline(instId));
         return detail;
     }
 
@@ -212,7 +212,7 @@ public class FreeFlowApplicationService {
         if (instId == null || instId.isBlank()) {
             throw new WorkflowBusinessException("流程实例ID不能为空");
         }
-        InstInfoPO po = instInfoMapper.selectByInstId(instId);
+        InstInfo po = instInfoRepository.findByInstId(instId).orElse(null);
         if (po == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -223,14 +223,14 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("当前流程状态不允许取消");
         }
 
-        instInfoMapper.updateStatus(instId, 4);
+        instInfoRepository.updateStatus(instId, 4);
         po.setBusinessKey(buildBusinessKey(reason, null, null));
         po.setUpdateTime(LocalDateTime.now());
-        instInfoMapper.updateByInstId(po);
-        flowableEngineService.deleteProcessInstance(instId, reason == null ? "cancel freeflow" : reason);
+        instInfoRepository.updateByInstId(po);
+        flowableEngineGateway.deleteProcessInstance(instId, reason == null ? "cancel freeflow" : reason);
     }
 
-    private Map<String, Object> toApplyItem(InstInfoPO po) {
+    private Map<String, Object> toApplyItem(InstInfo po) {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", po.getId());
         item.put("instId", po.getInstId());

@@ -5,6 +5,9 @@ import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * {@link FlowableEngineGateway} 的 infrastructure 实现（薄委托）。
  *
@@ -50,5 +53,98 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
     @Override
     public void undeployProcess(String processDefinitionKey) {
         flowableEngineService.deleteProcessDefinitionByKey(processDefinitionKey);
+    }
+
+    // ==================== 20261014-A0-2 第 6 批新增（薄委托） ====================
+
+    /**
+     * {@inheritDoc}
+     * <p>三参原样转交；引擎返回的 {@code org.flowable.engine.runtime.ProcessInstance}
+     * 在此丢弃——调用方（FreeFlowApplicationService）不消费返回值，端口已声明为 void。
+     */
+    @Override
+    public void startProcessInstance(String processDefinitionKey, String businessKey, Map<String, Object> variables) {
+        flowableEngineService.startProcessInstance(processDefinitionKey, businessKey, variables);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void completeTask(String taskId, Map<String, Object> variables) {
+        flowableEngineService.completeTask(taskId, variables);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void deleteProcessInstance(String processInstanceId, String deleteReason) {
+        flowableEngineService.deleteProcessInstance(processInstanceId, deleteReason);
+    }
+
+    /** {@inheritDoc} 原样转交，返回值不做加工。 */
+    @Override
+    public List<Map<String, Object>> getHistoricTaskTimeline(String processInstanceId) {
+        return flowableEngineService.getHistoricTaskTimeline(processInstanceId);
+    }
+
+    /** {@inheritDoc} 原样转交，返回值不做加工。 */
+    @Override
+    public List<Map<String, Object>> getRunningTaskTimeline(String processInstanceId) {
+        return flowableEngineService.getRunningTaskTimeline(processInstanceId);
+    }
+
+    /** {@inheritDoc} 原样转交，返回值不做加工。 */
+    @Override
+    public List<String> getHandledInstanceIds(String userId) {
+        return flowableEngineService.getHandledInstanceIds(userId);
+    }
+
+    /** {@inheritDoc} 原样转交，返回值不做加工。 */
+    @Override
+    public String generateInstId() {
+        return flowableEngineService.generateInstId();
+    }
+
+    /** {@inheritDoc} 三参原样转交。 */
+    @Override
+    public boolean setVariable(String executionId, String variableName, Object value) {
+        return flowableEngineService.setVariable(executionId, variableName, value);
+    }
+
+    /** {@inheritDoc} 原样转交，返回值不做加工。 */
+    @Override
+    public Map<String, Object> getVariables(String executionId) {
+        return flowableEngineService.getVariables(executionId);
+    }
+
+    // ==================== 20261014-A0-2 第 6 批（第二批新增，薄委托） ====================
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public void suspendProcessInstance(String processInstanceId) {
+        flowableEngineService.suspendProcessInstance(processInstanceId);
+    }
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public void activateProcessInstance(String processInstanceId) {
+        flowableEngineService.activateProcessInstance(processInstanceId);
+    }
+
+    /** {@inheritDoc} 两参原样转交。 */
+    @Override
+    public void stopProcessInstance(String processInstanceId, String reason) {
+        flowableEngineService.stopProcessInstance(processInstanceId, reason);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>这里的布尔判断是<b>类型收敛</b>：调用方原本对引擎返回的
+     * {@code HistoricProcessInstance} 只做 {@code != null && getEndTime() == null}，
+     * 该引擎类型不能漏进 domain，故在适配器内就地求值。
+     * 判断逻辑与原调用点逐字一致，不额外捕获异常（异常照原样上抛，由调用方 try/catch）。
+     */
+    @Override
+    public boolean isInstanceRunningInEngine(String processInstanceId) {
+        var historic = flowableEngineService.getHistoricProcessInstance(processInstanceId);
+        return historic != null && historic.getEndTime() == null;
     }
 }

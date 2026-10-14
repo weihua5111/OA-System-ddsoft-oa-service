@@ -8,6 +8,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowWorkN
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -54,6 +55,17 @@ public class WorkNameExpressionRepositoryAdapter implements WorkNameExpressionRe
     @Override
     public int clearDefaultByProcId(String procId) {
         return workNameExpressionMapper.clearDefaultByProcId(procId);
+    }
+
+    @Override
+    public Optional<WorkNameExpression> findById(Long id) {
+        WorkflowWorkNameExpressionPO po = workNameExpressionMapper.selectById(id);
+        return po == null ? Optional.empty() : Optional.of(toDomain(po));
+    }
+
+    @Override
+    public int deleteByProcId(String procId) {
+        return workNameExpressionMapper.deleteByProcId(procId);
     }
 
     /**

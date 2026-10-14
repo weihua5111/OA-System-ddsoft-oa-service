@@ -261,12 +261,16 @@ public class ProcessInstanceApplicationService {
     }
 
     /**
-     * 获取 Flowable 引擎服务（供内部使用）
-     * 
-     * @return Flowable 引擎服务
+     * 获取 Flowable 引擎网关（供内部使用）
+     *
+     * <p>20261014-A0-2 第 6 批：返回类型由 infrastructure 的 {@code FlowableEngineService}
+     * 收敛为 domain 端口 {@link org.flowengine.workflow.domain.gateway.FlowableEngineGateway}，
+     * 避免 application/api 层经由本方法间接依赖 infrastructure。
+     *
+     * @return Flowable 引擎网关（domain 端口）
      */
-    public org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService getFlowableEngineService() {
-        return lifecycleService.getFlowableEngineService();
+    public org.flowengine.workflow.domain.gateway.FlowableEngineGateway getFlowableEngineGateway() {
+        return lifecycleService.getFlowableEngineGateway();
     }
 
     /**

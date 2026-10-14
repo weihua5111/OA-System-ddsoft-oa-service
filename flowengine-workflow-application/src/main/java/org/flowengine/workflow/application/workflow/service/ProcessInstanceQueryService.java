@@ -1,19 +1,21 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
-import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
+import org.flowengine.workflow.application.workflow.dto.MyRelatedInstanceVO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorVO;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
+import org.flowengine.workflow.domain.model.instance.InstStepBrief;
+import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,22 +29,26 @@ import java.util.stream.Collectors;
  * 
  * 开发时间：2026-09-05
  * 作者：chenweihua
- * 说明：此服务使用 CQRS 模式，包含跨表查询（workflowSysUserMapper、instStepMapper），
- *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
+ * 说明：此服务使用 CQRS 模式，包含跨表查询（用户信息、当前步骤），
+ *       标记 @CQRSQueryService 注解以在架构测试中获得豁免。
+ *       20261014-A0-2 第 6 批：按用户拍板「现行生效的 R4 规则无豁免」，
+ *       InstInfoMapper / SysUserMapper / InstStepMapper 全部切端口
+ *       （InstInfoRepository / SysUserRepository / InstStepQueryRepository），
+ *       Flowable 引擎调用改走 FlowableEngineGateway，本类不再出现任何
+ *       infrastructure 依赖；注解保留仅作历史标记，不依赖它获取豁免。
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@CQRSQueryService(reason = "包含跨表查询（workflowSysUserMapper、instStepMapper），不适合简单的Repository端口抽象")
+@CQRSQueryService(reason = "包含跨表查询（用户信息、当前步骤），不适合简单的Repository端口抽象")
 public class ProcessInstanceQueryService {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    
-    private final InstInfoMapper instInfoMapper;
+
     private final InstInfoRepository instInfoRepository;
-    private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper workflowSysUserMapper;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper instStepMapper;
-    private final ProcessInstanceLifecycleService lifecycleService;
+    private final SysUserRepository sysUserRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
 
     /**
      * 分页查询流程实例
@@ -54,22 +60,22 @@ public class ProcessInstanceQueryService {
         log.debug("分页查询流程实例: procKey={}, starter={}, status={}", 
                 query.getProcKey(), query.getStarter(), query.getStatus());
 
-        var wrapper = buildQueryWrapper(query);
-        wrapper.orderByDesc(InstInfoPO::getStartime);
+        InstInfoQueryCriteria criteria = buildQueryCriteria(query);
+        criteria.setOrderByStartimeDesc(true);
+        criteria.setOffset((query.getPageNum() - 1) * query.getPageSize());
+        criteria.setLimit(query.getPageSize());
 
-        int offset = (query.getPageNum() - 1) * query.getPageSize();
-        List<InstInfoPO> poList = instInfoMapper.selectPage(
-                new Page<>(offset / query.getPageSize() + 1, query.getPageSize()),
-                wrapper
-        ).getRecords();
-        
-        List<InstInfoVO> voList = WorkflowPOConverter.INSTANCE.toInstInfoVOList(poList);
-        
+        List<InstInfo> domainList = instInfoRepository.findByCriteria(criteria);
+
+        List<InstInfoVO> voList = domainList.stream()
+                .map(this::toInstInfoVO)
+                .collect(Collectors.toList());
+
         // 后置填充：发起人姓名/部门
         fillStarterInfo(voList);
         // 后置填充：当前办理人
         fillCurrentHandler(voList);
-        
+
         return voList;
     }
 
@@ -80,8 +86,8 @@ public class ProcessInstanceQueryService {
      * @return 总数
      */
     public long countByQuery(ProcessInstanceQueryDTO query) {
-        var wrapper = buildQueryWrapper(query);
-        return instInfoMapper.selectCount(wrapper);
+        InstInfoQueryCriteria criteria = buildQueryCriteria(query);
+        return instInfoRepository.countByCriteria(criteria);
     }
 
     /**
@@ -109,48 +115,51 @@ public class ProcessInstanceQueryService {
             throw new IllegalArgumentException("每页数量参数错误");
         }
         
-        var wrapper = new LambdaQueryWrapper<InstInfoPO>();
-        wrapper.eq(InstInfoPO::getDelFlag, 0);
+        InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
+        criteria.setDelFlag(0);
         
         if (cateId != null && !cateId.isBlank()) {
-            wrapper.eq(InstInfoPO::getProcId, cateId);
+            criteria.setProcId(cateId);
         }
         if (name != null && !name.isBlank()) {
-            wrapper.like(InstInfoPO::getName, name);
+            criteria.setName(name);
         }
         if (sn != null && !sn.isBlank()) {
-            wrapper.like(InstInfoPO::getSn, sn);
+            criteria.setSn(sn);
         }
         if (status != null && !status.isBlank()) {
             try {
-                wrapper.eq(InstInfoPO::getStatus, Integer.parseInt(status));
+                criteria.setStatus(Integer.parseInt(status));
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("状态参数格式错误");
             }
         }
         if (fromdate != null && !fromdate.isBlank()) {
-            wrapper.ge(InstInfoPO::getStartime, fromdate + " 00:00:00");
+            criteria.setStartimeFrom(fromdate + " 00:00:00");
         }
         if (todate != null && !todate.isBlank()) {
-            wrapper.le(InstInfoPO::getStartime, todate + " 23:59:59");
+            criteria.setStartimeTo(todate + " 23:59:59");
         }
-        wrapper.orderByDesc(InstInfoPO::getStartime);
+        criteria.setOrderByStartimeDesc(true);
+        criteria.setOffset((pageNum - 1) * pageSize);
+        criteria.setLimit(pageSize);
 
-        Page<InstInfoPO> page = instInfoMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        
-        List<String> instIds = page.getRecords().stream()
-                .map(InstInfoPO::getInstId)
+        List<InstInfo> records = instInfoRepository.findByCriteria(criteria);
+        long total = instInfoRepository.countByCriteria(criteria);
+
+        List<String> instIds = records.stream()
+                .map(InstInfo::getInstId)
                 .filter(Objects::nonNull)
                 .toList();
-        
+
         // 批量查询当前步骤和办理人
         Map<String, String> curhandlerMap = new HashMap<>();
         Map<String, String> curstepMap = new HashMap<>();
         if (!instIds.isEmpty()) {
             try {
-                List<org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO> currentSteps =
-                        instStepMapper.selectCurrentStepsByInstIds(instIds);
-                for (var step : currentSteps) {
+                List<InstStepBrief> currentSteps =
+                        instStepQueryRepository.findCurrentStepsByInstIds(instIds);
+                for (InstStepBrief step : currentSteps) {
                     if (step.getInstId() != null) {
                         if (step.getStepName() != null && !step.getStepName().isBlank()) {
                             curstepMap.putIfAbsent(step.getInstId(), step.getStepName());
@@ -164,9 +173,9 @@ public class ProcessInstanceQueryService {
                 log.warn("批量查询当前步骤失败: {}", e.getMessage());
             }
         }
-        
+
         // 构建返回数据
-        List<Map<String, Object>> rows = page.getRecords().stream().map(po -> {
+        List<Map<String, Object>> rows = records.stream().map(po -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", po.getId());
             row.put("instid", po.getInstId());
@@ -197,8 +206,8 @@ public class ProcessInstanceQueryService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("data", rows);
         result.put("list", rows);
-        result.put("totalCount", page.getTotal());
-        result.put("total", page.getTotal());
+        result.put("totalCount", total);
+        result.put("total", total);
         result.put("pageNo", pageNum);
         result.put("pageNum", pageNum);
         result.put("page", pageNum);
@@ -217,30 +226,30 @@ public class ProcessInstanceQueryService {
         log.debug("获取实例选择器数据: procId={}, starter={}, keyword={}", 
                 dto.getProcId(), dto.getStarter(), dto.getKeyword());
 
-        var wrapper = new LambdaQueryWrapper<InstInfoPO>();
+        InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
 
         if (dto.getProcId() != null && !dto.getProcId().isBlank()) {
-            wrapper.eq(InstInfoPO::getProcId, dto.getProcId());
+            criteria.setProcId(dto.getProcId());
         }
         if (dto.getInstId() != null && !dto.getInstId().isBlank()) {
-            wrapper.eq(InstInfoPO::getInstId, dto.getInstId());
+            criteria.setInstId(dto.getInstId());
         }
         if (dto.getStarter() != null && !dto.getStarter().isBlank()) {
-            wrapper.eq(InstInfoPO::getStarter, dto.getStarter());
+            criteria.setStarter(dto.getStarter());
         }
         if (dto.getStatus() != null) {
-            wrapper.eq(InstInfoPO::getStatus, dto.getStatus());
+            criteria.setStatus(dto.getStatus());
         }
         if (dto.getKeyword() != null && !dto.getKeyword().isBlank()) {
-            wrapper.and(w -> w.like(InstInfoPO::getName, dto.getKeyword())
-                    .or().like(InstInfoPO::getSn, dto.getKeyword()));
+            criteria.setKeyword(dto.getKeyword());
         }
 
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0)
-                .orderByDesc(InstInfoPO::getStartime);
+        criteria.setDeleteStatus(0);
+        criteria.setOrderByStartimeDesc(true);
+        criteria.setOffset((dto.getPageNum() - 1) * dto.getPageSize());
+        criteria.setLimit(dto.getPageSize());
 
-        Page<InstInfoPO> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        List<InstInfoPO> list = instInfoMapper.selectPage(page, wrapper).getRecords();
+        List<InstInfo> list = instInfoRepository.findByCriteria(criteria);
 
         return list.stream()
                 .map(this::toSelectorVO)
@@ -248,47 +257,94 @@ public class ProcessInstanceQueryService {
     }
 
     /**
-     * 构建查询条件
+     * 构建查询条件（原 buildQueryWrapper 的条件逐条平移为 InstInfoQueryCriteria）
      * 
      * @param query 查询条件
-     * @return 查询包装器
+     * @return 查询条件对象
      */
-    private LambdaQueryWrapper<InstInfoPO> buildQueryWrapper(ProcessInstanceQueryDTO query) {
-        var wrapper = new LambdaQueryWrapper<InstInfoPO>();
+    private InstInfoQueryCriteria buildQueryCriteria(ProcessInstanceQueryDTO query) {
+        InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
 
         if (query.getInstId() != null && !query.getInstId().isBlank()) {
-            wrapper.eq(InstInfoPO::getInstId, query.getInstId());
+            criteria.setInstId(query.getInstId());
         }
         if (query.getProcKey() != null && !query.getProcKey().isBlank()) {
-            wrapper.eq(InstInfoPO::getProcKey, query.getProcKey());
+            criteria.setProcKey(query.getProcKey());
         }
         if (query.getCategoryId() != null && !query.getCategoryId().isBlank()) {
-            wrapper.eq(InstInfoPO::getProcId, query.getCategoryId());
+            criteria.setProcId(query.getCategoryId());
         }
         if (query.getName() != null && !query.getName().isBlank()) {
-            wrapper.like(InstInfoPO::getName, query.getName());
+            criteria.setName(query.getName());
         }
         if (query.getSn() != null && !query.getSn().isBlank()) {
-            wrapper.like(InstInfoPO::getSn, query.getSn());
+            criteria.setSn(query.getSn());
         }
         if (query.getStarter() != null && !query.getStarter().isBlank()) {
-            wrapper.eq(InstInfoPO::getStarter, query.getStarter());
+            criteria.setStarter(query.getStarter());
         }
         if (query.getStatus() != null) {
-            wrapper.eq(InstInfoPO::getStatus, query.getStatus());
+            criteria.setStatus(query.getStatus());
         }
         if (query.getUrgency() != null && !query.getUrgency().isBlank()) {
-            wrapper.eq(InstInfoPO::getUrgency, query.getUrgency());
+            criteria.setUrgency(query.getUrgency());
         }
         if (query.getBusinessKey() != null && !query.getBusinessKey().isBlank()) {
-            wrapper.eq(InstInfoPO::getBusinessKey, query.getBusinessKey());
+            criteria.setBusinessKey(query.getBusinessKey());
         }
         if (query.getBusinessType() != null && !query.getBusinessType().isBlank()) {
-            wrapper.eq(InstInfoPO::getBusinessType, query.getBusinessType());
+            criteria.setBusinessType(query.getBusinessType());
         }
 
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        return wrapper;
+        criteria.setDeleteStatus(0);
+        return criteria;
+    }
+
+    /**
+     * 领域模型转 VO（字段集与迁移前 PO→VO 的 MapStruct 自动映射逐字对齐）
+     * 
+     * @param info 流程实例领域模型
+     * @return 流程实例 VO
+     */
+    private InstInfoVO toInstInfoVO(InstInfo info) {
+        if (info == null) {
+            return null;
+        }
+        InstInfoVO vo = new InstInfoVO();
+        vo.setId(info.getId());
+        vo.setInstId(info.getInstId());
+        vo.setName(info.getName());
+        vo.setSn(info.getSn());
+        vo.setStartime(info.getStartime());
+        vo.setStarter(info.getStarter());
+        vo.setUrgency(info.getUrgency());
+        vo.setNum(info.getNum());
+        vo.setWorkNameExpression(info.getWorkNameExpression());
+        vo.setStepFormInfo(info.getStepFormInfo());
+        vo.setProcessName(info.getProcessName());
+        vo.setStatus(info.getStatus());
+        vo.setHoldUpStatus(info.getHoldUpStatus());
+        vo.setTimeOutStatus(info.getTimeOutStatus());
+        vo.setDeleteStatus(info.getDeleteStatus());
+        vo.setExcelTotalAddress(info.getExcelTotalAddress());
+        vo.setExcelMonthAddress(info.getExcelMonthAddress());
+        vo.setProcId(info.getProcId());
+        vo.setProcKey(info.getProcKey());
+        vo.setModelid(info.getModelid());
+        vo.setCurrentStepId(info.getCurrentStepId());
+        vo.setCurrentStepName(info.getCurrentStepName());
+        vo.setTaskid(info.getTaskid());
+        vo.setStepid(info.getStepid());
+        vo.setBusinessKey(info.getBusinessKey());
+        vo.setBusinessType(info.getBusinessType());
+        vo.setFormId(info.getFormId());
+        vo.setFrmVer(info.getFrmVer());
+        vo.setTenantId(info.getTenantId());
+        vo.setCreateTime(info.getCreateTime());
+        vo.setUpdateTime(info.getUpdateTime());
+        vo.setDelFlag(info.getDelFlag());
+        // userId / userName / deptName / curhandler 由后置填充（fillStarterInfo / fillCurrentHandler）设置
+        return vo;
     }
 
     /**
@@ -296,6 +352,7 @@ public class ProcessInstanceQueryService {
      * 开发时间：2026-09-05
      * 作者：chenweihua
      * 优化：使用批量查询接口 selectByUserIds 替代循环查询，彻底解决 N+1 问题
+     * 20261014-A0-2 第 6 批：SysUserMapper.selectByUserIds 直连改走 SysUserRepository 端口
      * @param list 流程实例列表
      */
     private void fillStarterInfo(List<InstInfoVO> list) {
@@ -312,13 +369,12 @@ public class ProcessInstanceQueryService {
             return;
         }
         
-        Map<String, org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> userMap = new HashMap<>();
+        Map<String, SysUser> userMap = new HashMap<>();
         try {
             // 彻底优化：使用批量查询接口替代循环查询
             List<String> userIdList = new ArrayList<>(starterSet);
-            List<org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> users = 
-                    workflowSysUserMapper.selectByUserIds(userIdList);
-            
+            List<SysUser> users = sysUserRepository.findByUserIds(userIdList);
+
             if (users != null) {
                 userMap = users.stream().collect(Collectors.toMap(
                         user -> String.valueOf(user.getUserId()),
@@ -335,7 +391,7 @@ public class ProcessInstanceQueryService {
             if (starter == null || starter.isBlank()) {
                 continue;
             }
-            org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO user = userMap.get(starter);
+            SysUser user = userMap.get(starter);
             if (user != null) {
                 String realName = user.getNickName();
                 if (realName == null || realName.isBlank()) {
@@ -350,6 +406,8 @@ public class ProcessInstanceQueryService {
 
     /**
      * 填充当前办理人（批量查询）
+     * 20261014-A0-2 第 6 批：InstStepMapper.selectCurrentStepsByInstIds 直连改走
+     * InstStepQueryRepository 端口
      * 
      * @param list 流程实例列表
      */
@@ -369,10 +427,9 @@ public class ProcessInstanceQueryService {
         
         Map<String, String> handlerMap = new HashMap<>();
         try {
-            List<org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO> steps =
-                    instStepMapper.selectCurrentStepsByInstIds(instIds);
+            List<InstStepBrief> steps = instStepQueryRepository.findCurrentStepsByInstIds(instIds);
             if (steps != null) {
-                for (var step : steps) {
+                for (InstStepBrief step : steps) {
                     if (step.getInstId() != null && step.getCurhandler() != null && !step.getCurhandler().isBlank()) {
                         handlerMap.put(step.getInstId(), step.getCurhandler());
                     }
@@ -390,10 +447,10 @@ public class ProcessInstanceQueryService {
     /**
      * 转换为选择器 VO
      * 
-     * @param po 流程实例 PO
+     * @param po 流程实例领域模型
      * @return 选择器 VO
      */
-    private ProcessInstanceSelectorVO toSelectorVO(InstInfoPO po) {
+    private ProcessInstanceSelectorVO toSelectorVO(InstInfo po) {
         return new ProcessInstanceSelectorVO(
                 po.getInstId(),
                 po.getName(),
@@ -454,45 +511,44 @@ public class ProcessInstanceQueryService {
      * @param pageSize 每页数量
      * @return 相关实例列表
      */
-    public List<org.flowengine.workflow.application.workflow.dto.MyRelatedInstanceVO> getMyRelateInstList(
+    public List<MyRelatedInstanceVO> getMyRelateInstList(
             String userId, String keyword, String relateType, int pageNum, int pageSize) {
         log.info("获取我的相关实例: userId={}, keyword={}, relateType={}, pageNum={}, pageSize={}",
                 userId, keyword, relateType, pageNum, pageSize);
 
-        List<InstInfoPO> instances = new ArrayList<>();
+        List<InstInfo> instances = new ArrayList<>();
 
         // 根据关联类型查询
         if (relateType == null || relateType.isBlank() || "launch".equalsIgnoreCase(relateType)) {
             // 我发起的
-            var wrapper = new LambdaQueryWrapper<InstInfoPO>();
-            wrapper.eq(InstInfoPO::getStarter, userId)
-                    .eq(InstInfoPO::getDeleteStatus, 0);
+            InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
+            criteria.setStarter(userId);
+            criteria.setDeleteStatus(0);
             if (keyword != null && !keyword.isBlank()) {
-                wrapper.and(w -> w.like(InstInfoPO::getName, keyword)
-                        .or().like(InstInfoPO::getSn, keyword));
+                criteria.setKeyword(keyword);
             }
-            wrapper.orderByDesc(InstInfoPO::getStartime);
-            instances.addAll(instInfoMapper.selectList(wrapper));
+            criteria.setOrderByStartimeDesc(true);
+            instances.addAll(instInfoRepository.findByCriteria(criteria));
         }
 
         if (relateType == null || relateType.isBlank() || "handle".equalsIgnoreCase(relateType)) {
             // 我办理的（需要查询Flowable任务）
             try {
-                List<String> handledInstIds = lifecycleService.getFlowableEngineService().getHandledInstanceIds(userId);
+                List<String> handledInstIds = flowableEngineGateway.getHandledInstanceIds(userId);
                 if (handledInstIds != null && !handledInstIds.isEmpty()) {
                     // 批量查询避免 N+1 问题
-                    var wrapper = new LambdaQueryWrapper<InstInfoPO>();
-                    wrapper.in(InstInfoPO::getInstId, handledInstIds)
-                            .eq(InstInfoPO::getDeleteStatus, 0);
-                    List<InstInfoPO> handledInstances = instInfoMapper.selectList(wrapper);
-                    
-                    // 使用 Set 来去重，避免 PO 对象 equals 方法未正确实现的问题
+                    InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
+                    criteria.setInstIds(handledInstIds);
+                    criteria.setDeleteStatus(0);
+                    List<InstInfo> handledInstances = instInfoRepository.findByCriteria(criteria);
+
+                    // 使用 Set 来去重，避免领域对象 equals 方法未正确实现的问题
                     Set<String> existingInstIds = instances.stream()
-                            .map(InstInfoPO::getInstId)
+                            .map(InstInfo::getInstId)
                             .filter(Objects::nonNull)
                             .collect(Collectors.toSet());
-                    
-                    for (InstInfoPO po : handledInstances) {
+
+                    for (InstInfo po : handledInstances) {
                         if (keyword == null || keyword.isBlank()
                                 || (po.getName() != null && po.getName().contains(keyword))
                                 || (po.getSn() != null && po.getSn().contains(keyword))) {
@@ -514,10 +570,10 @@ public class ProcessInstanceQueryService {
         if (start >= instances.size()) {
             return List.of();
         }
-        List<InstInfoPO> pagedList = instances.subList(start, end);
+        List<InstInfo> pagedList = instances.subList(start, end);
 
         return pagedList.stream()
-                .map(po -> new org.flowengine.workflow.application.workflow.dto.MyRelatedInstanceVO(
+                .map(po -> new MyRelatedInstanceVO(
                         po.getInstId(),
                         po.getName(),
                         po.getSn(),
@@ -539,11 +595,11 @@ public class ProcessInstanceQueryService {
     /**
      * 判断关联类型
      * 
-     * @param po 流程实例PO
+     * @param po 流程实例领域模型
      * @param userId 用户ID
      * @return 关联类型
      */
-    private String determineRelateType(InstInfoPO po, String userId) {
+    private String determineRelateType(InstInfo po, String userId) {
         if (po.getStarter() != null && userId.equals(po.getStarter())) {
             return "launch";
         }
