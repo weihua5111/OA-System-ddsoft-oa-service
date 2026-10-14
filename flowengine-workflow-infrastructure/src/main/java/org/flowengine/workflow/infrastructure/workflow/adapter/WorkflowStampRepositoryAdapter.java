@@ -57,6 +57,17 @@ public class WorkflowStampRepositoryAdapter implements WorkflowStampRepository {
         return stampMapper.insert(toPO(stamp));
     }
 
+    /**
+     * 20261014-A0-2 第 6 批：新增印章并返回带回填主键的实例。
+     * MP ASSIGN_ID 会把生成的主键回填到 PO 上，转回领域模型带给调用方。
+     */
+    @Override
+    public WorkflowStamp insertAndReturn(WorkflowStamp stamp) {
+        WorkflowStampPO po = toPO(stamp);
+        stampMapper.insert(po);
+        return toDomain(po);
+    }
+
     @Override
     public int updateById(WorkflowStamp stamp) {
         return stampMapper.updateById(toPO(stamp));

@@ -1,10 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowBookmarkMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowRelatedDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowBookmarkPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowRelatedDataPO;
+import org.flowengine.workflow.domain.model.instance.WorkflowRelatedData;
+import org.flowengine.workflow.domain.model.workflow.WorkflowBookmark;
+import org.flowengine.workflow.domain.repository.WorkflowBookmarkRepository;
+import org.flowengine.workflow.domain.repository.WorkflowRelatedDataRepository;
 import org.flowengine.workflow.application.workflow.dto.BookmarkDTO;
 import org.flowengine.workflow.application.workflow.dto.RelatedDataDTO;
 import org.flowengine.common.core.exception.ServiceException;
@@ -27,8 +27,8 @@ public class WorkflowRelatedDataService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowRelatedDataService.class);
 
-    private final WorkflowRelatedDataMapper relatedDataMapper;
-    private final WorkflowBookmarkMapper bookmarkMapper;
+    private final WorkflowRelatedDataRepository relatedDataRepository;
+    private final WorkflowBookmarkRepository bookmarkRepository;
 
     private static final String CACHE_NAME = "workflow:relateddata";
 
@@ -36,11 +36,11 @@ public class WorkflowRelatedDataService {
      * Get related data list
      */
     public List<RelatedDataDTO> list(String instId, String stepId) {
-        List<WorkflowRelatedDataPO> dataList;
+        List<WorkflowRelatedData> dataList;
         if (stepId != null && !stepId.isEmpty()) {
-            dataList = relatedDataMapper.selectByInstIdAndStepId(instId, stepId);
+            dataList = relatedDataRepository.findByInstIdAndStepId(instId, stepId);
         } else {
-            dataList = relatedDataMapper.selectByInstId(instId);
+            dataList = relatedDataRepository.findByInstId(instId);
         }
         return dataList.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
@@ -53,7 +53,7 @@ public class WorkflowRelatedDataService {
     public Long add(RelatedDataDTO dto) {
         log.info("Add related data: instId={}, dataType={}, dataKey={}", dto.getInstId(), dto.getDataType(), dto.getDataKey());
 
-        WorkflowRelatedDataPO data = new WorkflowRelatedDataPO();
+        WorkflowRelatedData data = new WorkflowRelatedData();
         data.setInstId(dto.getInstId());
         data.setStepId(dto.getStepId());
         data.setDataType(dto.getDataType());
@@ -62,8 +62,7 @@ public class WorkflowRelatedDataService {
         data.setCreateUser(dto.getCreateUser());
         data.setCreateTime(LocalDateTime.now());
 
-        relatedDataMapper.insert(data);
-        return data.getId();
+        return relatedDataRepository.insert(data).getId();
     }
 
     /**
@@ -73,7 +72,7 @@ public class WorkflowRelatedDataService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void update(Long id, RelatedDataDTO dto) {
         log.info("Update related data: id={}", id);
-        WorkflowRelatedDataPO data = relatedDataMapper.selectById(id);
+        WorkflowRelatedData data = relatedDataRepository.findById(id);
         if (data == null) {
             throw new WorkflowBusinessException("Related data not found");
         }
@@ -82,7 +81,7 @@ public class WorkflowRelatedDataService {
         data.setDataKey(dto.getDataKey());
         data.setDataValue(dto.getDataValue());
 
-        relatedDataMapper.updateById(data);
+        relatedDataRepository.update(data);
     }
 
     /**
@@ -92,14 +91,14 @@ public class WorkflowRelatedDataService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void delete(Long id) {
         log.info("Delete related data: id={}", id);
-        relatedDataMapper.deleteById(id);
+        relatedDataRepository.deleteById(id);
     }
 
     /**
      * Get bookmark list
      */
     public List<BookmarkDTO> getBookmarks(String instId, Long userId) {
-        List<WorkflowBookmarkPO> bookmarks = bookmarkMapper.selectByInstIdAndUserId(instId, userId);
+        List<WorkflowBookmark> bookmarks = bookmarkRepository.selectByInstIdAndUserId(instId, userId);
         return bookmarks.stream().map(this::convertBookmarkToDTO).collect(Collectors.toList());
     }
 
@@ -111,15 +110,14 @@ public class WorkflowRelatedDataService {
     public Long addBookmark(BookmarkDTO dto) {
         log.info("Add bookmark: instId={}, bookmarkName={}, userId={}", dto.getInstId(), dto.getBookmarkName(), dto.getUserId());
 
-        WorkflowBookmarkPO bookmark = new WorkflowBookmarkPO();
+        WorkflowBookmark bookmark = new WorkflowBookmark();
         bookmark.setInstId(dto.getInstId());
         bookmark.setUserId(dto.getUserId());
         bookmark.setBookmarkName(dto.getBookmarkName());
         bookmark.setBookmarkUrl(dto.getBookmarkUrl());
         bookmark.setCreateTime(LocalDateTime.now());
 
-        bookmarkMapper.insert(bookmark);
-        return bookmark.getId();
+        return bookmarkRepository.insertAndReturn(bookmark).getId();
     }
 
     /**
@@ -129,10 +127,10 @@ public class WorkflowRelatedDataService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void deleteBookmark(Long id) {
         log.info("Delete bookmark: id={}", id);
-        bookmarkMapper.deleteById(id);
+        bookmarkRepository.deleteById(id);
     }
 
-    private RelatedDataDTO convertToDTO(WorkflowRelatedDataPO po) {
+    private RelatedDataDTO convertToDTO(WorkflowRelatedData po) {
         if (po == null) {
             return null;
         }
@@ -147,7 +145,7 @@ public class WorkflowRelatedDataService {
         return dto;
     }
 
-    private BookmarkDTO convertBookmarkToDTO(WorkflowBookmarkPO po) {
+    private BookmarkDTO convertBookmarkToDTO(WorkflowBookmark po) {
         if (po == null) {
             return null;
         }

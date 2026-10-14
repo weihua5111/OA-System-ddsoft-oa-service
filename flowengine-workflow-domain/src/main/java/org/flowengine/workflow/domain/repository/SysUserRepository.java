@@ -36,4 +36,21 @@ public interface SysUserRepository {
      * @return 用户领域模型列表；未命中返回空列表
      */
     List<SysUser> findByUserIds(List<String> userIds);
+
+    /**
+     * 按一组部门 ID 批量查询用户。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code SysUserMapper.selectByDeptIds} 自定义 SQL。
+     * <p>
+     * <b>口径说明</b>：原 SQL 带 {@code ORDER BY u.dept_id, u.user_id}——单查版本
+     * {@code selectByDeptId} 没有ORDER BY，批量取数必须显式排序，否则同一部门内的
+     * 用户顺序会随执行计划漂移。此处原样保留该排序，不做调整。
+     * <p>
+     * <b>调用方契约</b>：{@code IN} 列表长度随部门数增长，一次性下发会触达驱动参数上限，
+     * 因此<b>调用方必须自行分批</b>后再调用本方法（见 application 层 BatchQueryUtil）。
+     *
+     * @param deptIds 部门ID列表，允许为 null 或空（此时返回空列表，不下发 SQL）
+     * @return 用户领域模型列表；未命中返回空列表
+     */
+    List<SysUser> findByDeptIds(List<Long> deptIds);
 }

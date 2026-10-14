@@ -5,10 +5,10 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.flowengine.workflow.application.workflow.dto.DeptUserTreeNodeDTO;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
+import org.flowengine.workflow.domain.model.user.SysDept;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.SysDeptRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -25,6 +25,9 @@ import java.util.stream.Collectors;
  * 1. 获取完整的部门用户树
  * 2. 懒加载获取子节点
  * 3. 获取用户所在部门及上级部门
+ *
+ * 20261014-A0-2 第 6 批：SysDeptMapper/SysUserMapper 直连收敛为
+ * {@link SysDeptRepository} / {@link SysUserRepository} 两个领域端口。
  */
 @Service
 @RequiredArgsConstructor
@@ -37,8 +40,8 @@ public class DeptUserTreeService {
      */
     private static final int QUERY_BATCH_SIZE = 500;
 
-    private final SysDeptMapper sysDeptMapper;
-    private final SysUserMapper sysUserMapper;
+    private final SysDeptRepository sysDeptRepository;
+    private final SysUserRepository sysUserRepository;
 
     /**
      * 获取部门用户树 - 对应 /misc/deptuser
@@ -50,19 +53,19 @@ public class DeptUserTreeService {
         List<DeptUserTreeNodeDTO> result = new ArrayList<>();
 
         // 获取所有正常状态的部门
-        List<SysDeptPO> allDepts = sysDeptMapper.selectNormalDepts();
+        List<SysDept> allDepts = sysDeptRepository.findNormalDepts();
         if (CollUtil.isEmpty(allDepts)) {
             log.warn("未找到任何部门");
             return result;
         }
 
-        Map<Long, List<SysDeptPO>> childDeptsByParentId = indexByParentId(allDepts);
+        Map<Long, List<SysDept>> childDeptsByParentId = indexByParentId(allDepts);
         // 含子部门的节点，其 children 最终会被子部门列表覆盖，用户只有落在叶子节点上才会对外可见，
         // 因此只加载叶子部门的用户：结果与逐部门加载完全等价，且省去必然被丢弃的数据传输
-        Map<Long, List<SysUserPO>> usersByDeptId = indexByDeptId(leafDeptIds(allDepts, childDeptsByParentId));
+        Map<Long, List<SysUser>> usersByDeptId = indexByDeptId(leafDeptIds(allDepts, childDeptsByParentId));
 
         // 如果是顶级部门（parentId为0或null），直接添加
-        for (SysDeptPO dept : allDepts) {
+        for (SysDept dept : allDepts) {
             if (dept.getParentId() == null || dept.getParentId() == 0) {
                 DeptUserTreeNodeDTO deptNode = convertDeptToNode(dept, usersByDeptId);
                 fillChildDepts(deptNode, childDeptsByParentId, usersByDeptId);
@@ -87,7 +90,7 @@ public class DeptUserTreeService {
 
         try {
             Long userIdLong = Long.parseLong(userId);
-            SysUserPO user = sysUserMapper.selectByUserId(userIdLong);
+            SysUser user = sysUserRepository.findByUserId(userIdLong);
             if (user == null) {
                 log.warn("用户不存在: userId={}", userId);
                 return result;
@@ -95,15 +98,15 @@ public class DeptUserTreeService {
 
             // 获取用户所在部门
             if (user.getDeptId() != null) {
-                List<SysDeptPO> allDepts = sysDeptMapper.selectAllDepts();
-                Map<Long, SysDeptPO> deptMap = allDepts.stream()
-                        .collect(Collectors.toMap(SysDeptPO::getDeptId, d -> d));
+                List<SysDept> allDepts = sysDeptRepository.findAllDepts();
+                Map<Long, SysDept> deptMap = allDepts.stream()
+                        .collect(Collectors.toMap(SysDept::getDeptId, d -> d));
 
                 // 从当前部门向上遍历到根部门
                 Long currentDeptId = user.getDeptId();
-                List<SysDeptPO> ancestors = new ArrayList<>();
+                List<SysDept> ancestors = new ArrayList<>();
                 while (currentDeptId != null && currentDeptId != 0) {
-                    SysDeptPO dept = deptMap.get(currentDeptId);
+                    SysDept dept = deptMap.get(currentDeptId);
                     if (dept == null) {
                         break;
                     }
@@ -112,8 +115,8 @@ public class DeptUserTreeService {
                 }
 
                 // 先把完整链路收集完再一次性取用户，避免向上遍历时每层都发一次查询
-                Map<Long, List<SysUserPO>> usersByDeptId = indexByDeptId(deptIdsOf(ancestors));
-                for (SysDeptPO dept : ancestors) {
+                Map<Long, List<SysUser>> usersByDeptId = indexByDeptId(deptIdsOf(ancestors));
+                for (SysDept dept : ancestors) {
                     result.add(convertDeptToNode(dept, usersByDeptId));
                 }
             }
@@ -139,15 +142,15 @@ public class DeptUserTreeService {
             }
 
             // 获取子部门
-            List<SysDeptPO> childDepts;
+            List<SysDept> childDepts;
             if (parentIdLong == 0) {
                 // 获取顶级部门
-                List<SysDeptPO> allDepts = sysDeptMapper.selectNormalDepts();
+                List<SysDept> allDepts = sysDeptRepository.findNormalDepts();
                 childDepts = allDepts.stream()
                         .filter(d -> d.getParentId() == null || d.getParentId() == 0)
                         .collect(Collectors.toList());
             } else {
-                childDepts = sysDeptMapper.selectChildDeptIds(parentIdLong);
+                childDepts = sysDeptRepository.findChildDeptsByParentId(parentIdLong);
             }
 
             if (CollUtil.isEmpty(childDepts)) {
@@ -156,11 +159,12 @@ public class DeptUserTreeService {
 
             // 一次性取回这批部门的下一级与直属用户，替换原循环内对每个部门的两次查询
             List<Long> deptIds = deptIdsOf(childDepts);
-            Map<Long, List<SysDeptPO>> grandChildrenByDeptId = indexByParentId(
-                    BatchQueryUtil.queryInBatches(deptIds, QUERY_BATCH_SIZE, sysDeptMapper::selectChildDeptIdsByParentIds));
-            Map<Long, List<SysUserPO>> usersByDeptId = indexByDeptId(deptIds);
+            Map<Long, List<SysDept>> grandChildrenByDeptId = indexByParentId(
+                    BatchQueryUtil.queryInBatches(deptIds, QUERY_BATCH_SIZE,
+                            sysDeptRepository::findChildDeptsByParentIds));
+            Map<Long, List<SysUser>> usersByDeptId = indexByDeptId(deptIds);
 
-            for (SysDeptPO dept : childDepts) {
+            for (SysDept dept : childDepts) {
                 DeptUserTreeNodeDTO node = convertDeptToNode(dept, usersByDeptId);
                 node.setHasChildren(grandChildrenByDeptId.containsKey(dept.getDeptId()));
                 result.add(node);
@@ -182,16 +186,16 @@ public class DeptUserTreeService {
      * 作者：chenweihua
      */
     private void fillChildDepts(DeptUserTreeNodeDTO parentNode,
-                                Map<Long, List<SysDeptPO>> childDeptsByParentId,
-                                Map<Long, List<SysUserPO>> usersByDeptId) {
+                                Map<Long, List<SysDept>> childDeptsByParentId,
+                                Map<Long, List<SysUser>> usersByDeptId) {
         Long parentDeptId = parentNode.getId() != null ? Long.parseLong(parentNode.getId()) : null;
-        List<SysDeptPO> children = childDeptsByParentId.get(parentDeptId);
+        List<SysDept> children = childDeptsByParentId.get(parentDeptId);
         if (CollUtil.isEmpty(children)) {
             return;
         }
 
         List<DeptUserTreeNodeDTO> childNodes = new ArrayList<>(children.size());
-        for (SysDeptPO dept : children) {
+        for (SysDept dept : children) {
             DeptUserTreeNodeDTO childNode = convertDeptToNode(dept, usersByDeptId);
             fillChildDepts(childNode, childDeptsByParentId, usersByDeptId);
             childNodes.add(childNode);
@@ -207,9 +211,9 @@ public class DeptUserTreeService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    private Map<Long, List<SysDeptPO>> indexByParentId(List<SysDeptPO> depts) {
-        Map<Long, List<SysDeptPO>> index = new HashMap<>();
-        for (SysDeptPO dept : depts) {
+    private Map<Long, List<SysDept>> indexByParentId(List<SysDept> depts) {
+        Map<Long, List<SysDept>> index = new HashMap<>();
+        for (SysDept dept : depts) {
             if (dept.getParentId() == null) {
                 continue;
             }
@@ -224,10 +228,10 @@ public class DeptUserTreeService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    private Map<Long, List<SysUserPO>> indexByDeptId(List<Long> deptIds) {
-        Map<Long, List<SysUserPO>> index = new HashMap<>();
-        for (SysUserPO user : BatchQueryUtil.queryInBatches(
-                deptIds, QUERY_BATCH_SIZE, sysUserMapper::selectByDeptIds)) {
+    private Map<Long, List<SysUser>> indexByDeptId(List<Long> deptIds) {
+        Map<Long, List<SysUser>> index = new HashMap<>();
+        for (SysUser user : BatchQueryUtil.queryInBatches(
+                deptIds, QUERY_BATCH_SIZE, sysUserRepository::findByDeptIds)) {
             if (user.getDeptId() == null) {
                 continue;
             }
@@ -242,9 +246,9 @@ public class DeptUserTreeService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    private List<Long> leafDeptIds(List<SysDeptPO> depts, Map<Long, List<SysDeptPO>> childDeptsByParentId) {
+    private List<Long> leafDeptIds(List<SysDept> depts, Map<Long, List<SysDept>> childDeptsByParentId) {
         return depts.stream()
-                .map(SysDeptPO::getDeptId)
+                .map(SysDept::getDeptId)
                 .filter(deptId -> deptId != null && !childDeptsByParentId.containsKey(deptId))
                 .collect(Collectors.toList());
     }
@@ -255,9 +259,9 @@ public class DeptUserTreeService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    private List<Long> deptIdsOf(List<SysDeptPO> depts) {
+    private List<Long> deptIdsOf(List<SysDept> depts) {
         return depts.stream()
-                .map(SysDeptPO::getDeptId)
+                .map(SysDept::getDeptId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
@@ -268,7 +272,7 @@ public class DeptUserTreeService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    private DeptUserTreeNodeDTO convertDeptToNode(SysDeptPO dept, Map<Long, List<SysUserPO>> usersByDeptId) {
+    private DeptUserTreeNodeDTO convertDeptToNode(SysDept dept, Map<Long, List<SysUser>> usersByDeptId) {
         DeptUserTreeNodeDTO node = new DeptUserTreeNodeDTO();
         node.setId(String.valueOf(dept.getDeptId()));
         node.setName(dept.getDeptName());
@@ -277,7 +281,7 @@ public class DeptUserTreeService {
         node.setHasChildren(false);
 
         // 添加该部门的用户
-        List<SysUserPO> users = usersByDeptId.get(dept.getDeptId());
+        List<SysUser> users = usersByDeptId.get(dept.getDeptId());
         if (CollUtil.isNotEmpty(users)) {
             List<DeptUserTreeNodeDTO> userNodes = users.stream()
                     .map(this::convertUserToNode)
@@ -291,7 +295,7 @@ public class DeptUserTreeService {
     /**
      * 将用户转换为树节点
      */
-    private DeptUserTreeNodeDTO convertUserToNode(SysUserPO user) {
+    private DeptUserTreeNodeDTO convertUserToNode(SysUser user) {
         DeptUserTreeNodeDTO node = new DeptUserTreeNodeDTO();
         node.setId(String.valueOf(user.getUserId()));
         node.setName(user.getNickName() != null ? user.getNickName() : user.getUserName());

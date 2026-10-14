@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.FlowSubscribeDTO;
 import org.flowengine.workflow.application.workflow.dto.SubscribeResultVO;
 import org.flowengine.workflow.application.workflow.service.WorkflowSubscriptionApplicationService;
+import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstSubscribeMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstSubscribePO;
@@ -104,7 +105,7 @@ public class SubscribeController {
         int pageSize = size == null || size < 1 ? 10 : size;
         int offset = (pageNo - 1) * pageSize;
 
-        List<InstSubscribePO> list = workflowSubscriptionApplicationService.getUserSubscriptions(userId, offset, pageSize);
+        List<InstSubscribe> list = workflowSubscriptionApplicationService.getUserSubscriptions(userId, offset, pageSize);
         int total = workflowSubscriptionApplicationService.countUserSubscriptions(userId);
 
         Map<String, Object> data = new HashMap<>();

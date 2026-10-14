@@ -5,10 +5,10 @@ import org.flowengine.workflow.application.workflow.dto.FlowSubscribeDTO;
 import org.flowengine.workflow.application.workflow.dto.SubscribeResultVO;
 import org.flowengine.workflow.domain.enums.SubscribeTypeEnum;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstSubscribePO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstSubscribeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,8 +28,8 @@ import java.util.List;
 public class WorkflowSubscriptionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowSubscriptionApplicationService.class);
 
-    private final InstSubscribeMapper instSubscribeMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final InstSubscribeRepository instSubscribeRepository;
+    private final InstInfoRepository instInfoRepository;
     private final NotificationApplicationService notificationApplicationService;
     private final ProcessOperateLogService processOperateLogService;
 
@@ -48,13 +48,13 @@ public class WorkflowSubscriptionApplicationService {
         log.info("订阅流程实例: instId={}, userId={}, subscribeType={}",
                 dto.getInstId(), userId, dto.getSubscribeType());
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(dto.getInstId());
+        InstInfo instInfo = instInfoRepository.findByInstId(dto.getInstId()).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在: " + dto.getInstId());
         }
 
         // 检查是否已订阅
-        int exists = instSubscribeMapper.existsByUserAndInst(dto.getInstId(), userId);
+        int exists = instSubscribeRepository.existsByUserAndInst(dto.getInstId(), userId);
         if (exists > 0) {
             // 已订阅，更新订阅类型
             String subscribeType = normalizeSubscribeType(dto.getSubscribeType());
@@ -63,7 +63,7 @@ public class WorkflowSubscriptionApplicationService {
         }
 
         // 创建新订阅
-        InstSubscribePO subscription = new InstSubscribePO();
+        InstSubscribe subscription = new InstSubscribe();
         subscription.setInstId(dto.getInstId());
         subscription.setUserId(userId);
         subscription.setSubscribeType(normalizeSubscribeType(dto.getSubscribeType()));
@@ -85,7 +85,7 @@ public class WorkflowSubscriptionApplicationService {
             subscription.setExpireTime(expireTime);
         }
 
-        instSubscribeMapper.insert(subscription);
+        subscription = instSubscribeRepository.insert(subscription);
 
         log.info("订阅成功: instId={}, userId={}", dto.getInstId(), userId);
 
@@ -132,7 +132,7 @@ public class WorkflowSubscriptionApplicationService {
             log.warn("[取消订阅] 操作日志写入失败（不影响取消）: instId={}, err={}", instId, logErr.getMessage());
         }
 
-        int result = instSubscribeMapper.unsubscribe(instId, userId);
+        int result = instSubscribeRepository.unsubscribe(instId, userId);
         log.info("取消订阅结果: result={}", result);
         return result > 0;
     }
@@ -141,7 +141,7 @@ public class WorkflowSubscriptionApplicationService {
      * 更新订阅
      */
     private void updateSubscription(String instId, String userId, String subscribeType, String expireTime) {
-        instSubscribeMapper.updateExpireTime(instId, userId,
+        instSubscribeRepository.updateExpireTime(instId, userId,
                 expireTime != null && !expireTime.isBlank()
                         ? LocalDateTime.parse(expireTime, DATE_FORMATTER)
                         : LocalDateTime.now().plusDays(30));
@@ -165,31 +165,31 @@ public class WorkflowSubscriptionApplicationService {
     /**
      * 获取用户的订阅列表
      */
-    public List<InstSubscribePO> getUserSubscriptions(String userId, int offset, int limit) {
+    public List<InstSubscribe> getUserSubscriptions(String userId, int offset, int limit) {
         log.info("获取用户订阅列表: userId={}, offset={}, limit={}", userId, offset, limit);
-        return instSubscribeMapper.selectByUserId(userId, offset, limit);
+        return instSubscribeRepository.selectByUserId(userId, offset, limit);
     }
 
     /**
      * 获取实例的订阅者列表
      */
-    public List<InstSubscribePO> getInstanceSubscribers(String instId) {
+    public List<InstSubscribe> getInstanceSubscribers(String instId) {
         log.info("获取实例订阅者列表: instId={}", instId);
-        return instSubscribeMapper.selectByInstId(instId);
+        return instSubscribeRepository.selectByInstId(instId);
     }
 
     /**
      * 统计用户订阅数量
      */
     public int countUserSubscriptions(String userId) {
-        return instSubscribeMapper.countByUser(userId);
+        return instSubscribeRepository.countByUser(userId);
     }
 
     /**
      * 检查是否已订阅
      */
     public boolean isSubscribed(String instId, String userId) {
-        return instSubscribeMapper.existsByUserAndInst(instId, userId) > 0;
+        return instSubscribeRepository.existsByUserAndInst(instId, userId) > 0;
     }
 
     /**
@@ -198,7 +198,7 @@ public class WorkflowSubscriptionApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public int cleanExpiredSubscriptions() {
         log.info("清理过期订阅");
-        int count = instSubscribeMapper.deleteExpired(LocalDateTime.now());
+        int count = instSubscribeRepository.deleteExpired(LocalDateTime.now());
         log.info("清理过期订阅完成: count={}", count);
         return count;
     }
@@ -209,13 +209,13 @@ public class WorkflowSubscriptionApplicationService {
      */
     public void notifySubscribers(String instId, String eventType, String eventContent) {
         log.info("通知订阅者: instId={}, eventType={}", instId, eventType);
-        List<InstSubscribePO> subscribers = instSubscribeMapper.selectByInstId(instId);
+        List<InstSubscribe> subscribers = instSubscribeRepository.selectByInstId(instId);
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         String title = "流程动作通知: " + (instInfo != null ? instInfo.getName() : "流程");
         String content = "【" + eventType + "】" + eventContent;
 
-        for (InstSubscribePO subscriber : subscribers) {
+        for (InstSubscribe subscriber : subscribers) {
             // 根据订阅类型过滤通知
             if (shouldNotify(subscriber.getSubscribeType(), eventType)) {
                 notificationApplicationService.sendNotification(

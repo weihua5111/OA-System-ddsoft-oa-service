@@ -3,10 +3,10 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.EndEventCcMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StartEventCcMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.EndEventCcPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StartEventCcPO;
+import org.flowengine.workflow.domain.model.instance.EndEventCc;
+import org.flowengine.workflow.domain.model.instance.StartEventCc;
+import org.flowengine.workflow.domain.repository.EndEventCcRepository;
+import org.flowengine.workflow.domain.repository.StartEventCcRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
  *   <li>结束事件抄送 —— 流程办结（status=3）时触发</li>
  * </ul>
  *
+ * <p>20261014-A0-2 第 6 批：StartEventCcMapper/EndEventCcMapper 直连收敛为
+ * {@link StartEventCcRepository} / {@link EndEventCcRepository} 两个新建领域端口。
+ *
  * @author 陈伟华 Team
  */
 @Slf4j
@@ -30,8 +33,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class EventCcApplicationService {
 
-    private final StartEventCcMapper startEventCcMapper;
-    private final EndEventCcMapper endEventCcMapper;
+    private final StartEventCcRepository startEventCcRepository;
+    private final EndEventCcRepository endEventCcRepository;
     // 复用 addCc：内部已自带 NotificationApplicationService.sendCarbonCopyNotification 三渠道推送
     private final InstCcApplicationService instCcApplicationService;
 
@@ -44,9 +47,9 @@ public class EventCcApplicationService {
         if (instId == null || procId == null) {
             return 0;
         }
-        List<StartEventCcPO> ccList;
+        List<StartEventCc> ccList;
         try {
-            ccList = startEventCcMapper.selectByProcId(procId);
+            ccList = startEventCcRepository.findByProcId(procId);
         } catch (Exception e) {
             log.warn("[开始事件抄送] 读取配置失败: procId={}, err={}", procId, e.getMessage());
             return 0;
@@ -57,8 +60,8 @@ public class EventCcApplicationService {
         }
 
         return dispatchCc(instId, procId, "开始事件",
-                ccList.stream().map(StartEventCcPO::getOpinion).collect(Collectors.toList()),
-                ccList.stream().map(StartEventCcPO::getCcUserId).collect(Collectors.toList()),
+                ccList.stream().map(StartEventCc::getOpinion).collect(Collectors.toList()),
+                ccList.stream().map(StartEventCc::getCcUserId).collect(Collectors.toList()),
                 starter);
     }
 
@@ -71,9 +74,9 @@ public class EventCcApplicationService {
         if (instId == null || procId == null) {
             return 0;
         }
-        List<EndEventCcPO> ccList;
+        List<EndEventCc> ccList;
         try {
-            ccList = endEventCcMapper.selectByProcId(procId);
+            ccList = endEventCcRepository.findByProcId(procId);
         } catch (Exception e) {
             log.warn("[结束事件抄送] 读取配置失败: procId={}, err={}", procId, e.getMessage());
             return 0;
@@ -84,8 +87,8 @@ public class EventCcApplicationService {
         }
 
         return dispatchCc(instId, procId, "结束事件",
-                ccList.stream().map(EndEventCcPO::getOpinion).collect(Collectors.toList()),
-                ccList.stream().map(EndEventCcPO::getCcUserId).collect(Collectors.toList()),
+                ccList.stream().map(EndEventCc::getOpinion).collect(Collectors.toList()),
+                ccList.stream().map(EndEventCc::getCcUserId).collect(Collectors.toList()),
                 starter);
     }
 

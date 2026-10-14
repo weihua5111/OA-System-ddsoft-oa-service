@@ -52,6 +52,39 @@ public class WorkflowBookmarkRepositoryAdapter implements WorkflowBookmarkReposi
         return bookmarkMapper.countByUserAndTarget(userId, instId, procId);
     }
 
+    /**
+     * 20261014-A0-2 第 6 批：按实例ID + 用户ID查询书签（自定义 SQL 原样转发）。
+     */
+    @Override
+    public List<WorkflowBookmark> selectByInstIdAndUserId(String instId, Long userId) {
+        List<WorkflowBookmarkPO> poList = bookmarkMapper.selectByInstIdAndUserId(instId, userId);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(WorkflowBookmarkRepositoryAdapter::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 20261014-A0-2 第 6 批：按主键删除书签（MyBatis-Plus deleteById 语义）。
+     */
+    @Override
+    public int deleteById(Long id) {
+        return bookmarkMapper.deleteById(id);
+    }
+
+    /**
+     * 20261014-A0-2 第 6 批：新增书签并返回带回填主键的实例。
+     * MP ASSIGN_ID 会把生成的主键回填到 PO 上，转回领域模型带给调用方。
+     */
+    @Override
+    public WorkflowBookmark insertAndReturn(WorkflowBookmark bookmark) {
+        WorkflowBookmarkPO po = toPO(bookmark);
+        bookmarkMapper.insert(po);
+        return toDomain(po);
+    }
+
     private static WorkflowBookmark toDomain(WorkflowBookmarkPO po) {
         if (po == null) {
             return null;

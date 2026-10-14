@@ -113,4 +113,54 @@ public interface InstStepQueryRepository {
      * @return 步骤数
      */
     long countByStatus(Integer status);
+
+    /**
+     * 按实例ID + 步骤ID查询单条步骤（含 form_data，自定义 SQL）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.selectByInstIdAndStepId}——
+     * 该自定义 SQL 显式列出 {@code form_data} 列并带 {@code del_flag} 可见性过滤与
+     * {@code ORDER BY sort_no ASC}，命中多条时由 MyBatis 抛 TooManyResults，与旧代码行为一致。
+     * <p>
+     * 与 {@link #findByInstIdAndStepId(String, String)}（List 版，走 Wrapper、不带 del_flag 过滤、
+     * 不取 form_data）不是同一口径，故分立方法。
+     * <p>
+     * 出参用全字段领域模型 {@link InstStep}：调用方要读写 {@code formData}。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 步骤；无记录返回 null
+     */
+    InstStep findOneByInstIdAndStepIdWithFormData(String instId, String stepId);
+
+    /**
+     * 按实例ID查询全部步骤（自定义 SQL，全字段模型）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.selectByInstId}，
+     * {@code WHERE inst_id = ? ORDER BY sort_no ASC} 逐字保留，不追加 del_flag 过滤。
+     * <p>
+     * 与 {@link #findByInstId(String)}（返回 {@link InstStepDetail} 只读子集）不是同一返回类型，
+     * 故另起方法名。
+     * <p>
+     * <b>存量缺陷（不在本次迁移中修复）</b>：该 Mapper 的 SQL 列清单里没有 {@code form_data}，
+     * 因此出参的 {@code formData} 恒为 null。原调用点依赖这一点（无 stepId 时的兜底分支读到的
+     * 就是空表单数据），此处原样转发以保持行为等价。
+     *
+     * @param instId 流程实例ID
+     * @return 步骤列表；未命中返回空列表
+     */
+    List<InstStep> findStepsByInstId(String instId);
+
+    /**
+     * 按主键更新步骤（MyBatis-Plus updateById 语义：仅更新非 null 字段，WHERE id = 主键）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 WorkflowFormRuntimeApplicationService 里的
+     * {@code instStepMapper.updateById(targetStep)} 直连——用于把表单运行态数据里的
+     * {@code formData} 写回步骤行。注意 {@code formData} 在 PO 上是
+     * {@code @TableField(exist = false)} 的内存字段，MP 的 updateById 不会把它落库，
+     * 行为与迁移前完全一致。
+     *
+     * @param step 待更新的步骤（id 必须非空）
+     * @return 受影响行数
+     */
+    int updateById(InstStep step);
 }

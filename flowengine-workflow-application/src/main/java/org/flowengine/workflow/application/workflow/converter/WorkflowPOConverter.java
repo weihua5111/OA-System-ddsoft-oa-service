@@ -97,6 +97,38 @@ public interface WorkflowPOConverter {
     AttachmentVO toAttachmentVO(AttachmentPO po);
     List<AttachmentVO> toAttachmentVOList(List<AttachmentPO> poList);
 
+    /**
+     * 20261014-A0-2 第 6 批新增：接收领域模型 Attachment（AttachmentRepository 端口出参）。
+     * <p>
+     * 字段映射与上方 MapStruct 生成的 {@code toAttachmentVO(AttachmentPO)} 逐项对齐
+     * （attachmentId←fileId，其余同名直传，fileType 不设值），
+     * 让 AttachmentService 换用领域端口后前端拿到的 JSON 契约保持不变。
+     * <p>
+     * 上方旧的 PO 重载按约定保留，不删。
+     */
+    default AttachmentVO toAttachmentVOFromDomain(
+            org.flowengine.workflow.domain.model.attachment.Attachment attachment) {
+        if (attachment == null) {
+            return null;
+        }
+        AttachmentVO vo = new AttachmentVO();
+        vo.setAttachmentId(attachment.getFileId());
+        vo.setId(attachment.getId());
+        vo.setInstId(attachment.getInstId());
+        vo.setProcId(attachment.getProcId());
+        vo.setStepId(attachment.getStepId());
+        vo.setFileName(attachment.getFileName());
+        vo.setFileUrl(attachment.getFileUrl());
+        vo.setFileSize(attachment.getFileSize());
+        vo.setLoginName(attachment.getLoginName());
+        vo.setUserName(attachment.getUserName());
+        vo.setUploadTime(attachment.getUploadTime());
+        vo.setCreateTime(attachment.getCreateTime());
+        vo.setUpdateTime(attachment.getUpdateTime());
+        vo.setDelFlag(attachment.getDelFlag());
+        return vo;
+    }
+
     // ========== Opinion PO/VO ==========
     @Mappings({
         @Mapping(target = "attachmentUrl", ignore = true),
@@ -687,6 +719,31 @@ public interface WorkflowPOConverter {
     UserStampPngVO toUserStampPngVO(UserStampPngPO po);
     List<UserStampPngVO> toUserStampPngVOList(List<UserStampPngPO> poList);
 
+    /**
+     * 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 UserStampPng（UserStampPngRepository 端口出参）。
+     * <p>
+     * 字段映射与上方 {@code toUserStampPngVO(UserStampPngPO)} 逐字对齐：
+     * VO 上 {@code stampId / stampPath / stampType / width / height / status / updateTime}
+     * 七个字段在 PO 侧本就无来源（PO 侧被 @Mapping ignore），这里同样保持 null，
+     * 保证给前端的 JSON 契约不变；PO 侧的 {@code stampName / stampUrl} 在 VO 上无对应字段，同样丢弃。
+     * <p>
+     * 旧 PO 重载保留不动，供尚未迁移的调用点继续使用。
+     */
+    default UserStampPngVO toUserStampPngVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.UserStampPng po) {
+        if (po == null) {
+            return null;
+        }
+        UserStampPngVO vo = new UserStampPngVO();
+        vo.setId(po.getId());
+        vo.setUserId(po.getUserId());
+        vo.setUserName(po.getUserName());
+        vo.setIsDefault(po.getIsDefault());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
     // ========== InstinfoUeditor 领域模型/VO（20261014-A0-2 第 6 批）============
     // 领域模型字段与 PO 逐字同名同序，故 @Mappings 的 ignore 清单与上方 PO 版本完全一致；
     // 旧 PO 重载保留不动，供尚未迁移的调用点继续使用。
@@ -829,6 +886,63 @@ public interface WorkflowPOConverter {
         return instInfoList.stream()
                 .map(this::toInstInfoVOFromInstInfo)
                 .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * 20261014-A0-2 第 6 批新增：InstInfo 领域模型 → InstInfoVO，字段集与上方 MapStruct
+     * 生成的 {@code toInstInfoVO(InstInfoPO)} <b>逐字一一对应</b>（含 userId / userName /
+     * deptName / curhandler 四个被 ignore 的字段保持 null）。
+     * <p>
+     * <b>为什么不直接用 {@link #toInstInfoVOFromInstInfo(org.flowengine.workflow.domain.model.instance.InstInfo)}</b>：
+     * 那是一个更早写的精简版映射，把 {@code startime} 映射成了 {@code createTime}、
+     * {@code processName} 映射成了 {@code name}，并且不设num / modelid / currentStepId /
+     * currentStepName / stepid / excel 地址 / tenantId / createTime / updateTime /
+     * holdUpStatus / timeOutStatus / workNameExpression。
+     * 收藏列表等直接返回给前端的场景依赖完整字段集，换过去会静默丢字段，故另起本方法。
+     * <p>
+     * 上方两个旧方法按约定均保留，不删。
+     */
+    default InstInfoVO toInstInfoVOFromInstInfoFull(
+            org.flowengine.workflow.domain.model.instance.InstInfo instInfo) {
+        if (instInfo == null) {
+            return null;
+        }
+        InstInfoVO vo = new InstInfoVO();
+        vo.setId(instInfo.getId());
+        vo.setInstId(instInfo.getInstId());
+        vo.setName(instInfo.getName());
+        vo.setSn(instInfo.getSn());
+        vo.setStartime(instInfo.getStartime());
+        vo.setStarter(instInfo.getStarter());
+        vo.setUrgency(instInfo.getUrgency());
+        vo.setNum(instInfo.getNum());
+        vo.setWorkNameExpression(instInfo.getWorkNameExpression());
+        vo.setStepFormInfo(instInfo.getStepFormInfo());
+        vo.setProcessName(instInfo.getProcessName());
+        vo.setStatus(instInfo.getStatus());
+        vo.setHoldUpStatus(instInfo.getHoldUpStatus());
+        vo.setTimeOutStatus(instInfo.getTimeOutStatus());
+        vo.setDeleteStatus(instInfo.getDeleteStatus());
+        vo.setExcelTotalAddress(instInfo.getExcelTotalAddress());
+        vo.setExcelMonthAddress(instInfo.getExcelMonthAddress());
+        vo.setProcId(instInfo.getProcId());
+        vo.setProcKey(instInfo.getProcKey());
+        vo.setModelid(instInfo.getModelid());
+        vo.setCurrentStepId(instInfo.getCurrentStepId());
+        vo.setCurrentStepName(instInfo.getCurrentStepName());
+        vo.setTaskid(instInfo.getTaskid());
+        vo.setStepid(instInfo.getStepid());
+        vo.setBusinessKey(instInfo.getBusinessKey());
+        vo.setBusinessType(instInfo.getBusinessType());
+        vo.setFormId(instInfo.getFormId());
+        vo.setFrmVer(instInfo.getFrmVer());
+        vo.setTenantId(instInfo.getTenantId());
+        vo.setCreateTime(instInfo.getCreateTime());
+        vo.setUpdateTime(instInfo.getUpdateTime());
+        vo.setDelFlag(instInfo.getDelFlag());
+        // userId / userName / deptName / curhandler 在旧 PO→VO 映射里被 @Mapping(ignore = true) 显式忽略，
+        // 旧 InstInfoPO 上也没有可直传的对应来源，故这里同样保持 null。
+        return vo;
     }
 
     default Integer booleanToInteger(Boolean value) {

@@ -52,6 +52,26 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     }
 
     /**
+     * 批量按部门ID查询。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 DeptUserTreeService 直连 {@code sysUserMapper.selectByDeptIds}，
+     * 自定义 SQL 原样转发（含其 {@code ORDER BY u.dept_id, u.user_id}），空列表不下发 SQL。
+     */
+    @Override
+    public List<SysUser> findByDeptIds(List<Long> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return List.of();
+        }
+        List<SysUserPO> poList = sysUserMapper.selectByDeptIds(deptIds);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(SysUserRepositoryAdapter::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * 持久化对象转领域模型
      */
     private static SysUser toDomain(SysUserPO po) {

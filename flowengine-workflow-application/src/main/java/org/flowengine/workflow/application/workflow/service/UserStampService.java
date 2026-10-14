@@ -1,11 +1,11 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.UserStampPngMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.UserStampUsageMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.UserStampPngPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.UserStampUsagePO;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
+import org.flowengine.workflow.domain.model.workflow.UserStampPng;
+import org.flowengine.workflow.domain.model.workflow.UserStampUsage;
+import org.flowengine.workflow.domain.repository.UserStampPngRepository;
+import org.flowengine.workflow.domain.repository.UserStampUsageRepository;
+import org.flowengine.workflow.domain.gateway.OssUploadGateway;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
@@ -32,9 +32,9 @@ import java.util.Map;
 public class UserStampService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(UserStampService.class);
 
-    private final UserStampPngMapper userStampPngMapper;
-    private final UserStampUsageMapper userStampUsageMapper;
-    private final IOssUploadService ossUploadService;
+    private final UserStampPngRepository userStampPngRepository;
+    private final UserStampUsageRepository userStampUsageRepository;
+    private final OssUploadGateway ossUploadGateway;
 
     /**
      * 用于把网络IO排除在事务之外后，显式划定数据库部分的边界。
@@ -44,24 +44,24 @@ public class UserStampService {
      */
     private final PlatformTransactionManager transactionManager;
 
-    public List<UserStampPngPO> getStampListByUserId(String userId) {
+    public List<UserStampPng> getStampListByUserId(String userId) {
         log.info("Get user stamp list: userId={}", userId);
         if (userId == null || userId.isEmpty()) {
             return new ArrayList<>();
         }
-        return userStampPngMapper.selectListByUserId(userId);
+        return userStampPngRepository.selectListByUserId(userId);
     }
 
-    public UserStampPngPO getStampById(Long id) {
-        return userStampPngMapper.selectById(id);
+    public UserStampPng getStampById(Long id) {
+        return userStampPngRepository.selectById(id);
     }
 
-    public UserStampPngPO getUserStamp(String userId) {
+    public UserStampPng getUserStamp(String userId) {
         log.info("Get user stamp: userId={}", userId);
         if (userId == null || userId.isEmpty()) {
             return null;
         }
-        return userStampPngMapper.selectDefaultByUserId(userId);
+        return userStampPngRepository.selectDefaultByUserId(userId);
     }
 
     /**
@@ -93,14 +93,14 @@ public class UserStampService {
         // 事务外：读取字节内容并完成OSS上传
         byte[] bytes = file.getBytes();
         // 使用统一OSS上传服务落地文件，确保印章URL可真实访问，避免“上传成功但仅存占位路径”。
-        String stampUrl = ossUploadService.upload(bytes, fileName, originalFilename);
+        String stampUrl = ossUploadGateway.upload(bytes, fileName, originalFilename);
 
         return new TransactionTemplate(transactionManager).execute(status -> {
             if (isDefault != null && isDefault == 1) {
-                userStampPngMapper.clearDefaultByUserId(userId);
+                userStampPngRepository.clearDefaultByUserId(userId);
             }
 
-            UserStampPngPO stamp = new UserStampPngPO();
+            UserStampPng stamp = new UserStampPng();
             stamp.setUserId(userId);
             stamp.setStampName(stampName);
             stamp.setStampUrl(stampUrl);
@@ -108,10 +108,10 @@ public class UserStampService {
             stamp.setCreateTime(LocalDateTime.now());
             stamp.setDelFlag(0);
 
-            userStampPngMapper.insert(stamp);
-            log.info("Stamp uploaded successfully: id={}, userId={}, url={}", stamp.getId(), userId, stampUrl);
+            Long stampId = userStampPngRepository.insert(stamp).getId();
+            log.info("Stamp uploaded successfully: id={}, userId={}, url={}", stampId, userId, stampUrl);
 
-            return stamp.getId();
+            return stampId;
         });
     }
 
@@ -123,10 +123,10 @@ public class UserStampService {
         Integer isDefault = params.get("isDefault") != null ? Integer.parseInt(params.get("isDefault").toString()) : 0;
 
         if (isDefault == 1) {
-            userStampPngMapper.clearDefaultByUserId(stampUserId);
+            userStampPngRepository.clearDefaultByUserId(stampUserId);
         }
 
-        UserStampPngPO stamp = new UserStampPngPO();
+        UserStampPng stamp = new UserStampPng();
         stamp.setUserId(stampUserId);
         stamp.setStampName(stampName);
         stamp.setStampUrl(stampUrl);
@@ -134,12 +134,12 @@ public class UserStampService {
         stamp.setCreateTime(LocalDateTime.now());
         stamp.setDelFlag(0);
 
-        userStampPngMapper.insert(stamp);
+        userStampPngRepository.insert(stamp);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void updateStamp(Long id, Map<String, Object> data) {
-        UserStampPngPO stamp = userStampPngMapper.selectById(id);
+        UserStampPng stamp = userStampPngRepository.selectById(id);
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
@@ -155,30 +155,30 @@ public class UserStampService {
                 isDefault = Integer.parseInt(String.valueOf(v));
             }
             if (isDefault == 1) {
-                userStampPngMapper.clearDefaultByUserId(stamp.getUserId());
+                userStampPngRepository.clearDefaultByUserId(stamp.getUserId());
             }
             stamp.setIsDefault(isDefault);
         }
-        userStampPngMapper.updateById(stamp);
+        userStampPngRepository.updateById(stamp);
         log.info("Stamp updated successfully: id={}", id);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void setDefaultStamp(Long id, String userId) {
-        userStampPngMapper.clearDefaultByUserId(userId);
-        userStampPngMapper.setDefaultById(id);
+        userStampPngRepository.clearDefaultByUserId(userId);
+        userStampPngRepository.setDefaultById(id);
         log.info("Set default stamp: id={}, userId={}", id, userId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteStamp(Long id, String userId) {
         log.info("Delete user stamp: id={}, userId={}", id, userId);
-        userStampPngMapper.deleteByIdAndUserId(id, userId);
+        userStampPngRepository.deleteByIdAndUserId(id, userId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void recordStampUsage(String stampId, String businessType, String businessId, String userId) {
-        UserStampUsagePO usage = new UserStampUsagePO();
+        UserStampUsage usage = new UserStampUsage();
         usage.setStampId(Long.parseLong(stampId));
         usage.setBusinessType(businessType);
         usage.setBusinessId(businessId);
@@ -186,29 +186,29 @@ public class UserStampService {
         usage.setUseTime(LocalDateTime.now());
         usage.setCreateTime(LocalDateTime.now());
         usage.setDelFlag(0);
-        userStampUsageMapper.insert(usage);
+        userStampUsageRepository.insert(usage);
         log.info("Stamp usage recorded: stampId={}, businessType={}, businessId={}", stampId, businessType, businessId);
     }
 
     public List<Map<String, Object>> getStampUsageListByUserId(String userId, String businessType, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
-        return userStampUsageMapper.selectUsageListByUserId(userId, businessType, offset, pageSize);
+        return userStampUsageRepository.selectUsageListByUserId(userId, businessType, offset, pageSize);
     }
 
     public List<Map<String, Object>> getStampUsageListByInstance(String instanceId, String stepId) {
-        return userStampUsageMapper.selectByInstance(instanceId, stepId);
+        return userStampUsageRepository.selectByInstance(instanceId, stepId);
     }
 
     public List<Map<String, Object>> getStampListByBusiness(String businessType, String businessId) {
-        return userStampUsageMapper.selectByBusiness(businessType, businessId);
+        return userStampUsageRepository.selectByBusiness(businessType, businessId);
     }
 
     public List<Map<String, Object>> getStampUsageListByInstanceAndStep(String instanceId, String stepId) {
-        return userStampUsageMapper.selectByInstanceAndStep(instanceId, stepId);
+        return userStampUsageRepository.selectByInstanceAndStep(instanceId, stepId);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void deleteStampUsage(Long id) {
-        userStampUsageMapper.deleteById(id);
+        userStampUsageRepository.deleteById(id);
     }
 }

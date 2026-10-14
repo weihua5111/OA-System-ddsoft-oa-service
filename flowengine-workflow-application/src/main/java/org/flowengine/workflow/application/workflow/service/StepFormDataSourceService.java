@@ -6,10 +6,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.StepFormDataSourceDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepFormDataSourceMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepFormDataSourcePO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.SysDictDataMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.SysDictDataPO;
+import org.flowengine.workflow.domain.model.form.StepFormDataSource;
+import org.flowengine.workflow.domain.model.form.SysDictData;
+import org.flowengine.workflow.domain.repository.StepFormDataSourceRepository;
+import org.flowengine.workflow.domain.repository.SysDictDataRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -23,24 +23,24 @@ import java.util.*;
 public class StepFormDataSourceService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StepFormDataSourceService.class);
 
-    private final StepFormDataSourceMapper dataSourceMapper;
+    private final StepFormDataSourceRepository dataSourceRepository;
     private final ObjectMapper objectMapper;
 
     @Autowired(required = false)
     private JdbcTemplate jdbcTemplate;
 
     @Autowired(required = false)
-    private SysDictDataMapper sysDictDataMapper;
+    private SysDictDataRepository sysDictDataRepository;
 
     public List<StepFormDataSourceDTO> getDataSourcesByStepId(String stepId) {
         log.info("查询步骤数据源: stepId={}", stepId);
-        List<StepFormDataSourcePO> list = dataSourceMapper.selectByStepId(stepId);
+        List<StepFormDataSource> list = dataSourceRepository.selectByStepId(stepId);
         return list.stream().map(this::convertToDTO).toList();
     }
 
     public List<StepFormDataSourceDTO> getDataSourcesByProcId(String procId) {
         log.info("查询流程数据源: procId={}", procId);
-        List<StepFormDataSourcePO> list = dataSourceMapper.selectByProcId(procId);
+        List<StepFormDataSource> list = dataSourceRepository.selectByProcId(procId);
         return list.stream().map(this::convertToDTO).toList();
     }
 
@@ -48,26 +48,26 @@ public class StepFormDataSourceService {
     public void saveDataSource(StepFormDataSourceDTO dto) {
         log.info("保存数据源: stepId={}, name={}", dto.getStepId(), dto.getName());
 
-        StepFormDataSourcePO po = convertToPO(dto);
+        StepFormDataSource entity = convertToEntity(dto);
 
         if (dto.getDataSourceId() == null || dto.getDataSourceId().isEmpty()) {
-            po.setDataSourceId(UUID.randomUUID().toString());
-            po.setCreateTime(LocalDateTime.now());
-            dataSourceMapper.insertDataSource(po);
+            entity.setDataSourceId(UUID.randomUUID().toString());
+            entity.setCreateTime(LocalDateTime.now());
+            dataSourceRepository.insertDataSource(entity);
         } else {
-            dataSourceMapper.updateDataSource(po);
+            dataSourceRepository.updateDataSource(entity);
         }
 
-        log.info("数据源保存成功: dataSourceId={}", po.getDataSourceId());
+        log.info("数据源保存成功: dataSourceId={}", entity.getDataSourceId());
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void batchSaveDataSource(String stepId, List<StepFormDataSourceDTO> dataSources) {
         log.info("批量保存数据源: stepId={}, count={}", stepId, dataSources.size());
 
-        List<StepFormDataSourcePO> oldList = dataSourceMapper.selectByStepId(stepId);
-        for (StepFormDataSourcePO old : oldList) {
-            dataSourceMapper.deleteByDataSourceId(old.getDataSourceId());
+        List<StepFormDataSource> oldList = dataSourceRepository.selectByStepId(stepId);
+        for (StepFormDataSource old : oldList) {
+            dataSourceRepository.deleteByDataSourceId(old.getDataSourceId());
         }
 
         for (StepFormDataSourceDTO dto : dataSources) {
@@ -81,10 +81,10 @@ public class StepFormDataSourceService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteDataSource(String dataSourceId) {
         log.info("删除数据源: dataSourceId={}", dataSourceId);
-        dataSourceMapper.deleteByDataSourceId(dataSourceId);
+        dataSourceRepository.deleteByDataSourceId(dataSourceId);
     }
 
-    private StepFormDataSourceDTO convertToDTO(StepFormDataSourcePO po) {
+    private StepFormDataSourceDTO convertToDTO(StepFormDataSource po) {
         if (po == null) return null;
         StepFormDataSourceDTO dto = new StepFormDataSourceDTO();
         dto.setDataSourceId(po.getDataSourceId());
@@ -99,34 +99,34 @@ public class StepFormDataSourceService {
         return dto;
     }
 
-    private StepFormDataSourcePO convertToPO(StepFormDataSourceDTO dto) {
-        StepFormDataSourcePO po = new StepFormDataSourcePO();
-        po.setDataSourceId(dto.getDataSourceId());
-        po.setStepId(dto.getStepId());
-        po.setProcId(dto.getProcId());
-        po.setName(dto.getName());
-        po.setSourceType(dto.getSourceType());
-        po.setSourceValue(dto.getSourceValue());
-        po.setSourceConfig(dto.getSourceConfig());
-        po.setMultiple(dto.getMultiple() != null ? dto.getMultiple() : 0);
-        po.setRequired(dto.getRequired() != null ? dto.getRequired() : 0);
-        return po;
+    private StepFormDataSource convertToEntity(StepFormDataSourceDTO dto) {
+        StepFormDataSource entity = new StepFormDataSource();
+        entity.setDataSourceId(dto.getDataSourceId());
+        entity.setStepId(dto.getStepId());
+        entity.setProcId(dto.getProcId());
+        entity.setName(dto.getName());
+        entity.setSourceType(dto.getSourceType());
+        entity.setSourceValue(dto.getSourceValue());
+        entity.setSourceConfig(dto.getSourceConfig());
+        entity.setMultiple(dto.getMultiple() != null ? dto.getMultiple() : 0);
+        entity.setRequired(dto.getRequired() != null ? dto.getRequired() : 0);
+        return entity;
     }
 
     public List<Map<String, Object>> queryDataSource(String dataSourceId, Map<String, Object> params) {
         log.info("查询数据源: dataSourceId={}", dataSourceId);
 
-        List<StepFormDataSourcePO> list = dataSourceMapper.selectByDataSourceId(dataSourceId);
+        List<StepFormDataSource> list = dataSourceRepository.selectByDataSourceId(dataSourceId);
         if (list == null || list.isEmpty()) {
             log.warn("数据源不存在: dataSourceId={}", dataSourceId);
             return new ArrayList<>();
         }
 
-        StepFormDataSourcePO dataSource = list.get(0);
+        StepFormDataSource dataSource = list.get(0);
         return queryDataByType(dataSource, params);
     }
 
-    private List<Map<String, Object>> queryDataByType(StepFormDataSourcePO dataSource, Map<String, Object> params) {
+    private List<Map<String, Object>> queryDataByType(StepFormDataSource dataSource, Map<String, Object> params) {
         String sourceType = dataSource.getSourceType() != null ? String.valueOf(dataSource.getSourceType()) : "1";
         String sourceValue = dataSource.getSourceValue();
 
@@ -181,12 +181,12 @@ public class StepFormDataSourceService {
         log.info("字典数据源查询: dictType={}", dictType);
 
         try {
-            if (sysDictDataMapper != null) {
+            if (sysDictDataRepository != null) {
                 // 从系统字典表查询
-                List<SysDictDataPO> dictDataList = sysDictDataMapper.selectByDictType(dictType);
+                List<SysDictData> dictDataList = sysDictDataRepository.selectByDictType(dictType);
 
                 List<Map<String, Object>> result = new ArrayList<>();
-                for (SysDictDataPO dictData : dictDataList) {
+                for (SysDictData dictData : dictDataList) {
                     Map<String, Object> item = new HashMap<>();
                     item.put("value", dictData.getDictValue());
                     item.put("label", dictData.getDictLabel());
@@ -197,8 +197,8 @@ public class StepFormDataSourceService {
                 }
                 return result;
             } else {
-                // 如果没有系统字典Mapper，使用本地查询
-                log.warn("SysDictDataMapper未注入，尝试使用JDBC查询");
+                // 如果没有系统字典仓储，使用本地查询
+                log.warn("SysDictDataRepository未注入，尝试使用JDBC查询");
                 return queryLocalDictData(dictType);
             }
         } catch (Exception e) {
@@ -231,9 +231,9 @@ public class StepFormDataSourceService {
      */
     public String getDictLabel(String dictType, String dictValue) {
         try {
-            if (sysDictDataMapper != null) {
-                List<SysDictDataPO> dictDataList = sysDictDataMapper.selectByDictType(dictType);
-                for (SysDictDataPO dictData : dictDataList) {
+            if (sysDictDataRepository != null) {
+                List<SysDictData> dictDataList = sysDictDataRepository.selectByDictType(dictType);
+                for (SysDictData dictData : dictDataList) {
                     if (dictValue != null && dictValue.equals(dictData.getDictValue())) {
                         return dictData.getDictLabel();
                     }

@@ -158,6 +158,59 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     }
 
     /**
+     * 按实例ID + 步骤ID查询单条步骤（含 form_data）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 FormDataApplicationService / WorkflowFormRuntimeApplicationService
+     * 直连 {@code instStepMapper.selectByInstIdAndStepId}，自定义 SQL 原样转发，
+     * 不加 isBlank 之外的任何短路，以保持与旧代码完全一致的下发行为。
+     */
+    @Override
+    public InstStep findOneByInstIdAndStepIdWithFormData(String instId, String stepId) {
+        return toStep(instStepMapper.selectByInstIdAndStepId(instId, stepId));
+    }
+
+    /**
+     * 按实例ID查询全部步骤（全字段模型）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 WorkflowFormRuntimeApplicationService.resolveStep 直连
+     * {@code instStepMapper.selectByInstId}，自定义 SQL 原样转发（不含 form_data 列，
+     * 故出参 formData 恒为 null，与迁移前一致）。
+     */
+    @Override
+    public List<InstStep> findStepsByInstId(String instId) {
+        List<InstStepPO> poList = instStepMapper.selectByInstId(instId);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(InstStepQueryRepositoryAdapter::toStep)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 按主键更新步骤（MyBatis-Plus updateById 语义）。
+     */
+    @Override
+    public int updateById(InstStep step) {
+        InstStepPO po = new InstStepPO();
+        po.setId(step.getId());
+        po.setStepInstanceId(step.getStepInstanceId());
+        po.setInstId(step.getInstId());
+        po.setProcId(step.getProcId());
+        po.setStepId(step.getStepId());
+        po.setStepName(step.getStepName());
+        po.setSortNo(step.getSortNo());
+        po.setFormData(step.getFormData());
+        po.setReceiveTime(step.getReceiveTime());
+        po.setDealTime(step.getDealTime());
+        po.setDealUser(step.getDealUser());
+        po.setCurhandler(step.getCurhandler());
+        po.setDeleteStatus(step.getDeleteStatus());
+        po.setDelFlag(step.getDelFlag());
+        return instStepMapper.updateById(po);
+    }
+
+    /**
      * PO 转全字段领域模型（手写逐字段，禁反射/BeanUtils）。
      * <p>字段集与 {@link InstStepPO} 逐字一致，含 curhandler / formData / deleteStatus
      * 三个 {@code @TableField(exist = false)} 的内存字段——它们同样在 JSON 契约内。

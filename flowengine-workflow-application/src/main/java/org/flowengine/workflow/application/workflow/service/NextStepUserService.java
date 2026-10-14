@@ -3,10 +3,10 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.OfficeGroupVO;
 import org.flowengine.workflow.application.workflow.dto.StepUserVO;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysDeptMapper;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysDeptPO;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
+import org.flowengine.workflow.domain.model.user.SysDept;
+import org.flowengine.workflow.domain.model.user.SysUser;
+import org.flowengine.workflow.domain.repository.SysDeptRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -16,6 +16,9 @@ import java.util.stream.Collectors;
  * 下一步用户服务
  * 用于获取下一步骤的用户信息，并按部门分组返回
  *
+ * 20261014-A0-2 第 6 批：SysUserMapper/SysDeptMapper 直连收敛为
+ * {@link SysUserRepository} / {@link SysDeptRepository} 两个既有领域端口（均为复用，未新建）。
+ *
  * @author system
  */
 @Service
@@ -23,8 +26,8 @@ import java.util.stream.Collectors;
 public class NextStepUserService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NextStepUserService.class);
 
-    private final SysUserMapper sysUserMapper;
-    private final SysDeptMapper sysDeptMapper;
+    private final SysUserRepository sysUserRepository;
+    private final SysDeptRepository sysDeptRepository;
 
     /**
      * 根据用户ID列表获取按部门分组的用户信息
@@ -38,34 +41,34 @@ public class NextStepUserService {
         }
 
         // 查询用户详情（包含部门信息）
-        List<SysUserPO> users = sysUserMapper.selectByUserIds(userIds);
+        List<SysUser> users = sysUserRepository.findByUserIds(userIds);
         if (users == null || users.isEmpty()) {
             return Collections.emptyList();
         }
 
         // 按部门ID分组
-        Map<Long, List<SysUserPO>> usersByDept = users.stream()
+        Map<Long, List<SysUser>> usersByDept = users.stream()
                 .filter(u -> u.getDeptId() != null)
-                .collect(Collectors.groupingBy(SysUserPO::getDeptId));
+                .collect(Collectors.groupingBy(SysUser::getDeptId));
 
         // 收集所有部门ID
         List<Long> deptIds = new ArrayList<>(usersByDept.keySet());
 
         // 查询部门信息
-        Map<Long, SysDeptPO> deptMap = new HashMap<>();
+        Map<Long, SysDept> deptMap = new HashMap<>();
         if (!deptIds.isEmpty()) {
-            List<SysDeptPO> depts = sysDeptMapper.selectByDeptIds(deptIds);
+            List<SysDept> depts = sysDeptRepository.findByDeptIds(deptIds);
             if (depts != null) {
                 deptMap = depts.stream()
-                        .collect(Collectors.toMap(SysDeptPO::getDeptId, d -> d, (a, b) -> a));
+                        .collect(Collectors.toMap(SysDept::getDeptId, d -> d, (a, b) -> a));
             }
         }
 
         // 构建按部门分组的用户列表
         List<OfficeGroupVO> result = new ArrayList<>();
-        for (Map.Entry<Long, List<SysUserPO>> entry : usersByDept.entrySet()) {
+        for (Map.Entry<Long, List<SysUser>> entry : usersByDept.entrySet()) {
             Long deptId = entry.getKey();
-            List<SysUserPO> deptUsers = entry.getValue();
+            List<SysUser> deptUsers = entry.getValue();
 
             OfficeGroupVO officeGroup = OfficeGroupVO.builder()
                     .id(String.valueOf(deptId))
@@ -73,7 +76,7 @@ public class NextStepUserService {
                     .build();
 
             // 设置部门名称
-            SysDeptPO dept = deptMap.get(deptId);
+            SysDept dept = deptMap.get(deptId);
             officeGroup.setName(dept != null ? dept.getDeptName() : "未知部门");
 
             // 转换用户信息
@@ -121,9 +124,9 @@ public class NextStepUserService {
     }
 
     /**
-     * 将SysUserPO转换为StepUserVO
+     * 将用户领域模型转换为StepUserVO
      */
-    private StepUserVO convertToStepUserVO(SysUserPO user) {
+    private StepUserVO convertToStepUserVO(SysUser user) {
         return StepUserVO.builder()
                 .id(String.valueOf(user.getUserId()))
                 .userName(user.getUserName())

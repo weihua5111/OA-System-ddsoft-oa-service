@@ -4,10 +4,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerColumnMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerColumnPO;
+import org.flowengine.workflow.domain.model.definition.FlowLedgerColumn;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.repository.FlowLedgerColumnRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -46,8 +46,8 @@ public class FormDataApplicationService {
 
     // ==================== 依赖注入 ====================
 
-    private final InstStepMapper instStepMapper;
-    private final FlowLedgerColumnMapper flowLedgerColumnMapper;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final FlowLedgerColumnRepository flowLedgerColumnRepository;
     private final StepFormDataSourceService stepFormDataSourceService;
     private final ObjectMapper objectMapper;
 
@@ -72,7 +72,7 @@ public class FormDataApplicationService {
         }
 
         // 从流程实例步骤中获取表单数据
-        InstStepPO instStep = instStepMapper.selectByInstIdAndStepId(instId, stepId);
+        InstStep instStep = instStepQueryRepository.findOneByInstIdAndStepIdWithFormData(instId, stepId);
         if (instStep == null) {
             log.warn("获取表单字段值失败: 未找到步骤实例, instId={}, stepId={}", instId, stepId);
             return null;
@@ -353,14 +353,14 @@ public class FormDataApplicationService {
      * @param formId 表单ID
      * @return 列定义列表
      */
-    public List<FlowLedgerColumnPO> getFormColumns(String formId) {
+    public List<FlowLedgerColumn> getFormColumns(String formId) {
         log.debug("获取表单列定义: formId={}", formId);
 
         if (formId == null || formId.isEmpty()) {
             return Collections.emptyList();
         }
 
-        return flowLedgerColumnMapper.selectByFormId(formId);
+        return flowLedgerColumnRepository.findByFormId(formId);
     }
 
     /**
@@ -370,7 +370,7 @@ public class FormDataApplicationService {
      * @param version   版本号
      * @return 列定义列表
      */
-    public List<FlowLedgerColumnPO> getFormColumns(String formId, String version) {
+    public List<FlowLedgerColumn> getFormColumns(String formId, String version) {
         log.debug("获取表单列定义: formId={}, version={}", formId, version);
 
         if (formId == null || formId.isEmpty()) {
@@ -381,7 +381,7 @@ public class FormDataApplicationService {
             return getFormColumns(formId);
         }
 
-        return flowLedgerColumnMapper.selectByFormIdAndVersion(formId, version);
+        return flowLedgerColumnRepository.findByFormIdAndVersion(formId, version);
     }
 
     /**
@@ -390,8 +390,8 @@ public class FormDataApplicationService {
      * @param formId 表单ID
      * @return 列定义Map，key为字段ID
      */
-    public Map<String, FlowLedgerColumnPO> getFormColumnMap(String formId) {
-        List<FlowLedgerColumnPO> columns = getFormColumns(formId);
+    public Map<String, FlowLedgerColumn> getFormColumnMap(String formId) {
+        List<FlowLedgerColumn> columns = getFormColumns(formId);
         if (columns == null || columns.isEmpty()) {
             return Collections.emptyMap();
         }
@@ -399,7 +399,7 @@ public class FormDataApplicationService {
         return columns.stream()
                 .filter(col -> col.getColumnId() != null)
                 .collect(Collectors.toMap(
-                        FlowLedgerColumnPO::getColumnId,
+                        FlowLedgerColumn::getColumnId,
                         col -> col,
                         (v1, v2) -> v1
                 ));
@@ -421,14 +421,14 @@ public class FormDataApplicationService {
             return ValidationResult.fail("表单数据为空");
         }
 
-        List<FlowLedgerColumnPO> columns = getFormColumns(formId);
+        List<FlowLedgerColumn> columns = getFormColumns(formId);
         if (columns == null || columns.isEmpty()) {
             return ValidationResult.success();
         }
 
         List<String> errors = new ArrayList<>();
 
-        for (FlowLedgerColumnPO column : columns) {
+        for (FlowLedgerColumn column : columns) {
             String columnId = column.getColumnId();
             boolean required = "1".equals(column.getIsRequired());
 
@@ -459,7 +459,7 @@ public class FormDataApplicationService {
     /**
      * 验证字段类型
      */
-    private String validateFieldType(Object value, FlowLedgerColumnPO column) {
+    private String validateFieldType(Object value, FlowLedgerColumn column) {
         String columnId = column.getColumnId();
         String columnName = column.getColumnName() != null ? column.getColumnName() : columnId;
         String fieldType = column.getColumnType();
@@ -567,14 +567,14 @@ public class FormDataApplicationService {
             return Collections.emptyMap();
         }
 
-        Map<String, FlowLedgerColumnPO> columnMap = getFormColumnMap(formId);
+        Map<String, FlowLedgerColumn> columnMap = getFormColumnMap(formId);
         Map<String, Object> variables = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : formData.entrySet()) {
             String fieldId = entry.getKey();
             Object value = entry.getValue();
 
-            FlowLedgerColumnPO column = columnMap.get(fieldId);
+            FlowLedgerColumn column = columnMap.get(fieldId);
             if (column != null) {
                 // 根据列定义进行类型转换
                 String convertedValue = convertFieldValue(value, column.getColumnType());

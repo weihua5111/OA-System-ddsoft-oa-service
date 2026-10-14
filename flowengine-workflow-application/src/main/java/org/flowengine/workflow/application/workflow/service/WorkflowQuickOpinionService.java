@@ -1,10 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowQuickOpinionGroupMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowQuickOpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowQuickOpinionGroupPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowQuickOpinionPO;
+import org.flowengine.workflow.domain.model.opinion.QuickOpinion;
+import org.flowengine.workflow.domain.model.opinion.QuickOpinionGroup;
+import org.flowengine.workflow.domain.repository.QuickOpinionGroupRepository;
+import org.flowengine.workflow.domain.repository.QuickOpinionRepository;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionDTO;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionGroupDTO;
 import org.flowengine.common.core.exception.ServiceException;
@@ -27,8 +27,8 @@ import java.util.stream.Collectors;
 public class WorkflowQuickOpinionService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowQuickOpinionService.class);
 
-    private final WorkflowQuickOpinionMapper opinionMapper;
-    private final WorkflowQuickOpinionGroupMapper groupMapper;
+    private final QuickOpinionRepository opinionRepository;
+    private final QuickOpinionGroupRepository groupRepository;
 
     private static final String CACHE_NAME = "workflow:quickopinion";
 
@@ -36,7 +36,7 @@ public class WorkflowQuickOpinionService {
      * Get user's quick opinion list
      */
     public List<QuickOpinionDTO> list(Long userId) {
-        List<WorkflowQuickOpinionPO> opinions = opinionMapper.selectByUserId(userId);
+        List<QuickOpinion> opinions = opinionRepository.selectByUserId(userId);
         return opinions.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -44,7 +44,7 @@ public class WorkflowQuickOpinionService {
      * Get user's opinion group list
      */
     public List<QuickOpinionGroupDTO> groupList(Long userId) {
-        List<WorkflowQuickOpinionGroupPO> groups = groupMapper.selectByUserId(userId);
+        List<QuickOpinionGroup> groups = groupRepository.selectByUserId(userId);
         return groups.stream().map(this::convertGroupToDTO).collect(Collectors.toList());
     }
 
@@ -56,7 +56,7 @@ public class WorkflowQuickOpinionService {
     public Long save(QuickOpinionDTO dto) {
         log.info("Save quick opinion: userId={}, opinionText={}", dto.getUserId(), dto.getOpinionText());
 
-        WorkflowQuickOpinionPO opinion = new WorkflowQuickOpinionPO();
+        QuickOpinion opinion = new QuickOpinion();
         opinion.setUserId(dto.getUserId());
         opinion.setGroupId(dto.getGroupId());
         opinion.setOpinionText(dto.getOpinionText());
@@ -64,8 +64,7 @@ public class WorkflowQuickOpinionService {
         opinion.setCreateTime(LocalDateTime.now());
         opinion.setUpdateTime(LocalDateTime.now());
 
-        opinionMapper.insert(opinion);
-        return opinion.getId();
+        return opinionRepository.insert(opinion).getId();
     }
 
     /**
@@ -76,14 +75,13 @@ public class WorkflowQuickOpinionService {
     public Long saveGroup(QuickOpinionGroupDTO dto) {
         log.info("Save opinion group: userId={}, groupName={}", dto.getUserId(), dto.getGroupName());
 
-        WorkflowQuickOpinionGroupPO group = new WorkflowQuickOpinionGroupPO();
+        QuickOpinionGroup group = new QuickOpinionGroup();
         group.setUserId(dto.getUserId());
         group.setGroupName(dto.getGroupName());
         group.setSortOrder(dto.getSortOrder() != null ? dto.getSortOrder() : 0);
         group.setCreateTime(LocalDateTime.now());
 
-        groupMapper.insert(group);
-        return group.getId();
+        return groupRepository.insert(group).getId();
     }
 
     /**
@@ -93,7 +91,7 @@ public class WorkflowQuickOpinionService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void update(Long opinionId, QuickOpinionDTO dto) {
         log.info("Update quick opinion: opinionId={}", opinionId);
-        WorkflowQuickOpinionPO opinion = opinionMapper.selectById(opinionId);
+        QuickOpinion opinion = opinionRepository.selectById(opinionId);
         if (opinion == null) {
             throw new WorkflowBusinessException("Quick opinion not found");
         }
@@ -103,7 +101,7 @@ public class WorkflowQuickOpinionService {
         opinion.setSortOrder(dto.getSortOrder());
         opinion.setUpdateTime(LocalDateTime.now());
 
-        opinionMapper.updateById(opinion);
+        opinionRepository.updateById(opinion);
     }
 
     /**
@@ -113,7 +111,7 @@ public class WorkflowQuickOpinionService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void updateGroup(Long groupId, QuickOpinionGroupDTO dto) {
         log.info("Update opinion group: groupId={}", groupId);
-        WorkflowQuickOpinionGroupPO group = groupMapper.selectById(groupId);
+        QuickOpinionGroup group = groupRepository.selectById(groupId);
         if (group == null) {
             throw new WorkflowBusinessException("Opinion group not found");
         }
@@ -121,7 +119,7 @@ public class WorkflowQuickOpinionService {
         group.setGroupName(dto.getGroupName());
         group.setSortOrder(dto.getSortOrder());
 
-        groupMapper.updateById(group);
+        groupRepository.updateById(group);
     }
 
     /**
@@ -131,7 +129,7 @@ public class WorkflowQuickOpinionService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void delete(Long opinionId) {
         log.info("Delete quick opinion: opinionId={}", opinionId);
-        opinionMapper.deleteById(opinionId);
+        opinionRepository.deleteById(opinionId);
     }
 
     /**
@@ -141,7 +139,7 @@ public class WorkflowQuickOpinionService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void deleteGroup(Long groupId) {
         log.info("Delete opinion group: groupId={}", groupId);
-        groupMapper.deleteById(groupId);
+        groupRepository.deleteById(groupId);
     }
 
     /**
@@ -162,26 +160,26 @@ public class WorkflowQuickOpinionService {
             "Please verify"
         );
 
-        WorkflowQuickOpinionGroupPO defaultGroup = new WorkflowQuickOpinionGroupPO();
+        QuickOpinionGroup defaultGroup = new QuickOpinionGroup();
         defaultGroup.setUserId(userId);
         defaultGroup.setGroupName("Default Group");
         defaultGroup.setSortOrder(0);
         defaultGroup.setCreateTime(LocalDateTime.now());
-        groupMapper.insert(defaultGroup);
+        defaultGroup = groupRepository.insert(defaultGroup);
 
         for (int i = 0; i < defaultOpinions.size(); i++) {
-            WorkflowQuickOpinionPO opinion = new WorkflowQuickOpinionPO();
+            QuickOpinion opinion = new QuickOpinion();
             opinion.setUserId(userId);
             opinion.setGroupId(defaultGroup.getId());
             opinion.setOpinionText(defaultOpinions.get(i));
             opinion.setSortOrder(i);
             opinion.setCreateTime(LocalDateTime.now());
             opinion.setUpdateTime(LocalDateTime.now());
-            opinionMapper.insert(opinion);
+            opinionRepository.insert(opinion);
         }
     }
 
-    private QuickOpinionDTO convertToDTO(WorkflowQuickOpinionPO po) {
+    private QuickOpinionDTO convertToDTO(QuickOpinion po) {
         if (po == null) {
             return null;
         }
@@ -193,7 +191,7 @@ public class WorkflowQuickOpinionService {
         dto.setSortOrder(po.getSortOrder());
 
         if (po.getGroupId() != null) {
-            WorkflowQuickOpinionGroupPO group = groupMapper.selectById(po.getGroupId());
+            QuickOpinionGroup group = groupRepository.selectById(po.getGroupId());
             if (group != null) {
                 dto.setGroupName(group.getGroupName());
             }
@@ -201,7 +199,7 @@ public class WorkflowQuickOpinionService {
         return dto;
     }
 
-    private QuickOpinionGroupDTO convertGroupToDTO(WorkflowQuickOpinionGroupPO po) {
+    private QuickOpinionGroupDTO convertGroupToDTO(QuickOpinionGroup po) {
         if (po == null) {
             return null;
         }

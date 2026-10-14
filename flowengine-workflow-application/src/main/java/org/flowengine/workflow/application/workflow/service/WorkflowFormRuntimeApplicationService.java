@@ -4,10 +4,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,8 +21,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class WorkflowFormRuntimeApplicationService {
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
     private final ObjectMapper objectMapper;
 
     public Map<String, Object> buildRuntimePayload(Long formId, String mode, Boolean readonly, String instId, String stepId, String schemaJson) {
@@ -60,7 +60,7 @@ public class WorkflowFormRuntimeApplicationService {
             throw new WorkflowBusinessException("流程实例ID不能为空");
         }
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             throw new WorkflowBusinessException("流程实例不存在");
         }
@@ -69,7 +69,7 @@ public class WorkflowFormRuntimeApplicationService {
             throw new WorkflowBusinessException("当前流程状态不允许保存表单数据");
         }
 
-        InstStepPO targetStep = resolveStep(instId, stepId);
+        InstStep targetStep = resolveStep(instId, stepId);
         if (targetStep == null) {
             throw new WorkflowBusinessException("流程步骤不存在");
         }
@@ -82,7 +82,7 @@ public class WorkflowFormRuntimeApplicationService {
         } catch (Exception e) {
             throw new WorkflowBusinessException("表单数据序列化失败");
         }
-        instStepMapper.updateById(targetStep);
+        instStepQueryRepository.updateById(targetStep);
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("success", true);
@@ -104,11 +104,11 @@ public class WorkflowFormRuntimeApplicationService {
         return payload;
     }
 
-    private InstStepPO resolveStep(String instId, String stepId) {
+    private InstStep resolveStep(String instId, String stepId) {
         if (stepId != null && !stepId.isBlank()) {
-            return instStepMapper.selectByInstIdAndStepId(instId, stepId);
+            return instStepQueryRepository.findOneByInstIdAndStepIdWithFormData(instId, stepId);
         }
-        List<InstStepPO> steps = instStepMapper.selectByInstId(instId);
+        List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
         if (steps == null || steps.isEmpty()) {
             return null;
         }
@@ -119,7 +119,7 @@ public class WorkflowFormRuntimeApplicationService {
         if (instId == null || instId.isBlank()) {
             return new LinkedHashMap<>();
         }
-        InstStepPO step = resolveStep(instId, stepId);
+        InstStep step = resolveStep(instId, stepId);
         if (step == null || step.getFormData() == null || step.getFormData().isBlank()) {
             return new LinkedHashMap<>();
         }

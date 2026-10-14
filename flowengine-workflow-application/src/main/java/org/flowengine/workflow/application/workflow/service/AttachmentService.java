@@ -4,32 +4,30 @@ import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.AttachmentVO;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.AttachmentPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.application.workflow.vo.AttachmentPermissionVO;
-import org.flowengine.workflow.domain.repository.AttachmentRepository;
 import org.flowengine.workflow.domain.model.attachment.Attachment;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.repository.AttachmentRepository;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
+import org.flowengine.workflow.application.workflow.vo.AttachmentPermissionVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
  * 附件和评论服务
- * 
+ *
  * @update 2026-09-05 重构为使用AttachmentRepository替代AttachmentMapper
+ * @update 2026-10-14 A0-2 第 6 批：InstInfoMapper/InstStepMapper/InstCCMapper 直连
+ *         收敛为 {@link InstInfoRepository}/{@link InstStepQueryRepository}/{@link InstCcRepository}
+ *         三个既有领域端口（均为复用，未追加方法——所需读方法端口已具备）。
+ *         同步把 {@code uploadAttachment(AttachmentPO)} 的入参换成领域模型 {@link Attachment}。
  */
 @Service
 @RequiredArgsConstructor
@@ -38,9 +36,9 @@ public class AttachmentService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AttachmentService.class);
 
     private final AttachmentRepository attachmentRepository;
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final InstCCMapper instCCMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final InstCcRepository instCcRepository;
     private final IOssUploadService ossUploadService;
     private final AttachmentApplicationService attachmentApplicationService;
     private final ProcessOperateLogService processOperateLogService;
@@ -51,8 +49,7 @@ public class AttachmentService {
     public List<AttachmentVO> getAttachmentsByInstId(String instId) {
         List<Attachment> attachments = attachmentRepository.findByInstId(instId);
         return attachments.stream()
-                .map(this::toPO)
-                .map(WorkflowPOConverter.INSTANCE::toAttachmentVO)
+                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
                 .collect(java.util.stream.Collectors.toList());
     }
 
@@ -62,8 +59,7 @@ public class AttachmentService {
     public List<AttachmentVO> getAttachmentsByStepId(String stepId) {
         List<Attachment> attachments = attachmentRepository.findByStepId(stepId);
         return attachments.stream()
-                .map(this::toPO)
-                .map(WorkflowPOConverter.INSTANCE::toAttachmentVO)
+                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
                 .collect(java.util.stream.Collectors.toList());
     }
 
@@ -71,16 +67,15 @@ public class AttachmentService {
      * 上传附件
      */
     @Transactional(rollbackFor = Exception.class)
-    public AttachmentVO uploadAttachment(AttachmentPO attachment) {
+    public AttachmentVO uploadAttachment(Attachment attachment) {
         log.info("上传附件: instId={}, fileName={}", attachment.getInstId(), attachment.getFileName());
         attachment.setFileId(UUID.randomUUID().toString());
         attachment.setUploadTime(LocalDateTime.now());
         attachment.setDelFlag(0);
-        
-        Attachment domain = toDomain(attachment);
-        Attachment saved = attachmentRepository.save(domain);
-        
-        return WorkflowPOConverter.INSTANCE.toAttachmentVO(toPO(saved));
+
+        Attachment saved = attachmentRepository.save(attachment);
+
+        return WorkflowPOConverter.INSTANCE.toAttachmentVOFromDomain(saved);
     }
 
     /**
@@ -103,7 +98,7 @@ public class AttachmentService {
                 .uploadTime(LocalDateTime.now())
                 .delFlag(0)
                 .build();
-        
+
         Attachment saved = attachmentRepository.save(attachment);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
@@ -122,7 +117,7 @@ public class AttachmentService {
             log.warn("[附件] 操作日志写入失败（不影响上传）: instId={}, err={}", instId, logErr.getMessage());
         }
 
-        return WorkflowPOConverter.INSTANCE.toAttachmentVO(toPO(saved));
+        return WorkflowPOConverter.INSTANCE.toAttachmentVOFromDomain(saved);
     }
 
     /**
@@ -230,7 +225,7 @@ public class AttachmentService {
      */
     public AttachmentVO getAttachmentById(Long id) {
         return attachmentRepository.findById(id)
-                .map(att -> WorkflowPOConverter.INSTANCE.toAttachmentVO(toPO(att)))
+                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
                 .orElse(null);
     }
 
@@ -239,7 +234,7 @@ public class AttachmentService {
      */
     public AttachmentVO getAttachmentByFileId(String fileId) {
         return attachmentRepository.findByFileId(fileId)
-                .map(att -> WorkflowPOConverter.INSTANCE.toAttachmentVO(toPO(att)))
+                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
                 .orElse(null);
     }
 
@@ -288,14 +283,14 @@ public class AttachmentService {
 
         // 4.2 查询流程实例，判断是否为发起人
         if (instId != null) {
-            InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+            var instInfo = instInfoRepository.findByInstId(instId).orElse(null);
             if (instInfo != null) {
                 isInitiator = currentUserId.equals(instInfo.getStarter());
             }
 
             // 4.3 判断是否为办理人（查询步骤记录）
-            List<InstStepPO> steps = instStepMapper.selectByInstId(instId);
-            for (InstStepPO step : steps) {
+            List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
+            for (InstStep step : steps) {
                 if (currentUserId.equals(step.getDealUser())) {
                     isHandler = true;
                     break;
@@ -303,7 +298,7 @@ public class AttachmentService {
             }
 
             // 4.4 判断是否为抄送人
-            List<InstCCPO> ccList = instCCMapper.selectByInstIdAndUserId(instId, currentUserId);
+            var ccList = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
             isCcUser = ccList != null && !ccList.isEmpty();
         }
 
@@ -335,51 +330,5 @@ public class AttachmentService {
         } catch (Exception e) {
             return "unknown";
         }
-    }
-    
-    private Attachment toDomain(AttachmentPO po) {
-        if (po == null) {
-            return null;
-        }
-        return Attachment.builder()
-                .id(po.getId())
-                .fileId(po.getFileId())
-                .instId(po.getInstId())
-                .stepId(po.getStepId())
-                .procId(po.getProcId())
-                .itemId(po.getItemId())
-                .loginName(po.getLoginName())
-                .userName(po.getUserName())
-                .fileName(po.getFileName())
-                .fileUrl(po.getFileUrl())
-                .fileSize(po.getFileSize())
-                .uploadTime(po.getUploadTime())
-                .delFlag(po.getDelFlag())
-                .createTime(po.getCreateTime())
-                .updateTime(po.getUpdateTime())
-                .build();
-    }
-    
-    private AttachmentPO toPO(Attachment domain) {
-        if (domain == null) {
-            return null;
-        }
-        AttachmentPO po = new AttachmentPO();
-        po.setId(domain.getId());
-        po.setFileId(domain.getFileId());
-        po.setInstId(domain.getInstId());
-        po.setStepId(domain.getStepId());
-        po.setProcId(domain.getProcId());
-        po.setItemId(domain.getItemId());
-        po.setLoginName(domain.getLoginName());
-        po.setUserName(domain.getUserName());
-        po.setFileName(domain.getFileName());
-        po.setFileUrl(domain.getFileUrl());
-        po.setFileSize(domain.getFileSize());
-        po.setUploadTime(domain.getUploadTime());
-        po.setDelFlag(domain.getDelFlag());
-        po.setCreateTime(domain.getCreateTime());
-        po.setUpdateTime(domain.getUpdateTime());
-        return po;
     }
 }

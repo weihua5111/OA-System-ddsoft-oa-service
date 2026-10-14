@@ -5,10 +5,10 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.step.dto.OaStepSaveRequest;
 import org.flowengine.workflow.application.step.dto.OaVStepDTO;
 import org.flowengine.workflow.application.step.dto.OaVStepSaveRequest;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OaStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OaVStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OaStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OaVStepPO;
+import org.flowengine.workflow.domain.model.step.OaStep;
+import org.flowengine.workflow.domain.model.step.OaVStep;
+import org.flowengine.workflow.domain.repository.OaStepRepository;
+import org.flowengine.workflow.domain.repository.OaVStepRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,17 +30,17 @@ public class OaStepApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OaStepApplicationService.class);
 
-    private final OaStepMapper oaStepMapper;
-    private final OaVStepMapper oaVStepMapper;
+    private final OaStepRepository oaStepRepository;
+    private final OaVStepRepository oaVStepRepository;
 
     /**
      * 获取OA步骤
      */
     public List<Map<String, Object>> getOaSteps(String modelid) {
         log.info("获取OA步骤: modelid={}", modelid);
-        List<OaStepPO> steps = oaStepMapper.selectByModelId(modelid);
+        List<OaStep> steps = oaStepRepository.selectByModelId(modelid);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (OaStepPO step : steps) {
+        for (OaStep step : steps) {
             if (step.getDelFlag() == null || step.getDelFlag() == 0) {
                 result.add(convertStepToMap(step));
             }
@@ -62,18 +62,18 @@ public class OaStepApplicationService {
         Integer vstepid = data.get("vstepid") != null ? ((Number) data.get("vstepid")).intValue() : null;
 
         // 检查是否存在
-        OaStepPO existing = null;
+        OaStep existing = null;
         if (data.get("id") != null) {
             Long id = ((Number) data.get("id")).longValue();
-            existing = oaStepMapper.selectById(id);
+            existing = oaStepRepository.selectById(id);
         }
 
         if (existing != null) {
             // 更新
-            oaStepMapper.updateOaStep(existing.getId(), modelid, stepid, name, ordnum, vstepid);
+            oaStepRepository.updateOaStep(existing.getId(), modelid, stepid, name, ordnum, vstepid);
         } else {
             // 新增
-            oaStepMapper.insertOaStep(modelid, stepid, name, ordnum, vstepid);
+            oaStepRepository.insertOaStep(modelid, stepid, name, ordnum, vstepid);
         }
     }
 
@@ -85,9 +85,9 @@ public class OaStepApplicationService {
         log.info("批量保存OA步骤: procId={}, count={}", procId, steps.size());
 
         // 先删除原有步骤
-        List<OaStepPO> existingSteps = oaStepMapper.selectByModelId(procId);
-        for (OaStepPO step : existingSteps) {
-            oaStepMapper.deleteById(step.getId());
+        List<OaStep> existingSteps = oaStepRepository.selectByModelId(procId);
+        for (OaStep step : existingSteps) {
+            oaStepRepository.deleteById(step.getId());
         }
 
         // 批量插入新步骤
@@ -101,9 +101,9 @@ public class OaStepApplicationService {
      */
     public List<Map<String, Object>> getOaVSteps(String modelid) {
         log.info("获取OA视图步骤: modelid={}", modelid);
-        List<OaVStepPO> steps = oaVStepMapper.selectByModelId(modelid);
+        List<OaVStep> steps = oaVStepRepository.selectByModelId(modelid);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (OaVStepPO step : steps) {
+        for (OaVStep step : steps) {
             if (step.getDelFlag() == null || step.getDelFlag() == 0) {
                 result.add(convertVStepToMap(step));
             }
@@ -144,18 +144,18 @@ public class OaStepApplicationService {
         String stepConfig = data.get("stepConfig") != null ? data.get("stepConfig").toString() : null;
 
         // 检查是否存在
-        OaVStepPO existing = null;
+        OaVStep existing = null;
         if (data.get("id") != null) {
             Long id = ((Number) data.get("id")).longValue();
-            existing = oaVStepMapper.selectById(id);
+            existing = oaVStepRepository.selectById(id);
         }
 
         if (existing != null) {
             // 更新
-            oaVStepMapper.updateOaVStep(existing.getId(), vstepname, type, conditionExpr, assignType, assignValue, stepConfig);
+            oaVStepRepository.updateOaVStep(existing.getId(), vstepname, type, conditionExpr, assignType, assignValue, stepConfig);
         } else {
             // 新增
-            oaVStepMapper.insertOaVStep(modelid, stepid, vstepid, vstepname, type, conditionExpr, assignType, assignValue, stepConfig);
+            oaVStepRepository.insertOaVStep(modelid, stepid, vstepid, vstepname, type, conditionExpr, assignType, assignValue, stepConfig);
         }
     }
 
@@ -167,16 +167,16 @@ public class OaStepApplicationService {
         log.info("删除OA视图步骤: id={}", id);
         try {
             Long stepId = Long.parseLong(id);
-            OaVStepPO step = oaVStepMapper.selectById(stepId);
+            OaVStep step = oaVStepRepository.selectById(stepId);
             if (step != null) {
                 step.setDelFlag(1);
                 step.setUpdateTime(LocalDateTime.now());
-                oaVStepMapper.updateById(step);
+                oaVStepRepository.updateById(step);
             }
         } catch (NumberFormatException e) {
             // 如果不是数字ID，尝试按虚拟步骤ID删除
             Integer vstepid = Integer.parseInt(id);
-            oaVStepMapper.deleteByVStepId(vstepid);
+            oaVStepRepository.deleteByVStepId(vstepid);
         }
     }
 
@@ -187,8 +187,8 @@ public class OaStepApplicationService {
         log.info("获取OA步骤详情: procId={}, stepId={}", procId, stepId);
         Map<String, Object> detail = new HashMap<>();
 
-        List<OaStepPO> steps = oaStepMapper.selectByModelId(procId);
-        for (OaStepPO step : steps) {
+        List<OaStep> steps = oaStepRepository.selectByModelId(procId);
+        for (OaStep step : steps) {
             if ((step.getDelFlag() == null || step.getDelFlag() == 0)
                     && stepId.equals(step.getStepid())) {
                 detail = convertStepToMap(step);
@@ -198,8 +198,8 @@ public class OaStepApplicationService {
 
         // 获取虚拟步骤
         List<Map<String, Object>> vSteps = new ArrayList<>();
-        List<OaVStepPO> vStepList = oaVStepMapper.selectByModelId(procId);
-        for (OaVStepPO vStep : vStepList) {
+        List<OaVStep> vStepList = oaVStepRepository.selectByModelId(procId);
+        for (OaVStep vStep : vStepList) {
             if ((vStep.getDelFlag() == null || vStep.getDelFlag() == 0)
                     && stepId.equals(vStep.getStepid())) {
                 vSteps.add(convertVStepToMap(vStep));
@@ -210,7 +210,7 @@ public class OaStepApplicationService {
         return detail;
     }
 
-    private Map<String, Object> convertStepToMap(OaStepPO step) {
+    private Map<String, Object> convertStepToMap(OaStep step) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", step.getId());
         map.put("modelid", step.getModelid());
@@ -223,7 +223,7 @@ public class OaStepApplicationService {
         return map;
     }
 
-    private Map<String, Object> convertVStepToMap(OaVStepPO step) {
+    private Map<String, Object> convertVStepToMap(OaVStep step) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", step.getId());
         map.put("modelid", step.getModelid());

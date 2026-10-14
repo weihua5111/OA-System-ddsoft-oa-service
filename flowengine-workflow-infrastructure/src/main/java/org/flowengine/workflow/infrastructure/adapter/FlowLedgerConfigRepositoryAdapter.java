@@ -7,6 +7,9 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMa
 import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * 台账配置仓储适配器（DDD Infrastructure 层）
  * <p>
@@ -25,6 +28,88 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     @Override
     public FlowLedgerConfig selectByFlowId(String flowId) {
         return toDomain(flowLedgerConfigMapper.selectByFlowId(flowId));
+    }
+
+    /**
+     * 按 configId 查询（20261014-A0-2 第 6 批：等价转发 selectByConfigId 的 XML SQL）。
+     */
+    @Override
+    public FlowLedgerConfig findByConfigId(String configId) {
+        return toDomain(flowLedgerConfigMapper.selectByConfigId(configId));
+    }
+
+    /**
+     * 按 flowId 查询列表（20261014-A0-2 第 6 批：等价转发 selectByFlowIdList 的 XML SQL）。
+     */
+    @Override
+    public List<FlowLedgerConfig> findByFlowIdList(String flowId) {
+        List<FlowLedgerConfigPO> poList = flowLedgerConfigMapper.selectByFlowIdList(flowId);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(FlowLedgerConfigRepositoryAdapter::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 按 URL 查询（20261014-A0-2 第 6 批：等价转发 selectByUrl 的 XML SQL，WHERE 落ledger_url 列）。
+     */
+    @Override
+    public FlowLedgerConfig findByUrl(String url) {
+        return toDomain(flowLedgerConfigMapper.selectByUrl(url));
+    }
+
+    /**
+     * 新增（20261014-A0-2 第 6 批：等价转发 insertConfig 的 XML SQL）。
+     */
+    @Override
+    public int insert(FlowLedgerConfig config) {
+        return flowLedgerConfigMapper.insertConfig(toPO(config));
+    }
+
+    /**
+     * 按 configId 更新（20261014-A0-2 第 6 批：等价转发 updateConfig 的 XML SQL）。
+     */
+    @Override
+    public int update(FlowLedgerConfig config) {
+        return flowLedgerConfigMapper.updateConfig(toPO(config));
+    }
+
+    /**
+     * 按 configId 物理删除（20261014-A0-2 第 6 批：等价转发 deleteByConfigId 的 DELETE SQL）。
+     */
+    @Override
+    public int deleteByConfigId(String configId) {
+        return flowLedgerConfigMapper.deleteByConfigId(configId);
+    }
+
+    /**
+     * 领域模型转持久化模型（逐字段，禁反射/BeanUtils）。
+     */
+    private static FlowLedgerConfigPO toPO(FlowLedgerConfig domain) {
+        if (domain == null) {
+            return null;
+        }
+        FlowLedgerConfigPO po = new FlowLedgerConfigPO();
+        po.setId(domain.getId());
+        po.setConfigId(domain.getConfigId());
+        po.setFlowId(domain.getFlowId());
+        po.setFlowName(domain.getFlowName());
+        po.setName(domain.getName());
+        po.setDataSourceType(domain.getDataSourceType());
+        po.setDataSource(domain.getDataSource());
+        po.setFieldMapping(domain.getFieldMapping());
+        po.setUrl(domain.getUrl());
+        po.setLedgerUrl(domain.getLedgerUrl());
+        po.setEnabled(domain.getEnabled());
+        po.setPageSize(domain.getPageSize());
+        po.setViewAllUsers(domain.getViewAllUsers());
+        po.setExportAllUsers(domain.getExportAllUsers());
+        po.setCreateTime(domain.getCreateTime());
+        po.setUpdateTime(domain.getUpdateTime());
+        po.setDelFlag(domain.getDelFlag());
+        return po;
     }
 
     /**

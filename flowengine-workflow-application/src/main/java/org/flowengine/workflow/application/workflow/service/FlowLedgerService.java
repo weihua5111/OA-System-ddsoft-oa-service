@@ -1,15 +1,13 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.common.mybatis.utils.IdGeneratorUtil;
 import org.flowengine.workflow.application.workflow.dto.FlowLedgerColumnDTO;
 import org.flowengine.workflow.application.workflow.dto.FlowLedgerConfigDTO;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerColumnMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerColumnPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
+import org.flowengine.workflow.domain.model.definition.FlowLedgerColumn;
+import org.flowengine.workflow.domain.model.definition.FlowLedgerConfig;
+import org.flowengine.workflow.domain.repository.FlowLedgerColumnRepository;
+import org.flowengine.workflow.domain.repository.FlowLedgerConfigRepository;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +21,10 @@ import java.util.UUID;
 
 /**
  * 台账服务 - 对应 flowsvc 的 FlowLedgerController
+ *
+ * 20261014-A0-2 第 6 批：FlowLedgerConfigMapper/FlowLedgerColumnMapper 直连
+ * 收敛为 {@link FlowLedgerConfigRepository} / {@link FlowLedgerColumnRepository} 两个既有领域端口
+ * （均为复用，方法只往端口末尾追加）。
  */
 @Service
 @RequiredArgsConstructor
@@ -30,19 +32,19 @@ public class FlowLedgerService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowLedgerService.class);
 
-    private final FlowLedgerConfigMapper configMapper;
-    private final FlowLedgerColumnMapper columnMapper;
+    private final FlowLedgerConfigRepository configRepository;
+    private final FlowLedgerColumnRepository columnRepository;
 
     /**
      * 获取台账配置
      */
     public FlowLedgerConfigDTO getConfigByFlowId(String flowId) {
         log.info("获取台账配置: flowId={}", flowId);
-        FlowLedgerConfigPO config = configMapper.selectByFlowId(flowId);
+        FlowLedgerConfig config = configRepository.selectByFlowId(flowId);
         if (config == null) {
             return null;
         }
-        List<FlowLedgerColumnPO> columns = columnMapper.selectByConfigId(config.getConfigId());
+        List<FlowLedgerColumn> columns = columnRepository.findByConfigId(config.getConfigId());
         return convertToDTO(config, columns);
     }
 
@@ -51,27 +53,27 @@ public class FlowLedgerService {
      */
     public List<FlowLedgerConfigDTO> getConfigListByFlowId(String flowId) {
         log.info("获取台账配置列表: flowId={}", flowId);
-        List<FlowLedgerConfigPO> configs = configMapper.selectByFlowIdList(flowId);
+        List<FlowLedgerConfig> configs = configRepository.findByFlowIdList(flowId);
         List<FlowLedgerConfigDTO> result = new ArrayList<>();
         if (configs == null || configs.isEmpty()) {
             return result;
         }
-        // 原本每个配置都单独查一次列（N 次查询）。这里按 configId 批量取回后归组，
+        // 原本每个配置都单独查一次列（N 次查询）。这里按configId 批量取回后归组，
         // 再按 configs 原顺序回填，保证返回顺序和「无列时传空列表」的行为都不变。
         // 开发时间：2026-10-05
         // 作者：chenweihua
         List<String> configIds = configs.stream()
-                .map(FlowLedgerConfigPO::getConfigId)
+                .map(FlowLedgerConfig::getConfigId)
                 .filter(java.util.Objects::nonNull)
                 .distinct()
                 .toList();
-        Map<String, List<FlowLedgerColumnPO>> columnsByConfigId = new HashMap<>();
-        for (FlowLedgerColumnPO column : BatchQueryUtil.queryInBatches(
-                configIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, columnMapper::selectByConfigIds)) {
+        Map<String, List<FlowLedgerColumn>> columnsByConfigId = new HashMap<>();
+        for (FlowLedgerColumn column : BatchQueryUtil.queryInBatches(
+                configIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, columnRepository::findByConfigIds)) {
             columnsByConfigId.computeIfAbsent(column.getConfigId(), key -> new ArrayList<>()).add(column);
         }
-        for (FlowLedgerConfigPO config : configs) {
-            List<FlowLedgerColumnPO> columns = columnsByConfigId.getOrDefault(config.getConfigId(), List.of());
+        for (FlowLedgerConfig config : configs) {
+            List<FlowLedgerColumn> columns = columnsByConfigId.getOrDefault(config.getConfigId(), List.of());
             result.add(convertToDTO(config, columns));
         }
         return result;
@@ -99,7 +101,7 @@ public class FlowLedgerService {
         String flowId = dto.getFlowId();
         log.info("保存台账配置: flowId={}, name={}", flowId, dto.getName());
 
-        FlowLedgerConfigPO config = convertConfigToPO(dto);
+        FlowLedgerConfig config = convertConfigToDomain(dto);
 
         String configId;
         if (dto.getConfigId() == null || dto.getConfigId().isEmpty()) {
@@ -107,23 +109,23 @@ public class FlowLedgerService {
             config.setConfigId(configId);
             config.setCreateTime(LocalDateTime.now());
             config.setEnabled(1);
-            configMapper.insertConfig(config);
+            configRepository.insert(config);
         } else {
             configId = dto.getConfigId();
             config.setUpdateTime(LocalDateTime.now());
-            configMapper.updateConfig(config);
+            configRepository.update(config);
             // 删除旧列配置
-            columnMapper.deleteByConfigId(configId);
+            columnRepository.deleteByConfigId(configId);
         }
 
         int expectedColumns = 0;
         // 保存列配置
         if (dto.getColumns() != null && !dto.getColumns().isEmpty()) {
-            List<FlowLedgerColumnPO> columns = new ArrayList<>();
+            List<FlowLedgerColumn> columns = new ArrayList<>();
             expectedColumns = dto.getColumns().size();
             for (int i = 0; i < dto.getColumns().size(); i++) {
                 FlowLedgerColumnDTO colDto = dto.getColumns().get(i);
-                FlowLedgerColumnPO col = new FlowLedgerColumnPO();
+                FlowLedgerColumn col = new FlowLedgerColumn();
                 col.setColumnId(UUID.randomUUID().toString());
                 col.setConfigId(configId);
                 col.setFieldName(colDto.getFieldName());
@@ -137,16 +139,16 @@ public class FlowLedgerService {
                 col.setDelFlag(0);
                 columns.add(col);
             }
-            columnMapper.batchInsert(columns);
+            columnRepository.batchInsert(columns);
         }
 
         // 同事务内反查校验
-        FlowLedgerConfigPO savedConfig = configMapper.selectByConfigId(configId);
+        FlowLedgerConfig savedConfig = configRepository.findByConfigId(configId);
         if (savedConfig == null || !flowId.equals(savedConfig.getFlowId())) {
             throw new IllegalStateException("台账配置持久化校验失败: configId=" + configId
                     + ", expected.flowId=" + flowId + ", savedConfig=" + savedConfig);
         }
-        List<FlowLedgerColumnPO> savedColumns = columnMapper.selectByConfigId(configId);
+        List<FlowLedgerColumn> savedColumns = columnRepository.findByConfigId(configId);
         if (expectedColumns > 0 && (savedColumns == null || savedColumns.size() != expectedColumns)) {
             throw new IllegalStateException("台账列配置持久化校验失败: configId=" + configId
                     + ", expected=" + expectedColumns + ", actual=" + (savedColumns == null ? 0 : savedColumns.size()));
@@ -161,8 +163,8 @@ public class FlowLedgerService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteConfig(String configId) {
         log.info("删除台账配置: configId={}", configId);
-        columnMapper.deleteByConfigId(configId);
-        configMapper.deleteByConfigId(configId);
+        columnRepository.deleteByConfigId(configId);
+        configRepository.deleteByConfigId(configId);
     }
 
     /**
@@ -171,21 +173,21 @@ public class FlowLedgerService {
      */
     public FlowLedgerConfigDTO getConfigByUrl(String url) {
         log.info("根据URL获取台账配置: url={}", url);
-        FlowLedgerConfigPO config = configMapper.selectByUrl(url);
+        FlowLedgerConfig config = configRepository.findByUrl(url);
         if (config == null) {
             log.info("未找到URL对应的台账配置: url={}", url);
             return null;
         }
-        List<FlowLedgerColumnPO> columns = columnMapper.selectByConfigId(config.getConfigId());
+        List<FlowLedgerColumn> columns = columnRepository.findByConfigId(config.getConfigId());
         return convertToDTO(config, columns);
     }
 
-    private FlowLedgerConfigDTO convertToDTO(FlowLedgerConfigPO config, List<FlowLedgerColumnPO> columns) {
+    private FlowLedgerConfigDTO convertToDTO(FlowLedgerConfig config, List<FlowLedgerColumn> columns) {
         if (config == null) return null;
 
         List<FlowLedgerColumnDTO> columnDTOs = new ArrayList<>();
         if (columns != null) {
-            for (FlowLedgerColumnPO col : columns) {
+            for (FlowLedgerColumn col : columns) {
                 FlowLedgerColumnDTO colDto = new FlowLedgerColumnDTO();
                 colDto.setColumnId(col.getColumnId());
                 colDto.setConfigId(col.getConfigId());
@@ -224,21 +226,21 @@ public class FlowLedgerService {
         return dto;
     }
 
-    private FlowLedgerConfigPO convertConfigToPO(FlowLedgerConfigDTO dto) {
-        FlowLedgerConfigPO po = new FlowLedgerConfigPO();
-        po.setConfigId(dto.getConfigId());
-        po.setFlowId(dto.getFlowId());
-        po.setFlowName(dto.getFlowName());
-        po.setName(dto.getName());
-        po.setDataSourceType(dto.getDataSourceType());
-        po.setDataSource(dto.getDataSource());
-        po.setFieldMapping(dto.getFieldMapping());
-        po.setUrl(dto.getUrl());
-        po.setLedgerUrl(dto.getLedgerUrl());
-        po.setEnabled(dto.getEnabled() != null ? dto.getEnabled() : 1);
-        po.setPageSize(dto.getPageSize());
-        po.setViewAllUsers(dto.getViewAllUsers());
-        po.setExportAllUsers(dto.getExportAllUsers());
-        return po;
+    private FlowLedgerConfig convertConfigToDomain(FlowLedgerConfigDTO dto) {
+        FlowLedgerConfig config = new FlowLedgerConfig();
+        config.setConfigId(dto.getConfigId());
+        config.setFlowId(dto.getFlowId());
+        config.setFlowName(dto.getFlowName());
+        config.setName(dto.getName());
+        config.setDataSourceType(dto.getDataSourceType());
+        config.setDataSource(dto.getDataSource());
+        config.setFieldMapping(dto.getFieldMapping());
+        config.setUrl(dto.getUrl());
+        config.setLedgerUrl(dto.getLedgerUrl());
+        config.setEnabled(dto.getEnabled() != null ? dto.getEnabled() : 1);
+        config.setPageSize(dto.getPageSize());
+        config.setViewAllUsers(dto.getViewAllUsers());
+        config.setExportAllUsers(dto.getExportAllUsers());
+        return config;
     }
 }

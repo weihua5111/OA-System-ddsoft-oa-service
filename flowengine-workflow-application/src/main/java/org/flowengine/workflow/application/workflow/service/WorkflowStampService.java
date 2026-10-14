@@ -2,10 +2,10 @@ package org.flowengine.workflow.application.workflow.service;
 
 import cn.hutool.core.io.FileUtil;
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowStampMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowStampUsageMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStampPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStampUsagePO;
+import org.flowengine.workflow.domain.model.workflow.WorkflowStamp;
+import org.flowengine.workflow.domain.model.workflow.WorkflowStampUsage;
+import org.flowengine.workflow.domain.repository.WorkflowStampRepository;
+import org.flowengine.workflow.domain.repository.WorkflowStampUsageRepository;
 import org.flowengine.workflow.application.workflow.dto.StampUsageDTO;
 import org.flowengine.workflow.application.workflow.dto.WorkflowStampDTO;
 import org.flowengine.common.core.exception.ServiceException;
@@ -39,8 +39,8 @@ public class WorkflowStampService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowStampService.class);
 
-    private final WorkflowStampMapper stampMapper;
-    private final WorkflowStampUsageMapper usageMapper;
+    private final WorkflowStampRepository stampRepository;
+    private final WorkflowStampUsageRepository usageRepository;
     private final ProcessOperateLogService processOperateLogService;
 
     /**
@@ -57,7 +57,7 @@ public class WorkflowStampService {
      * Upload stamp
      */
     public List<WorkflowStampDTO> list(Long userId) {
-        List<WorkflowStampPO> stamps = stampMapper.selectByUserId(userId);
+        List<WorkflowStamp> stamps = stampRepository.selectByUserId(userId);
         return stamps.stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -66,7 +66,7 @@ public class WorkflowStampService {
      */
     @Cacheable(value = CACHE_NAME, key = "'id:' + #stampId")
     public WorkflowStampDTO getById(Long stampId) {
-        WorkflowStampPO po = stampMapper.selectById(stampId);
+        WorkflowStamp po = stampRepository.selectById(stampId);
         return convertToDTO(po);
     }
 
@@ -90,7 +90,7 @@ public class WorkflowStampService {
             FlowEngineFileUploadUtils.upload(file, FlowEngineFileUploadUtils.MODULE_WORKFLOW);
 
         return new TransactionTemplate(transactionManager).execute(status -> {
-            WorkflowStampPO stamp = new WorkflowStampPO();
+            WorkflowStamp stamp = new WorkflowStamp();
             stamp.setUserId(userId);
             stamp.setStampName(stampName);
             stamp.setStampPath(uploadResult.getRelativePath());
@@ -101,8 +101,7 @@ public class WorkflowStampService {
             stamp.setCreateTime(LocalDateTime.now());
             stamp.setUpdateTime(LocalDateTime.now());
 
-            stampMapper.insert(stamp);
-            return stamp.getId();
+            return stampRepository.insertAndReturn(stamp).getId();
         });
     }
 
@@ -113,7 +112,7 @@ public class WorkflowStampService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void update(WorkflowStampDTO dto) {
         log.info("Update stamp: id={}", dto.getId());
-        WorkflowStampPO stamp = stampMapper.selectById(dto.getId());
+        WorkflowStamp stamp = stampRepository.selectById(dto.getId());
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
@@ -124,7 +123,7 @@ public class WorkflowStampService {
         stamp.setHeight(dto.getHeight());
         stamp.setUpdateTime(LocalDateTime.now());
 
-        stampMapper.updateById(stamp);
+        stampRepository.updateById(stamp);
     }
 
     /**
@@ -134,7 +133,7 @@ public class WorkflowStampService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void delete(Long stampId) {
         log.info("Delete stamp: stampId={}", stampId);
-        WorkflowStampPO stamp = stampMapper.selectById(stampId);
+        WorkflowStamp stamp = stampRepository.selectById(stampId);
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
@@ -144,7 +143,7 @@ public class WorkflowStampService {
         }
 
         stamp.setDelFlag(1);
-        stampMapper.updateById(stamp);
+        stampRepository.updateById(stamp);
     }
 
     /**
@@ -154,13 +153,13 @@ public class WorkflowStampService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void setDefault(Long stampId) {
         log.info("Set default stamp: stampId={}", stampId);
-        WorkflowStampPO stamp = stampMapper.selectById(stampId);
+        WorkflowStamp stamp = stampRepository.selectById(stampId);
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
 
-        stampMapper.clearDefaultByUserId(stamp.getUserId());
-        stampMapper.setDefault(stampId);
+        stampRepository.clearDefaultByUserId(stamp.getUserId());
+        stampRepository.setDefault(stampId);
     }
 
     /**
@@ -170,7 +169,7 @@ public class WorkflowStampService {
     public Long useStamp(StampUsageDTO dto) {
         log.info("Use stamp: stampId={}, instId={}, userId={}", dto.getStampId(), dto.getInstId(), dto.getUserId());
 
-        WorkflowStampUsagePO usage = new WorkflowStampUsagePO();
+        WorkflowStampUsage usage = new WorkflowStampUsage();
         usage.setStampId(dto.getStampId());
         usage.setInstId(dto.getInstId());
         usage.setStepId(dto.getStepId());
@@ -180,7 +179,7 @@ public class WorkflowStampService {
         usage.setUserId(dto.getUserId());
         usage.setCreateTime(LocalDateTime.now());
 
-        usageMapper.insert(usage);
+        usage = usageRepository.insert(usage);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -206,7 +205,7 @@ public class WorkflowStampService {
      * Get stamp usage record list
      */
     public List<StampUsageDTO> getUsageList(String instId) {
-        List<WorkflowStampUsagePO> usages = usageMapper.selectByInstId(instId);
+        List<WorkflowStampUsage> usages = usageRepository.selectByInstId(instId);
         return usages.stream().map(this::convertUsageToDTO).collect(Collectors.toList());
     }
 
@@ -221,7 +220,7 @@ public class WorkflowStampService {
      * Get step's stamp list
      */
     public List<StampUsageDTO> getStepStamps(String instId, String stepId) {
-        List<WorkflowStampUsagePO> usages = usageMapper.selectByInstIdAndStepId(instId, stepId);
+        List<WorkflowStampUsage> usages = usageRepository.selectByInstIdAndStepId(instId, stepId);
         return usages.stream().map(this::convertUsageToDTO).collect(Collectors.toList());
     }
 
@@ -231,13 +230,13 @@ public class WorkflowStampService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteUsage(Long usageId) {
         log.info("Delete stamp usage record: usageId={}", usageId);
-        WorkflowStampUsagePO usage = new WorkflowStampUsagePO();
+        WorkflowStampUsage usage = new WorkflowStampUsage();
         usage.setId(usageId);
         usage.setDelFlag(1);
-        usageMapper.updateById(usage);
+        usageRepository.updateById(usage);
     }
 
-    private WorkflowStampDTO convertToDTO(WorkflowStampPO po) {
+    private WorkflowStampDTO convertToDTO(WorkflowStamp po) {
         if (po == null) {
             return null;
         }
@@ -253,7 +252,7 @@ public class WorkflowStampService {
         return dto;
     }
 
-    private StampUsageDTO convertUsageToDTO(WorkflowStampUsagePO po) {
+    private StampUsageDTO convertUsageToDTO(WorkflowStampUsage po) {
         if (po == null) {
             return null;
         }
@@ -266,7 +265,7 @@ public class WorkflowStampService {
         dto.setStampY(po.getStampY());
         dto.setStampPage(po.getStampPage());
         dto.setUserId(po.getUserId());
-        WorkflowStampPO stamp = stampMapper.selectById(po.getStampId());
+        WorkflowStamp stamp = stampRepository.selectById(po.getStampId());
         if (stamp != null) {
             dto.setStampName(stamp.getStampName());
             dto.setStampPath(stamp.getStampPath());

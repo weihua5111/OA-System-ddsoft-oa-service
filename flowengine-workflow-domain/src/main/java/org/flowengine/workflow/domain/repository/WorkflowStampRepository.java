@@ -68,4 +68,17 @@ public interface WorkflowStampRepository {
      * @return 受影响行数
      */
     int updateById(WorkflowStamp stamp);
+
+    /**
+     * 新增印章并返回带回填主键的实例。
+     * <p>
+     * 20261014-A0-2 第 6 批追加：等价替换原 WorkflowStampService.upload 里的
+     * {@code stampMapper.insert(stamp); return stamp.getId();}——MyBatis-Plus ASSIGN_ID
+     * 把生成的主键回填到 PO 上，但既有 {@link #insert(WorkflowStamp)} 只回传受影响行数，
+     * 调用方拿不到主键，故单列一个返回实体的重载。SQL 语义与 {@link #insert(WorkflowStamp)} 完全一致。
+     *
+     * @param stamp 印章领域模型（id 允许为 null，由存储端生成）
+     * @return 保存后的印章（含回填的主键 id）
+     */
+    WorkflowStamp insertAndReturn(WorkflowStamp stamp);
 }

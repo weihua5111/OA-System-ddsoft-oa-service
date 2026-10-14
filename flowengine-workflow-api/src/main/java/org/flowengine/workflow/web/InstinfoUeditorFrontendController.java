@@ -110,7 +110,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("获取个人印章: userId={}", me);
         var po = userStampService.getUserStamp(me);
-        return R.ok(WorkflowPOConverter.INSTANCE.toUserStampPngVO(po));
+        return R.ok(WorkflowPOConverter.INSTANCE.toUserStampPngVOFromDomain(po));
     }
 
     @PostMapping("/addUserStampPng")
