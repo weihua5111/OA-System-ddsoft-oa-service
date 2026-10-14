@@ -84,6 +84,12 @@ public class RefreshTokenService {
      */
     private static final long ROTATION_GRACE_SECONDS = 10L;
 
+    /** 输家等待赢家写「旧→新」别名的总预算（毫秒），见 readRotatedSnapshotWithRetry */
+    private static final long ALIAS_WAIT_MS = 200L;
+
+    /** 别名重试间隔（毫秒） */
+    private static final long ALIAS_RETRY_INTERVAL_MS = 10L;
+
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
 
@@ -139,10 +145,21 @@ public class RefreshTokenService {
             return null;
         }
 
-        RefreshTokenSnapshot snapshot = readSnapshot(token);
+        // 🔴 20261014-chenweihua：消费旧令牌必须**原子**（GETDEL）。
+        //
+        // 原实现是「GET 快照 → DELETE 键」两步：前端有三条各自独立的续期路径
+        // （守卫冷启动 / 请求层 401 重试 / 续期定时器），并发时会把同一个 cookie 发来两次，
+        // 两步写法下两次都能读到快照 ⇒ 都通过 ⇒ 都执行 AuthController 里的
+        // LoginHelper.login(...) ⇒ **同一账号并发写同一个 SaSession**（该对象被
+        // PlusSaTokenDao 的 caffeine 本地缓存共享），一个线程在 Kryo 序列化 terminalList、
+        // 另一个正在 addTerminal，实测抛
+        // `KryoException: java.util.ConcurrentModificationException`（/auth/refresh 500，
+        // 前端判定换发失败并清登录态）。GETDEL 保证只有一个赢家，从源头掐掉并发续期。
+        RefreshTokenSnapshot snapshot = consumeSnapshot(token);
         if (snapshot == null) {
-            // 记录已不在，但可能是并发重复请求：若落在宽限期内，换回轮换后的那张新令牌。
-            RefreshTokenSnapshot rotated = readRotatedSnapshot(token);
+            // 没消费到：可能是并发重复请求（赢家已 GETDEL 掉旧令牌），也可能是真失效。
+            // 宽限期内换回轮换后的那张新令牌。
+            RefreshTokenSnapshot rotated = readRotatedSnapshotWithRetry(token);
             if (rotated != null) {
                 String current = readAlias(token);
                 writeCookie(current, refreshTimeout);
@@ -153,12 +170,7 @@ public class RefreshTokenService {
             return null;
         }
 
-        // 一次性消费：旧令牌立刻作废，再发新的，防止重放
-        try {
-            stringRedisTemplate.delete(KEY_PREFIX + token);
-        } catch (Exception e) {
-            log.warn("[RefreshToken] 旧令牌删除失败（TTL 兜底）: {}", e.getMessage());
-        }
+        // 旧令牌已由 consumeSnapshot 原子删除（防重放），这里只负责发新的
         String next = UUID.randomUUID().toString().replace("-", "");
         writeSnapshot(next, snapshot);
         writeAlias(token, next);
@@ -231,6 +243,34 @@ public class RefreshTokenService {
     }
 
     /**
+     * 带短重试的「读轮换后快照」。
+     *
+     * <p>20261014-chenweihua：GETDEL 之后赢家与输家的时序变得紧凑 —— 赢家 GETDEL 旧令牌后
+     * 还要经过「写新快照 + 写别名」两次 Redis 调用才把 {@code 旧→新} 别名落地，
+     * 而输家几乎同时就来到这里查别名。没有重试的话，输家大概率落在那个几毫秒的窗口里，
+     * 被判成「已失效」→ 清 cookie → 前端看到「换发失败、凭据已失效」并把登录态清掉，
+     * 反而比改之前更容易掉登录。这里做有界重试覆盖这个窗口。</p>
+     *
+     * <p>代价可控：只在「旧令牌已被消费掉」这条分支上等待，最多
+     * {@link #ALIAS_WAIT_MS} 毫秒；真正失效（过期/吊销）的请求会付出这段固定延迟，
+     * 但那条路径本来就要跳登录页，用户感知不到。</p>
+     */
+    private RefreshTokenSnapshot readRotatedSnapshotWithRetry(String oldToken) {
+        long deadline = System.currentTimeMillis() + ALIAS_WAIT_MS;
+        RefreshTokenSnapshot rotated = readRotatedSnapshot(oldToken);
+        while (rotated == null && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(ALIAS_RETRY_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            rotated = readRotatedSnapshot(oldToken);
+        }
+        return rotated;
+    }
+
+    /**
      * 写入登录用户快照。
      * <p>失败仅记日志：刷新令牌是「附加能力」，写不进去最多让用户下次多登一次，
      * 不能反过来阻断登录主流程。
@@ -263,6 +303,32 @@ public class RefreshTokenService {
             log.warn("[RefreshToken] 读取失败（按失效处理）: {}", e.getMessage());
             return null;
         }
+        return decodeSnapshot(json, token);
+    }
+
+    /**
+     * 原子地「读取并消费」旧令牌（GETDEL），返回快照；未命中或异常返回 null。
+     *
+     * <p>为什么必须是 GETDEL：这是「一次性消费」唯一能成立的前提。GET + DELETE 两步写法下，
+     * 同一个 cookie 的并发请求会双双读到快照、双双通过，除了让一次性刷新令牌被二次使用
+     * （重放防护失效），还会让同一账号并发执行登录 → 并发写共享的 SaSession →
+     * Kryo 序列化撞上 ConcurrentModificationException。详见 {@link #redeem()}。</p>
+     */
+    private RefreshTokenSnapshot consumeSnapshot(String token) {
+        String json;
+        try {
+            json = stringRedisTemplate.opsForValue().getAndDelete(KEY_PREFIX + token);
+        } catch (Exception e) {
+            log.warn("[RefreshToken] 原子消费失败（按失效处理）: {}", e.getMessage());
+            return null;
+        }
+        return decodeSnapshot(json, token);
+    }
+
+    /**
+     * 解码快照 JSON；格式不兼容（历史 Kryo 脏数据）时清掉脏键并按「未命中」处理。
+     */
+    private RefreshTokenSnapshot decodeSnapshot(String json, String token) {
         if (json == null || json.isBlank()) {
             return null;
         }

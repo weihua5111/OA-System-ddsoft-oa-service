@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -69,6 +71,11 @@ class RefreshTokenServiceTest {
         ValueOperations<String, String> ops = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.get(anyString())).thenAnswer(inv -> store.get(inv.getArgument(0, String.class)));
+        // 20261014-chenweihua：生产代码的「一次性消费」已从 GET + DELETE 改为原子 GETDEL，
+        // 桩必须跟着改 —— 否则 getAndDelete 默认返回 null，所有换发都会被判成「票据失效」，
+        // 用例成片假红（且是那种「看起来像业务坏了」的假红）。
+        // Map#remove 的返回值语义正好等于 Redis GETDEL。
+        when(ops.getAndDelete(anyString())).thenAnswer(inv -> store.remove(inv.getArgument(0, String.class)));
         // ValueOperations#set 有多个重载，用 doAnswer + 原始 any() 绕开重载间的泛型推断歧义
         org.mockito.Mockito.doAnswer(inv -> {
             store.put(inv.getArgument(0, String.class), inv.getArgument(1, String.class));
@@ -78,8 +85,12 @@ class RefreshTokenServiceTest {
             store.remove(inv.getArgument(0, String.class));
             return true;
         });
+        lastOps = ops;
         return redis;
     }
+
+    /** 最近一次 fakeRedis() 建出的 ValueOperations mock，供「必须走 GETDEL」这类断言使用 */
+    private static ValueOperations<String, String> lastOps;
 
     /**
      * 用 Mock 请求/响应把 cookie 绑定到当前线程，模拟浏览器自动携带。
@@ -142,6 +153,36 @@ class RefreshTokenServiceTest {
         assertTrue(store.containsKey(KEY_PREFIX + rotated), "新令牌的快照应存在");
         assertFalse(store.containsKey(KEY_PREFIX + token),
                 "旧令牌必须被一次性消费掉");
+    }
+
+    /**
+     * 20261014-chenweihua：消费旧令牌必须是**原子**的 GETDEL。
+     *
+     * <p>原实现是「GET 快照 → DELETE 键」两步，同一 cookie 的并发续期会双双读到快照、双双通过。
+     * 实测（旧代码、本地后端）：同一张一次性 refresh cookie 并发 8 次 {@code /auth/refresh}，
+     * <b>8 次全部 200</b> —— 一次性令牌被用了 8 次（重放防护失效），且同一账号并发执行
+     * {@code LoginHelper.login(...)}，并发写被 caffeine 缓存的同一个 {@code SaSession}，
+     * 抛 {@code KryoException: ConcurrentModificationException}（/auth/refresh 500，
+     * 前端判定换发失败并清登录态）。</p>
+     *
+     * <p>锁定点：首次换发这条路径只允许通过一次 GETDEL 拿到快照，快照随之消失；
+     * 重复请求只能走宽限期别名分支换回同一张新令牌，不会二次消费。</p>
+     */
+    @Test
+    void consumeSnapshotMustUseAtomicGetDel() {
+        java.util.Map<String, String> store = new java.util.HashMap<>();
+        RefreshTokenService service = new RefreshTokenService(fakeRedis(store), new ObjectMapper());
+
+        bindServlet(requestWithCookie(""), new MockHttpServletResponse());
+        String token = service.issue(sampleUser());
+
+        bindServlet(requestWithCookie(token), new MockHttpServletResponse());
+        assertNotNull(service.redeem(), "首次换发应成功");
+
+        verify(lastOps, times(1)).getAndDelete(KEY_PREFIX + token);
+        assertFalse(store.containsKey(KEY_PREFIX + token), "旧令牌快照必须被原子取走");
+        assertNotNull(store.get(ALIAS_PREFIX + token),
+                "应写入「旧→新」别名，重复请求走宽限期而不是二次消费");
     }
 
     @Test
