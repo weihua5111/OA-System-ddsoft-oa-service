@@ -132,20 +132,26 @@ class FieldLifecycleTest {
     // ========== F9.1 索引收敛 ==========
 
     @Test
-    @DisplayName("F9.1：索引收敛到 2 个（form_id+form_version、create_time 部分索引）")
-    void indexStrategy_convergedToTwo() {
+    @DisplayName("F9.1：索引收敛到 3 个（form_id+form_version、create_time 部分索引、biz_key 部分唯一索引）")
+    void indexStrategy_convergedToThree() {
         List<String> sqls = FormTableManagerService.generateIndexSqlsStatic("fe_frm_fd_6_v1");
-        assertEquals(2, sqls.size(), "索引应收敛到 2 个（加主键共 3），实际：" + sqls);
+        assertEquals(3, sqls.size(), "索引应收敛到 3 个（加主键与 inst_step 约束共 5），实际：" + sqls);
 
         String all = String.join(";", sqls).toLowerCase();
         // 低基数单列索引必须消失
         for (String dropped : new String[]{"(del_flag)", "(tenant_id)", "(data_status)", "(step_key)", "(starter)"}) {
             assertFalse(all.contains(dropped), "低基数单列索引不应再创建：" + dropped);
         }
-        // 保留的两个
+        // 保留的两个普通索引
         assertTrue(all.contains("form_id, form_version"), "应保留按表单版本聚合的索引");
         assertTrue(all.contains("create_time desc"), "应保留按时间倒序的索引");
         assertTrue(all.contains("where del_flag = 0"), "时间索引应为部分索引（WHERE del_flag=0）");
+        // 20261014-chenweihua：新增的 biz_key 部分唯一索引 —— upsertByBizKey 的冲突目标靠它
+        assertTrue(all.contains("unique index") && all.contains("(form_key, biz_key)"),
+            "应建 (form_key, biz_key) 的 UNIQUE INDEX，否则 ON CONFLICT 推断不到索引，非流程写入必失败：" + all);
+        assertEquals("uk_frm_biz_" + "fd_6_v1".replaceAll("[^a-z0-9_]", ""),
+            FormTableManagerService.generateBizUniqueIndexName("fe_frm_fd_6_v1"),
+            "索引名须与存量表上已有的一致，否则存量表会多出一个等价冗余索引");
     }
 
     // ========== F4.2 建表模板 ==========

@@ -142,8 +142,11 @@ public class FormDataRepository {
             safeData.put("create_time", LocalDateTime.now());
         }
 
+        // 冲突谓词传 null：uk_frm_<hash>_inst_step 是普通（非部分）唯一约束，无谓词可写。
+        // 写成 null 而不是 "" 是为了让「这个索引是部分的吗」在调用点一眼可见。
         return doUpsert(tableName, formKey, version, safeData, fieldMetas,
             List.of("inst_id", "step_id"),
+            null,
             "inst_id=" + instId + ", step_id=" + stepId);
     }
 
@@ -188,8 +191,13 @@ public class FormDataRepository {
             safeData.put("create_time", LocalDateTime.now());
         }
 
+        // 🔴 谓词必须与物理表的部分唯一索引逐字一致（WHERE del_flag = 0）。
+        // 漏了它，PG 推断不到 uk_frm_biz_* ⇒ 42P10「没有匹配ON CONFLICT说明的唯一或者排除约束」，
+        // Spring 把它译成 BadSqlGrammarException ⇒ 非流程场景写入 100% 失败。
+        // 20261014 由 A5 端到端实测暴露（此前 A5 从未跑过，所以一直是坏的）。
         return doUpsert(tableName, formKey, version, safeData, fieldMetas,
             List.of("form_key", "biz_key"),
+            "del_flag = 0",
             "biz_key=" + bizKey);
     }
 
@@ -201,11 +209,16 @@ public class FormDataRepository {
      * create_time / create_by。复制一份就意味着将来改强转规则时会漏改一处，
      * 而漏改的那一处只表现为"某个类型的字段写入失败"，排查成本极高。</p>
      *
-     * @param conflictColumns ON CONFLICT 的冲突列（顺序与物理表的 partial unique index 对应）
+     * @param conflictColumns   ON CONFLICT 的冲突列（顺序与物理表的 partial unique index 对应）
+     * @param conflictPredicate 索引谓词（如 {@code "del_flag = 0"}），普通唯一约束传 {@code null}。
+     *                          <b>必须与物理表上索引的谓词逐字一致</b> —— PG 靠它推断用哪个唯一索引，
+     *                          漏写会对部分索引报 42P10（见 {@link #upsertByBizKey} 调用点的说明）。
+     *                          两个冲突列组合刚好一个来自普通约束、一个来自部分索引，所以这个参数
+     *                          无法用常量替代，必须由调用方给。
      */
     private boolean doUpsert(String tableName, String formKey, int version,
                              Map<String, Object> safeData, List<FrmFieldMetaPO> fieldMetas,
-                             List<String> conflictColumns, String debugLabel) {
+                             List<String> conflictColumns, String conflictPredicate, String debugLabel) {
         // 构造 UPSERT SQL
         Map<String, String> typeCastMap = new HashMap<>();
         for (FrmFieldMetaPO f : fieldMetas) {
@@ -224,7 +237,12 @@ public class FormDataRepository {
         //   - biz_key 模式：与流程无关，同一业务数据始终落在同一行
         sql.append(") ON CONFLICT (")
            .append(String.join(", ", conflictColumns.stream().map(FormTableManagerService::quoteIdent).toArray(String[]::new)))
-           .append(") DO UPDATE SET ");
+           .append(")");
+        // 20261014-chenweihua：部分唯一索引必须带上与索引定义一致的谓词，否则 PG 推断不到它。
+        if (conflictPredicate != null && !conflictPredicate.isBlank()) {
+            sql.append(" WHERE ").append(conflictPredicate);
+        }
+        sql.append(" DO UPDATE SET ");
         // 🔴 不更新 create_time 和 create_by：见 doUpsert 的 Javadoc
         List<String> updateClauses = new ArrayList<>();
         for (String c : cols) {

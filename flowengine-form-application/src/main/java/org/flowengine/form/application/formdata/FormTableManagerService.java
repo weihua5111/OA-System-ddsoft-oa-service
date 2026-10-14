@@ -953,7 +953,38 @@ public class FormTableManagerService {
             + " ON " + quoteIdent(tableName) + " (form_id, form_version)");
         sqls.add("CREATE INDEX IF NOT EXISTS " + quoteIdent("idx_frm_" + shortSuffix + "_create_time")
             + " ON " + quoteIdent(tableName) + " (create_time DESC) WHERE del_flag = 0");
+        // 20261014-chenweihua（A5 实测暴露的缺口）：biz_key 部分唯一索引。
+        // 之前只建在存量 6 张表上（来源不明，代码里查无此串），新建表完全没有它 ⇒
+        // FormDataRepository.upsertByBizKey 的 ON CONFLICT (form_key, biz_key) 推断不到唯一索引，
+        // PG 报 42P10 ⇒ 新建表单的「非流程场景写入」100% 失败。
+        // WHERE del_flag = 0 是刻意保留的：软删（del_flag=1）的行不参与唯一约束，
+        // 于是同一个 bizKey 在删除后可以重新插入，不会与历史已删行撞车。
+        sqls.add("CREATE UNIQUE INDEX IF NOT EXISTS " + quoteIdent(generateBizUniqueIndexName(tableName))
+            + " ON " + quoteIdent(tableName) + " (form_key, biz_key) WHERE del_flag = 0");
         return sqls;
+    }
+
+    /**
+     * 20261014-chenweihua: 生成 biz_key 部分唯一索引名（与 upsertByBizKey 的冲突目标配套）
+     *
+     * <p>命名规则刻意与存量 6 张表上已有的索引保持一致：{@code uk_frm_biz_} + 表名去掉
+     * {@code fe_frm_} 前缀，例如 {@code fe_frm_fd_6_v1 → uk_frm_biz_fd_6_v1}。
+     * <b>不用 {@link #shortHash} 那种短哈希</b>，正因为存量表已按这个规则建过：
+     * 换一套命名会让存量表上多出一个列组合完全相同的冗余索引
+     * （{@code IF NOT EXISTS} 只按索引名判重，不会识别出"列一样"）。
+     * 只有超过 PG 的 63 字符标识符上限时才退化为截断 + 短哈希。</p>
+     */
+    static String generateBizUniqueIndexName(String tableName) {
+        String t = tableName.toLowerCase();
+        if (t.startsWith(TABLE_PREFIX)) {
+            t = t.substring(TABLE_PREFIX.length());
+        }
+        t = t.replaceAll("[^a-z0-9_]", "");
+        String name = "uk_frm_biz_" + t;
+        if (name.length() > 63) {
+            name = "uk_frm_biz_" + t.substring(0, 20) + "_" + shortHash(tableName);
+        }
+        return name;
     }
 
     /**
