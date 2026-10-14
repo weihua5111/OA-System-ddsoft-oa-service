@@ -10,17 +10,21 @@ import org.flowengine.database.domain.entity.DatabaseConnection;
 import org.flowengine.database.domain.vo.DatabaseConnectionVo;
 import org.flowengine.database.domain.vo.DatabaseInfoVo;
 import org.flowengine.database.domain.vo.TestConnectionResultVo;
+import org.flowengine.database.config.DynamicDataSourceRegistry;
 import org.flowengine.database.mapper.DatabaseConnMapper;
 import org.flowengine.database.security.DatabasePasswordEncryptor;
 import org.flowengine.database.service.IDatabaseConnService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +41,8 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
         implements IDatabaseConnService {
 
     private final DatabasePasswordEncryptor passwordEncryptor;
+
+    private final DynamicDataSourceRegistry dataSourceRegistry;
 
     // ==================== 查询操作 ====================
 
@@ -153,13 +159,23 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
             baseMapper.clearAllDefaultStatus();
         }
 
-        return updateById(connection);
+        boolean updated = updateById(connection);
+        // 连接信息变了（URL / 账号 / 密码），缓存里的旧连接池必须一并作废，
+        // 否则下次查询仍走旧池 ⇒ 「改了连接信息不生效」。
+        if (updated && connection.getId() != null) {
+            evictDataSourceAfterCommit(List.of(connection.getId()));
+        }
+        return updated;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteConnection(Long id) {
-        return removeById(id);
+        boolean removed = removeById(id);
+        if (removed) {
+            evictDataSourceAfterCommit(List.of(id));
+        }
+        return removed;
     }
 
     @Override
@@ -168,13 +184,55 @@ public class DatabaseConnServiceImpl extends ServiceImpl<DatabaseConnMapper, Dat
         if (ids == null || ids.isEmpty()) {
             return 0;
         }
-        int count = 0;
+        List<Long> removedIds = new ArrayList<>();
         for (Long id : ids) {
             if (removeById(id)) {
-                count++;
+                removedIds.add(id);
             }
         }
-        return count;
+        // 只摘除真正删掉的那些：没删成功的连接还得继续用它的池。
+        if (!removedIds.isEmpty()) {
+            evictDataSourceAfterCommit(removedIds);
+        }
+        return removedIds.size();
+    }
+
+    /**
+     * 20261014-chenweihua: 事务提交后再摘除数据源缓存（FE5.4）。
+     *
+     * <p>为什么不在事务内直接关：{@link com.zaxxer.hikari.HikariDataSource#close()} 会真正断开到
+     * 目标库的 TCP 连接，是阻塞 I/O —— 放在事务里会拉长事务持有连接的时长（《规范》§3.1）。
+     * 更关键的是顺序：若在事务内关池、随后回滚，会出现「池已关、行还在」的错配窗口；
+     * 虽然下次访问会按需重建（自愈），但提交后再关根本不会出现这个窗口。</p>
+     *
+     * <p>没有活跃事务时（补偿路径 / 单测）直接执行，保证语义一致。</p>
+     *
+     * @param connectionIds 已确认删除或变更的连接 ID
+     */
+    private void evictDataSourceAfterCommit(Collection<Long> connectionIds) {
+        if (connectionIds == null || connectionIds.isEmpty()) {
+            return;
+        }
+        List<Long> ids = List.copyOf(connectionIds);
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            evictDataSource(ids);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                evictDataSource(ids);
+            }
+        });
+    }
+
+    private void evictDataSource(Collection<Long> connectionIds) {
+        for (Long id : connectionIds) {
+            if (id == null) {
+                continue;
+            }
+            dataSourceRegistry.removeDataSource(DynamicDataSourceRegistry.keyOf(id));
+        }
     }
 
     // ==================== 连接测试 ====================

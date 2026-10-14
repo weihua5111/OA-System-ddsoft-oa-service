@@ -88,6 +88,23 @@ public class DynamicDataSourceRegistry {
     }
 
     /**
+     * 20261014-chenweihua: 数据源标识的**唯一**构造入口（FE5.4）。
+     *
+     * <p>此前 {@code "db_conn_" + connectionId} 这行拼接散落在 5 个类里
+     * （SqlEditor / TableObject / TableData / CsvImport / StreamingExport），
+     * 而 {@link #removeDataSource(String)} 全项目零调用 ——
+     * 「key 怎么拼」没有单一出处，拼接方与移除方各写一遍，就必然出现只拼不删
+     * （删连接后旧连接池仍在 ⇒ 连接泄漏 + 改了连接信息不生效）。
+     * 这里把格式收口到注册表自己（key 的语义本来就归它管），新增调用点一律走本方法。</p>
+     *
+     * @param connectionId 连接 ID
+     * @return 数据源标识
+     */
+    public static String keyOf(long connectionId) {
+        return "db_conn_" + connectionId;
+    }
+
+    /**
      * 关闭并清理所有数据源
      */
     public void closeAll() {
