@@ -621,7 +621,15 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                 //    此时**真实总数无法在流式读取下得知**（驱动已在服务端停住，
                 //    且不做 COUNT 全表统计），所以置 -1 并置 truncated=true ——
                 //    宁可明确说「未知」，也不报一个看起来像总数的错数字。
-                //  - 没读到 ⇔ 结果集已被读完 ⇒ offset + scanned 就是**精确总数**。
+                //  - 没读到 ⇔ 结果集已被读完 ⇒ scanned 就是**精确总数**。
+                //
+                //    🔴 注意是 scanned 本身，不是 offset + scanned。
+                //    scanned 在上面的循环里每 next() 一次就 ++，它对
+                //    **被 offset 跳过的那些行也计数**，因此它已经是「整个结果集
+                //    的行数」，再加 offset 就重复累加了一次。
+                //    实测：10000 行取末页（offset=9950、pageSize=50），
+                //    offset+scanned 会报 19950（真实 10000），从 offset=0 的
+                //    首页看不出来 —— 只有翻到后面才暴露。
                 //
                 // 为什么不能像旧代码那样用 maxScanRows >= MAX_RESULT_ROWS 判断：
                 // 那个条件只在撞到 5 万硬上限时才成立，而绝大多数分页查询
@@ -639,8 +647,9 @@ public class SqlEditorServiceImpl extends ServiceImpl<SqlLogMapper, SqlExecuteLo
                     result.truncated = true;
                     result.truncatedRows = -1;
                 } else {
-                    // 已读完结果集 ⇒ 这是精确总数
-                    result.total = offset + scanned;
+                    // 已读完结果集 ⇒ scanned 就是精确总数。
+                    // 🔴 不加 offset：scanned 对跳过的行也计数，见上方注释。
+                    result.total = scanned;
                 }
             }
         }
