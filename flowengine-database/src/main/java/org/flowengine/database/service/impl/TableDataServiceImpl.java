@@ -13,7 +13,9 @@ import org.flowengine.database.security.RowSqlBuilder;
 import org.flowengine.database.service.IDatabaseConnService;
 import org.flowengine.database.service.ITableDataService;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -350,46 +352,59 @@ public class TableDataServiceImpl implements ITableDataService {
         if (updates == null || updates.isEmpty()) {
             throw new ServiceException("批量更新没有待提交的改动");
         }
-        // 🔴 清单要求 3 行批量更新中注入第 2 行错误，验证事务回滚。
-        //    本实现逐行执行并累计已成功的行，一旦有行失败就把已成功的也回滚 ——
-        //    「部分成功」是最危险的失败形态：用户以为全存了。
+        // 🔴 20261014-chenweihua（清单 F3.3 / 验收 A9）：这里是**真数据库事务**，不是口头保证。
+        //
+        // 此前实现只逐行调 updateRow（各自 autoCommit），失败时却在给用户的报错里写
+        // 「本次批量更新已全部回滚（前面成功的 N 行不会生效）」—— 实测第 1 行**已经落库**，
+        // 即接口在**凭空声称回滚**。这比「部分成功」更危险：用户以为整批没存进去，实际存了一半。
+        //
+        // 现在用 TransactionTemplate 把整批包进一个事务：JdbcTemplate 取连接走
+        // DataSourceUtils.getConnection，事务期间返回的是**同一个被绑定的连接** ⇒ 任一行失败即整批回滚。
+        // ⚠️ 事务键必须是同一个 DataSource 实例（见 resolveDataSource 的说明），
+        //    所以这里不能用 jdbcTemplate(connectionId) 里临时 new 的那个。
         String tbl = IdentifierValidator.validate(table, "表名");
         JdbcTemplate jdbc = jdbcTemplate(connectionId);
 
+        TransactionTemplate txTemplate = new TransactionTemplate(
+                new DataSourceTransactionManager(resolveDataSource(connectionId)));
+
         List<String> details = new ArrayList<>();
-        int successCount = 0;
         List<Map<String, Object>> appliedRows = new ArrayList<>();
+        int[] successCount = {0};
 
         try {
-            for (int i = 0; i < updates.size(); i++) {
-                RowUpdateDTO u = updates.get(i);
-                Map<String, Object> row;
-                try {
-                    row = updateRow(connectionId, tbl, u, userId, operator, ipAddress);
-                } catch (Exception e) {
-                    details.add("第 " + (i + 1) + " 行失败: " + e.getMessage());
-                    throw new ServiceException("批量更新第 " + (i + 1) + " 行失败: " + e.getMessage()
-                            + "。为保证数据一致性，本次批量更新已全部回滚（前面成功的 "
-                            + successCount + " 行不会生效）。");
+            txTemplate.executeWithoutResult(status -> {
+                for (int i = 0; i < updates.size(); i++) {
+                    RowUpdateDTO u = updates.get(i);
+                    Map<String, Object> row;
+                    try {
+                        row = updateRow(connectionId, tbl, u, userId, operator, ipAddress);
+                    } catch (Exception e) {
+                        details.add("第 " + (i + 1) + " 行失败: " + e.getMessage());
+                        // 抛出 ⇒ TransactionTemplate 回滚整批（真的回滚）
+                        throw new ServiceException("批量更新第 " + (i + 1) + " 行失败: " + e.getMessage()
+                                + "。本次批量更新已由数据库事务整批回滚，前面成功的 "
+                                + successCount[0] + " 行已撤销。");
+                    }
+                    appliedRows.add(row);
+                    successCount[0]++;
+                    details.add("第 " + (i + 1) + " 行成功");
                 }
-                appliedRows.add(row);
-                successCount++;
-                details.add("第 " + (i + 1) + " 行成功");
+            });
+        } catch (Exception e) {
+            log.warn("[TableData] 批量更新整批回滚: table={}, total={}, applied={}, cause={}",
+                    tbl, updates.size(), successCount[0], e.getMessage());
+            if (e instanceof ServiceException se) {
+                throw se;
             }
-        } catch (ServiceException e) {
-            Map<String, Object> result = new LinkedHashMap<>();
-            result.put("success", false);
-            result.put("total", updates.size());
-            result.put("succeeded", successCount);
-            result.put("rolledBack", true);
-            result.put("details", details);
-            throw e;
+            throw new ServiceException("批量更新失败，已整批回滚（" + successCount[0] + " 行改动已撤销）: "
+                    + e.getMessage());
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
         result.put("total", updates.size());
-        result.put("succeeded", successCount);
+        result.put("succeeded", successCount[0]);
         result.put("rolledBack", false);
         result.put("details", details);
         return result;
@@ -672,11 +687,26 @@ public class TableDataServiceImpl implements ITableDataService {
     }
 
     private JdbcTemplate jdbcTemplate(Long connectionId) {
+        return new JdbcTemplate(resolveDataSource(connectionId));
+    }
+
+    /**
+     * 解析（并缓存）某个连接对应的 {@link javax.sql.DataSource}。
+     *
+     * <p>🔴 20261014-chenweihua：从 {@link #jdbcTemplate(Long)} 抽出来，因为**批量事务必须拿到
+     * 同一个 DataSource 实例**当作事务键 —— {@code DataSourceUtils} 是按 DataSource 对象
+     * 绑定连接的，若每次都 new 一个 DataSource，事务里的事务与 JdbcTemplate 取到的连接不是同一条，
+     * 回滚就只会回滚「最后一条」。</p>
+     *
+     * <p>这里返回的实例由注册表按 {@code "db_conn_" + connectionId} 缓存 ⇒ 同一连接多次调用
+     * 拿到的是同一个对象，可以安全地作为事务键。</p>
+     */
+    private javax.sql.DataSource resolveDataSource(Long connectionId) {
         var connection = databaseConnService.getConnectionById(connectionId);
         if (connection == null) {
             throw new ServiceException("数据库连接不存在: " + connectionId);
         }
-        javax.sql.DataSource dataSource = dataSourceRegistry.getOrCreateDataSource(
+        return dataSourceRegistry.getOrCreateDataSource(
                 "db_conn_" + connectionId,
                 connection.getJdbcUrl(),
                 connection.getUsername(),
@@ -686,7 +716,6 @@ public class TableDataServiceImpl implements ITableDataService {
                 connection.getConnectionTimeout() != null ? connection.getConnectionTimeout() : 30000,
                 connection.getQueryTimeout() != null ? connection.getQueryTimeout() : 30000
         );
-        return new JdbcTemplate(dataSource);
     }
 
     private String getDriverClassName(String type) {

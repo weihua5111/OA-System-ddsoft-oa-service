@@ -168,11 +168,19 @@ public class PostgresDdlGenerator {
     private List<String> queryConstraints(JdbcTemplate jdbc, String schema, String table) {
         // 🔴 用 pg_get_constraintdef 而不是自己拼：它输出的是 PG 认定的规范写法，
         //    对复合主键、外键的列顺序、ON DELETE 动作都能正确还原。
+        //
+        // 🔴 20261014-chenweihua 修复：**必须排除 contype='n'（NOT NULL 约束）**。
+        //    pg_get_constraintdef 对 NOT NULL 返回的是 `NOT NULL id` —— 这是**列约束**的写法，
+        //    而这里把它当**表级约束**拼进 CREATE TABLE 的约束行 ⇒ 生成
+        //        CREATE TABLE t ("id" bigint NOT NULL, ..., NOT NULL id, PRIMARY KEY (id));
+        //    语法非法，整段 DDL 无法回放（只能看不能执行）。
+        //    而 NOT NULL 已由 renderColumn 在列定义内联输出（`"id" bigint NOT NULL`），
+        //    再输出一次本就是重复；排除后 DDL 才既正确又不冗余。
         String sql = "SELECT pg_get_constraintdef(c.oid) AS def "
                 + "FROM pg_constraint c "
                 + "JOIN pg_class t ON t.oid = c.conrelid "
                 + "JOIN pg_namespace n ON n.oid = t.relnamespace "
-                + "WHERE n.nspname = ? AND t.relname = ? "
+                + "WHERE n.nspname = ? AND t.relname = ? AND c.contype <> 'n' "
                 + "ORDER BY c.contype, c.conname";
         List<Map<String, Object>> rows = jdbc.queryForList(sql, schema, table);
         List<String> result = new ArrayList<>();

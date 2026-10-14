@@ -137,7 +137,11 @@ echo "  insert → $(echo "$r" | head -c 260)"
 r=$(np -m 20 -X POST "$BASE/database/data/table/$TMP/update?connectionId=$CONN" -H "$AUTH" -H "$JSON" \
   -d '{"pkColumns":{"id":1},"row":{"t":"after"}}')
 echo "  update → $(echo "$r" | head -c 320)"
-if has "$r" '"t":"after"' && has "$r" '"id":1'; then ok "返回了更新后的整行（含 id 与改后的 t）"; else bad "未返回完整行"; fi
+# 🔴 20261014：断言不能写死 '"id":1' —— PG bigint 经 Jackson 序列化后是**字符串** "1"，
+#    原写法必然假红（曾被误判为「未返回完整行」）。这里同时接受数字与字符串两种形态。
+if has "$r" '"t":"after"' && { has "$r" '"id":1' || has "$r" '"id":"1"'; }; then
+  ok "返回了更新后的整行（含 id 与改后的 t）"
+else bad "未返回完整行"; fi
 
 # ---------------------------------------------------------------- A8 预览=执行
 say "A8 预览 SQL 与执行 SQL 一致（同一构建方法产物）"
