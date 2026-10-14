@@ -10,7 +10,7 @@ import org.flowengine.workflow.application.workflow.request.task.TaskCompleteReq
 import org.flowengine.workflow.application.workflow.request.task.TaskDelegateRequest;
 import org.flowengine.workflow.application.workflow.request.task.TaskRejectRequest;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ForwardRecordPO;
+import org.flowengine.workflow.domain.model.instance.ForwardRecord;
 import org.flowengine.workflow.infrastructure.workflow.persistence.TempSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -511,7 +511,7 @@ public class TaskApplicationService {
      * @param instId 流程实例ID
      * @return 转发记录列表
      */
-    public List<ForwardRecordPO> getForwardRecords(String instId) {
+    public List<ForwardRecord> getForwardRecords(String instId) {
         return taskForwardService.getForwardRecords(instId);
     }
 
@@ -521,7 +521,7 @@ public class TaskApplicationService {
      * @param taskId 任务ID
      * @return 转发记录列表
      */
-    public List<ForwardRecordPO> getForwardRecordsByTaskId(String taskId) {
+    public List<ForwardRecord> getForwardRecordsByTaskId(String taskId) {
         return taskForwardService.getForwardRecordsByTaskId(taskId);
     }
 
@@ -531,7 +531,7 @@ public class TaskApplicationService {
      * @param userId 用户ID
      * @return 待处理转发记录列表
      */
-    public List<ForwardRecordPO> getPendingForwardTasks(String userId) {
+    public List<ForwardRecord> getPendingForwardTasks(String userId) {
         return taskForwardService.getPendingForwardTasks(userId);
     }
 
@@ -541,7 +541,7 @@ public class TaskApplicationService {
      * @param userId 用户ID
      * @return 转发记录列表
      */
-    public List<ForwardRecordPO> getForwardRecordsAsOriginal(String userId) {
+    public List<ForwardRecord> getForwardRecordsAsOriginal(String userId) {
         return taskForwardService.getForwardRecordsAsOriginal(userId);
     }
 

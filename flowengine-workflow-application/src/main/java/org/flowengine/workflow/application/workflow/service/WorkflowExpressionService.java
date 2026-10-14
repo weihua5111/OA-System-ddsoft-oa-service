@@ -4,10 +4,10 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
+import org.flowengine.workflow.domain.model.definition.WorkNameExpression;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
 import org.flowengine.workflow.domain.repository.FormDesignRepository;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowExpressionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowWorkNameExpressionPO;
+import org.flowengine.workflow.domain.repository.WorkflowExpressionRepository;
 import org.flowengine.workflow.application.expression.dto.ExpressionTemplateDTO;
 import org.flowengine.workflow.application.expression.dto.ExpressionVariableDTO;
 import org.flowengine.workflow.application.workflow.dto.PreviewExpressionDTO;
@@ -32,7 +32,7 @@ public class WorkflowExpressionService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowExpressionService.class);
 
-    private final WorkflowExpressionMapper expressionMapper;
+    private final WorkflowExpressionRepository expressionRepository;
 
     private static final String CACHE_NAME = "workflow:expression";
 
@@ -41,7 +41,7 @@ public class WorkflowExpressionService {
      */
     @Cacheable(value = CACHE_NAME, key = "'procId:' + #procId")
     public WorkNameExpressionDTO getByProcId(String procId) {
-        WorkflowWorkNameExpressionPO po = expressionMapper.selectByProcId(procId);
+        WorkNameExpression po = expressionRepository.findByProcId(procId);
         return convertToDTO(po);
     }
 
@@ -65,10 +65,10 @@ public class WorkflowExpressionService {
         }
 
         if (Boolean.TRUE.equals(dto.getIsDefault())) {
-            expressionMapper.clearDefaultByProcId(dto.getProcId());
+            expressionRepository.clearDefaultByProcId(dto.getProcId());
         }
 
-        WorkflowWorkNameExpressionPO expression = new WorkflowWorkNameExpressionPO();
+        WorkNameExpression expression = new WorkNameExpression();
         expression.setProcId(dto.getProcId());
         expression.setExpressionText(dto.getExpressionText());
         expression.setExpressionName(dto.getExpressionName());
@@ -77,13 +77,13 @@ public class WorkflowExpressionService {
         expression.setCreateTime(LocalDateTime.now());
         expression.setUpdateTime(LocalDateTime.now());
 
-        int rows = expressionMapper.insert(expression);
+        int rows = expressionRepository.insert(expression);
         if (rows <= 0 || expression.getId() == null) {
             log.error("保存工作名称表达式失败(影响行数=0): procId={}", dto.getProcId());
             throw new IllegalStateException("保存工作名称表达式失败: 影响行数=0");
         }
         // 同事务内反查校验：procId / expressionText / expressionName 全部必须一致，避免字段被 DB 截断或默认值覆盖。
-        WorkflowWorkNameExpressionPO verified = expressionMapper.selectById(expression.getId());
+        WorkNameExpression verified = expressionRepository.findById(expression.getId());
         if (verified == null || !dto.getProcId().equals(verified.getProcId())
                 || !equalsStr(dto.getExpressionText(), verified.getExpressionText())
                 || !equalsStr(dto.getExpressionName(), verified.getExpressionName())) {
@@ -157,7 +157,7 @@ public class WorkflowExpressionService {
         return result;
     }
 
-    private WorkNameExpressionDTO convertToDTO(WorkflowWorkNameExpressionPO po) {
+    private WorkNameExpressionDTO convertToDTO(WorkNameExpression po) {
         if (po == null) {
             return null;
         }

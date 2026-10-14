@@ -7,9 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.LedgerColumnDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataResponseDTO;
+import org.flowengine.workflow.domain.model.definition.FlowLedgerConfig;
+import org.flowengine.workflow.domain.repository.FlowLedgerConfigRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -23,7 +23,7 @@ public class FlowLedgerDataService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FlowLedgerDataService.class);
 
-    private final FlowLedgerConfigMapper configMapper;
+    private final FlowLedgerConfigRepository configRepository;
     private final ObjectMapper objectMapper;
 
     /**
@@ -45,7 +45,7 @@ public class FlowLedgerDataService {
 
         try {
             // 1. 根据ledgerUrl获取台账配置
-            FlowLedgerConfigPO config = getConfigByLedgerUrl(query.getLedgerUrl());
+            FlowLedgerConfig config = getConfigByLedgerUrl(query.getLedgerUrl());
             if (config == null) {
                 throw new WorkflowBusinessException("台账配置不存在");
             }
@@ -97,11 +97,11 @@ public class FlowLedgerDataService {
     /**
      * 根据ledgerUrl获取台账配置
      */
-    private FlowLedgerConfigPO getConfigByLedgerUrl(String ledgerUrl) {
+    private FlowLedgerConfig getConfigByLedgerUrl(String ledgerUrl) {
         if (ledgerUrl != null && ledgerUrl.contains("procId=")) {
             String procId = extractParam(ledgerUrl, "procId");
             if (procId != null) {
-                return configMapper.selectByFlowId(procId);
+                return configRepository.selectByFlowId(procId);
             }
         }
         return null;
@@ -119,7 +119,7 @@ public class FlowLedgerDataService {
         return null;
     }
 
-    private List<LedgerColumnDTO> getColumnsFromConfig(FlowLedgerConfigPO config) {
+    private List<LedgerColumnDTO> getColumnsFromConfig(FlowLedgerConfig config) {
         List<LedgerColumnDTO> columns = new ArrayList<>();
 
         if (config.getFieldMapping() != null && !config.getFieldMapping().isEmpty()) {

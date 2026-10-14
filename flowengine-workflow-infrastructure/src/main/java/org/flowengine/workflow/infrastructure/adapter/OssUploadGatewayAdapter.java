@@ -29,4 +29,10 @@ public class OssUploadGatewayAdapter implements OssUploadGateway {
     public String upload(byte[] data, String path, String fileName) {
         return ossUploadService.upload(data, path, fileName);
     }
+
+    /** {@inheritDoc} 原样转交，不判空、不吞异常。 */
+    @Override
+    public boolean delete(String path) {
+        return ossUploadService.delete(path);
+    }
 }

@@ -2,8 +2,8 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.vo.AttachmentVO;
+import org.flowengine.workflow.domain.gateway.OssUploadGateway;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -30,7 +30,7 @@ public class ProcessAttachmentApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessAttachmentApplicationService.class);
 
     private final AttachmentService attachmentService;
-    private final IOssUploadService ossUploadService;
+    private final OssUploadGateway ossUploadGateway;
 
     /**
      * 获取附件列表（优先按步骤，其次按实例）
@@ -74,7 +74,7 @@ public class ProcessAttachmentApplicationService {
 
         try {
             String path = "workflow/attachment/" + instanceId;
-            String fileUrl = ossUploadService.upload(file.getBytes(), path, originalName);
+            String fileUrl = ossUploadGateway.upload(file.getBytes(), path, originalName);
             AttachmentVO saved = attachmentService.uploadAttachment(
                     instanceId,
                     null,

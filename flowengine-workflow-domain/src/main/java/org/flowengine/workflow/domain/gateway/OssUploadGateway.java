@@ -33,4 +33,16 @@ public interface OssUploadGateway {
      * @return 访问 URL
      */
     String upload(byte[] data, String path, String fileName);
+
+    /**
+     * 删除对象存储上的文件。
+     *
+     * <p><b>做什么</b>：删除 {@code path} 指定的存储对象，返回底层报告的删除结果。
+     * <p><b>不做什么</b>：不判空、不兜底、不加日志分支——薄委托，调用契约与底层
+     * {@code IOssUploadService#delete(String)} 逐字一致；<b>不吞异常</b>，底层失败按原样上抛。
+     *
+     * @param path 存储路径
+     * @return 底层报告的删除结果（true 表示已删除）
+     */
+    boolean delete(String path);
 }

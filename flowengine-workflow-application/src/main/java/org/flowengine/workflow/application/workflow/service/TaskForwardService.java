@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.model.instance.ForwardRecord;
+import org.flowengine.workflow.domain.repository.ForwardRecordRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
 import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
@@ -36,6 +38,7 @@ public class TaskForwardService {
 
     private final FlowableEngineService flowableEngineService;
     private final ForwardRecordMapper forwardRecordMapper;
+    private final ForwardRecordRepository forwardRecordRepository;
     private final OpinionMapper opinionMapper;
     private final WorkflowStatsCounterService statsCounterService;
     private final StepSignUserMapper stepSignUserMapper;
@@ -203,9 +206,9 @@ public class TaskForwardService {
      * @param instId 流程实例ID
      * @return 转发记录列表
      */
-    public List<ForwardRecordPO> getForwardRecords(String instId) {
+    public List<ForwardRecord> getForwardRecords(String instId) {
         log.info("获取转发记录: instId={}", instId);
-        return forwardRecordMapper.selectByInstId(instId);
+        return forwardRecordRepository.getForwardRecords(instId);
     }
 
     /**
@@ -214,9 +217,9 @@ public class TaskForwardService {
      * @param taskId 任务ID
      * @return 转发记录列表
      */
-    public List<ForwardRecordPO> getForwardRecordsByTaskId(String taskId) {
+    public List<ForwardRecord> getForwardRecordsByTaskId(String taskId) {
         log.info("获取任务转发记录: taskId={}", taskId);
-        return forwardRecordMapper.selectByTaskId(taskId);
+        return forwardRecordRepository.getForwardRecordsByTaskId(taskId);
     }
 
     /**
@@ -225,9 +228,9 @@ public class TaskForwardService {
      * @param userId 用户ID
      * @return 转发记录列表
      */
-    public List<ForwardRecordPO> getForwardRecordsAsOriginal(String userId) {
+    public List<ForwardRecord> getForwardRecordsAsOriginal(String userId) {
         log.info("获取原办理人转发记录: userId={}", userId);
-        return forwardRecordMapper.selectByFromUserId(userId);
+        return forwardRecordRepository.getForwardRecordsAsOriginal(userId);
     }
 
     /**
@@ -236,9 +239,9 @@ public class TaskForwardService {
      * @param userId 用户ID
      * @return 待处理转发记录列表
      */
-    public List<ForwardRecordPO> getPendingForwardTasks(String userId) {
+    public List<ForwardRecord> getPendingForwardTasks(String userId) {
         log.info("获取待处理转发任务: userId={}", userId);
-        return forwardRecordMapper.selectPendingByToUserId(userId);
+        return forwardRecordRepository.getPendingForwardTasks(userId);
     }
 
     /**

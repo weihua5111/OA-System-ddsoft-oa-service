@@ -4,8 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.InstTimingSubmitVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstTimingSubmitPO;
+import org.flowengine.workflow.domain.repository.InstTimingSubmitRepository;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +28,7 @@ public class ProcessTimingSubmitService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessTimingSubmitService.class);
     private static final String TIMING_SUBMIT_KEY = "flowengine:timing:submit:";
 
-    private final InstTimingSubmitMapper instTimingSubmitMapper;
+    private final InstTimingSubmitRepository instTimingSubmitRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
     /**
@@ -47,10 +46,10 @@ public class ProcessTimingSubmitService {
         Boolean redisDeleted = redisTemplate.delete(redisKey);
         log.debug("[定时提交] 删除Redis缓存: key={}, success={}", redisKey, redisDeleted);
 
-        int dbDeleted = instTimingSubmitMapper.deleteByInstId(instId);
+        int dbDeleted = instTimingSubmitRepository.deleteByInstId(instId);
         log.debug("[定时提交] 删除数据库记录: instId={}, count={}", instId, dbDeleted);
 
-        int cancelled = instTimingSubmitMapper.cancelByInstId(instId);
+        int cancelled = instTimingSubmitRepository.cancelByInstId(instId);
         log.debug("[定时提交] 取消待执行任务: instId={}, count={}", instId, cancelled);
 
         // 兼容旧端删除语义：缓存或数据库任一层删除/取消成功即视为成功，双0时按"记录不存在"失败处理。
@@ -71,8 +70,8 @@ public class ProcessTimingSubmitService {
         log.info("查询定时提交记录: instId={}", instId);
 
         try {
-            List<InstTimingSubmitPO> poList = instTimingSubmitMapper.selectByInstId(instId);
-            return WorkflowPOConverter.INSTANCE.toInstTimingSubmitVOList(poList);
+            return WorkflowPOConverter.INSTANCE.toInstTimingSubmitVOListFromDomain(
+                    instTimingSubmitRepository.findByInstId(instId));
         } catch (Exception e) {
             log.error("查询定时提交记录异常: instId={}", instId, e);
             return List.of();
@@ -86,8 +85,8 @@ public class ProcessTimingSubmitService {
         log.info("获取待执行的定时提交列表");
 
         try {
-            List<InstTimingSubmitPO> poList = instTimingSubmitMapper.selectPendingSubmit();
-            return WorkflowPOConverter.INSTANCE.toInstTimingSubmitVOList(poList);
+            return WorkflowPOConverter.INSTANCE.toInstTimingSubmitVOListFromDomain(
+                    instTimingSubmitRepository.findPendingSubmit());
         } catch (Exception e) {
             log.error("获取待执行定时提交列表异常", e);
             return List.of();

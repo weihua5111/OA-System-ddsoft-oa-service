@@ -351,6 +351,107 @@ public interface WorkflowPOConverter {
     ProcDefVO toProcDefVO(ProcDefPO po);
     List<ProcDefVO> toProcDefVOList(List<ProcDefPO> poList);
 
+    /**
+     * 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 ProcDef（ProcDefRepository 端口出参）。
+     * 字段映射与上方 toProcDefVO(ProcDefPO) 逐字对齐
+     * （procDefId/category/diagramResource/xmlResource/deploymentId/deploymentTime/isLatest/isSuspended 无来源保持 null）。
+     */
+    default ProcDefVO toProcDefVOFromDomain(org.flowengine.workflow.domain.model.definition.ProcDef po) {
+        if (po == null) {
+            return null;
+        }
+        ProcDefVO vo = new ProcDefVO();
+        vo.setId(po.getId());
+        vo.setProcDefKey(po.getProcDefKey());
+        vo.setProcDefName(po.getProcDefName());
+        vo.setVersion(po.getVersion());
+        vo.setDescription(po.getDescription());
+        vo.setStatus(po.getStatus());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
+    default List<ProcDefVO> toProcDefVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.definition.ProcDef> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toProcDefVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    // ========== MonitorStat 领域模型/VO 转换 ==========
+    // 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 MonitorStat（MonitorStatRepository 端口出参）。
+    // 字段映射与上方 toMonitorStatVO(MonitorStatPO) 逐字对齐。
+    default MonitorStatVO toMonitorStatVOFromDomain(org.flowengine.workflow.domain.model.definition.MonitorStat po) {
+        if (po == null) {
+            return null;
+        }
+        MonitorStatVO vo = new MonitorStatVO();
+        vo.setId(po.getId());
+        vo.setStatDate(po.getStatDate());
+        vo.setProcDefKey(po.getProcDefKey());
+        vo.setProcDefName(po.getProcDefName());
+        vo.setStartCount(po.getStartCount());
+        vo.setCompleteCount(po.getCompleteCount());
+        vo.setRunningCount(po.getRunningCount());
+        vo.setRejectCount(po.getRejectCount());
+        vo.setCancelCount(po.getCancelCount());
+        vo.setAvgDuration(po.getAvgDuration());
+        vo.setTotalDuration(po.getTotalDuration());
+        vo.setHandleCount(po.getHandleCount());
+        vo.setTenantId(po.getTenantId());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        return vo;
+    }
+
+    default List<MonitorStatVO> toMonitorStatVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.definition.MonitorStat> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toMonitorStatVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    // ========== InstTimingSubmit 领域模型/VO 转换 ==========
+    // 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 InstTimingSubmit（InstTimingSubmitRepository 端口出参）。
+    // 字段映射与上方 toInstTimingSubmitVO(InstTimingSubmitPO) 逐字对齐
+    // （procKey/stepName/targetUserId/targetUserName/submitType 无来源保持 null，reason 取 remark）。
+    default InstTimingSubmitVO toInstTimingSubmitVOFromDomain(
+            org.flowengine.workflow.domain.model.instance.InstTimingSubmit po) {
+        if (po == null) {
+            return null;
+        }
+        InstTimingSubmitVO vo = new InstTimingSubmitVO();
+        vo.setId(po.getId());
+        vo.setInstId(po.getInstId());
+        vo.setProcId(po.getProcId());
+        vo.setStepId(po.getStepId());
+        vo.setSubmitTime(po.getSubmitTime());
+        vo.setStatus(po.getStatus());
+        vo.setReason(po.getRemark());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
+    default List<InstTimingSubmitVO> toInstTimingSubmitVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.instance.InstTimingSubmit> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toInstTimingSubmitVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== InstBack PO/VO ==========
     @Mappings({
         @Mapping(target = "backId", ignore = true),

@@ -1,8 +1,7 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.oss.IOssUploadService;
-import org.flowengine.workflow.infrastructure.workflow.persistence.AttachmentPO;
+import org.flowengine.workflow.domain.gateway.OssUploadGateway;
 import org.flowengine.workflow.domain.repository.AttachmentRepository;
 import org.flowengine.workflow.domain.model.attachment.Attachment;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,7 @@ public class AttachmentApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AttachmentApplicationService.class);
 
     private final AttachmentRepository attachmentRepository;
-    private final IOssUploadService ossUploadService;
+    private final OssUploadGateway ossUploadGateway;
 
     /**
      * 删除附件
@@ -41,7 +40,7 @@ public class AttachmentApplicationService {
             if (attachment.getFileUrl() != null && !attachment.getFileUrl().isEmpty()) {
                 String relativePath = extractRelativePath(attachment.getFileUrl());
                 if (relativePath != null) {
-                    ossUploadService.delete(relativePath);
+                    ossUploadGateway.delete(relativePath);
                 }
             }
 
@@ -79,7 +78,7 @@ public class AttachmentApplicationService {
             }
 
             // 3. 删除OSS文件
-            boolean deleted = ossUploadService.delete(relativePath);
+            boolean deleted = ossUploadGateway.delete(relativePath);
             if (deleted) {
                 log.info("OSS文件删除成功: path={}", relativePath);
             } else {

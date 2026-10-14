@@ -4,8 +4,8 @@ import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flowengine.workflow.application.workflow.dto.LedgerDataQueryDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.FlowLedgerConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO;
+import org.flowengine.workflow.domain.model.definition.FlowLedgerConfig;
+import org.flowengine.workflow.domain.repository.FlowLedgerConfigRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -62,10 +62,10 @@ class FlowLedgerDataServiceQueryTest {
     private static final int EXPLICIT_TIMEOUT_MS = 5000;
 
     @Mock
-    private FlowLedgerConfigMapper configMapper;
+    private FlowLedgerConfigRepository configRepository;
 
     @Mock
-    private FlowLedgerConfigPO config;
+    private FlowLedgerConfig config;
 
     /**
      * 用真实 ObjectMapper 注入，避免把 JSON 解析也 mock 掉。
@@ -89,7 +89,7 @@ class FlowLedgerDataServiceQueryTest {
         when(config.getDataSourceType()).thenReturn(2);
         when(config.getDataSource()).thenReturn("http://127.0.0.1:1/api/data");
         when(config.getFieldMapping()).thenReturn(null);
-        when(configMapper.selectByFlowId("proc-1")).thenReturn(config);
+        when(configRepository.selectByFlowId("proc-1")).thenReturn(config);
     }
 
     @Test

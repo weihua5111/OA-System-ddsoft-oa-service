@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.domain.model.value.ProcessInstanceStatisticsVO;
-import org.flowengine.workflow.infrastructure.service.WorkflowStatisticsInfraService;
+import org.flowengine.workflow.domain.gateway.WorkflowStatisticsGateway;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +36,7 @@ public class ProcessInstanceStatisticsApplicationService {
     private static final Duration CACHE_TTL_SHORT = Duration.ofMinutes(5);
     private static final Duration CACHE_TTL_MEDIUM = Duration.ofMinutes(15);
 
-    private final WorkflowStatisticsInfraService statisticsInfraService;
+    private final WorkflowStatisticsGateway statisticsGateway;
 
     public ProcessInstanceStatisticsDTO countDoAndDealInstNum(String userId) {
         log.info("统计用户实例数量: userId={}", userId);
@@ -49,7 +49,7 @@ public class ProcessInstanceStatisticsApplicationService {
             return cached;
         }
 
-        ProcessInstanceStatisticsVO vo = statisticsInfraService.computeUserStatistics(userId);
+        ProcessInstanceStatisticsVO vo = statisticsGateway.computeUserStatistics(userId);
         ProcessInstanceStatisticsDTO result = toDTO(vo);
 
         RedisUtils.setCacheObject(cacheKey, result, CACHE_TTL_SHORT);
@@ -71,7 +71,7 @@ public class ProcessInstanceStatisticsApplicationService {
             return cached;
         }
 
-        ProcessInstanceStatisticsVO vo = statisticsInfraService.computeOverallStatistics();
+        ProcessInstanceStatisticsVO vo = statisticsGateway.computeOverallStatistics();
         ProcessInstanceStatisticsDTO result = toDTO(vo);
 
         RedisUtils.setCacheObject(CACHE_KEY_OVERALL, result, CACHE_TTL_SHORT);
@@ -94,7 +94,7 @@ public class ProcessInstanceStatisticsApplicationService {
             return cached;
         }
 
-        ProcessInstanceStatisticsVO vo = statisticsInfraService.computeGroupStatistics(groupId);
+        ProcessInstanceStatisticsVO vo = statisticsGateway.computeGroupStatistics(groupId);
         ProcessInstanceStatisticsDTO result = toDTO(vo);
 
         RedisUtils.setCacheObject(cacheKey, result, CACHE_TTL_MEDIUM);

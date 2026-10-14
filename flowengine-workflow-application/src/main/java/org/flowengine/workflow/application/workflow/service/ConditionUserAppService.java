@@ -6,7 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.condition.ConditionConfig;
 import org.flowengine.workflow.domain.model.condition.SingleCondition;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
-import org.flowengine.workflow.infrastructure.service.ConditionUserInfraService;
+import org.flowengine.workflow.domain.gateway.ConditionUserGateway;
+import org.flowengine.workflow.domain.service.ConditionUserDomainService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ import java.util.List;
 public class ConditionUserAppService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ConditionUserAppService.class);
 
-    private final ConditionUserInfraService infraService;
+    private final ConditionUserGateway conditionUserGateway;
     private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
@@ -37,7 +38,7 @@ public class ConditionUserAppService {
         }
         try {
             ConditionConfig config = objectMapper.readValue(conditionJson, ConditionConfig.class);
-            return infraService.resolveConditionUser(config, ctx);
+            return conditionUserGateway.resolveConditionUser(config, ctx);
         } catch (Exception e) {
             log.error("解析条件配置失败: {}", e.getMessage(), e);
             return Collections.emptyList();
@@ -45,47 +46,47 @@ public class ConditionUserAppService {
     }
 
     @Transactional(readOnly = true)
-    public ConditionUserInfraService.ConditionResult evaluateFieldCondition(String condition, UserResolveContext ctx) {
+    public ConditionUserDomainService.ConditionResult evaluateFieldCondition(String condition, UserResolveContext ctx) {
         if (condition == null || condition.isEmpty()) {
             log.warn("条件为空");
-            return ConditionUserInfraService.ConditionResult.fail();
+            return ConditionUserDomainService.ConditionResult.fail();
         }
         try {
             SingleCondition singleCondition = objectMapper.readValue(condition, SingleCondition.class);
-            return infraService.evaluateFieldCondition(singleCondition, ctx);
+            return conditionUserGateway.evaluateFieldCondition(singleCondition, ctx);
         } catch (Exception e) {
             log.error("解析条件失败: {}", e.getMessage(), e);
-            return ConditionUserInfraService.ConditionResult.fail();
+            return ConditionUserDomainService.ConditionResult.fail();
         }
     }
 
     @Transactional(readOnly = true)
-    public ConditionUserInfraService.ConditionResult evaluateStepApproverCondition(String condition, UserResolveContext ctx) {
+    public ConditionUserDomainService.ConditionResult evaluateStepApproverCondition(String condition, UserResolveContext ctx) {
         if (condition == null || condition.isEmpty()) {
             log.warn("条件为空");
-            return ConditionUserInfraService.ConditionResult.fail();
+            return ConditionUserDomainService.ConditionResult.fail();
         }
         try {
             SingleCondition singleCondition = objectMapper.readValue(condition, SingleCondition.class);
-            return infraService.evaluateStepApproverCondition(singleCondition, ctx);
+            return conditionUserGateway.evaluateStepApproverCondition(singleCondition, ctx);
         } catch (Exception e) {
             log.error("解析条件失败: {}", e.getMessage(), e);
-            return ConditionUserInfraService.ConditionResult.fail();
+            return ConditionUserDomainService.ConditionResult.fail();
         }
     }
 
     @Transactional(readOnly = true)
-    public ConditionUserInfraService.ConditionResult evaluateUserAttrCondition(String condition, UserResolveContext ctx) {
+    public ConditionUserDomainService.ConditionResult evaluateUserAttrCondition(String condition, UserResolveContext ctx) {
         if (condition == null || condition.isEmpty()) {
             log.warn("条件为空");
-            return ConditionUserInfraService.ConditionResult.fail();
+            return ConditionUserDomainService.ConditionResult.fail();
         }
         try {
             SingleCondition singleCondition = objectMapper.readValue(condition, SingleCondition.class);
-            return infraService.evaluateUserAttrCondition(singleCondition, ctx);
+            return conditionUserGateway.evaluateUserAttrCondition(singleCondition, ctx);
         } catch (Exception e) {
             log.error("解析条件失败: {}", e.getMessage(), e);
-            return ConditionUserInfraService.ConditionResult.fail();
+            return ConditionUserDomainService.ConditionResult.fail();
         }
     }
 }

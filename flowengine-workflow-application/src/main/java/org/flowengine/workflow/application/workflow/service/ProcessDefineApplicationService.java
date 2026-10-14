@@ -5,10 +5,10 @@ import org.flowengine.workflow.application.model.util.BpmnValidationExceptionTra
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.vo.ProcDefVO;
+import org.flowengine.workflow.domain.model.definition.ProcDef;
+import org.flowengine.workflow.domain.repository.ProcDefRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcDefMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcDefPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +26,7 @@ import java.util.List;
 public class ProcessDefineApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessDefineApplicationService.class);
 
-    private final ProcDefMapper procDefMapper;
+    private final ProcDefRepository procDefRepository;
     private final FlowableEngineService flowableEngineService;
 
     /**
@@ -36,53 +36,33 @@ public class ProcessDefineApplicationService {
         log.info("查询流程定义列表: procDefKey={}, categoryId={}, status={}",
                 query.getProcDefKey(), query.getCategoryId(), query.getStatus());
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcDefPO>();
-
-        if (query.getProcDefKey() != null && !query.getProcDefKey().isBlank()) {
-            wrapper.eq(ProcDefPO::getProcDefKey, query.getProcDefKey());
-        }
-        if (query.getProcDefName() != null && !query.getProcDefName().isBlank()) {
-            wrapper.like(ProcDefPO::getProcDefName, query.getProcDefName());
-        }
-        if (query.getCategoryId() != null && !query.getCategoryId().isBlank()) {
-            wrapper.eq(ProcDefPO::getCategoryId, query.getCategoryId());
-        }
-        if (query.getStatus() != null) {
-            wrapper.eq(ProcDefPO::getStatus, query.getStatus());
-        }
-
-        wrapper.eq(ProcDefPO::getDelFlag, 0)
-                .orderByDesc(ProcDefPO::getCreateTime);
-
-        int offset = (query.getPageNum() - 1) * query.getPageSize();
-        List<ProcDefPO> poList = procDefMapper.selectPage(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(offset / query.getPageSize() + 1, query.getPageSize()),
-                wrapper
-        ).getRecords();
-        return WorkflowPOConverter.INSTANCE.toProcDefVOList(poList);
+        List<ProcDef> list = procDefRepository.queryPage(
+                query.getProcDefKey(), query.getProcDefName(), query.getCategoryId(),
+                query.getStatus(), query.getPageNum(), query.getPageSize());
+        return WorkflowPOConverter.INSTANCE.toProcDefVOListFromDomain(list);
     }
 
     public ProcDefVO getById(Long id) {
         log.info("查询流程定义详情: id={}", id);
-        ProcDefPO po = procDefMapper.selectById(id);
+        ProcDef po = procDefRepository.findById(id);
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("流程定义不存在");
         }
-        return WorkflowPOConverter.INSTANCE.toProcDefVO(po);
+        return WorkflowPOConverter.INSTANCE.toProcDefVOFromDomain(po);
     }
 
     public ProcDefVO getByProcDefKey(String procDefKey) {
         log.info("根据Key查询流程定义: procDefKey={}", procDefKey);
-        ProcDefPO po = procDefMapper.selectByProcDefKey(procDefKey);
+        ProcDef po = procDefRepository.findByProcDefKey(procDefKey);
         if (po == null) {
             throw new WorkflowBusinessException("流程定义不存在 " + procDefKey);
         }
-        return WorkflowPOConverter.INSTANCE.toProcDefVO(po);
+        return WorkflowPOConverter.INSTANCE.toProcDefVOFromDomain(po);
     }
 
     public List<ProcDefVO> listPublished() {
         log.info("查询所有已发布的流程定义");
-        return WorkflowPOConverter.INSTANCE.toProcDefVOList(procDefMapper.selectAllPublished());
+        return WorkflowPOConverter.INSTANCE.toProcDefVOListFromDomain(procDefRepository.findAllPublished());
     }
 
     /**
@@ -94,15 +74,15 @@ public class ProcessDefineApplicationService {
                 dto.getProcDefKey(), dto.getProcDefName(), userId);
 
         // 检查Key是否已存在
-        ProcDefPO existing = procDefMapper.selectByProcDefKey(dto.getProcDefKey());
+        ProcDef existing = procDefRepository.findByProcDefKey(dto.getProcDefKey());
         if (existing != null) {
             throw new WorkflowBusinessException("流程定义Key已存在 " + dto.getProcDefKey());
         }
 
         // 获取最大版本号
-        Integer maxVersion = procDefMapper.selectMaxVersion(dto.getProcDefKey());
+        Integer maxVersion = procDefRepository.findMaxVersion(dto.getProcDefKey());
 
-        ProcDefPO po = new ProcDefPO();
+        ProcDef po = new ProcDef();
         po.setProcDefKey(dto.getProcDefKey());
         po.setProcDefName(dto.getProcDefName());
         po.setVersion(maxVersion + 1);
@@ -119,10 +99,10 @@ public class ProcessDefineApplicationService {
         po.setCreateTime(LocalDateTime.now());
         po.setRemark(dto.getRemark());
 
-        procDefMapper.insert(po);
+        ProcDef saved = procDefRepository.save(po);
 
-        log.info("创建流程定义成功: id={}", po.getId());
-        return po.getId();
+        log.info("创建流程定义成功: id={}", saved.getId());
+        return saved.getId();
     }
 
     /**
@@ -132,7 +112,7 @@ public class ProcessDefineApplicationService {
     public void update(ProcessDefineUpdateDTO dto, String userId) {
         log.info("更新流程定义: id={}, userId={}", dto.getId(), userId);
 
-        ProcDefPO po = procDefMapper.selectById(dto.getId());
+        ProcDef po = procDefRepository.findById(dto.getId());
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("流程定义不存在");
         }
@@ -168,7 +148,7 @@ public class ProcessDefineApplicationService {
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
 
-        procDefMapper.updateById(po);
+        procDefRepository.update(po);
 
         log.info("更新流程定义成功: id={}", dto.getId());
     }
@@ -180,7 +160,7 @@ public class ProcessDefineApplicationService {
     public void publish(Long id, String userId) {
         log.info("发布流程定义: id={}, userId={}", id, userId);
 
-        ProcDefPO po = procDefMapper.selectById(id);
+        ProcDef po = procDefRepository.findById(id);
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("流程定义不存在");
         }
@@ -201,7 +181,7 @@ public class ProcessDefineApplicationService {
         po.setStatus(1); // 已发布
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        procDefMapper.updateById(po);
+        procDefRepository.update(po);
 
         log.info("发布流程定义成功: id={}", id);
     }
@@ -213,7 +193,7 @@ public class ProcessDefineApplicationService {
     public void disable(Long id, String userId) {
         log.info("禁用流程定义: id={}, userId={}", id, userId);
 
-        ProcDefPO po = procDefMapper.selectById(id);
+        ProcDef po = procDefRepository.findById(id);
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("流程定义不存在");
         }
@@ -221,7 +201,7 @@ public class ProcessDefineApplicationService {
         po.setStatus(2); // 禁用
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        procDefMapper.updateById(po);
+        procDefRepository.update(po);
 
         log.info("禁用流程定义成功: id={}", id);
     }
@@ -233,7 +213,7 @@ public class ProcessDefineApplicationService {
     public void delete(Long id, String userId) {
         log.info("删除流程定义: id={}, userId={}", id, userId);
 
-        ProcDefPO po = procDefMapper.selectById(id);
+        ProcDef po = procDefRepository.findById(id);
         if (po == null || po.getDelFlag() == 1) {
             throw new WorkflowBusinessException("流程定义不存在");
         }
@@ -241,7 +221,7 @@ public class ProcessDefineApplicationService {
         po.setDelFlag(1);
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());
-        procDefMapper.updateById(po);
+        procDefRepository.update(po);
 
         log.info("删除流程定义成功: id={}", id);
     }
