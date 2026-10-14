@@ -167,6 +167,46 @@ class FormDataSaveServiceFieldRenameWiringTest {
     }
 
     @Test
+    @DisplayName("🔴 新列已存在（保存内容时自动 ADD COLUMN，值全空）时，仍必须读到旧列历史值")
+    void mappedField_newColumnAlreadyExists_stillReadsLegacyValue() {
+        // 这是 A9 端到端实测暴露的真实场景（20261014）：
+        //   保存表单内容时 ensurePhysicalTableAsync 会为新组件自动 ADD COLUMN，
+        //   于是物理行里 f_Fxyz 与 f_Fabc "两列并存"，f_Fxyz 为 NULL。
+        //   旧实现用 !row.containsKey("f_"+Fxyz) 判断，在此场景恒为 false ⇒ 映射被静默跳过，
+        //   用户点了关联页面依然空白且无任何报错。
+        //   ⇒ 映射的语义就是「该字段展示历史值」，必须优先于新组件自己的空列。
+        givenPhysicalTable();
+        when(renameMapService.loadRenameMappings("fd_1")).thenReturn(Map.of("Fxyz", "Fabc"));
+
+        Map<String, Object> raw = new LinkedHashMap<>();
+        raw.put("f_Fabc", "去年填的备注");
+        raw.put("f_Fxyz", null);
+        when(dataRepository.findByInstIdAndStepId("fd_1", 1, "I1", "S1")).thenReturn(raw);
+
+        Map<String, Object> result = service.loadFormData("fd_1", 1, "I1", "S1");
+
+        assertEquals("去年填的备注", result.get("Fxyz"),
+                "新列存在但为空，必须以历史列取值为准；否则关联功能在真实库结构下永远不生效");
+    }
+
+    @Test
+    @DisplayName("新列已有自己的值时不被旧列覆盖（关联后新写入的数据仍可见）")
+    void mappedField_newColumnHasValue_prefersNewValue() {
+        givenPhysicalTable();
+        when(renameMapService.loadRenameMappings("fd_1")).thenReturn(Map.of("Fxyz", "Fabc"));
+
+        Map<String, Object> raw = new LinkedHashMap<>();
+        raw.put("f_Fabc", "去年填的备注");
+        raw.put("f_Fxyz", "关联后新填的值");
+        when(dataRepository.findByInstIdAndStepId("fd_1", 1, "I1", "S1")).thenReturn(raw);
+
+        Map<String, Object> result = service.loadFormData("fd_1", 1, "I1", "S1");
+
+        assertEquals("关联后新填的值", result.get("Fxyz"),
+                "新列有值时不能被旧列覆盖，否则用户关联后新填的内容会显示不出来");
+    }
+
+    @Test
     @DisplayName("映射目标列不存在时不报错，按空值返回（表结构与映射表不一致的兜底）")
     void mappedColumnMissing_returnsNullNotThrow() {
         givenPhysicalTable();

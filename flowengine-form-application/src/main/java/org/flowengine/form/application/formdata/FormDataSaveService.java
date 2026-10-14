@@ -872,11 +872,16 @@ public class FormDataSaveService {
      * 于是历史值<b>静默变空</b>：不抛异常、不打 error，页面只表现为「数据没了」。
      * 关联后新组件读 {@code f_Fabc} 的列，历史值立即可见，无需数据迁移。</p>
      *
-     * <p><b>为什么要反向映射</b>：本方法遍历的是「库里真实存在的列」，
-     * 而映射表给的是 new_field → old_field（正向）。
-     * 直接拿正向表去查列会全部落空，必须先反转成 old_field → new_field 才能逐列命中。
-     * 这也是 {@code FrmFieldRenameMapService.resolveDbColumn}（正向、给写路径用）
-     * 不能直接复用的原因 —— 方向相反。</p>
+     * <p><b>为什么要反向映射</b>：本方法遍历的是「库里真实存在的列」，而映射表给的是
+     * new_field → old_field（正向）。直接拿正向表去查列会全部落空，必须先反转成
+     * old_field → new_field 才能逐列命中。</p>
+     *
+     * <p><b>为什么不能只看「新列是否存在」</b>：{@code ensurePhysicalTableAsync} 在保存内容时
+     * 会为新组件自动 ADD COLUMN，因此物理行里新列（{@code f_Fxyz}）与实际存有历史值的旧列
+     * （{@code f_Fabc}）<b>两列并存</b>，新列恒为 NULL。若按「新列存在就直读新列」处理，
+     * 关联将永远不生效 —— 用户点了关联页面依旧空白，且没有任何报错（A9 端到端实测暴露，
+     * 20261014）。正确判据是「新列<b>是否有值</b>」而非「是否存在」：
+     * 新列有值以新列为准（关联后新写入的数据可见），新列为空才回退旧列历史值。</p>
      *
      * <p><b>降级方向</b>：映射表读不到就按「无映射」直读。多显示一个空字段，
      * 远好过整页表单报错；此时打 error 级日志，避免把「映射表挂了」伪装成「没有关联」。</p>
@@ -896,14 +901,23 @@ public class FormDataSaveService {
             log.error("[FormDataSave] 读取同名字段关联映射失败，降级为直读 formKey={}", formKey, e);
         }
 
-        // 反转：old_field → new_field，让「遍历真实列」能命中映射
-        Map<String, String> columnToField = new HashMap<>();
+        // 反转：old_field（真实列里存的 field 名）→ new_field（新组件当前用的 field 名）
+        // 反转后遍历真实列时，历史列 f_Fabc 就能被识别为「它的值要交给 Fxyz 展示」。
+        Map<String, String> oldColumnToNewField = new HashMap<>();
         for (Map.Entry<String, String> e : renameMappings.entrySet()) {
             if (e.getKey() != null && e.getValue() != null) {
-                columnToField.put(e.getValue(), e.getKey());
+                oldColumnToNewField.put(e.getValue(), e.getKey());
             }
         }
 
+        // 被映射认领的「新字段」集合：这些 key 的值必须由映射统一裁决，不能在第一阶段直读落盘
+        Set<String> mappedNewFields = new HashSet<>(oldColumnToNewField.values());
+
+        // 第一阶段：先落盘「与映射无关」的列。
+        // 必须与第二阶段拆开：row 是 LinkedHashMap，列序由 DDL 顺序决定，
+        // 历史列 f_Fabc 与新列 f_Fxyz 谁先遍历到不确定。若在同一个循环里
+        // 「历史列算出 Fxyz 的值」又「新列把 Fxyz 置空」，结果就依赖列序 ——
+        // 新列排在后面时会把刚填好的历史值覆盖成 null（A9 单测实测捕获，20261014）。
         Map<String, Object> result = new LinkedHashMap<>();
         for (Map.Entry<String, Object> e : row.entrySet()) {
             String k = e.getKey();
@@ -911,12 +925,29 @@ public class FormDataSaveService {
                 continue;
             }
             String fieldName = k.substring(2);
-            // 有映射但新字段自己的列也存在 ⇒ 以新列为准（列已建好，映射不该覆盖新数据）
-            String mapped = columnToField.get(fieldName);
-            if (mapped != null && !row.containsKey("f_" + mapped)) {
-                result.put(mapped, e.getValue());
+            // 历史字段的列：它的值要交给 newField 展示，留到第二阶段统一裁决
+            if (oldColumnToNewField.containsKey(fieldName)) {
+                continue;
+            }
+            // 新字段的列：同样留到第二阶段，由「新列是否有值」决定取谁
+            if (mappedNewFields.contains(fieldName)) {
+                continue;
+            }
+            // 无映射：列名剥掉 f_ 前缀即字段名，直读
+            result.put(fieldName, e.getValue());
+        }
+
+        // 第二阶段：按映射表逐条裁决，每个 newField 只写一次 ⇒ 与 row 的列序无关。
+        // 新列有值则以新列为准（关联后新填的数据不能被历史值盖掉）；
+        // 新列为空（自动 ADD COLUMN 出来的空列）才回退历史值 ⇒ 历史值立即可见。
+        for (Map.Entry<String, String> m : oldColumnToNewField.entrySet()) {
+            String oldField = m.getKey();
+            String newField = m.getValue();
+            Object newColumnValue = row.get("f_" + newField);
+            if (newColumnValue != null) {
+                result.put(newField, newColumnValue);
             } else {
-                result.put(fieldName, e.getValue());
+                result.put(newField, row.get("f_" + oldField));
             }
         }
         return result;
