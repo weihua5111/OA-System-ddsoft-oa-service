@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkNameConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkNameConfigPO;
+import org.flowengine.workflow.domain.model.definition.WorkNameConfig;
+import org.flowengine.workflow.domain.repository.WorkNameConfigRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 class WorkNameExpressionApplicationServiceTest {
 
     @Mock
-    private WorkNameConfigMapper workNameConfigMapper;
+    private WorkNameConfigRepository workNameConfigRepository;
 
     @InjectMocks
     private WorkNameExpressionApplicationService service;
@@ -49,10 +49,10 @@ class WorkNameExpressionApplicationServiceTest {
         return cmd;
     }
 
-    private static WorkNameConfigPO newPo(String procId, Integer autoBeginNumber,
+    private static WorkNameConfig newPo(String procId, Integer autoBeginNumber,
                                           Integer autoNumberLength, String workNameExpression,
                                           Integer maxNumber) {
-        WorkNameConfigPO po = new WorkNameConfigPO();
+        WorkNameConfig po = new WorkNameConfig();
         po.setId(100L);
         po.setProcId(procId);
         po.setAutoBeginNumber(autoBeginNumber);
@@ -75,7 +75,7 @@ class WorkNameExpressionApplicationServiceTest {
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("definitionId");
 
-            verify(workNameConfigMapper, never()).selectByProcId(anyString());
+            verify(workNameConfigRepository, never()).selectByProcId(anyString());
         }
 
         @Test
@@ -85,7 +85,7 @@ class WorkNameExpressionApplicationServiceTest {
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("definitionId");
 
-            verify(workNameConfigMapper, never()).selectByProcId(anyString());
+            verify(workNameConfigRepository, never()).selectByProcId(anyString());
         }
 
         @Test
@@ -104,7 +104,7 @@ class WorkNameExpressionApplicationServiceTest {
         @Test
         @DisplayName("无记录时返回前端默认配置（autoBeginNumber=1, 其余兜底）")
         void noRecord_returnsFrontendDefaults() {
-            when(workNameConfigMapper.selectByProcId("proc-1")).thenReturn(null);
+            when(workNameConfigRepository.selectByProcId("proc-1")).thenReturn(null);
 
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd =
                     service.getByDefinitionId("proc-1");
@@ -119,7 +119,7 @@ class WorkNameExpressionApplicationServiceTest {
         @Test
         @DisplayName("有记录时按 PO 字段回填，null 字段按默认值兜底")
         void recordExists_fillsFromPoNullFieldsFallback() {
-            when(workNameConfigMapper.selectByProcId("proc-2"))
+            when(workNameConfigRepository.selectByProcId("proc-2"))
                     .thenReturn(newPo("proc-2", 5, 3, "成建委发[{Y}]{N}号", null));
 
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd =
@@ -135,7 +135,7 @@ class WorkNameExpressionApplicationServiceTest {
         @Test
         @DisplayName("PO 多个字段为 null 时全部按默认值兜底")
         void recordExists_allNullFieldsFallback() {
-            when(workNameConfigMapper.selectByProcId("proc-3"))
+            when(workNameConfigRepository.selectByProcId("proc-3"))
                     .thenReturn(newPo("proc-3", null, null, null, null));
 
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd =
@@ -161,7 +161,7 @@ class WorkNameExpressionApplicationServiceTest {
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("definitionId");
 
-            verify(workNameConfigMapper, never()).upsertWorkNameConfig(
+            verify(workNameConfigRepository, never()).upsertWorkNameConfig(
                     anyString(), anyInt(), anyInt(), anyString(), anyInt());
         }
 
@@ -190,9 +190,9 @@ class WorkNameExpressionApplicationServiceTest {
         @DisplayName("字段缺失时按默认值兜底并写入 DB")
         void missingFields_useDefaults() {
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd = newCommand("proc-4");
-            when(workNameConfigMapper.upsertWorkNameConfig(
+            when(workNameConfigRepository.upsertWorkNameConfig(
                     eq("proc-4"), eq(1), eq(0), eq(""), eq(0))).thenReturn(1);
-            when(workNameConfigMapper.selectByProcId("proc-4"))
+            when(workNameConfigRepository.selectByProcId("proc-4"))
                     .thenReturn(newPo("proc-4", 1, 0, "", 0));
 
             SaveResult result = service.save(cmd);
@@ -204,7 +204,7 @@ class WorkNameExpressionApplicationServiceTest {
             ArgumentCaptor<Integer> lenCap = ArgumentCaptor.forClass(Integer.class);
             ArgumentCaptor<String> exprCap = ArgumentCaptor.forClass(String.class);
             ArgumentCaptor<Integer> maxCap = ArgumentCaptor.forClass(Integer.class);
-            verify(workNameConfigMapper).upsertWorkNameConfig(
+            verify(workNameConfigRepository).upsertWorkNameConfig(
                     eq("proc-4"), beginCap.capture(), lenCap.capture(),
                     exprCap.capture(), maxCap.capture());
             assertThat(beginCap.getValue()).isEqualTo(1);
@@ -221,9 +221,9 @@ class WorkNameExpressionApplicationServiceTest {
             cmd.setAutoNumberLength(4);
             cmd.setWorkNameExpression("公文[{Y}]{N}号");
             cmd.setMaxNumber(7);
-            when(workNameConfigMapper.upsertWorkNameConfig(
+            when(workNameConfigRepository.upsertWorkNameConfig(
                     eq("proc-5"), eq(10), eq(4), eq("公文[{Y}]{N}号"), eq(7))).thenReturn(1);
-            when(workNameConfigMapper.selectByProcId("proc-5"))
+            when(workNameConfigRepository.selectByProcId("proc-5"))
                     .thenReturn(newPo("proc-5", 10, 4, "公文[{Y}]{N}号", 7));
 
             SaveResult result = service.save(cmd);
@@ -231,7 +231,7 @@ class WorkNameExpressionApplicationServiceTest {
             assertThat(result.isSaved()).isTrue();
             assertThat(result.getExpected()).isEqualTo(1);
             assertThat(result.getActual()).isEqualTo(1);
-            verify(workNameConfigMapper).upsertWorkNameConfig(
+            verify(workNameConfigRepository).upsertWorkNameConfig(
                     "proc-5", 10, 4, "公文[{Y}]{N}号", 7);
         }
     }
@@ -244,7 +244,7 @@ class WorkNameExpressionApplicationServiceTest {
         @DisplayName("upsert 影响行数 0 抛 IllegalStateException")
         void zeroRows_throws() {
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd = newCommand("proc-6");
-            when(workNameConfigMapper.upsertWorkNameConfig(
+            when(workNameConfigRepository.upsertWorkNameConfig(
                     eq("proc-6"), eq(1), eq(0), eq(""), eq(0))).thenReturn(0);
 
             assertThatThrownBy(() -> service.save(cmd))
@@ -256,9 +256,9 @@ class WorkNameExpressionApplicationServiceTest {
         @DisplayName("upsert 后反查 null 抛 IllegalStateException")
         void verificationNull_throws() {
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd = newCommand("proc-7");
-            when(workNameConfigMapper.upsertWorkNameConfig(
+            when(workNameConfigRepository.upsertWorkNameConfig(
                     eq("proc-7"), eq(1), eq(0), eq(""), eq(0))).thenReturn(1);
-            when(workNameConfigMapper.selectByProcId("proc-7")).thenReturn(null);
+            when(workNameConfigRepository.selectByProcId("proc-7")).thenReturn(null);
 
             assertThatThrownBy(() -> service.save(cmd))
                     .isInstanceOf(IllegalStateException.class)
@@ -270,10 +270,10 @@ class WorkNameExpressionApplicationServiceTest {
         void verificationMismatch_throws() {
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd = newCommand("proc-8");
             cmd.setAutoBeginNumber(10);
-            when(workNameConfigMapper.upsertWorkNameConfig(
+            when(workNameConfigRepository.upsertWorkNameConfig(
                     eq("proc-8"), eq(10), eq(0), eq(""), eq(0))).thenReturn(1);
             // DB 端是 99，与提交值 10 不一致
-            when(workNameConfigMapper.selectByProcId("proc-8"))
+            when(workNameConfigRepository.selectByProcId("proc-8"))
                     .thenReturn(newPo("proc-8", 99, 0, "", 0));
 
             assertThatThrownBy(() -> service.save(cmd))
@@ -285,9 +285,9 @@ class WorkNameExpressionApplicationServiceTest {
         @DisplayName("成功保存时返回 SaveResult.ok 并回填主键 id")
         void success_returnsOk() {
             WorkNameExpressionApplicationService.WorkNameExpressionCommand cmd = newCommand("proc-9");
-            when(workNameConfigMapper.upsertWorkNameConfig(
+            when(workNameConfigRepository.upsertWorkNameConfig(
                     eq("proc-9"), eq(1), eq(0), eq(""), eq(0))).thenReturn(1);
-            when(workNameConfigMapper.selectByProcId("proc-9"))
+            when(workNameConfigRepository.selectByProcId("proc-9"))
                     .thenReturn(newPo("proc-9", 1, 0, "", 0));
 
             SaveResult result = service.save(cmd);
@@ -297,9 +297,9 @@ class WorkNameExpressionApplicationServiceTest {
             assertThat(result.getActual()).isEqualTo(1);
             assertThat(result.getFailedIds()).isEmpty();
             assertThat(result.getId()).isEqualTo("100");
-            verify(workNameConfigMapper).upsertWorkNameConfig(
+            verify(workNameConfigRepository).upsertWorkNameConfig(
                     eq("proc-9"), eq(1), eq(0), eq(""), eq(0));
-            verify(workNameConfigMapper).selectByProcId("proc-9");
+            verify(workNameConfigRepository).selectByProcId("proc-9");
         }
     }
 }

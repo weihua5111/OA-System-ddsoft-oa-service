@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.WorkflowBadgeVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowBadgeMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowBadgePO;
+import org.flowengine.workflow.domain.model.workflow.WorkflowBadge;
+import org.flowengine.workflow.domain.repository.WorkflowBadgeRepository;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.flowengine.workflow.application.workflow.dto.WorkflowBadgeDTO;
 import org.springframework.cache.annotation.CacheEvict;
@@ -25,7 +25,7 @@ import java.util.Map;
 public class WorkflowBadgeService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WorkflowBadgeService.class);
 
-    private final WorkflowBadgeMapper badgeMapper;
+    private final WorkflowBadgeRepository badgeRepository;
 
     private static final String CACHE_NAME = "workflow:badge";
 
@@ -34,8 +34,8 @@ public class WorkflowBadgeService {
      */
     @Cacheable(value = CACHE_NAME, key = "'procId:' + #procId")
     public WorkflowBadgeDTO getByProcId(String procId) {
-        WorkflowBadgePO po = badgeMapper.selectByProcId(procId);
-        return convertToDTO(po);
+        WorkflowBadge badge = badgeRepository.selectByProcId(procId);
+        return convertToDTO(badge);
     }
 
     /**
@@ -53,15 +53,15 @@ public class WorkflowBadgeService {
         if (procIds == null || procIds.isEmpty()) {
             return result;
         }
-        List<WorkflowBadgePO> rows = BatchQueryUtil.queryInBatches(
-                procIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, badgeMapper::selectByProcIds);
-        Map<String, WorkflowBadgePO> byProcId = new HashMap<>(Math.max(16, rows.size() * 2));
-        for (WorkflowBadgePO row : rows) {
+        List<WorkflowBadge> rows = BatchQueryUtil.queryInBatches(
+                procIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, badgeRepository::selectByProcIds);
+        Map<String, WorkflowBadge> byProcId = new HashMap<>(Math.max(16, rows.size() * 2));
+        for (WorkflowBadge row : rows) {
             byProcId.putIfAbsent(row.getProcId(), row);
         }
         for (String procId : procIds) {
-            WorkflowBadgePO po = byProcId.get(procId);
-            result.put(procId, po != null ? po.getTotalCount() : 0);
+            WorkflowBadge badge = byProcId.get(procId);
+            result.put(procId, badge != null ? badge.getTotalCount() : 0);
         }
         return result;
     }
@@ -70,7 +70,7 @@ public class WorkflowBadgeService {
      * 获取用户总角标数
      */
     public Long getTotalBadge(Long userId) {
-        Long total = badgeMapper.selectTotalCountByUserId(userId);
+        Long total = badgeRepository.selectTotalCountByUserId(userId);
         return total != null ? total : 0L;
     }
 
@@ -83,13 +83,13 @@ public class WorkflowBadgeService {
         log.info("刷新用户角标: userId={}, todoCount={}, doneCount={}, ccCount={}", userId, todoCount, doneCount, ccCount);
 
         Integer totalCount = todoCount + doneCount + ccCount;
-        WorkflowBadgePO badge = badgeMapper.selectByUserId(userId).stream()
+        WorkflowBadge badge = badgeRepository.selectByUserId(userId).stream()
                 .filter(b -> b.getProcId() != null)
                 .findFirst()
                 .orElse(null);
 
         if (badge != null) {
-            badgeMapper.updateBadge(badge.getProcId(), userId, todoCount, doneCount, ccCount, totalCount);
+            badgeRepository.updateBadge(badge.getProcId(), userId, todoCount, doneCount, ccCount, totalCount);
         }
     }
 
@@ -97,8 +97,8 @@ public class WorkflowBadgeService {
      * 获取用户的角标列表
      */
     public List<WorkflowBadgeVO> getUserBadges(Long userId) {
-        List<WorkflowBadgePO> poList = badgeMapper.selectByUserId(userId);
-        return WorkflowPOConverter.INSTANCE.toWorkflowBadgeVOList(poList);
+        List<WorkflowBadge> badgeList = badgeRepository.selectByUserId(userId);
+        return WorkflowPOConverter.INSTANCE.toWorkflowBadgeVOListFromDomain(badgeList);
     }
 
     /**
@@ -107,7 +107,7 @@ public class WorkflowBadgeService {
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void saveBadge(String procId, Long userId, Integer todoCount, Integer doneCount, Integer ccCount) {
-        WorkflowBadgePO badge = new WorkflowBadgePO();
+        WorkflowBadge badge = new WorkflowBadge();
         badge.setProcId(procId);
         badge.setUserId(userId);
         badge.setTodoCount(todoCount);
@@ -115,7 +115,7 @@ public class WorkflowBadgeService {
         badge.setCcCount(ccCount);
         badge.setTotalCount(todoCount + doneCount + ccCount);
         badge.setUpdateTime(LocalDateTime.now());
-        badgeMapper.insert(badge);
+        badgeRepository.insert(badge);
     }
 
     /**
@@ -125,19 +125,19 @@ public class WorkflowBadgeService {
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void updateBadge(String procId, Long userId, Integer todoCount, Integer doneCount, Integer ccCount) {
         Integer totalCount = todoCount + doneCount + ccCount;
-        badgeMapper.updateBadge(procId, userId, todoCount, doneCount, ccCount, totalCount);
+        badgeRepository.updateBadge(procId, userId, todoCount, doneCount, ccCount, totalCount);
     }
 
-    private WorkflowBadgeDTO convertToDTO(WorkflowBadgePO po) {
-        if (po == null) {
+    private WorkflowBadgeDTO convertToDTO(WorkflowBadge badge) {
+        if (badge == null) {
             return null;
         }
         WorkflowBadgeDTO dto = new WorkflowBadgeDTO();
-        dto.setProcId(po.getProcId());
-        dto.setTodoCount(po.getTodoCount());
-        dto.setDoneCount(po.getDoneCount());
-        dto.setCcCount(po.getCcCount());
-        dto.setTotalCount(po.getTotalCount());
+        dto.setProcId(badge.getProcId());
+        dto.setTodoCount(badge.getTodoCount());
+        dto.setDoneCount(badge.getDoneCount());
+        dto.setCcCount(badge.getCcCount());
+        dto.setTotalCount(badge.getTotalCount());
         return dto;
     }
 }

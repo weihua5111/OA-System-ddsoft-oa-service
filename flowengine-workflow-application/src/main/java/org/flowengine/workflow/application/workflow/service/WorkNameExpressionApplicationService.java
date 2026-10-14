@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkNameConfigMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkNameConfigPO;
+import org.flowengine.workflow.domain.model.definition.WorkNameConfig;
+import org.flowengine.workflow.domain.repository.WorkNameConfigRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +16,7 @@ import java.util.Objects;
  * 业务域：
  * <ul>
  *   <li>把"前端最简 DTO"（{@code definitionId / autoBeginNumber / autoNumberLength / workNameExpression}）
- *       适配到持久化对象 {@link WorkNameConfigPO}，字段一一对应（{@code definitionId ↔ proc_id}）；</li>
+ *       适配到持久化对象 {@link WorkNameConfig}，字段一一对应（{@code definitionId ↔ proc_id}）；</li>
  *   <li>负责 upsert 事务 + 同事务内反查校验，并把结果以 {@link SaveResult} 形式回给 Controller。</li>
  * </ul>
  * <p>
@@ -36,7 +36,7 @@ import java.util.Objects;
 @Transactional(rollbackFor = Exception.class)
 public class WorkNameExpressionApplicationService {
 
-    private final WorkNameConfigMapper workNameConfigMapper;
+    private final WorkNameConfigRepository workNameConfigRepository;
 
     /**
      * 简化的命令对象，与前端 WorkNameExpressionDTO 同形（含 5 个字段）。
@@ -92,11 +92,11 @@ public class WorkNameExpressionApplicationService {
             throw new IllegalArgumentException("definitionId 不能为空");
         }
 
-        WorkNameConfigPO po = workNameConfigMapper.selectByProcId(definitionId);
+        WorkNameConfig config = workNameConfigRepository.selectByProcId(definitionId);
         WorkNameExpressionCommand cmd = new WorkNameExpressionCommand();
         cmd.setDefinitionId(definitionId);
 
-        if (po == null) {
+        if (config == null) {
             // 无配置记录：填充前端模态框打开时的默认值，方便用户从 0 开始配置
             cmd.setAutoBeginNumber(1);
             cmd.setAutoNumberLength(0);
@@ -105,10 +105,10 @@ public class WorkNameExpressionApplicationService {
             return cmd;
         }
 
-        cmd.setAutoBeginNumber(po.getAutoBeginNumber() == null ? 1 : po.getAutoBeginNumber());
-        cmd.setAutoNumberLength(po.getAutoNumberLength() == null ? 0 : po.getAutoNumberLength());
-        cmd.setWorkNameExpression(po.getWorkNameExpression() == null ? "" : po.getWorkNameExpression());
-        cmd.setMaxNumber(po.getMaxNumber() == null ? 0 : po.getMaxNumber());
+        cmd.setAutoBeginNumber(config.getAutoBeginNumber() == null ? 1 : config.getAutoBeginNumber());
+        cmd.setAutoNumberLength(config.getAutoNumberLength() == null ? 0 : config.getAutoNumberLength());
+        cmd.setWorkNameExpression(config.getWorkNameExpression() == null ? "" : config.getWorkNameExpression());
+        cmd.setMaxNumber(config.getMaxNumber() == null ? 0 : config.getMaxNumber());
         return cmd;
     }
 
@@ -137,7 +137,7 @@ public class WorkNameExpressionApplicationService {
         String workNameExpression = cmd.getWorkNameExpression() == null ? "" : cmd.getWorkNameExpression();
         Integer maxNumber = cmd.getMaxNumber() == null ? 0 : cmd.getMaxNumber();
 
-        int rows = workNameConfigMapper.upsertWorkNameConfig(
+        int rows = workNameConfigRepository.upsertWorkNameConfig(
                 cmd.getDefinitionId(),
                 autoBeginNumber,
                 autoNumberLength,
@@ -151,7 +151,7 @@ public class WorkNameExpressionApplicationService {
         }
 
         // 同事务内反查：proc_id 必须一致，且四个业务字段值必须等于本次提交值
-        WorkNameConfigPO verified = workNameConfigMapper.selectByProcId(cmd.getDefinitionId());
+        WorkNameConfig verified = workNameConfigRepository.selectByProcId(cmd.getDefinitionId());
         if (verified == null) {
             throw new IllegalStateException("工作名称配置持久化校验失败(未查到): definitionId=" + cmd.getDefinitionId());
         }

@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.StampVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowStampMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowStampPO;
+import org.flowengine.workflow.domain.model.workflow.WorkflowStamp;
+import org.flowengine.workflow.domain.repository.WorkflowStampRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
@@ -33,7 +33,7 @@ public class StampApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StampApplicationService.class);
 
-    private final WorkflowStampMapper stampMapper;
+    private final WorkflowStampRepository stampRepository;
 
     private static final String CACHE_NAME = "workflow:stamp";
 
@@ -42,8 +42,8 @@ public class StampApplicationService {
      */
     public List<StampVO> getUserStamps(Long userId) {
         log.info("Get user stamp list: userId={}", userId);
-        List<WorkflowStampPO> poList = stampMapper.selectByUserId(userId);
-        return WorkflowPOConverter.INSTANCE.toStampVOList(poList);
+        List<WorkflowStamp> stampList = stampRepository.selectByUserId(userId);
+        return WorkflowPOConverter.INSTANCE.toStampVOListFromDomain(stampList);
     }
 
     /**
@@ -52,8 +52,8 @@ public class StampApplicationService {
     @Cacheable(value = CACHE_NAME, key = "'detail_' + #id")
     public StampVO getStampById(Long id) {
         log.info("Get stamp detail: id={}", id);
-        WorkflowStampPO po = stampMapper.selectById(id);
-        return WorkflowPOConverter.INSTANCE.toStampVO(po);
+        WorkflowStamp stamp = stampRepository.selectById(id);
+        return WorkflowPOConverter.INSTANCE.toStampVOFromDomain(stamp);
     }
 
     /**
@@ -61,8 +61,8 @@ public class StampApplicationService {
      */
     public StampVO getDefaultStamp(Long userId) {
         log.info("Get user default stamp: userId={}", userId);
-        WorkflowStampPO po = stampMapper.selectDefaultByUserId(userId);
-        return WorkflowPOConverter.INSTANCE.toStampVO(po);
+        WorkflowStamp stamp = stampRepository.selectDefaultByUserId(userId);
+        return WorkflowPOConverter.INSTANCE.toStampVOFromDomain(stamp);
     }
 
     /**
@@ -75,10 +75,10 @@ public class StampApplicationService {
 
         // If set as default, clear other defaults first
         if (Boolean.TRUE.equals(request.getIsDefault())) {
-            stampMapper.clearDefaultByUserId(request.getUserId());
+            stampRepository.clearDefaultByUserId(request.getUserId());
         }
 
-        WorkflowStampPO stamp = new WorkflowStampPO();
+        WorkflowStamp stamp = new WorkflowStamp();
         stamp.setUserId(request.getUserId());
         stamp.setStampName(request.getStampName());
         stamp.setStampPath(request.getStampPath());
@@ -90,7 +90,7 @@ public class StampApplicationService {
         stamp.setCreateTime(LocalDateTime.now());
         stamp.setUpdateTime(LocalDateTime.now());
 
-        stampMapper.insert(stamp);
+        stampRepository.insert(stamp);
         log.info("Stamp created successfully: id={}", stamp.getId());
 
         return stamp.getId();
@@ -104,14 +104,14 @@ public class StampApplicationService {
     public void updateStamp(StampUpdateRequest request) {
         log.info("Update stamp: id={}", request.getId());
 
-        WorkflowStampPO stamp = stampMapper.selectById(request.getId());
+        WorkflowStamp stamp = stampRepository.selectById(request.getId());
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
 
         // If set as default, clear other defaults first
         if (Boolean.TRUE.equals(request.getIsDefault())) {
-            stampMapper.clearDefaultByUserId(stamp.getUserId());
+            stampRepository.clearDefaultByUserId(stamp.getUserId());
         }
 
         stamp.setStampName(request.getStampName());
@@ -122,7 +122,7 @@ public class StampApplicationService {
         stamp.setHeight(request.getHeight());
         stamp.setUpdateTime(LocalDateTime.now());
 
-        stampMapper.updateById(stamp);
+        stampRepository.updateById(stamp);
         log.info("Stamp updated successfully: id={}", request.getId());
     }
 
@@ -134,7 +134,7 @@ public class StampApplicationService {
     public void deleteStamp(Long id, Long userId) {
         log.info("Delete stamp: id={}, userId={}", id, userId);
 
-        WorkflowStampPO stamp = stampMapper.selectById(id);
+        WorkflowStamp stamp = stampRepository.selectById(id);
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
@@ -145,7 +145,7 @@ public class StampApplicationService {
 
         stamp.setDelFlag(1);
         stamp.setUpdateTime(LocalDateTime.now());
-        stampMapper.updateById(stamp);
+        stampRepository.updateById(stamp);
 
         log.info("Stamp deleted successfully: id={}", id);
     }
@@ -158,7 +158,7 @@ public class StampApplicationService {
     public void setDefaultStamp(Long id, Long userId) {
         log.info("Set default stamp: id={}, userId={}", id, userId);
 
-        WorkflowStampPO stamp = stampMapper.selectById(id);
+        WorkflowStamp stamp = stampRepository.selectById(id);
         if (stamp == null) {
             throw new WorkflowBusinessException("Stamp not found");
         }
@@ -168,10 +168,10 @@ public class StampApplicationService {
         }
 
         // Clear other default stamps for user
-        stampMapper.clearDefaultByUserId(userId);
+        stampRepository.clearDefaultByUserId(userId);
 
         // Set current stamp as default
-        stampMapper.setDefault(id);
+        stampRepository.setDefault(id);
 
         log.info("Default stamp set successfully: id={}", id);
     }
@@ -201,7 +201,7 @@ public class StampApplicationService {
      * Check if stamp name exists
      */
     public boolean checkStampNameExists(Long userId, String stampName, Long excludeId) {
-        List<WorkflowStampPO> stamps = stampMapper.selectByUserId(userId);
+        List<WorkflowStamp> stamps = stampRepository.selectByUserId(userId);
         return stamps.stream()
                 .filter(s -> excludeId == null || !s.getId().equals(excludeId))
                 .anyMatch(s -> s.getStampName().equals(stampName));

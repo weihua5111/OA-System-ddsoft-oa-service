@@ -55,6 +55,40 @@ public interface WorkflowPOConverter {
     BookmarkVO toBookmarkVO(WorkflowBookmarkPO po);
     List<BookmarkVO> toBookmarkVOList(List<WorkflowBookmarkPO> poList);
 
+    /**
+     * 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 WorkflowBookmark（WorkflowBookmarkRepository 端口出参）。
+     * 字段映射与上方 toBookmarkVO(WorkflowBookmarkPO) 逐字对齐（userName/procName 无来源保持 null）。
+     */
+    default BookmarkVO toBookmarkVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.WorkflowBookmark po) {
+        if (po == null) {
+            return null;
+        }
+        BookmarkVO vo = new BookmarkVO();
+        vo.setId(po.getId());
+        vo.setUserId(po.getUserId());
+        vo.setInstId(po.getInstId());
+        vo.setProcId(po.getProcId());
+        vo.setBookmarkName(po.getBookmarkName());
+        vo.setBookmarkUrl(po.getBookmarkUrl());
+        vo.setBookmarkType(po.getBookmarkType());
+        vo.setDescription(po.getDescription());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
+    default List<BookmarkVO> toBookmarkVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.WorkflowBookmark> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toBookmarkVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ========== Attachment PO/VO ==========
     @Mappings({
         @Mapping(target = "attachmentId", source = "fileId"),
@@ -174,6 +208,40 @@ public interface WorkflowPOConverter {
     })
     StampVO toStampVO(WorkflowStampPO po);
     List<StampVO> toStampVOList(List<WorkflowStampPO> poList);
+
+    /**
+     * 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 WorkflowStamp（WorkflowStampRepository 端口出参）。
+     * 字段映射与上方 toStampVO(WorkflowStampPO) 逐字对齐（isDefault 走 booleanToInteger）。
+     */
+    default StampVO toStampVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.WorkflowStamp po) {
+        if (po == null) {
+            return null;
+        }
+        StampVO vo = new StampVO();
+        vo.setId(po.getId());
+        vo.setUserId(po.getUserId());
+        vo.setStampName(po.getStampName());
+        vo.setStampPath(po.getStampPath());
+        vo.setStampType(po.getStampType());
+        vo.setIsDefault(booleanToInteger(po.getIsDefault()));
+        vo.setWidth(po.getWidth());
+        vo.setHeight(po.getHeight());
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
+    default List<StampVO> toStampVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.WorkflowStamp> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toStampVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     // ========== Subscribe PO/VO ==========
     @Mappings({
@@ -348,6 +416,37 @@ public interface WorkflowPOConverter {
     })
     WorkflowBadgeVO toWorkflowBadgeVO(WorkflowBadgePO po);
     List<WorkflowBadgeVO> toWorkflowBadgeVOList(List<WorkflowBadgePO> poList);
+
+    /**
+     * 20261014-A0-2 第 6 批 DDD 分层整改：接收领域模型 WorkflowBadge（WorkflowBadgeRepository 端口出参）。
+     * 字段映射与上方 toWorkflowBadgeVO(WorkflowBadgePO) 逐字对齐
+     * （userName/procKey/procName/totalBadge/delFlag 无来源保持 null）。
+     */
+    default WorkflowBadgeVO toWorkflowBadgeVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.WorkflowBadge po) {
+        if (po == null) {
+            return null;
+        }
+        WorkflowBadgeVO vo = new WorkflowBadgeVO();
+        vo.setId(po.getId());
+        vo.setUserId(po.getUserId());
+        vo.setProcId(po.getProcId());
+        vo.setTodoCount(po.getTodoCount());
+        vo.setDoneCount(po.getDoneCount());
+        vo.setCcCount(po.getCcCount());
+        vo.setUpdateTime(po.getUpdateTime());
+        return vo;
+    }
+
+    default List<WorkflowBadgeVO> toWorkflowBadgeVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.WorkflowBadge> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toWorkflowBadgeVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     // ========== ProcessDefinition (ProcInfo) PO/VO ==========
     @Mappings({

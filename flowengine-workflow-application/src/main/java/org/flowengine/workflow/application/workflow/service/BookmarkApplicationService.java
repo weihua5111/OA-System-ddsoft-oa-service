@@ -3,8 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.BookmarkVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowBookmarkMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowBookmarkPO;
+import org.flowengine.workflow.domain.model.workflow.WorkflowBookmark;
+import org.flowengine.workflow.domain.repository.WorkflowBookmarkRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
@@ -26,7 +26,7 @@ import java.util.List;
 public class BookmarkApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BookmarkApplicationService.class);
 
-    private final WorkflowBookmarkMapper bookmarkMapper;
+    private final WorkflowBookmarkRepository bookmarkRepository;
 
     private static final String CACHE_NAME = "workflow:bookmark";
 
@@ -35,8 +35,8 @@ public class BookmarkApplicationService {
      */
     public List<BookmarkVO> getUserBookmarks(Long userId, String bookmarkType) {
         log.info("Get user bookmarks: userId={}, bookmarkType={}", userId, bookmarkType);
-        List<WorkflowBookmarkPO> poList = bookmarkMapper.selectByUserId(userId);
-        return WorkflowPOConverter.INSTANCE.toBookmarkVOList(poList);
+        List<WorkflowBookmark> bookmarkList = bookmarkRepository.selectByUserId(userId);
+        return WorkflowPOConverter.INSTANCE.toBookmarkVOListFromDomain(bookmarkList);
     }
 
     /**
@@ -47,7 +47,7 @@ public class BookmarkApplicationService {
     public Long addBookmark(BookmarkAddRequest request) {
         log.info("Add bookmark: userId={}, name={}", request.getUserId(), request.getBookmarkName());
 
-        WorkflowBookmarkPO bookmark = new WorkflowBookmarkPO();
+        WorkflowBookmark bookmark = new WorkflowBookmark();
         bookmark.setInstId(request.getInstId());
         bookmark.setProcId(request.getProcId());
         bookmark.setUserId(request.getUserId());
@@ -58,7 +58,7 @@ public class BookmarkApplicationService {
         bookmark.setCreateTime(LocalDateTime.now());
         bookmark.setDelFlag(0);
 
-        bookmarkMapper.insert(bookmark);
+        bookmarkRepository.insert(bookmark);
         log.info("Bookmark added successfully: id={}", bookmark.getId());
 
         return bookmark.getId();
@@ -72,7 +72,7 @@ public class BookmarkApplicationService {
     public void updateBookmark(BookmarkUpdateRequest request) {
         log.info("Update bookmark: id={}", request.getId());
 
-        WorkflowBookmarkPO bookmark = bookmarkMapper.selectById(request.getId());
+        WorkflowBookmark bookmark = bookmarkRepository.selectById(request.getId());
         if (bookmark == null) {
             throw new WorkflowBusinessException("Bookmark not found");
         }
@@ -83,7 +83,7 @@ public class BookmarkApplicationService {
         bookmark.setDescription(request.getDescription());
         bookmark.setUpdateTime(LocalDateTime.now());
 
-        bookmarkMapper.updateById(bookmark);
+        bookmarkRepository.updateById(bookmark);
         log.info("Bookmark updated successfully: id={}", request.getId());
     }
 
@@ -95,7 +95,7 @@ public class BookmarkApplicationService {
     public void deleteBookmark(Long id, Long userId) {
         log.info("Delete bookmark: id={}, userId={}", id, userId);
 
-        WorkflowBookmarkPO bookmark = bookmarkMapper.selectById(id);
+        WorkflowBookmark bookmark = bookmarkRepository.selectById(id);
         if (bookmark == null) {
             throw new WorkflowBusinessException("Bookmark not found");
         }
@@ -106,7 +106,7 @@ public class BookmarkApplicationService {
 
         bookmark.setDelFlag(1);
         bookmark.setUpdateTime(LocalDateTime.now());
-        bookmarkMapper.updateById(bookmark);
+        bookmarkRepository.updateById(bookmark);
 
         log.info("Bookmark deleted successfully: id={}", id);
     }
@@ -117,8 +117,8 @@ public class BookmarkApplicationService {
     @Cacheable(value = CACHE_NAME, key = "'detail_' + #id")
     public BookmarkVO getBookmarkById(Long id) {
         log.info("Get bookmark detail: id={}", id);
-        WorkflowBookmarkPO po = bookmarkMapper.selectById(id);
-        return WorkflowPOConverter.INSTANCE.toBookmarkVO(po);
+        WorkflowBookmark bookmark = bookmarkRepository.selectById(id);
+        return WorkflowPOConverter.INSTANCE.toBookmarkVOFromDomain(bookmark);
     }
 
     /**
@@ -126,7 +126,7 @@ public class BookmarkApplicationService {
      */
     public boolean checkBookmarkExists(Long userId, String instId, String procId) {
         log.info("Check bookmark exists: userId={}, instId={}, procId={}", userId, instId, procId);
-        return bookmarkMapper.countByUserAndTarget(userId, instId, procId) > 0;
+        return bookmarkRepository.countByUserAndTarget(userId, instId, procId) > 0;
     }
 
     /**
