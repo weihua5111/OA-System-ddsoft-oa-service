@@ -67,4 +67,17 @@ public class WfFavorite {
 
     /** 删除标志: 0-正常, 1-已删除 */
     private Integer delFlag;
+
+    /**
+     * 兼容旧持久化对象的 {@code getLoginName()}：返回 {@link #userId}。
+     *
+     * <p>20261014-A0-2 第 6 批：{@code WfFavoritePO} 上有一个 {@code getLoginName()} → {@code userId}
+     * 的兼容 getter（后端代码从未调用，仅用于让序列化出来的 JSON 同时带 {@code loginName} 字段）。
+     * {@code FavoriteProcessApplicationService#getFavoriteList} 的响应体直接序列化本领域模型，
+     * 若缺该 getter，前端 JSON 会静默少一个 {@code loginName} 字段。为守住既有接口契约，
+     * 在此保留同名等价访问器（不新增字段、不改变任何行为）。
+     */
+    public String getLoginName() {
+        return this.userId;
+    }
 }

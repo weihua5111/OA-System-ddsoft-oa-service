@@ -1,11 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.domain.model.subscription.WfFavorite;
+import org.flowengine.workflow.domain.repository.WfFavoriteRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfFavoriteMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfFavoritePO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +29,7 @@ public class FavoriteProcessApplicationService {
     private static final String STATUS_ACTIVE = "ACTIVE";
     private static final String STATUS_REMOVED = "REMOVED";
 
-    private final WfFavoriteMapper wfFavoriteMapper;
+    private final WfFavoriteRepository wfFavoriteRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public void favorite(String userId, String procKey) {
@@ -40,26 +39,26 @@ public class FavoriteProcessApplicationService {
         if (procKey == null || procKey.isBlank()) {
             throw new IllegalArgumentException("流程Key不能为空");
         }
-        WfFavoritePO existing = wfFavoriteMapper.selectByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, null);
+        WfFavorite existing = wfFavoriteRepository.findByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, null);
         if (existing != null) {
             existing.setStatus(STATUS_ACTIVE);
             existing.setDelFlag(0);
             existing.setFavoriteTime(LocalDateTime.now());
             existing.setRemoveTime(null);
-            wfFavoriteMapper.updateById(existing);
+            wfFavoriteRepository.update(existing);
             return;
         }
-        WfFavoritePO po = new WfFavoritePO();
-        po.setFavoriteId(UUID.randomUUID().toString().replace("-", ""));
-        po.setFavoriteType(TYPE_PROCESS_DEF);
-        po.setProcKey(procKey);
-        po.setUserId(userId);
-        po.setFolderName("默认收藏夹");
-        po.setStatus(STATUS_ACTIVE);
-        po.setFavoriteTime(LocalDateTime.now());
-        po.setCreateTime(LocalDateTime.now());
-        po.setDelFlag(0);
-        wfFavoriteMapper.insert(po);
+        WfFavorite favorite = new WfFavorite();
+        favorite.setFavoriteId(UUID.randomUUID().toString().replace("-", ""));
+        favorite.setFavoriteType(TYPE_PROCESS_DEF);
+        favorite.setProcKey(procKey);
+        favorite.setUserId(userId);
+        favorite.setFolderName("默认收藏夹");
+        favorite.setStatus(STATUS_ACTIVE);
+        favorite.setFavoriteTime(LocalDateTime.now());
+        favorite.setCreateTime(LocalDateTime.now());
+        favorite.setDelFlag(0);
+        wfFavoriteRepository.save(favorite);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -70,33 +69,25 @@ public class FavoriteProcessApplicationService {
         if (procKey == null || procKey.isBlank()) {
             throw new IllegalArgumentException("流程Key不能为空");
         }
-        WfFavoritePO existing = wfFavoriteMapper.selectByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, null);
+        WfFavorite existing = wfFavoriteRepository.findByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, null);
         if (existing == null) {
             return;
         }
         existing.setStatus(STATUS_REMOVED);
         existing.setDelFlag(1);
         existing.setRemoveTime(LocalDateTime.now());
-        wfFavoriteMapper.updateById(existing);
+        wfFavoriteRepository.update(existing);
     }
 
     public Map<String, Object> getFavoriteList(String userId, String keyword, Integer page, Integer size) {
         int pageNo = page == null || page < 1 ? 1 : page;
         int pageSize = size == null || size < 1 ? 20 : size;
-        var query = Wrappers.<WfFavoritePO>lambdaQuery()
-                .eq(WfFavoritePO::getUserId, userId)
-                .eq(WfFavoritePO::getFavoriteType, TYPE_PROCESS_DEF)
-                .eq(WfFavoritePO::getStatus, STATUS_ACTIVE)
-                .eq(WfFavoritePO::getDelFlag, 0)
-                .orderByDesc(WfFavoritePO::getFavoriteTime);
-        if (keyword != null && !keyword.isBlank()) {
-            query.and(w -> w.like(WfFavoritePO::getProcKey, keyword).or().like(WfFavoritePO::getProcName, keyword));
-        }
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<WfFavoritePO> resultPage =
-                wfFavoriteMapper.selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize), query);
+        List<WfFavorite> records = wfFavoriteRepository.findPageByUser(
+                userId, TYPE_PROCESS_DEF, STATUS_ACTIVE, keyword, pageNo, pageSize);
+        long total = wfFavoriteRepository.countByUser(userId, TYPE_PROCESS_DEF, STATUS_ACTIVE, keyword);
         Map<String, Object> result = new HashMap<>();
-        result.put("list", resultPage.getRecords());
-        result.put("total", resultPage.getTotal());
+        result.put("list", records);
+        result.put("total", total);
         result.put("page", pageNo);
         result.put("size", pageSize);
         return result;
@@ -106,18 +97,14 @@ public class FavoriteProcessApplicationService {
         if (userId == null || userId.isBlank() || procKey == null || procKey.isBlank()) {
             return false;
         }
-        return wfFavoriteMapper.selectByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, STATUS_ACTIVE) != null;
+        return wfFavoriteRepository.findByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, STATUS_ACTIVE) != null;
     }
 
     public long getFavoriteCount(String userId) {
         if (userId == null || userId.isBlank()) {
             return 0;
         }
-        return wfFavoriteMapper.selectCount(Wrappers.<WfFavoritePO>lambdaQuery()
-                .eq(WfFavoritePO::getUserId, userId)
-                .eq(WfFavoritePO::getFavoriteType, TYPE_PROCESS_DEF)
-                .eq(WfFavoritePO::getStatus, STATUS_ACTIVE)
-                .eq(WfFavoritePO::getDelFlag, 0));
+        return wfFavoriteRepository.countByUser(userId, TYPE_PROCESS_DEF, STATUS_ACTIVE, null);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -152,7 +139,7 @@ public class FavoriteProcessApplicationService {
 
     @Transactional(rollbackFor = Exception.class)
     public void topFavorite(String userId, String procKey) {
-        WfFavoritePO existing = wfFavoriteMapper.selectByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, null);
+        WfFavorite existing = wfFavoriteRepository.findByUserAndTarget(userId, TYPE_PROCESS_DEF, procKey, null, null);
         if (existing == null) {
             throw new WorkflowBusinessException("收藏不存在，无法置顶");
         }
@@ -160,7 +147,7 @@ public class FavoriteProcessApplicationService {
         existing.setDelFlag(0);
         existing.setFavoriteTime(LocalDateTime.now());
         existing.setRemoveTime(null);
-        wfFavoriteMapper.updateById(existing);
+        wfFavoriteRepository.update(existing);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -179,16 +166,16 @@ public class FavoriteProcessApplicationService {
         // 只取流程定义类（inst_id 为空）且状态为 ACTIVE 的行。
         // 开发时间：2026-10-05
         // 作者：chenweihua
-        Map<String, WfFavoritePO> favoritesByProcKey = loadProcessFavoritesByProcKey(userId);
+        Map<String, WfFavorite> favoritesByProcKey = loadProcessFavoritesByProcKey(userId);
 
         for (int i = 0; i < procKeys.size(); i++) {
             String procKey = procKeys.get(i);
-            WfFavoritePO existing = favoritesByProcKey.get(procKey);
+            WfFavorite existing = favoritesByProcKey.get(procKey);
             if (existing == null) {
                 continue;
             }
             existing.setFavoriteTime(anchor.minusSeconds(i));
-            wfFavoriteMapper.updateById(existing);
+            wfFavoriteRepository.update(existing);
             updated++;
         }
         return Map.of("success", true, "count", updated);
@@ -205,13 +192,13 @@ public class FavoriteProcessApplicationService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    private Map<String, WfFavoritePO> loadProcessFavoritesByProcKey(String userId) {
-        List<WfFavoritePO> favorites = wfFavoriteMapper.selectByUserIdAndStatus(userId, STATUS_ACTIVE);
-        Map<String, WfFavoritePO> byProcKey = new HashMap<>();
+    private Map<String, WfFavorite> loadProcessFavoritesByProcKey(String userId) {
+        List<WfFavorite> favorites = wfFavoriteRepository.findByUserIdAndStatus(userId, STATUS_ACTIVE);
+        Map<String, WfFavorite> byProcKey = new HashMap<>();
         if (favorites == null || favorites.isEmpty()) {
             return byProcKey;
         }
-        for (WfFavoritePO po : favorites) {
+        for (WfFavorite po : favorites) {
             if (po == null || po.getProcKey() == null || po.getInstId() != null) {
                 continue;
             }

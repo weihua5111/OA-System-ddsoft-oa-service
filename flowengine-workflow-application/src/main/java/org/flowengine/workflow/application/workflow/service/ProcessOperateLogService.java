@@ -1,11 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.dto.OperateLogQueryDTO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -31,7 +30,7 @@ public class ProcessOperateLogService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessOperateLogService.class);
 
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final ProcessOperateLogRepository processOperateLogRepository;
 
     /**
      * 获取监控操作日志分页
@@ -48,32 +47,12 @@ public class ProcessOperateLogService {
         // 1) 不再过滤 del_flag（操作日志表无该字段）
         // 2) 操作人模糊查询改用 operator 字段（账号），展示用姓名通过关联 sys_user 实现
         // 3) 内容模糊查询改用 comment 字段
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-        if (instId != null && !instId.isBlank()) {
-            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
-        }
-        if (stepId != null && !stepId.isBlank()) {
-            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
-        }
-        if (userName != null && !userName.isBlank()) {
-            wrapper.like(ProcessOperateLogPO::getOperator, userName);
-        }
-        if (content != null && !content.isBlank()) {
-            wrapper.like(ProcessOperateLogPO::getComment, content);
-        }
-        if (startDate != null && !startDate.isBlank()) {
-            wrapper.ge(ProcessOperateLogPO::getCreateTime, startDate + " 00:00:00");
-        }
-        if (endDate != null && !endDate.isBlank()) {
-            wrapper.le(ProcessOperateLogPO::getCreateTime, endDate + " 23:59:59");
-        }
+        List<ProcessOperateLog> records = processOperateLogRepository.findFlowLogPage(
+                instId, stepId, userName, content, startDate, endDate, pageNo, pageSize);
+        long total = processOperateLogRepository.countFlowLog(
+                instId, stepId, userName, content, startDate, endDate);
 
-        wrapper.orderByDesc(ProcessOperateLogPO::getCreateTime);
-
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<ProcessOperateLogPO> page = 
-            processOperateLogMapper.selectPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(pageNo, pageSize), wrapper);
-
-        List<Map<String, Object>> rows = page.getRecords().stream().map(po -> {
+        List<Map<String, Object>> rows = records.stream().map(po -> {
             // 20260718-修复：返回字段映射对齐 fe_wf_operate_log 真实列
             // - userName 映射 operator（账号；展示姓名需另通过 sys_user 关联，本接口先保留账号）
             // - content 映射 comment（操作内容/意见）
@@ -105,8 +84,8 @@ public class ProcessOperateLogService {
         Map<String, Object> result = new HashMap<>();
         result.put("data", rows);
         result.put("list", rows);
-        result.put("totalCount", page.getTotal());
-        result.put("total", page.getTotal());
+        result.put("totalCount", total);
+        result.put("total", total);
         result.put("pageNo", pageNo);
         result.put("pageNum", pageNo);
         result.put("pageSize", pageSize);
@@ -116,9 +95,9 @@ public class ProcessOperateLogService {
     /**
      * 添加操作日志
      */
-    public void addOperateLog(ProcessOperateLogPO logPO) {
+    public void addOperateLog(ProcessOperateLog logPO) {
         log.info("添加操作日志: instId={}, action={}", logPO.getProcessInstanceId(), logPO.getAction());
-        processOperateLogMapper.insert(logPO);
+        processOperateLogRepository.insert(logPO);
     }
 
     /**
@@ -128,20 +107,21 @@ public class ProcessOperateLogService {
                                    String action, String content, String opinion, 
                                    String approvalResult, String beforeStatus, String afterStatus) {
         log.info("添加操作日志(兼容): instId={}, action={}", instId, action);
-        ProcessOperateLogPO logPO = new ProcessOperateLogPO();
-        logPO.setProcessInstanceId(instId);
-        logPO.setStepInstanceId(stepId);
-        logPO.setTaskId(taskId);
-        logPO.setOperator(userId);
-        logPO.setAction(action);
-        logPO.setComment(content != null ? content : opinion);
-        logPO.setApprovalResult(approvalResult);
-        logPO.setBeforeStatus(beforeStatus);
-        logPO.setAfterStatus(afterStatus);
-        logPO.setCreateBy(userId);
-        logPO.setOperateTime(java.time.LocalDateTime.now());
-        logPO.setCreateTime(java.time.LocalDateTime.now());
-        processOperateLogMapper.insert(logPO);
+        ProcessOperateLog logPO = ProcessOperateLog.builder()
+                .processInstanceId(instId)
+                .stepInstanceId(stepId)
+                .taskId(taskId)
+                .operator(userId)
+                .action(action)
+                .comment(content != null ? content : opinion)
+                .approvalResult(approvalResult)
+                .beforeStatus(beforeStatus)
+                .afterStatus(afterStatus)
+                .createBy(userId)
+                .operateTime(java.time.LocalDateTime.now())
+                .createTime(java.time.LocalDateTime.now())
+                .build();
+        processOperateLogRepository.insert(logPO);
     }
 
     /**
@@ -151,21 +131,22 @@ public class ProcessOperateLogService {
                                    String action, String content, String opinion, 
                                    String approvalResult, String beforeStatus, String afterStatus, String ipAddress) {
         log.info("添加操作日志(兼容带IP): instId={}, action={}", instId, action);
-        ProcessOperateLogPO logPO = new ProcessOperateLogPO();
-        logPO.setProcessInstanceId(instId);
-        logPO.setStepInstanceId(stepId);
-        logPO.setTaskId(taskId);
-        logPO.setOperator(userId);
-        logPO.setAction(action);
-        logPO.setComment(content != null ? content : opinion);
-        logPO.setApprovalResult(approvalResult);
-        logPO.setBeforeStatus(beforeStatus);
-        logPO.setAfterStatus(afterStatus);
-        logPO.setIpAddress(ipAddress);
-        logPO.setCreateBy(userId);
-        logPO.setOperateTime(java.time.LocalDateTime.now());
-        logPO.setCreateTime(java.time.LocalDateTime.now());
-        processOperateLogMapper.insert(logPO);
+        ProcessOperateLog logPO = ProcessOperateLog.builder()
+                .processInstanceId(instId)
+                .stepInstanceId(stepId)
+                .taskId(taskId)
+                .operator(userId)
+                .action(action)
+                .comment(content != null ? content : opinion)
+                .approvalResult(approvalResult)
+                .beforeStatus(beforeStatus)
+                .afterStatus(afterStatus)
+                .ipAddress(ipAddress)
+                .createBy(userId)
+                .operateTime(java.time.LocalDateTime.now())
+                .createTime(java.time.LocalDateTime.now())
+                .build();
+        processOperateLogRepository.insert(logPO);
     }
 
     /**
@@ -177,45 +158,35 @@ public class ProcessOperateLogService {
         List<Map<String, Object>> result = new ArrayList<>();
 
         try {
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-
             // 流程实例ID必须
-            if (instId != null && !instId.isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
-            } else {
+            if (instId == null || instId.isBlank()) {
                 log.warn("流程实例ID不能为空");
                 return result;
             }
 
-            // 步骤ID过滤（可选）
-            if (stepId != null && !stepId.isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
-            }
+            List<ProcessOperateLog> logList =
+                    processOperateLogRepository.findByInstIdAndStepIdOrderByOperateTimeDesc(instId, stepId);
 
-            wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
-
-            List<ProcessOperateLogPO> logList = processOperateLogMapper.selectList(wrapper);
-
-            for (ProcessOperateLogPO log : logList) {
+            for (ProcessOperateLog logRow : logList) {
                 Map<String, Object> logMap = new HashMap<>();
-                logMap.put("id", log.getId());
-                logMap.put("logId", log.getLogId());
-                logMap.put("processInstanceId", log.getProcessInstanceId());
-                logMap.put("stepInstanceId", log.getStepInstanceId());
-                logMap.put("taskId", log.getTaskId());
-                logMap.put("operator", log.getOperator());
-                logMap.put("operateType", log.getAction());
-                logMap.put("operateContent", log.getComment());
-                logMap.put("comment", log.getComment());
-                logMap.put("action", log.getAction());
-                logMap.put("approvalResult", log.getApprovalResult());
-                logMap.put("beforeStatus", log.getBeforeStatus());
-                logMap.put("afterStatus", log.getAfterStatus());
-                logMap.put("ipAddress", log.getIpAddress());
-                logMap.put("userAgent", log.getUserAgent());
-                logMap.put("operateTime", log.getOperateTime());
-                logMap.put("createTime", log.getCreateTime());
-                logMap.put("createBy", log.getCreateBy());
+                logMap.put("id", logRow.getId());
+                logMap.put("logId", logRow.getLogId());
+                logMap.put("processInstanceId", logRow.getProcessInstanceId());
+                logMap.put("stepInstanceId", logRow.getStepInstanceId());
+                logMap.put("taskId", logRow.getTaskId());
+                logMap.put("operator", logRow.getOperator());
+                logMap.put("operateType", logRow.getAction());
+                logMap.put("operateContent", logRow.getComment());
+                logMap.put("comment", logRow.getComment());
+                logMap.put("action", logRow.getAction());
+                logMap.put("approvalResult", logRow.getApprovalResult());
+                logMap.put("beforeStatus", logRow.getBeforeStatus());
+                logMap.put("afterStatus", logRow.getAfterStatus());
+                logMap.put("ipAddress", logRow.getIpAddress());
+                logMap.put("userAgent", logRow.getUserAgent());
+                logMap.put("operateTime", logRow.getOperateTime());
+                logMap.put("createTime", logRow.getCreateTime());
+                logMap.put("createBy", logRow.getCreateBy());
                 result.add(logMap);
             }
 
@@ -238,65 +209,49 @@ public class ProcessOperateLogService {
         Map<String, Object> result = new HashMap<>();
 
         try {
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
+            LocalDateTime startDateTime = (startDate != null && !startDate.isBlank()) ? parseDate(startDate) : null;
+            LocalDateTime endDateTime = (endDate != null && !endDate.isBlank()) ? parseDateEnd(endDate) : null;
 
-            if (userName != null && !userName.isBlank()) {
-                wrapper.like(ProcessOperateLogPO::getOperator, userName);
-            }
+            List<ProcessOperateLog> records = processOperateLogRepository.findFlowLogPageByOperateTime(
+                    userName, content, startDateTime, endDateTime, pageNo, pageSize);
+            long total = processOperateLogRepository.countFlowLogByOperateTime(
+                    userName, content, startDateTime, endDateTime);
 
-            if (content != null && !content.isBlank()) {
-                wrapper.like(ProcessOperateLogPO::getComment, content);
-            }
-
-            if (startDate != null && !startDate.isBlank()) {
-                LocalDateTime startDateTime = parseDate(startDate);
-                wrapper.ge(ProcessOperateLogPO::getOperateTime, startDateTime);
-            }
-            if (endDate != null && !endDate.isBlank()) {
-                LocalDateTime endDateTime = parseDateEnd(endDate);
-                wrapper.le(ProcessOperateLogPO::getOperateTime, endDateTime);
-            }
-
-            wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
-
-            Page<ProcessOperateLogPO> page = new Page<>(pageNo, pageSize);
-            Page<ProcessOperateLogPO> resultPage = processOperateLogMapper.selectPage(page, wrapper);
-
-            List<Map<String, Object>> records = resultPage.getRecords().stream()
-                    .map(log -> {
+            List<Map<String, Object>> recordRows = records.stream()
+                    .map(logRow -> {
                         Map<String, Object> record = new HashMap<>();
-                        record.put("id", log.getId());
-                        record.put("logId", log.getLogId());
-                        record.put("processInstanceId", log.getProcessInstanceId());
-                        record.put("stepInstanceId", log.getStepInstanceId());
-                        record.put("taskId", log.getTaskId());
-                        record.put("operator", log.getOperator());
-                        record.put("operatorName", log.getOperator());
-                        record.put("operateType", log.getAction());
-                        record.put("operateContent", log.getComment());
-                        record.put("comment", log.getComment());
-                        record.put("action", log.getAction());
-                        record.put("approvalResult", log.getApprovalResult());
-                        record.put("beforeStatus", log.getBeforeStatus());
-                        record.put("afterStatus", log.getAfterStatus());
-                        record.put("ipAddress", log.getIpAddress());
-                        record.put("userAgent", log.getUserAgent());
-                        record.put("operateTime", log.getOperateTime());
-                        record.put("createTime", log.getCreateTime());
-                        record.put("createBy", log.getCreateBy());
+                        record.put("id", logRow.getId());
+                        record.put("logId", logRow.getLogId());
+                        record.put("processInstanceId", logRow.getProcessInstanceId());
+                        record.put("stepInstanceId", logRow.getStepInstanceId());
+                        record.put("taskId", logRow.getTaskId());
+                        record.put("operator", logRow.getOperator());
+                        record.put("operatorName", logRow.getOperator());
+                        record.put("operateType", logRow.getAction());
+                        record.put("operateContent", logRow.getComment());
+                        record.put("comment", logRow.getComment());
+                        record.put("action", logRow.getAction());
+                        record.put("approvalResult", logRow.getApprovalResult());
+                        record.put("beforeStatus", logRow.getBeforeStatus());
+                        record.put("afterStatus", logRow.getAfterStatus());
+                        record.put("ipAddress", logRow.getIpAddress());
+                        record.put("userAgent", logRow.getUserAgent());
+                        record.put("operateTime", logRow.getOperateTime());
+                        record.put("createTime", logRow.getCreateTime());
+                        record.put("createBy", logRow.getCreateBy());
                         return record;
                     })
                     .toList();
 
-            result.put("data", records);
-            result.put("list", records);
-            result.put("totalCount", resultPage.getTotal());
-            result.put("total", resultPage.getTotal());
+            result.put("data", recordRows);
+            result.put("list", recordRows);
+            result.put("totalCount", total);
+            result.put("total", total);
             result.put("pageNo", pageNo);
             result.put("pageNum", pageNo);
             result.put("pageSize", pageSize);
 
-            log.info("获取流程日志列表完成: 共{}条", records.size());
+            log.info("获取流程日志列表完成: 共{}条", recordRows.size());
         } catch (Exception e) {
             log.error("获取流程日志列表异常", e);
             result.put("data", List.of());
@@ -344,14 +299,9 @@ public class ProcessOperateLogService {
     /**
      * 获取操作日志列表
      */
-    public List<ProcessOperateLogPO> getOperateLogList(String instId) {
+    public List<ProcessOperateLog> getOperateLogList(String instId) {
         log.info("获取操作日志列表: instId={}", instId);
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-        if (instId != null && !instId.isBlank()) {
-            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
-        }
-        wrapper.orderByDesc(ProcessOperateLogPO::getCreateTime);
-        return processOperateLogMapper.selectList(wrapper);
+        return processOperateLogRepository.findByInstIdOrderByCreateTimeDesc(instId);
     }
 
     /**
@@ -363,69 +313,50 @@ public class ProcessOperateLogService {
         Map<String, Object> result = new HashMap<>();
 
         try {
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
+            List<ProcessOperateLog> records = processOperateLogRepository.queryPage(
+                    queryDTO.getInstId(), queryDTO.getStepId(), queryDTO.getTaskId(),
+                    queryDTO.getOperator(), queryDTO.getOperateType(),
+                    queryDTO.getStartTime(), queryDTO.getEndTime(),
+                    queryDTO.getPageNum(), queryDTO.getPageSize());
+            long total = processOperateLogRepository.countQueryPage(
+                    queryDTO.getInstId(), queryDTO.getStepId(), queryDTO.getTaskId(),
+                    queryDTO.getOperator(), queryDTO.getOperateType(),
+                    queryDTO.getStartTime(), queryDTO.getEndTime());
 
-            if (queryDTO.getInstId() != null && !queryDTO.getInstId().isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, queryDTO.getInstId());
-            }
-            if (queryDTO.getStepId() != null && !queryDTO.getStepId().isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getStepInstanceId, queryDTO.getStepId());
-            }
-            if (queryDTO.getTaskId() != null && !queryDTO.getTaskId().isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getTaskId, queryDTO.getTaskId());
-            }
-            if (queryDTO.getOperator() != null && !queryDTO.getOperator().isBlank()) {
-                wrapper.like(ProcessOperateLogPO::getOperator, queryDTO.getOperator());
-            }
-            if (queryDTO.getOperateType() != null && !queryDTO.getOperateType().isBlank()) {
-                wrapper.eq(ProcessOperateLogPO::getAction, queryDTO.getOperateType());
-            }
-            if (queryDTO.getStartTime() != null) {
-                wrapper.ge(ProcessOperateLogPO::getOperateTime, queryDTO.getStartTime());
-            }
-            if (queryDTO.getEndTime() != null) {
-                wrapper.le(ProcessOperateLogPO::getOperateTime, queryDTO.getEndTime());
-            }
-
-            wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
-
-            Page<ProcessOperateLogPO> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
-            Page<ProcessOperateLogPO> resultPage = processOperateLogMapper.selectPage(page, wrapper);
-
-            List<Map<String, Object>> records = resultPage.getRecords().stream()
-                    .map(log -> {
+            List<Map<String, Object>> recordRows = records.stream()
+                    .map(logRow -> {
                         Map<String, Object> record = new HashMap<>();
-                        record.put("id", log.getId());
-                        record.put("logId", log.getLogId());
-                        record.put("processInstanceId", log.getProcessInstanceId());
-                        record.put("stepInstanceId", log.getStepInstanceId());
-                        record.put("taskId", log.getTaskId());
-                        record.put("operator", log.getOperator());
-                        record.put("operateType", log.getAction());
-                        record.put("operateContent", log.getComment());
-                        record.put("comment", log.getComment());
-                        record.put("action", log.getAction());
-                        record.put("approvalResult", log.getApprovalResult());
-                        record.put("beforeStatus", log.getBeforeStatus());
-                        record.put("afterStatus", log.getAfterStatus());
-                        record.put("ipAddress", log.getIpAddress());
-                        record.put("userAgent", log.getUserAgent());
-                        record.put("operateTime", log.getOperateTime());
-                        record.put("createTime", log.getCreateTime());
-                        record.put("createBy", log.getCreateBy());
+                        record.put("id", logRow.getId());
+                        record.put("logId", logRow.getLogId());
+                        record.put("processInstanceId", logRow.getProcessInstanceId());
+                        record.put("stepInstanceId", logRow.getStepInstanceId());
+                        record.put("taskId", logRow.getTaskId());
+                        record.put("operator", logRow.getOperator());
+                        record.put("operateType", logRow.getAction());
+                        record.put("operateContent", logRow.getComment());
+                        record.put("comment", logRow.getComment());
+                        record.put("action", logRow.getAction());
+                        record.put("approvalResult", logRow.getApprovalResult());
+                        record.put("beforeStatus", logRow.getBeforeStatus());
+                        record.put("afterStatus", logRow.getAfterStatus());
+                        record.put("ipAddress", logRow.getIpAddress());
+                        record.put("userAgent", logRow.getUserAgent());
+                        record.put("operateTime", logRow.getOperateTime());
+                        record.put("createTime", logRow.getCreateTime());
+                        record.put("createBy", logRow.getCreateBy());
                         return record;
                     })
                     .toList();
 
-            result.put("data", records);
-            result.put("list", records);
-            result.put("totalCount", resultPage.getTotal());
-            result.put("total", resultPage.getTotal());
+            result.put("data", recordRows);
+            result.put("list", recordRows);
+            result.put("totalCount", total);
+            result.put("total", total);
             result.put("pageNo", queryDTO.getPageNum());
             result.put("pageNum", queryDTO.getPageNum());
             result.put("pageSize", queryDTO.getPageSize());
 
-            log.info("分页查询操作日志完成: 共{}条", records.size());
+            log.info("分页查询操作日志完成: 共{}条", recordRows.size());
         } catch (Exception e) {
             log.error("分页查询操作日志异常", e);
             result.put("data", List.of());

@@ -3,6 +3,7 @@ package org.flowengine.workflow.domain.repository;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -239,4 +240,83 @@ public interface InstInfoRepository {
      * @return 实例信息，不存在时返回空
      */
     Optional<InstInfo> findOneByProcKey(String procKey);
+
+    /**
+     * 柱状图统计：按流程定义统计实例数量（含流程名，按数量倒序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * {@code instInfoMapper.countGroupByProcDefForHistogram} 直连——自定义 SQL 原样转发
+     * （{@code WHERE create_time BETWEEN ? AND ? AND (del_flag = 0 OR del_flag IS NULL)
+     * GROUP BY proc_key, process_name ORDER BY count DESC LIMIT ?}），端口不追加任何额外过滤。
+     *
+     * @param startDate 开始时间
+     * @param endDate   结束时间
+     * @param limit     返回条数上限
+     * @return 每行 {procdefid, procdefname, count}
+     */
+    List<Map<String, Object>> countGroupByProcDefForHistogram(LocalDateTime startDate, LocalDateTime endDate, Integer limit);
+
+    /**
+     * 饼图统计：按状态统计实例占比（SQL 内联算百分比）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * {@code instInfoMapper.countGroupByStatusForPieChart} 直连——自定义 SQL 原样转发。
+     *
+     * @param startDate 开始时间
+     * @param endDate   结束时间
+     * @return 每行 {status, count, percentage}
+     */
+    List<Map<String, Object>> countGroupByStatusForPieChart(LocalDateTime startDate, LocalDateTime endDate);
+
+    /**
+     * 月度统计：按月统计工作数据（发起/已办结）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * {@code instInfoMapper.countMonthlyWorkData} 直连——自定义 SQL 原样转发。
+     *
+     * @param startDate 开始时间
+     * @param endDate   结束时间
+     * @return 每行 {month, started, completed}
+     */
+    List<Map<String, Object>> countMonthlyWorkData(LocalDateTime startDate, LocalDateTime endDate);
+
+    /**
+     * 月度统计：按月统计已办理数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService 里的
+     * {@code instInfoMapper.countMonthlyHandledData} 直连——自定义 SQL 原样转发。
+     *
+     * @param startDate 开始时间
+     * @param endDate   结束时间
+     * @return 每行 {month, handled}
+     */
+    List<Map<String, Object>> countMonthlyHandledData(LocalDateTime startDate, LocalDateTime endDate);
+
+    /**
+     * 按删除状态 + 发起时间区间查询实例。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorReportService.getMonthlyWorkData(year, month)
+     * 里那段 {@code LambdaQueryWrapper} 直连——条件逐条保留：
+     * {@code eq(delete_status, ?) AND start_time >= ? AND start_time <= ?}，
+     * 不追加 del_flag 过滤、不排序（原代码 {@code selectList} 亦无排序）。
+     *
+     * @param deleteStatus 删除状态（等值；原调用点恒为 0）
+     * @param startFrom    发起时间下界（ge）
+     * @param startTo      发起时间上界（le）
+     * @return 命中的实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByDeleteStatusAndStartimeBetween(Integer deleteStatus, LocalDateTime startFrom, LocalDateTime startTo);
+
+    /**
+     * 按「状态 IN 列表 + 删除状态」等值统计实例数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceStatisticsService 里的
+     * {@code selectCount(Wrappers...in(status,1,2).eq(deleteStatus,0))} 直连——
+     * 条件逐条保留：{@code status IN (?) AND delete_status = ?}，不追加 del_flag 过滤。
+     *
+     * @param statuses     状态列表（IN；为空时按「无命中」处理，与 MP in 空集合语义一致）
+     * @param deleteStatus 删除状态（等值）
+     * @return 命中数量
+     */
+    long countByStatusesAndDeleteStatus(List<Integer> statuses, Integer deleteStatus);
 }

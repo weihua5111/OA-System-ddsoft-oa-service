@@ -147,4 +147,44 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         var historic = flowableEngineService.getHistoricProcessInstance(processInstanceId);
         return historic != null && historic.getEndTime() == null;
     }
+
+    // ==================== 20261014-A0-2 第 6 批 wave2 新增（薄委托） ====================
+    // 背景：ProcessInstanceStatisticsService / ProcessInstanceDisplayService 此前直接注入
+    // FlowableEngineService，按绞杀者范式把其真正调用的 6 个动作提升为端口方法。
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public long countTasksByAssignee(String userId) {
+        return flowableEngineService.countTasksByAssignee(userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public long countHistoricTasksByAssignee(String userId) {
+        return flowableEngineService.countHistoricTasksByAssignee(userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public long countRunningInstancesByStarter(String userId) {
+        return flowableEngineService.countRunningInstancesByStarter(userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public long countCompletedInstancesByStarter(String userId) {
+        return flowableEngineService.countCompletedInstancesByStarter(userId);
+    }
+
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public long countHistoricProcessInstancesByStarter(String userId) {
+        return flowableEngineService.countHistoricProcessInstancesByStarter(userId);
+    }
+
+    /** {@inheritDoc} 原样转交，返回值不做加工。 */
+    @Override
+    public String getProcessTraceSvg(String processInstanceId) {
+        return flowableEngineService.getProcessTraceSvg(processInstanceId);
+    }
 }

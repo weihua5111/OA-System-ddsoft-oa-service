@@ -1,6 +1,7 @@
 package org.flowengine.workflow.domain.repository;
 
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
+import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 
 import java.util.List;
 
@@ -35,4 +36,17 @@ public interface InstStepQueryRepository {
      * @return 步骤摘要列表；未命中返回空列表
      */
     List<InstStepBrief> findCurrentStepsByInstIds(List<String> instIds);
+
+    /**
+     * 按 instId 查询该实例的全部步骤（按 sort_no 升序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessInstanceDisplayService.getTimeline 里的
+     * {@code instStepMapper.selectByInstId} 直连——自定义 SQL 原样转发
+     * （{@code WHERE inst_id = ? ORDER BY sort_no ASC}），端口不追加任何额外过滤
+     * （不排除软删除，与迁移前一致）。
+     *
+     * @param instId 实例 ID
+     * @return 步骤明细列表；未命中返回空列表
+     */
+    List<InstStepDetail> findByInstId(String instId);
 }

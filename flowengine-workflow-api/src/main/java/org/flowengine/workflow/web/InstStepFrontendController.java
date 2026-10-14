@@ -155,10 +155,10 @@ public class InstStepFrontendController {
         // 改用 OpinionFrontendConverter.toFrontendVOList 直接给前端能识别的字段。
         List<OpinionFrontendVO> list;
         if (stepId != null && !stepId.isEmpty()) {
-            list = opinionFrontendConverter.toFrontendVOList(
+            list = opinionFrontendConverter.toFrontendVOListFromDomain(
                     opinionApplicationService.getOpinionsByStepId(stepId));
         } else {
-            list = opinionFrontendConverter.toFrontendVOList(
+            list = opinionFrontendConverter.toFrontendVOListFromDomain(
                     opinionApplicationService.getOpinionsByInstId(instId));
         }
         return R.ok(list);

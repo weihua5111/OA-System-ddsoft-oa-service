@@ -7,6 +7,7 @@ import org.flowengine.common.core.utils.SqlIdentifierUtils;
 import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
+import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -53,23 +55,42 @@ public class OpinionFrontendConverter {
 
     public OpinionFrontendVO toFrontendVO(OpinionPO po) {
         if (po == null) return null;
+        return buildVO(po.getOpinionId(), po.getLoginName(), po.getUserName(), po.getDepartment(),
+                po.getContent(), po.getStartTime(), po.getPostTime(), po.getApprovalResult(),
+                po.getForceStatus(), po.getOpinionType(), po.getAttachments(), po.getScore());
+    }
+
+    /**
+     * 20261014-A0-2 第 6 批新增：接收领域模型 Opinion（OpinionRepository 端口出参）。
+     */
+    public OpinionFrontendVO toFrontendVO(Opinion o) {
+        if (o == null) return null;
+        return buildVO(o.getOpinionId(), o.getLoginName(), o.getUserName(), o.getDepartment(),
+                o.getContent(), o.getStartTime(), o.getPostTime(), o.getApprovalResult(),
+                o.getForceStatus(), o.getOpinionType(), o.getAttachments(), o.getScore());
+    }
+
+    private OpinionFrontendVO buildVO(String opinionId, String loginName, String userName, String department,
+                                      String content, LocalDateTime startTime, LocalDateTime postTime,
+                                      Integer approvalResult, Integer forceStatus, Integer opinionType,
+                                      String attachments, Integer score) {
         OpinionFrontendVO vo = new OpinionFrontendVO();
-        vo.setId(po.getOpinionId());
+        vo.setId(opinionId);
 
         // 20260729-增强：username / department / photo 用 sys_user 真实数据填充
-        UserProfile profile = resolveUserProfile(po);
+        UserProfile profile = resolveUserProfile(loginName, userName, opinionId);
         vo.setUsername(profile != null && profile.userName() != null
-                ? profile.userName() : po.getUserName());
+                ? profile.userName() : userName);
         vo.setDepartment(profile != null && profile.department() != null
-                ? profile.department() : po.getDepartment());
+                ? profile.department() : department);
         vo.setPhoto(profile != null ? profile.photo() : null);
 
-        vo.setContent(po.getContent());
-        vo.setStartime(po.getStartTime());
-        vo.setPostime(po.getPostTime());
+        vo.setContent(content);
+        vo.setStartime(startTime);
+        vo.setPostime(postTime);
         // 耗时：postime - startime 差值
-        if (po.getStartTime() != null && po.getPostTime() != null) {
-            Duration dur = Duration.between(po.getStartTime(), po.getPostTime());
+        if (startTime != null && postTime != null) {
+            Duration dur = Duration.between(startTime, postTime);
             long seconds = dur.getSeconds();
             if (seconds < 60) {
                 vo.setSpendTime(seconds + "秒");
@@ -81,19 +102,28 @@ public class OpinionFrontendConverter {
         } else {
             vo.setSpendTime("-");
         }
-        vo.setApprovalResult(po.getApprovalResult());
-        vo.setForceStatus(po.getForceStatus());
-        vo.setOpinionType(po.getOpinionType());
+        vo.setApprovalResult(approvalResult);
+        vo.setForceStatus(forceStatus);
+        vo.setOpinionType(opinionType);
         // 解析 attachments JSON 字符串为 List<FlowAttachmentVO>
-        vo.setAttachments(parseAttachments(po.getAttachments()));
+        vo.setAttachments(parseAttachments(attachments));
         // photo / autographPhoto / starNum / starAlias / starAliasColor
-        vo.setStarNum(po.getScore() == null ? 0 : po.getScore());
+        vo.setStarNum(score == null ? 0 : score);
         return vo;
     }
 
     public List<OpinionFrontendVO> toFrontendVOList(List<OpinionPO> poList) {
         if (poList == null) return Collections.emptyList();
         return poList.stream().map(this::toFrontendVO).toList();
+    }
+
+    /**
+     * 20261014-A0-2 第 6 批新增：领域模型列表 → 前端 VO 列表。
+     * 因泛型擦除无法与 PO 版本重载，方法名加 FromDomain 后缀（与 WorkflowPOConverter 命名一致）。
+     */
+    public List<OpinionFrontendVO> toFrontendVOListFromDomain(List<Opinion> list) {
+        if (list == null) return Collections.emptyList();
+        return list.stream().map(this::toFrontendVO).toList();
     }
 
     private List<OpinionFrontendVO.FlowAttachmentVO> parseAttachments(String json) {
@@ -107,20 +137,20 @@ public class OpinionFrontendConverter {
     }
 
     /**
-     * 20260729-增强：根据 OpinionPO 的 loginName/userName 查 sys_user 表的真实资料。
+     * 20260729-增强：根据 loginName/userName 查 sys_user 表的真实资料。
      * 返回的 UserProfile 不为 null 时：username 用 nickName，photo 用 sys_oss.url，department 用 deptName。
      * 缓存命中避免同一列表里多个意见重复查询。
      */
-    private UserProfile resolveUserProfile(OpinionPO po) {
+    private UserProfile resolveUserProfile(String loginName, String userName, String opinionId) {
         if (jdbcTemplate == null) return null;
         // 1) 取缓存 key：login_name 列存的是 userId，user_name 是登录账号/昵称
-        String key = po.getLoginName();
+        String key = loginName;
         if (key == null || key.isBlank()) {
-            key = po.getUserName();
+            key = userName;
         }
         if (key == null || key.isBlank()) return null;
 
-        String cacheKey = key + "::" + po.getOpinionId();
+        String cacheKey = key + "::" + opinionId;
         if (userProfileCache.containsKey(cacheKey)) {
             return userProfileCache.get(cacheKey);
         }

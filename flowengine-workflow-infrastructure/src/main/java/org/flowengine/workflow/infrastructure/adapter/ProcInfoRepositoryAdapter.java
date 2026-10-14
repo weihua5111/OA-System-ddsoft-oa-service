@@ -77,6 +77,23 @@ public class ProcInfoRepositoryAdapter implements ProcInfoRepository {
     }
 
     /**
+     * 查询所有未删除的流程定义（分类树场景）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessCategoryTreeService 直连
+     * {@code procInfoMapper.selectAllActive}，自定义 SQL 原样转发，不加条件。
+     */
+    @Override
+    public List<ProcInfo> findAllActive() {
+        List<ProcInfoPO> poList = procInfoMapper.selectAllActive();
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+            .map(this::toDomain)
+            .collect(Collectors.toList());
+    }
+
+    /**
      * 持久化对象转领域模型（逐字段手写，不用反射/BeanUtils，避免静默漏字段）
      */
     private ProcInfo toDomain(ProcInfoPO po) {

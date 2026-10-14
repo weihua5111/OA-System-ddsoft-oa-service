@@ -1,0 +1,265 @@
+package org.flowengine.workflow.infrastructure.adapter;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 流程操作日志仓储适配器实现
+ * <p>
+ * 将操作日志领域模型与持久化模型逐字段互转，通过 {@link ProcessOperateLogMapper} 操作 fe_wf_operate_log 表。
+ * Wrapper 构建逐条对应迁移前 ProcessOperateLogService 各调用点的条件，MP 类型引用只允许出现在本层。
+ *
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+@Component
+@RequiredArgsConstructor
+public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepository {
+
+    private final ProcessOperateLogMapper processOperateLogMapper;
+
+    @Override
+    public int insert(ProcessOperateLog log) {
+        return processOperateLogMapper.insert(toPO(log));
+    }
+
+    @Override
+    public List<ProcessOperateLog> findFlowLogPage(String instId, String stepId, String operator, String comment,
+                                                   String startDate, String endDate, int pageNo, int pageSize) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = buildFlowLogWrapper(instId, stepId, operator, comment,
+                startDate, endDate);
+        wrapper.orderByDesc(ProcessOperateLogPO::getCreateTime);
+        Page<ProcessOperateLogPO> page = processOperateLogMapper.selectPage(new Page<>(pageNo, pageSize), wrapper);
+        return toDomainList(page.getRecords());
+    }
+
+    @Override
+    public long countFlowLog(String instId, String stepId, String operator, String comment,
+                             String startDate, String endDate) {
+        return processOperateLogMapper.selectCount(buildFlowLogWrapper(instId, stepId, operator, comment,
+                startDate, endDate));
+    }
+
+    @Override
+    public List<ProcessOperateLog> findByInstIdAndStepIdOrderByOperateTimeDesc(String instId, String stepId) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
+        }
+        wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
+        return toDomainList(processOperateLogMapper.selectList(wrapper));
+    }
+
+    @Override
+    public List<ProcessOperateLog> findFlowLogPageByOperateTime(String operator, String comment,
+                                                                LocalDateTime start, LocalDateTime end,
+                                                                int pageNo, int pageSize) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = buildFlowLogByOperateTimeWrapper(operator, comment, start, end);
+        wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
+        Page<ProcessOperateLogPO> page = processOperateLogMapper.selectPage(new Page<>(pageNo, pageSize), wrapper);
+        return toDomainList(page.getRecords());
+    }
+
+    @Override
+    public long countFlowLogByOperateTime(String operator, String comment, LocalDateTime start, LocalDateTime end) {
+        return processOperateLogMapper.selectCount(buildFlowLogByOperateTimeWrapper(operator, comment, start, end));
+    }
+
+    @Override
+    public List<ProcessOperateLog> findByInstIdOrderByCreateTimeDesc(String instId) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        wrapper.orderByDesc(ProcessOperateLogPO::getCreateTime);
+        return toDomainList(processOperateLogMapper.selectList(wrapper));
+    }
+
+    @Override
+    public List<ProcessOperateLog> queryPage(String instId, String stepId, String taskId, String operator, String action,
+                                             LocalDateTime startTime, LocalDateTime endTime, int pageNum, int pageSize) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = buildQueryPageWrapper(instId, stepId, taskId, operator, action,
+                startTime, endTime);
+        wrapper.orderByDesc(ProcessOperateLogPO::getOperateTime);
+        Page<ProcessOperateLogPO> page = processOperateLogMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        return toDomainList(page.getRecords());
+    }
+
+    @Override
+    public long countQueryPage(String instId, String stepId, String taskId, String operator, String action,
+                               LocalDateTime startTime, LocalDateTime endTime) {
+        return processOperateLogMapper.selectCount(buildQueryPageWrapper(instId, stepId, taskId, operator, action,
+                startTime, endTime));
+    }
+
+    /**
+     * 监控操作日志查询条件（不含排序），逐条等价于迁移前 getFlowLogList 的 Wrapper。
+     */
+    private LambdaQueryWrapper<ProcessOperateLogPO> buildFlowLogWrapper(String instId, String stepId,
+                                                                        String operator, String comment,
+                                                                        String startDate, String endDate) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
+        }
+        if (operator != null && !operator.isBlank()) {
+            wrapper.like(ProcessOperateLogPO::getOperator, operator);
+        }
+        if (comment != null && !comment.isBlank()) {
+            wrapper.like(ProcessOperateLogPO::getComment, comment);
+        }
+        if (startDate != null && !startDate.isBlank()) {
+            wrapper.ge(ProcessOperateLogPO::getCreateTime, startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isBlank()) {
+            wrapper.le(ProcessOperateLogPO::getCreateTime, endDate + " 23:59:59");
+        }
+        return wrapper;
+    }
+
+    /**
+     * 流程日志查询条件（不含排序），逐条等价于迁移前 getFlowLogListPage 的 Wrapper。
+     */
+    private LambdaQueryWrapper<ProcessOperateLogPO> buildFlowLogByOperateTimeWrapper(String operator, String comment,
+                                                                                     LocalDateTime start,
+                                                                                     LocalDateTime end) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+        if (operator != null && !operator.isBlank()) {
+            wrapper.like(ProcessOperateLogPO::getOperator, operator);
+        }
+        if (comment != null && !comment.isBlank()) {
+            wrapper.like(ProcessOperateLogPO::getComment, comment);
+        }
+        if (start != null) {
+            wrapper.ge(ProcessOperateLogPO::getOperateTime, start);
+        }
+        if (end != null) {
+            wrapper.le(ProcessOperateLogPO::getOperateTime, end);
+        }
+        return wrapper;
+    }
+
+    /**
+     * 分页查询条件（不含排序），逐条等价于迁移前 queryPage 的 Wrapper。
+     */
+    private LambdaQueryWrapper<ProcessOperateLogPO> buildQueryPageWrapper(String instId, String stepId, String taskId,
+                                                                          String operator, String action,
+                                                                          LocalDateTime startTime,
+                                                                          LocalDateTime endTime) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
+        }
+        if (taskId != null && !taskId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getTaskId, taskId);
+        }
+        if (operator != null && !operator.isBlank()) {
+            wrapper.like(ProcessOperateLogPO::getOperator, operator);
+        }
+        if (action != null && !action.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getAction, action);
+        }
+        if (startTime != null) {
+            wrapper.ge(ProcessOperateLogPO::getOperateTime, startTime);
+        }
+        if (endTime != null) {
+            wrapper.le(ProcessOperateLogPO::getOperateTime, endTime);
+        }
+        return wrapper;
+    }
+
+    /**
+     * PO 列表转领域模型列表。
+     */
+    private List<ProcessOperateLog> toDomainList(List<ProcessOperateLogPO> poList) {
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 持久化模型转领域模型（逐字段，禁反射/BeanUtils）。
+     */
+    private ProcessOperateLog toDomain(ProcessOperateLogPO po) {
+        if (po == null) {
+            return null;
+        }
+        return ProcessOperateLog.builder()
+                .id(po.getId())
+                .logId(po.getLogId())
+                .processInstanceId(po.getProcessInstanceId())
+                .stepInstanceId(po.getStepInstanceId())
+                .taskId(po.getTaskId())
+                .operator(po.getOperator())
+                .operatorName(po.getOperatorName())
+                .operateType(po.getOperateType())
+                .operateContent(po.getOperateContent())
+                .action(po.getAction())
+                .comment(po.getComment())
+                .approvalResult(po.getApprovalResult())
+                .beforeStatus(po.getBeforeStatus())
+                .afterStatus(po.getAfterStatus())
+                .operateTime(po.getOperateTime())
+                .createTime(po.getCreateTime())
+                .ipAddress(po.getIpAddress())
+                .userAgent(po.getUserAgent())
+                .extraData(po.getExtraData())
+                .createBy(po.getCreateBy())
+                .delFlag(po.getDelFlag())
+                .build();
+    }
+
+    /**
+     * 领域模型转持久化模型（逐字段，禁反射/BeanUtils）。
+     */
+    private ProcessOperateLogPO toPO(ProcessOperateLog log) {
+        if (log == null) {
+            return null;
+        }
+        ProcessOperateLogPO po = new ProcessOperateLogPO();
+        po.setId(log.getId());
+        po.setLogId(log.getLogId());
+        po.setProcessInstanceId(log.getProcessInstanceId());
+        po.setStepInstanceId(log.getStepInstanceId());
+        po.setTaskId(log.getTaskId());
+        po.setOperator(log.getOperator());
+        po.setOperatorName(log.getOperatorName());
+        po.setOperateType(log.getOperateType());
+        po.setOperateContent(log.getOperateContent());
+        po.setAction(log.getAction());
+        po.setComment(log.getComment());
+        po.setApprovalResult(log.getApprovalResult());
+        po.setBeforeStatus(log.getBeforeStatus());
+        po.setAfterStatus(log.getAfterStatus());
+        po.setOperateTime(log.getOperateTime());
+        po.setCreateTime(log.getCreateTime());
+        po.setIpAddress(log.getIpAddress());
+        po.setUserAgent(log.getUserAgent());
+        po.setExtraData(log.getExtraData());
+        po.setCreateBy(log.getCreateBy());
+        po.setDelFlag(log.getDelFlag());
+        return po;
+    }
+}

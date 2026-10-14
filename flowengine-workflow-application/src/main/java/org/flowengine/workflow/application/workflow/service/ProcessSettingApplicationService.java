@@ -1,15 +1,13 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ProcessSettingCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessSettingQueryDTO;
 import org.flowengine.workflow.application.workflow.vo.ProcSettingVO;
+import org.flowengine.workflow.domain.model.definition.ProcSetting;
+import org.flowengine.workflow.domain.repository.ProcSettingRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcSettingMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcSettingPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +27,7 @@ import java.util.Map;
 public class ProcessSettingApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessSettingApplicationService.class);
 
-    private final ProcSettingMapper procSettingMapper;
+    private final ProcSettingRepository procSettingRepository;
 
     /**
      * 创建设置
@@ -38,26 +36,27 @@ public class ProcessSettingApplicationService {
     public Long create(ProcessSettingCreateDTO dto, String userId) {
         log.info("创建设置: procDefKey={}, settingType={}, userId={}", dto.getProcDefKey(), dto.getSettingType(), userId);
 
-        ProcSettingPO existed = procSettingMapper.selectByProcDefKeyAndKey(dto.getProcDefKey(), dto.getSettingKey());
+        ProcSetting existed = procSettingRepository.findByProcDefKeyAndKey(dto.getProcDefKey(), dto.getSettingKey());
         if (existed != null) {
             throw new WorkflowBusinessException("设置项已存在，请勿重复创建");
         }
 
-        ProcSettingPO po = new ProcSettingPO();
-        po.setProcDefKey(dto.getProcDefKey());
-        po.setSettingType(dto.getSettingType());
-        po.setSettingKey(dto.getSettingKey());
-        po.setSettingValue(dto.getSettingValue());
-        po.setSettingJson(dto.getSettingJson());
-        po.setStatus(dto.getStatus() == null ? 1 : dto.getStatus());
-        po.setRemark(dto.getRemark());
-        po.setCreateBy(userId);
-        po.setUpdateBy(userId);
-        po.setCreateTime(LocalDateTime.now());
-        po.setUpdateTime(LocalDateTime.now());
-        po.setDelFlag(0);
-        procSettingMapper.insert(po);
-        return po.getId();
+        ProcSetting po = ProcSetting.builder()
+                .procDefKey(dto.getProcDefKey())
+                .settingType(dto.getSettingType())
+                .settingKey(dto.getSettingKey())
+                .settingValue(dto.getSettingValue())
+                .settingJson(dto.getSettingJson())
+                .status(dto.getStatus() == null ? 1 : dto.getStatus())
+                .remark(dto.getRemark())
+                .createBy(userId)
+                .updateBy(userId)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .delFlag(0)
+                .build();
+        ProcSetting saved = procSettingRepository.save(po);
+        return saved.getId();
     }
 
     /**
@@ -67,13 +66,13 @@ public class ProcessSettingApplicationService {
     public void update(Long id, ProcessSettingCreateDTO dto, String userId) {
         log.info("更新设置: id={}, userId={}", id, userId);
 
-        ProcSettingPO existed = procSettingMapper.selectById(id);
+        ProcSetting existed = procSettingRepository.findById(id);
         if (existed == null || (existed.getDelFlag() != null && existed.getDelFlag() == 1)) {
             throw new WorkflowBusinessException("设置不存在");
         }
 
         // 兼容策略：允许更新流程键与设置键，但必须防止与其他记录冲突。
-        ProcSettingPO duplicate = procSettingMapper.selectByProcDefKeyAndKey(dto.getProcDefKey(), dto.getSettingKey());
+        ProcSetting duplicate = procSettingRepository.findByProcDefKeyAndKey(dto.getProcDefKey(), dto.getSettingKey());
         if (duplicate != null && !id.equals(duplicate.getId())) {
             throw new WorkflowBusinessException("设置项已存在，请勿重复保存");
         }
@@ -89,7 +88,7 @@ public class ProcessSettingApplicationService {
         existed.setRemark(dto.getRemark());
         existed.setUpdateBy(userId);
         existed.setUpdateTime(LocalDateTime.now());
-        procSettingMapper.updateById(existed);
+        procSettingRepository.update(existed);
     }
 
     /**
@@ -97,11 +96,11 @@ public class ProcessSettingApplicationService {
      */
     public ProcSettingVO getById(Long id) {
         log.info("获取设置详情: id={}", id);
-        ProcSettingPO po = procSettingMapper.selectById(id);
+        ProcSetting po = procSettingRepository.findById(id);
         if (po == null || (po.getDelFlag() != null && po.getDelFlag() == 1)) {
             return null;
         }
-        return WorkflowPOConverter.INSTANCE.toProcSettingVO(po);
+        return WorkflowPOConverter.INSTANCE.toProcSettingVOFromDomain(po);
     }
 
     /**
@@ -113,29 +112,10 @@ public class ProcessSettingApplicationService {
         int pageNum = query.getPageNum() == null || query.getPageNum() < 1 ? 1 : query.getPageNum();
         int pageSize = query.getPageSize() == null || query.getPageSize() < 1 ? 20 : Math.min(query.getPageSize(), 200);
 
-        LambdaQueryWrapper<ProcSettingPO> wrapper = new LambdaQueryWrapper<ProcSettingPO>()
-            .eq(ProcSettingPO::getDelFlag, 0)
-            .orderByDesc(ProcSettingPO::getUpdateTime)
-            .orderByDesc(ProcSettingPO::getId);
-
-        if (query.getId() != null) {
-            wrapper.eq(ProcSettingPO::getId, query.getId());
-        }
-        if (query.getProcDefKey() != null && !query.getProcDefKey().isBlank()) {
-            wrapper.eq(ProcSettingPO::getProcDefKey, query.getProcDefKey());
-        }
-        if (query.getSettingType() != null && !query.getSettingType().isBlank()) {
-            wrapper.eq(ProcSettingPO::getSettingType, query.getSettingType());
-        }
-        if (query.getSettingKey() != null && !query.getSettingKey().isBlank()) {
-            wrapper.like(ProcSettingPO::getSettingKey, query.getSettingKey());
-        }
-        if (query.getStatus() != null) {
-            wrapper.eq(ProcSettingPO::getStatus, query.getStatus());
-        }
-
-        Page<ProcSettingPO> page = procSettingMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-        return WorkflowPOConverter.INSTANCE.toProcSettingVOList(page.getRecords());
+        List<ProcSetting> records = procSettingRepository.queryPage(
+                query.getId(), query.getProcDefKey(), query.getSettingType(), query.getSettingKey(),
+                query.getStatus(), pageNum, pageSize);
+        return WorkflowPOConverter.INSTANCE.toProcSettingVOListFromDomain(records);
     }
 
     /**
@@ -146,7 +126,8 @@ public class ProcessSettingApplicationService {
         if (procDefKey == null || procDefKey.isBlank()) {
             throw new WorkflowBusinessException("流程定义Key不能为空");
         }
-        return WorkflowPOConverter.INSTANCE.toProcSettingVOList(procSettingMapper.selectByProcDefKey(procDefKey));
+        return WorkflowPOConverter.INSTANCE.toProcSettingVOListFromDomain(
+                procSettingRepository.findByProcDefKey(procDefKey));
     }
 
     /**
@@ -160,7 +141,8 @@ public class ProcessSettingApplicationService {
         if (settingType == null || settingType.isBlank()) {
             throw new WorkflowBusinessException("设置类型不能为空");
         }
-        return WorkflowPOConverter.INSTANCE.toProcSettingVOList(procSettingMapper.selectByProcDefKeyAndType(procDefKey, settingType));
+        return WorkflowPOConverter.INSTANCE.toProcSettingVOListFromDomain(
+                procSettingRepository.findByProcDefKeyAndType(procDefKey, settingType));
     }
 
     /**
@@ -172,11 +154,11 @@ public class ProcessSettingApplicationService {
         if (status == null || (status != 0 && status != 1)) {
             throw new WorkflowBusinessException("状态参数非法");
         }
-        ProcSettingPO existed = procSettingMapper.selectById(id);
+        ProcSetting existed = procSettingRepository.findById(id);
         if (existed == null || (existed.getDelFlag() != null && existed.getDelFlag() == 1)) {
             throw new WorkflowBusinessException("设置不存在");
         }
-        int updated = procSettingMapper.updateStatus(id, status, userId);
+        int updated = procSettingRepository.updateStatus(id, status, userId);
         if (updated <= 0) {
             throw new WorkflowBusinessException("状态切换失败");
         }
@@ -188,7 +170,7 @@ public class ProcessSettingApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, String userId) {
         log.info("删除设置: id={}, userId={}", id, userId);
-        ProcSettingPO existed = procSettingMapper.selectById(id);
+        ProcSetting existed = procSettingRepository.findById(id);
         if (existed == null || (existed.getDelFlag() != null && existed.getDelFlag() == 1)) {
             throw new WorkflowBusinessException("设置不存在");
         }
@@ -197,7 +179,7 @@ public class ProcessSettingApplicationService {
         existed.setDelFlag(1);
         existed.setUpdateBy(userId);
         existed.setUpdateTime(LocalDateTime.now());
-        procSettingMapper.updateById(existed);
+        procSettingRepository.update(existed);
     }
 
     /**
@@ -209,7 +191,7 @@ public class ProcessSettingApplicationService {
             throw new WorkflowBusinessException("流程ID不能为空");
         }
 
-        List<ProcSettingPO> list = procSettingMapper.selectByProcDefKeyAndType(flowId, "boot");
+        List<ProcSetting> list = procSettingRepository.findByProcDefKeyAndType(flowId, "boot");
         Map<String, Object> result = new HashMap<>();
         result.put("flowId", flowId);
         result.put("settings", list.stream().map(item -> {
@@ -242,11 +224,11 @@ public class ProcessSettingApplicationService {
         }
 
         // 对齐约束：先清后存，确保一次保存后配置集与前端提交集完全一致，避免残留脏配置。
-        List<ProcSettingPO> existingBoot = procSettingMapper.selectByProcDefKeyAndType(flowId, "boot");
-        for (ProcSettingPO po : existingBoot) {
+        List<ProcSetting> existingBoot = procSettingRepository.findByProcDefKeyAndType(flowId, "boot");
+        for (ProcSetting po : existingBoot) {
             po.setDelFlag(1);
             po.setUpdateTime(LocalDateTime.now());
-            procSettingMapper.updateById(po);
+            procSettingRepository.update(po);
         }
 
         for (Object raw : settingsList) {
@@ -258,17 +240,18 @@ public class ProcessSettingApplicationService {
                 continue;
             }
 
-            ProcSettingPO po = new ProcSettingPO();
-            po.setProcDefKey(flowId);
-            po.setSettingType("boot");
-            po.setSettingKey(settingKey);
-            po.setSettingValue(valueAsString(map.get("settingValue")));
-            po.setSettingJson(valueAsString(map.get("settingJson")));
-            po.setStatus(parseStatus(map.get("status")));
-            po.setDelFlag(0);
-            po.setCreateTime(LocalDateTime.now());
-            po.setUpdateTime(LocalDateTime.now());
-            procSettingMapper.insert(po);
+            ProcSetting po = ProcSetting.builder()
+                    .procDefKey(flowId)
+                    .settingType("boot")
+                    .settingKey(settingKey)
+                    .settingValue(valueAsString(map.get("settingValue")))
+                    .settingJson(valueAsString(map.get("settingJson")))
+                    .status(parseStatus(map.get("status")))
+                    .delFlag(0)
+                    .createTime(LocalDateTime.now())
+                    .updateTime(LocalDateTime.now())
+                    .build();
+            procSettingRepository.save(po);
         }
     }
 

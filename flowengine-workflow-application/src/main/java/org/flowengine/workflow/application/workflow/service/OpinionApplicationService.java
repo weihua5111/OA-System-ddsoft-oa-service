@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
+import org.flowengine.workflow.domain.model.opinion.Opinion;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import java.util.UUID;
 public class OpinionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OpinionApplicationService.class);
 
-    private final OpinionMapper opinionMapper;
+    private final OpinionRepository opinionRepository;
 
     /**
      * 20260729-新增：用于根据 userId 兜底查 sys_user 表的 nick_name/user_name。
@@ -39,7 +39,7 @@ public class OpinionApplicationService {
      * Add approval opinion
      */
     @Transactional(rollbackFor = Exception.class)
-    public OpinionPO addOpinion(String instId, String stepId, String content, String userId,
+    public Opinion addOpinion(String instId, String stepId, String content, String userId,
                                String userName, String opinionType) {
         return addOpinion(instId, stepId, content, userId, userName, opinionType, null);
     }
@@ -56,7 +56,7 @@ public class OpinionApplicationService {
      * </p>
      */
     @Transactional(rollbackFor = Exception.class)
-    public OpinionPO addOpinion(String instId, String stepId, String content, String userId,
+    public Opinion addOpinion(String instId, String stepId, String content, String userId,
                                String userName, String opinionType, String attachments) {
         log.info("Add approval opinion: instId={}, stepId={}, userId={}, hasAttachment={}",
                 instId, stepId, userId, attachments != null && !attachments.isBlank());
@@ -159,7 +159,7 @@ public class OpinionApplicationService {
         // 20260729-诊断：记录最终落库的 userId/userName，便于排查前端没传 + LoginHelper 也拿不到的情况。
         log.info("[addOpinion-diag] final userId={}, userName={}, opinionType={}", userId, userName, opinionType);
 
-        OpinionPO opinion = new OpinionPO();
+        Opinion opinion = new Opinion();
         opinion.setOpinionId(UUID.randomUUID().toString());
         opinion.setInstId(instId);
         opinion.setStepId(stepId);
@@ -184,9 +184,9 @@ public class OpinionApplicationService {
         opinion.setDelFlag(0);
         opinion.setType("host");  // 数据库 type 列 default 'host'，保持一致
 
-        opinionMapper.insertOpinion(opinion);
-        log.info("Approval opinion added successfully: opinionId={}", opinion.getOpinionId());
-        return opinion;
+        Opinion saved = opinionRepository.save(opinion);
+        log.info("Approval opinion added successfully: opinionId={}", saved.getOpinionId());
+        return saved;
     }
 
     /**
@@ -196,7 +196,7 @@ public class OpinionApplicationService {
     public boolean updateOpinion(String opinionId, String content, String userId) {
         log.info("Update approval opinion: opinionId={}, userId={}", opinionId, userId);
         
-        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        Opinion opinion = opinionRepository.findByOpinionId(opinionId);
         if (opinion == null) {
             log.warn("Approval opinion not found: opinionId={}", opinionId);
             return false;
@@ -212,7 +212,7 @@ public class OpinionApplicationService {
 
         opinion.setContent(content);
         opinion.setPostTime(LocalDateTime.now());
-        opinionMapper.updateOpinionByOpinionId(opinion);
+        opinionRepository.update(opinion);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -233,20 +233,20 @@ public class OpinionApplicationService {
     /**
      * 20260720-新增：更新意见审批结果（1=同意 / 2=不同意）。
      * 用于 addOpinion 接口把前端勾选的 checkbox 状态持久化。
-     * 返回更新后的 OpinionPO（重新从库读出），供 controller 直接转 VO 返回，避免
+     * 返回更新后的 Opinion（重新从库读出），供 controller 直接转 VO 返回，避免
      * VO 还带旧 approvalResult 的脏数据。
      */
     @Transactional(rollbackFor = Exception.class)
-    public OpinionPO updateOpinionApprovalResult(String opinionId, Integer approvalResult) {
+    public Opinion updateOpinionApprovalResult(String opinionId, Integer approvalResult) {
         if (opinionId == null || opinionId.isBlank()) return null;
         if (approvalResult == null || (approvalResult != 1 && approvalResult != 2)) return null;
-        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        Opinion opinion = opinionRepository.findByOpinionId(opinionId);
         if (opinion == null) return null;
         opinion.setApprovalResult(approvalResult);
-        opinionMapper.updateOpinionByOpinionId(opinion);
+        opinionRepository.update(opinion);
         log.info("Opinion approvalResult updated: opinionId={}, approvalResult={}", opinionId, approvalResult);
-        // 20260721-重新从库读出，保证返回最新 PO（含可能的数据库默认值/触发器修改）。
-        return opinionMapper.selectByOpinionId(opinionId);
+        // 20260721-重新从库读出，保证返回最新模型（含可能的数据库默认值/触发器修改）。
+        return opinionRepository.findByOpinionId(opinionId);
     }
 
     /**
@@ -256,7 +256,7 @@ public class OpinionApplicationService {
     public boolean deleteOpinion(String opinionId, String userId) {
         log.info("Delete approval opinion: opinionId={}, userId={}", opinionId, userId);
         
-        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        Opinion opinion = opinionRepository.findByOpinionId(opinionId);
         if (opinion == null) {
             log.warn("Approval opinion not found: opinionId={}", opinionId);
             return false;
@@ -271,7 +271,7 @@ public class OpinionApplicationService {
         }
 
         opinion.setDelFlag(1);
-        opinionMapper.updateOpinionByOpinionId(opinion);
+        opinionRepository.update(opinion);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -293,8 +293,8 @@ public class OpinionApplicationService {
     /**
      * Get all opinions of an instance
      */
-    public List<OpinionPO> getOpinionsByInstId(String instId) {
-        return opinionMapper.selectByInstId(instId);
+    public List<Opinion> getOpinionsByInstId(String instId) {
+        return opinionRepository.findByInstId(instId);
     }
 
     /**
@@ -347,15 +347,15 @@ public class OpinionApplicationService {
     /**
      * Get opinions of a step
      */
-    public List<OpinionPO> getOpinionsByStepId(String stepId) {
-        return opinionMapper.selectByStepId(stepId);
+    public List<Opinion> getOpinionsByStepId(String stepId) {
+        return opinionRepository.findByStepId(stepId);
     }
 
     /**
      * Get opinion detail
      */
-    public OpinionPO getOpinionById(Long id) {
-        return opinionMapper.selectById(id);
+    public Opinion getOpinionById(Long id) {
+        return opinionRepository.findById(id);
     }
 
     /**
@@ -371,13 +371,13 @@ public class OpinionApplicationService {
         }
 
         // Check if opinion exists
-        OpinionPO opinion = opinionMapper.selectByOpinionId(opinionId);
+        Opinion opinion = opinionRepository.findByOpinionId(opinionId);
         if (opinion == null) {
             throw new IllegalArgumentException("Opinion not found: " + opinionId);
         }
 
         // Update score
-        int updated = opinionMapper.updateScore(opinionId, score, scoreUserId);
+        int updated = opinionRepository.updateScore(opinionId, score, scoreUserId);
         if (updated == 0) {
             throw new WorkflowBusinessException("Failed to update score");
         }

@@ -3,9 +3,9 @@ package org.flowengine.workflow.application.workflow.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.flowengine.workflow.domain.service.IProcessInstanceManagementDomainService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +27,7 @@ public class ProcessSuspendApplicationService {
             org.slf4j.LoggerFactory.getLogger("WorkflowOperation");
 
     private final IProcessInstanceManagementDomainService managementDomainService;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final ProcessOperateLogRepository processOperateLogRepository;
 
     /**
      * 挂起流程实例
@@ -114,14 +114,15 @@ public class ProcessSuspendApplicationService {
 
     private void recordOperation(String instId, Long userId, String userName, String operation, String reason) {
         try {
-            ProcessOperateLogPO logPO = new ProcessOperateLogPO();
-            logPO.setProcessInstanceId(instId);
-            logPO.setOperateType(operation);
-            logPO.setOperator(userName != null ? userName : String.valueOf(userId));
-            logPO.setOperateTime(LocalDateTime.now());
-            logPO.setComment(reason);
-            logPO.setDelFlag(0);
-            processOperateLogMapper.insert(logPO);
+            ProcessOperateLog logPO = ProcessOperateLog.builder()
+                    .processInstanceId(instId)
+                    .operateType(operation)
+                    .operator(userName != null ? userName : String.valueOf(userId))
+                    .operateTime(LocalDateTime.now())
+                    .comment(reason)
+                    .delFlag(0)
+                    .build();
+            processOperateLogRepository.insert(logPO);
         } catch (Exception e) {
             log.error("记录操作日志失败: instId={}, operation={}", instId, operation, e);
         }

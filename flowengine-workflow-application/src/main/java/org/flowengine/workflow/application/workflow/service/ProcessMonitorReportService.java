@@ -5,8 +5,8 @@ import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.dto.HistogramDataVO;
 import org.flowengine.workflow.application.workflow.dto.PieChartDataVO;
 import org.flowengine.workflow.application.workflow.dto.MonthlyWorkDataVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +32,7 @@ public class ProcessMonitorReportService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessMonitorReportService.class);
 
-    private final InstInfoMapper instInfoMapper;
+    private final InstInfoRepository instInfoRepository;
 
     /**
      * 获取柱状图统计数据-各流程定义使用次数
@@ -47,7 +47,7 @@ public class ProcessMonitorReportService {
             LocalDateTime start = parseDate(startDate);
             LocalDateTime end = parseDateEnd(endDate);
 
-            List<Map<String, Object>> rawData = instInfoMapper.countGroupByProcDefForHistogram(start, end, 20);
+            List<Map<String, Object>> rawData = instInfoRepository.countGroupByProcDefForHistogram(start, end, 20);
 
             for (Map<String, Object> row : rawData) {
                 String procDefId = row.get("procdefid") != null ? row.get("procdefid").toString() : "";
@@ -78,7 +78,7 @@ public class ProcessMonitorReportService {
             LocalDateTime start = parseDate(startDate);
             LocalDateTime end = parseDateEnd(endDate);
 
-            List<Map<String, Object>> rawData = instInfoMapper.countGroupByStatusForPieChart(start, end);
+            List<Map<String, Object>> rawData = instInfoRepository.countGroupByStatusForPieChart(start, end);
 
             // 状态映射
             Map<Integer, String> statusNames = Map.of(
@@ -120,10 +120,10 @@ public class ProcessMonitorReportService {
             LocalDateTime end = parseDateEnd(endDate);
 
             // 查询发起数和已办结数
-            List<Map<String, Object>> rawData = instInfoMapper.countMonthlyWorkData(start, end);
+            List<Map<String, Object>> rawData = instInfoRepository.countMonthlyWorkData(start, end);
 
             // 查询已办理数
-            List<Map<String, Object>> handledData = instInfoMapper.countMonthlyHandledData(start, end);
+            List<Map<String, Object>> handledData = instInfoRepository.countMonthlyHandledData(start, end);
             Map<String, Long> handledMap = handledData.stream()
                     .collect(Collectors.toMap(
                             row -> row.get("month") != null ? row.get("month").toString() : "",
@@ -165,12 +165,8 @@ public class ProcessMonitorReportService {
             LocalDate startDate = LocalDate.of(year, month, 1);
             LocalDate endDate = startDate.plusMonths(1).minusDays(1);
 
-            var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-            wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-            wrapper.ge(InstInfoPO::getStartime, startDate.atStartOfDay());
-            wrapper.le(InstInfoPO::getStartime, endDate.atTime(23, 59, 59));
-
-            List<InstInfoPO> instList = instInfoMapper.selectList(wrapper);
+            List<InstInfo> instList = instInfoRepository.findByDeleteStatusAndStartimeBetween(
+                    0, startDate.atStartOfDay(), endDate.atTime(23, 59, 59));
 
             // 按日统计
             Map<Integer, Long> dailyCount = instList.stream()

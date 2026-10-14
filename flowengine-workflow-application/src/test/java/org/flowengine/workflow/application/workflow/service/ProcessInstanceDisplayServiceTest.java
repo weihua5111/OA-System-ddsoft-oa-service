@@ -1,11 +1,10 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -38,10 +37,10 @@ class ProcessInstanceDisplayServiceTest {
     private ProcessInstanceRepository processInstanceRepository;
 
     @Mock
-    private FlowableEngineService flowableEngineService;
+    private FlowableEngineGateway flowableEngineGateway;
 
     @Mock
-    private InstStepMapper instStepMapper;
+    private InstStepQueryRepository instStepQueryRepository;
 
     @Mock
     private ProcessOperateLogService processOperateLogService;
@@ -68,7 +67,7 @@ class ProcessInstanceDisplayServiceTest {
     void testGetTimeline_Success() {
         // Given
         when(processInstanceRepository.findById("test-inst-001")).thenReturn(Optional.of(testInstance));
-        when(instStepMapper.selectByInstId("test-inst-001")).thenReturn(List.of());
+        when(instStepQueryRepository.findByInstId("test-inst-001")).thenReturn(List.of());
 
         // When
         List<Map<String, Object>> result = displayService.getTimeline("test-inst-001");
@@ -78,7 +77,7 @@ class ProcessInstanceDisplayServiceTest {
         assertEquals(1, result.size()); // 至少包含开始节点
         assertEquals("start", result.get(0).get("type"));
         verify(processInstanceRepository, times(1)).findById("test-inst-001");
-        verify(instStepMapper, times(1)).selectByInstId("test-inst-001");
+        verify(instStepQueryRepository, times(1)).findByInstId("test-inst-001");
     }
 
     @Test
@@ -93,7 +92,7 @@ class ProcessInstanceDisplayServiceTest {
         assertNotNull(result);
         assertTrue(result.isEmpty());
         verify(processInstanceRepository, times(1)).findById("not-found");
-        verify(instStepMapper, never()).selectByInstId(anyString());
+        verify(instStepQueryRepository, never()).findByInstId(anyString());
     }
 
     @Test
@@ -110,27 +109,27 @@ class ProcessInstanceDisplayServiceTest {
     @Test
     void testGetTrace_Success() {
         // Given
-        when(flowableEngineService.getProcessTraceSvg("test-inst-001")).thenReturn("<svg>test</svg>");
+        when(flowableEngineGateway.getProcessTraceSvg("test-inst-001")).thenReturn("<svg>test</svg>");
 
         // When
         String result = displayService.getTrace("test-inst-001");
 
         // Then
         assertEquals("<svg>test</svg>", result);
-        verify(flowableEngineService, times(1)).getProcessTraceSvg("test-inst-001");
+        verify(flowableEngineGateway, times(1)).getProcessTraceSvg("test-inst-001");
     }
 
     @Test
     void testGetTrace_Exception() {
         // Given
-        when(flowableEngineService.getProcessTraceSvg("test-inst-001")).thenThrow(new RuntimeException("Engine error"));
+        when(flowableEngineGateway.getProcessTraceSvg("test-inst-001")).thenThrow(new RuntimeException("Engine error"));
 
         // When
         String result = displayService.getTrace("test-inst-001");
 
         // Then
         assertEquals("", result);
-        verify(flowableEngineService, times(1)).getProcessTraceSvg("test-inst-001");
+        verify(flowableEngineGateway, times(1)).getProcessTraceSvg("test-inst-001");
     }
 
     @Test
@@ -140,7 +139,7 @@ class ProcessInstanceDisplayServiceTest {
 
         // Then
         assertEquals("", result);
-        verify(flowableEngineService, never()).getProcessTraceSvg(anyString());
+        verify(flowableEngineGateway, never()).getProcessTraceSvg(anyString());
     }
 
     @Test

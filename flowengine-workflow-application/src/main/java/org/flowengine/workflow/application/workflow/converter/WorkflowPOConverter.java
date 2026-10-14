@@ -77,6 +77,22 @@ public interface WorkflowPOConverter {
     OpinionVO toOpinionVO(OpinionPO po);
     List<OpinionVO> toOpinionVOList(List<OpinionPO> poList);
 
+    /**
+     * 20261014-A0-2 第 6 批新增：接收领域模型 Opinion（OpinionRepository 端口出参）。
+     */
+    @Mappings({
+        @Mapping(target = "attachmentUrl", ignore = true),
+        @Mapping(target = "department", ignore = true),
+        @Mapping(target = "startTime", ignore = true),
+        @Mapping(target = "postTime", source = "createTime"),
+        @Mapping(target = "progress", ignore = true),
+        @Mapping(target = "efficiency", ignore = true),
+        @Mapping(target = "delFlag", ignore = true),
+        @Mapping(target = "score", ignore = true)
+    })
+    OpinionVO toOpinionVO(org.flowengine.workflow.domain.model.opinion.Opinion opinion);
+    List<OpinionVO> toOpinionVOListFromDomain(List<org.flowengine.workflow.domain.model.opinion.Opinion> opinionList);
+
     // ========== ProcOpinion PO/VO ==========
     @Mappings({
         @Mapping(target = "opinionId", ignore = true),
@@ -186,6 +202,39 @@ public interface WorkflowPOConverter {
     })
     ProcSettingVO toProcSettingVO(ProcSettingPO po);
     List<ProcSettingVO> toProcSettingVOList(List<ProcSettingPO> poList);
+
+    // ========== ProcSetting 领域模型/VO 转换 ==========
+    // 20261014-A0-2 第6批 DDD 分层整改：将 ProcSettingPO 替换为 ProcSetting 领域模型，
+    // 字段映射与上方 toProcSettingVO(ProcSettingPO) 逐字对齐（description 无来源保持 null，
+    // createBy 走 parseSaTokenUserId 解析 SaToken 风格字符串）。
+    default ProcSettingVO toProcSettingVOFromDomain(org.flowengine.workflow.domain.model.definition.ProcSetting po) {
+        if (po == null) {
+            return null;
+        }
+        ProcSettingVO vo = new ProcSettingVO();
+        vo.setId(po.getId());
+        vo.setProcDefKey(po.getProcDefKey());
+        vo.setProcDefName(po.getProcDefName());
+        vo.setSettingType(po.getSettingType());
+        vo.setSettingKey(po.getSettingKey());
+        vo.setSettingValue(po.getSettingValue());
+        vo.setStatus(po.getStatus());
+        vo.setCreateBy(parseSaTokenUserId(po.getCreateBy()));
+        vo.setCreateTime(po.getCreateTime());
+        vo.setUpdateTime(po.getUpdateTime());
+        vo.setDelFlag(po.getDelFlag());
+        return vo;
+    }
+
+    default List<ProcSettingVO> toProcSettingVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.definition.ProcSetting> poList) {
+        if (poList == null) {
+            return java.util.Collections.emptyList();
+        }
+        return poList.stream()
+                .map(this::toProcSettingVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     // ========== ProcDef PO/VO ==========
     @Mappings({

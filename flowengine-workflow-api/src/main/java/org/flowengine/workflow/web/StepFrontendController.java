@@ -11,7 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.OpinionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
+import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.application.workflow.converter.OpinionFrontendConverter;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.common.result.R;
@@ -182,7 +182,7 @@ public class StepFrontendController {
             log.warn("[addOpinion] 兜底后 userName 仍为空,后续 service 会写入占位符。instId={}, stepId={}, userId={}",
                     instId, stepId, userId);
         }
-        OpinionPO po = opinionApplicationService.addOpinion(instId, stepId, content, userId, userName, opinionType);
+        Opinion po = opinionApplicationService.addOpinion(instId, stepId, content, userId, userName, opinionType);
         // 20260720-新增：写入审批结果（1=同意 / 2=不同意）
         if (approvalResult != null && !approvalResult.isBlank()) {
             try {
@@ -190,7 +190,7 @@ public class StepFrontendController {
                 Integer ar = Integer.parseInt(first);
                 if (ar == 1 || ar == 2) {
                     // 20260721-修复：service 已写入库；重新读出以返回最新值给前端，避免 VO 仍带旧 approvalResult。
-                    OpinionPO updated = opinionApplicationService.updateOpinionApprovalResult(po.getOpinionId(), ar);
+                    Opinion updated = opinionApplicationService.updateOpinionApprovalResult(po.getOpinionId(), ar);
                     if (updated != null) po = updated;
                 }
             } catch (Exception e) {
@@ -224,7 +224,7 @@ public class StepFrontendController {
             } catch (Exception ignore) {
             }
         }
-        OpinionPO po = opinionApplicationService.addOpinion(
+        Opinion po = opinionApplicationService.addOpinion(
                 request.getInstId(),
                 request.getStepId(),
                 request.getContent(),
@@ -239,7 +239,7 @@ public class StepFrontendController {
                 Integer ar = Integer.parseInt(first);
                 if (ar == 1 || ar == 2) {
                     // 20260721-修复：service 已写入库；重新读出以返回最新值给前端，避免 VO 仍带旧 approvalResult。
-                    OpinionPO updated = opinionApplicationService.updateOpinionApprovalResult(po.getOpinionId(), ar);
+                    Opinion updated = opinionApplicationService.updateOpinionApprovalResult(po.getOpinionId(), ar);
                     if (updated != null) po = updated;
                 }
             } catch (Exception e) {
@@ -290,7 +290,7 @@ public class StepFrontendController {
             @Parameter(description = "实例ID") @RequestParam String instId,
             @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId) {
         log.info("获取意见列表: instId={}, stepId={}", instId, stepId);
-        List<OpinionPO> poList;
+        List<Opinion> poList;
         if (stepId != null && !stepId.isEmpty()) {
             poList = opinionApplicationService.getOpinionsByStepId(stepId);
         } else {
@@ -298,7 +298,7 @@ public class StepFrontendController {
         }
         // 20260729-修复：OpinionVO 字段名与前端 FlowOpinionItem 完全不同（userName vs username 等），
         // 必须用 OpinionFrontendConverter 转成前端能识别的字段。
-        List<OpinionFrontendVO> voList = opinionFrontendConverter.toFrontendVOList(poList);
+        List<OpinionFrontendVO> voList = opinionFrontendConverter.toFrontendVOListFromDomain(poList);
         return R.ok(voList);
     }
 

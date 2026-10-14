@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.stereotype.Service;
 
@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
  * 
  * 开发时间：2026-09-05
  * 作者：chenweihua
- * 说明：此服务使用 CQRS 模式，直接依赖 InstInfoMapper 进行聚合统计查询
- *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
+ * 说明：此服务为查询侧统计服务，聚合统计查询统一走 domain 的 InstInfoRepository 端口，
+ *       不再直接依赖 InstInfoMapper。
  * @author ChenWeihua
  * @since JDK 25
  */
@@ -44,11 +44,8 @@ public class ProcessInstanceStatisticsService {
     private static final Duration CACHE_TTL_MEDIUM = Duration.ofMinutes(15);
     private static final Duration CACHE_TTL_LONG = Duration.ofMinutes(30);
 
-    private final InstInfoMapper instInfoMapper;
-    private final FlowableEngineService flowableEngineService;
-    
-    // TODO: 2026-09-04 - 暂时保留 InstInfoMapper，因为 ProcessInstanceRepository 
-    // 还没有对应的复杂统计查询方法。后续需要扩展 Repository 接口以支持这些统计功能。
+    private final InstInfoRepository instInfoRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
 
     /**
      * 获取用户的待办/已办统计
@@ -71,33 +68,33 @@ public class ProcessInstanceStatisticsService {
         result.setUserId(userId);
         result.setTimestamp(System.currentTimeMillis());
 
-        long todoCount = flowableEngineService.countTasksByAssignee(userId);
+        long todoCount = flowableEngineGateway.countTasksByAssignee(userId);
         result.setTodoCount(todoCount);
 
-        long doneCount = flowableEngineService.countHistoricTasksByAssignee(userId);
+        long doneCount = flowableEngineGateway.countHistoricTasksByAssignee(userId);
         result.setDoneCount(doneCount);
 
-        long runningCount = flowableEngineService.countRunningInstancesByStarter(userId);
+        long runningCount = flowableEngineGateway.countRunningInstancesByStarter(userId);
         result.setRunningCount(runningCount);
 
-        long completedCount = flowableEngineService.countCompletedInstancesByStarter(userId);
+        long completedCount = flowableEngineGateway.countCompletedInstancesByStarter(userId);
         result.setCompletedCount(completedCount);
 
-        long totalStarted = flowableEngineService.countHistoricProcessInstancesByStarter(userId);
+        long totalStarted = flowableEngineGateway.countHistoricProcessInstancesByStarter(userId);
         result.setMyStartCount(totalStarted);
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        wrapper.eq(InstInfoPO::getStarter, userId);
-        wrapper.eq(InstInfoPO::getStatus, 9);
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long terminatedCount = instInfoMapper.selectCount(wrapper);
+        InstInfoQueryCriteria terminatedCriteria = new InstInfoQueryCriteria();
+        terminatedCriteria.setStarter(userId);
+        terminatedCriteria.setStatus(9);
+        terminatedCriteria.setDeleteStatus(0);
+        long terminatedCount = instInfoRepository.countByCriteria(terminatedCriteria);
         result.setTerminatedCount(terminatedCount);
 
-        var withdrawWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        withdrawWrapper.eq(InstInfoPO::getStarter, userId);
-        withdrawWrapper.eq(InstInfoPO::getStatus, 0);
-        withdrawWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-        long withdrawnCount = instInfoMapper.selectCount(withdrawWrapper);
+        InstInfoQueryCriteria withdrawnCriteria = new InstInfoQueryCriteria();
+        withdrawnCriteria.setStarter(userId);
+        withdrawnCriteria.setStatus(0);
+        withdrawnCriteria.setDeleteStatus(0);
+        long withdrawnCount = instInfoRepository.countByCriteria(withdrawnCriteria);
         result.setWithdrawnCount(withdrawnCount);
 
         result.setTotalCount(todoCount + doneCount + totalStarted + terminatedCount);
@@ -129,31 +126,24 @@ public class ProcessInstanceStatisticsService {
         ProcessInstanceStatisticsDTO result = new ProcessInstanceStatisticsDTO();
         result.setTimestamp(System.currentTimeMillis());
 
-        long totalTodo = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                        .eq(InstInfoPO::getStatus, 1)
-                        .eq(InstInfoPO::getDeleteStatus, 0)
-        );
+        InstInfoQueryCriteria todoCriteria = new InstInfoQueryCriteria();
+        todoCriteria.setStatus(1);
+        todoCriteria.setDeleteStatus(0);
+        long totalTodo = instInfoRepository.countByCriteria(todoCriteria);
         result.setTodoCount(totalTodo);
 
-        long totalRunning = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                        .in(InstInfoPO::getStatus, 1, 2)
-                        .eq(InstInfoPO::getDeleteStatus, 0)
-        );
+        long totalRunning = instInfoRepository.countByStatusesAndDeleteStatus(List.of(1, 2), 0);
         result.setRunningCount(totalRunning);
 
-        long totalCompleted = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                        .eq(InstInfoPO::getStatus, 3)
-                        .eq(InstInfoPO::getDeleteStatus, 0)
-        );
+        InstInfoQueryCriteria completedCriteria = new InstInfoQueryCriteria();
+        completedCriteria.setStatus(3);
+        completedCriteria.setDeleteStatus(0);
+        long totalCompleted = instInfoRepository.countByCriteria(completedCriteria);
         result.setCompletedCount(totalCompleted);
 
-        long totalInstances = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                        .eq(InstInfoPO::getDeleteStatus, 0)
-        );
+        InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();
+        totalCriteria.setDeleteStatus(0);
+        long totalInstances = instInfoRepository.countByCriteria(totalCriteria);
         result.setTotalCount(totalInstances);
 
         RedisUtils.setCacheObject(CACHE_KEY_OVERALL, result, CACHE_TTL_SHORT);
@@ -186,22 +176,18 @@ public class ProcessInstanceStatisticsService {
         result.setGroupId(groupId);
         result.setTimestamp(System.currentTimeMillis());
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        wrapper.eq(InstInfoPO::getDeleteStatus, 0);
-
-        long totalCount = instInfoMapper.selectCount(wrapper);
+        InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();
+        totalCriteria.setDeleteStatus(0);
+        long totalCount = instInfoRepository.countByCriteria(totalCriteria);
         result.setTotalCount(totalCount);
 
-        var todoWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        todoWrapper.eq(InstInfoPO::getDeleteStatus, 0)
-                .in(InstInfoPO::getStatus, 1, 2);
-        long runningCount = instInfoMapper.selectCount(todoWrapper);
+        long runningCount = instInfoRepository.countByStatusesAndDeleteStatus(List.of(1, 2), 0);
         result.setRunningCount(runningCount);
 
-        var doneWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        doneWrapper.eq(InstInfoPO::getDeleteStatus, 0)
-                .eq(InstInfoPO::getStatus, 3);
-        long completedCount = instInfoMapper.selectCount(doneWrapper);
+        InstInfoQueryCriteria completedCriteria = new InstInfoQueryCriteria();
+        completedCriteria.setStatus(3);
+        completedCriteria.setDeleteStatus(0);
+        long completedCount = instInfoRepository.countByCriteria(completedCriteria);
         result.setCompletedCount(completedCount);
 
         RedisUtils.setCacheObject(cacheKey, result, CACHE_TTL_MEDIUM);

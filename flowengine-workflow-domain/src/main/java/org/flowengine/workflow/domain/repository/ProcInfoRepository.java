@@ -69,4 +69,15 @@ public interface ProcInfoRepository {
      * @return 命中的流程定义列表
      */
     List<ProcInfo> searchByKeyword(String keyword, int limit);
+
+    /**
+     * 查询所有未删除的流程定义（按 id 倒序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessCategoryTreeService 里的
+     * {@code procInfoMapper.selectAllActive()} 直连——自定义 SQL 原样转发
+     * （{@code WHERE del_flag = 0 ORDER BY id DESC}），端口不追加任何额外过滤。
+     *
+     * @return 流程定义列表，未命中时返回空列表
+     */
+    List<ProcInfo> findAllActive();
 }

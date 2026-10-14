@@ -1,0 +1,149 @@
+package org.flowengine.workflow.domain.repository;
+
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 流程操作日志仓储接口（DDD 端口）
+ * <p>
+ * 封装 fe_wf_operate_log 表的读写操作，应用层通过此接口访问操作日志数据，
+ * 不直接依赖 Mapper/PO。查询条件（LambdaQueryWrapper 里的 eq/like/ge/le/orderBy）全部
+ * 下沉到 infrastructure 侧的适配器，端口只描述"要什么"。
+ *
+ * @author ChenWeihua
+ * @since JDK 25
+ */
+public interface ProcessOperateLogRepository {
+
+    /**
+     * 写入一条操作日志。
+     * <p>
+     * 等价替换原 {@code ProcessOperateLogMapper.insert} —— MyBatis-Plus BaseMapper 语义原样转发
+     * （id 由 ASSIGN_ID 生成、仅插入非 null 字段），不追加任何默认值加工。
+     *
+     * @param log 待写入的操作日志（id 允许为 null，由存储端生成）
+     * @return 受影响行数
+     */
+    int insert(ProcessOperateLog log);
+
+    /**
+     * 监控操作日志分页查询（按创建时间过滤、创建时间倒序）。
+     * <p>
+     * 等价替换原 ProcessOperateLogService.getFlowLogList 的 Wrapper + selectPage：
+     * processInstanceId / stepInstanceId 精确匹配，operator / comment 模糊匹配，
+     * startDate / endDate 按创建时间区间过滤（内部拼 {@code " 00:00:00"} / {@code " 23:59:59"}）。
+     *
+     * @param instId    流程实例ID（可空）
+     * @param stepId    步骤实例ID（可空）
+     * @param operator  操作人账号（模糊，可空）
+     * @param comment   操作内容（模糊，可空）
+     * @param startDate 开始日期 yyyy-MM-dd（可空）
+     * @param endDate   结束日期 yyyy-MM-dd（可空）
+     * @param pageNo    页码
+     * @param pageSize  每页数量
+     * @return 命中的操作日志列表，未命中时返回空列表
+     */
+    List<ProcessOperateLog> findFlowLogPage(String instId, String stepId, String operator, String comment,
+                                            String startDate, String endDate, int pageNo, int pageSize);
+
+    /**
+     * 统计监控操作日志总数（条件口径与 {@link #findFlowLogPage} 一致，不含分页与排序）。
+     *
+     * @param instId    流程实例ID（可空）
+     * @param stepId    步骤实例ID（可空）
+     * @param operator  操作人账号（模糊，可空）
+     * @param comment   操作内容（模糊，可空）
+     * @param startDate 开始日期 yyyy-MM-dd（可空）
+     * @param endDate   结束日期 yyyy-MM-dd（可空）
+     * @return 命中数量
+     */
+    long countFlowLog(String instId, String stepId, String operator, String comment,
+                      String startDate, String endDate);
+
+    /**
+     * 按流程实例ID + 步骤实例ID 查询操作日志（按操作时间倒序）。
+     * <p>
+     * 等价替换原 ProcessOperateLogService.getOperateLogListMap 的 Wrapper + selectList。
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤实例ID（可空）
+     * @return 命中的操作日志列表，未命中时返回空列表
+     */
+    List<ProcessOperateLog> findByInstIdAndStepIdOrderByOperateTimeDesc(String instId, String stepId);
+
+    /**
+     * 流程日志分页查询（按操作时间过滤、操作时间倒序）。
+     * <p>
+     * 等价替换原 ProcessOperateLogService.getFlowLogListPage 的 Wrapper + selectPage：
+     * operator / comment 模糊匹配，start / end 按操作时间区间过滤（null 表示不过滤）。
+     *
+     * @param operator 操作人账号（模糊，可空）
+     * @param comment  操作内容（模糊，可空）
+     * @param start    操作时间下界（可空）
+     * @param end      操作时间上界（可空）
+     * @param pageNo   页码
+     * @param pageSize 每页数量
+     * @return 命中的操作日志列表，未命中时返回空列表
+     */
+    List<ProcessOperateLog> findFlowLogPageByOperateTime(String operator, String comment,
+                                                         LocalDateTime start, LocalDateTime end,
+                                                         int pageNo, int pageSize);
+
+    /**
+     * 统计流程日志总数（条件口径与 {@link #findFlowLogPageByOperateTime} 一致，不含分页与排序）。
+     *
+     * @param operator 操作人账号（模糊，可空）
+     * @param comment  操作内容（模糊，可空）
+     * @param start    操作时间下界（可空）
+     * @param end      操作时间上界（可空）
+     * @return 命中数量
+     */
+    long countFlowLogByOperateTime(String operator, String comment, LocalDateTime start, LocalDateTime end);
+
+    /**
+     * 按流程实例ID 查询操作日志（按创建时间倒序）。
+     * <p>
+     * 等价替换原 ProcessOperateLogService.getOperateLogList 的 Wrapper + selectList。
+     *
+     * @param instId 流程实例ID
+     * @return 命中的操作日志列表，未命中时返回空列表
+     */
+    List<ProcessOperateLog> findByInstIdOrderByCreateTimeDesc(String instId);
+
+    /**
+     * 分页查询操作日志（按操作时间过滤、操作时间倒序）。
+     * <p>
+     * 等价替换原 ProcessOperateLogService.queryPage 的 Wrapper + selectPage：
+     * instId / stepId / taskId / action 精确匹配，operator 模糊匹配，startTime / endTime 区间过滤。
+     *
+     * @param instId    流程实例ID（可空）
+     * @param stepId    步骤实例ID（可空）
+     * @param taskId    任务ID（可空）
+     * @param operator  操作人账号（模糊，可空）
+     * @param action    操作类型（可空）
+     * @param startTime 操作时间下界（可空）
+     * @param endTime   操作时间上界（可空）
+     * @param pageNum   页码
+     * @param pageSize  每页数量
+     * @return 命中的操作日志列表，未命中时返回空列表
+     */
+    List<ProcessOperateLog> queryPage(String instId, String stepId, String taskId, String operator, String action,
+                                      LocalDateTime startTime, LocalDateTime endTime, int pageNum, int pageSize);
+
+    /**
+     * 统计操作日志总数（条件口径与 {@link #queryPage} 一致，不含分页与排序）。
+     *
+     * @param instId    流程实例ID（可空）
+     * @param stepId    步骤实例ID（可空）
+     * @param taskId    任务ID（可空）
+     * @param operator  操作人账号（模糊，可空）
+     * @param action    操作类型（可空）
+     * @param startTime 操作时间下界（可空）
+     * @param endTime   操作时间上界（可空）
+     * @return 命中数量
+     */
+    long countQueryPage(String instId, String stepId, String taskId, String operator, String action,
+                        LocalDateTime startTime, LocalDateTime endTime);
+}

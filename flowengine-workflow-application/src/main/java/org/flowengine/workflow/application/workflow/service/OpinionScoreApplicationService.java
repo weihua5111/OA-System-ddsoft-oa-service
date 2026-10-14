@@ -1,8 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionScoreMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionScorePO;
+import org.flowengine.workflow.domain.model.opinion.OpinionScore;
+import org.flowengine.workflow.domain.repository.OpinionScoreRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +23,7 @@ public class OpinionScoreApplicationService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OpinionScoreApplicationService.class);
 
-    private final OpinionScoreMapper opinionScoreMapper;
+    private final OpinionScoreRepository opinionScoreRepository;
     private final ProcessOperateLogService processOperateLogService;
 
     /**
@@ -41,26 +41,26 @@ public class OpinionScoreApplicationService {
         log.info("添加意见评分: opinionId={}, userId={}, score={}", opinionId, userId, score);
 
         // 检查是否已评分
-        OpinionScorePO existing = opinionScoreMapper.selectByOpinionIdAndUserId(opinionId, userId);
+        OpinionScore existing = opinionScoreRepository.findByOpinionIdAndUserId(opinionId, userId);
         if (existing != null) {
             // 更新评分
             existing.setScore(score);
             existing.setScoreType(scoreType);
-            opinionScoreMapper.updateById(existing);
+            opinionScoreRepository.update(existing);
             return existing.getId();
         }
 
         // 新增评分
-        OpinionScorePO scorePO = new OpinionScorePO();
+        OpinionScore scorePO = new OpinionScore();
         scorePO.setOpinionId(opinionId);
         scorePO.setUserId(userId);
         scorePO.setUserName(userName);
         scorePO.setScore(score);
         scorePO.setScoreType(scoreType != null ? scoreType : "STAR");
         scorePO.setCreateTime(LocalDateTime.now());
-        opinionScoreMapper.insert(scorePO);
+        OpinionScore saved = opinionScoreRepository.save(scorePO);
 
-        log.info("添加意见评分成功: id={}", scorePO.getId());
+        log.info("添加意见评分成功: id={}", saved.getId());
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log。
         try {
@@ -77,7 +77,7 @@ public class OpinionScoreApplicationService {
             log.warn("[意见评分] 操作日志写入失败（不影响评分）: opinionId={}, err={}", opinionId, logErr.getMessage());
         }
 
-        return scorePO.getId();
+        return saved.getId();
     }
 
     /**
@@ -86,9 +86,9 @@ public class OpinionScoreApplicationService {
      * @param opinionId 意见ID
      * @return 评分列表
      */
-    public List<OpinionScorePO> getOpinionScores(String opinionId) {
+    public List<OpinionScore> getOpinionScores(String opinionId) {
         log.info("获取意见评分列表: opinionId={}", opinionId);
-        return opinionScoreMapper.selectByOpinionId(opinionId);
+        return opinionScoreRepository.findByOpinionId(opinionId);
     }
 
     /**
@@ -102,8 +102,8 @@ public class OpinionScoreApplicationService {
 
         Map<String, Object> stats = new HashMap<>();
 
-        Double avgScore = opinionScoreMapper.getAverageScore(opinionId);
-        int count = opinionScoreMapper.countByOpinionId(opinionId);
+        Double avgScore = opinionScoreRepository.getAverageScore(opinionId);
+        int count = opinionScoreRepository.countByOpinionId(opinionId);
 
         stats.put("averageScore", avgScore != null ? avgScore : 0.0);
         stats.put("scoreCount", count);
@@ -119,7 +119,7 @@ public class OpinionScoreApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteOpinionScore(Long id) {
         log.info("删除意见评分: id={}", id);
-        OpinionScorePO score = opinionScoreMapper.selectById(id);
+        OpinionScore score = opinionScoreRepository.findById(id);
         if (score != null) {
             // 20260729-新增：写操作日志到 fe_wf_operate_log。
             try {
@@ -135,7 +135,7 @@ public class OpinionScoreApplicationService {
                 log.warn("[意见评分] 操作日志写入失败（不影响删除）: id={}, err={}", id, logErr.getMessage());
             }
             score.setDelFlag(1);
-            opinionScoreMapper.updateById(score);
+            opinionScoreRepository.update(score);
         }
     }
 
@@ -146,8 +146,8 @@ public class OpinionScoreApplicationService {
      * @param userId 用户ID
      * @return 评分信息
      */
-    public OpinionScorePO getUserOpinionScore(String opinionId, Long userId) {
+    public OpinionScore getUserOpinionScore(String opinionId, Long userId) {
         log.info("获取用户对意见的评分: opinionId={}, userId={}", opinionId, userId);
-        return opinionScoreMapper.selectByOpinionIdAndUserId(opinionId, userId);
+        return opinionScoreRepository.findByOpinionIdAndUserId(opinionId, userId);
     }
 }

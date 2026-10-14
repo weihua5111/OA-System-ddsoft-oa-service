@@ -203,4 +203,52 @@ public interface FlowableEngineGateway {
      * @return {@code true} 表示引擎中存在该实例且尚未结束；不存在或已结束返回 {@code false}
      */
     boolean isInstanceRunningInEngine(String processInstanceId);
+
+    /**
+     * 统计某人名下的待办任务数。
+     *
+     * @param userId 用户 ID
+     * @return 待办任务数量
+     */
+    long countTasksByAssignee(String userId);
+
+    /**
+     * 统计某人已办（历史任务）数量。
+     *
+     * @param userId 用户 ID
+     * @return 已办任务数量
+     */
+    long countHistoricTasksByAssignee(String userId);
+
+    /**
+     * 统计某人发起的、仍在运行的流程实例数。
+     *
+     * @param userId 发起人 ID
+     * @return 运行中实例数量
+     */
+    long countRunningInstancesByStarter(String userId);
+
+    /**
+     * 统计某人发起的、已完成的流程实例数。
+     *
+     * @param userId 发起人 ID
+     * @return 已完成实例数量
+     */
+    long countCompletedInstancesByStarter(String userId);
+
+    /**
+     * 统计某人发起过的全部流程实例数（历史口径）。
+     *
+     * @param userId 发起人 ID
+     * @return 历史实例总数
+     */
+    long countHistoricProcessInstancesByStarter(String userId);
+
+    /**
+     * 生成流程实例的流转轨迹图（SVG）。
+     *
+     * @param processInstanceId 流程实例 ID
+     * @return SVG 字符串；未命中返回实现方约定值（调用方按空值处理）
+     */
+    String getProcessTraceSvg(String processInstanceId);
 }

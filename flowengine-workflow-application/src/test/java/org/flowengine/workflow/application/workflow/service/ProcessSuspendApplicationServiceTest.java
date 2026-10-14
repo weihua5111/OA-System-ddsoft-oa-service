@@ -5,9 +5,9 @@ import org.flowengine.workflow.application.workflow.dto.ActivateResponse;
 import org.flowengine.workflow.application.workflow.dto.SuspendRequest;
 import org.flowengine.workflow.application.workflow.dto.SuspendResponse;
 import org.flowengine.workflow.application.workflow.dto.SuspendStatusResponse;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.flowengine.workflow.domain.service.IProcessInstanceManagementDomainService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -48,7 +48,7 @@ class ProcessSuspendApplicationServiceTest {
     private IProcessInstanceManagementDomainService managementDomainService;
 
     @Mock
-    private ProcessOperateLogMapper processOperateLogMapper;
+    private ProcessOperateLogRepository processOperateLogRepository;
 
     @InjectMocks
     private ProcessSuspendApplicationService service;
@@ -80,7 +80,7 @@ class ProcessSuspendApplicationServiceTest {
             assertThat(response.suspendTime()).isNull();
             verify(managementDomainService, never()).suspendProcessInstance(
                     anyString(), anyLong(), anyString(), anyString());
-            verify(processOperateLogMapper, never()).insert(any(ProcessOperateLogPO.class));
+            verify(processOperateLogRepository, never()).insert(any(ProcessOperateLog.class));
         }
     }
 
@@ -120,7 +120,7 @@ class ProcessSuspendApplicationServiceTest {
             assertThat(response.success()).isFalse();
             assertThat(response.message()).isEqualTo("实例不存在");
             assertThat(response.suspendTime()).isNull();
-            verify(processOperateLogMapper, never()).insert(any(ProcessOperateLogPO.class));
+            verify(processOperateLogRepository, never()).insert(any(ProcessOperateLog.class));
         }
     }
 
@@ -129,7 +129,7 @@ class ProcessSuspendApplicationServiceTest {
     class SuspendOperationLog {
 
         @Test
-        @DisplayName("成功后由 processOperateLogMapper.insert 写入一条挂起日志")
+        @DisplayName("成功后由 processOperateLogRepository.insert 写入一条挂起日志")
         void success_insertsOperationLog() {
             LocalDateTime now = LocalDateTime.of(2026, 7, 27, 10, 0, 0);
             when(managementDomainService.validateSuspendPermission("inst-4", 1L))
@@ -142,9 +142,9 @@ class ProcessSuspendApplicationServiceTest {
 
             assertThat(response.success()).isTrue();
 
-            ArgumentCaptor<ProcessOperateLogPO> captor = ArgumentCaptor.forClass(ProcessOperateLogPO.class);
-            verify(processOperateLogMapper).insert(captor.capture());
-            ProcessOperateLogPO log = captor.getValue();
+            ArgumentCaptor<ProcessOperateLog> captor = ArgumentCaptor.forClass(ProcessOperateLog.class);
+            verify(processOperateLogRepository).insert(captor.capture());
+            ProcessOperateLog log = captor.getValue();
             assertThat(log.getProcessInstanceId()).isEqualTo("inst-4");
             assertThat(log.getOperateType()).isEqualTo("挂起");
             assertThat(log.getOperator()).isEqualTo("alice");
@@ -163,7 +163,7 @@ class ProcessSuspendApplicationServiceTest {
                     .thenReturn(new IProcessInstanceManagementDomainService.SuspendResult(true, "ok", now));
             // 日志写入抛出异常，验证主流程不会因此失败
             org.mockito.Mockito.doThrow(new RuntimeException("日志写失败"))
-                    .when(processOperateLogMapper).insert(any(ProcessOperateLogPO.class));
+                    .when(processOperateLogRepository).insert(any(ProcessOperateLog.class));
 
             SuspendResponse response = service.suspendProcessInstance("inst-5", newSuspendRequest());
 
@@ -191,7 +191,7 @@ class ProcessSuspendApplicationServiceTest {
             assertThat(response.activateTime()).isNull();
             verify(managementDomainService, never()).activateProcessInstance(
                     anyString(), anyLong(), anyString(), anyString());
-            verify(processOperateLogMapper, never()).insert(any(ProcessOperateLogPO.class));
+            verify(processOperateLogRepository, never()).insert(any(ProcessOperateLog.class));
         }
     }
 
@@ -214,9 +214,9 @@ class ProcessSuspendApplicationServiceTest {
             assertThat(response.message()).isEqualTo("恢复成功");
             assertThat(response.activateTime()).isNotNull();
 
-            ArgumentCaptor<ProcessOperateLogPO> captor = ArgumentCaptor.forClass(ProcessOperateLogPO.class);
-            verify(processOperateLogMapper).insert(captor.capture());
-            ProcessOperateLogPO log = captor.getValue();
+            ArgumentCaptor<ProcessOperateLog> captor = ArgumentCaptor.forClass(ProcessOperateLog.class);
+            verify(processOperateLogRepository).insert(captor.capture());
+            ProcessOperateLog log = captor.getValue();
             assertThat(log.getProcessInstanceId()).isEqualTo("inst-7");
             assertThat(log.getOperateType()).isEqualTo("恢复");
             assertThat(log.getOperator()).isEqualTo("alice");
@@ -237,7 +237,7 @@ class ProcessSuspendApplicationServiceTest {
             assertThat(response.success()).isFalse();
             assertThat(response.message()).isEqualTo("恢复失败");
             assertThat(response.activateTime()).isNull();
-            verify(processOperateLogMapper, never()).insert(any(ProcessOperateLogPO.class));
+            verify(processOperateLogRepository, never()).insert(any(ProcessOperateLog.class));
         }
     }
 

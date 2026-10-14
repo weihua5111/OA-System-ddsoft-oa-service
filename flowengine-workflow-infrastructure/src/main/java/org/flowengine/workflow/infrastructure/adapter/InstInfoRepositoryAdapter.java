@@ -11,6 +11,7 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -311,6 +312,87 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
+     * 柱状图：按流程定义统计实例数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * {@code instInfoMapper.countGroupByProcDefForHistogram}，自定义 SQL 原样转发。
+     */
+    @Override
+    public List<Map<String, Object>> countGroupByProcDefForHistogram(LocalDateTime startDate, LocalDateTime endDate, Integer limit) {
+        return instInfoMapper.countGroupByProcDefForHistogram(startDate, endDate, limit);
+    }
+
+    /**
+     * 饼图：按状态统计实例占比。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * {@code instInfoMapper.countGroupByStatusForPieChart}，自定义 SQL 原样转发。
+     */
+    @Override
+    public List<Map<String, Object>> countGroupByStatusForPieChart(LocalDateTime startDate, LocalDateTime endDate) {
+        return instInfoMapper.countGroupByStatusForPieChart(startDate, endDate);
+    }
+
+    /**
+     * 月度统计：按月统计工作数据。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * {@code instInfoMapper.countMonthlyWorkData}，自定义 SQL 原样转发。
+     */
+    @Override
+    public List<Map<String, Object>> countMonthlyWorkData(LocalDateTime startDate, LocalDateTime endDate) {
+        return instInfoMapper.countMonthlyWorkData(startDate, endDate);
+    }
+
+    /**
+     * 月度统计：按月统计已办理数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService 直连
+     * {@code instInfoMapper.countMonthlyHandledData}，自定义 SQL 原样转发。
+     */
+    @Override
+    public List<Map<String, Object>> countMonthlyHandledData(LocalDateTime startDate, LocalDateTime endDate) {
+        return instInfoMapper.countMonthlyHandledData(startDate, endDate);
+    }
+
+    /**
+     * 按删除状态 + 发起时间区间查询（月度统计）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorReportService.getMonthlyWorkData(year, month)
+     * 里那段 Wrapper 收敛到此，条件逐条对应：{@code eq(delete_status) + ge/le(start_time)}，
+     * 不加 del_flag、不排序，与迁移前 {@code selectList} 行为一致。
+     */
+    @Override
+    public List<InstInfo> findByDeleteStatusAndStartimeBetween(Integer deleteStatus, LocalDateTime startFrom, LocalDateTime startTo) {
+        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<InstInfoPO>()
+                .eq(InstInfoPO::getDeleteStatus, deleteStatus)
+                .ge(InstInfoPO::getStartime, startFrom)
+                .le(InstInfoPO::getStartime, startTo);
+        List<InstInfoPO> poList = instInfoMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 按「状态 IN 列表 + 删除状态」统计。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessInstanceStatisticsService 直连
+     * {@code selectCount(in(status).eq(deleteStatus))}，条件逐条对应，不加 del_flag。
+     */
+    @Override
+    public long countByStatusesAndDeleteStatus(List<Integer> statuses, Integer deleteStatus) {
+        return instInfoMapper.selectCount(
+                new LambdaQueryWrapper<InstInfoPO>()
+                        .in(InstInfoPO::getStatus, statuses)
+                        .eq(InstInfoPO::getDeleteStatus, deleteStatus)
+        );
+    }
+
+    /**
      * 查询条件翻译为 MP Wrapper。
      * <p>
      * 逐字段对应迁移前 ProcessInstanceQueryService 各调用点的条件：
@@ -412,6 +494,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
                 .name(po.getName())
                 .processName(po.getProcessName())
                 .sn(po.getSn())
+                .startime(po.getStartime())
                 .starter(po.getStarter())
                 .status(po.getStatus())
                 .deleteStatus(po.getDeleteStatus())

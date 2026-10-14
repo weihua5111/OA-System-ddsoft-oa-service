@@ -4,12 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
+import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,20 +23,20 @@ import java.util.*;
  * 
  * 开发时间：2026-09-05
  * 作者：chenweihua
- * 说明：此服务使用 CQRS 模式，包含跨表查询（InstStepMapper），
- *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
+ * 说明：此服务使用 CQRS 模式，跨表读步骤数据统一走 domain 的 InstStepQueryRepository 端口，
+ *       不再直接依赖 InstStepMapper。
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@CQRSQueryService(reason = "包含跨表查询（InstStepMapper），用于流程时间线展示，不适合简单的Repository端口抽象")
+@CQRSQueryService(reason = "包含跨表查询（流程时间线展示），步骤数据走 InstStepQueryRepository 端口")
 public class ProcessInstanceDisplayService {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     
     private final ProcessInstanceRepository processInstanceRepository;
-    private final FlowableEngineService flowableEngineService;
-    private final InstStepMapper instStepMapper;
+    private final FlowableEngineGateway flowableEngineGateway;
+    private final InstStepQueryRepository instStepQueryRepository;
     private final ProcessOperateLogService processOperateLogService;
 
     /**
@@ -68,8 +68,8 @@ public class ProcessInstanceDisplayService {
         timeline.add(start);
 
         // 添加步骤节点
-        List<InstStepPO> steps = instStepMapper.selectByInstId(instId);
-        for (InstStepPO step : steps) {
+        List<InstStepDetail> steps = instStepQueryRepository.findByInstId(instId);
+        for (InstStepDetail step : steps) {
             Map<String, Object> item = new HashMap<>();
             item.put("type", step.getDealTime() == null ? "todo" : "done");
             item.put("stepId", step.getStepId());
@@ -108,7 +108,7 @@ public class ProcessInstanceDisplayService {
         }
         
         try {
-            return flowableEngineService.getProcessTraceSvg(instId);
+            return flowableEngineGateway.getProcessTraceSvg(instId);
         } catch (Exception e) {
             log.error("获取流程进度失败: instId={}", instId, e);
             return "";

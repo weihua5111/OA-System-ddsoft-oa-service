@@ -2,6 +2,7 @@ package org.flowengine.workflow.infrastructure.adapter;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
+import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
@@ -46,6 +47,26 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
     }
 
     /**
+     * 按 instId 查询该实例的全部步骤（时间线展示用）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessInstanceDisplayService 直连
+     * {@code instStepMapper.selectByInstId}，自定义 SQL 原样转发，空/空白 instId 不下发 SQL。
+     */
+    @Override
+    public List<InstStepDetail> findByInstId(String instId) {
+        if (instId == null || instId.isBlank()) {
+            return List.of();
+        }
+        List<InstStepPO> poList = instStepMapper.selectByInstId(instId);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(InstStepQueryRepositoryAdapter::toDetail)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * PO 转领域模型（手写逐字段，禁反射/BeanUtils）。
      */
     private static InstStepBrief toBrief(InstStepPO po) {
@@ -54,5 +75,19 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
         brief.setStepName(po.getStepName());
         brief.setCurhandler(po.getCurhandler());
         return brief;
+    }
+
+    /**
+     * PO 转领域模型（手写逐字段，禁反射/BeanUtils）。
+     */
+    private static InstStepDetail toDetail(InstStepPO po) {
+        InstStepDetail detail = new InstStepDetail();
+        detail.setInstId(po.getInstId());
+        detail.setStepId(po.getStepId());
+        detail.setStepName(po.getStepName());
+        detail.setDealUser(po.getDealUser());
+        detail.setReceiveTime(po.getReceiveTime());
+        detail.setDealTime(po.getDealTime());
+        return detail;
     }
 }
