@@ -67,6 +67,24 @@ public class JdbcTemplateDdlExecutor {
      * @param triggerSource 谁触发的，见本类 TRIGGER_* 常量
      */
     public void execute(String sql, String tableName, String triggerSource) {
+        execute(sql, tableName, triggerSource, null, null, "system");
+    }
+
+    /**
+     * 执行一条 DDL 并写审计日志（带完整归属信息）。
+     *
+     * <p>20261014-chenweihua（F6.4 收尾）：原三参重载的审计行
+     * {@code form_key}/{@code form_version} 恒为 {@code null}、{@code executed_by} 恒为 {@code "system"}。
+     * 子表路径（{@code FormSubTableManagerService}）原本<b>自己写审计</b>（带 formKey/version/execBy），
+     * 若直接改成走本执行器会出现**一条 DDL 两条审计**；故补此重载，
+     * 让子表删掉本地审计 SQL 后归属信息不丢，审计仍是全库唯一出口。</p>
+     *
+     * @param formKey      表单标识，可为 null（无归属的 DDL，如元数据表维护）
+     * @param formVersion  表单版本，可为 null
+     * @param execBy       执行人，为空降级为 "system"
+     */
+    public void execute(String sql, String tableName, String triggerSource,
+                        String formKey, Integer formVersion, String execBy) {
         long startNano = System.nanoTime();
         String ddlType = resolveDdlType(sql);
         boolean success = false;
@@ -79,7 +97,9 @@ public class JdbcTemplateDdlExecutor {
             throw e;
         } finally {
             long elapsedMs = (System.nanoTime() - startNano) / 1_000_000L;
-            writeAuditLog(tableName, ddlType, sql, triggerSource, success, errorMessage, elapsedMs);
+            writeAuditLog(tableName, ddlType, sql, triggerSource, success, errorMessage, elapsedMs,
+                formKey, formVersion,
+                execBy == null || execBy.isBlank() ? "system" : execBy);
         }
     }
 
@@ -109,7 +129,8 @@ public class JdbcTemplateDdlExecutor {
             throw new DdlExecutionException("DDL 执行失败: " + sql, e);
         } finally {
             long elapsedMs = (System.nanoTime() - startNano) / 1_000_000L;
-            writeAuditLog(tableName, ddlType, sql, triggerSource, success, errorMessage, elapsedMs);
+            writeAuditLog(tableName, ddlType, sql, triggerSource, success, errorMessage, elapsedMs,
+                null, null, "system");
         }
     }
 
@@ -141,18 +162,19 @@ public class JdbcTemplateDdlExecutor {
      * 这与 {@code PhysicalTableStatus} 那条「状态表坏了不该让保存失败」是同一条原则。</p>
      */
     private void writeAuditLog(String tableName, String ddlType, String sql,
-                               String triggerSource, boolean success, String errorMessage, long elapsedMs) {
+                               String triggerSource, boolean success, String errorMessage, long elapsedMs,
+                               String formKey, Integer formVersion, String execBy) {
         try {
             jdbcTemplate.update(
                 "INSERT INTO fe_frm_ddl_log(form_key, form_version, ddl_type, ddl_sql, target_table, " +
                     "executed_by, executed_at, success, error_message, duration_ms, trigger_source) " +
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                null,
-                null,
+                formKey,
+                formVersion,
                 ddlType,
                 truncate(sql, 8000),
                 tableName,
-                "system",
+                execBy,
                 java.time.LocalDateTime.now(),
                 (short) (success ? 1 : 0),
                 truncate(errorMessage, 1000),

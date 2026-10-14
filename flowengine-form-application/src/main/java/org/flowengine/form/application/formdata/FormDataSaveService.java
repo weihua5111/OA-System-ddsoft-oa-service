@@ -69,6 +69,8 @@ public class FormDataSaveService {
     private final FormSubTableDataService subTableDataService;
     /** 20261013-chenweihua（F5.3）：同名字段关联映射（读路径用它把值挂到新字段名下） */
     private final FrmFieldRenameMapService renameMapService;
+    /** 20261014-chenweihua（F6.4 收尾）：动态表 DDL 统一执行出口（执行 + 审计一处收口） */
+    private final JdbcTemplateDdlExecutor ddlExecutor;
 
     @Autowired
     public FormDataSaveService(JdbcTemplate jdbcTemplate,
@@ -79,7 +81,8 @@ public class FormDataSaveService {
                                ObjectMapper objectMapper,
                                FormSubTableManagerService subTableManager,
                                FormSubTableDataService subTableDataService,
-                               FrmFieldRenameMapService renameMapService) {
+                               FrmFieldRenameMapService renameMapService,
+                               JdbcTemplateDdlExecutor ddlExecutor) {
         this.jdbcTemplate = jdbcTemplate;
         this.tableManager = tableManager;
         this.dataRepository = dataRepository;
@@ -89,6 +92,7 @@ public class FormDataSaveService {
         this.subTableManager = subTableManager;
         this.subTableDataService = subTableDataService;
         this.renameMapService = renameMapService;
+        this.ddlExecutor = ddlExecutor;
     }
 
     /**
@@ -672,7 +676,10 @@ public class FormDataSaveService {
         // 3. ADD CONSTRAINT
         String addSql = "ALTER TABLE " + quotedTable + " ADD CONSTRAINT " + quotedConstraint
             + " UNIQUE (inst_id, step_id)";
-        jdbcTemplate.execute(addSql);
+        // 20261014-chenweihua（F6.4 收尾）：改走统一执行器。
+        // 原实现裸 jdbcTemplate.execute 且不写审计 —— 这条 ALTER 在 fe_frm_ddl_log 里
+        // 完全无记录，出问题时无法回答「约束是谁加的」；走执行器后审计自动补上。
+        ddlExecutor.execute(addSql, tableName, JdbcTemplateDdlExecutor.TRIGGER_DESIGNER_SAVE);
         log.info("[FormDataSave] 升级 UNIQUE 约束: table={}, constraint={}", tableName, newConstraintName);
     }
 

@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -62,19 +61,17 @@ public class FormSubTableManagerService {
         + "table_name = EXCLUDED.table_name, schema_json = EXCLUDED.schema_json, "
         + "updated_by = EXCLUDED.updated_by, updated_time = CURRENT_TIMESTAMP";
 
-    /** DDL 审计（与 fe_frm_ddl_log 表结构一致） */
-    private static final String DDL_LOG_SQL =
-        "INSERT INTO fe_frm_ddl_log(form_key, form_version, ddl_type, ddl_sql, target_table, "
-        + "executed_by, executed_at, success, error_message, duration_ms) "
-        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
+    // 20261014-chenweihua（F6.4 收尾）：子表 DDL 改走统一执行器，见 executeSubDdl
+    private final JdbcTemplateDdlExecutor ddlExecutor;
 
     @Autowired
-    public FormSubTableManagerService(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
+    public FormSubTableManagerService(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper,
+                                      JdbcTemplateDdlExecutor ddlExecutor) {
         this.jdbcTemplate = jdbcTemplate;
         this.objectMapper = objectMapper;
+        this.ddlExecutor = ddlExecutor;
     }
 
     // ===================== 工具方法 =====================
@@ -295,29 +292,24 @@ public class FormSubTableManagerService {
             (short) 1, json, execBy, execBy);
     }
 
-    /** 执行子表 DDL + 写 ddl_log 审计（主 DDL 失败抛异常，审计失败仅 WARN） */
+    /**
+     * 执行子表 DDL + 写 ddl_log 审计（主 DDL 失败抛异常，审计失败仅 WARN）
+     *
+     * <p>20261014-chenweihua（F6.4 收尾）：执行与审计全部收口到
+     * {@link JdbcTemplateDdlExecutor}。原实现自己 {@code jdbcTemplate.execute}
+     * + 自己 INSERT 审计（10 列、无 {@code trigger_source}），
+     * 与执行器的审计**双写**会留下两条记录，且这条 DDL 路径绕开了统一出口
+     * （F6.4 要消灭的正是这种分叉）。现删掉本地审计 SQL，
+     * 归属信息经执行器的六参重载传入，审计仍是一条且字段更全（多 trigger_source）。</p>
+     */
     private void executeSubDdl(String ddlType, FormSchema schema, String subName, String ddlSql, String execBy) {
-        long start = System.currentTimeMillis();
-        short success = 1;
-        String errMsg = null;
         try {
-            jdbcTemplate.execute(ddlSql);
+            ddlExecutor.execute(ddlSql, subName, JdbcTemplateDdlExecutor.TRIGGER_DESIGNER_SAVE,
+                schema.getFormKey(), schema.getFormVersion(), execBy);
             log.info("[FormSubTable] DDL 成功 {}: {}", ddlType, ddlSql);
         } catch (Exception e) {
-            success = 0;
-            errMsg = e.getMessage() == null ? e.toString()
-                : (e.getMessage().length() > 1000 ? e.getMessage().substring(0, 1000) : e.getMessage());
             log.error("[FormSubTable] DDL 失败: {}", ddlSql, e);
             throw new RuntimeException("子表 DDL 执行失败: " + e.getMessage(), e);
-        } finally {
-            try {
-                jdbcTemplate.update(DDL_LOG_SQL,
-                    schema.getFormKey(), schema.getFormVersion(), ddlType, ddlSql, subName,
-                    execBy, LocalDateTime.now(), success, errMsg,
-                    (int) (System.currentTimeMillis() - start));
-            } catch (Exception le) {
-                log.warn("[FormSubTable] DDL 审计写入失败: {}", le.getMessage());
-            }
         }
     }
 }

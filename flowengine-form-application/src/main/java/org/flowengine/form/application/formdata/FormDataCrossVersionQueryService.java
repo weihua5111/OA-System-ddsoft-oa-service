@@ -50,6 +50,8 @@ public class FormDataCrossVersionQueryService {
     private final JdbcTemplate jdbcTemplate;
     private final FormTableManagerService tableManager;
     private final FormDataDataScopeResolver dataScopeResolver;
+    /** 20261014-chenweihua: 退役字段裁剪复用单版本查询的同一出口（F7.2 契约不因视图不同而分叉） */
+    private final FormDataQueryService queryService;
 
     /** 超时保护的线程池：daemon 且有界，查询超时不会拖垮整个应用 */
     private final ExecutorService executor = Executors.newFixedThreadPool(
@@ -202,14 +204,24 @@ public class FormDataCrossVersionQueryService {
 
         List<Map<String, Object>> rows;
         try {
+            // 🔴 JdbcTemplate 没有 (String, Object[], 追加参数...) 重载：
+            //    queryForList(sql, args.toArray(), limit) 会把 args 数组当成「一个参数」
+            //    再追加 limit —— 占位符与参数数量错位，dept_id IN (?) 拿到的是整个数组，
+            //    PG 直接报 bad SQL grammar。追加参数必须先并入同一个数组再传。
+            List<Object> pageArgs = new ArrayList<>(args);
+            pageArgs.add(perVersionLimit);
             rows = jdbcTemplate.queryForList(
                 "SELECT * FROM " + FormTableManagerService.quoteIdent(tableName)
                     + " WHERE " + whereSql
                     + " ORDER BY update_time DESC NULLS LAST, id DESC"
-                    + " LIMIT ?::int", args.toArray(), perVersionLimit);
+                    + " LIMIT ?::int", pageArgs.toArray());
         } catch (Exception e) {
             throw new IllegalStateException("查询失败: " + e.getMessage(), e);
         }
+        // 20261014-chenweihua: 退役字段裁剪 + f_ext 兜底列剔除，走与单版本查询同一出口。
+        // F7.2/A10 的契约对「全部版本」视图同样成立——删了的组件不能只在切到全部版本时又冒出来；
+        // f_ext 以 f_ 开头，前端数据页按行 key 并集推导列，不排除就多一列永远为 null 的列。
+        rows = queryService.trimRetiredFields(tableName, rows);
         // 打一个排序用的隐藏列：跨版本时 create_time/update_time 可能是 String 也可能是 Timestamp
         for (Map<String, Object> r : rows) {
             Object ts = r.get("update_time");

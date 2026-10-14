@@ -187,30 +187,44 @@ class FormDataScopeAndTrimTest {
     }
 
     @Test
-    @DisplayName("F7.2: 无退役字段时原样返回（快路径）")
-    void trimFastPathWhenNoRetired() {
+    @DisplayName("F4.2: 无退役字段时仍剔 f_ext 兜底列，业务列原样保留")
+    void trimRemovesFallbackColumnEvenWhenNoRetired() {
         when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString(), eq("RETIRED")))
             .thenReturn(List.of());
 
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("f_Fa", "v");
+        row.put("f_ext", null);
         List<Map<String, Object>> rows = List.of(row);
 
-        assertSame(rows, queryService.trimRetiredFields("fe_frm_fd_1_v1", rows));
+        List<Map<String, Object>> trimmed = queryService.trimRetiredFields("fe_frm_fd_1_v1", rows);
+
+        Map<String, Object> out = trimmed.get(0);
+        // 🔴 f_ext 以 f_ 开头，前端数据页按行 key 并集推导列，
+        //    不排除就永远多一列 null（F4.2 注释要求的「显式排除」）
+        assertFalse(out.containsKey("f_ext"), "f_ext 兜底列永远不返回");
+        assertEquals("v", out.get("f_Fa"), "业务列不受影响");
+        // 🔴 原 Map 不能被就地修改：调用方还可能拿它做别的事
+        assertTrue(row.containsKey("f_ext"), "不应修改入参 Map");
     }
 
     @Test
-    @DisplayName("F7.2: 查退役字段失败时降级为不裁剪（宁多返不少返）")
+    @DisplayName("F7.2: 查退役字段失败时降级为不裁剪退役字段（f_ext 仍剔，它与 lifecycle 无关）")
     void trimDegradesGracefully() {
         when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString(), eq("RETIRED")))
             .thenThrow(new RuntimeException("lifecycle 列不存在"));
 
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("f_Fa", "v");
+        row.put("f_ext", null);
         List<Map<String, Object>> rows = List.of(row);
 
-        // 🔴 降级方向必须是"不裁剪"：裁掉活跃字段才是数据丢失
-        assertSame(rows, queryService.trimRetiredFields("fe_frm_fd_1_v1", rows));
+        List<Map<String, Object>> trimmed = queryService.trimRetiredFields("fe_frm_fd_1_v1", rows);
+
+        Map<String, Object> out = trimmed.get(0);
+        // 🔴 降级方向必须是"不裁剪活跃字段"：裁掉活跃字段才是数据丢失
+        assertEquals("v", out.get("f_Fa"), "降级时活跃字段必须保留");
+        assertFalse(out.containsKey("f_ext"), "f_ext 是已知系统列，与 lifecycle 查询成败无关");
     }
 
     @Test

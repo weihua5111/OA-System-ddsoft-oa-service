@@ -40,13 +40,17 @@ class FormSubTableManagerServiceTest {
     @Mock
     private JdbcTemplate jdbcTemplate;
 
+    /** 20261014-chenweihua（F6.4 收尾）：子表 DDL 改走统一执行器，DDL 断言改到它身上 */
+    @Mock
+    private JdbcTemplateDdlExecutor ddlExecutor;
+
     private FormSubTableManagerService service;
 
     private FormSchema.FieldSchema subField;
 
     @BeforeEach
     void setUp() {
-        service = new FormSubTableManagerService(jdbcTemplate, new ObjectMapper());
+        service = new FormSubTableManagerService(jdbcTemplate, new ObjectMapper(), ddlExecutor);
         subField = new FormSchema.FieldSchema();
         subField.setFieldName("items");
         subField.setTitle("明细");
@@ -143,7 +147,7 @@ class FormSubTableManagerServiceTest {
 
         service.ensureSubTables(onlyPlain, "user001");
 
-        verifyNoInteractions(jdbcTemplate);
+        verifyNoInteractions(jdbcTemplate, ddlExecutor);
     }
 
     /**
@@ -156,12 +160,14 @@ class FormSubTableManagerServiceTest {
 
         service.ensureSubTables(buildSchema(), "user001");
 
-        // 建表 DDL 走 execute
-        verify(jdbcTemplate, atLeastOnce()).execute(argThat((String s) ->
-            s != null && s.startsWith("CREATE TABLE IF NOT EXISTS ")));
+        // 建表 DDL 走统一执行器（20261014-chenweihua F6.4）
+        verify(ddlExecutor, atLeastOnce()).execute(
+            argThat((String s) -> s != null && s.startsWith("CREATE TABLE IF NOT EXISTS ")),
+            any(), any(), any(), any(), any());
         // 新表全量建列，不产生 ADD COLUMN
-        verify(jdbcTemplate, never()).execute(argThat((String s) ->
-            s != null && s.startsWith("ALTER TABLE ")));
+        verify(ddlExecutor, never()).execute(
+            argThat((String s) -> s != null && s.startsWith("ALTER TABLE ")),
+            any(), any(), any(), any(), any());
     }
 
     /**
@@ -174,7 +180,8 @@ class FormSubTableManagerServiceTest {
 
         service.ensureSubTables(buildSchema(), "user001");
 
-        verify(jdbcTemplate, never()).execute(anyString());
+        // 零 DDL：执行器一次都不该被调用（20261014-chenweihua F6.4）
+        verifyNoInteractions(ddlExecutor);
         // 不应触发 information_schema 列查询
         verify(jdbcTemplate, never()).queryForList(eq(FormSubTableManagerService.COLUMN_SQL), (Object[]) any());
     }
@@ -197,8 +204,9 @@ class FormSubTableManagerServiceTest {
 
         service.ensureSubTables(buildSchema(), "user001");
 
-        verify(jdbcTemplate, atLeastOnce()).execute(argThat((String s) ->
-            s != null && s.contains("ADD COLUMN IF NOT EXISTS \"f_qty\"")));
+        verify(ddlExecutor, atLeastOnce()).execute(
+            argThat((String s) -> s != null && s.contains("ADD COLUMN IF NOT EXISTS \"f_qty\"")),
+            any(), any(), any(), any(), any());
     }
 
     /** 装配"快照存在"的 mock：table_name + schema_json（列名数组） */

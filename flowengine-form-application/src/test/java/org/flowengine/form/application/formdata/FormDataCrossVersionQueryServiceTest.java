@@ -1,5 +1,6 @@
 package org.flowengine.form.application.formdata;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -48,8 +49,18 @@ class FormDataCrossVersionQueryServiceTest {
     @Mock
     private FormDataDataScopeResolver dataScopeResolver;
 
+    /** 20261014-chenweihua: 退役字段裁剪委托它（与单版本查询同一出口） */
+    @Mock
+    private FormDataQueryService queryService;
+
     @InjectMocks
     private FormDataCrossVersionQueryService service;
+
+    @BeforeEach
+    void setUp() {
+        // 退役裁剪 mock 直通：本测试的焦点是跨版本合并与超时，裁剪逻辑由 queryService 自己的测试覆盖
+        when(queryService.trimRetiredFields(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
+    }
 
     private Map<String, Object> row(String ts, String starter) {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -66,7 +77,7 @@ class FormDataCrossVersionQueryServiceTest {
         when(dataScopeResolver.resolve(any())).thenReturn(FormDataScopeFilter.all());
         when(jdbcTemplate.queryForObject(contains("COUNT(*)"), eq(Long.class), any(Object[].class)))
             .thenReturn(2L);
-        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class), any(Integer.class)))
+        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class)))
             .thenReturn(List.of(row("2026-01-02", "a"), row("2026-01-01", "b")));
 
         Map<String, Object> r = service.query("fd_1", List.of(1), 1, 20, FormDataScopeEnum.ALL);
@@ -90,9 +101,9 @@ class FormDataCrossVersionQueryServiceTest {
         when(jdbcTemplate.queryForObject(contains("COUNT(*)"), eq(Long.class), any(Object[].class)))
             .thenReturn(1L);
         // v1 较新、v2 较旧：合并后应按 update_time 倒序，v1 在前
-        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class), any(Integer.class)))
+        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class)))
             .thenReturn(List.of(row("2026-05-01", "a")));
-        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v2"), any(Object[].class), any(Integer.class)))
+        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v2"), any(Object[].class)))
             .thenReturn(List.of(row("2026-01-01", "b")));
 
         Map<String, Object> r = service.query("fd_1", List.of(1, 2), 1, 20, FormDataScopeEnum.ALL);
@@ -116,7 +127,7 @@ class FormDataCrossVersionQueryServiceTest {
         when(dataScopeResolver.resolve(any())).thenReturn(FormDataScopeFilter.all());
         when(jdbcTemplate.queryForObject(contains("COUNT(*)"), eq(Long.class), any(Object[].class)))
             .thenReturn(1L);
-        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class), any(Integer.class)))
+        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class)))
             .thenReturn(List.of(row("2026-05-01", "a")));
 
         Map<String, Object> r = service.query("fd_1", List.of(1, 9), 1, 20, FormDataScopeEnum.ALL);
@@ -124,7 +135,7 @@ class FormDataCrossVersionQueryServiceTest {
         assertEquals(1, ((List<?>) r.get("rows")).size());
         assertEquals(false, r.get("partial"), "跳过不存在的版本不算 partial");
         verify(jdbcTemplate, never()).queryForList(contains("fe_frm_fd_1_v9"),
-            any(Object[].class), any(Integer.class));
+            any(Object[].class));
     }
 
     @Test
@@ -170,7 +181,7 @@ class FormDataCrossVersionQueryServiceTest {
         for (int i = 0; i < 600; i++) {
             many.add(row(String.format("2026-%02d-%02d", (i % 12) + 1, (i % 28) + 1), "s" + i));
         }
-        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class), any(Integer.class)))
+        when(jdbcTemplate.queryForList(contains("fe_frm_fd_1_v1"), any(Object[].class)))
             .thenReturn(many);
 
         Map<String, Object> r = service.query("fd_1", List.of(1), 1, 999_999, FormDataScopeEnum.ALL);

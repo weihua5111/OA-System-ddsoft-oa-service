@@ -1142,11 +1142,17 @@ public class FormTableManagerService {
         log.info("[FormTableManager] DDL 成功 {}: {}", ddlType, ddlSql);
 
         // ===== 装饰性 DDL：COMMENT + INDEX（不抛异常，主 DDL 已成功） =====
-        if (tableComment != null && !tableComment.isBlank() && "CREATE_TABLE".equals(ddlType)) {
+        if ("CREATE_TABLE".equals(ddlType)) {
+            // 20261014-chenweihua: 表注释改发自描述协议（设计 §5.3，验收项 A3）。
+            // 原实现直接写表单标题（schema.getFormName()），
+            // 「元数据表丢失时凭 obj_description LIKE 'FORMDATA|%' 反推归属」的协议从未落地。
+            // 标题不丢：追加在协议尾部 title= 段；反查 SQL 按 split_part 位置取
+            // formKey/slug（第 2/3 段），尾部追加段不影响按位置解析。
+            String selfDescribing = buildSelfDescribingComment(formKey, version, tableName, tableComment);
             try {
                 ddlExecutor.execute(
                     "COMMENT ON TABLE " + quoteIdent(tableName) + " IS '"
-                        + escapeSqlString(tableComment) + "'",
+                        + escapeSqlString(selfDescribing) + "'",
                     tableName, triggerSource
                 );
             } catch (Exception ce) {
@@ -1165,6 +1171,47 @@ public class FormTableManagerService {
                 }
             }
         }
+    }
+
+    /**
+     * 20261014-chenweihua: 自描述表注释（设计文档 §5.3，验收项 A3）
+     *
+     * <p>格式：{@code FORMDATA|formKey=fd_6|slug=fd_6|rev=1|oid=28461|driver=form-physical-table/2.0|title=报销单}
+     * 用途：元数据表丢失时，运维可凭 {@code obj_description(c.oid) LIKE 'FORMDATA|%'} 反查表的归属，
+     * 第 2/3 段分别是 formKey 与 slug。</p>
+     *
+     * <p>实现取舍：</p>
+     * <ul>
+     *   <li>slug 用 formKey —— 本实现的表名就是 {@code fe_frm_<formKey>_v<n>}，
+     *       formKey 即业务对象名，不值得再维护一份 slug 映射；</li>
+     *   <li>oid 取 {@code pg_class.oid}，查询失败降级为 0 —— oid 在协议里是冗余指纹
+     *       （表就在那里），不该让「拿不到 oid」把整条注释拖没；</li>
+     *   <li>title 段放最后：反查 SQL 按 split_part <b>位置</b>取值，
+     *       标题含任意字符（含 | 与 =）都不影响解析。</li>
+     * </ul>
+     */
+    private String buildSelfDescribingComment(String formKey, Integer version, String tableName, String formTitle) {
+        long oid = 0L;
+        try {
+            Long o = jdbcTemplate.queryForObject(
+                "SELECT oid FROM pg_class WHERE relname = ?", Long.class, tableName);
+            if (o != null) {
+                oid = o;
+            }
+        } catch (Exception e) {
+            log.debug("[FormTableManager] 取表 oid 失败（注释降级 oid=0）: table={}, err={}",
+                tableName, e.getMessage());
+        }
+        StringBuilder sb = new StringBuilder(72)
+            .append("FORMDATA|formKey=").append(formKey == null ? "" : formKey)
+            .append("|slug=").append(formKey == null ? "" : formKey)
+            .append("|rev=").append(version == null ? 0 : version)
+            .append("|oid=").append(oid)
+            .append("|driver=form-physical-table/2.0");
+        if (formTitle != null && !formTitle.isBlank()) {
+            sb.append("|title=").append(formTitle.trim());
+        }
+        return sb.toString();
     }
 
     /**

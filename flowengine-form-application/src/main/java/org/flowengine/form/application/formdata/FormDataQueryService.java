@@ -43,6 +43,12 @@ public class FormDataQueryService {
     private static final String LIFECYCLE_ACTIVE = "ACTIVE";
     private static final String LIFECYCLE_RETIRED = "RETIRED";
 
+    /**
+     * 20261014-chenweihua: JSONB 兜底列名（与建表模板 F4.2 的字面量一致）。
+     * 查询返回里永远剔除它，理由见 {@link #trimRetiredFields} 的注释。
+     */
+    private static final String FALLBACK_COLUMN = "f_ext";
+
     private final JdbcTemplate jdbcTemplate;
     private final FormTableManagerService tableManager;
     private final FormDataDataScopeResolver dataScopeResolver;
@@ -135,34 +141,38 @@ public class FormDataQueryService {
     }
 
     /**
-     * 剔除退役字段（值仍在库里，只是不返回给前端）。
+     * 剔除退役字段与兜底列（值仍在库里，只是不返回给前端）。
      *
      * <p>⚠️ 这里查的是<b>本轮的</b>字段元数据（绕过 {@code fieldMetaCache}），
      * 判据来自 DB 真实状态。见类注释对缓存与前端清单的说明。</p>
      *
+     * <p>20261014-chenweihua: {@code f_ext} 兜底列<b>永远剔除</b>。F4.2 起建表模板含
+     * {@code f_ext JSONB}，且存量表也已回填（V20261014_01）。它以 {@code f_} 开头，
+     * 前端数据页的列是「从行 key 并集推导」的，不排除就会多出一列永远为 null 的
+     * {@code f_ext} —— 这正是 F4.2 注释要求的「对账逻辑必须显式排除 f_ext」。
+     * 兜底列的真实数据只在 DDL 失败的异常流程里出现，那时用户该看的是
+     * B2/B3 的建表状态失败提示，不是数据页里的一列 JSON  Blob。</p>
+     *
      * @param tableName 物理表名
      * @param rows      原始行
-     * @return 剔除 f_&lt;退役字段&gt; 后的新行（不修改入参）
+     * @return 剔除 f_&lt;退役字段&gt; 与 f_ext 后的新行（不修改入参）
      */
     public List<Map<String, Object>> trimRetiredFields(String tableName, List<Map<String, Object>> rows) {
         if (rows == null || rows.isEmpty()) {
             return Collections.emptyList();
         }
-        Set<String> retiredDbColumns = queryRetiredDbColumns(tableName);
-        if (retiredDbColumns.isEmpty()) {
-            // 没有退役字段 ⇒ 原样返回（绝大多数请求走这条快路径）
-            return rows;
-        }
+        Set<String> dropColumns = new LinkedHashSet<>(queryRetiredDbColumns(tableName));
+        dropColumns.add(FALLBACK_COLUMN);
         List<Map<String, Object>> out = new ArrayList<>(rows.size());
         for (Map<String, Object> row : rows) {
             Map<String, Object> trimmed = new LinkedHashMap<>(row);
-            for (String col : retiredDbColumns) {
+            for (String col : dropColumns) {
                 trimmed.remove(col);
             }
             out.add(trimmed);
         }
         log.debug("[FormDataQuery] 裁剪退役字段 table={}, retired={}, rows={}",
-            tableName, retiredDbColumns.size(), out.size());
+            tableName, dropColumns.size(), out.size());
         return out;
     }
 
