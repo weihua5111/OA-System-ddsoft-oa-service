@@ -12,12 +12,12 @@ import org.flowengine.workflow.application.workflow.dto.PieChartDataVO;
 import org.flowengine.workflow.application.workflow.dto.MonthlyWorkDataVO;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.*;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperateLogPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -26,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -38,7 +37,8 @@ import java.util.UUID;
  * 开发时间：2026-09-05
  * 作者：chenweihua
  * 说明：此服务重构为门面模式，委托给专门的子服务处理具体职责，
- *       保持原有接口兼容性，包含大量跨表统计查询（9个Mapper），
+ *       保持原有接口兼容性；原先直连的 3 个 Mapper（InstInfo / InstStep / ProcessOperateLog）
+ *       已于 20261014-A0-2 第 6 批改为走 domain 端口，
  *       标记 @CQRSQueryService 注解以在架构测试中获得豁免
  *
  * @author ChenWeihua
@@ -62,9 +62,9 @@ public class ProcessMonitorApplicationService {
     private final ProcessTimingSubmitService timingSubmitService;
 
     // 保留的必要依赖（用于复杂功能）
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final FlowMetrics flowMetrics;
     private final TraceContext traceContext;
@@ -135,7 +135,7 @@ public class ProcessMonitorApplicationService {
         log.info("添加操作日志: data={}, userId={}", data, userId);
 
         try {
-            ProcessOperateLogPO logPO = new ProcessOperateLogPO();
+            ProcessOperateLog logPO = new ProcessOperateLog();
 
             // 设置流程实例ID
             Object instIdObj = data.get("instId");
@@ -191,7 +191,7 @@ public class ProcessMonitorApplicationService {
             logPO.setOperateTime(now);
             logPO.setCreateTime(now);
 
-            processOperateLogMapper.insert(logPO);
+            processOperateLogRepository.insert(logPO);
             log.info("添加操作日志成功: id={}, instId={}", logPO.getId(), logPO.getProcessInstanceId());
 
         } catch (Exception e) {
@@ -437,18 +437,7 @@ public class ProcessMonitorApplicationService {
         Map<String, Object> result = new HashMap<>();
         
         // 统计指定步骤的办理数量
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-        if (instId != null && !instId.isBlank()) {
-            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
-        }
-        if (stepId != null && !stepId.isBlank()) {
-            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
-        }
-        if (userId != null && !userId.isBlank()) {
-            wrapper.eq(ProcessOperateLogPO::getOperator, userId);
-        }
-        
-        long count = processOperateLogMapper.selectCount(wrapper);
+        long count = processOperateLogRepository.countByInstIdAndStepIdAndOperator(instId, stepId, userId);
         result.put("count", count);
         result.put("instId", instId);
         result.put("stepId", stepId);
@@ -469,20 +458,8 @@ public class ProcessMonitorApplicationService {
         log.info("获取实例类型办理列表: procDefKey={}, startTime={}, endTime={}, status={}", 
                 procDefKey, startTime, endTime, status);
         
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-        if (procDefKey != null && !procDefKey.isBlank()) {
-            wrapper.eq(InstInfoPO::getProcKey, procDefKey);
-        }
-        if (startTime != null && !startTime.isBlank()) {
-            wrapper.ge(InstInfoPO::getStartime, parseDateTime(startTime));
-        }
-        if (endTime != null && !endTime.isBlank()) {
-            wrapper.le(InstInfoPO::getStartime, parseDateTime(endTime));
-        }
-        
-        wrapper.orderByDesc(InstInfoPO::getStartime);
-        
-        List<InstInfoPO> instList = instInfoMapper.selectList(wrapper);
+        List<InstInfo> instList = instInfoRepository.findByProcKeyAndStartimeOrderByStartimeDesc(
+                procDefKey, startTime, endTime);
         
         return instList.stream().map(inst -> {
             Map<String, Object> map = new HashMap<>();
@@ -506,31 +483,13 @@ public class ProcessMonitorApplicationService {
         Map<String, Object> result = new HashMap<>();
         
         // 获取步骤信息
-        var stepWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstStepPO>();
-        if (instId != null && !instId.isBlank()) {
-            stepWrapper.eq(InstStepPO::getInstId, instId);
-        }
-        if (stepId != null && !stepId.isBlank()) {
-            stepWrapper.eq(InstStepPO::getStepId, stepId);
-        }
-        
-        List<InstStepPO> steps = instStepMapper.selectList(stepWrapper);
+        List<InstStep> steps = instStepQueryRepository.findByInstIdAndStepId(instId, stepId);
         result.put("stepCount", steps.size());
         result.put("steps", steps);
-        
+
         // 获取办理日志
-        var logWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ProcessOperateLogPO>();
-        if (instId != null && !instId.isBlank()) {
-            logWrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
-        }
-        if (stepId != null && !stepId.isBlank()) {
-            logWrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
-        }
-        if (userId != null && !userId.isBlank()) {
-            logWrapper.eq(ProcessOperateLogPO::getOperator, userId);
-        }
-        
-        List<ProcessOperateLogPO> logs = processOperateLogMapper.selectList(logWrapper);
+        List<ProcessOperateLog> logs = processOperateLogRepository
+                .findByInstIdAndStepIdAndOperator(instId, stepId, userId);
         result.put("logCount", logs.size());
         result.put("logs", logs);
         
@@ -574,21 +533,4 @@ public class ProcessMonitorApplicationService {
                 .toList();
     }
 
-    /**
-     * 解析日期时间字符串
-     */
-    private LocalDateTime parseDateTime(String dateTimeStr) {
-        if (dateTimeStr == null || dateTimeStr.isBlank()) {
-            return null;
-        }
-        try {
-            return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        } catch (Exception e) {
-            try {
-                return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            } catch (Exception ex) {
-                return null;
-            }
-        }
-    }
 }

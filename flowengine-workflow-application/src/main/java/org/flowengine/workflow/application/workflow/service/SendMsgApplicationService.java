@@ -1,15 +1,12 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstCCPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstUrgePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
+import org.flowengine.workflow.domain.model.instance.InstCc;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
+import org.flowengine.workflow.domain.model.instance.InstUrge;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstUrgeRepository;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -39,10 +36,9 @@ public class SendMsgApplicationService {
 
     // ==================== 依赖注入 ====================
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstCCMapper instCCMapper;
-    private final InstUrgeMapper instUrgeMapper;
-    private final StepSignUserMapper stepSignUserMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstCcRepository instCcRepository;
+    private final InstUrgeRepository instUrgeRepository;
     private final MsgSender msgSender;
 
     // ==================== 催办消息 ====================
@@ -67,7 +63,7 @@ public class SendMsgApplicationService {
         }
 
         // 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             return SendResult.fail("流程实例不存在: " + instId);
         }
@@ -104,7 +100,7 @@ public class SendMsgApplicationService {
      */
     @Async("workflowAsyncExecutor")
     public void sendUrgeMsgAsync(String instId, String stepId, List<String> userIds,
-                                  String message, InstInfoPO instInfo) {
+                                  String message, InstInfo instInfo) {
         try {
             for (String userId : userIds) {
                 MsgContent msg = buildUrgeMsgContent(instInfo, stepId, userId, message);
@@ -121,7 +117,7 @@ public class SendMsgApplicationService {
      */
     private void saveUrgeLog(String instId, String stepId, List<String> userIds,
                              String message, String operator) {
-        InstUrgePO urgeLog = new InstUrgePO();
+        InstUrge urgeLog = new InstUrge();
         urgeLog.setInstId(instId);
         urgeLog.setStepId(stepId);
         urgeLog.setUserIds(String.join(",", userIds));
@@ -129,13 +125,13 @@ public class SendMsgApplicationService {
         urgeLog.setOperator(operator);
         urgeLog.setCreateTime(LocalDateTime.now());
         urgeLog.setDelFlag(0);
-        instUrgeMapper.insert(urgeLog);
+        instUrgeRepository.insert(urgeLog);
     }
 
     /**
      * 构建催办消息内容
      */
-    private MsgContent buildUrgeMsgContent(InstInfoPO instInfo, String stepId,
+    private MsgContent buildUrgeMsgContent(InstInfo instInfo, String stepId,
                                            String userId, String message) {
         return MsgContent.builder()
                 .toUserId(userId)
@@ -169,7 +165,7 @@ public class SendMsgApplicationService {
         }
 
         // 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             return SendResult.fail("流程实例不存在: " + instId);
         }
@@ -193,7 +189,7 @@ public class SendMsgApplicationService {
      */
     @Async("workflowAsyncExecutor")
     public void sendCCMsgAsync(String instId, String stepId, List<String> ccUserIds,
-                                String opinion, InstInfoPO instInfo) {
+                                String opinion, InstInfo instInfo) {
         try {
             for (String userId : ccUserIds) {
                 MsgContent msg = buildCCMsgContent(instInfo, stepId, userId, opinion);
@@ -209,7 +205,7 @@ public class SendMsgApplicationService {
      * 保存抄送记录
      */
     private void saveCCLog(String instId, String stepId, List<String> ccUserIds,
-                           String opinion, String operator, InstInfoPO instInfo) {
+                           String opinion, String operator, InstInfo instInfo) {
         // 原本在循环里逐条 selectByInstIdAndUserId 判重，抄送人一多就是 N 次查询；改为循环前一次取回本实例已有的抄送对象。
         // 循环里新增成功的 userId 回写集合，保证同一次调用内的重复抄送人仍然只落一条。
         // 开发时间：2026-10-05
@@ -217,7 +213,7 @@ public class SendMsgApplicationService {
         List<String> targets = ccUserIds == null ? List.of() : ccUserIds;
         Set<String> existedUserIds = new HashSet<>(BatchQueryUtil.queryInBatches(
                 targets, BatchQueryUtil.DEFAULT_BATCH_SIZE,
-                part -> instCCMapper.selectCcToUserIds(instId, part)));
+                part -> instCcRepository.findCcToUserIds(instId, part)));
 
         for (String userId : targets) {
             // 检查是否已抄送过
@@ -226,7 +222,7 @@ public class SendMsgApplicationService {
                 continue;
             }
 
-            InstCCPO ccLog = new InstCCPO();
+            InstCc ccLog = new InstCc();
             ccLog.setInstId(instId);
             ccLog.setStepId(stepId);
             ccLog.setCcUserId(userId);
@@ -235,7 +231,7 @@ public class SendMsgApplicationService {
             ccLog.setReadStatus(0);
             ccLog.setCreateTime(LocalDateTime.now());
             ccLog.setDelFlag(0);
-            instCCMapper.insert(ccLog);
+            instCcRepository.insert(ccLog);
             // 为空 userId 不入集合：原逻辑的判断对 NULL 恒为「未抄送过」，此处保持一致。
             if (userId != null) {
                 existedUserIds.add(userId);
@@ -246,7 +242,7 @@ public class SendMsgApplicationService {
     /**
      * 构建抄送消息内容
      */
-    private MsgContent buildCCMsgContent(InstInfoPO instInfo, String stepId,
+    private MsgContent buildCCMsgContent(InstInfo instInfo, String stepId,
                                          String userId, String opinion) {
         return MsgContent.builder()
                 .toUserId(userId)
@@ -277,7 +273,7 @@ public class SendMsgApplicationService {
                 instId, fromUserId, opinion);
 
         // 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             return SendResult.fail("流程实例不存在: " + instId);
         }
@@ -299,7 +295,7 @@ public class SendMsgApplicationService {
      */
     @Async("workflowAsyncExecutor")
     public void sendBackMsgAsync(String instId, String fromUserId, String targetUserId,
-                                  String opinion, InstInfoPO instInfo) {
+                                  String opinion, InstInfo instInfo) {
         try {
             MsgContent msg = MsgContent.builder()
                     .toUserId(targetUserId)
@@ -339,7 +335,7 @@ public class SendMsgApplicationService {
         }
 
         // 获取流程实例信息
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
+        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo == null) {
             return SendResult.fail("流程实例不存在: " + instId);
         }
@@ -355,7 +351,7 @@ public class SendMsgApplicationService {
      */
     @Async("workflowAsyncExecutor")
     public void sendTodoMsgAsync(String instId, String stepId, List<String> userIds,
-                                  String title, InstInfoPO instInfo) {
+                                  String title, InstInfo instInfo) {
         try {
             for (String userId : userIds) {
                 MsgContent msg = MsgContent.builder()

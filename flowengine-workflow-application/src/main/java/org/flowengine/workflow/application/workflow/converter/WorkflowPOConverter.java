@@ -687,6 +687,65 @@ public interface WorkflowPOConverter {
     UserStampPngVO toUserStampPngVO(UserStampPngPO po);
     List<UserStampPngVO> toUserStampPngVOList(List<UserStampPngPO> poList);
 
+    // ========== InstinfoUeditor 领域模型/VO（20261014-A0-2 第 6 批）============
+    // 领域模型字段与 PO 逐字同名同序，故 @Mappings 的 ignore 清单与上方 PO 版本完全一致；
+    // 旧 PO 重载保留不动，供尚未迁移的调用点继续使用。
+    @Mappings({
+        @Mapping(target = "editorId", ignore = true),
+        @Mapping(target = "stepId", ignore = true),
+        @Mapping(target = "userId", ignore = true),
+        @Mapping(target = "userName", ignore = true)
+    })
+    InstinfoUeditorVO toInstinfoUeditorVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.InstinfoUeditor domain);
+    List<InstinfoUeditorVO> toInstinfoUeditorVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.InstinfoUeditor> domainList);
+
+    // ========== InstinfoUeditorStamp 领域模型/VO（20261014-A0-2 第 6 批）============
+    @Mappings({
+        @Mapping(target = "stampId", ignore = true),
+        @Mapping(target = "editorId", ignore = true),
+        @Mapping(target = "stampName", ignore = true),
+        @Mapping(target = "stampPath", ignore = true),
+        @Mapping(target = "userId", ignore = true),
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "stampTime", ignore = true)
+    })
+    InstinfoUeditorStampVO toInstinfoUeditorStampVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.InstinfoUeditorStamp domain);
+    List<InstinfoUeditorStampVO> toInstinfoUeditorStampVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.InstinfoUeditorStamp> domainList);
+
+    // ========== InstinfoUeditorLog 领域模型/VO（20261014-A0-2 第 6 批）============
+    @Mappings({
+        @Mapping(target = "logId", ignore = true),
+        @Mapping(target = "editorId", ignore = true),
+        @Mapping(target = "userId", ignore = true),
+        @Mapping(target = "userName", ignore = true),
+        @Mapping(target = "actionType", ignore = true),
+        @Mapping(target = "description", ignore = true),
+        @Mapping(target = "actionTime", ignore = true),
+        @Mapping(target = "createTime", ignore = true)
+    })
+    InstinfoUeditorLogVO toInstinfoUeditorLogVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.InstinfoUeditorLog domain);
+    List<InstinfoUeditorLogVO> toInstinfoUeditorLogVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.InstinfoUeditorLog> domainList);
+
+    // ========== StepsettingUeditor 领域模型/VO（20261014-A0-2 第 6 批）============
+    @Mappings({
+        @Mapping(target = "settingId", ignore = true),
+        @Mapping(target = "editorConfig", ignore = true),
+        @Mapping(target = "conditions", ignore = true),
+        @Mapping(target = "description", ignore = true),
+        @Mapping(target = "status", ignore = true),
+        @Mapping(target = "updateTime", ignore = true)
+    })
+    StepsettingUeditorVO toStepsettingUeditorVOFromDomain(
+            org.flowengine.workflow.domain.model.workflow.StepsettingUeditor domain);
+    List<StepsettingUeditorVO> toStepsettingUeditorVOListFromDomain(
+            List<org.flowengine.workflow.domain.model.workflow.StepsettingUeditor> domainList);
+
     // ========== InstInfo PO/VO ==========
     @Mappings({
             @Mapping(target = "userId", ignore = true),

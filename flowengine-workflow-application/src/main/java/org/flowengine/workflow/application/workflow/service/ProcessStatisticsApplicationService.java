@@ -1,11 +1,9 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
-import org.flowengine.workflow.domain.workflow.vo.CategoryTreeNodeVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -28,9 +26,8 @@ import java.util.stream.Collectors;
 public class ProcessStatisticsApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessStatisticsApplicationService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final CategoryMapper categoryMapper;
-    private final ProcessDefinitionMapper processDefinitionMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final CategoryRepository categoryRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
     private static final String CACHE_KEY_PREFIX = "flowengine:stats:";
@@ -91,7 +88,7 @@ public class ProcessStatisticsApplicationService {
     private Map<Long, Long> countByMonthApplied(String me) {
         Map<Long, Long> result = new HashMap<>();
         try {
-            List<Map<String, Object>> rawData = instInfoMapper.countByMonthApplied(me);
+            List<Map<String, Object>> rawData = instInfoRepository.countByMonthApplied(me);
             for (Map<String, Object> row : rawData) {
                 Object monthObj = row.get("month");
                 Object numObj = row.get("num");
@@ -113,7 +110,7 @@ public class ProcessStatisticsApplicationService {
     private Map<Long, Long> countByMonthHandled(String me) {
         Map<Long, Long> result = new HashMap<>();
         try {
-            List<Map<String, Object>> rawData = instInfoMapper.countByMonthHandled(me);
+            List<Map<String, Object>> rawData = instInfoRepository.countByMonthHandled(me);
             for (Map<String, Object> row : rawData) {
                 Object monthObj = row.get("month");
                 Object numObj = row.get("num");
@@ -150,7 +147,7 @@ public class ProcessStatisticsApplicationService {
         List<Map<String, Object>> result = new ArrayList<>();
 
         try {
-            List<Map<String, Object>> rawData = instInfoMapper.countByStatusForPieChart(me);
+            List<Map<String, Object>> rawData = instInfoRepository.countByStatusForPieChart(me);
 
             // 状态反映射
             Map<Integer, String> statusNames = Map.of(
@@ -235,7 +232,7 @@ public class ProcessStatisticsApplicationService {
 
         try {
             // 获取表单配置
-            List<CategoryPO> categories = categoryMapper.selectAll().stream()
+            List<Category> categories = categoryRepository.findAllIncludingNullDelFlag().stream()
                     .filter(c -> c.getDelFlag() == null || c.getDelFlag() == 0)
                     .collect(Collectors.toList());
 
@@ -375,7 +372,7 @@ public class ProcessStatisticsApplicationService {
     private Map<Long, Long> countByMonthJingban(String me) {
         Map<Long, Long> result = new HashMap<>();
         try {
-            List<Map<String, Object>> rawData = instInfoMapper.countByMonthJingban(me);
+            List<Map<String, Object>> rawData = instInfoRepository.countByMonthJingban(me);
             for (Map<String, Object> row : rawData) {
                 Object monthObj = row.get("month");
                 Object numObj = row.get("num");
@@ -397,7 +394,7 @@ public class ProcessStatisticsApplicationService {
     private Map<Long, Long> countByMonthZhuban(String me) {
         Map<Long, Long> result = new HashMap<>();
         try {
-            List<Map<String, Object>> rawData = instInfoMapper.countByMonthZhuban(me);
+            List<Map<String, Object>> rawData = instInfoRepository.countByMonthZhuban(me);
             for (Map<String, Object> row : rawData) {
                 Object monthObj = row.get("month");
                 Object numObj = row.get("num");

@@ -2,12 +2,10 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
+import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
+import org.flowengine.workflow.domain.model.instance.InstStep;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -30,10 +28,8 @@ public class ProcessMonitorDataService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessMonitorDataService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final InstTimingSubmitMapper instTimingSubmitMapper;
-    private final InstCCMapper instCCMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
 
     /**
      * 获取时间线
@@ -45,16 +41,10 @@ public class ProcessMonitorDataService {
             return Collections.emptyList();
         }
 
-        var wrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstStepPO>()
-                .eq(InstStepPO::getInstId, instId)
-                .eq(InstStepPO::getDelFlag, 0)
-                .orderByAsc(InstStepPO::getSortNo)
-                .orderByAsc(InstStepPO::getReceiveTime);
-
-        List<InstStepPO> steps = instStepMapper.selectList(wrapper);
+        List<InstStep> steps = instStepQueryRepository.findTimelineByInstId(instId);
         List<Map<String, Object>> timeline = new ArrayList<>();
 
-        for (InstStepPO step : steps) {
+        for (InstStep step : steps) {
             Map<String, Object> node = new HashMap<>();
             node.put("instId", step.getInstId());
             node.put("stepId", step.getStepId());
@@ -80,16 +70,14 @@ public class ProcessMonitorDataService {
         Map<String, Object> result = new HashMap<>();
         
         try {
-            long totalInst = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                    .eq(InstInfoPO::getDeleteStatus, 0)
-            );
-            
-            long oneselfInst = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                    .eq(InstInfoPO::getDeleteStatus, 0)
-                    .eq(InstInfoPO::getStarter, userId)
-            );
+            InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();
+            totalCriteria.setDeleteStatus(0);
+            long totalInst = instInfoRepository.countByCriteria(totalCriteria);
+
+            InstInfoQueryCriteria oneselfCriteria = new InstInfoQueryCriteria();
+            oneselfCriteria.setDeleteStatus(0);
+            oneselfCriteria.setStarter(userId);
+            long oneselfInst = instInfoRepository.countByCriteria(oneselfCriteria);
             
             double percentage = totalInst > 0 ? (double) oneselfInst / totalInst * 100 : 0;
             
@@ -117,13 +105,12 @@ public class ProcessMonitorDataService {
         Map<String, Object> result = new HashMap<>();
         
         try {
-            long applicationNum = instInfoMapper.selectCount(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>()
-                    .eq(InstInfoPO::getDeleteStatus, 0)
-                    .eq(InstInfoPO::getStarter, userId)
-            );
-            
-            long doNum = instStepMapper.countTodoByDealUser(userId);
+            InstInfoQueryCriteria applicationCriteria = new InstInfoQueryCriteria();
+            applicationCriteria.setDeleteStatus(0);
+            applicationCriteria.setStarter(userId);
+            long applicationNum = instInfoRepository.countByCriteria(applicationCriteria);
+
+            long doNum = instStepQueryRepository.countTodoByDealUser(userId);
             
             result.put("applicationNum", applicationNum);
             result.put("doNum", doNum);
@@ -151,39 +138,39 @@ public class ProcessMonitorDataService {
             Integer status = data != null ? (Integer) data.get("status") : null;
 
             // 总数
-            var totalWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-            totalWrapper.eq(InstInfoPO::getDeleteStatus, 0);
+            InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();
+            totalCriteria.setDeleteStatus(0);
             if (userId != null && !userId.isBlank()) {
-                totalWrapper.eq(InstInfoPO::getStarter, userId);
+                totalCriteria.setStarter(userId);
             }
             if (procId != null && !procId.isBlank()) {
-                totalWrapper.eq(InstInfoPO::getProcId, procId);
+                totalCriteria.setProcId(procId);
             }
-            long total = instInfoMapper.selectCount(totalWrapper);
+            long total = instInfoRepository.countByCriteria(totalCriteria);
 
             // 待处理数量
-            var pendingWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-            pendingWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-            pendingWrapper.in(InstInfoPO::getStatus, 1, 2);
+            InstInfoQueryCriteria pendingCriteria = new InstInfoQueryCriteria();
+            pendingCriteria.setDeleteStatus(0);
+            pendingCriteria.setStatuses(List.of(1, 2));
             if (userId != null && !userId.isBlank()) {
-                pendingWrapper.eq(InstInfoPO::getStarter, userId);
+                pendingCriteria.setStarter(userId);
             }
             if (procId != null && !procId.isBlank()) {
-                pendingWrapper.eq(InstInfoPO::getProcId, procId);
+                pendingCriteria.setProcId(procId);
             }
-            long pending = instInfoMapper.selectCount(pendingWrapper);
+            long pending = instInfoRepository.countByCriteria(pendingCriteria);
 
             // 已完成数量
-            var completedWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-            completedWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-            completedWrapper.eq(InstInfoPO::getStatus, 3);
+            InstInfoQueryCriteria completedCriteria = new InstInfoQueryCriteria();
+            completedCriteria.setDeleteStatus(0);
+            completedCriteria.setStatus(3);
             if (userId != null && !userId.isBlank()) {
-                completedWrapper.eq(InstInfoPO::getStarter, userId);
+                completedCriteria.setStarter(userId);
             }
             if (procId != null && !procId.isBlank()) {
-                completedWrapper.eq(InstInfoPO::getProcId, procId);
+                completedCriteria.setProcId(procId);
             }
-            long completed = instInfoMapper.selectCount(completedWrapper);
+            long completed = instInfoRepository.countByCriteria(completedCriteria);
 
             counts.put("total", total);
             counts.put("pending", pending);

@@ -1,12 +1,12 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.definition.Category;
+import org.flowengine.workflow.domain.model.definition.ProcessDefinitionVersion;
+import org.flowengine.workflow.domain.repository.CategoryRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.ProcessDefinitionCategoryRepository;
 import org.flowengine.workflow.domain.workflow.vo.CategoryTreeNodeVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.CategoryMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessDefinitionMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.CategoryPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessDefinitionPO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -26,9 +26,9 @@ import java.util.stream.Collectors;
 public class ProcessCategoryApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessCategoryApplicationService.class);
 
-    private final CategoryMapper categoryMapper;
-    private final ProcessDefinitionMapper processDefinitionMapper;
-    private final InstInfoMapper instInfoMapper;
+    private final CategoryRepository categoryRepository;
+    private final ProcessDefinitionCategoryRepository processDefinitionCategoryRepository;
+    private final InstInfoRepository instInfoRepository;
 
     private static final String CACHE_NAME = "workflow:category:tree";
 
@@ -47,7 +47,7 @@ public class ProcessCategoryApplicationService {
      */
     public List<CategoryTreeNodeVO> getMonitorCategoryTree(String me, String deptId) {
         log.info("获取监控分类树: me={}, deptId={}", me, deptId);
-        List<CategoryPO> categories = getAllActiveCategories();
+        List<Category> categories = getAllActiveCategories();
         Map<Long, Long> instCounts = countInstByCategoryId();
         return buildTreeWithCounts(categories, instCounts, Collections.emptyMap());
     }
@@ -57,7 +57,7 @@ public class ProcessCategoryApplicationService {
      */
     public List<CategoryTreeNodeVO> getInstCategoryTree(String me, String procId, String stepId) {
         log.info("获取实例分类树: me={}, procId={}, stepId={}", me, procId, stepId);
-        List<CategoryPO> categories = getAllActiveCategories();
+        List<Category> categories = getAllActiveCategories();
         Map<Long, Long> instCounts = countInstByCategoryId();
         Map<Long, Long> dealCounts = countDealInstByCategoryId(me);
         return buildTreeWithCounts(categories, instCounts, dealCounts);
@@ -68,7 +68,7 @@ public class ProcessCategoryApplicationService {
      */
     public List<CategoryTreeNodeVO> getApplyCategoryTree(String me) {
         log.info("获取申请分类树: me={}", me);
-        List<CategoryPO> categories = getAllActiveCategories();
+        List<Category> categories = getAllActiveCategories();
         Map<Long, Long> applyCounts = countApplyByCategoryId(me);
         return buildTreeWithCounts(categories, applyCounts, Collections.emptyMap());
     }
@@ -78,7 +78,7 @@ public class ProcessCategoryApplicationService {
      */
     public List<CategoryTreeNodeVO> getDeployCategoryTree(String me, String deptId) {
         log.info("获取部署分类树: me={}, deptId={}", me, deptId);
-        List<CategoryPO> categories = getAllActiveCategories();
+        List<Category> categories = getAllActiveCategories();
         Map<Long, Long> deployCounts = countDeployByCategoryId();
         return buildTreeWithCounts(categories, deployCounts, Collections.emptyMap());
     }
@@ -88,7 +88,7 @@ public class ProcessCategoryApplicationService {
      */
     public List<CategoryTreeNodeVO> getAllFlowCategoryTree(String me, String isDeleted) {
         log.info("获取所有流程分类树: me={}, isDeleted={}", me, isDeleted);
-        List<CategoryPO> categories = getAllActiveCategories();
+        List<Category> categories = getAllActiveCategories();
         Map<Long, Long> allFlowCounts = countAllFlowByCategoryId();
         return buildTreeWithCounts(categories, allFlowCounts, Collections.emptyMap());
     }
@@ -106,26 +106,26 @@ public class ProcessCategoryApplicationService {
             throw new IllegalArgumentException("分类ID不能为空");
         }
 
-        CategoryPO category = categoryMapper.selectById(id.longValue());
+        Category category = categoryRepository.findById(id.longValue()).orElse(null);
         if (category == null) {
             throw new IllegalArgumentException("分类不存在: " + id);
         }
 
         // 检查是否有子分类
-        List<CategoryPO> children = categoryMapper.selectByParentId(String.valueOf(id));
+        List<Category> children = categoryRepository.findByParentId(String.valueOf(id));
         if (children != null && !children.isEmpty()) {
             throw new IllegalStateException("存在子分类，无法删除，请先删除子分类");
         }
 
         // 检查是否有关联的流程定义
-        List<ProcessDefinitionPO> relatedProcess = processDefinitionMapper.selectByCategoryId(id.toString());
+        List<ProcessDefinitionVersion> relatedProcess = processDefinitionCategoryRepository.findByCategoryId(id.toString());
         if (relatedProcess != null && !relatedProcess.isEmpty()) {
             throw new IllegalStateException("存在关联的流程定义，无法删除");
         }
 
         // 逻辑删除
         category.setDelFlag(1);
-        categoryMapper.updateById(category);
+        categoryRepository.update(category);
         log.info("删除分类成功: id={}", id);
     }
 
@@ -134,10 +134,10 @@ public class ProcessCategoryApplicationService {
     /**
      * 获取所有有效分类
      */
-    private List<CategoryPO> getAllActiveCategories() {
-        return categoryMapper.selectAll().stream()
+    private List<Category> getAllActiveCategories() {
+        return categoryRepository.findAllIncludingNullDelFlag().stream()
                 .filter(c -> c.getDelFlag() == null || c.getDelFlag() == 0)
-                .sorted(Comparator.comparing(CategoryPO::getSort))
+                .sorted(Comparator.comparing(Category::getSort))
                 .collect(Collectors.toList());
     }
 
@@ -145,11 +145,11 @@ public class ProcessCategoryApplicationService {
      * 构建分类树（无统计数据）
      */
     private List<CategoryTreeNodeVO> buildCategoryTree(String parentId) {
-        List<CategoryPO> categories = getAllActiveCategories();
-        List<CategoryPO> rootCategories = categories.stream()
+        List<Category> categories = getAllActiveCategories();
+        List<Category> rootCategories = categories.stream()
                 .filter(c -> (parentId == null && (c.getParentId() == null || c.getParentId().isEmpty() || "0".equals(c.getParentId())))
                         || (parentId != null && parentId.equals(c.getParentId())))
-                .sorted(Comparator.comparing(CategoryPO::getSort))
+                .sorted(Comparator.comparing(Category::getSort))
                 .collect(Collectors.toList());
 
         return rootCategories.stream()
@@ -160,10 +160,10 @@ public class ProcessCategoryApplicationService {
     /**
      * 递归构建节点
      */
-    private CategoryTreeNodeVO buildNodeRecursive(CategoryPO category, List<CategoryPO> allCategories) {
-        List<CategoryPO> children = allCategories.stream()
+    private CategoryTreeNodeVO buildNodeRecursive(Category category, List<Category> allCategories) {
+        List<Category> children = allCategories.stream()
                 .filter(c -> category.getId().toString().equals(c.getParentId()))
-                .sorted(Comparator.comparing(CategoryPO::getSort))
+                .sorted(Comparator.comparing(Category::getSort))
                 .collect(Collectors.toList());
 
         List<CategoryTreeNodeVO> childNodes = children.stream()
@@ -181,13 +181,13 @@ public class ProcessCategoryApplicationService {
     /**
      * 构建带数量的分类树
      */
-    private List<CategoryTreeNodeVO> buildTreeWithCounts(List<CategoryPO> categories,
+    private List<CategoryTreeNodeVO> buildTreeWithCounts(List<Category> categories,
                                                          Map<Long, Long> primaryCounts,
                                                          Map<Long, Long> secondaryCounts) {
         // 按parentId分组
-        Map<String, List<CategoryPO>> childrenMap = categories.stream()
+        Map<String, List<Category>> childrenMap = categories.stream()
                 .filter(c -> c.getParentId() != null && !c.getParentId().isEmpty() && !"0".equals(c.getParentId()))
-                .collect(Collectors.groupingBy(CategoryPO::getParentId));
+                .collect(Collectors.groupingBy(Category::getParentId));
 
         // 累加子节点数量到父节点
         Map<Long, Long> accumulatedCounts = new HashMap<>(primaryCounts);
@@ -195,9 +195,9 @@ public class ProcessCategoryApplicationService {
         accumulateCounts(categories, childrenMap, accumulatedCounts, accumulatedSecondary);
 
         // 获取根节点
-        List<CategoryPO> rootCategories = categories.stream()
+        List<Category> rootCategories = categories.stream()
                 .filter(c -> c.getParentId() == null || c.getParentId().isEmpty() || "0".equals(c.getParentId()))
-                .sorted(Comparator.comparing(CategoryPO::getSort))
+                .sorted(Comparator.comparing(Category::getSort))
                 .collect(Collectors.toList());
 
         return rootCategories.stream()
@@ -208,16 +208,16 @@ public class ProcessCategoryApplicationService {
     /**
      * 累加子节点数量到父节点
      */
-    private void accumulateCounts(List<CategoryPO> categories,
-                                  Map<String, List<CategoryPO>> childrenMap,
+    private void accumulateCounts(List<Category> categories,
+                                  Map<String, List<Category>> childrenMap,
                                   Map<Long, Long> accumulatedCounts,
                                   Map<Long, Long> accumulatedSecondary) {
         // 从叶节点向上累加
         boolean changed = true;
         while (changed) {
             changed = false;
-            for (CategoryPO category : categories) {
-                List<CategoryPO> children = childrenMap.get(category.getId().toString());
+            for (Category category : categories) {
+                List<Category> children = childrenMap.get(category.getId().toString());
                 if (children != null && !children.isEmpty()) {
                     long childCount = children.stream()
                             .mapToLong(c -> accumulatedCounts.getOrDefault(c.getId(), 0L))
@@ -241,16 +241,16 @@ public class ProcessCategoryApplicationService {
     /**
      * 构建带数量的节点
      */
-    private CategoryTreeNodeVO buildNodeWithCount(CategoryPO category,
-                                                    Map<String, List<CategoryPO>> childrenMap,
+    private CategoryTreeNodeVO buildNodeWithCount(Category category,
+                                                    Map<String, List<Category>> childrenMap,
                                                     Map<Long, Long> primaryCounts,
                                                     Map<Long, Long> secondaryCounts) {
-        List<CategoryPO> children = childrenMap.get(category.getId().toString());
+        List<Category> children = childrenMap.get(category.getId().toString());
         List<CategoryTreeNodeVO> childNodes = Collections.emptyList();
 
         if (children != null && !children.isEmpty()) {
             childNodes = children.stream()
-                    .sorted(Comparator.comparing(CategoryPO::getSort))
+                    .sorted(Comparator.comparing(Category::getSort))
                     .map(c -> buildNodeWithCount(c, childrenMap, primaryCounts, secondaryCounts))
                     .collect(Collectors.toList());
         }
@@ -276,13 +276,13 @@ public class ProcessCategoryApplicationService {
     private Map<Long, Long> countInstByCategoryId() {
         Map<Long, Long> counts = new HashMap<>();
         try {
-            List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(null).stream()
+            List<ProcessDefinitionVersion> procDefs = processDefinitionCategoryRepository.findAllWithoutCondition().stream()
                     .filter(p -> p.getDelFlag() == null || p.getDelFlag() == 0)
                     .collect(Collectors.toList());
 
-            long totalCount = instInfoMapper.countAll();
+            long totalCount = instInfoRepository.countAll();
 
-            for (ProcessDefinitionPO procDef : procDefs) {
+            for (ProcessDefinitionVersion procDef : procDefs) {
                 if (procDef.getCategoryId() != null && !procDef.getCategoryId().isEmpty()) {
                     try {
                         Long catId = Long.parseLong(procDef.getCategoryId());
@@ -303,12 +303,12 @@ public class ProcessCategoryApplicationService {
     private Map<Long, Long> countDealInstByCategoryId(String me) {
         Map<Long, Long> counts = new HashMap<>();
         try {
-            long doneCount = instInfoMapper.countDoneByStarter(me);
-            List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(null).stream()
+            long doneCount = instInfoRepository.countDoneByStarter(me);
+            List<ProcessDefinitionVersion> procDefs = processDefinitionCategoryRepository.findAllWithoutCondition().stream()
                     .filter(p -> p.getDelFlag() == null || p.getDelFlag() == 0)
                     .collect(Collectors.toList());
 
-            for (ProcessDefinitionPO procDef : procDefs) {
+            for (ProcessDefinitionVersion procDef : procDefs) {
                 if (procDef.getCategoryId() != null && !procDef.getCategoryId().isEmpty()) {
                     try {
                         Long catId = Long.parseLong(procDef.getCategoryId());
@@ -329,12 +329,12 @@ public class ProcessCategoryApplicationService {
     private Map<Long, Long> countApplyByCategoryId(String me) {
         Map<Long, Long> counts = new HashMap<>();
         try {
-            long applyCount = instInfoMapper.countTodoByStarter(me);
-            List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(null).stream()
+            long applyCount = instInfoRepository.countTodoByStarter(me);
+            List<ProcessDefinitionVersion> procDefs = processDefinitionCategoryRepository.findAllWithoutCondition().stream()
                     .filter(p -> p.getDelFlag() == null || p.getDelFlag() == 0)
                     .collect(Collectors.toList());
 
-            for (ProcessDefinitionPO procDef : procDefs) {
+            for (ProcessDefinitionVersion procDef : procDefs) {
                 if (procDef.getCategoryId() != null && !procDef.getCategoryId().isEmpty()) {
                     try {
                         Long catId = Long.parseLong(procDef.getCategoryId());
@@ -355,12 +355,12 @@ public class ProcessCategoryApplicationService {
     private Map<Long, Long> countDeployByCategoryId() {
         Map<Long, Long> counts = new HashMap<>();
         try {
-            List<ProcessDefinitionPO> procDefs = processDefinitionMapper.selectList(null).stream()
+            List<ProcessDefinitionVersion> procDefs = processDefinitionCategoryRepository.findAllWithoutCondition().stream()
                     .filter(p -> p.getDelFlag() == null || p.getDelFlag() == 0)
                     .filter(p -> p.getSuspensionState() == null || p.getSuspensionState() == 1)
                     .collect(Collectors.toList());
 
-            for (ProcessDefinitionPO procDef : procDefs) {
+            for (ProcessDefinitionVersion procDef : procDefs) {
                 if (procDef.getCategoryId() != null && !procDef.getCategoryId().isEmpty()) {
                     try {
                         Long catId = Long.parseLong(procDef.getCategoryId());

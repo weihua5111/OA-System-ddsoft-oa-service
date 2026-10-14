@@ -146,4 +146,47 @@ public interface ProcessOperateLogRepository {
      */
     long countQueryPage(String instId, String stepId, String taskId, String operator, String action,
                         LocalDateTime startTime, LocalDateTime endTime);
+
+    /**
+     * 按流程实例ID + 步骤实例ID + 操作人 查询操作日志（无排序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstStepDealInfo 里的
+     * {@code LambdaQueryWrapper + selectList} 直连——三个条件均为「非空白才追加」的可选等值条件，
+     * 不追加排序、不追加 del_flag 过滤（迁移前 {@code delFlag} 是非持久化字段，未参与查询）。
+     * 与 {@link #findByInstIdAndStepIdOrderByOperateTimeDesc(String, String)}（按 operate_time 倒序、
+     * 无 operator 条件）不是同一口径，故分立方法。
+     *
+     * @param instId   流程实例ID（可空）
+     * @param stepId   步骤实例ID（可空）
+     * @param operator 操作人账号（可空）
+     * @return 命中的操作日志列表，未命中时返回空列表
+     */
+    List<ProcessOperateLog> findByInstIdAndStepIdAndOperator(String instId, String stepId, String operator);
+
+    /**
+     * 按流程实例ID + 步骤实例ID + 操作人 统计操作日志数量（条件口径与
+     * {@link #findByInstIdAndStepIdAndOperator(String, String, String)} 一致，不含分页与排序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.countInstStepDealNum 里的
+     * {@code LambdaQueryWrapper + selectCount} 直连。
+     *
+     * @param instId   流程实例ID（可空）
+     * @param stepId   步骤实例ID（可空）
+     * @param operator 操作人账号（可空）
+     * @return 命中数量
+     */
+    long countByInstIdAndStepIdAndOperator(String instId, String stepId, String operator);
+
+    /**
+     * 按流程实例ID 查询操作日志条数。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 SubmitSnapshotService.captureSnapshot 里
+     * {@code processOperateLogMapper.selectByProcessInstanceId(...).size()} 的取数动作——
+     * 自定义 SQL 原样转发（含 {@code ORDER BY create_time DESC}）后取 size，
+     * 保证条数口径与迁移前完全一致。
+     *
+     * @param processInstanceId 流程实例ID
+     * @return 命中的操作日志条数
+     */
+    long countByProcessInstanceId(String processInstanceId);
 }

@@ -2,10 +2,10 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.annotation.CQRSQueryService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
+import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
+import org.flowengine.workflow.domain.repository.InstCcRepository;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -27,9 +27,9 @@ public class ProcessMonitorLegacyService {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessMonitorLegacyService.class);
 
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final InstCCMapper instCCMapper;
+    private final InstInfoRepository instInfoRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final InstCcRepository instCcRepository;
 
     /**
      * 获取待办已办数量（旧接口兼容）
@@ -46,37 +46,37 @@ public class ProcessMonitorLegacyService {
             // 对齐旧端"用户维度待办/已办"口径：优先按步骤表统计当前用户实际待办/已办，
             // 避免用实例发起人(starter)统计导致数字偏离。
             if (userId != null && !userId.isBlank()) {
-                doNum = instStepMapper.countTodoByDealUser(userId);
-                dealNum = instStepMapper.countDoneByDealUser(userId);
+                doNum = instStepQueryRepository.countTodoByDealUser(userId);
+                dealNum = instStepQueryRepository.countDoneByDealUser(userId);
             } else {
-                doNum = instStepMapper.countByStatus(0);
-                dealNum = instStepMapper.countByStatus(1);
+                doNum = instStepQueryRepository.countByStatus(0);
+                dealNum = instStepQueryRepository.countByStatus(1);
             }
 
             // 若带流程定义过滤条件，则回落到实例范围统计并按状态过滤。
             if (procId != null && !procId.isBlank()) {
-                var pendingWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-                pendingWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-                pendingWrapper.eq(InstInfoPO::getProcId, procId);
-                pendingWrapper.in(InstInfoPO::getStatus, 1, 2);
+                InstInfoQueryCriteria pendingCriteria = new InstInfoQueryCriteria();
+                pendingCriteria.setDeleteStatus(0);
+                pendingCriteria.setProcId(procId);
+                pendingCriteria.setStatuses(java.util.List.of(1, 2));
                 if (userId != null && !userId.isBlank()) {
-                    pendingWrapper.eq(InstInfoPO::getStarter, userId);
+                    pendingCriteria.setStarter(userId);
                 }
-                doNum = instInfoMapper.selectCount(pendingWrapper);
+                doNum = instInfoRepository.countByCriteria(pendingCriteria);
 
-                var doneWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<InstInfoPO>();
-                doneWrapper.eq(InstInfoPO::getDeleteStatus, 0);
-                doneWrapper.eq(InstInfoPO::getProcId, procId);
-                doneWrapper.eq(InstInfoPO::getStatus, 3);
+                InstInfoQueryCriteria doneCriteria = new InstInfoQueryCriteria();
+                doneCriteria.setDeleteStatus(0);
+                doneCriteria.setProcId(procId);
+                doneCriteria.setStatus(3);
                 if (userId != null && !userId.isBlank()) {
-                    doneWrapper.eq(InstInfoPO::getStarter, userId);
+                    doneCriteria.setStarter(userId);
                 }
-                dealNum = instInfoMapper.selectCount(doneWrapper);
+                dealNum = instInfoRepository.countByCriteria(doneCriteria);
             }
 
             // 说明：抄送数量改为真实统计，避免"固定0"导致已标100%模块出现口径漂移。
-            long ccMyNum = userId != null && !userId.isBlank() ? instCCMapper.countCcToUserActive(userId) : 0;
-            long myCcNum = userId != null && !userId.isBlank() ? instCCMapper.countCcFromUserActive(userId) : 0;
+            long ccMyNum = userId != null && !userId.isBlank() ? instCcRepository.countCcToUserActive(userId) : 0;
+            long myCcNum = userId != null && !userId.isBlank() ? instCcRepository.countCcFromUserActive(userId) : 0;
 
             counts.put("doNum", doNum);
             counts.put("dealNum", dealNum);

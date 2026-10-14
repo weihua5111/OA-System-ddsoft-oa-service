@@ -319,4 +319,108 @@ public interface InstInfoRepository {
      * @return 命中数量
      */
     long countByStatusesAndDeleteStatus(List<Integer> statuses, Integer deleteStatus);
+
+    /**
+     * 统计实例总数（不分条件）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countAll} 自定义 SQL，原样保留其内部口径。
+     *
+     * @return 实例总数
+     */
+    long countAll();
+
+    /**
+     * 统计某发起人的已办实例数。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countDoneByStarter} 自定义 SQL，
+     * 原样保留其内部口径。
+     *
+     * @param starter 发起人
+     * @return 已办实例数
+     */
+    long countDoneByStarter(String starter);
+
+    /**
+     * 统计某发起人的待办实例数。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countTodoByStarter} 自定义 SQL，
+     * 原样保留其内部口径。
+     *
+     * @param starter 发起人
+     * @return 待办实例数
+     */
+    long countTodoByStarter(String starter);
+
+    /**
+     * 按 procKey + 发起时间区间查询实例（按 startime 倒序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstTypeDealList 里的
+     * {@code LambdaQueryWrapper + selectList} 直连——procKey / startFrom / startTo 三个条件均为
+     * 「非空白才追加」，固定追加 {@code orderByDesc(start_time)}；
+     * 不追加 del_flag / delete_status 过滤。
+     * <p>
+     * <b>时间入参刻意保持 String</b>：迁移前调用点把 {@code startTime} / {@code endTime} 原样
+     * 交给私有 {@code parseDateTime} 解析，解析失败返回 {@code null} 时 Wrapper 仍会带上
+     * 该侧条件（{@code ge(col, null)}），最终 SQL 因 {@code >= NULL} 恒不成立而返回空集。
+     * 若把解析上移到 application 再用 {@code LocalDateTime == null} 判断是否追加条件，
+     * 这条边界路径的行为就会从「返回空集」变成「不过滤」，故此处保留 String 由适配器原样解析。
+     *
+     * @param procKey   流程键（可空）
+     * @param startFrom 发起时间下界（字符串，可空；非空白时追加 ge 条件）
+     * @param startTo   发起时间上界（字符串，可空；非空白时追加 le 条件）
+     * @return 实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByProcKeyAndStartimeOrderByStartimeDesc(String procKey, String startFrom, String startTo);
+
+    /**
+     * 按月统计申请数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthApplied} 自定义 SQL，
+     * 原样保留其列别名（{@code month} / {@code num}），不在端口层改键名。
+     *
+     * @param me 用户ID
+     * @return 每行 {month, num}
+     */
+    List<Map<String, Object>> countByMonthApplied(String me);
+
+    /**
+     * 按月统计办理数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthHandled} 自定义 SQL。
+     *
+     * @param me 用户ID
+     * @return 每行 {month, num}
+     */
+    List<Map<String, Object>> countByMonthHandled(String me);
+
+    /**
+     * 按月统计经办数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthJingban} 自定义 SQL。
+     *
+     * @param me 用户ID
+     * @return 每行 {month, num}
+     */
+    List<Map<String, Object>> countByMonthJingban(String me);
+
+    /**
+     * 按月统计主办数量。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByMonthZhuban} 自定义 SQL。
+     *
+     * @param me 用户ID
+     * @return 每行 {month, num}
+     */
+    List<Map<String, Object>> countByMonthZhuban(String me);
+
+    /**
+     * 按状态统计实例数（饼图用）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstInfoMapper.countByStatusForPieChart} 自定义 SQL，
+     * 原样保留其列别名（{@code status} / {@code num}）。
+     *
+     * @param me 用户ID
+     * @return 每行 {status, num}
+     */
+    List<Map<String, Object>> countByStatusForPieChart(String me);
 }

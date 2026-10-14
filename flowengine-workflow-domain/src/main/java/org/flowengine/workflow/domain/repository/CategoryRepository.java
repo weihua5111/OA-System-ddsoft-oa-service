@@ -21,6 +21,17 @@ public interface CategoryRepository {
     List<Category> findAllActive();
 
     /**
+     * 查询所有未删除的分类（del_flag = 0 或 del_flag IS NULL），按 sort 升序。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code CategoryMapper.selectAll} 的 {@code @Select}。
+     * 与 {@link #findAllActive()} 的口径差异仅在 del_flag 上允许 NULL——迁移前调用点用的是
+     * {@code selectAll}，此处保持原样，不"顺手"收紧为 {@code del_flag = 0}。
+     *
+     * @return 分类列表
+     */
+    List<Category> findAllIncludingNullDelFlag();
+
+    /**
      * 根据主键ID查询
      * @param id 主键ID
      * @return 分类，不存在时返回空

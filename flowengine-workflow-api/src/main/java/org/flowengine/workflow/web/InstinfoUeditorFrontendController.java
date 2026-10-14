@@ -37,7 +37,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("获取编辑器最新版本 instId={}, procId={}, stepId={}", instId, procId, stepId);
         var po = instinfoUeditorService.getLatestVersion(instId, stepId, me);
-        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorVO(po));
+        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorVOFromDomain(po));
     }
 
     @GetMapping("/getInstinfoUeditorAll")
@@ -49,7 +49,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("获取编辑器所有版本 instId={}, objectId={}, mainKeyId={}", instId, objectId, mainKeyId);
         var poList = instinfoUeditorService.getAllVersions(instId, objectId, mainKeyId);
-        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorVOList(poList));
+        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorVOListFromDomain(poList));
     }
 
     @PostMapping("/saveInstinfoUeditor")
@@ -81,7 +81,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "主键ID") @RequestParam(required = false) String mainKeyId) {
         log.info("获取盖章列表: instId={}, stepId={}", instId, stepId);
         var poList = instinfoUeditorService.getStampList(instId, stepId, objectId, mainKeyId);
-        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorStampVOList(poList));
+        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorStampVOListFromDomain(poList));
     }
 
     @PostMapping("/addInstinfoUeditorStamp")
@@ -139,7 +139,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "实例ID") @RequestParam String instId) {
         log.info("获取审批记录: instId={}", instId);
         var poList = instinfoUeditorService.getReviewLog(instId);
-        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorLogVOList(poList));
+        return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorLogVOListFromDomain(poList));
     }
 
     @GetMapping("/getStampConditionByProcIdAndstepid")
@@ -193,6 +193,6 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("查询编辑器设置 procId={}, stepId={}, formEditorId={}", procId, stepId, formEditorId);
         var po = instinfoUeditorService.getStepsettingUeditor(procId, stepId, formEditorId);
-        return R.ok(WorkflowPOConverter.INSTANCE.toStepsettingUeditorVO(po));
+        return R.ok(WorkflowPOConverter.INSTANCE.toStepsettingUeditorVOFromDomain(po));
     }
 }

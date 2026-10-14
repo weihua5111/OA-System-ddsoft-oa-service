@@ -106,9 +106,63 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
     }
 
     /**
-     * 监控操作日志查询条件（不含排序），逐条等价于迁移前 getFlowLogList 的 Wrapper。
+     * 按流程实例ID + 步骤实例ID + 操作人 查询（无排序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.getInstStepDealInfo 直连
+     * {@code LambdaQueryWrapper + selectList}，三个条件均为「非空白才追加」，无排序、无 del_flag 过滤。
      */
-    private LambdaQueryWrapper<ProcessOperateLogPO> buildFlowLogWrapper(String instId, String stepId,
+    @Override
+    public List<ProcessOperateLog> findByInstIdAndStepIdAndOperator(String instId, String stepId, String operator) {
+        return toDomainList(processOperateLogMapper.selectList(
+                buildInstIdStepIdOperatorWrapper(instId, stepId, operator)));
+    }
+
+    /**
+     * 按流程实例ID + 步骤实例ID + 操作人 统计（条件同上，不含分页与排序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.countInstStepDealNum 直连
+     * {@code LambdaQueryWrapper + selectCount}，条件逐条一致。
+     */
+    @Override
+    public long countByInstIdAndStepIdAndOperator(String instId, String stepId, String operator) {
+        return processOperateLogMapper.selectCount(
+                buildInstIdStepIdOperatorWrapper(instId, stepId, operator));
+    }
+
+    /**
+     * 按流程实例ID 统计操作日志条数。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 SubmitSnapshotService.captureSnapshot 取
+     * {@code selectByProcessInstanceId(instId)} 后只用了 {@code .size()}，
+     * 这里照旧转发同一条自定义 SQL 再取 size，保证条数口径（含 ORDER BY）完全不变。
+     */
+    @Override
+    public long countByProcessInstanceId(String processInstanceId) {
+        List<ProcessOperateLogPO> poList = processOperateLogMapper.selectByProcessInstanceId(processInstanceId);
+        return poList == null ? 0L : poList.size();
+    }
+
+    /**
+     * 「流程实例 + 步骤实例 + 操作人」可选等值条件，逐条等价于迁移前两个调用点的 Wrapper。
+     */
+    private LambdaQueryWrapper<ProcessOperateLogPO> buildInstIdStepIdOperatorWrapper(String instId, String stepId,
+                                                                                      String operator) {
+        LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getProcessInstanceId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getStepInstanceId, stepId);
+        }
+        if (operator != null && !operator.isBlank()) {
+            wrapper.eq(ProcessOperateLogPO::getOperator, operator);
+        }
+        return wrapper;
+    }
+
+    /**
+     * 监控操作日志查询条件（不含排序），逐条等价于迁移前 getFlowLogList 的 Wrapper。
+     */    private LambdaQueryWrapper<ProcessOperateLogPO> buildFlowLogWrapper(String instId, String stepId,
                                                                         String operator, String comment,
                                                                         String startDate, String endDate) {
         LambdaQueryWrapper<ProcessOperateLogPO> wrapper = new LambdaQueryWrapper<>();

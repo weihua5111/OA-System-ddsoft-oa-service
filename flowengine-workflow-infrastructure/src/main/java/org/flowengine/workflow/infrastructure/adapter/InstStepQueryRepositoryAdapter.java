@@ -1,6 +1,8 @@
 package org.flowengine.workflow.infrastructure.adapter;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
 import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
@@ -89,5 +91,93 @@ public class InstStepQueryRepositoryAdapter implements InstStepQueryRepository {
         detail.setReceiveTime(po.getReceiveTime());
         detail.setDealTime(po.getDealTime());
         return detail;
+    }
+
+    /**
+     * 按实例ID查询时间线步骤（全字段）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorDataService.getTimeline 直连
+     * {@code LambdaQueryWrapper + selectList}，条件与排序逐字搬移：
+     * {@code inst_id = ? AND del_flag = 0} + {@code orderByAsc(sort_no).orderByAsc(receive_time)}。
+     * 原代码对 instId 只做了外层 isBlank 判空（返回 emptyList），Wrapper 内无空值分支，
+     * 故此处同样不在适配器里加 isBlank 短路之外的额外条件。
+     */
+    @Override
+    public List<InstStep> findTimelineByInstId(String instId) {
+        LambdaQueryWrapper<InstStepPO> wrapper = new LambdaQueryWrapper<InstStepPO>()
+                .eq(InstStepPO::getInstId, instId)
+                .eq(InstStepPO::getDelFlag, 0)
+                .orderByAsc(InstStepPO::getSortNo)
+                .orderByAsc(InstStepPO::getReceiveTime);
+        List<InstStepPO> poList = instStepMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(InstStepQueryRepositoryAdapter::toStep)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 按实例ID + 步骤ID查询步骤（全字段，不排序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.getInstStepDealInfo 直连
+     * {@code LambdaQueryWrapper + selectList}，两个条件均为「非空白才追加」，无排序、无 del_flag 过滤。
+     */
+    @Override
+    public List<InstStep> findByInstIdAndStepId(String instId, String stepId) {
+        LambdaQueryWrapper<InstStepPO> wrapper = new LambdaQueryWrapper<>();
+        if (instId != null && !instId.isBlank()) {
+            wrapper.eq(InstStepPO::getInstId, instId);
+        }
+        if (stepId != null && !stepId.isBlank()) {
+            wrapper.eq(InstStepPO::getStepId, stepId);
+        }
+        List<InstStepPO> poList = instStepMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(InstStepQueryRepositoryAdapter::toStep)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long countTodoByDealUser(String dealUser) {
+        return instStepMapper.countTodoByDealUser(dealUser);
+    }
+
+    @Override
+    public long countDoneByDealUser(String dealUser) {
+        return instStepMapper.countDoneByDealUser(dealUser);
+    }
+
+    @Override
+    public long countByStatus(Integer status) {
+        return instStepMapper.countByStatus(status);
+    }
+
+    /**
+     * PO 转全字段领域模型（手写逐字段，禁反射/BeanUtils）。
+     * <p>字段集与 {@link InstStepPO} 逐字一致，含 curhandler / formData / deleteStatus
+     * 三个 {@code @TableField(exist = false)} 的内存字段——它们同样在 JSON 契约内。
+     */
+    private static InstStep toStep(InstStepPO po) {
+        InstStep step = new InstStep();
+        step.setId(po.getId());
+        step.setStepInstanceId(po.getStepInstanceId());
+        step.setInstId(po.getInstId());
+        step.setProcId(po.getProcId());
+        step.setStepId(po.getStepId());
+        step.setStepName(po.getStepName());
+        step.setSortNo(po.getSortNo());
+        step.setFormData(po.getFormData());
+        step.setReceiveTime(po.getReceiveTime());
+        step.setDealTime(po.getDealTime());
+        step.setDealUser(po.getDealUser());
+        step.setCurhandler(po.getCurhandler());
+        step.setDeleteStatus(po.getDeleteStatus());
+        step.setDelFlag(po.getDelFlag());
+        return step;
     }
 }

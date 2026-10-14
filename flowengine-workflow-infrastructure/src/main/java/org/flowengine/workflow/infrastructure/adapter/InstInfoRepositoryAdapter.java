@@ -12,6 +12,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -393,6 +394,115 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
+     * 统计实例总数。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessCategoryApplicationService 直连
+     * {@code instInfoMapper.countAll()}，自定义 SQL 原样转发。
+     */
+    @Override
+    public long countAll() {
+        return instInfoMapper.countAll();
+    }
+
+    /**
+     * 统计某发起人的已办实例数。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessCategoryApplicationService 直连
+     * {@code instInfoMapper.countDoneByStarter(me)}，自定义 SQL 原样转发。
+     */
+    @Override
+    public long countDoneByStarter(String starter) {
+        return instInfoMapper.countDoneByStarter(starter);
+    }
+
+    /**
+     * 统计某发起人的待办实例数。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessCategoryApplicationService 直连
+     * {@code instInfoMapper.countTodoByStarter(me)}，自定义 SQL 原样转发。
+     */
+    @Override
+    public long countTodoByStarter(String starter) {
+        return instInfoMapper.countTodoByStarter(starter);
+    }
+
+    /**
+     * 按 procKey + 发起时间区间查询（startime 倒序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：原 ProcessMonitorApplicationService.getInstTypeDealList 直连
+     * {@code LambdaQueryWrapper + selectList}，条件与排序逐字搬移：三个可选条件均「非空白才追加」，
+     * 固定追加 {@code orderByDesc(start_time)}，不加 del_flag / delete_status 过滤。
+     * <p>时间解析（{@link #parseDateTime(String)}）照搬迁移前该类的私有方法实现，
+     * 包括「非空白但解析失败返回 null 时仍下发该侧条件」这条边界路径。
+     */
+    @Override
+    public List<InstInfo> findByProcKeyAndStartimeOrderByStartimeDesc(String procKey, String startFrom, String startTo) {
+        LambdaQueryWrapper<InstInfoPO> wrapper = new LambdaQueryWrapper<>();
+        if (procKey != null && !procKey.isBlank()) {
+            wrapper.eq(InstInfoPO::getProcKey, procKey);
+        }
+        if (startFrom != null && !startFrom.isBlank()) {
+            wrapper.ge(InstInfoPO::getStartime, parseDateTime(startFrom));
+        }
+        if (startTo != null && !startTo.isBlank()) {
+            wrapper.le(InstInfoPO::getStartime, parseDateTime(startTo));
+        }
+        wrapper.orderByDesc(InstInfoPO::getStartime);
+        List<InstInfoPO> poList = instInfoMapper.selectList(wrapper);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 日期时间字符串解析（逐字照搬迁移前 ProcessMonitorApplicationService 的私有实现）。
+     * <p>先试 {@code yyyy-MM-dd HH:mm:ss}，失败再试 {@code yyyy-MM-dd}，都失败返回 null
+     * （调用方据此仍会下发带 null 值的条件，保持与迁移前一致）。
+     */
+    private static LocalDateTime parseDateTime(String dateTimeStr) {
+        if (dateTimeStr == null || dateTimeStr.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        } catch (Exception e) {
+            try {
+                return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            } catch (Exception ex) {
+                return null;
+            }
+        }
+    }
+
+    @Override
+    public List<Map<String, Object>> countByMonthApplied(String me) {
+        return instInfoMapper.countByMonthApplied(me);
+    }
+
+    @Override
+    public List<Map<String, Object>> countByMonthHandled(String me) {
+        return instInfoMapper.countByMonthHandled(me);
+    }
+
+    @Override
+    public List<Map<String, Object>> countByMonthJingban(String me) {
+        return instInfoMapper.countByMonthJingban(me);
+    }
+
+    @Override
+    public List<Map<String, Object>> countByMonthZhuban(String me) {
+        return instInfoMapper.countByMonthZhuban(me);
+    }
+
+    @Override
+    public List<Map<String, Object>> countByStatusForPieChart(String me) {
+        return instInfoMapper.countByStatusForPieChart(me);
+    }
+
+    /**
      * 查询条件翻译为 MP Wrapper。
      * <p>
      * 逐字段对应迁移前 ProcessInstanceQueryService 各调用点的条件：
@@ -425,6 +535,9 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         }
         if (c.getStatus() != null) {
             wrapper.eq(InstInfoPO::getStatus, c.getStatus());
+        }
+        if (c.getStatuses() != null && !c.getStatuses().isEmpty()) {
+            wrapper.in(InstInfoPO::getStatus, c.getStatuses());
         }
         if (c.getUrgency() != null && !c.getUrgency().isBlank()) {
             wrapper.eq(InstInfoPO::getUrgency, c.getUrgency());

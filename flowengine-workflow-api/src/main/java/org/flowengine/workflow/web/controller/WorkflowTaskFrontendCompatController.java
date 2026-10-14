@@ -1401,7 +1401,7 @@ public class WorkflowTaskFrontendCompatController {
      */
     @GetMapping("/snapshots")
     @Operation(summary = "流程提交快照查询", description = "返回某实例历次提交后的 6 张表状态快照")
-    public R<java.util.List<org.flowengine.workflow.infrastructure.workflow.persistence.SubmitSnapshotPO>> snapshots(
+    public R<java.util.List<org.flowengine.workflow.domain.model.instance.SubmitSnapshot>> snapshots(
             @RequestParam String instId) {
         return R.ok(submitSnapshotService.listSnapshots(instId));
     }

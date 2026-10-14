@@ -1,5 +1,6 @@
 package org.flowengine.workflow.domain.repository;
 
+import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.InstStepBrief;
 import org.flowengine.workflow.domain.model.instance.InstStepDetail;
 
@@ -49,4 +50,67 @@ public interface InstStepQueryRepository {
      * @return 步骤明细列表；未命中返回空列表
      */
     List<InstStepDetail> findByInstId(String instId);
+
+    /**
+     * 按实例ID查询时间线步骤（全字段，按 sort_no / receive_time 升序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorDataService.getTimeline 里的
+     * {@code LambdaQueryWrapper + selectList} 直连——条件逐条保留：
+     * {@code inst_id = ? AND del_flag = 0}，排序 {@code sort_no ASC, receive_time ASC}。
+     * 与 {@link #findByInstId(String)}（走自定义 SQL、不带 del_flag 过滤）不是同一口径，故分立方法。
+     * <p>
+     * 出参用全字段领域模型 {@link InstStep}：原调用点会把整份列表塞进
+     * {@code result.put("steps", steps)} 由 Controller 直接序列化给前端，
+     * {@code curhandler / formData / deleteStatus} 三个内存字段也在 JSON 契约内。
+     *
+     * @param instId 流程实例ID
+     * @return 步骤列表；未命中返回空列表
+     */
+    List<InstStep> findTimelineByInstId(String instId);
+
+    /**
+     * 按实例ID + 步骤ID查询步骤（全字段，不排序）。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价替换原 ProcessMonitorApplicationService.getInstStepDealInfo 里的
+     * {@code LambdaQueryWrapper + selectList} 直连——instId / stepId 均为「非空白才追加」的
+     * 可选等值条件，两个都为空时等价于无条件下发（原代码亦如此），不加排序、不加 del_flag 过滤。
+     *
+     * @param instId 流程实例ID（可空）
+     * @param stepId 步骤ID（可空）
+     * @return 步骤列表；未命中返回空列表
+     */
+    List<InstStep> findByInstIdAndStepId(String instId, String stepId);
+
+    /**
+     * 统计某办理人的待办步骤数。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.countTodoByDealUser} 自定义 SQL，
+     * 原样保留其内部口径。
+     *
+     * @param dealUser 办理人
+     * @return 待办步骤数
+     */
+    long countTodoByDealUser(String dealUser);
+
+    /**
+     * 统计某办理人的已办步骤数。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.countDoneByDealUser} 自定义 SQL，
+     * 原样保留其内部口径。
+     *
+     * @param dealUser 办理人
+     * @return 已办步骤数
+     */
+    long countDoneByDealUser(String dealUser);
+
+    /**
+     * 按状态统计步骤数。
+     * <p>
+     * 20261014-A0-2 第 6 批：等价转发 {@code InstStepMapper.countByStatus} 自定义 SQL，
+     * 原样保留其内部口径。
+     *
+     * @param status 步骤状态
+     * @return 步骤数
+     */
+    long countByStatus(Integer status);
 }

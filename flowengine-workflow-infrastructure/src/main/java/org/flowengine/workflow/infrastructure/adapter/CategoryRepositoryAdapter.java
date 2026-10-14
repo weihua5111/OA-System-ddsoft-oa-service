@@ -44,6 +44,13 @@ public class CategoryRepositoryAdapter implements CategoryRepository {
     }
 
     @Override
+    public List<Category> findAllIncludingNullDelFlag() {
+        return categoryMapper.selectAll().stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Optional<Category> findByCategoryId(String categoryId) {
         CategoryPO po = categoryMapper.selectByCategoryId(categoryId);
         return Optional.ofNullable(po).map(this::toDomain);

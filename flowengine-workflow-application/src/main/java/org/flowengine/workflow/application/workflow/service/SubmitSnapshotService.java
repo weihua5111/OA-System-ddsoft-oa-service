@@ -3,12 +3,12 @@ package org.flowengine.workflow.application.workflow.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.ProcessOperateLogMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.SubmitSnapshotMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.SubmitSnapshotPO;
+import org.flowengine.workflow.domain.model.instance.InstStepDetail;
+import org.flowengine.workflow.domain.model.instance.SubmitSnapshot;
+import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.OpinionRepository;
+import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
+import org.flowengine.workflow.domain.repository.SubmitSnapshotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +27,10 @@ import java.util.Map;
 @Slf4j
 public class SubmitSnapshotService {
 
-    private final SubmitSnapshotMapper snapshotMapper;
-    private final InstStepMapper instStepMapper;
-    private final OpinionMapper opinionMapper;
-    private final ProcessOperateLogMapper processOperateLogMapper;
+    private final SubmitSnapshotRepository submitSnapshotRepository;
+    private final InstStepQueryRepository instStepQueryRepository;
+    private final OpinionRepository opinionRepository;
+    private final ProcessOperateLogRepository processOperateLogRepository;
     private final ObjectMapper objectMapper;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
@@ -40,7 +40,7 @@ public class SubmitSnapshotService {
             return;
         }
         try {
-            SubmitSnapshotPO snap = new SubmitSnapshotPO();
+            SubmitSnapshot snap = new SubmitSnapshot();
             snap.setInstId(instId);
             snap.setTaskId(taskId);
             snap.setStepId(stepId);
@@ -51,7 +51,7 @@ public class SubmitSnapshotService {
             List<String> issues = new ArrayList<>();
 
             // 1. inst_step (core)
-            List<InstStepPO> steps = instStepMapper.selectByInstId(instId);
+            List<InstStepDetail> steps = instStepQueryRepository.findByInstId(instId);
             state.put("inst_step.count", steps.size());
             long finished = steps.stream().filter(s -> s.getDealTime() != null).count();
             long pending = steps.stream().filter(s -> s.getDealTime() == null).count();
@@ -62,12 +62,12 @@ public class SubmitSnapshotService {
             }
 
             // 2. opinion
-            var opinions = opinionMapper.selectByInstId(instId);
+            var opinions = opinionRepository.findByInstId(instId);
             state.put("opinion.count", opinions == null ? 0 : opinions.size());
 
             // 3. operate_log
-            var logs = processOperateLogMapper.selectByProcessInstanceId(instId);
-            state.put("operate_log.count", logs == null ? 0 : logs.size());
+            long operateLogCount = processOperateLogRepository.countByProcessInstanceId(instId);
+            state.put("operate_log.count", operateLogCount);
 
             // 4. check current step deal_time
             if (stepId != null) {
@@ -81,7 +81,7 @@ public class SubmitSnapshotService {
             snap.setAfterJson(objectMapper.writeValueAsString(state));
             snap.setHealthy(issues.isEmpty());
             snap.setIssues(String.join("; ", issues));
-            snapshotMapper.insertSnapshot(snap);
+            submitSnapshotRepository.insertSnapshot(snap);
 
             log.info("[SubmitSnapshot] saved: instId={}, action={}, healthy={}, issues={}",
                     instId, action, snap.getHealthy(), snap.getIssues());
@@ -90,7 +90,7 @@ public class SubmitSnapshotService {
         }
     }
 
-    public List<SubmitSnapshotPO> listSnapshots(String instId) {
-        return snapshotMapper.selectByInstId(instId);
+    public List<SubmitSnapshot> listSnapshots(String instId) {
+        return submitSnapshotRepository.findByInstId(instId);
     }
 }
