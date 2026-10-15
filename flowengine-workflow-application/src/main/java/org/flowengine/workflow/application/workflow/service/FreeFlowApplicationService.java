@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * 自由流程应用服务
@@ -86,7 +87,11 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("发起人不能为空");
         }
 
-        String instId = "INST_" + System.currentTimeMillis();
+        // P2-7：原实现用 "INST_" + System.currentTimeMillis()，同毫秒内并发发起会生成同一个 instId，
+        // 两条流程实例互相串号（后写的覆盖先写的、待办与附件挂错实例）。改用 UUID 生成，与项目
+        // 其它位置（如 FormMacroApplicationService 的 MACRO_ 前缀）保持一致的命名习惯。
+        String idSuffix = UUID.randomUUID().toString().replace("-", "");
+        String instId = "INST_" + idSuffix;
         InstInfo instInfo = new InstInfo();
         instInfo.setInstId(instId);
         instInfo.setName(title);
@@ -102,7 +107,7 @@ public class FreeFlowApplicationService {
         instInfo.setProcKey(definitionId);
         instInfo.setBusinessType("freeflow");
         // 20260801-修复：fe_wf_inst_info.num 是 NOT NULL，必须赋值
-        instInfo.setNum("NUM" + System.currentTimeMillis());
+        instInfo.setNum("NUM" + idSuffix.substring(0, 16));
         // 约束说明：当前库表没有独立自由流程扩展字段，这里把补充信息落到 businessKey，
         // 保证不改表结构也能还原“申请原因+目标办理人”。
         instInfo.setBusinessKey(buildBusinessKey(reason, targetUserId, targetUserName));

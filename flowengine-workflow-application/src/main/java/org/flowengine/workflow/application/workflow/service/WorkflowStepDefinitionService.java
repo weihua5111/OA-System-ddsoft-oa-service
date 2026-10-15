@@ -33,6 +33,10 @@ public class WorkflowStepDefinitionService {
      */
     private final WorkflowStepDefinitionRepository stepDefinitionRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：单实体写按主键精确失效，避免整命名空间清空把命中率打到 0；
+     * 批量写（updateSort / batchSave）影响的键集合未知，保留 allEntries = true。
+     */
     private static final String CACHE_NAME = "workflow:step:definition";
 
     /**
@@ -56,7 +60,7 @@ public class WorkflowStepDefinitionService {
      * Save step definition
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'id:' + #dto.id", condition = "#dto.id != null")
     public Long save(StepDefinitionDTO dto) {
         log.info("Save step definition: procId={}, stepKey={}", dto.getProcId(), dto.getStepKey());
 
@@ -85,6 +89,7 @@ public class WorkflowStepDefinitionService {
      * Batch save steps
      */
     @Transactional(rollbackFor = Exception.class)
+    // 批量写：受影响的步骤键集合由入参决定且可能跨多个 procId，保留整命名空间失效
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void batchSave(String procId, List<StepDefinitionDTO> steps) {
         log.info("Batch save steps: procId={}, count={}", procId, steps.size());
@@ -101,7 +106,7 @@ public class WorkflowStepDefinitionService {
      * Update step definition
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'id:' + #stepId")
     public void update(Long stepId, StepDefinitionDTO dto) {
         log.info("Update step definition: stepId={}", stepId);
         WorkflowStepDefinition step = stepDefinitionRepository.findById(stepId);
@@ -129,7 +134,7 @@ public class WorkflowStepDefinitionService {
      * Delete step definition
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'id:' + #stepId")
     public void delete(Long stepId) {
         log.info("Delete step definition: stepId={}", stepId);
         stepDefinitionRepository.deleteById(stepId);
@@ -139,6 +144,7 @@ public class WorkflowStepDefinitionService {
      * Update step order
      */
     @Transactional(rollbackFor = Exception.class)
+    // 批量写：一次改动 N 个步骤的 stepOrder，保留整命名空间失效
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void updateSort(String procId, List<Long> stepIds) {
         log.info("Update step order: procId={}, stepIds={}", procId, stepIds);
@@ -213,7 +219,6 @@ public class WorkflowStepDefinitionService {
      * Save OA step (compatible with legacy interface /model/saveoastep)
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long saveOaStep(Map<String, Object> data) {
         log.info("Save OA step: data={}", data);
         StepDefinitionDTO dto = new StepDefinitionDTO();
@@ -242,7 +247,6 @@ public class WorkflowStepDefinitionService {
      * Save OA view step (compatible with legacy interface /model/saveoavstep)
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long saveOavStep(Map<String, Object> data) {
         log.info("Save OA view step: data={}", data);
         return 0L;
@@ -252,7 +256,7 @@ public class WorkflowStepDefinitionService {
      * Delete OA view step (compatible with legacy interface /model/deloavstep/{id})
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'id:' + #stepId")
     public void deleteOavStep(String stepId) {
         log.info("Delete OA view step: stepId={}", stepId);
         delete(Long.parseLong(stepId));

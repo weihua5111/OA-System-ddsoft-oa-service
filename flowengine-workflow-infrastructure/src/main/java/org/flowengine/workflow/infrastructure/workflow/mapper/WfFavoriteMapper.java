@@ -51,6 +51,13 @@ public interface WfFavoriteMapper extends BaseMapper<WfFavoritePO> {
     WfFavoritePO selectByFavoriteId(@Param("favoriteId") String favoriteId);
 
     /**
+     * 收藏并发保护（P2-9）：取 PostgreSQL 事务级咨询锁，语义同
+     * {@code WfSubscribeMapper#lockSubscribeKey}，锁在事务结束时自动释放。
+     */
+    @Select("SELECT pg_advisory_xact_lock(#{lockKey}::bigint)")
+    void lockFavoriteKey(@Param("lockKey") long lockKey);
+
+    /**
      * 查询用户收藏夹名称列表
      */
     List<String> selectFolderNamesByUserId(@Param("userId") String userId);

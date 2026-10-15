@@ -9,6 +9,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,11 @@ public class ShareStepService {
     private final ShareStepComponent shareStepComponent;
     private final ShareStepConfigRepository shareStepConfigRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：本命名空间有两类键——`'detail_' + id` 与 `'public_list'`。
+     * 改删按 id 精确失效；会改变公开列表可见性的操作（删除 / 切类型）额外失效 'public_list'；
+     * batchDelete 影响 N 个键且循环内为组件调用，保留整命名空间失效。
+     */
     private static final String CACHE_NAME = "workflow:sharestep:service";
 
     /**
@@ -64,7 +70,7 @@ public class ShareStepService {
      * 更新共享步骤配置
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void updateShareConfig(Long id, ShareStepServiceConfigRequest request) {
         log.info("[共享步骤服务] 更新配置: id={}", id);
 
@@ -82,7 +88,11 @@ public class ShareStepService {
      * 删除共享步骤配置
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    // 删除同时改变公开列表可见性，需一并失效 'public_list'
+    @Caching(evict = {
+            @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id"),
+            @CacheEvict(value = CACHE_NAME, key = "'public_list'")
+    })
     public void deleteShareConfig(Long id, Long userId) {
         log.info("[共享步骤服务] 删除配置: id={}, userId={}", id, userId);
         shareStepComponent.deleteShareConfig(id, userId);
@@ -144,6 +154,7 @@ public class ShareStepService {
     /**
      * 批量删除共享配置
      */
+    // 批量写：影响 N 个详情键 + 公开列表，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public int batchDelete(List<Long> ids, Long userId) {
@@ -166,7 +177,11 @@ public class ShareStepService {
      * 切换共享类型
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    // 共享类型切换会改变该配置是否出现在公开列表，两个键都要失效
+    @Caching(evict = {
+            @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id"),
+            @CacheEvict(value = CACHE_NAME, key = "'public_list'")
+    })
     public void changeShareType(Long id, Long userId, String newShareType) {
         log.info("[共享步骤服务] 切换共享类型: id={}, newShareType={}", id, newShareType);
 

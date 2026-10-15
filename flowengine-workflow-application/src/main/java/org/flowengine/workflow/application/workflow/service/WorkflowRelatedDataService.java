@@ -30,7 +30,17 @@ public class WorkflowRelatedDataService {
     private final WorkflowRelatedDataRepository relatedDataRepository;
     private final WorkflowBookmarkRepository bookmarkRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：与 RelatedDataApplicationService 共用同一命名空间，
+     * 缓存键为 `'detail_' + id`。改删按主键精确失效，新增不产生失效。
+     */
     private static final String CACHE_NAME = "workflow:relateddata";
+
+    /**
+     * 书签详情缓存命名空间：本类操作的是书签实体，原先误用了 relateddata 命名空间
+     * （清了 unrelated 的键、真正需要失效的书签缓存反而没清），此处一并纠正。
+     */
+    private static final String BOOKMARK_CACHE_NAME = "workflow:bookmark";
 
     /**
      * Get related data list
@@ -49,7 +59,6 @@ public class WorkflowRelatedDataService {
      * Add related data
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long add(RelatedDataDTO dto) {
         log.info("Add related data: instId={}, dataType={}, dataKey={}", dto.getInstId(), dto.getDataType(), dto.getDataKey());
 
@@ -69,7 +78,7 @@ public class WorkflowRelatedDataService {
      * Update related data
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void update(Long id, RelatedDataDTO dto) {
         log.info("Update related data: id={}", id);
         WorkflowRelatedData data = relatedDataRepository.findById(id);
@@ -88,7 +97,7 @@ public class WorkflowRelatedDataService {
      * Delete related data
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void delete(Long id) {
         log.info("Delete related data: id={}", id);
         relatedDataRepository.deleteById(id);
@@ -106,7 +115,6 @@ public class WorkflowRelatedDataService {
      * Add bookmark
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long addBookmark(BookmarkDTO dto) {
         log.info("Add bookmark: instId={}, bookmarkName={}, userId={}", dto.getInstId(), dto.getBookmarkName(), dto.getUserId());
 
@@ -124,7 +132,7 @@ public class WorkflowRelatedDataService {
      * Delete bookmark
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = BOOKMARK_CACHE_NAME, key = "'detail_' + #id")
     public void deleteBookmark(Long id) {
         log.info("Delete bookmark: id={}", id);
         bookmarkRepository.deleteById(id);

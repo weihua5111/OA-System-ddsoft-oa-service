@@ -27,6 +27,11 @@ public class WorkflowBadgeService {
 
     private final WorkflowBadgeRepository badgeRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：缓存键为 `'procId:' + procId`。saveBadge / updateBadge 均带 procId，
+     * 按 procId 精确失效；refreshBadge 只传 userId，受影响的是该用户下全部 procId 键
+     * （键集合未知），保留整命名空间失效。
+     */
     private static final String CACHE_NAME = "workflow:badge";
 
     /**
@@ -77,6 +82,7 @@ public class WorkflowBadgeService {
     /**
      * 刷新用户角标
      */
+    // 入参只有 userId，该用户下所有 procId 角标键都可能变更，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void refreshBadge(Long userId, Integer todoCount, Integer doneCount, Integer ccCount) {
@@ -105,7 +111,7 @@ public class WorkflowBadgeService {
      * 保存角标
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'procId:' + #procId")
     public void saveBadge(String procId, Long userId, Integer todoCount, Integer doneCount, Integer ccCount) {
         WorkflowBadge badge = new WorkflowBadge();
         badge.setProcId(procId);
@@ -122,7 +128,7 @@ public class WorkflowBadgeService {
      * 更新角标
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'procId:' + #procId")
     public void updateBadge(String procId, Long userId, Integer todoCount, Integer doneCount, Integer ccCount) {
         Integer totalCount = todoCount + doneCount + ccCount;
         badgeRepository.updateBadge(procId, userId, todoCount, doneCount, ccCount, totalCount);

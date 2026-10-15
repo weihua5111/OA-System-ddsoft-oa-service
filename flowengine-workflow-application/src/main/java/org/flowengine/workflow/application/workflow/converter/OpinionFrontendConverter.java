@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 审批意见 → 前端 VO 转换器
@@ -48,8 +49,19 @@ public class OpinionFrontendConverter {
     /**
      * 用户资料缓存（避免同一批意见列表重复查询 sys_user）
      * key = loginName / userId（字符串），value = {nickName, avatar, deptName}
+     *
+     * <p>20261015-chenweihua：原为 {@code new HashMap<>()}，存在两个问题：
+     * <ol>
+     *   <li>缓存 key 当时拼了 opinionId，等于每条审批意见写一条永不复用的条目，
+     *       而本类是单例 Bean（随 JVM 存活）、只 put 从不清理，条目数随意见总量单调增长，
+     *       长期运行必然堆内存持续上涨直至 OOM；</li>
+     *   <li>普通 HashMap 被多请求线程并发 containsKey/put，扩容期间存在成环死循环风险。</li>
+     * </ol>
+     * 改为 ConcurrentHashMap、按用户维度缓存、并加容量上限兜底。
      */
-    private final Map<String, UserProfile> userProfileCache = new HashMap<>();
+    private static final int USER_PROFILE_CACHE_MAX_SIZE = 10_000;
+
+    private final Map<String, UserProfile> userProfileCache = new ConcurrentHashMap<>();
 
     private record UserProfile(String userName, String photo, String department) {}
 
@@ -78,7 +90,7 @@ public class OpinionFrontendConverter {
         vo.setId(opinionId);
 
         // 20260729-增强：username / department / photo 用 sys_user 真实数据填充
-        UserProfile profile = resolveUserProfile(loginName, userName, opinionId);
+        UserProfile profile = resolveUserProfile(loginName, userName);
         vo.setUsername(profile != null && profile.userName() != null
                 ? profile.userName() : userName);
         vo.setDepartment(profile != null && profile.department() != null
@@ -141,7 +153,7 @@ public class OpinionFrontendConverter {
      * 返回的 UserProfile 不为 null 时：username 用 nickName，photo 用 sys_oss.url，department 用 deptName。
      * 缓存命中避免同一列表里多个意见重复查询。
      */
-    private UserProfile resolveUserProfile(String loginName, String userName, String opinionId) {
+    private UserProfile resolveUserProfile(String loginName, String userName) {
         if (jdbcTemplate == null) return null;
         // 1) 取缓存 key：login_name 列存的是 userId，user_name 是登录账号/昵称
         String key = loginName;
@@ -150,9 +162,13 @@ public class OpinionFrontendConverter {
         }
         if (key == null || key.isBlank()) return null;
 
-        String cacheKey = key + "::" + opinionId;
-        if (userProfileCache.containsKey(cacheKey)) {
-            return userProfileCache.get(cacheKey);
+        // 20261015-chenweihua：key 不再拼接 opinionId。
+        // 用户资料是「按人」的数据，与具体哪条意见无关；把 opinionId 拼进 key 会让同一用户
+        // 在不同意见下反复写入，缓存命中率恒为 0 且条目数随意见总量无限增长。
+        String cacheKey = key;
+        UserProfile cached = userProfileCache.get(cacheKey);
+        if (cached != null) {
+            return cached;
         }
 
         UserProfile profile = null;
@@ -219,7 +235,17 @@ public class OpinionFrontendConverter {
         } catch (Exception e) {
             log.warn("[OpinionFrontendConverter] 查 sys_user 失败: key={}, err={}", key, e.getMessage());
         }
-        userProfileCache.put(cacheKey, profile);
+        // 20261015-chenweihua：只在查到资料时才写缓存，并加容量上限。
+        // ConcurrentHashMap 不允许 null value（原实现会把查询失败的 null 也 put 进去），
+        // 因此查不到时直接返回，不缓存失败结果。
+        if (profile != null) {
+            if (userProfileCache.size() >= USER_PROFILE_CACHE_MAX_SIZE) {
+                log.warn("[OpinionFrontendConverter] 用户资料缓存达到上限 {}，整体清空",
+                        USER_PROFILE_CACHE_MAX_SIZE);
+                userProfileCache.clear();
+            }
+            userProfileCache.put(cacheKey, profile);
+        }
         return profile;
     }
 

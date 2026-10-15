@@ -9,8 +9,6 @@ import org.flowengine.workflow.application.workflow.dto.QuickOpinionDTO;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionGroupDTO;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +28,13 @@ public class WorkflowQuickOpinionService {
     private final QuickOpinionRepository opinionRepository;
     private final QuickOpinionGroupRepository groupRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：本类原先 7 处写操作全部挂 `@CacheEvict(allEntries = true)`，
+     * 但全仓核实 `workflow:quickopinion` 命名空间**没有任何 `@Cacheable` 写入方**
+     * （Controller 里同名出现的是 `workflow:quickopinion:query` 权限标识，与缓存无关）。
+     * 即每次写操作都在执行一次「清空空命名空间」的无效往返。已全部移除。
+     * 后续若接入 `@Cacheable`，需按 `'detail_' + id` 一类主键维度同步补精确失效。
+     */
     private static final String CACHE_NAME = "workflow:quickopinion";
 
     /**
@@ -52,7 +57,6 @@ public class WorkflowQuickOpinionService {
      * Save quick opinion
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long save(QuickOpinionDTO dto) {
         log.info("Save quick opinion: userId={}, opinionText={}", dto.getUserId(), dto.getOpinionText());
 
@@ -71,7 +75,6 @@ public class WorkflowQuickOpinionService {
      * Save opinion group
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long saveGroup(QuickOpinionGroupDTO dto) {
         log.info("Save opinion group: userId={}, groupName={}", dto.getUserId(), dto.getGroupName());
 
@@ -88,7 +91,6 @@ public class WorkflowQuickOpinionService {
      * Update quick opinion
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void update(Long opinionId, QuickOpinionDTO dto) {
         log.info("Update quick opinion: opinionId={}", opinionId);
         QuickOpinion opinion = opinionRepository.selectById(opinionId);
@@ -108,7 +110,6 @@ public class WorkflowQuickOpinionService {
      * Update opinion group
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void updateGroup(Long groupId, QuickOpinionGroupDTO dto) {
         log.info("Update opinion group: groupId={}", groupId);
         QuickOpinionGroup group = groupRepository.selectById(groupId);
@@ -126,7 +127,6 @@ public class WorkflowQuickOpinionService {
      * Delete quick opinion
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void delete(Long opinionId) {
         log.info("Delete quick opinion: opinionId={}", opinionId);
         opinionRepository.deleteById(opinionId);
@@ -136,7 +136,6 @@ public class WorkflowQuickOpinionService {
      * Delete opinion group
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void deleteGroup(Long groupId) {
         log.info("Delete opinion group: groupId={}", groupId);
         groupRepository.deleteById(groupId);
@@ -146,7 +145,6 @@ public class WorkflowQuickOpinionService {
      * Reset to default
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void resetToDefault(Long userId) {
         log.info("Reset quick opinion to default: userId={}", userId);
 

@@ -28,6 +28,10 @@ public class BookmarkApplicationService {
 
     private final WorkflowBookmarkRepository bookmarkRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：新增不产生失效（新主键无历史缓存条目），改删按主键精确失效；
+     * batchDelete 为同类自调用 deleteBookmark（注解不生效）且影响 N 个键，保留整命名空间失效。
+     */
     private static final String CACHE_NAME = "workflow:bookmark";
 
     /**
@@ -43,7 +47,6 @@ public class BookmarkApplicationService {
      * Add bookmark
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long addBookmark(BookmarkAddRequest request) {
         log.info("Add bookmark: userId={}, name={}", request.getUserId(), request.getBookmarkName());
 
@@ -68,7 +71,7 @@ public class BookmarkApplicationService {
      * Update bookmark
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #request.id")
     public void updateBookmark(BookmarkUpdateRequest request) {
         log.info("Update bookmark: id={}", request.getId());
 
@@ -91,7 +94,7 @@ public class BookmarkApplicationService {
      * Delete bookmark
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void deleteBookmark(Long id, Long userId) {
         log.info("Delete bookmark: id={}, userId={}", id, userId);
 
@@ -132,6 +135,7 @@ public class BookmarkApplicationService {
     /**
      * Batch delete bookmarks
      */
+    // 批量写：循环内为同类自调用，逐键失效不生效，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public int batchDelete(List<Long> ids, Long userId) {

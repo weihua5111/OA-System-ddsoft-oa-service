@@ -11,7 +11,9 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribePO
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -38,12 +40,25 @@ public class SubscriptionInfraService {
         this.favoriteMapper = favoriteMapper;
     }
 
+    /**
+     * 订阅（P2-9）
+     * <p>
+     * 原实现是裸的 check-then-insert：先查有没有 ACTIVE 订阅，没有就 insert。双击或并发重试时
+     * 两个请求都会查到"没有"，于是插入两条 ACTIVE 记录，后续每一步都给同一用户推两份通知。
+     * 这里改为：先在事务内按「用户 + 类型 + 目标」取 PostgreSQL 事务级咨询锁，再做查重与插入，
+     * 锁在事务提交时自动释放。之所以不用唯一索引兜底，是因为仓库里没有 fe_wf_subscribe 的 DDL，
+     * 无法确认目标库是否已建约束；咨询锁不依赖表结构，改动自包含。
+     */
+    @Transactional(rollbackFor = Exception.class)
     public SubscribeResult subscribe(SubscribeTypeEnum subscribeType,
                                      String procKey, String procId, String procName,
                                      String instId, String userId, String userName,
                                      String notifyTypes) {
         log.info("订阅流程: type={}, procKey={}, instId={}, userId={}",
                 subscribeType, procKey, instId, userId);
+
+        subscribeMapper.lockSubscribeKey(
+                advisoryKey("sub", userId, subscribeType.getCode(), procKey, instId));
 
         WfSubscribePO existing = subscribeMapper.selectByUserAndTarget(
                 userId,
@@ -134,6 +149,10 @@ public class SubscriptionInfraService {
         return existing != null;
     }
 
+    /**
+     * 收藏（P2-9）：与 {@link #subscribe} 同样的 check-then-insert 并发问题，同样用事务级咨询锁串行化。
+     */
+    @Transactional(rollbackFor = Exception.class)
     public FavoriteResult favorite(FavoriteTypeEnum favoriteType,
                                    String procKey, String procId, String procName,
                                    String instId, String instName,
@@ -141,6 +160,9 @@ public class SubscriptionInfraService {
                                    String folderName) {
         log.info("收藏流程: type={}, procKey={}, instId={}, userId={}",
                 favoriteType, procKey, instId, userId);
+
+        favoriteMapper.lockFavoriteKey(
+                advisoryKey("fav", userId, favoriteType.getCode(), procKey, instId));
 
         WfFavoritePO existing = favoriteMapper.selectByUserAndTarget(
                 userId,
@@ -232,6 +254,30 @@ public class SubscriptionInfraService {
                 FavoriteStatusEnum.ACTIVE.getCode()
         );
         return existing != null;
+    }
+
+    /**
+     * 把「用户 + 类型 + 目标」这组业务键折成一个 64 位咨询锁键（P2-9）。
+     * 用 FNV-1a 64 而不是 String.hashCode，是为了把碰撞面从 32 位降到 64 位：
+     * 咨询锁碰撞只会让两个无关订阅互相多等一会，不影响正确性，但概率越低越好。
+     * 与 0 取或是为了避开 pg_advisory_xact_lock 对负数 bigint 的歧义。
+     */
+    private static long advisoryKey(String namespace, String... parts) {
+        long hash = fnv1a(0xcbf29ce484222325L, namespace);
+        for (String part : parts) {
+            hash = fnv1a(hash, part != null ? part : "");
+        }
+        return hash & 0x7fffffffffffffffL;
+    }
+
+    private static long fnv1a(long hash, String value) {
+        for (byte b : value.getBytes(StandardCharsets.UTF_8)) {
+            hash ^= b;
+            hash *= 0x100000001b3L;
+        }
+        hash ^= '|';
+        hash *= 0x100000001b3L;
+        return hash;
     }
 
     public record SubscribeResult(

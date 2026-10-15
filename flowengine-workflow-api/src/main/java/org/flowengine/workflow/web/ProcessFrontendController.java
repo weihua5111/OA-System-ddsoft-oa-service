@@ -101,7 +101,8 @@ public class ProcessFrontendController {
      */
     @PostMapping("/submit")
     @Operation(summary = "提交任务", description = "完成任务并提交")
-    @Idempotent(key = "#dto.getTaskId()",
+    @Idempotent(key = "#dto.getTaskId() + ':' + #dto.getUserId()",
+                scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")
     public R<Void> submit(@Validated @RequestBody TaskActionDTO dto) {

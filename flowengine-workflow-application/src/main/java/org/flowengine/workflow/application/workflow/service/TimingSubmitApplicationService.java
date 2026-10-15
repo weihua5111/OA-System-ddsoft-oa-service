@@ -232,17 +232,21 @@ public class TimingSubmitApplicationService {
             return;
         }
 
-        // 2. 检查状态
-        if (!STATUS_PENDING.equals(timingSubmit.getStatus())) {
-            log.warn("定时提交状态不是pending: id={}, status={}",
+        // 2. CAS 抢占：pending → executing
+        // 20261015-chenweihua：改为条件更新抢占。
+        // 原来这里是「if 状态不是 pending 就 return；否则 updateById 设成 executing」，
+        // 属于先判断后更新：多实例并发时两个节点都会读到 pending、都通过检查、各自执行一遍，
+        // 同一任务被自动审批两次、流程被推进两步。改为 CAS 后由数据库保证只有一个节点能抢到。
+        int claimed = timingSubmitMapper.casPendingToExecuting(timingSubmitId, LocalDateTime.now());
+        if (claimed == 0) {
+            log.info("定时提交已被其他节点抢占或状态已变更，跳过: id={}, status={}",
                     timingSubmitId, timingSubmit.getStatus());
             return;
         }
 
-        // 3. 更新状态为执行中
+        // 3. 状态已由 CAS 推进到 executing，同步内存对象供后续复用
         timingSubmit.setStatus(STATUS_EXECUTING);
         timingSubmit.setUpdateTime(LocalDateTime.now());
-        timingSubmitMapper.updateById(timingSubmit);
 
         // 4. 执行提交
         try {

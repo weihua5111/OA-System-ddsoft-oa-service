@@ -30,6 +30,10 @@ public class ProcessCategoryApplicationService {
     private final ProcessDefinitionCategoryRepository processDefinitionCategoryRepository;
     private final InstInfoRepository instInfoRepository;
 
+    /**
+     * 失效策略（P2-1 复核后保留）：缓存对象是整棵流程分类树，删除任一分类都会改变树形态，
+     * 受影响键集合即全命名空间，保留 `allEntries = true`。
+     */
     private static final String CACHE_NAME = "workflow:category:tree";
 
     // ==================== 分类树接口 ====================
@@ -206,35 +210,52 @@ public class ProcessCategoryApplicationService {
     }
 
     /**
-     * 累加子节点数量到父节点
+     * 累加子节点数量到父节点。
+     * <p>
+     * 按可见分类树做一次迭代式深度优先遍历，再逆序聚合，避免重复累加导致循环不收敛，
+     * 同时避免递归遍历在异常深树上的栈溢出。
      */
     private void accumulateCounts(List<Category> categories,
                                   Map<String, List<Category>> childrenMap,
                                   Map<Long, Long> accumulatedCounts,
                                   Map<Long, Long> accumulatedSecondary) {
-        // 从叶节点向上累加
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            for (Category category : categories) {
-                List<Category> children = childrenMap.get(category.getId().toString());
-                if (children != null && !children.isEmpty()) {
-                    long childCount = children.stream()
-                            .mapToLong(c -> accumulatedCounts.getOrDefault(c.getId(), 0L))
-                            .sum();
-                    long childSecondary = children.stream()
-                            .mapToLong(c -> accumulatedSecondary.getOrDefault(c.getId(), 0L))
-                            .sum();
-                    long currentCount = accumulatedCounts.getOrDefault(category.getId(), 0L);
-                    long currentSecondary = accumulatedSecondary.getOrDefault(category.getId(), 0L);
+        List<Category> roots = categories.stream()
+                .filter(category -> category.getParentId() == null
+                        || category.getParentId().isEmpty()
+                        || "0".equals(category.getParentId()))
+                .toList();
+        Deque<Category> stack = new ArrayDeque<>(roots);
+        Set<Long> visited = new HashSet<>();
+        List<Category> traversalOrder = new ArrayList<>(categories.size());
 
-                    if (childCount > 0 || childSecondary > 0) {
-                        accumulatedCounts.put(category.getId(), currentCount + childCount);
-                        accumulatedSecondary.put(category.getId(), currentSecondary + childSecondary);
-                        changed = true;
-                    }
+        while (!stack.isEmpty()) {
+            Category category = stack.pop();
+            if (!visited.add(category.getId())) {
+                continue;
+            }
+            traversalOrder.add(category);
+            List<Category> children = childrenMap.get(category.getId().toString());
+            if (children != null) {
+                for (Category child : children) {
+                    stack.push(child);
                 }
             }
+        }
+
+        Map<String, Category> categoriesById = categories.stream()
+                .collect(Collectors.toMap(category -> category.getId().toString(),
+                        category -> category, (first, ignored) -> first));
+        for (int index = traversalOrder.size() - 1; index >= 0; index--) {
+            Category category = traversalOrder.get(index);
+            Category parent = category.getParentId() == null
+                    ? null
+                    : categoriesById.get(category.getParentId());
+            if (parent == null) {
+                continue;
+            }
+            accumulatedCounts.merge(parent.getId(), accumulatedCounts.getOrDefault(category.getId(), 0L), Long::sum);
+            accumulatedSecondary.merge(parent.getId(),
+                    accumulatedSecondary.getOrDefault(category.getId(), 0L), Long::sum);
         }
     }
 

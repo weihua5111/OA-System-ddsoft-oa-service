@@ -34,6 +34,7 @@ public class WorkflowExpressionService {
 
     private final WorkflowExpressionRepository expressionRepository;
 
+    /** 失效策略（P2-1 整改）：缓存键为 `'procId:' + procId`，写操作均带 procId，按 procId 精确失效。 */
     private static final String CACHE_NAME = "workflow:expression";
 
     /**
@@ -56,7 +57,7 @@ public class WorkflowExpressionService {
      * @return 通用保存结果（saved/expected/actual/id）
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'procId:' + #dto.procId")
     public SaveResult saveWorkNameExpression(WorkNameExpressionDTO dto) {
         log.info("保存工作名称表达式: procId={}, expressionText={}", dto.getProcId(), dto.getExpressionText());
 

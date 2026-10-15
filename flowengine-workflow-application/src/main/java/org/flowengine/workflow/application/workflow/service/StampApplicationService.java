@@ -35,6 +35,11 @@ public class StampApplicationService {
 
     private final WorkflowStampRepository stampRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：本类缓存键为 `'detail_' + id`（WorkflowStampService 用 `'id:' + id`，
+     * 共用同一命名空间）。新增不产生失效，改删按主键精确失效；setDefaultStamp 会连带清除
+     * 该用户其他印章的默认标记（受影响键集合未知），保留整命名空间失效。
+     */
     private static final String CACHE_NAME = "workflow:stamp";
 
     /**
@@ -69,7 +74,6 @@ public class StampApplicationService {
      * Create stamp
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long createStamp(StampCreateRequest request) {
         log.info("Create stamp: userId={}, stampName={}", request.getUserId(), request.getStampName());
 
@@ -100,7 +104,7 @@ public class StampApplicationService {
      * Update stamp
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #request.id")
     public void updateStamp(StampUpdateRequest request) {
         log.info("Update stamp: id={}", request.getId());
 
@@ -130,7 +134,7 @@ public class StampApplicationService {
      * Delete stamp
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void deleteStamp(Long id, Long userId) {
         log.info("Delete stamp: id={}, userId={}", id, userId);
 
@@ -153,6 +157,7 @@ public class StampApplicationService {
     /**
      * Set default stamp
      */
+    // 会先清除该用户其他印章的默认标记，受影响的键集合未知，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void setDefaultStamp(Long id, Long userId) {
@@ -179,6 +184,7 @@ public class StampApplicationService {
     /**
      * Batch delete stamps
      */
+    // 批量写：影响 N 个详情键，循环内为同类自调用，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public int batchDeleteStamps(List<Long> ids, Long userId) {

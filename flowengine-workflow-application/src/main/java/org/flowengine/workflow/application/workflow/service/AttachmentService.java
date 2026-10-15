@@ -2,6 +2,8 @@ package org.flowengine.workflow.application.workflow.service;
 
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.AttachmentVO;
 import org.flowengine.workflow.domain.model.attachment.Attachment;
@@ -45,8 +47,10 @@ public class AttachmentService {
 
     /**
      * 获取实例的附件
+     * <p>20261015-chenweihua：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
      */
     public List<AttachmentVO> getAttachmentsByInstId(String instId) {
+        assertInstanceReadable(instId);
         List<Attachment> attachments = attachmentRepository.findByInstId(instId);
         return attachments.stream()
                 .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
@@ -55,12 +59,78 @@ public class AttachmentService {
 
     /**
      * 获取步骤的附件
+     * <p>20261015-chenweihua：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
      */
     public List<AttachmentVO> getAttachmentsByStepId(String stepId) {
+        // 先按步骤取到附件，拿到所属实例再校验——stepId 本身推不出 instId，
+        // 空列表直接放行，避免无意义的库查询。
         List<Attachment> attachments = attachmentRepository.findByStepId(stepId);
+        if (attachments.isEmpty()) {
+            return List.of();
+        }
+        assertInstanceReadable(attachments.get(0).getInstId());
         return attachments.stream()
                 .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
                 .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * 20261015-chenweihua：校验当前登录人是否有权访问该流程实例的附件。
+     *
+     * <p>为什么必须补这道校验：Controller 上的 {@code @SaCheckPermission} 只回答
+     * 「是否拥有附件模块的功能权限」，与「是不是这个流程实例的参与人」完全是两回事。
+     * 修复前所有读写接口只凭 instId / fileId / path 放行，任意登录用户遍历 id
+     * 即可读取、下载、删除全公司任意流程的附件（水平越权）。
+     *
+     * <p>判定沿用 {@link #getPermission(String)} 的模型：发起人 / 办理人 / 抄送人可读，
+     * 管理员不受限。
+     *
+     * <p>无登录会话时不做拦截：legacy 外部集成接口（ExternalUseLegacyController）
+     * 不走 Sa-Token 登录态，自身已由 queryInstWithoutApiKey 做校验，
+     * 在此拦截会直接打断第三方集成；而用户侧接口均带 {@code @SaCheckPermission}，
+     * 未登录请求根本到不了这一层。
+     */
+    private void assertInstanceReadable(String instId) {
+        if (instId == null || instId.isBlank()) {
+            throw new ServiceException("流程实例ID不能为空");
+        }
+        String currentUserId = currentLoginIdOrNull();
+        if (currentUserId == null || SecurityUtils.isAdmin()) {
+            return;
+        }
+        if (!isInstanceParticipant(instId, currentUserId)) {
+            log.warn("附件访问被拒绝（非实例参与人）: instId={}, userId={}", instId, currentUserId);
+            throw new ServiceException("无权访问该流程实例的附件");
+        }
+    }
+
+    /**
+     * 20261015-chenweihua：判断当前登录人是否参与该流程实例（发起人 / 办理人 / 抄送人）。
+     */
+    private boolean isInstanceParticipant(String instId, String currentUserId) {
+        var instInfo = instInfoRepository.findByInstId(instId).orElse(null);
+        if (instInfo != null && currentUserId.equals(instInfo.getStarter())) {
+            return true;
+        }
+        List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
+        for (InstStep step : steps) {
+            if (currentUserId.equals(step.getDealUser())) {
+                return true;
+            }
+        }
+        var ccList = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
+        return ccList != null && !ccList.isEmpty();
+    }
+
+    /**
+     * 20261015-chenweihua：取当前登录人ID；无登录会话（legacy 外部接口 / 内部调用）返回 null。
+     */
+    private String currentLoginIdOrNull() {
+        try {
+            return StpUtil.getLoginIdAsString();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
@@ -122,10 +192,15 @@ public class AttachmentService {
 
     /**
      * 删除附件（软删除）
+     * <p>20261015-chenweihua：补归属校验。修复前只凭 fileId 删除，
+     * 任意持有 workflow:attachment:delete 权限的登录用户都能删掉他人的流程附件。
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteAttachment(String fileId) {
         log.info("删除附件: fileId={}", fileId);
+
+        Attachment existing = attachmentRepository.findByFileId(fileId).orElse(null);
+        assertAttachmentMutable(existing, fileId);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         try {
@@ -152,11 +227,14 @@ public class AttachmentService {
     /**
      * 删除附件（按路径）
      * 前端调用: DELETE /workflow/attachment/by-path?path=xxx
+     * <p>20261015-chenweihua：补归属校验。path 完全由前端控制且全局唯一，
+     * 修复前可据此删除任意用户的附件。
      */
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteByPath(String path) {
         log.info("按路径删除附件: path={}", path);
         Attachment attachment = attachmentRepository.findByFileUrl(path).orElse(null);
+        assertAttachmentMutable(attachment, path);
         if (attachment != null) {
             return attachmentRepository.delete(attachment.getFileId());
         }
@@ -189,27 +267,24 @@ public class AttachmentService {
             log.warn("[附件] 操作日志写入失败（不影响删除）: instId={}, err={}", instId, logErr.getMessage());
         }
 
-        // 1. 验证实例ID和文件路径
-        if (filePath == null || filePath.isEmpty()) {
-            log.warn("文件路径为空");
+        // 删除必须同时具备实例ID与服务端已登记的附件记录；不允许仅凭客户端路径删 OSS 对象。
+        if (instId == null || instId.isBlank() || filePath == null || filePath.isBlank()) {
+            log.warn("删除附件被拒绝：实例ID或文件路径为空");
             return false;
         }
 
-        // 2. 查询附件记录
         Attachment attachment = attachmentRepository.findByFileUrl(filePath).orElse(null);
         if (attachment == null) {
-            log.warn("附件记录不存在: filePath={}", filePath);
-            // 文件可能存在但记录不存在，仍然尝试删除
-            return attachmentApplicationService.deleteAttachmentByPath(filePath);
+            log.warn("附件记录不存在，拒绝按路径删除 OSS 对象");
+            return false;
         }
-
-        // 3. 验证实例ID匹配（如果提供了）
-        if (instId != null && !instId.isEmpty() && !instId.equals(attachment.getInstId())) {
+        if (!instId.equals(attachment.getInstId())) {
             log.warn("实例ID不匹配: instId={}, attachment.instId={}", instId, attachment.getInstId());
             return false;
         }
+        assertAttachmentMutable(attachment, filePath);
 
-        // 4. 删除OSS文件
+        // 删除 OSS 文件
         boolean deleted = attachmentApplicationService.deleteAttachmentByPath(filePath);
         if (deleted) {
             // 5. 软删除附件记录
@@ -231,11 +306,42 @@ public class AttachmentService {
 
     /**
      * 获取附件详情（按fileId）
+     * <p>20261015-chenweihua：补实例级访问校验。该方法是 download-url 接口的唯一数据来源，
+     * 修复前任意登录用户可拿到任意附件的下载地址。
      */
     public AttachmentVO getAttachmentByFileId(String fileId) {
-        return attachmentRepository.findByFileId(fileId)
-                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
-                .orElse(null);
+        Attachment attachment = attachmentRepository.findByFileId(fileId).orElse(null);
+        if (attachment != null) {
+            assertInstanceReadable(attachment.getInstId());
+        }
+        return attachment == null ? null
+                : WorkflowPOConverter.INSTANCE.toAttachmentVOFromDomain(attachment);
+    }
+
+    /**
+     * 校验当前登录人是否有权删除该附件。
+     * 与 {@link #getPermission(String)} 的删除权限口径保持一致：上传者、流程发起人或管理员可删；
+     * 对已登记附件的未认证、非删除授权主体均 fail-closed；缺失记录由各调用方按自身契约处理。
+     */
+    private void assertAttachmentMutable(Attachment attachment, String identifier) {
+        if (attachment == null) {
+            return;
+        }
+        String currentUserId = currentLoginIdOrNull();
+        if (currentUserId == null || currentUserId.isBlank()) {
+            throw new ServiceException("请先登录后再操作附件");
+        }
+        if (SecurityUtils.isAdmin() || currentUserId.equals(attachment.getLoginName())) {
+            return;
+        }
+        if (attachment.getInstId() != null) {
+            var instInfo = instInfoRepository.findByInstId(attachment.getInstId()).orElse(null);
+            if (instInfo != null && currentUserId.equals(instInfo.getStarter())) {
+                return;
+            }
+        }
+        log.warn("附件删除被拒绝（非上传者、发起人或管理员）: identifier={}, userId={}", identifier, currentUserId);
+        throw new ServiceException("无权删除该附件");
     }
 
     /**
@@ -305,23 +411,27 @@ public class AttachmentService {
         // 5. 计算权限
         // 读权限：发起人、办理人、抄送人、上传者 都有读权限
         boolean canRead = isInitiator || isHandler || isCcUser || isUploader;
-        // 写权限：发起人、办理人、上传者 有写权限
-        boolean canWrite = isInitiator || isHandler || isUploader;
         // 删权限：发起人、上传者有删除权限
         boolean canDelete = isInitiator || isUploader;
 
         log.debug("附件权限判断: fileId={}, currentUser={}, isInitiator={}, isHandler={}, isCcUser={}, isUploader={}",
                 fileId, currentUserId, isInitiator, isHandler, isCcUser, isUploader);
 
-        return new AttachmentPermissionVO(
-                attachmentId,
-                canRead,
-                canWrite,
-                canDelete,
-                isHandler,
-                isCcUser,
-                isUploader
-        );
+        // 20261015-chenweihua：改为显式 setter 赋值，不再用 7 参位置构造器。
+        // 为什么：AttachmentPermissionVO 的字段顺序是
+        // (attachmentId, initiator, handler, ccUser, uploader, canView, canDelete)，
+        // 而这里原先传的是 (attachmentId, canRead, canWrite, canDelete, isHandler, isCcUser, isUploader)，
+        // 位置整体错位，前端拿到的权限位是乱的——例如「仅上传者」场景下 canView 会变成 false、
+        // canDelete 会变成 true，页面按钮显隐完全不可信。
+        AttachmentPermissionVO permission = new AttachmentPermissionVO();
+        permission.setAttachmentId(attachmentId);
+        permission.setInitiator(isInitiator);
+        permission.setHandler(isHandler);
+        permission.setCcUser(isCcUser);
+        permission.setUploader(isUploader);
+        permission.setCanView(canRead);
+        permission.setCanDelete(canDelete);
+        return permission;
     }
 
     private String getCurrentLoginId() {

@@ -42,6 +42,15 @@ public class ProcessInstanceManagementInfraService
     public static final int HOLD_UP_STATUS_NORMAL = 0;
     public static final int HOLD_UP_STATUS_SUSPENDED = 1;
 
+    /**
+     * 状态未知（P2-8）：InstInfoPO.status / deleteStatus 是 Integer，库里允许为 NULL。
+     * 原先直接写 `po.getStatus() != STATUS_RUNNING` 会触发自动拆箱，遇到 NULL 直接抛 NPE，
+     * 且这类 NPE 出现在终止/挂起这类管理操作里，会把"数据缺一个状态值"放大成整条链路 500。
+     * 统一走下面两个取值方法：状态未知时按"不满足任何可执行状态"处理（保守拒绝），
+     * 删除标记未知时按"未删除"处理（与 SQL 里 `del_flag = 0 OR del_flag IS NULL` 口径一致）。
+     */
+    public static final int STATUS_UNKNOWN = -1;
+
     private final InstInfoMapper instInfoMapper;
     private final FlowableEngineService flowableEngineService;
     private final InstHoldUpInfraService instHoldUpInfraService;
@@ -98,7 +107,7 @@ public class ProcessInstanceManagementInfraService
             log.warn("流程实例不存在: instId={}", instId);
             return false;
         }
-        if (po.getDeleteStatus() == DELETE_STATUS_NORMAL) {
+        if (deleteStatusOf(po) == DELETE_STATUS_NORMAL) {
             log.info("流程实例未删除，无需恢复: instId={}", instId);
             return true;
         }
@@ -117,8 +126,9 @@ public class ProcessInstanceManagementInfraService
             log.warn("流程实例不存在: instId={}", instId);
             return false;
         }
-        if (po.getStatus() != STATUS_RUNNING && po.getStatus() != STATUS_APPLY) {
-            log.warn("流程实例状态不允许终止: instId={}, status={}", instId, po.getStatus());
+        int status = statusOf(po);
+        if (status != STATUS_RUNNING && status != STATUS_APPLY) {
+            log.warn("流程实例状态不允许终止: instId={}, status={}", instId, status);
             return false;
         }
         try {
@@ -198,13 +208,14 @@ public class ProcessInstanceManagementInfraService
         if (po == null) {
             return new ValidationResult(false, "流程实例不存在");
         }
-        if (po.getDeleteStatus() != DELETE_STATUS_NORMAL) {
+        if (deleteStatusOf(po) != DELETE_STATUS_NORMAL) {
             return new ValidationResult(false, "流程实例已删除");
         }
         if (requiredStatus.length > 0) {
+            int current = statusOf(po);
             boolean statusMatch = false;
             for (int status : requiredStatus) {
-                if (po.getStatus() == status) {
+                if (current == status) {
                     statusMatch = true;
                     break;
                 }
@@ -245,6 +256,16 @@ public class ProcessInstanceManagementInfraService
                 .collect(Collectors.toList());
     }
 
+    /** 空安全读取实例状态（P2-8），NULL 视为 {@link #STATUS_UNKNOWN} */
+    private int statusOf(InstInfoPO po) {
+        return po.getStatus() != null ? po.getStatus() : STATUS_UNKNOWN;
+    }
+
+    /** 空安全读取删除标记（P2-8），NULL 视为未删除 */
+    private int deleteStatusOf(InstInfoPO po) {
+        return po.getDeleteStatus() != null ? po.getDeleteStatus() : DELETE_STATUS_NORMAL;
+    }
+
     private String getStatusName(Integer status) {
         if (status == null) return "未知";
         return switch (status) {
@@ -278,10 +299,10 @@ public class ProcessInstanceManagementInfraService
         if (instInfo == null) {
             return new SuspendResult(false, "流程实例不存在", null);
         }
-        if (instInfo.getDeleteStatus() != DELETE_STATUS_NORMAL) {
+        if (deleteStatusOf(instInfo) != DELETE_STATUS_NORMAL) {
             return new SuspendResult(false, "流程实例已删除", null);
         }
-        if (instInfo.getStatus() != STATUS_RUNNING && instInfo.getStatus() != STATUS_APPLY) {
+        if (statusOf(instInfo) != STATUS_RUNNING && statusOf(instInfo) != STATUS_APPLY) {
             return new SuspendResult(false, "流程实例状态不允许挂起，当前状态：" + getStatusName(instInfo.getStatus()), null);
         }
         if (instHoldUpInfraService.isSuspended(instId)) {
@@ -359,10 +380,10 @@ public class ProcessInstanceManagementInfraService
         if (instInfo == null) {
             return new ValidationResult(false, "流程实例不存在");
         }
-        if (instInfo.getDeleteStatus() != DELETE_STATUS_NORMAL) {
+        if (deleteStatusOf(instInfo) != DELETE_STATUS_NORMAL) {
             return new ValidationResult(false, "流程实例已删除");
         }
-        if (instInfo.getStatus() != STATUS_RUNNING && instInfo.getStatus() != STATUS_APPLY) {
+        if (statusOf(instInfo) != STATUS_RUNNING && statusOf(instInfo) != STATUS_APPLY) {
             return new ValidationResult(false, "流程实例状态不允许挂起");
         }
         if (instHoldUpInfraService.isSuspended(instId)) {

@@ -45,6 +45,12 @@ public class CategoryApplicationService {
     //          复用 list(kind=query) 的权限过滤/草稿过滤/收藏过滤口径,而不是裸表数流程定义。
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
 
+    /**
+     * 失效策略（P2-1 复核后保留）：本命名空间的缓存对象是**整棵分类树**，键为 `'tree:' + type`，
+     * 而 {@code TreeTypeEnum} 只有 6 个取值（NORMAL/MONITOR/INSTANCE/APPLY/DEPLOY/ALL）。
+     * 任何一个分类的新增/改名/删除/排序都会让全部 6 棵树的形态变化，受影响键集合就是全命名空间，
+     * 因此 `allEntries = true` 是语义正确的写法，不属于"泛滥"，保留原样。
+     */
     private static final String CACHE_NAME = "workflow:category";
 
     // ==================== 前端适配接口实现 ====================

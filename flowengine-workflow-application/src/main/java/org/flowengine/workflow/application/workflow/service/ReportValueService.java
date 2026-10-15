@@ -12,7 +12,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
@@ -46,26 +45,17 @@ public class ReportValueService {
             Map<String, List<Integer>> newFlowIdMap = getNewFlowIdMap(request.getFlowInstId());
 
             List<ReportValueRequestDTO.SqlDataItem> sqlDataList = request.getSqlData();
-            Map<String, Object> resultValueMap = new ConcurrentHashMap<>();
+            Map<String, Object> resultValueMap = new HashMap<>();
 
-            // 多线程并发计算各子项
-            Thread[] threads = new Thread[sqlDataList.size()];
-            for (int i = 0; i < sqlDataList.size(); i++) {
-                final int index = i;
-                ReportValueRequestDTO.SqlDataItem sqlData = sqlDataList.get(index);
-                threads[i] = new Thread(() -> {
-                    try {
-                        calculateSqlValue(sqlData, resultValueMap, request.getFlowInstId(), newFlowIdMap);
-                    } catch (DataAccessException e) {
-                        log.error("计算SQL值失败(数据库访问): {}", e.getMessage(), e);
-                    }
-                });
-                threads[i].start();
-            }
-
-            // 等待所有线程完成
-            for (Thread thread : threads) {
-                thread.join();
+            // 有序、逐项执行数据库查询，避免每个请求子项都创建原生线程并无界放大数据库并发。
+            for (ReportValueRequestDTO.SqlDataItem sqlData : sqlDataList) {
+                try {
+                    calculateSqlValue(sqlData, resultValueMap, request.getFlowInstId(), newFlowIdMap);
+                } catch (DataAccessException e) {
+                    log.error("计算SQL值失败(数据库访问): {}", e.getMessage(), e);
+                } catch (RuntimeException e) {
+                    log.error("计算SQL值失败(子项): index={}", sqlData == null ? null : sqlData.getIndex(), e);
+                }
             }
 
             // 替换公式中的变量并计算
@@ -179,9 +169,9 @@ public class ReportValueService {
             log.warn("[Security] 报表子项缺少合法的 stepFormId，跳过该子项");
             return;
         }
-        // 分解表单的ID和版本
-        String[] stepFrom = stepFormId.split("_");
-        if (stepFrom.length < 2) {
+        // 分解表单的ID和版本；两段都必须是普通 SQL 标识符片段，禁止把请求内容拼成 SQL 结构。
+        String[] stepFrom = stepFormId.split("_", -1);
+        if (stepFrom.length != 2 || !isSafeSqlIdentifier(stepFrom[0]) || !isSafeSqlIdentifier(stepFrom[1])) {
             log.warn("[Security] 报表子项 stepFormId 格式异常，跳过该子项");
             return;
         }
@@ -253,8 +243,12 @@ public class ReportValueService {
         } else if ("mnew".equalsIgnoreCase(valueType)) {
             // 不存在实例，获取最新值
         } else {
-            // 表名
+            // 表名只能由经过校验的请求片段与服务端流程映射组成。
             String tableName = getTableName(flowId, flowStepId, stepFrom);
+            if (!isSafeSqlIdentifier(tableName)) {
+                log.warn("[Security] 报表计算生成了不安全的表名，跳过该子项");
+                return;
+            }
             setValue(sql.toString().replace("[tableName]", tableName), key, resultValueMap);
         }
     }
@@ -292,6 +286,10 @@ public class ReportValueService {
     private boolean getFieldValue(List<String> tableList, String sql, String flowInstId,
                                   String key, Map<String, Object> resultValueMap) {
         for (String tableName : tableList) {
+            if (!isSafeSqlIdentifier(tableName)) {
+                log.warn("[Security] 元数据返回了不安全的表名，跳过: tableName={}", tableName);
+                continue;
+            }
             String doSql = sql.replace("[tableName]", tableName);
             boolean flag = setValue(doSql, flowInstId, key, resultValueMap);
             if (flag) {
@@ -344,6 +342,7 @@ public class ReportValueService {
      * 报表字段名白名单：只允许常规标识符，用于阻断把任意 SQL 片段拼进 SELECT 列表。
      */
     private static final Pattern SAFE_FIELD_NAME = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]{0,63}$");
+    private static final Pattern SAFE_SQL_IDENTIFIER = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]{0,63}$");
 
     /**
      * 纯数字 ID 列表，如 1,2,3
@@ -354,6 +353,13 @@ public class ReportValueService {
      * 单引号包裹的字面量列表，如 'a','b'
      */
     private static final Pattern SAFE_QUOTED_ITEM = Pattern.compile("^'[^'\\\\;]*'$");
+
+    /**
+     * 校验动态表名或标识符片段是否为单个合法 SQL 标识符。
+     */
+    private static boolean isSafeSqlIdentifier(String identifier) {
+        return identifier != null && SAFE_SQL_IDENTIFIER.matcher(identifier).matches();
+    }
 
     /**
      * 校验报表字段名是否可安全拼入 SQL

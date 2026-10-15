@@ -1,5 +1,6 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import jakarta.annotation.PreDestroy;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -27,14 +28,33 @@ public class WorkFlowInstCacheService {
     private static final Duration REDIS_TTL = Duration.ofMinutes(30);
     private static final Duration LOCAL_TTL = Duration.ofMinutes(5);
 
-    private static final ScheduledExecutorService cleanupExecutor = 
-            Executors.newSingleThreadScheduledExecutor(r -> new Thread(r, "cache-cleanup-%d"));
+    /**
+     * 本地缓存清理线程（P2-4 整改）。
+     * 原实现是 static 字段：生命周期挂在类上而不是 Spring 容器上，容器关闭/热部署时
+     * 既不会被 shutdown，也会因为非守护线程阻止 JVM 退出，每次重启都泄漏一个线程。
+     * 改为实例字段后由 {@link #shutdown()} 在 Bean 销毁时回收；线程同时设为守护线程，
+     * 避免忘记销毁时卡住进程退出。
+     */
+    private final ScheduledExecutorService cleanupExecutor =
+            Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "wf-inst-cache-cleanup");
+                t.setDaemon(true);
+                return t;
+            });
 
     public WorkFlowInstCacheService(RedisTemplate<String, Object> redisTemplate) {
         this.redisTemplate = redisTemplate;
         cleanupExecutor.scheduleAtFixedRate(() -> {
             localCache.entrySet().removeIf(entry -> entry.getValue().isExpired());
         }, 1, 1, TimeUnit.MINUTES);
+    }
+
+    /**
+     * 容器关闭时回收清理线程（P2-4）
+     */
+    @PreDestroy
+    public void shutdown() {
+        cleanupExecutor.shutdownNow();
     }
 
     /**

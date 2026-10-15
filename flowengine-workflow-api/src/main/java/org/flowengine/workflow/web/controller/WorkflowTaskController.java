@@ -117,7 +117,8 @@ public class WorkflowTaskController {
 
     @PostMapping("/complete")
     @Operation(summary = "完成任务", description = "完成任务并提交审批意见")
-    @Idempotent(key = "#dto.getTaskId()", 
+    @Idempotent(key = "#dto.getTaskId() + ':' + #dto.getUserId()",
+                scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")
     public R<Void> completeTask(

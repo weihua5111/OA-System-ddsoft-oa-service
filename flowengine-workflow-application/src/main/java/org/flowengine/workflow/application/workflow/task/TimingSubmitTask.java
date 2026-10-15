@@ -8,6 +8,7 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitP
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -41,32 +42,33 @@ public class TimingSubmitTask {
     @Scheduled(fixedRate = 60000)
     public void executeExpiredSubmits() {
         log.debug("定时提交调度器开始扫描待执行记录...");
-        
+
         try {
-            List<TimingSubmitPO> expiredList = instTimingSubmitMapper.selectList(
-                    new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<TimingSubmitPO>()
-                            .eq(TimingSubmitPO::getStatus, "pending")
-                            .eq(TimingSubmitPO::getDelFlag, 0)
-            );
-            
+            // 20261015-chenweihua：改用 selectPendingSubmits。
+            // 原来这里用 selectList 只按 status=pending 过滤，没有 submit_time 条件，
+            // 设定为「明天 9:00 自动提交」的记录会在保存后的下一次扫描（本任务 60 秒一轮）就被执行掉；
+            // 而且 selectList 无 LIMIT，会把全部 pending 记录一次性拉进内存再在循环里截断。
+            List<TimingSubmitPO> expiredList = instTimingSubmitMapper.selectPendingSubmits(
+                    LocalDateTime.now(), BATCH_SIZE);
+
             if (expiredList == null || expiredList.isEmpty()) {
-                log.debug("无待执行的定时提交记录");
+                log.debug("无到期的定时提交记录");
                 return;
             }
 
-            log.info("发现{}条待执行的定时提交记录", expiredList.size());
+            log.info("发现{}条到期的定时提交记录", expiredList.size());
 
             int processed = 0;
             int failed = 0;
 
             for (TimingSubmitPO submit : expiredList) {
-                if (processed >= BATCH_SIZE) {
-                    log.info("已达到本次处理上限{}条，剩余记录下次处理", BATCH_SIZE);
-                    break;
-                }
-
                 try {
-                    executeSingleSubmit(submit);
+                    // 20261015-chenweihua：状态流转统一交给 executeTimingSubmit，调度器不再自己改状态。
+                    // 原来这里是先 updateById 把状态改成 executing，再调用 executeTimingSubmit；
+                    // 而该方法开头校验「状态必须是 pending」，于是每次都在校验处直接 return，
+                    // executeSubmit 从未被调用，调度器随后又把记录标成 completed ——
+                    // 结果是记录显示已完成，但流程任务实际从未提交，定时提交功能静默失效。
+                    timingSubmitApplicationService.executeTimingSubmit(submit.getId());
                     processed++;
                 } catch (Exception e) {
                     log.error("执行定时提交失败: id={}", submit.getId(), e);
@@ -79,36 +81,6 @@ public class TimingSubmitTask {
 
         } catch (Exception e) {
             log.error("定时提交调度器执行异常", e);
-        }
-    }
-
-    /**
-     * 执行单个定时提交
-     */
-    private void executeSingleSubmit(TimingSubmitPO submit) {
-        log.info("执行定时提交: id={}, instId={}, taskId={}, submitTime={}",
-                submit.getId(), submit.getInstId(), submit.getTaskId(), submit.getSubmitTime());
-
-        // 更新状态为执行中
-        submit.setStatus("executing");
-        submit.setUpdateTime(java.time.LocalDateTime.now());
-        instTimingSubmitMapper.updateById(submit);
-
-        try {
-            // 调用 Application Service 执行提交
-            timingSubmitApplicationService.executeTimingSubmit(submit.getId());
-
-            // 更新状态为已完成
-            submit.setStatus("completed");
-            submit.setExecuteTime(java.time.LocalDateTime.now());
-            instTimingSubmitMapper.updateById(submit);
-            log.info("定时提交执行成功: id={}", submit.getId());
-
-        } catch (Exception e) {
-            log.error("定时提交执行失败: id={}", submit.getId(), e);
-            submit.setStatus("failed");
-            submit.setUpdateTime(java.time.LocalDateTime.now());
-            instTimingSubmitMapper.updateById(submit);
         }
     }
 

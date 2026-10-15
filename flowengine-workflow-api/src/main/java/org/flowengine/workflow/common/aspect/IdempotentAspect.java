@@ -65,7 +65,7 @@ public class IdempotentAspect {
     @Around("@annotation(idempotent)")
     public Object around(ProceedingJoinPoint point, Idempotent idempotent) throws Throwable {
         String bizKey = resolveKey(idempotent.key(), point);
-        String fullKey = buildKey(point, bizKey);
+        String fullKey = buildKey(point, bizKey, idempotent.scope());
 
         log.debug("[幂等性检查] key={}, expireSeconds={}", fullKey, idempotent.expireSeconds());
 
@@ -80,9 +80,26 @@ public class IdempotentAspect {
             // 已经是幂等性异常，直接抛出
             throw e;
         } catch (Throwable e) {
-            // 业务异常：保留幂等键继续排查，不删除
-            log.warn("[幂等性保证] 业务执行异常（键保留继续排查），key={}, error={}", fullKey, e.getMessage());
+            // P2-10：业务失败必须释放幂等键。
+            // 原实现"保留键继续排查"会导致一次真实的失败请求把后续 30 秒内的合法重试全部挡在外面，
+            // 用户看到的是"请勿重复提交"而不是真正的失败原因。业务既然已抛异常，说明这次执行
+            // 没有产生成功结果（事务也一并回滚），放行重试才是幂等语义的本意。
+            release(fullKey);
+            log.warn("[幂等性保证] 业务执行异常，已释放幂等键以允许重试, key={}, error={}", fullKey, e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * 释放幂等键（P2-10）
+     * <p>
+     * 删除失败时只告警：键本身带 TTL，最坏情况是退化成原来的"保留到过期"，不会比修复前更差。
+     */
+    private void release(String key) {
+        try {
+            redissonClient.getBucket(key).delete();
+        } catch (Exception e) {
+            log.warn("[幂等性保证] 释放幂等键失败（将按 TTL 自然过期），key={}, error={}", key, e.getMessage());
         }
     }
 
@@ -103,9 +120,14 @@ public class IdempotentAspect {
      *
      * @param point  连接点
      * @param bizKey 业务键
-     * @return 完整键，格式：idempotent:{className}.{methodName}:{bizKey}
+     * @param scope  业务域；非空时忽略类名方法名，使不同入口共享同一把锁
+     * @return 完整键。指定 scope 时为 idempotent:{scope}:{bizKey}，
+     *         否则为 idempotent:{className}.{methodName}:{bizKey}
      */
-    private String buildKey(ProceedingJoinPoint point, String bizKey) {
+    private String buildKey(ProceedingJoinPoint point, String bizKey, String scope) {
+        if (scope != null && !scope.isBlank()) {
+            return KEY_PREFIX + scope + ":" + bizKey;
+        }
         MethodSignature signature = (MethodSignature) point.getSignature();
         String className = signature.getDeclaringType().getSimpleName();
         String methodName = signature.getName();

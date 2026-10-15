@@ -65,8 +65,17 @@ public class OrphanInstanceCleanupJob {
 
     /** 状态值：孤儿（业务主表有但 Flowable 无） */
     private static final int STATUS_ORPHAN = 99;
-    /** 状态值：运行中（正常值） */
-    private static final int STATUS_RUNNING = 1;
+
+    /**
+     * P2-12：这里原先定义 `STATUS_RUNNING = 1`，与
+     * {@code ProcessInstanceManagementInfraService} 的 `STATUS_APPLY = 1 / STATUS_RUNNING = 2`
+     * 直接冲突。按权威取值，1 是"申请中"、2 才是"执行中"，也就是说本任务一直只扫"申请中"
+     * 的实例，真正"执行中"且缺 step_sign_user 的实例永远进不了扫描范围 —— 而这恰恰是
+     * "流程卡住、待办为 0"的典型形态。改为显式按权威语义定义，并把两类状态都纳入扫描。
+     */
+    private static final int STATUS_APPLY = 1;
+    /** 状态值：执行中（与 ProcessInstanceManagementInfraService.STATUS_RUNNING 对齐） */
+    private static final int STATUS_RUNNING = 2;
 
     /**
      * 入口：每 5 分钟执行一次。
@@ -96,19 +105,23 @@ public class OrphanInstanceCleanupJob {
         // 改用 make_interval(mins => ?)，PG 9.4+ 原生支持，参数为整数。
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT inst_id FROM fe_wf_inst_info " +
-                        "WHERE status = ? AND del_flag = 0 " +
+                        "WHERE status IN (?, ?) AND del_flag = 0 " +
                         "AND create_time < (NOW() - make_interval(mins => ?)) " +
                         "AND NOT EXISTS (SELECT 1 FROM act_ru_execution e " +
                         "                 WHERE e.business_key_ = fe_wf_inst_info.inst_id) " +
                         "LIMIT ?",
-                STATUS_RUNNING, thresholdMinutes, batchSize);
+                STATUS_APPLY, STATUS_RUNNING, thresholdMinutes, batchSize);
         int count = 0;
         for (Map<String, Object> row : rows) {
             String instId = (String) row.get("inst_id");
             try {
+                // P2-12：补上状态前置条件。原 SQL 只按 inst_id 更新，扫描到执行的这几十毫秒里
+                // 实例若已被正常推进到"已办结"，会被这条 UPDATE 反向改回孤儿状态。
+                // 加 status IN (申请中, 执行中) 后，抢不到行就返回 0，本轮跳过。
                 int updated = jdbcTemplate.update(
-                        "UPDATE fe_wf_inst_info SET status = ?, update_time = NOW() WHERE inst_id = ?",
-                        STATUS_ORPHAN, instId);
+                        "UPDATE fe_wf_inst_info SET status = ?, update_time = NOW() " +
+                                "WHERE inst_id = ? AND status IN (?, ?)",
+                        STATUS_ORPHAN, instId, STATUS_APPLY, STATUS_RUNNING);
                 if (updated > 0) {
                     count++;
                     log.warn("[OrphanCleanup] 类型A: instId={} 标记为 orphan（业务主表在但 Flowable 没有 execution）", instId);
@@ -134,12 +147,12 @@ public class OrphanInstanceCleanupJob {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
                 "SELECT i.inst_id, i.proc_id, i.proc_key, i.starter, i.current_step_id AS step_id, i.current_step_name AS step_name, i.taskid AS task_id " +
                         "FROM fe_wf_inst_info i " +
-                        "WHERE i.status = ? AND i.del_flag = 0 " +
+                        "WHERE i.status IN (?, ?) AND i.del_flag = 0 " +
                         "AND i.create_time < (NOW() - make_interval(mins => ?)) " +
                         "AND NOT EXISTS (SELECT 1 FROM fe_wf_step_sign_user s " +
                         "                 WHERE s.inst_id = i.inst_id AND s.del_flag = 0) " +
                         "LIMIT ?",
-                STATUS_RUNNING, thresholdMinutes, batchSize);
+                STATUS_APPLY, STATUS_RUNNING, thresholdMinutes, batchSize);
         int count = 0;
         // 批量取回实例，替代循环内逐个 selectByInstId（原本每条候选记录一次查询）。
         // 后续只以「实例是否存在」作为判据，用索引查找即可，不需要按候选顺序迭代。

@@ -57,6 +57,14 @@ public interface WfSubscribeMapper extends BaseMapper<WfSubscribePO> {
     WfSubscribePO selectBySubscribeId(@Param("subscribeId") String subscribeId);
 
     /**
+     * 订阅并发保护（P2-9）：取 PostgreSQL 事务级咨询锁。
+     * 锁在事务提交/回滚时自动释放，无需显式 unlock，也不依赖表上是否存在唯一索引。
+     * 用于把「查是否已订阅 → 插入」这段 check-then-insert 串行化，避免双击产生两条 ACTIVE 订阅。
+     */
+    @Select("SELECT pg_advisory_xact_lock(#{lockKey}::bigint)")
+    void lockSubscribeKey(@Param("lockKey") long lockKey);
+
+    /**
      * 物理删除：根据 proc_key 删除该流程所有订阅记录（用于彻底删除级联清理）
      */
     @Delete("DELETE FROM fe_wf_subscribe WHERE proc_key = #{procKey}")

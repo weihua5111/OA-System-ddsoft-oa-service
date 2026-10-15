@@ -31,12 +31,24 @@ public final class JsEvaluator {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(JsEvaluator.class);
 
-    private static final ScriptEngine ENGINE;
-
-    static {
+    /**
+     * P2-6：原先 {@code flowengine-workflow-api} 下还存有一份同名实现，两份的白名单正则一致
+     * 但危险关键字表不同（api 版缺 `packages`），安全加固容易只改一边而漂移。
+     * 全仓核实 api 版零调用方，已删除，本类成为唯一实现。
+     * <p>
+     * 同时修掉一个更实际的问题：原来这里是 static 单例 ScriptEngine。
+     * ScriptEngine 实例本身不是线程安全的（Nashorn 明确要求每线程独立实例或加 bindings 同步），
+     * 报表统计是并发查询路径，多线程共用一个引擎会出现 Binding 串改、求值结果错乱。
+     * 改为 ThreadLocal，与 api 版原先的正确写法对齐。
+     */
+    private static final ThreadLocal<ScriptEngine> ENGINE = ThreadLocal.withInitial(() -> {
         ScriptEngineManager manager = new ScriptEngineManager();
-        ENGINE = manager.getEngineByName("JavaScript");
-    }
+        ScriptEngine engine = manager.getEngineByName("JavaScript");
+        if (engine == null) {
+            engine = manager.getEngineByName("js");
+        }
+        return engine;
+    });
 
     private JsEvaluator() {
     }
@@ -49,11 +61,13 @@ public final class JsEvaluator {
             log.error("表达式未通过安全校验，拒绝求值: expression={}", expression);
             return expression;
         }
-        if (ENGINE == null) {
+        ScriptEngine engine = ENGINE.get();
+        if (engine == null) {
+            log.error("无可用的 JavaScript 引擎，跳过求值");
             return expression;
         }
         try {
-            return ENGINE.eval(expression);
+            return engine.eval(expression);
         } catch (ScriptException e) {
             log.error("JavaScript表达式执行失败: expression={}, error={}", expression, e.getMessage());
             return expression;

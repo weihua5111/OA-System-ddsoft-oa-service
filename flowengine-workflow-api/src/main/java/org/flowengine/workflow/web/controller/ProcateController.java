@@ -22,6 +22,11 @@ import java.util.stream.Collectors;
 
 /**
  * 流程分类旧接口控制器 - 兼容 flowsvc 的 ProcateController
+ * <p>
+ * P2-16 复核结论：类名 {@code Procate} 不是拼写错误，不要"顺手改掉"。
+ * 它来自被替换的老系统 flowsvc 的同名控制器，本类存在的唯一目的就是 1:1 承接
+ * {@code /procate/**} 这批旧路径（见下方列表）。改名会切断与老系统的对应关系，
+ * 让"这段代码是为了兼容哪个老接口"这条信息丢失，而收益为零。
  *
  * @deprecated 本控制器已废弃，仅供前端兼容使用。新前端请使用 {@link CategoryController}，即 workflow/category/*
  * <p>

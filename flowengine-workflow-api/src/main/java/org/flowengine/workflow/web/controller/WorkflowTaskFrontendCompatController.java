@@ -13,6 +13,7 @@ import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskVO;
 import org.flowengine.workflow.application.workflow.dto.ProcessUrgeDTO;
 import org.flowengine.workflow.application.workflow.dto.QuickOpinionDTO;
+import org.flowengine.workflow.common.annotation.Idempotent;
 import org.flowengine.workflow.application.workflow.service.InstCcApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;
@@ -764,6 +765,13 @@ public class WorkflowTaskFrontendCompatController {
      */
     @PostMapping("/approve")
     @Operation(summary = "快捷审批(直接同意)")
+    // 20261015-chenweihua：补幂等并归入 wf:complete 业务域。
+    // 为什么：此前该兼容入口与 /wf/task/complete、/process/submit 各自独立，
+    // 前端从不同入口重复提交同一 taskId 时互不感知，会被重复处理。
+    @Idempotent(key = "#data['taskId'] + ':' + #data['userId']",
+                scope = "wf:complete",
+                expireSeconds = 30,
+                message = "任务正在提交中，请勿重复提交")
     public R<Void> approve(@RequestBody Map<String, Object> data) {
         log.info("[快捷审批] data={}", data);
         String taskId = data.get("taskId") != null ? String.valueOf(data.get("taskId")) : null;
@@ -1374,6 +1382,11 @@ public class WorkflowTaskFrontendCompatController {
 
     @PostMapping("/complete")
     @Operation(summary = "完成任务")
+    // 20261015-chenweihua：补幂等并归入 wf:complete 业务域，与主审批入口互斥。
+    @Idempotent(key = "#body.getTaskId() + ':' + #body.getUserId()",
+                scope = "wf:complete",
+                expireSeconds = 30,
+                message = "任务正在提交中，请勿重复提交")
     public R<Void> complete(@Validated @RequestBody TaskActionDTO body) {
         taskApplicationService.completeTask(body.getTaskId(), body);
         return R.ok();
@@ -1945,6 +1958,11 @@ public class WorkflowTaskFrontendCompatController {
 
     @PostMapping("/submit")
     @Operation(summary = "自由流程提交(兼容)")
+    // 20261015-chenweihua：补幂等并归入 wf:complete 业务域，与主审批入口互斥。
+    @Idempotent(key = "#body.getTaskId() + ':' + #body.getUserId()",
+                scope = "wf:complete",
+                expireSeconds = 30,
+                message = "任务正在提交中，请勿重复提交")
     public R<Void> freeflowSubmit(@RequestBody TaskActionDTO body) {
         if (body == null || body.getTaskId() == null || body.getTaskId().isBlank()) {
             return R.fail("任务ID不能为空");

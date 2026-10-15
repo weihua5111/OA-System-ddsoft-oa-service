@@ -1,6 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.constant.TenantConstants;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.workflow.application.component.CopyToUserComponent;
 import org.flowengine.workflow.application.component.CopyToUserComponent.*;
 import org.flowengine.workflow.domain.model.instance.WorkflowCc;
@@ -31,6 +33,10 @@ public class CopyToUserService {
 
     private final CopyToUserComponent copyToUserComponent;
 
+    /**
+     * 失效策略（P2-1 整改）：单条读写按 ccId 精确失效；markAllAsRead 影响该用户全部抄送
+     * 详情键（键集合未知），保留整命名空间失效。
+     */
     private static final String CACHE_NAME = "workflow:copyto:service";
 
     /**
@@ -55,7 +61,7 @@ public class CopyToUserService {
                 .urgency(request.getUrgency())
                 .ccUserId(request.getCcUserId())
                 .ccUserName(request.getCcUserName())
-                .tenantId(request.getTenantId())
+                .tenantId(resolveTenantId())
                 .build();
 
         return copyToUserComponent.createCcRecord(dto);
@@ -82,7 +88,7 @@ public class CopyToUserService {
                 .title(request.getTitle())
                 .urgency(request.getUrgency())
                 .ccUsers(request.getCcUsers())
-                .tenantId(request.getTenantId())
+                .tenantId(resolveTenantId())
                 .build();
 
         return copyToUserComponent.batchCreateCcRecords(dto);
@@ -109,9 +115,28 @@ public class CopyToUserService {
     }
 
     /**
+     * 租户ID一律取服务端登录态，不接受客户端入参（P2-5）。
+     * <p>
+     * 原实现直接把 {@code request.getTenantId()} 写进抄送记录，租户归属完全由调用方说了算，
+     * 等于开放了"把数据写到任意租户下"的越权写入面。本类当前零调用方（尚未接入，暂不可利用），
+     * 但一旦接入就是现成的漏洞，这里先按服务端上下文收敛。
+     */
+    private Long resolveTenantId() {
+        try {
+            String tenantId = LoginHelper.getTenantId();
+            if (tenantId != null && !tenantId.isBlank()) {
+                return Long.valueOf(tenantId.trim());
+            }
+        } catch (Exception e) {
+            log.warn("[抄送服务] 获取登录态租户ID失败，回退默认租户: err={}", e.getMessage());
+        }
+        return Long.valueOf(TenantConstants.DEFAULT_TENANT_ID);
+    }
+
+    /**
      * 标记抄送为已读
      */
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #ccId")
     public boolean markCcAsRead(String ccId) {
         return copyToUserComponent.markAsRead(ccId);
     }
@@ -119,6 +144,7 @@ public class CopyToUserService {
     /**
      * 标记所有抄送为已读
      */
+    // 批量写：该用户下所有抄送详情均已变更，键集合未知，保留整命名空间失效
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public int markAllAsRead(String ccUserId) {
         return copyToUserComponent.markAllAsRead(ccUserId);
@@ -141,7 +167,7 @@ public class CopyToUserService {
     /**
      * 删除抄送记录
      */
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #ccId")
     public boolean deleteCc(String ccId) {
         return copyToUserComponent.deleteCcRecord(ccId);
     }

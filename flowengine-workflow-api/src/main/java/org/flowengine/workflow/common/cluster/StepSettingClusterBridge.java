@@ -1,4 +1,4 @@
-package org.flowengine.workflow.web.controller;
+package org.flowengine.workflow.common.cluster;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;

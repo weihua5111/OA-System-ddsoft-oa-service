@@ -40,9 +40,20 @@ public class CategoryStatisticsApplicationService {
 
     /**
      * 获取柱状图数据（简洁版）
+     * <p>
+     * P2-3：原先这里 `return getHistogramDataWithDate(...)` 是同类自调用，Spring 缓存代理
+     * 不会拦截内部调用，本方法上的 @Cacheable 完全不生效。改为与带日期版本各自独立走代理，
+     * 共用私有方法 loadHistogramData；两个版本的缓存键在无日期入参时收敛为同一个
+     * （`userId:null:null`），语义一致且不会因为多一份缓存而读到不同口径。
+     * <p>
+     * P2-2：缓存键补上 userId 维度。当前 SQL 未做 userId 过滤（口径是全量统计），
+     * 补维度不改变现网结果；但一旦后续给 SQL 加上按人过滤，未带 userId 的键会立刻变成
+     * 跨用户串数据的越权 Bug，这里提前把维度钉死。
      */
+    @Cacheable(value = "stats:histogram", key = "#userId + ':null:null'",
+            unless = "#result == null || #result.isEmpty()")
     public List<Map<String, Object>> getHistogramData(String userId) {
-        return getHistogramDataWithDate(userId, null, null);
+        return loadHistogramData(userId, null, null);
     }
 
     /**
@@ -53,9 +64,16 @@ public class CategoryStatisticsApplicationService {
      * @param endDate   结束日期
      * @return 柱状图数据列表
      */
-    @Cacheable(value = "stats:histogram", key = "#startDate + ':' + #endDate",
+    @Cacheable(value = "stats:histogram", key = "#userId + ':' + #startDate + ':' + #endDate",
             unless = "#result == null || #result.isEmpty()")
     public List<Map<String, Object>> getHistogramDataWithDate(String userId, String startDate, String endDate) {
+        return loadHistogramData(userId, startDate, endDate);
+    }
+
+    /**
+     * 柱状图数据实际加载逻辑（不走代理，缓存由上面两个入口方法控制）
+     */
+    private List<Map<String, Object>> loadHistogramData(String userId, String startDate, String endDate) {
         log.info("获取柱状图数据: userId={}, startDate={}, endDate={}", userId, startDate, endDate);
 
         List<Map<String, Object>> result = new ArrayList<>();
@@ -103,9 +121,14 @@ public class CategoryStatisticsApplicationService {
 
     /**
      * 获取饼图数据（简洁版）
+     * <p>
+     * 同 P2-3 / P2-2 的整改说明见 {@link #getHistogramData(String)}：拆开自调用让缓存代理生效，
+     * 并把 userId 钉进缓存键。
      */
+    @Cacheable(value = "stats:piechart", key = "#userId + ':null:null'",
+            unless = "#result == null || #result.isEmpty()")
     public List<Map<String, Object>> getPieChartData(String userId) {
-        return getPieChartDataWithDate(userId, null, null);
+        return loadPieChartData(userId, null, null);
     }
 
     /**
@@ -116,9 +139,16 @@ public class CategoryStatisticsApplicationService {
      * @param endDate   结束日期
      * @return 饼图数据列表
      */
-    @Cacheable(value = "stats:piechart", key = "#startDate + ':' + #endDate",
+    @Cacheable(value = "stats:piechart", key = "#userId + ':' + #startDate + ':' + #endDate",
             unless = "#result == null || #result.isEmpty()")
     public List<Map<String, Object>> getPieChartDataWithDate(String userId, String startDate, String endDate) {
+        return loadPieChartData(userId, startDate, endDate);
+    }
+
+    /**
+     * 饼图数据实际加载逻辑（不走代理，缓存由上面两个入口方法控制）
+     */
+    private List<Map<String, Object>> loadPieChartData(String userId, String startDate, String endDate) {
         log.info("获取饼图数据: userId={}, startDate={}, endDate={}", userId, startDate, endDate);
 
         List<Map<String, Object>> result = new ArrayList<>();

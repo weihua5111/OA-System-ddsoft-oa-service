@@ -35,6 +35,11 @@ public class RelatedDataApplicationService {
 
     private final WorkflowRelatedDataRepository relatedDataRepository;
 
+    /**
+     * 失效策略（P2-1 整改）：新增不产生失效，改删按主键精确失效；
+     * batchCreate / batchDelete / deleteByInstId 影响的键集合未知（且循环内为同类自调用），
+     * 保留整命名空间失效。注意该命名空间与 WorkflowRelatedDataService 共用。
+     */
     private static final String CACHE_NAME = "workflow:relateddata";
 
     /**
@@ -78,7 +83,6 @@ public class RelatedDataApplicationService {
      * Create related data
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long create(RelatedDataCreateRequest request) {
         log.info("Create related data: instId={}, dataType={}, dataKey={}",
                 request.getInstId(), request.getDataType(), request.getDataKey());
@@ -102,7 +106,7 @@ public class RelatedDataApplicationService {
      * Update related data
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void update(Long id, RelatedDataUpdateRequest request) {
         log.info("Update related data: id={}", id);
 
@@ -123,7 +127,7 @@ public class RelatedDataApplicationService {
      * Delete related data
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'detail_' + #id")
     public void delete(Long id) {
         log.info("Delete related data: id={}", id);
 
@@ -139,6 +143,7 @@ public class RelatedDataApplicationService {
     /**
      * Batch create related data
      */
+    // 批量写：新记录无历史缓存条目，循环内为同类自调用，保留整命名空间失效以防列表类缓存未来接入后失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public int batchCreate(List<RelatedDataCreateRequest> requests) {
@@ -160,6 +165,7 @@ public class RelatedDataApplicationService {
     /**
      * Batch delete related data
      */
+    // 批量写：影响 N 个详情键，循环内为同类自调用，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public int batchDelete(List<Long> ids) {
@@ -197,6 +203,7 @@ public class RelatedDataApplicationService {
     /**
      * Delete all related data for process instance
      */
+    // 批量写：按 instId 删除，受影响的详情键集合未知，保留整命名空间失效
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void deleteByInstId(String instId) {

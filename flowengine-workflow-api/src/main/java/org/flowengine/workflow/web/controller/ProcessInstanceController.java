@@ -46,15 +46,12 @@ public class ProcessInstanceController {
 
     @PostMapping("/start")
     @Operation(summary = "启动流程", description = "启动一个新的流程实例")
-    public R<ProcessInstanceVO> start(@Validated @RequestBody ProcessInstanceCreateDTO dto,
-                                      @RequestHeader(value = "X-User-Id", required = false) String userId) {
-        // 20260723-修复：starter 兜底链改为 X-User-Id → SaToken 登录用户 → 业务异常。
-        // 之前直接 fallback "SYSTEM" 会留下 starter='SYSTEM' 的脏数据，
-        // 之后按 starter 过滤查询（"我的申请 / 全部"）就再也查不到这条流程。
-        // 现在严格走登录态链路：拿不到任何用户身份 → 直接拒绝，避免静默写脏数据。
-        String effectiveUserId = firstNonBlank(userId, currentLoginIdOrNull());
-        if (effectiveUserId == null) {
-            log.warn("启动流程被拒绝：未获取到登录用户（X-User-Id={}, SaToken 未登录）", userId);
+    public R<ProcessInstanceVO> start(@Validated @RequestBody ProcessInstanceCreateDTO dto) {
+        // 发起人必须来自服务端认证上下文；X-User-Id 仅为兼容请求头，不作为身份凭据。
+        // 系统代发应走独立、可审计的授权入口，不能由调用方自行指定 starter。
+        String effectiveUserId = currentLoginIdOrNull();
+        if (effectiveUserId == null || effectiveUserId.isBlank()) {
+            log.warn("启动流程被拒绝：认证上下文中未获取到登录用户");
             throw new org.flowengine.common.exception.BusinessException("无法识别发起人，请重新登录后再发起流程");
         }
         log.info("启动流程请求: procKey={}, userId={}", dto.getProcKey(), effectiveUserId);
@@ -629,21 +626,6 @@ public class ProcessInstanceController {
      */
     private String currentLoginIdOrNull() {
         return getCurrentUserId();
-    }
-
-    /**
-     * 20260723-新增：返回第一个非空非 blank 的字符串；都为空时返回 null。
-     */
-    private static String firstNonBlank(String... values) {
-        if (values == null) {
-            return null;
-        }
-        for (String v : values) {
-            if (v != null && !v.isBlank()) {
-                return v;
-            }
-        }
-        return null;
     }
 
     /**

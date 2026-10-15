@@ -51,6 +51,11 @@ public class WorkflowStampService {
      */
     private final PlatformTransactionManager transactionManager;
 
+    /**
+     * 失效策略（P2-1 整改）：本类缓存键为 `'id:' + id`（StampApplicationService 用 `'detail_' + id`，
+     * 共用同一命名空间）。新增不产生失效，改删按主键精确失效；setDefault 会连带清除
+     * 该用户其他印章的默认标记（受影响键集合未知），保留整命名空间失效。
+     */
     private static final String CACHE_NAME = "workflow:stamp";
 
     /**
@@ -80,7 +85,6 @@ public class WorkflowStampService {
      * 开发时间：2026-10-05
      * 作者：chenweihua
      */
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
     public Long upload(MultipartFile file, String stampName, String stampType, Long userId) throws IOException {
         log.info("Upload stamp: stampName={}, stampType={}, userId={}", stampName, stampType, userId);
 
@@ -109,7 +113,7 @@ public class WorkflowStampService {
      * Update stamp
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'id:' + #dto.id")
     public void update(WorkflowStampDTO dto) {
         log.info("Update stamp: id={}", dto.getId());
         WorkflowStamp stamp = stampRepository.selectById(dto.getId());
@@ -130,7 +134,7 @@ public class WorkflowStampService {
      * Delete stamp
      */
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(value = CACHE_NAME, allEntries = true)
+    @CacheEvict(value = CACHE_NAME, key = "'id:' + #stampId")
     public void delete(Long stampId) {
         log.info("Delete stamp: stampId={}", stampId);
         WorkflowStamp stamp = stampRepository.selectById(stampId);
@@ -150,6 +154,7 @@ public class WorkflowStampService {
      * Set default stamp
      */
     @Transactional(rollbackFor = Exception.class)
+    // 会先清除该用户其他印章的默认标记，受影响的键集合未知，保留整命名空间失效
     @CacheEvict(value = CACHE_NAME, allEntries = true)
     public void setDefault(Long stampId) {
         log.info("Set default stamp: stampId={}", stampId);
