@@ -32,8 +32,8 @@ public class ProcessSettingController {
 
     @PostMapping("/create")
     @Operation(summary = "创建设置", description = "创建设置")
-    public R<Long> create(@Validated @RequestBody ProcessSettingCreateDTO dto,
-                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Long> create(@Validated @RequestBody ProcessSettingCreateDTO dto) {
+        String userId = getCurrentUserId();
         log.info("创建设置请求: procDefKey={}, settingType={}, userId={}",
                 dto.getProcDefKey(), dto.getSettingType(), userId);
         return R.ok(processSettingApplicationService.create(dto, userId));
@@ -42,8 +42,8 @@ public class ProcessSettingController {
     @PutMapping("/update/{id}")
     @Operation(summary = "更新设置", description = "更新设置")
     public R<Void> update(@PathVariable Long id,
-                          @Validated @RequestBody ProcessSettingCreateDTO dto,
-                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                          @Validated @RequestBody ProcessSettingCreateDTO dto) {
+        String userId = getCurrentUserId();
         log.info("更新设置请求: id={}, userId={}", id, userId);
         processSettingApplicationService.update(id, dto, userId);
         return R.ok();
@@ -77,8 +77,8 @@ public class ProcessSettingController {
     @PutMapping("/{id}/toggle")
     @Operation(summary = "切换状态", description = "启用/禁用流程设置")
     public R<Void> toggleStatus(@PathVariable Long id,
-                                  @RequestParam Integer status,
-                                  @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                                  @RequestParam Integer status) {
+        String userId = getCurrentUserId();
         log.info("切换设置状态: id={}, status={}, userId={}", id, status, userId);
         processSettingApplicationService.toggleStatus(id, status, userId);
         return R.ok();
@@ -86,10 +86,23 @@ public class ProcessSettingController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除设置", description = "删除设置")
-    public R<Void> delete(@PathVariable Long id,
-                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> delete(@PathVariable Long id) {
+        String userId = getCurrentUserId();
         log.info("删除设置请求: id={}, userId={}", id, userId);
         processSettingApplicationService.delete(id, userId);
         return R.ok();
+    }
+
+    /**
+     * 20261015-chenweihua：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
+     * 为什么：原实现从 X-User-Id 请求头取操作人，该头由前端全局注入且客户端完全可控，
+     * 可冒用他人身份创建设置、切换启停与删除，也让设置表的操作人字段失真。
+     */
+    private String getCurrentUserId() {
+        try {
+            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

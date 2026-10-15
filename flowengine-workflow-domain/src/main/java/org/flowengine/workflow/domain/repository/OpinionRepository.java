@@ -34,6 +34,16 @@ public interface OpinionRepository {
     /** 查询某步骤下的意见列表。 */
     List<Opinion> findByStepId(String stepId);
 
+    /**
+     * 按「实例 + 步骤」组合查询意见列表。
+     *
+     * <p>20261015-A0-2 第 7 批新增：ExternalUseLegacyController 的旧端 /use/getComments
+     * 支持只传 instId（查全实例）或同时传 instId+stepId（查单步骤）两种口径，
+     * 后者原先直连 {@code OpinionMapper.selectByInstIdAndStepId}。SQL 为逐字平移，
+     * 不在此处做排序或过滤加工。
+     */
+    List<Opinion> findByInstIdAndStepId(String instId, String stepId);
+
     /** 更新意见评分，返回影响行数。 */
     int updateScore(String opinionId, Integer score, String scoreUserId);
 }

@@ -2,13 +2,10 @@ package org.flowengine.workflow.application.workflow.scheduler;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
-import org.flowengine.workflow.domain.model.instance.InstInfo;
-import org.flowengine.workflow.domain.repository.InstInfoRepository;
+import org.flowengine.workflow.domain.gateway.OrphanCleanupGateway;
 import org.flowable.engine.ProcessEngine;
 import org.flowable.engine.runtime.Execution;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -51,8 +48,14 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class OrphanInstanceCleanupJob {
 
-    private final JdbcTemplate jdbcTemplate;
-    private final InstInfoRepository instInfoRepository;
+    /**
+     * 孤儿清理数据访问网关（domain 端口）。
+     *
+     * 20261015-P1-5b：原先本任务直接注入 JdbcTemplate，跨 fe_wf_inst_info /
+     * fe_wf_step_sign_user / act_ru_* 三组表做 SQL。这些 SQL 属「跨边界一致性探测」，
+     * 不属于任何单一聚合的仓储职责，故收敛为独立端口由 infrastructure 实现。
+     */
+    private final OrphanCleanupGateway orphanCleanupGateway;
     private final ProcessEngine processEngine;
 
     /** 阈值：启动后超过这个分钟还没"引擎完整"就视为可疑。默认 5 分钟。 */
@@ -85,98 +88,101 @@ public class OrphanInstanceCleanupJob {
     public void cleanup() {
         long start = System.currentTimeMillis();
         try {
-            int markedOrphan = scanTypeA_InstInfoWithoutFlowable();
-            int rebuiltSignuser = scanTypeB_InstInfoWithoutSignUser();
+            // 20261015-chenweihua：类型 A 的结果要传给类型 B 做排除。
+            // 类型 A = 「inst_info 在、Flowable 无 execution」，类型 B = 「inst_info 在、step_sign_user 为空」，
+            // 若一个实例同时满足两者（启动彻底失败的典型形态），它会在两条扫描里各告警一次，
+            // 而且类型 B 那句「等下一次扫描升级为 orphan」其实本轮类型 A 就已经把它标成 orphan 了 ——
+            // 两条互相矛盾的信息同时落到日志里，运维无法判断以哪条为准。
+            // 让类型 A 先跑，把已标记为 orphan 的 instId 回传给类型 B 跳过，告警不再重复。
+            TypeAResult typeA = scanTypeA_InstInfoWithoutFlowable();
+            int rebuiltSignuser = scanTypeB_InstInfoWithoutSignUser(typeA.markedInstIds());
             int deletedActRu = scanTypeC_FlowableWithoutInstInfo();
             long cost = System.currentTimeMillis() - start;
             log.info("[OrphanCleanup] 完成: instInfoOrphan={}, rebuiltSignuser={}, deletedFlowable={}, 耗时={}ms",
-                    markedOrphan, rebuiltSignuser, deletedActRu, cost);
+                    typeA.count(), rebuiltSignuser, deletedActRu, cost);
         } catch (Exception e) {
             log.error("[OrphanCleanup] 任务失败，不影响下次执行: {}", e.getMessage(), e);
         }
     }
 
     /**
+     * 类型 A 的扫描结果。
+     *
+     * @param count         本轮实际被标记为 orphan 的实例数
+     * @param markedInstIds 本轮实际标记成功的实例 ID，供类型 B 排除重复告警
+     */
+    private record TypeAResult(int count, java.util.Set<String> markedInstIds) {
+    }
+
+    /**
      * 类型 A：业务主表有，但 Flowable 引擎没对应 execution。
      * 处理：把 inst_info.status 标记为 orphan（不删，保留证据）。
      */
-    private int scanTypeA_InstInfoWithoutFlowable() {
+    private TypeAResult scanTypeA_InstInfoWithoutFlowable() {
         // 20260725-修复：INTERVAL '? minutes' 中 ? 被单引号字面化，导致占位符数量不足。
         // 改用 make_interval(mins => ?)，PG 9.4+ 原生支持，参数为整数。
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT inst_id FROM fe_wf_inst_info " +
-                        "WHERE status IN (?, ?) AND del_flag = 0 " +
-                        "AND create_time < (NOW() - make_interval(mins => ?)) " +
-                        "AND NOT EXISTS (SELECT 1 FROM act_ru_execution e " +
-                        "                 WHERE e.business_key_ = fe_wf_inst_info.inst_id) " +
-                        "LIMIT ?",
+        List<Map<String, Object>> rows = orphanCleanupGateway.selectOrphanInstIds(
                 STATUS_APPLY, STATUS_RUNNING, thresholdMinutes, batchSize);
         int count = 0;
+        java.util.Set<String> markedInstIds = new java.util.HashSet<>();
         for (Map<String, Object> row : rows) {
             String instId = (String) row.get("inst_id");
             try {
                 // P2-12：补上状态前置条件。原 SQL 只按 inst_id 更新，扫描到执行的这几十毫秒里
                 // 实例若已被正常推进到"已办结"，会被这条 UPDATE 反向改回孤儿状态。
                 // 加 status IN (申请中, 执行中) 后，抢不到行就返回 0，本轮跳过。
-                int updated = jdbcTemplate.update(
-                        "UPDATE fe_wf_inst_info SET status = ?, update_time = NOW() " +
-                                "WHERE inst_id = ? AND status IN (?, ?)",
+                int updated = orphanCleanupGateway.markStatusOrphan(
                         STATUS_ORPHAN, instId, STATUS_APPLY, STATUS_RUNNING);
                 if (updated > 0) {
                     count++;
+                    markedInstIds.add(instId);
                     log.warn("[OrphanCleanup] 类型A: instId={} 标记为 orphan（业务主表在但 Flowable 没有 execution）", instId);
                 }
             } catch (Exception e) {
                 log.error("[OrphanCleanup] 类型A 处理失败: instId={}, err={}", instId, e.getMessage());
             }
         }
-        return count;
+        return new TypeAResult(count, markedInstIds);
     }
 
     /**
      * 类型 B：业务主表有，但 step_sign_user 一条都没有。
-     * 处理：尝试重新补建待办（如果 Flowable 那边有 active task，可以用 active task 的 stepId）。
-     * 如果 Flowable 那边也没 task，又会落到类型 A 的下一次扫描 → 标记 orphan。
+     *
+     * <p>本方法只做「告警与分流」，不做任何写操作 —— 真正补建待办需要走
+     * {@code WorkflowStartStepApplicationService.initStartStep}，它必须在主事务内执行，
+     * 由运维通过 {@code /workflow/workflow/restartStep} 手动触发。因此返回值语义为
+     * 「需人工介入的实例数」，不再对外声称"已重建"。
+     *
+     * @param alreadyOrphanedByTypeA 类型 A 本轮已标记为 orphan 的实例 ID，这些实例不再重复告警
+     * @return 需人工介入的实例数（Flowable 有 task、确实需要补建 sign_user 的条数）
      */
-    private int scanTypeB_InstInfoWithoutSignUser() {
+    private int scanTypeB_InstInfoWithoutSignUser(java.util.Set<String> alreadyOrphanedByTypeA) {
         // 20260725-修复：
         //   1) INTERVAL '? minutes' 占位符问题 -> make_interval(mins => ?)
         //   2) 字段名对齐：
         //      - fe_wf_inst_info 是 current_step_id / current_step_name / taskid (非 step_id / step_name / task_id)
         //      - fe_wf_step_sign_user 是 inst_id (非 instid)
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT i.inst_id, i.proc_id, i.proc_key, i.starter, i.current_step_id AS step_id, i.current_step_name AS step_name, i.taskid AS task_id " +
-                        "FROM fe_wf_inst_info i " +
-                        "WHERE i.status IN (?, ?) AND i.del_flag = 0 " +
-                        "AND i.create_time < (NOW() - make_interval(mins => ?)) " +
-                        "AND NOT EXISTS (SELECT 1 FROM fe_wf_step_sign_user s " +
-                        "                 WHERE s.inst_id = i.inst_id AND s.del_flag = 0) " +
-                        "LIMIT ?",
+        List<Map<String, Object>> rows = orphanCleanupGateway.selectInstIdsWithoutSignUser(
                 STATUS_APPLY, STATUS_RUNNING, thresholdMinutes, batchSize);
-        int count = 0;
-        // 批量取回实例，替代循环内逐个 selectByInstId（原本每条候选记录一次查询）。
-        // 后续只以「实例是否存在」作为判据，用索引查找即可，不需要按候选顺序迭代。
-        // 开发时间：2026-10-05
-        // 作者：chenweihua
+        // 20261015-chenweihua：这里原先批量把 InstInfo 装进 Map，再在循环里 map.get 判空，
+        // 但整个循环只用到「实例是否还存在」这一个布尔信息 —— 实体读回来只为判空，属于纯浪费。
+        // 后来一度改成「批量查 id 装 Set」，但那个预取同样无效：候选行本身就是
+        // selectInstIdsWithoutSignUser 从 fe_wf_inst_info 里选出来的，instInfoRepository.findByInstIds
+        // 查的是同一张表，用自己筛出的 id 去问自己「你在不在」，答案恒为在。
+        // 现在只保留真正有值的过滤：非空 + 剔除类型 A 本轮已标 orphan 的实例，避免重复告警。
         List<String> candidateInstIds = rows.stream()
                 .map(row -> (String) row.get("inst_id"))
                 .filter(java.util.Objects::nonNull)
+                .filter(id -> !alreadyOrphanedByTypeA.contains(id))
                 .distinct()
                 .toList();
-        List<InstInfo> instInfos = BatchQueryUtil.queryInBatches(
-                candidateInstIds, BatchQueryUtil.DEFAULT_BATCH_SIZE, instInfoRepository::findByInstIds);
-        Map<String, InstInfo> instMap = new java.util.HashMap<>(Math.max(16, instInfos.size() * 2));
-        for (InstInfo inst : instInfos) {
-            instMap.putIfAbsent(inst.getInstId(), inst);
+        if (candidateInstIds.isEmpty()) {
+            return 0;
         }
 
-        for (Map<String, Object> row : rows) {
-            String instId = (String) row.get("inst_id");
+        int suspectedCount = 0;
+        for (String instId : candidateInstIds) {
             try {
-                InstInfo inst = instMap.get(instId);
-                if (inst == null) {
-                    continue;
-                }
                 // 检查 Flowable 是否有 active task
                 boolean hasActiveTask = false;
                 try {
@@ -189,21 +195,25 @@ public class OrphanInstanceCleanupJob {
                 } catch (Exception e) {
                     log.warn("[OrphanCleanup] 类型B 查 Flowable 失败: instId={}, err={}", instId, e.getMessage());
                 }
+                // 20261015-chenweihua：原实现在两个分支之外无条件 count++，于是返回值等于
+                // 「候选条数」而非「实际补建条数」，日志里的 rebuiltSignuser 长期虚高，
+                // 看数字以为补建了一批待办，实际上一条都没写库。
+                // 现在只把「Flowable 确有 task、确实需要人工补建」的计入。
                 if (hasActiveTask) {
                     // Flowable 有 task 但 step_sign_user 缺失 → 触发手动补建
                     // 这里只记录日志，真实的补建由调用方通过 /workflow/workflow/restartStep 触发
                     // 因为补建需要走 WorkflowStartStepApplicationService.initStartStep，
                     // 它在主事务里执行，本定时任务不主动调（避免 30s 内反复触发）。
+                    suspectedCount++;
                     log.warn("[OrphanCleanup] 类型B: instId={} step_sign_user 缺失但 Flowable 有 task，需人工触发 /workflow/workflow/restartStep 补建", instId);
-                } else {
-                    log.warn("[OrphanCleanup] 类型B: instId={} step_sign_user 缺失且 Flowable 无 task，等下一次扫描升级为 orphan", instId);
                 }
-                count++;
+                // Flowable 亦无 task 的分支不再单独告警：类型 A 的后续扫描会把它标成 orphan，
+                // 这里再喊一句「等下一次扫描升级」只会制造重复噪音。
             } catch (Exception e) {
                 log.error("[OrphanCleanup] 类型B 处理失败: instId={}, err={}", instId, e.getMessage());
             }
         }
-        return count;
+        return suspectedCount;
     }
 
     /**
@@ -213,25 +223,14 @@ public class OrphanInstanceCleanupJob {
      */
     private int scanTypeC_FlowableWithoutInstInfo() {
         // 1. 找到所有 Flowable 业务键在 inst_info 里不存在的 execution
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT e.id_ AS exec_id, e.business_key_ AS inst_id " +
-                        "FROM act_ru_execution e " +
-                        "WHERE e.business_key_ IS NOT NULL " +
-                        "AND NOT EXISTS (SELECT 1 FROM fe_wf_inst_info i " +
-                        "                 WHERE i.inst_id = e.business_key_) " +
-                        "LIMIT ?",
-                batchSize);
+        List<Map<String, Object>> rows = orphanCleanupGateway.selectFlowableExecWithoutInstInfo(batchSize);
         int count = 0;
         for (Map<String, Object> row : rows) {
             String execId = (String) row.get("exec_id");
             String bizKey = (String) row.get("inst_id");
             try {
-                // 删除 act_ru_task（FK 关联到 act_ru_execution）
-                jdbcTemplate.update("DELETE FROM act_ru_task WHERE execution_id_ = ?", execId);
-                // 删除 act_ru_variable（同 execution_id_ 关联）
-                jdbcTemplate.update("DELETE FROM act_ru_variable WHERE execution_id_ = ?", execId);
-                // 删除 act_ru_execution
-                jdbcTemplate.update("DELETE FROM act_ru_execution WHERE id_ = ?", execId);
+                // 按 task → variable → execution 顺序清理 Flowable 运行时数据
+                orphanCleanupGateway.deleteFlowableRuntimeData(execId);
                 count++;
                 log.warn("[OrphanCleanup] 类型C: 删除孤立 Flowable execution: execId={}, instId={}", execId, bizKey);
             } catch (Exception e) {

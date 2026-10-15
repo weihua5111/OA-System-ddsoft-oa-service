@@ -17,12 +17,9 @@ import org.flowengine.workflow.application.model.dto.ModelOpLogQueryDTO;
 import org.flowengine.workflow.application.model.request.FlowModelXmlRequest;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.excel.utils.ExcelUtil;
-import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
+import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.flowengine.common.result.R;
 import org.flowengine.system.service.ISysOssService;
-import org.flowable.engine.RepositoryService;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,75 +51,19 @@ import java.util.Map;
 public class FlowModelController {
 
     private final FlowModelApplicationService flowModelApplicationService;
-    private final RepositoryService repositoryService;
-    private final WorkflowModelMapper workflowModelMapper;
-    private final FlowableEngineService flowableEngineService;
+    private final ModelIdResolver modelIdResolver;
     private final ObjectMapper objectMapper;
     private final ISysOssService ossService;
 
+    /**
+     * 把前端传来的 id 解析成 fe_wf_model.id（Long）。
+     *
+     * <p>20261015-A0-2 第 7 批：原先这里有一份与本类外 {@code ModelIdResolver} 重复的
+     * 四分支解析实现（且两处兜底行为已漂移），现统一委托给 {@code ModelIdResolver}，
+     * 消除同一语义的两套实现与随之而来的维护分叉。
+     */
     private Long resolve(String id) {
-        if (id == null || id.isBlank()) {
-            return null;
-        }
-        String s = id.trim();
-
-        // 分支1: 纯数字 → 当作 fe_wf_model.id
-        if (s.matches("^[0-9]+$")) {
-            try {
-                Long directId = Long.parseLong(s);
-                WorkflowModelPO model = workflowModelMapper.selectById(directId);
-                if (model != null) {
-                    return directId;
-                }
-                // 找不到，尝试当 deploymentId 查（含已删除，用于删除操作兜底）
-                String category = flowableEngineService.getDeploymentCategory(s);
-                if (category != null && !category.isBlank() && !category.startsWith("http")) {
-                    WorkflowModelPO byKey = workflowModelMapper.selectByModelKeyIncludeDeleted(category);
-                    if (byKey != null) {
-                        return byKey.getId();
-                    }
-                }
-                return null;
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
-
-        // 分支2: 包含冒号 → procdefId "modelKey:version:xxx"
-        if (s.contains(":")) {
-            String modelKey = s.split(":")[0];
-            try {
-                org.flowable.engine.repository.ProcessDefinition def = repositoryService
-                        .createProcessDefinitionQuery()
-                        .processDefinitionId(s)
-                        .singleResult();
-                if (def != null) {
-                    String deploymentId = def.getDeploymentId();
-                    String category = flowableEngineService.getDeploymentCategory(deploymentId);
-                    if (category != null && !category.isBlank() && !category.startsWith("http")) {
-                        WorkflowModelPO byKey = workflowModelMapper.selectByModelKeyIncludeDeleted(category);
-                        if (byKey != null) {
-                            return byKey.getId();
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-            }
-            // procdef查不到或异常 → 直接用modelKey查（含已删除，用于删除操作兜底解析）
-            WorkflowModelPO byKey = workflowModelMapper.selectByModelKeyIncludeDeleted(modelKey);
-            if (byKey != null) {
-                return byKey.getId();
-            }
-        }
-
-        // 分支3: 当modelKey直接查（含已删除，用于兜底解析）
-        WorkflowModelPO direct = workflowModelMapper.selectByModelKeyIncludeDeleted(s);
-        if (direct != null) {
-            return direct.getId();
-        }
-
-        log.warn("[resolve] 无法解析 modelId: '{}', 返回null", id);
-        return null;
+        return modelIdResolver.resolve(id);
     }
 
     // ==================== 图片附件 ossId ↔ URL 转换工具 ====================

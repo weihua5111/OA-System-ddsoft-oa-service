@@ -7,7 +7,7 @@ import org.flowengine.workflow.application.step.dto.StepDefinitionSaveRequest;
 import org.flowengine.workflow.application.step.dto.StepSortRequest;
 import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.flowengine.workflow.domain.step.StepDefinitionPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepDefinitionPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.step.StepDefinitionMapper;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.springframework.stereotype.Service;

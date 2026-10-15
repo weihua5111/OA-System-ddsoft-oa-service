@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
-import org.flowengine.workflow.domain.step.StepOperationConfigPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepOperationConfigPO;
 
 import java.util.List;
 

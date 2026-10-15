@@ -13,7 +13,6 @@ import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.ProcessDefinitionVO;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.flowable.engine.RepositoryService;
 import org.springframework.web.bind.annotation.*;
@@ -35,7 +34,6 @@ public class ProcessDefinitionController {
     private final ProcessDefinitionApplicationService processDefinitionApplicationService;
     private final FlowModelApplicationService flowModelApplicationService;
     private final FlowableEngineService flowableEngineService;
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper workflowModelMapper;
     private final RepositoryService processDefinitionRepositoryService;
     private final ModelIdResolver modelIdResolver;
 

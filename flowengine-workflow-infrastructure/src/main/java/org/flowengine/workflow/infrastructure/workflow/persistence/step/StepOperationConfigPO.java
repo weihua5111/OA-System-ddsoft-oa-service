@@ -1,4 +1,4 @@
-package org.flowengine.workflow.domain.step;
+package org.flowengine.workflow.infrastructure.workflow.persistence.step;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -9,6 +9,11 @@ import java.time.LocalDateTime;
 
 /**
  * 步骤操作配置持久化对象 - 对应 fe_wf_step_operation_config 表
+ *
+ * <p><b>为什么在 infrastructure 层</b>：字段直接标注 {@code @TableName} / {@code @TableId}，
+ * 属持久化模型。原位于 {@code domain.step} 使领域模块硬依赖 MyBatis-Plus，
+ * 按 P1-6 整改要求整体迁入 infrastructure。
+ *
  * @author ChenWeihua
  * @since JDK 25
  */

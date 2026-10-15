@@ -112,4 +112,29 @@ public interface InstSubscribeRepository {
      * @return 受影响行数
      */
     int deleteExpired(LocalDateTime now);
+
+    /**
+     * 按主键查询订阅（不区分是否已软删除）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code SubscribeController} 对 {@code InstSubscribeMapper.selectById}
+     * 的直接调用而新增。语义等价 MyBatis-Plus BaseMapper.selectById —— 是否过滤 del_flag
+     * 由调用方根据业务判断（取消/更新订阅前都要显式校验 del_flag）。
+     *
+     * @param id 订阅主键
+     * @return 订阅记录；未命中返回 null
+     */
+    InstSubscribe findById(Long id);
+
+    /**
+     * 仅更新订阅类型与更新时间（定向列更新）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code SubscribeController} 的 {@code updateById(整行快照)} 而新增。
+     * 刻意不用「读整行 → 改字段 → 整行覆盖」的写法：整行覆盖会用 Controller 侧的旧快照
+     * 覆盖掉并发变更（如 expire_time / del_flag），与 P1-4 认定的「丢失更新」同类。
+     *
+     * @param id            订阅主键
+     * @param subscribeType 新的订阅类型
+     * @return 受影响行数
+     */
+    int updateSubscribeType(Long id, String subscribeType);
 }

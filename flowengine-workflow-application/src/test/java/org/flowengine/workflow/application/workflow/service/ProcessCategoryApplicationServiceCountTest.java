@@ -8,6 +8,7 @@ import org.flowengine.workflow.domain.repository.ProcessDefinitionCategoryReposi
 import org.flowengine.workflow.domain.workflow.vo.CategoryTreeNodeVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -19,6 +20,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+@Tag("dev")
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ProcessCategoryApplicationService 分类树计数")
 class ProcessCategoryApplicationServiceCountTest {

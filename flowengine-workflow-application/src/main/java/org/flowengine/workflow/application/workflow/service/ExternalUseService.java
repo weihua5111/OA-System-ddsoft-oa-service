@@ -190,6 +190,15 @@ public class ExternalUseService {
                         .build();
                 WorkflowStartStepApplicationService.StartStepResult stepResult =
                         workflowStartStepApplicationService.initStartStep(stepCtx);
+                // 20261015-chenweihua（P1-09）：与手动发起保持同一口径——首个步骤初始化失败即启动失败。
+                // 外部集成场景同样不能留下"已启动但零待办"的实例，否则对接方拿到成功响应，
+                // 业务却永远推进不下去，且只能在流程列表里看到一条能点开却无人可办的记录。
+                if (stepResult != null && stepResult.isFailed()) {
+                    log.error("[启动-外部] 生成第一个步骤待办失败，启动回滚: instId={}, reason={}",
+                            instInfo.getInstId(), stepResult.getFailureReason());
+                    throw new WorkflowBusinessException(
+                            "流程启动失败：" + stepResult.getFailureReason());
+                }
                 if (stepResult != null && stepResult.getAssigneeUsers() != null) {
                     assigneeUsers.addAll(stepResult.getAssigneeUsers());
                 }
@@ -197,6 +206,9 @@ public class ExternalUseService {
                 if (assigneeUsers.isEmpty()) {
                     assigneeUsers.add(loginName);
                 }
+            } catch (WorkflowBusinessException e) {
+                // P1-09：启动失败语义原样上抛触发回滚。
+                throw e;
             } catch (Exception e) {
                 // 步骤初始化失败不影响流程已启动的事实
                 if (assigneeUsers.isEmpty()) {

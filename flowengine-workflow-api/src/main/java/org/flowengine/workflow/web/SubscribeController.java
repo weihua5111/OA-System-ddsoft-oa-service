@@ -2,7 +2,6 @@ package org.flowengine.workflow.web;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.stp.StpUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,15 +11,10 @@ import org.flowengine.workflow.application.workflow.dto.FlowSubscribeDTO;
 import org.flowengine.workflow.application.workflow.dto.SubscribeResultVO;
 import org.flowengine.workflow.application.workflow.service.WorkflowSubscriptionApplicationService;
 import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeNotifyMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstSubscribePO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,9 +33,10 @@ import java.util.Map;
 @Tag(name = "订阅管理", description = "流程状态订阅相关接口")
 public class SubscribeController {
 
+    // 20261015-P1-7a：原先此处还注入了 InstSubscribeMapper / WfSubscribeNotifyMapper，
+    // 由本类自行做归属校验、定向更新与内存分页。这些数据访问与业务判断已整体下沉到
+    // WorkflowSubscriptionApplicationService，本层只负责参数解析与响应拼装。
     private final WorkflowSubscriptionApplicationService workflowSubscriptionApplicationService;
-    private final InstSubscribeMapper instSubscribeMapper;
-    private final WfSubscribeNotifyMapper wfSubscribeNotifyMapper;
 
     /**
      * 订阅流程状态
@@ -81,12 +76,9 @@ public class SubscribeController {
         log.info("取消订阅: subscriptionId={}, userId={}", subscriptionId, userId);
 
         Long id = parseLong(subscriptionId);
-        if (id != null) {
-            InstSubscribePO po = instSubscribeMapper.selectById(id);
-            if (po != null && userId.equals(po.getUserId()) && po.getDelFlag() != null && po.getDelFlag() == 0) {
-                workflowSubscriptionApplicationService.unsubscribe(po.getInstId(), userId);
-            }
-        }
+        // 20261015-P1-7a：归属校验（存在 + 属于当前用户 + 未软删除）已下沉到应用服务，
+        // 校验不通过时同样静默返回成功，保持原有对外行为不变。
+        workflowSubscriptionApplicationService.cancelBySubscriptionId(id, userId);
         return R.ok();
     }
 
@@ -147,30 +139,9 @@ public class SubscribeController {
         log.info("更新订阅: subscriptionId={}, userId={}", subscriptionId, userId);
 
         Long id = parseLong(subscriptionId);
-        if (id == null) {
-            return R.ok();
-        }
-
-        InstSubscribePO po = instSubscribeMapper.selectById(id);
-        if (po == null || !userId.equals(po.getUserId()) || po.getDelFlag() == null || po.getDelFlag() != 0) {
-            return R.ok();
-        }
-
-        Object enabled = updateData.get("enabled");
-        if (enabled instanceof Boolean && !((Boolean) enabled)) {
-            workflowSubscriptionApplicationService.unsubscribe(po.getInstId(), userId);
-            return R.ok();
-        }
-
-        Object type = updateData.get("type");
-        if (type == null) {
-            type = updateData.get("subscribeType");
-        }
-        if (type != null) {
-            po.setSubscribeType(String.valueOf(type));
-        }
-        po.setUpdateTime(LocalDateTime.now());
-        instSubscribeMapper.updateById(po);
+        // 20261015-P1-7a：归属校验与「enabled=false 即取消订阅 / type 变更」的判断
+        // 全部下沉到应用服务，本层只管解析入参与返回。
+        workflowSubscriptionApplicationService.updateSubscriptionById(id, userId, updateData);
         return R.ok();
     }
 
@@ -189,19 +160,14 @@ public class SubscribeController {
         int pageNo = page == null || page < 1 ? 1 : page;
         int pageSize = size == null || size < 1 ? 10 : size;
 
-        List<WfSubscribeNotifyPO> all = wfSubscribeNotifyMapper.selectBySubscribeId(subscriptionId);
-        List<WfSubscribeNotifyPO> filtered = all == null ? List.of() : all.stream()
-                .filter(it -> userId.equals(it.getUserId()))
-                .toList();
-
-        int total = filtered.size();
-        int from = Math.min((pageNo - 1) * pageSize, total);
-        int to = Math.min(from + pageSize, total);
-        List<WfSubscribeNotifyPO> paged = filtered.subList(from, to);
+        // 20261015-P1-7a：userId 归属过滤 + 内存分页原先写在本方法里，
+        // 已下沉到应用服务（数据源也从 Mapper 换成 domain 端口）。
+        WorkflowSubscriptionApplicationService.SubscribeMessagePage pageResult =
+                workflowSubscriptionApplicationService.getUserNotifyMessages(subscriptionId, userId, pageNo, pageSize);
 
         Map<String, Object> data = new HashMap<>();
-        data.put("list", paged);
-        data.put("total", total);
+        data.put("list", pageResult.list());
+        data.put("total", pageResult.total());
         data.put("page", pageNo);
         data.put("size", pageSize);
         return R.ok(data);
@@ -218,16 +184,9 @@ public class SubscribeController {
         String userId = StpUtil.getLoginIdAsString();
         log.info("标记消息已读: messageId={}, userId={}", messageId, userId);
 
-        WfSubscribeNotifyPO po = wfSubscribeNotifyMapper.selectOne(
-                new LambdaQueryWrapper<WfSubscribeNotifyPO>()
-                        .eq(WfSubscribeNotifyPO::getNotifyId, messageId)
-                        .eq(WfSubscribeNotifyPO::getUserId, userId)
-                        .eq(WfSubscribeNotifyPO::getDelFlag, 0)
-                        .last("LIMIT 1")
-        );
-        if (po != null) {
-            wfSubscribeNotifyMapper.markAsRead(messageId);
-        }
+        // 20261015-P1-7a：原先在此用 LambdaQueryWrapper 直查通知表做归属校验、
+        // 再调 Mapper.markAsRead。两步均已下沉到应用服务。
+        workflowSubscriptionApplicationService.markNotifyAsRead(messageId, userId);
         return R.ok();
     }
 

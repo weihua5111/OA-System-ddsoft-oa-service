@@ -2,8 +2,11 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
+import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.infrastructure.workflow.mapper.*;
@@ -32,6 +35,8 @@ public class ProcessApplicationService {
     private final TimingSubmitMapper timingSubmitMapper;
     private final InstFavoriteMapper instFavoriteMapper;
     private final InstSubscribeMapper instSubscribeMapper;
+    /** 20261015-chenweihua（P1-05）：导出数据范围要含"本部门"，需按 deptId 取成员；该门面由 api 模块适配 sys_dept/sys_user。 */
+    private final UserResolveDomainService.SysDeptFacade sysDeptFacade;
 
     private static final String SUBSCRIBE_PREFIX = "workflow:subscribe:";
 
@@ -280,30 +285,107 @@ public class ProcessApplicationService {
         return instUrgeMapper.selectByInstId(instId);
     }
 
-    public Map<String, Object> exportFlowData(ExportFlowDataDTO request, String userId) {
-        log.info("Export flow data: flowId={}, startDate={}, endDate={}, userId={}",
-                request.getFlowId(), request.getStartDate(), request.getEndDate(), userId);
+    /**
+     * 导出流程数据。
+     * <p>
+     * 20261015-审计整改（P1-05）：不再信任客户端传入的用户标识，身份从服务端认证上下文解析；
+     * 数据范围收敛为——管理员可全量导出，其余登录人只能导出「本人 + 本部门」发起的实例，
+     * 且必须显式指定 flowId（禁止"猜不到 flowId 就全量导出"的兜底路径）。
+     * <p>
+     * 20261015-chenweihua 补本部门维度，并把范围/日期/分页一起下推到 SQL
+     * （见 DocumentProcessingService#queryFlowData 与 InstInfoRepository#findForExport）。
+     * <p>
+     * 20261015-chenweihua 修正身份口径：fe_wf_inst_info.starter 存的是<b>数字用户 ID</b>
+     * （实测值形如 "1"），不是 Sa-Token 登录标识 "sys_user:1"。原实现拿
+     * {@code StpUtil.getLoginIdAsString()} 去比 starter，永远不相等，
+     * 结果是非管理员导出恒为空。这里统一取 {@code LoginHelper.getUserId()} 折算成字符串。
+     */
+    public Map<String, Object> exportFlowData(ExportFlowDataDTO request, String ignoredClientUserId) {
+        boolean admin = SecurityUtils.isAdmin();
+
+        log.info("Export flow data: flowId={}, admin={}", request.getFlowId(), admin);
+
         Map<String, Object> result = new HashMap<>();
+        if (request.getFlowId() == null || request.getFlowId().trim().isEmpty()) {
+            result.put("success", false);
+            result.put("message", "flowId cannot be empty");
+            return result;
+        }
+        if (!admin && currentOperator() == null) {
+            result.put("success", false);
+            result.put("message", "无法识别导出人身份，请重新登录后再导出");
+            return result;
+        }
+
         try {
-            if (request.getFlowId() == null || request.getFlowId().trim().isEmpty()) {
-                result.put("success", false);
-                result.put("message", "flowId cannot be empty");
-                return result;
-            }
+            // 管理员不限发起人（传 null）；其余按「本人 + 本部门」白名单过滤。
+            Set<String> starterScope = admin ? null : exportStarterScope();
             String fileName = generateExportFileName();
             request.setExcelTotalAddress(fileName);
-            String fileUrl = documentProcessingService.exportFlowDataToOss(request);
+            String fileUrl = documentProcessingService.exportFlowDataToOss(request, starterScope);
             result.put("success", true);
             result.put("message", "Export success");
             result.put("fileName", fileName);
             result.put("fileUrl", fileUrl);
-            log.info("Export completed: fileName={}, fileUrl={}", fileName, fileUrl);
+            log.info("Export completed: fileName={}, fileUrl={}, 限定发起人={}人",
+                    fileName, fileUrl, starterScope == null ? -1 : starterScope.size());
         } catch (Exception e) {
             log.error("Export failed: {}", e.getMessage(), e);
             result.put("success", false);
             result.put("message", "Export failed: " + e.getMessage());
         }
         return result;
+    }
+
+    /**
+     * 20261015-chenweihua（P1-05）：组装非管理员导出的发起人白名单 = 本人 + 本部门成员。
+     *
+     * <p>为什么连本部门一起给：OA 的流程数据天然是部门内流转的，只给「本人」会让
+     * 部门主管完全看不到下属发起的单子，导出功能形同虚设；但范围必须由服务端从
+     * 认证上下文推出，不能让前端传 userId/deptId 进来。
+     *
+     * <p>身份口径：starter 列存数字用户 ID 字符串（实测 "1"），
+     * 因此统一用 {@code LoginHelper.getUserId()} 折算，不用 Sa-Token 的 "sys_user:1"。
+     *
+     * @return 发起人 ID 白名单；本人 ID 解析不出来时返回一个不可能命中的集合（fail-closed），
+     *         绝不返回空集合——空集合在仓储层语义是"不限发起人"，等于放开全量。
+     */
+    private Set<String> exportStarterScope() {
+        // 永不命中的哨兵值：下游语义是"非空即过滤"，用它可以表达"导不到任何数据"
+        Set<String> scope = new LinkedHashSet<>();
+        scope.add("__no_visible_starter__");
+
+        Long currentUserId = LoginHelper.getUserId();
+        if (currentUserId == null) {
+            log.warn("导出数据范围解析失败：当前登录用户主键为空，按无可导出数据处理");
+            return scope;
+        }
+        scope.add(String.valueOf(currentUserId));
+
+        Long deptId = LoginHelper.getDeptId();
+        if (deptId != null) {
+            try {
+                List<String> deptUsers = sysDeptFacade.getUsersByDeptId(String.valueOf(deptId));
+                if (deptUsers != null) {
+                    scope.addAll(deptUsers);
+                }
+            } catch (Exception e) {
+                // 部门成员取不到只收敛范围，不放宽：宁可少导，不可越权。
+                log.warn("导出数据范围：取本部门成员失败，按仅本人处理: deptId={}, err={}",
+                        deptId, e.getMessage());
+            }
+        }
+        return scope;
+    }
+
+    /** 取当前登录用户 ID（数字主键字符串，与 fe_wf_inst_info.starter 的存储口径一致）；未登录返回 null。 */
+    private String currentOperator() {
+        try {
+            Long userId = LoginHelper.getUserId();
+            return userId == null ? null : String.valueOf(userId);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String generateExportFileName() {

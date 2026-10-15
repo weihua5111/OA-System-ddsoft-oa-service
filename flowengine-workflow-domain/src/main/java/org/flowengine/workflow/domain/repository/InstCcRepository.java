@@ -163,4 +163,31 @@ public interface InstCcRepository {
      * @return 有效抄送记录数
      */
     long countCcToUserActive(String userId);
+
+    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+    // WorkflowTaskFrontendCompatController 的 /task/counts 原直连 InstCCMapper 的 4 个计数。
+    // 四个口径两两配对：status NOT IN (3,9,99)（含挂起）与 status = 1（精确进行中），
+    // cc_to_user_id（抄送我的）与 cc_form_user_id（我抄送的）。SQL 逐字转发，不改口径。
+
+    /**
+     * 统计抄送给我的、对应流程仍在运行中的实例数（status NOT IN (3,9,99)，含挂起）。
+     */
+    long countCcToUserRunning(String userId);
+
+    /**
+     * 统计抄送给我的、对应流程 status===1（进行中）的实例数。
+     * <p>与 {@link #countCcToUserRunning(String)} 的差别：后者含挂起（status=2），本方法精确 status=1。
+     */
+    long countCcToUserRunningStatus1(String userId);
+
+    /**
+     * 统计我发起的抄送、对应流程仍在运行中的实例数（status NOT IN (3,9,99)，含挂起）。
+     */
+    long countCcFromUserRunning(String userId);
+
+    /**
+     * 统计我发起的抄送、对应流程 status===1（进行中）的实例数。
+     * <p>与 {@link #countCcFromUserRunning(String)} 的差别：后者含挂起（status=2），本方法精确 status=1。
+     */
+    long countCcFromUserRunningStatus1(String userId);
 }

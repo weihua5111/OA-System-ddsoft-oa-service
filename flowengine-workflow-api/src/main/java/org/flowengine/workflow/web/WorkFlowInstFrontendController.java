@@ -1,7 +1,6 @@
 package org.flowengine.workflow.web;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,12 +36,12 @@ public class WorkFlowInstFrontendController {
     @PostMapping("/getReportValue")
     @Operation(summary = "获取报表控件计算值", description = "根据SQL配置计算表单报表控件的值，支持公式计算")
     public R<String> getReportValue(
-            @Validated @RequestBody ReportValueRequestDTO request,
-            @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        log.info("获取报表控件计算值: request={}, me={}", request, me);
+            @Validated @RequestBody ReportValueRequestDTO request) {
+        // 20261015-审计整改：不再接收客户端 me 参数，用户标识一律由服务端认证上下文解析。
+        log.info("获取报表控件计算值: flowInstId={}", request.getFlowInstId());
 
         try {
-            String result = reportValueService.calculateReportValue(request, me);
+            String result = reportValueService.calculateReportValue(request, null);
             return new R<>(R.SUCCESS_CODE, "success", result);
         } catch (Exception e) {
             log.error("获取报表控件计算值失败: {}", e.getMessage(), e);
@@ -60,12 +59,13 @@ public class WorkFlowInstFrontendController {
     @PostMapping("/exportFlowData")
     @Operation(summary = "导出流程数据", description = "导出流程实例数据为Excel文件，支持时间范围和实例ID筛选")
     public R<?> exportFlowData(
-            @Validated @RequestBody ExportFlowDataDTO request,
-            @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        log.info("导出流程数据: request={}, me={}", request, me);
+            @Validated @RequestBody ExportFlowDataDTO request) {
+        // 20261015-审计整改（P1-05）：不再接收客户端 me 参数，导出人身份与数据范围
+        // 一律由服务端认证上下文解析。
+        log.info("导出流程数据: request={}", request);
 
         try {
-            var result = processApplicationService.exportFlowData(request, me);
+            var result = processApplicationService.exportFlowData(request, null);
             return R.ok(result);
         } catch (Exception e) {
             log.error("导出流程数据失败: {}", e.getMessage(), e);

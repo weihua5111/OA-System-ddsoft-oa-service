@@ -38,23 +38,50 @@ public class DocumentProcessingService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
-     * 导出流程数据到Excel
+     * 导出查询的最大行数上限。历史实现只从数据库取 10,000 条后在内存过滤，
+     * 数据规模增长时先加载大量实体再丢弃，堆内存和响应时间都不可控。
+     */
+    private static final int MAX_EXPORT_ROWS = 10_000;
+
+    /**
+     * 导出流程数据到Excel（无数据范围限制，仅限内部/管理员链路调用）。
      */
     public void exportFlowData(ExportFlowDataDTO params, HttpServletResponse response) throws IOException {
-        log.info("导出流程数据: flowId={}, startDate={}, endDate={}",
-                params.getFlowId(), params.getStartDate(), params.getEndDate());
+        exportFlowData(params, response, null);
+    }
 
-        List<InstInfo> dataList = queryFlowData(params);
+    /**
+     * 导出流程数据到Excel。
+     *
+     * @param starterIds 数据范围限定发起人白名单；null/空集合表示不限（管理员全量）。
+     */
+    public void exportFlowData(ExportFlowDataDTO params, HttpServletResponse response,
+                               Collection<String> starterIds) throws IOException {
+        log.info("导出流程数据: flowId={}, 限定发起人={}人, startDate={}, endDate={}",
+                params.getFlowId(), starterIds == null ? 0 : starterIds.size(),
+                params.getStartDate(), params.getEndDate());
+
+        List<InstInfo> dataList = queryFlowData(params, starterIds);
         writeExcelResponse(dataList, response, params.getFlowName());
     }
 
     /**
-     * 导出流程数据到OSS并返回URL
+     * 导出流程数据到OSS并返回URL（无数据范围限制，仅限内部/管理员链路调用）。
      */
     public String exportFlowDataToOss(ExportFlowDataDTO params) throws IOException {
-        log.info("导出流程数据到OSS: flowId={}", params.getFlowId());
+        return exportFlowDataToOss(params, null);
+    }
 
-        List<InstInfo> dataList = queryFlowData(params);
+    /**
+     * 导出流程数据到OSS并返回URL。
+     *
+     * @param starterIds 数据范围限定发起人白名单；null/空集合表示不限（管理员全量）。
+     */
+    public String exportFlowDataToOss(ExportFlowDataDTO params, Collection<String> starterIds) throws IOException {
+        log.info("导出流程数据到OSS: flowId={}, 限定发起人={}人",
+                params.getFlowId(), starterIds == null ? 0 : starterIds.size());
+
+        List<InstInfo> dataList = queryFlowData(params, starterIds);
         byte[] excelData = generateExcelData(dataList);
 
         String fileName = generateFileName(params.getFlowName());
@@ -66,25 +93,23 @@ public class DocumentProcessingService {
     }
 
     /**
-     * 查询流程数据
+     * 查询流程数据。
+     * <p>
+     * 20261015-审计整改（P1-05）：行级数据范围与日期区间全部下推到 SQL，
+     * 应用层不再"先拉满再在内存里筛"。发起人白名单是导出接口的数据权限边界，
+     * 必须由数据库保证，而不是靠这里一次 stream().filter() 写对了。
+     *
+     * @param starterIds 发起人白名单；null 或空集合表示不限（管理员全量）。
+     *                   <b>非空即过滤</b>：要表达"什么都导不到"须显式传不可命中的集合。
      */
-    private List<InstInfo> queryFlowData(ExportFlowDataDTO params) {
-        List<InstInfo> dataList;
-
-        if (params.getFlowId() != null && !params.getFlowId().isEmpty()) {
-            dataList = instInfoRepository.findByProcIdWithPage(params.getFlowId(), 0, 10000);
-        } else {
-            dataList = instInfoRepository.findAll(0, 10000);
-        }
-
-        // 过滤日期范围
-        if (params.getStartDate() != null || params.getEndDate() != null) {
-            LocalDateTime startDate = parseDate(params.getStartDate());
-            LocalDateTime endDate = parseDate(params.getEndDate());
-            dataList = filterByDateRange(dataList, startDate, endDate);
-        }
-
-        return dataList;
+    private List<InstInfo> queryFlowData(ExportFlowDataDTO params, Collection<String> starterIds) {
+        return instInfoRepository.findForExport(
+                params.getFlowId(),
+                starterIds,
+                parseDate(params.getStartDate()),
+                parseDate(params.getEndDate()),
+                0,
+                MAX_EXPORT_ROWS);
     }
 
     /**
@@ -104,39 +129,6 @@ public class DocumentProcessingService {
                 return null;
             }
         }
-    }
-
-    /**
-     * 按日期范围过滤
-     */
-    private List<InstInfo> filterByDateRange(List<InstInfo> list,
-                                             LocalDateTime startDate,
-                                             LocalDateTime endDate) {
-        if (list == null || list.isEmpty()) {
-            return list;
-        }
-
-        List<InstInfo> filtered = new ArrayList<>();
-        for (InstInfo item : list) {
-            LocalDateTime createTime = item.getCreateTime();
-            if (createTime == null) {
-                continue;
-            }
-
-            boolean matches = true;
-            if (startDate != null && createTime.isBefore(startDate)) {
-                matches = false;
-            }
-            if (endDate != null && createTime.isAfter(endDate)) {
-                matches = false;
-            }
-
-            if (matches) {
-                filtered.add(item);
-            }
-        }
-
-        return filtered;
     }
 
     /**

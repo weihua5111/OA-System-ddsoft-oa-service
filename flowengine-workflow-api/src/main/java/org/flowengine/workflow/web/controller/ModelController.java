@@ -11,8 +11,6 @@ import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;
 import org.flowengine.workflow.application.workflow.service.ModelApplicationService;
 import org.flowengine.workflow.application.workflow.vo.WorkflowModelVO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WorkflowModelMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WorkflowModelPO;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.springframework.http.HttpHeaders;
@@ -37,7 +35,6 @@ public class ModelController {
 
     private final ModelApplicationService modelApplicationService;
     private final ModelIdResolver modelIdResolver;
-    private final WorkflowModelMapper workflowModelMapper;
 
     /**
      * 全局请求日志拦截器：所有 /workflow/model/* 请求都会打印日志
@@ -626,6 +623,10 @@ public class ModelController {
     /**
      * 更新模型状态（兼容旧端 /model/updateStatus）
      * 用于切换模型的发布状态（draft/published）
+     *
+     * <p>20261015-A0-2 第 7 批：原先此处直连 {@code WorkflowModelMapper} 做 selectById +
+     * updateById 整行覆盖，状态取值校验也写在这里；现按分层要求下沉到应用层
+     * {@code ModelApplicationService#updateModelStatus}，Controller 只做参数接收与转发。
      */
     @PostMapping("/updateStatus")
     @Operation(summary = "更新模型状态(兼容旧端)")
@@ -636,17 +637,11 @@ public class ModelController {
             return R.fail("无法解析模型ID: " + modelId);
         }
         try {
-            WorkflowModelPO po = workflowModelMapper.selectById(resolvedId);
-            if (po == null) {
+            int affected = modelApplicationService.updateModelStatus(resolvedId, status);
+            // 影响行数为 0 说明目标行不存在或已被逻辑删除，按原口径回“模型不存在”
+            if (affected == 0) {
                 return R.fail("模型不存在: " + modelId);
             }
-            // 状态只能是 draft 或 published
-            if (!"draft".equals(status) && !"published".equals(status)) {
-                return R.fail("状态只能是 draft 或 published");
-            }
-            po.setStatus(status);
-            po.setUpdateTime(java.time.LocalDateTime.now());
-            workflowModelMapper.updateById(po);
             Map<String, Object> result = new java.util.LinkedHashMap<>();
             result.put("code", "0");
             result.put("success", true);

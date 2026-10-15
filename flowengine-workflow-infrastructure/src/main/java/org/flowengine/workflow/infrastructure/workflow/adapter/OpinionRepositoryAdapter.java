@@ -58,6 +58,14 @@ public class OpinionRepositoryAdapter implements OpinionRepository {
         return convertToDomainList(opinionMapper.selectByStepId(stepId));
     }
 
+    /**
+     * 按「实例 + 步骤」组合查询，SQL 逐字沿用 Mapper 的自定义实现。
+     */
+    @Override
+    public List<Opinion> findByInstIdAndStepId(String instId, String stepId) {
+        return convertToDomainList(opinionMapper.selectByInstIdAndStepId(instId, stepId));
+    }
+
     @Override
     public int updateScore(String opinionId, Integer score, String scoreUserId) {
         return opinionMapper.updateScore(opinionId, score, scoreUserId);

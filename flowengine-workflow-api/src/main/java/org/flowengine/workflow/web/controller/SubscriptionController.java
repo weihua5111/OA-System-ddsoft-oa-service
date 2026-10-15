@@ -43,10 +43,9 @@ public class SubscriptionController {
     @Operation(summary = "订阅流程", description = "用户订阅流程实例的进展通知")
     public R<SubscribeResult> subscribe(
             @Validated @RequestBody SubscribeRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String subscribeUserId = getCurrentUserId(userId);
+        String subscribeUserId = getCurrentUserId();
         String subscribeUserName = getCurrentUserName(userName);
 
         log.info("订阅流程请求: type={}, procKey={}, instId={}, userId={}",
@@ -64,10 +63,9 @@ public class SubscriptionController {
     public R<Void> unsubscribe(
             @Parameter(description = "订阅类型") @RequestParam(defaultValue = "PROCESS_INST") String subscribeType,
             @Parameter(description = "流程定义Key") @RequestParam(required = false) String procKey,
-            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId) {
 
-        String cancelUserId = getCurrentUserId(userId);
+        String cancelUserId = getCurrentUserId();
 
         log.info("取消订阅请求: type={}, procKey={}, instId={}, userId={}",
                 subscribeType, procKey, instId, cancelUserId);
@@ -82,10 +80,9 @@ public class SubscriptionController {
     @GetMapping("/subscribes")
     @Operation(summary = "获取订阅列表", description = "获取当前用户的订阅列表")
     public R<List<SubscribeVO>> getUserSubscribes(
-            @Parameter(description = "订阅状态") @RequestParam(required = false) String status,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "订阅状态") @RequestParam(required = false) String status) {
 
-        String queryUserId = getCurrentUserId(userId);
+        String queryUserId = getCurrentUserId();
         log.info("获取订阅列表: userId={}, status={}", queryUserId, status);
 
         List<SubscribeVO> subscribes = subscriptionApplicationService.getUserSubscriptions(queryUserId, status);
@@ -100,10 +97,9 @@ public class SubscriptionController {
     public R<Boolean> isSubscribed(
             @Parameter(description = "订阅类型") @RequestParam(defaultValue = "PROCESS_INST") String subscribeType,
             @Parameter(description = "流程定义Key") @RequestParam(required = false) String procKey,
-            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId) {
 
-        String queryUserId = getCurrentUserId(userId);
+        String queryUserId = getCurrentUserId();
         log.info("校验订阅状态: type={}, procKey={}, instId={}, userId={}",
                 subscribeType, procKey, instId, queryUserId);
 
@@ -120,10 +116,9 @@ public class SubscriptionController {
     @Operation(summary = "收藏流程实例", description = "用户收藏常用流程实例")
     public R<FavoriteResult> favoriteProcess(
             @Validated @RequestBody FavoriteRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String favoriteUserId = getCurrentUserId(userId);
+        String favoriteUserId = getCurrentUserId();
         String favoriteUserName = getCurrentUserName(userName);
 
         log.info("收藏流程请求: type={}, procKey={}, instId={}, userId={}",
@@ -141,10 +136,9 @@ public class SubscriptionController {
     public R<Void> cancelFavorite(
             @Parameter(description = "收藏类型") @RequestParam(defaultValue = "PROCESS_INST") String favoriteType,
             @Parameter(description = "流程定义Key") @RequestParam(required = false) String procKey,
-            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId) {
 
-        String cancelUserId = getCurrentUserId(userId);
+        String cancelUserId = getCurrentUserId();
 
         log.info("取消收藏请求: type={}, procKey={}, instId={}, userId={}",
                 favoriteType, procKey, instId, cancelUserId);
@@ -159,10 +153,9 @@ public class SubscriptionController {
     @GetMapping("/favorites")
     @Operation(summary = "获取收藏列表", description = "获取当前用户的收藏列表")
     public R<List<FavoriteVO>> getUserFavorites(
-            @Parameter(description = "收藏状态") @RequestParam(required = false) String status,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "收藏状态") @RequestParam(required = false) String status) {
 
-        String queryUserId = getCurrentUserId(userId);
+        String queryUserId = getCurrentUserId();
         log.info("获取收藏列表: userId={}, status={}", queryUserId, status);
 
         List<FavoriteVO> favorites = subscriptionApplicationService.getUserFavorites(queryUserId, status);
@@ -174,10 +167,9 @@ public class SubscriptionController {
      */
     @GetMapping("/favorites/folders")
     @Operation(summary = "获取收藏夹列表", description = "获取当前用户的收藏夹列表")
-    public R<List<String>> getFavoriteFolders(
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<List<String>> getFavoriteFolders() {
 
-        String queryUserId = getCurrentUserId(userId);
+        String queryUserId = getCurrentUserId();
         log.info("获取收藏夹列表: userId={}", queryUserId);
 
         List<String> folders = subscriptionApplicationService.getUserFavoriteFolders(queryUserId);
@@ -192,10 +184,9 @@ public class SubscriptionController {
     public R<Boolean> isFavorited(
             @Parameter(description = "收藏类型") @RequestParam(defaultValue = "PROCESS_INST") String favoriteType,
             @Parameter(description = "流程定义Key") @RequestParam(required = false) String procKey,
-            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "流程实例ID") @RequestParam(required = false) String instId) {
 
-        String queryUserId = getCurrentUserId(userId);
+        String queryUserId = getCurrentUserId();
         log.info("校验收藏状态: type={}, procKey={}, instId={}, userId={}",
                 favoriteType, procKey, instId, queryUserId);
 
@@ -207,11 +198,12 @@ public class SubscriptionController {
 
     /**
      * 获取当前用户ID
+     *
+     * <p>20261015-chenweihua：身份只认认证上下文，不再接收 X-User-Id 形参。
+     * 为什么：原实现让请求头优先于登录态，订阅/收藏记录归属完全由客户端决定，
+     * 可冒用他人身份订阅、退订、收藏，也污染订阅人字段的审计可信度。</p>
      */
-    private String getCurrentUserId(String userId) {
-        if (userId != null && !userId.isBlank()) {
-            return userId;
-        }
+    private String getCurrentUserId() {
         try {
             return StpUtil.getLoginIdAsString();
         } catch (Exception e) {
@@ -228,6 +220,6 @@ public class SubscriptionController {
             return userName;
         }
         // 兼容策略：当请求头未传用户名时，至少回退到当前登录ID；若未登录则由 getCurrentUserId 抛错终止请求。
-        return getCurrentUserId(null);
+        return getCurrentUserId();
     }
 }

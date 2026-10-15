@@ -84,6 +84,14 @@ public class ModelApplicationService {
     private final org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper sysUserMapper;
     // 注：InstInfoMapper 已在 line 37 注入，无需重复（20260724 ADR-0010 引用计数校验复用）
 
+    /**
+     * 模型仓储端口。
+     * <p>20261015-A0-2 第 7 批新增：供旧兼容端 /model/updateStatus 使用。
+     * 此前 Controller 直连 {@code WorkflowModelMapper} 并自行 {@code updateById} 整行覆盖，
+     * 现按分层要求下沉到应用层，经领域端口只改状态相关列。
+     */
+    private final org.flowengine.workflow.domain.repository.WorkflowModelRepository workflowModelRepository;
+
     public String createModel(String name, String key, String description, String category) {
         log.info("创建模型: name={}, key={}, category={}", name, key, category);
 
@@ -271,6 +279,35 @@ public class ModelApplicationService {
         }
 
         log.info("恢复模型成功: modelId={}", modelId);
+    }
+
+    /**
+     * 更新模型发布状态（兼容旧端 {@code /model/updateStatus}）。
+     *
+     * <p>20261015-A0-2 第 7 批：由 Controller 直连 Mapper 下沉而来。与原实现相比有两点收窄：
+     * <ul>
+     *   <li>原实现先 {@code selectById} 取整行快照、改两列后 {@code updateById(po)} 回写，
+     *       会把并发期间其它列的改动一并冲掉；现改为端口定向更新，只落 status / update_by / update_time。</li>
+     *   <li>端口 SQL 自带 {@code AND del_flag = 0}，天然排除已逻辑删除的行，无需应用层再判空兜底。</li>
+     * </ul>
+     *
+     * @param modelId 已解析好的 {@code fe_wf_model.id}
+     * @param status  目标状态，仅允许 draft / published
+     * @return 影响行数（0 表示模型不存在或已被删除）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int updateModelStatus(Long modelId, String status) {
+        if (modelId == null) {
+            throw new WorkflowBusinessException("模型ID不能为空");
+        }
+        // 状态取值校验属业务规则，留在应用层；Controller 只做参数接收与转发
+        if (!"draft".equals(status) && !"published".equals(status)) {
+            throw new WorkflowBusinessException("状态只能是 draft 或 published");
+        }
+
+        log.info("更新模型状态: modelId={}, status={}", modelId, status);
+        // operatorId 传 null：旧端入参里没有操作者，不臆造一个值写进审计列
+        return workflowModelRepository.updateStatus(modelId, status, null);
     }
 
     public List<WorkflowModelVO> getModels(String categoryId) {

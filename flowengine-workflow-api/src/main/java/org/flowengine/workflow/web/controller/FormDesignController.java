@@ -1,7 +1,6 @@
 package org.flowengine.workflow.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -14,6 +13,7 @@ import org.flowengine.workflow.application.form.dto.FormDesignSaveRequest;
 import org.flowengine.workflow.application.form.dto.FormImportRequest;
 import org.flowengine.workflow.application.form.service.FormDesignApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkflowFormRuntimeApplicationService;
+import org.flowengine.workflow.domain.model.value.WorkflowPageResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,12 +48,13 @@ public class FormDesignController {
             @Parameter(description = "状态") @RequestParam(required = false) Integer status,
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") Integer size) {
-        IPage<FormDesignDTO> pageResult = formDesignApplicationService.list(name, status, page, size);
+        // P1-6：应用层已改返回领域分页值对象，Controller 出口统一转成通用 PageResult，响应体结构不变。
+        WorkflowPageResult<FormDesignDTO> pageResult = formDesignApplicationService.list(name, status, page, size);
         return R.ok(PageResult.of(
-                pageResult.getRecords(),
+                pageResult.getRows(),
                 pageResult.getTotal(),
-                (int) pageResult.getCurrent(),
-                (int) pageResult.getSize()
+                pageResult.getPageNum(),
+                pageResult.getPageSize()
         ));
     }
 

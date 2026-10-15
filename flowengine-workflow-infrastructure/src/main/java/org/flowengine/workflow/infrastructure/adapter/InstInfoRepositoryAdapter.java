@@ -196,6 +196,27 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     }
 
     /**
+     * 按导出数据范围分页查询实例。
+     * <p>
+     * 20261015-chenweihua（P1-05）：条件全部下推到 SQL，数据边界由数据库保证。
+     * starterIds 非空时才拼 {@code starter IN (...)}；空集合按"不限"处理，
+     * 与 {@link org.flowengine.workflow.domain.repository.InstInfoRepository#findForExport} 的契约一致。
+     */
+    @Override
+    public List<InstInfo> findForExport(String procId, java.util.Collection<String> starterIds,
+                                        java.time.LocalDateTime startTime, java.time.LocalDateTime endTime,
+                                        int offset, int limit) {
+        List<InstInfoPO> poList = instInfoMapper.selectForExport(
+                procId, starterIds, startTime, endTime, offset, limit);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * 插入流程实例。
      * <p>
      * 20261014-A0-2 第 6 批：原 FreeFlowApplicationService / ProcessInstanceDraftService 直连
@@ -503,6 +524,134 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
     @Override
     public List<Map<String, Object>> countByStatusForPieChart(String me) {
         return instInfoMapper.countByStatusForPieChart(me);
+    }
+
+    /**
+     * 20261015-P1-7a：等价转发 {@code InstInfoMapper.countGroupByProcKey}。
+     */
+    @Override
+    public List<Map<String, Object>> countGroupByProcKey() {
+        return instInfoMapper.countGroupByProcKey();
+    }
+
+    /**
+     * 20261015-P1-7a：转发 {@code InstInfoMapper.countGroupByDept}。
+     * <p>
+     * 注意 Mapper 方法名为 {@code countGroupByDept}、端口方法名为 {@code countGroupByStarter}：
+     * 二者指向同一条 SQL（{@code GROUP BY starter}），端口名按真实分组维度命名。
+     */
+    @Override
+    public List<Map<String, Object>> countGroupByStarter() {
+        return instInfoMapper.countGroupByDept();
+    }
+
+    /**
+     * 20261015-P1-7a：转发 {@code InstInfoMapper.countGroupByStarter}。
+     * <p>
+     * 注意 Mapper 方法名为 {@code countGroupByStarter}、端口方法名为
+     * {@code countGroupByProcKeyOrdered}：该 SQL 实际按 {@code proc_key} 分组，
+     * 端口名按真实分组维度命名。
+     */
+    @Override
+    public List<Map<String, Object>> countGroupByProcKeyOrdered() {
+        return instInfoMapper.countGroupByStarter();
+    }
+
+    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+
+    /**
+     * 按发起人 + 关键词 + 流水号分页查询。
+     * <p>
+     * 原 {@code WorkflowTaskFrontendCompatController#myLaunch}（/task/my-launch）
+     * 与 {@code #all}（/task/all 第 3 路）直连 {@code instInfoMapper.selectByStarterWithFilter}。
+     * 自定义 SQL 原样转发，keyword/sn 的「非空白才追加」分支由 Mapper 的 {@code <if>} 承担，
+     * 适配器不重复判断，避免两边条件集合不一致。
+     */
+    @Override
+    public List<InstInfo> findByStarterWithFilter(String starter, String keyword, String sn, int offset, int limit) {
+        List<InstInfoPO> poList = instInfoMapper.selectByStarterWithFilter(starter, keyword, sn, offset, limit);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 按发起人 + 关键词 + 流水号统计（条件口径与分页版一致，不含分页）。
+     */
+    @Override
+    public long countByStarterWithFilter(String starter, String keyword, String sn) {
+        return instInfoMapper.countByStarterWithFilter(starter, keyword, sn);
+    }
+
+    /**
+     * 我发起的、流程 status===1 的实例数。
+     */
+    @Override
+    public long countTodoByStarterStatus1(String starter) {
+        return instInfoMapper.countTodoByStarterStatus1(starter);
+    }
+
+    /**
+     * 个人「全部」tab 五路并集去重后 status=1 的实例数。
+     * <p>
+     * SQL 是 5 路 UNION ALL + 外层 DISTINCT 的长查询，整段由 Mapper 侧维护，
+     * 适配器只做转发 —— 这类跨表口径一旦在 Java 侧拆开重写，很容易漏掉某一路的
+     * del_flag 过滤，导致角标与列表行数不一致。
+     */
+    @Override
+    public long countAllRunningByUserId(String userId) {
+        return instInfoMapper.countAllRunningByUserId(userId);
+    }
+
+    /**
+     * 用户已处理过但流程还在运行的实例数（DISTINCT 去重）。
+     */
+    @Override
+    public long countDoneRunningByUserId(String userId) {
+        return instInfoMapper.countDoneRunningByUserId(userId);
+    }
+
+    /**
+     * 某表单下当前用户的待办数。
+     */
+    @Override
+    public long countTodoByFormIdAndUserId(String formId, String userId) {
+        return instInfoMapper.countTodoByFormIdAndUserId(formId, userId);
+    }
+
+    /**
+     * 某表单下我发起的「运行中」实例数。
+     */
+    @Override
+    public long countMyApplyRunningByFormId(String formId, String userId) {
+        return instInfoMapper.countMyApplyRunningByFormId(formId, userId);
+    }
+
+    /**
+     * 某表单下我已办理的「运行中」实例数。
+     */
+    @Override
+    public long countDoneRunningByFormIdAndUserId(String formId, String userId) {
+        return instInfoMapper.countDoneRunningByFormIdAndUserId(formId, userId);
+    }
+
+    /**
+     * 某表单下抄送给我的「运行中」实例数。
+     */
+    @Override
+    public long countCcToUserRunningByFormId(String formId, String userId) {
+        return instInfoMapper.countCcToUserRunningByFormId(formId, userId);
+    }
+
+    /**
+     * 某表单下我发起的抄送中「运行中」实例数。
+     */
+    @Override
+    public long countCcFromUserRunningByFormId(String formId, String userId) {
+        return instInfoMapper.countCcFromUserRunningByFormId(formId, userId);
     }
 
     /**

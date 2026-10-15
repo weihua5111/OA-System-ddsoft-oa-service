@@ -1,12 +1,12 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.gateway.SysUserProfileGateway;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.domain.repository.OpinionRepository;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,11 +26,14 @@ public class OpinionApplicationService {
     private final OpinionRepository opinionRepository;
 
     /**
-     * 20260729-新增：用于根据 userId 兜底查 sys_user 表的 nick_name/user_name。
+     * 20260729-新增：用于根据 userId 兜底取 sys_user 表的 nick_name。
      * 用于 LoginHelper 拿不到 username 时（典型场景：token 没存 username）补救。
+     *
+     * 20261015-P1-5b：原为 JdbcTemplate 直查 sys_user，改为 domain 端口
+     * {@link SysUserProfileGateway}，SQL 已下移到 infrastructure 适配器。
      */
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private SysUserProfileGateway sysUserProfileGateway;
 
     @Autowired
     private ProcessOperateLogService processOperateLogService;
@@ -302,46 +305,15 @@ public class OpinionApplicationService {
      * 用于 LoginHelper.getUsername() 返回 null 时补救（业务要求意见必须显示真实用户）。
      * 用户ID 形态可能是 "345345345"（纯数字）或 "sys_user:1"（SaToken loginId）。
      * 优先查 user_id 列（数字），也尝试 user_name 列（loginName 形态）。
+     *
+     * 20261015-P1-5b：两次查询与形态解析已下移到 {@link SysUserProfileGateway#findNickName}，
+     * 本方法只保留调用与空值语义。
      */
     private String lookupUserNameById(String userId) {
-        if (userId == null || userId.isBlank() || jdbcTemplate == null) {
+        if (userId == null || userId.isBlank()) {
             return null;
         }
-        // 1) 解析纯数字 userId
-        Long numericId = null;
-        try {
-            // 剥掉 "sys_user:" 前缀
-            String raw = userId;
-            int colon = raw.indexOf(':');
-            if (colon > 0 && colon < raw.length() - 1) {
-                raw = raw.substring(colon + 1);
-            }
-            numericId = Long.parseLong(raw);
-        } catch (NumberFormatException ignore) {
-            // userId 不是数字形态，跳过 user_id 匹配
-        }
-
-        try {
-            // 优先用 user_id 查
-            if (numericId != null) {
-                List<String> names = jdbcTemplate.queryForList(
-                    "SELECT nick_name FROM sys_user WHERE user_id = ? AND del_flag = 0",
-                    String.class, numericId);
-                if (names != null && !names.isEmpty() && names.get(0) != null) {
-                    return names.get(0);
-                }
-            }
-            // 再用 user_name 查（兼容 userId 实际是 loginName 的场景）
-            List<String> names = jdbcTemplate.queryForList(
-                "SELECT nick_name FROM sys_user WHERE user_name = ? AND del_flag = 0",
-                String.class, userId);
-            if (names != null && !names.isEmpty() && names.get(0) != null) {
-                return names.get(0);
-            }
-        } catch (Exception e) {
-            log.warn("[lookupUserNameById] sys_user 查询失败: userId={}, err={}", userId, e.getMessage());
-        }
-        return null;
+        return sysUserProfileGateway.findNickName(userId);
     }
 
     /**

@@ -18,6 +18,7 @@ import org.flowengine.workflow.application.workflow.service.InstCcApplicationSer
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
+import org.flowengine.workflow.application.workflow.service.TaskFrontendCompatQueryService;
 import org.flowengine.workflow.application.workflow.service.WorkflowQuickOpinionService;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
 import org.flowengine.workflow.application.workflow.service.FavoriteProcessApplicationService;
@@ -25,19 +26,10 @@ import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.application.workflow.service.OpinionApplicationService;
 import org.flowengine.workflow.domain.model.instance.InstCc;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstCCMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
-import org.flowengine.workflow.infrastructure.sys.mapper.SysUserMapper;
-import org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO;
+import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.flowengine.common.satoken.utils.LoginHelper;
-
-import java.time.LocalDateTime;
 
 import java.util.HashMap;
 import java.util.List;
@@ -65,21 +57,17 @@ public class WorkflowTaskFrontendCompatController {
     private final OpinionApplicationService opinionApplicationService;
     private final WorkflowQuickOpinionService quickOpinionService;
     private final FavoriteProcessApplicationService favoriteProcessApplicationService;
-    private final InstInfoMapper instInfoMapper;
-    private final InstStepMapper instStepMapper;
-    private final InstCCMapper instCcMapper;
-    private final SysUserMapper sysUserMapper;
-    // 20260801-性能优化：批量计数接口依赖 stepSignUserMapper（不经过 service 直接调 mapper 省一层开销）
-    private final org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper stepSignUserMapper;
-    // 20260801-缓存：userId → realName（避免 N+1 查 sys_user，5 路并集场景下同一用户重复查）
-    private static final java.util.concurrent.ConcurrentHashMap<String, String> USER_NAME_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * 20261015-P1-7b：原先这里直接注入了 InstInfoMapper / InstStepMapper / InstCCMapper /
+     * SysUserMapper / StepSignUserMapper 五个 infrastructure Mapper，自己写计数、分页与列表补全，
+     * 把 application 层职责搬进了 api 层（违反规范 §1.3「Controller 只做参数接收→转发→组装返回」）。
+     * 现已全部收敛到本服务，由它经 domain 端口访问数据。
+     */
+    private final TaskFrontendCompatQueryService taskFrontendCompatQueryService;
     // 20260718-注入 Flowable 引擎服务用于通过 taskId 反查 instId/stepId（操作日志关联）
     private final org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService flowableEngineService;
     // 20260718-注入监控服务用于记录操作日志（转交/加签/委托/转发等）
     private final org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService processMonitorApplicationService;
-
-    /** 补全实例信息时的分片大小：控制单次 IN 查询的 id 个数，避免 IN 列表过长撑爆 SQL */
-    private static final int INST_INFO_QUERY_BATCH = 500;
 
     @GetMapping("/todo")
     @Operation(summary = "获取待办任务")
@@ -183,34 +171,11 @@ public class WorkflowTaskFrontendCompatController {
         // 20260804-语义变更：6 个 tab 角标字段 = "该 tab 列表里 status===1 的行数"
         // 之前 doneCount/myApplyCount/ccCount/myCcCount 是"全 status 总数"，
         // allRunningCount 是 5 路相加（含挂起 + 重复），与前端 list 显示对不上。
-        // 这次用新增的"精确 status=1" mapper 方法重写。
-        long todoCount = stepSignUserMapper.countTodoByUserId(uid); // 待办本身即 status=1
-        long doneCount = stepSignUserMapper.countDoneByUserIdStatus1(uid); // 20260804-新增：已办中 status=1
-        long myApplyCount = instInfoMapper.countTodoByStarterStatus1(uid); // 20260804-新增：我申请中 status=1
-        long ccCount = instCcMapper.countCcToUserRunningStatus1(uid); // 20260804-新增：抄送我中 status=1
-        long myCcCount = instCcMapper.countCcFromUserRunningStatus1(uid); // 20260804-新增：我抄送中 status=1
-        // 20260804-新增：全部 tab 角标 = 5 路并集去重后 status=1 的总数（与 /task/all 列表口径严格对齐）
-        long allRunningCount = instInfoMapper.countAllRunningByUserId(uid);
+        // 20261015-P1-7b：11 个 COUNT 全部下沉到 TaskFrontendCompatQueryService，
+        // 原先是直接调 3 个 Mapper 的 11 个方法。
+        Map<String, Long> counts = taskFrontendCompatQueryService.batchCounts(uid);
 
-        // 旧字段保留（前端可能仍有引用），单独命名避免与上面 6 个 tab 角标冲突
-        long myApplyRunningCount = instInfoMapper.countTodoByStarter(uid); // 历史口径：含挂起
-        long doneRunningCount = instInfoMapper.countDoneRunningByUserId(uid); // 历史口径：status NOT IN 3/9/99
-        long ccRunningCount = instCcMapper.countCcToUserRunning(uid); // 历史口径：含挂起
-        long myCcRunningCount = instCcMapper.countCcFromUserRunning(uid); // 历史口径：含挂起
-
-        return R.ok(Map.of(
-                "todoCount", todoCount,
-                "doneCount", doneCount,
-                "myApplyCount", myApplyCount,
-                "myApplyRunningCount", myApplyRunningCount,
-                "doneRunningCount", doneRunningCount,
-                "ccCount", ccCount,
-                "myCcCount", myCcCount,
-                "ccRunningCount", ccRunningCount,
-                "myCcRunningCount", myCcRunningCount,
-                // 20260804-语义变更：精确等于"全部 tab 列表里 status=1 的行数"
-                "allRunningCount", allRunningCount
-        ));
+        return R.ok(counts);
     }
 
     /**
@@ -245,28 +210,10 @@ public class WorkflowTaskFrontendCompatController {
         }
         final String uid = resolvedUserId;
         final String fid = formId;
-        long todoRunning = instInfoMapper.countTodoByFormIdAndUserId(fid, uid);
-        long myApplyRunningCount = instInfoMapper.countMyApplyRunningByFormId(fid, uid);
-        long doneRunningCount = instInfoMapper.countDoneRunningByFormIdAndUserId(fid, uid);
-        long ccRunningCount = instInfoMapper.countCcToUserRunningByFormId(fid, uid);
-        long myCcRunningCount = instInfoMapper.countCcFromUserRunningByFormId(fid, uid);
-        long allRunningCount = todoRunning + doneRunningCount + myApplyRunningCount + ccRunningCount + myCcRunningCount;
-        // 20260804-超过 Map.of 10-entry 上限（12 对 key-value 共 24 个参数），
-        // 改用 Map.ofEntries 替代（Java 9+）。
-        return R.ok(Map.ofEntries(
-                Map.entry("todoCount", todoRunning),
-                Map.entry("doneCount", doneRunningCount),
-                Map.entry("myApplyCount", myApplyRunningCount),
-                Map.entry("myApplyRunningCount", myApplyRunningCount),
-                Map.entry("doneRunningCount", doneRunningCount),
-                Map.entry("ccCount", ccRunningCount),
-                Map.entry("myCcCount", myCcRunningCount),
-                Map.entry("ccRunningCount", ccRunningCount),
-                Map.entry("myCcRunningCount", myCcRunningCount),
-                Map.entry("allRunningCount", allRunningCount),
-                // 20260804-兼容旧字段：前端 updateCounts 里 .totalNum 兜底
-                Map.entry("totalNum", allRunningCount)
-        ));
+        // 20261015-P1-7b：5 个 COUNT 下沉到应用服务，原先是直接调 InstInfoMapper。
+        Map<String, Long> counts = taskFrontendCompatQueryService.batchCountsByFormId(uid, fid);
+
+        return R.ok(counts);
     }
 
     @GetMapping("/done")
@@ -386,13 +333,17 @@ public class WorkflowTaskFrontendCompatController {
             capListInPlace(doneList, perSourceCap);
 
             // 3) 我的申请（fe_wf_inst_info.starter = me）
-            java.util.List<InstInfoPO> myApplyPos = instInfoMapper.selectByStarterWithFilter(
-                    uid, null, null, 0, perSourceCap);
+            List<InstInfo> myApplyPos = taskFrontendCompatQueryService.findMyApplyForUnion(uid, perSourceCap);
             java.util.Map<String, String> applyHandlerMap = batchCurhandler(myApplyPos.stream()
-                    .map(InstInfoPO::getInstId).filter(java.util.Objects::nonNull).toList());
+                    .map(InstInfo::getInstId).filter(java.util.Objects::nonNull).toList());
+            // 20261015-P1-7b：预取本路发起人真实姓名，替换原 static ConcurrentHashMap 缓存
+            // （无上限、不失效、跨租户共享）。一次 IN 查询既消除 N+1 也不再需要缓存。
+            Map<String, String> applyStarterNames = taskFrontendCompatQueryService.findRealNames(
+                    myApplyPos.stream().map(InstInfo::getStarter)
+                            .filter(java.util.Objects::nonNull).toList());
             List<TaskVO> myApplyList = new java.util.ArrayList<>();
-            for (InstInfoPO po : myApplyPos) {
-                TaskVO vo = myApplyTaskFromInstPo(po, applyHandlerMap);
+            for (InstInfo po : myApplyPos) {
+                TaskVO vo = myApplyTaskFromInstPo(po, applyHandlerMap, applyStarterNames);
                 if (vo != null) myApplyList.add(vo);
             }
             capListInPlace(myApplyList, perSourceCap);
@@ -401,13 +352,15 @@ public class WorkflowTaskFrontendCompatController {
             java.util.List<InstCc> receivedCc = instCcApplicationService.getByUserId(uid).stream()
                     .filter(item -> safeEquals(uid, item.getCcToUserId()))
                     .toList();
-            java.util.Map<String, InstInfoPO> receivedInstMap = batchInstInfo(receivedCc.stream()
+            java.util.Map<String, InstInfo> receivedInstMap = batchInstInfo(receivedCc.stream()
                     .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
             java.util.Map<String, String> receivedHandlerMap = batchCurhandler(receivedCc.stream()
                     .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
+            Map<String, String> receivedStarterNames = taskFrontendCompatQueryService.findRealNames(
+                    TaskFrontendCompatQueryService.collectStarterIds(receivedCc, receivedInstMap));
             List<TaskVO> receivedList = new java.util.ArrayList<>();
             for (InstCc cc : receivedCc) {
-                TaskVO vo = toCcTask(cc, receivedInstMap, receivedHandlerMap);
+                TaskVO vo = toCcTask(cc, receivedInstMap, receivedHandlerMap, receivedStarterNames);
                 if (vo != null) receivedList.add(vo);
             }
             capListInPlace(receivedList, perSourceCap);
@@ -416,13 +369,15 @@ public class WorkflowTaskFrontendCompatController {
             java.util.List<InstCc> sentCc = instCcApplicationService.getByUserId(uid).stream()
                     .filter(item -> safeEquals(uid, item.getCcFormUserId()))
                     .toList();
-            java.util.Map<String, InstInfoPO> sentInstMap = batchInstInfo(sentCc.stream()
+            java.util.Map<String, InstInfo> sentInstMap = batchInstInfo(sentCc.stream()
                     .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
             java.util.Map<String, String> sentHandlerMap = batchCurhandler(sentCc.stream()
                     .map(InstCc::getInstId).filter(java.util.Objects::nonNull).toList());
+            Map<String, String> sentStarterNames = taskFrontendCompatQueryService.findRealNames(
+                    TaskFrontendCompatQueryService.collectStarterIds(sentCc, sentInstMap));
             List<TaskVO> sentList = new java.util.ArrayList<>();
             for (InstCc cc : sentCc) {
-                TaskVO vo = toCcTask(cc, sentInstMap, sentHandlerMap);
+                TaskVO vo = toCcTask(cc, sentInstMap, sentHandlerMap, sentStarterNames);
                 if (vo != null) sentList.add(vo);
             }
             capListInPlace(sentList, perSourceCap);
@@ -500,52 +455,35 @@ public class WorkflowTaskFrontendCompatController {
         }
     }
 
-    /** 批量补全 instId → InstInfoPO */
-    private java.util.Map<String, InstInfoPO> batchInstInfo(java.util.List<String> instIds) {
-        java.util.Map<String, InstInfoPO> map = new java.util.HashMap<>();
-        if (instIds == null || instIds.isEmpty()) return map;
-        // 一次查回一页所需的全部实例：逐条 selectByInstId 会随列表长度线性放大查询次数
-        for (int from = 0; from < instIds.size(); from += INST_INFO_QUERY_BATCH) {
-            int to = Math.min(from + INST_INFO_QUERY_BATCH, instIds.size());
-            java.util.List<String> part = instIds.subList(from, to);
-            try {
-                java.util.List<InstInfoPO> pos = instInfoMapper.selectByInstIds(part);
-                if (pos != null) {
-                    for (InstInfoPO po : pos) {
-                        if (po.getInstId() != null) map.putIfAbsent(po.getInstId(), po);
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("[全部/batchInstInfo] 批量查询实例失败: size={}, err={}", part.size(), e.getMessage());
-            }
-        }
-        return map;
-    }
-
-    /** 批量补全 instId → curhandler */
-    private java.util.Map<String, String> batchCurhandler(java.util.List<String> instIds) {
-        java.util.Map<String, String> map = new java.util.HashMap<>();
-        if (instIds == null || instIds.isEmpty()) return map;
-        try {
-            var steps = instStepMapper.selectCurrentStepsByInstIds(new java.util.ArrayList<>(instIds));
-            if (steps != null) {
-                for (InstStepPO step : steps) {
-                    if (step.getInstId() != null && step.getCurhandler() != null && !step.getCurhandler().isBlank()) {
-                        map.putIfAbsent(step.getInstId(), step.getCurhandler());
-                    }
-                }
-            }
-        } catch (Exception e) {
-            log.warn("[全部/batchCurhandler] 批量查询 curhandler 失败: {}", e.getMessage());
-        }
-        return map;
+    /**
+     * 批量补全 instId → InstInfo。
+     * 20261015-P1-7b：原实现自行按 500 条分片直连 instInfoMapper.selectByInstIds，
+     * 现已下沉到 TaskFrontendCompatQueryService（分批逻辑与「单片失败不抛出」的
+     * 容错语义一并保留）。
+     */
+    private java.util.Map<String, InstInfo> batchInstInfo(java.util.List<String> instIds) {
+        return taskFrontendCompatQueryService.batchInstInfo(instIds);
     }
 
     /**
-     * 我的申请路径：InstInfoPO → TaskVO（含 curhandler 兜底）。
-     * 与 toMyApplyTask(InstInfoVO) 不同的是这里直接吃 PO，少一次 VO 转换。
+     * 批量补全 instId → curhandler。
+     * 20261015-P1-7b：原实现直连 instStepMapper.selectCurrentStepsByInstIds 并手写
+     * InstStepPO → Map 的转换，现已下沉到应用服务（经 domain 端口
+     * InstStepQueryRepository.findCurrentStepsByInstIds，出参 InstStepBrief）。
      */
-    private TaskVO myApplyTaskFromInstPo(InstInfoPO po, java.util.Map<String, String> handlerMap) {
+    private java.util.Map<String, String> batchCurhandler(java.util.List<String> instIds) {
+        return taskFrontendCompatQueryService.batchCurhandler(instIds);
+    }
+
+    /**
+     * 我的申请路径：InstInfo → TaskVO（含 curhandler 兜底）。
+     * 与 toMyApplyTask(InstInfoVO) 不同的是这里直接吃领域模型，少一次 VO 转换。
+     *
+     * @param starterNameMap instId → 发起人真实姓名的预取映射；查不到时该项不设置 starterName
+     */
+    private TaskVO myApplyTaskFromInstPo(InstInfo po,
+                                         java.util.Map<String, String> handlerMap,
+                                         java.util.Map<String, String> starterNameMap) {
         if (po == null) return null;
         TaskVO vo = new TaskVO();
         vo.setTaskId(po.getInstId()); // 我的申请没有单独 taskId，用 instId 顶一下
@@ -562,8 +500,9 @@ public class WorkflowTaskFrontendCompatController {
         vo.setStarter(po.getStarter());
         vo.setUserName(po.getStarter());
         // 20260801-补：starterName = 发起人真名（前端"申请人"列显示）
-        if (po.getStarter() != null && !po.getStarter().isBlank()) {
-            String starterRealName = resolveUserRealName(po.getStarter());
+        // 20261015-P1-7b：姓名由调用方批量预取后传入，替换原 static USER_NAME_CACHE 的逐条查询
+        if (po.getStarter() != null && !po.getStarter().isBlank() && starterNameMap != null) {
+            String starterRealName = starterNameMap.get(po.getStarter());
             if (starterRealName != null && !starterRealName.isBlank()) {
                 vo.setStarterName(starterRealName);
             }
@@ -648,30 +587,20 @@ public class WorkflowTaskFrontendCompatController {
                 .map(InstCc::getInstId)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        java.util.Map<String, InstInfoPO> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
-        java.util.Map<String, String> handlerMap = new java.util.HashMap<>();
-        if (!ccInstIds.isEmpty()) {
-            try {
-                var steps = instStepMapper.selectCurrentStepsByInstIds(new java.util.ArrayList<>(ccInstIds));
-                if (steps != null) {
-                    for (InstStepPO step : steps) {
-                        if (step.getInstId() != null && step.getCurhandler() != null && !step.getCurhandler().isBlank()) {
-                            handlerMap.put(step.getInstId(), step.getCurhandler());
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("[抄送列表] 批量查询curhandler失败: {}", e.getMessage());
-            }
-        }
+        java.util.Map<String, InstInfo> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
+        java.util.Map<String, String> handlerMap = batchCurhandler(new java.util.ArrayList<>(ccInstIds));
 
         int fromIndex = (resolvedPageNo - 1) * resolvedPageSize;
         if (fromIndex >= filtered.size()) {
             return R.ok(java.util.Map.of("list", java.util.List.of(), "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
         }
         int toIndex = Math.min(fromIndex + resolvedPageSize, filtered.size());
-        List<TaskVO> list = filtered.subList(fromIndex, toIndex).stream()
-                .map(cc -> toCcTask(cc, instMap, handlerMap))
+        List<InstCc> pageSlice = filtered.subList(fromIndex, toIndex);
+        // 20261015-P1-7b：只对本页数据预取发起人姓名（一次 IN 查询），替换原逐条查 sys_user
+        Map<String, String> starterNameMap = taskFrontendCompatQueryService.findRealNames(
+                TaskFrontendCompatQueryService.collectStarterIds(pageSlice, instMap));
+        List<TaskVO> list = pageSlice.stream()
+                .map(cc -> toCcTask(cc, instMap, handlerMap, starterNameMap))
                 .filter(Objects::nonNull)
                 .toList();
         return R.ok(java.util.Map.of("list", list, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
@@ -720,20 +649,19 @@ public class WorkflowTaskFrontendCompatController {
         // SQL 级别分页和过滤
         try {
             int offset = (resolvedPageNo - 1) * resolvedPageSize;
-            List<InstInfoPO> pageList = instInfoMapper.selectByStarterWithFilter(
-                    resolvedUserId,
-                    keyword,
-                    sn,
-                    offset,
-                    resolvedPageSize
-            );
-            long total = instInfoMapper.countByStarterWithFilter(resolvedUserId, keyword, sn);
+            // 20261015-P1-7b：原直连 instInfoMapper.selectByStarterWithFilter /
+            // countByStarterWithFilter，已下沉到应用服务（SQL 的 keyword/sn 动态条件
+            // 与 ORDER BY create_time DESC 逐字保留）
+            List<InstInfo> pageList = taskFrontendCompatQueryService.findMyLaunchPage(
+                    resolvedUserId, keyword, sn, offset, resolvedPageSize);
+            long total = taskFrontendCompatQueryService.countMyLaunch(resolvedUserId, keyword, sn);
 
             // 转换为 TaskVO 列表
             List<TaskVO> voList = pageList.stream().map(inst -> {
                 TaskVO vo = new TaskVO();
                 vo.setInstId(inst.getInstId());
-                vo.setInstName(inst.getProcessName() != null ? inst.getProcessName() : inst.getTitle());
+                // InstInfo 领域模型没有 PO 的 getTitle() 别名，直接用 name 列
+                vo.setInstName(inst.getProcessName() != null ? inst.getProcessName() : inst.getName());
                 vo.setSn(inst.getSn());
                 vo.setProcId(inst.getProcId());
                 vo.setProcKey(inst.getProcKey());
@@ -913,30 +841,20 @@ public class WorkflowTaskFrontendCompatController {
                 .map(InstCc::getInstId)
                 .filter(Objects::nonNull)
                 .collect(java.util.stream.Collectors.toSet());
-        java.util.Map<String, InstInfoPO> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
-        java.util.Map<String, String> handlerMap = new java.util.HashMap<>();
-        if (!ccInstIds.isEmpty()) {
-            try {
-                var steps = instStepMapper.selectCurrentStepsByInstIds(new java.util.ArrayList<>(ccInstIds));
-                if (steps != null) {
-                    for (InstStepPO step : steps) {
-                        if (step.getInstId() != null && step.getCurhandler() != null && !step.getCurhandler().isBlank()) {
-                            handlerMap.put(step.getInstId(), step.getCurhandler());
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("[抄送列表/cc] 批量查询curhandler失败: {}", e.getMessage());
-            }
-        }
+        java.util.Map<String, InstInfo> instMap = batchInstInfo(new java.util.ArrayList<>(ccInstIds));
+        java.util.Map<String, String> handlerMap = batchCurhandler(new java.util.ArrayList<>(ccInstIds));
 
         int fromIndex = (resolvedPageNo - 1) * resolvedPageSize;
         if (fromIndex >= filtered.size()) {
             return R.ok(java.util.Map.of("list", java.util.List.of(), "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
         }
         int toIndex = Math.min(fromIndex + resolvedPageSize, filtered.size());
-        List<TaskVO> list = filtered.subList(fromIndex, toIndex).stream()
-                .map(cc -> toCcTask(cc, instMap, handlerMap))
+        List<InstCc> pageSlice = filtered.subList(fromIndex, toIndex);
+        // 20261015-P1-7b：只对本页数据预取发起人姓名（一次 IN 查询），替换原逐条查 sys_user
+        Map<String, String> starterNameMap = taskFrontendCompatQueryService.findRealNames(
+                TaskFrontendCompatQueryService.collectStarterIds(pageSlice, instMap));
+        List<TaskVO> list = pageSlice.stream()
+                .map(cc -> toCcTask(cc, instMap, handlerMap, starterNameMap))
                 .filter(Objects::nonNull)
                 .toList();
         return R.ok(java.util.Map.of("list", list, "total", filtered.size(), "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
@@ -951,7 +869,10 @@ public class WorkflowTaskFrontendCompatController {
         log.info("[确认抄送] id={}", id);
         try {
             Long ccId = Long.parseLong(id);
-            instCcMapper.updateReadTimeByCcId(ccId, LocalDateTime.now());
+            // 20261015-P1-7b：原直连 instCcMapper.updateReadTimeByCcId(ccId, now())，
+            // 改用已有的 InstCcApplicationService.updateCcReadTimeByCcId（同一 domain 端口，
+            // readTime 由服务内部取 now()，语义一致）
+            instCcApplicationService.updateCcReadTimeByCcId(ccId);
             return R.ok();
         } catch (NumberFormatException e) {
             log.warn("[确认抄送] 解析ccId失败: id={}", id);
@@ -968,7 +889,10 @@ public class WorkflowTaskFrontendCompatController {
         log.info("[删除抄送] id={}", id);
         try {
             Long ccId = Long.parseLong(id);
-            int rows = instCcMapper.deleteByCcId(ccId);
+            // 20261015-P1-7b：原直连 instCcMapper.deleteByCcId，改走应用服务。
+            // 刻意不复用 InstCcApplicationService.deleteCc —— 那个方法会额外写操作日志，
+            // 本次只做分层搬迁，不借机新增副作用。
+            int rows = taskFrontendCompatQueryService.deleteCcById(ccId);
             if (rows > 0) {
                 return R.ok();
             } else {
@@ -1483,45 +1407,23 @@ public class WorkflowTaskFrontendCompatController {
     }
 
     /**
-     * 20260801-新增：根据 userId 查 sys_user.nickName（缓存到本地 ConcurrentHashMap）。
+     * 20260801-新增：根据 userId 查 sys_user.nickName。
      * 用途：抄送 / 我的申请 路径补 starterName（前端"申请人"列显示真名，非 userId 字符串）。
      * 失败/未命中节点返回 null，调用方应保留原 userId 作为兜底。
+     *
+     * <p>20261015-P1-7b：原实现自己注入 SysUserMapper 查两遍（selectUserDetailById +
+     * selectByLoginName），并用一个 static ConcurrentHashMap 缓存结果 —— 那个缓存
+     * 无上限、不失效、跨租户共享，既是内存泄漏也是脏数据源。现已改为单行委托
+     * {@link TaskFrontendCompatQueryService#findRealName(String)}，由 domain 端口
+     * {@code SysUserProfileGateway} 统一处理 key 形态解析与双列兜底；
+     * 列表路径（/all、/copy、/cc）则改用批量版 {@code findRealNames} 一次取回，
+     * 不再需要缓存。
      */
     private String resolveUserRealName(String userId) {
         if (userId == null || userId.isBlank()) {
             return null;
         }
-        return USER_NAME_CACHE.computeIfAbsent(userId, uid -> {
-            try {
-                SysUserPO user = sysUserMapper.selectUserDetailById(uid);
-                if (user != null) {
-                    String realName = user.getNickName();
-                    if (realName == null || realName.isBlank()) {
-                        realName = user.getUserName();
-                    }
-                    return (realName != null && !realName.isBlank()) ? realName : null;
-                }
-            } catch (Throwable t) {
-                log.debug("[resolveUserRealName] 查 sys_user 失败 userId={}, err={}", uid, t.getMessage());
-            }
-            // 二次回退：尝试按 loginName
-            try {
-                Long longId = Long.parseLong(uid);
-                if (longId > 0) {
-                    SysUserPO user = sysUserMapper.selectByLoginName(longId);
-                    if (user != null) {
-                        String realName = user.getNickName();
-                        if (realName == null || realName.isBlank()) {
-                            realName = user.getUserName();
-                        }
-                        return (realName != null && !realName.isBlank()) ? realName : null;
-                    }
-                }
-            } catch (Throwable ignore) {
-                // 静默降级
-            }
-            return null;
-        });
+        return taskFrontendCompatQueryService.findRealName(userId);
     }
 
     private String firstNonBlank(String... values) {
@@ -1604,17 +1506,19 @@ public class WorkflowTaskFrontendCompatController {
      * 20260717-修复：抄送列表字段对齐旧端 /process/instlist。
      * 旧端返回：instid/name/sn/status/urgency/curstep/curhandler/userName/startdate/ccTime/readTime
      *
-     * @param cc         抄送记录原始对象
-     * @param instMap    实例ID→实例信息的映射（用于补全 name/sn/status/urgency/startdate/userName 等字段）
-     * @param handlerMap 实例ID→当前办理人的映射（用于补全 curhandler 字段）
+     * @param cc             抄送记录原始对象
+     * @param instMap        实例ID→实例信息的映射（用于补全 name/sn/status/urgency/startdate/userName 等字段）
+     * @param handlerMap     实例ID→当前办理人的映射（用于补全 curhandler 字段）
+     * @param starterNameMap 实例ID→发起人真实姓名的预取映射（20261015-P1-7b 新增，替换逐条查 sys_user）
      */
     private TaskVO toCcTask(InstCc cc,
-                           java.util.Map<String, InstInfoPO> instMap,
-                           java.util.Map<String, String> handlerMap) {
+                           java.util.Map<String, InstInfo> instMap,
+                           java.util.Map<String, String> handlerMap,
+                           java.util.Map<String, String> starterNameMap) {
         if (cc == null) {
             return null;
         }
-        InstInfoPO inst = instMap.get(cc.getInstId());
+        InstInfo inst = instMap.get(cc.getInstId());
         TaskVO vo = new TaskVO();
         vo.setTaskId(cc.getTaskId());
         vo.setInstId(cc.getInstId());
@@ -1675,7 +1579,8 @@ public class WorkflowTaskFrontendCompatController {
         if (inst != null && inst.getStarter() != null) {
             vo.setStarter(inst.getStarter());
             vo.setUserName(inst.getStarter());
-            String starterRealName = resolveUserRealName(inst.getStarter());
+            // 20261015-P1-7b：姓名由调用方批量预取后传入，替换原逐条查 sys_user
+            String starterRealName = starterNameMap == null ? null : starterNameMap.get(inst.getStarter());
             if (starterRealName != null && !starterRealName.isBlank()) {
                 vo.setStarterName(starterRealName);
             }

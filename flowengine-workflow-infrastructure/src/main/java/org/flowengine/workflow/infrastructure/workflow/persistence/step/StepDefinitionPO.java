@@ -1,5 +1,6 @@
-package org.flowengine.workflow.domain.step;
+package org.flowengine.workflow.infrastructure.workflow.persistence.step;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -12,6 +13,15 @@ import java.time.LocalDateTime;
 /**
  * 步骤定义持久化对象
  * 对应 fe_wf_step_definition 表
+ *
+ * <p><b>为什么在 infrastructure 层</b>：本类原位于 {@code domain.step}，但字段直接标注
+ * {@code @TableName} / {@code @TableId}，属于典型持久化模型。放在领域层会让领域模块
+ * 硬依赖 MyBatis-Plus，DDL 变更直接击穿领域层、且领域模型无法脱离 Spring 容器单测。
+ * 按 P1-6 整改要求整体迁入 infrastructure，领域层不再出现任何 {@code com.baomidou} 引用。
+ *
+ * <p><b>与同名类的区别</b>：{@code persistence.StepDefinitionPO} 是另一套表结构的映射
+ * （字段含 {@code assigneeExpression/formKey/tenantId} 等，31 字段），与本类（38 字段）不是同一张表，
+ * 两者刻意分属 {@code persistence.step} 与 {@code persistence} 两个包，互不干扰。
  *
  * @author ChenWeihua
  * @since JDK 25
@@ -74,7 +84,7 @@ public class StepDefinitionPO implements Serializable {
     private String timeoutAction;
 
     /** 优先级: 1-低 2-中 3-高 4-紧急。注：旧代码注释说字符串枚举，实际表中是 INTEGER DEFAULT 50。 */
-    @TableField(value = "priority", insertStrategy = com.baomidou.mybatisplus.annotation.FieldStrategy.NOT_NULL)
+    @TableField(value = "priority", insertStrategy = FieldStrategy.NOT_NULL)
     private Integer priority;
 
     // ==================== 表单配置 ====================
@@ -137,7 +147,7 @@ public class StepDefinitionPO implements Serializable {
     /** 状态: DRAFT-草稿, ACTIVE-激活, DISABLED-禁用
      * 【修复】DB 表 fe_wf_step_definition 没有 status 列，MyBatis-Plus 默认会把所有 PO 字段当作表列名。
      * 加 exist=false 告知 MP 忽略此字段，避免 insert 时抛 "column status does not exist"。 */
-    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    @TableField(exist = false)
     private String status;
 
     // ==================== 系统字段 ====================

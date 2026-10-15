@@ -64,11 +64,24 @@ public class ProcessTaskController {
 
     @PostMapping("/complete")
     @Operation(summary = "完成任务", description = "完成任务并提交审批意见")
-    public R<Void> complete(@Validated @RequestBody ProcessTaskActionDTO dto,
-                              @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> complete(@Validated @RequestBody ProcessTaskActionDTO dto) {
+        String userId = getCurrentUserId();
         log.info("完成任务请求: taskId={}, action={}, userId={}", dto.getTaskId(), dto.getActionType(), userId);
         processTaskApplicationService.complete(dto, userId);
         return R.ok();
+    }
+
+    /**
+     * 20261015-chenweihua：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
+     * 为什么：原实现从 X-User-Id 请求头取操作人，该头由前端全局注入且客户端完全可控，
+     * 可冒用他人身份完成审批，审批意见的作者字段也随之失真。
+     */
+    private String getCurrentUserId() {
+        try {
+            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @GetMapping("/instance/{instId}/opinions")

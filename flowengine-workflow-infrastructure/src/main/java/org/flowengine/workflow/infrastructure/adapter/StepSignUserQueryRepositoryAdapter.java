@@ -1,0 +1,42 @@
+package org.flowengine.workflow.infrastructure.adapter;
+
+import lombok.RequiredArgsConstructor;
+import org.flowengine.workflow.domain.repository.StepSignUserQueryRepository;
+import org.flowengine.workflow.infrastructure.workflow.mapper.StepSignUserMapper;
+import org.springframework.stereotype.Component;
+
+/**
+ * {@link StepSignUserQueryRepository} 的 infrastructure 实现（薄委托）。
+ *
+ * <p>20261015-P1-7b：把 {@code WorkflowTaskFrontendCompatController#batchCounts}
+ * 里对 {@code StepSignUserMapper} 的两个计数直连收敛到此。两个 COUNT 都带
+ * 「同人双写去重」语义，SQL 由 Mapper 侧维护，适配器只做转发，
+ * 避免在 Java 侧重写时漏掉 GROUP BY / DISTINCT 导致角标与列表对不上。
+ *
+ * <p>本类刻意不加 {@code @Primary}：按接口类型注入即可被 Spring 唯一匹配。
+ *
+ * @author chenweihua
+ * @since JDK 25
+ */
+@Component
+@RequiredArgsConstructor
+public class StepSignUserQueryRepositoryAdapter implements StepSignUserQueryRepository {
+
+    private final StepSignUserMapper stepSignUserMapper;
+
+    /**
+     * 统计某用户的待办数量（已按 (inst_id, step_id, user_id) 去重）。
+     */
+    @Override
+    public long countTodoByUserId(String userId) {
+        return stepSignUserMapper.countTodoByUserId(userId);
+    }
+
+    /**
+     * 统计某用户已办理中、对应流程 status===1 的实例数（DISTINCT 去重）。
+     */
+    @Override
+    public long countDoneByUserIdStatus1(String userId) {
+        return stepSignUserMapper.countDoneByUserIdStatus1(userId);
+    }
+}

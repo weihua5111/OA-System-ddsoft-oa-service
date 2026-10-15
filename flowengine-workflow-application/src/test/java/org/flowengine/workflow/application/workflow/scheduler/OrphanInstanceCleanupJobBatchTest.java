@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -206,7 +207,10 @@ class OrphanInstanceCleanupJobBatchTest {
     // ==================== 测试脚手架 ====================
 
     private int invokeScanTypeB() {
-        return ReflectionTestUtils.invokeMethod(job, "scanTypeB_InstInfoWithoutSignUser");
+        // 20261015-chenweihua：scanTypeB_InstInfoWithoutSignUser 已加上「typeA 已清理过的实例集合」形参
+        // （跨扫描类型去重，防止同一实例被两种孤儿判定各清一次）。
+        // 本测试只单独驱动 typeB，等价于「typeA 一条都没处理」，故传空集合。
+        return ReflectionTestUtils.invokeMethod(job, "scanTypeB_InstInfoWithoutSignUser", Set.of());
     }
 
     /** 让候选扫描 SQL 返回给定的 instId 列表（保留重复与 null 以覆盖清洗逻辑）。 */

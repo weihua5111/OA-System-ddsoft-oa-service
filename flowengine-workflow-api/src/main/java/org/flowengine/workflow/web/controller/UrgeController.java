@@ -46,10 +46,9 @@ public class UrgeController {
     @Operation(summary = "催办全部待办人员", description = "催办流程实例当前节点的所有待办人员")
     public R<UrgeResult> urgeAllUsers(
             @Validated @RequestBody UrgeRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String urgeUserId = getCurrentUserId(userId);
+        String urgeUserId = getCurrentUserId();
         String urgeUserName = getCurrentUserName(userName);
 
         log.info("催办全部待办人员请求: instId={}, urgeUserId={}", request.getInstId(), urgeUserId);
@@ -69,10 +68,9 @@ public class UrgeController {
     public R<UrgeInstanceResponse> urgeInstance(
             @Parameter(description = "流程实例ID") @PathVariable String instanceId,
             @Validated @RequestBody UrgeInstanceRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String urgeUserId = getCurrentUserId(request.userId() != null ? request.userId() : userId);
+        String urgeUserId = getCurrentUserId();
         String urgeUserName = getCurrentUserName(userName);
 
         log.info("催办流程请求: instanceId={}, urgeUserId={}", instanceId, urgeUserId);
@@ -104,10 +102,9 @@ public class UrgeController {
     public R<UrgeSingleUserResponse> urgeSingleUserInstance(
             @Parameter(description = "流程实例ID") @PathVariable String instanceId,
             @Validated @RequestBody UrgeSingleUserRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String urgeUserId = getCurrentUserId(request.userId() != null ? request.userId() : userId);
+        String urgeUserId = getCurrentUserId();
         String urgeUserName = getCurrentUserName(userName);
 
         log.info("单用户催办请求: instanceId={}, targetUserId={}, urgeUserId={}",
@@ -168,10 +165,9 @@ public class UrgeController {
     @GetMapping("/instance/{instanceId}/urge/status")
     @Operation(summary = "获取催办状态", description = "获取流程实例的催办状态")
     public R<UrgeStatusVO> getUrgeStatus(
-            @Parameter(description = "流程实例ID") @PathVariable String instanceId,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+            @Parameter(description = "流程实例ID") @PathVariable String instanceId) {
 
-        String currentUserId = getCurrentUserId(userId);
+        String currentUserId = getCurrentUserId();
         log.info("获取催办状态: instanceId={}, userId={}", instanceId, currentUserId);
 
         UrgeApplicationService.UrgeStatusResult statusResult =
@@ -200,10 +196,9 @@ public class UrgeController {
     @Operation(summary = "单独催办一人", description = "针对特定一个人发送催办通知")
     public R<UrgeResult> urgeSingleUser(
             @Validated @RequestBody UrgeSingleRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String urgeUserId = getCurrentUserId(userId);
+        String urgeUserId = getCurrentUserId();
         String urgeUserName = getCurrentUserName(userName);
 
         log.info("单独催办请求: instId={}, targetUserId={}, urgeUserId={}",
@@ -240,11 +235,13 @@ public class UrgeController {
 
     /**
      * 获取当前用户ID
+     *
+     * <p>20261015-chenweihua：身份只认认证上下文，不再接收 X-User-Id 形参。
+     * 为什么：原实现让请求头优先于登录态，催办发起人完全由客户端决定，
+     * 可冒用他人身份批量发送催办，也让催办记录的发起人字段失去可信度。
+     * 未登录时回退 admin 是既有行为，本次只改身份来源、不动该分支。</p>
      */
-    private String getCurrentUserId(String userId) {
-        if (userId != null && !userId.isBlank()) {
-            return userId;
-        }
+    private String getCurrentUserId() {
         try {
             return StpUtil.getLoginIdAsString();
         } catch (Exception e) {
@@ -260,6 +257,6 @@ public class UrgeController {
             return userName;
         }
         // 对齐说明：在未透传用户名请求头时，回退到登录ID，避免返回空用户名导致催办记录不可追踪。
-        return getCurrentUserId(null);
+        return getCurrentUserId();
     }
 }

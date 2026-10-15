@@ -6,7 +6,7 @@ import org.flowengine.workflow.application.step.dto.ButtonConfigItemDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigDTO;
 import org.flowengine.workflow.application.step.dto.StepOperationConfigSaveRequest;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
-import org.flowengine.workflow.domain.step.StepOperationConfigPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepOperationConfigPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.StepOperationConfigMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

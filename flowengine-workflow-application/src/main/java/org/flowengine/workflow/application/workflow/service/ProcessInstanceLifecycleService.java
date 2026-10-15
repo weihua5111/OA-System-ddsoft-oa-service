@@ -96,15 +96,29 @@ public class ProcessInstanceLifecycleService {
             
             WorkflowStartStepApplicationService.StartStepResult stepResult = 
                     workflowStartStepApplicationService.initStartStep(stepCtx);
-            
+
+            // 20261015-chenweihua（P1-09）：首个步骤初始化失败时必须让本次启动失败。
+            // 为什么：继续走下去会提交一个"已启动但零待办"的实例，流程静默卡死，
+            // 发起人看到的是成功提示，却永远等不到第一个审批，界面上也查不出原因。
+            // 抛异常让本方法所在事务回滚，Flowable 与业务表一起撤销，用户重试即可。
+            if (stepResult != null && stepResult.isFailed()) {
+                log.error("初始化第一个步骤失败，启动回滚: instId={}, reason={}",
+                        instance.getId(), stepResult.getFailureReason());
+                throw new WorkflowBusinessException(
+                        "流程启动失败：" + stepResult.getFailureReason());
+            }
+
             if (stepResult != null && stepResult.getAssigneeUsers() != null) {
                 assigneeUsers.addAll(stepResult.getAssigneeUsers());
             }
-            
+
             // 兜底：至少包含发起人
             if (assigneeUsers.isEmpty()) {
                 assigneeUsers.add(userId);
             }
+        } catch (WorkflowBusinessException e) {
+            // P1-09：上面主动抛出的启动失败语义，原样上抛触发回滚，不再降级为"只有发起人有待办"。
+            throw e;
         } catch (Exception e) {
             log.warn("初始化第一个步骤失败: instId={}, error={}", instance.getId(), e.getMessage(), e);
             assigneeUsers.add(userId);
@@ -232,13 +246,48 @@ public class ProcessInstanceLifecycleService {
     @Transactional(rollbackFor = Exception.class)
     public void terminate(String instId, String stepId) {
         log.info("终止流程实例: instId={}, stepId={}", instId, stepId);
-        
+
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
-        
+
+        // 20261015-chenweihua（P1-08）：引擎侧终止是业务状态推进的前置条件。
+        // 原实现只改业务表 status，不碰 Flowable，结果引擎里实例仍在跑、待办照常派发，
+        // 业务表却显示"已终止"——两边状态分裂，操作人以为流程停了其实没停。
+        // 现在引擎终止失败即抛异常回滚，绝不提交业务状态。
+        stopInEngineIfRunning(instId, "流程终止");
+
         instance.setStatus(ProcessInstance.STATUS_TERMINATED);
         instance.setEndTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
+        log.info("终止流程实例成功: instId={}, status={}", instId, ProcessInstance.STATUS_TERMINATED);
+    }
+
+    /**
+     * 20261015-chenweihua（P1-08）：仅当实例在引擎中仍处于运行态时才调引擎终止。
+     *
+     * <p>为什么先判断再终止：已办结的实例在 {@code ACT_RU_*} 里已经不存在，
+     * 直接调 {@code deleteProcessInstance} 引擎会抛"实例不存在"，把一次本该成功的
+     * 幂等操作变成报错。而"引擎里跑着但删不掉"是真正的故障，必须暴露而不是吞掉。
+     */
+    private void stopInEngineIfRunning(String instId, String reason) {
+        boolean running;
+        try {
+            running = flowableEngineGateway.isInstanceRunningInEngine(instId);
+        } catch (Exception e) {
+            // 查不到引擎状态时不能假设"不用终止"，否则又回到状态分裂。
+            log.error("查询引擎实例状态失败: instId={}", instId, e);
+            throw new WorkflowBusinessException("查询流程运行状态失败: " + e.getMessage(), e);
+        }
+        if (!running) {
+            log.info("实例在引擎中已结束，跳过引擎终止: instId={}", instId);
+            return;
+        }
+        try {
+            flowableEngineGateway.stopProcessInstance(instId, reason);
+        } catch (Exception e) {
+            log.error("引擎终止流程实例失败: instId={}", instId, e);
+            throw new WorkflowBusinessException("终止流程失败: " + e.getMessage(), e);
+        }
     }
 
     /**
@@ -364,10 +413,20 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
-        try {
-            flowableEngineGateway.deleteProcessInstance(instId, reason);
-        } catch (Exception e) {
-            log.warn("Flowable引擎删除失败，继续标记逻辑删除: instId={}, error={}", instId, e.getMessage());
+        // 20261015-chenweihua（P1-08）：引擎删除失败不再"记个 warn 就继续"。
+        // 原实现 catch 住引擎异常后照常把业务表标成已删除，于是引擎里实例还在跑、
+        // 待办继续派发，业务表却说已删除——两边状态分裂，且用户以为删干净了。
+        // 只有"引擎里本来就已结束"这种幂等情形才允许跳过引擎调用。
+        boolean runningInEngine = flowableEngineGateway.isInstanceRunningInEngine(instId);
+        if (runningInEngine) {
+            try {
+                flowableEngineGateway.deleteProcessInstance(instId, reason);
+            } catch (Exception e) {
+                log.error("Flowable引擎删除失败，业务状态不予提交: instId={}", instId, e);
+                throw new WorkflowBusinessException("删除流程失败: " + e.getMessage(), e);
+            }
+        } else {
+            log.info("实例在引擎中已结束，跳过引擎删除: instId={}", instId);
         }
 
         try {

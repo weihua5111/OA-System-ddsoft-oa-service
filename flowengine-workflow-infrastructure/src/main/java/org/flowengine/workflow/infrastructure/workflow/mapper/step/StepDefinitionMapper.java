@@ -2,7 +2,7 @@ package org.flowengine.workflow.infrastructure.workflow.mapper.step;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.*;
-import org.flowengine.workflow.domain.step.StepDefinitionPO;
+import org.flowengine.workflow.infrastructure.workflow.persistence.step.StepDefinitionPO;
 
 import java.util.List;
 

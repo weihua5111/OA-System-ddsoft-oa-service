@@ -2,6 +2,8 @@ package org.flowengine.workflow.domain.repository;
 
 import org.flowengine.workflow.domain.model.instance.InstUrge;
 
+import java.util.List;
+
 /**
  * 流程催办仓储接口（domain 端口，对应 fe_wf_inst_urge 表）。
  *
@@ -25,4 +27,17 @@ public interface InstUrgeRepository {
      * @return 受影响行数
      */
     int insert(InstUrge urge);
+
+    /**
+     * 按流程实例查询催办记录列表。
+     *
+     * <p>20261015-A0-2 第 7 批新增：ExternalUseLegacyController 的旧端 /use/getUrgeCount
+     * 原先直连 {@code InstUrgeMapper.selectByInstId(instId).size()} 取条数。
+     * 此处只提供列表查询，计数逻辑留在应用层 —— 避免为「查个数」在端口上
+     * 再造一个语义虽小但需各自维护 SQL 的方法。
+     *
+     * @param instId 流程实例ID
+     * @return 该实例下的催办记录（无记录时返回空列表，不返回 null）
+     */
+    List<InstUrge> findByInstId(String instId);
 }

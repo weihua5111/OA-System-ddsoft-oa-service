@@ -38,10 +38,15 @@ public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
      * 调度器每分钟扫描一次且为多实例部署，两台节点可能同时读到同一条 pending 记录，
      * 先判断后更新在并发下两边都会通过状态检查并各自执行一遍，
      * 导致同一任务被自动审批两次、流程被推进两步、审批意见重复写入。
-     * <p>返回 0 表示已被其他节点抢占或状态已变更，调用方应直接放弃，不可继续执行。
+     * <p>为什么条件里还要带 submit_time &lt;= #{now}：
+     * 「只有到期才执行」此前只是调用方的约定 —— 扫描路径查了到期时间、JVM 调度路径按 submitTime 算延迟，
+     * 但 CAS 本身并不校验。一旦将来新增一个「立即执行」或补偿重试的入口直接调
+     * executeTimingSubmit，未到期的记录也会被抢占并提交。
+     * 把到期条件放进 CAS，是把约定变成数据库层的强制不变量，而不是依赖每个调用方都记得过滤。
+     * <p>返回 0 表示未到期、已被其他节点抢占或状态已变更，调用方应直接放弃，不可继续执行。
      */
     @Update("UPDATE flow_timing_submit SET status = 'executing', update_time = #{now} " +
-            "WHERE id = #{id} AND status = 'pending' AND del_flag = 0")
+            "WHERE id = #{id} AND status = 'pending' AND del_flag = 0 AND submit_time <= #{now}")
     int casPendingToExecuting(@Param("id") String id, @Param("now") LocalDateTime now);
 
     /**

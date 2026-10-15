@@ -4,6 +4,7 @@ import org.flowengine.workflow.domain.gateway.OssUploadGateway;
 import org.flowengine.workflow.domain.model.attachment.Attachment;
 import org.flowengine.workflow.domain.repository.AttachmentRepository;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@Tag("dev")
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AttachmentApplicationService 按路径删除安全边界")
 class AttachmentApplicationServiceDeleteByPathTest {
@@ -45,10 +47,11 @@ class AttachmentApplicationServiceDeleteByPathTest {
     @DisplayName("非流程附件目录不能通过路径接口删除")
     void should_reject_object_outside_workflow_attachment_namespace() {
         String fileUrl = "http://localhost:8080/files/public/file.pdf";
-        when(attachmentRepository.findByFileUrl(fileUrl)).thenReturn(Optional.of(
-                attachment("file-1", fileUrl)));
 
+        // 前缀白名单在查库之前生效：非 workflow/attachment/ 的 key 一律拒绝，
+        // 故此处不应 stub 仓储（stub 了也不会被调用，Mockito 严格模式会判为多余）。
         assertThat(service.deleteAttachmentByPath(fileUrl)).isFalse();
+        verify(attachmentRepository, never()).findByFileUrl(anyString());
         verify(ossUploadGateway, never()).delete(anyString());
     }
 

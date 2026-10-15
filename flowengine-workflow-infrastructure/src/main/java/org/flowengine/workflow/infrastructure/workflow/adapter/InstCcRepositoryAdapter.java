@@ -113,6 +113,42 @@ public class InstCcRepositoryAdapter implements InstCcRepository {
         return instCCMapper.countCcToUserActive(userId);
     }
 
+    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+
+    /**
+     * 抄送我的、流程仍在运行中的实例数（含挂起）。
+     * <p>原 Controller /task/counts 直连 {@code InstCCMapper.countCcToUserRunning}，
+     * SQL 原样转发。
+     */
+    @Override
+    public long countCcToUserRunning(String userId) {
+        return instCCMapper.countCcToUserRunning(userId);
+    }
+
+    /**
+     * 抄送我的、流程 status===1 的实例数。
+     */
+    @Override
+    public long countCcToUserRunningStatus1(String userId) {
+        return instCCMapper.countCcToUserRunningStatus1(userId);
+    }
+
+    /**
+     * 我发起的抄送、流程仍在运行中的实例数（含挂起）。
+     */
+    @Override
+    public long countCcFromUserRunning(String userId) {
+        return instCCMapper.countCcFromUserRunning(userId);
+    }
+
+    /**
+     * 我发起的抄送、流程 status===1 的实例数。
+     */
+    @Override
+    public long countCcFromUserRunningStatus1(String userId) {
+        return instCCMapper.countCcFromUserRunningStatus1(userId);
+    }
+
     /**
      * PO 列表转领域模型列表。
      */

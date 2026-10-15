@@ -1,11 +1,11 @@
 package org.flowengine.workflow.application.form.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.form.dto.*;
 import org.flowengine.workflow.application.form.dto.FormDesignSaveRequest;
 import org.flowengine.workflow.application.form.dto.FormImportRequest;
 import org.flowengine.workflow.domain.model.form.*;
+import org.flowengine.workflow.domain.model.value.WorkflowPageResult;
 import org.flowengine.workflow.domain.repository.FormDesignRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,9 +28,13 @@ public class FormDesignApplicationService {
 
     private final FormDesignRepository formDesignRepository;
 
-    public IPage<FormDesignDTO> list(String name, Integer status, Integer page, Integer size) {
-        return formDesignRepository.list(name, status, page, size)
-                .convert(this::toDTO);
+    public WorkflowPageResult<FormDesignDTO> list(String name, Integer status, Integer page, Integer size) {
+        WorkflowPageResult<FormDesignVO> result = formDesignRepository.list(name, status, page, size);
+        // P1-6：仓储返回领域分页值对象，这里只做元素类型转换，分页元数据（total/pageNum/pageSize/pages）原样带过。
+        List<FormDesignDTO> rows = result.getRows().stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+        return WorkflowPageResult.of(rows, result.getTotal(), result.getPageNum(), result.getPageSize());
     }
 
     public FormDesignDTO getById(Long id) {

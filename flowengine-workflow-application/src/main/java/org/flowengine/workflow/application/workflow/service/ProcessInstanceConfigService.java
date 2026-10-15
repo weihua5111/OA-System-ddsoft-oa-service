@@ -12,7 +12,6 @@ import org.flowengine.workflow.domain.repository.FlowButtonConfigRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -52,7 +51,9 @@ public class ProcessInstanceConfigService {
     private final StepSettingRepository stepSettingRepository;
     private final StepInstanceRepository stepInstanceRepository;
     private final FlowButtonConfigRepository flowButtonConfigRepository;
-    private final JdbcTemplate jdbcTemplate;
+    // 20261015-P1-5b：原此处注入了 JdbcTemplate，但全类无任何调用点（死注入），
+    // 直接移除——既清理了无意义的 Spring 依赖，也避免它继续被架构审计算作
+    // 「application 层持有 JDBC 句柄」的证据。
     private final org.flowengine.workflow.domain.repository.ProcessInstanceRepository processInstanceRepository;
     private final ProcessInstanceLifecycleService lifecycleService;
 

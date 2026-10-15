@@ -319,10 +319,14 @@ public class ProcessInstanceController {
 
     // ==================== 原有端点（保留兼容）====================
 
+    // 20261015-chenweihua：以下运维端点的操作人一律取认证上下文，不再采信 X-User-Id 请求头。
+    // 为什么：该请求头由客户端完全可控，原实现直接当作操作人传给服务并写入监控日志，
+    // 既能被伪造冒用他人身份，也让操作日志的审计字段失真。与已改造的 /start 保持同一口径。
+
     @PutMapping("/{instId}/suspend")
     @Operation(summary = "挂起流程", description = "挂起指定的流程实例")
-    public R<Void> suspend(@Parameter(description = "流程实例ID") @PathVariable String instId,
-                           @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> suspend(@Parameter(description = "流程实例ID") @PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("挂起流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.suspend(instId, userId);
         // 20260718-记录操作日志
@@ -332,8 +336,8 @@ public class ProcessInstanceController {
 
     @PutMapping("/{instId}/activate")
     @Operation(summary = "激活流程", description = "激活已挂起的流程实例")
-    public R<Void> activate(@Parameter(description = "流程实例ID") @PathVariable String instId,
-                            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> activate(@Parameter(description = "流程实例ID") @PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("激活流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.activate(instId, userId);
         // 20260718-记录操作日志
@@ -343,8 +347,8 @@ public class ProcessInstanceController {
 
     @DeleteMapping("/{instId}")
     @Operation(summary = "删除流程", description = "删除指定的流程实例")
-    public R<Void> delete(@Parameter(description = "流程实例ID") @PathVariable String instId,
-                           @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> delete(@Parameter(description = "流程实例ID") @PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("删除流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
         // 20260718-记录操作日志
@@ -355,8 +359,8 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/cancel")
     @Operation(summary = "取消流程", description = "取消进行中的流程实例")
     public R<Void> cancel(@Parameter(description = "流程实例ID") @PathVariable String instId,
-                           @Parameter(description = "取消原因") @RequestParam(required = false) String reason,
-                           @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                           @Parameter(description = "取消原因") @RequestParam(required = false) String reason) {
+        String userId = currentLoginIdOrNull();
         log.info("取消流程请求: instId={}, reason={}, userId={}", instId, reason, userId);
         processInstanceApplicationService.cancel(instId, reason, userId);
         // 20260718-记录操作日志
@@ -368,8 +372,8 @@ public class ProcessInstanceController {
     @Operation(summary = "终止流程", description = "终止流程实例（兼容旧接口）")
     public R<Void> terminate(@PathVariable String instId,
                               @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
-                              @Parameter(description = "终止原因") @RequestParam(required = false) String reason,
-                              @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                              @Parameter(description = "终止原因") @RequestParam(required = false) String reason) {
+        String userId = currentLoginIdOrNull();
         log.info("终止流程请求: instId={}, stepId={}, reason={}, userId={}", instId, stepId, reason, userId);
         processInstanceApplicationService.terminate(instId, stepId);
         // 20260718-记录操作日志
@@ -389,8 +393,8 @@ public class ProcessInstanceController {
 
     @PostMapping("/{instId}/restore")
     @Operation(summary = "恢复流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/restore 调用")
-    public R<Void> restoreByPath(@PathVariable String instId,
-                                 @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> restoreByPath(@PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("恢复流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.restore(instId);
         // 20260718-记录操作日志
@@ -400,8 +404,8 @@ public class ProcessInstanceController {
 
     @PostMapping("/{instId}/delete")
     @Operation(summary = "删除流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/delete 调用")
-    public R<Void> deleteByPath(@PathVariable String instId,
-                                @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> deleteByPath(@PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
         // 20260718-记录操作日志
@@ -411,8 +415,8 @@ public class ProcessInstanceController {
 
     @DeleteMapping("/{instId}/thorough-delete")
     @Operation(summary = "彻底删除流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/thorough-delete 调用")
-    public R<Void> thoroughDelete(@PathVariable String instId,
-                                  @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> thoroughDelete(@PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("彻底删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.deleteProcessInst(instId, "thorough-delete", userId);
         // 20260718-记录操作日志
@@ -475,8 +479,8 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/urge")
     @Operation(summary = "催办全部待办人", description = "向指定流程实例的所有待办人发送催办通知（兼容旧接口 /process/workFlowInstUrge）")
     public R<UrgeResultVO> urgeProcess(@PathVariable String instId,
-                                        @RequestBody(required = false) UrgeProcessDTO dto,
-                                        @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                                        @RequestBody(required = false) UrgeProcessDTO dto) {
+        String userId = currentLoginIdOrNull();
         log.info("催办请求: instId={}, userId={}", instId, userId);
         if (dto == null) {
             dto = new UrgeProcessDTO(instId, null, null, "ALL");
@@ -489,8 +493,8 @@ public class ProcessInstanceController {
     @Operation(summary = "单独催办一人", description = "向指定的单个待办人发送催办（兼容旧接口 /process/workFlowInstSingleUserUrge）")
     public R<UrgeResultVO> urgeSingleUser(@PathVariable String instId,
                                            @PathVariable String targetUserId,
-                                           @RequestBody(required = false) UrgeProcessDTO dto,
-                                           @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                                           @RequestBody(required = false) UrgeProcessDTO dto) {
+        String userId = currentLoginIdOrNull();
         log.info("单独催办请求: instId={}, targetUserId={}, userId={}", instId, targetUserId, userId);
         UrgeProcessDTO urgeDto = new UrgeProcessDTO(instId, targetUserId, dto != null ? dto.getMessage() : null, "SINGLE");
         UrgeResultVO result = workflowUrgeApplicationService.workFlowSingleUserUrge(urgeDto, userId);
@@ -527,8 +531,8 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/subscribe")
     @Operation(summary = "订阅流程", description = "订阅流程实例（兼容旧接口 /process/flowSubscribe）")
     public R<SubscribeResultVO> subscribeProcess(@PathVariable String instId,
-                                                  @Validated @RequestBody FlowSubscribeDTO dto,
-                                                  @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                                                  @Validated @RequestBody FlowSubscribeDTO dto) {
+        String userId = currentLoginIdOrNull();
         log.info("订阅流程: instId={}, userId={}", instId, userId);
         SubscribeResultVO result = subscriptionService.subscribe(dto, userId);
         return R.ok(result);
@@ -536,8 +540,8 @@ public class ProcessInstanceController {
 
     @DeleteMapping("/{instId}/subscribe")
     @Operation(summary = "取消订阅流程", description = "取消对流程实例的订阅")
-    public R<Void> unsubscribeProcess(@PathVariable String instId,
-                                       @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> unsubscribeProcess(@PathVariable String instId) {
+        String userId = currentLoginIdOrNull();
         log.info("取消订阅流程: instId={}, userId={}", instId, userId);
         subscriptionService.unsubscribe(instId, userId);
         return R.ok();

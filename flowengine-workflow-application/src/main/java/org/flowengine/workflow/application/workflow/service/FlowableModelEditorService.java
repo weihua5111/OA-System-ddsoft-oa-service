@@ -3,6 +3,8 @@ package org.flowengine.workflow.application.workflow.service;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ModelMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.ProcInfoMapper;
@@ -34,6 +36,71 @@ public class FlowableModelEditorService {
     private final RepositoryService repositoryService;
     private final ProcInfoMapper procInfoMapper;
     private final WorkflowModelMapper workflowModelMapper;
+
+    /**
+     * 20261015-审计整改：模型级写授权。控制器上的功能权限注解只校验「能不能调用模型模块」，
+     * 不校验「这个 modelId 是不是当前用户的」。保存/发布前统一调用，禁止登录用户之间
+     * 互相改写、发布对方的流程模型。
+     * <p>
+     * 规则（fail-closed）：未登录直接拒绝；管理员（admin 角色或 userId=1）放行；
+     * 模型创建人与当前登录人一致放行；创建人不可解析（如 "system" 或空）时仅管理员可写。
+     * <p>
+     * 20261015-chenweihua 修正比较口径：fe_wf_model.create_by 存的是登录标识
+     * （Sa-Token 的 "sys_user:1" 形式，见 FlowModelApplicationService.resolveCurrentUserId），
+     * 不是账号名。原实现拿 SecurityUtils.getUsername() 去比永远不相等，
+     * 等于把创建者校验退化成"仅管理员可写"。改为双方统一折算成用户主键再比较，
+     * 兼容 "sys_user:1" 与 "1" 两种写入形态。
+     * <p>
+     * 租户维度不在此处重复校验：fe_wf_model 不在 tenant.excludes 中，
+     * MyBatis-Plus 的 TenantLineInnerInterceptor 已对本表的 select/update 注入
+     * tenant_id 条件，跨租户在 SQL 层就取不到模型。
+     */
+    private void assertModelWritable(ModelPO model) {
+        Long currentUserId = currentUserIdOrNull();
+        if (currentUserId == null) {
+            throw new WorkflowBusinessException("未登录或登录态失效，无法操作模型");
+        }
+        if (SecurityUtils.isAdmin()) {
+            return;
+        }
+        Long creatorId = parseUserId(model.getCreator());
+        if (creatorId == null) {
+            log.warn("模型创建人不可解析，拒绝非管理员写操作: modelId={}, createBy={}", model.getId(), model.getCreator());
+            throw new WorkflowBusinessException("无权操作该模型");
+        }
+        if (!creatorId.equals(currentUserId)) {
+            log.warn("模型写操作被拒绝（非创建人）: modelId={}, currentUserId={}, creatorId={}",
+                    model.getId(), currentUserId, creatorId);
+            throw new WorkflowBusinessException("无权操作该模型");
+        }
+    }
+
+    /** 20261015-chenweihua：取当前登录用户主键；无登录态或解析失败时返回 null。 */
+    private Long currentUserIdOrNull() {
+        try {
+            return LoginHelper.getUserId();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * 20261015-chenweihua：把 create_by 的存储形态折算成用户主键。
+     * 兼容 "sys_user:1"（登录标识）与 "1"（纯主键）两种写法；
+     * "system"、空串等非数字形态返回 null，交由调用方按 fail-closed 处理。
+     */
+    private Long parseUserId(String creator) {
+        if (creator == null || creator.isBlank()) {
+            return null;
+        }
+        int separatorIndex = creator.lastIndexOf(':');
+        String numericId = separatorIndex >= 0 ? creator.substring(separatorIndex + 1) : creator;
+        try {
+            return Long.valueOf(numericId.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 
     /**
      * 获取模型编辑器JSON
@@ -83,6 +150,7 @@ public class FlowableModelEditorService {
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
+            assertModelWritable(localModel);
 
             // controller 直接传 Map<String,Object>，避免 Jackson 3.x 在 ObjectNode 上
             // 检测到 setAll(Map) vs setAll(ObjectNode) 冲突无法反序列化。
@@ -92,9 +160,14 @@ public class FlowableModelEditorService {
 
             log.info("模型已保存到本地存储: {}", modelId);
 
+        } catch (WorkflowBusinessException e) {
+            // 20261015-审计整改（P2-01）：失败统一抛业务异常，不再返回 status=error 的成功信封，
+            // 避免调用方按 HTTP 200 判定保存成功。
+            throw e;
         } catch (Exception e) {
             log.error("保存模型编辑器JSON失败: {}", e.getMessage(), e);
-            throw new WorkflowBusinessException("保存模型失败: " + e.getMessage());
+            // 保留 cause：原始异常（如授权拒绝、唯一键冲突）排查时要看得到堆栈，不能只留一句 message。
+            throw new WorkflowBusinessException("保存模型失败: " + e.getMessage(), e);
         }
     }
 
@@ -114,6 +187,7 @@ public class FlowableModelEditorService {
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
+            assertModelWritable(localModel);
 
             if (jsonXml != null && !jsonXml.isEmpty()) {
                 localModel.setModelEditorJson(jsonXml);
@@ -133,11 +207,13 @@ public class FlowableModelEditorService {
             resultNode.put("message", "模型已保存到本地存储");
             return resultNode;
 
+        } catch (WorkflowBusinessException e) {
+            // 20261015-审计整改（P2-01）：失败统一抛业务异常，不再返回 status=error 的
+            // 成功信封，避免调用方按 HTTP 200 判定保存成功。
+            throw e;
         } catch (Exception e) {
             log.error("保存模型编辑器JSON失败: {}", e.getMessage(), e);
-            resultNode.put("status", "error");
-            resultNode.put("message", "保存模型失败: " + e.getMessage());
-            return resultNode;
+            throw new WorkflowBusinessException("保存模型失败: " + e.getMessage(), e);
         }
     }
 
@@ -157,6 +233,8 @@ public class FlowableModelEditorService {
             if (localModel == null) {
                 throw new WorkflowBusinessException("模型不存在: " + modelId);
             }
+            // 20261015-审计整改：发布同样需要模型级写授权。
+            assertModelWritable(localModel);
 
             // 2. 获取模型编辑器JSON
             String editorJson = localModel.getModelEditorJson();
@@ -185,11 +263,12 @@ public class FlowableModelEditorService {
             resultNode.put("message", "模型发布成功");
             return resultNode;
 
+        } catch (WorkflowBusinessException e) {
+            // 20261015-审计整改（P2-01）：发布失败不再包装成成功响应。
+            throw e;
         } catch (Exception e) {
             log.error("发布模型失败: {}", e.getMessage(), e);
-            resultNode.put("status", "error");
-            resultNode.put("message", "发布模型失败: " + e.getMessage());
-            return resultNode;
+            throw new WorkflowBusinessException("发布模型失败: " + e.getMessage(), e);
         }
     }
 

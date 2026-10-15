@@ -8,7 +8,6 @@ import org.flowengine.common.result.R;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceStatisticsApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessInstanceApplicationService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
@@ -36,7 +35,9 @@ public class WorkflowStatisticsController {
 
     private final ProcessInstanceStatisticsApplicationService statisticsService;
     private final ProcessInstanceApplicationService processInstanceService;
-    private final InstInfoMapper instInfoMapper;
+    // 20261015-P1-7a：原先本类还注入了 InstInfoMapper，自行调 countGroupBy* 取报表行。
+    // 这三组报表已下沉到 ProcessInstanceStatisticsApplicationService（数据访问走 InstInfoRepository 端口），
+    // 本层只做响应包装与异常兜底。
 
     /**
      * 获取流程总体统计 - 前端调用: GET /workflow/task/statistics/overview
@@ -81,7 +82,7 @@ public class WorkflowStatisticsController {
         log.info("[流程统计] byCategory userId={}, startDate={}, endDate={}", userId, startDate, endDate);
 
         try {
-            List<Map<String, Object>> categoryData = instInfoMapper.countGroupByProcKey();
+            List<Map<String, Object>> categoryData = statisticsService.reportGroupByProcKey();
             return R.ok(categoryData);
         } catch (Exception e) {
             log.error("[流程统计] byCategory 失败: err={}", e.getMessage());
@@ -99,7 +100,7 @@ public class WorkflowStatisticsController {
         log.info("[流程统计] byDept deptId={}", deptId);
 
         try {
-            List<Map<String, Object>> deptData = instInfoMapper.countGroupByDept();
+            List<Map<String, Object>> deptData = statisticsService.reportGroupByDept();
             return R.ok(deptData);
         } catch (Exception e) {
             log.error("[流程统计] byDept 失败: err={}", e.getMessage());
@@ -118,7 +119,7 @@ public class WorkflowStatisticsController {
         log.info("[流程统计] byStarter startDate={}, endDate={}", startDate, endDate);
 
         try {
-            List<Map<String, Object>> starterData = instInfoMapper.countGroupByStarter();
+            List<Map<String, Object>> starterData = statisticsService.reportGroupByStarter();
             return R.ok(starterData);
         } catch (Exception e) {
             log.error("[流程统计] byStarter 失败: err={}", e.getMessage());

@@ -2,9 +2,10 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.workflow.application.workflow.mapper.TimingSubmitMyListMapper;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
+import org.flowengine.workflow.infrastructure.workflow.mapper.TimingSubmitMyListMapper;
+import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitMyListPO;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstStepMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstTimingSubmitMapper;
@@ -235,8 +236,19 @@ public class TimingSubmitApiService {
     public TimingSubmitPageVO getMyTimingSubmitList(String userId, int pageNum, int pageSize) {
         int offset = (pageNum - 1) * pageSize;
 
-        List<TimingSubmitMyListVO> list = timingSubmitMyListMapper.selectMyTimingSubmitList(userId, pageSize, offset);
+        // 20261015-下沉后：Mapper 归属 infrastructure 层，返回 PO；此处转换为应用层 VO
+        List<TimingSubmitMyListPO> poList = timingSubmitMyListMapper.selectMyTimingSubmitList(userId, pageSize, offset);
         long total = timingSubmitMyListMapper.countMyTimingSubmitList(userId);
+
+        List<TimingSubmitMyListVO> list = poList.stream()
+                .map(po -> new TimingSubmitMyListVO(
+                        po.getInstId(),
+                        po.getTitle(),
+                        po.getTimingSubmitTime() != null ? po.getTimingSubmitTime().format(DF) : null,
+                        getStatusText(po.getStatus() != null ? po.getStatus() : STATUS_PENDING),
+                        po.getCreateTime() != null ? po.getCreateTime().format(DF) : null
+                ))
+                .collect(java.util.stream.Collectors.toList());
 
         return new TimingSubmitPageVO(list, total, pageNum, pageSize);
     }

@@ -299,6 +299,42 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     List<InstInfoPO> selectAll(@Param("offset") int offset, @Param("limit") int limit);
 
     /**
+     * 按导出数据范围分页查询实例（20261015-chenweihua P1-05）。
+     *
+     * <p>20261015-chenweihua：把「流程 + 发起人范围 + 发起时间区间 + 分页」一次性下推 SQL。
+     * 为什么不能留在应用层过滤：发起人白名单是导出接口的数据权限边界，
+     * 边界必须在数据库侧生效；日期区间同理，留在内存过滤意味着先加载上万条再丢弃。
+     *
+     * <p>20261015-chenweihua：日期条件落在 {@code create_time} 上，与被替换掉的
+     * {@code DocumentProcessingService.filterByDateRange} 保持同一列，避免下推 SQL
+     * 时顺手改变导出结果的筛选口径（该口径与 DTO 字段名 startDate/endDate 的字面含义
+     * 并不一致，属于既有行为，本次只做下推不改语义，差异已在审计报告中记录）。
+     *
+     * <p>约定：{@code starterIds} 为 null 或空集合时<b>不</b>拼 starter 条件（即不限发起人），
+     * 与仓储端口契约保持一致；调用方要表达"什么都导不到"必须显式传非空的不可命中集合。
+     *
+     * <p>用 {@code <script>} 动态拼装：MyBatis 的 {@code <foreach>} 在注解式 {@code @Select} 下
+     * 必须显式声明 script 包裹，否则 {@code <} 会被当成 XML 起始标签解析失败。
+     */
+    @Select("<script>" +
+            "SELECT * FROM fe_wf_inst_info WHERE (del_flag = 0 OR del_flag IS NULL) " +
+            "<if test='procId != null and procId != \"\"'> AND proc_id = #{procId} </if>" +
+            "<if test='starterIds != null and starterIds.size() > 0'>" +
+            " AND starter IN " +
+            "<foreach collection='starterIds' item='sid' open='(' separator=',' close=')'>#{sid}</foreach>" +
+            "</if>" +
+            "<if test='startTime != null'> AND create_time &gt;= #{startTime} </if>" +
+            "<if test='endTime != null'> AND create_time &lt;= #{endTime} </if>" +
+            " ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}" +
+            "</script>")
+    List<InstInfoPO> selectForExport(@Param("procId") String procId,
+                                     @Param("starterIds") java.util.Collection<String> starterIds,
+                                     @Param("startTime") java.time.LocalDateTime startTime,
+                                     @Param("endTime") java.time.LocalDateTime endTime,
+                                     @Param("offset") int offset,
+                                     @Param("limit") int limit);
+
+    /**
      * 根据状态查询流程实例（分页）
      */
     @Select("SELECT * FROM fe_wf_inst_info WHERE status = #{status} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")

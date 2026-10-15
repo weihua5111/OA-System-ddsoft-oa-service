@@ -6,9 +6,8 @@ import org.flowengine.workflow.application.workflow.util.ReportConstUtils;
 import org.flowengine.workflow.application.workflow.util.ReportConstUtils.DataRange;
 import org.flowengine.workflow.application.workflow.util.ReportConstUtils.ValueTimeRange;
 import org.flowengine.workflow.application.workflow.util.ReportConstUtils.ValueType;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.flowengine.workflow.domain.gateway.ReportValueQueryGateway;
 import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -22,8 +21,21 @@ import java.util.regex.Pattern;
 public class ReportValueService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ReportValueService.class);
 
-    @Autowired(required = false)
-    private JdbcTemplate jdbcTemplate;
+    /**
+     * 报表取数网关（domain 端口）。
+     *
+     * 20261015-P1-5b：原先本服务注入 JdbcTemplate 直查 form_data_flow_id_conversion /
+     * oa_inst_info 并执行动态拼装的聚合 SQL，属架构审计 P1-5 点名的应用层持有 JDBC 细节。
+     * 现统一走 domain 端口，SQL 与元数据查询全部下移到 infrastructure。
+     *
+     * <p>与原先的差异：原字段标了 {@code @Autowired(required = false)}（允许为 null），
+     * 端口由 Spring 强制注入，不再需要空值判断——本服务现在必然拿到网关。
+     */
+    private final ReportValueQueryGateway reportValueQueryGateway;
+
+    public ReportValueService(ReportValueQueryGateway reportValueQueryGateway) {
+        this.reportValueQueryGateway = reportValueQueryGateway;
+    }
 
     /**
      * 计算报表控件值
@@ -99,13 +111,7 @@ public class ReportValueService {
             }
 
             // 获取流程阶段转换映射列表
-            String sql = """
-                SELECT original_flow_id, flow_id
-                FROM form_data_flow_id_conversion
-                WHERE flow_id = ?
-                """;
-
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, flowId);
+            List<Map<String, Object>> list = reportValueQueryGateway.selectFlowIdConversion(flowId);
             if (list != null && !list.isEmpty()) {
                 for (Map<String, Object> map : list) {
                     String originalFlowId = String.valueOf(map.get("original_flow_id"));
@@ -131,20 +137,7 @@ public class ReportValueService {
      * 获取业务表关联的流程ID
      */
     private String getBusFlowId(String flowInstId) {
-        try {
-            String sql = """
-                SELECT proc_id
-                FROM oa_inst_info
-                WHERE inst_id = ?
-                """;
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, flowInstId);
-            if (list != null && !list.isEmpty()) {
-                return String.valueOf(list.get(0).get("proc_id"));
-            }
-        } catch (DataAccessException e) {
-            log.warn("获取流程ID失败(数据库访问): instId={}, error={}", flowInstId, e.getMessage());
-        }
-        return null;
+        return reportValueQueryGateway.selectProcIdByInstId(flowInstId);
     }
 
     /**
@@ -257,27 +250,8 @@ public class ReportValueService {
      * 获取与流程相关的所有表
      */
     private List<String> getFlowAllTable(Integer newFlowId) {
-        List<String> tableList = new ArrayList<>();
-        try {
-            String sql = """
-                SELECT TABLE_NAME
-                FROM information_schema.tables
-                WHERE table_name LIKE ?
-                """;
-            String pattern = ReportConstUtils.FORM_DATA_TABLE_PREFIX + newFlowId + "_%";
-            List<Map<String, Object>> listMap = jdbcTemplate.queryForList(sql, pattern);
-            if (listMap != null && !listMap.isEmpty()) {
-                for (Map<String, Object> map : listMap) {
-                    Object name = map.get("TABLE_NAME");
-                    if (name != null) {
-                        tableList.add(name.toString());
-                    }
-                }
-            }
-        } catch (DataAccessException e) {
-            log.warn("获取流程表列表失败(数据库访问): newFlowId={}, error={}", newFlowId, e.getMessage());
-        }
-        return tableList;
+        String pattern = ReportConstUtils.FORM_DATA_TABLE_PREFIX + newFlowId + "_%";
+        return reportValueQueryGateway.selectTableNamesByPattern(pattern);
     }
 
     /**
@@ -303,17 +277,9 @@ public class ReportValueService {
      * 设置结果（无条件）
      */
     private void setValue(String sql, String key, Map<String, Object> resultValueMap) {
-        try {
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql);
-            if (list != null && !list.isEmpty()) {
-                Map<String, Object> map = list.get(0);
-                Object obj = map.get("resultvalue");
-                if (obj != null && !String.valueOf(obj).isEmpty()) {
-                    resultValueMap.put(key, obj);
-                }
-            }
-        } catch (DataAccessException e) {
-            log.debug("查询结果为空(数据库访问): sql={}, error={}", sql, e.getMessage());
+        String value = reportValueQueryGateway.querySingleResultValue(sql);
+        if (value != null && !value.isEmpty()) {
+            resultValueMap.put(key, value);
         }
     }
 
@@ -322,18 +288,10 @@ public class ReportValueService {
      */
     private boolean setValue(String sql, String flowInstId, String key, Map<String, Object> resultValueMap) {
         String doSql = sql + " and " + ReportConstUtils.FLOW_INST_ID + " = ?";
-        try {
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(doSql, flowInstId);
-            if (list != null && !list.isEmpty()) {
-                Map<String, Object> map = list.get(0);
-                Object obj = map.get("resultvalue");
-                if (obj != null && !String.valueOf(obj).isEmpty()) {
-                    resultValueMap.put(key, obj);
-                    return true;
-                }
-            }
-        } catch (DataAccessException e) {
-            log.debug("查询结果为空(数据库访问): sql={}, error={}", doSql, e.getMessage());
+        String value = reportValueQueryGateway.querySingleResultValue(doSql, flowInstId);
+        if (value != null && !value.isEmpty()) {
+            resultValueMap.put(key, value);
+            return true;
         }
         return false;
     }
@@ -426,19 +384,9 @@ public class ReportValueService {
      * 获取新流程ID（流程阶段转换）
      */
     private int getNewFlowId(String flowId, String flowStepId) {
-        try {
-            String sql = """
-                SELECT new_flow_id
-                FROM form_data_flow_id_conversion
-                WHERE flow_id = ? AND flow_step_id = ?
-                LIMIT 1
-                """;
-            List<Map<String, Object>> list = jdbcTemplate.queryForList(sql, flowId, flowStepId);
-            if (list != null && !list.isEmpty()) {
-                return ((Number) list.get(0).get("new_flow_id")).intValue();
-            }
-        } catch (DataAccessException e) {
-            log.warn("获取新流程ID失败(数据库访问): flowId={}, flowStepId={}, error={}", flowId, flowStepId, e.getMessage());
+        Integer newFlowId = reportValueQueryGateway.selectNewFlowId(flowId, flowStepId);
+        if (newFlowId != null) {
+            return newFlowId;
         }
         return Integer.parseInt(flowId);
     }

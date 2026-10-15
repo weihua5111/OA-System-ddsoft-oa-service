@@ -9,6 +9,7 @@ import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.subscription.InstSubscribe;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstSubscribeRepository;
+import org.flowengine.workflow.domain.repository.WfSubscribeNotifyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ public class WorkflowSubscriptionApplicationService {
 
     private final InstSubscribeRepository instSubscribeRepository;
     private final InstInfoRepository instInfoRepository;
+    private final WfSubscribeNotifyRepository wfSubscribeNotifyRepository;
     private final NotificationApplicationService notificationApplicationService;
     private final ProcessOperateLogService processOperateLogService;
 
@@ -235,5 +237,139 @@ public class WorkflowSubscriptionApplicationService {
             return true;
         }
         return false;
+    }
+
+    // ==================================================================================
+    // 20261015-P1-7a：以下 4 个方法是把 SubscribeController 里原先直接操作
+    // InstSubscribeMapper / WfSubscribeNotifyMapper 的逻辑接管过来。
+    // 迁移原则是「语义逐字等价」：鉴权判断、静默返回、分页口径全部保持原样，
+    // 只是把数据访问换成 domain 端口，让 api 层不再持有 Mapper。
+    // ==================================================================================
+
+    /**
+     * 按订阅主键取消订阅（用于 /workflow/subscribe/cancel）。
+     * <p>
+     * 原 Controller 逻辑：解析 id → selectById → 校验「存在 + 属于当前用户 + 未软删除」，
+     * 三项全过才真正取消；任一不过就静默返回成功（不报错，避免暴露订阅归属信息）。
+     * 本方法把该判断整体接管，Controller 只需调用。
+     *
+     * @param subscriptionId 订阅主键
+     * @param userId         当前用户ID
+     * @return 真正执行了取消返回 true；未通过校验返回 false
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean cancelBySubscriptionId(Long subscriptionId, String userId) {
+        if (subscriptionId == null) {
+            return false;
+        }
+        InstSubscribe po = instSubscribeRepository.findById(subscriptionId);
+        if (po == null || !userId.equals(po.getUserId())
+                || po.getDelFlag() == null || po.getDelFlag() != 0) {
+            return false;
+        }
+        unsubscribe(po.getInstId(), userId);
+        return true;
+    }
+
+    /**
+     * 按订阅主键更新订阅（用于 /workflow/subscribe/update）。
+     * <p>
+     * 原 Controller 逻辑：selectById → 归属校验 → 若 enabled=false 则先取消订阅；
+     * 否则取 type/subscribeType 更新类型。这里保持同样的优先级顺序
+     * （先判 enabled，再取 type）。若既没传 enabled=false 也没传 type，则不做任何更新。
+     *
+     * @param subscriptionId 订阅主键
+     * @param userId         当前用户ID
+     * @param updateData     前端提交的更新内容（支持 enabled / type / subscribeType）
+     * @return 真正执行了变更返回 true；未通过校验或无需变更返回 false
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean updateSubscriptionById(Long subscriptionId, String userId, java.util.Map<String, Object> updateData) {
+        if (subscriptionId == null) {
+            return false;
+        }
+        InstSubscribe po = instSubscribeRepository.findById(subscriptionId);
+        if (po == null || !userId.equals(po.getUserId())
+                || po.getDelFlag() == null || po.getDelFlag() != 0) {
+            return false;
+        }
+
+        // enabled=false 等价于「取消订阅」，优先级高于 type 变更
+        Object enabled = updateData == null ? null : updateData.get("enabled");
+        if (enabled instanceof Boolean && !((Boolean) enabled)) {
+            unsubscribe(po.getInstId(), userId);
+            return true;
+        }
+
+        Object type = updateData == null ? null : updateData.get("type");
+        if (type == null && updateData != null) {
+            type = updateData.get("subscribeType");
+        }
+        if (type == null) {
+            // 无字段可改，视作空操作
+            return false;
+        }
+        return instSubscribeRepository.updateSubscribeType(subscriptionId, String.valueOf(type)) > 0;
+    }
+
+    /**
+     * 分页查询某订阅下的通知消息（用于 /workflow/subscribe/messages）。
+     * <p>
+     * 原 Controller 逻辑：selectBySubscribeId 取全量 → Stream 过滤 userId 归属 →
+     * subList 手工分页。这里把「过滤 + 分页」搬到应用层完成，数据访问走端口。
+     * <p>
+     * 保留原实现的一个语义细节：分页边界用 {@code min(...)} 夹住，
+     * 页码超出范围时返回空列表而不是抛异常。
+     *
+     * @param subscriptionId 订阅ID
+     * @param userId         当前用户ID
+     * @param pageNo         页码（从 1 开始）
+     * @param pageSize       每页数量
+     * @return 分页结果（含本页数据与总条数）
+     */
+    public SubscribeMessagePage getUserNotifyMessages(String subscriptionId, String userId,
+                                                      int pageNo, int pageSize) {
+        List<org.flowengine.workflow.domain.model.subscription.WfSubscribeNotify> all =
+                wfSubscribeNotifyRepository.findBySubscribeId(subscriptionId);
+
+        List<org.flowengine.workflow.domain.model.subscription.WfSubscribeNotify> filtered =
+                all.stream().filter(it -> userId.equals(it.getUserId())).toList();
+
+        int total = filtered.size();
+        int from = Math.min((pageNo - 1) * pageSize, total);
+        int to = Math.min(from + pageSize, total);
+        return new SubscribeMessagePage(filtered.subList(from, to), total);
+    }
+
+    /**
+     * 通知消息分页结果（仅承载本页数据与总数，供 Controller 拼装响应）。
+     *
+     * @param list  本页数据
+     * @param total 过滤后的总条数
+     */
+    public record SubscribeMessagePage(
+            List<org.flowengine.workflow.domain.model.subscription.WfSubscribeNotify> list,
+            int total) {
+    }
+
+    /**
+     * 标记订阅通知为已读（用于 /workflow/subscribe/read）。
+     * <p>
+     * 原 Controller 逻辑：先用 Wrapper 校验「该 notifyId 属于当前用户且未删除」，
+     * 通过才调用 markAsRead。这里保持同样的两步判断。
+     *
+     * @param messageId 通知ID
+     * @param userId    当前用户ID
+     * @return 真正标记成功返回 true
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean markNotifyAsRead(String messageId, String userId) {
+        if (messageId == null || messageId.isBlank()) {
+            return false;
+        }
+        if (!wfSubscribeNotifyRepository.existsByNotifyIdAndUserId(messageId, userId)) {
+            return false;
+        }
+        return wfSubscribeNotifyRepository.markAsRead(messageId) > 0;
     }
 }

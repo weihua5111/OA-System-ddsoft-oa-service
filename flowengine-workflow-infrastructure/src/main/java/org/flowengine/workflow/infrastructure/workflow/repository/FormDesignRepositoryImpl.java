@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.domain.model.form.*;
+import org.flowengine.workflow.domain.model.value.WorkflowPageResult;
 import org.flowengine.workflow.domain.repository.FormDesignRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FormDesignMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.FormVersionMapper;
@@ -32,10 +33,15 @@ public class FormDesignRepositoryImpl implements FormDesignRepository {
     private final FormVersionMapper formVersionMapper;
 
     @Override
-    public IPage<FormDesignVO> list(String name, Integer status, Integer page, Integer size) {
+    public WorkflowPageResult<FormDesignVO> list(String name, Integer status, Integer page, Integer size) {
         Page<FormDesignPO> pageParam = new Page<>(page, size);
         IPage<FormDesignPO> poPage = formDesignMapper.selectPageByCondition(pageParam, name, status);
-        return poPage.convert(this::toVO);
+        // P1-6：领域契约不再暴露 IPage，在适配器边界完成 ORM 分页对象 → 领域分页值对象的转换。
+        // 逐字段对齐：records→rows、current→pageNum、size→pageSize，total 原样透传。
+        List<FormDesignVO> rows = poPage.getRecords().stream()
+                .map(this::toVO)
+                .collect(Collectors.toList());
+        return WorkflowPageResult.of(rows, poPage.getTotal(), (int) poPage.getCurrent(), (int) poPage.getSize());
     }
 
     @Override

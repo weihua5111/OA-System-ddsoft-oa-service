@@ -3,24 +3,20 @@ package org.flowengine.workflow.application.workflow.converter;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.utils.SqlIdentifierUtils;
 import org.flowengine.common.system.domain.vo.SysOssVo;
 import org.flowengine.common.system.service.ISysOssService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
+import org.flowengine.workflow.domain.gateway.SysUserProfileGateway;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 审批意见 → 前端 VO 转换器
@@ -28,8 +24,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * 20260729-新增：把 OpinionPO 转成 ruoyi-plus-soybean-master FlowOpinionItem 要求的字段名格式。
  * 用 MapStruct 的话需要建 PO↔VO 的同名字段；这里手写更直观（字段名映射关系复杂）。
  *
- * 20260729-增强：注入 JdbcTemplate 和 ISysOssService 用于补齐头像 photo 字段
+ * 20260729-增强：补齐头像 photo 字段
  * （sys_user.avatar 是 ossId，需要通过 SysOssService.getById 拿到 url）。
+ *
+ * 20261015-P1-5b：原直接注入 JdbcTemplate 查 sys_user，改为依赖 domain 端口
+ * {@link SysUserProfileGateway}，SQL 整体下移到 infrastructure 适配器。
  */
 @Slf4j
 @Component
@@ -37,13 +36,19 @@ public class OpinionFrontendConverter {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    private final JdbcTemplate jdbcTemplate;
-    
+    /**
+     * 系统用户资料网关（domain 端口）。
+     *
+     * 20261015-P1-5b：替换原先的 JdbcTemplate 直查。本类只关心「拿到昵称/头像/部门」，
+     * 不关心底层怎么查，因此端口返回的是扁平的三字段 record。
+     */
+    private final SysUserProfileGateway sysUserProfileGateway;
+
     @Autowired(required = false)
     private ISysOssService ossService;
 
-    public OpinionFrontendConverter(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public OpinionFrontendConverter(SysUserProfileGateway sysUserProfileGateway) {
+        this.sysUserProfileGateway = sysUserProfileGateway;
     }
 
     /**
@@ -57,11 +62,30 @@ public class OpinionFrontendConverter {
      *       长期运行必然堆内存持续上涨直至 OOM；</li>
      *   <li>普通 HashMap 被多请求线程并发 containsKey/put，扩容期间存在成环死循环风险。</li>
      * </ol>
-     * 改为 ConcurrentHashMap、按用户维度缓存、并加容量上限兜底。
+     * 改为按用户维度缓存、加容量上限兜底，并用线程安全容器承载。
      */
     private static final int USER_PROFILE_CACHE_MAX_SIZE = 10_000;
 
-    private final Map<String, UserProfile> userProfileCache = new ConcurrentHashMap<>();
+    /**
+     * 用户资料缓存。
+     *
+     * <p>20261015-chenweihua：这里必须用 {@link java.util.LinkedHashMap} 的 accessOrder 模式，
+     * 不能再用 ConcurrentHashMap —— 淘汰策略需要「最近访问顺序」，而 ConcurrentHashMap 不记录访问序。
+     * 用 {@code synchronizedMap} 包一层保证并发安全：本缓存只做 get/put，单条耗时纳秒级，
+     * 竞争开销远小于一次 sys_user 查询，用细粒度锁换 LRU 语义很划算。
+     *
+     * <p>{@code removeEldestEntry} 在每次 put 后回调，返回 true 即淘汰链表头部（最久未访问的条目），
+     * 达到上限时只丢一条而不是整体清空：原实现 {@code size >= MAX 时 clear()} 会把
+     * 已经攒满的一万个热点用户一次性全部作废，紧接着的下一批请求全部穿透到数据库，
+     * 等于把缓存变成了「周期性批量失效」，并发高峰时会直接把 sys_user 查询压力翻倍。
+     */
+    private final Map<String, UserProfile> userProfileCache =
+            Collections.synchronizedMap(new java.util.LinkedHashMap<>(256, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, UserProfile> eldest) {
+                    return size() > USER_PROFILE_CACHE_MAX_SIZE;
+                }
+            });
 
     private record UserProfile(String userName, String photo, String department) {}
 
@@ -154,7 +178,6 @@ public class OpinionFrontendConverter {
      * 缓存命中避免同一列表里多个意见重复查询。
      */
     private UserProfile resolveUserProfile(String loginName, String userName) {
-        if (jdbcTemplate == null) return null;
         // 1) 取缓存 key：login_name 列存的是 userId，user_name 是登录账号/昵称
         String key = loginName;
         if (key == null || key.isBlank()) {
@@ -173,103 +196,39 @@ public class OpinionFrontendConverter {
 
         UserProfile profile = null;
         try {
-            // 1) 优先按 user_id 查（loginName 是 userId 的常见情况）
-            Long numericId = null;
-            try {
-                String raw = key;
-                int colon = raw.indexOf(':');
-                if (colon > 0 && colon < raw.length() - 1) {
-                    raw = raw.substring(colon + 1);
-                }
-                numericId = Long.parseLong(raw);
-            } catch (NumberFormatException ignore) {
-            }
-
-            String nickName = null;
-            String avatarOssId = null;
-            String deptName = null;
-
-            if (numericId != null) {
-                Map<String, Object> row = queryUserRow("user_id", numericId);
-                if (row == null) {
-                    // 兜底：用 user_name 列查（兼容 userId 是 loginName 的情况）
-                    row = queryUserRow("user_name", key);
-                }
-                if (row != null) {
-                    nickName = strVal(row.get("nick_name"));
-                    avatarOssId = strVal(row.get("avatar"));
-                    deptName = strVal(row.get("department_name"));
-                    if (deptName == null || deptName.isBlank()) {
-                        deptName = strVal(row.get("dept_name"));
+            // 20261015-P1-5b：原先在这里自己解析 userId 形态、分两次查 user_id / user_name 列、
+            // 并自行处理 department_name 与 dept_name 的回落。这些查询细节已整体下移到
+            // SysUserProfileGatewayAdapter#findProfile，本方法只保留「拿资料 + 解析头像」。
+            SysUserProfileGateway.SysUserProfile userProfile = sysUserProfileGateway.findProfile(key);
+            if (userProfile != null) {
+                String avatarOssId = userProfile.avatar();
+                String photo = null;
+                if (avatarOssId != null && !avatarOssId.isBlank() && ossService != null) {
+                    try {
+                        Long ossId = Long.parseLong(avatarOssId);
+                        SysOssVo ossVo = ossService.getById(ossId);
+                        if (ossVo != null) {
+                            photo = ossVo.getUrl();
+                        }
+                    } catch (NumberFormatException ignore) {
+                        // avatar 字段不是 ossId，可能是直接 URL
+                        photo = avatarOssId;
+                    } catch (Exception ex) {
+                        log.warn("[OpinionFrontendConverter] avatar ossId 查询失败: ossId={}, err={}", avatarOssId, ex.getMessage());
                     }
                 }
-            } else {
-                Map<String, Object> row = queryUserRow("user_name", key);
-                if (row != null) {
-                    nickName = strVal(row.get("nick_name"));
-                    avatarOssId = strVal(row.get("avatar"));
-                    deptName = strVal(row.get("department_name"));
-                    if (deptName == null || deptName.isBlank()) {
-                        deptName = strVal(row.get("dept_name"));
-                    }
-                }
+                profile = new UserProfile(userProfile.nickName(), photo, userProfile.department());
             }
-
-            String photo = null;
-            if (avatarOssId != null && !avatarOssId.isBlank() && ossService != null) {
-                try {
-                    Long ossId = Long.parseLong(avatarOssId);
-                    SysOssVo ossVo = ossService.getById(ossId);
-                    if (ossVo != null) {
-                        photo = ossVo.getUrl();
-                    }
-                } catch (NumberFormatException ignore) {
-                    // avatar 字段不是 ossId，可能是直接 URL
-                    photo = avatarOssId;
-                } catch (Exception ex) {
-                    log.warn("[OpinionFrontendConverter] avatar ossId 查询失败: ossId={}, err={}", avatarOssId, ex.getMessage());
-                }
-            }
-
-            profile = new UserProfile(nickName, photo, deptName);
         } catch (Exception e) {
             log.warn("[OpinionFrontendConverter] 查 sys_user 失败: key={}, err={}", key, e.getMessage());
         }
-        // 20261015-chenweihua：只在查到资料时才写缓存，并加容量上限。
-        // ConcurrentHashMap 不允许 null value（原实现会把查询失败的 null 也 put 进去），
-        // 因此查不到时直接返回，不缓存失败结果。
+        // 20261015-chenweihua：只在查到资料时才写缓存。
+        // 查不到时直接返回、不缓存失败结果，避免把一次瞬时查询失败固化成长时间不可用。
+        // 容量控制已由 LinkedHashMap#removeEldestEntry 在上限处按 LRU 逐出，这里不再判 size。
         if (profile != null) {
-            if (userProfileCache.size() >= USER_PROFILE_CACHE_MAX_SIZE) {
-                log.warn("[OpinionFrontendConverter] 用户资料缓存达到上限 {}，整体清空",
-                        USER_PROFILE_CACHE_MAX_SIZE);
-                userProfileCache.clear();
-            }
             userProfileCache.put(cacheKey, profile);
         }
         return profile;
-    }
-
-    private Map<String, Object> queryUserRow(String column, Object value) {
-        if (jdbcTemplate == null) return null;
-        // 安全加固（Semgrep SQL_INJECTION）：列名无法参数绑定，拼入前强制走标识符白名单，
-        // 确保后续改动传入外部值时也不会形成注入点。
-        SqlIdentifierUtils.requireSafeIdentifier(column, "column");
-        try {
-            List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                    "SELECT user_id, user_name, nick_name, avatar, " +
-                            "COALESCE(department_name, dept_name) AS department_name " +
-                            "FROM sys_user WHERE " + column + " = ? AND del_flag = 0 LIMIT 1",
-                    value);
-            if (rows == null || rows.isEmpty()) return null;
-            return rows.get(0);
-        } catch (Exception e) {
-            log.warn("[OpinionFrontendConverter] sys_user 查询失败: column={}, err={}", column, e.getMessage());
-            return null;
-        }
-    }
-
-    private static String strVal(Object v) {
-        return v == null ? null : String.valueOf(v);
     }
 
     // ============================================================

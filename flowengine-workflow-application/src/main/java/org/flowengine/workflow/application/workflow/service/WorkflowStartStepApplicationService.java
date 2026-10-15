@@ -134,10 +134,12 @@ public class WorkflowStartStepApplicationService {
             // 20260724-修复：方法级兜底。任何异常都不能冒到调用方（会污染外层事务）。
             // 注意：因为 doInitStartStep 已用 REQUIRED 跟随外层事务，本 catch 不会让 SQL 自动回滚——
             // 异常发生在 Spring 拦截器 catch 之前时可能已污染事务状态。
-            // 这里只 log + 返回"未写入"，让调用方决定下一步（抛错或继续）。
+            // 20261015-chenweihua（P1-09）：改为返回"失败"语义而不是普通 notWritten()。
+            // 为什么不直接抛出：抛出会把外层 start 事务标记 rollback-only，而本方法正是靠
+            // "不抛"来保持事务可提交，交给调用方按业务场景决定回滚还是容忍。
             log.error("[启动步骤初始化] 失败: instId={}, err={}",
                     ctx == null ? null : ctx.getInstId(), e.getMessage(), e);
-            return StartStepResult.notWritten();
+            return StartStepResult.failed("初始化首个步骤失败: " + e.getMessage());
         }
     }
 
@@ -250,7 +252,8 @@ public class WorkflowStartStepApplicationService {
             log.error("[启动步骤初始化] 写 fe_wf_inst_step 失败: instId={}, stepId={}, err={}",
                     instId, firstStepId, ex.getMessage(), ex);
             // inst_step 写入失败不再继续 step_sign_user（没 step 主表，待办孤悬）
-            return StartStepResult.notWritten();
+            // 20261015-chenweihua（P1-09）：走"失败"语义，让调用方回滚启动，而不是留一个无待办的空实例。
+            return StartStepResult.failed("写入流程步骤记录失败: " + ex.getMessage());
         }
 
         // ============ 4. 解析第一个步骤的待办人 ============
@@ -344,6 +347,14 @@ public class WorkflowStartStepApplicationService {
         writtenUsers.addAll(writtenParticipants);
         log.info("[启动步骤初始化] 同人双写汇总: instId={}, sponsorSet={}, participantSet={}, 总待办={}人",
                 instId, dedupSponsor, dedupParticipant, writtenUsers.size());
+
+        // 20261015-chenweihua（P1-09）：已经解析出首个任务节点，却一个待办人都没写进去，
+        // 等于流程实例跑起来了但没人能办。必须在回填当前步骤之前中止，让调用方回滚启动。
+        if (writtenUsers.isEmpty()) {
+            log.error("[启动步骤初始化] 待办写入全部失败: instId={}, stepId={}, taskId={}, sponsorSet={}, participantSet={}",
+                    instId, firstStepId, firstTaskId, dedupSponsor, dedupParticipant);
+            return StartStepResult.failed("首个步骤待办全部写入失败");
+        }
 
         // ============ 6. 回填 fe_wf_inst_info 的当前步骤字段 ============
         updateInstInfoCurrentStep(instId, firstStepId, firstStepName, firstTaskId, writtenUsers,
@@ -883,13 +894,30 @@ public class WorkflowStartStepApplicationService {
         /** 本次启动关联的待办人集合（写入的新待办人 + 幂等命中时的已有待办人） */
         private Set<String> assigneeUsers;
 
+        /**
+         * 20261015-chenweihua（P1-09）：本次"未写入"是流程本身没有任务节点，还是初始化真的失败了。
+         * <p>为什么必须区分：原实现两条路径都返回 notWritten()，调用方一律把发起人塞进通知集合后
+         * 继续提交。初始化失败时流程实例已落库但 fe_wf_step_sign_user 一条待办都没有，
+         * 流程静默卡死、无人可办，且从界面看不出异常。区分之后调用方可以据此回滚启动。
+         */
+        private boolean failed;
+        /** 失败原因，供调用方组装错误信息 */
+        private String failureReason;
+
+        /** 无任务节点 / 幂等命中：正常语义，不算失败 */
         public static StartStepResult notWritten() {
-            return new StartStepResult(false, new LinkedHashSet<>());
+            return new StartStepResult(false, new LinkedHashSet<>(), false, null);
+        }
+
+        /** 初始化失败：调用方必须回滚启动，不得按"无待办"继续 */
+        public static StartStepResult failed(String reason) {
+            return new StartStepResult(false, new LinkedHashSet<>(), true, reason);
         }
 
         public static StartStepResult written(Set<String> assigneeUsers) {
             return new StartStepResult(true,
-                    assigneeUsers == null ? new LinkedHashSet<>() : new LinkedHashSet<>(assigneeUsers));
+                    assigneeUsers == null ? new LinkedHashSet<>() : new LinkedHashSet<>(assigneeUsers),
+                    false, null);
         }
 
         /**

@@ -6,12 +6,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.workflow.dto.StepFormDataSourceDTO;
+import org.flowengine.workflow.domain.gateway.StepFormSqlQueryGateway;
 import org.flowengine.workflow.domain.model.form.StepFormDataSource;
 import org.flowengine.workflow.domain.model.form.SysDictData;
 import org.flowengine.workflow.domain.repository.StepFormDataSourceRepository;
 import org.flowengine.workflow.domain.repository.SysDictDataRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,8 +26,14 @@ public class StepFormDataSourceService {
     private final StepFormDataSourceRepository dataSourceRepository;
     private final ObjectMapper objectMapper;
 
-    @Autowired(required = false)
-    private JdbcTemplate jdbcTemplate;
+    /**
+     * 步骤表单自定义 SQL 数据源查询网关（domain 端口）。
+     *
+     * 20261015-P1-5b：原先本类注入 JdbcTemplate 直接执行「流程设计者配置的 SQL」，
+     * 属架构审计 P1-5 点名的应用层持有 JDBC 细节。SQL 执行与字典兜底查询整体下移到
+     * infrastructure 适配器，本类只保留「解析配置 / 参数化 / 结果整形」这些业务逻辑。
+     */
+    private final StepFormSqlQueryGateway stepFormSqlQueryGateway;
 
     @Autowired(required = false)
     private SysDictDataRepository sysDictDataRepository;
@@ -141,17 +147,12 @@ public class StepFormDataSourceService {
     private List<Map<String, Object>> querySqlData(String sql, Map<String, Object> params) {
         log.info("SQL数据源查询: sql={}", sql);
 
-        if (jdbcTemplate == null) {
-            log.warn("JdbcTemplate 未注入");
-            return new ArrayList<>();
-        }
-
         try {
             // 安全加固（Semgrep SQL_INJECTION）：占位符不再替换成字面量拼进 SQL，
             // 而是改写成 ? 并以参数绑定执行，表单里的运行时取值无法改变 SQL 结构。
             List<Object> args = new ArrayList<>();
             String execSql = buildParameterizedSql(sql, params, args);
-            return jdbcTemplate.queryForList(execSql, args.toArray());
+            return stepFormSqlQueryGateway.queryForList(execSql, args.toArray());
         } catch (Exception e) {
             log.error("SQL数据源查询失败: sql={}, error={}", sql, e.getMessage());
             return new ArrayList<>();
@@ -211,19 +212,7 @@ public class StepFormDataSourceService {
      * 本地查询字典数据（备用方案）
      */
     private List<Map<String, Object>> queryLocalDictData(String dictType) {
-        if (jdbcTemplate == null) {
-            return new ArrayList<>();
-        }
-
-        try {
-            String sql = "SELECT dict_value AS value, dict_label AS label, css_class, list_class, dict_sort " +
-                    "FROM sys_dict_data WHERE dict_type = ? AND status = '0' ORDER BY dict_sort";
-            List<Map<String, Object>> result = jdbcTemplate.queryForList(sql, dictType);
-            return result != null ? result : new ArrayList<>();
-        } catch (Exception e) {
-            log.warn("本地字典查询失败: dictType={}, error={}", dictType, e.getMessage());
-            return new ArrayList<>();
-        }
+        return stepFormSqlQueryGateway.queryDictData(dictType);
     }
 
     /**

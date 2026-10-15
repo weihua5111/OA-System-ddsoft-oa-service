@@ -5,6 +5,7 @@ import org.flowengine.workflow.application.workflow.dto.BatchStatisticsResultDTO
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatisticsDTO;
 import org.flowengine.workflow.domain.model.value.ProcessInstanceStatisticsVO;
 import org.flowengine.workflow.domain.gateway.WorkflowStatisticsGateway;
+import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +38,43 @@ public class ProcessInstanceStatisticsApplicationService {
     private static final Duration CACHE_TTL_MEDIUM = Duration.ofMinutes(15);
 
     private final WorkflowStatisticsGateway statisticsGateway;
+
+    /**
+     * 20261015-P1-7a：为承接 WorkflowStatisticsController 的三组报表查询而新增。
+     * 报表走 domain 端口而非再加一个 gateway：分组统计的触发点只有报表页，
+     * 且返回的就是裸行（列名即前端契约），再包一层 VO 只是空转。
+     */
+    private final InstInfoRepository instInfoRepository;
+
+    /**
+     * 流程分类报表：按流程 key 分组统计实例数。
+     *
+     * @return 每行 {procKey, count}
+     */
+    public List<Map<String, Object>> reportGroupByProcKey() {
+        return instInfoRepository.countGroupByProcKey();
+    }
+
+    /**
+     * 部门报表：按 starter 分组统计实例数。
+     * <p>
+     * 方法名与前端路由（/by-dept）一致，但分组维度实际是发起人——这是既有口径，
+     * 见 {@link InstInfoRepository#countGroupByStarter()} 的说明。
+     *
+     * @return 每行 {userId, count}
+     */
+    public List<Map<String, Object>> reportGroupByDept() {
+        return instInfoRepository.countGroupByStarter();
+    }
+
+    /**
+     * 发起人报表：按流程 key 分组统计实例数（带 count 倒序）。
+     *
+     * @return 每行 {procKey, count}
+     */
+    public List<Map<String, Object>> reportGroupByStarter() {
+        return instInfoRepository.countGroupByProcKeyOrdered();
+    }
 
     public ProcessInstanceStatisticsDTO countDoAndDealInstNum(String userId) {
         log.info("统计用户实例数量: userId={}", userId);

@@ -99,4 +99,30 @@ public interface WfSubscribeNotifyRepository {
      * @return 受影响行数
      */
     int deleteById(String notificationId);
+
+    /**
+     * 按订阅ID查询通知流水（不分页）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code SubscribeController#getSubscribeMessages} 对
+     * {@code WfSubscribeNotifyMapper.selectBySubscribeId} 的直接调用而新增。
+     * 该接口的过滤（userId 归属）与分页原先在 Controller 里用 Stream + subList 自写，
+     * 现由应用服务在领域模型上完成，端口只负责「按订阅ID取全量」。
+     *
+     * @param subscribeId 订阅ID
+     * @return 通知列表；未命中返回空列表
+     */
+    List<WfSubscribeNotify> findBySubscribeId(String subscribeId);
+
+    /**
+     * 查询指定通知在指定用户名下是否存在（用于「标记已读」前的归属校验）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code SubscribeController#markAsRead} 里
+     * {@code LambdaQueryWrapper.eq(notifyId).eq(userId).eq(delFlag,0).last("LIMIT 1")} 而新增。
+     * 原写法把「该通知是否属于当前用户且未删除」的判断拼在 SQL 里，这里保持同一语义。
+     *
+     * @param notifyId 通知ID
+     * @param userId   用户ID
+     * @return 命中返回 true
+     */
+    boolean existsByNotifyIdAndUserId(String notifyId, String userId);
 }

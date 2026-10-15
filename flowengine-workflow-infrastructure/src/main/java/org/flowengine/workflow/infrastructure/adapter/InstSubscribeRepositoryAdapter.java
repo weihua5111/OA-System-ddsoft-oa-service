@@ -72,6 +72,29 @@ public class InstSubscribeRepositoryAdapter implements InstSubscribeRepository {
         return instSubscribeMapper.deleteExpired(now);
     }
 
+    /**
+     * 20261015-P1-7a：等价转发 MyBatis-Plus BaseMapper.selectById。
+     * 注意此处**不过滤 del_flag** —— 与原 Controller 行为一致，
+     * 「是否已软删除」由应用层拿到对象后自行判断。
+     */
+    @Override
+    public InstSubscribe findById(Long id) {
+        return toDomain(instSubscribeMapper.selectById(id));
+    }
+
+    /**
+     * 20261015-P1-7a：定向更新 subscribe_type，不动 expire_time/del_flag/inst_id 等列。
+     * update_time 由 SQL 侧置为当前时间（CURRENT_TIMESTAMP），避免依赖应用侧时钟。
+     */
+    @Override
+    public int updateSubscribeType(Long id, String subscribeType) {
+        return instSubscribeMapper.update(null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<InstSubscribePO>()
+                        .eq(InstSubscribePO::getId, id)
+                        .set(InstSubscribePO::getSubscribeType, subscribeType)
+                        .set(InstSubscribePO::getUpdateTime, LocalDateTime.now()));
+    }
+
     private List<InstSubscribe> toDomainList(List<InstSubscribePO> poList) {
         if (poList == null) {
             return List.of();

@@ -142,6 +142,33 @@ public interface InstInfoRepository {
     List<InstInfo> findAll(int offset, int limit);
 
     /**
+     * 按导出数据范围分页查询实例（导出专用，20261015-chenweihua P1-05）。
+     * <p>
+     * <b>为什么单独开一个方法而不是让应用层拿到 {@code findAll} 再过滤</b>：
+     * 原实现先按 procId 取满 10,000 条、在内存里做发起人过滤与日期过滤。
+     * 三个问题叠加：① 数据范围是安全边界，放在内存里过滤意味着任何一次
+     * 过滤条件写错都可能把越权数据写进 Excel；② 日期过滤在 SQL 之后做，
+     * 10,000 条里绝大多数是随后被丢弃的；③ 过滤后再分页，分页数只能
+     * 覆盖到前 10,000 条原始数据为止。
+     * <p>
+     * 把范围、日期、分页一起下推到 SQL 后，数据边界由数据库保证，
+     * 导出条数也不再受 10,000 条内存上限牵连。
+     *
+     * @param procId     流程定义ID；为 null/空表示不限流程
+     * @param starterIds 发起人白名单；为 null 或空集合表示不限发起人。
+     *                   <b>语义是"非空即过滤"</b>：调用方要表达"什么都导不到"时
+     *                   必须显式传一个不可能命中的集合，不能传空集合——空集合按不限处理。
+     * @param startTime  发起时间下界（含）；null 表示不限
+     * @param endTime    发起时间上界（含）；null 表示不限
+     * @param offset     偏移量
+     * @param limit      返回条数上限
+     * @return 实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findForExport(String procId, java.util.Collection<String> starterIds,
+                                 LocalDateTime startTime, LocalDateTime endTime,
+                                 int offset, int limit);
+
+    /**
      * 插入流程实例记录。
      * <p>
      * 20261014-A0-2 第 6 批：等价替换原 FreeFlowApplicationService / ProcessInstanceDraftService 里的
@@ -424,4 +451,122 @@ public interface InstInfoRepository {
      * @return 每行 {status, num}
      */
     List<Map<String, Object>> countByStatusForPieChart(String me);
+
+    /**
+     * 按流程 key 分组统计实例数量（全表，无用户过滤）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController} 对
+     * {@code InstInfoMapper.countGroupByProcKey} 的直接调用而新增，SQL 原样转发。
+     * 返回 {@code List<Map>} 而不建模型，是因为这是「报表行」——列名即前端契约
+     * （{@code procKey} / {@code count}），建模型反而要多一层映射且毫无业务含义。
+     *
+     * @return 每行 {procKey, count}；未命中返回空列表
+     */
+    List<Map<String, Object>> countGroupByProcKey();
+
+    /**
+     * 按 starter 分组统计实例数量（全表，无用户过滤）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController#byDept} 而新增。
+     * <p>
+     * ⚠️ 历史口径提示：这个方法在 Mapper 侧就叫 {@code countGroupByDept}，但其 SQL 实际是
+     * {@code SELECT starter as userId, COUNT(*) as count ... GROUP BY starter}——
+     * <b>分组维度是发起人，不是部门</b>。端口方法名按真实语义命名为 {@code countGroupByStarter}，
+     * SQL 与列别名逐字保留，不借本次搬迁顺手改口径（改了会动到前端报表数据）。
+     *
+     * @return 每行 {userId, count}
+     */
+    List<Map<String, Object>> countGroupByStarter();
+
+    /**
+     * 按流程 key 分组统计实例数量（发起人维度，全表）。
+     * <p>
+     * 20261015-P1-7a：为收敛 {@code WorkflowStatisticsController#byStarter} 而新增。
+     * <p>
+     * ⚠️ 历史口径提示：Mapper 侧方法名 {@code countGroupByStarter}，SQL 实为
+     * {@code GROUP BY proc_key}（与 {@code countGroupByProcKey} 同口径，仅多了
+     * {@code ORDER BY count DESC}）。此处同样只做搬迁不改语义。
+     *
+     * @return 每行 {procKey, count}
+     */
+    List<Map<String, Object>> countGroupByProcKeyOrdered();
+
+    // ==================== 20261015-P1-7b：前端任务兼容接口下沉 ====================
+    // 背景：WorkflowTaskFrontendCompatController 直连 InstInfoMapper 的 10 个方法。
+    // 按「语义等价搬迁」原则，端口只描述要什么，SQL 由 infrastructure 侧原样转发，
+    // 逐字保留 Mapper 里的 ORDER BY / del_flag / delete_status 过滤与「非空白才追加条件」分支。
+
+    /**
+     * 按发起人 + 关键词 + 流水号分页查询实例。
+     * <p>
+     * 等价转发 {@code InstInfoMapper.selectByStarterWithFilter}：
+     * {@code WHERE starter = ? AND (del_flag = 0 OR del_flag IS NULL)}，
+     * keyword 非空白追加 {@code process_name LIKE %kw% OR name LIKE %kw%}，
+     * sn 非空白追加 {@code sn LIKE %sn%}，
+     * {@code ORDER BY create_time DESC LIMIT ? OFFSET ?}。
+     *
+     * @param starter 发起人
+     * @param keyword 关键词（可空/空白，此时不下发该条件）
+     * @param sn      流水号（可空/空白，此时不下发该条件）
+     * @param offset  偏移量
+     * @param limit   返回条数上限
+     * @return 实例列表，未命中时返回空列表
+     */
+    List<InstInfo> findByStarterWithFilter(String starter, String keyword, String sn, int offset, int limit);
+
+    /**
+     * 按发起人 + 关键词 + 流水号统计实例数量（条件口径与
+     * {@link #findByStarterWithFilter(String, String, String, int, int)} 一致，不含分页）。
+     *
+     * @param starter 发起人
+     * @param keyword 关键词（可空/空白）
+     * @param sn      流水号（可空/空白）
+     * @return 命中数量
+     */
+    long countByStarterWithFilter(String starter, String keyword, String sn);
+
+    /**
+     * 统计我发起的、流程 status===1（进行中）的实例数。
+     * <p>
+     * 与 {@link #countTodoByStarter(String)} 的差别：后者含挂起（status=2），本方法精确 status=1。
+     */
+    long countTodoByStarterStatus1(String starter);
+
+    /**
+     * 统计个人「全部」tab 里 status===1 的实例数（五路并集去重后）。
+     * <p>
+     * 实现为 5 路 UNION ALL + 外层 DISTINCT：我的待办、我的已办、我的申请、
+     * 抄送我的、我抄送的，每路在内部过滤 status=1，外层只做去重计数。
+     */
+    long countAllRunningByUserId(String userId);
+
+    /**
+     * 统计用户已处理过但流程还在运行的实例数（deal_status=1 且 status NOT IN (3,9,99)，DISTINCT 去重）。
+     */
+    long countDoneRunningByUserId(String userId);
+
+    /**
+     * 统计某表单下当前用户的待办数（待办本身即运行中）。
+     */
+    long countTodoByFormIdAndUserId(String formId, String userId);
+
+    /**
+     * 统计某表单下我发起的「运行中」实例数（status IN (1,2) 且 delete_status = 0）。
+     */
+    long countMyApplyRunningByFormId(String formId, String userId);
+
+    /**
+     * 统计某表单下我已办理的「运行中」实例数（DISTINCT 去重）。
+     */
+    long countDoneRunningByFormIdAndUserId(String formId, String userId);
+
+    /**
+     * 统计某表单下抄送给我的「运行中」实例数。
+     */
+    long countCcToUserRunningByFormId(String formId, String userId);
+
+    /**
+     * 统计某表单下我发起的抄送中「运行中」实例数。
+     */
+    long countCcFromUserRunningByFormId(String formId, String userId);
 }

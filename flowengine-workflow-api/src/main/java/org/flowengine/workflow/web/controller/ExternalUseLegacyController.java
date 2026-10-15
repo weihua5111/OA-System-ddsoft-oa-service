@@ -10,28 +10,22 @@ import org.flowengine.workflow.application.workflow.dto.ExternalStartDTO;
 import org.flowengine.workflow.application.workflow.dto.TaskActionDTO;
 import org.flowengine.workflow.application.workflow.dto.UrgeProcessDTO;
 import org.flowengine.workflow.application.workflow.service.AttachmentService;
+import org.flowengine.workflow.application.workflow.service.ExternalUseLegacyApplicationService;
 import org.flowengine.workflow.application.workflow.service.ExternalUseService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;
 import org.flowengine.workflow.application.workflow.service.TaskApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicationService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
-import org.flowengine.workflow.infrastructure.workflow.mapper.InstUrgeMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.OpinionMapper;
-import org.flowengine.workflow.infrastructure.workflow.mapper.WfSubscribeMapper;
-import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribePO;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -46,9 +40,7 @@ public class ExternalUseLegacyController {
     private final ProcessOperationService processOperationService;
     private final AttachmentService attachmentService;
     private final WorkflowUrgeApplicationService workflowUrgeApplicationService;
-    private final OpinionMapper opinionMapper;
-    private final InstUrgeMapper instUrgeMapper;
-    private final WfSubscribeMapper wfSubscribeMapper;
+    private final ExternalUseLegacyApplicationService externalUseLegacyApplicationService;
 
     @GetMapping("/use/getApplyStep")
     @Operation(summary = "获取申请步骤", description = "获取外部使用的流程申请步骤信息")
@@ -652,21 +644,8 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：评论数据复用意见表，保持旧端 comments 读取能力。
-        List<OpinionPO> opinions = stepId == null || stepId.isBlank()
-                ? opinionMapper.selectByInstId(instId)
-                : opinionMapper.selectByInstIdAndStepId(instId, stepId);
-        List<Map<String, Object>> list = opinions.stream().map(op -> {
-            Map<String, Object> m = new HashMap<>();
-            m.put("opinionId", op.getOpinionId());
-            m.put("instId", op.getInstId());
-            m.put("stepId", op.getStepId());
-            m.put("userId", op.getUserId());
-            m.put("content", op.getContent());
-            m.put("opinionType", op.getOpinionType());
-            m.put("createTime", op.getCreateTime());
-            return m;
-        }).toList();
-        return R.ok(list);
+        // 20261015：查询与字段组装已下沉到 ExternalUseLegacyApplicationService（原直连 OpinionMapper）。
+        return R.ok(externalUseLegacyApplicationService.listComments(instId, stepId));
     }
 
     @PostMapping("/use/addComment")
@@ -685,19 +664,12 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：旧 addComment 写入意见表，opinionType 固定 comment。
-        OpinionPO opinion = new OpinionPO();
-        opinion.setOpinionId(UUID.randomUUID().toString());
-        opinion.setInstId(instId);
-        opinion.setUserId(userId);
-        opinion.setContent(content);
-        opinion.setOpinionTypeStr("comment");
-        opinion.setCreateTime(LocalDateTime.now());
-        opinion.setDelFlag(0);
-        opinionMapper.insert(opinion);
+        // 20261015：写库已下沉到 ExternalUseLegacyApplicationService（原直连 OpinionMapper）。
+        String opinionId = externalUseLegacyApplicationService.addComment(instId, content, userId);
 
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
-        result.put("opinionId", opinion.getOpinionId());
+        result.put("opinionId", opinionId);
         return R.ok(result);
     }
 
@@ -711,7 +683,8 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：旧接口读取实例维度催办次数，使用催办记录数量等价返回。
-        int count = instUrgeMapper.selectByInstId(instId).size();
+        // 20261015：查询已下沉到 ExternalUseLegacyApplicationService（原直连 InstUrgeMapper）。
+        int count = externalUseLegacyApplicationService.countUrge(instId);
         Map<String, Object> result = new HashMap<>();
         result.put("instId", instId);
         result.put("urgeCount", count);
@@ -752,25 +725,9 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：旧 subscribe 行为等价为写入有效订阅记录。
-        WfSubscribePO po = wfSubscribeMapper.selectByUserAndTarget(userId, "PROCESS_INST", null, instId, "ACTIVE");
-        if (po == null) {
-            po = new WfSubscribePO();
-            po.setSubscribeId(UUID.randomUUID().toString());
-            po.setSubscribeType("PROCESS_INST");
-            po.setInstId(instId);
-            po.setUserId(userId);
-            po.setStatus("ACTIVE");
-            po.setNotifyTypes(type);
-            po.setSubscribeTime(LocalDateTime.now());
-            po.setCreateTime(LocalDateTime.now());
-            po.setDelFlag(0);
-            wfSubscribeMapper.insert(po);
-        }
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("subscriptionId", po.getSubscribeId());
-        result.put("status", po.getStatus());
-        return R.ok(result);
+        // 20261015：订阅写入已下沉到 ExternalUseLegacyApplicationService，走 SubscriptionGateway，
+        // 内部用事务级咨询锁串行化「查重 + 插入」，重复提交不再产生两条 ACTIVE 订阅。
+        return R.ok(externalUseLegacyApplicationService.subscribeInstance(instId, userId, type));
     }
 
     @PostMapping("/use/unsubscribe")
@@ -783,14 +740,9 @@ public class ExternalUseLegacyController {
             throw new WorkflowBusinessException("订阅ID不能为空");
         }
         // 对齐说明：旧 unsubscribe 为逻辑取消，保留记录并置为 INACTIVE。
-        WfSubscribePO po = wfSubscribeMapper.selectBySubscribeId(subscriptionId);
-        if (po == null) {
-            throw new WorkflowBusinessException("订阅不存在: " + subscriptionId);
-        }
-        po.setStatus("INACTIVE");
-        po.setUnsubscribeTime(LocalDateTime.now());
-        po.setUpdateTime(LocalDateTime.now());
-        wfSubscribeMapper.updateById(po);
+        // 20261015：更新已下沉到 ExternalUseLegacyApplicationService，走定向列更新
+        // （只改 status / unsubscribe_time / update_time），不整行快照覆盖。
+        externalUseLegacyApplicationService.unsubscribeById(subscriptionId);
         return okSimple(null, "unsubscribe");
     }
 
@@ -809,14 +761,8 @@ public class ExternalUseLegacyController {
         }
         externalUseService.queryInstWithoutApiKey(instId);
         // 对齐说明：按用户+实例查询最新有效订阅状态。
-        WfSubscribePO po = wfSubscribeMapper.selectByUserAndTarget(userId, "PROCESS_INST", null, instId, null);
-        Map<String, Object> result = new HashMap<>();
-        result.put("instId", instId);
-        result.put("userId", userId);
-        result.put("subscribed", po != null && "ACTIVE".equalsIgnoreCase(po.getStatus()));
-        result.put("subscriptionId", po != null ? po.getSubscribeId() : null);
-        result.put("status", po != null ? po.getStatus() : "NONE");
-        return R.ok(result);
+        // 20261015：查询与状态判定已下沉，status 传 null 以保留「读回 INACTIVE」能力。
+        return R.ok(externalUseLegacyApplicationService.getSubscriptionStatus(instId, userId));
     }
 
     @PostMapping("/use/start")

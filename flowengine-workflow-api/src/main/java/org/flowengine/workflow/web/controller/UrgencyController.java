@@ -29,10 +29,9 @@ public class UrgencyController {
     @Operation(summary = "修改紧急程度", description = "修改流程实例的紧急程度")
     public R<Void> changeUrgency(
             @Validated @RequestBody UrgencyChangeRequest request,
-            @RequestHeader(value = "X-User-Id", required = false) String userId,
             @RequestHeader(value = "X-User-Name", required = false) String userName) {
 
-        String changeUserId = getCurrentUserId(userId);
+        String changeUserId = getCurrentUserId();
         String changeUserName = getCurrentUserName(userName);
 
         log.info("修改紧急程度请求: instId={}, urgency={}, userId={}",
@@ -89,10 +88,14 @@ public class UrgencyController {
 
     public record UrgencyOption(String code, String name, Integer priority) {}
 
-    private String getCurrentUserId(String userId) {
-        if (userId != null && !userId.isBlank()) {
-            return userId;
-        }
+    /**
+     * 获取当前用户ID
+     *
+     * <p>20261015-chenweihua：身份只认认证上下文，不再接收 X-User-Id 形参。
+     * 为什么：原实现让请求头优先于登录态，可冒用他人身份修改流程紧急程度，
+     * 并让紧急程度变更日志的变更人字段失真。未登录回退 admin 是既有行为，本次不动。</p>
+     */
+    private String getCurrentUserId() {
         try {
             return StpUtil.getLoginIdAsString();
         } catch (Exception e) {
@@ -104,6 +107,6 @@ public class UrgencyController {
         if (userName != null && !userName.isBlank()) {
             return userName;
         }
-        return getCurrentUserId(null);
+        return getCurrentUserId();
     }
 }

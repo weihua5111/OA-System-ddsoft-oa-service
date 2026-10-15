@@ -33,8 +33,8 @@ public class ProcessDefineController {
 
     @PostMapping("/create")
     @Operation(summary = "创建流程定义", description = "创建一个新的流程定义")
-    public R<Long> create(@Validated @RequestBody ProcessDefineCreateDTO dto,
-                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Long> create(@Validated @RequestBody ProcessDefineCreateDTO dto) {
+        String userId = getCurrentUserId();
         log.info("创建流程定义请求: procDefKey={}, userId={}", dto.getProcDefKey(), userId);
         Long id = processDefineApplicationService.create(dto, userId);
         return R.ok(id);
@@ -42,8 +42,8 @@ public class ProcessDefineController {
 
     @PutMapping("/update")
     @Operation(summary = "更新流程定义", description = "流程定义相关接口")
-    public R<Void> update(@Validated @RequestBody ProcessDefineUpdateDTO dto,
-                         @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> update(@Validated @RequestBody ProcessDefineUpdateDTO dto) {
+        String userId = getCurrentUserId();
         log.info("更新流程定义请求: id={}, userId={}", dto.getId(), userId);
         processDefineApplicationService.update(dto, userId);
         return R.ok();
@@ -76,8 +76,8 @@ public class ProcessDefineController {
 
     @PutMapping("/{id}/publish")
     @Operation(summary = "发布流程定义", description = "发布流程定义到Flowable引擎")
-    public R<Void> publish(@Parameter(description = "流程定义ID") @PathVariable Long id,
-                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> publish(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        String userId = getCurrentUserId();
         log.info("发布流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.publish(id, userId);
         return R.ok();
@@ -85,8 +85,8 @@ public class ProcessDefineController {
 
     @PutMapping("/{id}/disable")
     @Operation(summary = "禁用流程定义", description = "禁用流程定义")
-    public R<Void> disable(@Parameter(description = "流程定义ID") @PathVariable Long id,
-                           @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> disable(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        String userId = getCurrentUserId();
         log.info("禁用流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.disable(id, userId);
         return R.ok();
@@ -94,10 +94,23 @@ public class ProcessDefineController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除流程定义", description = "删除流程定义")
-    public R<Void> delete(@Parameter(description = "流程定义ID") @PathVariable Long id,
-                          @RequestHeader(value = "X-User-Id", required = false) String userId) {
+    public R<Void> delete(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        String userId = getCurrentUserId();
         log.info("删除流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.delete(id, userId);
         return R.ok();
+    }
+
+    /**
+     * 20261015-chenweihua：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
+     * 为什么：原实现从 X-User-Id 请求头取操作人，该头由前端全局注入且客户端完全可控，
+     * 可冒用他人身份创建/更新/发布/禁用/删除流程定义，也让 create_by、update_by 失真。
+     */
+    private String getCurrentUserId() {
+        try {
+            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
