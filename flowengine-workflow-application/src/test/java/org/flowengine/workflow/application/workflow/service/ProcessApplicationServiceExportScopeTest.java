@@ -137,8 +137,13 @@ class ProcessApplicationServiceExportScopeTest {
             ArgumentCaptor<Collection<String>> captor = ArgumentCaptor.forClass(Collection.class);
             verify(documentProcessingService).exportFlowDataToOss(any(ExportFlowDataDTO.class), captor.capture());
 
-            // 本人（数字 ID，与 starter 列同口径）+ 本部门成员
+            // 本人（数字 ID，与 starter 列同口径）+ 本部门成员 + 永不命中的哨兵
+            // 20261015-chenweihua 自审补强：原断言只有 contains，若哪天实现误把
+            // 无关部门/全量用户并进来（范围被放宽），contains 仍然通过。
+            // 这里补精确大小与哨兵断言，把「恰好是这几个」锁死。
             assertThat(captor.getValue()).contains("2", "3", "4");
+            assertThat(captor.getValue()).hasSize(4);
+            assertThat(captor.getValue()).contains("__no_visible_starter__");
         }
     }
 

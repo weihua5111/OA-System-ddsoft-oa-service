@@ -158,8 +158,12 @@ public interface InstInfoRepository {
      * @param starterIds 发起人白名单；为 null 或空集合表示不限发起人。
      *                   <b>语义是"非空即过滤"</b>：调用方要表达"什么都导不到"时
      *                   必须显式传一个不可能命中的集合，不能传空集合——空集合按不限处理。
-     * @param startTime  发起时间下界（含）；null 表示不限
-     * @param endTime    发起时间上界（含）；null 表示不限
+     * @param startTime  <b>创建时间</b>下界（含）；null 表示不限。
+     *                   注意命名与实际过滤列不一致：SQL 落在 {@code create_time} 上，
+     *                   与被替换掉的内存过滤 {@code filterByDateRange} 保持同一列 ——
+     *                   形参名沿用 DTO 的 startDate/endDate 字面含义未改，以免顺手改变导出结果。
+     *                   只读本端口的调用方不要按「发起时间」理解，见 {@code InstInfoMapper#selectForExport}。
+     * @param endTime    <b>创建时间</b>上界（含）；null 表示不限，语义同上
      * @param offset     偏移量
      * @param limit      返回条数上限
      * @return 实例列表，未命中时返回空列表

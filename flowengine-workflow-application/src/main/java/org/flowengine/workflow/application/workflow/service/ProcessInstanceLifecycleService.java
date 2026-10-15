@@ -198,13 +198,16 @@ public class ProcessInstanceLifecycleService {
             throw new WorkflowBusinessException("流程实例已挂起");
         }
 
+        // 20261015-chenweihua（P1-08 补正同源缺陷）：引擎侧要的是 procInstId，不是业务 instId。
+        // 原实现直传 instId，Flowable 会因「找不到该 ID 的实例」抛异常，本方法必然失败。
+        String procInstId = resolveProcInstId(instId);
         try {
-            flowableEngineGateway.suspendProcessInstance(instId);
+            flowableEngineGateway.suspendProcessInstance(procInstId);
             instance.suspend();
             processInstanceRepository.update(instance);
-            log.info("挂起流程实例成功: instId={}", instId);
+            log.info("挂起流程实例成功: instId={}, procInstId={}", instId, procInstId);
         } catch (Exception e) {
-            log.error("挂起流程实例失败: instId={}", instId, e);
+            log.error("挂起流程实例失败: instId={}, procInstId={}", instId, procInstId, e);
             throw new WorkflowBusinessException("挂起流程实例失败: " + e.getMessage());
         }
     }
@@ -226,13 +229,15 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException(WorkflowErrorCode.FLOW_INST_NOT_EXIST.getMessage()));
 
+        // 20261015-chenweihua（P1-08 补正同源缺陷）：同 suspend，引擎侧只认 procInstId。
+        String procInstId = resolveProcInstId(instId);
         try {
-            flowableEngineGateway.activateProcessInstance(instId);
+            flowableEngineGateway.activateProcessInstance(procInstId);
             instance.activate();
             processInstanceRepository.update(instance);
-            log.info("激活流程实例成功: instId={}", instId);
+            log.info("激活流程实例成功: instId={}, procInstId={}", instId, procInstId);
         } catch (Exception e) {
-            log.error("激活流程实例失败: instId={}", instId, e);
+            log.error("激活流程实例失败: instId={}, procInstId={}", instId, procInstId, e);
             throw new WorkflowBusinessException("激活流程实例失败: " + e.getMessage());
         }
     }
@@ -329,7 +334,9 @@ public class ProcessInstanceLifecycleService {
         ProcessInstance instance = processInstanceRepository.findById(instId)
                 .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + instId));
 
-        flowableEngineGateway.deleteProcessInstance(instId, reason);
+        // 20261015-chenweihua（P1-08 补正同源缺陷）：取消在引擎侧是 deleteProcessInstance，
+        // 同样只认 procInstId；原实现直传 instId，引擎必然抛「找不到实例」。
+        flowableEngineGateway.deleteProcessInstance(resolveProcInstId(instId), reason);
 
         instance.cancel(reason, userId);
         processInstanceRepository.update(instance);
@@ -492,11 +499,17 @@ public class ProcessInstanceLifecycleService {
         instance.setUpdateTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
 
+        // 20261015-chenweihua（P1-08 补正同源缺陷）：引擎激活同样只认 procInstId。
+        // 原来这一层失败只 log.warn 继续 —— 而由于传错 ID，它<b>必然</b>失败，
+        // 于是每次「恢复」都是：本地 deleteStatus 清零了、引擎里实例却仍是删除态，
+        // 静默分裂且日志只有一行 warn。修正 ID 后失败才是真失败，此时保留 warn 降级语义不变。
+        String procInstId = resolveProcInstId(instId);
         try {
-            flowableEngineGateway.activateProcessInstance(instId);
-            log.info("Flowable引擎激活成功: instId={}", instId);
+            flowableEngineGateway.activateProcessInstance(procInstId);
+            log.info("Flowable引擎激活成功: instId={}, procInstId={}", instId, procInstId);
         } catch (Exception e) {
-            log.warn("Flowable引擎激活失败，本地恢复已完成: instId={}, error={}", instId, e.getMessage());
+            log.warn("Flowable引擎激活失败，本地恢复已完成: instId={}, procInstId={}, error={}",
+                    instId, procInstId, e.getMessage());
         }
 
         log.info("恢复流程实例成功: instId={}, deleteStatus=0", instId);

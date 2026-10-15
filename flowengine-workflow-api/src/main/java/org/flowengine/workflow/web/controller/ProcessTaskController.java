@@ -84,13 +84,20 @@ public class ProcessTaskController {
     }
 
     /**
-     * 20261015-chenweihua：取 SaToken 当前登录用户 ID；登录态异常时返回 null。
-     * 为什么：原实现从 X-User-Id 请求头取操作人，该头由前端全局注入且客户端完全可控，
-     * 可冒用他人身份完成审批，审批意见的作者字段也随之失真。
+     * 20261015-chenweihua：取当前登录用户 ID（<b>数字主键</b>）；登录态异常时返回 null。
+     *
+     * <p>20261015-chenweihua 自审修正口径：原先直接返回 {@code StpUtil.getLoginIdAsString()}，
+     * 那是 Sa-Token 登录标识，形如 {@code sys_user:1}。而本类两个下游都按<b>数字用户 ID</b> 存取：
+     * {@code ProcessTaskApplicationService.claim} 把它写进 {@code fe_wf_task.assignee}，
+     * 随后 {@code FlowableTaskEventListener} 又把 Flowable 的 {@code taskInfo.getAssignee()}
+     * 原样回写 —— 一次签收就把 {@code sys_user:1} 扩散进引擎数据格式。
+     * 全系统规范口径见 {@code TaskSupportService.resolveLoginUserId()}：剥掉 {@code sys_user:} 前缀，
+     * 取不到时回退 {@code LoginHelper.getUserId()}。
      */
     private String getCurrentUserId() {
         try {
-            return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
+            Long userId = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
+            return userId == null ? null : String.valueOf(userId);
         } catch (Exception e) {
             return null;
         }
