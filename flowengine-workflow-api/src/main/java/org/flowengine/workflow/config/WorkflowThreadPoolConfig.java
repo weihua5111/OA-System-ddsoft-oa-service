@@ -5,8 +5,10 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 工作流模块线程池配置
@@ -55,6 +57,34 @@ public class WorkflowThreadPoolConfig {
             Thread.ofVirtual().name("workflow-async-").factory(),  // 虚拟线程工厂
             new ThreadPoolExecutor.CallerRunsPolicy()             // 拒绝策略
         );
+    }
+
+    /**
+     * 批量统计专用线程池（有界平台线程）。
+     *
+     * <p>为什么不用 {@code workflowTaskExecutor} / {@code workflowAsyncExecutor}：
+     * 统计任务是 <strong>DB 密集型</strong>，单个用户就要跑 7 次 COUNT。虚拟线程池这里配置了
+     * {@code Integer.MAX_VALUE} 的最大并发，若直接复用，一次传入 200 个用户就会同时发起上千条
+     * COUNT 查询，瞬间把数据库连接池打满，进而影响正常的审批写入。
+     * 有界线程池 + {@code CallerRunsPolicy} 能把并发压住，并在过载时把压力退回调用线程（背压），
+     * 而不是无限堆积队列后 OOM。
+     *
+     * <p>为什么不复用 {@code ForkJoinPool.commonPool()}：它是 JVM 全局共享的，
+     * 被 DB 阻塞占满后会饿死全应用其他 {@code parallelStream} 与 {@code CompletableFuture}。
+     */
+    @Bean(destroyMethod = "shutdown")
+    public ExecutorService workflowStatsExecutor() {
+        AtomicInteger seq = new AtomicInteger();
+        ThreadFactory factory = runnable -> {
+            Thread thread = new Thread(runnable, "workflow-stats-" + seq.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        };
+        return new ThreadPoolExecutor(
+                8, 16, 60L, TimeUnit.SECONDS,
+                new LinkedBlockingQueue<>(500),
+                factory,
+                new ThreadPoolExecutor.CallerRunsPolicy());
     }
 
     /**

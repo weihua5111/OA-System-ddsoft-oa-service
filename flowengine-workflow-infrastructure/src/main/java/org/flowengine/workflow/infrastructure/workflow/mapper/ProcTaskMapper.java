@@ -60,10 +60,17 @@ public interface ProcTaskMapper extends BaseMapper<ProcTaskPO> {
 
     /**
      * 更新任务状态
+     *
+     * <p>20261015-chenweihua：补 {@code del_flag} 前置条件。
+     * 为什么：原来只要知道 task_id 就能无条件 UPDATE，一张已逻辑删除的任务行会被这条语句重新写回
+     * 有效状态；而所有查询都带 {@code del_flag = 0} 过滤，于是复活的行查不出来、也删不掉，成为
+     * 永久存在的幽灵数据。加上与查询口径一致的过滤后，逻辑删除行的 UPDATE 影响行数为 0。
+     *
+     * @return 影响行数，0 表示任务不存在或已被逻辑删除
      */
     @Update("UPDATE fe_wf_task SET status = #{status}, end_time = CURRENT_TIMESTAMP, " +
             "update_by = #{updateBy}, update_time = CURRENT_TIMESTAMP " +
-            "WHERE task_id = #{taskId}")
+            "WHERE task_id = #{taskId} AND (del_flag = 0 OR del_flag IS NULL)")
     int updateStatus(@Param("taskId") String taskId, @Param("status") Integer status,
                      @Param("updateBy") String updateBy);
 

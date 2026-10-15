@@ -43,6 +43,15 @@ import java.util.stream.Collectors;
 @CQRSQueryService(reason = "包含跨表查询（用户信息、当前步骤），不适合简单的Repository端口抽象")
 public class ProcessInstanceQueryService {
 
+    /** 单页条数上限，防止调用方传超大 pageSize */
+    private static final int MAX_PAGE_SIZE = 500;
+
+    /**
+     * 分页下推时单次最多向前取的行数。
+     * 超过这个值说明是深分页请求：与其把整表拉进 JVM，不如截断并返回不满一页的结果。
+     */
+    private static final int MAX_LOOK_AHEAD_ROWS = 5000;
+
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final InstInfoRepository instInfoRepository;
@@ -516,11 +525,32 @@ public class ProcessInstanceQueryService {
         log.info("获取我的相关实例: userId={}, keyword={}, relateType={}, pageNum={}, pageSize={}",
                 userId, keyword, relateType, pageNum, pageSize);
 
+        // 原实现对 pageNum/pageSize 不做兜底：pageNum=0 会让 start 为负，subList 直接抛异常
+        int safePageNum = Math.max(pageNum, 1);
+        int safePageSize = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
+        int start = (safePageNum - 1) * safePageSize;
+
+        // 20261015-chenweihua：把分页下推到数据库，不再全量加载后内存 subList。
+        // 原来一个发起过 5000 条流程的用户查第 1 页（20 条），会把 5000 条完整实体（含表单 JSON 等大字段）
+        // 全部拉进堆内存再丢弃 4980 条，单次请求就可能吃掉几百 MB。
+        // 做法：每一路都按同一个排序键（startime desc）在 DB 侧各取前 fetchSize 条，合并后再裁剪。
+        // 为什么这样是对的：全局前 N 条中的任一元素，必然位于它所属那一路的前 N 条之内，
+        // 因此两路各取前 N 条再合并排序，得到的就是正确的全局前 N 条。
+        int fetchSize = Math.min(start + safePageSize, MAX_LOOK_AHEAD_ROWS);
+        if (fetchSize < start + safePageSize) {
+            // 超过上限说明是深分页请求：这里宁可返回不满一页，也不把整表拉进 JVM
+            log.warn("我的相关实例查询深度过大，已截断取数: userId={}, start={}, fetchSize={}",
+                    userId, start, fetchSize);
+        }
+
         List<InstInfo> instances = new ArrayList<>();
 
+        boolean includeLaunch = relateType == null || relateType.isBlank() || "launch".equalsIgnoreCase(relateType);
+        boolean includeHandle = relateType == null || relateType.isBlank() || "handle".equalsIgnoreCase(relateType);
+
         // 根据关联类型查询
-        if (relateType == null || relateType.isBlank() || "launch".equalsIgnoreCase(relateType)) {
-            // 我发起的
+        if (includeLaunch) {
+            // 我发起的：过滤与排序全部下推到 SQL
             InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
             criteria.setStarter(userId);
             criteria.setDeleteStatus(0);
@@ -528,18 +558,26 @@ public class ProcessInstanceQueryService {
                 criteria.setKeyword(keyword);
             }
             criteria.setOrderByStartimeDesc(true);
+            criteria.setOffset(0);
+            criteria.setLimit(fetchSize);
             instances.addAll(instInfoRepository.findByCriteria(criteria));
         }
 
-        if (relateType == null || relateType.isBlank() || "handle".equalsIgnoreCase(relateType)) {
+        if (includeHandle) {
             // 我办理的（需要查询Flowable任务）
             try {
                 List<String> handledInstIds = flowableEngineGateway.getHandledInstanceIds(userId);
                 if (handledInstIds != null && !handledInstIds.isEmpty()) {
-                    // 批量查询避免 N+1 问题
                     InstInfoQueryCriteria criteria = new InstInfoQueryCriteria();
                     criteria.setInstIds(handledInstIds);
                     criteria.setDeleteStatus(0);
+                    // 关键字过滤下推到 SQL（等价替换原来的 Java 侧 name/sn contains 判断）
+                    if (keyword != null && !keyword.isBlank()) {
+                        criteria.setKeyword(keyword);
+                    }
+                    criteria.setOrderByStartimeDesc(true);
+                    criteria.setOffset(0);
+                    criteria.setLimit(fetchSize);
                     List<InstInfo> handledInstances = instInfoRepository.findByCriteria(criteria);
 
                     // 使用 Set 来去重，避免领域对象 equals 方法未正确实现的问题
@@ -549,13 +587,9 @@ public class ProcessInstanceQueryService {
                             .collect(Collectors.toSet());
 
                     for (InstInfo po : handledInstances) {
-                        if (keyword == null || keyword.isBlank()
-                                || (po.getName() != null && po.getName().contains(keyword))
-                                || (po.getSn() != null && po.getSn().contains(keyword))) {
-                            if (po.getInstId() != null && !existingInstIds.contains(po.getInstId())) {
-                                instances.add(po);
-                                existingInstIds.add(po.getInstId());
-                            }
+                        if (po.getInstId() != null && !existingInstIds.contains(po.getInstId())) {
+                            instances.add(po);
+                            existingInstIds.add(po.getInstId());
                         }
                     }
                 }
@@ -564,12 +598,15 @@ public class ProcessInstanceQueryService {
             }
         }
 
-        // 分页
-        int start = (pageNum - 1) * pageSize;
-        int end = Math.min(start + pageSize, instances.size());
+        // 两路合并后必须重新按同一排序键排序，否则分页错乱（原来根本没有排序，直接对拼接结果切片）
+        instances.sort(Comparator.comparing(
+                InstInfo::getStartime,
+                Comparator.nullsLast(Comparator.reverseOrder())));
+
         if (start >= instances.size()) {
             return List.of();
         }
+        int end = Math.min(start + safePageSize, instances.size());
         List<InstInfo> pagedList = instances.subList(start, end);
 
         return pagedList.stream()

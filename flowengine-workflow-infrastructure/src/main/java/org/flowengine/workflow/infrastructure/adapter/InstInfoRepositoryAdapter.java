@@ -212,10 +212,13 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
      * <p>
      * 20261014-A0-2 第 6 批：原 FreeFlowApplicationService 直连
      * {@code instInfoMapper.updateStatus}，两个参数原样转交。
+     * <p>
+     * 20261015-chenweihua：返回值由 void 改为 int（影响行数）。
+     * 调用方原本无法判断实例是否存在、是否已被逻辑删除，只能在 Java 侧先查后写。
      */
     @Override
-    public void updateStatus(String instId, Integer status) {
-        instInfoMapper.updateStatus(instId, status);
+    public int updateStatus(String instId, Integer status) {
+        return instInfoMapper.updateStatus(instId, status);
     }
 
     /**

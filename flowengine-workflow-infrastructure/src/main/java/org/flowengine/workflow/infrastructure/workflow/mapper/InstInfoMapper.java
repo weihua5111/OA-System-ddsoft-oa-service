@@ -126,9 +126,36 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
 
     /**
      * 更新流程实例状态
+     *
+     * <p>20261015-chenweihua：返回值由 {@code void} 改为 {@code int}，并补 {@code del_flag} 前置条件。
+     * 为什么：
+     * <ol>
+     *   <li>原签名返回 void，调用方无法区分「实例不存在」「已被逻辑删除」与「更新成功」，
+     *       例如 {@code SubmitPostProcessService.markInstStatusIfEnded} 只能先在 Java 侧
+     *       SELECT 再 UPDATE（TOCTOU），两个线程可以同时通过检查。</li>
+     *   <li>UPDATE 不带 del_flag 条件会把逻辑删除的实例重新写回有效状态，
+     *       而查询全部带 {@code del_flag = 0} 过滤 → 该行成为查不到、删不掉的幽灵数据。</li>
+     * </ol>
+     *
+     * @return 影响行数，0 表示实例不存在或已被逻辑删除
      */
-    @Update("UPDATE fe_wf_inst_info SET status = #{status}, update_time = CURRENT_TIMESTAMP WHERE inst_id = #{instId}")
-    void updateStatus(@Param("instId") String instId, @Param("status") Integer status);
+    @Update("UPDATE fe_wf_inst_info SET status = #{status}, update_time = CURRENT_TIMESTAMP " +
+            "WHERE inst_id = #{instId} AND (del_flag = 0 OR del_flag IS NULL)")
+    int updateStatus(@Param("instId") String instId, @Param("status") Integer status);
+
+    /**
+     * 20261015-chenweihua：只更新挂起状态字段。
+     *
+     * <p>为什么不用 {@code updateById(整行快照)}：先行 SELECT 拿到整行再整行写回，期间若其他事务
+     * 改了 {@code status} / {@code current_step_id}（例如流程办结），写回时会用旧值覆盖，
+     * 已办结的实例被复活成"执行中"。定点更新把写集收敛到单个字段，是这类场景的最小化写法。
+     *
+     * @return 影响行数，0 表示实例不存在或已被逻辑删除
+     */
+    @Update("UPDATE fe_wf_inst_info SET hold_up_status = #{holdUpStatus}, " +
+            "update_time = CURRENT_TIMESTAMP " +
+            "WHERE inst_id = #{instId} AND (del_flag = 0 OR del_flag IS NULL)")
+    int updateHoldUpStatus(@Param("instId") String instId, @Param("holdUpStatus") Integer holdUpStatus);
 
     /**
      * 根据业务键查询流程实例

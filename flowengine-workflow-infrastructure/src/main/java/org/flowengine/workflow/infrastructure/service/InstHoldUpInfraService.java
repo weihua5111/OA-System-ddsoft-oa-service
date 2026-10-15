@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstHoldUpMapper;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstHoldUpPO;
-import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -131,16 +130,11 @@ public class InstHoldUpInfraService {
     public boolean updateInstHoldUpStatus(String instId, int holdUpStatus) {
         log.info("更新流程实例挂起状态: instId={}, holdUpStatus={}", instId, holdUpStatus);
 
-        InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
-        if (instInfo == null) {
-            log.warn("流程实例不存在: instId={}", instId);
-            return false;
-        }
-
-        instInfo.setHoldUpStatus(holdUpStatus);
-        instInfo.setUpdateTime(LocalDateTime.now());
-
-        int updated = instInfoMapper.updateById(instInfo);
+        // 20261015-chenweihua：改为只更新 hold_up_status 字段，不再用 updateById 写回整行快照。
+        // 为什么原来危险：updateById(整行) 会把 SELECT 时刻拿到的 status / current_step_id 一并写回，
+        // 若期间流程办结事务把 status 改成 3，本次写回会用旧值把它覆盖掉，已办结的实例被复活成"执行中"。
+        // 定点更新把写集收敛到单个字段，天然免疫这类并发覆盖。
+        int updated = instInfoMapper.updateHoldUpStatus(instId, holdUpStatus);
         log.info("更新流程实例挂起状态完成: instId={}, holdUpStatus={}, rowsAffected={}",
                 instId, holdUpStatus, updated);
 

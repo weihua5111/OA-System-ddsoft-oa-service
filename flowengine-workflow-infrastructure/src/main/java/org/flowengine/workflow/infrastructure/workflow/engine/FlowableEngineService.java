@@ -1006,10 +1006,18 @@ public class FlowableEngineService {
 
     /**
      * 列出流程实例的活动任务
+     *
+     * <p>20261015-chenweihua：补 {@code orderByTaskCreateTime().asc()}。
+     * 为什么必须排序：PostgreSQL 不保证无 ORDER BY 查询的返回顺序，同一个查询在不同执行计划下
+     * 顺序可能变化。调用方是按 {@code list.get(0)} 取"下一步骤代表"的，顺序不确定就意味着
+     * 并行网关场景下到底给哪个分支创建待办是不确定的 —— 表现为"同一流程有时有两条待办、
+     * 有时只有一条"，随机复现且极难定位。显式排序后行为才是确定的。
      */
     public List<Task> listActiveTasksByInstanceId(String processInstanceId) {
         return taskService.createTaskQuery()
                 .processInstanceId(processInstanceId)
+                .orderByTaskCreateTime()
+                .asc()
                 .list();
     }
 

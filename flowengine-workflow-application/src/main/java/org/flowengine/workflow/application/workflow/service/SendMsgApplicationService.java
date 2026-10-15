@@ -8,14 +8,12 @@ import org.flowengine.workflow.domain.repository.InstCcRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstUrgeRepository;
 import org.flowengine.workflow.application.workflow.util.BatchQueryUtil;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -39,7 +37,13 @@ public class SendMsgApplicationService {
     private final InstInfoRepository instInfoRepository;
     private final InstCcRepository instCcRepository;
     private final InstUrgeRepository instUrgeRepository;
-    private final MsgSender msgSender;
+
+    /**
+     * 消息异步发送服务。
+     * 催办/抄送/退回/待办四个入口都必须走这个 Bean 而不是 {@code this.xxxAsync()} —— 同类内部调用
+     * 会绕过 Spring AOP 代理，{@code @Async} 不生效，50 人抄送会退化成主线程的 50 次串行发送。
+     */
+    private final WorkflowMsgAsyncService msgAsyncService;
 
     // ==================== 催办消息 ====================
 
@@ -72,7 +76,7 @@ public class SendMsgApplicationService {
         saveUrgeLog(instId, stepId, userIds, message, operator);
 
         // 异步发送消息
-        sendUrgeMsgAsync(instId, stepId, userIds, message, instInfo);
+        msgAsyncService.sendUrgeMsgAsync(instId, stepId, userIds, message, instInfo);
 
         return SendResult.success("催办消息发送成功", userIds.size());
     }
@@ -96,23 +100,6 @@ public class SendMsgApplicationService {
     }
 
     /**
-     * 异步发送催办消息
-     */
-    @Async("workflowAsyncExecutor")
-    public void sendUrgeMsgAsync(String instId, String stepId, List<String> userIds,
-                                  String message, InstInfo instInfo) {
-        try {
-            for (String userId : userIds) {
-                MsgContent msg = buildUrgeMsgContent(instInfo, stepId, userId, message);
-                msgSender.send(msg);
-            }
-            log.info("催办消息发送完成: instId={}, count={}", instId, userIds.size());
-        } catch (Exception e) {
-            log.error("催办消息发送失败: instId={}", instId, e);
-        }
-    }
-
-    /**
      * 保存催办日志
      */
     private void saveUrgeLog(String instId, String stepId, List<String> userIds,
@@ -126,21 +113,6 @@ public class SendMsgApplicationService {
         urgeLog.setCreateTime(LocalDateTime.now());
         urgeLog.setDelFlag(0);
         instUrgeRepository.insert(urgeLog);
-    }
-
-    /**
-     * 构建催办消息内容
-     */
-    private MsgContent buildUrgeMsgContent(InstInfo instInfo, String stepId,
-                                           String userId, String message) {
-        return MsgContent.builder()
-                .toUserId(userId)
-                .title("流程催办提醒")
-                .content(message != null ? message : "您有一个待处理的流程需要尽快处理")
-                .bizId(instInfo.getInstId())
-                .bizType("workflow_urge")
-                .stepId(stepId)
-                .build();
     }
 
     // ==================== 抄送消息 ====================
@@ -179,26 +151,9 @@ public class SendMsgApplicationService {
         saveCCLog(instId, stepId, uniqueUsers, opinion, operator, instInfo);
 
         // 异步发送消息
-        sendCCMsgAsync(instId, stepId, uniqueUsers, opinion, instInfo);
+        msgAsyncService.sendCCMsgAsync(instId, stepId, uniqueUsers, opinion, instInfo);
 
         return SendResult.success("抄送消息发送成功", uniqueUsers.size());
-    }
-
-    /**
-     * 异步发送抄送消息
-     */
-    @Async("workflowAsyncExecutor")
-    public void sendCCMsgAsync(String instId, String stepId, List<String> ccUserIds,
-                                String opinion, InstInfo instInfo) {
-        try {
-            for (String userId : ccUserIds) {
-                MsgContent msg = buildCCMsgContent(instInfo, stepId, userId, opinion);
-                msgSender.send(msg);
-            }
-            log.info("抄送消息发送完成: instId={}, count={}", instId, ccUserIds.size());
-        } catch (Exception e) {
-            log.error("抄送消息发送失败: instId={}", instId, e);
-        }
     }
 
     /**
@@ -239,25 +194,6 @@ public class SendMsgApplicationService {
         }
     }
 
-    /**
-     * 构建抄送消息内容
-     */
-    private MsgContent buildCCMsgContent(InstInfo instInfo, String stepId,
-                                         String userId, String opinion) {
-        return MsgContent.builder()
-                .toUserId(userId)
-                .title("流程抄送提醒")
-                .content(opinion != null ? opinion : "您收到一条流程抄送")
-                .bizId(instInfo.getInstId())
-                .bizType("workflow_cc")
-                .stepId(stepId)
-                .extra(Map.of(
-                        "procName", instInfo.getName() != null ? instInfo.getName() : "",
-                        "startTime", instInfo.getStartime() != null ? instInfo.getStartime().toString() : ""
-                ))
-                .build();
-    }
-
     // ==================== 退回消息 ====================
 
     /**
@@ -285,34 +221,9 @@ public class SendMsgApplicationService {
         }
 
         // 异步发送消息
-        sendBackMsgAsync(instId, fromUserId, targetUserId, opinion, instInfo);
+        msgAsyncService.sendBackMsgAsync(instId, fromUserId, targetUserId, opinion, instInfo);
 
         return SendResult.success("退回消息发送成功", 1);
-    }
-
-    /**
-     * 异步发送退回消息
-     */
-    @Async("workflowAsyncExecutor")
-    public void sendBackMsgAsync(String instId, String fromUserId, String targetUserId,
-                                  String opinion, InstInfo instInfo) {
-        try {
-            MsgContent msg = MsgContent.builder()
-                    .toUserId(targetUserId)
-                    .title("流程退回提醒")
-                    .content(opinion != null ? opinion : "您的流程已被退回")
-                    .bizId(instInfo.getInstId())
-                    .bizType("workflow_back")
-                    .extra(Map.of(
-                            "fromUserId", fromUserId != null ? fromUserId : "",
-                            "procName", instInfo.getName() != null ? instInfo.getName() : ""
-                    ))
-                    .build();
-            msgSender.send(msg);
-            log.info("退回消息发送完成: instId={}, targetUserId={}", instId, targetUserId);
-        } catch (Exception e) {
-            log.error("退回消息发送失败: instId={}", instId, e);
-        }
     }
 
     // ==================== 待办消息 ====================
@@ -341,37 +252,9 @@ public class SendMsgApplicationService {
         }
 
         // 异步发送消息
-        sendTodoMsgAsync(instId, stepId, userIds, title, instInfo);
+        msgAsyncService.sendTodoMsgAsync(instId, stepId, userIds, title, instInfo);
 
         return SendResult.success("待办消息发送成功", userIds.size());
-    }
-
-    /**
-     * 异步发送待办消息
-     */
-    @Async("workflowAsyncExecutor")
-    public void sendTodoMsgAsync(String instId, String stepId, List<String> userIds,
-                                  String title, InstInfo instInfo) {
-        try {
-            for (String userId : userIds) {
-                MsgContent msg = MsgContent.builder()
-                        .toUserId(userId)
-                        .title(title != null ? title : "新的流程待办")
-                        .content("您有一个新的流程待处理: " + (instInfo.getName() != null ? instInfo.getName() : ""))
-                        .bizId(instInfo.getInstId())
-                        .bizType("workflow_todo")
-                        .stepId(stepId)
-                        .extra(Map.of(
-                                "instName", instInfo.getName() != null ? instInfo.getName() : "",
-                                "urgency", instInfo.getUrgency() != null ? instInfo.getUrgency() : "普通"
-                        ))
-                        .build();
-                msgSender.send(msg);
-            }
-            log.info("待办消息发送完成: instId={}, count={}", instId, userIds.size());
-        } catch (Exception e) {
-            log.error("待办消息发送失败: instId={}", instId, e);
-        }
     }
 
     // ==================== 内部类/结果类 ====================

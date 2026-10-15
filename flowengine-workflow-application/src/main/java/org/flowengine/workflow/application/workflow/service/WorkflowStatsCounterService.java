@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.workflow.service;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.redisson.api.BatchResult;
 import org.redisson.api.RBatch;
+import org.redisson.api.RScript;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -225,10 +226,32 @@ public class WorkflowStatsCounterService {
         return count != null ? count : 0L;
     }
 
+    /**
+     * 20261015-chenweihua：自减且不低于 0 的原子脚本。
+     * 原实现是 DECR → 判断 → SET 三条独立命令：两个并发各自 DECR 到 -1 后再各自 SET 0，
+     * 会丢掉一次递减；进程若在 DECR 与 SET 之间崩溃，计数还会永久卡在负数。
+     * Lua 在 Redis 单线程里一次性执行完，天然具备原子性。
+     */
+    private static final String DECR_NOT_BELOW_ZERO_LUA =
+            "local v = redis.call('decr', KEYS[1]) " +
+            "if v < 0 then redis.call('set', KEYS[1], 0) return 0 end " +
+            "return v";
+
     private void normalizeNonNegative(String key) {
-        long value = RedisUtils.decrAtomicValue(key);
-        if (value < 0) {
-            RedisUtils.setAtomicValue(key, 0L);
+        try {
+            // Redis 的 DECR 返回整数，Redisson 用 LONG 承载（旧版本叫 INTEGER，4.x 已改名）
+            RedisUtils.getClient().getScript().eval(
+                    RScript.Mode.READ_WRITE,
+                    DECR_NOT_BELOW_ZERO_LUA,
+                    RScript.ReturnType.LONG,
+                    Collections.singletonList(key));
+        } catch (Exception e) {
+            // 计数是旁路：脚本执行失败不能影响审批主链路，退回旧实现，最坏是偶发计数偏差而不是流程中断
+            log.warn("[统计计数] 原子自减失败，退回非原子实现: key={}, err={}", key, e.getMessage());
+            long value = RedisUtils.decrAtomicValue(key);
+            if (value < 0) {
+                RedisUtils.setAtomicValue(key, 0L);
+            }
         }
     }
 }

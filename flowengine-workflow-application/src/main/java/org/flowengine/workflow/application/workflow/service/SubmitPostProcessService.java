@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.task.api.Task;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
 import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.domain.model.user.UserResolveContext;
@@ -24,6 +25,9 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperat
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -154,6 +158,23 @@ public class SubmitPostProcessService {
     // 20260723-新增：结束事件抄送服务（流程 status=3 时触发）
     private final EventCcApplicationService eventCcApplicationService;
 
+    /**
+     * 自身代理。
+     *
+     * <p>{@link #markInstStatusIfEnded}、{@link #initNextStepSignUser}、{@link #recordOperateLogToProcessTable}
+     * 目前只会被本类内部以 {@code this.xxx()} 调用，而 Spring 的声明式事务依赖 AOP 代理 —— 内部调用不经过代理，
+     * 三个方法上的 {@code @Transactional(REQUIRES_NEW)} 全部失效，实际退化为加入外层 {@code completeTask} 事务。
+     *
+     * <p>后果有两个：一是本类承诺的「单步失败不影响其它步骤」不成立，任一后续步骤抛异常会把下一步待办一起回滚
+     * （此时 Flowable 已经推进，表现为「引擎已走、待办消失」）；二是 PostgreSQL 中某条语句失败会把整个事务置为
+     * aborted，外层共享事务会把错误放大到与根因无关的报错上。这里统一走代理，让注解声明的事务边界真正生效。
+     *
+     * <p>{@code @Lazy} 用于打破「注入自身」构成的循环依赖。
+     */
+    @Autowired
+    @Lazy
+    private SubmitPostProcessService self;
+
     // ====================================================================================
     // 1. 主入口：提交后处理
     // ====================================================================================
@@ -240,10 +261,11 @@ public class SubmitPostProcessService {
         boolean instEnded = isProcessEnded(instId);
         if (instEnded) {
             log.info("[提交后处理] 流程已结束，更新 inst_info.status=3: instId={}", instId);
-            markInstStatusIfEnded(instId);
+            // 走自身代理调用：该方法声明了 REQUIRES_NEW，this. 调用会让它退化成加入外层事务
+            self.markInstStatusIfEnded(instId);
             // 流程结束时也要写日志
             try {
-                recordOperateLogToProcessTable(instId, fromStepId, fromStepName, userId, opinion, approvalResultStr,
+                self.recordOperateLogToProcessTable(instId, fromStepId, fromStepName, userId, opinion, approvalResultStr,
                         InitNextStepResult.empty(), SubmitPostResult.builder()
                                 .instId(instId).processEnded(true).sponsorCount(0).participantCount(0).ccCount(0).build());
             } catch (Exception e) {
@@ -264,7 +286,7 @@ public class SubmitPostProcessService {
         // 开发时间：2026-09-11 作者：chenweihua — 修复「引擎已推进、待办未写入」静默失败
         InitNextStepResult initResult;
         try {
-            initResult = initNextStepSignUser(instId, userId, variables);
+            initResult = self.initNextStepSignUser(instId, userId, variables);
         } catch (WorkflowBusinessException e) {
             throw e;
         } catch (Exception e) {
@@ -274,7 +296,7 @@ public class SubmitPostProcessService {
 
         // ===== 步骤 1.5：写操作日志（审计）—— 在获取 initResult 之后调用，确保 extraData 包含下一步骤信息 =====
         try {
-            recordOperateLogToProcessTable(instId, fromStepId, fromStepName, userId, opinion, approvalResultStr,
+            self.recordOperateLogToProcessTable(instId, fromStepId, fromStepName, userId, opinion, approvalResultStr,
                     initResult, SubmitPostResult.builder()
                             .instId(instId).processEnded(false)
                             .nextStepId(initResult.getNextStepId()).nextStepName(initResult.getNextStepName())
@@ -372,6 +394,7 @@ public class SubmitPostProcessService {
         if (instId == null || instId.isBlank()) {
             return;
         }
+        // 先在 Java 侧排除明显无需落库的场景（实例不存在 / 已办结），避免一次无意义的写
         InstInfoPO instInfo = instInfoMapper.selectByInstId(instId);
         if (instInfo == null) {
             log.warn("[提交后处理] inst_info 不存在，无法更新状态: instId={}", instId);
@@ -382,7 +405,14 @@ public class SubmitPostProcessService {
             log.debug("[提交后处理] inst_info.status 已是 3（已办结），跳过: instId={}", instId);
             return;
         }
-        instInfoMapper.updateStatus(instId, INST_STATUS_ENDED);
+        // 20261015-chenweihua：updateStatus 已返回影响行数，此处据此判断是否真的落库。
+        // 上面的 Java 侧检查只是快速通道，真正的判据必须是 SQL 影响行数——两个线程可以同时通过 SELECT 检查，
+        // 只有数据库侧的 del_flag / 行命中才是权威结论。
+        int updated = instInfoMapper.updateStatus(instId, INST_STATUS_ENDED);
+        if (updated == 0) {
+            log.warn("[提交后处理] inst_info.status 改为 3 失败（实例已被逻辑删除或不存在）: instId={}", instId);
+            return;
+        }
         log.info("[提交后处理] inst_info.status 改为 3（已办结）: instId={}", instId);
 
         // 20260723-新增：流程结束，触发结束事件抄送（如果有配置的话）
@@ -439,8 +469,83 @@ public class SubmitPostProcessService {
             return InitNextStepResult.empty();
         }
 
-        // 取最早创建的任务作为"下一步骤的代表"
-        Task nextTask = activeTasks.get(0);
+        // 20261015-chenweihua：并行网关下一次会激活多个 UserTask，必须逐个分支初始化，
+        // 不能只取第一个 —— 否则第二个分支的审批人永远拿不到待办，
+        // 表现为并行流程随机出现"一方有待办、一方没有"。
+        // listActiveTasksByInstanceId 已按 create_time 升序，因此第一个即"最早创建的代表步骤"。
+        List<Task> branchTasks = distinctByStepId(activeTasks);
+        if (branchTasks.isEmpty()) {
+            log.info("[提交后处理] active UserTask 均无 stepId，跳过: instId={}", instId);
+            return InitNextStepResult.empty();
+        }
+        if (branchTasks.size() > 1) {
+            log.info("[提交后处理] 检测到 {} 个并行分支，逐个初始化待办: instId={}", branchTasks.size(), instId);
+        }
+
+        InitNextStepResult representative = null;
+        List<String> allSponsors = new ArrayList<>();
+        List<String> allParticipants = new ArrayList<>();
+        for (int i = 0; i < branchTasks.size(); i++) {
+            // 前端传入的 participants/sponsor/handleType 只对应它选择的那一步，
+            // 因此只对代表步骤生效，其余分支一律从 StepSetting 自行解析，避免把一批错误的人写进另一个分支。
+            InitNextStepResult single = initSignUserForStep(instId, userId, branchTasks.get(i),
+                    variables, i == 0);
+            if (representative == null) {
+                representative = single;
+            }
+            if (single.getSponsorUsers() != null) {
+                allSponsors.addAll(single.getSponsorUsers());
+            }
+            if (single.getParticipantUsers() != null) {
+                allParticipants.addAll(single.getParticipantUsers());
+            }
+        }
+
+        // 回填 inst_info 的 current_step_* 用代表分支的信息（与改动前一致）
+        updateInstInfoCurrentStep(instId, representative.getNextStepId(),
+                representative.getNextStepName(), representative.getNextTaskId());
+
+        log.info("[提交后处理] 初始化下一步骤完成: instId={}, 分支数={}, 代表步骤={}, 主办={}, 经办={}",
+                instId, branchTasks.size(), representative.getNextStepId(),
+                allSponsors.size(), allParticipants.size());
+
+        // 返回值保持"单步骤字段 + 全部分支人员并集"的语义：
+        // 步骤字段取代表分支，人员并集可以保证下游通知不会因为多分支而漏人。
+        return InitNextStepResult.builder()
+                .nextStepId(representative.getNextStepId())
+                .nextStepName(representative.getNextStepName())
+                .nextTaskId(representative.getNextTaskId())
+                .sponsorUsers(allSponsors)
+                .participantUsers(allParticipants)
+                .build();
+    }
+
+    /**
+     * 按 stepId 去重（多实例任务会产生同一 stepId 的多条 Task）。
+     */
+    private List<Task> distinctByStepId(List<Task> activeTasks) {
+        LinkedHashMap<String, Task> byStepId = new LinkedHashMap<>();
+        for (Task task : activeTasks) {
+            String stepId = task.getTaskDefinitionKey();
+            if (stepId == null || stepId.isBlank()) {
+                continue;
+            }
+            byStepId.putIfAbsent(stepId, task);
+        }
+        return new ArrayList<>(byStepId.values());
+    }
+
+    /**
+     * 为单个分支（步骤）写入 fe_wf_inst_step + fe_wf_step_sign_user。
+     *
+     * <p>20261015-chenweihua：从 {@link #initNextStepSignUser} 中抽出，使其可被并行网关的每个分支复用。
+     * 单个分支内部的逻辑与原实现逐行保持一致。
+     *
+     * @param useFrontendSelection 是否采纳 variables 里前端传的 participants / sponsor
+     */
+    private InitNextStepResult initSignUserForStep(String instId, String userId, Task nextTask,
+                                                   Map<String, Object> variables,
+                                                   boolean useFrontendSelection) {
         String nextStepId = nextTask.getTaskDefinitionKey();
         String nextTaskId = nextTask.getId();
         String nextStepName = nextTask.getName();
@@ -448,10 +553,12 @@ public class SubmitPostProcessService {
             nextStepName = nextStepId;
         }
 
-        // ============ 2. 幂等保护 ============
-        // 已存在此步骤的 step_sign_user → 跳过（防止重复发待办）
+        // ============ 幂等保护 ============
+        // 只认「未办」待办：若把已办记录也算进来，流程被驳回或循环回退到同一 step_id 时，
+        // 历史那条 deal_status=1 的记录会让此处误判为「本步骤已有待办」而整段跳过，
+        // 新待办一条都不创建，该步骤无人可办，流程永久挂起需人工改库。
         List<StepSignUserPO> existingForStep =
-                stepSignUserMapper.selectByInstIdAndStepId(instId, nextStepId);
+                stepSignUserMapper.selectPendingByInstIdAndStepId(instId, nextStepId);
         if (existingForStep != null && !existingForStep.isEmpty()) {
             log.info("[提交后处理] 幂等跳过：nextStepId={} 已有 {} 条待办", nextStepId, existingForStep.size());
             return InitNextStepResult.builder()
@@ -471,7 +578,10 @@ public class SubmitPostProcessService {
         List<String> participantUsers = new ArrayList<>();
 
         // 优先使用提交时前端传的 participants / sponsor 参数
-        extractParticipantsFromVariables(variables, sponsorUsers, participantUsers);
+        // 非代表分支不采纳前端传入的人员：那只对应前端实际选择的那一步
+        if (useFrontendSelection) {
+            extractParticipantsFromVariables(variables, sponsorUsers, participantUsers);
+        }
 
         // 如果前端没传，再尝试从 StepSetting 解析
         if (sponsorUsers.isEmpty() && participantUsers.isEmpty()) {
@@ -503,7 +613,7 @@ public class SubmitPostProcessService {
             participantUsers.addAll(new ArrayList<>(sponsorUsers));
         }
 
-        // ============ 6. 写 fe_wf_inst_step ============
+        // ============ 写 fe_wf_inst_step ============
         InstStepPO instStep = new InstStepPO();
         instStep.setStepInstanceId(UUID.randomUUID().toString().replace("-", ""));
         instStep.setInstId(instId);
@@ -516,7 +626,7 @@ public class SubmitPostProcessService {
         instStep.setDelFlag(0);
         instStepMapper.insert(instStep);
 
-        // ============ 7. 写 fe_wf_step_sign_user ============
+        // ============ 写 fe_wf_step_sign_user ============
         // 20260729-版本化部署：锁到启动时的版本，避免新部署版本污染老实例后续步骤的待办。
         Integer lockedProcVersion = instInfo != null ? instInfo.getProcVersion() : null;
         String lockedModelId = (instInfo != null && instInfo.getProcDefinitionDbId() != null)
@@ -540,12 +650,10 @@ public class SubmitPostProcessService {
             writtenUsers.add(uid);
         }
 
-        // ============ 8. 回填 fe_wf_inst_info 当前步骤字段 ============
-        updateInstInfoCurrentStep(instId, nextStepId, nextStepName, nextTaskId);
-
-        log.info("[提交后处理] 初始化下一步骤完成: instId={}, stepId={}, 主办={}, 经办={}",
+        log.info("[提交后处理] 初始化分支待办完成: instId={}, stepId={}, 主办={}, 经办={}",
                 instId, nextStepId, sponsorUsers.size(), participantUsers.size());
 
+        // inst_info 的 current_step_* 只回填代表分支，由上层 {@link #initNextStepSignUser} 统一处理
         return InitNextStepResult.builder()
                 .nextStepId(nextStepId)
                 .nextStepName(nextStepName)
@@ -562,27 +670,42 @@ public class SubmitPostProcessService {
     private void insertSignUser(String instId, String stepId, String taskId,
                                 String userId, int userType, int sortNo,
                                 Integer procVersion, String modelId) {
+        StepSignUserPO signUser = new StepSignUserPO();
+        signUser.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
+        signUser.setInstid(instId);
+        signUser.setStepid(stepId);
+        signUser.setTaskId(taskId);
+        signUser.setUserId(userId);
+        signUser.setUserType(userType);
+        signUser.setSortNo(sortNo);
+        signUser.setDealStatus(DEAL_STATUS_PENDING);
+        signUser.setShowStatus(SHOW_STATUS_VISIBLE);
+        signUser.setJumpStatus(0);
+        signUser.setTempStatus(0);
+        signUser.setTransferStatus(0);
+        signUser.setProcVersion(procVersion != null ? procVersion : 1);
+        signUser.setModelId(modelId);
+        signUser.setCreateTime(LocalDateTime.now());
+        signUser.setDelFlag(0);
         try {
-            StepSignUserPO signUser = new StepSignUserPO();
-            signUser.setStepSignUserId(UUID.randomUUID().toString().replace("-", ""));
-            signUser.setInstid(instId);
-            signUser.setStepid(stepId);
-            signUser.setTaskId(taskId);
-            signUser.setUserId(userId);
-            signUser.setUserType(userType);
-            signUser.setSortNo(sortNo);
-            signUser.setDealStatus(DEAL_STATUS_PENDING);
-            signUser.setShowStatus(SHOW_STATUS_VISIBLE);
-            signUser.setJumpStatus(0);
-            signUser.setTempStatus(0);
-            signUser.setTransferStatus(0);
-            signUser.setProcVersion(procVersion != null ? procVersion : 1);
-            signUser.setModelId(modelId);
-            signUser.setCreateTime(LocalDateTime.now());
-            signUser.setDelFlag(0);
-            stepSignUserMapper.insert(signUser);
-        } catch (Exception e) {
-            log.warn("[提交后处理] 写 step_sign_user 失败: userId={}, err={}", userId, e.getMessage());
+            // 20261015-chenweihua：改用 insertIgnore（ON CONFLICT DO NOTHING）。
+            // 为什么：会签场景下两个办理人同时提交会撞 uk_sign_inst_step_user_type 唯一索引，
+            // 普通 insert 抛 DuplicateKeyException 后 PostgreSQL 会把整个事务置为 aborted，
+            // 后续语句连带失败，表面报的是与根因无关的 "current transaction is aborted"。
+            // ON CONFLICT DO NOTHING 不产生错误，不污染事务，并发重复属预期结果。
+            int inserted = stepSignUserMapper.insertIgnore(signUser);
+            if (inserted == 0) {
+                log.info("[提交后处理] 待办已存在，跳过（并发重复提交）: instId={}, stepId={}, userId={}",
+                        instId, stepId, userId);
+            }
+        } catch (DataAccessException e) {
+            // 20261015-chenweihua：不再吞掉数据库异常。
+            // 为什么原来 catch 住只打 warn 是危险的：写入失败后本方法照常返回，上层认为
+            // 「下一步待办已创建」并继续发通知、返回提交成功，而该审批人的待办永远不会出现，
+            // 表现为流程静默卡死且无人知晓。真实故障必须向上抛，由事务回滚并暴露给调用方。
+            log.error("[提交后处理] 写 step_sign_user 失败: instId={}, stepId={}, userId={}, err={}",
+                    instId, stepId, userId, e.getMessage(), e);
+            throw new ServiceException("初始化下一步待办失败：" + e.getMessage());
         }
     }
 

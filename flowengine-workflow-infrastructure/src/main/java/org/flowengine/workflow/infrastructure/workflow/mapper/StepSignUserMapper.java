@@ -129,10 +129,52 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
 
     /**
      * 更新签字状态
+     * <p>20261015-chenweihua：补 deal_status=0 前置条件，转为 CAS。
+     * 为什么：并发重复提交时两次请求会命中同一条待办，没有前置条件时后写覆盖先写，
+     * 调用方拿到的影响行数也无法区分「本次真的把待办转成已办」与「它本来就是已办」。
+     * 唯一调用方 TaskExecutionService:156 恒传 dealStatus=1（未办→已办），加条件不改变其语义。
      */
     @Update("UPDATE fe_wf_step_sign_user SET deal_status = #{dealStatus}, deal_time = CURRENT_TIMESTAMP " +
-            "WHERE task_id = #{taskId} AND user_id = #{userId}")
+            "WHERE task_id = #{taskId} AND user_id = #{userId} AND deal_status = 0")
     int updateByTaskIdAndUserId(@Param("taskId") String taskId, @Param("userId") String userId, @Param("dealStatus") Integer dealStatus);
+
+    /**
+     * 20261015-chenweihua：仅查询「未办」待办，供提交后处理的幂等守卫使用。
+     * <p>为什么单独一个方法而不改 {@code selectByInstIdAndStepId}：后者有 7 个调用方
+     * （TaskSignService / ProcessRejectApplicationService / SysRoleFacadeAdapter 等）需要已办记录，
+     * 一旦加 deal_status 过滤会连带改变它们的语义。
+     * <p>守卫必须只看未办：流程被驳回或循环回退到同一 step_id 时，历史已办记录会让守卫
+     * 误判为「本步骤已有待办」而跳过创建，步骤将无人可办，流程永久挂起。
+     */
+    @Select("SELECT id, step_sign_user_id, inst_id, proc_key, step_id, user_id, user_type, sort_no, deal_status, " +
+            "create_time, read_time, deal_time, show_status, jump_status, temp_status, transfer_status, " +
+            "task_id, del_flag FROM fe_wf_step_sign_user " +
+            "WHERE inst_id = #{instId} AND step_id = #{stepId} AND deal_status = 0 " +
+            "AND (del_flag = 0 OR del_flag IS NULL)")
+    List<StepSignUserPO> selectPendingByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
+
+    /**
+     * 20261015-chenweihua：待办插入，遇并发重复直接跳过而不抛异常。
+     * <p>为什么需要它：fe_wf_step_sign_user 上有部分唯一索引
+     * uk_sign_inst_step_user_type (inst_id, step_id, user_id, user_type) WHERE del_flag = 0，
+     * 会签场景下两个办理人同时提交会撞唯一约束。普通 insert 抛 DuplicateKeyException 后，
+     * PostgreSQL 会把整个事务置为 aborted，后续所有语句连带失败，
+     * 表现为与真实根因无关的 "current transaction is aborted"，
+     * 且若上层把该异常 catch 掉，会退化成「审批人待办静默丢失」。
+     * <p>ON CONFLICT DO NOTHING 不产生错误，因此不污染事务，是并发下的正确写法。
+     * <p>id 不在列中：表上 id 有 nextval 序列默认值，由数据库生成即可。
+     * 返回 0 表示该待办已存在（并发重复），属预期结果。
+     */
+    @Insert("INSERT INTO fe_wf_step_sign_user (" +
+            "step_sign_user_id, inst_id, step_id, user_id, user_type, sort_no, deal_status, " +
+            "create_time, show_status, jump_status, temp_status, transfer_status, task_id, del_flag, " +
+            "proc_version, model_id" +
+            ") VALUES (" +
+            "#{po.stepSignUserId}, #{po.instId}, #{po.stepId}, #{po.userId}, #{po.userType}, #{po.sortNo}, " +
+            "#{po.dealStatus}, #{po.createTime}, #{po.showStatus}, #{po.jumpStatus}, #{po.tempStatus}, " +
+            "#{po.transferStatus}, #{po.taskId}, #{po.delFlag}, #{po.procVersion}, #{po.modelId}" +
+            ") ON CONFLICT (inst_id, step_id, user_id, user_type) WHERE del_flag = 0 DO NOTHING")
+    int insertIgnore(@Param("po") StepSignUserPO po);
 
     /**
      * 分页查询用户待办签字

@@ -7,12 +7,15 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceStatistic
 import org.flowengine.workflow.domain.model.instance.InstInfoQueryCriteria;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -28,10 +31,15 @@ import java.util.stream.Collectors;
  * @since JDK 25
  */
 @Service
-@RequiredArgsConstructor
 @CQRSQueryService(reason = "聚合统计查询涉及复杂的数据分组和计算，不适合简单的Repository端口抽象")
 public class ProcessInstanceStatisticsService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProcessInstanceStatisticsService.class);
+
+    /** 批量统计的整体超时预算（秒）：注意这是整批的预算，不是每个用户的预算 */
+    private static final long BATCH_TIMEOUT_SECONDS = 5L;
+
+    /** 单次批量统计的用户数上限 */
+    private static final int MAX_BATCH_USERS = 200;
 
     private static final String CACHE_KEY_PREFIX = "workflow:statistics:";
     private static final String CACHE_KEY_USER_PREFIX = CACHE_KEY_PREFIX + "user:";
@@ -46,6 +54,22 @@ public class ProcessInstanceStatisticsService {
 
     private final InstInfoRepository instInfoRepository;
     private final FlowableEngineGateway flowableEngineGateway;
+
+    /**
+     * 统计专用有界线程池。
+     *
+     * <p>为什么显式写构造函数而不用 {@code @RequiredArgsConstructor}：
+     * 容器里存在多个 {@code ExecutorService}，必须按名字注入。
+     */
+    private final ExecutorService statsExecutor;
+
+    public ProcessInstanceStatisticsService(InstInfoRepository instInfoRepository,
+                                            FlowableEngineGateway flowableEngineGateway,
+                                            @Qualifier("workflowStatsExecutor") ExecutorService statsExecutor) {
+        this.instInfoRepository = instInfoRepository;
+        this.flowableEngineGateway = flowableEngineGateway;
+        this.statsExecutor = statsExecutor;
+    }
 
     /**
      * 获取用户的待办/已办统计
@@ -206,13 +230,16 @@ public class ProcessInstanceStatisticsService {
      * @return 批量统计结果
      */
     public BatchStatisticsResultDTO countDoAndDealInstNumOptimized(List<String> userIds) {
+        checkBatchSize(userIds);
         log.info("优化版批量统计: userCount={}", userIds.size());
 
         long startTime = System.currentTimeMillis();
 
-        List<ProcessInstanceStatisticsDTO> statisticsList = userIds.parallelStream()
-                .map(this::countDoAndDealInstNum)
-                .collect(Collectors.toList());
+        // 20261015-chenweihua：parallelStream() → 专用有界线程池。
+        // 为什么必须改：parallelStream 跑在 JVM 全局共享的 ForkJoinPool.commonPool 上，
+        // 每个元素要做 7 次 DB 查询，100 个用户就是 700 次查询把 commonPool 占满，
+        // 会连带饿死全应用其他 parallelStream 与 CompletableFuture.supplyAsync —— "优化版"比串行版更差。
+        List<ProcessInstanceStatisticsDTO> statisticsList = queryInParallel(userIds);
 
         BatchStatisticsResultDTO result = new BatchStatisticsResultDTO();
         result.setStatisticsList(statisticsList);
@@ -239,6 +266,7 @@ public class ProcessInstanceStatisticsService {
      * @return 批量统计结果
      */
     public BatchStatisticsResultDTO countDoAndDealInstNumBatch(List<String> userIds) {
+        checkBatchSize(userIds);
         log.info("批量统计: userCount={}", userIds.size());
 
         long startTime = System.currentTimeMillis();
@@ -246,9 +274,11 @@ public class ProcessInstanceStatisticsService {
         List<ProcessInstanceStatisticsDTO> statisticsList = new ArrayList<>();
         List<String> cacheMissUsers = new ArrayList<>();
 
+        // 20261015-chenweihua：原来逐次 RedisUtils.getCacheObject 是 N 次串行 RTT，
+        // 改用 Redisson RBuckets 一次管道取回全部 key，把 N 次往返压缩成 1 次。
+        Map<String, ProcessInstanceStatisticsDTO> cachedMap = readCacheBatch(userIds);
         for (String userId : userIds) {
-            String cacheKey = CACHE_KEY_USER_PREFIX + userId;
-            ProcessInstanceStatisticsDTO cached = RedisUtils.getCacheObject(cacheKey);
+            ProcessInstanceStatisticsDTO cached = cachedMap.get(CACHE_KEY_USER_PREFIX + userId);
             if (cached != null) {
                 cached.setFromCache(true);
                 statisticsList.add(cached);
@@ -259,22 +289,7 @@ public class ProcessInstanceStatisticsService {
 
         if (!cacheMissUsers.isEmpty()) {
             log.debug("缓存未命中用户数: {}", cacheMissUsers.size());
-
-            List<CompletableFuture<ProcessInstanceStatisticsDTO>> futures = cacheMissUsers.stream()
-                    .map(userId -> CompletableFuture.supplyAsync(() -> {
-                        ProcessInstanceStatisticsDTO stats = countDoAndDealInstNum(userId);
-                        stats.setFromCache(false);
-                        return stats;
-                    }))
-                    .collect(Collectors.toList());
-
-            for (CompletableFuture<ProcessInstanceStatisticsDTO> future : futures) {
-                try {
-                    statisticsList.add(future.get(5, TimeUnit.SECONDS));
-                } catch (Exception e) {
-                    log.error("批量统计获取结果失败", e);
-                }
-            }
+            statisticsList.addAll(queryInParallel(cacheMissUsers));
         }
 
         BatchStatisticsResultDTO result = new BatchStatisticsResultDTO();
@@ -296,6 +311,119 @@ public class ProcessInstanceStatisticsService {
                 userIds.size(), cacheHitCount, result.getElapsedMs());
 
         return result;
+    }
+
+    /**
+     * 批量统计入参校验。
+     *
+     * <p>20261015-chenweihua：为什么必须有上限——这两个接口的入参是无限制的 {@code List<String>}，
+     * 每个用户要跑 7 次 COUNT 查询，不做限制的话调用方一次传几千个用户就等于一次 DB 洪泛，
+     * 且线程池再有界也会被队列堆满后触发背压打到调用线程上。这里在 service 层硬拦截，
+     * 而不是只在 Controller 层加注解——服务内部编排场景同样需要有这道防线。
+     *
+     * <p>顺带补了 null 校验：原实现第一行就 {@code userIds.size()}，传 null 直接 NPE。
+     */
+    private void checkBatchSize(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            throw new ServiceException("批量统计的用户列表不能为空");
+        }
+        if (userIds.size() > MAX_BATCH_USERS) {
+            throw new ServiceException("单次批量统计的用户数不能超过 " + MAX_BATCH_USERS + "，当前为 " + userIds.size());
+        }
+    }
+
+    /**
+     * 一次 Redis 往返取回全部用户统计缓存。
+     *
+     * <p>20261015-chenweihua：原来是 {@code for (userId : userIds) getCacheObject(key)}，
+     * 100 个用户就是 100 次串行 RTT，接口耗时里有一半花在来回网络上。
+     * {@code RBuckets.get} 走管道一次拿到全部 key，且序列化方式与 {@code getCacheObject} 一致
+     * （两者都用 Redisson 默认编解码器），不存在读串/反序列化不兼容的问题。
+     *
+     * @return key -> 缓存值；只包含 Redis 中真实存在的键
+     */
+    private Map<String, ProcessInstanceStatisticsDTO> readCacheBatch(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        String[] keys = userIds.stream()
+                .map(userId -> CACHE_KEY_USER_PREFIX + userId)
+                .distinct()
+                .toArray(String[]::new);
+        try {
+            Map<String, ProcessInstanceStatisticsDTO> loaded = RedisUtils.getClient().getBuckets().get(keys);
+            return loaded != null ? loaded : Collections.emptyMap();
+        } catch (Exception e) {
+            // 批量通道不可用时退回逐次读取：宁可慢，也不能让统计接口整体失败
+            log.warn("[统计] 批量读取缓存失败，退回逐次读取: err={}", e.getMessage());
+            Map<String, ProcessInstanceStatisticsDTO> fallback = new HashMap<>(keys.length);
+            for (String key : keys) {
+                ProcessInstanceStatisticsDTO cached = RedisUtils.getCacheObject(key);
+                if (cached != null) {
+                    fallback.put(key, cached);
+                }
+            }
+            return fallback;
+        }
+    }
+
+    /**
+     * 在统计专用线程池里并发查询统计值，并按整体预算控制耗时。
+     *
+     * <p>三个必须一起做的点：
+     * <ol>
+     *   <li>显式传 executor —— 不传就落进 JVM 全局的 {@code ForkJoinPool.commonPool()}，
+     *       与其它 {@code parallelStream} 争抢同一池；</li>
+     *   <li>用 {@code allOf} 而不是逐个 {@code future.get(timeout)} —— 后者真实上限是
+     *       {@code timeout × N}，写了超时等于没写；</li>
+     *   <li>超时后必须 {@code cancel} —— 否则任务继续跑完还会把旧值写回缓存。</li>
+     * </ol>
+     *
+     * @return 已完成的结果（保持入参顺序），超时/失败的用户不会出现在这里
+     */
+    private List<ProcessInstanceStatisticsDTO> queryInParallel(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<CompletableFuture<ProcessInstanceStatisticsDTO>> futures = userIds.stream()
+                .map(userId -> CompletableFuture.supplyAsync(() -> {
+                    ProcessInstanceStatisticsDTO stats = countDoAndDealInstNum(userId);
+                    stats.setFromCache(false);
+                    return stats;
+                }, statsExecutor))
+                .collect(Collectors.toList());
+
+        try {
+            CompletableFuture<Void> all = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+            all.get(BATCH_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            cancelAll(futures);
+            log.error("[统计] 批量统计被中断: userCount={}", userIds.size());
+        } catch (Exception e) {
+            cancelAll(futures);
+            log.error("[统计] 批量统计超时: userCount={}, budget={}s, err={}",
+                    userIds.size(), BATCH_TIMEOUT_SECONDS, e.getMessage());
+        }
+
+        return futures.stream()
+                .map(future -> {
+                    try {
+                        return future.getNow(null);
+                    } catch (Exception e) {
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 取消尚未结束的任务，避免它们继续占有连接并把过期结果写回缓存
+     */
+    private void cancelAll(List<CompletableFuture<ProcessInstanceStatisticsDTO>> futures) {
+        futures.forEach(future -> future.cancel(true));
     }
 
     /**

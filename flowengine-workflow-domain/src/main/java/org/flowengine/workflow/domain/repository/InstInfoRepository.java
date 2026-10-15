@@ -162,8 +162,9 @@ public interface InstInfoRepository {
      *
      * @param instId 实例 ID
      * @param status 目标状态
+     * @return 影响行数（20261015-chenweihua：原为 void，调用方无法据此判断是否真的更新到行）
      */
-    void updateStatus(String instId, Integer status);
+    int updateStatus(String instId, Integer status);
 
     /**
      * 按发起人分页查询实例。

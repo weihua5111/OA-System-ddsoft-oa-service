@@ -28,6 +28,8 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.ProcessOperat
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * 任务写操作：办理 / 驳回 / 撤回 / 认领 / 委托。
@@ -156,6 +158,14 @@ public class TaskExecutionService {
                     int updated = stepSignUserMapper.updateByTaskIdAndUserId(taskId, userId, 1);
                     if (updated > 0) {
                         log.info("[完成任务] 更新待办状态为已办: taskId={}, userId={}", taskId, userId);
+                    } else {
+                        // 20261015-chenweihua：updateByTaskIdAndUserId 已带 deal_status = 0 前置条件，
+                        // 返回 0 只有两种可能：待办不存在（已被删除/从未写入），或它已经是已办（重复提交）。
+                        // 原代码对这个结果完全不处理，等于吞掉了「Flowable 已推进但本表没有可流转记录」的
+                        // 不一致信号：这条链路再往下不会再报任何错，用户只会看到待办凭空消失。
+                        // 这里不抛异常——重复提交属于幂等重试，是合法路径；但必须以 WARN 落可供排障的证据。
+                        log.warn("[完成任务] 待办状态未发生变更（已办结或无匹配待办记录）: taskId={}, userId={}",
+                                taskId, userId);
                     }
                 } catch (Exception e) {
                     log.error("[完成任务] 更新待办状态失败: taskId={}, userId={}, err={}",
@@ -217,8 +227,11 @@ public class TaskExecutionService {
             }
 
             // 2) 更新统计计数器：任务完成，待办-1，已办+1
+            // 20261015-chenweihua：移到事务提交之后执行。
+            // 原写法在事务提交前就改了 Redis 计数，而下面第 4 步的提交后处理会抛异常，
+            // 届时 DB 回滚而 Redis 不回滚，待办数永久少 1、已办数永久多 1。
             if (userId != null) {
-                statsCounterService.onTaskCompleted(userId, procKey);
+                runAfterCommit(() -> statsCounterService.onTaskCompleted(userId, procKey));
             }
 
             // 3) 记录审批通过指标
@@ -433,7 +446,7 @@ public class TaskExecutionService {
             }
 
             // 更新统计计数器：任务退回，发起人待办+1
-            statsCounterService.onTaskReturned(starterUserId, procKey);
+            runAfterCommit(() -> statsCounterService.onTaskReturned(starterUserId, procKey));
 
             // 记录驳回指标
             flowMetrics.recordReject(procKey, task.getStepid());
@@ -481,7 +494,7 @@ public class TaskExecutionService {
         opinionMapper.insert(opinionRecord);
 
         // 更新统计计数器：任务退回，发起人待办+1
-        statsCounterService.onTaskReturned(starterUserId, procKey);
+        runAfterCommit(() -> statsCounterService.onTaskReturned(starterUserId, procKey));
 
         log.info("驳回到指定步骤成功: taskId={}, targetStepId={}", taskId, targetStepId);
     }
@@ -584,11 +597,63 @@ public class TaskExecutionService {
             opinionMapper.insert(opinionRecord);
 
             // 更新统计计数器
-            statsCounterService.onTaskReturned(userId, instInfo.getProcKey());
+            runAfterCommit(() -> statsCounterService.onTaskReturned(userId, instInfo.getProcKey()));
 
             log.info("撤回流程成功: instId={}", instId);
         } finally {
-            // 释放幂等性锁
+            // 20261015-chenweihua：锁必须在事务完成之后才释放，不能在这里直接放。
+            // Java 的 finally 先于 Spring 事务代理的 commit 执行，锁一释放下一个线程就能拿到它，
+            // 此时本事务的写还没落地：T2 在 READ COMMITTED 下读到的仍是旧数据，
+            // 「实例不存在 / 不是发起人」这些校验会基于过期快照全部通过 —— 并发撤回等于没互斥。
+            // 因此这里只做"把释放动作挂到事务完成回调"这件事，真正的释放发生在 afterCompletion。
+            releaseLockAfterTransaction(idempotentKey);
+        }
+    }
+
+    /**
+     * 把 Redis 计数变更挂到数据库事务提交之后执行。
+     *
+     * <p>为什么必须这样：Redis 操作不受 DB 事务管辖，谁先谁后就决定了数据是否一致。
+     * 事务提交前就改计数的话，后续步骤一抛异常就会导致 —— DB 整体回滚，Redis 计数却已经变更，
+     * 回滚没有反向操作可补偿，于是待办数永久少 1、已办数永久多 1。
+     *
+     * <p>没有活动事务时（例如单元测试直调方法）直接同步执行，保证行为不因环境而异。
+     */
+    private void runAfterCommit(Runnable task) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            task.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    task.run();
+                } catch (Exception e) {
+                    // 已提交的事务不能被这里抛出的异常回滚，只能留痕，避免把异常透给调用方造成"提交成功却报错"
+                    log.error("[TaskExecution] 事务提交后的计数更新失败: err={}", e.getMessage(), e);
+                }
+            }
+        });
+    }
+
+    /**
+     * 把幂等锁的释放延后到事务完成（提交或回滚）之后。
+     *
+     * <p>为什么必须有这个方法：{@code finally} 块的执行时机早于事务提交，
+     * 用它释放锁会让「锁保护区」比「事务区」短一个 commit 的时间窗，
+     * 并发撤回时第二个请求会在这个窗口里读到未提交的旧状态。
+     */
+    private void releaseLockAfterTransaction(String idempotentKey) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    idempotentService.releaseLock(idempotentKey);
+                }
+            });
+        } else {
+            // 没有事务（例如被降级调用或在测试里直连方法）时不存在提交时序问题，直接释放
             idempotentService.releaseLock(idempotentKey);
         }
     }
@@ -612,7 +677,7 @@ public class TaskExecutionService {
         flowableEngineService.claimTask(taskId, userId);
         
         // 更新统计计数器：签收任务，待办+1
-        statsCounterService.onTaskAssigned(userId, procKey);
+        runAfterCommit(() -> statsCounterService.onTaskAssigned(userId, procKey));
     }
 
     /**
@@ -645,7 +710,7 @@ public class TaskExecutionService {
         flowableEngineService.delegateTask(taskId, targetUserId);
         
         // 更新统计计数器：原用户待办-1，新用户待办+1
-        statsCounterService.onTaskTransferred(userId, targetUserId, procKey);
+        runAfterCommit(() -> statsCounterService.onTaskTransferred(userId, targetUserId, procKey));
     }
 
     /**
