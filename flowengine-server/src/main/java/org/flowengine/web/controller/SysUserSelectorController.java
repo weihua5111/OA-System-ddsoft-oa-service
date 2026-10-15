@@ -60,9 +60,10 @@ public class SysUserSelectorController {
         // Get frequent users
         if ("$often".equals(id)) {
             String key = OFTEN_USER_KEY + LoginHelper.getUserId();
-            @SuppressWarnings("unchecked")
-            List<Long> oftenIds = RedisUtils.getCacheObject(key);
-            if (oftenIds == null || oftenIds.isEmpty()) {
+            // 20261016 修复：缓存值经 toLongIds 归一化（存量脏数据可能是字符串 ID，
+            // 直接进 selectBatchIds 会触发 PG「bigint = character varying」500）
+            List<Long> oftenIds = toLongIds(RedisUtils.getCacheObject(key));
+            if (oftenIds.isEmpty()) {
                 Map<String, Object> result = new LinkedHashMap<>();
                 result.put("total", 0);
                 result.put("data", new ArrayList<>());
@@ -92,9 +93,9 @@ public class SysUserSelectorController {
         // Get favorite users
         if ("$favorite".equals(id)) {
             String key = FAV_USER_KEY + LoginHelper.getUserId();
-            @SuppressWarnings("unchecked")
-            List<Long> favIds = RedisUtils.getCacheObject(key);
-            if (favIds == null || favIds.isEmpty()) {
+            // 20261016 修复：同 $often，读出值经 toLongIds 归一化，兼容存量字符串 ID
+            List<Long> favIds = toLongIds(RedisUtils.getCacheObject(key));
+            if (favIds.isEmpty()) {
                 Map<String, Object> result = new LinkedHashMap<>();
                 result.put("total", 0);
                 result.put("data", new ArrayList<>());
@@ -256,8 +257,11 @@ public class SysUserSelectorController {
     public R<Void> setFavUser(@RequestBody Map<String, Object> data) {
         Long userId = LoginHelper.getUserId();
         String key = FAV_USER_KEY + userId;
-        @SuppressWarnings("unchecked")
-        List<Long> favIds = (List<Long>) data.getOrDefault("userIds", new ArrayList<>());
+        // 20261016 修复：请求体是 Map<String,Object>，Jackson 泛型擦除后 userIds 实际
+        // 可能是 List<String>（前端历史版本发字符串 ID），原 (List<Long>) 无检查强转
+        // 直接把脏类型写进 Redis，后续 selectBatchIds 在 PG 上报
+        // 「操作符不存在: bigint = character varying」→ 500。此处统一归一化为 Long 再存。
+        List<Long> favIds = toLongIds(data.get("userIds"));
         RedisUtils.setCacheObject(key, favIds, Duration.ofDays(90));
         log.debug("[setFavUser] User:{} set favorite users:{}", userId, favIds);
         return R.ok();
@@ -273,8 +277,8 @@ public class SysUserSelectorController {
     public R<Void> setOftenUser(@RequestBody Map<String, Object> data) {
         Long userId = LoginHelper.getUserId();
         String key = OFTEN_USER_KEY + userId;
-        @SuppressWarnings("unchecked")
-        List<Long> oftenIds = (List<Long>) data.getOrDefault("userIds", new ArrayList<>());
+        // 20261016 修复：同 setFavUser，userIds 归一化为 List<Long> 后再全量覆盖缓存
+        List<Long> oftenIds = toLongIds(data.get("userIds"));
         RedisUtils.setCacheObject(key, oftenIds, Duration.ofDays(90));
         log.debug("[setOftenUser] User:{} set frequent users:{}", userId, oftenIds);
         return R.ok();
@@ -375,6 +379,37 @@ public class SysUserSelectorController {
         }).toList();
 
         return R.ok(records);
+    }
+
+    /**
+     * 20261016 修复：把「数字或字符串混合」的 userId 集合归一化为 List<Long>。
+     * 背景：PostgreSQL 严格类型，selectBatchIds 收到 String 元素会报
+     * 「操作符不存在: bigint = character varying」→ 接口 500（线上已实证）。
+     * 脏数据来源有二：① Jackson 把 JSON 请求体里的 userIds 绑定为 List<String>
+     * 后经无检查强转存入 Redis；② 前端历史版本直接上行字符串 ID。
+     * 故写入缓存与读取缓存两侧都调用本方法，存量脏数据无需清理即可自愈。
+     * 非数字元素记录警告后跳过，避免单个坏数据打挂整个查询。
+     */
+    private static List<Long> toLongIds(Object raw) {
+        List<Long> ids = new ArrayList<>();
+        if (!(raw instanceof List<?> list)) {
+            return ids;
+        }
+        for (Object o : list) {
+            if (o == null) {
+                continue;
+            }
+            if (o instanceof Number n) {
+                ids.add(n.longValue());
+                continue;
+            }
+            try {
+                ids.add(Long.valueOf(String.valueOf(o).trim()));
+            } catch (NumberFormatException e) {
+                log.warn("[toLongIds] 忽略非法 userId 元素: {}", o);
+            }
+        }
+        return ids;
     }
 
     private String getDeptName(Long deptId) {
