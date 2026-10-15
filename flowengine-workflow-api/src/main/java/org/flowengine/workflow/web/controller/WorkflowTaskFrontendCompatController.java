@@ -156,14 +156,18 @@ public class WorkflowTaskFrontendCompatController {
      */
     @GetMapping("/counts")
     @Operation(summary = "批量统计5路任务数量")
-    public R<Map<String, Object>> batchCounts(@RequestParam(required = false) String userId) {
+    // 20261015-P1-7b：返回值型别由 Object 收窄为 Long。原先靠 Map.of 的目标类型推断
+    // 蒙混成 Map<String,Object>，下沉成服务后实参是已定型变量，必须显式声明一致。
+    // JSON 序列化结果与迁移前完全一致（都是数字），前端无感知。
+    public R<Map<String, Long>> batchCounts(@RequestParam(required = false) String userId) {
         // 解析 userId
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
             try {
                 resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
-                return R.ok(Map.of("todo", 0, "done", 0, "myApply", 0, "myApplyRunning", 0, "doneRunning", 0, "cc", 0, "myCc", 0));
+                return R.ok(Map.of("todo", 0L, "done", 0L, "myApply", 0L,
+                        "myApplyRunning", 0L, "doneRunning", 0L, "cc", 0L, "myCc", 0L));
             }
         }
         final String uid = resolvedUserId;
@@ -185,7 +189,7 @@ public class WorkflowTaskFrontendCompatController {
      */
     @GetMapping("/counts/formId")
     @Operation(summary = "按表单批量统计5路任务数量（运行中）")
-    public R<Map<String, Object>> batchCountsByFormId(@RequestParam(required = false) String userId,
+    public R<Map<String, Long>> batchCountsByFormId(@RequestParam(required = false) String userId,
                                                        @RequestParam String formId) {
         String resolvedUserId = userId;
         if (resolvedUserId == null || resolvedUserId.isBlank()) {
@@ -193,18 +197,19 @@ public class WorkflowTaskFrontendCompatController {
                 resolvedUserId = LoginHelper.getUserIdStr();
             } catch (Exception e) {
                 // 20260804-超过 Map.of 10-entry 上限，改用 HashMap
-                java.util.Map<String, Object> empty = new HashMap<>();
-                empty.put("todoCount", 0);
-                empty.put("doneCount", 0);
-                empty.put("myApplyCount", 0);
-                empty.put("myApplyRunningCount", 0);
-                empty.put("doneRunningCount", 0);
-                empty.put("ccCount", 0);
-                empty.put("myCcCount", 0);
-                empty.put("ccRunningCount", 0);
-                empty.put("myCcRunningCount", 0);
-                empty.put("allRunningCount", 0);
-                empty.put("totalNum", 0);
+                // 20261015-P1-7b：值型别与 batchCounts 对齐为 Long，避免泛型推断分裂
+                java.util.Map<String, Long> empty = new HashMap<>();
+                empty.put("todoCount", 0L);
+                empty.put("doneCount", 0L);
+                empty.put("myApplyCount", 0L);
+                empty.put("myApplyRunningCount", 0L);
+                empty.put("doneRunningCount", 0L);
+                empty.put("ccCount", 0L);
+                empty.put("myCcCount", 0L);
+                empty.put("ccRunningCount", 0L);
+                empty.put("myCcRunningCount", 0L);
+                empty.put("allRunningCount", 0L);
+                empty.put("totalNum", 0L);
                 return R.ok(empty);
             }
         }
