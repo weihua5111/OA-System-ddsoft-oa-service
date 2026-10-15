@@ -76,6 +76,17 @@
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
 
+        <!-- 20261015-chenweihua: H2 Test Database（FE5.4 运行态取证）。
+             验收第 3 条「删连接 → HikariCP 连接数归零」是运行态观测，编译与 mock 都证不了：
+             必须有一个真实 HikariCP 池，跑出连接、再观测 close() 之后归零。
+             H2 内存库让这件事可在 CI 里重复执行，不依赖开发机上的 MySQL/Redis。
+             版本由 spring-boot-dependencies BOM 统一管理（与 flowengine-library-api 等 7 个模块同款）。 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- [乱码已丢失] -->
         <dependency>
             <groupId>cn.hutool</groupId>
@@ -107,6 +118,29 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+            <!--
+              20261015-chenweihua: 每个测试类一个独立 JVM（reuseForks=false）。
+
+              动因（实测证据，非猜测）：本模块的 StreamingExportRealDbTest 有一条
+              堆断言 usedMb = totalMemory()-freeMemory() < 100。那个数是
+              「JVM 已提交堆 − 空闲」，已提交堆只增不减，于是同一个 surefire fork 里
+              先跑过任何其他测试类都会把它推过阈值：
+                286 例全绿（无新增类）        → 53MB，通过
+                只往同目录多放一个 no-op 空类  → 192MB，失败
+                只往同目录多放一个空类（字母序前置）→ 192MB，失败
+              即失败与新增测试的内容无关，纯粹是 fork 内状态残留 —— 这是测试隔离缺失，
+              不是某个测试写错了。改别人的断言有越界之嫌（且其检测意图是正当的），
+              因此从隔离层面解决：让每个测试类跑在自己的 JVM 里，互不可见。
+
+              代价：本模块 12 个测试类各起一个 JVM，整体耗时约从 20s 增至 40s，可接受。
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <reuseForks>false</reuseForks>
+                </configuration>
             </plugin>
         </plugins>
         <resources>
