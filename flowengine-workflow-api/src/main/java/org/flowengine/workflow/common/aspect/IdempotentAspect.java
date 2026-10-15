@@ -17,6 +17,8 @@ import org.springframework.expression.Expression;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
 import java.util.Objects;
@@ -80,12 +82,29 @@ public class IdempotentAspect {
             // 已经是幂等性异常，直接抛出
             throw e;
         } catch (Throwable e) {
-            // P2-10：业务失败必须释放幂等键。
-            // 原实现"保留键继续排查"会导致一次真实的失败请求把后续 30 秒内的合法重试全部挡在外面，
-            // 用户看到的是"请勿重复提交"而不是真正的失败原因。业务既然已抛异常，说明这次执行
-            // 没有产生成功结果（事务也一并回滚），放行重试才是幂等语义的本意。
-            release(fullKey);
-            log.warn("[幂等性保证] 业务执行异常，已释放幂等键以允许重试, key={}, error={}", fullKey, e.getMessage());
+            // 业务失败必须释放幂等键：一次真实的失败请求若把键留到 TTL 过期，
+            // 后续 30 秒内的合法重试会全被挡在外面，用户看到"请勿重复提交"而非真正的失败原因。
+            //
+            // 20261015-chenweihua：释放时机改为「事务回滚完成之后」。
+            // 本切面默认包在 @Transactional 外层（Controller 上的注解，事务在 Service 内部开启），
+            // 因此 catch 块执行时事务尚未回滚 —— 此刻直接 delete 键，会出现如下竞态：
+            //   T1 释放键 → T2 立刻抢到键并读到「脏」旧数据 → T1 的事务才回滚，T2 的结果基于错误快照。
+            // 注册 afterCompletion 回调，等事务真正结束后再释放，才能保证「键消失」与「数据回滚可见」
+            // 两件事同时发生。若当前线程没有事务（纯读方法标了幂等），则立即释放。
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        release(fullKey);
+                        log.warn("[幂等性保证] 事务已结束(status={}), 释放幂等键以允许重试, key={}, error={}",
+                                status, fullKey, e.getMessage());
+                    }
+                });
+            } else {
+                release(fullKey);
+                log.warn("[幂等性保证] 业务执行异常（无活动事务），已释放幂等键以允许重试, key={}, error={}",
+                        fullKey, e.getMessage());
+            }
             throw e;
         }
     }

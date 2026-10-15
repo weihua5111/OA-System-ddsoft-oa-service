@@ -68,7 +68,19 @@ public class AttachmentService {
         if (attachments.isEmpty()) {
             return List.of();
         }
-        assertInstanceReadable(attachments.get(0).getInstId());
+        // 20261015-chenweihua：改为校验全部附件所属实例，而非只看第一条。
+        // stepId 与 instId 理论上是一对多里的同一个实例，但这条关系没有任何约束保证：
+        // 附件表以 fileId 为主键、stepId 只是普通列，历史数据迁移或人工改库都可能让同一 stepId
+        // 下混入多个 instId 的附件。原先只拿 get(0) 去校验，攻击者只要让目标实例的附件排在
+        // 列表任意位置之后（例如构造同 stepId 的一条自己可读的附件排在最前），就能绕过校验
+        // 读到其余实例的附件。逐条校验后，任何一条不可读都直接拒绝整个请求。
+        java.util.Set<String> visitedInstIds = new java.util.HashSet<>();
+        for (Attachment attachment : attachments) {
+            String instId = attachment.getInstId();
+            if (instId != null && visitedInstIds.add(instId)) {
+                assertInstanceReadable(instId);
+            }
+        }
         return attachments.stream()
                 .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
                 .collect(java.util.stream.Collectors.toList());
@@ -98,16 +110,33 @@ public class AttachmentService {
         if (currentUserId == null || SecurityUtils.isAdmin()) {
             return;
         }
-        if (!isInstanceParticipant(instId, currentUserId)) {
+        // 实例级入口不持有附件记录，上传者身份传 null：上传者分支由附件级入口
+        // （getPermission / getAttachmentByFileId 的 assertAttachmentMutable）覆盖，
+        // 这里只判「发起人 / 办理人 / 抄送人」，与断言方法自身的语义一致。
+        if (!isInstanceParticipant(instId, currentUserId, null)) {
             log.warn("附件访问被拒绝（非实例参与人）: instId={}, userId={}", instId, currentUserId);
             throw new ServiceException("无权访问该流程实例的附件");
         }
     }
 
     /**
-     * 20261015-chenweihua：判断当前登录人是否参与该流程实例（发起人 / 办理人 / 抄送人）。
+     * 20261015-chenweihua：判断当前登录人是否参与该流程实例（发起人 / 办理人 / 抄送人 / 上传者）。
+     *
+     * <p>统一口径：本方法就是 {@link #getPermission(String)} 里 canView 的判定依据，
+     * 两处必须完全一致。修复前 {@code getPermission} 把「上传者」计入可读，
+     * 而实例可读校验 {@code isInstanceParticipant} 不含上传者 —— 同一个用户在权限接口里
+     * 看到 canView=true，转头调下载接口却被告知无权访问。这里把上传者一并纳入，
+     * 两处共用同一套判定，不再各自维护。
+     *
+     * @param instId        实例 ID
+     * @param currentUserId 当前登录人
+     * @param uploaderLoginName 附件上传者的登录名（可能为 null；实例级校验时无附件上下文）
      */
-    private boolean isInstanceParticipant(String instId, String currentUserId) {
+    private boolean isInstanceParticipant(String instId, String currentUserId, String uploaderLoginName) {
+        // 上传者本人对实例内附件始终可读（与 getPermission 的 canRead 一致）
+        if (uploaderLoginName != null && currentUserId.equals(uploaderLoginName)) {
+            return true;
+        }
         var instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         if (instInfo != null && currentUserId.equals(instInfo.getStarter())) {
             return true;
@@ -203,19 +232,21 @@ public class AttachmentService {
         assertAttachmentMutable(existing, fileId);
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
+        // 20261015-chenweihua：日志用的实体直接复用上面已查出的 existing，不再二次 findByFileId。
+        // 原实现把同一条记录查了两遍（:202 一次给权限校验、:207 一次给日志），
+        // 在写事务里多一次无谓的库往返，且两次查询之间记录可能被并发改掉、日志内容与校验对象不一致。
         try {
-            Attachment old = attachmentRepository.findByFileId(fileId).orElse(null);
-            if (old != null) {
+            if (existing != null) {
                 processOperateLogService.addInstOperateLog(
-                        old.getInstId(), old.getStepId(), null,
+                        existing.getInstId(), existing.getStepId(), null,
                         "DELETE_ATTACHMENT",
-                        old.getLoginName(), old.getUserName(),
-                        "删除附件：" + old.getFileName(),
+                        existing.getLoginName(), existing.getUserName(),
+                        "删除附件：" + existing.getFileName(),
                         null,
                         null,
                         null,
                         String.format("{\"fileId\":\"%s\",\"fileName\":\"%s\",\"fileUrl\":\"%s\"}",
-                                fileId, old.getFileName(), old.getFileUrl()));
+                                fileId, existing.getFileName(), existing.getFileUrl()));
             }
         } catch (Exception logErr) {
             log.warn("[附件] 操作日志写入失败（不影响删除）: fileId={}, err={}", fileId, logErr.getMessage());

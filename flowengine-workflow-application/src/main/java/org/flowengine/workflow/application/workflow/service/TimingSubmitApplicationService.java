@@ -12,21 +12,15 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.InstStepPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.TimingSubmitPO;
 import org.flowable.task.api.Task;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -39,11 +33,20 @@ import java.util.concurrent.atomic.AtomicInteger;
  * - 取消定时提交
  * - 查询定时提交记录
  *
- * 高性能设计:
- * - 使用线程池调度，避免阻塞
- * - 分布式锁防止重复执行
- * - 失败重试机制
- * - 限流保护
+ * <h3>执行模型（20261015 收敛）</h3>
+ * 只有一个执行入口：{@link org.flowengine.workflow.application.workflow.task.TimingSubmitTask}
+ * 的每分钟扫描。保存时只落库，不再向 JVM 线程池投递定时任务。
+ * <p>
+ * 之所以删掉原先的内存调度（{@code ThreadPoolTaskScheduler} + 本地 {@code scheduledTasks} map）：
+ * <ol>
+ *   <li>它与扫描调度同时在跑，同一条待执行记录会被两条路径先后触达，出现两个"谁负责执行"的答案；</li>
+ *   <li>内存中的 {@code ScheduledFuture} 在应用重启后全部丢失，重启后的 pending 记录只能靠扫描兜底 ——
+ *       既然扫描必然存在且能覆盖全部场景，内存调度就是纯冗余；</li>
+ *   <li>{@link #saveTimingSubmit} 带 {@code @Transactional}，在其中投递线程池任务意味着
+ *       事务提交之前任务就可能开始执行；一旦事务回滚，会留下一个指向不存在记录的调度任务。</li>
+ * </ol>
+ * 删除内存调度后，执行时机的唯一依据是数据库中的 {@code status} 与 {@code submit_time}，
+ * 由 {@link TimingSubmitMapper#casPendingToExecuting} 在数据库层保证"只有一条路径能抢到"。
  */
 @Service
 @RequiredArgsConstructor
@@ -70,9 +73,6 @@ public class TimingSubmitApplicationService {
     /** 最大重试次数 */
     private static final int MAX_RETRY_COUNT = 3;
 
-    /** 每次调度处理数量 */
-    private static final int BATCH_SIZE = 100;
-
     // ==================== 依赖注入 ====================
 
     private final TimingSubmitMapper timingSubmitMapper;
@@ -81,17 +81,10 @@ public class TimingSubmitApplicationService {
     private final ProcessSubmitApplicationService processSubmitApplicationService;
     private final SendMsgApplicationService sendMsgApplicationService;
     private final OpinionMapper opinionMapper;
-    private final ThreadPoolTaskScheduler timingTaskScheduler;
 
     // ==================== 运行时状态 ====================
 
-    /** 运行中标记 */
-    private volatile boolean running = true;
-
-    /** 正在执行的任务 */
-    private final ConcurrentHashMap<String, ScheduledFuture<?>> scheduledTasks = new ConcurrentHashMap<>();
-
-    /** 执行计数器 */
+    /** 已执行计数（仅用于统计接口展示，不参与调度决策） */
     private final AtomicInteger executeCounter = new AtomicInteger(0);
 
     // ==================== 初始化和销毁 ====================
@@ -127,18 +120,13 @@ public class TimingSubmitApplicationService {
     }
 
     /**
-     * 关闭时取消所有调度任务
+     * 关闭钩子：仅记录日志。
+     * <p>20261015：原实现会 cancel 本地 {@code scheduledTasks} 里的 ScheduledFuture。
+     * 内存调度删除后已无任务可取消；正在执行的扫描轮次由 Spring 的 @Scheduled 生命周期管理。
      */
     @PreDestroy
     public void destroy() {
-        log.info("定时提交服务关闭...");
-        running = false;
-
-        // 取消所有待执行的调度任务
-        scheduledTasks.values().forEach(future -> future.cancel(false));
-        scheduledTasks.clear();
-
-        log.info("定时提交服务已关闭");
+        log.info("定时提交服务关闭，已执行 {} 次", executeCounter.get());
     }
 
     // ==================== 核心方法 ====================
@@ -189,9 +177,8 @@ public class TimingSubmitApplicationService {
 
         timingSubmitMapper.insert(timingSubmit);
 
-        // 4. 调度执行
-        scheduleTimingTask(timingSubmit);
-
+        // 20261015：不再调用 scheduleTimingTask。
+        // 记录落库即为完成的全部工作，到期后由 TimingSubmitTask 的每分钟扫描统一拾取执行。
         log.info("定时提交保存成功: id={}", timingSubmit.getId());
 
         return TimingSubmitResult.success(timingSubmit.getId(),
@@ -199,37 +186,24 @@ public class TimingSubmitApplicationService {
     }
 
     /**
-     * 调度定时任务
-     */
-    private void scheduleTimingTask(TimingSubmitPO timingSubmit) {
-        // 计算延迟时间
-        long delay = java.time.Duration.between(LocalDateTime.now(), timingSubmit.getSubmitTime()).toMillis();
-
-        if (delay <= 0) {
-            // 立即执行
-            delay = 100;
-        }
-
-        ScheduledFuture<?> future = timingTaskScheduler.schedule(
-                () -> executeTimingSubmit(timingSubmit.getId()),
-                new Date(System.currentTimeMillis() + delay)
-        );
-
-        scheduledTasks.put(timingSubmit.getId(), future);
-    }
-
-    /**
-     * 执行定时提交
+     * 执行定时提交。
+     *
+     * <p>20261015：返回值由 void 改为 {@link ExecuteOutcome}，并把「已执行」与「抢不到」分开上报。
+     * 原先调用方只能靠 catch 异常判断结果，而 CAS 抢占失败是静默 return、不抛异常，
+     * 调度器于是把"根本没执行"的记录计入成功数 —— 统计与排障都被误导。
+     *
+     * @param timingSubmitId 定时提交记录ID
+     * @return 本次执行的结果分类，调用方据此决定是否计入成功/失败
      */
     @Transactional(rollbackFor = Exception.class)
-    public void executeTimingSubmit(String timingSubmitId) {
+    public ExecuteOutcome executeTimingSubmit(String timingSubmitId) {
         log.info("执行定时提交: id={}", timingSubmitId);
 
         // 1. 获取定时提交记录
         TimingSubmitPO timingSubmit = timingSubmitMapper.selectById(timingSubmitId);
         if (timingSubmit == null) {
             log.warn("定时提交记录不存在: {}", timingSubmitId);
-            return;
+            return ExecuteOutcome.NOT_FOUND;
         }
 
         // 2. CAS 抢占：pending → executing
@@ -239,9 +213,12 @@ public class TimingSubmitApplicationService {
         // 同一任务被自动审批两次、流程被推进两步。改为 CAS 后由数据库保证只有一个节点能抢到。
         int claimed = timingSubmitMapper.casPendingToExecuting(timingSubmitId, LocalDateTime.now());
         if (claimed == 0) {
-            log.info("定时提交已被其他节点抢占或状态已变更，跳过: id={}, status={}",
-                    timingSubmitId, timingSubmit.getStatus());
-            return;
+            // 20261015-chenweihua：CAS 里带了 submit_time 到期条件，所以"没抢到"有三种可能，
+            // 日志要分开说，否则排障时会把"还没到执行时间"误当成"被别人抢先了"。
+            log.info("定时提交未执行: id={}, status={}, submitTime={}（可能未到执行时间、"
+                            + "已被其他节点抢占、或状态已变更）",
+                    timingSubmitId, timingSubmit.getStatus(), timingSubmit.getSubmitTime());
+            return ExecuteOutcome.SKIPPED;
         }
 
         // 3. 状态已由 CAS 推进到 executing，同步内存对象供后续复用
@@ -257,18 +234,20 @@ public class TimingSubmitApplicationService {
         } catch (Exception e) {
             log.error("定时提交执行失败: id={}", timingSubmitId, e);
 
-            // 处理失败
+            // 处理失败（内部会按重试次数决定置为 pending 还是 failed）
             handleExecuteFailure(timingSubmit, e);
+            timingSubmit.setUpdateTime(LocalDateTime.now());
+            timingSubmitMapper.updateById(timingSubmit);
+            executeCounter.incrementAndGet();
+            return ExecuteOutcome.FAILED;
         }
 
         timingSubmit.setUpdateTime(LocalDateTime.now());
         timingSubmitMapper.updateById(timingSubmit);
 
-        // 5. 从调度任务中移除
-        scheduledTasks.remove(timingSubmitId);
-
-        // 6. 更新计数器
+        // 5. 更新计数器
         executeCounter.incrementAndGet();
+        return ExecuteOutcome.EXECUTED;
     }
 
     /**
@@ -336,8 +315,8 @@ public class TimingSubmitApplicationService {
             log.info("定时提交将重试: id={}, retryCount={}, nextTime={}",
                     timingSubmit.getId(), retryCount, nextTime);
 
-            // 调度下次执行
-            scheduleTimingTask(timingSubmit);
+            // 20261015：重试不再投递内存调度，改为把状态改回 pending 并把 submit_time 推后 1 分钟。
+            // 下一轮 TimingSubmitTask 扫描会自然拾取到它（selectPendingSubmits 带 submit_time <= now 条件）。
         } else {
             // 超过最大重试次数，标记为失败
             timingSubmit.setStatus(STATUS_FAILED);
@@ -426,13 +405,9 @@ public class TimingSubmitApplicationService {
             throw new WorkflowBusinessException("只能取消待执行的定时提交");
         }
 
-        // 取消调度任务
-        ScheduledFuture<?> future = scheduledTasks.remove(timingSubmitId);
-        if (future != null) {
-            future.cancel(false);
-        }
-
-        // 更新状态
+        // 20261015：取消只改数据库状态。原先还要从本地 scheduledTasks 里 cancel 对应的
+        // ScheduledFuture，内存调度删除后这一步不再需要——扫描路径看到 status 已不是 pending
+        // 就不会拾取（selectPendingSubmits 带 status='pending' 条件），CAS 也会因状态不匹配返回 0。
         timingSubmit.setStatus(STATUS_CANCELLED);
         timingSubmit.setUpdateTime(LocalDateTime.now());
         timingSubmitMapper.updateById(timingSubmit);
@@ -474,6 +449,22 @@ public class TimingSubmitApplicationService {
     }
 
     // ==================== 内部类 ====================
+
+    /**
+     * 定时提交执行结果（20261015 新增）。
+     * <p>把「真的执行了」与「没轮到执行」分开，供调度器正确计数——
+     * 原实现返回 void，调度器只能把「CAS 抢失败后的静默返回」也计入成功。
+     */
+    public enum ExecuteOutcome {
+        /** 记录不存在，可能是已被物理清理 */
+        NOT_FOUND,
+        /** 未到期、已被其他节点抢占或状态已变更，本轮未执行 */
+        SKIPPED,
+        /** 抢占成功且业务提交完成 */
+        EXECUTED,
+        /** 抢占成功但业务提交抛异常，已按重试策略处理 */
+        FAILED
+    }
 
     /**
      * 定时提交结果

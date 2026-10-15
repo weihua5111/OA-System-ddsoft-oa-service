@@ -1,5 +1,6 @@
 package org.flowengine.workflow.infrastructure.service;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.flowengine.workflow.domain.enums.FavoriteStatusEnum;
 import org.flowengine.workflow.domain.enums.FavoriteTypeEnum;
 import org.flowengine.workflow.domain.enums.SubscribeStatusEnum;
@@ -95,9 +96,24 @@ public class SubscriptionInfraService {
         return new SubscribeResult(subscribe.getSubscribeId(), true, "订阅成功");
     }
 
+    /**
+     * 取消订阅（20261015-chenweihua 补事务与锁）。
+     * <p>
+     * 原实现是裸的 check-then-update，与 {@link #subscribe} 修复前的形态完全一致：
+     * 两个"取消订阅"请求并发进来，都查到 ACTIVE 记录，各自 updateById 一遍。
+     * 单看结果状态（都是 INACTIVE）似乎无害，但 {@code unsubscribeTime} 会被后到者覆盖，
+     * 且若与 subscribe 并发（用户取消的同时另一端重新订阅），会落到
+     * 「先 insert 新 ACTIVE，再被旧请求的 update 改成 INACTIVE」的次序 —— 订阅凭空消失。
+     * 因此取消侧必须与订阅侧共用同一把咨询锁，把「同一业务键的订阅/取消」串行化。
+     * 锁键与 {@link #subscribe} 完全一致（同 namespace、同参数顺序），否则两把锁互不互斥。
+     */
+    @Transactional(rollbackFor = Exception.class)
     public boolean unsubscribe(String userId, SubscribeTypeEnum subscribeType,
                                String procKey, String instId) {
         log.info("取消订阅: userId={}, procKey={}, instId={}", userId, procKey, instId);
+
+        subscribeMapper.lockSubscribeKey(
+                advisoryKey("sub", userId, subscribeType.getCode(), procKey, instId));
 
         WfSubscribePO existing = subscribeMapper.selectByUserAndTarget(
                 userId,
@@ -150,6 +166,56 @@ public class SubscriptionInfraService {
     }
 
     /**
+     * 按业务键查询单条订阅（20261015-chenweihua 为旧端兼容接口补）。
+     * <p>
+     * 与 {@link #isSubscribed} 的区别是 <b>status 由调用方传入</b>：
+     * 旧端 /use/subscribe 认 ACTIVE（判断是否已订阅，避免重复插入），
+     * /use/getSubscription 传 null（要能读回 INACTIVE 用于回显已取消状态）。
+     * 因此这里不对 status 做任何兜底替换 —— 传 null 即「不加状态条件」。
+     */
+    public WfSubscribePO findSubscribe(String userId, SubscribeTypeEnum subscribeType,
+                                       String procKey, String instId, String status) {
+        return subscribeMapper.selectByUserAndTarget(
+                userId,
+                subscribeType.getCode(),
+                procKey,
+                instId,
+                status
+        );
+    }
+
+    /**
+     * 按订阅ID查询订阅（20261015-chenweihua 为旧端兼容接口补）。
+     * <p>沿用 Mapper 的 {@code selectBySubscribeId} 口径，不额外过滤 del_flag。
+     */
+    public WfSubscribePO findSubscribeById(String subscribeId) {
+        return subscribeMapper.selectBySubscribeId(subscribeId);
+    }
+
+    /**
+     * 按订阅ID取消订阅（20261015-chenweihua 为旧端兼容接口补）。
+     * <p>
+     * 旧端 /use/unsubscribe 只拿到 subscriptionId，没带业务键，无法复用
+     * {@link #unsubscribe} 的「按业务键查 ACTIVE 再取消 + 咨询锁」路径。
+     * 这里走定向列更新（status / unsubscribeTime / updateTime），
+     * <b>不整行 updateById</b> —— 否则会把并发期间其它列（如 notifyTypes）的改动冲掉。
+     * 订阅不存在时返回 0 行，由调用方决定是否报错。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int cancelSubscribeById(String subscribeId) {
+        log.info("按订阅ID取消订阅: subscribeId={}", subscribeId);
+
+        WfSubscribePO update = new WfSubscribePO();
+        update.setStatus(SubscribeStatusEnum.INACTIVE.getCode());
+        update.setUnsubscribeTime(LocalDateTime.now());
+        update.setUpdateTime(LocalDateTime.now());
+
+        return subscribeMapper.update(update,
+                new LambdaUpdateWrapper<WfSubscribePO>()
+                        .eq(WfSubscribePO::getSubscribeId, subscribeId));
+    }
+
+    /**
      * 收藏（P2-9）：与 {@link #subscribe} 同样的 check-then-insert 并发问题，同样用事务级咨询锁串行化。
      */
     @Transactional(rollbackFor = Exception.class)
@@ -199,9 +265,19 @@ public class SubscriptionInfraService {
         return new FavoriteResult(favorite.getFavoriteId(), true, "收藏成功");
     }
 
+    /**
+     * 取消收藏（20261015-chenweihua 补事务与锁）。
+     * <p>
+     * 与 {@link #unsubscribe} 同理：原实现无事务、无加锁，并发取消会互相覆盖 removeTime，
+     * 与 {@link #favorite} 并发时会丢失刚建立的收藏。锁键与 {@link #favorite} 保持一致。
+     */
+    @Transactional(rollbackFor = Exception.class)
     public boolean cancelFavorite(String userId, FavoriteTypeEnum favoriteType,
                                  String procKey, String instId) {
         log.info("取消收藏: userId={}, procKey={}, instId={}", userId, procKey, instId);
+
+        favoriteMapper.lockFavoriteKey(
+                advisoryKey("fav", userId, favoriteType.getCode(), procKey, instId));
 
         WfFavoritePO existing = favoriteMapper.selectByUserAndTarget(
                 userId,

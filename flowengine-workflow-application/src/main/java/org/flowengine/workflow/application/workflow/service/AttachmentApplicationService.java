@@ -85,13 +85,17 @@ public class AttachmentApplicationService {
                 log.warn("OSS文件不存在或删除失败: path={}", relativePath);
             }
 
-            // 4. 如果有附件记录，软删除
-            if (attachment != null) {
-                attachmentRepository.delete(attachment.getFileId());
-                log.info("附件记录删除成功: id={}", attachment.getId());
-            }
+            // 4. 附件记录软删除。
+            //    走到这里 attachment 必然非空（第 2 步已判空返回），原先的 `if (attachment != null)`
+            //    是永真分支，纯噪声，去掉。
+            attachmentRepository.delete(attachment.getFileId());
+            log.info("附件记录删除成功: id={}", attachment.getId());
 
-            return true;
+            // 返回值以「OSS 对象是否真的被删除」为准。
+            // 修复前无论 OSS 删除成功与否都返回 true：对象不存在时调用方会误以为文件已清掉，
+            // 上层 AttachmentService.deleteAttachmentByPath 也据此去软删记录并给用户报「删除成功」，
+            // 但 OSS 上的文件其实还在——残留文件既占空间又可能被后续同名路径复用。
+            return deleted;
         } catch (Exception e) {
             log.error("按路径删除附件失败: filePath={}, error={}", filePath, e.getMessage(), e);
             return false;

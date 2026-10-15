@@ -108,6 +108,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/claim")
     @Operation(summary = "签收任务", description = "签收指定的待办任务")
+    @Idempotent(key = "#taskId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:claim",
+                expireSeconds = 30,
+                message = "任务正在签收中，请勿重复提交")
     public R<Void> claimTask(
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
@@ -129,6 +133,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/delegate")
     @Operation(summary = "委托任务", description = "将任务委托给其他人办理")
+    @Idempotent(key = "#taskId + ':' + #targetUserId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:delegate",
+                expireSeconds = 30,
+                message = "任务正在委托中，请勿重复提交")
     public R<Void> delegateTask(
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
@@ -139,6 +147,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/transfer")
     @Operation(summary = "转派任务", description = "将任务转派给其他人")
+    @Idempotent(key = "#taskId + ':' + #targetUserId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:transfer",
+                expireSeconds = 30,
+                message = "任务正在转派中，请勿重复提交")
     public R<Void> transferTask(
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
@@ -149,6 +161,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/reject")
     @Operation(summary = "驳回任务", description = "驳回当前任务到上一步骤")
+    @Idempotent(key = "#taskId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:reject",
+                expireSeconds = 30,
+                message = "任务正在驳回中，请勿重复提交")
     public R<Void> rejectTask(
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "审批意见") @RequestParam(required = false) String opinion,
@@ -159,6 +175,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/reject/to-step")
     @Operation(summary = "驳回到指定步骤", description = "将任务驳回到指定的步骤")
+    @Idempotent(key = "#taskId + ':' + #targetStepId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:reject-step",
+                expireSeconds = 30,
+                message = "任务正在驳回中，请勿重复提交")
     public R<Void> rejectToStep(
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标步骤ID") @RequestParam String targetStepId,
@@ -177,6 +197,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/withdraw")
     @Operation(summary = "撤回流程", description = "发起人撤回自己发起的流程")
+    @Idempotent(key = "#instId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:withdraw",
+                expireSeconds = 30,
+                message = "流程正在撤回中，请勿重复提交")
     public R<Void> withdrawProcess(
             @Parameter(description = "流程实例ID") @RequestParam String instId,
             @Parameter(description = "撤回意见") @RequestParam(required = false) String opinion,
@@ -187,6 +211,10 @@ public class WorkflowTaskController {
 
     @PostMapping("/forward")
     @Operation(summary = "转发任务", description = "将当前任务转发给其他人")
+    @Idempotent(key = "#taskId + ':' + #targetUserId + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
+                scope = "wf:forward",
+                expireSeconds = 30,
+                message = "任务正在转发中，请勿重复提交")
     public R<Void> forwardTask(
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,

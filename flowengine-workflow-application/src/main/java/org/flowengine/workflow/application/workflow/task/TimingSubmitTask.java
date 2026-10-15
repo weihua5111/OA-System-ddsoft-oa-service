@@ -58,7 +58,8 @@ public class TimingSubmitTask {
 
             log.info("发现{}条到期的定时提交记录", expiredList.size());
 
-            int processed = 0;
+            int executed = 0;
+            int skipped = 0;
             int failed = 0;
 
             for (TimingSubmitPO submit : expiredList) {
@@ -68,8 +69,19 @@ public class TimingSubmitTask {
                     // 而该方法开头校验「状态必须是 pending」，于是每次都在校验处直接 return，
                     // executeSubmit 从未被调用，调度器随后又把记录标成 completed ——
                     // 结果是记录显示已完成，但流程任务实际从未提交，定时提交功能静默失效。
-                    timingSubmitApplicationService.executeTimingSubmit(submit.getId());
-                    processed++;
+                    //
+                    // 20261015 二次整改：改为按返回值分类计数。
+                    // 原先把「CAS 抢占失败」的静默返回也计入 processed，导致日志里的成功数虚高 ——
+                    // 多实例部署下每轮扫描都会有一半节点在抢失败，成功数却按全部到期记录统计。
+                    TimingSubmitApplicationService.ExecuteOutcome outcome =
+                            timingSubmitApplicationService.executeTimingSubmit(submit.getId());
+
+                    switch (outcome) {
+                        case EXECUTED -> executed++;
+                        case FAILED -> failed++;
+                        // NOT_FOUND 与 SKIPPED 都不算执行：前者记录已消失，后者本轮没轮到它
+                        default -> skipped++;
+                    }
                 } catch (Exception e) {
                     log.error("执行定时提交失败: id={}", submit.getId(), e);
                     failed++;
@@ -77,7 +89,7 @@ public class TimingSubmitTask {
                 }
             }
 
-            log.info("定时提交调度器完成: 成功={}, 失败={}", processed, failed);
+            log.info("定时提交调度器完成: 成功={}, 失败={}, 未执行={}", executed, failed, skipped);
 
         } catch (Exception e) {
             log.error("定时提交调度器执行异常", e);
