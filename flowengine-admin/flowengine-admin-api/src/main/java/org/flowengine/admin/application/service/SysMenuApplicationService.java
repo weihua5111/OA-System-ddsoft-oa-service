@@ -118,6 +118,16 @@ public class SysMenuApplicationService {
         menu.setMenuName(dto.getMenuName());
         menu.setParentId(dto.getParentId() != null ? dto.getParentId() : 0L);
         menu.setParentIds(parentIds);
+        // 20261015：菜单套归属。DTO 传了就落库；没传则从父菜单继承，
+        // 保证 F 按钮节点与它挂靠的页面菜单处于同一套（否则前端按套过滤时看不到它）。
+        Long typeId = dto.getType();
+        if (typeId == null && dto.getParentId() != null && dto.getParentId() > 0) {
+            SysMenuEntity parentMenu = menuMapper.selectById(dto.getParentId());
+            if (parentMenu != null) {
+                typeId = parentMenu.getTypeId();
+            }
+        }
+        menu.setTypeId(typeId);
         menu.setSort(dto.getSort() != null ? dto.getSort() : 0);
         menu.setPath(dto.getPath());
         menu.setComponent(dto.getComponent());
@@ -186,6 +196,16 @@ public class SysMenuApplicationService {
         menu.setMenuName(dto.getMenuName());
         menu.setParentId(dto.getParentId() != null ? dto.getParentId() : 0L);
         menu.setParentIds(parentIds);
+        // 20261015：菜单套归属。显式传了用传入值，否则跟随父菜单；
+        // 传 0/负值视为「显式清空」，与「字段未传(null)」区分开。
+        if (dto.getType() != null) {
+            menu.setTypeId(dto.getType() > 0 ? dto.getType() : null);
+        } else if (dto.getParentId() != null && dto.getParentId() > 0) {
+            SysMenuEntity parentMenu = menuMapper.selectById(dto.getParentId());
+            if (parentMenu != null) {
+                menu.setTypeId(parentMenu.getTypeId());
+            }
+        }
         if (dto.getSort() != null) {
             menu.setSort(dto.getSort());
         }
