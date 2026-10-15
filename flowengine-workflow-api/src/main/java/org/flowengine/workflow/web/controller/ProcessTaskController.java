@@ -35,10 +35,14 @@ public class ProcessTaskController {
 
     @GetMapping("/todo")
     @Operation(summary = "获取待办任务", description = "获取当前用户的待办任务列表")
-    public R<List<ProcTaskVO>> getTodoTasks(
-            @Parameter(description = "用户ID") @RequestParam(required = false) String assignee) {
-        log.info("获取待办任务: assignee={}", assignee);
-        return R.ok(processTaskApplicationService.getTodoTasks(assignee));
+    public R<List<ProcTaskVO>> getTodoTasks() {
+        // 20261015-chenweihua：办理人只能来自服务端认证上下文。
+        // 原实现把 assignee 放在 @RequestParam 上交给客户端指定，任何登录用户都能
+        // 传别人的 userId 拉取他人待办 —— 与 X-User-Id 是同一类漏洞，只是换了参数位。
+        // 未登录时 userId 为 null，查询条件退化为空集，不会误放行也不会抛错。
+        String userId = getCurrentUserId();
+        log.info("获取待办任务: userId={}", userId);
+        return R.ok(processTaskApplicationService.getTodoTasks(userId));
     }
 
     @GetMapping("/{taskId}")
@@ -55,8 +59,16 @@ public class ProcessTaskController {
 
     @PostMapping("/claim")
     @Operation(summary = "签收任务", description = "签收指定的待办任务")
-    public R<Void> claim(@Parameter(description = "任务ID") @RequestParam String taskId,
-                          @Parameter(description = "用户ID") @RequestParam(required = false) String userId) {
+    public R<Void> claim(@Parameter(description = "任务ID") @RequestParam String taskId) {
+        // 20261015-chenweihua：签收人只能来自认证上下文。
+        // 原实现把 userId 放在 @RequestParam 上，而 ProcessTaskApplicationService.claim
+        // 会把它同时写进 Flowable（taskService.claim）与 fe_wf_task.assignee ——
+        // 也就是任意登录用户可以代任意他人签收任意任务，比"看别人待办"更进一步。
+        String userId = getCurrentUserId();
+        if (userId == null || userId.isBlank()) {
+            log.warn("签收任务被拒绝：认证上下文中未获取到登录用户, taskId={}", taskId);
+            throw new org.flowengine.common.exception.BusinessException("无法识别当前用户，请重新登录后再签收任务");
+        }
         log.info("签收任务请求: taskId={}, userId={}", taskId, userId);
         processTaskApplicationService.claim(taskId, userId);
         return R.ok();

@@ -364,15 +364,23 @@ public class ProcessApplicationService {
 
         Long deptId = LoginHelper.getDeptId();
         if (deptId != null) {
+            List<String> deptUsers;
             try {
-                List<String> deptUsers = sysDeptFacade.getUsersByDeptId(String.valueOf(deptId));
-                if (deptUsers != null) {
-                    scope.addAll(deptUsers);
-                }
+                deptUsers = sysDeptFacade.getUsersByDeptId(String.valueOf(deptId));
             } catch (Exception e) {
                 // 部门成员取不到只收敛范围，不放宽：宁可少导，不可越权。
-                log.warn("导出数据范围：取本部门成员失败，按仅本人处理: deptId={}, err={}",
+                log.warn("导出数据范围：取本部门成员异常，按仅本人处理: deptId={}, err={}",
                         deptId, e.getMessage());
+                return scope;
+            }
+            // 20261015-chenweihua 自审修正：SysDeptFacadeAdapter 内部把异常吞掉并返回空集合，
+            // 上面那个 catch 实际几乎不会触发 —— 「拿到空集合」才是部门维度失效的真实信号。
+            // 一个人既然有 deptId，他自己就该出现在部门成员列表里，空列表说明门面出了问题。
+            // 不记日志的话，运维只会看到「导出的数据莫名其妙少了一大片」，无从排查。
+            if (deptUsers == null || deptUsers.isEmpty()) {
+                log.warn("导出数据范围：部门成员为空，导出范围退化为仅本人: deptId={}", deptId);
+            } else {
+                scope.addAll(deptUsers);
             }
         }
         return scope;

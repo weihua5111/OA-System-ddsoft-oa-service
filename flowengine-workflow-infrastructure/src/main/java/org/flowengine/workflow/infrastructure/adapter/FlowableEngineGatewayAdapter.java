@@ -148,6 +148,12 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         return historic != null && historic.getEndTime() == null;
     }
 
+    /** {@inheritDoc} 单参原样转交。 */
+    @Override
+    public String findProcInstIdByBusinessKey(String businessKey) {
+        return flowableEngineService.findProcInstIdByBusinessKey(businessKey);
+    }
+
     // ==================== 20261014-A0-2 第 6 批 wave2 新增（薄委托） ====================
     // 背景：ProcessInstanceStatisticsService / ProcessInstanceDisplayService 此前直接注入
     // FlowableEngineService，按绞杀者范式把其真正调用的 6 个动作提升为端口方法。

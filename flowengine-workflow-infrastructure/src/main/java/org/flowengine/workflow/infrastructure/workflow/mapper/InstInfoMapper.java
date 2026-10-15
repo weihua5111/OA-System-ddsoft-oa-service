@@ -315,9 +315,17 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
      *
      * <p>用 {@code <script>} 动态拼装：MyBatis 的 {@code <foreach>} 在注解式 {@code @Select} 下
      * 必须显式声明 script 包裹，否则 {@code <} 会被当成 XML 起始标签解析失败。
+     *
+     * <p><b>20261015-chenweihua 自审修正：这里只取导出真正用到的 8 列，不用 {@code SELECT *}。</b>
+     * fe_wf_inst_info 上有 9 个 text 列，其中 {@code bpmn_xml_snapshot} 存的是<b>整份 BPMN XML</b>，
+     * 另有 7 个 snapshot_* 步骤/表单/按钮/参与人/定时/引导 JSON。导出单页 LIMIT 10000，
+     * 用 {@code SELECT *} 会把上万份 BPMN XML 与 JSON 快照搬进堆内存再逐行转领域对象，
+     * 而 Excel 最终只写 instId / name / sn / starter / createTime / status /
+     * currentStepName / urgency 八列。被替换掉的 findByProcIdWithPage 也是显式列清单。
      */
     @Select("<script>" +
-            "SELECT * FROM fe_wf_inst_info WHERE (del_flag = 0 OR del_flag IS NULL) " +
+            "SELECT inst_id, name, sn, starter, create_time, status, current_step_name, urgency " +
+            "FROM fe_wf_inst_info WHERE (del_flag = 0 OR del_flag IS NULL) " +
             "<if test='procId != null and procId != \"\"'> AND proc_id = #{procId} </if>" +
             "<if test='starterIds != null and starterIds.size() > 0'>" +
             " AND starter IN " +

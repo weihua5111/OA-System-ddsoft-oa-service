@@ -27,7 +27,18 @@ CREATE INDEX IF NOT EXISTS idx_sign_task_id
 CREATE INDEX IF NOT EXISTS idx_inst_info_status
     ON fe_wf_inst_info(status, create_time);
 
+-- 20261015-chenweihua 自审补充：导出查询（InstInfoMapper#selectForExport）在带
+-- 发起人范围时的形状是 starter IN (...) ORDER BY create_time DESC LIMIT ? OFFSET ?。
+-- 现有 idx_inst_starter 只有 starter 单列，idx_inst_info_status 的前导列是 status
+-- 而导出查询不带 status 条件，两条都用不上排序 —— 只能对命中行全量排序，
+-- 深分页随 offset 线性劣化。这里用 (starter, create_time) 让等值列在前、排序列在后，
+-- 同时供过滤与有序取数。
+CREATE INDEX IF NOT EXISTS idx_inst_info_starter_time
+    ON fe_wf_inst_info(starter, create_time);
+
 COMMENT ON INDEX idx_sign_task_id IS
     '审批热路径：按 Flowable task_id 定位待办，20261015 审计整改补建';
 COMMENT ON INDEX idx_inst_info_status IS
     '按状态筛选 + 按创建时间排序（统计与监控查询），20261015 审计整改补建';
+COMMENT ON INDEX idx_inst_info_starter_time IS
+    '导出查询：按发起人范围过滤 + 按创建时间排序，20261015 自审补建';

@@ -268,25 +268,50 @@ public class ProcessInstanceLifecycleService {
      * <p>为什么先判断再终止：已办结的实例在 {@code ACT_RU_*} 里已经不存在，
      * 直接调 {@code deleteProcessInstance} 引擎会抛"实例不存在"，把一次本该成功的
      * 幂等操作变成报错。而"引擎里跑着但删不掉"是真正的故障，必须暴露而不是吞掉。
+     *
+     * <p><b>20261015-chenweihua 自审修正：这里的 instId 必须先折算成引擎 procInstId。</b>
+     * 启动时传给 Flowable 的是 businessKey，Flowable 自分配的 {@code ID_} 与之不相等
+     * （实测：{@code ID_ = inst_id} 命中 0 行、{@code BUSINESS_KEY_ = inst_id} 命中全部）。
+     * 原实现直接拿 instId 判定，结果 {@code isInstanceRunningInEngine} 恒为 false，
+     * 引擎终止<b>一次都没执行过</b>，还会打印"实例已结束跳过终止"这种把「查错 ID」
+     * 伪装成「幂等跳过」的误导性日志 —— 比不修更糟，会把排查者带偏。
      */
     private void stopInEngineIfRunning(String instId, String reason) {
+        String procInstId = resolveProcInstId(instId);
         boolean running;
         try {
-            running = flowableEngineGateway.isInstanceRunningInEngine(instId);
+            running = flowableEngineGateway.isInstanceRunningInEngine(procInstId);
         } catch (Exception e) {
             // 查不到引擎状态时不能假设"不用终止"，否则又回到状态分裂。
-            log.error("查询引擎实例状态失败: instId={}", instId, e);
+            log.error("查询引擎实例状态失败: instId={}, procInstId={}", instId, procInstId, e);
             throw new WorkflowBusinessException("查询流程运行状态失败: " + e.getMessage(), e);
         }
         if (!running) {
-            log.info("实例在引擎中已结束，跳过引擎终止: instId={}", instId);
+            log.info("实例在引擎中已结束，跳过引擎终止: instId={}, procInstId={}", instId, procInstId);
             return;
         }
         try {
-            flowableEngineGateway.stopProcessInstance(instId, reason);
+            flowableEngineGateway.stopProcessInstance(procInstId, reason);
         } catch (Exception e) {
-            log.error("引擎终止流程实例失败: instId={}", instId, e);
+            log.error("引擎终止流程实例失败: instId={}, procInstId={}", instId, procInstId, e);
             throw new WorkflowBusinessException("终止流程失败: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 20261015-chenweihua（P1-08 自审修正）：业务 instId → 引擎 procInstId 的折算。
+     *
+     * <p>反查查不到时退回原值：兼容「inst_id 就是 procInstId」的历史设计，
+     * 与 {@code WorkflowStartStepApplicationService} 的既有兜底保持同一口径。
+     * 折算本身失败不抛异常 —— 后续的 {@code isInstanceRunningInEngine} 仍会给出结论。
+     */
+    private String resolveProcInstId(String instId) {
+        try {
+            String real = flowableEngineGateway.findProcInstIdByBusinessKey(instId);
+            return (real == null || real.isBlank()) ? instId : real;
+        } catch (Exception e) {
+            log.warn("反查引擎流程实例ID失败，按原值继续: instId={}, err={}", instId, e.getMessage());
+            return instId;
         }
     }
 
@@ -417,16 +442,18 @@ public class ProcessInstanceLifecycleService {
         // 原实现 catch 住引擎异常后照常把业务表标成已删除，于是引擎里实例还在跑、
         // 待办继续派发，业务表却说已删除——两边状态分裂，且用户以为删干净了。
         // 只有"引擎里本来就已结束"这种幂等情形才允许跳过引擎调用。
-        boolean runningInEngine = flowableEngineGateway.isInstanceRunningInEngine(instId);
+        // 20261015-chenweihua 自审修正：判定与删除都要用引擎 procInstId，不能用业务 instId。
+        String procInstId = resolveProcInstId(instId);
+        boolean runningInEngine = flowableEngineGateway.isInstanceRunningInEngine(procInstId);
         if (runningInEngine) {
             try {
-                flowableEngineGateway.deleteProcessInstance(instId, reason);
+                flowableEngineGateway.deleteProcessInstance(procInstId, reason);
             } catch (Exception e) {
-                log.error("Flowable引擎删除失败，业务状态不予提交: instId={}", instId, e);
+                log.error("Flowable引擎删除失败，业务状态不予提交: instId={}, procInstId={}", instId, procInstId, e);
                 throw new WorkflowBusinessException("删除流程失败: " + e.getMessage(), e);
             }
         } else {
-            log.info("实例在引擎中已结束，跳过引擎删除: instId={}", instId);
+            log.info("实例在引擎中已结束，跳过引擎删除: instId={}, procInstId={}", instId, procInstId);
         }
 
         try {

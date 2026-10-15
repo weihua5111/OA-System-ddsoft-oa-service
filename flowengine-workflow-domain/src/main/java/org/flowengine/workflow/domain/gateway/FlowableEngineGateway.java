@@ -205,6 +205,22 @@ public interface FlowableEngineGateway {
     boolean isInstanceRunningInEngine(String processInstanceId);
 
     /**
+     * 由业务主键反查引擎侧真正的流程实例 ID。
+     *
+     * <p>20261015-chenweihua（P1-08 自审修正）：必须存在这个转换。
+     * 启动时 {@code startProcessInstance} 传的是 {@code businessKey = fe_wf_inst_info.inst_id}，
+     * Flowable 会自行分配 {@code ACT_HI_PROCINST.ID_}，两者<b>不相等</b>（实测库上
+     * {@code ID_ = inst_id} 命中 0 行、{@code BUSINESS_KEY_ = inst_id} 命中全部）。
+     * 而 {@code isInstanceRunningInEngine / stopProcessInstance / deleteProcessInstance}
+     * 内部都按 {@code ID_} 查，直接传 {@code instId} 会恒查不到 —— 守卫永远判定「已结束」，
+     * 引擎操作永远不执行。因此凡是拿业务 instId 去操作引擎，必须先过这一层折算。
+     *
+     * @param businessKey 业务实例 ID，即 fe_wf_inst_info.inst_id
+     * @return 引擎侧 procInstId；查不到返回 null，调用方需自行决定是否退回原值
+     */
+    String findProcInstIdByBusinessKey(String businessKey);
+
+    /**
      * 统计某人名下的待办任务数。
      *
      * @param userId 用户 ID
