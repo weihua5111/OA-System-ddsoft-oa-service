@@ -825,9 +825,12 @@ public class MenuCompatController {
                 sql.append(" AND (CAST(type AS TEXT) = ?");
                 args.add(typeValue);
                 // 如果 type 是 16 位以上数字，同时做前缀匹配（取前 14 位）兜底精度丢失场景
-                if (typeValue.matches("\\d{16,}")) {
+                // 20261015-判定式与前缀长度改用 MenuCompatCache 的常量：缓存 key 归一（normalizeKey）
+                // 与本处 SQL 兜底必须同源于同一个规则，否则二者对「同一个菜单套」的认定会漂移，
+                // 又会出现按 type 清不掉缓存的脏键
+                if (MenuCompatCache.isBigDecimalId(typeValue)) {
                     sql.append(" OR CAST(type AS TEXT) LIKE ?");
-                    args.add(typeValue.substring(0, 14) + "%");
+                    args.add(typeValue.substring(0, MenuCompatCache.BIG_ID_PREFIX_LEN) + "%");
                 }
                 sql.append(")");
             }

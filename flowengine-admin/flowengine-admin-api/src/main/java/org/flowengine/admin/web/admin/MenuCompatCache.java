@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * MenuCompatController 的二级缓存（L1 Caffeine + L2 Redis）。
@@ -21,6 +22,9 @@ import java.util.Optional;
  *
  * <p>缓存粒度：按菜单类型 typeId 缓存菜单列表 JSON 形态。
  * 菜单数据为租户/类型维度共享的元数据，没有用户维度，因此不需要按用户分缓存。
+ *
+ * <p>缓存 key：一律经 {@link #normalizeKey(String)} 归一后再使用（读、写、失效三条路径必须用
+ * 同一个 key，否则失效打不中，见该方法的说明）。
  *
  * <p>失效策略：由 {@link MenuCompatController} 的写操作（saveMenu / delMenu / updateSort / delMenuType 等）
  * 调用 {@link #evictMenuList(Long)} / {@link #evictAllMenuLists()} 同时清理 L1 + L2。
@@ -34,7 +38,7 @@ public class MenuCompatCache {
 
     // ==================== L1 Caffeine ====================
 
-    /** L1 菜单列表缓存（key = menuTypeId，value = 该类型下的菜单 Map 列表） */
+    /** L1 菜单列表缓存（key = {@link #normalizeKey(String)} 归一后的 menuTypeId，value = 该类型下的菜单 Map 列表） */
     private final Cache<String, List<Map<String, Object>>> menuListCache;
 
     /** L1 全菜单列表缓存（key 固定为 KEY_ALL，value = 全部菜单 Map 列表） */
@@ -45,6 +49,20 @@ public class MenuCompatCache {
     private static final String KEY_PREFIX = "menu:compat:list:";
     private static final String KEY_ALL = "menu:compat:list:ALL";
     private static final Duration REDIS_TTL = Duration.ofMinutes(30);
+
+    /**
+     * 大数菜单套 ID 形态的判定式：16 位以上纯数字。
+     *
+     * <p>必须是 16 位以上：JS Number 是 IEEE-754 double，只有精度撑到 2^53 以上的大数 ID
+     * （雪花 ID 19 位）才会在前端被截断，短 ID（如 21~33）不存在这个问题，原样做 key 即可。
+     */
+    private static final Pattern BIG_DECIMAL_ID = Pattern.compile("\\d{16,}");
+
+    /**
+     * 大数 ID 归一时保留的前缀长度，与 {@code MenuCompatController#getMenuByMenuType}
+     * 里 SQL 精度丢失兜底用的前缀长度是同一个值，故由本类持有、Controller 引用，避免两处各写一遍而漂移。
+     */
+    public static final int BIG_ID_PREFIX_LEN = 14;
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
@@ -72,6 +90,44 @@ public class MenuCompatCache {
         log.info("[MenuCompatCache] L1 Caffeine 初始化完成: menuList maxSize=64 ttl=10m, allMenus maxSize=1 ttl=10m");
     }
 
+    // ==================== key 归一 ====================
+
+    /**
+     * 把前端传来的菜单套 ID 归一成稳定的缓存 key。
+     *
+     * <p>【20261015-chenweihua-修复陈旧缓存清不掉】归一化前，写入侧用请求里的原始 type 串，
+     * 失效侧 {@link #evictMenuList(Long)} 用 {@code String.valueOf(typeId)}，两侧各自拼 key：
+     * 前端大数精度丢失时（雪花 ID 被 JS Number 截成 2056661566607929300 这类形态），
+     * 两个字符串不相等 → 这条缓存**永远清不掉**，只能等 L1 10 分钟 / L2 30 分钟 TTL 自己过期，
+     * 期间持续返回变更前的菜单。库里已存在被截断的 type（sys_menu 中 2056661566607929300 与
+     * 2056661566607929346 并存），说明该形态确实会打到本接口，不是理论风险。
+     *
+     * <p>归一规则与 getMenuByMenuType 的 SQL 匹配规则严格同源：16 位以上纯数字取前
+     * {@link #BIG_ID_PREFIX_LEN} 位（SQL 对同一形态正是用 {@code LIKE 前14位%} 兜底），
+     * 因此同一逻辑菜单套的所有拼写必然收敛到同一个 key，失效随之命中。
+     * 取前缀可能把两套菜单并入同一 key，但那种情况下 SQL 的 OR 分支本来就会把两套一起查出来，
+     * 缓存内容与 DB 结果一致，不引入新偏差；最坏只是多失效一次，属安全的过度失效。
+     *
+     * @param type 原始 type 串（请求参数或 typeId 的字符串形态）
+     * @return 归一后的 key；入参为 null 时返回 null
+     */
+    static String normalizeKey(String type) {
+        if (type == null) {
+            return null;
+        }
+        String key = type.trim();
+        return isBigDecimalId(key) ? key.substring(0, BIG_ID_PREFIX_LEN) : key;
+    }
+
+    /**
+     * 判定是否为大数 ID 形态（16 位以上纯数字），即可能被 JS 精度截断的那类值。
+     *
+     * <p>供 Controller 的 SQL 兜底分支复用，确保「缓存归一」与「SQL 兜底」永远是同一个判定式。
+     */
+    public static boolean isBigDecimalId(String value) {
+        return value != null && BIG_DECIMAL_ID.matcher(value).matches();
+    }
+
     // ==================== 读：L1 → L2 ====================
 
     /**
@@ -83,31 +139,32 @@ public class MenuCompatCache {
      * @return 缓存的菜单 Map 列表；未命中返回 {@link Optional#empty()}
      */
     public Optional<List<Map<String, Object>>> getMenuList(String type) {
-        if (type == null) {
+        String key = normalizeKey(type);
+        if (key == null || key.isEmpty()) {
             return Optional.empty();
         }
 
         // L1 Caffeine 优先
-        List<Map<String, Object>> l1 = menuListCache.getIfPresent(type);
+        List<Map<String, Object>> l1 = menuListCache.getIfPresent(key);
         if (l1 != null) {
-            log.debug("[MenuCompatCache] getMenuList type={} hit=L1", type);
+            log.debug("[MenuCompatCache] getMenuList key={} hit=L1", key);
             return Optional.of(l1);
         }
 
         // L2 Redis 兜底
-        String redisKey = KEY_PREFIX + type;
+        String redisKey = KEY_PREFIX + key;
         try {
             Object val = redisTemplate.opsForValue().get(redisKey);
             if (val instanceof List) {
                 @SuppressWarnings("unchecked")
                 List<Map<String, Object>> l2 = (List<Map<String, Object>>) val;
-                log.debug("[MenuCompatCache] getMenuList type={} hit=L2, populating L1", type);
+                log.debug("[MenuCompatCache] getMenuList key={} hit=L2, populating L1", key);
                 // 回填 L1，减少下次 Redis 交互
-                menuListCache.put(type, l2);
+                menuListCache.put(key, l2);
                 return Optional.of(l2);
             }
         } catch (Exception e) {
-            log.warn("[MenuCompatCache] getMenuList type={} Redis L2 failed", type, e);
+            log.warn("[MenuCompatCache] getMenuList key={} Redis L2 failed", key, e);
         }
 
         return Optional.empty();
@@ -149,18 +206,19 @@ public class MenuCompatCache {
      * 写入指定菜单类型下的菜单列表缓存（同时写 L1 + L2）。
      */
     public void putMenuList(String type, List<Map<String, Object>> list) {
-        if (type == null || list == null) {
+        String key = normalizeKey(type);
+        if (key == null || key.isEmpty() || list == null) {
             return;
         }
         // L1
-        menuListCache.put(type, list);
+        menuListCache.put(key, list);
         // L2 Redis
-        String redisKey = KEY_PREFIX + type;
+        String redisKey = KEY_PREFIX + key;
         try {
             redisTemplate.opsForValue().set(redisKey, list, REDIS_TTL);
-            log.debug("[MenuCompatCache] putMenuList type={} size={} written to L1+L2", type, list.size());
+            log.debug("[MenuCompatCache] putMenuList key={} size={} written to L1+L2", key, list.size());
         } catch (Exception e) {
-            log.warn("[MenuCompatCache] putMenuList type={} Redis L2 write failed", type, e);
+            log.warn("[MenuCompatCache] putMenuList key={} Redis L2 write failed", key, e);
         }
     }
 
@@ -189,22 +247,23 @@ public class MenuCompatCache {
      *
      * <p>触发时机：saveMenu / delMenu / updateSort / copyAddMenuType 等写操作后
      *
-     * @param typeId 菜单类型 ID，{@code null} 时不清任何 key（用 {@link #evictAllMenuLists()} 清全部）
+     * @param typeId 菜单类型 ID，{@code null} 时不清任何 key（用 {@link #evictAllMenus()} 清全部）
      */
     public void evictMenuList(Long typeId) {
         if (typeId == null) {
             return;
         }
-        String typeIdStr = String.valueOf(typeId);
+        // 与 getMenuList / putMenuList 用同一个归一化 key，否则精度丢失形态的条目清不掉（见 normalizeKey）
+        String key = normalizeKey(String.valueOf(typeId));
 
         // L1
-        menuListCache.invalidate(typeIdStr);
+        menuListCache.invalidate(key);
         // L2 Redis
         try {
-            redisTemplate.delete(KEY_PREFIX + typeIdStr);
-            log.info("[MenuCompatCache] evictMenuList typeId={} evicted from L1+L2", typeIdStr);
+            redisTemplate.delete(KEY_PREFIX + key);
+            log.info("[MenuCompatCache] evictMenuList key={} evicted from L1+L2", key);
         } catch (Exception e) {
-            log.warn("[MenuCompatCache] evictMenuList typeId={} Redis L2 evict failed", typeIdStr, e);
+            log.warn("[MenuCompatCache] evictMenuList key={} Redis L2 evict failed", key, e);
         }
 
         // 任何菜单变更都使全菜单缓存失效
