@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -131,6 +132,41 @@ public class MenuCompatCache {
     // ==================== 读：L1 → L2 ====================
 
     /**
+     * 菜单列表 → JSON 字符串，用于写 Redis L2。
+     *
+     * <p>20261016-chenweihua：补上这层序列化。字段声明的是 {@code RedisTemplate<String, Object>}，
+     * 但容器里注入的实际是 StringRedisTemplate —— 泛型擦除让 {@code StringRedisTemplate extends
+     * RedisTemplate<String, String>} 在编译期可以赋给 {@code RedisTemplate<String, Object>}，
+     * 于是 value 序列化器是 StringRedisSerializer，直接 set 一个 List 会抛
+     * {@code ClassCastException: ArrayList cannot be cast to String}（被 catch 住只记 WARN，
+     * 于是 L2 从来没写进去过，一直静默退化到 L1）。读端同样受害：get 回来的是 String，
+     * {@code val instanceof List} 恒为 false，L2 也永远命中不了。两侧一起改成
+     * 显式 JSON 收发，不动 bean 装配，避免波及其他用到该模板的地方。</p>
+     *
+     * @return JSON 字符串；序列化失败返回 null（调用方跳过写 L2，不影响 L1）
+     */
+    private String toJson(List<Map<String, Object>> list) {
+        try {
+            return objectMapper.writeValueAsString(list);
+        } catch (JsonProcessingException e) {
+            log.warn("[MenuCompatCache] 菜单列表序列化失败，跳过 L2 写入", e);
+            return null;
+        }
+    }
+
+    /**
+     * JSON 字符串 → 菜单列表，用于读 Redis L2。解析失败返回 null（视为未命中，回源 DB）。
+     */
+    private List<Map<String, Object>> fromJson(String json) {
+        try {
+            return objectMapper.readValue(json, new TypeReference<List<Map<String, Object>>>() {});
+        } catch (JsonProcessingException e) {
+            log.warn("[MenuCompatCache] L2 缓存反序列化失败，按未命中处理", e);
+            return null;
+        }
+    }
+
+    /**
      * 获取指定菜单类型的菜单列表缓存。
      *
      * <p>读流程：L1 Caffeine → L2 Redis → Optional.empty()（回源 DB）
@@ -155,13 +191,14 @@ public class MenuCompatCache {
         String redisKey = KEY_PREFIX + key;
         try {
             Object val = redisTemplate.opsForValue().get(redisKey);
-            if (val instanceof List) {
-                @SuppressWarnings("unchecked")
-                List<Map<String, Object>> l2 = (List<Map<String, Object>>) val;
-                log.debug("[MenuCompatCache] getMenuList key={} hit=L2, populating L1", key);
-                // 回填 L1，减少下次 Redis 交互
-                menuListCache.put(key, l2);
-                return Optional.of(l2);
+            if (val instanceof String json && !json.isBlank()) {
+                List<Map<String, Object>> l2 = fromJson(json);
+                if (l2 != null) {
+                    log.debug("[MenuCompatCache] getMenuList key={} hit=L2, populating L1", key);
+                    // 回填 L1，减少下次 Redis 交互
+                    menuListCache.put(key, l2);
+                    return Optional.of(l2);
+                }
             }
         } catch (Exception e) {
             log.warn("[MenuCompatCache] getMenuList key={} Redis L2 failed", key, e);
@@ -186,12 +223,13 @@ public class MenuCompatCache {
         // L2 Redis 兜底
         try {
             Object val = redisTemplate.opsForValue().get(KEY_ALL);
-            if (val instanceof List) {
-                @SuppressWarnings("unchecked")
-                List<Map<String, Object>> l2 = (List<Map<String, Object>>) val;
-                log.debug("[MenuCompatCache] getAllMenus hit=L2, populating L1");
-                allMenusCache.put(KEY_ALL, l2);
-                return Optional.of(l2);
+            if (val instanceof String json && !json.isBlank()) {
+                List<Map<String, Object>> l2 = fromJson(json);
+                if (l2 != null) {
+                    log.debug("[MenuCompatCache] getAllMenus hit=L2, populating L1");
+                    allMenusCache.put(KEY_ALL, l2);
+                    return Optional.of(l2);
+                }
             }
         } catch (Exception e) {
             log.warn("[MenuCompatCache] getAllMenus Redis L2 failed", e);
@@ -214,8 +252,12 @@ public class MenuCompatCache {
         menuListCache.put(key, list);
         // L2 Redis
         String redisKey = KEY_PREFIX + key;
+        String json = toJson(list);
+        if (json == null) {
+            return;
+        }
         try {
-            redisTemplate.opsForValue().set(redisKey, list, REDIS_TTL);
+            redisTemplate.opsForValue().set(redisKey, json, REDIS_TTL);
             log.debug("[MenuCompatCache] putMenuList key={} size={} written to L1+L2", key, list.size());
         } catch (Exception e) {
             log.warn("[MenuCompatCache] putMenuList key={} Redis L2 write failed", key, e);
@@ -232,8 +274,12 @@ public class MenuCompatCache {
         // L1
         allMenusCache.put(KEY_ALL, list);
         // L2 Redis
+        String json = toJson(list);
+        if (json == null) {
+            return;
+        }
         try {
-            redisTemplate.opsForValue().set(KEY_ALL, list, REDIS_TTL);
+            redisTemplate.opsForValue().set(KEY_ALL, json, REDIS_TTL);
             log.debug("[MenuCompatCache] putAllMenus size={} written to L1+L2", list.size());
         } catch (Exception e) {
             log.warn("[MenuCompatCache] putAllMenus Redis L2 write failed", e);

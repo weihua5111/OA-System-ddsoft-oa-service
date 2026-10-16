@@ -203,12 +203,21 @@ public class AuthController {
      *
      * <p>access token 只保存在前端内存，刷新页面即丢失，靠此接口静默续期。
      * 刷新令牌一次性消费并轮换，登出即失效。</p>
+     *
+     * <p>20261016-chenweihua：换发失败改为抛 NotLoginException（真 401），不再返回
+     * HTTP 200 + 业务码 500。原因是前端的「静默续期 + 重试」只在两种情况下才会触发：
+     * 一是 HTTP 401，二是业务码命中 VITE_SERVICE_EXPIRED_TOKEN_CODES。后者当前
+     * 无人配置（.env 里根本没定义），数组为空，于是返回 200/500 会同时躲开这两条路径，
+     * 响应被原样丢弃 —— 表现为页面停在「正在加载应用」且不跳登录页。改成 401 后直接
+     * 复用前端已验证过的 handleUnauthorized 分支。另外 ModuleLoggingInterceptor 只记
+     * HTTP 状态码，返回 200 时日志里看不出换发究竟成功还是失败，排查成本极高。</p>
      */
     @PostMapping("/refresh")
     public R<LoginVo> refresh() {
         LoginUser loginUser = refreshTokenService.redeem();
         if (loginUser == null) {
-            return R.fail("登录状态已失效，请重新登录");
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                NotLoginException.NOT_TOKEN, "登录状态已失效，请重新登录", null);
         }
         SaLoginParameter model = new SaLoginParameter();
         model.setDeviceType(loginUser.getDeviceType());
@@ -233,15 +242,21 @@ public class AuthController {
      *
      * <p>本接口走的是普通 HTTP 请求，令牌在 Authorization 头里，不经过 URL。
      * /auth/** 被网关排除在登录校验之外，所以这里显式判一次登录态。</p>
+     *
+     * <p>20261016-chenweihua：未登录一律抛 NotLoginException（真 401），不再返回
+     * HTTP 200 + 业务码 500。改的理由同 {@link #refresh()}：前端只有 HTTP 401 与
+     * 「命中 VITE_SERVICE_EXPIRED_TOKEN_CODES」两条恢复路径，后者当前为空数组，
+     * 200/500 会被两边同时跳过 —— SSE 票据永远换不到，页面卡在加载中且不会跳登录。
+     * 这里改用 StpUtil.checkLogin()，让它抛出类型正确的 NotLoginException，
+     * 与其它受保护接口的行为完全一致。</p>
      */
     @PostMapping("/connection-ticket")
     public R<Map<String, Object>> connectionTicket() {
-        if (!StpUtil.isLogin()) {
-            return R.fail("登录状态已失效，请重新登录");
-        }
+        StpUtil.checkLogin();
         String ticket = connectionTicketService.issue(StpUtil.getTokenValue());
         if (ticket == null) {
-            return R.fail("当前会话无法建立长连接，请重新登录");
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                NotLoginException.INVALID_TOKEN, "当前会话无法建立长连接，请重新登录", null);
         }
         Map<String, Object> data = new HashMap<>(2);
         data.put("ticket", ticket);
