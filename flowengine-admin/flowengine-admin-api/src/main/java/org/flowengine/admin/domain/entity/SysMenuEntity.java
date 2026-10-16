@@ -3,6 +3,8 @@ package org.flowengine.admin.domain.entity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 
 import java.io.Serial;
@@ -21,13 +23,22 @@ public class SysMenuEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    // 20261016-陈伟华-大数 ID 一律序列化为字符串：
+    //   menu_id/parent_id/type 是 19 位雪花 ID，超出 JS Number.MAX_SAFE_INTEGER(2^53-1)，
+    //   以 JSON number 下发会在浏览器 JSON.parse 阶段不可逆地丢精度
+    //   （2056661566607929346 落到 double 是 ...344，字符串化后成为 ...300，库里已出现过该脏值），
+    //   前端再把变形值提交回来，就会写脏 sys_menu.type / parent_id 与 sys_role_menu.menu_id。
+    //   项目无全局 Long→String 的 Jackson 配置，故在实体字段级声明，覆盖所有直接返回本实体的接口
+    //   （/fe/admin/sys/menu/**、/fe/menu/**）。反序列化方向不受影响（前端传字符串，Jackson 能解析回 Long）。
     @TableId("menu_id")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long menuId;
 
     /** 菜单名称 */
     private String menuName;
 
     /** 父菜单ID */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long parentId;
 
     /** 父菜单ID列表（如0,1,2格式） */
@@ -39,6 +50,7 @@ public class SysMenuEntity implements Serializable {
 
     /** 菜单类型ID */
     @TableField("type")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long typeId;
 
     /** 路由地址 */
@@ -98,6 +110,7 @@ public class SysMenuEntity implements Serializable {
     private String target;
 
     /** 顶部菜单ID */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long topMenuId;
 
     /** 应用图标 */
