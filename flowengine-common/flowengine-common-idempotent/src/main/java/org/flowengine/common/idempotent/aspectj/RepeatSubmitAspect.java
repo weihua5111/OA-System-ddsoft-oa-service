@@ -6,6 +6,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.crypto.SecureUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.AfterThrowing;
@@ -33,6 +34,7 @@ import java.util.StringJoiner;
  *
  * @author 陈伟华
  */
+@Slf4j
 @Aspect
 public class RepeatSubmitAspect {
 
@@ -60,6 +62,15 @@ public class RepeatSubmitAspect {
         if (RedisUtils.setObjectIfAbsent(cacheRepeatKey, "", Duration.ofMillis(interval))) {
             KEY_CACHE.set(cacheRepeatKey);
         } else {
+            // 2026-10-16：本次没有占到占位符，KEY_CACHE 里可能还留着同线程上一次请求的键。
+            // 必须先清掉，否则紧随其后的 @AfterThrowing 会把那条"不相干"的键删掉，
+            // 等于替别的接口提前解锁防重。
+            KEY_CACHE.remove();
+            // 防重是唯一会被正常用户高频误触的拦截器，却从不记录是哪个接口在拦，
+            // 现场只看到 GlobalExceptionHandler 打的「不允许重复提交」，无法定位。
+            // 这里补 WARN，带上 url 与占位键，运维可直接据此判断是重复点击还是并发页面。
+            log.warn("[防重拦截] 命中重复提交并拒绝: url={}, interval={}ms, 占位键={}",
+                    url, interval, cacheRepeatKey);
             String message = repeatSubmit.message();
             if (StringUtils.startsWith(message, "{") && StringUtils.endsWith(message, "}")) {
                 message = MessageUtils.message(StringUtils.substring(message, 1, message.length() - 1));
@@ -70,22 +81,39 @@ public class RepeatSubmitAspect {
 
     @AfterReturning(pointcut = "@annotation(repeatSubmit)", returning = "jsonResult")
     public void doAfterReturning(JoinPoint joinPoint, RepeatSubmit repeatSubmit, Object jsonResult) {
-        if (jsonResult instanceof R<?> r) {
-            try {
-                if (r.getCode() == R.SUCCESS) {
-                    return;
-                }
-                RedisUtils.deleteObject(KEY_CACHE.get());
-            } finally {
-                KEY_CACHE.remove();
+        try {
+            // 2026-10-16：清理必须放在 R 判断之外。原实现整个 if 都在 instanceof 里面，
+            // 返回 void / 自定义类型的接口不会走到 remove()，键会残留在 Tomcat 复用线程上。
+            if (jsonResult instanceof R<?> r && r.getCode() != R.SUCCESS) {
+                releaseKey();
             }
+        } finally {
+            KEY_CACHE.remove();
         }
     }
 
     @AfterThrowing(value = "@annotation(repeatSubmit)", throwing = "e")
     public void doAfterThrowing(JoinPoint joinPoint, RepeatSubmit repeatSubmit, Exception e) {
-        RedisUtils.deleteObject(KEY_CACHE.get());
-        KEY_CACHE.remove();
+        try {
+            releaseKey();
+        } finally {
+            KEY_CACHE.remove();
+        }
+    }
+
+    /**
+     * 删除本线程占用的防重占位键并清空 ThreadLocal。
+     * <p>
+     * 2026-10-16：必须判空后再删。{@code RedisUtils.deleteObject(Object)} 内部走
+     * {@code String.valueOf(key)}，key 为 null 时会退化成对字面量 {@code "null"} 这个
+     * 桶发一条无意义的 DEL。防重被拦时本线程并没有占位符（见 doBefore 已先 remove），
+     * 不判空就是每次拦截都白发一次 Redis 往返。
+     */
+    private void releaseKey() {
+        String key = KEY_CACHE.get();
+        if (key != null) {
+            RedisUtils.deleteObject(key);
+        }
     }
 
     private String argsArrayToString(Object[] paramsArray) {
