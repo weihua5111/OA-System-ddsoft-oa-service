@@ -298,19 +298,59 @@ public class ConfigQueryApplicationService {
         }
 
         // 第 3 兜底：实时查 timing_submit_rule 表
-        String procKey = loadInst(instId).map(InstInfo::getProcKey).orElse(null);
-        if (procKey != null && !procKey.isBlank()) {
-            List<TimingSubmitRule> live = timingSubmitRuleRepository.findByModelKey(procKey);
-            if (!live.isEmpty()) {
-                List<Map<String, Object>> maps = new ArrayList<>();
-                for (TimingSubmitRule p : live) {
-                    maps.add(objectMapper.convertValue(p,
-                            new TypeReference<Map<String, Object>>() {}));
+        // 2026-10-16：fe_wf_timing_submit_rule 已按 (definition_id, proc_version) 隔离，
+        // 同一个 definition_id 下并存各版本各一条行。这里必须按"实例自身的版本"取，
+        // 否则运行中的 V8 实例会读到 V1 的定时规则（跨版本配置串用）。
+        // 版本解析不出来时返回空而不是退回全版本查询 —— 宁可没规则，也不能给错版本。
+        if (instOpt.isPresent()) {
+            InstInfo inst = instOpt.get();
+            String procKey = inst.getProcKey();
+            Integer procVersion = resolveInstanceProcVersion(inst);
+            if (procKey != null && !procKey.isBlank() && procVersion != null) {
+                // definition_id 列实际存的是 fe_wf_model.id 的字符串形式，不是 model_key
+                // （现网 fe_wf_timing_submit_rule 全表 3 行均为雪花 id）。
+                // 直接拿 procKey 去匹配永远查不到，故先解析成 model.id 再查；
+                // model 解析不到时退回 procKey，兼容历史上按 model_key 存储的部署。
+                String definitionId = workflowModelRepository.findByModelKey(procKey)
+                        .map(m -> m.getId() == null ? procKey : String.valueOf(m.getId()))
+                        .orElse(procKey);
+                List<TimingSubmitRule> live =
+                        timingSubmitRuleRepository.findByModelKey(definitionId, procVersion);
+                if (!live.isEmpty()) {
+                    List<Map<String, Object>> maps = new ArrayList<>();
+                    for (TimingSubmitRule p : live) {
+                        maps.add(objectMapper.convertValue(p,
+                                new TypeReference<Map<String, Object>>() {}));
+                    }
+                    return Optional.of(maps);
                 }
-                return Optional.of(maps);
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * 从实例的 procId 解析流程版本号。
+     * <p>instInfo.proc_id 形如 {@code model_xxx:8:15004}（modelKey:version:deployId），
+     * 与 ProcessInstanceConfigService.resolveInstanceProcVersion 同一口径。
+     *
+     * @return 版本号；解析不出或小于 1 时返回 null
+     */
+    private Integer resolveInstanceProcVersion(InstInfo instInfo) {
+        String procId = instInfo == null ? null : instInfo.getProcId();
+        if (procId == null || procId.isBlank()) {
+            return null;
+        }
+        String[] parts = procId.split(":");
+        if (parts.length < 2) {
+            return null;
+        }
+        try {
+            int version = Integer.parseInt(parts[1].trim());
+            return version >= 1 ? version : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /**

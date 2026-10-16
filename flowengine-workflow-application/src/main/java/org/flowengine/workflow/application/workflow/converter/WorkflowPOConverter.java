@@ -609,7 +609,13 @@ public interface WorkflowPOConverter {
         @Mapping(target = "createTime", ignore = true),
         @Mapping(target = "isDeleted", ignore = true),
         @Mapping(target = "collection", ignore = true),
-        @Mapping(target = "source", ignore = true)
+        @Mapping(target = "source", ignore = true),
+        // 20261015-bug-fix：ProcInfoPO（fe_wf_proc_info）没有这三列，
+        // 它们属于 fe_wf_model，由 ProcessDefinitionApplicationService 的 buildDrafts /
+        // buildPublished 从 WorkflowModelPO 透传，MapStruct 这里无从取值。
+        @Mapping(target = "createBy", ignore = true),
+        @Mapping(target = "creatorName", ignore = true),
+        @Mapping(target = "externalUse", ignore = true)
     })
     ProcessDefinitionDTO toProcessDefinitionDTO(ProcInfoPO po);
     List<ProcessDefinitionDTO> toProcessDefinitionDTOList(List<ProcInfoPO> poList);

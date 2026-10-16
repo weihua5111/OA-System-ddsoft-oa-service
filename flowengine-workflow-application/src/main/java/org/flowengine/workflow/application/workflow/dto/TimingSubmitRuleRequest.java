@@ -1,7 +1,9 @@
 package org.flowengine.workflow.application.workflow.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,16 @@ public class TimingSubmitRuleRequest {
     @NotBlank(message = "流程定义ID不能为空")
     private String definitionId;
 
+    /**
+     * 流程定义版本号（2026-10-16 起必填）
+     * 保存时按 (definitionId, procVersion) 定位唯一一条配置，编辑 V1 不会影响 V2..Vn。
+     * 前端需在每次保存时带上当前编辑的版本号。
+     */
+    @Schema(description = "流程定义版本号(从1开始)", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "流程版本号不能为空")
+    @Min(value = 1, message = "流程版本号必须大于等于1")
+    private Integer procVersion;
+
     @Schema(description = "是否启用: 0-禁用, 1-启用")
     private Integer enabled;
 
@@ -31,8 +43,9 @@ public class TimingSubmitRuleRequest {
 
     public TimingSubmitRuleRequest() {}
 
-    public TimingSubmitRuleRequest(String definitionId, Integer enabled, List<TimingRuleDTO> rules, List<StepDefaultDTO> stepDefaults) {
+    public TimingSubmitRuleRequest(String definitionId, Integer procVersion, Integer enabled, List<TimingRuleDTO> rules, List<StepDefaultDTO> stepDefaults) {
         this.definitionId = definitionId;
+        this.procVersion = procVersion;
         this.enabled = enabled;
         this.rules = rules;
         this.stepDefaults = stepDefaults;
@@ -40,6 +53,8 @@ public class TimingSubmitRuleRequest {
 
     public String getDefinitionId() { return definitionId; }
     public void setDefinitionId(String definitionId) { this.definitionId = definitionId; }
+    public Integer getProcVersion() { return procVersion; }
+    public void setProcVersion(Integer procVersion) { this.procVersion = procVersion; }
     public Integer getEnabled() { return enabled; }
     public void setEnabled(Integer enabled) { this.enabled = enabled; }
     public List<TimingRuleDTO> getRules() { return rules; }

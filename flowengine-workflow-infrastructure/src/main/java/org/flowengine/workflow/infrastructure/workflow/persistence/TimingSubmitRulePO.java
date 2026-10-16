@@ -32,6 +32,13 @@ public class TimingSubmitRulePO {
     private String definitionId;
 
     /**
+     * 流程定义版本号
+     * 2026-10-16 新增：定时提交配置按版本隔离，编辑 V1 不再影响 V2..Vn
+     */
+    @TableField("proc_version")
+    private Integer procVersion;
+
+    /**
      * 是否启用: 0-禁用, 1-启用
      */
     @TableField("enabled")

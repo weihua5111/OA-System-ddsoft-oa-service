@@ -3,6 +3,7 @@ package org.flowengine.workflow.application.model;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
+import org.flowengine.workflow.application.model.converter.ModelBusinessFieldConverter;
 import org.flowengine.workflow.application.model.dto.FlowCategoryDTO;
 import org.flowengine.workflow.application.model.dto.FlowModelDTO;
 import org.flowengine.workflow.application.model.dto.FlowModelVersionDTO;
@@ -1696,62 +1697,11 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
     // ========== 私有方法 ==========
 
     private FlowModelDTO convertToDTO(WorkflowModel po) {
-        FlowModelDTO dto = new FlowModelDTO();
-        dto.setId(String.valueOf(po.getId()));
-        dto.setName(po.getModelName());
-        dto.setKey(po.getModelKey());
-        dto.setDescription(po.getDescription());
-        dto.setVersion(po.getVersion());
-        dto.setProcVersion(po.getProcVersion());
-        dto.setBpmnXmlHash(po.getBpmnXmlHash());
-        dto.setRev(po.getRev());
-        dto.setCategoryId(po.getCategoryId());
-        dto.setModelEditorJson(po.getModelEditorJson());
-        dto.setXml(po.getBpmnXml());
-        dto.setSvgXml(po.getModelSvgXml());
-        dto.setStatus(po.getStatus());
-        dto.setCreateBy(po.getCreateBy() != null ? parseLong(po.getCreateBy()) : null);
-        dto.setCreateTime(po.getCreateTime());
-        dto.setLastUpdateTime(po.getUpdateTime());
-
-        // 业务信息
-        dto.setIntroduce(po.getIntroduce());
-        dto.setCover(po.getCover());
-        dto.setPreview(po.getPreview());
-        dto.setCreateImage(po.getCreateImage());
-        dto.setPricing(po.getPricing());
-        dto.setPricingTime(po.getPricingTime());
-        dto.setCanTry(po.getCanTry());
-        dto.setExternalUse(po.getExternalUse());
-
-        // 20260730-best practice：协作状态指示器需要
-        // updateBy 存的是字符串（createBy 同字段名），尝试 parseLong 给前端用
-        if (po.getUpdateBy() != null) {
-            try {
-                dto.setUpdateBy(Long.parseLong(po.getUpdateBy()));
-            } catch (NumberFormatException ignore) {
-                /* username 不是数字，setUpdateBy 不接受 String，跳过；前端可以改用 createByName */
-            }
-        }
-        dto.setUpdateTime(po.getUpdateTime());
-
-        // 分类标签
-        dto.setMarketGroup(po.getMarketGroup());
-        dto.setIndustry(po.getIndustry());
-        dto.setType(po.getType());
-
-        // 市场配置
-        dto.setShelvesMarket(po.getShelvesMarket());
-        dto.setRecommend(po.getRecommend());
-        dto.setBoutique(po.getBoutique());
-        dto.setSelectedMark(po.getSelectedMark());
-        dto.setUseMost(po.getUseMost());
-        dto.setJustIn(po.getJustIn());
-
-        // 管理部门
-        dto.setDept(po.getDept());
-
-        return dto;
+        // 20261015-统一映射：业务字段搬运改由 ModelBusinessFieldConverter 按 ModelBusinessFields
+        // 字段清单自动生成，不再手写 21 行 setXxx(getXxx())。
+        // 该转换器对 DTO 用 unmappedTargetPolicy=ERROR：领域模型新增字段而本 DTO 未暴露时直接编译失败，
+        // 杜绝「存进去了但编辑框不回显」这类静默不一致。
+        return ModelBusinessFieldConverter.INSTANCE.toFlowModelDTO(po);
     }
 
     private FlowCategoryDTO convertToCategoryDTO(Category po) {

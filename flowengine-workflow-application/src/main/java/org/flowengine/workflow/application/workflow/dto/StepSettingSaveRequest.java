@@ -193,5 +193,10 @@ public class StepSettingSaveRequest implements Serializable {
 
         // Tab 13 - 拼接
         private String splicingConfig;
+
+        // 【20261016】开始事件子配置：{conditionSubmit, eventSubmit, apiSubmit} 整体 JSON 字符串。
+        // 三项同属开始事件面板且整体读写，故用单列承载，不拆三列。
+        @Schema(description = "开始事件子配置 JSON：{conditionSubmit, eventSubmit, apiSubmit}")
+        private String startEventConfig;
     }
 }

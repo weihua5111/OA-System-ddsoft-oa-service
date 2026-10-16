@@ -34,6 +34,15 @@ public class ProcessDefinitionDTO {
     @Schema(description = "分类名称")
     private String categoryName;
 
+    @Schema(description = "创建人ID（来自 fe_wf_model.create_by，可能是 SaToken 风格字符串）")
+    private String createBy;
+
+    @Schema(description = "创建人名称（由 createBy 反查 sys_user 得出）")
+    private String creatorName;
+
+    @Schema(description = "外部使用: 0-否, 1-是（来自 fe_wf_model.external_use）")
+    private Integer externalUse;
+
     @Schema(description = "管理部门ID(逗号分隔,来自 fe_wf_model.dept)")
     private String deptId;
 

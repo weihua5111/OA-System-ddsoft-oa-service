@@ -144,4 +144,8 @@ public class StepSetting {
     private String operationConfig;
     private String kanbanConfig;
     private String splicingConfig;
+
+    // ===== 开始事件子配置（2026-10-16 新增）=====
+    /** {conditionSubmit, eventSubmit, apiSubmit} 整体 JSON；此前无落库入口，保存后刷新即丢失 */
+    private String startEventConfig;
 }

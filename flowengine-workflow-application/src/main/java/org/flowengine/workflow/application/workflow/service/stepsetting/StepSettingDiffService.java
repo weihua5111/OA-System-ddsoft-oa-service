@@ -167,6 +167,9 @@ public class StepSettingDiffService {
         putIfNotNull(node, "operationConfig", po.getOperationConfig());
         putIfNotNull(node, "kanbanConfig", po.getKanbanConfig());
         putIfNotNull(node, "splicingConfig", po.getSplicingConfig());
+        // 2026-10-16：新增 start_event_config（开始事件的 conditionSubmit/eventSubmit/apiSubmit）。
+        // 本方法是逐字段枚举的，新增列若不同步登记，乐观锁冲突时的 /diff 字段级合并就会漏掉这块配置。
+        putIfNotNull(node, "startEventConfig", po.getStartEventConfig());
 
         return node;
     }

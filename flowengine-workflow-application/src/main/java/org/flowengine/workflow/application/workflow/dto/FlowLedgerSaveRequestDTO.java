@@ -27,6 +27,9 @@ public class FlowLedgerSaveRequestDTO {
     @Schema(description = "流程ID")
     private String flowId;
 
+    @Schema(description = "流程版本号：配置按 (flowId, procVersion) 唯一，必填且 >= 1")
+    private Integer procVersion;
+
     @Schema(description = "默认每页条数")
     private Integer pageSize;
 
@@ -59,6 +62,7 @@ public class FlowLedgerSaveRequestDTO {
         FlowLedgerConfigDTO dto = new FlowLedgerConfigDTO();
         dto.setConfigId(this.configId);
         dto.setFlowId(this.getEffectiveFlowId());
+        dto.setProcVersion(this.procVersion);
         dto.setPageSize(this.pageSize);
         dto.setViewAllUsers(this.viewAllUsers);
         dto.setExportAllUsers(this.exportAllUsers);

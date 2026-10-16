@@ -27,28 +27,34 @@ public class FlowLedgerController {
     private final FlowLedgerService flowLedgerService;
 
     @GetMapping("/config")
-    @Operation(summary = "获取台账配置", description = "根据流程ID获取台账配置")
+    @Operation(summary = "获取台账配置", description = "根据流程ID + 流程版本号获取台账配置")
     public R<FlowLedgerConfigDTO> getConfig(
-            @Parameter(description = "流程ID") @RequestParam String flowId) {
-        return R.ok(flowLedgerService.getConfigByFlowId(flowId));
+            @Parameter(description = "流程ID") @RequestParam String flowId,
+            @Parameter(description = "流程版本号（必传），必须 >= 1；缺失或非法返回业务异常")
+            @RequestParam(required = false) Integer procVersion) {
+        return R.ok(flowLedgerService.getConfigByFlowId(flowId, procVersion));
     }
 
     @GetMapping("/config/list")
-    @Operation(summary = "获取台账配置列表", description = "根据流程ID获取台账配置列表")
+    @Operation(summary = "获取台账配置列表",
+            description = "根据流程ID获取该流程全部版本的台账配置，按返回项 procVersion 区分版本")
     public R<List<FlowLedgerConfigDTO>> getConfigList(
             @Parameter(description = "流程ID") @RequestParam String flowId) {
         return R.ok(flowLedgerService.getConfigListByFlowId(flowId));
     }
 
     @PostMapping("/config/save")
-    @Operation(summary = "保存台账配置", description = "保存或更新台账配置；前端仅在 data.saved===true 时弹成功")
+    @Operation(summary = "保存台账配置",
+            description = "按 (flowId, procVersion) 保存或更新台账配置（procVersion 必填且 >= 1）；"
+                    + "前端仅在 data.saved===true 时弹成功")
     public R<SaveResult> saveConfig(@Validated @RequestBody FlowLedgerConfigDTO dto) {
-        log.info("保存台账配置: flowId={}", dto.getFlowId());
+        log.info("保存台账配置: flowId={}, procVersion={}", dto.getFlowId(), dto.getProcVersion());
         SaveResult result = flowLedgerService.saveConfig(dto);
         if (result.isSaved()) {
             return R.ok(result);
         }
-        log.warn("保存台账配置未真存: flowId={}, result={}", dto.getFlowId(), result);
+        log.warn("保存台账配置未真存: flowId={}, procVersion={}, result={}",
+                dto.getFlowId(), dto.getProcVersion(), result);
         return new R<>(R.FAIL_CODE, "保存失败：数据库未确认写入", result);
     }
 

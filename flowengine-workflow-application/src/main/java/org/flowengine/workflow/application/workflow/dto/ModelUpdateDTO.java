@@ -1,28 +1,30 @@
 package org.flowengine.workflow.application.workflow.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.math.BigDecimal;
 
 /**
  * 更新流程模型DTO
+ * <p>
+ * 业务表单字段全部继承自 {@link ModelBusinessFields}（唯一事实来源），
+ * 本类只声明「模型本体字段」——{@code modelEditorJson} / {@code formJson} /
+ * {@code formType} 由 BPMN 编辑器等其它链路维护，业务弹窗不提交它们，
+ * 因此更新时必须保持「传了才改、没传不动」的语义，绝不能被 null 覆盖。
+ *
+ * @author chenweihua
+ * @since 2026-10-15
  */
 @Data
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "更新流程模型")
-public class ModelUpdateDTO {
-    @Schema(description = "模型名称")
-    private String modelName;
-
-    @Schema(description = "分类ID")
-    private String categoryId;
-
-    @Schema(description = "描述")
-    private String description;
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class ModelUpdateDTO extends ModelBusinessFields {
 
     @Schema(description = "模型编辑器JSON")
     private String modelEditorJson;
@@ -32,76 +34,4 @@ public class ModelUpdateDTO {
 
     @Schema(description = "表单类型")
     private String formType;
-
-    // ========== 新增字段 - 业务信息 ==========
-
-    @Schema(description = "业务简介")
-    private String introduce;
-
-    /**
-     * 封面图 ossId（字符串）。
-     * 前端上传成功后从 OSS 上传响应的 ossId 字段取值填入，保存时直接存 ossId。
-     */
-    @Schema(description = "封面图 ossId")
-    private String cover;
-
-    /**
-     * 预览图 ossId 列表（逗号分隔，如 "123,456,789"）。
-     */
-    @Schema(description = "预览图 ossId 列表（逗号分隔）")
-    private String preview;
-
-    /**
-     * 图标 ossId（字符串）。
-     */
-    @Schema(description = "图标 ossId")
-    private String createImage;
-
-    @Schema(description = "定价")
-    private BigDecimal pricing;
-
-    @Schema(description = "定价时间: 0-永久, 1-每年")
-    private String pricingTime;
-
-    @Schema(description = "试用天数")
-    private Integer canTry;
-
-    @Schema(description = "外部使用: 0-否, 1-是")
-    private Integer externalUse;
-
-    // ========== 新增字段 - 分类标签 ==========
-
-    @Schema(description = "市场分类")
-    private String marketGroup;
-
-    @Schema(description = "行业")
-    private String industry;
-
-    @Schema(description = "标签")
-    private String type;
-
-    // ========== 新增字段 - 市场配置 ==========
-
-    @Schema(description = "上架市场")
-    private String shelvesMarket;
-
-    @Schema(description = "小编推荐")
-    private String recommend;
-
-    @Schema(description = "精品表单")
-    private String boutique;
-
-    @Schema(description = "行业精选")
-    private String selectedMark;
-
-    @Schema(description = "使用最多")
-    private String useMost;
-
-    @Schema(description = "最新上架")
-    private String justIn;
-
-    // ========== 新增字段 - 管理部门 ==========
-
-    @Schema(description = "管理部门")
-    private String dept;
 }

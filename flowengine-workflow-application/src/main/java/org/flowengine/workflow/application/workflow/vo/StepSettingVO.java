@@ -164,6 +164,11 @@ public class StepSettingVO implements Serializable {
     // ===== Tab 13 - 拼接设置 =====
     private JsonNode splicingConfig;
 
+    // ===== 开始事件子配置（2026-10-16 新增）=====
+    /** {conditionSubmit, eventSubmit, apiSubmit}；未配置时为 NullNode，与既有 *_config 列一致 */
+    @Schema(description = "开始事件子配置（触发条件/事件配置/接口提交）")
+    private JsonNode startEventConfig;
+
     // ===== 审计字段 =====
     private String createBy;
     private LocalDateTime createTime;

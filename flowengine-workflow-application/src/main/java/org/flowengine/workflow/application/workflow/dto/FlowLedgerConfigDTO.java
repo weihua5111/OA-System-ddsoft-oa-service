@@ -21,6 +21,9 @@ public class FlowLedgerConfigDTO {
     @Schema(description = "流程ID")
     private String flowId;
 
+    @Schema(description = "流程版本号：配置按 (flowId, procVersion) 唯一，必填且 >= 1")
+    private Integer procVersion;
+
     @Schema(description = "流程名称")
     private String flowName;
 

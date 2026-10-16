@@ -30,6 +30,9 @@ public class FlowLedgerConfig {
     /** 流程ID */
     private String flowId;
 
+    /** 流程版本号：台账配置按 (flow_id, proc_version) 唯一 */
+    private Integer procVersion;
+
     /** 流程名称 */
     private String flowName;
 

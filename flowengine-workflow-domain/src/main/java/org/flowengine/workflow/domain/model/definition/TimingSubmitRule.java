@@ -26,6 +26,9 @@ public class TimingSubmitRule {
     /** 流程定义ID */
     private String definitionId;
 
+    /** 流程定义版本号（定时提交配置按版本隔离，2026-10-16） */
+    private Integer procVersion;
+
     /** 是否启用: 0-禁用, 1-启用 */
     private Integer enabled;
 

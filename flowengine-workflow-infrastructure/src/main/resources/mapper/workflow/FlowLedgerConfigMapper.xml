@@ -6,6 +6,7 @@
         <id property="id" column="id"/>
         <result property="configId" column="config_id"/>
         <result property="flowId" column="flow_id"/>
+        <result property="procVersion" column="proc_version"/>
         <result property="flowName" column="flow_name"/>
         <result property="name" column="name"/>
         <result property="dataSourceType" column="data_source_type"/>
@@ -22,22 +23,23 @@
         <result property="delFlag" column="del_flag"/>
     </resultMap>
 
-    <!-- 根据 configId 查询 -->
+    <!-- 根据 configId 查询（config_id 为单值唯一标识，天然无版本歧义：不加版本条件） -->
     <select id="selectByConfigId" resultMap="FlowLedgerConfigResultMap">
         SELECT * FROM fe_wf_ledger_config
         WHERE config_id = #{configId}
         AND (del_flag = 0 OR del_flag IS NULL)
     </select>
 
-    <!-- 根据 flowId 查询 -->
+    <!-- 根据 flowId + proc_version 查询（2026-10-16：配置按版本唯一，命中行确定） -->
     <select id="selectByFlowId" resultMap="FlowLedgerConfigResultMap">
         SELECT * FROM fe_wf_ledger_config
         WHERE flow_id = #{flowId}
+        AND proc_version = #{procVersion}
         AND (del_flag = 0 OR del_flag IS NULL)
         LIMIT 1
     </select>
 
-    <!-- 根据 URL 查询 -->
+    <!-- 根据 URL 查询（config_id/ledger_url 单值定位，天然无版本歧义：不加版本条件） -->
     <select id="selectByUrl" resultMap="FlowLedgerConfigResultMap">
         SELECT * FROM fe_wf_ledger_config
         WHERE ledger_url = #{url}
@@ -45,7 +47,7 @@
         LIMIT 1
     </select>
 
-    <!-- 根据 flowId 查询列表 -->
+    <!-- 根据 flowId 查询列表（跨版本并列返回，不加版本条件） -->
     <select id="selectByFlowIdList" resultMap="FlowLedgerConfigResultMap">
         SELECT * FROM fe_wf_ledger_config
         WHERE flow_id = #{flowId}
@@ -55,11 +57,11 @@
     <!-- 插入配置 -->
     <insert id="insertConfig" parameterType="org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO">
         INSERT INTO fe_wf_ledger_config (
-            config_id, flow_id, flow_name, name, data_source_type, data_source,
+            config_id, flow_id, proc_version, flow_name, name, data_source_type, data_source,
             field_mapping, url, ledger_url, enabled, page_size,
             view_all_users, export_all_users, create_time, update_time, del_flag
         ) VALUES (
-            #{configId}, #{flowId}, #{flowName}, #{name}, #{dataSourceType}, #{dataSource},
+            #{configId}, #{flowId}, COALESCE(#{procVersion}, 1), #{flowName}, #{name}, #{dataSourceType}, #{dataSource},
             #{fieldMapping}, #{url}, #{ledgerUrl}, #{enabled}, #{pageSize},
             #{viewAllUsers}, #{exportAllUsers}, #{createTime}, #{updateTime}, 0
         )
@@ -69,6 +71,7 @@
     <update id="updateConfig" parameterType="org.flowengine.workflow.infrastructure.workflow.persistence.FlowLedgerConfigPO">
         UPDATE fe_wf_ledger_config
         SET flow_id = #{flowId},
+            proc_version = COALESCE(#{procVersion}, proc_version),
             flow_name = #{flowName},
             name = #{name},
             data_source_type = #{dataSourceType},

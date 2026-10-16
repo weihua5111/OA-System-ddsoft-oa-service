@@ -349,6 +349,9 @@ public class StepSettingQueryApplicationService {
         // Tab 13 - 拼接
         vo.setSplicingConfig(parseJson(po.getSplicingConfig()));
 
+        // 开始事件子配置（2026-10-16）
+        vo.setStartEventConfig(parseJson(po.getStartEventConfig()));
+
         // 审计
         vo.setCreateBy(po.getCreateBy());
         vo.setCreateTime(po.getCreateTime());

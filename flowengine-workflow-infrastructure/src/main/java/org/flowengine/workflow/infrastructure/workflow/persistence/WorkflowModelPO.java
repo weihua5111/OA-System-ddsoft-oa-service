@@ -1,6 +1,7 @@
 package org.flowengine.workflow.infrastructure.workflow.persistence;
 
 import lombok.Data;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -22,7 +23,7 @@ public class WorkflowModelPO {
     @TableField("model_key")
     private String modelKey;
 
-    @TableField("model_name")
+    @TableField(value = "model_name", updateStrategy = FieldStrategy.ALWAYS)
     private String modelName;
 
     @TableField("version")
@@ -76,10 +77,10 @@ public class WorkflowModelPO {
     @TableField("rev")
     private Integer rev;
 
-    @TableField("category_id")
+    @TableField(value = "category_id", updateStrategy = FieldStrategy.ALWAYS)
     private String categoryId;
 
-    @TableField("description")
+    @TableField(value = "description", updateStrategy = FieldStrategy.ALWAYS)
     private String description;
 
     @TableField("model_editor_json")
@@ -139,74 +140,87 @@ public class WorkflowModelPO {
     @TableField("remark")
     private String remark;
 
-    @TableField("introduce")
+    // ========================================================================
+    // 业务表单字段（全量覆盖语义）
+    // ----------------------------------------------------------------------
+    // 下面这一整段对应「新建/编辑业务」弹窗提交的字段，清单与
+    // ModelBusinessFields 一一对应。这 18 个字段统一声明
+    // updateStrategy = FieldStrategy.ALWAYS，原因是：
+    //
+    // MyBatis-Plus 的 updateById 默认策略是 NOT_NULL —— 实体里是 null 的字段
+    // 根本不进 UPDATE 语句。应用层 ModelApplicationService.updateModel 已经是
+    // 「全量覆盖」语义（用户清空定价/试用天数/分类标签要真的写 NULL），
+    // 但如果持久层仍按 NOT_NULL 过滤，set 成 null 也不会落库，修复会被悄悄抵消。
+    // 两层语义必须一致。
+    //
+    // 【必须遵守的不变量】这些字段是 ALWAYS，意味着任何 updateById 都会把它们
+    // 一起写回。因此所有更新路径必须先 selectById 加载完整行再改再存，
+    // 绝不能拿一个 new 出来的半成品 PO 直接 updateById，否则业务字段会被清空。
+    // 目前全部更新调用点（ModelApplicationService / FlowModelApplicationService /
+    // ModelDesignApplicationService / FlowableModelEditorService）均满足该不变量。
+    // ========================================================================
+
+    @TableField(value = "introduce", updateStrategy = FieldStrategy.ALWAYS)
     private String introduce;
 
     /**
-     * 封面图 ossId（字符串，关联 sys_oss.oss_id）。
-     * <p>
-     * 存储策略：存 ossId 数字字符串，FlowModelController 查询时通过 ISysOssService.selectUrlByIds
-     * 转为可访问 URL（私有桶自动生成 120s 预签名 URL）。
+     * 封面图（相对路径，如 workflow/2026-07/xxx.png）。
      */
-    @TableField("cover")
+    @TableField(value = "cover", updateStrategy = FieldStrategy.ALWAYS)
     private String cover;
 
     /**
-     * 预览图 ossId 列表（逗号分隔，如 "123,456,789"）。
-     * <p>
-     * 存储策略：存 ossId 逗号分隔字符串，FlowModelController 查询时批量转 URL。
+     * 预览图（相对路径，逗号分隔，最多 3 张）。
      */
-    @TableField("preview")
+    @TableField(value = "preview", updateStrategy = FieldStrategy.ALWAYS)
     private String preview;
 
     /**
-     * 图标 ossId（字符串，关联 sys_oss.oss_id）。
-     * <p>
-     * 存储策略：同 cover。
+     * 图标（相对路径，同 cover）。
      */
-    @TableField("create_image")
+    @TableField(value = "create_image", updateStrategy = FieldStrategy.ALWAYS)
     private String createImage;
 
-    @TableField("pricing")
+    @TableField(value = "pricing", updateStrategy = FieldStrategy.ALWAYS)
     private BigDecimal pricing;
 
-    @TableField("pricing_time")
+    @TableField(value = "pricing_time", updateStrategy = FieldStrategy.ALWAYS)
     private String pricingTime;
 
-    @TableField("can_try")
+    @TableField(value = "can_try", updateStrategy = FieldStrategy.ALWAYS)
     private Integer canTry;
 
-    @TableField("external_use")
+    @TableField(value = "external_use", updateStrategy = FieldStrategy.ALWAYS)
     private Integer externalUse;
 
-    @TableField("market_group")
+    @TableField(value = "market_group", updateStrategy = FieldStrategy.ALWAYS)
     private String marketGroup;
 
-    @TableField("industry")
+    @TableField(value = "industry", updateStrategy = FieldStrategy.ALWAYS)
     private String industry;
 
-    @TableField("type")
+    @TableField(value = "type", updateStrategy = FieldStrategy.ALWAYS)
     private String type;
 
-    @TableField("shelves_market")
+    @TableField(value = "shelves_market", updateStrategy = FieldStrategy.ALWAYS)
     private String shelvesMarket;
 
-    @TableField("recommend")
+    @TableField(value = "recommend", updateStrategy = FieldStrategy.ALWAYS)
     private String recommend;
 
-    @TableField("boutique")
+    @TableField(value = "boutique", updateStrategy = FieldStrategy.ALWAYS)
     private String boutique;
 
-    @TableField("selected_mark")
+    @TableField(value = "selected_mark", updateStrategy = FieldStrategy.ALWAYS)
     private String selectedMark;
 
-    @TableField("use_most")
+    @TableField(value = "use_most", updateStrategy = FieldStrategy.ALWAYS)
     private String useMost;
 
-    @TableField("just_in")
+    @TableField(value = "just_in", updateStrategy = FieldStrategy.ALWAYS)
     private String justIn;
 
-    @TableField("dept")
+    @TableField(value = "dept", updateStrategy = FieldStrategy.ALWAYS)
     private String dept;
 
     @TableField("auto_begin_number")

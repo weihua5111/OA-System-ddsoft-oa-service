@@ -13,10 +13,16 @@ public interface FlowLedgerConfigMapper extends BaseMapper<FlowLedgerConfigPO> {
 
     FlowLedgerConfigPO selectByConfigId(@Param("configId") String configId);
 
-    FlowLedgerConfigPO selectByFlowId(@Param("flowId") String flowId);
+    /**
+     * 按流程ID + 流程版本号查询（2026-10-16：台账配置改为 (flow_id, proc_version) 唯一）
+     */
+    FlowLedgerConfigPO selectByFlowId(@Param("flowId") String flowId, @Param("procVersion") Integer procVersion);
 
     FlowLedgerConfigPO selectByUrl(@Param("url") String url);
 
+    /**
+     * 按流程ID 查询全部版本的配置列表（列表接口需要跨版本并列展示，故不加版本条件）
+     */
     List<FlowLedgerConfigPO> selectByFlowIdList(@Param("flowId") String flowId);
 
     int insertConfig(FlowLedgerConfigPO config);

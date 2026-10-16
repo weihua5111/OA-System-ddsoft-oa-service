@@ -15,14 +15,31 @@ import java.util.Optional;
 public interface TimingSubmitRuleRepository {
 
     /**
-     * 按 definition_id 查询单条未删除记录
+     * 按 definition_id + proc_version 查询单条未删除记录
+     * 2026-10-16：配置按版本隔离，同一流程定义的不同版本各有一条
      */
-    Optional<TimingSubmitRule> findByDefinitionId(String definitionId);
+    Optional<TimingSubmitRule> findByDefinitionId(String definitionId, Integer procVersion);
 
     /**
      * 按 model_key（或 model.id 字符串）查询所有定时规则
+     * 2026-10-16：不过滤版本，返回该 model_key 下全部版本的配置
+     *
+     * @deprecated 表按版本隔离后，一个 definition_id 下会并存多个版本的行。
+     * 本方法会把所有版本混在一起返回，调用方几乎都需要改用
+     * {@link #findByModelKey(String, Integer)}。保留仅为兼容，勿在新代码中使用。
      */
+    @Deprecated
     List<TimingSubmitRule> findByModelKey(String modelKeyOrModelId);
+
+    /**
+     * 按 model_key（或 model.id 字符串）+ 版本号查询定时规则
+     * 2026-10-16：步骤设置页对同一个 definitionId 按不同 procVersion 分别保存，
+     * 跨版本取数必须用这个方法，否则会把别的版本的配置一起读出来。
+     *
+     * @param modelKeyOrModelId 流程模型 key 或 model.id（字符串形式）
+     * @param procVersion 流程定义版本号
+     */
+    List<TimingSubmitRule> findByModelKey(String modelKeyOrModelId, Integer procVersion);
 
     /**
      * 保存（新增），回填主键
@@ -35,9 +52,9 @@ public interface TimingSubmitRuleRepository {
     int update(TimingSubmitRule rule);
 
     /**
-     * 按 definition_id 逻辑删除
+     * 按 definition_id + proc_version 逻辑删除
      */
-    int deleteByDefinitionId(String definitionId);
+    int deleteByDefinitionId(String definitionId, Integer procVersion);
 
     /**
      * 查询所有已启用的定时规则

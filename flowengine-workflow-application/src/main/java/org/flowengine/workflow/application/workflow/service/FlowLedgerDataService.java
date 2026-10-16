@@ -96,12 +96,27 @@ public class FlowLedgerDataService {
 
     /**
      * 根据ledgerUrl获取台账配置
+     * <p>
+     * 2026-10-16：台账配置已改为按 (flow_id, proc_version) 唯一，但台账 URL 里只有
+     * {@code procId=}（即 flowId），不带版本号。原先调用已废弃的
+     * {@code selectByFlowId(flowId)} 会固定落到 V1，用户在 V2 及之后版本配的台账
+     * 在运行时永远读不到（表现为"配了台账，页面却按 V1 的列渲染"）。
+     * <p>
+     * 这里改为取该流程下 {@code proc_version} 最大的一行，即当前生效版本；
+     * 结果确定（不再依赖无序的 LIMIT 1），且比固定 V1 更贴近"用最新配置"的预期。
      */
     private FlowLedgerConfig getConfigByLedgerUrl(String ledgerUrl) {
         if (ledgerUrl != null && ledgerUrl.contains("procId=")) {
             String procId = extractParam(ledgerUrl, "procId");
             if (procId != null) {
-                return configRepository.selectByFlowId(procId);
+                List<FlowLedgerConfig> configs = configRepository.findByFlowIdList(procId);
+                if (configs == null || configs.isEmpty()) {
+                    return null;
+                }
+                return configs.stream()
+                        .max(Comparator.comparing(c -> c.getProcVersion() == null
+                                ? Integer.MIN_VALUE : c.getProcVersion()))
+                        .orElse(null);
             }
         }
         return null;

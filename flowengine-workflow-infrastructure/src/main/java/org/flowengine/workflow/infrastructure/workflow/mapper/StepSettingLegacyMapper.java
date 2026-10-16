@@ -161,7 +161,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   icon_type, icon_imgurl, icon_imgurl2, icon_imgurl3, "
           + "   button_config, user_config, form_config, automation_config, attach_config, "
           + "   collaboration_config, storage_config, data_operation_config, "
-          + "   ledger_config, operation_config, kanban_config, splicing_config) "
+          + "   ledger_config, operation_config, kanban_config, splicing_config, start_event_config) "
           + "VALUES "
           + "  (#{po.modelId}, #{po.procId}, #{po.version}, #{po.procVersion}, #{po.delFlag}, "
           + "   #{po.createBy}, #{po.createTime}, #{po.updateBy}, #{po.updateTime}, "
@@ -184,7 +184,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   #{po.iconType}, #{po.iconImgurl}, #{po.iconImgurl2}, #{po.iconImgurl3}, "
           + "   #{po.buttonConfig}, #{po.userConfig}, #{po.formConfig}, #{po.automationConfig}, #{po.attachConfig}, "
           + "   #{po.collaborationConfig}, #{po.storageConfig}, #{po.dataOperationConfig}, "
-          + "   #{po.ledgerConfig}, #{po.operationConfig}, #{po.kanbanConfig}, #{po.splicingConfig}) "
+          + "   #{po.ledgerConfig}, #{po.operationConfig}, #{po.kanbanConfig}, #{po.splicingConfig}, #{po.startEventConfig}) "
           + "ON CONFLICT ON CONSTRAINT uk_step_setting_model_ver_step DO NOTHING")
     int insertDraft(@Param("po") StepSettingPO po);
 
@@ -219,7 +219,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   icon_type, icon_imgurl, icon_imgurl2, icon_imgurl3, "
           + "   button_config, user_config, form_config, automation_config, attach_config, "
           + "   collaboration_config, storage_config, data_operation_config, "
-          + "   ledger_config, operation_config, kanban_config, splicing_config) "
+          + "   ledger_config, operation_config, kanban_config, splicing_config, start_event_config) "
           + "VALUES "
           + "<foreach collection='pos' item='po' separator=','>"
           + "  (#{po.modelId}, #{po.procId}, #{po.version}, #{po.procVersion}, #{po.delFlag}, "
@@ -243,7 +243,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   #{po.iconType}, #{po.iconImgurl}, #{po.iconImgurl2}, #{po.iconImgurl3}, "
           + "   #{po.buttonConfig}, #{po.userConfig}, #{po.formConfig}, #{po.automationConfig}, #{po.attachConfig}, "
           + "   #{po.collaborationConfig}, #{po.storageConfig}, #{po.dataOperationConfig}, "
-          + "   #{po.ledgerConfig}, #{po.operationConfig}, #{po.kanbanConfig}, #{po.splicingConfig}) "
+          + "   #{po.ledgerConfig}, #{po.operationConfig}, #{po.kanbanConfig}, #{po.splicingConfig}, #{po.startEventConfig}) "
           + "</foreach>"
           + " ON CONFLICT ON CONSTRAINT uk_step_setting_model_ver_step DO UPDATE SET "
           + "   update_by = EXCLUDED.update_by, "
@@ -321,7 +321,8 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   ledger_config = EXCLUDED.ledger_config, "
           + "   operation_config = EXCLUDED.operation_config, "
           + "   kanban_config = EXCLUDED.kanban_config, "
-          + "   splicing_config = EXCLUDED.splicing_config"
+          + "   splicing_config = EXCLUDED.splicing_config, "
+          + "   start_event_config = EXCLUDED.start_event_config"
           + "</script>")
     int batchUpsert(@Param("pos") List<StepSettingPO> pos);
 
@@ -331,11 +332,24 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
      * <p>本方法使用"白名单列更新"策略：只更新前端传入的字段（payload 涉及的 14 Tab 业务列），
      * model_id / step_id / proc_version / version / del_flag / create_* 等"主键/审计"列保留原值。
      * 避免 PR #1~#4 期间 BUG：全列覆盖会清掉 form_config / button_config 等历史值。
+     *
+     * <p><strong>【2026-10-16 P0 修复】WHERE 必须钉住版本三元组</strong><br>
+     * 原谓词只有 {@code WHERE id = #{po.id} AND del_flag = 0}，而 id 直接取自请求体。
+     * 配合 SET 里的 {@code proc_version = COALESCE(#{po.procVersion}, proc_version)}，
+     * 一个携带"别的版本的陈旧 id"的请求会把那行的 proc_version 改写成自己的版本 ——
+     * 业务表现为 V1 的配置被搬到 V8（或撞唯一约束 23505），版本隔离在写路径上完全失效。
+     * 现改为 {@code id + model_id + proc_version + step_id + del_flag} 四维定位：
+     * 凡是 id 指向的行不属于请求声明的 (model_id, proc_version, step_id)，
+     * 一行都不匹配，影响 0 行由 Service 层判为 STEP_SETTING_NOT_FOUND —— 失败即拒绝，绝不改写。
+     * <p>因此调用方（StepSettingCommandApplicationService#updateOne）必须保证
+     * model_id / proc_version / step_id 三者都已落到 PO 上，否则谓词永不命中。
+     *
+     * <p><strong>version / proc_version 已从 SET 中移除</strong>：版本既已钉进 WHERE，
+     * 这两列在合法保存路径上恒为"写入同值"的空操作；而保留它们可写，等于把
+     * "行搬运"这个缺陷原样留在 SQL 里。version 为历史遗留列，仅 insertDraft 写入。
      */
     @Update("UPDATE fe_wf_step_setting_legacy SET "
           + "  proc_id = COALESCE(#{po.procId}, proc_id), "
-          + "  version = COALESCE(#{po.version}, version), "
-          + "  proc_version = COALESCE(#{po.procVersion}, proc_version), "
           + "  update_by = #{po.updateBy}, "
           + "  update_time = #{po.updateTime}, "
           + "  default_form = COALESCE(#{po.defaultForm}, default_form), "
@@ -411,8 +425,10 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "  ledger_config = COALESCE(#{po.ledgerConfig}, ledger_config), "
           + "  operation_config = COALESCE(#{po.operationConfig}, operation_config), "
           + "  kanban_config = COALESCE(#{po.kanbanConfig}, kanban_config), "
-          + "  splicing_config = COALESCE(#{po.splicingConfig}, splicing_config) "
-          + "WHERE id = #{po.id} AND del_flag = 0")
+          + "  splicing_config = COALESCE(#{po.splicingConfig}, splicing_config), "
+          + "  start_event_config = COALESCE(#{po.startEventConfig}, start_event_config) "
+          + "WHERE id = #{po.id} AND model_id = #{po.modelId} "
+          + "  AND proc_version = #{po.procVersion} AND step_id = #{po.stepId} AND del_flag = 0")
     int updateById(@Param("po") StepSettingPO po);
 
     /**
@@ -464,7 +480,7 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   icon_type, icon_imgurl, icon_imgurl2, icon_imgurl3, "
           + "   button_config, user_config, form_config, automation_config, attach_config, "
           + "   collaboration_config, storage_config, data_operation_config, "
-          + "   ledger_config, operation_config, kanban_config, splicing_config) "
+          + "   ledger_config, operation_config, kanban_config, splicing_config, start_event_config) "
           + "SELECT "
           + "   #{targetModelId}, #{targetModelId}, src.version, #{targetProcVersion}, 0, "
           + "   #{operatorId}, NOW(), #{operatorId}, NOW(), "
@@ -487,7 +503,8 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   src.icon_type, src.icon_imgurl, src.icon_imgurl2, src.icon_imgurl3, "
           + "   src.button_config, src.user_config, src.form_config, src.automation_config, src.attach_config, "
           + "   src.collaboration_config, src.storage_config, src.data_operation_config, "
-          + "   src.ledger_config, src.operation_config, src.kanban_config, src.splicing_config "
+          + "   src.ledger_config, src.operation_config, src.kanban_config, src.splicing_config, "
+          + "   src.start_event_config "
           + "FROM fe_wf_step_setting_legacy src "
           + "WHERE src.model_id = #{srcModelId} AND src.proc_version = #{srcProcVersion} "
           + "  AND src.del_flag = 0 "
@@ -567,7 +584,8 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
           + "   ledger_config = EXCLUDED.ledger_config, "
           + "   operation_config = EXCLUDED.operation_config, "
           + "   kanban_config = EXCLUDED.kanban_config, "
-          + "   splicing_config = EXCLUDED.splicing_config")
+          + "   splicing_config = EXCLUDED.splicing_config, "
+          + "   start_event_config = EXCLUDED.start_event_config")
     int copyFromVersion(@Param("srcModelId") String srcModelId,
                         @Param("srcProcVersion") Integer srcProcVersion,
                         @Param("targetModelId") String targetModelId,

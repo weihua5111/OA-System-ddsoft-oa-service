@@ -367,6 +367,7 @@ import java.util.stream.Collectors;
         // SQL 已过滤 keyword/category/excludeKeys/latest/del；buildDrafts 传入 empty exclude 避免二次过滤
         List<ProcessDefinitionDTO> all = buildDrafts(draftModels, java.util.Collections.emptySet(), null, null);
         fillDeptFields(all);
+        fillCreatorNames(all);
         if (!paged) {
             int fallbackSize = Math.max((int) total, 1);
             return PageResult.of(all, total, 1, fallbackSize);
@@ -445,6 +446,14 @@ import java.util.stream.Collectors;
             dto.setCategory(model.getCategoryId());
             dto.setSuspended(false);
             dto.setIsDeleted(false);
+
+            // 20261015-bug-fix：原先只 set 了 id/key/name/version/description/category，
+            // 导致列表页「创建日期」「创建人」「外部使用」三列对草稿行全部渲染为空
+            // （外部使用永远不勾选，用户在弹窗里设了外部使用也看不出生效）。
+            // 业务表单保存的字段必须能在列表里读回来，这里按 fe_wf_model 原值透传。
+            dto.setCreateTime(model.getCreateTime());
+            dto.setCreateBy(model.getCreateBy());
+            dto.setExternalUse(model.getExternalUse());
 
             String modelStatus = model.getStatus();
             if ("published".equals(modelStatus) && deployedModelKeys.contains(model.getModelKey())) {
@@ -646,6 +655,16 @@ import java.util.stream.Collectors;
             }
             dto.setStatus(def.isSuspended() ? "suspended" : "published");
 
+            // 20261015-bug-fix：已部署行同样补业务表单字段，否则列表页「创建人」「外部使用」两列
+            // 对已部署行恒为空，用户在弹窗里打开「外部使用」后列表里看不到任何变化。
+            // createTime 原先取的是 Flowable 部署时间，与草稿行的模型创建时间语义不一致，
+            // 这里统一以 fe_wf_model.create_time 为准，缺失时保留部署时间兜底。
+            if (sameModel.getCreateTime() != null) {
+                dto.setCreateTime(sameModel.getCreateTime());
+            }
+            dto.setCreateBy(sameModel.getCreateBy());
+            dto.setExternalUse(sameModel.getExternalUse());
+
             // 分类过滤（内存）
             if (categoryId != null) {
                 String targetCatId = String.valueOf(categoryId);
@@ -713,6 +732,7 @@ import java.util.stream.Collectors;
         List<ProcessDefinition> definitions = query.latestVersion().list();
         List<ProcessDefinitionDTO> all = buildPublished(definitions, categoryId);
         fillDeptFields(all);
+        fillCreatorNames(all);
         long total = all.size();
         if (page == null || size == null || page < 1 || size < 1) {
             int fallbackSize = Math.max((int) total, 1);
@@ -1070,6 +1090,70 @@ import java.util.stream.Collectors;
         dto.setSort(po.getSort());
         dto.setStatus(po.getStatus());
         return dto;
+    }
+
+    /**
+     * 20261015-bug-fix：批量把 {@code createBy} 解析成创建人名称。
+     * <p>
+     * 背景：{@link ProcessDefinitionDTO} 此前根本没有 {@code creatorName} 字段，
+     * 而列表页「创建人」列就是读它 —— 导致该列对草稿行和已部署行<b>恒为空</b>。
+     * <p>
+     * {@code fe_wf_model.create_by} 存在两种形态：SaToken 风格 {@code "sys_user:1"}
+     * 与早期写法 {@code "1"}，这里统一剥前缀后按 {@code sys_user.user_id} 批量查一次，
+     * 避免 N+1 查询。查不到时回退显示原始 ID，异常静默兜底，绝不影响列表返回。
+     *
+     * @param dtos 待填充的流程定义列表
+     */
+    private void fillCreatorNames(List<ProcessDefinitionDTO> dtos) {
+        if (dtos == null || dtos.isEmpty() || sysUserMapper == null) return;
+        try {
+            // 1) 收集并归一化 createBy
+            Map<String, String> normalizedToRaw = new LinkedHashMap<>();
+            for (ProcessDefinitionDTO d : dtos) {
+                if (d == null || d.getCreateBy() == null || d.getCreateBy().isBlank()) continue;
+                String raw = d.getCreateBy().trim();
+                String normalized = raw;
+                int colonIdx = normalized.indexOf(':');
+                if (colonIdx >= 0 && colonIdx < normalized.length() - 1) {
+                    normalized = normalized.substring(colonIdx + 1);
+                }
+                normalized = normalized.trim();
+                if (!normalized.isEmpty()) {
+                    normalizedToRaw.putIfAbsent(normalized, raw);
+                }
+            }
+            if (normalizedToRaw.isEmpty()) return;
+
+            // 2) 一次批量查 sys_user
+            Map<String, String> idToName = new HashMap<>();
+            List<org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO> users =
+                    sysUserMapper.selectByUserIds(new java.util.ArrayList<>(normalizedToRaw.keySet()));
+            if (users != null) {
+                for (org.flowengine.workflow.infrastructure.sys.persistence.SysUserPO u : users) {
+                    if (u == null || u.getUserId() == null) continue;
+                    String name = u.getNickName() != null && !u.getNickName().isBlank()
+                            ? u.getNickName() : u.getUserName();
+                    if (name != null && !name.isBlank()) {
+                        idToName.put(String.valueOf(u.getUserId()), name);
+                    }
+                }
+            }
+
+            // 3) 写回 creatorName，查不到时回退显示原始 createBy
+            for (ProcessDefinitionDTO d : dtos) {
+                if (d == null || d.getCreateBy() == null || d.getCreateBy().isBlank()) continue;
+                String raw = d.getCreateBy().trim();
+                String normalized = raw;
+                int colonIdx = normalized.indexOf(':');
+                if (colonIdx >= 0 && colonIdx < normalized.length() - 1) {
+                    normalized = normalized.substring(colonIdx + 1);
+                }
+                String name = idToName.get(normalized.trim());
+                d.setCreatorName(name != null ? name : raw);
+            }
+        } catch (Exception e) {
+            log.warn("【列表-创建人兜底】批量查 sys_user 失败: err={}", e.getMessage());
+        }
     }
 
     /**

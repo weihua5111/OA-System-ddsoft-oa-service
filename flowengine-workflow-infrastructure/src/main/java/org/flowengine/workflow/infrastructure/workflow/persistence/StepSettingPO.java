@@ -334,4 +334,13 @@ public class StepSettingPO {
     // ===== Tab 13 - 拼接设置（splicingConfig）=====
     @TableField("splicing_config")
     private String splicingConfig;
+
+    // ===== 开始事件子配置（2026-10-16 新增）=====
+    /**
+     * 开始事件面板三项子配置的整体 JSON：{@code {conditionSubmit, eventSubmit, apiSubmit}}。
+     * <p>此前这三项只存在于前端内存，无落库入口，保存后刷新即丢失（详见迁移
+     * V20261016__step_setting_start_event_config.sql）。
+     */
+    @TableField("start_event_config")
+    private String startEventConfig;
 }

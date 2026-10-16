@@ -22,6 +22,9 @@ public class TimingSubmitRuleResponse {
     @Schema(description = "流程定义ID")
     private String definitionId;
 
+    @Schema(description = "流程定义版本号(本次读取的配置所属版本)")
+    private Integer procVersion;
+
     @Schema(description = "是否启用: 0-禁用, 1-启用")
     private Integer enabled;
 
@@ -45,9 +48,10 @@ public class TimingSubmitRuleResponse {
 
     public TimingSubmitRuleResponse() {}
 
-    public TimingSubmitRuleResponse(String id, String definitionId, Integer enabled, List<TimingRuleDTO> rules, List<StepDefaultDTO> stepDefaults, String createBy, LocalDateTime createTime, String updateBy, LocalDateTime updateTime) {
+    public TimingSubmitRuleResponse(String id, String definitionId, Integer procVersion, Integer enabled, List<TimingRuleDTO> rules, List<StepDefaultDTO> stepDefaults, String createBy, LocalDateTime createTime, String updateBy, LocalDateTime updateTime) {
         this.id = id;
         this.definitionId = definitionId;
+        this.procVersion = procVersion;
         this.enabled = enabled;
         this.rules = rules;
         this.stepDefaults = stepDefaults;
@@ -61,6 +65,8 @@ public class TimingSubmitRuleResponse {
     public void setId(String id) { this.id = id; }
     public String getDefinitionId() { return definitionId; }
     public void setDefinitionId(String definitionId) { this.definitionId = definitionId; }
+    public Integer getProcVersion() { return procVersion; }
+    public void setProcVersion(Integer procVersion) { this.procVersion = procVersion; }
     public Integer getEnabled() { return enabled; }
     public void setEnabled(Integer enabled) { this.enabled = enabled; }
     public List<TimingRuleDTO> getRules() { return rules; }

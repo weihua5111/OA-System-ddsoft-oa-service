@@ -20,11 +20,11 @@ import java.util.stream.Collectors;
  * <p>原 application 层 StepSettingLegacyRepository 的全部逻辑下沉到此类，
  * application 层改为注入 StepSettingRepository 端口，不再直接依赖 Mapper/PO。
  *
- * <p>异常处理策略：读路径捕获 SQL 异常后 log warn 返回空值（不让读失败打断页面渲染）；
- * <b>写路径（2026-10-13 修正）必须把 SQL 异常抛出</b>。
- * 原因：写路径此前也返回 0，Service 层据此判定"行不存在"并抛 STEP_SETTING_NOT_FOUND，
- * 真实的数据库错误（如 PG 22001 值太长）被降级成 WARN 日志，前端只收到
- * "不存在任何 step 配置"这种与真实原因无关的文案，排查成本极高。
+ * <p>异常处理策略：<b>读写删复制全路径都必须把 SQL 异常抛出</b>
+ * （写路径 2026-10-13 修正，读路径 2026-10-16 补齐）。
+ * 原因：此前写路径返回 0，Service 层据此判定"行不存在"并抛 STEP_SETTING_NOT_FOUND；
+ * 读路径返回空集合/空 Optional/null，前端只显示"没有配置过"。两种情况下真实的数据库错误
+ * （如 PG 22001 值太长）都被降级成 WARN 日志，前端只收到与真实原因无关的文案，排查成本极高。
  * 更严重的是 PG 事务在首个 SQL 失败后已 aborted，后续语句只会报 25P02
  * "当前事务被终止"，把一个明确的首因变成级联噪音。
  *
@@ -47,14 +47,10 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (isBlank(modelId) || procVersion == null || isBlank(stepId)) {
             return Optional.empty();
         }
-        try {
-            StepSettingPO po = mapper.selectByModelVersionAndStepId(modelId, procVersion, stepId);
-            return Optional.ofNullable(toDomain(po));
-        } catch (Exception ex) {
-            log.warn("[StepSetting] findOne SQL 异常: modelId={}, procVersion={}, stepId={}, err={}",
-                    modelId, procVersion, stepId, ex.getMessage());
-            return Optional.empty();
-        }
+        // 2026-10-16：读路径不再吞异常。返回 empty 只表示"该版本下没有这条步骤配置"，
+        // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
+        StepSettingPO po = mapper.selectByModelVersionAndStepId(modelId, procVersion, stepId);
+        return Optional.ofNullable(toDomain(po));
     }
 
     @Override
@@ -62,14 +58,10 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (isBlank(modelId) || isBlank(stepId)) {
             return Optional.empty();
         }
-        try {
-            StepSettingPO po = mapper.selectLatestByModelIdAndStepId(modelId, stepId);
-            return Optional.ofNullable(toDomain(po));
-        } catch (Exception ex) {
-            log.warn("[StepSetting] findLatest SQL 异常: modelId={}, stepId={}, err={}",
-                    modelId, stepId, ex.getMessage());
-            return Optional.empty();
-        }
+        // 2026-10-16：读路径不再吞异常（同 findOne）。返回 empty 只代表"没有配过"，
+        // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
+        StepSettingPO po = mapper.selectLatestByModelIdAndStepId(modelId, stepId);
+        return Optional.ofNullable(toDomain(po));
     }
 
     // ============================================================
@@ -79,14 +71,10 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     @Override
     public List<StepSetting> listByModelVersion(String modelId, Integer procVersion) {
         if (isBlank(modelId) || procVersion == null) return Collections.emptyList();
-        try {
-            List<StepSettingPO> list = mapper.listByModelVersion(modelId, procVersion);
-            return toDomainList(list);
-        } catch (Exception ex) {
-            log.warn("[StepSetting] listByModelVersion SQL 异常: modelId={}, procVersion={}, err={}",
-                    modelId, procVersion, ex.getMessage());
-            return Collections.emptyList();
-        }
+        // 2026-10-16：读路径不再吞异常。空集合只表示"该版本没有配置任何步骤"，
+        // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
+        List<StepSettingPO> list = mapper.listByModelVersion(modelId, procVersion);
+        return toDomainList(list);
     }
 
     @Override
@@ -100,27 +88,17 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     @Override
     public List<StepSetting> listByModelVersionAndStepIds(String modelId, Integer procVersion, List<String> stepIds) {
         if (isBlank(modelId) || procVersion == null) return Collections.emptyList();
-        try {
-            List<StepSettingPO> list = mapper.selectByModelVersionAndStepIds(modelId, procVersion, stepIds);
-            return toDomainList(list);
-        } catch (Exception ex) {
-            log.warn("[StepSetting] listByModelVersionAndStepIds SQL 异常: modelId={}, procVersion={}, err={}",
-                    modelId, procVersion, ex.getMessage());
-            return Collections.emptyList();
-        }
+        // 2026-10-16：读路径不再吞异常（同 listByModelVersion）。
+        List<StepSettingPO> list = mapper.selectByModelVersionAndStepIds(modelId, procVersion, stepIds);
+        return toDomainList(list);
     }
 
     @Override
     public List<String> listActiveStepIds(String modelId) {
         if (isBlank(modelId)) return Collections.emptyList();
-        try {
-            List<String> list = mapper.listActiveStepIds(modelId);
-            return list == null ? Collections.emptyList() : list;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] listActiveStepIds SQL 异常: modelId={}, err={}",
-                    modelId, ex.getMessage());
-            return Collections.emptyList();
-        }
+        // 2026-10-16：读路径不再吞异常（同 listByModelVersion）。
+        List<String> list = mapper.listActiveStepIds(modelId);
+        return list == null ? Collections.emptyList() : list;
     }
 
     @Override
@@ -128,14 +106,9 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         if (isBlank(modelId) || procVersion == null) {
             return Collections.emptyList();
         }
-        try {
-            List<StepSettingPO> list = mapper.listByModelVersion(modelId, procVersion);
-            return toDomainList(list);
-        } catch (Exception ex) {
-            log.warn("[StepSetting] findByModelAndVersion SQL 异常: modelId={}, procVersion={}, err={}",
-                    modelId, procVersion, ex.getMessage());
-            return Collections.emptyList();
-        }
+        // 2026-10-16：读路径不再吞异常（同 listByModelVersion）。
+        List<StepSettingPO> list = mapper.listByModelVersion(modelId, procVersion);
+        return toDomainList(list);
     }
 
     // ============================================================
@@ -179,43 +152,31 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     @Override
     public int softDelete(String modelId, Integer procVersion, String stepId) {
         if (isBlank(modelId) || procVersion == null || isBlank(stepId)) return 0;
-        try {
-            int n = mapper.softDelete(modelId, procVersion, stepId);
-            log.debug("[StepSetting] softDelete: modelId={}, procVersion={}, stepId={}, rows={}",
-                    modelId, procVersion, stepId, n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] softDelete SQL 异常: err={}", ex.getMessage());
-            return 0;
-        }
+        // 2026-10-16：删路径不再吞异常（同 2026-10-13 写路径口径）。返回 0 只表示
+        // "没有匹配到行"，SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
+        int n = mapper.softDelete(modelId, procVersion, stepId);
+        log.debug("[StepSetting] softDelete: modelId={}, procVersion={}, stepId={}, rows={}",
+                modelId, procVersion, stepId, n);
+        return n;
     }
 
     @Override
     public int hardDeleteByModelId(String modelId) {
         if (isBlank(modelId)) return 0;
-        try {
-            int n = mapper.hardDeleteByModelId(modelId);
-            log.info("[StepSetting] hardDeleteByModelId: modelId={}, rows={}", modelId, n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] hardDeleteByModelId SQL 异常: modelId={}, err={}",
-                    modelId, ex.getMessage());
-            return 0;
-        }
+        // 2026-10-16：删路径不再吞异常（同 softDelete）。
+        int n = mapper.hardDeleteByModelId(modelId);
+        log.info("[StepSetting] hardDeleteByModelId: modelId={}, rows={}", modelId, n);
+        return n;
     }
 
     @Override
     public int hardDeleteByModelVersion(String modelId, Integer procVersion) {
         if (isBlank(modelId) || procVersion == null) return 0;
-        try {
-            int n = mapper.hardDeleteByModelVersion(modelId, procVersion);
-            log.info("[StepSetting] hardDeleteByModelVersion: modelId={}, procVersion={}, rows={}",
-                    modelId, procVersion, n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] hardDeleteByModelVersion SQL 异常: err={}", ex.getMessage());
-            return 0;
-        }
+        // 2026-10-16：删路径不再吞异常（同 softDelete）。
+        int n = mapper.hardDeleteByModelVersion(modelId, procVersion);
+        log.info("[StepSetting] hardDeleteByModelVersion: modelId={}, procVersion={}, rows={}",
+                modelId, procVersion, n);
+        return n;
     }
 
     @Override
@@ -226,17 +187,13 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
                 || isBlank(targetModelId) || targetProcVersion == null) {
             return 0;
         }
-        try {
-            int n = mapper.copyFromVersion(srcModelId, srcProcVersion, targetModelId, targetProcVersion,
-                    operatorId == null ? "system" : operatorId);
-            log.info("[StepSetting] copyFromVersion: src=({},{}), tgt=({},{}), operator={}, rows={}",
-                    srcModelId, srcProcVersion, targetModelId, targetProcVersion, operatorId, n);
-            return n;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] copyFromVersion SQL 异常: src=({},{}), tgt=({},{}), err={}",
-                    srcModelId, srcProcVersion, targetModelId, targetProcVersion, ex.getMessage());
-            return 0;
-        }
+        // 2026-10-16：复制路径不再吞异常（同软删除口径）。返回 0 只表示"源版本没有可复制的配置"，
+        // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
+        int n = mapper.copyFromVersion(srcModelId, srcProcVersion, targetModelId, targetProcVersion,
+                operatorId == null ? "system" : operatorId);
+        log.info("[StepSetting] copyFromVersion: src=({},{}), tgt=({},{}), operator={}, rows={}",
+                srcModelId, srcProcVersion, targetModelId, targetProcVersion, operatorId, n);
+        return n;
     }
 
     // ============================================================
@@ -246,27 +203,18 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
     @Override
     public Integer maxProcVersion(String modelId) {
         if (isBlank(modelId)) return null;
-        try {
-            Integer result = mapper.maxProcVersionByModelId(modelId);
-            log.debug("[StepSetting] maxProcVersion modelId={} -> {}", modelId, result);
-            return result;
-        } catch (Exception ex) {
-            log.warn("[StepSetting] maxProcVersion SQL 异常: modelId={}, err={}",
-                    modelId, ex.getMessage());
-            return null;
-        }
+        // 2026-10-16：读路径不再吞异常。返回 null 只表示"该模型一个版本都没有"，
+        // SQL 失败必须抛出，让调用方能区分"没有配置"与"SQL 失败"。
+        Integer result = mapper.maxProcVersionByModelId(modelId);
+        log.debug("[StepSetting] maxProcVersion modelId={} -> {}", modelId, result);
+        return result;
     }
 
     @Override
     public LocalDateTime maxUpdateTime(String modelId) {
         if (isBlank(modelId)) return null;
-        try {
-            return mapper.maxUpdateTimeByModelId(modelId);
-        } catch (Exception ex) {
-            log.warn("[StepSetting] maxUpdateTime SQL 异常: modelId={}, err={}",
-                    modelId, ex.getMessage());
-            return null;
-        }
+        // 2026-10-16：读路径不再吞异常（同 maxProcVersion）。返回 null 只表示"没有配置过"。
+        return mapper.maxUpdateTimeByModelId(modelId);
     }
 
     @Override
@@ -276,13 +224,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
             log.debug("[StepSetting] maxUpdateTimeByVersion procVersion=null, 回退到跨版本查询");
             return maxUpdateTime(modelId);
         }
-        try {
-            return mapper.maxUpdateTimeByModelAndVersion(modelId, procVersion);
-        } catch (Exception ex) {
-            log.warn("[StepSetting] maxUpdateTimeByVersion SQL 异常: modelId={}, procVersion={}, err={}",
-                    modelId, procVersion, ex.getMessage());
-            return null;
-        }
+        // 2026-10-16：读路径不再吞异常（同 maxProcVersion）。返回 null 只表示"没有配置过"。
+        return mapper.maxUpdateTimeByModelAndVersion(modelId, procVersion);
     }
 
     // ============================================================
@@ -377,6 +320,7 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
                 .operationConfig(po.getOperationConfig())
                 .kanbanConfig(po.getKanbanConfig())
                 .splicingConfig(po.getSplicingConfig())
+                .startEventConfig(po.getStartEventConfig())
                 .build();
     }
 
@@ -468,6 +412,8 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         po.setOperationConfig(s.getOperationConfig());
         po.setKanbanConfig(s.getKanbanConfig());
         po.setSplicingConfig(s.getSplicingConfig());
+        // 【20261016】开始事件子配置：字段级穷举拷贝，漏一行即静默丢配置
+        po.setStartEventConfig(s.getStartEventConfig());
         return po;
     }
 

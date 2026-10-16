@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.net.SocketTimeoutException;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -89,7 +90,9 @@ class FlowLedgerDataServiceQueryTest {
         when(config.getDataSourceType()).thenReturn(2);
         when(config.getDataSource()).thenReturn("http://127.0.0.1:1/api/data");
         when(config.getFieldMapping()).thenReturn(null);
-        when(configRepository.selectByFlowId("proc-1")).thenReturn(config);
+        // 2026-10-16：台账配置按 (flow_id, proc_version) 隔离后，运行时不再固定取 V1，
+        // 改为 findByFlowIdList 取该流程下 proc_version 最大的一行，故桩也随之调整。
+        when(configRepository.findByFlowIdList("proc-1")).thenReturn(List.of(config));
     }
 
     @Test

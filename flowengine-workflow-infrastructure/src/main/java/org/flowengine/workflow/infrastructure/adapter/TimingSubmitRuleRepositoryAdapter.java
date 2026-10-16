@@ -26,11 +26,11 @@ public class TimingSubmitRuleRepositoryAdapter implements TimingSubmitRuleReposi
     private final TimingSubmitRuleMapper timingSubmitRuleMapper;
 
     @Override
-    public Optional<TimingSubmitRule> findByDefinitionId(String definitionId) {
+    public Optional<TimingSubmitRule> findByDefinitionId(String definitionId, Integer procVersion) {
         if (definitionId == null || definitionId.isBlank()) {
             return Optional.empty();
         }
-        TimingSubmitRulePO po = timingSubmitRuleMapper.selectByDefinitionId(definitionId);
+        TimingSubmitRulePO po = timingSubmitRuleMapper.selectByDefinitionId(definitionId, procVersion);
         return Optional.ofNullable(toDomain(po));
     }
 
@@ -40,6 +40,19 @@ public class TimingSubmitRuleRepositoryAdapter implements TimingSubmitRuleReposi
             return List.of();
         }
         List<TimingSubmitRulePO> list = timingSubmitRuleMapper.selectByModelKey(modelKeyOrModelId);
+        if (list == null) {
+            return List.of();
+        }
+        return list.stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TimingSubmitRule> findByModelKey(String modelKeyOrModelId, Integer procVersion) {
+        if (modelKeyOrModelId == null || modelKeyOrModelId.isBlank() || procVersion == null || procVersion < 1) {
+            return List.of();
+        }
+        List<TimingSubmitRulePO> list =
+                timingSubmitRuleMapper.selectByModelKeyAndVersion(modelKeyOrModelId, procVersion);
         if (list == null) {
             return List.of();
         }
@@ -61,11 +74,11 @@ public class TimingSubmitRuleRepositoryAdapter implements TimingSubmitRuleReposi
     }
 
     @Override
-    public int deleteByDefinitionId(String definitionId) {
+    public int deleteByDefinitionId(String definitionId, Integer procVersion) {
         if (definitionId == null || definitionId.isBlank()) {
             return 0;
         }
-        return timingSubmitRuleMapper.deleteByDefinitionId(definitionId);
+        return timingSubmitRuleMapper.deleteByDefinitionId(definitionId, procVersion);
     }
 
     @Override
@@ -91,6 +104,7 @@ public class TimingSubmitRuleRepositoryAdapter implements TimingSubmitRuleReposi
         return TimingSubmitRule.builder()
                 .id(po.getId())
                 .definitionId(po.getDefinitionId())
+                .procVersion(po.getProcVersion())
                 .enabled(po.getEnabled())
                 .rulesJson(po.getRulesJson())
                 .stepDefaultsJson(po.getStepDefaultsJson())
@@ -110,6 +124,7 @@ public class TimingSubmitRuleRepositoryAdapter implements TimingSubmitRuleReposi
         TimingSubmitRulePO po = new TimingSubmitRulePO();
         po.setId(rule.getId());
         po.setDefinitionId(rule.getDefinitionId());
+        po.setProcVersion(rule.getProcVersion());
         po.setEnabled(rule.getEnabled());
         po.setRulesJson(rule.getRulesJson());
         po.setStepDefaultsJson(rule.getStepDefaultsJson());

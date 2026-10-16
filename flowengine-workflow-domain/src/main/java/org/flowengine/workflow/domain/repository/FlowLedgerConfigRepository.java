@@ -15,14 +15,45 @@ import java.util.List;
 public interface FlowLedgerConfigRepository {
 
     /**
-     * 根据流程ID查询台账配置。
+     * 无版本上下文时回落的默认版本号。
      * <p>
-     * 等价替换原 {@code FlowLedgerConfigMapper.selectByFlowId} 自定义 SQL 原样转发。
+     * 2026-10-16：台账配置改为按 (flow_id, proc_version) 唯一，存量调用方
+     * （如 {@code FlowLedgerDataService#getConfigByLedgerUrl}）手上只有 flowId，
+     * 只能固定落到 V1，否则会退回"随机 LIMIT 1"的旧行为。
+     */
+    int DEFAULT_PROC_VERSION = 1;
+
+    /**
+     * 根据流程ID + 流程版本号查询台账配置。
+     * <p>
+     * 2026-10-16：由 {@code selectByFlowId(String)} 升级为版本维度定位。
+     * 原实现 {@code WHERE flow_id = ? LIMIT 1} 不带 ORDER BY，一个流程的多个
+     * 版本共存后命中的行不确定，且保存时会带着别的版本的 configId 覆盖他版本的数据。
+     * 现改为 {@code WHERE flow_id = ? AND proc_version = ?}，配合
+     * {@code uk_ledger_config_flow_version} 唯一约束，同一版本最多一行。
+     *
+     * @param flowId      流程ID（= modelKey）
+     * @param procVersion 流程版本号，必须 ≥ 1
+     * @return 台账配置，不存在时返回 null
+     */
+    FlowLedgerConfig selectByFlowId(String flowId, Integer procVersion);
+
+    /**
+     * 根据流程ID查询台账配置（无版本上下文，等价固定查 V1）。
+     * <p>
+     * 2026-10-16：保留仅为向后兼容——委托给
+     * {@link #selectByFlowId(String, Integer)} 并固定 {@value #DEFAULT_PROC_VERSION}，
+     * 使尚未改造的调用方继续编译通过且结果确定（不再是不带 ORDER BY 的随机行）。
+     * 新代码一律调用带 procVersion 的重载。
      *
      * @param flowId 流程ID（= modelKey）
      * @return 台账配置，不存在时返回 null
+     * @deprecated 请改用 {@link #selectByFlowId(String, Integer)} 显式传版本号
      */
-    FlowLedgerConfig selectByFlowId(String flowId);
+    @Deprecated
+    default FlowLedgerConfig selectByFlowId(String flowId) {
+        return selectByFlowId(flowId, DEFAULT_PROC_VERSION);
+    }
 
     /**
      * 按 configId 查询台账配置。
@@ -40,7 +71,10 @@ public interface FlowLedgerConfigRepository {
      * <p>
      * 20261014-A0-2 第 6 批：等价转发 {@code FlowLedgerConfigMapper.selectByFlowIdList}
      * 的 XML SQL（{@code WHERE flow_id = ? AND (del_flag = 0 OR del_flag IS NULL)}），
-     * 与单条版 {@link #selectByFlowId(String)} 的差异是无 {@code LIMIT 1}。
+     * 与单条版 {@link #selectByFlowId(String, Integer)} 的差异是无 {@code LIMIT 1}。
+     * <p>
+     * 2026-10-16：不加版本条件——一个流程的各版本配置本就是并列关系，
+     * 列表接口需要一次拿全；调用方按返回项的 {@code procVersion} 区分版本。
      *
      * @param flowId 流程ID（= modelKey）
      * @return 台账配置列表；未命中返回空列表
@@ -66,6 +100,10 @@ public interface FlowLedgerConfigRepository {
      * <b>存量缺陷（不在本次迁移中修复）</b>：该 INSERT 的列清单里没有 {@code id}，
      * 因此落库行的 {@code id} 为数据库默认值；且 {@code del_flag} 在 VALUES 中被硬编码为 0，
      * 忽略传入值。两者均为 Mapper 既有口径，此处原样转发。
+     * <p>
+     * 2026-10-16：INSERT 已带上 {@code proc_version}，行按
+     * {@code (flow_id, proc_version)} 唯一；传入的 {@code config.procVersion} 为空时
+     * 由数据库 {@code DEFAULT 1} 兜底。
      *
      * @param config 待写入的台账配置
      * @return 受影响行数

@@ -106,9 +106,14 @@ public class ProcessVersionApplicationService {
 
         // 4. 抓取所有相关配置（snapshot 的实质）
         // PR #5 修复：v3 表已废弃（0 行），改走 legacy 表（fe_wf_step_setting_legacy）。
+        // 2026-10-16：版本口径统一为 model.getProcVersion()。
+        // 原先这里取的是 newVersion - 1（发布序号 - 1），与 fe_wf_model.proc_version 是两套
+        // 独立计数器：fe_wf_process_definition 无记录时 newVersion=1，读到版本 0 → 步骤配置全空。
+        // 步骤配置的 proc_version 在 StepSettingCommandApplicationService 里正是拿
+        // model.getProcVersion() 校验的，故此处以它为准，即"当前草稿版本"。
         List<StepSetting> legacyStepSettings =
                 stepSettingLegacyRepository.listByModelVersion(
-                        String.valueOf(model.getId()), newVersion - 1);
+                        String.valueOf(model.getId()), model.getProcVersion());
         // 兼容：用 Map 包装成"伪 PO 列表"形式（实际上下游只看 stepSettings 的 JSON 序列化结果，
         //      下面的 extractButtonConfigs 已改 v3；PR #5 起改读 legacy 的 button_config 列）
         List<Map<String, Object>> stepSettings = new ArrayList<>();
@@ -133,8 +138,14 @@ public class ProcessVersionApplicationService {
         List<ProcessAuthority> auths = processAuthorityRepository.findByModelKey(
                 model.getId() == null ? modelKey : String.valueOf(model.getId()));
         // 定时规则：definition_id 字段同样兼容两种语义
+        // 2026-10-16：fe_wf_timing_submit_rule 已按 (definition_id, proc_version) 隔离，
+        // 同一个 definition_id 下会并存各版本各一条行（步骤设置页对同一 definitionId
+        // 按不同选中版本分别保存）。快照必须只冻结当前待发布版本的配置，
+        // 否则会把 V1 的定时规则折进 V8 的发布快照。
+        // 版本口径与上面步骤设置一致（同为 model.getProcVersion()），避免快照内部混版本。
         List<TimingSubmitRule> timingRules = timingSubmitRuleRepository.findByModelKey(
-                model.getId() == null ? modelKey : String.valueOf(model.getId()));
+                model.getId() == null ? modelKey : String.valueOf(model.getId()),
+                model.getProcVersion());
 
         // 5. 抽取 buttonConfig（每个 step 的 button_config JSON 汇总）
         List<Map<String, Object>> buttonConfigs = extractButtonConfigs(stepSettings);

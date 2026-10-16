@@ -3,6 +3,7 @@ import org.flowengine.workflow.domain.model.definition.StepSetting;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.application.model.FlowModelApplicationService;
+import org.flowengine.workflow.application.model.converter.ModelBusinessFieldConverter;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;
@@ -453,41 +454,29 @@ public class ModelApplicationService {
 
         WorkflowModelPO po = new WorkflowModelPO();
         po.setModelKey(modelKey);
-        po.setModelName(dto.getModelName());
-        po.setCategoryId(dto.getCategoryId());
-        po.setDescription(dto.getDescription());
-        po.setModelEditorJson(dto.getModelEditorJson());
-        po.setFormJson(dto.getFormJson());
-        po.setFormType(dto.getFormType());
         po.setVersion(1);
         po.setStatus("draft");
         po.setDelFlag(0);
 
-        // 新增字段 - 业务信息
-        po.setIntroduce(dto.getIntroduce());
-        po.setCover(dto.getCover());
-        po.setPreview(dto.getPreview());
-        po.setCreateImage(dto.getCreateImage());
-        po.setPricing(dto.getPricing());
-        po.setPricingTime(dto.getPricingTime() != null ? dto.getPricingTime() : "0");
-        po.setCanTry(dto.getCanTry());
-        po.setExternalUse(dto.getExternalUse() != null ? dto.getExternalUse() : 0);
+        // 模型本体字段：不属于业务表单字段清单（见 ModelBusinessFields 的约束说明），单独搬运
+        po.setModelEditorJson(dto.getModelEditorJson());
+        po.setFormJson(dto.getFormJson());
+        po.setFormType(dto.getFormType());
 
-        // 新增字段 - 分类标签
-        po.setMarketGroup(dto.getMarketGroup());
-        po.setIndustry(dto.getIndustry());
-        po.setType(dto.getType());
+        // 业务表单字段：统一走 ModelBusinessFieldConverter，字段清单只在 ModelBusinessFields 一处。
+        // 源为 null 的字段不覆盖上面已设好的值，保证自动生成的 modelKey 不被 GuideCreate 这类
+        // 不传 modelKey 的调用方冲掉。
+        ModelBusinessFieldConverter.INSTANCE.applyCreateFields(dto, po);
 
-        // 新增字段 - 市场配置
-        po.setShelvesMarket(dto.getShelvesMarket() != null ? dto.getShelvesMarket() : "0");
-        po.setRecommend(dto.getRecommend() != null ? dto.getRecommend() : "0");
-        po.setBoutique(dto.getBoutique() != null ? dto.getBoutique() : "0");
-        po.setSelectedMark(dto.getSelectedMark() != null ? dto.getSelectedMark() : "0");
-        po.setUseMost(dto.getUseMost() != null ? dto.getUseMost() : "0");
-        po.setJustIn(dto.getJustIn() != null ? dto.getJustIn() : "0");
-
-        // 新增字段 - 管理部门
-        po.setDept(dto.getDept());
+        // 业务字段默认值：定价周期与市场标记在库里有 NOT NULL 语义之外的默认约定，缺失时补 "0"
+        if (po.getPricingTime() == null) po.setPricingTime("0");
+        if (po.getExternalUse() == null) po.setExternalUse(0);
+        if (po.getShelvesMarket() == null) po.setShelvesMarket("0");
+        if (po.getRecommend() == null) po.setRecommend("0");
+        if (po.getBoutique() == null) po.setBoutique("0");
+        if (po.getSelectedMark() == null) po.setSelectedMark("0");
+        if (po.getUseMost() == null) po.setUseMost("0");
+        if (po.getJustIn() == null) po.setJustIn("0");
 
         // 保存创建人
         po.setCreateBy(userId);
@@ -503,38 +492,16 @@ public class ModelApplicationService {
         if (po == null) {
             throw new WorkflowBusinessException("模型不存在: " + id);
         }
-        if (dto.getModelName() != null) po.setModelName(dto.getModelName());
-        if (dto.getCategoryId() != null) po.setCategoryId(dto.getCategoryId());
-        if (dto.getDescription() != null) po.setDescription(dto.getDescription());
+        // 模型本体字段：业务弹窗不提交这几个字段，保持 null-skip（传了才改），
+        // 否则清空定价这类操作会把 BPMN XML 和表单配置一起冲成 NULL
         if (dto.getModelEditorJson() != null) po.setModelEditorJson(dto.getModelEditorJson());
         if (dto.getFormJson() != null) po.setFormJson(dto.getFormJson());
         if (dto.getFormType() != null) po.setFormType(dto.getFormType());
 
-        // 新增字段 - 业务信息
-        if (dto.getIntroduce() != null) po.setIntroduce(dto.getIntroduce());
-        if (dto.getCover() != null) po.setCover(dto.getCover());
-        if (dto.getPreview() != null) po.setPreview(dto.getPreview());
-        if (dto.getCreateImage() != null) po.setCreateImage(dto.getCreateImage());
-        if (dto.getPricing() != null) po.setPricing(dto.getPricing());
-        if (dto.getPricingTime() != null) po.setPricingTime(dto.getPricingTime());
-        if (dto.getCanTry() != null) po.setCanTry(dto.getCanTry());
-        if (dto.getExternalUse() != null) po.setExternalUse(dto.getExternalUse());
-
-        // 新增字段 - 分类标签
-        if (dto.getMarketGroup() != null) po.setMarketGroup(dto.getMarketGroup());
-        if (dto.getIndustry() != null) po.setIndustry(dto.getIndustry());
-        if (dto.getType() != null) po.setType(dto.getType());
-
-        // 新增字段 - 市场配置
-        if (dto.getShelvesMarket() != null) po.setShelvesMarket(dto.getShelvesMarket());
-        if (dto.getRecommend() != null) po.setRecommend(dto.getRecommend());
-        if (dto.getBoutique() != null) po.setBoutique(dto.getBoutique());
-        if (dto.getSelectedMark() != null) po.setSelectedMark(dto.getSelectedMark());
-        if (dto.getUseMost() != null) po.setUseMost(dto.getUseMost());
-        if (dto.getJustIn() != null) po.setJustIn(dto.getJustIn());
-
-        // 新增字段 - 管理部门
-        if (dto.getDept() != null) po.setDept(dto.getDept());
+        // 业务表单字段：业务弹窗是「全量提交」语义，null 也必须写入。
+        // 旧实现是 if (dto.getXxx() != null) 才赋值，导致用户把定价/试用天数/分类标签
+        // 清空后保存无效，数据库里仍留着旧值。
+        ModelBusinessFieldConverter.INSTANCE.applyUpdateFields(dto, po);
 
         workflowModelMapper.updateById(po);
         return WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);

@@ -12,6 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleRequest;
 import org.flowengine.workflow.application.workflow.dto.TimingSubmitRuleResponse;
 import org.flowengine.workflow.domain.model.definition.TimingSubmitRule;
 import org.flowengine.workflow.domain.repository.TimingSubmitRuleRepository;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,20 +38,22 @@ public class TimingSubmitRuleApplicationService {
     private final ObjectMapper objectMapper;
 
     /**
-     * 根据流程定义ID获取定时提交规则配置
+     * 根据流程定义ID + 版本号获取定时提交规则配置
      *
      * @param definitionId 流程定义ID
+     * @param procVersion 流程定义版本号
      * @return 定时提交规则配置响应
      */
-    public TimingSubmitRuleResponse getByDefinitionId(String definitionId) {
-        log.info("查询定时提交规则配置: definitionId={}", definitionId);
+    public TimingSubmitRuleResponse getByDefinitionId(String definitionId, Integer procVersion) {
+        validateProcVersion(procVersion);
+        log.info("查询定时提交规则配置: definitionId={}, procVersion={}", definitionId, procVersion);
 
-        TimingSubmitRule rule = timingSubmitRuleRepository.findByDefinitionId(definitionId).orElse(null);
+        TimingSubmitRule rule = timingSubmitRuleRepository.findByDefinitionId(definitionId, procVersion).orElse(null);
 
         if (rule == null) {
             // 返回空的配置
             return new TimingSubmitRuleResponse(
-                    null, definitionId, 0,
+                    null, definitionId, procVersion, 0,
                     Collections.emptyList(), Collections.emptyList(),
                     null, null, null, null
             );
@@ -61,16 +64,20 @@ public class TimingSubmitRuleApplicationService {
 
     /**
      * 保存或更新定时提交规则配置
-     * 如果已存在则更新，不存在则新增
+     * 如果该版本已存在则更新，不存在则新增
      *
      * @param request 定时提交规则配置请求
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveOrUpdate(TimingSubmitRuleRequest request) {
-        log.info("保存定时提交规则配置: definitionId={}, enabled={}", request.getDefinitionId(), request.getEnabled());
+        Integer procVersion = request.getProcVersion();
+        validateProcVersion(procVersion);
+        log.info("保存定时提交规则配置: definitionId={}, procVersion={}, enabled={}",
+                request.getDefinitionId(), procVersion, request.getEnabled());
 
-        // 1. 查询是否已存在
-        TimingSubmitRule existing = timingSubmitRuleRepository.findByDefinitionId(request.getDefinitionId()).orElse(null);
+        // 1. 查询该版本是否已存在
+        TimingSubmitRule existing = timingSubmitRuleRepository
+                .findByDefinitionId(request.getDefinitionId(), procVersion).orElse(null);
 
         // 2. 转换为JSON
         String rulesJson = null;
@@ -97,12 +104,13 @@ public class TimingSubmitRuleApplicationService {
             existing.setUpdateBy(SecurityUtils.getUsername());
             existing.setUpdateTime(LocalDateTime.now());
             timingSubmitRuleRepository.update(existing);
-            log.info("更新定时提交规则配置成功: id={}", existing.getId());
+            log.info("更新定时提交规则配置成功: id={}, procVersion={}", existing.getId(), procVersion);
         } else {
             // 新增
             TimingSubmitRule newRule = new TimingSubmitRule();
             newRule.setId(UUID.randomUUID().toString().replace("-", ""));
             newRule.setDefinitionId(request.getDefinitionId());
+            newRule.setProcVersion(procVersion);
             newRule.setEnabled(request.getEnabled() != null ? request.getEnabled() : 0);
             newRule.setRulesJson(rulesJson);
             newRule.setStepDefaultsJson(stepDefaultsJson);
@@ -121,30 +129,35 @@ public class TimingSubmitRuleApplicationService {
      * 删除定时提交规则配置（逻辑删除）
      *
      * @param definitionId 流程定义ID
+     * @param procVersion 流程定义版本号
      */
     @Transactional(rollbackFor = Exception.class)
-    public void deleteByDefinitionId(String definitionId) {
-        log.info("删除定时提交规则配置: definitionId={}", definitionId);
+    public void deleteByDefinitionId(String definitionId, Integer procVersion) {
+        validateProcVersion(procVersion);
+        log.info("删除定时提交规则配置: definitionId={}, procVersion={}", definitionId, procVersion);
 
-        int rows = timingSubmitRuleRepository.deleteByDefinitionId(definitionId);
+        int rows = timingSubmitRuleRepository.deleteByDefinitionId(definitionId, procVersion);
 
-        log.info("删除定时提交规则配置完成: definitionId={}, 影响行数={}", definitionId, rows);
+        log.info("删除定时提交规则配置完成: definitionId={}, procVersion={}, 影响行数={}",
+                definitionId, procVersion, rows);
     }
 
     /**
      * 切换启用状态
      *
      * @param definitionId 流程定义ID
+     * @param procVersion 流程定义版本号
      * @param enabled 是否启用 (0-禁用, 1-启用)
      */
     @Transactional(rollbackFor = Exception.class)
-    public void toggleEnabled(String definitionId, Integer enabled) {
-        log.info("切换定时提交状态: definitionId={}, enabled={}", definitionId, enabled);
+    public void toggleEnabled(String definitionId, Integer procVersion, Integer enabled) {
+        validateProcVersion(procVersion);
+        log.info("切换定时提交状态: definitionId={}, procVersion={}, enabled={}", definitionId, procVersion, enabled);
 
-        TimingSubmitRule rule = timingSubmitRuleRepository.findByDefinitionId(definitionId).orElse(null);
+        TimingSubmitRule rule = timingSubmitRuleRepository.findByDefinitionId(definitionId, procVersion).orElse(null);
 
         if (rule == null) {
-            log.warn("定时提交规则配置不存在: definitionId={}", definitionId);
+            log.warn("定时提交规则配置不存在: definitionId={}, procVersion={}", definitionId, procVersion);
             return;
         }
 
@@ -153,7 +166,7 @@ public class TimingSubmitRuleApplicationService {
         rule.setUpdateTime(LocalDateTime.now());
         timingSubmitRuleRepository.update(rule);
 
-        log.info("切换定时提交状态成功: definitionId={}, enabled={}", definitionId, enabled);
+        log.info("切换定时提交状态成功: definitionId={}, procVersion={}, enabled={}", definitionId, procVersion, enabled);
     }
 
     /**
@@ -189,6 +202,7 @@ public class TimingSubmitRuleApplicationService {
         return new TimingSubmitRuleResponse(
                 rule.getId(),
                 rule.getDefinitionId(),
+                rule.getProcVersion(),
                 rule.getEnabled(),
                 rules,
                 stepDefaults,
@@ -197,5 +211,21 @@ public class TimingSubmitRuleApplicationService {
                 rule.getUpdateBy(),
                 rule.getUpdateTime()
         );
+    }
+
+    /**
+     * 校验流程版本号
+     * 定时提交配置按 (definitionId, procVersion) 唯一定位，版本号缺失或非正数都视为非法入参
+     *
+     * @param procVersion 流程定义版本号
+     * @throws WorkflowBusinessException procVersion 为空或小于 1
+     */
+    private void validateProcVersion(Integer procVersion) {
+        if (procVersion == null) {
+            throw new WorkflowBusinessException(400, "流程版本号不能为空");
+        }
+        if (procVersion < 1) {
+            throw new WorkflowBusinessException(400, "流程版本号必须大于等于1: " + procVersion);
+        }
     }
 }

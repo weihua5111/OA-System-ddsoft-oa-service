@@ -34,28 +34,37 @@ public class ModelLedgerFrontendController {
     /**
      * 获取台账配置
      * 支持前端传递 procId/stepId 参数（兼容旧版前端）
+     * <p>
+     * 2026-10-16：新增 procVersion。台账配置按 (flowId, procVersion) 唯一，
+     * 前端必须传当前打开的流程版本号，否则读到的是别的版本的台账。
      */
     @GetMapping("/config")
     @Operation(summary = "获取台账配置")
     public R<FlowLedgerConfigDTO> getConfig(
             @Parameter(description = "流程ID") @RequestParam(required = false) String flowId,
             @Parameter(description = "流程定义ID（兼容旧版前端）") @RequestParam(required = false) String procId,
-            @Parameter(description = "步骤ID（兼容旧版前端）") @RequestParam(required = false) String stepId) {
+            @Parameter(description = "步骤ID（兼容旧版前端）") @RequestParam(required = false) String stepId,
+            @Parameter(description = "流程版本号（必传），必须 >= 1；缺失或非法返回业务异常")
+            @RequestParam(required = false) Integer procVersion) {
         String effectiveFlowId = flowId != null ? flowId : procId;
-        log.info("获取台账配置: flowId={}, procId={}, stepId={}", effectiveFlowId, procId, stepId);
-        FlowLedgerConfigDTO config = flowLedgerService.getConfigByFlowId(effectiveFlowId);
+        log.info("获取台账配置: flowId={}, procId={}, stepId={}, procVersion={}",
+                effectiveFlowId, procId, stepId, procVersion);
+        FlowLedgerConfigDTO config = flowLedgerService.getConfigByFlowId(effectiveFlowId, procVersion);
         return R.ok(config);
     }
 
     /**
      * 保存台账配置
      * 支持前端传递的参数（兼容旧版前端）
+     * <p>
+     * 2026-10-16：procVersion 由请求体 {@code FlowLedgerSaveRequestDTO.procVersion} 带入，
+     * 必传且 >= 1。服务端按 (flowId, procVersion) 定位行，不信任前端回传的 configId。
      */
     @PostMapping("/config/save")
     @Operation(summary = "保存台账配置")
     public R<SaveResult> saveConfig(@Valid @RequestBody FlowLedgerSaveRequestDTO request) {
-        log.info("保存台账配置: procId={}, stepId={}, modelId={}",
-                request.getProcId(), request.getStepId(), request.getModelId());
+        log.info("保存台账配置: procId={}, stepId={}, modelId={}, procVersion={}",
+                request.getProcId(), request.getStepId(), request.getModelId(), request.getProcVersion());
 
         FlowLedgerConfigDTO dto = request.toConfigDTO();
         SaveResult result = flowLedgerService.saveConfig(dto);
@@ -69,19 +78,24 @@ public class ModelLedgerFrontendController {
     /**
      * 刷新台账URL
      * 支持 procId/stepId 参数（兼容旧版前端）
+     * <p>
+     * 2026-10-16：新增 procVersion，返回当前打开版本的台账 URL。
      */
     @PostMapping("/config/refreshUrl")
     @Operation(summary = "刷新台账URL")
     public R<String> refreshUrl(
             @Parameter(description = "流程ID") @RequestParam(required = false) String flowId,
             @Parameter(description = "流程定义ID（兼容旧版前端）") @RequestParam(required = false) String procId,
-            @Parameter(description = "步骤ID（兼容旧版前端）") @RequestParam(required = false) String stepId) {
+            @Parameter(description = "步骤ID（兼容旧版前端）") @RequestParam(required = false) String stepId,
+            @Parameter(description = "流程版本号（必传），必须 >= 1；缺失或非法返回业务异常")
+            @RequestParam(required = false) Integer procVersion) {
         String effectiveFlowId = flowId != null ? flowId : procId;
-        log.info("刷新台账URL: flowId={}, procId={}, stepId={}", effectiveFlowId, procId, stepId);
+        log.info("刷新台账URL: flowId={}, procId={}, stepId={}, procVersion={}",
+                effectiveFlowId, procId, stepId, procVersion);
 
-        FlowLedgerConfigDTO config = flowLedgerService.getConfigByFlowId(effectiveFlowId);
+        FlowLedgerConfigDTO config = flowLedgerService.getConfigByFlowId(effectiveFlowId, procVersion);
         if (config != null) {
-            log.info("刷新台账URL成功: flowId={}", effectiveFlowId);
+            log.info("刷新台账URL成功: flowId={}, procVersion={}", effectiveFlowId, procVersion);
             return R.ok(config.getLedgerUrl());
         } else {
             return R.<String>fail("台账配置不存在");

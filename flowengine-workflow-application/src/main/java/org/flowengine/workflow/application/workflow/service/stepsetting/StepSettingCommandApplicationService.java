@@ -266,13 +266,19 @@ public class StepSettingCommandApplicationService {
         }
         StepSetting po = payloadToPo(payload, operatorId, now);
         po.setId(payload.getId());
-        // 20260806-P1-fix (#12)：procVersion 与 version 语义统一，仅写 procVersion，version 仅作历史兼容。
-        if (po.getProcVersion() == null) {
-            Integer ver = request.getProcVersion() != null ? request.getProcVersion() : 1;
-            po.setProcVersion(ver);
-            // version 字段保留同步（避免历史 mapper 写 null），但加 @Deprecated
-            po.setVersion(ver);
-        }
+        // 【2026-10-16 P0 修复】UPDATE 的 WHERE 已按 (id, model_id, proc_version, step_id) 定位，
+        // 四个维度缺一不可：payloadToPo 只写 stepId，model_id / proc_version 在此补齐，
+        // 漏任何一个都会让谓词匹配不到行 → 每次保存都抛 STEP_SETTING_NOT_FOUND。
+        po.setModelId(request.getModelId());
+        po.setProcId(request.getProcId() != null ? request.getProcId() : request.getModelId());
+        po.setStepId(payload.getStepId());
+        // 20260806-P1-fix (#12)：procVersion 为版本隔离权威字段。
+        // 2026-10-16 起它同时是 UPDATE 的定位谓词，必须非空 —— payloadToPo 从不设置该字段，
+        // 故此处恒由请求侧填充，取值口径与 insertOne 完全一致（缺省 1）。
+        Integer ver = request.getProcVersion() != null ? request.getProcVersion() : 1;
+        po.setProcVersion(ver);
+        // version 为历史遗留列：2026-10-16 起 UPDATE 的 SET 不再写它（由请求改写 version
+        // 正是本次修复的"行搬运"隐患本身），该列仅 insertDraft 写入，故此处不再同步赋值。
         if (po.getCreateTime() == null) {
             po.setCreateTime(now);
         }
@@ -281,16 +287,20 @@ public class StepSettingCommandApplicationService {
         }
         int rows = stepSettingRepository.updateById(po);
         if (rows == 0) {
-            // 2026-10-13：SQL 异常已由适配器抛出，这里 rows==0 只剩一种语义 —— 主键确实不存在。
+            // 2026-10-13：SQL 异常已由适配器抛出，这里 rows==0 只剩一种语义 —— 谓词未命中。
             // 原实现把 payload.getId() 塞进 stepSettingNotFound(modelId, stepId) 的第一个形参，
             // 报出 "modelId=36" 却是主键值，把排查方向直接带偏（实际 modelId 是 19 位雪花 ID）。
             // 改用独立异常，避免再有人把第一个参数当 modelId 读。
-            log.warn("[StepSetting/save] updateById 影响 0 行（主键不存在或已软删）: modelId={}, stepId={}, id={}",
-                    request.getModelId(), payload.getStepId(), payload.getId());
+            // 2026-10-16：谓词已钉住 (id, model_id, proc_version, step_id)，
+            // 故 rows==0 有三种同义情形：id 不存在 / 已软删 / 该 id 不属于请求声明的
+            // (model_id, proc_version, step_id) —— 后者正是本次要拦掉的"跨版本行搬运"。
+            log.warn("[StepSetting/save] updateById 影响 0 行（主键不存在、已软删，或不属于请求的 model/procVersion/stepId 三元组）: "
+                    + "modelId={}, procVersion={}, stepId={}, id={}",
+                    request.getModelId(), ver, payload.getStepId(), payload.getId());
             throw WorkflowBusinessException.stepSettingNotFound(
                     String.valueOf(request.getModelId()),
                     payload.getStepId(),
-                    "主键 " + payload.getId() + " 不存在或已删除");
+                    "主键 " + payload.getId() + " 不存在、已删除，或不属于本次请求的 (modelId, procVersion, stepId)");
         }
     }
 
@@ -491,6 +501,8 @@ public class StepSettingCommandApplicationService {
         po.setOperationConfig(p.getOperationConfig());
         po.setKanbanConfig(p.getKanbanConfig());
         po.setSplicingConfig(p.getSplicingConfig());
+        // 【20261016】开始事件子配置整体透传
+        po.setStartEventConfig(p.getStartEventConfig());
         return po;
     }
 

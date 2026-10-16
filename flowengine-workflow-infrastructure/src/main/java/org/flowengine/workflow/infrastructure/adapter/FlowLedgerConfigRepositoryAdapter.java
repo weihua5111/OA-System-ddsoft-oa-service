@@ -26,8 +26,8 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
     private final FlowLedgerConfigMapper flowLedgerConfigMapper;
 
     @Override
-    public FlowLedgerConfig selectByFlowId(String flowId) {
-        return toDomain(flowLedgerConfigMapper.selectByFlowId(flowId));
+    public FlowLedgerConfig selectByFlowId(String flowId, Integer procVersion) {
+        return toDomain(flowLedgerConfigMapper.selectByFlowId(flowId, procVersion));
     }
 
     /**
@@ -95,6 +95,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
         po.setId(domain.getId());
         po.setConfigId(domain.getConfigId());
         po.setFlowId(domain.getFlowId());
+        po.setProcVersion(domain.getProcVersion());
         po.setFlowName(domain.getFlowName());
         po.setName(domain.getName());
         po.setDataSourceType(domain.getDataSourceType());
@@ -123,6 +124,7 @@ public class FlowLedgerConfigRepositoryAdapter implements FlowLedgerConfigReposi
                 .id(po.getId())
                 .configId(po.getConfigId())
                 .flowId(po.getFlowId())
+                .procVersion(po.getProcVersion())
                 .flowName(po.getFlowName())
                 .name(po.getName())
                 .dataSourceType(po.getDataSourceType())
