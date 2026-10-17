@@ -28,6 +28,8 @@ public class FreeFlowApplicationService {
 
     private final FlowableEngineGateway flowableEngineGateway;
     private final InstInfoRepository instInfoRepository;
+    // 20261016-chenweihua：自由流结束/取消时冻结运行时快照
+    private final ProcessInstanceSnapshotService processInstanceSnapshotService;
 
     public List<Map<String, Object>> getFreeFlowList(String status) {
         log.info("获取自由流程列表: status={}", status);
@@ -159,8 +161,11 @@ public class FreeFlowApplicationService {
 
         if ("pass".equalsIgnoreCase(approvalResult) || "agree".equalsIgnoreCase(approvalResult)) {
             instInfoRepository.updateStatus(instId, 3);
+            // 20261016-chenweihua：自由流审批同样要走结束快照，否则这条结束路径没有溯源数据
+            processInstanceSnapshotService.persistEndSnapshot(instId);
         } else if ("reject".equalsIgnoreCase(approvalResult) || "disagree".equalsIgnoreCase(approvalResult)) {
             instInfoRepository.updateStatus(instId, 9);
+            processInstanceSnapshotService.persistEndSnapshot(instId);
         }
 
         log.info("审批自由流程成功: instId={}, taskId={}", instId, taskId);
@@ -229,6 +234,10 @@ public class FreeFlowApplicationService {
         }
 
         instInfoRepository.updateStatus(instId, 4);
+        // 20261016-chenweihua：取消也是终态，同样冻结运行时快照。
+        // 必须在 updateByInstId 之前调——那一步会把整个 po 回写，
+        // 顺序颠倒会让快照写进去的字段被随后的整体更新覆盖掉。
+        processInstanceSnapshotService.persistEndSnapshot(instId);
         po.setBusinessKey(buildBusinessKey(reason, null, null));
         po.setUpdateTime(LocalDateTime.now());
         instInfoRepository.updateByInstId(po);

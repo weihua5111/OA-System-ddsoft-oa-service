@@ -40,6 +40,19 @@ public interface StepSettingRepository {
 
     List<String> listActiveStepIds(String modelId);
 
+    /**
+     * 列出指定版本下已配置的 stepId（去重）。
+     *
+     * <p>20261016-chenweihua：{@link #listActiveStepIds(String)} 内部硬编码 {@code MAX(proc_version)}，
+     * 返回的是全版本并集，会让调用方把别的版本才有的步骤误判为"本版本已配置"。
+     * 编辑器按版本打开时必须走本方法。</p>
+     *
+     * @param modelId     模型ID
+     * @param procVersion 版本号
+     * @return 该版本下的 stepId 列表，按 stepId 升序
+     */
+    List<String> listActiveStepIds(String modelId, Integer procVersion);
+
     // ===== 写操作 =====
 
     int insertDraft(StepSetting stepSetting);

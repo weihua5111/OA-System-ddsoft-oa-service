@@ -41,6 +41,9 @@ public class AttachmentService {
     private final InstInfoRepository instInfoRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final InstCcRepository instCcRepository;
+    // 20261016-chenweihua：参与人判定统一由 ProcessInstanceAccessGuard 提供，
+    // 本类不再自行实现（原先有三份各自为政的 equals 比较，口径互不一致）。
+    private final ProcessInstanceAccessGuard accessGuard;
     private final IOssUploadService ossUploadService;
     private final AttachmentApplicationService attachmentApplicationService;
     private final ProcessOperateLogService processOperateLogService;
@@ -58,8 +61,32 @@ public class AttachmentService {
     }
 
     /**
+     * 获取「实例 + 步骤」下的附件（详情页按生效步骤取数的正确口径）。
+     *
+     * <p>20261016-chenweihua：产品要求公共附件按生效步骤隔离加载。
+     * 原调用链在 stepId 非空时只按 stepId 查，把 instId 丢掉；
+     * 而 step_id 是 BPMN 节点 ID，所有实例共用，等于把全公司同步骤的附件都取了回来。
+     * {@link #getAttachmentsByStepId(String)} 保留给确实没有 instId 的旧调用方，
+     * 但那条路只能是"校验可读性"，无法保证"数据属于本实例"。</p>
+     *
+     * @param instId 流程实例ID
+     * @param stepId 步骤ID
+     * @return 该实例该步骤下的附件
+     */
+    public List<AttachmentVO> getAttachmentsByInstIdAndStepId(String instId, String stepId) {
+        assertInstanceReadable(instId);
+        List<Attachment> attachments = attachmentRepository.findByInstIdAndStepId(instId, stepId);
+        return attachments.stream()
+                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
      * 获取步骤的附件
      * <p>20261015-chenweihua：补实例级访问校验，详见 {@link #assertInstanceReadable(String)}。
+     * <p>20261016-chenweihua：注意本方法<b>不保证</b>返回的附件属于某一个实例——
+     * stepId 是 BPMN 节点 ID、全实例共用。持有 instId 的调用方请改用
+     * {@link #getAttachmentsByInstIdAndStepId(String, String)}。
      */
     public List<AttachmentVO> getAttachmentsByStepId(String stepId) {
         // 先按步骤取到附件，拿到所属实例再校验——stepId 本身推不出 instId，
@@ -137,18 +164,10 @@ public class AttachmentService {
         if (uploaderLoginName != null && currentUserId.equals(uploaderLoginName)) {
             return true;
         }
-        var instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-        if (instInfo != null && currentUserId.equals(instInfo.getStarter())) {
-            return true;
-        }
-        List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
-        for (InstStep step : steps) {
-            if (currentUserId.equals(step.getDealUser())) {
-                return true;
-            }
-        }
-        var ccList = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
-        return ccList != null && !ccList.isEmpty();
+        // 20261016-chenweihua：委托给 ProcessInstanceAccessGuard。
+        // 此前这里自己实现了一份 equals 比较，漏掉 starter 的 loginName 形态
+        // 与 deal_user 的多人拼接串两种情况，与 getPermission 的口径也不一致。
+        return accessGuard.rolesOf(instId, currentUserId).participant();
     }
 
     /**
@@ -184,6 +203,9 @@ public class AttachmentService {
     public AttachmentVO uploadAttachment(String instId, String procId, String stepId,
                                          String fileName, String fileUrl, Long fileSize,
                                          String loginName, String userName) {
+        // 20261016-chenweihua：已结束实例不允许再挂附件。
+        // 附件是业务事实的一部分，事后增删会让归档材料失真。
+        accessGuard.assertWritable(instId);
         Attachment attachment = Attachment.builder()
                 .instId(instId)
                 .procId(procId)
@@ -230,6 +252,12 @@ public class AttachmentService {
 
         Attachment existing = attachmentRepository.findByFileId(fileId).orElse(null);
         assertAttachmentMutable(existing, fileId);
+        // 20261016-chenweihua：已结束实例不允许删附件。
+        // existing 为 null 时不拦——记录都不存在了，没什么可冻结的，
+        // 让 assertAttachmentMutable 照常报"附件不存在"更准确。
+        if (existing != null) {
+            accessGuard.assertWritable(existing.getInstId());
+        }
 
         // 20260729-新增：写操作日志到 fe_wf_operate_log，供前端日志面板展示。
         // 20261015-chenweihua：日志用的实体直接复用上面已查出的 existing，不再二次 findByFileId。
@@ -314,6 +342,8 @@ public class AttachmentService {
             return false;
         }
         assertAttachmentMutable(attachment, filePath);
+        // 20261016-chenweihua：已结束实例不允许删附件（放在归属校验之后）
+        accessGuard.assertWritable(instId);
 
         // 删除 OSS 文件
         boolean deleted = attachmentApplicationService.deleteAttachmentByPath(filePath);
@@ -366,8 +396,9 @@ public class AttachmentService {
             return;
         }
         if (attachment.getInstId() != null) {
-            var instInfo = instInfoRepository.findByInstId(attachment.getInstId()).orElse(null);
-            if (instInfo != null && currentUserId.equals(instInfo.getStarter())) {
+            // 20261016-chenweihua：与 getPermission / assertInstanceReadable 共用同一套口径，
+            // 不再自己 equals 一遍 starter（那样会漏掉 loginName 形态的发起人）。
+            if (accessGuard.rolesOf(attachment.getInstId(), currentUserId).starter()) {
                 return;
             }
         }
@@ -412,31 +443,26 @@ public class AttachmentService {
         boolean isCcUser = false;
         boolean isUploader = false;
 
+        // 4.2~4.4 三项判定收敛到 ProcessInstanceAccessGuard。
+        //
+        // 20261016-chenweihua：原先此处与 assertInstanceReadable 各自实现了一份「是否参与人」，
+        // 两处都用 equals 直接比 starter 与 deal_user，导致两个已知漏判：
+        //   ① starter 有两套口径（主 UI 写数字用户 ID，ExternalUseService 写 loginName
+        //      甚至字面量 "guest"），后者永远比不中 → 该实例的发起人看不到自己的附件；
+        //   ② deal_user 可能是 SubmitPostProcessService.buildCurhandler 用 String.join(",")
+        //      拼出的多人串，equals 直接比必然失败 → 多人步骤的所有办理人都被判成非参与人。
+        // 同一个用户在权限接口看到 canView=true、转头调下载却被拒，就是这么来的。
         String instId = attachment.getInstId();
         String loginName = attachment.getLoginName();
 
-        // 4.1 判断是否为上传者
+        // 4.1 判断是否为上传者（附件维度，与实例参与人无关）
         isUploader = currentUserId.equals(loginName);
 
-        // 4.2 查询流程实例，判断是否为发起人
         if (instId != null) {
-            var instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-            if (instInfo != null) {
-                isInitiator = currentUserId.equals(instInfo.getStarter());
-            }
-
-            // 4.3 判断是否为办理人（查询步骤记录）
-            List<InstStep> steps = instStepQueryRepository.findStepsByInstId(instId);
-            for (InstStep step : steps) {
-                if (currentUserId.equals(step.getDealUser())) {
-                    isHandler = true;
-                    break;
-                }
-            }
-
-            // 4.4 判断是否为抄送人
-            var ccList = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
-            isCcUser = ccList != null && !ccList.isEmpty();
+            ProcessInstanceAccessGuard.InstanceRoles roles = accessGuard.rolesOf(instId, currentUserId);
+            isInitiator = roles.starter();
+            isHandler = roles.handler();
+            isCcUser = roles.ccUser();
         }
 
         // 5. 计算权限

@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/topic"})
@@ -36,6 +37,7 @@ public class OaTopicController {
     private static final Logger log = LoggerFactory.getLogger(OaTopicController.class);
     private final OaTopicDomainService topicService;
 
+    @SaCheckPermission(value = {"oa:topic:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:topic")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) String type, @RequestParam(required=false) String status, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -45,6 +47,7 @@ public class OaTopicController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:topic:query"})
     @GetMapping(value={"/detail/{id}"})
     @RateLimiter(name="rate:oa:topic")
     public R<?> detail(@PathVariable String id) {

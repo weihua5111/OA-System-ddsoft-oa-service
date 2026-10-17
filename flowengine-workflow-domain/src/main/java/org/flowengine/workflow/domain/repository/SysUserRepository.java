@@ -53,4 +53,18 @@ public interface SysUserRepository {
      * @return 用户领域模型列表；未命中返回空列表
      */
     List<SysUser> findByDeptIds(List<Long> deptIds);
+
+    /**
+     * 按登录名或昵称查询用户。
+     *
+     * <p>20261016-chenweihua：{@code fe_wf_inst_info.starter} 列在项目里存在<b>两套口径</b>——
+     * 主 UI 发起路径（{@code ProcessInstanceLifecycleService}）写的是「数字用户 ID 字符串」，
+     * 而 {@code ExternalUseService} 写的是 {@code dto.getLoginName()}，为空时还写字面量 "guest"。
+     * 详情页要展示发起人姓名/部门，就必须同时吃得下这两种形态：
+     * 纯数字走 {@link #findByUserId(Long)}，其余走本方法按用户名查。</p>
+     *
+     * @param userName 登录名或昵称，允许为 null 或空（此时返回空列表，不下发 SQL）
+     * @return 命中的用户列表；未命中返回空列表
+     */
+    List<SysUser> findByUserNameOrNickName(String userName);
 }

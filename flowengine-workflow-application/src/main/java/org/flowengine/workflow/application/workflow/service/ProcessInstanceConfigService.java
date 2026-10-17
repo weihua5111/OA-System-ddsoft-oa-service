@@ -1,22 +1,27 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceProfileVO;
-import org.flowengine.workflow.domain.model.definition.FlowButtonConfig;
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
+import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.flowengine.workflow.domain.model.definition.StepSetting;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.StepInstance;
-import org.flowengine.workflow.domain.repository.FlowButtonConfigRepository;
+import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.StepInstanceRepository;
 import org.flowengine.workflow.domain.repository.StepSettingRepository;
+import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * 流程实例配置服务
@@ -40,17 +45,44 @@ public class ProcessInstanceConfigService {
     /**
      * 已结束流程状态码集合。
      *
-     * 开发时间：2026-10-05
+     * <p>开发时间：2026-10-05
      * 作者：chenweihua
-     * 说明：与前端 detail.vue `isEnded = status === 3 || 9 || 99` 严格对齐；
-     *      非结束态一律按"进行中"处理（取当前所在步骤）。
+     * 说明：与前端 detail.vue {@code isEnded = status === 3 || 9 || 99} 严格对齐；
+     *      非结束态一律按"进行中"处理（取当前所在步骤）。</p>
+     *
+     * <p><b>20261016-chenweihua：补上 4（已取消）。</b>
+     * {@code FreeFlowApplicationService} 有 {@code updateStatus(instId, 4)}，
+     * 而 4 不在原集合里 → 被取消的实例在详情页被判成"进行中"，
+     * 于是走「当前办理中步骤」分支去找一个根本不存在的当前步骤。
+     * 取消同样是终止态，不可能再有下一步。</p>
+     *
+     * <p>权威定义见 {@code ProcessInstanceStatusEnum.isTerminal(Integer)}。</p>
      */
-    private static final Set<Integer> ENDED_STATUS = Set.of(3, 9, 99);
+    private static final Set<Integer> ENDED_STATUS = Set.of(3, 4, 9, 99);
+
+    /**
+     * 共享表单虚拟 ID 前缀，完整形态为 {@code share_<源步骤ID>_<原表单ID>}。
+     *
+     * <p>20261016-chenweihua：由流程设计器「共享某步骤表单」时生成，form_design 表里没有这个 ID，
+     * 必须还原成原表单 ID 后才能定位到真实表单。还原规则见 {@link #normalizeSharedFormIds}。</p>
+     */
+    private static final String SHARED_FORM_ID_PREFIX = "share_";
 
     private final InstInfoRepository instInfoRepository;
     private final StepSettingRepository stepSettingRepository;
     private final StepInstanceRepository stepInstanceRepository;
-    private final FlowButtonConfigRepository flowButtonConfigRepository;
+    // 20261016-chenweihua：详情页要展示发起人姓名与部门。fe_wf_inst_info 只有 starter 一列，
+    // 且该列在项目里有两套口径（主 UI 写数字用户 ID、ExternalUseService 写 loginName），
+    // 姓名与部门必须回查 sys_user。见 resolveStarterInfo。
+    private final SysUserRepository sysUserRepository;
+    // 20261016-chenweihua：产品要求「非新建人/办理人/抄送人/管理员不得访问流程详情」。
+    // 原实现完全不做任何身份校验，任何登录用户凭 instId 即可查看任意流程。
+    private final ProcessInstanceAccessGuard accessGuard;
+    // 20261016-chenweihua：已结束实例的配置优先读运行时快照（产品第 7 条）
+    private final ProcessInstanceSnapshotService snapshotService;
+    // 20261016-P5：原注入的 FlowButtonConfigRepository 已随「按钮禁回退全局表」一并移除。
+    // fe_wf_button_config 按 definitionId 聚合、不带版本与步骤维度，详情页读它就是「串配置」。
+    // 该仓储本模块无其他调用方，删除后不影响其它功能。
     // 20261015-P1-5b：原此处注入了 JdbcTemplate，但全类无任何调用点（死注入），
     // 直接移除——既清理了无意义的 Spring 依赖，也避免它继续被架构审计算作
     // 「application 层持有 JDBC 句柄」的证据。
@@ -104,12 +136,20 @@ public class ProcessInstanceConfigService {
      *
      * <p>配置加载规则（开发时间：2026-10-05 / 作者：chenweihua）：
      * <ol>
-     *   <li><b>版本严格对应</b>：只应用与实例自身 procVersion 完全相同的步骤配置，
-     *       绝不用最新版本的配置去套旧版本实例（版本不符时宁可回退默认布局）。</li>
+     *   <li><b>版本严格对应</b>：只应用与实例自身 procVersion 完全相同的步骤配置。
+     *       <b>版本解析不出、或该版本查不到任何配置，一律抛业务异常报错，
+     *       绝不回退默认布局、也绝不跨版本取最新</b>——宁可让用户看到明确报错，
+     *       也不能让它看到一套看起来正常、实则是别的版本或内置兜底的配置。</li>
      *   <li><b>用户点了步骤条</b>（activeStepId 非空）→ 加载<b>所点步骤</b>的配置。</li>
      *   <li><b>已完成流程</b>（status ∈ {3,9,99}）→ 加载<b>最后一个任务步骤</b>的配置（排除结束节点）。</li>
      *   <li><b>进行中流程</b> → 加载<b>当前所在步骤</b>的配置。</li>
      * </ol>
+     *
+     * <p>20261016-chenweihua：按产品要求删除全部静默回退（回退默认布局 / 跨版本 listActive /
+     * 回退全局按钮表 / 回退内置 13 个默认按钮），改为抛出可读的业务异常。
+     * 原实现的危害：实例 V8 的配置缺失时页面照常渲染出一套内置默认值，
+     * 用户会以为"配置已生效"，实际展示的是与配置无关的兜底数据，
+     * 排查成本极高（本次实测即遇到该形态）。</p>
      *
      * @param procId       流程定义ID
      * @param instId       实例ID
@@ -130,19 +170,17 @@ public class ProcessInstanceConfigService {
                         .taskId(taskId)
                         .variables(new HashMap<>());
 
-        // 设置默认按钮列表
-        builder.funList(buildDefaultFunList());
-
         if (instId == null || instId.isBlank()) {
-            builder.stepId(activeStepId != null && !activeStepId.isBlank() ? activeStepId : stepId);
-            return builder.build();
+            // 20261016-chenweihua：缺实例ID 属调用方错误，直接报错，不再返回空壳 VO
+            throw WorkflowBusinessException.instanceNotFound("(empty)");
         }
 
-        InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
-        if (instInfo == null) {
-            builder.stepId(activeStepId != null && !activeStepId.isBlank() ? activeStepId : stepId);
-            return builder.build();
-        }
+        InstInfo instInfo = instInfoRepository.findByInstId(instId)
+                .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(instId));
+
+        // 20261016-chenweihua：访问控制。放在实例存在性校验之后、任何配置读取之前——
+        // 顺序很重要：先确认实例存在再判权限，避免通过报错差异探测某个 instId 是否存在。
+        accessGuard.assertReadable(instId);
 
         // 填充基本信息
         builder.name(instInfo.getName())
@@ -150,13 +188,19 @@ public class ProcessInstanceConfigService {
                 .status(instInfo.getStatus())
                 // 开发时间：2026-09-11 作者：chenweihua — 恢复紧急程度字段映射
                 .urgency(instInfo.getUrgency())
-                .urgencyName(resolveUrgencyName(instInfo.getUrgency()))
+                .urgencyName(resolveUrgencyName(instInfo.getUrgency(), instInfo.getUrgencyName()))
                 .starter(instInfo.getStarter())
-                .startTime(instInfo.getCreateTime() != null ?
-                        instInfo.getCreateTime().format(DATE_FORMATTER) : null)
+                // 20261016-chenweihua：开始时间取 start_time 列（领域字段名 startime），
+                // 不再用 create_time。两者当前实测相同，但语义不同（开始时间可被补录/修正），
+                // 一旦分离就会显示错误时间。create_time 是记录入库时刻。
+                .startTime(instInfo.getStartime() != null ?
+                        instInfo.getStartime().format(DATE_FORMATTER) : null)
                 .curStepId(instInfo.getCurrentStepId())
                 .curStepName(instInfo.getCurrentStepName())
                 .curTaskId(instInfo.getTaskid());
+
+        // 发起人姓名 / 部门：fe_wf_inst_info 不存这两项，必须回查 sys_user
+        fillStarterProfile(builder, instInfo.getStarter());
 
         // 步骤列表：前端步骤条依赖此字段渲染 + 决定默认选中项（原实现从未填充 → 步骤条为空）
         List<Map<String, Object>> steps = buildSteps(instInfo);
@@ -167,25 +211,22 @@ public class ProcessInstanceConfigService {
         builder.stepId(effectiveStepId);
 
         // 填充布局配置（版本严格对应 + 指定步骤）
-        try {
-            Map<String, Object> tempProfile = new HashMap<>();
-            enrichProfileLayoutConfig(tempProfile, instInfo, effectiveStepId);
-            // 取出按钮列表
-            Object funListObj = tempProfile.get("funList");
-            if (funListObj instanceof List) {
-                builder.funList((List<Map<String, Object>>) funListObj);
-            }
-            // 取出表单配置
-            Object formConfigObj = tempProfile.get("formConfig");
-            if (formConfigObj instanceof Map) {
-                builder.formConfig((Map<String, Object>) formConfigObj);
-            }
-            // 取出布局 / UI flag（原实现只取了 funList + formConfig，8 个 flag 全部丢失 → 前端走兜底）
-            applyLayoutFlags(builder, tempProfile);
-        } catch (Exception e) {
-            log.warn("填充布局配置失败: instId={}, error={}", instId, e.getMessage());
-            builder.funList(buildDefaultFunList());
+        // 20261016-chenweihua：原先整段包在 try-catch 里，任何异常都被吞成一套内置默认按钮，
+        // 页面照常渲染但数据是假的。现在异常直接向上抛，由统一异常处理转成明确报错。
+        Map<String, Object> tempProfile = new HashMap<>();
+        enrichProfileLayoutConfig(tempProfile, instInfo, effectiveStepId);
+        // 取出按钮列表
+        Object funListObj = tempProfile.get("funList");
+        if (funListObj instanceof List) {
+            builder.funList((List<Map<String, Object>>) funListObj);
         }
+        // 取出表单配置
+        Object formConfigObj = tempProfile.get("formConfig");
+        if (formConfigObj instanceof Map) {
+            builder.formConfig((Map<String, Object>) formConfigObj);
+        }
+        // 取出布局 / UI flag（原实现只取了 funList + formConfig，8 个 flag 全部丢失 → 前端走兜底）
+        applyLayoutFlags(builder, tempProfile);
 
         return builder.build();
     }
@@ -193,62 +234,162 @@ public class ProcessInstanceConfigService {
     /**
      * 构建前端流程步骤列表（字段与前端 FlowStep 对齐）。
      *
-     * 开发时间：2026-10-05
-     * 作者：chenweihua
-     * 说明：frontend detail.vue 依赖 profile.steps[] 渲染步骤条，并按步骤 status
-     *      （process=进行中 / finish=已办 / wait=未到达）决定默认选中步骤。
-     *      本方法直接从 fe_wf_inst_step 读取，按 sort_no 升序，最坏 O(n) 且 n 为步骤数（通常 &lt; 20）。
+     * <p>20261016-chenweihua：改为「BPMN 全量节点 ∪ 运行时步骤行」合并。
+     * 原实现只读 {@code fe_wf_inst_step}，而该表<b>只记录已经走过的步骤</b>——
+     * 实测 BPMN 有 7 个节点，inst_step 只有 3 行，结果步骤条上完全看不到未到达的步骤，
+     * 用户无法预判后面还有几关，与产品第 2 条「根据流程图解析的步骤」不符。</p>
+     *
+     * <p>合并规则：</p>
+     * <ul>
+     *   <li>以 BPMN 中 userTask 节点的<b>先后顺序</b>作为步骤条顺序；</li>
+     *   <li>每个节点叠加运行时状态：inst_step 有记录且已结束 → finish；
+     *       有记录且等于实例 current_step_id → process；其余 → wait；</li>
+     *   <li>inst_step 里存在但 BPMN 中找不到的步骤，追加到末尾并记 WARN——
+     *       直接丢弃会让人以为流程没有这一步。</li>
+     * </ul>
      *
      * @param instInfo 流程实例
-     * @return 前端步骤列表；查询失败返回空列表（不抛异常）
+     * @return 前端步骤列表
      */
     private List<Map<String, Object>> buildSteps(InstInfo instInfo) {
-        List<StepInstance> instances;
+        Map<String, StepInstance> runtimeByStepDefId = new LinkedHashMap<>();
         try {
-            instances = stepInstanceRepository.findByProcessInstanceId(instInfo.getInstId());
+            List<StepInstance> instances = stepInstanceRepository.findByProcessInstanceId(instInfo.getInstId());
+            if (instances != null) {
+                for (StepInstance si : instances) {
+                    if (si.getStepDefinitionId() != null && !si.getStepDefinitionId().isBlank()) {
+                        runtimeByStepDefId.putIfAbsent(si.getStepDefinitionId(), si);
+                    }
+                }
+            }
         } catch (Exception e) {
             log.warn("查询实例步骤失败: instId={}, error={}", instInfo.getInstId(), e.getMessage());
-            return List.of();
-        }
-        if (instances == null || instances.isEmpty()) {
-            return List.of();
         }
 
+        List<BpmnUserTask> bpmnTasks = parseBpmnUserTasks(instInfo.getBpmnXmlSnapshot(), instInfo.getInstId());
         String curStepId = instInfo.getCurrentStepId();
-        List<Map<String, Object>> steps = new ArrayList<>(instances.size());
+        if (bpmnTasks.isEmpty()) {
+            // 没有 BPMN 快照只能退化成"只看已走过的步骤"，属于数据不全，
+            // 不是配置错误，不该因此让整个详情页打不开。
+            log.warn("实例缺少 BPMN 快照，步骤条只能展示已执行步骤: instId={}", instInfo.getInstId());
+            int i = 0;
+            List<Map<String, Object>> degraded = new ArrayList<>(runtimeByStepDefId.size());
+            for (StepInstance si : runtimeByStepDefId.values()) {
+                degraded.add(toStepNode(si, si, si.getStepName(), i++, curStepId, instInfo.getInstId()));
+            }
+            return degraded;
+        }
+
+        List<Map<String, Object>> steps = new ArrayList<>(bpmnTasks.size());
+        Set<String> matched = new HashSet<>();
         int idx = 0;
-        for (StepInstance si : instances) {
-            // 只保留有步骤定义 ID 的记录，避免脏数据污染步骤条
-            if (si.getStepDefinitionId() == null || si.getStepDefinitionId().isBlank()) {
+        for (BpmnUserTask task : bpmnTasks) {
+            StepInstance runtime = runtimeByStepDefId.get(task.id());
+            matched.add(task.id());
+            // 名称优先用 BPMN 上的——inst_step.step_name 可能是历史脏值
+            String name = task.name() != null && !task.name().isBlank()
+                    ? task.name()
+                    : (runtime != null ? runtime.getStepName() : null);
+            steps.add(toStepNode(runtime, runtime, name, idx++, curStepId, instInfo.getInstId()));
+        }
+
+        // BPMN 里没有、但运行时确实走过的步骤：保留，不静默丢弃
+        for (Map.Entry<String, StepInstance> entry : runtimeByStepDefId.entrySet()) {
+            if (matched.contains(entry.getKey())) {
                 continue;
             }
-            boolean finished = si.getEndTime() != null;
-
-            Map<String, Object> step = new LinkedHashMap<>(16);
-            // id 缺失时用 stepDefinitionId 兜底，保证前端 v-for key 始终有值（脏数据防护）
-            step.put("id", si.getId() != null ? si.getId() : si.getStepDefinitionId());
-            step.put("instanceId", instInfo.getInstId());
-            step.put("stepDefinitionId", si.getStepDefinitionId());
-            step.put("name", si.getStepName());
-            step.put("index", idx++);
-            // status 口径：process=进行中 / finish=已办 / wait=未到达
-            step.put("status", finished ? "finish"
-                    : (si.getStepDefinitionId().equals(curStepId) ? "process" : "wait"));
-            step.put("assigneeId", si.getAssignee());
-            step.put("assigneeName", null);
-            step.put("startTime", formatTime(si.getStartTime()));
-            step.put("endTime", formatTime(si.getEndTime()));
-            step.put("dealTime", formatTime(si.getEndTime()));
-            step.put("opinion", null);
-            step.put("approvalResult", null);
-            step.put("needSignature", false);
-            step.put("needStamp", false);
-            step.put("stampUrl", null);
-            step.put("stepUserFlag", false);
-            step.put("clickFlag", si.getAssignee() == null || si.getAssignee().isBlank());
-            steps.add(step);
+            log.warn("实例步骤不在 BPMN 中，已追加到步骤条末尾: instId={}, stepId={}",
+                    instInfo.getInstId(), entry.getKey());
+            steps.add(toStepNode(entry.getValue(), entry.getValue(), entry.getValue().getStepName(),
+                    idx++, curStepId, instInfo.getInstId()));
         }
         return steps;
+    }
+
+    /** BPMN 中的一个 userTask 节点（只保留步骤条需要的两个字段）。 */
+    private record BpmnUserTask(String id, String name) {}
+
+    /**
+     * 从 BPMN XML 中按文档顺序解析出全部 userTask 节点。
+     *
+     * <p>数据源优先用实例自己的 {@code bpmn_xml_snapshot}：那是启动那一刻冻结的图，
+     * 流程定义后续被改动也不会影响历史实例的步骤条——与产品第 5 条「按实例版本」一致。</p>
+     *
+     * @param bpmnXml BPMN XML 文本，可为 null/空
+     * @param instId  仅用于日志定位
+     * @return 按文档顺序排列的 userTask 列表；解析失败返回空列表
+     */
+    private List<BpmnUserTask> parseBpmnUserTasks(String bpmnXml, String instId) {
+        if (bpmnXml == null || bpmnXml.isBlank()) {
+            return List.of();
+        }
+        try {
+            // BPMN 2.0 的 targetNamespace 各实现不同，用命名空间无关的 localName 判断更稳
+            javax.xml.parsers.DocumentBuilderFactory factory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+            factory.setNamespaceAware(true);
+            // 关闭外部实体解析：BPMN 来自库内存储，但解析器默认会尝试拉 DTD，不关掉等于开了个外连口
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+
+            org.w3c.dom.Document doc = factory.newDocumentBuilder()
+                    .parse(new org.xml.sax.InputSource(new java.io.StringReader(bpmnXml)));
+
+            List<BpmnUserTask> result = new ArrayList<>();
+            org.w3c.dom.NodeList nodes = doc.getElementsByTagNameNS("*", "userTask");
+            for (int i = 0; i < nodes.getLength(); i++) {
+                org.w3c.dom.Element el = (org.w3c.dom.Element) nodes.item(i);
+                String id = el.getAttribute("id");
+                if (id == null || id.isBlank()) {
+                    continue;
+                }
+                result.add(new BpmnUserTask(id, el.getAttribute("name")));
+            }
+            return result;
+        } catch (Exception e) {
+            log.warn("BPMN 快照解析失败，步骤条降级为只显示已执行步骤: instId={}, error={}", instId, e.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
+     * 把「BPMN 节点 + 可选的运行时步骤行」组装成前端步骤对象。
+     *
+     * @param source    取 id / stepDefinitionId 的来源：已到达的步骤传运行时行，未到达的传 null
+     * @param runtime   运行时步骤行；未到达的步骤为 null
+     * @param name      步骤显示名
+     * @param index     步骤条中的序号
+     * @param curStepId 实例当前所在步骤，用于判定 process 态
+     * @param instId    实例 ID，原样回传给前端
+     */
+    private Map<String, Object> toStepNode(StepInstance source, StepInstance runtime, String name,
+                                           int index, String curStepId, String instId) {
+        boolean finished = runtime != null && runtime.getEndTime() != null;
+        boolean current = runtime != null
+                && runtime.getStepDefinitionId() != null
+                && runtime.getStepDefinitionId().equals(curStepId);
+
+        Map<String, Object> step = new LinkedHashMap<>(16);
+        step.put("id", source.getId() != null ? source.getId() : source.getStepDefinitionId());
+        step.put("instanceId", instId);
+        step.put("stepDefinitionId", source.getStepDefinitionId());
+        step.put("name", name);
+        step.put("index", index);
+        // status 口径：process=进行中 / finish=已办 / wait=未到达
+        step.put("status", finished ? "finish" : (current ? "process" : "wait"));
+        step.put("assigneeId", runtime != null ? runtime.getAssignee() : null);
+        step.put("assigneeName", null);
+        step.put("startTime", formatTime(runtime != null ? runtime.getStartTime() : null));
+        step.put("endTime", formatTime(runtime != null ? runtime.getEndTime() : null));
+        step.put("dealTime", formatTime(runtime != null ? runtime.getEndTime() : null));
+        step.put("opinion", null);
+        step.put("approvalResult", null);
+        step.put("needSignature", false);
+        step.put("needStamp", false);
+        step.put("stampUrl", null);
+        step.put("stepUserFlag", false);
+        step.put("clickFlag", runtime == null || runtime.getAssignee() == null || runtime.getAssignee().isBlank());
+        return step;
     }
 
     /**
@@ -289,8 +430,11 @@ public class ProcessInstanceConfigService {
                     return (String) steps.get(i).get("stepDefinitionId");
                 }
             }
-            // 无 finish 记录时回退实例 currentStepId
-            return instInfo.getCurrentStepId() != null ? instInfo.getCurrentStepId() : stepId;
+            // 20261016-chenweihua：产品要求严格按字面执行——「不存在版本不符宁可回退的说法」。
+            // 已结束流程连一个已办步骤都没有，说明 fe_wf_inst_step 数据不完整；
+            // 回退 current_step_id 属于"猜"，猜错就会把别的步骤的表单/按钮当成最后一步展示。
+            // 实例状态是「已结束」但运行时步骤数据缺失，属于需要人来处理的数据问题，直接报错。
+            throw WorkflowBusinessException.instanceEndedStepUndetermined(instInfo.getInstId());
         }
 
         // 3. 进行中流程：当前所在步骤
@@ -327,6 +471,29 @@ public class ProcessInstanceConfigService {
         builder.showPublicAttFlag((Boolean) tempProfile.get("showPublicAttFlag"));
         builder.showRelatedDataFlag((Boolean) tempProfile.get("showRelatedDataFlag"));
         builder.showOpinionFlag((Boolean) tempProfile.get("showOpinionFlag"));
+
+        // 20261016-chenweihua：补搬原先漏掉的旗标。VO 上声明了 20+ 个开关，
+        // 原实现只搬 6 个，其余永远为 null → 前端一律走兜底默认值，
+        // 表现为「在步骤设置里配了不生效」。
+        //
+        // 只搬「与 StepSetting 列一一对应、语义无歧义」的那些。
+        // 布局宽度类（formWith / flowWith / publicFileWith / opinionWith）与
+        // headPosition / pcFormTitleShowFlag / showHoldUpFlag / showWithdrawFlag
+        // 在 StepSetting 上找不到明确来源列——按「拿不准不猜」原则此处保持 null 走前端兜底，
+        // 已记入 docs《20261016-流程详情数据正确性优化任务清单.md》待确认来源列。
+        builder.opinionName((String) tempProfile.get("opinionName"))
+                .opinionTip((String) tempProfile.get("opinionTip"))
+                .opinionStyle((String) tempProfile.get("opinionStyle"))
+                .requiredOption((Integer) tempProfile.get("requiredOption"))
+                .agreeRequired((Integer) tempProfile.get("agreeRequired"))
+                .disagreeRequired((Integer) tempProfile.get("disagreeRequired"))
+                // VO 叫 opinionRequired，列叫 requiredOpinion——命名不一致但确实是同一个开关
+                .opinionRequired((Integer) tempProfile.get("requiredOpinion"))
+                .showQuick((Integer) tempProfile.get("showQuick"))
+                .showAgree((Integer) tempProfile.get("showAgree"))
+                .showEvaluate((Integer) tempProfile.get("showEvaluate"))
+                .backupOpinionAbled((Integer) tempProfile.get("backupOpinionAbled"))
+                .showAutographPhoto((Boolean) tempProfile.get("showAutographPhoto"));
     }
 
     /**
@@ -355,104 +522,143 @@ public class ProcessInstanceConfigService {
      *      既忽略实例自身版本、也忽略当前步骤，导致详情页读到别的版本 / 别的步骤的配置。
      *      现严格按 (实例版本, activeStepId) 读取。
      *
-     * <p><b>版本严格对应（硬约束）</b>：实例版本与配置版本不一致时，绝不应用其他版本的配置，
-     * 直接回退默认布局 —— "不是同一版本的配置不要应用"。仅在实例版本无法解析（proc_id 异常）
-     * 这一种情况下，才用最新版本兜底，避免页面完全无配置可用。
+     * <p><b>版本严格对应（硬约束）</b>：只读「实例自身版本」的配置。版本解析不出、
+     * 该版本查不到任何配置、或目标步骤在该版本里没有配置，一律抛业务异常让用户看到报错，
+     * 绝不回退默认布局、绝不跨版本取最新、绝不回退全局按钮表。
+     *
+     * <p>20261016-chenweihua：删除了原 try-catch 兜底与 modelId 为空时的默认布局。
+     * 旧实现把任何异常吞掉后回填一套内置默认值，页面照常渲染，用户以为"配置生效了"，
+     * 实际看到的是与配置无关的假数据。</p>
      *
      * @param profile      输出参数
      * @param instInfo     流程实例领域模型
      * @param activeStepId 本次要应用的步骤定义 ID（为空则按整版本聚合）
      */
     private void enrichProfileLayoutConfig(Map<String, Object> profile, InstInfo instInfo, String activeStepId) {
-        try {
-            String modelId = resolveModelId(instInfo);
-            if (modelId == null || modelId.isBlank()) {
-                applyDefaultLayoutConfig(profile);
-                return;
-            }
-
-            // 按实例自身版本读取：proc_id 形如 model_xxx:8:15004（modelKey:version:deploymentId）
-            Integer procVersion = resolveInstanceProcVersion(instInfo);
-            List<StepSetting> settings;
-            if (procVersion != null) {
-                // 版本严格对应：只认该版本的配置
-                settings = stepSettingRepository.listByModelVersion(modelId, procVersion);
-                if (settings == null || settings.isEmpty()) {
-                    log.warn("实例版本无步骤配置，按版本严格对应原则回退默认布局（不应用其他版本）: modelId={}, procVersion={}",
-                            modelId, procVersion);
-                    applyDefaultLayoutConfig(profile);
-                    return;
-                }
-            } else {
-                // 实例版本无法解析（proc_id 缺失/格式异常）→ 取最新版本兜底，避免页面完全不可用
-                log.warn("无法解析实例版本，回退最新版本: modelId={}, procId={}", modelId,
-                        instInfo == null ? null : instInfo.getProcId());
-                settings = stepSettingRepository.listActive(modelId);
-                if (settings == null || settings.isEmpty()) {
-                    log.warn("步骤配置为空，使用默认配置: modelId={}", modelId);
-                    applyDefaultLayoutConfig(profile);
-                    return;
-                }
-            }
-
-            // 按当前步骤精准取配置：命中该 step 时只聚合该 step，未命中则保持整版本聚合
-            List<StepSetting> scoped = settings;
-            if (activeStepId != null && !activeStepId.isBlank()) {
-                for (StepSetting setting : settings) {
-                    if (activeStepId.equals(setting.getStepId())) {
-                        scoped = List.of(setting);
-                        break;
-                    }
-                }
-            }
-
-            // 聚合配置字段
-            String pcStepShowPosition = null;
-            String pcStepShowStyle = null;
-            Boolean showStepFlag = null;
-            Boolean showPublicAttFlag = null;
-            Boolean showRelatedDataFlag = null;
-            Boolean showOpinionFlag = null;
-
-            for (StepSetting setting : scoped) {
-                if (pcStepShowPosition == null && setting.getPcStepPosition() != null) {
-                    pcStepShowPosition = setting.getPcStepPosition();
-                }
-                if (pcStepShowStyle == null && setting.getPcStepStyle() != null) {
-                    pcStepShowStyle = setting.getPcStepStyle();
-                }
-                if (showStepFlag == null && setting.getShowProcessStepChart() != null) {
-                    showStepFlag = setting.getShowProcessStepChart() != 0;
-                }
-                if (showPublicAttFlag == null && setting.getShowPublicAtt() != null) {
-                    showPublicAttFlag = setting.getShowPublicAtt() == 1;
-                }
-                if (showRelatedDataFlag == null && setting.getShowRelatedData() != null) {
-                    showRelatedDataFlag = setting.getShowRelatedData() == 1;
-                }
-                if (showOpinionFlag == null && setting.getShowOpinionEdit() != null) {
-                    showOpinionFlag = setting.getShowOpinionEdit() == 1;
-                }
-            }
-
-            // 填充到 profile
-            profile.put("pcStepShowPosition", pcStepShowPosition != null ? pcStepShowPosition : "up");
-            profile.put("pcStepShowStyle", pcStepShowStyle != null ? pcStepShowStyle : "1");
-            profile.put("showStepFlag", showStepFlag != null ? showStepFlag : true);
-            profile.put("showPublicAttFlag", showPublicAttFlag != null ? showPublicAttFlag : true);
-            profile.put("showRelatedDataFlag", showRelatedDataFlag != null ? showRelatedDataFlag : true);
-            profile.put("showOpinionFlag", showOpinionFlag != null ? showOpinionFlag : true);
-
-            // 构建表单配置
-            profile.put("formConfig", buildFormConfig(scoped));
-
-            // 构建按钮列表
-            profile.put("funList", buildFunList(scoped, modelId));
-
-        } catch (Exception e) {
-            log.error("填充布局配置失败: instId={}, error={}", instInfo.getInstId(), e.getMessage(), e);
-            applyDefaultLayoutConfig(profile);
+        String modelId = resolveModelId(instInfo);
+        if (modelId == null || modelId.isBlank()) {
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instInfo.getInstId(), "(empty)", null,
+                    "实例既没有 modelid 列也没有可解析的 proc_id，无法定位流程定义");
         }
+
+        // 按实例自身版本读取：proc_id 形如 model_xxx:8:15004（modelKey:version:deploymentId）
+        Integer procVersion = resolveInstanceProcVersion(instInfo);
+
+        // 20261016-chenweihua：版本解析不出来就是数据本身有问题，直接报错。
+        // 原先这里 listActive(modelId) 取「全表最大版本」，等于把别的版本的配置
+        // 套到本实例上——正是产品明确禁止的「加载其他非此版本的配置」。
+        if (procVersion == null) {
+            log.error("实例版本无法解析: instId={}, procId={}, modelid={}",
+                    instInfo.getInstId(), instInfo.getProcId(), instInfo.getModelid());
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instInfo.getInstId(), modelId, null,
+                    "proc_id 不是 {modelKey}:{version}:{deploymentId} 形态，无法确定应加载哪个版本的配置");
+        }
+
+        // 版本严格对应：只认该版本的配置，取不到即报错，不回退默认布局、不跨版本取最新
+        List<StepSetting> settings = resolveSettingsForInstance(instInfo, procVersion);
+        if (settings == null || settings.isEmpty()) {
+            log.error("实例版本无步骤配置: instId={}, modelId={}, procVersion={}",
+                    instInfo.getInstId(), modelId, procVersion);
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instInfo.getInstId(), modelId, procVersion,
+                    "该版本在 fe_wf_step_setting_legacy 下没有任何步骤配置行");
+        }
+
+        // 版本号交叉校验（20261016-chenweihua 补齐 5.6）。
+        // 起因：领域模型 InstInfo 此前漏了 procVersion 字段，PO→领域转换把它丢掉，
+        // 版本号只剩 proc_id 一个来源，无法发现数据矛盾。现已补上领域字段 + 写库时回填。
+        //
+        // 以 proc_id 为准：它就是 Flowable 的流程定义 ID，与 act_re_procdef.version_ 同步，
+        // 是第一权威；proc_version 是发起那一刻的业务版本号快照。
+        // 两者不一致只记 WARN 不中断——历史演示数据里存在 proc_id=...:8:... 但 proc_version=2 的行，
+        // 为此把整个详情页打不开不划算；但必须留下痕迹，否则这类污染会一直无声地存在。
+        Integer recordedVersion = instInfo.getProcVersion();
+        if (recordedVersion != null && !recordedVersion.equals(procVersion)) {
+            log.warn("实例版本号与 proc_id 不一致，以 proc_id 为准: instId={}, proc_id解析={}, inst_info.proc_version={}",
+                    instInfo.getInstId(), procVersion, recordedVersion);
+        }
+
+        // 按当前步骤精准取配置：命中该 step 时只聚合该 step；
+        // 传了 activeStepId 却在该版本配置里找不到 → 报错（多半是传了别的版本的步骤 ID）
+        List<StepSetting> scoped = settings;
+        if (activeStepId != null && !activeStepId.isBlank()) {
+            boolean hit = false;
+            for (StepSetting setting : settings) {
+                if (activeStepId.equals(setting.getStepId())) {
+                    scoped = List.of(setting);
+                    hit = true;
+                    break;
+                }
+            }
+            if (!hit) {
+                throw WorkflowBusinessException.instanceStepConfigMissing(
+                        instInfo.getInstId(), procVersion, activeStepId);
+            }
+        }
+
+        // 聚合配置字段
+        String pcStepShowPosition = null;
+        String pcStepShowStyle = null;
+        Boolean showStepFlag = null;
+        Boolean showPublicAttFlag = null;
+        Boolean showRelatedDataFlag = null;
+        Boolean showOpinionFlag = null;
+
+        for (StepSetting setting : scoped) {
+            if (pcStepShowPosition == null && setting.getPcStepPosition() != null) {
+                pcStepShowPosition = setting.getPcStepPosition();
+            }
+            if (pcStepShowStyle == null && setting.getPcStepStyle() != null) {
+                pcStepShowStyle = setting.getPcStepStyle();
+            }
+            if (showStepFlag == null && setting.getShowProcessStepChart() != null) {
+                showStepFlag = setting.getShowProcessStepChart() != 0;
+            }
+            if (showPublicAttFlag == null && setting.getShowPublicAtt() != null) {
+                showPublicAttFlag = setting.getShowPublicAtt() == 1;
+            }
+            if (showRelatedDataFlag == null && setting.getShowRelatedData() != null) {
+                showRelatedDataFlag = setting.getShowRelatedData() == 1;
+            }
+            if (showOpinionFlag == null && setting.getShowOpinionEdit() != null) {
+                showOpinionFlag = setting.getShowOpinionEdit() == 1;
+            }
+        }
+
+        // 填充到 profile
+        profile.put("pcStepShowPosition", pcStepShowPosition != null ? pcStepShowPosition : "up");
+        profile.put("pcStepShowStyle", pcStepShowStyle != null ? pcStepShowStyle : "1");
+        profile.put("showStepFlag", showStepFlag != null ? showStepFlag : true);
+        profile.put("showPublicAttFlag", showPublicAttFlag != null ? showPublicAttFlag : true);
+        profile.put("showRelatedDataFlag", showRelatedDataFlag != null ? showRelatedDataFlag : true);
+        profile.put("showOpinionFlag", showOpinionFlag != null ? showOpinionFlag : true);
+
+        // 20261016-chenweihua：其余开关原样搬运，值不做兜底。
+        // 这些列没配就应该是 null，让前端走自己的默认值；
+        // 在这里强行填 true/1 反而会让「没配」和「配成开启」无法区分。
+        // scoped 已在上面收敛为「该版本该生效步骤」，正常只有一条；
+        // 聚合场景（未传 activeStepId）取第一条非空值，与 pcStep* 的口径保持一致。
+        profile.put("opinionName", firstNonNull(scoped, StepSetting::getOpinionName));
+        profile.put("opinionTip", firstNonNull(scoped, StepSetting::getOpinionTip));
+        profile.put("opinionStyle", firstNonNull(scoped, StepSetting::getOpinionStyle));
+        profile.put("requiredOption", firstNonNull(scoped, StepSetting::getRequiredOption));
+        profile.put("agreeRequired", firstNonNull(scoped, StepSetting::getAgreeRequired));
+        profile.put("disagreeRequired", firstNonNull(scoped, StepSetting::getDisagreeRequired));
+        profile.put("requiredOpinion", firstNonNull(scoped, StepSetting::getRequiredOpinion));
+        profile.put("showQuick", firstNonNull(scoped, StepSetting::getShowQuick));
+        profile.put("showAgree", firstNonNull(scoped, StepSetting::getShowAgree));
+        profile.put("showEvaluate", firstNonNull(scoped, StepSetting::getShowEvaluate));
+        profile.put("backupOpinionAbled", firstNonNull(scoped, StepSetting::getBackupOpinionAbled));
+        Integer autographPhoto = firstNonNull(scoped, StepSetting::getShowAutographPhoto);
+        profile.put("showAutographPhoto", autographPhoto == null ? null : autographPhoto == 1);
+
+        // 构建表单配置
+        profile.put("formConfig", buildFormConfig(scoped));
+
+        // 构建按钮列表（严格取该版本该步骤的 button_config，取不到即报错）
+        profile.put("funList", buildFunList(scoped, instInfo.getInstId(), procVersion));
     }
 
     /**
@@ -468,20 +674,9 @@ public class ProcessInstanceConfigService {
      * @return 业务版本号；无法解析返回 null
      */
     private Integer resolveInstanceProcVersion(InstInfo instInfo) {
-        String procId = instInfo == null ? null : instInfo.getProcId();
-        if (procId == null || procId.isBlank()) {
-            return null;
-        }
-        String[] parts = procId.split(":");
-        if (parts.length < 2) {
-            return null;
-        }
-        try {
-            int version = Integer.parseInt(parts[1].trim());
-            return version >= 1 ? version : null;
-        } catch (NumberFormatException ignore) {
-            return null;
-        }
+        // 20261016-chenweihua：统一走 ProcIdVersionResolver，消掉本类与
+        // WorkflowStartStepApplicationService 里两份重复实现。
+        return instInfo == null ? null : ProcIdVersionResolver.parseFromProcId(instInfo.getProcId());
     }
 
     /**
@@ -505,8 +700,17 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 构建表单配置
-     * 
+     * 构建表单配置。
+     *
+     * <p>20261016-chenweihua：补一条「表单 ID 与表单版本必须成对出现」的校验。
+     * 原实现把 {@code form_config} 原样透传，缺 {@code formVersion} 时前端会传
+     * {@code version=-1}，表单侧 {@code FormDesignApplicationService.getContent} 见到
+     * {@code version <= 0} 就走 {@code findByFormId} 取<b>最新</b>版本。
+     * 结果是：流程 V8 的步骤配置里只配了 formId，页面却加载了该表单的最新版本——
+     * 加载的不是「此版本绑定的表单」，与产品第 3 条、第 5 条都冲突。</p>
+     *
+     * <p>现在这种半配置状态直接报错，指出去哪一步没配版本号，而不是悄悄拿最新版顶上。</p>
+     *
      * @param settings 步骤配置列表
      * @return 表单配置
      */
@@ -519,7 +723,8 @@ public class ProcessInstanceConfigService {
         result.put("formUrl", "");
         result.put("fields", List.of());
         result.put("tabs", List.of());
-        
+
+        String ownerStepId = null;
         // 取第一个有表单配置的步骤
         for (StepSetting setting : settings) {
             if (setting.getFormConfig() != null && !setting.getFormConfig().isBlank()) {
@@ -527,61 +732,133 @@ public class ProcessInstanceConfigService {
                     Map<String, Object> formConfig = OBJECT_MAPPER.readValue(setting.getFormConfig(), Map.class);
                     if (formConfig != null) {
                         result.putAll(formConfig);
+                        ownerStepId = setting.getStepId();
                         break;
                     }
                 } catch (Exception e) {
-                    log.warn("解析表单配置失败: {}", e.getMessage());
+                    // 配置损坏，不能静默当没配——否则会退化成空表单，用户看不出哪里坏了
+                    log.error("表单配置 JSON 解析失败: stepId={}", setting.getStepId(), e);
+                    throw WorkflowBusinessException.formConfigIncomplete(setting.getStepId(), null, null);
                 }
             }
         }
-        
+
+        validateFormIdVersionPair(result, ownerStepId);
+        normalizeSharedFormIds(result, ownerStepId);
         return result;
     }
 
     /**
-     * 构建按钮列表
-     * 
-     * @param settings 步骤配置列表
-     * @param modelId 模型ID
+     * 共享表单 ID 归一化：把虚拟 {@code share_<源步骤ID>_<原表单ID>} 还原成真实表单 ID。
+     *
+     * <p>20261016-chenweihua：产品确认共享表单的口径是「表单本身共享源步骤，但各步骤可以有自己的设置」，
+     * 流程设计器据此把共享条目的 formId 改写成虚拟 ID（form_design 表里没有这个 ID），
+     * 并在同一条目上写 {@code shareStepId}。前端此前靠"截最后一个下划线"反推原 ID——
+     * 一旦原表单 ID 自身含下划线就会切错。这里把解析收敛到后端一处，前端直接读结果。</p>
+     *
+     * <p>覆盖顶层与 formList 每一项：顶层是给「无 formList 的老配置」留的出口，
+     * formList 各项才是设计器实际写出来的形状，两处都要处理才能保证前端拿到的永远是真实 ID。</p>
+     *
+     * <p>解析不出来一律报错，不做猜测性回退（与产品第 5 条「宁可报错不要静默兜底」一致）。</p>
+     *
+     * @param formConfig  已合并步骤 form_config 的结果对象，就地改写
+     * @param ownerStepId 该配置的归属步骤 ID，仅用于报错定位
+     */
+    private void normalizeSharedFormIds(Map<String, Object> formConfig, String ownerStepId) {
+        normalizeSharedFormId(formConfig, ownerStepId);
+        if (formConfig.get("formList") instanceof List<?> formList) {
+            for (Object item : formList) {
+                if (item instanceof Map<?, ?> rawItem) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> item2 = (Map<String, Object>) rawItem;
+                    normalizeSharedFormId(item2, ownerStepId);
+                }
+            }
+        }
+    }
+
+    /**
+     * 就地还原单个持有者（顶层或 formList 的一项）上的共享表单 ID。
+     *
+     * <p>用同一持有者上的 shareStepId 精确去掉 {@code share_<shareStepId>_} 前缀，
+     * 而不是按分隔符猜边界——srcStepId 与原表单 ID 都可能含下划线。</p>
+     */
+    private void normalizeSharedFormId(Map<String, Object> holder, String ownerStepId) {
+        String formId = str(holder.get("formId"));
+        if (!formId.startsWith(SHARED_FORM_ID_PREFIX)) {
+            return;
+        }
+        String shareStepId = str(holder.get("shareStepId"));
+        String prefix = SHARED_FORM_ID_PREFIX + shareStepId + "_";
+        if (shareStepId.isEmpty() || !formId.startsWith(prefix) || formId.length() <= prefix.length()) {
+            log.error("共享表单 ID 解析失败: ownerStepId={}, formId={}, shareStepId={}",
+                    ownerStepId, formId, shareStepId);
+            throw WorkflowBusinessException.sharedFormIdUnresolvable(ownerStepId, formId, shareStepId);
+        }
+        holder.put("formId", formId.substring(prefix.length()));
+    }
+
+    /**
+     * 校验 formId 与 formVersion 成对出现。
+     *
+     * <p>两者都为空 = 该步骤没配表单，属正常空态，放过。
+     * 一个有一个没有 = 配置写了一半，前端会退回去加载表单最新版本，必须报错。</p>
+     */
+    private void validateFormIdVersionPair(Map<String, Object> formConfig, String stepId) {
+        String formId = str(formConfig.get("formId"));
+        String formVersion = str(formConfig.get("formVersion"));
+        boolean hasId = !formId.isEmpty();
+        boolean hasVersion = !formVersion.isEmpty();
+        if (hasId == hasVersion) {
+            return;
+        }
+        log.error("表单配置不成对: stepId={}, formId={}, formVersion={}", stepId, formId, formVersion);
+        throw WorkflowBusinessException.formConfigIncomplete(stepId, formId, formVersion);
+    }
+
+    private static String str(Object value) {
+        return value == null ? "" : String.valueOf(value).trim();
+    }
+
+    /**
+     * 构建按钮列表（操作按钮区 funList）。
+     *
+     * <p>20261016-chenweihua：按产品要求「按钮从流程对应的版本的对应的步骤的按钮配置中获取。
+     * 不能串了」，此处删除了两层跨版本 / 跨步骤的兜底：
+     * <ol>
+     *   <li>{@code fe_wf_button_config} 全局可见按钮表 —— 该表按 definitionId 聚合，
+     *       本身不带版本与步骤维度，取它就是「串」；</li>
+     *   <li>{@link #buildDefaultFunList()} 内置 13 个默认按钮 —— 与任何配置都无关的假数据。</li>
+     * </ol>
+     * 现在只认 {@code step_setting_legacy.button_config}，取不到或解析失败一律报错。
+     *
+     * @param settings    已按 (实例版本, 生效步骤) 过滤后的步骤配置
+     * @param instId      实例 ID，仅用于报错定位
+     * @param procVersion 实例版本号，仅用于报错定位
      * @return 按钮列表
      */
-    private List<Map<String, Object>> buildFunList(List<StepSetting> settings, String modelId) {
-        // 优先从步骤配置中解析
+    private List<Map<String, Object>> buildFunList(List<StepSetting> settings, String instId, Integer procVersion) {
         for (StepSetting setting : settings) {
             if (setting.getButtonConfig() != null && !setting.getButtonConfig().isBlank()) {
+                Map<String, Object> buttonConfig;
                 try {
-                    Map<String, Object> buttonConfig = OBJECT_MAPPER.readValue(setting.getButtonConfig(), Map.class);
-                    if (buttonConfig != null && buttonConfig.containsKey("list")) {
-                        return parseButtonList((List<?>) buttonConfig.get("list"));
-                    }
+                    buttonConfig = OBJECT_MAPPER.readValue(setting.getButtonConfig(), Map.class);
                 } catch (Exception e) {
-                    log.warn("解析按钮配置失败: {}", e.getMessage());
+                    // 配置存在但不是合法 JSON：属于配置损坏，同样不能静默吞掉
+                    log.error("按钮配置 JSON 解析失败: instId={}, procVersion={}, stepId={}",
+                            instId, procVersion, setting.getStepId(), e);
+                    throw WorkflowBusinessException.instanceStepButtonConfigMissing(
+                            instId, procVersion, setting.getStepId());
+                }
+                if (buttonConfig != null && buttonConfig.get("list") instanceof List) {
+                    return parseButtonList((List<?>) buttonConfig.get("list"));
                 }
             }
         }
-        
-        // 从数据库查询
-        try {
-            List<FlowButtonConfig> dbButtons = flowButtonConfigRepository.findVisibleByDefinitionId(modelId);
-            if (dbButtons != null && !dbButtons.isEmpty()) {
-                List<Map<String, Object>> funList = new ArrayList<>();
-                for (FlowButtonConfig button : dbButtons) {
-                    Map<String, Object> btn = new HashMap<>();
-                    btn.put("key", button.getButtonCode());
-                    btn.put("label", button.getButtonName());
-                    btn.put("foldFlag", false);
-                    btn.put("position", 0);
-                    btn.put("disabled", button.getIsEnabled() == null || button.getIsEnabled() == 0);
-                    funList.add(btn);
-                }
-                return funList;
-            }
-        } catch (Exception e) {
-            log.warn("查询按钮配置失败: modelId={}, error={}", modelId, e.getMessage());
-        }
-        
-        // 返回默认按钮列表
-        return buildDefaultFunList();
+        // 该版本该步骤压根没配 button_config —— 报错，不回退任何默认按钮
+        String stepId = settings.isEmpty() ? "(empty)" : settings.get(0).getStepId();
+        log.error("生效步骤无按钮配置: instId={}, procVersion={}, stepId={}", instId, procVersion, stepId);
+        throw WorkflowBusinessException.instanceStepButtonConfigMissing(instId, procVersion, stepId);
     }
 
     /**
@@ -609,7 +886,12 @@ public class ProcessInstanceConfigService {
 
     /**
      * 构建默认按钮列表
-     * 
+     *
+     * <p>20261016-P5：详情页链路（{@link #getProfileDetail} → {@link #buildFunList}）已不再调用本方法，
+     * 只剩兼容旧接口的 {@link #getProfile} → {@link #applyDefaultLayoutConfig} 这一条无生产调用方的
+     * 遗留路径在用。暂不删除：旧接口一旦被外部系统直接调用，删掉会变成编译期断裂。
+     * 待旧接口整体下线后一并清理。</p>
+     *
      * @return 默认按钮列表
      */
     private List<Map<String, Object>> buildDefaultFunList() {
@@ -643,7 +925,11 @@ public class ProcessInstanceConfigService {
 
     /**
      * 应用默认布局配置
-     * 
+     *
+     * <p>20261016-P5：详情页链路已删除全部调用（原先的「版本取不到就回退默认布局」正是产品
+     * 明令禁止的行为）。当前仅 {@link #getProfile} 兼容旧接口在实例查不到时调用。
+     * 与 {@link #buildDefaultFunList()} 一并保留，待旧接口下线后清理。</p>
+     *
      * @param profile 输出参数
      */
     private void applyDefaultLayoutConfig(Map<String, Object> profile) {
@@ -715,20 +1001,223 @@ public class ProcessInstanceConfigService {
     }
 
     /**
-     * 紧急程度编码转显示名
-     * 开发时间：2026-09-11
-     * 作者：chenweihua
+     * 回填发起人姓名与部门。
+     *
+     * <p>20261016-chenweihua：产品要求头部信息里的「发起人、部门」从流程实例表取到并保证正确。
+     * 但 fe_wf_inst_info 只有 {@code starter} 一列，没有姓名也没有部门，必须回查 sys_user。
+     * 原实现直接不填，前端把 starter 的原始值渲染出来，实测顶部显示的是「1」。</p>
+     *
+     * <p><b>口径说明</b>：{@code starter} 列在项目里有两套写法——
+     * 主 UI 发起路径存数字用户 ID 的字符串，{@code ExternalUseService} 存 loginName
+     * （为空时还写字面量 "guest"）。因此先按 ID 查，查不到再按用户名/昵称查。</p>
+     *
+     * <p><b>失败策略</b>：查不到用户不报错。流程实例本身是真实存在的，
+     * 只是关联的 sys_user 记录可能已被删除；此时保持 starter 原始值展示，
+     * 由前端呈现为 ID/账号，好过让整个详情页打不开。
+     * 注意这与「配置取不到就报错」不是一回事：那条规则针对的是流程配置，
+     * 这里退化的是用户档案，属于旁路信息。</p>
      */
-    private String resolveUrgencyName(String urgency) {
+    private void fillStarterProfile(ProcessInstanceProfileVO.ProcessInstanceProfileVOBuilder builder, String starter) {
+        if (starter == null || starter.isBlank()) {
+            return;
+        }
+        try {
+            SysUser user = lookupUser(starter.trim());
+            if (user == null) {
+                log.warn("发起人未匹配到用户记录，仅展示原始值: starter={}", starter);
+                return;
+            }
+            // 昵称为空时退回登录名，避免头部出现空白
+            String displayName = user.getNickName() != null && !user.getNickName().isBlank()
+                    ? user.getNickName()
+                    : user.getUserName();
+            builder.starterName(displayName)
+                    .userId(user.getUserId())
+                    .userName(displayName)
+                    .deptName(user.getDepartmentName());
+        } catch (Exception e) {
+            // 用户档案查询失败不影响流程详情主体
+            log.warn("查询发起人信息失败: starter={}, error={}", starter, e.getMessage());
+        }
+    }
+
+    /**
+     * 按 {@code starter} 列的两种口径依次查用户。
+     *
+     * @param starter 实例表 starter 列原值
+     * @return 命中的用户；两种口径都没命中返回 null
+     */
+    private SysUser lookupUser(String starter) {
+        // 口径一：纯数字 → 当作 user_id
+        if (starter.chars().allMatch(Character::isDigit)) {
+            try {
+                SysUser byId = sysUserRepository.findByUserId(Long.parseLong(starter));
+                if (byId != null) {
+                    return byId;
+                }
+            } catch (NumberFormatException e) {
+                // 位数超出 long 范围，当作用户名继续走
+                log.debug("starter 数值超出 long 范围，改按用户名查: {}", starter);
+            }
+        }
+        // 口径二：按登录名/昵称
+        List<SysUser> byName = sysUserRepository.findByUserNameOrNickName(starter);
+        return (byName == null || byName.isEmpty()) ? null : byName.get(0);
+    }
+
+    /**
+     * 取「实例版本 + 生效步骤」的拼接业务项列表。
+     *
+     * <p>20261016-chenweihua：修复拼接恒返回空的三个叠加缺陷。原实现在 Controller 里用
+     * JdbcTemplate 直查：
+     * <ol>
+     *   <li>{@code model_id} 传的是前端路由里的 modelKey（如 {@code model_1ae5c15f6d494001}），
+     *       而该列实际存的是 {@code fe_wf_model.id} 的数字（19 位雪花 ID）→ 恒 0 行；</li>
+     *   <li>没有 {@code proc_version} 谓词 → 即使能命中也是跨版本取数；</li>
+     *   <li>{@code ORDER BY version DESC LIMIT 1} 排的是早已废弃、不再写入的 version 列，
+     *       PostgreSQL 的 {@code DESC} 默认 {@code NULLS FIRST} → 取到的第一行其实是
+     *       version 为 NULL 的那批，等于任意取一行。</li>
+     * </ol>
+     *
+     * <p>现改为与 profile 走同一套解析：实例 → (modelId, procVersion) → 该版本该步骤的配置，
+     * 顺带把 Controller 里的 JdbcTemplate 去掉（application/api 层不该直接发 SQL）。
+     * 取不到配置抛业务异常，与产品第 5 条「不许静默回退」一致。</p>
+     *
+     * @param instId 流程实例ID
+     * @param stepId 生效步骤 ID；为空表示该实例版本的全部步骤
+     * @return 拼接项列表；配置里本来就没有拼接项时返回空列表
+     */
+    public List<Map<String, Object>> getSplicingList(String instId, String stepId) {
+        InstInfo instInfo = instInfoRepository.findByInstId(instId)
+                .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(instId));
+
+        String modelId = resolveModelId(instInfo);
+        if (modelId == null || modelId.isBlank()) {
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instId, "(empty)", null, "实例既没有 modelid 列也没有可解析的 proc_id");
+        }
+        Integer procVersion = resolveInstanceProcVersion(instInfo);
+        if (procVersion == null) {
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instId, modelId, null,
+                    "proc_id 不是 {modelKey}:{version}:{deploymentId} 形态，无法确定应加载哪个版本的拼接配置");
+        }
+
+        List<StepSetting> settings = (stepId != null && !stepId.isBlank())
+                ? stepSettingRepository.listByModelVersionAndStepIds(modelId, procVersion, List.of(stepId))
+                : stepSettingRepository.listByModelVersion(modelId, procVersion);
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        if (settings == null || settings.isEmpty()) {
+            throw WorkflowBusinessException.instanceStepConfigMissing(instId, procVersion, stepId);
+        }
+        for (StepSetting setting : settings) {
+            result.addAll(parseSplicingItems(setting));
+        }
+        return result;
+    }
+
+    /**
+     * 解析单个步骤配置的 splicing_config。
+     *
+     * <p>该列历史上有两种写法：{@code {"items":[...]}} 与直接 {@code [...]}，两种都要认。
+     * 认不出来时记 WARN 并返回空列表——拼接项是可选的展示内容，
+     * 结构不认识不等于流程配置缺失，不该因此让详情页报错。</p>
+     */
+    private List<Map<String, Object>> parseSplicingItems(StepSetting setting) {
+        String raw = setting.getSplicingConfig();
+        if (raw == null || raw.isBlank()) {
+            return List.of();
+        }
+        try {
+            JsonNode node = OBJECT_MAPPER.readTree(raw);
+            JsonNode array = node.isArray() ? node
+                    : (node.isObject() && node.has("items") && node.get("items").isArray() ? node.get("items") : null);
+            if (array == null) {
+                log.warn("拼接配置结构未识别，按无拼接处理: stepId={}, rawHead={}",
+                        setting.getStepId(), raw.length() > 80 ? raw.substring(0, 80) + "..." : raw);
+                return List.of();
+            }
+            return OBJECT_MAPPER.convertValue(array, new TypeReference<List<Map<String, Object>>>() {});
+        } catch (Exception e) {
+            log.warn("拼接配置解析失败，按无拼接处理: stepId={}, error={}", setting.getStepId(), e.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
+     * 取本次要用的步骤配置来源：已结束实例优先用运行时快照，否则读实时表。
+     *
+     * <p>20261016-chenweihua（产品第 7 条「结束后唯一运行时快照数据在」）：
+     * 已结束的流程不再受配置变更影响——流程定义被改、被删之后，
+     * 历史实例的详情页仍然能按它自己结束那一刻的配置展示。</p>
+     *
+     * <p><b>为什么快照缺失时仍读实时表</b>：快照是<b>增强</b>不是<b>前置条件</b>。
+     * 本次上线之前结束的实例都没有快照（快照写入是这次才加的），
+     * 若缺失即报错，所有历史实例的详情页会一次性全部打不开——
+     * 那是把一个「本可展示」的页面变成「不可用」，代价远大于收益。
+     * 因此缺失时记 WARN 并回退实时表，并保证「有快照必用快照」。</p>
+     *
+     * @param instInfo    流程实例
+     * @param procVersion 实例版本号
+     * @return 步骤配置列表
+     */
+    private List<StepSetting> resolveSettingsForInstance(InstInfo instInfo, Integer procVersion) {
+        boolean ended = instInfo.getStatus() != null && ENDED_STATUS.contains(instInfo.getStatus());
+        if (ended) {
+            List<StepSetting> frozen = snapshotService.loadFrozenSettings(instInfo, procVersion);
+            if (!frozen.isEmpty()) {
+                return frozen;
+            }
+            log.warn("已结束实例缺运行时快照，回退读实时配置（流程定义若已删除则无法展示）: instId={}, procVersion={}",
+                    instInfo.getInstId(), procVersion);
+        }
+        return stepSettingRepository.listByModelVersion(resolveModelId(instInfo), procVersion);
+    }
+
+    /**
+     * 取步骤配置列表里第一个非空的字段值。
+     *
+     * <p>聚合多个步骤时沿用「先出现且已配置的胜出」的口径，与 pcStep* 字段的聚合方式一致。</p>
+     */
+    private <T> T firstNonNull(List<StepSetting> settings, Function<StepSetting, T> getter) {
+        if (settings == null) {
+            return null;
+        }
+        for (StepSetting setting : settings) {
+            T value = getter.apply(setting);
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 紧急程度中文名解析。
+     *
+     * <p>20261016-chenweihua：原实现是手写 switch（general/urgent/very_urgent），
+     * 全仓同类 switch 有 5 份且口径不一致。已知后果：发起点
+     * {@code ProcessApplicationService} 写的默认值是 "NORMAL"，老 switch 认不出，
+     * 走 default 分支把英文码原样显示给用户。</p>
+     *
+     * <p>现改为直接用域枚举 {@link WorkflowUrgencyLevelEnum}。它用
+     * {@code getByCode} 做了一次「编码 / 枚举名 / 中文描述」三重匹配，
+     * 认不出的值统一降级为 GENERAL，而不是把原始值当中文名返回。</p>
+     *
+     * @param urgency      fe_wf_inst_info.urgency 编码
+     * @param urgencyNameFromColumn fe_wf_inst_info.urgency_name 列值，可为 null
+     * @return 中文名；入参全空返回 null（让前端显示空态，而不是假装是「普通」）
+     */
+    private String resolveUrgencyName(String urgency, String urgencyNameFromColumn) {
+        // 列有值就直接用——产品要求「从流程实例表获取」，列是实例表的权威值
+        if (urgencyNameFromColumn != null && !urgencyNameFromColumn.isBlank()) {
+            return urgencyNameFromColumn;
+        }
         if (urgency == null || urgency.isBlank()) {
             return null;
         }
-        return switch (urgency) {
-            case "general" -> "普通";
-            case "urgent" -> "紧急";
-            case "very_urgent" -> "非常紧急";
-            default -> urgency;
-        };
+        return WorkflowUrgencyLevelEnum.getByCode(urgency).getDescription();
     }
 
     /**

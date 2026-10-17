@@ -49,6 +49,11 @@ public class UrgencyApplicationService {
         }
 
         instInfo.setUrgency(newLevel.getCode());
+        // 20261016-chenweihua：中文名一并落库。fe_wf_inst_info.urgency_name 这一列一直存在
+        // 但全仓没有任何写入方，详情页只能拿编码现推，推导逻辑全仓有 5 份且口径不一
+        // （其中一份连 "NORMAL" 都认不出，会把英文码直接显示给用户）。
+        // 这里是最权威的紧急程度变更入口，补上写入后读侧就有唯一事实来源。
+        instInfo.setUrgencyName(newLevel.getDescription());
         instInfoMapper.updateById(instInfo);
 
         WfUrgencyChangeLogPO changeLog = new WfUrgencyChangeLogPO();

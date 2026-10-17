@@ -3,6 +3,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 import cn.hutool.core.io.FileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.IOUtils;
+import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.filemanager.application.filemanager.helper.FileOperationHelper;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileUploadSlice;
@@ -296,10 +297,29 @@ public class FeSliceUploadService {
         String finalDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER) + dateDir + "/";
         String fileSuffix = FileUtil.extName(fileName);
 
+        // 20261017-chenweihua-安全加固：合并阶段的扩展名校验（本类原先零校验）。
+        // 根因与已修的 ChunkedUploadController(P0-08) 完全同构：分片上传把文件拆成
+        // {uploadId}_{index} 的小片即绕过了全部文件名/魔数校验（分片本身没有真实后缀），
+        // 而真实后缀来自 initUpload 时前端传入并存入 Redis 的 fileName，合并时原样拼接落盘
+        // —— 于是 init 传 fileName=shell.jsp、merge 后即生成 <uuid>.jsp，
+        // 落在 filemanager 静态目录下可直接访问；同理可落 html 形成存储型 XSS。
+        String normalizedSuffix = fileSuffix.toLowerCase(Locale.ROOT);
+        if (normalizedSuffix.isEmpty()) {
+            result.success = false;
+            result.message = "文件名必须包含扩展名";
+            return result;
+        }
+        if (FileSecurityValidator.isForbiddenExtension(normalizedSuffix)
+                || FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(normalizedSuffix)) {
+            log.warn("[分片合并] 拒绝合并不允许的文件类型: uploadId={}, suffix={}", uploadId, normalizedSuffix);
+            result.success = false;
+            result.message = "不允许上传该类型的文件: ." + normalizedSuffix;
+            return result;
+        }
+
         fileStorage.ensureDir(finalDir);
 
-        String finalFileName = UUID.randomUUID().toString().replace("-", "") + 
-                              (fileSuffix.isEmpty() ? "" : "." + fileSuffix);
+        String finalFileName = UUID.randomUUID().toString().replace("-", "") + "." + normalizedSuffix;
         String finalPath = finalDir + finalFileName;
         
         // 合并分片

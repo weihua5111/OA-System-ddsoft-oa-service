@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -77,6 +78,15 @@ public class SysDeptController {
         return R.ok(depts);
     }
 
+    // 20261017-chenweihua-安全加固（N-07，审计报告 P1）：本类原先「@SaCheck 注解数为 0」，
+    // 而全局 Sa-Token 拦截器只做 checkLogin()，于是任意登录用户可增删改部门、批量删除。
+    // 部门是数据权限的维度，部门树被篡改/删除会让大量用户的可见数据范围错乱。
+    //
+    // 本轮只给「写」端点加注解（add/edit/remove），权限码取自 sys_menu 实测存在的值。
+    // 读端点（/tree、/all、/page、/{deptId}、/parent/*）本轮刻意不加：它们是各类表单
+    // 「部门选择器」的数据来源，若一并收紧会让没有 dept 权限的普通员工打开表单即 403，
+    // 属于用一次安全修复换一个可用性回归。是否收紧读端点需先与前端确认调用方，见报告建议。
+    @SaCheckPermission("system:dept:add")
     @PostMapping
     @Operation(summary = "创建部门")
     public R<SysDeptEntity> create(@Validated @RequestBody SysDeptSaveDTO dto) {
@@ -84,6 +94,7 @@ public class SysDeptController {
         return R.ok(dept);
     }
 
+    @SaCheckPermission("system:dept:edit")
     @PutMapping("/{deptId}")
     @Operation(summary = "更新部门")
     public R<SysDeptEntity> update(
@@ -93,6 +104,7 @@ public class SysDeptController {
         return R.ok(dept);
     }
 
+    @SaCheckPermission("system:dept:remove")
     @DeleteMapping("/{deptId}")
     @Operation(summary = "删除部门")
     public R<Void> delete(
@@ -101,6 +113,7 @@ public class SysDeptController {
         return R.ok();
     }
 
+    @SaCheckPermission("system:dept:remove")
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除部门")
     public R<Integer> deleteBatch(

@@ -220,9 +220,21 @@ public class StepSettingQueryApplicationService {
     /**
      * 列出 model 下所有已配置的 stepId（去重）。
      * 用于：前端初始化时与 BPMN 节点 ID 集合做 diff，提示"未配置 step"。
+     *
+     * <p>20261016-chenweihua：补版本维度。
+     * 原实现只有一个 {@code listActiveStepIds(modelId)}，SQL 里硬编码 {@code MAX(proc_version)}，
+     * 返回的是该 model <b>所有版本</b>的 stepId 并集。
+     * 但唯一键是 (model_id, proc_version, step_id)，各版本可以有不同 step 集合——
+     * 编辑器打开 V1 时拿到 V8 的并集，会把 V1 没配的步骤标成"已配置"，
+     * 改图时据此生成保存载荷，直接把别的版本的配置写过来。</p>
+     *
+     * @param modelId     模型ID
+     * @param procVersion 版本号；为空时退回旧的跨版本聚合行为（保持旧调用方可用）
      */
-    public List<String> listActiveStepIds(String modelId) {
-        return repository.listActiveStepIds(modelId);
+    public List<String> listActiveStepIds(String modelId, Integer procVersion) {
+        return procVersion == null
+                ? repository.listActiveStepIds(modelId)
+                : repository.listActiveStepIds(modelId, procVersion);
     }
 
     // ================ PO → VO 转换 ================

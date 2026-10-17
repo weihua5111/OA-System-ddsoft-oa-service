@@ -93,6 +93,8 @@ public class WorkflowStartStepApplicationService {
     // 由 InstanceStartedEventListener 异步消费，本类内部不再调用 sendTodoNotification。
     // 字段保留仅用于向后兼容（如果将来有旧路径直接调用 sendTodoNotificationsForNewInst 兜底）。
     private final NotificationApplicationService notificationApplicationService;
+    // 20261016-chenweihua：启动即生成运行时快照（产品第 7 条）
+    private final ProcessInstanceSnapshotService processInstanceSnapshotService;
 
     /**
      * 初始化流程启动后的第一个步骤。
@@ -368,6 +370,14 @@ public class WorkflowStartStepApplicationService {
         // 复制到 inst_info（双保险），让实例配置、按钮、表单、人员规则全都被冻结。
         // 20260724-说明：快照保存保留在主事务里，因为是 inst_info 字段更新，必须与 inst_info 原子。
         persistStartSnapshot(instId, procKey, ctx.getProcId());
+
+        // 20261016-chenweihua：在启动这一步就生成运行时快照。
+        // 放在 updateInstInfoCurrentStep 之后——那一步才刚把 modelid 与 proc_version 回填进
+        // fe_wf_inst_info，快照需要这两个值才能定位到「该实例版本」的步骤配置。
+        // 之前只在流程结束时写，导致：① 在途时改配置会把溯源起点改掉；
+        // ② 以管理员终止/取消等非正常路径收尾的实例根本没有快照。
+        // 依赖字段就绪才写，因此瞬时失败可接受：由结束快照兜底。
+        processInstanceSnapshotService.persistStartSnapshot(instId);
 
         // 20260724-重构：L3 副作用（待办通知 / 开始事件抄送 / WebSocket 推送）已从本方法移除，
         // 改为由 ProcessInstanceApplicationService.start 在主事务 commit 之后发布
@@ -735,8 +745,16 @@ public class WorkflowStartStepApplicationService {
             if (modelId != null && !modelId.isBlank()) {
                 po.setModelid(modelId);
             }
-            if (procVersion != null) {
-                po.setProcVersion(procVersion);
+            // 20261016-chenweihua：入参 procVersion 为 null 时就地解析 proc_id 兜底。
+            //   起因：两个生产调用方（ProcessInstanceLifecycleService / ExternalUseService）
+            //   都没给 builder 传 procVersion，`if (procVersion != null)` 守卫直接把写入跳过了，
+            //   结果 fe_wf_inst_info.proc_version 全表为 NULL —— 领域层拿不到版本号，
+            //   详情页只能靠 proc_id 单来源推导，失去了交叉校验能力。
+            //   po 是刚从库里 select 出来的完整行，proc_id 一定拿得到，
+            //   在写库现场解析最稳：不依赖任何调用方是否记得传参。
+            Integer versionToWrite = procVersion != null ? procVersion : parseProcVersion(po.getProcId());
+            if (versionToWrite != null) {
+                po.setProcVersion(versionToWrite);
             }
             po.setUpdateTime(LocalDateTime.now());
             instInfoMapper.updateById(po);
@@ -751,6 +769,16 @@ public class WorkflowStartStepApplicationService {
 
     private static String strVal(Object o) {
         return o == null ? null : String.valueOf(o);
+    }
+
+    /**
+     * 从 Flowable 流程定义 ID 解析业务版本号。
+     *
+     * <p>20261016-chenweihua：抽出到 {@link ProcIdVersionResolver} 统一口径。
+     * 本类原先有一份私有实现，项目里另有几份拷贝且各自出错（详见工具类注释）。</p>
+     */
+    private static Integer parseProcVersion(String procId) {
+        return ProcIdVersionResolver.parseFromProcId(procId);
     }
 
     /**

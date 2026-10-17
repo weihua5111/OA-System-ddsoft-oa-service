@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +30,13 @@ public class SysRoleController {
 
     private final SysRoleApplicationService roleService;
 
+    // 20261017-chenweihua-安全加固（N-03，审计报告 P0）：本类原先「@SaCheck 注解数为 0」，
+    // 而全局 Sa-Token 拦截器只做 StpUtil.checkLogin()、不做任何 URL 级角色判断，
+    // /fe/admin/sys/role 又不在 security.excludes 里 —— 于是任意持有登录态的普通员工
+    // 都能直接调用 PUT /{roleId}/authorize 给自己授权全量菜单，属完整的垂直越权提权链。
+    // 权限码取自 sys_menu 实测存在的值（system:role:list/query/add/edit/remove），
+    // 非臆造；superadmin 由 SysPermissionServiceImpl 授予 *:*:* 通配，不受影响。
+    @SaCheckPermission("system:role:list")
     @GetMapping("/page")
     @Operation(summary = "分页查询角色列表")
     public R<IPage<SysRoleEntity>> page(
@@ -41,6 +49,7 @@ public class SysRoleController {
         return R.ok(page);
     }
 
+    @SaCheckPermission("system:role:list")
     @GetMapping("/list")
     @Operation(summary = "查询所有角色列表")
     public R<List<SysRoleEntity>> list() {
@@ -63,6 +72,7 @@ public class SysRoleController {
         // 占位，旧的 findListCompat 已迁移到 SysRoleCompatController
     }
 
+    @SaCheckPermission("system:role:query")
     @GetMapping("/{roleId}")
     @Operation(summary = "获取角色详情")
     public R<SysRoleEntity> getDetail(
@@ -71,6 +81,7 @@ public class SysRoleController {
         return R.ok(role);
     }
 
+    @SaCheckPermission("system:role:query")
     @GetMapping("/user/{userId}")
     @Operation(summary = "查询用户拥有的角色")
     public R<List<SysRoleEntity>> getByUserId(
@@ -79,6 +90,7 @@ public class SysRoleController {
         return R.ok(roles);
     }
 
+    @SaCheckPermission("system:role:query")
     @GetMapping("/{roleId}/menus")
     @Operation(summary = "获取角色菜单权限")
     public R<List<SysMenuEntity>> getRoleMenus(
@@ -87,6 +99,7 @@ public class SysRoleController {
         return R.ok(menus);
     }
 
+    @SaCheckPermission("system:role:add")
     @PostMapping
     @Operation(summary = "创建角色")
     public R<SysRoleEntity> create(@Validated @RequestBody SysRoleSaveDTO dto) {
@@ -94,6 +107,7 @@ public class SysRoleController {
         return R.ok(role);
     }
 
+    @SaCheckPermission("system:role:edit")
     @PutMapping("/{roleId}")
     @Operation(summary = "更新角色")
     public R<SysRoleEntity> update(
@@ -103,6 +117,7 @@ public class SysRoleController {
         return R.ok(role);
     }
 
+    @SaCheckPermission("system:role:remove")
     @DeleteMapping("/{roleId}")
     @Operation(summary = "删除角色")
     public R<Void> delete(
@@ -111,6 +126,10 @@ public class SysRoleController {
         return R.ok();
     }
 
+    // 本方法是本类危害最大的端点：调用方可任意改写任意角色的菜单/部门数据权限。
+    // 补注解后仍需注意 —— 具备 system:role:edit 的账号可借此改写他人角色，
+    // 故 SysRoleApplicationService#authorize 内另加了「禁改超管角色 / 禁改调用者自身角色」护栏。
+    @SaCheckPermission("system:role:edit")
     @PutMapping("/{roleId}/authorize")
     @Operation(summary = "授权角色（设置菜单权限）")
     public R<Void> authorize(
@@ -121,6 +140,7 @@ public class SysRoleController {
         return R.ok();
     }
 
+    @SaCheckPermission("system:role:list")
     @GetMapping("/check/roleName")
     @Operation(summary = "检查角色名称是否唯一")
     public R<Boolean> checkRoleNameUnique(
@@ -131,6 +151,7 @@ public class SysRoleController {
         return R.ok(unique);
     }
 
+    @SaCheckPermission("system:role:list")
     @GetMapping("/check/roleKey")
     @Operation(summary = "检查角色权限字符串是否唯一")
     public R<Boolean> checkRoleKeyUnique(

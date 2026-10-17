@@ -2,7 +2,10 @@ package org.flowengine.system.controller.monitor;
 
 import cn.dev33.satoken.stp.StpUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.domain.model.LoginUser;
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.websocket.constant.WebSocketConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,10 +32,26 @@ import java.util.*;
  * 作者：chenweihua
  * 
  * 安全加固：添加登录认证检查，移除危险命令
+ * 20261017-chenweihua：新增每条命令前的登录态/吊销复验（A01-7 遗留项），
+ * 见 revalidateSession() 与 handleTextMessage() 开头的调用
  */
 @Slf4j
 @Component
 public class RedisWebSocketHandler extends TextWebSocketHandler {
+
+    /**
+     * 20261017-chenweihua-安全加固（A01-7 遗留项）：WS 会话属性中承载握手令牌的 key。
+     * 与 IM 模块保持同一命名（ImWebSocketServerConfig 握手时 attributes.put("token", granted)）。
+     * 令牌只存在于服务端会话属性，绝不下发客户端；连接关闭后随会话一起销毁。
+     */
+    public static final String TOKEN_ATTR_KEY = "token";
+
+    /**
+     * 允许操作 Redis 命令终端的角色键，与 sys_role.role_key 对齐。
+     * 原私有常量定义在 RedisWebSocketConfig，因每条命令复验也要做同一判定，
+     * 挪到本类统一维护，握手拦截器与 handler 共用同一份来源。
+     */
+    public static final Set<String> ALLOWED_ROLE_KEYS = Set.of("admin", "superadmin");
 
     private static final String ESC = "\u001b";
     private static final String CLR_GREEN = ESC + "[32m";
@@ -92,23 +111,19 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        // 开发时间：2026-09-07
-        // 作者：chenweihua
-        // 安全加固：添加登录认证检查
-        if (!StpUtil.isLogin()) {
-            log.warn("[Redis-CLI] 未授权连接尝试被拒绝: session={}", session.getId());
-            try {
-                session.close(CloseStatus.NOT_ACCEPTABLE);
-            } catch (IOException e) {
-                log.warn("关闭未授权连接失败", e);
-            }
-            return;
-        }
-
-        // 检查管理员权限
-        if (!StpUtil.hasRole("admin") && !StpUtil.hasRole("superadmin")) {
-            log.warn("[Redis-CLI] 非管理员用户尝试连接被拒绝: session={}, user={}",
-                    session.getId(), StpUtil.getLoginId());
+        // 20261016-chenweihua-安全加固：票据握手后 WebSocket 线程内没有 Sa-Token 上下文
+        // （握手请求不带 Authorization 头、is-read-cookie=false），原先在这里调
+        // StpUtil.isLogin()/StpUtil.hasRole() 必然失败，会把全部已鉴权连接误杀，
+        // 是一道「假防线」。登录人改由握手拦截器（RedisWebSocketConfig）完成
+        // 「票据 → 登录人 → admin/superadmin 角色」校验后随会话属性下沉，这里只做兜底校验。
+        // 20261017-chenweihua：握手校验只覆盖连接建立的瞬间，本方法的兜底校验同理；
+        // 连接存续期间（登出/被踢/角色收回）的失效由 handleTextMessage 开头的
+        // revalidateSession() 逐条命令复验负责（使用脱上下文的
+        // StpUtil.getLoginIdByToken(token)，与依赖请求上下文的 checkLogin() 不同，
+        // 不会重新引入上面的假防线问题）。
+        Object loginUserAttr = session.getAttributes().get(WebSocketConstants.LOGIN_USER_KEY);
+        if (!(loginUserAttr instanceof LoginUser loginUser)) {
+            log.warn("[Redis-CLI] 连接缺少登录信息，已拒绝: session={}", session.getId());
             try {
                 session.close(CloseStatus.NOT_ACCEPTABLE);
             } catch (IOException e) {
@@ -118,8 +133,8 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         }
 
         sessions.put(session.getId(), new SessionInfo(session, new ArrayList<>()));
-        log.info("[Redis-CLI] 管理员连接已建立: session={}, user={}", 
-                session.getId(), StpUtil.getLoginId());
+        log.info("[Redis-CLI] 管理员连接已建立: session={}, user={}",
+                session.getId(), loginUser.getLoginId());
         sendMessage(session,
             CLR_GREEN + "=== FlowEngine Redis CLI ===" + CLR_RESET + "\r\n" +
             "连接成功！输入 Redis 命令执行\r\n" +
@@ -131,6 +146,14 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
         String input = message.getPayload().trim();
         if (input.isEmpty()) { sendMessage(session, "> "); return; }
+
+        // 20261017-chenweihua-安全加固（A01-7 遗留项）：每条命令前复验登录态/吊销状态。
+        // 握手鉴权只发生在连接建立的瞬间，而本终端是高特权长连接（可能挂数小时）；
+        // 期间登出、被踢下线、令牌过期、管理员角色被收回，都会让握手时下沉的
+        // LoginUser 变成僵尸凭证。失效即向终端提示并关闭连接（fail-closed）。
+        if (!revalidateSession(session)) {
+            return;
+        }
 
         SessionInfo info = sessions.get(session.getId());
         if (info == null) return;
@@ -201,6 +224,75 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         sessions.remove(session.getId());
         log.info("[Redis-CLI] 连接已关闭: {}, status: {}", session.getId(), status);
+    }
+
+    /**
+     * 20261017-chenweihua-安全加固（A01-7 遗留项）：每条命令执行前复验登录态与吊销状态。
+     *
+     * <p>握手鉴权只覆盖连接建立的瞬间，而本终端是可直接执行 Redis 命令的高特权长连接。
+     * 期间用户登出、被踢下线、令牌过期、管理员角色被收回，握手时下沉到会话属性里的
+     * LoginUser 就成了「僵尸凭证」——原实现在此之后不再校验，吊销动作影响不到
+     * 已建立的长连接。</p>
+     *
+     * <p>校验方式与 IM 模块保持同一范式：握手时把 token 放入 WS 会话属性
+     * （ImWebSocketServerConfig 的 attributes.put("token", granted)），这里用
+     * 显式传令牌值的 {@code StpUtil.getLoginIdByToken(token)} 脱上下文校验——
+     * WebSocket 线程内没有 Sa-Token 请求上下文，不能再用依赖上下文的
+     * {@code StpUtil.checkLogin()}（在此类线程里必然取不到令牌，即已拆除的假防线）。</p>
+     *
+     * <p>代价是每条命令两次 Redis 读（token→loginId 映射 + 会话缓存），
+     * 本终端为低频管理命令交互，可接受。</p>
+     *
+     * @return true=会话有效，继续执行命令；false=已失效，连接已关闭
+     */
+    private boolean revalidateSession(WebSocketSession session) {
+        Object tokenAttr = session.getAttributes().get(TOKEN_ATTR_KEY);
+        if (!(tokenAttr instanceof String tokenValue) || tokenValue.isBlank()) {
+            log.warn("[Redis-CLI] 会话缺少握手令牌，按失效处理: session={}", session.getId());
+            return rejectAndClose(session, "会话凭证缺失，连接关闭");
+        }
+        try {
+            // 1) 令牌是否仍在 Sa-Token 存储中：登出 / 被踢下线 / 过期后映射消失
+            Object loginId = StpUtil.getLoginIdByToken(tokenValue);
+            if (loginId == null) {
+                log.warn("[Redis-CLI] 令牌已失效（登出/被踢/过期），关闭连接: session={}", session.getId());
+                return rejectAndClose(session, "登录状态已失效（已登出或被踢下线），连接关闭");
+            }
+            // 2) 复读会话缓存中的登录人：缓存被清（吊销场景）或管理员角色被收回同样拒绝
+            LoginUser current = LoginHelper.getLoginUser(tokenValue);
+            if (current == null) {
+                log.warn("[Redis-CLI] 登录会话缓存已失效，关闭连接: session={}", session.getId());
+                return rejectAndClose(session, "登录会话已失效，连接关闭");
+            }
+            Set<String> roleKeys = current.getRolePermission();
+            if (roleKeys == null || ALLOWED_ROLE_KEYS.stream().noneMatch(roleKeys::contains)) {
+                log.warn("[Redis-CLI] 管理员角色已被收回，关闭连接: session={}, user={}",
+                    session.getId(), current.getLoginId());
+                return rejectAndClose(session, "管理员权限已失效，连接关闭");
+            }
+            return true;
+        } catch (Exception e) {
+            // 校验异常一律按失效处理（fail-closed），不把异常细节回给客户端
+            log.warn("[Redis-CLI] 登录态校验异常，关闭连接: session={}, err={}", session.getId(), e.getMessage());
+            return rejectAndClose(session, "登录态校验失败，连接关闭");
+        }
+    }
+
+    /**
+     * 向终端发送失效提示并关闭连接（20261017-chenweihua-安全加固，A01-7 遗留项）。
+     * 不复用 afterConnectionEstablished 的 NOT_ACCEPTABLE：那是握手拒绝语义，
+     * 这里是连接存续期被判吊销，用 POLICY_VIOLATION 区分。
+     */
+    private boolean rejectAndClose(WebSocketSession session, String reason) {
+        sendMessage(session, "\r\n" + CLR_YELLOW + "[安全] " + reason + CLR_RESET + "\r\n");
+        try {
+            if (session.isOpen()) {
+                session.close(CloseStatus.POLICY_VIOLATION);
+            }
+        } catch (IOException e) {
+            log.warn("[Redis-CLI] 关闭失效连接失败: session={}", session.getId());
+        }
+        return false;
     }
 
     @Override

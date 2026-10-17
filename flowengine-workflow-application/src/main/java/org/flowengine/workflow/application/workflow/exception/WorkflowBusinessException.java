@@ -132,6 +132,118 @@ public class WorkflowBusinessException extends RuntimeException {
             "modelId=" + modelId + " procVersion=" + procVersion + " 已发布/归档，不可编辑");
     }
 
+    /**
+     * 404 流程实例不存在或已删除。
+     *
+     * <p>20261016-chenweihua：原先详情页在实例查不到时返回一份只有默认按钮的空壳 VO，
+     * 前端渲染出一个"能看但什么都没有"的页面，用户无从判断是流程不存在还是自己没权限。
+     * 改为直接报错。</p>
+     */
+    public static WorkflowBusinessException instanceNotFound(String instId) {
+        return new WorkflowBusinessException("INSTANCE_NOT_FOUND",
+            "流程实例不存在或已删除：instId=" + instId);
+    }
+
+    /**
+     * 500 实例版本解析不出可用的步骤配置。
+     *
+     * <p>20261016-chenweihua：产品明确要求「不能加载其他非此版本的配置，
+     * 不存在版本不符宁可回退默认布局的说法」。原先这里是回退默认布局 / 跨版本取最新，
+     * 两者都会让用户看到一套"看起来正常"实则与配置无关的数据。</p>
+     *
+     * @param reason 具体原因（版本解析失败 / 该版本查不到配置 / 目标步骤无配置）
+     */
+    public static WorkflowBusinessException instanceVersionConfigMissing(
+            String instId, String modelId, Integer procVersion, String reason) {
+        return new WorkflowBusinessException("INSTANCE_VERSION_CONFIG_MISSING",
+            "流程实例 " + instId + " 在 modelId=" + modelId + " procVersion=" + procVersion
+                + " 下取不到步骤配置：" + reason);
+    }
+
+    /** 500 生效步骤在该版本的配置里不存在（多半是把别的版本的步骤 ID 传了进来） */
+    public static WorkflowBusinessException instanceStepConfigMissing(
+            String instId, Integer procVersion, String stepId) {
+        return new WorkflowBusinessException("INSTANCE_STEP_CONFIG_MISSING",
+            "流程实例 " + instId + " 的 V" + procVersion + " 配置中没有步骤 " + stepId + " 的配置");
+    }
+
+    /**
+     * 500 生效步骤配了，但没配操作按钮。
+     *
+     * <p>20261016-chenweihua：与 {@link #instanceStepConfigMissing} 区分开。
+     * 步骤配置行是存在的，缺的是 {@code button_config} 这一列——报错文案要说清是哪一项没配，
+     * 否则用户按「没有步骤配置」去排查会走偏。</p>
+     */
+    public static WorkflowBusinessException instanceStepButtonConfigMissing(
+            String instId, Integer procVersion, String stepId) {
+        return new WorkflowBusinessException("INSTANCE_STEP_BUTTON_CONFIG_MISSING",
+            "流程实例 " + instId + " 的 V" + procVersion + " 步骤 " + stepId
+                + " 未配置操作按钮（button_config 为空）");
+    }
+
+    /** 409 实例已结束，业务数据不可再写 */
+    public static WorkflowBusinessException instanceAlreadyEnded(String instId, Integer status) {
+        return new WorkflowBusinessException("INSTANCE_ALREADY_ENDED",
+            "流程实例 " + instId + " 已结束（status=" + status + "），不允许再修改其业务数据。"
+                + "如确需更正，请新建流程并在本流程中注明。");
+    }
+
+    /** 403 当前用户不是该流程实例的参与人 */
+    public static WorkflowBusinessException instanceAccessDenied(String instId) {
+        // 文案刻意不带流程标题、发起人等任何业务信息：越权访问时不应泄露被访问对象的内容
+        return new WorkflowBusinessException("INSTANCE_ACCESS_DENIED",
+            "无权访问该流程实例（instId=" + instId + "）。只有新建人、办理人、被抄送人及管理员可以查看。");
+    }
+
+    /**
+     * 500 步骤的表单配置只填了一半（有 formId 没 formVersion，或反之）。
+     *
+     * <p>20261016-chenweihua：不报这个错，表单侧 {@code getContent} 收到 {@code version=-1}
+     * 会取该表单的<b>最新</b>版本，于是「流程 V8 的步骤」渲染出「表单最新版本」的内容——
+     * 加载的不是此版本绑定的东西，却看起来完全正常，极难发现。</p>
+     */
+    public static WorkflowBusinessException formConfigIncomplete(String stepId, String formId, String formVersion) {
+        String detail = (formId != null && !formId.isEmpty())
+                ? "已配置 formId=" + formId + "，但缺少 formVersion"
+                : "已配置 formVersion=" + formVersion + "，但缺少 formId";
+        return new WorkflowBusinessException("FORM_CONFIG_INCOMPLETE",
+            "步骤 " + stepId + " 的表单配置不完整：" + detail
+                + "。缺版本号会让页面加载该表单的最新版本，而不是本流程版本绑定的版本，请补齐后重新保存步骤配置。");
+    }
+
+    /**
+     * 500 共享表单的虚拟 formId 解析不出原始表单 ID。
+     *
+     * <p>20261016-chenweihua：流程设计器把「共享某步骤表单」的条目改写成
+     * {@code share_<源步骤ID>_<原表单ID>}，并在同一条目上冗余写了 {@code shareStepId}。
+     * 缺 {@code shareStepId}、或前缀与它对不上，说明这条配置写坏了。</p>
+     *
+     * <p>这里刻意不退回「截最后一个下划线」的老做法：源步骤 ID 本身含下划线
+     * （如 {@code Activity_1t4e43w}），原表单 ID 也可能含下划线，截错一次就会
+     * 拿着一个不存在的 formId 去写物理业务表，且表面完全正常。</p>
+     */
+    public static WorkflowBusinessException sharedFormIdUnresolvable(String stepId, String formId, String shareStepId) {
+        String reason = (shareStepId == null || shareStepId.isEmpty())
+                ? "缺少 shareStepId，无法确定共享源步骤"
+                : "shareStepId=" + shareStepId + " 与 formId 前缀对不上";
+        return new WorkflowBusinessException("SHARED_FORM_ID_UNRESOLVABLE",
+            "步骤 " + stepId + " 的共享表单 ID 无法解析：formId=" + formId + "，" + reason
+                + "。共享表单必须由流程设计器生成，请重新在该步骤上配置一次共享表单后保存。");
+    }
+
+    /**
+     * 500 已结束流程无法定位「最后一个已办步骤」。
+     *
+     * <p>20261016-chenweihua：产品要求严格按字面执行——不许任何静默回退。
+     * 实例状态是已结束，但 {@code fe_wf_inst_step} 里一行 {@code finish} 都没有，
+     * 说明运行时数据本身不完整，此时回退 {@code current_step_id} 是在猜，
+     * 猜错就会把另一个步骤的表单和按钮当成"最后一步"展示。此处直接报错。</p>
+     */
+    public static WorkflowBusinessException instanceEndedStepUndetermined(String instId) {
+        return new WorkflowBusinessException("INSTANCE_ENDED_STEP_UNDETERMINED",
+            "流程实例 " + instId + " 状态为已结束，但没有任何已办步骤记录，无法确定生效步骤");
+    }
+
     // ===== 内嵌 DTO（异常 payload）=====
 
     public record EtagInfo(String expected, String actual) {}

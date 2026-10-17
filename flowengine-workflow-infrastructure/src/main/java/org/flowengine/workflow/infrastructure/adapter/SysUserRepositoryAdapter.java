@@ -72,9 +72,31 @@ public class SysUserRepositoryAdapter implements SysUserRepository {
     }
 
     /**
+     * 按登录名或昵称查询。
+     * <p>
+     * 20261016-chenweihua：为详情页补发起人姓名/部门而扩展。{@code fe_wf_inst_info.starter}
+     * 在 ExternalUseService 路径下写的是 loginName（甚至字面量 "guest"），不是数字 ID，
+     * 只有本方法能吃下这种形态。复用 Mapper 里既有的 selectByUserNameOrNickName，不新增 SQL。
+     */
+    @Override
+    public List<SysUser> findByUserNameOrNickName(String userName) {
+        if (userName == null || userName.isBlank()) {
+            return List.of();
+        }
+        List<SysUserPO> poList = sysUserMapper.selectByUserNameOrNickName(userName);
+        if (poList == null) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(SysUserRepositoryAdapter::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    /**
      * 持久化对象转领域模型
      */
     private static SysUser toDomain(SysUserPO po) {
+
         return SysUser.builder()
                 .userId(po.getUserId())
                 .deptId(po.getDeptId())

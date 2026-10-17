@@ -28,6 +28,18 @@ public interface AttachmentMapper extends BaseMapper<AttachmentPO> {
             "FROM fe_wf_attachment WHERE item_id = #{itemId} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY upload_time DESC")
     List<AttachmentPO> selectByItemId(@Param("itemId") String itemId);
 
+    /**
+     * 20261016-chenweihua：按「实例 + 步骤」查询。
+     *
+     * <p>step_id 与意见表的 step_id 同理，存的是 BPMN 节点 ID，所有实例共用；
+     * 只按 stepId 查会把别的流程实例在该步骤下的附件一并返回。详情页同时拿到了
+     * instId 和 stepId，必须两个条件都带上。</p>
+     */
+    @Select("SELECT id, file_id, inst_id, step_id, item_id, login_name, user_name, file_name, file_url, file_size, upload_time, del_flag " +
+            "FROM fe_wf_attachment WHERE inst_id = #{instId} AND step_id = #{stepId} " +
+            "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY upload_time DESC")
+    List<AttachmentPO> selectByInstIdAndStepId(@Param("instId") String instId, @Param("stepId") String stepId);
+
     @Select("SELECT * FROM fe_wf_attachment WHERE file_id = #{fileId} AND (del_flag = 0 OR del_flag IS NULL)")
     AttachmentPO selectByFileId(@Param("fileId") String fileId);
 

@@ -5,6 +5,7 @@ import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.workflow.dto.*;
+import org.flowengine.workflow.domain.enums.WorkflowUrgencyLevelEnum;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.UserResolveDomainService;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
@@ -55,7 +56,13 @@ public class ProcessApplicationService {
         instInfo.setName(dto.getTitle() != null ? dto.getTitle() : procInfo.getName());
         instInfo.setSn(generateSn());
         instInfo.setStarter(userId);
-        instInfo.setUrgency(dto.getUrgency() != null ? dto.getUrgency() : "NORMAL");
+        // 20261016-chenweihua：原默认值写字面量 "NORMAL"，与域枚举 WorkflowUrgencyLevelEnum 的
+        // GENERAL("general", ...) 口径不一致。后果是详情页 resolveUrgencyName 的 switch 认不出
+        // "NORMAL"，走 default 分支把原始英文码直接显示给用户。
+        // 此处改为按枚举取编码与中文名，两列一起落库，读侧不再需要猜。
+        WorkflowUrgencyLevelEnum urgencyLevel = WorkflowUrgencyLevelEnum.getByCode(dto.getUrgency());
+        instInfo.setUrgency(urgencyLevel.getCode());
+        instInfo.setUrgencyName(urgencyLevel.getDescription());
         instInfo.setNum(generateNum());
         instInfo.setProcId(procInfo.getProcId());
         instInfo.setProcKey(dto.getProcKey());

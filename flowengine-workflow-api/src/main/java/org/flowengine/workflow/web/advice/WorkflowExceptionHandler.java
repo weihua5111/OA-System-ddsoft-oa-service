@@ -66,13 +66,21 @@ public class WorkflowExceptionHandler {
         return switch (code) {
             case "ETAG_MISMATCH"          -> HttpStatus.PRECONDITION_FAILED;       // 412
             case "PROC_VERSION_NOT_FOUND",
-                 "STEP_SETTING_NOT_FOUND" -> HttpStatus.NOT_FOUND;                  // 404
+                 "STEP_SETTING_NOT_FOUND",
+                 // 20261016-chenweihua：详情页实例查不到时新增的业务码，语义就是「资源不存在」，
+                 // 走 500 会让监控看板把它当服务端故障报警。
+                 "INSTANCE_NOT_FOUND"      -> HttpStatus.NOT_FOUND;                  // 404
             case "PROC_VERSION_NOT_DRAFT",
                  "PATCH_PATH_CONFLICT",
                  "STEP_LOCKED_BY_OTHER",
                  "PROC_CONTENT_UNCHANGED",
                  "PROC_NOT_ALL_DRAFT",
                  "PROC_VERSION_FROZEN"    -> HttpStatus.CONFLICT;                   // 409
+            // 20261016-chenweihua：实例已结束还来改业务数据，是状态冲突而非服务故障。
+            case "INSTANCE_ALREADY_ENDED" -> HttpStatus.CONFLICT;                   // 409
+            // 20261016-chenweihua：越权访问必须是 403。用 500 会让监控看板把它当服务端故障，
+            // 而且前端会走「未知错误」提示，用户不知道自己只是没权限。
+            case "INSTANCE_ACCESS_DENIED" -> HttpStatus.FORBIDDEN;                  // 403
             case "PROC_NO_STEPS",
                  "STEP_HAS_NO_APPROVER",
                  "BPMN_STEP_NOT_FOUND"    -> HttpStatus.BAD_REQUEST;                // 400

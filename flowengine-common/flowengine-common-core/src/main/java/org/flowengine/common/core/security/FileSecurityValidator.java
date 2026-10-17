@@ -511,6 +511,17 @@ public final class FileSecurityValidator {
     /** 默认总上传大小 200MB */
     public static final long DEFAULT_MAX_REQUEST_SIZE = 200 * 1024 * 1024;
 
+    /**
+     * 20261017-chenweihua-安全加固：落在匿名可读静态目录时会直接形成存储型 XSS 的扩展名。
+     *
+     * <p>{@link #isForbiddenExtension} 的黑名单只覆盖可执行/脚本类，
+     * html/svg/xml 这类「能跑脚本」的不在其中。而分片上传合并、OSS 直传等
+     * 不走 MultipartFile 校验的落盘入口会原样使用客户端提供的扩展名，
+     * 必须与 {@link #isForbiddenExtension} 叠加判定。</p>
+     */
+    public static final Set<String> XSS_CAPABLE_EXTENSIONS = dedupSet(
+        "html", "htm", "xhtml", "xht", "shtml", "svg", "xml");
+
     // ==================== 核心验证方法 ====================
 
     /**

@@ -64,6 +64,19 @@ public interface AttachmentRepository {
     List<Attachment> findByStepId(String stepId);
 
     /**
+     * 根据「实例ID + 步骤ID」查找附件列表（跨实例隔离后的正确口径）。
+     *
+     * <p>20261016-chenweihua：{@code fe_wf_attachment.step_id} 存的是 BPMN 节点 ID，
+     * 所有流程实例共用同一个值。只按 stepId 查会把别的实例在该步骤下的附件一并返回，
+     * 因此详情页这类同时持有 instId 与 stepId 的调用方必须走本方法。</p>
+     *
+     * @param instId 实例ID
+     * @param stepId 步骤ID
+     * @return 该实例该步骤下的附件列表，按上传时间倒序
+     */
+    List<Attachment> findByInstIdAndStepId(String instId, String stepId);
+
+    /**
      * 根据上传者ID查找附件列表
      * 
      * @param uploaderId 上传者ID

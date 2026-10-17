@@ -24,8 +24,11 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.Generated;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.security.SecurityContext;
 import org.flowengine.community.domain.service.oa.OaMeetingExtendDomainService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/meeting-ext"})
@@ -45,6 +49,7 @@ public class OaMeetingExtendController {
     private static final Logger log = LoggerFactory.getLogger(OaMeetingExtendController.class);
     private final OaMeetingExtendDomainService extendService;
 
+    @SaCheckPermission(value = {"oa:meetingExt:signinList"})
     @GetMapping(value={"/signin/list/{meetingId}"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> signinList(@PathVariable String meetingId) {
@@ -54,6 +59,7 @@ public class OaMeetingExtendController {
         return R.ok((Object)list);
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:signin"})
     @PostMapping(value={"/signin"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> signin(@RequestBody Map<String, Object> signin) {
@@ -63,6 +69,7 @@ public class OaMeetingExtendController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:minutesList"})
     @GetMapping(value={"/minutes/list"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> minutesList(@RequestParam(required=false) String meetingId) {
@@ -72,12 +79,14 @@ public class OaMeetingExtendController {
         return R.ok((Object)list);
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:minutesQuery"})
     @GetMapping(value={"/minutes/detail/{id}"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> minutesDetail(@PathVariable String id) {
         return R.ok((Object)this.extendService.findMinutesDetail(id));
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:minutesAdd"})
     @PostMapping(value={"/minutes/create"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> createMinutes(@RequestBody Map<String, Object> minutes) {
@@ -87,6 +96,7 @@ public class OaMeetingExtendController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:minutesEdit"})
     @PutMapping(value={"/minutes/update/{id}"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> updateMinutes(@PathVariable String id, @RequestBody Map<String, Object> minutes) {
@@ -98,6 +108,7 @@ public class OaMeetingExtendController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:minutesPublish"})
     @PostMapping(value={"/minutes/publish/{id}"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> publishMinutes(@PathVariable String id) {
@@ -107,6 +118,7 @@ public class OaMeetingExtendController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:minutesRemove"})
     @DeleteMapping(value={"/minutes/delete/{id}"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> deleteMinutes(@PathVariable String id) {
@@ -116,6 +128,7 @@ public class OaMeetingExtendController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:meetingExt:notify"})
     @PostMapping(value={"/notify"})
     @RateLimiter(name="rate:oa:meeting")
     public R<?> notify(@RequestBody Map<String, Object> data) {
@@ -133,7 +146,16 @@ public class OaMeetingExtendController {
     }
 
     private String getCurrentUserId() {
-        return "1";
+        // 20261016-chenweihua-安全加固：原实现把操作人固定为 "1"（租户管理员 userId），
+        // 叠加 /fe/oa-c/** 的匿名放行，匿名请求能以管理员身份发会议通知，且留痕全部记成 1 号用户。
+        // 改为取真实登录人，取不到即抛 NotLoginException（401）：
+        // 「取不到登录人」不等于「用管理员继续」。
+        Long userId = SecurityContext.getCurrentUserIdOrNull();
+        if (userId == null) {
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                "not-login", "未登录或登录状态已失效", null);
+        }
+        return userId.toString();
     }
 
     @Generated

@@ -13,6 +13,7 @@ import org.flowengine.workflow.application.workflow.vo.InstinfoUeditorStampVO;
 import org.flowengine.workflow.application.workflow.vo.InstinfoUeditorLogVO;
 import org.flowengine.workflow.application.workflow.vo.StepsettingUeditorVO;
 import org.flowengine.workflow.application.workflow.vo.UserStampPngVO;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +37,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("获取编辑器最新版本 instId={}, procId={}, stepId={}", instId, procId, stepId);
+        me = CurrentUser.id(me);
         var po = instinfoUeditorService.getLatestVersion(instId, stepId, me);
         return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorVOFromDomain(po));
     }
@@ -58,6 +60,7 @@ public class InstinfoUeditorFrontendController {
             @RequestBody Map<String, Object> params,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("保存编辑器内容 instId={}, userId={}", params.get("instId"), me);
+        me = CurrentUser.id(me);
         instinfoUeditorService.saveEditorContent(params, me);
         return R.ok();
     }
@@ -68,6 +71,7 @@ public class InstinfoUeditorFrontendController {
             @RequestBody Map<String, Object> params,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("生成PDF: instId={}, userId={}", params.get("instId"), me);
+        me = CurrentUser.id(me);
         String pdfUrl = instinfoUeditorService.generatePdf(params, me);
         return new R<>(R.SUCCESS_CODE, "success", pdfUrl);
     }
@@ -90,6 +94,7 @@ public class InstinfoUeditorFrontendController {
             @RequestBody Map<String, Object> params,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("保存盖章信息: instId={}, userId={}", params.get("instId"), me);
+        me = CurrentUser.id(me);
         instinfoUeditorService.addStamp(params, me);
         return R.ok();
     }
@@ -100,6 +105,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "盖章ID") @RequestParam String id,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("删除盖章记录: id={}, userId={}", id, me);
+        me = CurrentUser.id(me);
         instinfoUeditorService.deleteStamp(id, me);
         return R.ok();
     }
@@ -109,6 +115,7 @@ public class InstinfoUeditorFrontendController {
     public R<UserStampPngVO> getUserStampPngByName(
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("获取个人印章: userId={}", me);
+        me = CurrentUser.id(me);
         var po = userStampService.getUserStamp(me);
         return R.ok(WorkflowPOConverter.INSTANCE.toUserStampPngVOFromDomain(po));
     }
@@ -119,6 +126,7 @@ public class InstinfoUeditorFrontendController {
             @RequestBody Map<String, Object> params,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("保存个人印章: userId={}", params.get("userId"));
+        me = CurrentUser.id(me);
         userStampService.saveUserStamp(params, me);
         return R.ok();
     }
@@ -129,6 +137,7 @@ public class InstinfoUeditorFrontendController {
             @Parameter(description = "印章ID") @RequestParam String id,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("删除个人印章: id={}, userId={}", id, me);
+        me = CurrentUser.id(me);
         userStampService.deleteStamp(Long.valueOf(id), me);
         return R.ok();
     }
@@ -159,6 +168,7 @@ public class InstinfoUeditorFrontendController {
             @RequestBody Map<String, Object> params,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("新增/修改加签条件: procId={}", params.get("procId"));
+        me = CurrentUser.id(me);
         instinfoUeditorService.saveStampCondition(params, me);
         return R.ok();
     }
@@ -180,6 +190,7 @@ public class InstinfoUeditorFrontendController {
             @RequestBody Map<String, Object> params,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("新增/修改编辑器组建设置 procId={}, stepId={}", params.get("procId"), params.get("stepId"));
+        me = CurrentUser.id(me);
         instinfoUeditorService.saveStepsettingUeditor(params, me);
         return R.ok();
     }

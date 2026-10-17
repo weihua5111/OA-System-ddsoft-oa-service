@@ -2,6 +2,7 @@ package org.flowengine.workflow.infrastructure.workflow.adapter;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
+import org.flowengine.workflow.domain.model.instance.ProcessInstanceStatusEnum;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.infrastructure.workflow.mapper.InstInfoMapper;
 import org.flowengine.workflow.infrastructure.workflow.persistence.InstInfoPO;
@@ -118,7 +119,7 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
                 .sn(po.getSn())
                 .businessKey(po.getBusinessKey())
                 .businessType(po.getBusinessType())
-                .status(po.getStatus() != null ? String.valueOf(po.getStatus()) : null)
+                .status(ProcessInstanceStatusEnum.fromDbCode(po.getStatus()))
                 .holdUpStatus(po.getHoldUpStatus())
                 .timeOutStatus(po.getTimeOutStatus())
                 .deleteStatus(po.getDeleteStatus())
@@ -152,7 +153,12 @@ public class ProcessInstanceRepositoryAdapter implements ProcessInstanceReposito
         po.setSn(instance.getSn());
         po.setBusinessKey(instance.getBusinessKey());
         po.setBusinessType(instance.getBusinessType());
-        po.setStatus(instance.getStatus() != null ? Integer.parseInt(instance.getStatus()) : null);
+        // 20261016-chenweihua：原先是 Integer.parseInt(instance.getStatus())，
+        // 而 ProcessInstance.status 存的是领域语义名（"RUNNING"/"SUSPENDED"/"TERMINATED"/"CANCELLED"），
+        // 与 fe_wf_inst_info.status 的 Integer 列对不上 —— 挂起/激活/终止/取消四条路径全部抛
+        // NumberFormatException，且异常发生在 @Transactional 方法内，整笔事务回滚。
+        // 改为走 ProcessInstanceStatusEnum 的显式映射。
+        po.setStatus(ProcessInstanceStatusEnum.toDbCode(instance.getStatus()));
         po.setHoldUpStatus(instance.getHoldUpStatus());
         po.setTimeOutStatus(instance.getTimeOutStatus());
         po.setDeleteStatus(instance.getDeleteStatus());

@@ -771,6 +771,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
                 .currentStepName(po.getCurrentStepName())
                 .createTime(po.getCreateTime())
                 .urgency(po.getUrgency())
+                .urgencyName(po.getUrgencyName())
                 .num(po.getNum())
                 .holdUpStatus(po.getHoldUpStatus())
                 .timeOutStatus(po.getTimeOutStatus())
@@ -779,6 +780,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
                 .formId(po.getFormId())
                 .frmVer(po.getFrmVer())
                 .taskid(po.getTaskid())
+                .procVersion(po.getProcVersion())
                 .procDefinitionDbId(po.getProcDefinitionDbId())
                 .snapshotStepSettings(po.getSnapshotStepSettings())
                 .snapshotFormConfig(po.getSnapshotFormConfig())
@@ -818,6 +820,7 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         po.setStartime(info.getStartime());
         po.setStarter(info.getStarter());
         po.setUrgency(info.getUrgency());
+        po.setUrgencyName(info.getUrgencyName());
         po.setNum(info.getNum());
         po.setStatus(info.getStatus());
         po.setHoldUpStatus(info.getHoldUpStatus());
@@ -836,6 +839,10 @@ public class InstInfoRepositoryAdapter implements InstInfoRepository {
         po.setCreateTime(info.getCreateTime());
         po.setUpdateTime(info.getUpdateTime());
         po.setDelFlag(info.getDelFlag());
+        // 20261016-chenweihua：随领域字段一并补上写路径。
+        // updateById 的默认 FieldStrategy.NOT_NULL 语义不变——procVersion 为 null 时不进 UPDATE 语句，
+        // 与本方法其余字段的历史行为一致，不会误清空已有值。
+        po.setProcVersion(info.getProcVersion());
         return po;
     }
 }

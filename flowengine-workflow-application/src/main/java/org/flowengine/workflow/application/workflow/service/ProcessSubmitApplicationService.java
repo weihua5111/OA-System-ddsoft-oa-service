@@ -79,13 +79,27 @@ public class ProcessSubmitApplicationService {
 
         // PR #5 修复：v3 表已废弃（0 行），删 v3 读分支；统一走 legacy 表。
         // 硬阻塞（PR #3）：legacy 仍无配置 → 抛 STEP_HAS_NO_APPROVER（HTTP 400）
+        // 20261016-chenweihua：原先把 instInfo.getProcId()（Flowable 流程定义 ID，形如
+        // model_xxx:8:15004）整串当作 modelId 传给 loadUserConfigJson，
+        // 而 fe_wf_step_setting_legacy.model_id 存的是 fe_wf_model.id 的数字雪花 ID
+        // → 实测恒查 0 行 → 必然抛 STEP_HAS_NO_APPROVER，提交链路走不通。
+        // 正确取值：modelid 列 + 按实例版本精确读取（不再走 findLatest 跨版本）。
+        String modelId = instInfo.getModelid();
+        Integer procVersion = ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId());
+        if (modelId == null || modelId.isBlank() || procVersion == null) {
+            log.error("无法确定实例的配置版本: instId={}, modelid={}, procId={}, procVersion={}",
+                    instId, instInfo.getModelid(), instInfo.getProcId(), instInfo.getProcVersion());
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instId, modelId, procVersion, "实例既没有 modelid 列也没有可解析的 proc_id");
+        }
         com.fasterxml.jackson.databind.JsonNode stepUserNode;
         try {
-            String userConfigJson = stepApproverResolver.loadUserConfigJson(instInfo.getProcId(), stepId);
+            String userConfigJson = stepApproverResolver.loadUserConfigJson(modelId, procVersion, stepId);
             stepUserNode = parseJsonNode(userConfigJson);
         } catch (WorkflowBusinessException ex) {
             // 硬阻塞：legacy 无配置 / 配置空 → 抛出
-            log.warn("[getNextStepUsers] legacy stepUser 配置缺失，抛 STEP_HAS_NO_APPROVER: stepId={}", stepId);
+            log.warn("[getNextStepUsers] stepUser 配置缺失，抛 STEP_HAS_NO_APPROVER: instId={}, modelId={}, procVersion={}, stepId={}",
+                    instId, modelId, procVersion, stepId);
             throw ex;
         }
         if (stepUserNode.isMissingNode() || stepUserNode.isNull()) {

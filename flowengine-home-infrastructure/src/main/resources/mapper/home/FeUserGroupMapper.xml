@@ -52,13 +52,22 @@
 
     <!-- 按主键更新名称/排序/父分组 -->
     <update id="updateGroup" parameterType="org.flowengine.home.infrastructure.home.entity.FeUserGroupPO">
+        <!-- 20261017-chenweihua-安全加固（N-18，审计报告 P1）：补 user_id 归属条件。
+             原语句只有「WHERE id = #{id} AND del_flag = '0'」，而同文件下方的 deleteGroup
+             却带「AND user_id = #{userId}」—— 写保护只做了一半。
+             后果：任意登录用户遍历 groupId 即可改名、并把 parent_id 指向自己控制的分组，
+             劫持他人收藏分组树（危害比删除更大，因为 delete 反而被挡住了）。
+             ⚠️ 但本条件能否真正拦截，取决于 #{userId} 传进来的是不是「调用者」而不是「被改行
+             的 owner」—— 见 UserGroupRepositoryImpl#update，那里已显式
+             po.setUserId(operator) 覆盖为登录态调用者（operator 由
+             UserSelectorEnhanceController 用 LoginHelper.getUserId() 传入，不受客户端影响）。 -->
         UPDATE fe_user_group SET
             group_name = #{groupName},
             parent_id = #{parentId},
             sort_order = #{sortOrder},
             update_by = #{updateBy},
             update_time = #{updateTime}
-        WHERE id = #{id} AND del_flag = '0'
+        WHERE id = #{id} AND user_id = #{userId} AND del_flag = '0'
     </update>
 
     <!-- 逻辑删除分组（限定 userId 防误删） -->

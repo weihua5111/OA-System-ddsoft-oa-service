@@ -50,7 +50,24 @@ public class StepSettingDiffService {
      * @return diff 响应；step 未配置 → 抛 STEP_SETTING_NOT_FOUND
      */
     public StepSettingDiffResponse diff(String modelId, String stepId, String clientEtag, String clientJson) {
-        Optional<StepSetting> poOpt = repository.findLatest(modelId, stepId);
+        return diff(modelId, null, stepId, clientEtag, clientJson);
+    }
+
+    /**
+     * 计算字段级 diff（按版本）。
+     *
+     * <p>20261016-chenweihua：原实现只接 (modelId, stepId)，内部 {@code findLatest} 取的是
+     * 「该 step 任意版本里 proc_version 最大或 version 最新」的那条——
+     * 编辑器正在编辑 V1 时，diff 却拿 V8 的行来比，用户看到的「服务端已变」完全是另一个版本的字段。
+     * 前端据此做三选一合并，等于把 V8 的值合并进 V1。</p>
+     *
+     * @param procVersion 业务版本号；为空时退回旧的 findLatest 行为（兼容旧调用方）
+     */
+    public StepSettingDiffResponse diff(String modelId, Integer procVersion, String stepId,
+                                        String clientEtag, String clientJson) {
+        Optional<StepSetting> poOpt = procVersion == null
+                ? repository.findLatest(modelId, stepId)
+                : repository.findOne(modelId, procVersion, stepId);
         if (poOpt.isEmpty()) {
             throw WorkflowBusinessException.stepSettingNotFound(modelId, stepId);
         }

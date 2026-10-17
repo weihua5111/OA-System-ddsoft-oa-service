@@ -259,7 +259,9 @@ public class TaskQueryService {
         log.info("获取意见列表: instId={}, stepId={}", instId, stepId);
         List<OpinionPO> poList;
         if (stepId != null && !stepId.isEmpty()) {
-            poList = opinionMapper.selectByStepId(stepId);
+            // 20261016-chenweihua：原 selectByStepId 丢弃了 instId，而 step_id 是 BPMN 节点 ID、
+            // 所有实例共用，只按它查必然串实例数据。改用 Mapper 里早已存在的组合查询。
+            poList = opinionMapper.selectByInstIdAndStepId(instId, stepId);
         } else {
             poList = opinionMapper.selectByInstId(instId);
         }

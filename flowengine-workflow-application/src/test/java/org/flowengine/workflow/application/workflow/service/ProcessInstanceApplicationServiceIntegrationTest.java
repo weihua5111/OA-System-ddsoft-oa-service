@@ -5,6 +5,7 @@ import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceSelectorDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceVO;
 import org.flowengine.workflow.application.workflow.dto.SaveDraftCallbackDTO;
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.flowengine.workflow.application.workflow.vo.InstInfoVO;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -124,15 +125,19 @@ class ProcessInstanceApplicationServiceIntegrationTest {
         assertNotNull(result.get("variables"));
     }
 
+    /**
+     * 20261016-chenweihua：行为随产品第 5 条「取不到就报错」调整。
+     *
+     * <p>原断言是「空参数返回一个带默认按钮的 VO」——那正是本次要删掉的静默回退：
+     * 缺实例 ID 时返回一套看起来正常、实则与任何配置无关的数据。
+     * 现在缺实例 ID 直接抛 {@code INSTANCE_NOT_FOUND}，由统一异常处理转 404。
+     */
     @Test
     void testGetProfileDetail_EmptyParameters() {
-        // 测试获取流程详情 - 空参数
-        var result = applicationService.getProfileDetail("", "", "", "", "");
-
-        assertNotNull(result);
-        assertNotNull(result.getProcId());
-        assertNotNull(result.getInstId());
-        assertNotNull(result.getFunList());
+        // 测试获取流程详情 - 空参数应报错，而不是返回空壳 VO
+        WorkflowBusinessException ex = assertThrows(WorkflowBusinessException.class,
+                () -> applicationService.getProfileDetail("", "", "", "", ""));
+        assertEquals("INSTANCE_NOT_FOUND", ex.getErrorCode());
     }
 
     @Test

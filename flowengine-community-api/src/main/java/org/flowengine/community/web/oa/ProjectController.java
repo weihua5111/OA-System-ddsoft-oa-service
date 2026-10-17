@@ -61,6 +61,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController(value="communityProjectController")
 @RequestMapping(value={"/fe/oa-c/project"})
@@ -69,6 +70,7 @@ public class ProjectController {
     private static final Logger log = LoggerFactory.getLogger(ProjectController.class);
     private final ProjectService projectService;
 
+    @SaCheckPermission(value = {"oa:project:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u67e5\u8be2\u9879\u76ee\u5217\u8868", description="\u5206\u9875\u67e5\u8be2\u9879\u76ee\u7ba1\u7406\u5217\u8868")
@@ -80,6 +82,7 @@ public class ProjectController {
         return R.ok(page);
     }
 
+    @SaCheckPermission(value = {"oa:project:query"})
     @GetMapping(value={"/detail/{id}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u67e5\u8be2\u9879\u76ee\u8be6\u60c5", description="\u6839\u636eID\u67e5\u8be2\u9879\u76ee\u8be6\u60c5\uff0c\u5305\u542b\u6210\u5458\u3001\u9636\u6bb5\u7b49\u4fe1\u606f")
@@ -91,6 +94,7 @@ public class ProjectController {
         return R.ok((Object)detail);
     }
 
+    @SaCheckPermission(value = {"oa:project:add"})
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u521b\u5efa\u9879\u76ee", description="\u521b\u5efa\u65b0\u9879\u76ee")
@@ -102,6 +106,7 @@ public class ProjectController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:project:edit"})
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u66f4\u65b0\u9879\u76ee", description="\u66f4\u65b0\u9879\u76ee\u4fe1\u606f")
@@ -113,6 +118,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:remove"})
     @DeleteMapping(value={"/delete/{id}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u5220\u9664\u9879\u76ee", description="\u5220\u9664\u9879\u76ee\uff08\u903b\u8f91\u5220\u9664\uff09")
@@ -124,6 +130,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:status"})
     @PutMapping(value={"/status/{id}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u66f4\u65b0\u9879\u76ee\u72b6\u6001", description="\u66f4\u65b0\u9879\u76ee\u72b6\u6001\uff1aplanning/inProgress/completed/suspended")
@@ -135,6 +142,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:lock"})
     @PutMapping(value={"/lock/{id}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u51bb\u7ed3/\u89e3\u51bb\u9879\u76ee", description="\u51bb\u7ed3\u6216\u89e3\u51bb\u9879\u76ee")
@@ -146,6 +154,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:memberList"})
     @GetMapping(value={"/member/list/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u67e5\u8be2\u9879\u76ee\u6210\u5458", description="\u67e5\u8be2\u9879\u76ee\u6210\u5458\u5217\u8868")
@@ -154,6 +163,7 @@ public class ProjectController {
         return R.ok(members);
     }
 
+    @SaCheckPermission(value = {"oa:project:memberAdd"})
     @PostMapping(value={"/member/add/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u6dfb\u52a0\u9879\u76ee\u6210\u5458", description="\u6dfb\u52a0\u9879\u76ee\u6210\u5458")
@@ -163,6 +173,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:memberRemove"})
     @DeleteMapping(value={"/member/remove/{id}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u79fb\u9664\u9879\u76ee\u6210\u5458", description="\u79fb\u9664\u9879\u76ee\u6210\u5458")
@@ -172,6 +183,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:stageList"})
     @GetMapping(value={"/stage/list/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u67e5\u8be2\u9879\u76ee\u9636\u6bb5", description="\u67e5\u8be2\u9879\u76ee\u9636\u6bb5\u5217\u8868\uff08\u6811\u5f62\u7ed3\u6784\uff09")
@@ -180,6 +192,7 @@ public class ProjectController {
         return R.ok(stages);
     }
 
+    @SaCheckPermission(value = {"oa:project:stageAdd"})
     @PostMapping(value={"/stage/create/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u521b\u5efa\u9636\u6bb5", description="\u5728\u9879\u76ee\u4e2d\u521b\u5efa\u9636\u6bb5")
@@ -189,6 +202,7 @@ public class ProjectController {
         return R.ok((Object)stageId);
     }
 
+    @SaCheckPermission(value = {"oa:project:commentList"})
     @GetMapping(value={"/comment/list/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u67e5\u8be2\u9879\u76ee\u8bc4\u8bba", description="\u67e5\u8be2\u9879\u76ee\u8bc4\u8bba\u5217\u8868\uff08\u6811\u5f62\u7ed3\u6784\uff09")
@@ -197,6 +211,7 @@ public class ProjectController {
         return R.ok(comments);
     }
 
+    @SaCheckPermission(value = {"oa:project:commentAdd"})
     @PostMapping(value={"/comment/add/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u6dfb\u52a0\u8bc4\u8bba", description="\u6dfb\u52a0\u9879\u76ee\u8bc4\u8bba")
@@ -208,6 +223,7 @@ public class ProjectController {
         return R.ok((Object)commentId);
     }
 
+    @SaCheckPermission(value = {"oa:project:like"})
     @PostMapping(value={"/like/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u70b9\u8d5e\u9879\u76ee", description="\u5bf9\u9879\u76ee\u8fdb\u884c\u70b9\u8d5e")
@@ -218,6 +234,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:unlike"})
     @DeleteMapping(value={"/like/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u53d6\u6d88\u70b9\u8d5e", description="\u53d6\u6d88\u9879\u76ee\u70b9\u8d5e")
@@ -227,6 +244,7 @@ public class ProjectController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:project:query"})
     @GetMapping(value={"/kanban/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u83b7\u53d6\u770b\u677f\u6570\u636e", description="\u83b7\u53d6\u9879\u76ee\u770b\u677f\u89c6\u56fe\u6570\u636e")
@@ -237,6 +255,7 @@ public class ProjectController {
         return R.ok(kanban);
     }
 
+    @SaCheckPermission(value = {"oa:project:query"})
     @GetMapping(value={"/gantt/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u83b7\u53d6\u7518\u7279\u56fe\u6570\u636e", description="\u83b7\u53d6\u9879\u76ee\u7518\u7279\u56fe\u89c6\u56fe\u6570\u636e")
@@ -247,6 +266,7 @@ public class ProjectController {
         return R.ok(gantt);
     }
 
+    @SaCheckPermission(value = {"oa:project:query"})
     @GetMapping(value={"/calendar/{projectId}"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u83b7\u53d6\u65e5\u5386\u4e8b\u4ef6", description="\u83b7\u53d6\u9879\u76ee\u65e5\u5386\u89c6\u56fe\u6570\u636e")
@@ -257,6 +277,7 @@ public class ProjectController {
         return R.ok(events);
     }
 
+    @SaCheckPermission(value = {"oa:project:query"})
     @GetMapping(value={"/statistics"})
     @RateLimiter(name="rate:oa:project")
     @Operation(summary="\u83b7\u53d6\u9879\u76ee\u7edf\u8ba1", description="\u83b7\u53d6\u9879\u76ee\u7edf\u8ba1\u9762\u677f\u6570\u636e")
@@ -269,21 +290,15 @@ public class ProjectController {
     }
 
     private String getCurrentUserId() {
-        try {
-            return StpUtil.getLoginIdAsString();
-        }
-        catch (Exception e) {
-            return "1";
-        }
+        // 20261016-chenweihua-安全加固：原实现 catch 后兜底返回 "1"（租户管理员 userId），
+        // 叠加 /fe/oa-c/** 的匿名放行，匿名请求会以管理员身份读取项目统计与日历数据。
+        // 改为不吞异常：未登录时由 Sa-Token 抛 NotLoginException，统一按 401 处理。
+        return StpUtil.getLoginIdAsString();
     }
 
     private String getCurrentUserName() {
-        try {
-            return StpUtil.getLoginIdAsString();
-        }
-        catch (Exception e) {
-            return "\u7ba1\u7406\u5458";
-        }
+        // 20261016-chenweihua-安全加固：同上，移除 "\u7ba1\u7406\u5458"（管理员）兜底。
+        return StpUtil.getLoginIdAsString();
     }
 
     private String getCurrentUserPhoto() {

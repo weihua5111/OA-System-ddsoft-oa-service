@@ -108,11 +108,15 @@ public class StepSettingCommandController {
     public R<StepSettingDiffResponse> diff(
             @Parameter(description = "流程模型 ID", required = true) @RequestParam String modelId,
             @Parameter(description = "BPMN 节点 ID", required = true) @RequestParam String stepId,
+            // 20261016-chenweihua：补版本参数。不传时后端取「该 step 任意版本里最新的那条」，
+            // 编辑器编辑 V1 却拿 V8 来比，合并结果会把 V8 的值写进 V1。
+            @Parameter(description = "业务版本号（可选；强烈建议传，否则 diff 会跨版本比对）")
+            @RequestParam(required = false) Integer procVersion,
             @Parameter(description = "客户端上次已知 etag（仅展示）") @RequestParam(required = false) String clientEtag,
             @Parameter(description = "客户端上次已知的服务端状态 JSON 字符串")
             @RequestParam(required = false) String clientJson) {
-        log.info("[StepSetting/diff] modelId={}, stepId={}, clientEtag={}",
-                modelId, stepId, clientEtag);
-        return R.ok(diffService.diff(modelId, stepId, clientEtag, clientJson));
+        log.info("[StepSetting/diff] modelId={}, procVersion={}, stepId={}, clientEtag={}",
+                modelId, procVersion, stepId, clientEtag);
+        return R.ok(diffService.diff(modelId, procVersion, stepId, clientEtag, clientJson));
     }
 }

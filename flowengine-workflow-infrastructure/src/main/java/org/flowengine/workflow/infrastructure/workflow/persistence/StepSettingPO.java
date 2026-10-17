@@ -24,7 +24,13 @@ import java.time.LocalDateTime;
  * @since 2026-08-05
  */
 @Data
-@TableName("fe_wf_step_setting")
+// 20261016-chenweihua：原值是 "fe_wf_step_setting"，但生产库里根本没有这张表（只有 _legacy）。
+// 此前一直没出事，是因为 StepSettingLegacyMapper 的每个方法都写了显式 @Select/@Insert/@Update，
+// 从未落到 MyBatis-Plus 的自动 SQL 生成上——属于典型的「靠巧合正确」。
+// 一旦有人给这个 Mapper 调一个 BaseMapper 继承方法（selectById / selectList / deleteById…），
+// 就会打到不存在的表上，报一个和真实原因完全无关的错误。
+// 这里直接改成真表名，让「靠巧合」变成「本来就对」。
+@TableName("fe_wf_step_setting_legacy")
 public class StepSettingPO {
 
     @TableId(type = IdType.ASSIGN_ID)

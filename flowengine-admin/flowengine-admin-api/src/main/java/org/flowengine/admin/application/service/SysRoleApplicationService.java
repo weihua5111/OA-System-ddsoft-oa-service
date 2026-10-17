@@ -9,6 +9,8 @@ import org.flowengine.admin.domain.entity.SysMenuEntity;
 import org.flowengine.admin.domain.entity.SysRoleEntity;
 import org.flowengine.admin.infrastructure.mapper.SysMenuMapper;
 import org.flowengine.admin.infrastructure.mapper.SysRoleMapper;
+import org.flowengine.common.core.constant.TenantConstants;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -212,18 +214,34 @@ public class SysRoleApplicationService {
         if (role == null) {
             throw new IllegalArgumentException("角色不存在");
         }
-        
+
+        // 20261017-chenweihua-安全加固（N-03，审计报告 P0）：补两条护栏。
+        // Controller 侧已加 @SaCheckPermission("system:role:edit")，但仅凭该注解仍不够 ——
+        // 持有该权限的账号可以改写「任意角色」的菜单/部门数据权限，据此即可横向改写他人角色。
+        // ① 禁止改写超级管理员角色：否则任何具备 role:edit 的账号都能给超管重配权限或反向把自己提权。
+        if (TenantConstants.SUPER_ADMIN_ROLE_KEY.equals(role.getRoleKey())) {
+            throw new IllegalArgumentException("禁止修改超级管理员角色的权限");
+        }
+        // ② 禁止改写调用者自身所属的角色：防「给自己所属角色加权限」这一自提权路径。
+        Long currentUserId = LoginHelper.getUserId();
+        if (currentUserId != null) {
+            List<Long> ownRoleIds = roleMapper.selectRoleIdsByUserId(currentUserId);
+            if (ownRoleIds != null && ownRoleIds.contains(roleId)) {
+                throw new IllegalArgumentException("禁止修改自己所属角色的权限");
+            }
+        }
+
         // 更新角色菜单关联
         if (menuIds != null) {
             saveRoleMenus(roleId, menuIds);
         }
-        
+
         // 更新角色部门关联
         if (deptIds != null) {
             saveRoleDepts(roleId, deptIds);
         }
-        
-        log.info("授权角色成功: roleId={}, menuCount={}, deptCount={}", roleId, 
+
+        log.info("授权角色成功: roleId={}, menuCount={}, deptCount={}", roleId,
                 menuIds != null ? menuIds.size() : 0, deptIds != null ? deptIds.size() : 0);
     }
 

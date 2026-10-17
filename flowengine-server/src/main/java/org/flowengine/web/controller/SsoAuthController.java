@@ -4,7 +4,6 @@ import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,7 +30,6 @@ import org.flowengine.system.mapper.SysUserMapper;
 import org.flowengine.system.service.ISysMenuService;
 import org.flowengine.system.service.ISysPermissionService;
 import org.flowengine.web.service.SysLoginService;
-import org.redisson.api.RSet;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
@@ -79,7 +77,9 @@ public class SsoAuthController {
     @Operation(summary = "SSO统一登录", description = "接收用户名密码，返回SSO Token")
     @PostMapping("/api/login")
     public R<Map<String, Object>> login(@RequestBody String body) {
-        log.info("[SSO /api/login] 收到原始请求体: {}", body);
+        // 20261016-chenweihua：原实现把登录原始请求体打进 INFO 日志，body 含 password 明文，
+        // 等于每笔登录都把用户口令落盘；排障只需 username / tenantId（下一行已输出）。
+        log.info("[SSO /api/login] 收到登录请求");
 
         // 20260325+陈伟华-修正：参照 PasswordAuthStrategy + AuthController
         // 解析登录体
@@ -236,47 +236,13 @@ public class SsoAuthController {
         }
     }
 
-    /**
-     * 20260326-陈伟华-解冻 Sa-Token 接口
-     * 用于处理 "token 已被冻结" 错误，将指定 token 从冻结列表中移除
-     */
-    @Operation(summary = "解冻Sa-Token", description = "将冻结的Token从冻结列表中移除")
-    @PostMapping("/api/token/unfreeze")
-    public R<Map<String, Object>> unfreezeToken(
-            @Parameter(description = "Sa-Token值") @RequestParam String token,
-            @Parameter(description = "安全密钥(简化校验)") @RequestParam(required = false) String secret) {
-
-        // 20260329-安全优化：仅记录日志，不打印 token 内容
-        log.info("[SSO /api/token/unfreeze] 收到解冻请求");
-
-        try {
-            // Sa-Token 冻结机制使用 satoken:token_frozen_list (Set) 存储被冻结的token
-            // 解冻方法：使用 Redisson RSet 从冻结列表中移除该token即可
-            // 注意：多租户模式下 key 前缀为 global:
-            String frozenKey = "global:satoken:token_frozen_list";
-            RSet<Object> frozenSet = RedisUtils.getClient().getSet(frozenKey);
-            boolean removed = frozenSet.remove(token);
-
-            Map<String, Object> result = new HashMap<>();
-            result.put("success", true);
-            result.put("tokenPrefix", StrUtil.sub(token, 0, Math.min(30, token.length())));
-            result.put("unfrozen", removed);
-
-            if (removed) {
-                log.info("[SSO] Token 解冻成功");
-                result.put("message", "Token解冻成功，请重新登录获取新Token");
-            } else {
-                log.warn("[SSO] Token 未在冻结列表中找到（可能已过期或非冻结状态）");
-                result.put("message", "Token未在冻结列表中，可能已过期");
-            }
-
-            return R.ok(result);
-
-        } catch (Exception e) {
-            log.error("[SSO] Token 解冻异常", e);
-            return R.fail("解冻失败: " + e.getMessage());
-        }
-    }
+    // 20261016-chenweihua-安全加固：已删除原 POST /api/token/unfreeze 端点。
+    // 原因：该类上有类级 @SaIgnore，该端点因此完全匿名可达，而形参 secret 声明后从未被
+    // 任何代码校验——任何人都能把任意 token 从 Sa-Token 冻结列表（global:satoken:
+    // token_frozen_list）中移除，等于「复活已被吊销/冻结的会话」，且调用方与 token
+    // 属主之间无任何绑定。全仓（含 oa-web 前端）无任何调用方，故直接移除整个端点。
+    // 若运维确需解冻：直接连 Redis 执行 SREM global:satoken:token_frozen_list <token>，
+    // 该操作本身已要求 Redis 特权访问，比开放一个匿名 HTTP 端点更安全。
 
     /**
      * 20260326-陈伟华-SSO 统一登出接口
@@ -287,7 +253,12 @@ public class SsoAuthController {
             @Parameter(description = "Token") @RequestParam String token,
             @Parameter(description = "应用ID") @RequestParam(required = false) String appId) {
 
-        log.info("[SSO] 登出请求 - Token: {}, App: {}", StringUtils.substring(token, 0, 20), appId);
+        // 20261017-chenweihua-安全加固（N-61，审计报告 P2）：原为
+        //   log.info("[SSO] 登出请求 - Token: {}, App: {}", StringUtils.substring(token, 0, 20), appId);
+        // 令牌前 20 字符进 INFO 日志：JWT/票据前缀高度可识别，日志系统、采集链路、
+        // 备份盘上的日志文件等于一份「可关联到具体令牌」的索引，配合同机其它日志即可串联。
+        // 这里只保留 appId 作为关联维度，不再输出任何令牌片段（含掩码片段）。
+        log.info("[SSO] 登出请求 - App: {}, 令牌长度: {}", appId, token == null ? 0 : token.length());
 
         try {
             String redisKey = SSO_TOKEN_PREFIX + token;

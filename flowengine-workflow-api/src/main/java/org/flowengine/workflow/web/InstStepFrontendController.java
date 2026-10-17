@@ -16,6 +16,7 @@ import org.flowengine.workflow.application.workflow.vo.AttachmentVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.application.workflow.vo.RelatedDataVO;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
 
@@ -66,7 +67,13 @@ public class InstStepFrontendController {
             @Parameter(description = "步骤") @RequestParam(required = false) String stepId) {
         log.info("获取附件列表: instId={}, stepId={}", instId, stepId);
         List<AttachmentVO> list;
-        if (stepId != null && !stepId.isEmpty()) {
+        if (stepId != null && !stepId.isEmpty() && instId != null && !instId.isEmpty()) {
+            // 20261016-chenweihua：instId 与 stepId 都在时必须两个条件一起查。
+            // 原实现只要 stepId 非空就单查，把 instId 丢掉；step_id 是 BPMN 节点 ID、
+            // 所有实例共用，会把别的流程实例的附件一并返回。
+            list = attachmentService.getAttachmentsByInstIdAndStepId(instId, stepId);
+        } else if (stepId != null && !stepId.isEmpty()) {
+            // 兼容：只传了 stepId 的旧调用方，无法确定实例，只能按步骤查并逐条校验可读性
             list = attachmentService.getAttachmentsByStepId(stepId);
         } else if (instId != null && !instId.isEmpty()) {
             list = attachmentService.getAttachmentsByInstId(instId);
@@ -91,20 +98,10 @@ public class InstStepFrontendController {
         log.info("上传附件(addattach): instId={}, fileName={}", instId, fileName);
         // 20260720-修复：前端不一定传 userId/userName，这里兜底取当前登录用户，
         // 避免附件列表显示"system/system"占位数据。
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
-            } catch (Exception ignore) {
-                // ignore
-            }
-        }
-        if (userName == null || userName.isBlank()) {
-            try {
-                userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
-            } catch (Exception ignore) {
-                // ignore
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：改为只认登录态。原实现优先采信客户端传入的
+        // userId/userName，附件列表里的上传人可以任意伪造，审计链失真。
+        userId = CurrentUser.id(userId);
+        userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
         return R.ok(attachmentService.uploadAttachment(instId, procId, stepId, fileName, fileUrl, fileSize, userId, userName));
     }
 
@@ -155,8 +152,11 @@ public class InstStepFrontendController {
         // 改用 OpinionFrontendConverter.toFrontendVOList 直接给前端能识别的字段。
         List<OpinionFrontendVO> list;
         if (stepId != null && !stepId.isEmpty()) {
+            // 20261016-chenweihua：原按 stepId 单查，instId 被丢弃。step_id 是 BPMN 节点 ID，
+            // 所有实例共用同一个值，只用它查会把别的流程实例的意见也带出来（实测已发生）。
+            // 端口层本来就有 findByInstIdAndStepId，只是没被调用。
             list = opinionFrontendConverter.toFrontendVOListFromDomain(
-                    opinionApplicationService.getOpinionsByStepId(stepId));
+                    opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId));
         } else {
             list = opinionFrontendConverter.toFrontendVOListFromDomain(
                     opinionApplicationService.getOpinionsByInstId(instId));
@@ -191,6 +191,7 @@ public class InstStepFrontendController {
         log.info("保存相关数据: instId={}, stepId={}, count={}", instId, stepId, dataList != null ? dataList.size() : 0);
 
         try {
+            me = CurrentUser.id(me);
             instRelatedDataService.saveInstRelatedData(instId, stepId, me, "", dataList);
             return R.ok();
         } catch (Exception e) {

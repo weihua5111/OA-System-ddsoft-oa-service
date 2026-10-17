@@ -11,6 +11,7 @@ import org.flowengine.workflow.application.workflow.dto.ModelCreateDTO;
 import org.flowengine.workflow.application.workflow.dto.ModelUpdateDTO;
 import org.flowengine.workflow.application.workflow.service.ModelApplicationService;
 import org.flowengine.workflow.application.workflow.vo.WorkflowModelVO;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.springframework.http.HttpHeaders;
@@ -398,6 +399,7 @@ public class ModelController {
             @Parameter(description = "分类ID") @RequestParam(required = false, defaultValue = "") String groupId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         logger.info("按分类统计流程数量: groupId={}, me={}", groupId, me);
+        me = CurrentUser.id(me);
         Map<String, Integer> counts = modelApplicationService.getCountFlowByType(groupId, me);
         return R.ok(counts);
     }
@@ -418,6 +420,7 @@ public class ModelController {
             @Parameter(description = "模型ID") @RequestParam String modelid,
             @Parameter(description = "用户ID") @RequestParam String me) {
         logger.info("获取流程看板设置: modelid={}, me={}", modelid, me);
+        me = CurrentUser.id(me);
         Map<String, Object> flowSet = modelApplicationService.getFlowSet(modelid, me);
         return R.ok(flowSet);
     }

@@ -44,6 +44,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/business/special/work"})
@@ -51,6 +52,7 @@ public class OaWorkSpecialController {
     private static final Logger log = LoggerFactory.getLogger(OaWorkSpecialController.class);
     private final OaWorkSpecialDomainService workSpecialService;
 
+    @SaCheckPermission(value = {"oa:specialWork:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialList(WorkSpecialQueryDTO query) {
@@ -65,6 +67,7 @@ public class OaWorkSpecialController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:specialWork:list"})
     @GetMapping(value={"/all"})
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialAll(@RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -72,6 +75,7 @@ public class OaWorkSpecialController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:specialWork:query"})
     @GetMapping(value={"/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialDetail(@PathVariable Long id) {
@@ -79,6 +83,7 @@ public class OaWorkSpecialController {
         return special != null ? R.ok((Object)special) : R.fail((String)"\u4e13\u9898\u4e0d\u5b58\u5728");
     }
 
+    @SaCheckPermission(value = {"oa:specialWork:add"})
     @PostMapping
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialCreate(@RequestBody WorkSpecialCreateDTO dto) {
@@ -93,6 +98,7 @@ public class OaWorkSpecialController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialWork:edit"})
     @PutMapping
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialUpdate(@RequestBody WorkSpecialCreateDTO dto) {
@@ -107,6 +113,7 @@ public class OaWorkSpecialController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialWork:remove"})
     @DeleteMapping(value={"/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialDelete(@PathVariable Long id) {
@@ -120,6 +127,7 @@ public class OaWorkSpecialController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialWork:query"})
     @GetMapping(value={"/stat"})
     @RateLimiter(name="rate:oa:service")
     public R<?> workSpecialStat() {

@@ -14,6 +14,7 @@ import org.flowengine.workflow.application.workflow.service.ProcessOperateLogSer
 import org.flowengine.workflow.application.workflow.service.ProcessMonitorApplicationService;
 import org.flowengine.workflow.application.workflow.service.WorkflowCcService;
 import org.flowengine.common.result.PageResult;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.config.WorkflowUserCacheService;
 import org.springframework.web.bind.annotation.*;
@@ -461,6 +462,7 @@ public class InstStepController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("删除定时提交: instId={}", instId);
         // 优先使用 ProcessMonitorApplicationService 中的完善实现
+        me = CurrentUser.id(me);
         boolean success = processMonitorApplicationService.deleteInstTimingSubmit(instId, me);
         if (success) {
             return R.ok();
@@ -478,6 +480,7 @@ public class InstStepController {
     public R<Map<String, Object>> countOneselfInstPercentage(
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("统计个人实例百分比: me={}", me);
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countOneselfInstPercentage(me));
     }
 
@@ -491,6 +494,7 @@ public class InstStepController {
             @Parameter(description = "流程实例ID") @RequestParam String instId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("统计步骤办理数量: instId={}", instId);
+        me = CurrentUser.id(me);
         return R.ok(processInfoApplicationService.countStepDealNum(instId, me));
     }
 
@@ -504,6 +508,7 @@ public class InstStepController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me,
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("统计申请办理数量: me={}, procId={}", me, procId);
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me, procId));
     }
 }

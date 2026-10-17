@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.application.workflow.dto.NextStepVO;
 import org.flowengine.workflow.application.workflow.dto.ProcessInstanceQueryDTO;
@@ -29,7 +30,6 @@ import org.flowengine.workflow.domain.model.instance.InstCc;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.flowengine.common.satoken.utils.LoginHelper;
 
 import java.util.HashMap;
 import java.util.List;
@@ -160,16 +160,7 @@ public class WorkflowTaskFrontendCompatController {
     // 蒙混成 Map<String,Object>，下沉成服务后实参是已定型变量，必须显式声明一致。
     // JSON 序列化结果与迁移前完全一致（都是数字），前端无感知。
     public R<Map<String, Long>> batchCounts(@RequestParam(required = false) String userId) {
-        // 解析 userId
-        String resolvedUserId = userId;
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            try {
-                resolvedUserId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                return R.ok(Map.of("todo", 0L, "done", 0L, "myApply", 0L,
-                        "myApplyRunning", 0L, "doneRunning", 0L, "cc", 0L, "myCc", 0L));
-            }
-        }
+        String resolvedUserId = CurrentUser.id(userId);
         final String uid = resolvedUserId;
 
         // 20260804-语义变更：6 个 tab 角标字段 = "该 tab 列表里 status===1 的行数"
@@ -191,28 +182,7 @@ public class WorkflowTaskFrontendCompatController {
     @Operation(summary = "按表单批量统计5路任务数量（运行中）")
     public R<Map<String, Long>> batchCountsByFormId(@RequestParam(required = false) String userId,
                                                        @RequestParam String formId) {
-        String resolvedUserId = userId;
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            try {
-                resolvedUserId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                // 20260804-超过 Map.of 10-entry 上限，改用 HashMap
-                // 20261015-P1-7b：值型别与 batchCounts 对齐为 Long，避免泛型推断分裂
-                java.util.Map<String, Long> empty = new HashMap<>();
-                empty.put("todoCount", 0L);
-                empty.put("doneCount", 0L);
-                empty.put("myApplyCount", 0L);
-                empty.put("myApplyRunningCount", 0L);
-                empty.put("doneRunningCount", 0L);
-                empty.put("ccCount", 0L);
-                empty.put("myCcCount", 0L);
-                empty.put("ccRunningCount", 0L);
-                empty.put("myCcRunningCount", 0L);
-                empty.put("allRunningCount", 0L);
-                empty.put("totalNum", 0L);
-                return R.ok(empty);
-            }
-        }
+        String resolvedUserId = CurrentUser.id(userId);
         final String uid = resolvedUserId;
         final String fid = formId;
         // 20261015-P1-7b：5 个 COUNT 下沉到应用服务，原先是直接调 InstInfoMapper。
@@ -257,18 +227,10 @@ public class WorkflowTaskFrontendCompatController {
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
         // 20260723-修复：前端 fetchMyApplyList 不传 userId 时不能让 starter=null 全表返回，
-        // 也不能让 SQL 漏掉 starter 过滤导致出现跨用户的流程混入。当前 userId 为空 → 用 SaToken 兜底；
-        // 取不到登录态 → 返回空集（与 /my-launch 行为一致）。
-        String resolvedUserId = userId;
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            try {
-                resolvedUserId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[我申请] 无法获取用户ID");
-                return R.ok(Map.of("list", java.util.List.of(), "total", 0,
-                        "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
-            }
-        }
+        // 也不能让 SQL 漏掉 starter 过滤导致出现跨用户的流程混入。
+        // 20261017-chenweihua-安全加固(N-05)：进一步收紧为只认登录态 —— 原来还优先采信
+        // 客户端传入的 userId，传别人的 ID 就能拉到别人的申请列表。
+        String resolvedUserId = CurrentUser.id(userId);
 
         ProcessInstanceQueryDTO query = new ProcessInstanceQueryDTO();
         query.setStarter(resolvedUserId);
@@ -307,17 +269,8 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        // 解析 userId：未传时从 SaToken 兜底。无法定位用户直接返回空，避免无登录态时返回全表。
-        String resolvedUserId = userId;
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            try {
-                resolvedUserId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[全部] 无法获取用户ID");
-                return R.ok(Map.of("list", List.of(), "total", 0,
-                        "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
-            }
-        }
+        // 解析 userId：20261017-chenweihua-安全加固(N-05) 起只认登录态，忽略客户端传入的 userId。
+        String resolvedUserId = CurrentUser.id(userId);
         // lambda 捕获要求 effectively final：提取一份 final 副本供后续 lambda 使用
         final String uid = resolvedUserId;
 
@@ -640,16 +593,8 @@ public class WorkflowTaskFrontendCompatController {
         int rawPageNo = pageNum != null ? pageNum : (page != null ? page : 1);
         int resolvedPageNo = rawPageNo <= 0 ? 1 : rawPageNo;
 
-        // 解析 userId：优先使用参数，否则从安全上下文获取
-        String resolvedUserId = userId;
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            try {
-                resolvedUserId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[我发起] 无法获取用户ID");
-                return R.ok(java.util.Map.of("list", java.util.List.of(), "total", 0, "pageNum", resolvedPageNo, "pageSize", resolvedPageSize));
-            }
-        }
+        // 解析 userId：20261017-chenweihua-安全加固(N-05) 起只认登录态，忽略客户端传入的 userId。
+        String resolvedUserId = CurrentUser.id(userId);
 
         // SQL 级别分页和过滤
         try {
@@ -715,13 +660,8 @@ public class WorkflowTaskFrontendCompatController {
         }
 
         // 获取 userId（可选）
-        String userId = data.get("userId") != null ? String.valueOf(data.get("userId")) : null;
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception ignore) {
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：审批人只认登录态，忽略请求体里传入的 userId
+        String userId = CurrentUser.id();
 
         try {
             // 快捷审批等同于同意，使用 TaskActionDTO
@@ -755,13 +695,8 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("任务ID不能为空");
         }
 
-        String userId = data.get("userId") != null ? String.valueOf(data.get("userId")) : null;
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception ignore) {
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：审批人只认登录态，忽略请求体里传入的 userId
+        String userId = CurrentUser.id();
 
         try {
             if (targetStepId != null && !targetStepId.isBlank()) {
@@ -925,7 +860,8 @@ public class WorkflowTaskFrontendCompatController {
         }
         List<OpinionVO> list;
         if (stepId != null && !stepId.isBlank()) {
-            list = opinionApplicationService.getOpinionsByStepId(stepId)
+            // 20261016-chenweihua：原按 stepId 单查，instId 被丢弃 → 跨实例串意见。改用组合查询。
+            list = opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId)
                     .stream()
                     .map(po -> org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter.INSTANCE.toOpinionVO(po))
                     .toList();
@@ -976,22 +912,8 @@ public class WorkflowTaskFrontendCompatController {
     @Operation(summary = "获取快捷意见列表")
     public R<List<QuickOpinionDTO>> quickOpinionList(@RequestParam(required = false) String userId) {
         log.info("[快捷意见列表] userId={}", userId);
-        Long resolvedUserId;
-        if (userId != null && !userId.isBlank()) {
-            try {
-                resolvedUserId = Long.parseLong(userId);
-            } catch (NumberFormatException e) {
-                log.warn("[快捷意见列表] userId解析失败: {}", userId);
-                return R.ok(List.of());
-            }
-        } else {
-            try {
-                resolvedUserId = LoginHelper.getUserId();
-            } catch (Exception e) {
-                log.warn("[快捷意见列表] 获取当前用户失败");
-                return R.ok(List.of());
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：快捷意见是个人配置，只查登录人自己的，忽略传入的 userId
+        Long resolvedUserId = Long.valueOf(CurrentUser.id());
         List<QuickOpinionDTO> list = quickOpinionService.list(resolvedUserId);
         return R.ok(list);
     }
@@ -1004,22 +926,8 @@ public class WorkflowTaskFrontendCompatController {
     @Operation(summary = "获取快捷意见分组列表")
     public R<List<Map<String, Object>>> quickOpinionGroupList(@RequestParam(required = false) String userId) {
         log.info("[快捷意见分组] userId={}", userId);
-        Long resolvedUserId;
-        if (userId != null && !userId.isBlank()) {
-            try {
-                resolvedUserId = Long.parseLong(userId);
-            } catch (NumberFormatException e) {
-                log.warn("[快捷意见分组] userId解析失败: {}", userId);
-                return R.ok(List.of());
-            }
-        } else {
-            try {
-                resolvedUserId = LoginHelper.getUserId();
-            } catch (Exception e) {
-                log.warn("[快捷意见分组] 获取当前用户失败");
-                return R.ok(List.of());
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：快捷意见分组是个人配置，只查登录人自己的
+        Long resolvedUserId = Long.valueOf(CurrentUser.id());
         List<QuickOpinionDTO> opinions = quickOpinionService.list(resolvedUserId);
         // 按 groupId 分组
         java.util.Map<Long, List<QuickOpinionDTO>> groupMap = opinions.stream()
@@ -1046,20 +954,10 @@ public class WorkflowTaskFrontendCompatController {
     public R<Void> favorite(@RequestBody Map<String, Object> data) {
         log.info("[收藏流程] data={}", data);
         String procKey = data.get("procKey") != null ? String.valueOf(data.get("procKey")) : null;
-        String userId = data.get("userId") != null ? String.valueOf(data.get("userId")) : null;
+        String userId = CurrentUser.id(data.get("userId") == null ? null : String.valueOf(data.get("userId")));
 
         if (procKey == null || procKey.isBlank()) {
             return R.fail("流程定义Key不能为空");
-        }
-
-        // 获取当前用户
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[收藏流程] 获取用户失败");
-                return R.fail("用户未登录");
-            }
         }
 
         try {
@@ -1079,17 +977,8 @@ public class WorkflowTaskFrontendCompatController {
     public R<Void> unfavorite(@RequestBody Map<String, Object> data) {
         log.info("[取消收藏] data={}", data);
         String procKey = data.get("procKey") != null ? String.valueOf(data.get("procKey")) : null;
-        String userId = data.get("userId") != null ? String.valueOf(data.get("userId")) : null;
-
-        // 获取当前用户
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[取消收藏] 获取用户失败");
-                return R.fail("用户未登录");
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：收藏主体只认登录态，忽略请求体里的 userId
+        String userId = CurrentUser.id(data.get("userId") == null ? null : String.valueOf(data.get("userId")));
 
         try {
             if (procKey != null && !procKey.isBlank()) {
@@ -1116,15 +1005,8 @@ public class WorkflowTaskFrontendCompatController {
             @RequestParam(required = false) Integer size) {
         log.info("[收藏列表] userId={}, keyword={}, page={}, size={}", userId, keyword, page, size);
 
-        // 获取当前用户
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[收藏列表] 获取当前用户失败");
-                return R.ok(Map.of("list", List.of(), "total", 0));
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：收藏列表只查登录人自己的，忽略客户端传入的 userId
+        userId = CurrentUser.id(userId);
 
         try {
             Map<String, Object> result = favoriteProcessApplicationService.getFavoriteList(userId, keyword, page, size);
@@ -1234,16 +1116,8 @@ public class WorkflowTaskFrontendCompatController {
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID不能为空");
         }
-        // operatorId 可选，未传时尝试从安全上下文获取
-        String resolvedOperatorId = operatorId;
-        if (resolvedOperatorId == null || resolvedOperatorId.isBlank()) {
-            try {
-                resolvedOperatorId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[删除流程] 获取用户失败");
-                // 不阻断，继续执行
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：删除流程的操作人只认登录态，忽略客户端传入的 operatorId
+        String resolvedOperatorId = CurrentUser.id(operatorId);
         try {
             // 调用 ProcessInstanceController 相同的服务方法
             processInstanceApplicationService.deleteProcessInst(instId, reason, resolvedOperatorId);
@@ -1268,13 +1142,8 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("流程实例ID不能为空");
         }
 
-        String resolvedUserId = userId;
-        if ((resolvedUserId == null || resolvedUserId.isBlank()) && body != null) {
-            resolvedUserId = stringValue(body, "userId", "me", "operatorId");
-        }
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            return R.fail("用户ID不能为空");
-        }
+        // 20261017-chenweihua-安全加固(N-05)：催办发起人只认登录态，忽略 query/body 里的 userId/me/operatorId
+        String resolvedUserId = CurrentUser.id(userId);
 
         // 对齐约束：task 模块催办必须走真实落库链路，禁止“返回成功但不生成催办记录”的假可用。
         ProcessUrgeDTO dto = new ProcessUrgeDTO();
@@ -1301,10 +1170,8 @@ public class WorkflowTaskFrontendCompatController {
             return R.fail("任务ID不能为空");
         }
 
-        String resolvedUserId = userId;
-        if ((resolvedUserId == null || resolvedUserId.isBlank()) && body != null) {
-            resolvedUserId = stringValue(body, "userId", "me", "operatorId");
-        }
+        // 20261017-chenweihua-安全加固(N-05)：签收人只认登录态，忽略 query/body 里的 userId/me/operatorId
+        String resolvedUserId = CurrentUser.id(userId);
         taskApplicationService.claimTask(resolvedTaskId, resolvedUserId);
         return R.ok();
     }
@@ -1389,7 +1256,8 @@ public class WorkflowTaskFrontendCompatController {
         body.setTaskId(stringValue(data, "taskId", "id"));
         body.setInstId(stringValue(data, "instId", "procInstId"));
         body.setStepId(stringValue(data, "stepId", "stepKey"));
-        body.setUserId(stringValue(data, "userId", "me"));
+        // 20261017-chenweihua-安全加固(N-05)：审批动作的执行人只认登录态，忽略 data 里的 userId/me
+        body.setUserId(CurrentUser.id());
         body.setOpinion(stringValue(data, "opinion", "comment"));
         body.setActionType(stringValue(data, "actionType", "action", "button", "erjiType"));
         body.setNextStepId(stringValue(data, "nextStepId", "targetStepId"));
@@ -1611,14 +1479,8 @@ public class WorkflowTaskFrontendCompatController {
         if (body == null || body.getTaskId() == null || body.getTaskId().isBlank()) {
             return R.fail("任务ID不能为空");
         }
-        // userId 可选：未传时尝试从安全上下文获取
-        String userId = body.getUserId();
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception ignore) {
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：驳回操作人只认登录态，忽略 body 里的 userId
+        String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.rejectTask(body.getTaskId(), body.getOpinion(), userId);
         return R.ok();
     }
@@ -1646,16 +1508,8 @@ public class WorkflowTaskFrontendCompatController {
         if (body == null || body.getInstId() == null || body.getInstId().isBlank()) {
             return R.fail("流程实例ID不能为空");
         }
-        // userId 可选：未传时尝试从安全上下文获取
-        String userId = body.getUserId();
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[撤回] 获取用户失败");
-                return R.fail("用户未登录");
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：撤回操作人只认登录态，忽略 body 里的 userId
+        String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.withdrawProcess(body.getInstId(), userId, body.getOpinion());
         return R.ok();
     }
@@ -1669,16 +1523,8 @@ public class WorkflowTaskFrontendCompatController {
         if (body.getTargetUserId() == null || body.getTargetUserId().isBlank()) {
             return R.fail("目标用户ID不能为空");
         }
-        // userId 可选：未传时尝试从安全上下文获取
-        String userId = body.getUserId();
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                log.warn("[委托] 获取用户失败");
-                return R.fail("用户未登录");
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：委托操作人只认登录态，忽略 body 里的 userId
+        String userId = CurrentUser.id(body.getUserId());
         taskApplicationService.delegateTask(body.getTaskId(), body.getTargetUserId(), userId);
         return R.ok();
     }
@@ -1732,13 +1578,13 @@ public class WorkflowTaskFrontendCompatController {
         String resolvedInstId = instId;
         String resolvedStepId = stepId;
         String resolvedTargetUserId = targetUserId;
-        String resolvedUserId = userId;
+        // 20261017-chenweihua-安全加固(N-05)：加签操作人只认登录态，不从 body/参数里取
+        String resolvedUserId = CurrentUser.id(userId);
 
         if (body != null) {
             if (resolvedInstId == null || resolvedInstId.isBlank()) resolvedInstId = body.getInstId();
             if (resolvedStepId == null || resolvedStepId.isBlank()) resolvedStepId = body.getStepId();
             if (resolvedTargetUserId == null || resolvedTargetUserId.isBlank()) resolvedTargetUserId = body.getTargetUserId();
-            if (resolvedUserId == null || resolvedUserId.isBlank()) resolvedUserId = body.getUserId();
         }
 
         if (resolvedInstId == null || resolvedInstId.isBlank()) {
@@ -1749,14 +1595,6 @@ public class WorkflowTaskFrontendCompatController {
         }
         if (resolvedTargetUserId == null || resolvedTargetUserId.isBlank()) {
             return R.<String>fail("目标用户ID不能为空");
-        }
-        // userId 可选
-        if (resolvedUserId == null || resolvedUserId.isBlank()) {
-            try {
-                resolvedUserId = LoginHelper.getUserIdStr();
-            } catch (Exception e) {
-                return R.<String>fail("用户ID不能为空");
-            }
         }
         taskApplicationService.addSign(resolvedInstId, resolvedStepId, resolvedTargetUserId, resolvedUserId);
         // 20260718-记录操作日志

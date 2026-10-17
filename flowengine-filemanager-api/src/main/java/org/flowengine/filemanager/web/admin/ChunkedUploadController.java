@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.admin;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
@@ -36,6 +37,12 @@ public class ChunkedUploadController {
     // 存储上传的分片信息 - 使用ConcurrentHashMap保证线程安全
     private static final Map<String, Set<Integer>> UPLOAD_CHUNKS_INFO = new ConcurrentHashMap<>();
     private static final Map<String, Long> UPLOAD_START_TIME = new ConcurrentHashMap<>();
+
+    // 20261016-chenweihua-安全加固常量
+    /** 合并分片数上界：totalChunks 直接取自请求体，原实现未设上界，极端值会让合并循环长时间空转。 */
+    private static final int MAX_MERGE_CHUNKS = 10000;
+    /** 合并结果大小上界（与 FileSecurityValidator.DEFAULT_MAX_REQUEST_SIZE 对齐），写超即中断并删除半成品。 */
+    private static final long MAX_MERGED_FILE_SIZE = FileSecurityValidator.DEFAULT_MAX_REQUEST_SIZE;
 
     /**
      * 检查文件是否存在（秒传）
@@ -174,7 +181,31 @@ public class ChunkedUploadController {
             // 阻断 ../ 逃逸临时分片目录与最终保存目录（与 uploadChunk 校验保持一致）。
             SecurityPathUtils.validateSegment(fileHash, "fileHash");
             SecurityPathUtils.validateSegment(fileName, "fileName");
-            String savePath = Paths.get(saveDir, fileName).toString();
+
+            // 20261016-chenweihua-安全加固：合并前的类型/规模/落盘名校验。
+            // ① 原先 extension 完全没校验：FileSecurityValidator 只在有 MultipartFile 的入口生效，
+            //    分片上传把文件拆成 N 个小片即绕过了全部文件名/魔数校验，合并时又直接按原始
+            //    fileName 落盘 —— 既能落 exe/sh/jsp/php 当恶意载荷，也能往匿名可读目录里
+            //    落一个 html 形成存储型 XSS。
+            // ② totalChunks 未设上界。
+            // ③ 落盘名不再使用客户端可控的 fileName（避免覆盖他人文件、避免磁盘上出现可控文件名）。
+            if (totalChunks <= 0 || totalChunks > MAX_MERGE_CHUNKS) {
+                log.warn("[分片上传] 分片数量不合法: fileHash={}, totalChunks={}", fileHash, totalChunks);
+                return R.fail("分片数量不合法");
+            }
+            String suffix = extractSuffix(fileName);
+            if (suffix.isEmpty()) {
+                return R.fail("文件名必须包含扩展名");
+            }
+            String normalizedSuffix = suffix.toLowerCase(Locale.ROOT);
+            if (FileSecurityValidator.isForbiddenExtension(normalizedSuffix)
+                    || FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(normalizedSuffix)) {
+                log.warn("[分片上传] 拒绝合并不允许的文件类型: fileHash={}, suffix={}", fileHash, normalizedSuffix);
+                return R.fail("不允许上传该类型的文件: ." + normalizedSuffix);
+            }
+            // 数据库里仍保存用户原始文件名（展示用），物理落盘改用服务端生成的名称
+            String storedName = UUID.randomUUID() + "." + normalizedSuffix;
+            String savePath = Paths.get(saveDir, storedName).toString();
 
             log.info("[分片上传] 合并分片参数: fileHash={}, fileName={}, totalChunks={}, parentId={}",
                 fileHash, fileName, totalChunks, parentId);
@@ -185,18 +216,26 @@ public class ChunkedUploadController {
                 }
             }
 
-            // 合并分片
+            // 合并分片（写超 MAX_MERGED_FILE_SIZE 立即中断并删除半成品，避免磁盘被写满）
             log.info("[分片上传] 开始合并文件到: {}", savePath);
+            long written = 0L;
             try (OutputStream fos = fileStorage.openOutputStream(savePath)) {
                 for (int i = 0; i < totalChunks; i++) {
                     try (InputStream fis = fileStorage.open(uploadDir + i + "_" + fileName)) {
                         byte[] buffer = new byte[8192];
                         int bytesRead;
                         while ((bytesRead = fis.read(buffer)) != -1) {
+                            written += bytesRead;
+                            if (written > MAX_MERGED_FILE_SIZE) {
+                                throw new IllegalStateException("合并后文件超过大小上限");
+                            }
                             fos.write(buffer, 0, bytesRead);
                         }
                     }
                 }
+            } catch (Exception e) {
+                fileStorage.delete(savePath);
+                throw e;
             }
 
             log.info("[分片上传] 文件合并完成: {}", savePath);
@@ -211,9 +250,8 @@ public class ChunkedUploadController {
             }
             long mergedLength = fileStorage.size(savePath);
 
-            String suffix = extractSuffix(fileName);
-            String fileType = guessFileType(suffix);
-            String fileHref = "/" + fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, fileName).replace(" ", "%20");
+            String fileType = guessFileType(normalizedSuffix);
+            String fileHref = "/" + fileStorage.buildRelativePath(FileStorage.MODULE_FILEMANAGER, storedName).replace(" ", "%20");
 
             // 持久化文件记录
             String userId = LoginHelper.getUserIdStr();

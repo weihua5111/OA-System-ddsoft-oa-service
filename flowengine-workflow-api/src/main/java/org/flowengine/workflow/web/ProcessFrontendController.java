@@ -14,6 +14,7 @@ import org.flowengine.workflow.application.workflow.dto.TaskVO;
 import org.flowengine.workflow.application.workflow.service.*;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.common.annotation.Idempotent;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,9 +62,8 @@ public class ProcessFrontendController {
     public R<?> tasklist(
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("待办任务列表: userId={}", me);
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         return R.ok(taskApplicationService.getMyTasks(me));
     }
 
@@ -77,9 +77,8 @@ public class ProcessFrontendController {
             @Parameter(description = "页码") @RequestParam(defaultValue = "0") Integer page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") Integer size) {
         log.info("已办任务列表: userId={}", me);
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         int offset = page * size;
         List<TaskVO> list = taskApplicationService.getMyDoneTasks(me, offset, size);
         long total = taskApplicationService.getMyDoneTasksCount(me);
@@ -121,9 +120,8 @@ public class ProcessFrontendController {
             @Parameter(description = "意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("退回上一步: taskId={}", taskId);
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         taskApplicationService.rejectTask(taskId, opinion, me);
         return R.ok();
     }
@@ -152,9 +150,8 @@ public class ProcessFrontendController {
             @Parameter(description = "会签类型") @RequestParam(defaultValue = "parallel") String signType,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("会签提交: instId={}, stepId={}", instId, stepId);
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         taskApplicationService.addSign(instId, stepId, targetUserId, signType, me);
         return R.ok();
     }
@@ -169,9 +166,8 @@ public class ProcessFrontendController {
             @Parameter(description = "目标用户") @RequestParam String targetUserId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("委托任务: taskId={}, targetUserId={}", taskId, targetUserId);
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         taskApplicationService.delegateTask(taskId, targetUserId, me);
         return R.ok();
     }
@@ -186,9 +182,8 @@ public class ProcessFrontendController {
             @Parameter(description = "意见") @RequestParam(required = false) String opinion,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("撤回流程: instId={}", instId);
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         taskApplicationService.withdrawProcess(instId, me, opinion);
         return R.ok();
     }
@@ -200,9 +195,8 @@ public class ProcessFrontendController {
     public R<Void> favoriteProcess(
             @Parameter(description = "流程实例ID") @RequestParam String procInstId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         log.info("收藏流程: procInstId={}, me={}", procInstId, me);
         instFavoriteApplicationService.favorite(me, procInstId);
         return R.ok();
@@ -213,9 +207,8 @@ public class ProcessFrontendController {
     public R<Void> cancelFavoriteProcess(
             @Parameter(description = "流程实例ID") @RequestParam String procInstId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         log.info("取消收藏流程: procInstId={}, me={}", procInstId, me);
         instFavoriteApplicationService.cancelFavorite(me, procInstId);
         return R.ok();
@@ -226,9 +219,8 @@ public class ProcessFrontendController {
     public R<Boolean> isFavorite(
             @Parameter(description = "流程实例ID") @RequestParam String procInstId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         return R.ok(instFavoriteApplicationService.isFavorite(me, procInstId));
     }
 
@@ -236,9 +228,8 @@ public class ProcessFrontendController {
     @Operation(summary = "获取流程实例收藏数量")
     public R<Long> getFavoriteCount(
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         return R.ok(instFavoriteApplicationService.getFavoriteCount(me));
     }
 
@@ -249,9 +240,8 @@ public class ProcessFrontendController {
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") int pageNum,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") int pageSize,
             @Parameter(description = "关键词") @RequestParam(required = false) String keyword) {
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         var list = instFavoriteApplicationService.getFavoriteList(me, keyword, pageNum, pageSize);
         return R.ok(Map.of("list", list));
     }
@@ -266,9 +256,8 @@ public class ProcessFrontendController {
     public R<Void> workFlowInstUrge(
             @Parameter(description = "实例ID") @RequestParam String instId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        if (me == null || me.isBlank()) {
-            me = StpUtil.getLoginIdAsString();
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         log.info("催办流程: instId={}, me={}", instId, me);
         processApplicationService.urgeProcess(instId, me, null);
         return R.ok();

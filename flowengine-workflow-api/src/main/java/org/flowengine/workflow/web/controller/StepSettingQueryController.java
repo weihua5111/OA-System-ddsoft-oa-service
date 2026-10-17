@@ -140,16 +140,25 @@ public class StepSettingQueryController {
      * 列出 model 下所有已配置的 stepId（去重，按 stepId 升序）。
      *
      * <p>用途：前端把 BPMN 节点 ID 集合与本接口结果做 diff，得到"已配置 / 未配置"分类，
-     * 用于编辑器左侧树渲染。{@code GET /workflow/step/setting/active-step-ids?modelId=42}
+     * 用于编辑器左侧树渲染。{@code GET /workflow/step/setting/active-step-ids?modelId=42}</p>
+     *
+     * <p>20261016-chenweihua：补 {@code procVersion}。
+     * 原实现 SQL 里硬编码 {@code MAX(proc_version)}，返回的是「该 model 任意版本里配过的 stepId 并集」。
+     * 但 fe_wf_step_setting_legacy 的唯一键是 (model_id, proc_version, step_id)——
+     * 不同版本可以有不同 step 集合。编辑器打开 V1 时拿到 V8 的 stepId 并集，
+     * 就会把 V1 根本没配的步骤标成"已配置"，改图时按这个结果生成保存载荷，
+     * 直接把别的版本的配置写过来——正是产品第 5 条禁止的跨版本串配置。</p>
      */
     @GetMapping("/active-step-ids")
     @Operation(summary = "列出已配置的 stepId（用于前端 diff）",
-               description = "modelId 必填。返回该 model 下所有未删除 step 配置的 stepId 集合（去重）。")
+               description = "modelId 必填；建议同时传 procVersion，否则返回该 model 全部版本的 stepId 并集。")
     public R<List<String>> activeStepIds(
             @Parameter(description = "流程模型 ID", required = true)
-            @RequestParam String modelId) {
+            @RequestParam String modelId,
+            @Parameter(description = "业务版本号（可选；强烈建议传，否则会跨版本聚合）")
+            @RequestParam(required = false) Integer procVersion) {
         requireParam(modelId, "modelId");
-        return R.ok(queryService.listActiveStepIds(modelId));
+        return R.ok(queryService.listActiveStepIds(modelId, procVersion));
     }
 
     // ================ 参数校验辅助 ================

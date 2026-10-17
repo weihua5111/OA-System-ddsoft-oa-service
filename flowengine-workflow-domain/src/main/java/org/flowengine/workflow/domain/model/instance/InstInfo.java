@@ -72,6 +72,14 @@ public class InstInfo {
     /** 紧急程度：普通/紧急/非常紧急 */
     private String urgency;
 
+    /**
+     * 紧急程度中文名（fe_wf_inst_info.urgency_name）。
+     *
+     * <p>20261016-chenweihua：与 urgency 成对存在。写侧统一落「编码 + 中文名」，
+     * 读侧优先用中文名、为空才回退编码推导——避免全仓 5 份口径不一的 switch 影响展示。</p>
+     */
+    private String urgencyName;
+
     /** 业务类型：标识流程实例所属的业务分类 */
     private String businessType;
 
@@ -88,6 +96,20 @@ public class InstInfo {
     private String taskid;
 
     // ==================== ADR-0010 快照字段 ====================
+
+    /**
+     * 启动时引用的流程配置版本号（fe_wf_inst_info.proc_version）。
+     *
+     * <p>20261016-chenweihua：此前本领域模型漏了这个字段，导致 PO → 领域的转换把它丢掉，
+     * 详情页只能从 {@code proc_id} 字符串里解析版本号，没有第二个来源可供交叉校验
+     * （实测库里存在 {@code proc_id=...:8:...} 但 {@code proc_version=2} 的矛盾行）。
+     * 补上后，{@code ProcessInstanceConfigService} 可以比对两者，不一致时报错而不是猜。</p>
+     *
+     * <p><b>权威性说明</b>：{@code proc_id} 是 Flowable 的流程定义 ID，
+     * 与 {@code act_re_procdef.version_} 同步，是第一权威；本字段是发起时的业务版本号快照，
+     * 两者不一致时以 {@code proc_id} 为准，但必须暴露出来让调用方能发现数据被污染。</p>
+     */
+    private Integer procVersion;
 
     /** 启动时引用的 fe_wf_process_definition.id */
     private Long procDefinitionDbId;

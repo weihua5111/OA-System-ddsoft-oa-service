@@ -83,7 +83,7 @@ public class OssAccessUrlServiceImpl implements OssAccessUrlService {
         }
         if (DEFAULT_SECRET.equals(secret)) {
             log.warn("[安全告警] oss.access-secret 仍是随包默认值，任何人都能伪造临时访问 URL 签名；"
-                + "上线前必须通过环境变量 OSS_ACCESS_SECRET 注入独立强密钥。");
+                + "如需更强的签名密钥，设置环境变量 OSS_ACCESS_SECRET 覆盖即可。");
         }
         if (ALG_LEGACY_SHA1.equalsIgnoreCase(signAlgorithm)) {
             log.warn("[安全告警] 临时 URL 仍使用 legacy-sha1 拼接式签名，建议网关支持后切换到 "

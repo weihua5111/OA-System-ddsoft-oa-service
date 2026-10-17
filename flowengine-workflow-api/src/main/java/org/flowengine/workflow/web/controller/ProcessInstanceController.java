@@ -10,6 +10,7 @@ import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.service.*;
 import org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.*;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.validation.annotation.Validated;
@@ -116,6 +117,7 @@ public class ProcessInstanceController {
             @Parameter(description = "每页数量") @RequestParam(required = false, defaultValue = "20") Integer size) {
         log.info("查询流程实例列表: me={}, deptId={}, status={}, page={}, size={}", me, deptId, status, page, size);
         ProcessInstanceQueryDTO query = new ProcessInstanceQueryDTO();
+        me = CurrentUser.id(me);
         query.setStarter(me);
         query.setStatus(status != null && !status.isBlank() ? Integer.valueOf(status) : null);
         query.setPageNum(page);

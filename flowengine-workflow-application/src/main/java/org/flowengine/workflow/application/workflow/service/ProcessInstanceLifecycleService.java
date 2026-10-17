@@ -40,6 +40,8 @@ public class ProcessInstanceLifecycleService {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final WorkflowStartStepApplicationService workflowStartStepApplicationService;
     private final ProcessOperateLogService processOperateLogService;
+    // 20261016-chenweihua：终止/取消时冻结运行时快照
+    private final ProcessInstanceSnapshotService processInstanceSnapshotService;
 
     /**
      * 启动流程实例
@@ -264,6 +266,9 @@ public class ProcessInstanceLifecycleService {
         instance.setStatus(ProcessInstance.STATUS_TERMINATED);
         instance.setEndTime(LocalDateTime.now());
         processInstanceRepository.update(instance);
+        // 20261016-chenweihua：管理员终止也是终态，冻结运行时快照。
+        // 必须在 update 之后——快照要靠刚写进去的 status=9 才能走「已结束」分支。
+        processInstanceSnapshotService.persistEndSnapshot(instId);
         log.info("终止流程实例成功: instId={}, status={}", instId, ProcessInstance.STATUS_TERMINATED);
     }
 
@@ -340,6 +345,8 @@ public class ProcessInstanceLifecycleService {
 
         instance.cancel(reason, userId);
         processInstanceRepository.update(instance);
+        // 20261016-chenweihua：取消同样冻结运行时快照（status=4 已是终态）
+        processInstanceSnapshotService.persistEndSnapshot(instId);
 
         log.info("取消流程实例成功: instId={}", instId);
     }

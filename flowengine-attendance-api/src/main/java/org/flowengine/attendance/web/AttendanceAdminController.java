@@ -1,5 +1,6 @@
 package org.flowengine.attendance.web;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,6 +23,23 @@ import java.util.List;
 
 /**
  * 考勤管理 Controller
+ *
+ * <p><b>20261017-chenweihua-安全加固（N-49，审计报告 P0）</b>：本类原先「@SaCheck 注解数为 0」，
+ * 且 {@code application.yml} 的 {@code security.excludes} 里存在 {@code - /attendance/**}，
+ * 导致 {@code /attendance/admin/**} 的地点/组/规则的增删改<b>完全匿名</b>可写
+ * （未登录即可创建任意 GPS 打卡点、清空考勤规则）。
+ *
+ * <p>关键机制提醒：命中 {@code excludePathPatterns} 的请求<b>整条 SaInterceptor 不执行</b>，
+ * 因此仅补 {@code @SaCheckPermission} 是无效的，必须同时删掉那条排除规则 —— 本轮两者都已做。
+ *
+ * <p>权限码 {@code attendance:admin:add|edit|remove} 目前在 {@code sys_menu} 表中<b>尚不存在</b>
+ * （实测该表只有 okr:/system:/workflow: 等前缀，无 attendance: 前缀），
+ * 因此当前只有超级管理员（{@code SysPermissionServiceImpl} 对 superadmin 授予 {@code *:*:*} 通配）能通过。
+ * 若后续需要把考勤管理下放给非超管角色，需先补一条迁移脚本把上述权限码写入 {@code sys_menu}
+ * 并授权给对应角色，否则该角色会直接 403。
+ *
+ * <p>读端点（locations/groups/rules 等列表与详情）本轮<b>刻意不加权限码</b>：
+ * 考勤打卡页需要读取地点与规则列表，改为「需登录即可读」，写操作才收权限。
  */
 @RestController
 @RequiredArgsConstructor
@@ -38,6 +56,7 @@ public class AttendanceAdminController {
     /**
      * 创建考勤地点
      */
+    @SaCheckPermission("attendance:admin:add")
     @PostMapping("/location")
     @Operation(summary = "创建考勤地点", description = "创建新的考勤地点")
     public R<Void> createLocation(@Valid @RequestBody AttendanceLocationRequestDTO request) {
@@ -54,6 +73,7 @@ public class AttendanceAdminController {
     /**
      * 更新考勤地点
      */
+    @SaCheckPermission("attendance:admin:edit")
     @PutMapping("/location")
     @Operation(summary = "更新考勤地点", description = "更新考勤地点信息")
     public R<Void> updateLocation(@Valid @RequestBody AttendanceLocationRequestDTO request) {
@@ -70,6 +90,7 @@ public class AttendanceAdminController {
     /**
      * 删除考勤地点
      */
+    @SaCheckPermission("attendance:admin:remove")
     @DeleteMapping("/location/{id}")
     @Operation(summary = "删除考勤地点", description = "删除指定考勤地点")
     public R<Void> deleteLocation(@PathVariable Long id) {
@@ -117,6 +138,7 @@ public class AttendanceAdminController {
     /**
      * 创建考勤组
      */
+    @SaCheckPermission("attendance:admin:add")
     @PostMapping("/group")
     @Operation(summary = "创建考勤组", description = "创建新的考勤组")
     public R<Void> createGroup(@Valid @RequestBody AttendanceGroupRequestDTO request) {
@@ -133,6 +155,7 @@ public class AttendanceAdminController {
     /**
      * 更新考勤组
      */
+    @SaCheckPermission("attendance:admin:edit")
     @PutMapping("/group")
     @Operation(summary = "更新考勤组", description = "更新考勤组信息")
     public R<Void> updateGroup(@Valid @RequestBody AttendanceGroupRequestDTO request) {
@@ -149,6 +172,7 @@ public class AttendanceAdminController {
     /**
      * 删除考勤组
      */
+    @SaCheckPermission("attendance:admin:remove")
     @DeleteMapping("/group/{id}")
     @Operation(summary = "删除考勤组", description = "删除指定考勤组")
     public R<Void> deleteGroup(@PathVariable Long id) {
@@ -211,6 +235,7 @@ public class AttendanceAdminController {
     /**
      * 创建考勤规则
      */
+    @SaCheckPermission("attendance:admin:add")
     @PostMapping("/rule")
     @Operation(summary = "创建考勤规则", description = "创建新的考勤规则")
     public R<Void> createRule(@Valid @RequestBody AttendanceRuleRequestDTO request) {
@@ -227,6 +252,7 @@ public class AttendanceAdminController {
     /**
      * 更新考勤规则
      */
+    @SaCheckPermission("attendance:admin:edit")
     @PutMapping("/rule")
     @Operation(summary = "更新考勤规则", description = "更新考勤规则信息")
     public R<Void> updateRule(@Valid @RequestBody AttendanceRuleRequestDTO request) {
@@ -243,6 +269,7 @@ public class AttendanceAdminController {
     /**
      * 删除考勤规则
      */
+    @SaCheckPermission("attendance:admin:remove")
     @DeleteMapping("/rule/{id}")
     @Operation(summary = "删除考勤规则", description = "删除指定考勤规则")
     public R<Void> deleteRule(@PathVariable Long id) {

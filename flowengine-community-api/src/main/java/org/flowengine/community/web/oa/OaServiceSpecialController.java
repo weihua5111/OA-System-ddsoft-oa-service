@@ -42,6 +42,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/business/special/service"})
@@ -49,6 +50,7 @@ public class OaServiceSpecialController {
     private static final Logger log = LoggerFactory.getLogger(OaServiceSpecialController.class);
     private final OaServiceSpecialDomainService serviceSpecialService;
 
+    @SaCheckPermission(value = {"oa:specialService:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialList(ServiceSpecialQueryDTO query) {
@@ -63,6 +65,7 @@ public class OaServiceSpecialController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:specialService:list"})
     @GetMapping(value={"/all"})
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialAll(@RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -70,6 +73,7 @@ public class OaServiceSpecialController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:specialService:query"})
     @GetMapping(value={"/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialDetail(@PathVariable Long id) {
@@ -77,6 +81,7 @@ public class OaServiceSpecialController {
         return special != null ? R.ok((Object)special) : R.fail((String)"\u4e13\u9898\u4e0d\u5b58\u5728");
     }
 
+    @SaCheckPermission(value = {"oa:specialService:add"})
     @PostMapping
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialCreate(@RequestBody ServiceSpecialCreateDTO dto) {
@@ -91,6 +96,7 @@ public class OaServiceSpecialController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialService:edit"})
     @PutMapping
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialUpdate(@RequestBody ServiceSpecialCreateDTO dto) {
@@ -105,6 +111,7 @@ public class OaServiceSpecialController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialService:remove"})
     @DeleteMapping(value={"/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialDelete(@PathVariable Long id) {
@@ -118,6 +125,7 @@ public class OaServiceSpecialController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialService:query"})
     @GetMapping(value={"/stat"})
     @RateLimiter(name="rate:oa:service")
     public R<?> serviceSpecialStat() {

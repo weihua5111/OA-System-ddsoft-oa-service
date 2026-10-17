@@ -57,6 +57,12 @@ public class AttachmentRepositoryImpl implements AttachmentRepository {
     }
 
     @Override
+    public List<Attachment> findByInstIdAndStepId(String instId, String stepId) {
+        return attachmentMapper.selectByInstIdAndStepId(instId, stepId).stream()
+                .map(this::toDomain).collect(Collectors.toList());
+    }
+
+    @Override
     public List<Attachment> findByUploaderId(String uploaderId) {
         return attachmentMapper.selectByUploaderId(uploaderId).stream().map(this::toDomain).collect(Collectors.toList());
     }

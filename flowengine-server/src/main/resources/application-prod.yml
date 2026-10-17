@@ -7,9 +7,11 @@ spring:
 --- # Sa-Token JWT 配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
-# 安全加固：JWT密钥支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
-# 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 生产环境建议：必须通过环境变量设置强密钥，不要使用默认值
+# 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
+# 没设就用下面的默认值」，两种情况都能正常启动，开箱即用、无需额外配置。
+# 想要更强的密钥时，自行设置 SA_TOKEN_JWT_SECRET_KEY 覆盖即可
+# （生成方式见 docs/20261017-生产部署安全指南.md §1.1）。
+# 需知悉：默认值随源码库公开可读，拿到代码的人可用它伪造任意用户令牌。
 # 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 覆盖默认值
 sa-token:
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:prod-jwt-secret-key-change-in-production}
@@ -19,7 +21,7 @@ sa-token:
 # 作者：chenweihua
 # 安全加固：监控中心密码支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 生产环境建议：必须通过环境变量设置强密码，不要使用默认值
+# 需要更强密码时，自行设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值即可
 # 使用方式：设置环境变量 SPRING_BOOT_ADMIN_PASSWORD 覆盖默认值
 # spring.boot.admin.client:
 #   # 增加客户端开关
@@ -38,7 +40,7 @@ sa-token:
 # 作者：chenweihua
 # 安全加固：SnailJob令牌支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 生产环境建议：必须通过环境变量设置强令牌，不要使用默认值
+# 需要更强令牌时，自行设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值即可
 # 使用方式：设置环境变量 SNAIL_JOB_TOKEN 覆盖默认值
 snail-job:
   enabled: true
@@ -67,7 +69,7 @@ snail-job:
 # 作者：chenweihua
 # 安全加固：数据库密码支持环境变量配置，优先使用环境变量，否则使用生产环境默认值
 # 原因：防止敏感凭据泄露到代码仓库，同时保持部署便利性
-# 生产环境建议：必须通过环境变量设置强密码，不要使用默认值
+# 需要更强密码时，自行设置环境变量 SPRING_DATASOURCE_PASSWORD 覆盖默认值即可
 # 使用方式：设置环境变量 SPRING_DATASOURCE_PASSWORD 覆盖默认值
 spring:
   # 关闭启动 Banner，避免控制台 ASCII 艺术乱码

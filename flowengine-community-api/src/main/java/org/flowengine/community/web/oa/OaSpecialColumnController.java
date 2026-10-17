@@ -24,6 +24,8 @@ package org.flowengine.community.web.oa;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.HashMap;
 import java.util.List;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.Generated;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.security.SecurityContext;
@@ -39,6 +41,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/business/column"})
@@ -46,6 +49,7 @@ public class OaSpecialColumnController {
     private static final Logger log = LoggerFactory.getLogger(OaSpecialColumnController.class);
     private final OaSpecialColumnDomainService specialColumnService;
 
+    @SaCheckPermission(value = {"oa:specialColumn:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:service")
     public R<?> columnList() {
@@ -53,6 +57,7 @@ public class OaSpecialColumnController {
         return R.ok((Object)columns);
     }
 
+    @SaCheckPermission(value = {"oa:specialColumn:list"})
     @GetMapping(value={"/enabled"})
     @RateLimiter(name="rate:oa:service")
     public R<?> columnEnabled() {
@@ -60,6 +65,7 @@ public class OaSpecialColumnController {
         return R.ok((Object)columns);
     }
 
+    @SaCheckPermission(value = {"oa:specialColumn:query"})
     @GetMapping(value={"/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> columnDetail(@PathVariable Long id) {
@@ -67,6 +73,7 @@ public class OaSpecialColumnController {
         return column != null ? R.ok((Object)column) : R.fail((String)"\u680f\u76ee\u4e0d\u5b58\u5728");
     }
 
+    @SaCheckPermission(value = {"oa:specialColumn:add"})
     @PostMapping
     @RateLimiter(name="rate:oa:service")
     public R<?> columnCreate(@RequestBody SpecialColumnDTO column) {
@@ -88,6 +95,7 @@ public class OaSpecialColumnController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialColumn:edit"})
     @PutMapping
     @RateLimiter(name="rate:oa:service")
     public R<?> columnUpdate(@RequestBody SpecialColumnDTO column) {
@@ -110,6 +118,7 @@ public class OaSpecialColumnController {
         }
     }
 
+    @SaCheckPermission(value = {"oa:specialColumn:remove"})
     @DeleteMapping(value={"/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> columnDelete(@PathVariable Long id) {
@@ -124,8 +133,16 @@ public class OaSpecialColumnController {
     }
 
     private String getCurrentUserId() {
+        // 20261016-chenweihua-安全加固：原实现取不到登录人时兜底为 "1"（租户管理员），
+        // 叠加 /fe/oa-c/** 的匿名放行，匿名请求能以管理员身份增删专栏，且留痕全部记成 1 号用户。
+        // 改为取真实登录人，取不到即抛 NotLoginException（401）：
+        // 「取不到登录人」不等于「用管理员继续」。
         Long userId = SecurityContext.getCurrentUserIdOrNull();
-        return userId != null ? userId.toString() : "1";
+        if (userId == null) {
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                "not-login", "未登录或登录状态已失效", null);
+        }
+        return userId.toString();
     }
 
     @Generated

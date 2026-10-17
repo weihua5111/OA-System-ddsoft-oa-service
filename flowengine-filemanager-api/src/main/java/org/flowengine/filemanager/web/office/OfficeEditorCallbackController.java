@@ -1,11 +1,13 @@
 package org.flowengine.filemanager.web.office;
 
 import cn.hutool.core.util.StrUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import com.alibaba.fastjson2.JSONObject;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.ServletUtils;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeCallbackDTO;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeService;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeUtil;
@@ -65,10 +67,30 @@ public class OfficeEditorCallbackController {
                                             @RequestParam(required = false) String userAccessToken,
                                             @RequestParam(required = false) String userAuthToken,
                                             @RequestParam(required = false) Integer tempFileType,
-                                            @RequestParam(required = false) String callbackMethod,
                                             @RequestParam(required = false) String userAddress) {
 
         Map<String, Object> result = new HashMap<>();
+
+        // 20261017-chenweihua-安全加固（N-02，审计报告 P0）：补 OnlyOffice JWT 校验。
+        // 根因：OnlyOfficeConfigBuilder#buildConfiguration 在 isTokenEnabled() 为真时
+        // 已经用同一份 jwtSecret 给 DS 下发了 config.token（出站签名），但入站回调
+        // 从未校验 —— OnlyOfficeUtil#verifyToken 全项目零调用点。于是任何登录用户都能
+        // 伪造 status=2 + 任意 url 的回调，让服务端回源下载并落盘（SSRF → 任意文件写）。
+        //
+        // 为什么这样写不会打断现有部署：本守卫只在 isTokenEnabled() 为真时生效。
+        // 未配置 jwtSecret 的部署（含仅 enabled=true 但 secret 为空）走原逻辑，行为完全不变；
+        // 已配置 secret 的部署本来就在签发 token，DS 也必然会回传，补校验是应有之义。
+        if (onlyOfficeUtil.isTokenEnabled()) {
+            String callbackToken = extractCallbackToken(requestData);
+            if (!onlyOfficeUtil.verifyToken(callbackToken)) {
+                log.warn("[OnlyOffice回调] JWT 校验失败，拒绝处理: key={}, fileId={}, 是否带token={}",
+                        key, fileId, StrUtil.isNotBlank(callbackToken));
+                result.put("error", 1);
+                result.put("code", "1");
+                result.put("message", "回调鉴权失败");
+                return result;
+            }
+        }
 
         try {
             log.info("OnlyOffice POST回调请求: key={}, fileId={}", key, fileId);
@@ -84,7 +106,6 @@ public class OfficeEditorCallbackController {
                     .userAccessToken(userAccessToken)
                     .userAuthToken(userAuthToken)
                     .tempFileType(tempFileType)
-                    .callbackMethod(callbackMethod)
                     .userAddress(userAddress)
                     .build();
 
@@ -177,8 +198,9 @@ public class OfficeEditorCallbackController {
             return 1;
         }
 
-        // 调用保存后的处理方法
-        executeCallbackMethod(callbackData);
+        // 20261017-chenweihua-安全加固：原此处调用 executeCallbackMethod(callbackData)，
+        // 按请求参数反射执行任意类任意方法，已随该方法一并删除。
+        // 保存后的处理固定走下面两步，不接受外部指定实现类。
 
         // 更新文件版本
         updateFileVersion(callbackData.getFileId());
@@ -244,40 +266,42 @@ public class OfficeEditorCallbackController {
     }
 
     /**
-     * 执行回调方法
+     * 20261017-chenweihua-安全加固（N-02）：从回调请求中取出 Document Server 回传的 JWT。
+     * <p>OnlyOffice 的回调约定是把 token 放在 POST body 的 {@code token} 字段；
+     * 部分部署/反向代理改用 {@code Authorization: Bearer xxx} 头，故两处都取，取到即用。
+     *
+     * @param requestData 回调请求体
+     * @return token 原文；未携带时返回空串，交由 {@code verifyToken} 判定为失败
      */
-    private void executeCallbackMethod(OfficeCallbackDTO callbackData) {
-        if (StrUtil.isBlank(callbackData.getCallbackMethod())) {
-            return;
+    private String extractCallbackToken(Map<String, Object> requestData) {
+        Object bodyToken = requestData == null ? null : requestData.get("token");
+        if (bodyToken instanceof String && StrUtil.isNotBlank((String) bodyToken)) {
+            return ((String) bodyToken).trim();
         }
-
-        try {
-            // 回调方法格式: com.xxx.ClassName.methodName
-            String method = callbackData.getCallbackMethod();
-            int lastDot = method.lastIndexOf('.');
-            if (lastDot <= 0) return;
-
-            String className = method.substring(0, lastDot);
-            String methodName = method.substring(lastDot + 1);
-
-            // 反射调用方法
-            Class<?> clazz = Class.forName(className);
-            Object instance = clazz.getDeclaredConstructor().newInstance();
-            java.lang.reflect.Method methodObj = clazz.getMethod(methodName, Map.class);
-
-            Map<String, String> params = new HashMap<>();
-            params.put("fileId", callbackData.getFileId());
-            params.put("fileName", callbackData.getFileName());
-            params.put("fileType", callbackData.getFileType());
-
-            methodObj.invoke(instance, params);
-
-            log.info("回调方法执行成功: method={}", callbackData.getCallbackMethod());
-
-        } catch (Exception e) {
-            log.warn("回调方法执行失败: method={}", callbackData.getCallbackMethod(), e);
+        // 兼容 Authorization 头（Bearer 前缀可选）。取不到时返回空串，由 verifyToken 判失败。
+        HttpServletRequest request = ServletUtils.getRequest();
+        String header = request == null ? null : request.getHeader("Authorization");
+        if (StrUtil.isBlank(header)) {
+            return "";
         }
+        return StrUtil.removePrefixIgnoreCase(header.trim(), "Bearer ").trim();
     }
+
+    /**
+     * 20261017-chenweihua-安全加固：原 executeCallbackMethod(反射执行 callbackMethod 参数指定的任意类任意方法) 已整体删除。
+     *
+     * <p>删除原因：callbackMethod 是裸 {@code @RequestParam}，未经任何白名单即流入
+     * {@code Class.forName(className).newDeclaredConstructor().newInstance()} +
+     * {@code getMethod(methodName, Map.class).invoke(...)}，
+     * 构成「任意类实例化 + 任意 public 方法调用」原语；项目 classpath 上的
+     * Spring / Hutool / POI / Jackson 任一提供「public 无参构造 + (Map) 方法」的类都可被调用，
+     * 部分类的构造器本身即产生副作用，构成登录态即可触发的 RCE。
+     *
+     * <p>该能力无正当调用方：OfficeEditorOpenDTO 中的默认值
+     * 「org.flowengine.filemanager.web.office.OfficeEditorCallbackController.onFileSaved」
+     * 指向本类并不存在的方法，属从未生效的死配置。
+     * 保存后的处理由本类 updateFileVersion / cleanupAfterSave 固定完成，不接受外部指定实现类。
+     */
 
     /**
      * 更新文件版本号

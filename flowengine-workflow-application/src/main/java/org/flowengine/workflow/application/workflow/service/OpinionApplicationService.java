@@ -24,6 +24,8 @@ public class OpinionApplicationService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OpinionApplicationService.class);
 
     private final OpinionRepository opinionRepository;
+    // 20261016-chenweihua：实例结束后的业务写冻结
+    private final ProcessInstanceAccessGuard accessGuard;
 
     /**
      * 20260729-新增：用于根据 userId 兜底取 sys_user 表的 nick_name。
@@ -63,6 +65,11 @@ public class OpinionApplicationService {
                                String userName, String opinionType, String attachments) {
         log.info("Add approval opinion: instId={}, stepId={}, userId={}, hasAttachment={}",
                 instId, stepId, userId, attachments != null && !attachments.isBlank());
+
+        // 20261016-chenweihua：已结束的实例不允许再写意见。
+        // 产品要求「结束后唯一能更新的是流程日志」——意见属于业务事实，
+        // 事后被人改写会让已办结流程失去可信度。
+        accessGuard.assertWritable(instId);
 
         // 20260729-修复：双层兜底。即便 controller 已尝试 LoginHelper，
         // 在异步线程/SaToken context 失效场景下 userId/userName 仍可能为 null。
@@ -273,6 +280,10 @@ public class OpinionApplicationService {
             return false;
         }
 
+        // 20261016-chenweihua：删除意见同样受结束冻结约束。
+        // 放在存在性与权限校验之后：实例已结束时，无论是不是本人都不该改得动。
+        accessGuard.assertWritable(opinion.getInstId());
+
         opinion.setDelFlag(1);
         opinionRepository.update(opinion);
 
@@ -318,9 +329,31 @@ public class OpinionApplicationService {
 
     /**
      * Get opinions of a step
+     *
+     * @deprecated 20261016-chenweihua：step_id 是 BPMN 节点 key，**所有实例共用**，
+     * 单独按 stepId 查会把别的流程实例的意见一并返回（实测 {@code Activity_1oolcaf}
+     * 已经出现在跨实例的返回里）。新代码请改用
+     * {@link #getOpinionsByInstIdAndStepId(String, String)}。
+     * 保留此方法仅为兼容尚未迁移的旧调用方。
      */
+    @Deprecated
     public List<Opinion> getOpinionsByStepId(String stepId) {
         return opinionRepository.findByStepId(stepId);
+    }
+
+    /**
+     * 按「实例 + 步骤」查询意见（跨实例隔离后的正确取数口径）。
+     *
+     * <p>20261016-chenweihua：产品要求「意见列表按生效步骤隔离加载」。
+     * {@code fe_wf_opinion.step_id} 存的是 BPMN 节点 ID 而非实例步骤 ID，
+     * 它在所有实例里都相同，只用它做查询必然串数据。</p>
+     *
+     * @param instId 流程实例 ID
+     * @param stepId 步骤 ID（BPMN 节点 ID）
+     * @return 该实例该步骤下的意见，按创建时间倒序
+     */
+    public List<Opinion> getOpinionsByInstIdAndStepId(String instId, String stepId) {
+        return opinionRepository.findByInstIdAndStepId(instId, stepId);
     }
 
     /**

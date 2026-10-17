@@ -99,6 +99,21 @@ public interface StepSettingLegacyMapper extends BaseMapper<StepSettingPO> {
     List<String> listActiveStepIds(@Param("modelId") String modelId);
 
     /**
+     * 20261016-chenweihua：按版本列 stepId。
+     *
+     * <p>{@link #listActiveStepIds} 用 {@code MAX(proc_version)} 聚合，返回的是全版本并集。
+     * 编辑器打开某个具体版本时必须走本方法，否则会把别的版本才有的步骤算作"本版本已配置"，
+     * 保存时据此生成载荷 → 把别的版本的配置写进当前版本。</p>
+     *
+     * <p>命中索引 {@code idx_step_setting_model_ver (model_id, proc_version)}。</p>
+     */
+    @Select("SELECT DISTINCT step_id FROM fe_wf_step_setting_legacy "
+          + "WHERE model_id = #{modelId} AND proc_version = #{procVersion} AND del_flag = 0 "
+          + "ORDER BY step_id")
+    List<String> listActiveStepIdsByVersion(@Param("modelId") String modelId,
+                                            @Param("procVersion") Integer procVersion);
+
+    /**
      * 列出某 model + proc_version 下所有 step（PR #5：publish 路径用，替代 v3.selectAllByModelIdAndVersion）。
      */
     @Select("SELECT * FROM fe_wf_step_setting_legacy "

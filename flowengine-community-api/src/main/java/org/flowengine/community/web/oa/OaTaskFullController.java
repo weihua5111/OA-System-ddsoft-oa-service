@@ -60,6 +60,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/task-full"})
@@ -74,6 +75,7 @@ public class OaTaskFullController {
     private final OaTaskTeamWorkerService teamWorkerService;
     private final OaTaskLogService logService;
 
+    @SaCheckPermission(value = {"oa:taskFull:commentList"})
     @GetMapping(value={"/comment/list/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getCommentList(@PathVariable String taskId) {
@@ -83,6 +85,7 @@ public class OaTaskFullController {
         return R.ok(tree);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentQuery"})
     @GetMapping(value={"/comment/page/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getCommentPage(@PathVariable String taskId, @RequestParam(defaultValue="1") int pageNo, @RequestParam(defaultValue="20") int pageSize) {
@@ -90,6 +93,7 @@ public class OaTaskFullController {
         return R.ok(page);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentAdd"})
     @PostMapping(value={"/comment/create"})
     @RateLimiter(name="rate:oa:task")
     public R<?> createComment(@RequestBody @Valid OaTaskCommentDTO dto) {
@@ -112,6 +116,7 @@ public class OaTaskFullController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentReply"})
     @PostMapping(value={"/comment/reply"})
     @RateLimiter(name="rate:oa:task")
     public R<?> replyComment(@RequestBody @Valid OaTaskCommentDTO dto) {
@@ -127,6 +132,7 @@ public class OaTaskFullController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentEdit"})
     @PutMapping(value={"/comment/update/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> updateComment(@PathVariable String id, @RequestBody OaTaskCommentDTO dto) {
@@ -134,6 +140,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentRemove"})
     @DeleteMapping(value={"/comment/delete/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> deleteComment(@PathVariable String id) {
@@ -141,6 +148,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentLike"})
     @PostMapping(value={"/comment/like/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> likeComment(@PathVariable String id) {
@@ -148,6 +156,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:commentUnlike"})
     @DeleteMapping(value={"/comment/unlike/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> unlikeComment(@PathVariable String id) {
@@ -155,6 +164,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:attachmentList"})
     @GetMapping(value={"/attachment/list/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getAttachmentList(@PathVariable String taskId) {
@@ -162,6 +172,7 @@ public class OaTaskFullController {
         return R.ok(list);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:attachmentAdd"})
     @PostMapping(value={"/attachment/upload"})
     @RateLimiter(name="rate:oa:task")
     public R<?> uploadAttachment(@RequestBody @Valid OaTaskAttachmentDTO dto) {
@@ -180,6 +191,7 @@ public class OaTaskFullController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:attachmentRemove"})
     @DeleteMapping(value={"/attachment/delete/{taskId}/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> deleteAttachment(@PathVariable String taskId, @PathVariable String id) {
@@ -187,6 +199,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:attachmentRemove"})
     @DeleteMapping(value={"/attachment/batch/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> batchDeleteAttachments(@PathVariable String taskId, @RequestBody List<String> ids) {
@@ -194,6 +207,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistList"})
     @GetMapping(value={"/checklist/list/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getCheckList(@PathVariable String taskId) {
@@ -201,6 +215,7 @@ public class OaTaskFullController {
         return R.ok(list);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistQuery"})
     @GetMapping(value={"/checklist/progress/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getCheckProgress(@PathVariable String taskId) {
@@ -208,6 +223,7 @@ public class OaTaskFullController {
         return R.ok(progress);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistAdd"})
     @PostMapping(value={"/checklist/add"})
     @RateLimiter(name="rate:oa:task")
     public R<?> addCheckItem(@RequestBody @Valid OaTaskCheckListDTO dto) {
@@ -222,6 +238,7 @@ public class OaTaskFullController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistEdit"})
     @PutMapping(value={"/checklist/update/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> updateCheckItem(@PathVariable String id, @RequestBody OaTaskCheckListDTO dto) {
@@ -229,6 +246,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistToggle"})
     @PutMapping(value={"/checklist/toggle/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> toggleCheckItem(@PathVariable String id, @RequestParam boolean isChecked) {
@@ -238,6 +256,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistRemove"})
     @DeleteMapping(value={"/checklist/delete/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> deleteCheckItem(@PathVariable String id) {
@@ -245,6 +264,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:checklistReorder"})
     @PutMapping(value={"/checklist/reorder"})
     @RateLimiter(name="rate:oa:task")
     public R<?> reorderCheckItems(@RequestBody List<OaTaskCheckListDTO> items) {
@@ -260,6 +280,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportList"})
     @GetMapping(value={"/report/list/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getReportList(@PathVariable String taskId) {
@@ -267,6 +288,7 @@ public class OaTaskFullController {
         return R.ok(list);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportQuery"})
     @GetMapping(value={"/report/page/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getReportPage(@PathVariable String taskId, @RequestParam(defaultValue="1") int pageNo, @RequestParam(defaultValue="20") int pageSize) {
@@ -274,6 +296,7 @@ public class OaTaskFullController {
         return R.ok(page);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportQuery"})
     @GetMapping(value={"/report/detail/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getReportDetail(@PathVariable String id) {
@@ -281,6 +304,7 @@ public class OaTaskFullController {
         return R.ok(report);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportAdd"})
     @PostMapping(value={"/report/create"})
     @RateLimiter(name="rate:oa:task")
     public R<?> createReport(@RequestBody @Valid OaTaskReportDTO dto) {
@@ -295,6 +319,7 @@ public class OaTaskFullController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportEdit"})
     @PutMapping(value={"/report/update/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> updateReport(@PathVariable String id, @RequestBody OaTaskReportDTO dto) {
@@ -305,6 +330,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportRemove"})
     @DeleteMapping(value={"/report/delete/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> deleteReport(@PathVariable String id) {
@@ -312,6 +338,7 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:reportLike"})
     @PostMapping(value={"/report/like/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> likeReport(@PathVariable String id) {
@@ -319,12 +346,14 @@ public class OaTaskFullController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:finishList"})
     @GetMapping(value={"/finish/list/{taskId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> getFinishList(@PathVariable String taskId) {
         return R.ok((Object)this.finishService.findFinishList(taskId));
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:finishSubmit"})
     @PostMapping(value={"/finish/submit"})
     @RateLimiter(name="rate:oa:task")
     public R<?> submitFinish(@RequestBody @Valid OaTaskFinishDTO dto) {
@@ -336,6 +365,7 @@ public class OaTaskFullController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:taskFull:finishAudit"})
     @PutMapping(value={"/finish/audit/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> auditFinish(@PathVariable String id, @RequestBody OaTaskFinishDTO dto) {
@@ -346,21 +376,15 @@ public class OaTaskFullController {
     }
 
     private String getCurrentUserId() {
-        try {
-            return StpUtil.getLoginIdAsString();
-        }
-        catch (Exception e) {
-            return "1";
-        }
+        // 20261016-chenweihua-安全加固：原实现 catch 后兜底返回 "1"（租户管理员 userId），
+        // 叠加 /fe/oa-c/** 的匿名放行，匿名请求能以管理员身份审核任务完成，且留痕全部记成 1 号用户。
+        // 改为不吞异常：未登录时由 Sa-Token 抛 NotLoginException，统一按 401 处理。
+        return StpUtil.getLoginIdAsString();
     }
 
     private String getCurrentUserName() {
-        try {
-            return StpUtil.getLoginIdAsString();
-        }
-        catch (Exception e) {
-            return "\u7cfb\u7edf\u7528\u6237";
-        }
+        // 20261016-chenweihua-安全加固：同上，移除 "\u7cfb\u7edf\u7528\u6237"（系统用户）兜底。
+        return StpUtil.getLoginIdAsString();
     }
 
     private String getCurrentUserPhoto() {

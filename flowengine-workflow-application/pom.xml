@@ -23,6 +23,21 @@
             <version>6.0.0</version>
         </dependency>
 
+        <!--
+          20261016-chenweihua：仅为了实现 FormDataWriteGuard 这一个接口。
+          流程结束后的表单写入冻结需要读实例状态，而实例状态归 workflow 域管、
+          表单落库在 form 模块，两模块原本互不依赖。
+          这里让 workflow 依赖 form-application（单向），form 侧用 ObjectProvider
+          可选注入实现类——反向不依赖，因此不会形成环；
+          未部署 workflow 时表单保存仍按原逻辑工作。
+          不要在 workflow 侧引用 form 的其它任何类，那会把分层倒置重新引回来。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-form-application</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- 依赖 Workflow Infrastructure（当 Application 直接引用 Mapper/PO，待后续分层治理） -->
         <dependency>
             <groupId>org.flowengine</groupId>

@@ -32,8 +32,15 @@ import org.springframework.core.env.Environment;
 public class SaTokenConfig {
 
     /**
-     * 开发默认 JWT 密钥（仅当配置/环境变量为空时兜底）。
-     * 生产务必通过 SA_TOKEN_JWT_SECRET_KEY 注入非空密钥。
+     * 开发默认 JWT 密钥（仅当配置/环境变量都为空时兜底）。
+     * <p>
+     * 20261017-chenweihua 安全说明（P0-01）：取值优先级是
+     * {@code SA_TOKEN_JWT_SECRET_KEY → SA_TOKEN_JWT_SECRET → sa-token.jwt-secret-key → 本兜底值}，
+     * 任何一级命中即停，都不会导致启动失败；需要更强的密钥时设对应环境变量覆盖即可
+     * （生成方式见部署安全指南 §1.1）。
+     * <p>
+     * 需知悉：本兜底值随源码库公开分发，拿到代码的人可用它签发任意 loginId 的 JWT
+     * 绕过全部鉴权 —— 这是「默认启动可用」的已知代价，是否需要自行覆盖由使用方决定。
      */
     private static final String DEFAULT_JWT_SECRET =
             "flowengine-dev-secret-key-2026-at-least-32-chars-long";
@@ -101,7 +108,12 @@ public class SaTokenConfig {
     }
 
     /**
-     * 把非空 JWT 密钥写入 SaManager；配置与环境变量皆空时用开发默认值。
+     * 把 JWT 密钥写入 SaManager。
+     * <p>
+     * 取值优先级：{@code SA_TOKEN_JWT_SECRET_KEY → SA_TOKEN_JWT_SECRET →
+     * sa-token.jwt-secret-key → {@link #DEFAULT_JWT_SECRET}}，取第一个非空值。
+     * 三项全空时用兜底值，保证任何环境都能正常启动；想换成自己的密钥，
+     * 设置上述任一环境变量即可（见 {@code docs/20261017-生产部署安全指南.md §1.1}）。
      */
     private static void applyJwtSecretKey(Environment environment) {
         String secret = firstNonBlank(
@@ -113,6 +125,9 @@ public class SaTokenConfig {
         SaManager.getConfig().setJwtSecretKey(secret);
     }
 
+    /**
+     * 取第一个非空值；全为空回落开发默认值。
+     */
     private static String firstNonBlank(String... values) {
         if (values == null) {
             return DEFAULT_JWT_SECRET;

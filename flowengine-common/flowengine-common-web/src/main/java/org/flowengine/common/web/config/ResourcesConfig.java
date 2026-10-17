@@ -46,8 +46,8 @@ public class ResourcesConfig {
      * 跨域配置：只允许白名单来源。
      * <p>
      * 安全加固：原先在环境变量缺失时回落到通配来源 "*"，且同时开启 allowCredentials(true)，
-     * 任意站点都能携带用户 Cookie 跨域调用本系统接口。此处改为默认仅放开本地前端开发地址，
-     * 生产必须通过环境变量 CORS_ORIGINS 指定真实域名，例如：
+     * 任意站点都能携带用户 Cookie 跨域调用本系统接口。此处改为默认仅放开本地前端开发地址；
+     * 需要放开真实域名时设置环境变量 CORS_ORIGINS 即可，例如：
      * CORS_ORIGINS=https://domain1.com,https://domain2.com
      * <p>
      * 20260926-陈伟华-修复 9527 登录 403：

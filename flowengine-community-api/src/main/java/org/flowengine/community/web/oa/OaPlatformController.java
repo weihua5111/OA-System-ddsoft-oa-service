@@ -28,11 +28,14 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.Generated;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.community.application.oa.dto.PlatformCreateDTO;
 import org.flowengine.community.application.oa.dto.PlatformDetailCreateDTO;
 import org.flowengine.community.domain.service.oa.OaPlatformDomainService;
+import org.flowengine.common.security.SecurityContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,6 +47,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/platform"})
@@ -51,6 +55,7 @@ public class OaPlatformController {
     private static final Logger log = LoggerFactory.getLogger(OaPlatformController.class);
     private final OaPlatformDomainService platformService;
 
+    @SaCheckPermission(value = {"oa:platform:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:service")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) Integer status, @RequestParam(required=false) String type, @RequestParam(required=false) String level, @RequestParam(required=false) String deployMode, @RequestParam(required=false) String categoryId, @RequestParam(required=false) String ownerDeptId, @RequestParam(required=false) Integer isRecommend, @RequestParam(required=false) Integer isHot, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -60,6 +65,7 @@ public class OaPlatformController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:platform:query"})
     @GetMapping(value={"/detail/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> detail(@PathVariable String id) {
@@ -69,6 +75,7 @@ public class OaPlatformController {
         return result != null ? R.ok((Object)result) : R.fail((String)"\u5e73\u53f0\u4e0d\u5b58\u5728");
     }
 
+    @SaCheckPermission(value = {"oa:platform:add"})
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:service")
     public R<?> create(@RequestBody PlatformCreateDTO dto) {
@@ -79,6 +86,7 @@ public class OaPlatformController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:platform:edit"})
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> update(@PathVariable String id, @RequestBody PlatformCreateDTO dto) {
@@ -90,6 +98,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:remove"})
     @DeleteMapping(value={"/delete/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> delete(@PathVariable String id) {
@@ -97,6 +106,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:status"})
     @PutMapping(value={"/status/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> updateStatus(@PathVariable String id, @RequestParam Integer status) {
@@ -104,6 +114,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:list"})
     @GetMapping(value={"/recommend"})
     @RateLimiter(name="rate:oa:service")
     public R<?> recommend(@RequestParam(required=false, defaultValue="10") int limit) {
@@ -111,6 +122,7 @@ public class OaPlatformController {
         return R.ok((Object)list);
     }
 
+    @SaCheckPermission(value = {"oa:platform:list"})
     @GetMapping(value={"/hot"})
     @RateLimiter(name="rate:oa:service")
     public R<?> hot(@RequestParam(required=false, defaultValue="10") int limit) {
@@ -118,6 +130,7 @@ public class OaPlatformController {
         return R.ok((Object)list);
     }
 
+    @SaCheckPermission(value = {"oa:platform:query"})
     @GetMapping(value={"/stat"})
     @RateLimiter(name="rate:oa:service")
     public R<?> stat(@RequestParam(required=false) String categoryId, @RequestParam(required=false) String ownerDeptId) {
@@ -125,6 +138,7 @@ public class OaPlatformController {
         return R.ok((Object)stat);
     }
 
+    @SaCheckPermission(value = {"oa:platform:view"})
     @PostMapping(value={"/view/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> view(@PathVariable String id) {
@@ -132,6 +146,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:use"})
     @PostMapping(value={"/use/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> use(@PathVariable String id) {
@@ -139,6 +154,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:online"})
     @PutMapping(value={"/online/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> online(@PathVariable String id, @RequestParam Integer onlineCount) {
@@ -146,6 +162,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:downtime"})
     @PostMapping(value={"/downtime/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> downtime(@PathVariable String id) {
@@ -153,6 +170,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:detailAdd"})
     @PostMapping(value={"/detail/create"})
     @RateLimiter(name="rate:oa:service")
     public R<?> detailCreate(@RequestBody PlatformDetailCreateDTO dto) {
@@ -166,6 +184,7 @@ public class OaPlatformController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:platform:detailEdit"})
     @PutMapping(value={"/detail/update/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> detailUpdate(@PathVariable String id, @RequestBody PlatformDetailCreateDTO dto) {
@@ -179,6 +198,7 @@ public class OaPlatformController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:platform:detailRemove"})
     @DeleteMapping(value={"/detail/delete/{id}"})
     @RateLimiter(name="rate:oa:service")
     public R<?> detailDelete(@PathVariable String id) {
@@ -187,7 +207,16 @@ public class OaPlatformController {
     }
 
     private String getCurrentUserId() {
-        return "1";
+        // 20261016-chenweihua-安全加固：原实现把操作人固定为 "1"（租户管理员 userId），
+        // 叠加 /fe/oa-c/** 的匿名放行，匿名请求能以管理员身份改平台详情，且所有留痕都记成 1 号用户。
+        // 改为取真实登录人，取不到即抛 NotLoginException（401）：
+        // 「取不到登录人」不等于「用管理员继续」。
+        Long userId = SecurityContext.getCurrentUserIdOrNull();
+        if (userId == null) {
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                "not-login", "未登录或登录状态已失效", null);
+        }
+        return userId.toString();
     }
 
     public R<?> rateLimitFallback(Throwable t) {

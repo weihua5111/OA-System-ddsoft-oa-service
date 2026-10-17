@@ -1,10 +1,10 @@
 package org.flowengine.workflow.web.controller;
 
-import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.application.workflow.service.ProcessInfoApplicationService;
 import org.flowengine.workflow.application.workflow.service.ProcessOperationService;
@@ -100,14 +100,17 @@ public class WorkflowProcessLegacyCompatController {
         return R.ok(processOperationService.getFlowLogList(instId));
     }
 
-    private String pickUserId(String userId) {
-        if (userId != null && !userId.isBlank()) {
-            return userId;
-        }
-        try {
-            return StpUtil.getLoginIdAsString();
-        } catch (Exception e) {
-            return "admin";
-        }
+    /**
+ * 解析操作人。
+ *
+ * <p>20261017-chenweihua-安全加固（N-05）：操作人<b>只</b>认登录态，客户端传的 userId / me 一律忽略。
+ * 原实现是「客户端传了就用客户端的」，意味着对 linkButton、backPrevStep 传
+ * {@code userId=<他人ID>} 即可冒充该用户联动按钮或把任务退回其名下，审批链与审计日志一起被污染。
+ *
+ * <p>同时去掉了取不到登录态时 {@code return "admin"} 的兜底 —— 那是把身份退化成一个
+ * 固定的高权限账号，属于比未登录更糟的失败模式。取不到就抛 {@code NotLoginException}，由全局处理器转 401。
+ */
+    private String pickUserId(String clientSupplied) {
+        return CurrentUser.id(clientSupplied);
     }
 }

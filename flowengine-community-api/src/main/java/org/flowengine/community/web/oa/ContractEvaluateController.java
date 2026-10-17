@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/contract-evaluate"})
@@ -49,6 +50,7 @@ public class ContractEvaluateController {
     private static final Logger log = LoggerFactory.getLogger(ContractEvaluateController.class);
     private final ContractEvaluateService evaluateService;
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> list(ContractEvaluateQueryDTO query) {
@@ -56,6 +58,7 @@ public class ContractEvaluateController {
         return R.ok((Object)this.evaluateService.findEvaluateList(query));
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:query"})
     @GetMapping(value={"/{id}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> detail(@PathVariable Long id) {
@@ -63,6 +66,7 @@ public class ContractEvaluateController {
         return R.ok((Object)this.evaluateService.findEvaluateById(id));
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:add"})
     @PostMapping
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> create(@Validated @RequestBody ContractEvaluateDTO dto) {
@@ -71,6 +75,7 @@ public class ContractEvaluateController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:edit"})
     @PutMapping(value={"/{id}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> update(@PathVariable Long id, @Validated @RequestBody ContractEvaluateDTO dto) {
@@ -79,6 +84,7 @@ public class ContractEvaluateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:remove"})
     @DeleteMapping(value={"/{id}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> delete(@PathVariable Long id) {
@@ -87,6 +93,7 @@ public class ContractEvaluateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:reply"})
     @PostMapping(value={"/{id}/reply"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> reply(@PathVariable Long id, @RequestBody Map<String, String> params) {
@@ -95,6 +102,7 @@ public class ContractEvaluateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:query"})
     @GetMapping(value={"/stats/{contractId}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> stats(@PathVariable Long contractId) {
@@ -102,6 +110,7 @@ public class ContractEvaluateController {
         return R.ok((Object)this.evaluateService.getEvaluateStats(contractId));
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:attachmentQuery"})
     @GetMapping(value={"/attachment/{id}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> attachment(@PathVariable Long id) {
@@ -109,6 +118,7 @@ public class ContractEvaluateController {
         return R.ok(this.evaluateService.getAttachments(id));
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:attachmentAdd"})
     @PostMapping(value={"/attachment/{evaluateId}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> uploadAttachment(@PathVariable Long evaluateId, @RequestParam(value="file") MultipartFile file) {
@@ -117,6 +127,7 @@ public class ContractEvaluateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:attachmentRemove"})
     @DeleteMapping(value={"/attachment/{id}"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> deleteAttachment(@PathVariable Long id) {
@@ -125,6 +136,7 @@ public class ContractEvaluateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contractEvaluate:list"})
     @GetMapping(value={"/my"})
     @RateLimiter(name="rate:contract:evaluate")
     public R<?> myEvaluates(ContractEvaluateQueryDTO query) {

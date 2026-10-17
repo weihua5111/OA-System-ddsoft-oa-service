@@ -1,7 +1,6 @@
 package org.flowengine.workflow.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,6 +18,7 @@ import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicat
 import org.flowengine.workflow.application.workflow.vo.MonitorStatVO;
 import org.flowengine.workflow.application.workflow.vo.InstTimingSubmitVO;
 import org.flowengine.common.result.R;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -125,22 +125,18 @@ public class ProcessMonitorController {
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String me,
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("获取待办已办数量: me={}, procId={}", me, procId);
-        if (me == null || me.isBlank()) {
-            try {
-                me = StpUtil.getLoginIdAsString();
-            } catch (Exception e) {
-                log.warn("获取当前用户失败: {}", e.getMessage());
-            }
-        }
+        // 20261017-chenweihua-安全加固(N-05)：身份一律取登录态，忽略客户端传入的 me
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.normalizeCountDoAndDeal(processMonitorApplicationService.countDoAndDeal(me, procId)));
     }
 
     @GetMapping("/countDoAndDealInstNum")
     @Operation(summary = "获取待办已办数量(旧接口兼容)", description = "兼容旧接口 /process/countDoAndDealInstNum")
     public R<Map<String, Object>> countDoAndDealInstNumCompat(
-            @RequestParam String me,
+            @RequestParam(required = false) String me,
             @RequestParam(required = false) String procId,
             @RequestParam(required = false) String cateId) {
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.normalizeCountDoAndDeal(processMonitorApplicationService.countDoAndDeal(me, procId)));
     }
 
@@ -149,15 +145,11 @@ public class ProcessMonitorController {
     public R<Map<String, Object>> getInstCounts(
             @Parameter(description = "用户ID") @RequestParam(required = false) String userId,
             @RequestBody Map<String, Object> data) {
-        log.info("获取实例列表统计: userId={}, data={}", userId, data);
-        if (userId == null || userId.isBlank()) {
-            try {
-                userId = StpUtil.getLoginIdAsString();
-            } catch (Exception e) {
-                log.warn("获取当前用户失败: {}", e.getMessage());
-            }
-        }
-        return R.ok(processMonitorApplicationService.getInstListCounts(data, userId));
+        log.info("获取实例列表统计: data={}", data);
+        // 20261017-chenweihua-安全加固(N-05)：统计口径的归属人一律取登录态，
+        // 否则传 userId=<他人ID> 即可统计出别人的实例数据
+        String currentUserId = CurrentUser.id(userId);
+        return R.ok(processMonitorApplicationService.getInstListCounts(data, currentUserId));
     }
 
     @PostMapping("/getInstListCounts")
@@ -167,14 +159,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String me,
             @RequestParam(required = false) String userId,
             @RequestBody(required = false) Map<String, Object> data) {
-        String resolvedUser = userId != null && !userId.isBlank() ? userId : me;
-        if (resolvedUser == null || resolvedUser.isBlank()) {
-            try {
-                resolvedUser = StpUtil.getLoginIdAsString();
-            } catch (Exception e) {
-                log.warn("获取当前用户失败: {}", e.getMessage());
-            }
-        }
+        String resolvedUser = CurrentUser.id(userId);
         return R.ok(processMonitorApplicationService.getInstListCounts(data == null ? Map.of() : data, resolvedUser));
     }
 
@@ -207,12 +192,14 @@ public class ProcessMonitorController {
     public R<Map<String, Object>> countOneselfInstPercentage(
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("统计个人实例百分比: me={}", me);
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countOneselfInstPercentage(me));
     }
 
     @GetMapping("/countOneselfInstPercentage")
     @Operation(summary = "统计个人实例百分比(旧接口兼容)", description = "兼容旧接口 /process/countOneselfInstPercentage")
     public R<Map<String, Object>> countOneselfInstPercentageCompat(@RequestParam(required = false) String me) {
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countOneselfInstPercentage(me));
     }
 
@@ -222,6 +209,7 @@ public class ProcessMonitorController {
             @Parameter(description = "用户ID") @RequestParam(required = false) String me,
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("统计申请办理数量: me={}, procId={}", me, procId);
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me, procId));
     }
 
@@ -231,6 +219,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String me,
             @RequestParam(required = false) String procId,
             @RequestParam(required = false) String stepId) {
+        me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me, procId));
     }
 
@@ -305,7 +294,7 @@ public class ProcessMonitorController {
             @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
         log.info("获取柱状图数据: startDate={}, endDate={}, me={}", startDate, endDate, me);
-        return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, me));
+        return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, null));
     }
 
     @GetMapping("/statistics/pie")
@@ -315,7 +304,7 @@ public class ProcessMonitorController {
             @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
             @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
         log.info("获取饼图数据: startDate={}, endDate={}, me={}", startDate, endDate, me);
-        return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, me));
+        return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, null));
     }
 
     @GetMapping("/statistics/monthly")
@@ -340,6 +329,7 @@ public class ProcessMonitorController {
             @Parameter(description = "流程实例ID") @PathVariable String instId,
             @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
         log.info("删除定时提交: instId={}, me={}", instId, me);
+        me = CurrentUser.id(me);
         boolean success = processMonitorApplicationService.deleteInstTimingSubmit(instId, me);
         if (success) {
             return R.ok();
@@ -358,6 +348,7 @@ public class ProcessMonitorController {
         if (resolvedInstId == null || resolvedInstId.isBlank()) {
             return R.fail("流程实例ID为空");
         }
+        me = CurrentUser.id(me);
         boolean success = processMonitorApplicationService.deleteInstTimingSubmit(resolvedInstId, me);
         return success ? R.ok() : R.fail("删除失败");
     }
@@ -436,7 +427,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String me) {
-        return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, me));
+        return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, null));
     }
 
     @GetMapping("/category/pie")
@@ -446,7 +437,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String me) {
-        return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, me));
+        return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, null));
     }
 
     @GetMapping("/daily/bar")
@@ -458,7 +449,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String me) {
-        return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, me));
+        return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, null));
     }
 
     @GetMapping("/category/bar")
@@ -469,7 +460,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String me) {
-        return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, me));
+        return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, null));
     }
 
     @GetMapping({"/log", "/getFlowLogList"})

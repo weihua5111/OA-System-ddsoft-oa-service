@@ -1,24 +1,20 @@
 package org.flowengine.workflow.web;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.OpinionApplicationService;
+import org.flowengine.workflow.application.workflow.service.ProcessInstanceConfigService;
 import org.flowengine.workflow.application.workflow.vo.OpinionFrontendVO;
 import org.flowengine.workflow.application.workflow.vo.OpinionVO;
 import org.flowengine.workflow.domain.model.opinion.Opinion;
 import org.flowengine.workflow.application.workflow.converter.OpinionFrontendConverter;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.common.result.R;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -31,63 +27,34 @@ public class StepFrontendController {
 
     private final OpinionApplicationService opinionApplicationService;
     private final OpinionFrontendConverter opinionFrontendConverter;
-    /** 20260805-新增：splicing 读自 fe_wf_step_setting.splicing_config（refactor 后已存在列） */
-    private final JdbcTemplate jdbcTemplate;
-    private final ObjectMapper objectMapper;
+    // 20261016-chenweihua：拼接取数改走应用层后，本类不再需要 JdbcTemplate 与 ObjectMapper。
+    // 原先 splicing 接口在本层用 JdbcTemplate 直查 fe_wf_step_setting_legacy，
+    // 既越过分层，又因为主键传错而恒返回空（详见 splicing 方法注释）。
+    private final ProcessInstanceConfigService processInstanceConfigService;
 
     // ==================== 步骤拼接配置（对齐旧前端 getFlowPJ） ====================
     /**
-     * 读取某 step 的拼接业务项列表，对齐旧前端 jiusys 的 getFlowPJ。
-     * <p>数据源：fe_wf_step_setting_legacy.splicing_config（PR #5 起 v3 表已 DROP）。
+     * 读取流程实例生效步骤的拼接业务项列表，对齐旧前端 jiusys 的 getFlowPJ。
+     *
+     * <p>数据源：{@code fe_wf_step_setting_legacy.splicing_config}（PR #5 起 v3 表已 DROP）。</p>
+     *
+     * <p>20261016-chenweihua：改为按 {@code instId + stepId} 取数，解析逻辑下沉到
+     * {@code ProcessInstanceConfigService.getSplicingList}。
+     * 原实现在本 Controller 里用 JdbcTemplate 直查，存在三个叠加缺陷导致恒返回空：
+     * modelId 传的是 modelKey 而非 fe_wf_model.id、无 proc_version 谓词、
+     * ORDER BY 排的是已废弃且为 NULL 的 version 列（PG 的 DESC 默认 NULLS FIRST，LIMIT 1 取到任意行）。
+     * 同时移除了本层的 JdbcTemplate 依赖——api 层不该直接发 SQL。</p>
      */
     @GetMapping("/splicing")
     @Operation(summary = "获取步骤拼接业务项列表（对齐旧前端 getFlowPJ）")
     public R<Map<String, Object>> splicing(
-            @Parameter(description = "模型ID(modelKey/definitionId)")
-            @RequestParam(required = false) String modelId,
-            @Parameter(description = "流程定义ID/模型ID")
-            @RequestParam(required = false) String procId,
+            @Parameter(description = "流程实例ID")
+            @RequestParam String instId,
             @Parameter(description = "步骤ID(BPMN nodeId)")
             @RequestParam(required = false) String stepId) {
-        // 取数主键优先 procId → modelId（前端通常两者一致）
-        String pk = (procId != null && !procId.isBlank()) ? procId : modelId;
-        if (pk == null || pk.isBlank() || stepId == null || stepId.isBlank()) {
-            log.warn("[splicing] 缺参数 modelId/procId/stepId, modelId={}, procId={}, stepId={}", modelId, procId, stepId);
-            return R.ok(Map.of("splicingList", Collections.emptyList()));
-        }
-        try {
-            // PR #5 修复：读 fe_wf_step_setting_legacy（不是 v3 表也不是 fe_wf_step_setting）。
-            // 仅读未删除的版本
-            List<String> rows = jdbcTemplate.queryForList(
-                "SELECT splicing_config FROM fe_wf_step_setting_legacy "
-              + "WHERE model_id = ? AND step_id = ? AND del_flag = 0 "
-              + "ORDER BY version DESC LIMIT 1",
-                String.class, pk, stepId);
-            if (rows.isEmpty() || rows.get(0) == null || rows.get(0).isBlank()) {
-                log.info("[splicing] 无数据 pk={} stepId={}", pk, stepId);
-                return R.ok(Map.of("splicingList", Collections.emptyList()));
-            }
-            String raw = rows.get(0);
-            // splicing_config 形如 {"items":[...]} 或直接 [...]；统一抽出数组
-            JsonNode node = objectMapper.readTree(raw);
-            JsonNode arr;
-            if (node.isArray()) {
-                arr = node;
-            } else if (node.isObject() && node.has("items") && node.get("items").isArray()) {
-                arr = node.get("items");
-            } else {
-                // 不识别结构 → 空列表（不抛错，前端容错友好）
-                log.warn("[splicing] splicing_config 结构未识别, pk={} stepId={}, rawHead={}",
-                    pk, stepId, raw.length() > 80 ? raw.substring(0, 80) + "..." : raw);
-                arr = objectMapper.createArrayNode();
-            }
-            List<Map<String, Object>> list = objectMapper.convertValue(arr,
-                new TypeReference<List<Map<String, Object>>>() {});
-            return R.ok(Map.of("splicingList", list));
-        } catch (Exception e) {
-            log.warn("[splicing] 读取失败 pk={} stepId={}, err={}", pk, stepId, e.getMessage());
-            return R.ok(Map.of("splicingList", Collections.emptyList()));
-        }
+        log.info("[splicing] instId={}, stepId={}", instId, stepId);
+        List<Map<String, Object>> list = processInstanceConfigService.getSplicingList(instId, stepId);
+        return R.ok(Map.of("splicingList", list));
     }
 
     @GetMapping("/opinions")
@@ -292,7 +259,8 @@ public class StepFrontendController {
         log.info("获取意见列表: instId={}, stepId={}", instId, stepId);
         List<Opinion> poList;
         if (stepId != null && !stepId.isEmpty()) {
-            poList = opinionApplicationService.getOpinionsByStepId(stepId);
+            // 20261016-chenweihua：原按 stepId 单查，instId 被丢弃 → 跨实例串意见。改用组合查询。
+            poList = opinionApplicationService.getOpinionsByInstIdAndStepId(instId, stepId);
         } else {
             poList = opinionApplicationService.getOpinionsByInstId(instId);
         }

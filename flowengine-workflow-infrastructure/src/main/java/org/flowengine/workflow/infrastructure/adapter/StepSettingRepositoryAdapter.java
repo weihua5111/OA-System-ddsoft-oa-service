@@ -101,6 +101,17 @@ public class StepSettingRepositoryAdapter implements StepSettingRepository {
         return list == null ? Collections.emptyList() : list;
     }
 
+    /**
+     * 20261016-chenweihua：按版本列 stepId，避免 {@link #listActiveStepIds(String)}
+     * 用 MAX(proc_version) 聚合全版本并集导致跨版本串配置。
+     */
+    @Override
+    public List<String> listActiveStepIds(String modelId, Integer procVersion) {
+        if (isBlank(modelId) || procVersion == null) return Collections.emptyList();
+        List<String> list = mapper.listActiveStepIdsByVersion(modelId, procVersion);
+        return list == null ? Collections.emptyList() : list;
+    }
+
     @Override
     public List<StepSetting> findByModelAndVersion(String modelId, Integer procVersion) {
         if (isBlank(modelId) || procVersion == null) {

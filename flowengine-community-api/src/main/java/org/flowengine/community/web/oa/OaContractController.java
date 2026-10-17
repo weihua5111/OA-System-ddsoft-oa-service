@@ -38,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/contract"})
@@ -45,6 +46,7 @@ public class OaContractController {
     private static final Logger log = LoggerFactory.getLogger(OaContractController.class);
     private final OaContractService contractService;
 
+    @SaCheckPermission(value = {"oa:contract:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> list(@RequestParam(required=false) String keyword, @RequestParam(required=false) String type, @RequestParam(required=false) String status, @RequestParam(required=false) String partyA, @RequestParam(required=false) String partyB, @RequestParam(required=false) String startDate, @RequestParam(required=false) String endDate, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -54,12 +56,14 @@ public class OaContractController {
         return R.ok(page);
     }
 
+    @SaCheckPermission(value = {"oa:contract:query"})
     @GetMapping(value={"/detail/{id}"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> detail(@PathVariable String id) {
         return R.ok(this.contractService.findContractDetail(id));
     }
 
+    @SaCheckPermission(value = {"oa:contract:add"})
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> create(@RequestBody Map<String, Object> params) {
@@ -67,6 +71,7 @@ public class OaContractController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contract:edit"})
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> update(@PathVariable String id, @RequestBody Map<String, Object> params) {
@@ -74,6 +79,7 @@ public class OaContractController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contract:remove"})
     @DeleteMapping(value={"/delete/{id}"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> delete(@PathVariable String id) {
@@ -81,6 +87,7 @@ public class OaContractController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contract:submit"})
     @PostMapping(value={"/submit/{id}"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> submit(@PathVariable String id) {
@@ -88,30 +95,35 @@ public class OaContractController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:contract:query"})
     @GetMapping(value={"/statistics"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> statistics(@RequestParam(required=false) String startDate, @RequestParam(required=false) String endDate) {
         return R.ok(this.contractService.getContractStatistics(startDate, endDate));
     }
 
+    @SaCheckPermission(value = {"oa:contract:query"})
     @GetMapping(value={"/home/stats"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> homeStats() {
         return R.ok(this.contractService.getHomeStats());
     }
 
+    @SaCheckPermission(value = {"oa:contract:list"})
     @GetMapping(value={"/expiring"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> expiring(@RequestParam(required=false, defaultValue="30") int days, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="10") int pageSize) {
         return R.ok(this.contractService.getExpiringContracts(days, pageNo, pageSize));
     }
 
+    @SaCheckPermission(value = {"oa:contract:list"})
     @GetMapping(value={"/overdue"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> overdue(@RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
         return R.ok(this.contractService.getOverdueContracts(pageNo, pageSize));
     }
 
+    @SaCheckPermission(value = {"oa:contract:remove"})
     @PostMapping(value={"/batch/delete"})
     @RateLimiter(name="rate:oa:contract")
     public R<?> batchDelete(@RequestBody List<String> ids) {

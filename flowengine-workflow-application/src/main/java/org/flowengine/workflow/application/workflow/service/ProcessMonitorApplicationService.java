@@ -27,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.UUID;
 
@@ -407,6 +406,26 @@ public class ProcessMonitorApplicationService {
 
     /**
      * 监控流程启动
+     *
+     * <p>20261017-chenweihua-修复（原实现的三处问题）：
+     * <ol>
+     *   <li><b>签名与调用方错位</b>：调用方（ProcessMonitorController#monitorStartProcess /
+     *       #monitorStartProcessCompat / #statistics、InstStepController#monitorStartProcess）传的是
+     *       {@code (procId, startDate, endDate, me)}，而本方法形参是
+     *       {@code (procDefKey, procDefName, startUser, businessKey)} ——
+     *       {@code startDate} 落进 {@code procDefName}、{@code endDate} 落进 {@code startUser}、
+     *       {@code me} 落进 {@code businessKey}。</li>
+     *   <li><b>缓存键被客户端控制</b>：原实现用 {@code CACHE_KEY_MONITOR_START + businessKey} 作 Redis 键，
+     *       而 {@code businessKey} 来自 {@code me}，等于让任意调用方决定往 Redis 写哪个键。</li>
+     *   <li><b>缓存是死写入</b>：全库检索确认 {@link #CACHE_KEY_MONITOR_START} 只有这一处写、没有读取方，
+     *       监控看板也从不过 Redis，故整段缓存逻辑删除。</li>
+     * </ol>
+     *
+     * <p><b>仍未解决、需要产品口径决定</b>：本方法没有任何数据库查询，返回的 startTime 是
+     * {@link LocalDateTime#now()}、status 是硬编码 {@code "STARTED"}，即
+     * <b>接口宣称「统计流程启动情况，返回启动数量、趋势」但返回的是编造数据</b>。
+     * 真正实现它需要先确定「启动数量 / 趋势」的口径（按 procId + 日期范围统计实例数并按日聚合？）
+     * 并新增相应仓储查询，属新增业务功能，未擅自实现。
      */
     public Map<String, Object> monitorStartProcess(String procDefKey, String procDefName, String startUser, String businessKey) {
         log.info("监控流程启动: procDefKey={}, procDefName={}, startUser={}, businessKey={}", 
@@ -420,15 +439,31 @@ public class ProcessMonitorApplicationService {
         result.put("startTime", LocalDateTime.now());
         result.put("status", "STARTED");
         
-        // 缓存监控信息
-        String cacheKey = CACHE_KEY_MONITOR_START + businessKey;
-        redisTemplate.opsForValue().set(cacheKey, result, 24, TimeUnit.HOURS);
-        
         return result;
     }
 
     /**
      * 统计实例步骤办理数量
+     *
+     * <p>20261017-chenweihua-修复：
+     * <ol>
+     *   <li><b>签名与调用方错位</b>：调用方（ProcessMonitorController#countInstStepDealNum /
+     *       #countInstStepDealNumCompat）传的是 {@code (procId, startDate, endDate, me)}，而本方法形参是
+     *       {@code (instId, stepId, userId, procDefKey)} —— 四个参数<b>全部错位</b>，
+     *       导致下面的 {@code countByInstIdAndStepIdAndOperator(instId, stepId, userId)}
+     *       实际拿到的是 {@code (procId, startDate, endDate)}，查询条件无意义。</li>
+     *   <li><b>缓存是死写入</b>：{@link #CACHE_KEY_STEP_DEAL} 全库只有这一处写、没有读取方，
+     *       且键里拼的是被错位污染的 {@code instId/stepId}，故整段缓存逻辑删除。</li>
+     * </ol>
+     *
+     * <p><b>仍未解决、需要产品口径决定</b>：正确的统计口径应是「按 procId + 日期范围统计各步骤办理数，
+     * 可选按操作人过滤」，但 {@code ProcessOperateLogRepository} 只有
+     * {@code countByInstIdAndStepIdAndOperator} 与 {@code countByProcessInstanceId}，
+     * 没有「按 procDefKey + 操作时间区间」的查询。需要先定口径再补仓储方法，未擅自新增。
+     *
+     * <p>注：旧接口 {@code /process/countInstStepDealNum} 另有一条可用实现
+     * {@code ProcessInfoApplicationService#countStepDealNum(instId, me)}，语义是「按实例 + 操作人」，
+     * 与本方法的「按 procId + 日期范围」不同，二者不可混用。
      */
     public Map<String, Object> countInstStepDealNum(String instId, String stepId, String userId, String procDefKey) {
         log.info("统计实例步骤办理数量: instId={}, stepId={}, userId={}, procDefKey={}", 
@@ -444,15 +479,20 @@ public class ProcessMonitorApplicationService {
         result.put("userId", userId);
         result.put("procDefKey", procDefKey);
         
-        // 缓存统计结果
-        String cacheKey = CACHE_KEY_STEP_DEAL + instId + ":" + stepId;
-        redisTemplate.opsForValue().set(cacheKey, result, 1, TimeUnit.HOURS);
-        
         return result;
     }
 
     /**
      * 获取实例类型办理列表
+     *
+     * <p>20261017-chenweihua-核实：本方法<b>没有参数错位 bug</b>。调用方传
+     * {@code (procId, startDate, endDate, me)}，与方法体实际使用的
+     * {@code (procDefKey, startTime, endTime)} 恰好一一对应，查询
+     * {@code findByProcKeyAndStartimeOrderByStartimeDesc(procDefKey, startTime, endTime)} 口径正确。
+     *
+     * <p>唯一遗留：第 4 个形参 {@code status} 在方法体内<b>从未被使用</b>，调用方传进来的 {@code me}
+     * 会被丢弃，因此不构成越权，但也说明这个形参是多余的。为避免调用方继续误以为它在按用户过滤，
+     * 已在此写明；删除该形参属于公开方法签名变更，未擅自执行。
      */
     public List<Map<String, Object>> getInstTypeDealList(String procDefKey, String startTime, String endTime, String status) {
         log.info("获取实例类型办理列表: procDefKey={}, startTime={}, endTime={}, status={}", 

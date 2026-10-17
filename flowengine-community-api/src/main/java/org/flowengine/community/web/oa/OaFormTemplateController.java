@@ -26,8 +26,11 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.HashMap;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.Generated;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.security.SecurityContext;
 import org.flowengine.community.domain.service.oa.OaFormTemplateDomainService;
 import org.flowengine.community.web.oa.po.OaFormTemplateCategoryPO;
 import org.flowengine.community.web.oa.po.OaFormTemplatePO;
@@ -42,6 +45,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController
 @RequestMapping(value={"/fe/oa-c/form/template"})
@@ -49,6 +53,7 @@ public class OaFormTemplateController {
     private static final Logger log = LoggerFactory.getLogger(OaFormTemplateController.class);
     private final OaFormTemplateDomainService templateService;
 
+    @SaCheckPermission(value = {"oa:formTemplate:list"})
     @GetMapping(value={"/public/list"})
     @RateLimiter(name="rate:oa:default")
     public R<?> publicList(@RequestParam(required=false) String keyword, @RequestParam(required=false) String categoryId, @RequestParam(required=false) String templateType, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -58,12 +63,14 @@ public class OaFormTemplateController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:list"})
     @GetMapping(value={"/recommend/list"})
     @RateLimiter(name="rate:oa:default")
     public R<?> recommendList() {
         return R.ok((Object)this.templateService.findRecommendList());
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:list"})
     @GetMapping(value={"/my/list"})
     @RateLimiter(name="rate:oa:default")
     public R<?> myList(@RequestParam(required=false) String keyword, @RequestParam(required=false) String templateType, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -73,12 +80,14 @@ public class OaFormTemplateController {
         return R.ok((Object)page);
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:query"})
     @GetMapping(value={"/detail/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> detail(@PathVariable String id) {
         return R.ok((Object)this.templateService.findTemplateDetail(id));
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:add"})
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:default")
     public R<?> create(@RequestBody OaFormTemplatePO template) {
@@ -89,6 +98,7 @@ public class OaFormTemplateController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:edit"})
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> update(@PathVariable String id, @RequestBody OaFormTemplatePO template) {
@@ -99,6 +109,7 @@ public class OaFormTemplateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:publish"})
     @PostMapping(value={"/publish/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> publish(@PathVariable String id) {
@@ -108,6 +119,7 @@ public class OaFormTemplateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:remove"})
     @DeleteMapping(value={"/delete/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> delete(@PathVariable String id) {
@@ -117,6 +129,7 @@ public class OaFormTemplateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:use"})
     @PostMapping(value={"/use/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> use(@PathVariable String id) {
@@ -124,12 +137,14 @@ public class OaFormTemplateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:categoryList"})
     @GetMapping(value={"/category/list"})
     @RateLimiter(name="rate:oa:default")
     public R<?> categoryList() {
         return R.ok((Object)this.templateService.findCategoryList());
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:categoryAdd"})
     @PostMapping(value={"/category/create"})
     @RateLimiter(name="rate:oa:default")
     public R<?> createCategory(@RequestBody OaFormTemplateCategoryPO category) {
@@ -140,6 +155,7 @@ public class OaFormTemplateController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:categoryEdit"})
     @PutMapping(value={"/category/update/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> updateCategory(@PathVariable String id, @RequestBody OaFormTemplateCategoryPO category) {
@@ -150,6 +166,7 @@ public class OaFormTemplateController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:formTemplate:categoryRemove"})
     @DeleteMapping(value={"/category/delete/{id}"})
     @RateLimiter(name="rate:oa:default")
     public R<?> deleteCategory(@PathVariable String id) {
@@ -160,7 +177,16 @@ public class OaFormTemplateController {
     }
 
     private String getCurrentUserId() {
-        return "1";
+        // 20261016-chenweihua-安全加固：原实现把操作人固定为 "1"（租户管理员 userId），
+        // 叠加 /fe/oa-c/** 的匿名放行，匿名请求能以管理员身份增删表单模板，且留痕全部记成 1 号用户。
+        // 改为取真实登录人，取不到即抛 NotLoginException（401）：
+        // 「取不到登录人」不等于「用管理员继续」。
+        Long userId = SecurityContext.getCurrentUserIdOrNull();
+        if (userId == null) {
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                "not-login", "未登录或登录状态已失效", null);
+        }
+        return userId.toString();
     }
 
     @Generated

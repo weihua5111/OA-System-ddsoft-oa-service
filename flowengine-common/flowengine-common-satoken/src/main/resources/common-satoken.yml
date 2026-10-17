@@ -14,6 +14,9 @@ sa-token:
   is-read-cookie: false
   # 20260609-陈伟华-启用 Sa-Token 监听器，使 UserActionListener 能正常记录在线用户
   is-listener: true
-  # 20260917-chenweihua：内置模块也带上默认密钥，避免仅依赖 application.yml 时被空环境变量冲掉后无兜底
-  # 注意：环境变量若设为空串，Spring 仍可能把 sa-token.jwt-secret-key 解析成空；最终由 SaTokenConfig.applyJwtSecretKey 再兜底
+  # 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
+  # 没设就用下面的默认值」，两种情况都能正常启动。默认值是末位兜底，防止三项全空时
+  # 拿到空密钥。想要的更强密钥时，自行设置 SA_TOKEN_JWT_SECRET_KEY 覆盖即可
+  # （见 docs/20261017-生产部署安全指南.md §1.1）。
+  # 需知悉：默认值随源码库公开分发，拿到代码的人可用它签发任意 loginId 的 JWT。
   jwt-secret-key: flowengine-dev-secret-key-2026-at-least-32-chars-long

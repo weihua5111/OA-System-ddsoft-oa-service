@@ -56,6 +56,17 @@ public class InstInfoPO {
     /** 紧急程度 */
     private String urgency;
 
+    /**
+     * 紧急程度中文名（fe_wf_inst_info.urgency_name）。
+     *
+     * <p>20261016-chenweihua：此列在库里一直存在且历史数据有值，但 PO 从未映射它，
+     * 详情页只能拿 {@code urgency} 编码在代码里现推（{@code resolveUrgencyName}），
+     * 而那个 switch 在全仓有 5 份、口径还不一致。映射上来后，详情页直接读这一列，
+     * 只有列为空时才回退推导。</p>
+     */
+    @com.baomidou.mybatisplus.annotation.TableField("urgency_name")
+    private String urgencyName;
+
     /** 编号 */
     private String num;
 

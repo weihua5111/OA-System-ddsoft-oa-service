@@ -157,6 +157,8 @@ public class SubmitPostProcessService {
     private final NotificationApplicationService notificationApplicationService;
     // 20260723-新增：结束事件抄送服务（流程 status=3 时触发）
     private final EventCcApplicationService eventCcApplicationService;
+    // 20261016-chenweihua：结束时冻结运行时快照（产品第 7 条）
+    private final ProcessInstanceSnapshotService processInstanceSnapshotService;
 
     /**
      * 自身代理。
@@ -414,6 +416,11 @@ public class SubmitPostProcessService {
             return;
         }
         log.info("[提交后处理] inst_info.status 改为 3（已办结）: instId={}", instId);
+
+        // 20261016-chenweihua：状态确认落库后立刻冻结运行时快照。
+        // 放在状态更新之后而不是之前——只有真正结束的实例才需要快照；
+        // 放在之后万一快照失败，状态已是 3，实例仍可正常访问，错误可事后补。
+        processInstanceSnapshotService.persistEndSnapshot(instId);
 
         // 20260723-新增：流程结束，触发结束事件抄送（如果有配置的话）
         String procId = instInfo.getProcId();
@@ -1270,9 +1277,20 @@ public class SubmitPostProcessService {
 private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo, String stepId,
                                                  String currentUserId, String starterId,
                                                  List<String> sponsorUsers, List<String> participantUsers) {
+        // 20261016-chenweihua：原先传 instInfo.getProcId() 当 modelId，
+        // 而 fe_wf_step_setting_legacy.model_id 存的是 fe_wf_model.id 的数字雪花 ID → 恒查 0 行。
+        // 改用 modelid 列 + 实例版本，走三元组精确读取。
         String procId = instInfo != null ? instInfo.getProcId() : null;
+        String stepModelId = instInfo != null ? instInfo.getModelid() : null;
+        Integer stepProcVersion = instInfo != null
+                ? ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId()) : null;
+        if (stepModelId == null || stepModelId.isBlank() || stepProcVersion == null) {
+            log.error("[提交后处理] 无法确定实例配置版本: instId={}, modelid={}, procId={}", instId, stepModelId, procId);
+            throw WorkflowBusinessException.instanceVersionConfigMissing(
+                    instId, stepModelId, stepProcVersion, "实例既没有 modelid 列也没有可解析的 proc_id");
+        }
         // PR #5 修复：v3 表已废弃，统一走 legacy；StepApproverResolver 在 step 无配置或 userConfig 为空时直接抛 STEP_HAS_NO_APPROVER
-        String userConfigJson = stepApproverResolver.loadUserConfigJson(procId, stepId);
+        String userConfigJson = stepApproverResolver.loadUserConfigJson(stepModelId, stepProcVersion, stepId);
         Map<String, Object> userConfig;
         try {
             userConfig = OBJECT_MAPPER.readValue(userConfigJson, new TypeReference<Map<String, Object>>() {});
@@ -1418,8 +1436,17 @@ private void resolveNextStepUsersFromSetting(String instId, InstInfoPO instInfo,
                                                   String currentUserId) {
         try {
             // PR #5 修复：v3 表已废弃，统一走 legacy；userConfig 在 fe_wf_step_setting_legacy.user_config
-            String userConfigJson = stepApproverResolver.loadUserConfigJson(
-                    instInfo.getProcId(), stepId);
+            // 20261016-chenweihua：原传 instInfo.getProcId() 当 modelId（数字 ID 才匹配）→ 恒 0 行。
+            String ccModelId = instInfo.getModelid();
+            Integer ccProcVersion = ProcIdVersionResolver.resolve(instInfo.getProcVersion(), instInfo.getProcId());
+            if (ccModelId == null || ccModelId.isBlank() || ccProcVersion == null) {
+                log.error("[提交后处理-抄送] 无法确定实例配置版本: instId={}, modelid={}, procId={}",
+                        instInfo.getInstId(), ccModelId, instInfo.getProcId());
+                throw WorkflowBusinessException.instanceVersionConfigMissing(
+                        instInfo.getInstId(), ccModelId, ccProcVersion,
+                        "实例既没有 modelid 列也没有可解析的 proc_id");
+            }
+            String userConfigJson = stepApproverResolver.loadUserConfigJson(ccModelId, ccProcVersion, stepId);
             Map<String, Object> userConfig = OBJECT_MAPPER.readValue(
                     userConfigJson, new TypeReference<Map<String, Object>>() {});
             Object copyListObj = userConfig.get("copyList");

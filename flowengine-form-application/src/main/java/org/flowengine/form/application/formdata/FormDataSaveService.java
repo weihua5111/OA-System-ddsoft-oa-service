@@ -64,6 +64,29 @@ public class FormDataSaveService {
     private final FormDataMigrationService migrationService;
     private final FormSchemaParser schemaParser;
     private final ObjectMapper objectMapper;
+    /**
+     * 20261016-chenweihua：实例结束后的写入冻结钩子，实现由 workflow 模块提供。
+     *
+     * <p>用 {@code ObjectProvider} 可选注入：本模块不依赖 workflow，
+     * 未部署 workflow 时 {@code getIfAvailable()} 返回 null，按原逻辑放行。</p>
+     */
+    private final org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard;
+
+    /**
+     * 20261016-chenweihua：把写入冻结委托给流程侧的钩子。
+     *
+     * <p>钩子不存在（未部署 workflow 模块）或抛出异常时<b>不吞</b>：
+     * 吞掉等于冻结形同虚设，用户以为保存成功了其实一条指令都没进去。</p>
+     */
+    private void assertInstanceWritable(String instId) {
+        if (instId == null || instId.isBlank()) {
+            return;
+        }
+        FormDataWriteGuard guard = writeGuard.getIfAvailable();
+        if (guard != null) {
+            guard.assertWritable(instId);
+        }
+    }
     /** 20261003-G2：行级子表物理化（子表 DDL + 子表数据读写） */
     private final FormSubTableManagerService subTableManager;
     private final FormSubTableDataService subTableDataService;
@@ -82,7 +105,8 @@ public class FormDataSaveService {
                                FormSubTableManagerService subTableManager,
                                FormSubTableDataService subTableDataService,
                                FrmFieldRenameMapService renameMapService,
-                               JdbcTemplateDdlExecutor ddlExecutor) {
+                               JdbcTemplateDdlExecutor ddlExecutor,
+                               org.springframework.beans.factory.ObjectProvider<FormDataWriteGuard> writeGuard) {
         this.jdbcTemplate = jdbcTemplate;
         this.tableManager = tableManager;
         this.dataRepository = dataRepository;
@@ -93,6 +117,9 @@ public class FormDataSaveService {
         this.subTableDataService = subTableDataService;
         this.renameMapService = renameMapService;
         this.ddlExecutor = ddlExecutor;
+        // 20261016-chenweihua：本类用手写构造器（不是 @RequiredArgsConstructor），
+        // 新增依赖必须在这里显式赋值，否则字段恒为 null。
+        this.writeGuard = writeGuard;
     }
 
     /**
@@ -127,6 +154,11 @@ public class FormDataSaveService {
                                     String currentStepId, String shareStepId,
                                     String formKey, Integer formVersion,
                                     Map<String, Object> formData, boolean isDraft, String operator) {
+        // 20261016-chenweihua：已结束的流程实例不允许再改表单数据。
+        // 产品第 7 条：结束后唯一能更新的是流程日志。
+        // 放在最前面：避免为一个注定要失败的保存白跑一遍建表检查与 upsert。
+        assertInstanceWritable(instId);
+
         // 20260801-原为 System.out.println 全量调试：便于追踪保存流程
         // 20261013-chenweihua: 改走 log.debug。落 stdout 会绕过 logback 的级别与
         // appender 配置（生产按 warn 过滤时它照样刷屏），且不带 instId 上下文无法定位。

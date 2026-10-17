@@ -24,6 +24,8 @@
  */
 package org.flowengine.community.web.oa;
 
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -53,6 +55,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 
 @RestController(value="flowengineCommunityOaTaskController")
 @RequestMapping(value={"/fe/oa-c/task"})
@@ -61,6 +64,7 @@ public class OaTaskController {
     private final OaTaskService taskService;
     private final OaTaskMiniService taskMiniService;
 
+    @SaCheckPermission(value = {"oa:task:list"})
     @GetMapping(value={"/list"})
     @RateLimiter(name="rate:oa:task", fallbackMethod="rateLimitFallback")
     @CircuitBreaker(name="rate:oa:task", fallbackMethod="circuitBreakerFallback")
@@ -72,6 +76,7 @@ public class OaTaskController {
         return R.ok(page);
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/detail/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> detail(@PathVariable String id) {
@@ -82,6 +87,7 @@ public class OaTaskController {
         return R.ok(task);
     }
 
+    @SaCheckPermission(value = {"oa:task:add"})
     @PostMapping(value={"/create"})
     @RateLimiter(name="rate:oa:task")
     public R<?> create(@RequestBody OaTaskCreateDTO dto) {
@@ -93,6 +99,7 @@ public class OaTaskController {
         return R.ok((Object)id);
     }
 
+    @SaCheckPermission(value = {"oa:task:edit"})
     @PutMapping(value={"/update/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> update(@PathVariable Long id, @RequestBody OaTaskCreateDTO dto) {
@@ -105,6 +112,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:remove"})
     @DeleteMapping(value={"/delete/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> delete(@PathVariable String id) {
@@ -115,6 +123,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/count/stat"})
     @RateLimiter(name="rate:oa:task")
     public R<?> countStat(@RequestParam(required=false) String searchType, @RequestParam(required=false) Integer priority, @RequestParam(required=false) String joinType, @RequestParam(required=false) String title, @RequestParam(required=false) List<String> searchUsers) {
@@ -125,18 +134,21 @@ public class OaTaskController {
         return R.ok(stat);
     }
 
+    @SaCheckPermission(value = {"oa:task:statusQuery"})
     @GetMapping(value={"/status/dict"})
     @RateLimiter(name="rate:oa:task")
     public R<?> statusDict() {
         return R.ok(List.of(Map.of("label", "\u5168\u90e8", "value", "0"), Map.of("label", "\u5f85\u5206\u914d", "value", "1"), Map.of("label", "\u672a\u5f00\u59cb", "value", "2"), Map.of("label", "\u8fdb\u884c\u4e2d", "value", "3"), Map.of("label", "\u5df2\u8d85\u65f6", "value", "4"), Map.of("label", "\u5df2\u5b8c\u6210", "value", "5"), Map.of("label", "\u5df2\u6682\u505c", "value", "9")));
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/type/dict"})
     @RateLimiter(name="rate:oa:task")
     public R<?> typeDict() {
         return R.ok(List.of(Map.of("label", "\u5e38\u89c4\u4efb\u52a1", "value", "normal"), Map.of("label", "\u7d27\u6025\u4efb\u52a1", "value", "urgent"), Map.of("label", "\u9879\u76ee\u4efb\u52a1", "value", "project")));
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/emergency/dict"})
     @RateLimiter(name="rate:oa:task")
     public R<?> emergencyDict() {
@@ -153,6 +165,7 @@ public class OaTaskController {
         return R.fail((int)503, (String)"\u670d\u52a1\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5");
     }
 
+    @SaCheckPermission(value = {"oa:task:list"})
     @RequestMapping(value={"/mini/list"}, method={RequestMethod.GET, RequestMethod.POST})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniList(@RequestParam(required=false) String keyword, @RequestParam(required=false) Integer status, @RequestParam(required=false) Integer priority, @RequestParam(required=false) String relatedType, @RequestParam(required=false) String type, @RequestParam(required=false) String label, @RequestParam(required=false) String projectId, @RequestParam(required=false) String beginCreateDate, @RequestParam(required=false) String endCreateDate, @RequestParam(required=false) String beginDeadline, @RequestParam(required=false) String endDeadline, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize, @RequestBody(required=false) Map<String, Object> body) {
@@ -173,6 +186,7 @@ public class OaTaskController {
         return R.ok(page);
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/mini/detail/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniDetail(@PathVariable String id) {
@@ -180,6 +194,7 @@ public class OaTaskController {
         return task != null ? R.ok(task) : R.fail((String)"\u4efb\u52a1\u4e0d\u5b58\u5728");
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/mini/count/stat"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniCountStat(@RequestParam(required=false) String searchType, @RequestParam(required=false) String relatedType) {
@@ -187,6 +202,7 @@ public class OaTaskController {
         return R.ok(stat);
     }
 
+    @SaCheckPermission(value = {"oa:task:start"})
     @GetMapping(value={"/mini/start/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniStart(@PathVariable String orderId) {
@@ -196,6 +212,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:pause"})
     @GetMapping(value={"/mini/pause/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniPause(@PathVariable String orderId) {
@@ -205,6 +222,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:resume"})
     @GetMapping(value={"/mini/resume/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniResume(@PathVariable String orderId) {
@@ -214,6 +232,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:finish"})
     @GetMapping(value={"/mini/finish/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniFinish(@PathVariable String orderId) {
@@ -223,6 +242,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:cancelFinish"})
     @GetMapping(value={"/mini/cancelFinish/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniCancelFinish(@PathVariable String id) {
@@ -232,6 +252,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:fav"})
     @PostMapping(value={"/mini/fav/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniFav(@PathVariable String orderId) {
@@ -239,6 +260,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:cancelFav"})
     @DeleteMapping(value={"/mini/cancelFav/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniCancelFav(@PathVariable String orderId) {
@@ -246,6 +268,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:subscribe"})
     @PostMapping(value={"/mini/subscribe/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniSubscribe(@PathVariable String orderId) {
@@ -253,6 +276,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:cancelSubscribe"})
     @DeleteMapping(value={"/mini/cancelSubscribe/{orderId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniCancelSubscribe(@PathVariable String orderId) {
@@ -260,6 +284,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:assign"})
     @PostMapping(value={"/mini/assign"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniAssign(@RequestBody TaskMiniAssignDTO dto) {
@@ -270,6 +295,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:memberRemove"})
     @DeleteMapping(value={"/mini/member"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniRemoveMember(@RequestParam String orderId, @RequestParam String memberUserId) {
@@ -277,6 +303,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:predecessor"})
     @PostMapping(value={"/mini/predecessor/{orderId}/{relatedId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniSetPredecessor(@PathVariable String orderId, @PathVariable String relatedId) {
@@ -284,6 +311,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:successor"})
     @PostMapping(value={"/mini/successor/{orderId}/{relatedId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniSetSuccessor(@PathVariable String orderId, @PathVariable String relatedId) {
@@ -291,6 +319,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:relationRemove"})
     @DeleteMapping(value={"/mini/relation"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniRemoveRelation(@RequestParam String orderId, @RequestParam String relatedId, @RequestParam String relatedType) {
@@ -298,6 +327,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:childAdd"})
     @PostMapping(value={"/mini/child/{id}/{parentId}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniSetChild(@PathVariable String id, @PathVariable String parentId) {
@@ -305,6 +335,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:childRemove"})
     @DeleteMapping(value={"/mini/child/{id}"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniRemoveChild(@PathVariable String id) {
@@ -312,6 +343,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/mini/tree"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniTree(@RequestParam(required=false) String relatedType) {
@@ -319,6 +351,7 @@ public class OaTaskController {
         return R.ok(tree);
     }
 
+    @SaCheckPermission(value = {"oa:task:week"})
     @GetMapping(value={"/mini/week"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniWeek(@RequestParam(required=false) String relatedType, @RequestParam(required=false) Integer status, @RequestParam(required=false) String beginDate, @RequestParam(required=false) String endDate) {
@@ -326,6 +359,7 @@ public class OaTaskController {
         return R.ok(list);
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/mini/calendar"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniCalendar(@RequestParam(required=false) String relatedType, @RequestParam(required=false) String beginDate, @RequestParam(required=false) String endDate) {
@@ -333,6 +367,7 @@ public class OaTaskController {
         return R.ok(list);
     }
 
+    @SaCheckPermission(value = {"oa:task:query"})
     @GetMapping(value={"/mini/calendarCount"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniCalendarCount(@RequestParam(required=false) String beginCreateDate, @RequestParam(required=false) String endCreateDate) {
@@ -340,6 +375,7 @@ public class OaTaskController {
         return R.ok((Object)count);
     }
 
+    @SaCheckPermission(value = {"oa:task:logList"})
     @GetMapping(value={"/mini/log/list"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniLogList(@RequestParam(required=false) String taskId, @RequestParam(required=false, defaultValue="1") int pageNo, @RequestParam(required=false, defaultValue="20") int pageSize) {
@@ -347,6 +383,7 @@ public class OaTaskController {
         return R.ok(logs);
     }
 
+    @SaCheckPermission(value = {"oa:task:list"})
     @GetMapping(value={"/mini/favorites"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniFavorites(@RequestParam(required=false) String keyword) {
@@ -354,6 +391,7 @@ public class OaTaskController {
         return R.ok(list);
     }
 
+    @SaCheckPermission(value = {"oa:task:urge"})
     @PostMapping(value={"/mini/urge"})
     @RateLimiter(name="rate:oa:task")
     public R<?> miniUrge(@RequestBody TaskMiniUrgeDTO dto) {
@@ -412,8 +450,15 @@ public class OaTaskController {
     }
 
     private String getCurrentUserId() {
+        // 20261016-chenweihua-安全加固：原实现取不到登录人时兜底返回 "1"（租户管理员），
+        // 叠加 /fe/oa-c/** 的匿名放行，等于匿名请求可以管理员身份创建/指派/催办任务。
+        // 「取不到登录人」不是「用管理员继续」的理由，这里直接抛 NotLoginException（401）。
         Long userId = SecurityContext.getCurrentUserIdOrNull();
-        return userId != null ? userId.toString() : "1";
+        if (userId == null) {
+            throw NotLoginException.newInstance(StpUtil.getLoginType(),
+                "not-login", "未登录或登录状态已失效", null);
+        }
+        return userId.toString();
     }
 
     @Generated

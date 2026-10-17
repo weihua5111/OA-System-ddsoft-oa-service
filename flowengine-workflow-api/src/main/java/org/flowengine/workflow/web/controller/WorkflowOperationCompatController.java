@@ -1,11 +1,11 @@
 package org.flowengine.workflow.web.controller;
 
-import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.application.workflow.dto.CcSaveRequest;
 import org.flowengine.workflow.application.workflow.dto.UrgeProcessDTO;
@@ -106,15 +106,15 @@ public class WorkflowOperationCompatController {
         return R.ok();
     }
 
-    private String pickUserId(String userId) {
-        if (userId != null && !userId.isBlank()) {
-            return userId;
-        }
-        try {
-            return StpUtil.getLoginIdAsString();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("用户ID不能为空且当前会话未登录");
-        }
+    /**
+     * 解析操作人。
+     *
+     * <p>20261017-chenweihua-安全加固（N-05）：操作人<b>只</b>认登录态，请求体里的
+     * userId / me / operatorId 一律忽略。原实现优先采信客户端传值，
+     * 对 back 接口传 {@code operatorId=<他人ID>} 即可冒充他人退回任务。
+     */
+    private String pickUserId(String clientSupplied) {
+        return CurrentUser.id(clientSupplied);
     }
 
     private String stringValue(Map<String, Object> body, String... keys) {
