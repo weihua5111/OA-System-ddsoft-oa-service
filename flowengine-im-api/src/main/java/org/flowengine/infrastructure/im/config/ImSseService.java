@@ -286,7 +286,18 @@ public class ImSseService {
 
         // 注册回调
         emitter.onCompletion(() -> removeConnection(userId, connection));
-        emitter.onTimeout(() -> removeConnection(userId, connection));
+        emitter.onTimeout(() -> {
+            removeConnection(userId, connection);
+            // 20261017-chenweihua：超时后必须显式 complete。
+            // 背景：SSE_TIMEOUT_MS 是 1 小时，到点后 Spring 的
+            // TimeoutDeferredResultProcessingInterceptor 会检查「异步结果是否已设置」，
+            // 没设置就把 AsyncRequestTimeoutException 设为错误结果。该异常无人处理，
+            // 一路冒到 ApplicationGlobalExceptionHandler 被打成 ERROR 全栈 ——
+            // 而这根本不是错误，只是长连接正常到期、客户端该重连了。
+            // 线上表现是 sys-error.log 被这类堆栈刷满，真实故障反而被淹没。
+            // 显式 complete 等于告诉框架「这个异步请求我已经处理完了」，异常就不会产生。
+            emitter.complete();
+        });
         emitter.onError(e -> {
             log.debug("[SSE] 用户{}连接错误: {}", userId, e.getMessage());
             removeConnection(userId, connection);
