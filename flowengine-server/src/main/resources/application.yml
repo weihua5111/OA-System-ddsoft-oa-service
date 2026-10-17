@@ -320,41 +320,13 @@ sa-token:
   active-timeout: -1
   # 20260908-陈伟华-启用JWT以支持extra扩展参数，now-timeout为0时启用JWT模式
   now-timeout: 0
-  # 全局排除路径（所有过滤器和拦截器都会忽略这些路径）
-  # ⚠️ 20261017-chenweihua-安全审计发现（N-51）：**本段是死配置，内容不会生效。**
-  # 原因：SaTokenConfig#getSaTokenConfig 把 sa-token.* 绑定到 cn.dev33.satoken.config.SaTokenConfig，
-  # 而该类**没有 excludes 属性**，整段绑定后被静默丢弃（无报错、无告警）。
-  # 真正生效的排除名单是下方 security.excludes（由 SecurityConfig 传给 Sa-Token 拦截器）。
-  # 危害在于误导：维护者读到这里会以为 /auth/*、/ws-redis/** 等已全局排除，
-  # 从而判断「这个接口不需要额外防护」，而实际上并未排除。
-  # 建议：确认无历史依赖后整段删除；或改为在启动期校验该前缀能被实际绑定，绑定失败即拒绝启动。
-  # 本轮按最小改动原则仅加注释、未删除，请后续决策。
-  # 20260427-修复：登录页面的 /auth/* 接口不需要认证
-  # 20260505-陈伟华-修复：/api/login 和 /api/tenant/list 也需要排除
-  excludes:
-    - /auth/*
-    - /auth/**
-    - /api/login
-    - /api/tenant/list
-    - /*.html
-    - /**/*.html
-    - /**/*.css
-    - /**/*.js
-    - /favicon.ico
-    - /error
-    - /*/api-docs
-    - /*/api-docs/**
-    - /api/performance
-    # 20261016-chenweihua-安全加固：删除 /ws-redis/** 排除。
-    # 该端点是 Redis 命令终端，必须与其他接口一样经过 Sa-Token 登录校验；
-    # 注册开关与来源白名单见 RedisWebSocketConfig（flowengine.redis-console.*）。
-    - /studio/collab
-    - /flowable-api/**
-    - /flowable-api/*
-    - /workflow/model/image/**
-    # 登录页面设置（无需鉴权，登录页渲染时调用）
-    - /system/loginSettings
-    - /system/loginSettings/template/**
+  # 20261017-chenweihua（N-51，用户决策整段删除）：原此处有一整段 sa-token.excludes，
+  # 经核实是**死配置**——SaTokenConfig 把 sa-token.* 绑定到 cn.dev33.satoken.config.SaTokenConfig，
+  # 而该类没有 excludes 属性，整段绑定后被静默丢弃，从未生效过（危害是误导维护者
+  # 以为 /auth/*、/ws-redis/** 等已全局排除，从而判断这些接口不需要额外防护）。
+  # 真正生效的排除名单在下方 security.excludes（由 SecurityConfig 传给 Sa-Token 拦截器），
+  # 原列表中的路径已全部在那覆盖，故此处删除无任何行为变化。
+  # 教训：以后要给 Sa-Token 加排除路径，只改 security.excludes，不要再往本节点下写。
 
 # security配置
 security:

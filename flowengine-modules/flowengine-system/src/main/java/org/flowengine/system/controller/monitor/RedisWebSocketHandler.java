@@ -33,7 +33,9 @@ import java.util.*;
  * 
  * 安全加固：添加登录认证检查，移除危险命令
  * 20261017-chenweihua：新增每条命令前的登录态/吊销复验（A01-7 遗留项），
- * 见 revalidateSession() 与 handleTextMessage() 开头的调用
+ * 见 revalidateSession() 与 handleTextMessage() 开头的调用；
+ * 同日起 CONFIRM_ 前缀确认机制修复生效（O5）：危险命令由「直接拒绝」改为
+ * 「显式确认 + 审计日志后放行」，见 handleTextMessage() 的确认分支
  */
 @Slf4j
 @Component
@@ -57,6 +59,7 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     private static final String CLR_GREEN = ESC + "[32m";
     private static final String CLR_YELLOW = ESC + "[33m";
     private static final String CLR_CYAN = ESC + "[36m";
+    private static final String CLR_RED = ESC + "[31m";
     private static final String CLR_RESET = ESC + "[0m";
 
     /**
@@ -87,6 +90,15 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     private static final Set<String> DANGEROUS_COMMANDS = Set.of(
         "FLUSHDB", "FLUSHALL", "CONFIG", "SHUTDOWN", "DEBUG"
     );
+
+    /**
+     * 20261017-chenweihua（O5）：危险命令确认前缀。
+     * <p>历史问题：提示语要求「输入 CONFIRM_FLUSHALL 确认执行」，但全链路没有任何地方
+     * 剥离该前缀——带前缀的命令会原样进入 execute()，按未知命令报错，提示语从一开始就是坏的
+     * （副作用是危险命令实际全禁，fail-closed 方向安全但不可用）。现按「显式确认 + 审计日志」
+     * 口径修复：只有带此前缀<b>且</b>剥离后确实是危险命令才放行，每次执行都落审计日志。</p>
+     */
+    private static final String CONFIRM_PREFIX = "CONFIRM_";
 
     private final RedisTemplate<byte[], byte[]> redisTemplate;
     private final RedisClient redisClient;
@@ -158,6 +170,18 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
         SessionInfo info = sessions.get(session.getId());
         if (info == null) return;
 
+        // 20261017-chenweihua（O5，用户决策「修好+审计日志」）：CONFIRM_ 前缀确认。
+        // 仅对危险命令生效：剥离前缀后必须命中 DANGEROUS_COMMANDS，否则一律按原样处理
+        // （最终走 unknown command，fail-closed 不变）。
+        boolean confirmedDangerous = false;
+        if (input.regionMatches(true, 0, CONFIRM_PREFIX, 0, CONFIRM_PREFIX.length())) {
+            String stripped = input.substring(CONFIRM_PREFIX.length()).trim();
+            if (isDangerousCommand(stripped)) {
+                input = stripped;
+                confirmedDangerous = true;
+            }
+        }
+
         String upper = input.toUpperCase();
 
         if ("QUIT".equals(upper)) {
@@ -173,6 +197,12 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
 
         for (String dangerous : DANGEROUS_COMMANDS) {
             if (upper.startsWith(dangerous)) {
+                if (confirmedDangerous) {
+                    // 已显式确认：先落审计日志再放行（进入下面的 MULTI/执行流程）。
+                    // 日志带操作人 loginId 与完整命令——高危可逆/不可逆操作的归属必须可追溯。
+                    auditDangerousCommand(session, input);
+                    break;
+                }
                 sendMessage(session,
                     "\r\n" + CLR_YELLOW + "[警告] 这是一条高危命令！" + CLR_RESET + "\r\n" +
                     "如确认要执行，请在命令前加上 CONFIRM_\r\n" +
@@ -224,6 +254,37 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         sessions.remove(session.getId());
         log.info("[Redis-CLI] 连接已关闭: {}, status: {}", session.getId(), status);
+    }
+
+    /**
+     * 20261017-chenweihua（O5）：判定一条（已剥离 CONFIRM_ 前缀的）命令是否为危险命令。
+     * 与危险命令拦截用同一套前缀匹配口径，保证「提示语说危险 → 确认后一定放行」。
+     */
+    private static boolean isDangerousCommand(String input) {
+        if (input == null || input.isBlank()) {
+            return false;
+        }
+        String upper = input.trim().toUpperCase(Locale.ROOT);
+        for (String dangerous : DANGEROUS_COMMANDS) {
+            if (upper.startsWith(dangerous)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 20261017-chenweihua（O5，用户决策「修好+审计日志」）：危险命令审计日志。
+     *
+     * <p>FLUSHALL/SHUTDOWN/DROP 类操作事后无法从数据侧追溯「谁干的」，
+     * 因此放行的前提就是留痕：WARN 级别（区别于普通 INFO 命令日志，便于告警采集），
+     * 记录操作人 loginId（来自握手时下沉的会话属性）、WS 会话 ID 与完整命令原文
+     * （含参数——审计的意义正在于知道动的是哪个库/哪类键）。</p>
+     */
+    private void auditDangerousCommand(WebSocketSession session, String command) {
+        Object attr = session.getAttributes().get(WebSocketConstants.LOGIN_USER_KEY);
+        String operator = (attr instanceof LoginUser loginUser) ? loginUser.getLoginId() : "unknown";
+        log.warn("[Redis-CLI][高危操作审计] 操作人={}, 会话={}, 命令={}", operator, session.getId(), command);
     }
 
     /**
@@ -307,7 +368,9 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
             if (parts == null || parts.length == 0) return "(empty command)";
 
             String cmd = parts[0].toUpperCase();
-            if (!ALLOWED_COMMANDS.contains(cmd)) {
+            // 20261017-chenweihua（O5）：危险命令经 handleTextMessage 的 CONFIRM_ 确认 + 审计后才可能到达这里，
+            // 白名单放行由那一层守门；本层只做类型判定，不再重复拦截。
+            if (!ALLOWED_COMMANDS.contains(cmd) && !DANGEROUS_COMMANDS.contains(cmd)) {
                 return "(error) ERR unknown command '" + cmd + "'";
             }
 
@@ -497,6 +560,15 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
                     return String.join("\r\n", vals.stream().map(Object::toString).toList());
                 } catch (Exception e) { return "(error) " + e.getMessage(); }
             }
+            // 20261017-chenweihua（O5）：危险命令经 CONFIRM_ 确认 + 审计日志后放行，
+            // 统一走 native 通道执行（executeNative 的 dispatch 兜底支持这些命令）。
+            case "FLUSHDB", "FLUSHALL", "CONFIG", "SHUTDOWN", "DEBUG" -> {
+                StringBuilder raw = new StringBuilder(cmd);
+                for (String a : args) {
+                    raw.append(' ').append(a);
+                }
+                return executeNative(raw.toString());
+            }
             default -> { return "(error) command '" + cmd + "' not supported in Web CLI"; }
         }
     }
@@ -665,6 +737,13 @@ public class RedisWebSocketHandler extends TextWebSocketHandler {
             "  Set:    SADD | SMEMBERS | SISMEMBER | SCARD\r\n" +
             "  Hash:   HSET/HGET | HGETALL | HLEN | HKEYS | HVALS\r\n" +
             "  事务:   MULTI | EXEC | DISCARD\r\n" +
+            "\r\n" +
+            // 20261017-chenweihua（O5）：把确认机制写进帮助——修好 CONFIRM_ 后必须让用户知道怎么用，
+            // 并明示「会记审计日志」，让放行高危操作有对应的事后约束。
+            "  高危命令: " + CLR_RED + "FLUSHDB / FLUSHALL / CONFIG / SHUTDOWN / DEBUG" + CLR_RESET + "\r\n" +
+            "    直接输入会被拒绝；确认执行请加 CONFIRM_ 前缀，例如:\r\n" +
+            "      CONFIRM_FLUSHALL\r\n" +
+            "    高危命令不可逆，且每次执行都会记录审计日志（操作人+命令原文）\r\n" +
             "\r\n" +
             "  其他: HELP | QUIT(退出)\r\n" +
             "\r\n" +
