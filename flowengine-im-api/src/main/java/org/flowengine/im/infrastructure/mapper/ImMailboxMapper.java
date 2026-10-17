@@ -19,8 +19,9 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
 
     @Select("""
             SELECT id, mail_id, receiver_id, receiver_name, receiver_avatar, read_status, read_time,
+                   title, overview,
                    create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mailbox
             WHERE id = #{id} AND del_flag = '0'
@@ -29,8 +30,9 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
 
     @Select("""
             SELECT id, mail_id, receiver_id, receiver_name, receiver_avatar, read_status, read_time,
+                   title, overview,
                    create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mailbox
             WHERE mail_id = #{mailId} AND del_flag = '0'
@@ -40,8 +42,9 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
 
     @Select("""
             SELECT id, mail_id, receiver_id, receiver_name, receiver_avatar, read_status, read_time,
+                   title, overview,
                    create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mailbox
             WHERE receiver_id = #{receiverId} AND del_flag = '0'
@@ -51,8 +54,9 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
 
     @Select("""
             SELECT id, mail_id, receiver_id, receiver_name, receiver_avatar, read_status, read_time,
+                   title, overview,
                    create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mailbox
             WHERE receiver_id = #{receiverId} AND read_status = #{readStatus} AND del_flag = '0'
@@ -66,9 +70,11 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
 
     @Insert("""
             INSERT INTO im_mailbox (mail_id, receiver_id, receiver_name, receiver_avatar,
-                                    read_status, read_time, del_flag, create_by, create_time, update_by, update_time, remark)
+                                    read_status, read_time, title, overview,
+                                    del_flag, create_by, create_time, update_by, update_time, remark)
             VALUES (#{mailId}, #{receiverId}, #{receiverName}, #{receiverAvatar},
-                    COALESCE(#{readStatus}, '0'), #{readTime}, '0', #{createBy},
+                    COALESCE(#{readStatus}, '0'), #{readTime}, #{title}, #{overview},
+                    '0', #{createBy},
                     COALESCE(#{createTime}, NOW()), #{updateBy}, COALESCE(#{updateTime}, NOW()), #{remark})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")

@@ -1,6 +1,7 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,8 +13,6 @@ import org.flowengine.application.im.dto.MessageFavoriteDTO;
 import org.flowengine.application.im.service.ImFavoriteApplicationService;
 import org.flowengine.common.result.R;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * IM 消息收藏 Controller（P1-6）
@@ -66,7 +65,7 @@ public class ImFavoriteController {
 
     @GetMapping("/list")
     @Operation(summary = "获取收藏列表", description = "分页获取当前用户的收藏列表")
-    public R<List<MessageFavoriteDTO>> getFavoriteList(
+    public R<IPage<MessageFavoriteDTO>> getFavoriteList(
             @Parameter(description = "页码") @RequestParam(required = false, defaultValue = "1") Integer page,
             @Parameter(description = "每页大小") @RequestParam(required = false, defaultValue = "20") Integer pageSize) {
         try {

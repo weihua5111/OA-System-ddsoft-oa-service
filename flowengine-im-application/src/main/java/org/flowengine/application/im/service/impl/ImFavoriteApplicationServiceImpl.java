@@ -1,5 +1,7 @@
 package org.flowengine.application.im.service.impl;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.MessageFavoriteDTO;
@@ -26,6 +28,15 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationService {
+
+    /**
+     * 深分页上限：最多翻到第 10 万条。
+     * <p>
+     * 20261017-chenweihua：OFFSET 是要数据库先扫过再丢弃的，超过这个量级没有性能意义，
+     * 不设限等于允许构造 page 参数把数据库拖垮。上限值取业务上不可能触及的量级，
+     * 正常用户永远碰不到，只拦恶意构造。
+     */
+    private static final long MAX_PAGE_OFFSET = 100_000L;
 
     private final ImMessageFavoriteMapper favoriteMapper;
     private final ImMessageRepository messageRepository;
@@ -110,20 +121,32 @@ public class ImFavoriteApplicationServiceImpl implements ImFavoriteApplicationSe
     }
 
     @Override
-    public List<MessageFavoriteDTO> getFavoriteList(Integer page, Integer pageSize) {
-        Long userId = getCurrentUserId();
-        if (userId == null) {
-            return new ArrayList<>();
-        }
+    public IPage<MessageFavoriteDTO> getFavoriteList(Integer page, Integer pageSize) {
         int size = Math.min(Math.max(pageSize == null ? 20 : pageSize, 1), 100);
         int p = Math.max(page == null ? 1 : page, 1);
-        int offset = (p - 1) * size;
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return new Page<>(p, size);
+        }
+        // 20261017-chenweihua：offset 改 long。
+        // 原来 (p - 1) * size 用 int，page=21500000、pageSize=100 时结果回绕成负数，
+        // PostgreSQL 直接拒绝（OFFSET 不能为负），错误又被 Controller 的 catch(Exception)
+        // 吞成"获取收藏列表失败"，本该是参数校验的问题被表现成数据库故障。
+        // 顺带加了深分页上限：offset 再大也是全表扫完再丢弃，深翻页没有性能意义，
+        // 不设限等于允许构造参数把数据库拖垮。
+        long offset = Math.min((long) (p - 1) * size, MAX_PAGE_OFFSET);
         List<ImMessageFavoritePO> rows = favoriteMapper.selectByUserId(String.valueOf(userId), size, offset);
         List<MessageFavoriteDTO> list = new ArrayList<>(rows.size());
         for (ImMessageFavoritePO row : rows) {
             list.add(toDto(row));
         }
-        return list;
+        // 20261017-chenweihua：这里是手写 LIMIT/OFFSET 查询，不是 MP 的 selectPage，
+        // total 不会被自动回填，必须显式 count 一次，否则前端分页控件拿不到总条数。
+        // 代价是每次请求多一条 COUNT，走 user_id 索引（idx_im_fav_user_time），收藏量级下可忽略。
+        Page<MessageFavoriteDTO> result = new Page<>(p, size);
+        result.setRecords(list);
+        result.setTotal(favoriteMapper.countByUserId(String.valueOf(userId)));
+        return result;
     }
 
     @Override

@@ -12,6 +12,7 @@ import org.flowengine.application.im.service.ImMessageReliabilityService;
 import org.flowengine.application.im.service.ImReadRecordService;
 import org.flowengine.application.im.service.ImSessionApplicationService;
 import org.flowengine.application.im.service.ImTypingService;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImDevicePresenceService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
@@ -101,7 +102,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         // exception」并强制关会话，日志里就成了两条互相干扰的错误。这里把「发不出去」直接当成
         // 「连接已消失」：注销登记并结束，后面的上线流程（拉离线消息、同步群成员）没有再跑的意义。
         String welcomeMsg = objectMapper.writeValueAsString(Map.of(
-                "type", "open",
+                "type", ImPushTypeConstants.OPEN,
                 "userId", userId,
                 "timestamp", System.currentTimeMillis()
         ));
@@ -192,7 +193,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         try {
             // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
             String selfOnlineMsg = objectMapper.writeValueAsString(Map.of(
-                    "type", "user_login",
+                    "type", ImPushTypeConstants.USER_LOGIN,
                     "userId", userId,
                     "content", "online"
             ));
@@ -207,7 +208,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 if (pushed >= maxList) break;
 
                 String msg = objectMapper.writeValueAsString(Map.of(
-                        "type", "user_login",
+                        "type", ImPushTypeConstants.USER_LOGIN,
                         "userId", onlineUserId,
                         "content", "online"
                 ));
@@ -222,7 +223,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 if (pushed >= maxList) break;
 
                 String msg = objectMapper.writeValueAsString(Map.of(
-                        "type", "user_login",
+                        "type", ImPushTypeConstants.USER_LOGIN,
                         "userId", sseUserId,
                         "content", "online"
                 ));
@@ -279,12 +280,20 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             // 20260911：上行业务依赖 LoginHelper，临时绑定握手时的 token
             String token = extractToken(session);
             switch (type) {
-                case "friend" -> ImSaTokenBinder.runWithToken(token, () -> handleFriendMessage(userId, data, session));
-                case "group" -> ImSaTokenBinder.runWithToken(token, () -> handleGroupMessage(userId, data, session));
-                case "msg_state" -> ImSaTokenBinder.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
-                case "typing" -> ImSaTokenBinder.runWithToken(token, () -> handleTypingMessage(userId, data));
-                case "heartbeat" -> handleHeartbeat(userId, session);
-                default -> log.debug("[WS] 未知消息类型: {}", type);
+                case ImPushTypeConstants.FRIEND -> ImSaTokenBinder.runWithToken(token, () -> handleFriendMessage(userId, data, session));
+                case ImPushTypeConstants.GROUP -> ImSaTokenBinder.runWithToken(token, () -> handleGroupMessage(userId, data, session));
+                case ImPushTypeConstants.MSG_STATE -> ImSaTokenBinder.runWithToken(token, () -> handleMsgStateMessage(userId, data, session));
+                case ImPushTypeConstants.TYPING -> ImSaTokenBinder.runWithToken(token, () -> handleTypingMessage(userId, data));
+                case ImPushTypeConstants.HEARTBEAT -> handleHeartbeat(userId, session);
+                // 20261017-chenweihua：未知 type 原来只 log.debug 后静默丢弃。
+                // 客户端发完就等回执，收不到任何东西就永远挂着，既不知道失败也不知道原因，
+                // 最后只能靠超时兜底，而超时点在业务层看不出来。
+                // 这里补一条 error 回包：回包文案固定，不把 type 原样回显，
+                // 避免把客户端可控的任意字符串反射回报文；原始 type 只留在服务端日志里排查。
+                default -> {
+                    log.debug("[WS] 未知消息类型: userId={}, type={}", userId, type);
+                    sendError(session, "不支持的消息类型");
+                }
             }
         } catch (Exception e) {
             log.error("[WS] 消息处理异常: userId={}, error={}", userId, e.getMessage());
@@ -409,7 +418,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             // 20260911-修复：sendMessage 事务后已通过 ImRealtimePushService 三通道推送，此处不再重复推送，避免双份消息
 
             String ack = objectMapper.writeValueAsString(Map.of(
-                    "type", "ack",
+                    "type", ImPushTypeConstants.ACK,
                     "msgId", cid,
                     "status", "ok",
                     "timestamp", ts
@@ -465,7 +474,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             // 20260911-修复：群推送已由 sendMessage → pushWithFallback（查成员 + RealtimePush）完成，此处不再重复推送/全员广播
 
             String ack = objectMapper.writeValueAsString(Map.of(
-                    "type", "ack",
+                    "type", ImPushTypeConstants.ACK,
                     "msgId", cid,
                     "status", "ok",
                     "timestamp", ts
@@ -496,7 +505,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
             }
 
             Map<String, Object> readStateMsg = Map.ofEntries(
-                    Map.entry("type", "msg_state"),
+                    Map.entry("type", ImPushTypeConstants.MSG_STATE),
                     Map.entry("fromId", userId),
                     Map.entry("id", userId),
                     Map.entry("endMsgId", endMsgId != null ? endMsgId : ""),
@@ -574,7 +583,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
                 devicePresenceService.refresh(userId, deviceId);
             }
             String response = objectMapper.writeValueAsString(Map.of(
-                    "type", "heartbeat",
+                    "type", ImPushTypeConstants.HEARTBEAT,
                     "timestamp", System.currentTimeMillis()
             ));
             session.sendMessage(new TextMessage(response));
@@ -701,7 +710,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
     private void sendError(WebSocketSession session, String message) {
         try {
             String error = objectMapper.writeValueAsString(Map.of(
-                    "type", "error",
+                    "type", ImPushTypeConstants.ERROR,
                     "message", message,
                     "timestamp", System.currentTimeMillis()
             ));
@@ -732,7 +741,7 @@ public class ImWebSocketHandler extends TextWebSocketHandler {
         String msg;
         try {
             msg = objectMapper.writeValueAsString(Map.of(
-                    "type", "user_login",
+                    "type", ImPushTypeConstants.USER_LOGIN,
                     "userId", userId,
                     "content", status
             ));

@@ -3,6 +3,7 @@ package org.flowengine.application.im.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImOfflineQueueService;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSseService;
 import org.flowengine.infrastructure.im.config.ImTransportService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
@@ -359,7 +360,7 @@ public class ImMessageReliabilityService {
             var session = wsRegistry.get(message.getToUserId());
             if (session != null && session.isOpen()) {
                 String payload = objectMapper.writeValueAsString(Map.of(
-                        "type", "friend",
+                        "type", ImPushTypeConstants.FRIEND,
                         "msgId", message.getMessageId(),
                         "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
                         "content", message.getContent() != null ? message.getContent() : "",
@@ -386,7 +387,7 @@ public class ImMessageReliabilityService {
                 return false;
             }
             Map<String, Object> payload = Map.of(
-                    "type", "friend",
+                    "type", ImPushTypeConstants.FRIEND,
                     "msgId", message.getMessageId(),
                     "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
                     "content", message.getContent() != null ? message.getContent() : "",
@@ -414,7 +415,7 @@ public class ImMessageReliabilityService {
         
         try {
             Map<String, Object> payload = Map.of(
-                    "type", "friend",
+                    "type", ImPushTypeConstants.FRIEND,
                     "msgId", message.getMessageId(),
                     "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
                     "content", message.getContent() != null ? message.getContent() : "",
@@ -443,7 +444,7 @@ public class ImMessageReliabilityService {
     private boolean enqueuePolling(ReliableMessage message) {
         try {
             Map<String, Object> payload = Map.of(
-                    "type", "friend",
+                    "type", ImPushTypeConstants.FRIEND,
                     "msgId", message.getMessageId(),
                     "fromId", message.getFromUserId() != null ? message.getFromUserId() : "",
                     "content", message.getContent() != null ? message.getContent() : "",

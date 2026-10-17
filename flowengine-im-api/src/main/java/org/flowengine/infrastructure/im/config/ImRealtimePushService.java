@@ -3,6 +3,7 @@ package org.flowengine.infrastructure.im.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -326,7 +327,7 @@ public class ImRealtimePushService {
      */
     public void pushTypingEvent(String toUserId, String fromUserId, String sessionType, boolean isTyping, String sessionId) {
         Map<String, Object> typingMessage = Map.of(
-                "type", "typing",
+                "type", ImPushTypeConstants.TYPING,
                 "fromUserId", fromUserId,
                 "toUserId", toUserId,
                 "sessionId", sessionId != null ? sessionId : toUserId,

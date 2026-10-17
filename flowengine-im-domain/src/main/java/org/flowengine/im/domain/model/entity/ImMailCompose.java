@@ -24,6 +24,20 @@ public class ImMailCompose implements Serializable {
     private Long receiverId;
     private String receiverName;
     private String receiverIds;
+
+    /**
+     * 邮件标题冗余列。
+     * <p>20261017：发件箱/草稿箱列表只按 sender_id 查询，不带标题前端就得逐条再查 im_mail，
+     * 一个列表页放大成 N+1 次请求，故在写入时冗余一份；im_mail 仍是正文唯一真源。
+     */
+    private String title;
+
+    /**
+     * 邮件摘要冗余列。
+     * <p>20261017：与 {@link #title} 同因，写入时由 im_mail.overview 或正文截断生成。
+     */
+    private String overview;
+
     private String status;
     private String readStatus;
     private LocalDateTime sendTime;
@@ -50,6 +64,10 @@ public class ImMailCompose implements Serializable {
     public void setReceiverName(String receiverName) { this.receiverName = receiverName; }
     public String getReceiverIds() { return receiverIds; }
     public void setReceiverIds(String receiverIds) { this.receiverIds = receiverIds; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getOverview() { return overview; }
+    public void setOverview(String overview) { this.overview = overview; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getReadStatus() { return readStatus; }

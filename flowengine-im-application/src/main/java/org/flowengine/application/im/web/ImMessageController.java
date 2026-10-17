@@ -434,6 +434,27 @@ public class ImMessageController {
             int dot = originalName.lastIndexOf('.');
             if (dot > 0) suffix = originalName.substring(dot + 1).toLowerCase();
 
+            // 20261016-chenweihua：补后缀白名单。
+            // 原因：FileSecurityValidator 内置的是「危险后缀黑名单 + 魔数比对」，
+            // 对既不在黑名单、又没有登记魔数的后缀（如 abc/zzz）整条放行，
+            // 未登记后缀的文件会被原样落盘并可被静态映射直接访问，属于校验缺口。
+            // 这里直接复用校验器已有的白名单能力，不另造一套后缀列表。
+            if (!FileSecurityValidator.isAllowedExtension(suffix)) {
+                log.warn("[Security] IM文件上传后缀不在白名单: fileName={}, suffix={}", originalName, suffix);
+                return R.fail("不支持的文件类型: " + (suffix.isEmpty() ? "(无后缀)" : "." + suffix));
+            }
+
+            // 20261017-chenweihua：白名单里 html/htm/xhtml/svg/xml 是放行的
+            // （文件管理场景需要存文档，validate() 的魔数比对也认它们）。
+            // 但 IM 上传落在 /im/** → basePath/im/ 的静态映射里、与应用同源，
+            // 攻击者传一个 .html 或 .svg 就能在本站源下执行脚本，属存储型 XSS。
+            // 「能存」和「能被浏览器当文档渲染」是两件事，这里按后者单独拦。
+            // 校验器自己的 XSS_CAPABLE_EXTENSIONS 注释也要求与黑名单叠加判定，语义一致。
+            if (FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(suffix)) {
+                log.warn("[Security] IM文件上传命中可执行脚本后缀: fileName={}, suffix={}", originalName, suffix);
+                return R.fail("不支持的文件类型: ." + suffix);
+            }
+
             // 统一写 FileStorageUtils.getBasePath()/im/{yyyy-MM}/，与项目其它模块上传同一存储根。
             String basePath = org.flowengine.common.core.utils.FileStorageUtils.getBasePath();
             if (basePath == null || basePath.isBlank()) {
@@ -451,8 +472,18 @@ public class ImMessageController {
             try {
                 java.nio.file.Files.copy(file.getInputStream(), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             } catch (java.io.IOException ioe) {
-                // 失败回退：尝试用 transferTo
-                file.transferTo(dest.toFile());
+                // 20261016-chenweihua：回退写入纳入异常保护，失败返回明确业务错误。
+                // 原因：Files.copy 失败时目标文件可能已存在（写了一半），
+                // 而 MultipartFile#transferTo 在目标已存在时抛的是 IllegalStateException，
+                // 它不是 IOException，被上面的 catch 拦不住；原来这次回退写入没有任何专用处理，
+                // 只会混进最外层兜底日志，排查时分不清是主写入失败还是回退写入失败。
+                log.warn("[Message] Files.copy 失败，回退 transferTo: dest={}, err={}", dest, ioe.getMessage());
+                try {
+                    file.transferTo(dest.toFile());
+                } catch (Exception te) {
+                    log.error("[Message] transferTo 回退写入失败: dest={}, err={}", dest, te.getMessage(), te);
+                    return R.fail("文件上传失败: 写入磁盘失败(" + te.getClass().getSimpleName() + ")");
+                }
             }
 
             JSONObject result = new JSONObject(3);

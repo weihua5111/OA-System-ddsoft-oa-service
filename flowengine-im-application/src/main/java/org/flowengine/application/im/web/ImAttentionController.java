@@ -1,6 +1,8 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -78,11 +80,10 @@ public class ImAttentionController {
     @GetMapping("/list")
     @Operation(summary = "获取关注列表", description = "获取当前用户关注的所有用户列表")
     public R<List<org.flowengine.application.im.dto.AttentionDTO>> getAttentionList() {
+        // 20261016-chenweihua-安全加固：取登录用户必须放在 try 之外，否则 NotLoginException 会被
+        // catch (Exception) 吞掉再回 200，未登录状态依旧被掩盖。
+        String userId = requireLoginUserId();
         try {
-            String userId = getCurrentUserIdStr();
-            if (userId == null) {
-                return R.ok(List.of());
-            }
             return R.ok(attentionService.getAttentionList(userId));
         } catch (Exception e) {
             log.error("[Attention] 获取关注列表失败: {}", e.getMessage());
@@ -107,14 +108,23 @@ public class ImAttentionController {
         }
     }
 
-    private String getCurrentUserIdStr() {
-        try {
-            Object result = Class.forName("org.flowengine.common.satoken.utils.LoginHelper")
-                .getMethod("getUserId")
-                .invoke(null);
-            return result != null ? String.valueOf(result) : null;
-        } catch (Exception e) {
-            return null;
+    /**
+     * 取当前登录用户 ID，取不到即视为未登录。
+     *
+     * <p>20261016-chenweihua-安全加固：原实现用 {@code Class.forName} 反射调 {@code LoginHelper.getUserId()}，
+     * 任何异常都被 catch 后返回 null，上层再用「200 + 空列表」兜底，等于把「未登录」伪装成「没有关注任何人」，
+     * 前端无法区分登录过期。这里改用已注入的 {@code ImSecurityUtil}，取不到直接抛 401。</p>
+     *
+     * <p>本项目 Sa-Token 的 {@code NotLoginException} 没有单参构造，必须带 loginType + type，
+     * 由全局 handler 映射成 401。</p>
+     *
+     * @author chenweihua @date 2026-10-16
+     */
+    private String requireLoginUserId() {
+        Long userId = securityUtil.getCurrentUserId();
+        if (userId == null) {
+            throw new NotLoginException("未登录", StpUtil.getLoginType(), NotLoginException.NOT_TOKEN);
         }
+        return String.valueOf(userId);
     }
 }

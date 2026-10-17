@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.dto.SendMessageCommand;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.config.ImSaTokenBinder;
@@ -81,7 +82,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
                             clusterPushBridge.refreshPresence(userId);
                         }
                         yield objectMapper.writeValueAsString(Map.of(
-                            "type", "heartbeat",
+                            "type", ImPushTypeConstants.HEARTBEAT,
                             "timestamp", System.currentTimeMillis()
                         ));
                     }
@@ -94,7 +95,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
                 log.error("[WT-Uplink] 处理失败: userId={}, err={}", userId, e.getMessage());
                 try {
                     return objectMapper.writeValueAsString(Map.of(
-                            "type", "error",
+                            "type", ImPushTypeConstants.ERROR,
                             "message", "消息处理失败",
                             "timestamp", System.currentTimeMillis()
                     ));
@@ -131,7 +132,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
         String msgId = result.getMsgId();
         long ts = result.getTimestamp() != null ? result.getTimestamp() : System.currentTimeMillis();
         return objectMapper.writeValueAsString(Map.of(
-                "type", "ack",
+                "type", ImPushTypeConstants.ACK,
                 "msgId", msgId,
                 "status", "ok",
                 "timestamp", ts
@@ -164,7 +165,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
         String msgId = result.getMsgId();
         long ts = result.getTimestamp() != null ? result.getTimestamp() : System.currentTimeMillis();
         return objectMapper.writeValueAsString(Map.of(
-                "type", "ack",
+                "type", ImPushTypeConstants.ACK,
                 "msgId", msgId,
                 "status", "ok",
                 "timestamp", ts
@@ -179,7 +180,7 @@ public class ImWebTransportAppBridgeImpl implements ImWebTransportAppBridge {
         }
         if (fromUserId != null && !fromUserId.isBlank()) {
             realtimePushService.pushToUser(fromUserId, Map.ofEntries(
-                    Map.entry("type", "msg_state"),
+                    Map.entry("type", ImPushTypeConstants.MSG_STATE),
                     Map.entry("fromId", userId),
                     Map.entry("id", userId),
                     Map.entry("endMsgId", endMsgId != null ? endMsgId : ""),

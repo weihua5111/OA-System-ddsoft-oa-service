@@ -28,7 +28,17 @@ public class ImGroupMember implements Serializable {
     private String nickname;
     private Long deptId;
     private String deptName;
-    private GroupPosition position;
+
+    /**
+     * 成员角色，落库到 {@code role} 列。
+     *
+     * <p>20261016-chenweihua：统一口径为单词 {@code owner/admin/member}。
+     * 此前本类对外暴露两套互不兼容的表示——{@link #getRole()} 吐 "owner/admin/member"，
+     * 而 {@code GroupPosition.fromCode} 只认 "1/2/3"，任何一端写、另一端读都会退化成
+     * 普通成员（群主会被静默降级）。现在 role 是唯一权威，position 改为由它派生。</p>
+     */
+    private String role;
+
     private String joinType;
     private LocalDateTime joinTime;
     private LocalDateTime lastSpeakTime;
@@ -63,33 +73,35 @@ public class ImGroupMember implements Serializable {
 
     public String getUserId() { return userId; }
     public String getUserName() { return userName; }
-    public GroupPosition getPosition() { return position; }
 
-    public String getRole() {
-        if (position == null) return "member";
-        if (position == GroupPosition.OWNER) return "owner";
-        if (position == GroupPosition.ADMIN) return "admin";
-        return "member";
+    /**
+     * 取领域角色值对象，由 {@link #role} 派生。
+     * 存量数据可能残留 GroupPosition 的 "1/2/3" 口径，这里一并兼容。
+     */
+    public GroupPosition getPosition() {
+        return switch (role == null ? "member" : role) {
+            case "owner", "1" -> GroupPosition.OWNER;
+            case "admin", "2" -> GroupPosition.ADMIN;
+            default -> GroupPosition.MEMBER;
+        };
     }
 
+    public String getRole() {
+        return role == null ? "member" : role;
+    }
+
+    /** 写入角色。未识别的一律按普通成员处理，避免脏值被当成高权限。 */
     public void setRole(String role) {
-        if ("owner".equals(role)) {
-            this.position = GroupPosition.OWNER;
-        } else if ("admin".equals(role)) {
-            this.position = GroupPosition.ADMIN;
-        } else {
-            this.position = GroupPosition.MEMBER;
-        }
+        this.role = switch (role == null ? "member" : role) {
+            case "owner", "1" -> "owner";
+            case "admin", "2" -> "admin";
+            default -> "member";
+        };
     }
 
     public void setPosition(GroupPosition position) {
-        if (position == GroupPosition.OWNER) {
-            this.position = GroupPosition.OWNER;
-        } else if (position == GroupPosition.ADMIN) {
-            this.position = GroupPosition.ADMIN;
-        } else {
-            this.position = GroupPosition.MEMBER;
-        }
+        this.role = position == GroupPosition.OWNER ? "owner"
+                : position == GroupPosition.ADMIN ? "admin" : "member";
     }
 
     public boolean isEstoppel() {
@@ -115,7 +127,7 @@ public class ImGroupMember implements Serializable {
     }
 
     public void setAsAdmin() {
-        this.position = GroupPosition.ADMIN;
+        this.role = "admin";
     }
 
     public String getId() { return id; }

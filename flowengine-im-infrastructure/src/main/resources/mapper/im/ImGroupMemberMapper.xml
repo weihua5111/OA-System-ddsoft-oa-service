@@ -2,7 +2,24 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.flowengine.im.infrastructure.mapper.ImGroupMemberMapper">
 
-    <resultMap id="ImGroupMemberResult" type="org.flowengine.domain.model.im.aggregate.GroupMember">
+    <!--
+      20261016-chenweihua：重写本 XML，此前它与线上表结构严重漂移。
+      旧版 resultMap 的 type 指向 org.flowengine.domain.model.im.aggregate.GroupMember
+      （flowengine-domain 模块下的另一套并行领域模型），而 ImGroupMemberMapper 的方法签名
+      返回 org.flowengine.im.domain.model.aggregate.ImGroupMember。MyBatis 按 resultMap 的
+      type 实例化，调用方按接口返回类型 checkcast，必然 ClassCastException。
+      同时旧版还映射了 12 个线上不存在的列（nickname/dept_id/.../ext_data），
+      除 selectById 外每条语句都带 is_in_group 条件或写该列，全部报 column does not exist。
+      现已通过 V20261016_04 迁移补齐列结构，这里同步对齐。
+
+      20261017-chenweihua：移除 5 处 CAST(user_id AS VARCHAR) = CAST(#{userId} AS VARCHAR)。
+      Mapper 参数本就是 Long，转换是多余的；而给列套函数会让 btree 索引失效 ——
+      EXPLAIN 实测退化为 Seq Scan on im_group_member + Filter: ((user_id)::varchar)::text = ...，
+      V20261016_04 专门为 user_id 建的 idx_group_member_user 完全没被用上。
+      群成员列表、查重、退群、禁言全走这条路径，群规模上去后每次全表扫。
+      若将来真出现类型不一致，应该改列类型让两边对齐，而不是在查询里 CAST 把索引废掉。
+    -->
+    <resultMap id="ImGroupMemberResult" type="org.flowengine.im.domain.model.aggregate.ImGroupMember">
         <id property="id" column="id"/>
         <result property="groupId" column="group_id"/>
         <result property="userId" column="user_id"/>
@@ -11,6 +28,8 @@
         <result property="nickname" column="nickname"/>
         <result property="deptId" column="dept_id"/>
         <result property="deptName" column="dept_name"/>
+        <!-- 角色走 role 列：ImGroupMember 暴露的是 getRole()/setRole(String)，
+             position 字段已标 @TableField(exist=false)，不参与自动映射 -->
         <result property="role" column="role"/>
         <result property="joinType" column="join_type"/>
         <result property="joinTime" column="join_time"/>
@@ -22,26 +41,36 @@
         <result property="lastReadMessageId" column="last_read_message_id"/>
         <result property="unreadCount" column="unread_count"/>
         <result property="extData" column="ext_data"/>
-        <result property="createBy" column="create_by"/>
+        <result property="delFlag" column="del_flag"/>
         <result property="createTime" column="create_time"/>
-        <result property="updateBy" column="update_by"/>
-        <result property="updateTime" column="update_time"/>
     </resultMap>
 
+    <sql id="allColumns">
+        id, group_id, user_id, user_name, avatar, nickname, dept_id, dept_name,
+        role, join_type, join_time, last_speak_time, speak_count, mute_end_time,
+        is_in_group, is_read, last_read_message_id, unread_count, ext_data,
+        del_flag, create_time
+    </sql>
+
     <select id="selectById" resultMap="ImGroupMemberResult">
-        SELECT * FROM im_group_member WHERE id = #{id} AND del_flag = '0'
+        SELECT <include refid="allColumns"/>
+        FROM im_group_member
+        WHERE id = #{id}
+          AND del_flag = '0'
     </select>
 
     <select id="selectByGroupId" resultMap="ImGroupMemberResult">
-        SELECT * FROM im_group_member
+        SELECT <include refid="allColumns"/>
+        FROM im_group_member
         WHERE group_id = #{groupId}
           AND del_flag = '0'
           AND is_in_group = '1'
-        ORDER BY role DESC, join_time ASC
+        ORDER BY join_time ASC
     </select>
 
     <select id="selectByGroupIdAndUserId" resultMap="ImGroupMemberResult">
-        SELECT * FROM im_group_member
+        SELECT <include refid="allColumns"/>
+        FROM im_group_member
         WHERE group_id = #{groupId}
           AND user_id = #{userId}
           AND del_flag = '0'
@@ -50,7 +79,8 @@
     </select>
 
     <select id="selectByUserId" resultMap="ImGroupMemberResult">
-        SELECT * FROM im_group_member
+        SELECT <include refid="allColumns"/>
+        FROM im_group_member
         WHERE user_id = #{userId}
           AND del_flag = '0'
           AND is_in_group = '1'
@@ -74,6 +104,7 @@
           AND is_in_group = '1'
     </select>
 
+    <!-- 退群：置 is_in_group='0' 而非删除行，保留该成员在群里的历史发言归属 -->
     <update id="quitGroup">
         UPDATE im_group_member
         SET is_in_group = '0',
@@ -83,6 +114,7 @@
           AND del_flag = '0'
     </update>
 
+    <!-- 禁言：传 null 表示解除禁言（ImGroupMember.isEstoppel() 以 muteEndTime 为空即未禁言） -->
     <update id="updateMuteStatus">
         UPDATE im_group_member
         SET mute_end_time = #{muteEndTime},

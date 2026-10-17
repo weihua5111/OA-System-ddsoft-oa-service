@@ -234,15 +234,13 @@ public class ImGroupController {
             if (groupInfo == null) {
                 return R.fail("群不存在");
             }
-            // 设置禁言状态，true=禁言
+            // 20261016-chenweihua：改调真正的禁言实现。
+            // 原实现把禁言降级成了 setGroupRole(..., "muted")，而角色枚举里没有 "muted"，
+            // 会被兜底成普通成员——等于「禁言不生效 + 顺手把对方的角色改掉」，
+            // 对群主/管理员执行还会直接降级其权限，而接口照样返回 R.ok()。
+            // muteMember 内部走 mute_end_time 列并自带「群主或管理员」校验。
             boolean mute = "1".equals(isEstoppel);
-            if (mute) {
-                // 永久禁言
-                groupService.setGroupRole(groupId, userId, "muted");
-            } else {
-                // 取消禁言
-                groupService.setGroupRole(groupId, userId, "member");
-            }
+            groupService.muteMember(groupId, userId, mute);
             log.info("[Group] 设置禁言: groupId={}, userId={}, isEstoppel={}", groupId, userId, isEstoppel);
             return R.ok();
         } catch (IllegalArgumentException e) {

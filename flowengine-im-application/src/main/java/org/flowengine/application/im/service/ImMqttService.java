@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.config.ImMqttProperties;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.config.ImSseService;
 import org.flowengine.infrastructure.im.config.ImWebSocketSessionRegistry;
@@ -128,7 +129,7 @@ public class ImMqttService {
      */
     public void publishReadReceipt(String fromUserId, String toUserId, String endCid) {
         Map<String, Object> message = Map.ofEntries(
-                Map.entry("type", "msg_state"),
+                Map.entry("type", ImPushTypeConstants.MSG_STATE),
                 Map.entry("fromId", fromUserId),
                 Map.entry("id", fromUserId),
                 Map.entry("endMsgId", endCid != null ? endCid : ""),
@@ -206,7 +207,7 @@ public class ImMqttService {
             // 简化处理：直接通过实时推送服务广播群组消息
             // 实时推送服务会处理群组成员分发逻辑
             data.put("groupId", groupId);
-            data.put("type", "group");
+            data.put("type", ImPushTypeConstants.GROUP);
             // 降级到SSE广播，因为不知道群成员列表
             sseService.broadcastGroupMessage(groupId, data);
             

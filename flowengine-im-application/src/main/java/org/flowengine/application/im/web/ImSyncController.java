@@ -182,6 +182,17 @@ public class ImSyncController {
                 return R.fail(401, "User not logged in");
             }
 
+            // 20261016-chenweihua-安全加固：原实现取到 userId 后只把 deviceId 传给 service，没有做归属校验，
+            // 任意登录用户都能刷新他人设备心跳。照搬 getDeviceDetail 的归属校验写法，不自造响应码风格。
+            SyncDeviceDTO device = syncService.getDeviceDetail(deviceId);
+            if (device == null) {
+                return R.fail("Device not found");
+            }
+
+            if (!userId.equals(device.userId())) {
+                return R.fail(403, "Access denied");
+            }
+
             syncService.deviceHeartbeat(deviceId);
             return R.ok();
         } catch (Exception e) {
@@ -202,6 +213,17 @@ public class ImSyncController {
             Long userId = securityUtil.getCurrentUserId();
             if (userId == null) {
                 return R.fail(401, "User not logged in");
+            }
+
+            // 20261016-chenweihua-安全加固：原实现取到 userId 后只把 deviceId 传给 service，没有做归属校验，
+            // 任意登录用户都能注销他人设备。照搬 getDeviceDetail 的归属校验写法，不自造响应码风格。
+            SyncDeviceDTO device = syncService.getDeviceDetail(deviceId);
+            if (device == null) {
+                return R.fail("Device not found");
+            }
+
+            if (!userId.equals(device.userId())) {
+                return R.fail(403, "Access denied");
             }
 
             syncService.unregisterDevice(deviceId);

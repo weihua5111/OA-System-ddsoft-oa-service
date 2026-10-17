@@ -30,6 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * 20260908-新增：IM传输层管理控制器
@@ -109,10 +110,19 @@ public class ImTransportController {
 
     @GetMapping("/health")
     public R<Map<String, Object>> healthCheck() {
-        int wsOnline = wsRegistry.onlineCount();
-        int sseOnline = ((Number) sseService.getStats().getOrDefault("onlineUsers", 0)).intValue();
-        boolean wsComponentUp = true;
-        boolean sseComponentUp = true;
+        // 20261016-chenweihua：ws/sse 组件可用性改读本机真实状态。
+        // 原因：原先 wsComponentUp/sseComponentUp 是硬编码 true，无论组件内部状态如何都报 UP，
+        //      /fe/im/transport/health 的结论完全失真，运维没法据此判断通道能不能收发。
+        // 口径与 ImChannelTester(20260911) 一致：会话注册表/统计读得到 = 通道就绪；
+        // 「当前有没有客户端连着」用 hasActiveConnections 单独表达——
+        // 在线数 0 只说明此刻没人连，不代表通道故障，不能拿它当健康结论。
+        Map<String, Object> wsStats = safeStats(() -> wsRegistry.getStats());
+        Map<String, Object> sseStats = safeStats(() -> sseService.getStats());
+        boolean wsComponentUp = wsStats != null;
+        boolean sseComponentUp = sseStats != null;
+        // activeConnections 就是 wsRegistry.onlineCount() 的同一个计数，sse 侧沿用 onlineUsers，取值口径与改前一致
+        int wsOnline = statInt(wsStats, "activeConnections");
+        int sseOnline = statInt(sseStats, "onlineUsers");
         boolean mqttUp = mqttEnabled;
         // Health：报告真实运行态（RUNNING / LIBRARY_MISSING / DISABLED…）
         String wtStatus = webTransportService.getStats().getOrDefault("status", "DISABLED").toString();
@@ -120,12 +130,20 @@ public class ImTransportController {
         Map<String, Object> websocket = new HashMap<>();
         websocket.put("status", wsComponentUp ? "UP" : "DOWN");
         websocket.put("localOnline", wsOnline);
+        websocket.put("hasActiveConnections", wsOnline > 0);
         websocket.put("scope", "local");
+        if (!wsComponentUp) {
+            websocket.put("error", "WebSocket 会话注册表状态读取失败");
+        }
 
         Map<String, Object> sse = new HashMap<>();
         sse.put("status", sseComponentUp ? "UP" : "DOWN");
         sse.put("localOnline", sseOnline);
+        sse.put("hasActiveConnections", sseOnline > 0);
         sse.put("scope", "local");
+        if (!sseComponentUp) {
+            sse.put("error", "SSE 服务状态读取失败");
+        }
 
         Map<String, Object> mqtt = new HashMap<>();
         mqtt.put("status", mqttUp ? "UNKNOWN" : "DISABLED");
@@ -153,8 +171,41 @@ public class ImTransportController {
         health.put("components", components);
         health.put("timestamp", System.currentTimeMillis());
 
-        log.debug("[Transport] 健康检查: wsOnline={}, sseOnline={}", wsOnline, sseOnline);
+        log.debug("[Transport] 健康检查: wsOnline={}, sseOnline={}, wsUp={}, sseUp={}",
+                wsOnline, sseOnline, wsComponentUp, sseComponentUp);
         return R.ok(health);
+    }
+
+    /**
+     * 读取通道组件的本机统计，读取异常视为「组件不可用」返回 null。
+     *
+     * <p>20261016-chenweihua：健康检查自身不能因为组件内部状态异常（动态配置、发送线程池、Redis 等）
+     * 抛异常，否则探测接口自己先挂掉、拿不到任何结论；这里把异常收敛成 DOWN。</p>
+     *
+     * @author chenweihua
+     * @date 2026-10-16
+     */
+    private Map<String, Object> safeStats(Supplier<Map<String, Object>> statsSupplier) {
+        try {
+            return statsSupplier.get();
+        } catch (Exception e) {
+            log.warn("[Transport] 通道组件状态读取失败，判定为 DOWN: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 从统计里取整数值：缺失或非数字一律按 0 计，避免脏数据把探测接口整个带崩。
+     *
+     * @author chenweihua
+     * @date 2026-10-16
+     */
+    private int statInt(Map<String, Object> stats, String key) {
+        if (stats == null) {
+            return 0;
+        }
+        Object value = stats.get(key);
+        return value instanceof Number n ? n.intValue() : 0;
     }
 
     @GetMapping("/test")

@@ -140,8 +140,11 @@ public class ImPushStatsController {
         pushStats.put("backlogDurationMs", pushSnapshot.backlogDurationMs());
         pushStats.put("memoryUsedMB", pushSnapshot.memoryUsedMB());
         pushStats.put("memoryMaxMB", pushSnapshot.memoryMaxMB());
-        pushStats.put("memoryUsagePercent", String.format("%.2f%%",
-            (pushSnapshot.memoryUsedMB() * 100.0) / pushSnapshot.memoryMaxMB()));
+        // memoryMaxMB 为 0 表示未配置内存上限，此时百分比无意义，
+        // 直接除会得到 Infinity/NaN 并被格式化成 "NaN%"，反而看不出真实状态
+        pushStats.put("memoryUsagePercent", pushSnapshot.memoryMaxMB() > 0
+            ? String.format("%.2f%%", (pushSnapshot.memoryUsedMB() * 100.0) / pushSnapshot.memoryMaxMB())
+            : "N/A");
         allStats.put("push", pushStats);
 
         // 背压统计

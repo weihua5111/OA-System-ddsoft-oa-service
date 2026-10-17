@@ -24,6 +24,7 @@ import org.flowengine.im.infrastructure.mapper.ImSessionMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageMapper;
 import org.flowengine.im.infrastructure.mapper.ImMessageSearchHistoryMapper;
 import org.flowengine.im.infrastructure.persistence.po.ImMessageSearchHistoryPO;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.flowengine.infrastructure.im.config.ImMessageMonitorService;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
@@ -886,7 +887,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
             Map<String, Object> readStateMsg;
             if ("group".equals(chatType)) {
                 readStateMsg = Map.ofEntries(
-                        Map.entry("type", "msg_state"),
+                        Map.entry("type", ImPushTypeConstants.MSG_STATE),
                         Map.entry("fromId", readerId),
                         Map.entry("id", readerId),
                         Map.entry("endMsgId", endCid == null ? "" : endCid),
@@ -897,7 +898,7 @@ public class ImMessageApplicationServiceImpl implements ImMessageApplicationServ
                 );
             } else {
                 readStateMsg = Map.ofEntries(
-                        Map.entry("type", "msg_state"),
+                        Map.entry("type", ImPushTypeConstants.MSG_STATE),
                         Map.entry("fromId", readerId),
                         Map.entry("id", readerId),
                         Map.entry("endMsgId", endCid == null ? "" : endCid),

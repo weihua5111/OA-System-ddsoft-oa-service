@@ -20,6 +20,20 @@ public class ImMailbox implements Serializable {
     private Long receiverId;
     private String receiverName;
     private String receiverAvatar;
+
+    /**
+     * 邮件标题冗余列。
+     * <p>20261017：收件箱列表只按 receiver_id 查询，若不带标题前端就得逐条再查 im_mail，
+     * 一个列表页放大成 N+1 次请求，故在投递时冗余一份；im_mail 仍是正文唯一真源。
+     */
+    private String title;
+
+    /**
+     * 邮件摘要冗余列。
+     * <p>20261017：与 {@link #title} 同因，投递时由 im_mail.overview 或正文截断生成。
+     */
+    private String overview;
+
     private String readStatus;
     private LocalDateTime readTime;
     private String createBy;
@@ -41,6 +55,12 @@ public class ImMailbox implements Serializable {
     public void setReceiverName(String receiverName) { this.receiverName = receiverName; }
     public String getReceiverAvatar() { return receiverAvatar; }
     public void setReceiverAvatar(String receiverAvatar) { this.receiverAvatar = receiverAvatar; }
+    // title/overview 的取值理由见字段注释；Mapper 的 INSERT/SELECT 已按这两个属性映射列，
+    // 缺少访问器时 MyBatis 取不到值、ImMailServiceImpl 投递时也无从写入
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getOverview() { return overview; }
+    public void setOverview(String overview) { this.overview = overview; }
     public String getReadStatus() { return readStatus; }
     public void setReadStatus(String readStatus) { this.readStatus = readStatus; }
     public LocalDateTime getReadTime() { return readTime; }

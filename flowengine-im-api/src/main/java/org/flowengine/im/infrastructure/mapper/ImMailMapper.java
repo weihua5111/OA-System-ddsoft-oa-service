@@ -20,7 +20,7 @@ public interface ImMailMapper extends BaseMapper<ImMail> {
     @Select("""
             SELECT id, title, overview, content, sender_id, sender_name, sender_avatar,
                    status, create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mail
             WHERE id = #{id} AND del_flag = '0'
@@ -30,7 +30,7 @@ public interface ImMailMapper extends BaseMapper<ImMail> {
     @Select("""
             SELECT id, title, overview, content, sender_id, sender_name, sender_avatar,
                    status, create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mail
             WHERE sender_id = #{senderId} AND del_flag = '0'
@@ -41,7 +41,7 @@ public interface ImMailMapper extends BaseMapper<ImMail> {
     @Select("""
             SELECT id, title, overview, content, sender_id, sender_name, sender_avatar,
                    status, create_by, create_time, update_by, update_time,
-                   CASE WHEN del_flag ~ '^[0-9]+$' THEN del_flag::int ELSE 0 END AS del_flag,
+                   del_flag,
                    remark
             FROM im_mail
             WHERE sender_id = #{senderId} AND status = #{status} AND del_flag = '0'

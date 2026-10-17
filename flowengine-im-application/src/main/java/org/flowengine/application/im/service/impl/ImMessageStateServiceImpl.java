@@ -122,7 +122,14 @@ public class ImMessageStateServiceImpl implements ImMessageStateService {
     @Async("imPushExecutor")
     public void recordStateAsync(String msgId, MessageState state, 
                                  String deviceId, Long userId, String instanceId) {
-        // 异步记录状态，不阻塞主流程
+        // 异步记录状态，不阻塞主流程。
+        //
+        // 20261017-审计澄清：审计报告曾把本方法记为「@Async 自调用失效」的缺陷，这是误判。
+        // 方向本来就正确 —— @Async 标注在 public 方法上、由外部调用方经 Spring 代理触发，
+        // 方法内部调 recordState 是「异步方法里做同步事」，不是自调用失效。
+        //
+        // 真实情况：本方法全仓零调用方（仅接口声明 + 本实现）。@Async 在此确实是空转的，
+        // 但那是「没人用」而非「用错了」。按决策保留，等有真实调用方时自然生效。
         recordState(msgId, state, deviceId, userId, instanceId);
     }
 

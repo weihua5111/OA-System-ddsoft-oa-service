@@ -8,6 +8,7 @@ import org.flowengine.application.im.service.ImMessageDeliveryService;
 import org.flowengine.application.im.service.ImMessageEndpointService;
 import org.flowengine.application.im.service.ImOfflineMessageService;
 import org.flowengine.application.im.service.ImOfflineQueueService;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.config.ImRealtimePushService;
 import org.flowengine.infrastructure.im.service.ImStreamProducerService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -246,7 +247,7 @@ public class ImMessageEndpointServiceImpl implements ImMessageEndpointService {
         String duration = envelope.getOrDefault("duration", "");
         long timestamp = parseTimestamp(envelope.get("timestamp"));
         java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
-        payload.put("type", "friend");
+        payload.put("type", ImPushTypeConstants.FRIEND);
         payload.put("id", toUserId);
         payload.put("msgId", msgId);
         payload.put("fromId", fromId == null ? "" : fromId);

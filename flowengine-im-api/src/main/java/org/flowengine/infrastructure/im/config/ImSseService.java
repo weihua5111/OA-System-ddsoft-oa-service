@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.infrastructure.im.common.ImPushTypeConstants;
 import org.flowengine.infrastructure.im.event.UserOnlineStatusEvent;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
@@ -293,8 +294,8 @@ public class ImSseService {
 
         // 发送欢迎消息
         try {
-            sendEvent(userId, "open", Map.of(
-                    "type", "open",
+            sendEvent(userId, ImPushTypeConstants.OPEN, Map.of(
+                    "type", ImPushTypeConstants.OPEN,
                     "userId", userId,
                     "timestamp", System.currentTimeMillis()
             ));
@@ -320,8 +321,8 @@ public class ImSseService {
     private void sendOnlineUsersList(String userId) {
         try {
             // 20260526-修复：先给自己发送上线消息（让用户自己的会话显示为在线）
-            sendEvent(userId, "user_login", Map.of(
-                    "type", "user_login",
+            sendEvent(userId, ImPushTypeConstants.USER_LOGIN, Map.of(
+                    "type", ImPushTypeConstants.USER_LOGIN,
                     "userId", userId,
                     "content", "online"
             ));
@@ -334,8 +335,8 @@ public class ImSseService {
                     log.info("[SSE] 在线列表截断至 {} 条（本机在线 {}）", MAX_ONLINE_LIST_PUSH, onlineUsers.size());
                     break;
                 }
-                sendEvent(userId, "user_login", Map.of(
-                        "type", "user_login",
+                sendEvent(userId, ImPushTypeConstants.USER_LOGIN, Map.of(
+                        "type", ImPushTypeConstants.USER_LOGIN,
                         "userId", onlineUserId,
                         "content", "online"
                 ));
@@ -354,7 +355,7 @@ public class ImSseService {
     private void broadcastUserOnlineStatus(String userId, String status) {
         try {
             Map<String, Object> msg = Map.of(
-                    "type", "user_login",
+                    "type", ImPushTypeConstants.USER_LOGIN,
                     "userId", userId,
                     "content", status
             );
@@ -426,7 +427,7 @@ public class ImSseService {
                                   String toUserId, String content, String contentType,
                                   String cid, Long timestamp) {
         Map<String, Object> msg = Map.ofEntries(
-                Map.entry("type", "friend"),
+                Map.entry("type", ImPushTypeConstants.FRIEND),
                 Map.entry("id", toUserId),
                 Map.entry("msgId", cid),
                 Map.entry("fromId", String.valueOf(fromId)),
@@ -446,7 +447,7 @@ public class ImSseService {
                                 String fromAvatar, String content, String contentType,
                                 String cid, Long timestamp) {
         Map<String, Object> msg = Map.ofEntries(
-                Map.entry("type", "group"),
+                Map.entry("type", ImPushTypeConstants.GROUP),
                 Map.entry("id", groupId),
                 Map.entry("msgId", cid),
                 Map.entry("fromId", String.valueOf(fromId)),
@@ -466,7 +467,7 @@ public class ImSseService {
      */
     public void pushUserOnlineStatus(String userId, String status) {
         Map<String, Object> msg = Map.of(
-                "type", "user_login",
+                "type", ImPushTypeConstants.USER_LOGIN,
                 "userId", userId,
                 "content", status
         );
@@ -484,7 +485,7 @@ public class ImSseService {
      */
     public void pushMsgReadState(String toUserId, String fromUserId, String endCid) {
         Map<String, Object> msg = Map.ofEntries(
-                Map.entry("type", "msg_state"),
+                Map.entry("type", ImPushTypeConstants.MSG_STATE),
                 Map.entry("fromId", fromUserId),
                 Map.entry("id", fromUserId),
                 Map.entry("endMsgId", endCid),
@@ -498,7 +499,7 @@ public class ImSseService {
      */
     public void pushOccupyUser(String userId) {
         Map<String, Object> msg = Map.of(
-                "type", "occupy_user",
+                "type", ImPushTypeConstants.OCCUPY_USER,
                 "content", "消息发送异常，连接已断开"
         );
         pushMessage(userId, msg);
