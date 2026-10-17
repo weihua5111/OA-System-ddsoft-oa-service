@@ -62,6 +62,14 @@ public class ImMailComposeRepositoryImpl implements ImMailComposeRepository {
         }
     }
 
+    @Override
+    public void deleteByMailId(String mailId) {
+        Long key = parseId(mailId);
+        if (key != null) {
+            composeMapper.softDeleteByMailId(key);
+        }
+    }
+
     private static Long parseId(String id) {
         if (id == null || id.isBlank()) return null;
         try {

@@ -3,8 +3,6 @@ package org.flowengine.application.im.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flowengine.common.core.utils.SpringUtils;
-import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.im.application.dto.CloudSyncRequestDTO;
 import org.flowengine.im.application.dto.CloudSyncResponseDTO;
@@ -119,15 +117,13 @@ public class ImCloudSyncService {
      *
      * <p>20261016-chenweihua：与 PlusTenantLineHandler.getTenantId 的兜底口径保持一致，
      * 否则实体显式写入的租户与拦截器追加的租户可能不是同一个，查询随即查不到自己刚写的数据。</p>
+     *
+     * <p>20261017-chenweihua：这段兜底逻辑原本在本类里私有一份，后来 IM 的群成员、
+     * 监控关系也各自需要同样口径，已抽到
+     * {@code TenantHelper.getTenantIdOrDefault()} 统一提供，避免第三份复制粘贴。</p>
      */
     private String currentTenantId() {
-        String tenantId = TenantHelper.getTenantId();
-        if (StringUtils.isBlank(tenantId)) {
-            // 读的是同一份配置项（tenant.default-tenant-id），不另立常量，
-            // 免得多租户部署改环境变量时这里漏改
-            tenantId = SpringUtils.getProperty("tenant.default-tenant-id", "000000");
-        }
-        return tenantId;
+        return TenantHelper.getTenantIdOrDefault();
     }
 
     /**

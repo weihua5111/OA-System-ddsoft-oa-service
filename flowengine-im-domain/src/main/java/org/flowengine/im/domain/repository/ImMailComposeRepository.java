@@ -23,4 +23,12 @@ public interface ImMailComposeRepository {
     ImMailCompose save(ImMailCompose compose);
 
     void deleteById(String id);
+
+    /**
+     * 按邮件正文 id 连带软删该邮件的全部发件记录。
+     * <p>
+     * 20261017-chenweihua：删正文必须同时删发件记录，否则发件箱会残留一条
+     * 指向已删正文、点开必然报「邮件不存在」的死链。
+     */
+    void deleteByMailId(String mailId);
 }

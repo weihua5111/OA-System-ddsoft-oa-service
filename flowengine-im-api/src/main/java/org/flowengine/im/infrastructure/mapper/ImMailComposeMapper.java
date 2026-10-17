@@ -92,4 +92,15 @@ public interface ImMailComposeMapper extends BaseMapper<ImMailCompose> {
 
     @Update("UPDATE im_mail_compose SET del_flag = '1', update_time = NOW() WHERE id = #{id}")
     int softDeleteById(@Param("id") Long id);
+
+    /**
+     * 按邮件正文的 id 连带软删全部发件记录。
+     * <p>
+     * 20261017-chenweihua：删正文时必须一起删，否则 im_mail_compose 里会留下指向
+     * 已删正文的行。而发件箱查询只过滤 compose 自己的 del_flag='0'、不 join im_mail，
+     * 那行照样返回；用户点进去调正文接口又会因正文 del_flag='1' 查不到而报"邮件不存在"
+     * —— 发件箱里多出一条永远打不开、也没有任何入口能清掉的死链。
+     */
+    @Update("UPDATE im_mail_compose SET del_flag = '1', update_time = NOW() WHERE mail_id = #{mailId} AND del_flag = '0'")
+    int softDeleteByMailId(@Param("mailId") Long mailId);
 }

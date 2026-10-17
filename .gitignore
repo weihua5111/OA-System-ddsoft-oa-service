@@ -99,7 +99,18 @@ effective-*.xml
 !*/docs/
 
 /sql/
-/script/
+# 20261017-chenweihua：script/ 不再整体忽略，但只放行 Flyway 真正读取的迁移目录。
+# 背景：spring.flyway.locations 配的是 filesystem:script/ddl/postgresql/migrations，
+# 只有这一个目录会被执行；而它原先被 /script/ 与 **/*.sql 两条规则挡在版本库之外，
+# 结果是所有 DDL 迁移都只存在于某台开发机上，新克隆 / CI / 新环境一律拿不到。
+# 反倒是 Flyway 根本不读的 db/migration/ 被 !**/db/** 放行入库了 —— 规则正好反了。
+#
+# 注意：这里必须写成排除具体子路径，不能保留 /script/ —— git 不会把文件重新包含到
+# 被排除目录下（"It is not possible to re-include a file if a parent directory of
+# that file is excluded"），那样下面的 ! 规则会全部失效。
+# .sql 文件由下方 **/*.sql + 例外规则统一处理，这里只排除非迁移内容。
+/script/ddl/postgresql/migrations/backup/
+/script/*.sh
 /toos/
 /_check_cms.sql
 
@@ -109,10 +120,14 @@ effective-*.xml
 */*/sql/
 **/src/main/resources/sql/
 
-# 任意位置的 .sql 文件不入库；db 目录（flyway 迁移）例外
+# 任意位置的 .sql 文件不入库；例外见下
+# 20261017-chenweihua：原注释写「db 目录（flyway 迁移）例外」是错的 —— Flyway 的
+# locations 指向 script/ddl/postgresql/migrations，db/migration/ 根本不会被执行。
+# 现把例外改为放行真正的迁移目录，db/ 的例外一并保留（历史文件已在库中）。
 # doc/、docs/ 下的 .sql 例外（文档内嵌的 DDL/数据脚本，随文档一起入库）
 **/*.sql
 !**/db/**
+!/script/ddl/postgresql/migrations/**/*.sql
 !/doc/**/*.sql
 !/docs/**/*.sql
 !*/doc/**/*.sql

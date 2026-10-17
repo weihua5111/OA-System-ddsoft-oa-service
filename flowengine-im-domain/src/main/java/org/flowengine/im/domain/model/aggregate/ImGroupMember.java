@@ -52,6 +52,20 @@ public class ImGroupMember implements Serializable {
     private String delFlag;
     private LocalDateTime createTime;
 
+    /**
+     * 租户编号。
+     * <p>
+     * 20261017-chenweihua：原先本聚合没有这个字段，而线上 {@code im_group_member.tenant_id}
+     * 是 {@code NOT NULL DEFAULT '000000'}。写路径靠 MP 租户拦截器补列，但拦截器在
+     * 「无登录态且表不在 strict-tables 清单」时会直接放行不补 —— 那条路径下
+     * 群成员会落进默认租户，而该租户用户随后按真实租户查 {@code selectByGroupId} 查不到
+     * 自己刚建的群，表现为群列表凭空消失。
+     * <p>
+     * 与 {@code ImUserPublicKeyPO} 的处理保持一致：实体显式带出该列，由应用层赋值，
+     * 不依赖拦截器的兜底行为。
+     */
+    private String tenantId;
+
     public ImGroupMember() {}
 
     public static ImGroupMember join(String groupId, String userId, String userName, String userAvatar, GroupPosition position) {
@@ -169,6 +183,8 @@ public class ImGroupMember implements Serializable {
     public void setDelFlag(String delFlag) { this.delFlag = delFlag; }
     public LocalDateTime getCreateTime() { return createTime; }
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
+    public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
 
     /**
      * 设置删除类型（兼容 application 层调用）

@@ -6,6 +6,7 @@ import org.flowengine.infrastructure.im.mapper.ImMonitoringOperationMapper;
 import org.flowengine.infrastructure.im.po.ImMonitoringOperationPO;
 import org.flowengine.im.application.dto.MonitoringOperationDTO;
 import org.flowengine.im.application.dto.MonitoringSessionDTO;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -54,6 +55,9 @@ public class ImMonitoringOperationDomainService {
         po.setTargetUserId(targetUserId);
         po.setStatus(STATUS_ACTIVE);
         po.setCreateTime(LocalDateTime.now());
+        // 20261017-chenweihua：本表不在 tenant.strict-tables 清单，无登录态时租户拦截器
+        // 会放行不补列，不显式赋值就落进默认租户、随后按真实租户查不到自己刚写的记录。
+        po.setTenantId(TenantHelper.getTenantIdOrDefault());
 
         monitoringOperationMapper.insert(po);
         log.info("添加监控成功: userId={}, targetUserId={}", userId, targetUserId);

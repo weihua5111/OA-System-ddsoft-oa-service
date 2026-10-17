@@ -40,6 +40,21 @@ public interface ImMailboxMapper extends BaseMapper<ImMailbox> {
             """)
     List<ImMailbox> selectByMailId(@Param("mailId") Long mailId);
 
+    /**
+     * 判断某用户是否为该邮件的收件人，<b>不过滤 del_flag</b>。
+     * <p>
+     * 20261017-chenweihua：授权判据与可见性状态必须解耦。
+     * 「我是不是收件人」是这封邮件的固有事实；「我是否把它从收件箱删了」是用户自己的操作。
+     * 若授权走带 del_flag='0' 的 selectByMailId，就会出现：
+     * <ul>
+     *   <li>收件人删一次自己的副本 → 永久失去阅读权，且没有任何恢复入口；</li>
+     *   <li>发件人删一次邮件 → 连带软删全体收件箱行 → 所有收件人集体失去阅读权。</li>
+     * </ul>
+     * 只查存在性、不取列表，避免为一个布尔判断把整封邮件的所有收件箱行拉回来。
+     */
+    @Select("SELECT COUNT(1) FROM im_mailbox WHERE mail_id = #{mailId} AND receiver_id = #{receiverId}")
+    long countReceiverRegardlessOfDeleted(@Param("mailId") Long mailId, @Param("receiverId") Long receiverId);
+
     @Select("""
             SELECT id, mail_id, receiver_id, receiver_name, receiver_avatar, read_status, read_time,
                    title, overview,

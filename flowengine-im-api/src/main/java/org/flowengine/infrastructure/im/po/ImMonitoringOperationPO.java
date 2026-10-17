@@ -34,6 +34,17 @@ public class ImMonitoringOperationPO {
 
     private String remark;
 
+    /**
+     * 租户编号。
+     * <p>
+     * 20261017-chenweihua：与 ImGroupMember / ImUserPublicKeyPO 同口径。
+     * im_monitoring_operation.tenant_id 是 NOT NULL DEFAULT '000000'，
+     * 而本表不在 tenant.strict-tables 清单里 —— 无登录态场景下租户拦截器直接放行不补列，
+     * 监控关系会落进默认租户，而租户用户按真实租户查 selectByUserId 就查不到，
+     * 表现为「刚添加的监控关系读不出来」。
+     */
+    private String tenantId;
+
     public String getId() {
         return id;
     }
@@ -96,6 +107,14 @@ public class ImMonitoringOperationPO {
 
     public void setExpireTime(LocalDateTime expireTime) {
         this.expireTime = expireTime;
+    }
+
+    public String getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(String tenantId) {
+        this.tenantId = tenantId;
     }
 
     public String getRemark() {

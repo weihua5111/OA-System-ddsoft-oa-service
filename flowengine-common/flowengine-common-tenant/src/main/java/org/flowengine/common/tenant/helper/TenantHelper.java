@@ -273,4 +273,25 @@ public class TenantHelper {
         return null;
     }
 
+    /**
+     * 取当前租户号，取不到时回落到配置的默认租户号。
+     *
+     * <p>20261017-chenweihua：{@link #getTenantId()} 在无登录态场景（开放接口、异步线程、
+     * 定时任务）会返回 null。而 MyBatis-Plus 的租户拦截器在
+     * {@code PlusTenantLineHandler.getTenantId()} 里就是用 {@code tenant.default-tenant-id}
+     * 做同样的兜底 —— 应用自己显式给实体写 tenant_id 时若写成 null，
+     * 就会和拦截器追加的条件不一致，结果是「写进去了、随后查不到」。</p>
+     *
+     * <p>读的是同一份配置项，不另立常量，避免多租户部署改环境变量时这里漏改。</p>
+     */
+    public static String getTenantIdOrDefault() {
+        String tenantId = getTenantId();
+        if (StringUtils.isNotBlank(tenantId)) {
+            return tenantId;
+        }
+        String fallback = SpringUtils.getProperty("tenant.default-tenant-id", "000000");
+        log.debug("[Tenant] 当前上下文无登录态，租户回落到默认租户: {}", fallback);
+        return fallback;
+    }
+
 }

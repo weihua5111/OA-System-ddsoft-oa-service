@@ -70,8 +70,11 @@ public class ImMailServiceImpl implements ImMailService {
                 .orElseThrow(() -> new ServiceException("邮件不存在: id=" + id));
 
         boolean isSender = mail.getSenderId() != null && mail.getSenderId().equals(userId);
-        boolean isReceiver = mailboxRepository.findByMailId(String.valueOf(id)).stream()
-                .anyMatch(mailbox -> userId.equals(mailbox.getReceiverId()));
+        // 20261017-chenweihua-修复授权判据：原先用 findByMailId（带 del_flag='0'）判收件人，
+        // 把「授权」绑在了「用户是否把邮件从收件箱删了」这个与授权无关的状态上：
+        // 收件人删一次自己的副本就永久打不开，发件人删一次邮件更会让全体收件人集体失去阅读权。
+        // 改走 isReceiver：只看是不是这封邮件的收件人，与软删标记无关。
+        boolean isReceiver = mailboxRepository.isReceiver(String.valueOf(id), userId);
         if (!isSender && !isReceiver) {
             log.warn("[Mail] Read rejected: mailId={}, userId={}, senderId={}", id, userId, mail.getSenderId());
             throw new ServiceException("无权查看该邮件");
@@ -104,6 +107,13 @@ public class ImMailServiceImpl implements ImMailService {
         if (!ImMail.STATUS_SENT.equals(mail.getStatus()) && !ImMail.STATUS_DRAFT.equals(mail.getStatus())) {
             mail.setStatus(ImMail.STATUS_DRAFT);
         }
+        // 20261017-chenweihua-补漏：本方法语义是「新建」，必须丢弃请求体里的 id。
+        // 上面的 senderId 校验只保证"落库的 sender 是我自己"，管不到"更新的是哪一行" ——
+        // ImMailRepositoryImpl.save 按 id 是否为 null 分派，而 updateMail 的
+        // WHERE 只有 (id = #{id} AND del_flag = '0')、不带 sender_id，
+        // 于是传一个他人的 id 就能以自己的名义覆盖对方的标题与正文。
+        // 置 null 后固定走 insert，与日历 save() 的同类修复口径一致。
+        mail.setId(null);
 
         LocalDateTime now = LocalDateTime.now();
         String operator = operator();
@@ -151,7 +161,11 @@ public class ImMailServiceImpl implements ImMailService {
         // 连带软删所有收件人的收件箱记录，否则留下指向已删邮件的孤儿行，
         // 收件人侧再取正文会直接查不到邮件
         mailboxRepository.deleteByMailId(String.valueOf(id));
-        log.info("[Mail] Deleted mail and its inbox rows: mailId={}, userId={}", id, userId);
+        // 20261017-chenweihua-补漏：发件记录同样要连带删。
+        // 发件箱查询只过滤 compose 自身的 del_flag='0'、不 join im_mail，
+        // 不删的话发件箱会留下一条点开必然报「邮件不存在」的死链，且无入口可清。
+        composeRepository.deleteByMailId(String.valueOf(id));
+        log.info("[Mail] Deleted mail with its inbox/compose rows: mailId={}, userId={}", id, userId);
     }
 
     @Override
@@ -273,11 +287,22 @@ public class ImMailServiceImpl implements ImMailService {
         LocalDateTime now = LocalDateTime.now();
         String operator = operator();
 
+        // 20261017-chenweihua-修复冒名发信：原先只在 senderId 为 null 时回填登录用户，
+        // 入参带了别人的 senderId 就直接采纳 —— 邮件会以受害者身份落进 im_mail 和
+        // im_mail_compose，凭空出现在对方发件箱里（listSent 按 sender_id 查），可对他人栽赃。
+        // save() 已有这道校验，send() 漏了，这里补齐。
+        Long userId = requireUserId();
         if (mail.getSenderId() == null) {
             // 发件人缺省取当前登录用户，否则 im_mail_compose.sender_id(NOT NULL) 落空，
             // 且发件箱/删除归属都无从校验
-            mail.setSenderId(requireUserId());
+            mail.setSenderId(userId);
+        } else if (!mail.getSenderId().equals(userId)) {
+            log.warn("[Mail] Send rejected: claimedSenderId={}, userId={}", mail.getSenderId(), userId);
+            throw new ServiceException("无权以他人身份发送邮件");
         }
+        // 同 save()：发送是新建动作，丢弃入参 id，避免变成对他人正文的 UPDATE
+        mail.setId(null);
+
         if (mail.getSenderName() == null || mail.getSenderName().isBlank()) {
             mail.setSenderName(operator);
         }

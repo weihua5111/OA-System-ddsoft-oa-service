@@ -1,6 +1,8 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -163,7 +165,7 @@ public class ImMailController {
     @GetMapping("/my/inbox")
     @Operation(summary = "我的收件箱", description = "获取当前登录用户的收件箱列表")
     public R<List<ImMailbox>> myInbox() {
-        Long userId = LoginHelper.getUserId();
+        Long userId = requireCurrentUserId();
         return R.ok(mailService.listInbox(userId));
     }
 
@@ -171,7 +173,7 @@ public class ImMailController {
     @GetMapping("/my/inbox/unread")
     @Operation(summary = "我的未读邮件", description = "获取当前登录用户的未读邮件列表")
     public R<List<ImMailbox>> myInboxUnread() {
-        Long userId = LoginHelper.getUserId();
+        Long userId = requireCurrentUserId();
         return R.ok(mailService.listInboxByStatus(userId, 0));
     }
 
@@ -179,7 +181,7 @@ public class ImMailController {
     @GetMapping("/my/inbox/count")
     @Operation(summary = "我的未读邮件数", description = "获取当前登录用户的未读邮件数量")
     public R<Integer> myInboxCount() {
-        Long userId = LoginHelper.getUserId();
+        Long userId = requireCurrentUserId();
         return R.ok(mailService.countUnread(userId));
     }
 
@@ -187,7 +189,7 @@ public class ImMailController {
     @GetMapping("/my/sent")
     @Operation(summary = "我的发件箱", description = "获取当前登录用户的已发送邮件列表")
     public R<List<ImMailCompose>> mySent() {
-        Long userId = LoginHelper.getUserId();
+        Long userId = requireCurrentUserId();
         return R.ok(mailService.listSent(userId));
     }
 
@@ -195,7 +197,27 @@ public class ImMailController {
     @GetMapping("/my/draft")
     @Operation(summary = "我的草稿箱", description = "获取当前登录用户的草稿列表")
     public R<List<ImMailCompose>> myDraft() {
-        Long userId = LoginHelper.getUserId();
+        Long userId = requireCurrentUserId();
         return R.ok(mailService.listDraft(userId));
+    }
+
+    /**
+     * 取当前登录用户，取不到就 401。
+     * <p>
+     * 20261017-chenweihua：/my/* 系列原先直接 {@code LoginHelper.getUserId()}，
+     * 而它在登录标识非法时返回 null（LoginHelper 自身注释已写明）。null 传进
+     * Service 后的 assertSelf 会判定成「不是本人」→ 抛「无权访问他人的收件箱」，
+     * 把<b>身份解析失败</b>误报成<b>越权</b>：用户明明已登录却收到无权提示，
+     * 排查时也会被引向错误方向。
+     * <p>
+     * 另外 Controller 用 LoginHelper、Service 用 ImSecurityUtil，两套解析路径
+     * 本身也可能给出不同结果。这里统一由 Controller 校验后传下去。
+     */
+    private Long requireCurrentUserId() {
+        Long userId = requireCurrentUserId();
+        if (userId == null) {
+            throw new NotLoginException("未登录", StpUtil.getLoginType(), NotLoginException.NOT_TOKEN);
+        }
+        return userId;
     }
 }

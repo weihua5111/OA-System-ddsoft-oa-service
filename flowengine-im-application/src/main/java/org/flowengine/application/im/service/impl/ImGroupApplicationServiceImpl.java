@@ -10,6 +10,7 @@ import org.flowengine.im.domain.model.aggregate.ImGroupMember;
 import org.flowengine.im.domain.model.value.GroupPosition;
 import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImGroupMemberRepository;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.infrastructure.im.config.ImClusterPushBridge;
 import org.flowengine.infrastructure.im.config.ImGroupMemberCacheService;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
@@ -86,6 +87,10 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
         );
         owner.setId(UUID.randomUUID().toString().replace("-", ""));
         owner.setCreateTime(LocalDateTime.now());
+        // 20261017-chenweihua：显式写 tenant_id，不依赖 MP 租户拦截器兜底 ——
+        // 无登录态且表不在 strict-tables 清单时拦截器会放行不补列，
+        // 群成员就会落进默认租户，该租户用户随后按真实租户查不到自己刚建的群。
+        owner.setTenantId(TenantHelper.getTenantIdOrDefault());
         memberRepository.save(owner);
 
         // 添加其他成员
@@ -103,6 +108,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
                     );
                     member.setId(UUID.randomUUID().toString().replace("-", ""));
                     member.setCreateTime(LocalDateTime.now());
+                    member.setTenantId(TenantHelper.getTenantIdOrDefault());
                     memberRepository.save(member);
                 }
             }
@@ -238,6 +244,7 @@ public class ImGroupApplicationServiceImpl implements ImGroupApplicationService 
             );
             member.setId(UUID.randomUUID().toString().replace("-", ""));
             member.setCreateTime(LocalDateTime.now());
+            member.setTenantId(TenantHelper.getTenantIdOrDefault());
             memberRepository.save(member);
             log.info("[Group] 成员已添加: groupId={}, userId={}, userName={}", groupId, memberId, memberName);
             

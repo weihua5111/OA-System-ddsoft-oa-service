@@ -34,6 +34,16 @@ public class ImMailboxRepositoryImpl implements ImMailboxRepository {
     }
 
     @Override
+    public boolean isReceiver(String mailId, Long receiverId) {
+        // 20261017-chenweihua：授权判据不能跟着软删标记走 ——
+        // 用户删自己的收件箱副本、或发件人删邮件连带软删全体收件箱行，
+        // 都不该让收件人永久失去阅读这封邮件的权利。
+        Long key = parseId(mailId);
+        if (key == null || receiverId == null) return false;
+        return mailboxMapper.countReceiverRegardlessOfDeleted(key, receiverId) > 0;
+    }
+
+    @Override
     public List<ImMailbox> findByUserId(Long userId) {
         if (userId == null) return Collections.emptyList();
         return mailboxMapper.selectByReceiverId(userId);
