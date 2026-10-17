@@ -2,14 +2,31 @@ package org.flowengine.filemanager.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * 20260405-OnlyOffice 配置类
  * 用于配置 OnlyOffice Document Server 连接信息
+ *
+ * <p><b>20261017-修复启动失败</b>：本类原先同时标注了 {@code @Component}，
+ * 而 {@link OnlyOfficeConfig} 上又有 {@code @EnableConfigurationProperties(OnlyOfficeProperties.class)}，
+ * 导致同一个类型被注册成<b>两个</b> Bean，应用启动直接失败：
+ * <pre>
+ * Parameter 0 of constructor in org.flowengine.filemanager.config.OnlyOfficeConfig
+ * required a single bean, but 2 were found:
+ *   - onlyOfficeProperties: defined in file [.../OnlyOfficeProperties.class]
+ *   - flowengine.onlyoffice-org.flowengine.filemanager.config.OnlyOfficeProperties: defined in unknown location
+ * </pre>
+ * 两个 Bean 名的来源正好对应两条注册路径：组件扫描用「首字母小写的类名」，
+ * 而 {@code @EnableConfigurationProperties} 用「配置前缀 + "-" + 类全名」，
+ * 所以报错里第二个名字是 {@code flowengine.onlyoffice-} 开头。
+ *
+ * <p><b>修法</b>：去掉 {@code @Component}，只保留 {@code @ConfigurationProperties}，
+ * 由 {@link OnlyOfficeConfig} 的 {@code @EnableConfigurationProperties} 统一注册。
+ * 这是 Spring Boot 对配置类的标准写法——<b>{@code @ConfigurationProperties} 类
+ * 绝不能同时加 {@code @Component}</b>，否则一旦有人再加 {@code @EnableConfigurationProperties}
+ * 就会翻车。同类问题在本仓还有几处，已一并排查（见 {@code OnlyOfficeConfig} 注释）。
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = "flowengine.onlyoffice")
 public class OnlyOfficeProperties {
 
@@ -28,6 +45,27 @@ public class OnlyOfficeProperties {
      * JWT 密钥，用于 OnlyOffice 安全认证
      */
     private String jwtSecret;
+
+    /**
+     * 20261018-chenweihua-新增：入站回调是否强制校验 JWT。
+     *
+     * <p>与 {@link #jwtSecret} 分开控制，是因为两件事的成立条件不同：
+     * <ul>
+     *   <li><b>出站签名</b>：后端连 DS 时签发 {@code config.token}，只要本端有密钥就能做，
+     *       不依赖 DS 配置。</li>
+     *   <li><b>入站校验</b>：DS 回调时是否回传 token，取决于 <b>DS 侧自己的 token 开关</b>。
+     *       DS 没开的话回调体里根本没有 token 字段，后端无从校验。</li>
+     * </ul>
+     *
+     * <p>因此这里默认 {@code false}：此时回调不做签名校验，集成照常工作。
+     * 风险是回调可被已登录用户伪造（{@code status=2} + 任意 {@code url} →
+     * 服务端回源下载落盘，即 SSRF → 任意文件写）。该回调路径不在安全白名单内，
+     * 匿名用户打不到，登录用户可以。
+     *
+     * <p>要把这一条关掉，需要 Document Server 与本服务用同一个密钥并在 DS 侧打开 token，
+     * 再把本项置为 {@code true}。只改一端会导致验签失败或全部回调被拒。
+     */
+    private boolean requireCallbackToken = false;
 
     /**
      * OnlyOffice 版本: community(社区版) / enterprise(企业版)
