@@ -40,6 +40,16 @@ public class ImTopLeftCornerPO extends BaseEntity implements Serializable {
     /** Corner position: TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT */
     private String cornerPosition;
 
+    /**
+     * 前端应用面板分区: top / rightTop / rightCenter / rightBottom
+     * <p>
+     * 20261017-chenweihua-新增。与 {@code cornerPosition} 是两套独立语义:
+     * 前者是角标在屏幕上的几何位置, 后者是 IM 右侧面板里归到哪一区,
+     * 由配置方直接填前端原值(数据驱动), 不做互相推断。
+     * 口径见 {@link org.flowengine.im.domain.model.value.FrontZone}。
+     */
+    private String frontZone;
+
     /** Left Corner Position (alias for cornerPosition) */
     private String leftCornerPosition;
 

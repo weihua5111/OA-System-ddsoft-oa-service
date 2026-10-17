@@ -14,6 +14,7 @@ import org.flowengine.common.result.R;
 import org.flowengine.application.im.service.ImTopLeftCornerApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
 import org.flowengine.im.domain.model.value.CornerPosition;
+import org.flowengine.im.domain.model.value.FrontZone;
 import org.flowengine.im.domain.model.value.UrlType;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.*;
@@ -158,6 +159,10 @@ public class ImTopLeftCornerController {
             if (request.isEnabled() != null) {
                 corner.setIsEnabled(request.isEnabled());
             }
+            // 20261017-chenweihua-新增：写入前先过 FrontZone.fromCode 归一化，
+            // 让库里的值始终落在词表内，读侧就不必再为脏值兜底（读取侧仍保留兜底，
+            // 因为迁移上线前写入的历史行 front_zone 为 NULL）。
+            corner.setFrontZone(FrontZone.fromCode(request.frontZone()).code());
             if (request.showCondition() != null) {
                 corner.setShowCondition(request.showCondition());
             }
@@ -203,6 +208,8 @@ public class ImTopLeftCornerController {
                     request.startTime(),
                     request.endTime()
             );
+            // 20261017-chenweihua-新增：与 create 同口径归一化后写入，详见 create 里的说明
+            existing.setFrontZone(FrontZone.fromCode(request.frontZone()).code());
             ImTopLeftCorner updated = cornerService.update(existing, userId != null ? userId.toString() : null);
             return R.ok(updated);
         } catch (ServiceException e) {
@@ -314,6 +321,8 @@ public class ImTopLeftCornerController {
             String cornerName,
             String photo,
             String cornerPosition,
+            /** 前端面板分区：top / rightTop / rightCenter / rightBottom；空值按 top */
+            String frontZone,
             String urlType,
             String cornerUrl,
             String urlContent,
@@ -328,6 +337,8 @@ public class ImTopLeftCornerController {
             String cornerName,
             String photo,
             String cornerPosition,
+            /** 前端面板分区：top / rightTop / rightCenter / rightBottom；空值按 top */
+            String frontZone,
             String urlType,
             String cornerUrl,
             String urlContent,

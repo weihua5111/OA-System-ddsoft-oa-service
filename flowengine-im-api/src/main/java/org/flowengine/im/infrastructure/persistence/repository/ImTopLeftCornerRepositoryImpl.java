@@ -144,6 +144,7 @@ public class ImTopLeftCornerRepositoryImpl implements ImTopLeftCornerRepository 
         corner.setCornerName(po.getCornerName());
         corner.setPhoto(po.getPhoto());
         corner.setPosition(CornerPosition.fromCode(po.getCornerPosition()));
+        corner.setFrontZone(po.getFrontZone());
         corner.setUrlType(UrlType.fromCode(po.getUrlType()));
         corner.setCornerUrl(po.getCornerUrl());
         corner.setUrlContent(po.getUrlContent());
@@ -168,6 +169,7 @@ public class ImTopLeftCornerRepositoryImpl implements ImTopLeftCornerRepository 
         po.setCornerName(corner.getCornerName());
         po.setPhoto(corner.getPhoto());
         po.setCornerPosition(corner.getPosition() != null ? corner.getPosition().code() : null);
+        po.setFrontZone(corner.getFrontZone());
         po.setUrlType(corner.getUrlType() != null ? corner.getUrlType().code() : null);
         po.setCornerUrl(corner.getCornerUrl());
         po.setUrlContent(corner.getUrlContent());

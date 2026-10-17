@@ -189,7 +189,23 @@ public class StepSettingChangeStreamController {
             }
         };
         emitter.onCompletion(onCompleteOrTimeout);
-        emitter.onTimeout(onCompleteOrTimeout);
+        // 20261017-chenweihua：原先 onTimeout 与 onCompletion 共用同一个纯清理回调，
+        // 少了 complete()。SSE 超时到期时容器已经把这次异步请求判死，不 complete
+        // 就等于把一个到期请求留在原地，Spring 会为每个到期的 emitter 抛
+        // AsyncRequestTimeoutException 并刷出整条 ERROR 全栈 —— 与 IM 侧
+        // ImSseService 的 SSE_TIMEOUT_MS 到期刷屏是同一个缺陷（那边已在
+        // 20261017 修复）。这里与本仓库 SSE 的既有正确写法对齐（StudioAiController）：
+        // 超时走「清理 + complete」，让连接干净收尾而不是悬挂。
+        //
+        // 说明：当前构造用的是 new SseEmitter(0L)，0 表示容器侧永不超时，
+        // 因此这个回调当前不会被触发；补 complete() 是消除隐患，避免后续有人
+        // 把它改成有限超时（那时用来回收僵尸连接）立刻踩回同一个坑。
+        // complete() 会再触发一次 onCompletion，onCompleteOrTimeout 内部的
+        // EMITTERS.remove 对不存在的 key 是幂等的，重入无副作用。
+        emitter.onTimeout(() -> {
+            onCompleteOrTimeout.run();
+            emitter.complete();
+        });
         emitter.onError(ex -> onCompleteOrTimeout.run());
 
         // 立即发送当前 etag（首次快照）—— 与 /last-updated 同口径：有版本按版本，无版本才跨版本

@@ -1,6 +1,7 @@
 package org.flowengine.im.domain.model.aggregate;
 
 import org.flowengine.im.domain.model.value.CornerPosition;
+import org.flowengine.im.domain.model.value.FrontZone;
 import org.flowengine.im.domain.model.value.UrlType;
 
 import java.time.LocalDateTime;
@@ -23,6 +24,13 @@ public class ImTopLeftCorner {
     private String cornerName;
     private String photo;
     private CornerPosition position;
+    /**
+     * 前端应用面板分区代码, 取值见 {@link FrontZone}。
+     * <p>
+     * 20261017-chenweihua-新增。与 {@link #position} 是两套独立语义, 代码不做互相推断;
+     * 存 null 或词表外的值时, 读取方统一用 {@link FrontZone#fromCode} 归一化到 top。
+     */
+    private String frontZone;
     private UrlType urlType;
     private String cornerUrl;
     private String urlContent;
@@ -59,6 +67,9 @@ public class ImTopLeftCorner {
         corner.cornerName = cornerName;
         corner.photo = photo;
         corner.position = position != null ? position : CornerPosition.TOP_LEFT;
+        // 20261017-chenweihua-新增：未指定前端分区时落 top，与 position 的默认 TOP_LEFT 同向。
+        // 调用方若带了分区，会在建好之后 setFrontZone 覆盖（走 FrontZone.fromCode 归一化）。
+        corner.frontZone = FrontZone.TOP.code();
         corner.urlType = urlType != null ? urlType : UrlType.LINK;
         corner.cornerUrl = cornerUrl;
         corner.urlContent = urlContent;
@@ -176,6 +187,25 @@ public class ImTopLeftCorner {
 
     public void setPosition(CornerPosition position) {
         this.position = position;
+    }
+
+    public String getFrontZone() {
+        return frontZone;
+    }
+
+    public void setFrontZone(String frontZone) {
+        this.frontZone = frontZone;
+    }
+
+    /**
+     * 取归一化后的前端分区，null/未知值按 {@link FrontZone#TOP} 处理。
+     * <p>
+     * 20261017-chenweihua-新增。读取方（如 {@code ImAppController.getImAppList}）
+     * 一律走这个方法而不是 {@link #getFrontZone()}，避免每个调用方各写一遍兜底规则，
+     * 导致同一行数据在不同接口里落到不同分区。
+     */
+    public FrontZone getFrontZoneOrDefault() {
+        return FrontZone.fromCode(frontZone);
     }
 
     public UrlType getUrlType() {

@@ -10,11 +10,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.R;
 import org.flowengine.application.im.service.ImTopLeftCornerApplicationService;
 import org.flowengine.im.domain.model.aggregate.ImTopLeftCorner;
+import org.flowengine.im.domain.model.value.FrontZone;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,12 +48,19 @@ public class ImAppController {
      * 原代码注释声称"使用 Header 中的用户ID"但根本没有读 Header，导致查询始终以
      * null 身份执行，结果不可预期且存在越权风险。
      * <p>
-     * <b>本方法目前仍只返回 4 个空分组</b>：{@code grouped} 建好后从未把
-     * {@code corners} 分发进去。这不是笔误而是分区口径不一致——
-     * {@link org.flowengine.im.domain.model.value.CornerPosition} 的取值是
-     * TOP_LEFT/TOP_RIGHT/BOTTOM_LEFT/BOTTOM_RIGHT，而前端契约（store/modules/systemDesign.ts）
-     * 认的是 top/rightTop/rightCenter/rightBottom，二者不是同一套分区概念，
-     * 在没有产品口径前不做猜测性映射。此处仅修身份来源，映射问题另行确认。
+     * <b>20261017-chenweihua：分区映射已按"数据驱动"落地</b>。
+     * 此前本方法建好 4 个分组后从不填充，恒返四组空数组，原因是分区口径无处落脚：
+     * {@link org.flowengine.im.domain.model.value.CornerPosition} 取值是
+     * TOP_LEFT/TOP_RIGHT/BOTTOM_LEFT/BOTTOM_RIGHT，前端契约（store/modules/systemDesign.ts
+     * 的 setImAppList）认的是 top/rightTop/rightCenter/rightBottom，两套词表数量虽同为 4
+     * 却无对应关系（BOTTOM_LEFT/BOTTOM_RIGHT 在前端根本没有对应分区），任何映射都是猜测。
+     * <p>
+     * 现改为由 {@code im_top_left_corner.front_zone} 直接存前端分区值（见迁移
+     * {@code V20261017_07__im_top_left_corner_front_zone.sql}），本方法只按该字段分组，
+     * 不做任何 corner_position → 分区的推断。分组键取自 {@link FrontZone#values()}，
+     * 顺序与前端渲染顺序一致；空值/未知值统一由
+     * {@link org.flowengine.im.domain.model.aggregate.ImTopLeftCorner#getFrontZoneOrDefault()}
+     * 归一化到 top，保证前端拿到的是 4 个完整分区而不是缺项。
      */
     @SaCheckLogin
     @GetMapping("/getImAppList")
@@ -67,13 +76,16 @@ public class ImAppController {
         try {
             List<ImTopLeftCorner> corners = cornerService.getActiveCorners(userId);
 
-            // 按区域分组：content → appList
-            // 前端 content 值: top / rightTop / rightCenter / rightBottom
+            // 按前端分区分组：content → appList
+            // 固定四个分区、无配置时 appList 为空数组，前端 setImAppList 按 key 逐个收，
+            // 缺任何一组都会让对应区域直接不渲染。
             Map<String, List<ImTopLeftCorner>> grouped = new LinkedHashMap<>();
-            grouped.put("top", new java.util.ArrayList<>());
-            grouped.put("rightTop", new java.util.ArrayList<>());
-            grouped.put("rightCenter", new java.util.ArrayList<>());
-            grouped.put("rightBottom", new java.util.ArrayList<>());
+            for (FrontZone zone : FrontZone.values()) {
+                grouped.put(zone.code(), new ArrayList<>());
+            }
+            for (ImTopLeftCorner corner : corners) {
+                grouped.get(corner.getFrontZoneOrDefault().code()).add(corner);
+            }
 
             // 转为前端期望格式
             List<Map<String, Object>> result = grouped.entrySet().stream()
@@ -82,7 +94,9 @@ public class ImAppController {
                         group.put("content", e.getKey());
                         group.put("appList", e.getValue().stream().map(c -> {
                             Map<String, Object> app = new LinkedHashMap<>();
-                            app.put("content", c.getPosition() != null ? c.getPosition().code() : "");
+                            // content 用分区值而非 CornerPosition：前端按同一套 key 消费整个结构，
+                            // 这里再混入一套 TOP_LEFT 词表只会让调用方多一次口径转换
+                            app.put("content", c.getFrontZoneOrDefault().code());
                             app.put("name", c.getCornerName());
                             app.put("icon", c.getPhoto());
                             app.put("url", c.getCornerUrl());
