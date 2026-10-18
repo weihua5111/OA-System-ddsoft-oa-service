@@ -1,16 +1,20 @@
 package org.flowengine.workflow.application.workflow.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import org.flowengine.workflow.domain.model.instance.InstFavorite;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.InstFavoriteRepository;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -41,6 +45,11 @@ class ProcessInstanceFavoriteServiceTest {
     @Mock
     private ProcessOperateLogService processOperateLogService;
 
+    // 20261018-chenweihua：favorite() 新增参与人校验，原有用例不打算断言它，
+    // 用 mock 占位（默认放行）保持其余断言的语义不变。归属校验本身另有用例覆盖。
+    @Mock
+    private ProcessInstanceAccessGuard accessGuard;
+
     @InjectMocks
     private ProcessInstanceFavoriteService favoriteService;
 
@@ -56,6 +65,26 @@ class ProcessInstanceFavoriteServiceTest {
                 .status(ProcessInstance.STATUS_RUNNING)
                 .startTime(LocalDateTime.now())
                 .build();
+    }
+
+    /**
+     * 20261018-chenweihua：本类原先假定 {@code getCurrentUserId()} 会返回 {@code "user-001"}，
+     * 但它走的是 {@code StpUtil.getLoginIdAsString()}——单测里没有 Sa-Token 上下文，
+     * 该调用抛异常后被 catch 掉返回 null，于是所有按 "user-001" 打的桩都对不上，
+     * Mockito 严格桩直接报 PotentialStubbingProblem。属于本测试类自身的缺陷，
+     * 与被测逻辑无关，这里补上静态桩让断言真正跑到。
+     */
+    private MockedStatic<StpUtil> stp;
+
+    @BeforeEach
+    void mockLoginUser() {
+        stp = Mockito.mockStatic(StpUtil.class);
+        stp.when(StpUtil::getLoginIdAsString).thenReturn("user-001");
+    }
+
+    @AfterEach
+    void closeLoginUser() {
+        stp.close();
     }
 
     @Test
