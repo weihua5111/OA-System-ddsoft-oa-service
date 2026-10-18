@@ -2,6 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -230,6 +231,11 @@ public class FormDataQueryService {
         if (tableName == null) {
             return 0L;
         }
+        // 20261018-chenweihua（M-7）：此处**刻意不加** tenant_id 条件。
+        // 它统计的是「这张物理表里一共多少行」这个客观事实，写回
+        // fe_frm_physical_table.record_count 作为容量元数据；
+        // 加了租户条件后这个数字会随查询者的租户而变，元数据就不再是元数据了。
+        // 业务数据读取一律走 appendScopeCondition，那里已经带上了租户条件。
         try {
             Long c = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM " + FormTableManagerService.quoteIdent(tableName), Long.class);
@@ -274,9 +280,24 @@ public class FormDataQueryService {
     }
 
     /**
-     * 把数据权限翻译成 WHERE 片段（与跨版本查询同语义，各自独立以免跨模块耦合）。
+     * 把「租户 + 数据权限」翻译成 WHERE 片段（与跨版本查询同语义，各自独立以免跨模块耦合）。
+     *
+     * <p>20261018-chenweihua-安全整改（M-7）：新增租户维度。
+     * 原实现只处理数据权限（unlimited / dept / starter），完全没有 tenant 分支，
+     * 而动态数据表又不过 MP 租户拦截器 —— 等于表单数据跨租户完全可见。</p>
+     *
+     * <p><b>租户与数据权限是并列关系，不是二选一</b>：{@code unlimited()} 指
+     * 「本条数据权限不过滤」，不表示「跨租户也可见」。因此租户条件放在方法开头、
+     * 先于所有数据权限分支追加，unlimited 路径同样带着它。</p>
+     *
+     * <p><b>兜底值与 MP 拦截器一致</b>：取不到租户时回落到 default-tenant-id，
+     * 与 {@code PlusTenantLineHandler#getTenantId} 的口径相同，避免两者分叉。
+     * 存量数据的 tenant_id 已是 '000000'（实测 6 张动态表共 10007 行全部如此），
+     * 单租户部署下结果与改动前完全一致。</p>
      */
     void appendScopeCondition(List<String> where, List<Object> args, FormDataScopeFilter filter) {
+        where.add("tenant_id = ?");
+        args.add(TenantHelper.getTenantIdOrDefault());
         if (filter.unlimited()) {
             return;
         }

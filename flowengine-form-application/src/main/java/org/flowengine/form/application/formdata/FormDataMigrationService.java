@@ -2,6 +2,7 @@ package org.flowengine.form.application.formdata;
 
 import org.flowengine.form.infrastructure.persistence.po.FrmMigrationLogPO;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.mapper.FrmMigrationLogMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -473,8 +474,10 @@ public class FormDataMigrationService {
             bizData.putIfAbsent("create_time", LocalDateTime.now());
             bizData.putIfAbsent("update_time", LocalDateTime.now());
             bizData.putIfAbsent("del_flag", (short) 0);
-            // 20261013-变更：tenant_id 已由 BIGINT 改为 VARCHAR(20)，写入值必须同步改字符串
-            bizData.putIfAbsent("tenant_id", "000000");
+            // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
+            // 动态数据表不过 MP 租户拦截器，租户号只能在此写入；固定 '000000' 会让所有租户的
+            // 迁移数据互相可见。类型保持字符串：该列是 VARCHAR(20)。
+            bizData.putIfAbsent("tenant_id", TenantHelper.getTenantIdOrDefault());
 
             boolean ok = dataRepository.upsertByInstIdAndStepId(formKey, po.getFormVersion(), instId, stepId, bizData);
             writeLog(po, instId, source, ok, vars.size(), 0, null);

@@ -1,5 +1,6 @@
 package org.flowengine.workflow.web.controller;
 
+import cn.dev33.satoken.annotation.SaCheckLogin;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -97,6 +98,9 @@ public class ProcessInstanceController {
     //   没有 API 调 /workflow/workflow/mine），消除双前缀导致的 PathPattern 排序异常。
     @GetMapping("/{instId}")
     @Operation(summary = "获取流程实例", description = "根据实例ID获取流程实例详情")
+    // 20261018-chenweihua（H-3）：匿名面靠全局 checkLogin 兜住，这里显式声明是第二道，
+    // 真正的归属判定在服务层 ProcessInstanceApplicationService#getByInstId。
+    @SaCheckLogin
     public R<InstInfoVO> getByInstId(@Parameter(description = "流程实例ID") @PathVariable String instId) {
         return R.ok(processInstanceApplicationService.getByInstId(instId));
     }
@@ -308,6 +312,9 @@ public class ProcessInstanceController {
 
     @GetMapping("/detail/{instId}")
     @Operation(summary = "我的流程详情(兼容mine)")
+    // 20261018-chenweihua（H-3）：与 /{instId} 同源同数据，归属判定同样在服务层，
+    // 这里只补登录声明。两者必须同步，否则改一个漏一个就等于没修。
+    @SaCheckLogin
     public R<InstInfoVO> mineDetail(@PathVariable String instId) {
         return R.ok(processInstanceApplicationService.getByInstId(instId));
     }

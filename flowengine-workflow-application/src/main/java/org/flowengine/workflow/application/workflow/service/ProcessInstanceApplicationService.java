@@ -33,6 +33,11 @@ public class ProcessInstanceApplicationService {
     private final ProcessInstanceDisplayService displayService;
     private final ProcessInstanceConfigService configService;
 
+    // 20261018-chenweihua（H-3）：读侧归属校验。此前本方法只按 instId 查实例，
+    // 任何登录用户遍历 instId 即可读取全租户审批实例详情，与写侧 16 处
+    // assertInstanceManageAdmin() 的保护强度完全不对等。
+    private final ProcessInstanceAccessGuard accessGuard;
+
     // ==================== 基础 CRUD 操作（委托给基础服务） ====================
 
     /**
@@ -51,9 +56,16 @@ public class ProcessInstanceApplicationService {
 
     /**
      * 根据实例ID查询
+     *
+     * <p>20261018-chenweihua（H-3）：先取实例、再判访问权。<b>顺序不能反</b>——
+     * 反过来的话，非参与人探测一个不存在的 instId 会得到「无权访问」、
+     * 探测一个存在的会得到别的错误，等于把报错差异变成实例存在性预言机。
+     * 与 {@code ProcessInstanceConfigService#getProfileDetail} 的既有顺序保持一致。</p>
      */
     public InstInfoVO getByInstId(String instId) {
-        return basicService.getByIdAsVO(instId);
+        InstInfoVO vo = basicService.getByIdAsVO(instId);
+        accessGuard.assertReadableWithSession(instId);
+        return vo;
     }
 
     // ==================== 生命周期管理（委托给生命周期服务） ====================

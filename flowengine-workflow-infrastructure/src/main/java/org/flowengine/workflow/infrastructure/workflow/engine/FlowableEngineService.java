@@ -1163,6 +1163,23 @@ public class FlowableEngineService {
     }
 
     /**
+     * 20261018-chenweihua：判断用户在该实例上是否承担过任务（已办或在办）。
+     * 用 count 而非 list()：只需要「有没有」，不需要把整段历史实例的实体拉进 JVM。
+     * 刻意不加 .finished()，理由见端口注释。
+     */
+    public boolean hasTaskForUser(String instId, String userId) {
+        if (instId == null || instId.isBlank() || userId == null || userId.isBlank()) {
+            return false;
+        }
+        long count = processEngine.getHistoryService()
+                .createHistoricTaskInstanceQuery()
+                .processInstanceId(instId)
+                .taskAssignee(userId)
+                .count();
+        return count > 0;
+    }
+
+    /**
      * 停止流程实例
      */
     public void stopProcessInstance(String processInstanceId, String reason) {

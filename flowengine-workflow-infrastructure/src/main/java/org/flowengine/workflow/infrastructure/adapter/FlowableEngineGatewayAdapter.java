@@ -97,6 +97,12 @@ public class FlowableEngineGatewayAdapter implements FlowableEngineGateway {
         return flowableEngineService.getHandledInstanceIds(userId);
     }
 
+    /** {@inheritDoc} 单参/双参原样转交。 */
+    @Override
+    public boolean hasTaskForUser(String instId, String userId) {
+        return flowableEngineService.hasTaskForUser(instId, userId);
+    }
+
     /** {@inheritDoc} 原样转交，返回值不做加工。 */
     @Override
     public String generateInstId() {

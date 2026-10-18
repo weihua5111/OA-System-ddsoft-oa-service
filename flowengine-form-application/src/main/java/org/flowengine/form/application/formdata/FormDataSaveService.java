@@ -1,6 +1,7 @@
 package org.flowengine.form.application.formdata;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.persistence.po.FrmPhysicalTablePO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -329,10 +330,14 @@ public class FormDataSaveService {
         bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("del_flag", (short) 0);
-        // 20261013-变更：tenant_id 由数值 0L 改为字符串 '000000'。
-        // 动态表 tenant_id 已是 VARCHAR(20)，写 0L 会触发
-        // invalid input syntax for type bigint / 无法把数值隐式转成 varchar。
-        bizData.putIfAbsent("tenant_id", "000000");
+        // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
+        // 动态数据表（fe_frm_<formKey>_v<n>）在 PlusTenantLineHandler#isFormDataTable 里被豁免，
+        // 不经过 MP 租户拦截器，租户号只能在这里写；此前固定写 '000000' 等于
+        // 所有租户的表单数据都归到默认租户，跨租户互相可见（CWE-284）。
+        // 类型仍须是字符串：动态表 tenant_id 是 VARCHAR(20)，写数值会报
+        // invalid input syntax for type bigint。
+        // 单租户部署时 getTenantIdOrDefault() 返回 '000000'，与原行为完全一致。
+        bizData.putIfAbsent("tenant_id", TenantHelper.getTenantIdOrDefault());
 
         // formData 为空 + isDraft=true：仅写系统列占位
         // formData 为空 + isDraft=false：直接拒绝（不能让"空提交"产生一条"submitted" 记录）；
@@ -539,8 +544,9 @@ public class FormDataSaveService {
         bizData.putIfAbsent("create_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("update_time", java.time.LocalDateTime.now());
         bizData.putIfAbsent("del_flag", (short) 0);
-        // tenant_id 占位符必须与动态表列类型一致（VARCHAR(20)），写 0L 会直接报错
-        bizData.putIfAbsent("tenant_id", "000000");
+        // 20261018-chenweihua-安全整改（M-7）：同上方，tenant_id 取真实租户号而非硬编码 '000000'。
+        // 保持字符串：动态表该列是 VARCHAR(20)，写数值直接报错。
+        bizData.putIfAbsent("tenant_id", TenantHelper.getTenantIdOrDefault());
         result.bizKey = bizKey;
 
         // ④ 按 biz_key upsert

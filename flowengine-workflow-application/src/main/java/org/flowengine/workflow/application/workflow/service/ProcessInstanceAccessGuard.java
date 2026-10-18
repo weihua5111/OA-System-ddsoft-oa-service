@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.model.instance.InstStep;
 import org.flowengine.workflow.domain.model.instance.ProcessInstanceStatusEnum;
@@ -11,6 +12,7 @@ import org.flowengine.workflow.domain.model.user.SysUser;
 import org.flowengine.workflow.domain.repository.InstCcRepository;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
+import org.flowengine.workflow.domain.repository.InstSubscribeRepository;
 import org.flowengine.workflow.domain.repository.SysUserRepository;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +28,22 @@ import java.util.Set;
  * 相关的人员不能访问流程详情」。原先 {@code getProfileDetail} 完全不做任何身份校验，
  * 任何登录用户凭 instId 即可查看任意流程。</p>
  *
- * <p><b>本类判定的角色</b>：新建人、办理人、被抄送人、管理员。</p>
+ * <p><b>本类判定的角色</b>：新建人、办理人、被抄送人、订阅者、管理员。</p>
+ *
+ * <p><b>「办理人」为什么查两个数据源</b>（20261018-chenweihua）：业务侧只认
+ * {@code fe_wf_inst_step.deal_user} 是不够的——「我办理的」列表
+ * （{@code ProcessInstanceQueryService#getMyRelateInstList}）走的是 Flowable 的
+ * {@code taskAssignee + finished}。两者一旦对不齐（历史实例早于 deal_user 落库、
+ * 或外部接口发起的实例没写这一列），就会出现<b>列表里点得进、详情被判 403</b>。
+ * 所以办理人判定取两个来源的并集：deal_user 命中，或该用户在引擎侧存在任务记录。</p>
+ *
+ * <p><b>「订阅者」为什么算参与人</b>：订阅是用户自己对该实例显式表达的关注
+ * （{@code POST /{instId}/subscribe}），产品语义上就是「我要盯着这条流程」，
+ * 把它排除等于让用户订阅完反而打不开详情。</p>
+ *
+ * <p><b>「收藏」为什么不算</b>：{@code ProcessInstanceFavoriteService#favorite}
+ * 自身没有归属校验，任何人都能给任意 instId 建收藏。若把收藏算进放行集合，
+ * 等于开了一条「先收藏、再读」的越权通道。收藏要放行，得先给收藏接口本身加校验。</p>
  *
  * <p><b>「监控人」为什么没有</b>：全仓检索（Java 代码、枚举、表/字段注释）不存在流程实例
  * 维度的监控人概念——workflow 模块里的 {@code Monitor*} 全是管理员监控台/统计。
@@ -47,6 +64,8 @@ public class ProcessInstanceAccessGuard {
     private final InstInfoRepository instInfoRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final InstCcRepository instCcRepository;
+    private final InstSubscribeRepository instSubscribeRepository;
+    private final FlowableEngineGateway flowableEngineGateway;
     private final SysUserRepository sysUserRepository;
 
     /**
@@ -59,20 +78,54 @@ public class ProcessInstanceAccessGuard {
      * @param instId 流程实例ID
      */
     public void assertReadable(String instId) {
-        if (instId == null || instId.isBlank()) {
-            // 调用方错误，不按「无权」处理，否则会掩盖真正的参数问题
-            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
-                    .instanceNotFound("(empty)");
-        }
+        checkInstanceIdPresent(instId);
         String currentUserId = currentLoginIdOrNull();
         if (currentUserId == null || SecurityUtils.isAdmin()) {
             return;
         }
         if (!isParticipant(instId, currentUserId)) {
-            log.warn("流程详情访问被拒绝（非实例参与人）: instId={}, userId={}", instId, currentUserId);
+            deny(instId, currentUserId);
+        }
+    }
+
+    /**
+     * 同 {@link #assertReadable(String)}，但<b>无登录会话时拒绝而不是放行</b>。
+     *
+     * <p>20261018-chenweihua：供纯用户侧接口使用。这类接口的匿名面由 Sa-Token 全局
+     * {@code checkLogin()} 兜住，理论上不该出现「拿不到会话」；但守卫自己再判一次，
+     * 是为了让「会话取不到 ⇒ 放行」这条 fail-open 不会因为日后某个排除路径配置变动
+     * 而悄悄变成越权通道。fail-open 收敛在 legacy 集成链路上——那是它成立的地方。</p>
+     *
+     * @param instId 流程实例ID
+     */
+    public void assertReadableWithSession(String instId) {
+        checkInstanceIdPresent(instId);
+        String currentUserId = currentLoginIdOrNull();
+        if (currentUserId == null) {
+            log.warn("流程详情访问被拒绝（无登录会话）: instId={}", instId);
             throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
                     .instanceAccessDenied(instId);
         }
+        if (SecurityUtils.isAdmin()) {
+            return;
+        }
+        if (!isParticipant(instId, currentUserId)) {
+            deny(instId, currentUserId);
+        }
+    }
+
+    /** instId 为空属调用方错误，不能按「无权」处理，否则会盖掉真正的参数问题。 */
+    private void checkInstanceIdPresent(String instId) {
+        if (instId == null || instId.isBlank()) {
+            throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                    .instanceNotFound("(empty)");
+        }
+    }
+
+    private void deny(String instId, String currentUserId) {
+        log.warn("流程详情访问被拒绝（非实例参与人）: instId={}, userId={}", instId, currentUserId);
+        throw org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException
+                .instanceAccessDenied(instId);
     }
 
     /**
@@ -82,14 +135,19 @@ public class ProcessInstanceAccessGuard {
      * 读权限才是四者全给），所以不能只暴露一个 {@code isParticipant} 布尔值——
      * 那会迫使调用方为了区分发起人而重复实现一遍判定，又回到口径分裂。</p>
      *
-     * @param starter  是否为新建人
-     * @param handler  是否为办理人
-     * @param ccUser   是否为被抄送人
+     * <p>20261018-chenweihua：{@code handler} 由两个来源合并得出（deal_user 与引擎任务记录），
+     * 新增 {@code subscriber}。调用方拿到的粒度只增不减，原有
+     * {@link AttachmentService} 的 {@code starter()} / {@code participant()} 语义不变。</p>
+     *
+     * @param starter     是否为新建人
+     * @param handler     是否为办理人（deal_user 命中或引擎侧存在任务记录）
+     * @param ccUser      是否为被抄送人
+     * @param subscriber  是否为订阅者
      */
-    public record InstanceRoles(boolean starter, boolean handler, boolean ccUser) {
-        /** 是否为实例参与人（三者任一）。 */
+    public record InstanceRoles(boolean starter, boolean handler, boolean ccUser, boolean subscriber) {
+        /** 是否为实例参与人（任一成立即可）。 */
         public boolean participant() {
-            return starter || handler || ccUser;
+            return starter || handler || ccUser || subscriber;
         }
     }
 
@@ -102,7 +160,7 @@ public class ProcessInstanceAccessGuard {
      */
     public InstanceRoles rolesOf(String instId, String currentUserId) {
         if (currentUserId == null || currentUserId.isBlank()) {
-            return new InstanceRoles(false, false, false);
+            return new InstanceRoles(false, false, false, false);
         }
         InstInfo instInfo = instInfoRepository.findByInstId(instId).orElse(null);
         boolean starter = instInfo != null && starterMatches(instInfo.getStarter(), currentUserId);
@@ -117,11 +175,32 @@ public class ProcessInstanceAccessGuard {
                 }
             }
         }
+        // 20261018-chenweihua：deal_user 与引擎任务记录是两个独立数据源，
+        // 只认前者会让「我办理的」列表里点得进的实例在详情被判 403。
+        // 引擎查询只在 deal_user 未命中时执行，正常命中路径不额外发 SQL。
+        if (!handler) {
+            try {
+                handler = flowableEngineGateway.hasTaskForUser(instId, currentUserId);
+            } catch (Exception e) {
+                // 引擎不可用时不能因此把已命中的判断推翻成"无权限"之外的语义：
+                // 这里只记录并跳过该来源，deal_user 与抄送/订阅判定仍然生效。
+                log.warn("引擎侧办理记录查询失败，跳过该判定来源: instId={}, userId={}, error={}",
+                        instId, currentUserId, e.getMessage());
+            }
+        }
 
         List<?> ccList = instCcRepository.findByInstIdAndUserId(instId, currentUserId);
         boolean ccUser = ccList != null && !ccList.isEmpty();
 
-        return new InstanceRoles(starter, handler, ccUser);
+        boolean subscriber = false;
+        try {
+            subscriber = instSubscribeRepository.existsByUserAndInst(instId, currentUserId) > 0;
+        } catch (Exception e) {
+            log.warn("订阅关系查询失败，跳过该判定来源: instId={}, userId={}, error={}",
+                    instId, currentUserId, e.getMessage());
+        }
+
+        return new InstanceRoles(starter, handler, ccUser, subscriber);
     }
 
     /**
@@ -155,7 +234,7 @@ public class ProcessInstanceAccessGuard {
     }
 
     /**
-     * 判定指定用户是否参与该流程实例（新建人 / 办理人 / 被抄送人）。
+     * 判定指定用户是否参与该流程实例（新建人 / 办理人 / 被抄送人 / 订阅者）。
      *
      * <p>管理员不在此判定——那是身份维度，与「是否参与这个实例」是两回事，
      * 由 {@link #assertReadable} 单独短路。</p>

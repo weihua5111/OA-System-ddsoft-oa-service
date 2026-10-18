@@ -7,6 +7,7 @@ import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.form.infrastructure.mapper.FrmFieldMetaMapper;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldMetaPO;
 import org.flowengine.form.infrastructure.persistence.po.FrmFieldRenameMapPO;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.form.infrastructure.mapper.FrmFieldRenameMapMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -197,7 +198,12 @@ public class FrmFieldRenameMapService {
             .orElseGet(() -> oldMetas.get(0).getDbColumn()));
         po.setCreatedBy(operator);
         po.setCreateTime(java.time.LocalDateTime.now());
-        po.setTenantId("000000");
+        // 20261018-chenweihua-安全整改（M-7）：tenant_id 由硬编码 '000000' 改为真实租户号。
+        // 与动态数据表不同，fe_frm_field_rename 是**元数据表**（在
+        // PlusTenantLineHandler.FRM_META_TABLE_PREFIXES 的黑名单里），走 MP、会被
+        // TenantLineInnerInterceptor 注入真实租户条件。原先这里显式写死 '000000'，
+        // 于是「写得进、读不到」：非默认租户插入的行，读取时按真实租户过滤直接消失。
+        po.setTenantId(TenantHelper.getTenantIdOrDefault());
         renameMapMapper.insert(po);
 
         log.info("[FrmFieldRenameMap] ✅ 保存关联 formKey={}, newField={} → oldField={}, oldVersion={}",

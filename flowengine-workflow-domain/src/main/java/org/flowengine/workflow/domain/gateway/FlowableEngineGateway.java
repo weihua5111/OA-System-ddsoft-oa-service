@@ -135,6 +135,29 @@ public interface FlowableEngineGateway {
     List<String> getHandledInstanceIds(String userId);
 
     /**
+     * 判断指定用户在该流程实例上是否承担过任务（已办或在办）。
+     *
+     * <p>20261018-chenweihua：{@link #getHandledInstanceIds(String)} 只能回答
+     * 「这个人办过哪些实例」，答不了「这个人是不是这个实例的办理人」——
+     * 调用方若拿它的返回值做成员判定，就得把该用户全部历史实例拉进内存才能取一个布尔值。
+     * 访问控制是逐请求的高频路径，这里给一条按实例收敛的查询。</p>
+     *
+     * <p><b>为什么刻意不加 {@code .finished()}</b>：{@code getHandledInstanceIds} 带
+     * {@code finished()} 是因为它服务于「我办过的」列表；访问控制要认的是
+     * 「这个人在这个实例上有没有经手过」，在办待办同样构成经手，
+     * 否则待办列表点进详情会被自己写的守卫挡下。</p>
+     *
+     * <p><b>instId 口径</b>：沿用 {@code getHandledInstanceIds} 的既有假设——
+     * Flowable 的 {@code processInstanceId} 与业务侧 {@code fe_wf_inst_info.inst_id} 同值
+     * （该方法把引擎返回的 id 直接喂给 {@code criteria.setInstIds} 查业务表，已隐含这层等价）。</p>
+     *
+     * @param instId  流程实例 ID
+     * @param userId  用户 ID
+     * @return 该用户在该实例上存在任务记录则返回 true
+     */
+    boolean hasTaskForUser(String instId, String userId);
+
+    /**
      * 生成流程实例 ID（业务侧 instId，非引擎主键）。
      *
      * @return 实例 ID

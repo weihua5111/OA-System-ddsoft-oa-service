@@ -57,6 +57,16 @@
             <version>6.0.0</version>
         </dependency>
 
+        <!--
+            20261018-chenweihua（M-7）：动态表单数据表的 tenant_id 此前硬编码 '000000'，
+            需要 TenantHelper 才能取到真实租户号。与 workflow-application 引入
+            common-tenant 的同因同源：租户上下文只能有一个来源，抄一份会分叉。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+        </dependency>
+
         <!-- 日志模块 -->
         <dependency>
             <groupId>org.flowengine</groupId>
