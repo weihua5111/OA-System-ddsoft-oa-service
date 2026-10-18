@@ -175,12 +175,20 @@ public class ProcessInstanceConfigService {
             throw WorkflowBusinessException.instanceNotFound("(empty)");
         }
 
+        // 20261018-chenweihua 修正：判权前置到实例查询之前。
+        // 原注释（20261016）称「先确认实例存在再判权限，避免通过报错差异探测某个 instId
+        // 是否存在」——该论证方向写反了，描述的正是这个顺序自身的缺陷：先查实例时，
+        // 不存在的 instId 抛 instanceNotFound（404）、存在但非参与人抛 instanceAccessDenied（403），
+        // 两者响应可区分，普通账号遍历 instId 即可枚举全租户哪些审批实例在流转。
+        // 判权前置后两条路径都落到 assertReadable → instanceAccessDenied，差异消失；
+        // assertReadable 自行查询参与人、不依赖 instInfo，故可安全前置。
+        // 保留 assertReadable（无会话放行）而非换成 assertReadableWithSession：
+        // 本方法的 fail-open 语义是 20261016 刻意定的，用于 legacy 外部集成链路，
+        // 用户侧靠上游鉴权兜底，本次只纠正顺序、不改放行集合。
+        accessGuard.assertReadable(instId);
+
         InstInfo instInfo = instInfoRepository.findByInstId(instId)
                 .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(instId));
-
-        // 20261016-chenweihua：访问控制。放在实例存在性校验之后、任何配置读取之前——
-        // 顺序很重要：先确认实例存在再判权限，避免通过报错差异探测某个 instId 是否存在。
-        accessGuard.assertReadable(instId);
 
         // 填充基本信息
         builder.name(instInfo.getName())

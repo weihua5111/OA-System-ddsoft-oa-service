@@ -4,7 +4,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.domain.model.instance.ProcessInstance;
 import org.flowengine.workflow.domain.repository.ProcessInstanceRepository;
-import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+// 20261018-chenweihua：原先导入的是 domain 层的同名类
+// org.flowengine.workflow.domain.service.WorkflowBusinessException。两者不是同一个类型，
+// 全仓存在两个 @ExceptionHandler 各自认一个：
+//   · WorkflowExceptionHandler        匹配 application 层 → 真 HTTP 状态码（404/403/412…）
+//   · WorkflowGlobalExceptionHandler  匹配 domain 层，@ResponseStatus(OK) → HTTP 200，
+//                                    业务码塞在响应体 R.fail(e.getCode(), …) 里
+// 所以「流程实例不存在」在改动前是 HTTP 200 + body.code=400，与同接口的 403 不是一种响应形状：
+// 前端与网关要按两套规则分支，且 body 里的 code 不同仍是一条可枚举的信号。
+// 统一改用 application 层的 instanceNotFound() 后是标准 404，响应形状与告警语义都正确。
+import org.flowengine.workflow.application.workflow.exception.WorkflowBusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,7 +67,7 @@ public class ProcessInstanceBasicService {
     public void delete(String id) {
         log.debug("删除流程实例: id={}", id);
         ProcessInstance instance = processInstanceRepository.findById(id)
-                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + id));
+                .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(id));
         
         // 标记删除状态
         instance.setStatus(ProcessInstance.STATUS_CANCELLED);
@@ -77,7 +86,7 @@ public class ProcessInstanceBasicService {
     public ProcessInstance getById(String id) {
         log.debug("获取流程实例: id={}", id);
         return processInstanceRepository.findById(id)
-                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + id));
+                .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(id));
     }
 
     /**
@@ -111,7 +120,7 @@ public class ProcessInstanceBasicService {
     public org.flowengine.workflow.application.workflow.vo.InstInfoVO getByIdAsVO(String id) {
         log.debug("获取流程实例 VO: id={}", id);
         ProcessInstance instance = processInstanceRepository.findById(id)
-                .orElseThrow(() -> new WorkflowBusinessException("流程实例不存在 " + id));
+                .orElseThrow(() -> WorkflowBusinessException.instanceNotFound(id));
         return org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter.INSTANCE
                 .toInstInfoVOFromDomain(instance);
     }

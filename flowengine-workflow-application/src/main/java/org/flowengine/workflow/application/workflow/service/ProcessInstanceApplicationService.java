@@ -57,15 +57,27 @@ public class ProcessInstanceApplicationService {
     /**
      * 根据实例ID查询
      *
-     * <p>20261018-chenweihua（H-3）：先取实例、再判访问权。<b>顺序不能反</b>——
-     * 反过来的话，非参与人探测一个不存在的 instId 会得到「无权访问」、
-     * 探测一个存在的会得到别的错误，等于把报错差异变成实例存在性预言机。
-     * 与 {@code ProcessInstanceConfigService#getProfileDetail} 的既有顺序保持一致。</p>
+     * <p>20261018-chenweihua（H-3）：读侧归属校验。此前本方法只按 instId 查实例，
+     * 任何登录用户遍历 instId 即可读取全租户审批实例详情，与写侧 16 处
+     * assertInstanceManageAdmin() 的保护强度完全不对等。
+     *
+     * <p><b>20261018-chenweihua 修正：判权在前，取数在后。</b>原先实现是
+     * 「先 getByIdAsVO 再 assertReadableWithSession」，并注释称顺序不能反——
+     * 那条论证方向写反了，描述的其实是当前顺序自身的缺陷：先查实例时，
+     * 不存在的 instId 抛 instanceNotFound（404）、存在但非参与人抛
+     * instanceAccessDenied（403），两种响应可区分，普通账号据此即可枚举
+     * 全租户哪些审批实例在流转。
+     *
+     * <p>判权前置后两条路径都落到 assertReadableWithSession：
+     * 不存在的 instId 查不到参与人 → 非参与人分支 → instanceAccessDenied；
+     * 存在的非参与人实例同样走该分支。两者响应完全一致，预言机消失。
+     * assertReadableWithSession 自行查询参与人、不依赖实例 VO，故可安全前置。
+     * 代价是用户访问一个已被删除的流程会看到「无权访问」而非「不存在」，
+     * 这是 RFC 9110 §15.5.4 允许的 404/403 合并方向，用可诊断性换不可枚举性。</p>
      */
     public InstInfoVO getByInstId(String instId) {
-        InstInfoVO vo = basicService.getByIdAsVO(instId);
         accessGuard.assertReadableWithSession(instId);
-        return vo;
+        return basicService.getByIdAsVO(instId);
     }
 
     // ==================== 生命周期管理（委托给生命周期服务） ====================
