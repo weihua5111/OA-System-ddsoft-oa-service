@@ -18,6 +18,7 @@ import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicat
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -483,6 +484,8 @@ public class ExternalUseLegacyController {
             @Parameter(description = "流程实例ID") @RequestParam String instId,
             @Parameter(description = "步骤ID") @RequestParam String stepId,
             @RequestBody List<String> assignees) {
+        // 20261017-R2B(R2-041)：旧路由直调引擎加签，无办理人校验；无已注册权限点，内联管理员守卫（旧路由建议下线）
+        assertLegacyEngineWriteAdmin();
         log.info("设置处理人: instId={}, stepId={}, assignees={}", instId, stepId, assignees);
         // 对齐说明：补充实例/步骤/人员参数校验与实例存在性校验，减少旧端批量设置时的隐式成功。
         if (instId == null || instId.isBlank()) {
@@ -511,6 +514,7 @@ public class ExternalUseLegacyController {
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "转发原因") @RequestParam(required = false) String reason) {
+        assertLegacyEngineWriteAdmin();
         log.info("转发任务: taskId={}, targetUserId={}", taskId, targetUserId);
         // 对齐说明：补充任务存在性和目标人校验，避免旧端在非法输入时误判成功。
         if (taskId == null || taskId.isBlank()) {
@@ -542,6 +546,7 @@ public class ExternalUseLegacyController {
     public R<Map<String, Object>> setVariables(
             @Parameter(description = "流程实例ID") @RequestParam String instId,
             @RequestBody Map<String, Object> variables) {
+        assertLegacyEngineWriteAdmin();
         log.info("设置流程变量: instId={}, variables={}", instId, variables == null ? "null" : variables.keySet());
         // 对齐说明：补充实例存在性与变量边界校验，保持旧端“非法输入即失败”的处理语义。
         if (instId == null || instId.isBlank()) {
@@ -566,6 +571,7 @@ public class ExternalUseLegacyController {
             @Parameter(description = "任务ID") @RequestParam String taskId,
             @Parameter(description = "目标用户ID") @RequestParam String targetUserId,
             @Parameter(description = "委托原因") @RequestParam(required = false) String reason) {
+        assertLegacyEngineWriteAdmin();
         log.info("委托任务: taskId={}, targetUserId={}", taskId, targetUserId);
         // 对齐说明：补充任务存在性与目标人参数校验，保证旧端委托失败路径语义一致。
         if (taskId == null || taskId.isBlank()) {
@@ -892,5 +898,16 @@ public class ExternalUseLegacyController {
             result.put("instId", instId);
         }
         return R.ok(result);
+    }
+
+    /**
+     * 20261017-R2B(R2-041)：旧版外部路由直调引擎的写操作（加签/转办/写变量/委托）无办理人归属校验。
+     * 模块内无已注册权限点（新增需数据库菜单配置，否则全员 403），按 fix-spec 权限点决策规则③
+     * 内联管理员守卫；apiKey 强制校验已在 ExternalUseService.startProcess/submitForm 落地。
+     */
+    private void assertLegacyEngineWriteAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new WorkflowBusinessException(403, "无权限执行旧版外部引擎操作，请联系管理员");
+        }
     }
 }

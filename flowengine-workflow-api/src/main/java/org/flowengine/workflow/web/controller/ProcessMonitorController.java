@@ -18,6 +18,8 @@ import org.flowengine.workflow.application.workflow.service.WorkflowUrgeApplicat
 import org.flowengine.workflow.application.workflow.vo.MonitorStatVO;
 import org.flowengine.workflow.application.workflow.vo.InstTimingSubmitVO;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.web.support.CurrentUser;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -134,8 +136,8 @@ public class ProcessMonitorController {
     @Operation(summary = "获取待办已办数量(旧接口兼容)", description = "兼容旧接口 /process/countDoAndDealInstNum")
     public R<Map<String, Object>> countDoAndDealInstNumCompat(
             @RequestParam(required = false) String me,
-            @RequestParam(required = false) String procId,
-            @RequestParam(required = false) String cateId) {
+            @RequestParam(required = false) String procId) {
+        // 20261018-QA(09)：cateId 声明后方法体从未引用，删除该形参
         me = CurrentUser.id(me);
         return R.ok(processMonitorApplicationService.normalizeCountDoAndDeal(processMonitorApplicationService.countDoAndDeal(me, procId)));
     }
@@ -155,10 +157,9 @@ public class ProcessMonitorController {
     @PostMapping("/getInstListCounts")
     @Operation(summary = "获取实例列表统计(旧接口兼容)", description = "兼容旧接口 /process/getInstListCounts")
     public R<Map<String, Object>> getInstListCountsCompat(
-            @RequestHeader(value = "userAccessToken", required = false) String userAccessToken,
-            @RequestParam(required = false) String me,
             @RequestParam(required = false) String userId,
             @RequestBody(required = false) Map<String, Object> data) {
+        // 20261018-QA(09)：userAccessToken 声明后方法体从未引用，删除该请求头形参
         String resolvedUser = CurrentUser.id(userId);
         return R.ok(processMonitorApplicationService.getInstListCounts(data == null ? Map.of() : data, resolvedUser));
     }
@@ -181,8 +182,8 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String startFlowId,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String me,
-            @RequestParam(required = false) String instId) {
+            @RequestParam(required = false) String me) {
+        // 20261018-QA(09)：instId 声明后方法体从未引用，删除该形参
         String resolvedProcId = procId != null && !procId.isBlank() ? procId : startFlowId;
         return R.ok(processMonitorApplicationService.monitorStartProcess(resolvedProcId, startDate, endDate, me));
     }
@@ -210,17 +211,19 @@ public class ProcessMonitorController {
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("统计申请办理数量: me={}, procId={}", me, procId);
         me = CurrentUser.id(me);
-        return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me, procId));
+        // 20261018-QA(10)：service 层 procId 被丢弃未用，调用同步去掉该实参（保留请求形参兼容旧前端）
+        return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me));
     }
 
     @GetMapping("/countApplicationDoInstNum")
     @Operation(summary = "统计申请办理数量(旧接口兼容)", description = "兼容旧接口 /process/countApplicationDoInstNum")
     public R<Map<String, Object>> countApplicationDoInstNumCompat(
             @RequestParam(required = false) String me,
-            @RequestParam(required = false) String procId,
-            @RequestParam(required = false) String stepId) {
+            @RequestParam(required = false) String procId) {
+        // 20261018-QA(09)：stepId 声明后方法体从未引用，删除该形参
+        // 20261018-QA(10)：service 层 countApplicationDoInstNum 已丢弃 procId，调用同步去掉该实参
         me = CurrentUser.id(me);
-        return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me, procId));
+        return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me));
     }
 
     @GetMapping("/statistics/stepDealNum")
@@ -250,10 +253,10 @@ public class ProcessMonitorController {
     public R<List<Map<String, Object>>> getInstTypeDealList(
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId,
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
-            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
-            @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
-        log.info("获取类型办理列表: procId={}, startDate={}, endDate={}, me={}", procId, startDate, endDate, me);
-        return R.ok(processMonitorApplicationService.getInstTypeDealList(procId, startDate, endDate, me));
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
+        // 20261018-QA(08)：me 仅在日志打印、未参与查询，删除形参与日志占位，与 compat 版本对齐
+        log.info("获取类型办理列表: procId={}, startDate={}, endDate={}", procId, startDate, endDate);
+        return R.ok(processMonitorApplicationService.getInstTypeDealList(procId, startDate, endDate));
     }
 
     @GetMapping("/getInstTypeDealList")
@@ -261,9 +264,8 @@ public class ProcessMonitorController {
     public R<List<Map<String, Object>>> getInstTypeDealListCompat(
             @RequestParam(required = false) String procId,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String me) {
-        return R.ok(processMonitorApplicationService.getInstTypeDealList(procId, startDate, endDate, me));
+            @RequestParam(required = false) String endDate) {
+        return R.ok(processMonitorApplicationService.getInstTypeDealList(procId, startDate, endDate));
     }
 
     @GetMapping("/statistics/stepDealInfo")
@@ -291,9 +293,8 @@ public class ProcessMonitorController {
     @Operation(summary = "获取柱状图数据", description = "获取流程统计柱状图数据（兼容旧接口 /procate/HistogramNum）")
     public R<List<Map<String, Object>>> getHistogram(
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
-            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
-        log.info("获取柱状图数据: startDate={}, endDate={}, me={}", startDate, endDate, me);
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
+        log.info("获取柱状图数据: startDate={}, endDate={}", startDate, endDate);
         return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, null));
     }
 
@@ -301,9 +302,8 @@ public class ProcessMonitorController {
     @Operation(summary = "获取饼图数据", description = "获取流程统计饼图数据（兼容旧接口 /procate/pieChartNum）")
     public R<List<Map<String, Object>>> getPieChart(
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
-            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
-        log.info("获取饼图数据: startDate={}, endDate={}, me={}", startDate, endDate, me);
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
+        log.info("获取饼图数据: startDate={}, endDate={}", startDate, endDate);
         return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, null));
     }
 
@@ -340,6 +340,7 @@ public class ProcessMonitorController {
 
     @PostMapping("/deleteInstTimingSubmit")
     @Operation(summary = "删除定时提交(旧接口兼容)", description = "兼容旧接口 POST /process/deleteInstTimingSubmit")
+    @SaCheckPermission("flow:timing:delete")
     public R<Void> deleteInstTimingSubmitCompat(
             @RequestParam(required = false) String instId,
             @RequestParam(required = false) String id,
@@ -425,8 +426,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String me) {
+            @RequestParam(required = false) String endDate) {
         return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, null));
     }
 
@@ -435,8 +435,7 @@ public class ProcessMonitorController {
     public R<List<Map<String, Object>>> categoryPie(
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String me) {
+            @RequestParam(required = false) String endDate) {
         return R.ok(processMonitorApplicationService.getPieChartData(startDate, endDate, null));
     }
 
@@ -447,8 +446,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false) Integer days,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String me) {
+            @RequestParam(required = false) String endDate) {
         return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, null));
     }
 
@@ -458,8 +456,7 @@ public class ProcessMonitorController {
             @RequestParam(required = false) String definitionId,
             @RequestParam(required = false) Integer top,
             @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) String me) {
+            @RequestParam(required = false) String endDate) {
         return R.ok(processMonitorApplicationService.getHistogramData(startDate, endDate, null));
     }
 
@@ -496,10 +493,8 @@ public class ProcessMonitorController {
     @PostMapping("/addOperateLog")
     @Operation(summary = "新增流程操作日志(旧接口兼容)")
     public R<Void> addOperateLog(@RequestBody Map<String, Object> data) {
-        String operatorId = data.get("operatorId") != null ? data.get("operatorId").toString() : null;
-        if (operatorId == null || operatorId.isBlank()) {
-            operatorId = data.get("userId") != null ? data.get("userId").toString() : null;
-        }
+        // 20261017-R2B(R2-044)：操作人只取登录态，忽略 body 中可伪造的 operatorId/userId
+        String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         processMonitorApplicationService.addOperateLog(data, operatorId);
         return R.ok();
     }
@@ -507,10 +502,12 @@ public class ProcessMonitorController {
     @PostMapping({"/stop", "/stopProcessInst"})
     @Operation(summary = "监控终止流程(兼容)", description = "监控页终止流程，转发到实例终止服务")
     public R<Void> stopFromMonitor(@RequestBody Map<String, Object> data) {
+        // 20261017-R2B(R2-044)：监控终止属管理员动作，无已注册权限点，内联管理员守卫；操作人取登录态
+        assertMonitorManageAdmin();
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String stepId = data.get("stepId") != null ? data.get("stepId").toString() : null;
         String reason = data.get("reason") != null ? data.get("reason").toString() : null;
-        String operatorId = data.get("operatorId") != null ? data.get("operatorId").toString() : null;
+        String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID为空");
         }
@@ -544,8 +541,10 @@ public class ProcessMonitorController {
     @PostMapping("/restart")
     @Operation(summary = "监控恢复已终止流程")
     public R<Void> restartFromMonitor(@RequestBody Map<String, Object> data) {
+        // 20261017-R2B(R2-044)：监控恢复属管理员动作，内联管理员守卫；操作人取登录态
+        assertMonitorManageAdmin();
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
-        String operatorId = data.get("operatorId") != null ? data.get("operatorId").toString() : null;
+        String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID为空");
         }
@@ -575,7 +574,8 @@ public class ProcessMonitorController {
     public R<UrgeResultVO> urgeFromMonitor(@RequestBody Map<String, Object> data) {
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String message = data.get("message") != null ? data.get("message").toString() : null;
-        String operatorId = data.get("operatorId") != null ? data.get("operatorId").toString() : null;
+        // 20261017-R2B(R2-044)：催办发起人只取登录态，忽略 body 可伪造的 operatorId
+        String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID为空");
         }
@@ -603,7 +603,8 @@ public class ProcessMonitorController {
         String instId = data.get("instId") != null ? data.get("instId").toString() : null;
         String userId = data.get("userId") != null ? data.get("userId").toString() : null;
         String message = data.get("message") != null ? data.get("message").toString() : null;
-        String operatorId = data.get("operatorId") != null ? data.get("operatorId").toString() : null;
+        // 20261017-R2B(R2-044)：催办发起人只取登录态，忽略 body 可伪造的 operatorId
+        String operatorId = CurrentUser.id(data.get("operatorId") != null ? data.get("operatorId").toString() : null);
         if (instId == null || instId.isBlank()) {
             return R.fail("流程实例ID为空");
         }
@@ -637,6 +638,17 @@ public class ProcessMonitorController {
             return R.fail("流程实例ID为空");
         }
         return R.ok(processMonitorApplicationService.getOperateLogList(instId, stepId));
+    }
+
+    /**
+     * 20261017-R2B(R2-044)：监控页终止/恢复属管理员动作。模块内无已注册的
+     * flow:monitor:manage 权限点（新增需数据库菜单配置，否则全员 403），
+     * 按 fix-spec 权限点决策规则③内联管理员守卫；定时任务删除复用已注册的 flow:timing:delete。
+     */
+    private void assertMonitorManageAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new WorkflowBusinessException(403, "无权限执行监控管理操作，请联系管理员");
+        }
     }
 }
 

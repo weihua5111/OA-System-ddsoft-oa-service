@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.HttpBodyUtils;
 import org.flowengine.studio.domain.ai.AiProvider;
 import org.flowengine.studio.domain.ai.AiProviderConfig;
 import org.flowengine.studio.domain.ai.AiProviderException;
@@ -86,7 +87,7 @@ public class AnthropicAiProvider implements AiProvider {
 
             HttpResponse<InputStream> response = CLIENT.send(httpRequest, HttpResponse.BodyHandlers.ofInputStream());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                String errBody = new String(response.body().readAllBytes(), StandardCharsets.UTF_8);
+                String errBody = HttpBodyUtils.readLimited(response.body(), 2048, StandardCharsets.UTF_8);
                 throw AiHttpSupport.fail("Anthropic 返回 " + response.statusCode() + ": " + AiHttpSupport.truncate(errBody, 180));
             }
 

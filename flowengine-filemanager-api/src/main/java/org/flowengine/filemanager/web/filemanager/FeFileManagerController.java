@@ -267,13 +267,24 @@ public class FeFileManagerController {
                 return R.fail(validation.getMessage());
             }
 
+            // 20261018-chenweihua-安全整改（H-8）：validate() 的黑名单只覆盖可执行/脚本类，
+            // html/svg/xml 不在其中，而本模块落盘目录被 WebMvcConfig 以静态资源映射、
+            // 且 application.yml 的 security.excludes 含 /**/*.html（Sa-Token 拦截器不执行）。
+            // 两者叠加：上传 .html 后 URL 匿名可访问且以 text/html 返回 → 同源存储型 XSS。
+            // IM 上传已加同一道判定（ImMessageController），此处补齐，口径保持一致。
+            String originalFilename = file.getOriginalFilename();
+            String suffix = extractSuffix(originalFilename);
+            if (FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(suffix)) {
+                log.warn("[Security] 文件上传命中可执行脚本后缀: filename={}, suffix={}",
+                    originalFilename, suffix);
+                return R.fail("不支持的文件类型: ." + suffix);
+            }
+
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
 
             // 保存文件到上传目录（按模块+年月分类）
             String saveDir = fileStorage.ensureDirectory(FileStorage.MODULE_FILEMANAGER);
-            String originalFilename = file.getOriginalFilename();
-            String suffix = extractSuffix(originalFilename);
             String savedName = UUID.randomUUID() + "." + suffix;
             savePath = saveDir + savedName;
             // 20261005-chenweihua：写入统一走 FileStorage 端口（本地实现等价于原 transferTo）
@@ -731,6 +742,19 @@ public class FeFileManagerController {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
+
+            // ✅ R2-C 审计 C-27：路径式下载对「已登记到文件库」的文件补归属/授权校验；
+            // 未登记记录（静态资源/历史外链）维持原放行，避免误伤公开附件。
+            String userId = LoginHelper.getUserIdStr();
+            for (String candidate : new String[] {
+                    "/" + FileStorage.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName,
+                    FileStorage.MODULE_FILEMANAGER + "/" + yearMonth + "/" + fileName }) {
+                var matched = fileManagerRepository.selectByFileHref(candidate);
+                if (matched.isPresent() && !authShareService.canDownload(matched.get().getId(), userId)) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    return;
+                }
+            }
             response.setContentType("application/octet-stream");
             response.setHeader("Content-Disposition", "attachment;filename*=utf-8''" + java.net.URLEncoder.encode(fileName, "UTF-8"));
             response.setHeader("Content-Length", String.valueOf(fileStorage.size(filePath)));
@@ -753,6 +777,11 @@ public class FeFileManagerController {
     @GetMapping("/auth")
     public R<?> getFileAuth(@RequestParam Long fileId) {
         try {
+            // ✅ R2-C 审计 C-08：仅文件所有者或持有读授权的用户可查看该文件的权限列表
+            String userId = LoginHelper.getUserIdStr();
+            if (!authShareService.canDownload(fileId, userId)) {
+                return R.fail("无权查看该文件权限");
+            }
             return R.ok(authShareService.findFileAuths(fileId));
         } catch (Exception e) {
             log.error("查询文件权限失败", e);
@@ -770,6 +799,11 @@ public class FeFileManagerController {
     @GetMapping("/preview")
     public R<?> getFilePreview(@RequestParam Long fileId) {
         try {
+            // ✅ R2-C 审计 C-07：获取预览 URL 前校验归属/授权，杜绝按 fileId 取他人预览地址
+            String userId = LoginHelper.getUserIdStr();
+            if (!authShareService.canDownload(fileId, userId)) {
+                return R.fail("无权预览该文件");
+            }
             return R.ok(previewService.getPreviewUrl(fileId));
         } catch (Exception e) {
             log.error("获取文件预览失败", e);
@@ -903,7 +937,9 @@ public class FeFileManagerController {
     @PostMapping("/share/delete")
     public R<?>  deleteShare(@RequestParam String shareCode) {
         try {
-            authShareService.deleteShare(shareCode);
+            // ✅ R2-C 审计 C-09：传登录态，Service 内校验仅分享创建本人可删除
+            String userId = LoginHelper.getUserIdStr();
+            authShareService.deleteShare(shareCode, userId);
             return R.ok(true);
         } catch (Exception e) {
             log.error("删除分享失败", e);

@@ -103,7 +103,7 @@
                     DESC
                 </otherwise>
             </choose>
-        LIMIT #{query.pageSize} OFFSET ${(query.pageNum - 1) * query.pageSize}
+        LIMIT #{query.pageSize} OFFSET #{query.offset}
     </select>
 
     <select id="countByQuery" resultType="java.lang.Long">

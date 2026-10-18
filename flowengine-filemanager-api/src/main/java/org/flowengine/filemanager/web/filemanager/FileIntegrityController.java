@@ -37,12 +37,23 @@ public class FileIntegrityController {
     }
 
     /**
+     * ✅ R2-C 审计 C-14：文件完整性检查/修复属运维管理操作，仅超管/租户管理员可触发
+     * （沿用本模块 LoginHelper 管理员判定口径，不新增未注册权限点）。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * ✅ 20260604-100%对齐：检查文件完整性
      * j系统路径：GET /admin/file_manager/checkFileIntegrity?parentPath=xxx
      * 返回结构：{ existingFiles: [...], missingFiles: [...] }
      */
     @GetMapping("/checkFileIntegrity")
     public R<?> checkFileIntegrity(@RequestParam(required = false) String parentPath) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行文件完整性检查（仅管理员可用）");
+        }
         try {
             String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.checkFileIntegrityFull(parentPath, userId);
@@ -61,6 +72,9 @@ public class FileIntegrityController {
      */
     @PostMapping("/batchDeleteMissingFiles")
     public R<?> batchDeleteMissingFiles(@RequestBody List<Long> fileIds) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行批量删除（仅管理员可用）");
+        }
         try {
             String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.batchDeleteMissingFilesResult(fileIds, userId);
@@ -78,6 +92,9 @@ public class FileIntegrityController {
      */
     @PostMapping("/regenerateSystemFile")
     public R<?> regenerateSystemFile(@RequestParam Long fileId) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行重新生成（仅管理员可用）");
+        }
         try {
             String userId = LoginHelper.getUserIdStr();
             boolean success = integrityService.regenerateSystemFile(fileId, userId);
@@ -97,6 +114,9 @@ public class FileIntegrityController {
      */
     @PostMapping("/rebuildHistoricalExcelFileById")
     public R<?> rebuildHistoricalExcelFileById(@RequestParam Long fileId) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行重建历史数据（仅管理员可用）");
+        }
         try {
             String userId = LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.rebuildHistoricalDataResult(fileId, userId);
@@ -116,6 +136,9 @@ public class FileIntegrityController {
      */
     @PostMapping("/forceRebuildHistoricalExcelFileById")
     public R<?> forceRebuildHistoricalExcelFileById(@RequestBody Map<String, Object> params) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行强制重建（仅管理员可用）");
+        }
         try {
             String userId = LoginHelper.getUserIdStr();
             Long fileId = ((Number) params.get("fileId")).longValue();
@@ -136,6 +159,9 @@ public class FileIntegrityController {
      */
     @PostMapping("/rebuildByOrigUrl")
     public R<?> rebuildByOrigUrl(@RequestBody Map<String, Object> params) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行重建（仅管理员可用）");
+        }
         try {
             String origUrl = (String) params.get("origUrl");
             Map<String, Object> result = integrityService.rebuildByOrigUrl(origUrl);
@@ -152,6 +178,9 @@ public class FileIntegrityController {
      */
     @PostMapping("/resetFlowRebuiltSet")
     public R<?> resetFlowRebuiltSet() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行重置（仅管理员可用）");
+        }
         try {
             integrityService.resetFlowRebuiltSet();
             Map<String, Object> result = new HashMap<>();

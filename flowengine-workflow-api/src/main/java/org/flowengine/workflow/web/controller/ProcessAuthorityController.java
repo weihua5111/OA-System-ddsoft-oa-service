@@ -10,6 +10,8 @@ import org.flowengine.workflow.application.workflow.dto.AuthorityMatrixDTO;
 import org.flowengine.workflow.application.workflow.dto.ProcessAuthorityDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessAuthorityService;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -76,6 +78,8 @@ public class ProcessAuthorityController {
     @PostMapping("/save")
     @Operation(summary = "保存流程权限", description = "保存流程的权限配置(兼容前端definitionId)")
     public R<Void> saveAuthority(@RequestBody Map<String, Object> body) {
+        // 20261017-R2B(R2-039)：授权保存无已注册 edit 权限点，内联管理员守卫
+        assertAuthorityManageAdmin();
         // 兼容前端传来的 definitionId / flowId / modelId
         String flowId = stringValue(body.get("flowId"),
                 stringValue(body.get("modelId"),
@@ -105,6 +109,7 @@ public class ProcessAuthorityController {
             @RequestParam(required = false) String flowId,
             @RequestParam(required = false) String modelId,
             @RequestBody List<ProcessAuthorityDTO> authorities) {
+        assertAuthorityManageAdmin();
         String resolvedFlowId = flowId != null && !flowId.isBlank() ? flowId : modelId;
         if (resolvedFlowId == null || resolvedFlowId.isBlank()) {
             return R.fail("流程ID不能为空");
@@ -116,6 +121,7 @@ public class ProcessAuthorityController {
     @PostMapping("/save-rules")
     @Operation(summary = "保存授权规则(兼容旧字段)")
     public R<Void> saveRules(@RequestBody Map<String, Object> body) {
+        assertAuthorityManageAdmin();
         String flowId = stringValue(body.get("flowId"), stringValue(body.get("modelId"), null));
         if (flowId == null || flowId.isBlank()) {
             return R.fail("流程ID不能为空");
@@ -204,6 +210,7 @@ public class ProcessAuthorityController {
 
     @DeleteMapping("/{authorityId}")
     @Operation(summary = "删除权限", description = "删除指定的权限记录")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAuthority(
             @Parameter(description = "权限ID") @PathVariable String authorityId) {
         processAuthorityService.deleteAuthority(authorityId);
@@ -212,6 +219,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/batch-delete")
     @Operation(summary = "批量删除权限", description = "批量删除权限记录")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> batchDeleteAuthority(@RequestBody List<String> authorityIds) {
         processAuthorityService.batchDeleteAuthority(authorityIds);
         return R.ok();
@@ -219,6 +227,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/delete-all")
     @Operation(summary = "清空指定类型的全部权限", description = "按 flowId + authorityType 清空该类型下所有权限（用户/部门/岗位/角色全清）")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllByType(@RequestBody Map<String, Object> body) {
         String flowId = stringValue(body.get("flowId"), null);
         String authTypeStr = stringValue(body.get("authorityType"), null);
@@ -237,6 +246,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/delete-all-users")
     @Operation(summary = "清空人员权限")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllUsers(@RequestBody Map<String, Object> body) {
         String flowId = stringValue(body.get("flowId"), null);
         String authTypeStr = stringValue(body.get("authorityType"), null);
@@ -249,6 +259,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/delete-all-depts")
     @Operation(summary = "清空部门权限")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllDepts(@RequestBody Map<String, Object> body) {
         String flowId = stringValue(body.get("flowId"), null);
         String authTypeStr = stringValue(body.get("authorityType"), null);
@@ -261,6 +272,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/delete-all-posts")
     @Operation(summary = "清空岗位权限")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllPosts(@RequestBody Map<String, Object> body) {
         String flowId = stringValue(body.get("flowId"), null);
         String authTypeStr = stringValue(body.get("authorityType"), null);
@@ -273,6 +285,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/delete-all-roles")
     @Operation(summary = "清空角色权限")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllRoles(@RequestBody Map<String, Object> body) {
         String flowId = stringValue(body.get("flowId"), null);
         String authTypeStr = stringValue(body.get("authorityType"), null);
@@ -285,6 +298,7 @@ public class ProcessAuthorityController {
 
     @PostMapping("/delete-one")
     @Operation(summary = "删除一条权限（按flowId+类型+关联ID精确删除）")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteOne(@RequestBody Map<String, Object> body) {
         String flowId = stringValue(body.get("flowId"), null);
         String authTypeStr = stringValue(body.get("authorityType"), null);
@@ -368,6 +382,7 @@ public class ProcessAuthorityController {
     @PostMapping("/saveProcessUserAuthority")
     @Operation(summary = "保存用户权限(兼容)", description = "对齐jiusys /process/authority/saveProcessUserAuthority")
     public R<Void> saveProcessUserAuthority(@RequestBody Map<String, Object> body) {
+        assertAuthorityManageAdmin();
         log.info("【权限保存-saveProcessUserAuthority入口】body={}", body);
         try {
             Object modelIdObj = body.get("modelId");
@@ -404,6 +419,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteProcessUserAuthority")
     @Operation(summary = "删除用户权限(兼容)", description = "对齐jiusys /process/authority/deleteProcessUserAuthority")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteProcessUserAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -425,6 +441,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteAllProcessUserAuthority")
     @Operation(summary = "删除所有用户权限(兼容)", description = "对齐jiusys /process/authority/deleteAllProcessUserAuthority")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllProcessUserAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -482,6 +499,7 @@ public class ProcessAuthorityController {
     @PostMapping("/saveProcessDeptAuthority")
     @Operation(summary = "保存部门权限(兼容)", description = "对齐jiusys /process/authority/saveProcessDeptAuthority")
     public R<Void> saveProcessDeptAuthority(@RequestBody Map<String, Object> body) {
+        assertAuthorityManageAdmin();
         try {
             Object modelIdObj = body.get("modelId");
             String modelId = modelIdObj == null ? null : modelIdObj.toString();
@@ -515,6 +533,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteProcessDeptAuthority")
     @Operation(summary = "删除部门权限(兼容)", description = "对齐jiusys /process/authority/deleteProcessDeptAuthority")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteProcessDeptAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -536,6 +555,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteAllProcessDeptAuthority")
     @Operation(summary = "删除所有部门权限(兼容)", description = "对齐jiusys /process/authority/deleteAllProcessDeptAuthority")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllProcessDeptAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -583,6 +603,7 @@ public class ProcessAuthorityController {
     @PostMapping("/saveProcessPostAuthority")
     @Operation(summary = "保存岗位权限(兼容)")
     public R<Void> saveProcessPostAuthority(@RequestBody Map<String, Object> body) {
+        assertAuthorityManageAdmin();
         try {
             Object modelIdObj = body.get("modelId");
             String modelId = modelIdObj == null ? null : modelIdObj.toString();
@@ -614,6 +635,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteProcessPostAuthority")
     @Operation(summary = "删除岗位权限(兼容)")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteProcessPostAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -635,6 +657,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteAllProcessPostAuthority")
     @Operation(summary = "删除所有岗位权限(兼容)")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllProcessPostAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -682,6 +705,7 @@ public class ProcessAuthorityController {
     @PostMapping("/saveProcessRoleAuthority")
     @Operation(summary = "保存角色权限(兼容)")
     public R<Void> saveProcessRoleAuthority(@RequestBody Map<String, Object> body) {
+        assertAuthorityManageAdmin();
         try {
             Object modelIdObj = body.get("modelId");
             String modelId = modelIdObj == null ? null : modelIdObj.toString();
@@ -713,6 +737,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteProcessRoleAuthority")
     @Operation(summary = "删除角色权限(兼容)")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteProcessRoleAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -734,6 +759,7 @@ public class ProcessAuthorityController {
      */
     @PostMapping("/deleteAllProcessRoleAuthority")
     @Operation(summary = "删除所有角色权限(兼容)")
+    @SaCheckPermission("workflow:authority:remove")
     public R<Void> deleteAllProcessRoleAuthority(@RequestBody Map<String, Object> body) {
         try {
             String modelId = stringValue(body.get("modelId"));
@@ -814,5 +840,16 @@ public class ProcessAuthorityController {
         if (raw == null) return out;
         raw.forEach((k, v) -> out.put(k, v == null ? null : v.toString()));
         return out;
+    }
+
+    /**
+     * 20261017-R2B(R2-039)：流程授权保存类写操作。模块内无已注册的
+     * workflow:authority:edit 权限点（新增需数据库菜单配置，否则全员 403），
+     * 按 fix-spec 权限点决策规则③内联管理员守卫；删除类复用已注册的 workflow:authority:remove。
+     */
+    private void assertAuthorityManageAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new WorkflowBusinessException(403, "无权限配置流程授权，请联系管理员");
+        }
     }
 }

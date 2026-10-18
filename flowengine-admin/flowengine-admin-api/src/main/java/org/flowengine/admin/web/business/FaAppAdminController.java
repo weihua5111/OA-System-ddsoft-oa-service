@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.business;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -105,7 +106,7 @@ public class FaAppAdminController {
      * POST /admin/config/saveFaAppSetting
      * 存在则更新、不存在则插入，返回真实写库结果
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:faapp:edit")
     @PostMapping("/admin/config/saveFaAppSetting")
     @Operation(summary = "保存FaApp配置")
     public R<Void> saveFaAppSetting(@RequestBody Map<String, Object> body) {

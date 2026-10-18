@@ -51,7 +51,8 @@ public class IndicatorConfigController {
     @DeleteMapping("/delete/{id}")
     public R<Void> deleteIndicator(
             @Parameter(description = "指标配置ID") @PathVariable Long id) {
-        indicatorConfigService.deleteIndicator(id);
+        // R2-F-20：删除校验 owner/管理员（服务层）
+        indicatorConfigService.deleteIndicator(id, LoginHelper.getUserIdStr());
         return R.ok();
     }
 
@@ -100,7 +101,8 @@ public class IndicatorConfigController {
             @Parameter(description = "预警阈值") @RequestParam(required = false) Double threshold,
             @Parameter(description = "预警规则: gt/lt/eq/between") @RequestParam(required = false) String rule,
             @Parameter(description = "通知方式") @RequestParam(required = false) String notifyTypes) {
-        IndicatorConfigVO result = indicatorConfigService.configureWarning(id, threshold, rule, notifyTypes);
+        // R2-F-20：预警配置校验 owner/管理员（服务层）
+        IndicatorConfigVO result = indicatorConfigService.configureWarning(id, threshold, rule, notifyTypes, LoginHelper.getUserIdStr());
         return R.ok(result);
     }
 
@@ -120,8 +122,9 @@ public class IndicatorConfigController {
             @Parameter(description = "权限类型: public/department/private") @RequestParam String permissionType,
             @Parameter(description = "可见部门ID列表") @RequestParam(required = false) List<Long> deptIds,
             @Parameter(description = "可见用户ID列表") @RequestParam(required = false) List<String> userIds) {
+        // R2-F-20：改写可见范围校验 owner/管理员（服务层）
         IndicatorConfigVO result = indicatorConfigService.configurePermission(id, permissionType,
-                deptIds, userIds);
+                deptIds, userIds, LoginHelper.getUserIdStr());
         return R.ok(result);
     }
 

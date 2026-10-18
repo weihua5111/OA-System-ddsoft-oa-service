@@ -69,18 +69,11 @@ public class SysOssController extends BaseController {
     @Log(title = "OSS对象存储", businessType = BusinessType.INSERT)
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<SysOssUploadVo> upload(@RequestPart("file") MultipartFile file) {
-        System.out.println("[SysOssController] ========== upload 请求进入 ==========");
-        System.out.println("[SysOssController] 文件名: " + file.getOriginalFilename());
-        System.out.println("[SysOssController] 文件大小: " + file.getSize() + " bytes");
-        System.out.println("[SysOssController] Content-Type: " + file.getContentType());
         SysOssVo oss = ossService.upload(file);
-        System.out.println("[SysOssController] upload 完成，oss=" + oss);
         SysOssUploadVo uploadVo = new SysOssUploadVo();
         uploadVo.setUrl(oss.getUrl());
         uploadVo.setFileName(oss.getOriginalName());
         uploadVo.setOssId(oss.getOssId().toString());
-        System.out.println("[SysOssController] 返回给前端: url=" + uploadVo.getUrl() + ", ossId=" + uploadVo.getOssId());
-        System.out.println("[SysOssController] ========== upload 请求结束 ==========");
         return R.ok(uploadVo);
     }
 

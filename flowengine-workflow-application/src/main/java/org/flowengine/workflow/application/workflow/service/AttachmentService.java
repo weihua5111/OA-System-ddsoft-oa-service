@@ -295,6 +295,8 @@ public class AttachmentService {
         Attachment attachment = attachmentRepository.findByFileUrl(path).orElse(null);
         assertAttachmentMutable(attachment, path);
         if (attachment != null) {
+            // 20261018-chenweihua：与 deleteAttachment 同一口径，已结束实例不允许再删附件。
+            accessGuard.assertWritable(attachment.getInstId());
             return attachmentRepository.delete(attachment.getFileId());
         }
         return false;
@@ -357,15 +359,6 @@ public class AttachmentService {
     }
 
     /**
-     * 获取附件详情
-     */
-    public AttachmentVO getAttachmentById(Long id) {
-        return attachmentRepository.findById(id)
-                .map(WorkflowPOConverter.INSTANCE::toAttachmentVOFromDomain)
-                .orElse(null);
-    }
-
-    /**
      * 获取附件详情（按fileId）
      * <p>20261015-chenweihua：补实例级访问校验。该方法是 download-url 接口的唯一数据来源，
      * 修复前任意登录用户可拿到任意附件的下载地址。
@@ -404,15 +397,6 @@ public class AttachmentService {
         }
         log.warn("附件删除被拒绝（非上传者、发起人或管理员）: identifier={}, userId={}", identifier, currentUserId);
         throw new ServiceException("无权删除该附件");
-    }
-
-    /**
-     * 获取附件文件URL（内部使用，不返回VO）
-     */
-    public String getAttachmentFileUrl(String fileId) {
-        return attachmentRepository.findByFileId(fileId)
-                .map(Attachment::getFileUrl)
-                .orElse(null);
     }
 
     /**

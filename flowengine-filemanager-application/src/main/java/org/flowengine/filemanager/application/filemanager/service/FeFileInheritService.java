@@ -1,6 +1,7 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
@@ -258,7 +259,15 @@ public class FeFileInheritService {
      * 只保留文件自身的权限
      */
     @Transactional(rollbackFor = Exception.class)
-    public int clearInheritedOnly(Long fileId) {
+    public int clearInheritedOnly(Long fileId, String userId) {
+        // ✅ R2-C 审计 C-12：清除继承权限前校验文件归属，非所有者拒绝
+        var file = fileManagerRepository.findById(fileId);
+        if (file.isEmpty()) {
+            throw new ServiceException("文件不存在");
+        }
+        if (!userId.equals(String.valueOf(file.get().getCreateBy()))) {
+            throw new ServiceException("无权操作该文件");
+        }
         int count = authRepository.deleteInheritedByFileId(fileId);
         clearInheritCache(fileId);
         log.info("清除继承权限: fileId={}, count={}", fileId, count);

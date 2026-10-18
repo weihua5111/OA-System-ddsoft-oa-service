@@ -40,6 +40,7 @@ import org.flowengine.common.sse.dto.SseMessageDto;
 import org.flowengine.common.sse.utils.SseMessageUtils;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.system.domain.vo.SysClientVo;
+import org.flowengine.system.domain.vo.SysSocialVo;
 import org.flowengine.system.service.ISysClientService;
 import org.flowengine.system.service.ISysConfigService;
 import org.flowengine.system.service.ISysSocialService;
@@ -66,10 +67,16 @@ import java.util.concurrent.TimeUnit;
 /**
  * Authentication controller
  *
+ * <p>20261018-chenweihua-安全整改（M-4 / L-6）：类级 {@code @SaIgnore} 已删除。
+ * 原先整个 {@code /auth/**} 都不进入 SaInterceptor，只有 3 个端点靠手写
+ * {@code StpUtil.checkLogin()} 补偿 —— 谁在这个类里新增一个端点，默认就是匿名可达，
+ * 而且代码里看不到任何提示。改为按方法标注：下面明确标了 {@code @SaIgnore} 的
+ * 是确实必须匿名的（登录、注册、换票、登出），其余端点回归全局登录校验，
+ * 新增端点默认需要登录。</p>
+ *
  * @author 陈伟华
  */
 @Slf4j
-@SaIgnore
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/auth")
@@ -94,6 +101,7 @@ public class AuthController {
      * @param body login info
      * @return result
      */
+    @SaIgnore
     @PostMapping("/login")
     public R<LoginVo> login(@RequestBody String body) {
         LoginBody loginBody = JsonUtils.parseObject(body, LoginBody.class);
@@ -137,6 +145,7 @@ public class AuthController {
      * @param source login source
      * @return result
      */
+    @SaIgnore
     @GetMapping("/binding/{source}")
     public R<String> authBinding(@PathVariable("source") String source,
                                  @RequestParam String tenantId, @RequestParam String domain) {
@@ -182,6 +191,12 @@ public class AuthController {
     @DeleteMapping(value = "/unlock/{socialId}")
     public R<Void> unlockSocial(@PathVariable Long socialId) {
         StpUtil.checkLogin();
+        // R2-E 修复：仅允许解绑当前登录账号自己的第三方绑定，禁止传他人 socialId 越权解绑
+        List<SysSocialVo> mine = socialUserService.queryListByUserId(LoginHelper.getUserId());
+        boolean owned = mine.stream().anyMatch(s -> socialId.equals(s.getId()));
+        if (!owned) {
+            return R.fail("无权解绑该第三方账号绑定");
+        }
         Boolean rows = socialUserService.deleteWithValidById(socialId);
         return rows ? R.ok() : R.fail("Cancel authorization failed");
     }
@@ -190,6 +205,7 @@ public class AuthController {
     /**
      * Logout
      */
+    @SaIgnore
     @PostMapping("/logout")
     public R<Void> logout() {
         // 先作废刷新令牌，否则登出后 cookie 仍能换出新的 access token
@@ -212,6 +228,7 @@ public class AuthController {
      * 复用前端已验证过的 handleUnauthorized 分支。另外 ModuleLoggingInterceptor 只记
      * HTTP 状态码，返回 200 时日志里看不出换发究竟成功还是失败，排查成本极高。</p>
      */
+    @SaIgnore
     @PostMapping("/refresh")
     public R<LoginVo> refresh() {
         LoginUser loginUser = refreshTokenService.redeem();
@@ -268,6 +285,7 @@ public class AuthController {
      * User registration
      */
     @ApiEncrypt
+    @SaIgnore
     @PostMapping("/register")
     public R<Void> register(@Validated @RequestBody RegisterBody user) {
         if (!configService.selectRegisterEnabled(user.getTenantId())) {
@@ -286,6 +304,7 @@ public class AuthController {
     // 都会发，原阈值 60s/100 次容易在前端 dev HMR 反复触发登录页时被锁。
     // 临时放宽到 60s/10000 次（实测几乎不会触发），不要关。
     @RateLimiter(time = 60, count = 10000, limitType = LimitType.IP)
+    @SaIgnore
     @GetMapping("/tenant/list")
     public R<LoginTenantVo> tenantList(HttpServletRequest request) throws Exception {
         LoginTenantVo result = new LoginTenantVo();

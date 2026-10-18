@@ -67,6 +67,14 @@ public class OpinionFrontendConverter {
     private static final int USER_PROFILE_CACHE_MAX_SIZE = 10_000;
 
     /**
+     * 20261018-chenweihua（N1-17/N3-13）：用户资料缓存 TTL = 10 分钟。
+     * <p>原 LRU 只在容量达到上限时逐出，容量未满的条目可永久驻留：用户改名、换部门或换头像后，
+     * 缓存里的旧昵称/部门/头像会一直展示到 JVM 重启或容量淘汰为止。这里给每条记录带过期时间，
+     * 命中时先判龄、过期即视为未命中并回源刷新；LRU 容量上限语义保持不变。
+     */
+    private static final long USER_PROFILE_CACHE_TTL_MILLIS = Duration.ofMinutes(10).toMillis();
+
+    /**
      * 用户资料缓存。
      *
      * <p>20261015-chenweihua：这里必须用 {@link java.util.LinkedHashMap} 的 accessOrder 模式，
@@ -79,13 +87,16 @@ public class OpinionFrontendConverter {
      * 已经攒满的一万个热点用户一次性全部作废，紧接着的下一批请求全部穿透到数据库，
      * 等于把缓存变成了「周期性批量失效」，并发高峰时会直接把 sys_user 查询压力翻倍。
      */
-    private final Map<String, UserProfile> userProfileCache =
+    private final Map<String, CachedProfile> userProfileCache =
             Collections.synchronizedMap(new java.util.LinkedHashMap<>(256, 0.75f, true) {
                 @Override
-                protected boolean removeEldestEntry(Map.Entry<String, UserProfile> eldest) {
+                protected boolean removeEldestEntry(Map.Entry<String, CachedProfile> eldest) {
                     return size() > USER_PROFILE_CACHE_MAX_SIZE;
                 }
             });
+
+    /** 带过期时间的缓存条目：profile 为资料，expireAtMillis 为过期时间戳（epoch millis）。 */
+    private record CachedProfile(UserProfile profile, long expireAtMillis) {}
 
     private record UserProfile(String userName, String photo, String department) {}
 
@@ -189,9 +200,13 @@ public class OpinionFrontendConverter {
         // 用户资料是「按人」的数据，与具体哪条意见无关；把 opinionId 拼进 key 会让同一用户
         // 在不同意见下反复写入，缓存命中率恒为 0 且条目数随意见总量无限增长。
         String cacheKey = key;
-        UserProfile cached = userProfileCache.get(cacheKey);
+        CachedProfile cached = userProfileCache.get(cacheKey);
         if (cached != null) {
-            return cached;
+            if (cached.expireAtMillis() > System.currentTimeMillis()) {
+                return cached.profile();
+            }
+            // 已过期：视为未命中并懒删除该条目，随后回源刷新；不做批量清扫。
+            userProfileCache.remove(cacheKey);
         }
 
         UserProfile profile = null;
@@ -226,7 +241,8 @@ public class OpinionFrontendConverter {
         // 查不到时直接返回、不缓存失败结果，避免把一次瞬时查询失败固化成长时间不可用。
         // 容量控制已由 LinkedHashMap#removeEldestEntry 在上限处按 LRU 逐出，这里不再判 size。
         if (profile != null) {
-            userProfileCache.put(cacheKey, profile);
+            userProfileCache.put(cacheKey, new CachedProfile(profile,
+                    System.currentTimeMillis() + USER_PROFILE_CACHE_TTL_MILLIS));
         }
         return profile;
     }

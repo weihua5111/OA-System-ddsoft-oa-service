@@ -70,6 +70,7 @@ public class SysConfigController extends BaseController {
      *
      * @param configKey 参数Key
      */
+    @SaCheckPermission("system:config:query")
     @GetMapping(value = "/configKey/{configKey}")
     public R<String> getConfigKey(@PathVariable String configKey) {
         return R.ok("操作成功", configService.selectConfigByKey(configKey));

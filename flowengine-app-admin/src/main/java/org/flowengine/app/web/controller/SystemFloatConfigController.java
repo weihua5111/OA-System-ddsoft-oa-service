@@ -11,6 +11,8 @@ import org.flowengine.app.web.domain.vo.SystemFloatConfigVo;
 import org.flowengine.app.web.service.ISystemFloatConfigService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +22,7 @@ import java.util.List;
  */
 @Slf4j
 @Tag(name = "悬浮窗配置管理", description = "悬浮窗配置CRUD接口")
+@Validated
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/float-config")
@@ -27,17 +30,30 @@ public class SystemFloatConfigController {
 
     private final ISystemFloatConfigService floatConfigService;
 
+    /**
+     * 全局配置写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建悬浮窗配置")
-    public R<Long> create(@RequestBody SystemFloatConfigBo bo) {
+    public R<Long> create(@Validated @RequestBody SystemFloatConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限创建全局配置");
+        }
         return R.ok("创建成功", floatConfigService.create(bo));
     }
 
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新悬浮窗配置")
-    public R<Void> update(@RequestBody SystemFloatConfigBo bo) {
+    public R<Void> update(@Validated @RequestBody SystemFloatConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限更新全局配置");
+        }
         return floatConfigService.update(bo) ? R.ok() : R.fail("更新失败");
     }
 
@@ -45,6 +61,9 @@ public class SystemFloatConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除悬浮窗配置")
     public R<Void> delete(@RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除全局配置");
+        }
         return floatConfigService.delete(id) ? R.ok() : R.fail("删除失败");
     }
 

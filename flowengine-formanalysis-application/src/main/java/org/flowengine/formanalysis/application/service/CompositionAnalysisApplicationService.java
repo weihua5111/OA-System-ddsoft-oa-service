@@ -24,9 +24,9 @@ public interface CompositionAnalysisApplicationService {
     CompositionAnalysisVO updateComposition(CompositionAnalysisRequestDTO request, String userId);
 
     /**
-     * 删除组成分析
+     * 删除组成分析（R2-F-20：owner/管理员校验）
      */
-    void deleteComposition(Long id);
+    void deleteComposition(Long id, String userId);
 
     /**
      * 根据ID获取组成分析
@@ -72,5 +72,5 @@ public interface CompositionAnalysisApplicationService {
     /**
      * 合并小分组
      */
-    CompositionAnalysisVO mergeSmallGroups(Long compositionId, double minPercentage);
+    CompositionAnalysisVO mergeSmallGroups(Long compositionId, double minPercentage, String userId);
 }

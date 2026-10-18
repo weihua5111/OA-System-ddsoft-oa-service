@@ -21,12 +21,6 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- 修复：flowengine-common 是聚合 POM，需改为 flowengine-common-core（包含 PageResult） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- 修复：flowengine-common-result 提供 PageResult（flowengine-domain/readmodel/menu 需要） -->
         <dependency>
             <groupId>org.flowengine</groupId>

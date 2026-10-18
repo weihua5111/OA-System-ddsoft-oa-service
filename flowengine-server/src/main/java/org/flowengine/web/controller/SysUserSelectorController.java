@@ -77,8 +77,8 @@ public class SysUserSelectorController {
                 item.put("username", u.getUserName());
                 item.put("nickname", u.getNickName());
                 item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
-                item.put("phonenumber", u.getPhonenumber());
-                item.put("email", u.getEmail());
+                item.put("phonenumber", LoginHelper.isAdmin() ? u.getPhonenumber() : maskPhone(u.getPhonenumber()));
+                item.put("email", LoginHelper.isAdmin() ? u.getEmail() : maskEmail(u.getEmail()));
                 item.put("avatar", u.getAvatar());
                 item.put("deptId", u.getDeptId());
                 item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
@@ -109,8 +109,8 @@ public class SysUserSelectorController {
                 item.put("username", u.getUserName());
                 item.put("nickname", u.getNickName());
                 item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
-                item.put("phonenumber", u.getPhonenumber());
-                item.put("email", u.getEmail());
+                item.put("phonenumber", LoginHelper.isAdmin() ? u.getPhonenumber() : maskPhone(u.getPhonenumber()));
+                item.put("email", LoginHelper.isAdmin() ? u.getEmail() : maskEmail(u.getEmail()));
                 item.put("avatar", u.getAvatar());
                 item.put("deptId", u.getDeptId());
                 item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
@@ -154,8 +154,8 @@ public class SysUserSelectorController {
             item.put("username", u.getUserName());
             item.put("nickname", u.getNickName());
             item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
-            item.put("phonenumber", u.getPhonenumber());
-            item.put("email", u.getEmail());
+            item.put("phonenumber", LoginHelper.isAdmin() ? u.getPhonenumber() : maskPhone(u.getPhonenumber()));
+            item.put("email", LoginHelper.isAdmin() ? u.getEmail() : maskEmail(u.getEmail()));
             item.put("avatar", u.getAvatar());
             item.put("deptId", u.getDeptId());
             item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
@@ -220,8 +220,8 @@ public class SysUserSelectorController {
                     userNode.put("sex", u.getSex());
                     userNode.put("deptId", u.getDeptId());
                     userNode.put("deptName", dept.getDeptName());
-                    userNode.put("phonenumber", u.getPhonenumber());
-                    userNode.put("email", u.getEmail());
+                    userNode.put("phonenumber", LoginHelper.isAdmin() ? u.getPhonenumber() : maskPhone(u.getPhonenumber()));
+                    userNode.put("email", LoginHelper.isAdmin() ? u.getEmail() : maskEmail(u.getEmail()));
                     return userNode;
                 }).toList();
                 node.put("users", userList);
@@ -327,8 +327,8 @@ public class SysUserSelectorController {
             item.put("nickname", u.getNickName());
             item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
             item.put("avatar", u.getAvatar());
-            item.put("phonenumber", u.getPhonenumber());
-            item.put("email", u.getEmail());
+            item.put("phonenumber", LoginHelper.isAdmin() ? u.getPhonenumber() : maskPhone(u.getPhonenumber()));
+            item.put("email", LoginHelper.isAdmin() ? u.getEmail() : maskEmail(u.getEmail()));
             item.put("deptId", u.getDeptId());
             item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
             return item;
@@ -371,8 +371,8 @@ public class SysUserSelectorController {
             item.put("nickname", u.getNickName());
             item.put("name", u.getNickName() != null ? u.getNickName() : u.getUserName());
             item.put("avatar", u.getAvatar());
-            item.put("phonenumber", u.getPhonenumber());
-            item.put("email", u.getEmail());
+            item.put("phonenumber", LoginHelper.isAdmin() ? u.getPhonenumber() : maskPhone(u.getPhonenumber()));
+            item.put("email", LoginHelper.isAdmin() ? u.getEmail() : maskEmail(u.getEmail()));
             item.put("deptId", u.getDeptId());
             item.put("deptName", u.getDeptId() != null ? getDeptName(u.getDeptId()) : null);
             return item;
@@ -410,6 +410,24 @@ public class SysUserSelectorController {
             }
         }
         return ids;
+    }
+
+    /**
+     * R2-E 修复：非管理员枚举用户时对手机号/邮箱脱敏（普通用户仅可见账号/昵称/部门，避免全量 PII 泄露）。
+     */
+    private String maskPhone(String phone) {
+        if (phone == null || phone.isBlank() || phone.length() < 7) {
+            return phone;
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
+    }
+
+    private String maskEmail(String email) {
+        if (email == null || !email.contains("@")) {
+            return email;
+        }
+        int at = email.indexOf('@');
+        return email.charAt(0) + "***" + email.substring(at);
     }
 
     private String getDeptName(Long deptId) {

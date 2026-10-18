@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.portal.application.portal.service.PortalUserLayoutApplicationService;
 import org.flowengine.portal.domain.dto.PortalUserLayoutSaveDTO;
 import org.flowengine.portal.domain.vo.HomePanelDataVO;
@@ -87,11 +88,13 @@ public class PortalLayoutController {
      */
     @PutMapping("/config")
     public R<Void> saveLayoutConfig(
-            @RequestParam Long userId,
+            @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "home") String layoutType,
             @RequestBody String layoutConfig) {
         try {
-            layoutService.saveLayoutConfig(userId, layoutType, layoutConfig);
+            // R2-F-15：忽略前端传入 userId，强制使用登录态本人
+            Long currentUserId = LoginHelper.getUserId();
+            layoutService.saveLayoutConfig(currentUserId, layoutType, layoutConfig);
             return R.ok();
         } catch (Exception e) {
             log.error("Save layout config failed", e);
@@ -105,7 +108,8 @@ public class PortalLayoutController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
-            layoutService.delete(id);
+            // R2-F-15：删除带归属校验（服务层比对 userId / 管理员）
+            layoutService.delete(id, LoginHelper.getUserId());
             return R.ok();
         } catch (Exception e) {
             log.error("Delete layout failed", e);
@@ -119,10 +123,11 @@ public class PortalLayoutController {
     @PutMapping("/default/{id}")
     public R<Void> setDefault(
             @PathVariable String id,
-            @RequestParam Long userId,
+            @RequestParam(required = false) Long userId,
             @RequestParam(defaultValue = "home") String layoutType) {
         try {
-            layoutService.setDefault(id, userId, layoutType);
+            // R2-F-15：忽略前端传入 userId，强制使用登录态本人
+            layoutService.setDefault(id, LoginHelper.getUserId(), layoutType);
             return R.ok();
         } catch (Exception e) {
             log.error("Set default layout failed", e);
@@ -134,9 +139,10 @@ public class PortalLayoutController {
      * 初始化用户默认布局
      */
     @PostMapping("/init")
-    public R<Void> initUserLayout(@RequestParam Long userId) {
+    public R<Void> initUserLayout(@RequestParam(required = false) Long userId) {
         try {
-            layoutService.initUserLayout(userId);
+            // R2-F-15：忽略前端传入 userId，强制使用登录态本人
+            layoutService.initUserLayout(LoginHelper.getUserId());
             return R.ok();
         } catch (Exception e) {
             log.error("Init user layout failed", e);

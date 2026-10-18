@@ -45,10 +45,13 @@ public class NewsSolutionController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update solution", description = "Update an existing solution")
+    @Operation(summary = "Update solution", description = "Update an existing solution（管理员）")
     public Result<NewsSolutionDTO> update(
             @Parameter(description = "Solution ID") @PathVariable Long id,
             @RequestBody @Validated NewsSolutionSaveDTO dto) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可修改方案");
+        }
         return Result.success(applicationService.updateSolution(new NewsSolutionSaveDTO(
             id, dto.title(), dto.isTop(), dto.isStat(), dto.columnDictId(),
             dto.typeDictId(), dto.backImg(), dto.coverImg(), dto.topImg(), dto.introduction()
@@ -56,30 +59,42 @@ public class NewsSolutionController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete solution", description = "Delete a solution")
+    @Operation(summary = "Delete solution", description = "Delete a solution（管理员）")
     public Result<Void> delete(
             @Parameter(description = "Solution ID") @PathVariable Long id) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可删除方案");
+        }
         applicationService.deleteSolution(id);
         return Result.success();
     }
 
     @PutMapping("/{id}/top")
-    @Operation(summary = "Toggle top status", description = "Toggle solution top/featured status")
+    @Operation(summary = "Toggle top status", description = "Toggle solution top/featured status（管理员）")
     public Result<NewsSolutionDTO> toggleTop(
             @Parameter(description = "Solution ID") @PathVariable Long id) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可设置方案置顶");
+        }
         return Result.success(applicationService.toggleTop(id));
     }
 
     @PostMapping("/tab")
-    @Operation(summary = "Create tab", description = "Create a new tab for solution")
+    @Operation(summary = "Create tab", description = "Create a new tab for solution（管理员）")
     public Result<NewsSolutionTabDTO> createTab(@RequestBody @Validated NewsSolutionTabSaveDTO dto) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可新建方案页签");
+        }
         return Result.success(applicationService.createTab(dto));
     }
 
     @DeleteMapping("/tab/{id}")
-    @Operation(summary = "Delete tab", description = "Delete a tab")
+    @Operation(summary = "Delete tab", description = "Delete a tab（管理员）")
     public Result<Void> deleteTab(
             @Parameter(description = "Tab ID") @PathVariable Long id) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可删除方案页签");
+        }
         applicationService.deleteTab(id);
         return Result.success();
     }
@@ -106,19 +121,25 @@ public class NewsSolutionController {
     }
 
     @PutMapping("/theme/{id}")
-    @Operation(summary = "Update theme", description = "Update an existing theme")
+    @Operation(summary = "Update theme", description = "Update an existing theme（管理员）")
     public Result<NewsSolutionThemeDTO> updateTheme(
             @Parameter(description = "Theme ID") @PathVariable Long id,
             @RequestBody @Validated NewsSolutionThemeSaveDTO dto) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可修改主题");
+        }
         return Result.success(applicationService.updateTheme(new NewsSolutionThemeSaveDTO(
             id, dto.title(), dto.introduction(), dto.banner(), dto.columnDictId()
         )));
     }
 
     @DeleteMapping("/theme/{id}")
-    @Operation(summary = "Delete theme", description = "Delete a theme")
+    @Operation(summary = "Delete theme", description = "Delete a theme（管理员）")
     public Result<Void> deleteTheme(
             @Parameter(description = "Theme ID") @PathVariable Long id) {
+        if (!SecurityUtils.isAdmin()) {
+            return Result.fail("无权限：仅管理员可删除主题");
+        }
         applicationService.deleteTheme(id);
         return Result.success();
     }

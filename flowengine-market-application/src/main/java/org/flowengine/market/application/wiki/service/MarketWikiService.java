@@ -1,5 +1,6 @@
 package org.flowengine.market.application.wiki.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,6 +12,7 @@ import org.flowengine.market.config.MarketLockService;
 import org.flowengine.market.infrastructure.mapper.MarketWikiEntryMapper;
 import org.flowengine.market.infrastructure.persistence.MarketWikiEntryPO;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -104,6 +106,11 @@ public class MarketWikiService {
      * 更新词条（分布式锁 + 缓存淘汰）
      */
     public void updateWikiEntry(String id, MarketWikiEntryPO wikiEntry) {
+        MarketWikiEntryPO existing = wikiEntryMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("词条不存在");
+        }
+        checkOwner(existing.getUserId());
         String lockKey = MarketConstants.LOCK_WIKI_UPDATE + id;
         if (!lockService.tryExecute(lockKey, () -> {
             wikiEntry.setId(id);
@@ -121,10 +128,29 @@ public class MarketWikiService {
      * 删除词条（缓存淘汰）
      */
     public void deleteWikiEntry(String id) {
+        MarketWikiEntryPO existing = wikiEntryMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("词条不存在");
+        }
+        checkOwner(existing.getUserId());
         wikiEntryMapper.deleteById(id);
         log.info("[Market] Delete wiki entry, id={}", id);
         cacheService.evictWikiDetail(id);
         cacheService.evictWikiListCache();
+    }
+
+    /**
+     * 归属校验：超级管理员放行；否则仅创建本人可改/删
+     */
+    private void checkOwner(String userId) {
+        if (LoginHelper.isSuperAdmin()) {
+            return;
+        }
+        String currentLoginId = StpUtil.getLoginIdAsString();
+        if (currentLoginId.equals(userId)) {
+            return;
+        }
+        throw new ServiceException("无权操作他人发布的词条");
     }
 
     /**

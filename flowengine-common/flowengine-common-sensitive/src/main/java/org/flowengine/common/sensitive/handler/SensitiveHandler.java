@@ -54,14 +54,18 @@ public class SensitiveHandler extends JsonSerializer<String> implements Contextu
                 gen.writeString(value);
             }
         } catch (BeansException e) {
-            log.error("脱敏实现不存在, 采用默认处理 => {}", e.getMessage());
-            gen.writeString(value);
+            // fail-closed：脱敏 Bean 缺失时按策略掩码输出，不再静默回落明文
+            log.error("脱敏实现不存在, 按默认脱敏处理 => {}", e.getMessage());
+            gen.writeString(strategy == null ? "" : strategy.desensitizer().apply(value));
         }
     }
 
     @Override
     public JsonSerializer<?> createContextual(SerializerProvider prov, BeanProperty property) throws JsonMappingException {
         Sensitive annotation = property.getAnnotation(Sensitive.class);
+        // 链路边界（R3-023）：本序列化器只在 Jackson 序列化 Bean 的 String 字段时生效；
+        // EasyExcel 导出、返回 Map/JSONObject、非 String 字段均不经过这里，
+        // 这些出口必须在服务层/Converter 显式脱敏，不能依赖 @Sensitive 注解。
         if (Objects.nonNull(annotation) && Objects.equals(String.class, property.getType().getRawClass())) {
             return new SensitiveHandler(annotation.strategy(), annotation.roleKey(), annotation.perms());
         }

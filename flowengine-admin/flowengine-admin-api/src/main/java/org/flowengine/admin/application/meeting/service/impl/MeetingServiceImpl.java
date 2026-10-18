@@ -358,6 +358,8 @@ public class MeetingServiceImpl implements IMeetingService {
         OaMeetingEntity meeting = meetingRepository.findById(id)
                 .orElseThrow(() -> new ServiceException("会议不存在"));
 
+        checkMeetingManageAuth(meeting);
+
         // 删除参与人
         personMapper.deleteByMeetingId(id);
 
@@ -598,7 +600,23 @@ public class MeetingServiceImpl implements IMeetingService {
         if (agenda == null) {
             throw new ServiceException("议程不存在");
         }
+        OaMeetingEntity meeting = meetingRepository.findById(agenda.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
+        checkMeetingManageAuth(meeting);
         return agendaMapper.deleteById(id) > 0;
+    }
+
+    /**
+     * 校验当前用户是否为会议发起人/主持人/记录人（仅这些角色可删除会议或议程）。
+     */
+    private void checkMeetingManageAuth(OaMeetingEntity meeting) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        boolean authorized = (meeting.getConvenor() != null && meeting.getConvenor().equals(userId))
+                || (meeting.getHostUserId() != null && meeting.getHostUserId().equals(userId))
+                || (meeting.getLogUserId() != null && meeting.getLogUserId().equals(userId));
+        if (!authorized) {
+            throw new ServiceException("无权操作该会议");
+        }
     }
 
     @Override

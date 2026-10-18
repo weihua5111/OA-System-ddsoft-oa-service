@@ -83,7 +83,8 @@ public class SysMenuServiceImpl implements ISysMenuService {
         // 管理员显示所有菜单信息 不是管理员 按用户id过滤菜单
         if (!LoginHelper.isSuperAdmin(userId)) {
             // 通过用户id获取角色id 通过角色id获取菜单id 然后in菜单
-            wrapper.inSql(SysMenu::getMenuId, baseMapper.buildMenuByUserSql(userId));
+            // FX-2：改为 apply {0} 预编译绑定 userId，消除 %d 字符串拼接（参照 selectMenuPermsByUserId 既有模式）
+            wrapper.apply("menu_id in (select menu_id from sys_role_menu where role_id in (select sur.role_id from sys_user_role sur left join sys_role sr on sr.role_id = sur.role_id where sur.user_id = {0} and sr.status = '0'))", userId);
         }
         menuList = baseMapper.selectVoList(
             wrapper.like(StringUtils.isNotBlank(menu.getMenuName()), SysMenu::getMenuName, menu.getMenuName())

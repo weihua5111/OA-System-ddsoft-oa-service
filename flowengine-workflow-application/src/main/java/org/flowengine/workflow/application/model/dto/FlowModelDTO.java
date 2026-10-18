@@ -1,5 +1,7 @@
 package org.flowengine.workflow.application.model.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -56,8 +58,18 @@ public class FlowModelDTO {
     @Schema(description = "乐观锁版本号（BPMN 保存路径专用，每次保存后 +1）")
     private Integer rev;
 
-    @Schema(description = "分类ID（字符串，兼容 Long）")
-    private String categoryId;
+    /**
+     * 分类ID，指向 fe_wf_category.id。
+     * <p>
+     * 20261017-chenweihua：序列化成字符串而不是 JSON number。fe_wf_category.id 既有
+     * 1/2/3/4 这种小值，也有 2065033820499853313 这种 19 位雪花 ID，超出 JS Number
+     * 安全上限 2^53。序列化成 number 会被 axios 静默截断（2065033820499853313 →
+     * 2065033820499853300），前端再原样回传就落到一个不存在的分类上，
+     * 且全程不报错——正是 {@code FlowModelController} 类注释里为 fe_wf_model.id 记录过的同款坑。
+     */
+    @JsonSerialize(using = ToStringSerializer.class)
+    @Schema(description = "分类ID（对应 fe_wf_category.id，bigint；JSON 中以字符串下发避免 JS 精度丢失）")
+    private Long categoryId;
 
     @Schema(description = "分类名称")
     private String categoryName;

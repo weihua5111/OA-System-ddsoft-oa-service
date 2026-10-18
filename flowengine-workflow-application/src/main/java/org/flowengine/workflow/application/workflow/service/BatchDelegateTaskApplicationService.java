@@ -13,6 +13,8 @@ import org.flowengine.workflow.application.common.metrics.FlowMetrics;
 import org.flowengine.common.monitor.trace.TraceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -194,7 +196,10 @@ public class BatchDelegateTaskApplicationService {
         opinion.setCreateTime(LocalDateTime.now());
         opinionMapper.insert(opinion);
 
-        statsCounterService.onTaskTransferred(task.getUserId(), request.getUserId(), task.getProcKey());
+        // N3-03：Redis 计数挂到事务提交后，事务回滚不再泄漏计数；
+        // 批量线程池自调用无活动事务时，helper 同步执行，保持原行为。
+        runAfterCommit(() -> statsCounterService.onTaskTransferred(
+                task.getUserId(), request.getUserId(), task.getProcKey()));
 
         log.info("[单任务转交] 完成: taskId={}, targetUserId={}", request.getTaskId(), request.getUserId());
     }
@@ -209,5 +214,28 @@ public class BatchDelegateTaskApplicationService {
             content.append("，操作人: ").append(operatorId);
         }
         return content.toString();
+    }
+
+    /**
+     * N3-03：把 Redis 统计计数变更挂到数据库事务提交之后执行。
+     * <p>Redis 操作不受 DB 事务管辖，提交前直接 incr/decr，事务回滚后计数已变更且无反向补偿。
+     * 无活动事务（批量线程池自调用、测试直调）时同步执行，行为不变。
+     */
+    private void runAfterCommit(Runnable task) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            task.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    task.run();
+                } catch (Exception e) {
+                    // 已提交事务不能被此处异常回滚，只留痕
+                    log.error("[统计计数] 事务提交后的计数更新失败: err={}", e.getMessage(), e);
+                }
+            }
+        });
     }
 }

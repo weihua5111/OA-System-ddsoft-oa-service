@@ -257,9 +257,62 @@
         AND COLUMN_NAME = #{columnName}
     </select>
 
-    <!-- 20260605-陈伟华-执行原生SQL查询(用于组成分析) -->
-    <select id="selectFormDataTablesBySql" resultType="java.util.Map">
-        ${sql}
+    <!-- 20261017-安全整改（F-02）：废除 ${sql} 原生 SQL 透传，改为参数化查询。
+         表名/字段名仍是 ${}（SQL 标识符无法占位符化），但只接受服务端白名单校验过的值
+         （TABLE_NAME_PATTERN / FIELD_NAME_PATTERN，见 FormDataReportApplicationServiceImpl），
+         所有过滤值一律走 #{} 预编译，黑名单兜底不再需要。 -->
+    <select id="selectFormDetailData" resultType="java.util.Map">
+        <foreach collection="tables" item="tableName" separator=" UNION ALL ">
+            SELECT ${selectFields} FROM `${tableName}` WHERE 1=1
+            <if test="userId != null and userId != ''">
+                AND BEGINUSER = #{userId}
+            </if>
+            <if test="deptId != null and deptId != ''">
+                AND BEGINUSER IN (SELECT user_id FROM sys_user WHERE dept_id = #{deptId})
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND BEGINTIME BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <choose>
+                <when test="period == 'year'">AND YEAR(BEGINTIME) = YEAR(CURDATE())</when>
+                <when test="period == 'season'">AND QUARTER(BEGINTIME) = QUARTER(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+                <when test="period == 'month'">AND MONTH(BEGINTIME) = MONTH(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+                <when test="period == 'week'">AND WEEK(BEGINTIME) = WEEK(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+                <when test="period == 'day'">AND DAY(BEGINTIME) = DAY(CURDATE()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+            </choose>
+        </foreach>
+    </select>
+
+    <!-- 20261017-安全整改（F-02）：组成分析查询参数化，逻辑同上 -->
+    <select id="selectFormCompositionData" resultType="java.util.Map">
+        SELECT a.columnName, a.columnTime FROM (
+        <foreach collection="tables" item="tableName" separator=" UNION ALL ">
+            SELECT `${field}` as columnName, BEGINTIME as columnTime FROM `${tableName}` WHERE 1=1
+            <if test="userId != null and userId != ''">
+                AND BEGINUSER = #{userId}
+            </if>
+            <if test="deptId != null and deptId != ''">
+                AND BEGINUSER IN (SELECT user_id FROM sys_user WHERE dept_id = #{deptId})
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND BEGINTIME BETWEEN #{startTime} AND #{endTime}
+            </if>
+            <choose>
+                <when test="period == 'year'">AND YEAR(BEGINTIME) = YEAR(CURDATE())</when>
+                <when test="period == 'season'">AND QUARTER(BEGINTIME) = QUARTER(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+                <when test="period == 'month'">AND MONTH(BEGINTIME) = MONTH(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+                <when test="period == 'week'">AND WEEK(BEGINTIME) = WEEK(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+                <when test="period == 'day'">AND DAY(BEGINTIME) = DAY(CURDATE()) AND YEAR(BEGINTIME) = YEAR(NOW())</when>
+            </choose>
+            <if test="specifyDataList != null and specifyDataList.size() > 0">
+                AND (
+                <foreach collection="specifyDataList" item="specifyValue" separator=" OR ">
+                    `${field}` LIKE CONCAT('%', #{specifyValue}, '%') ESCAPE '\\'
+                </foreach>
+                )
+            </if>
+        </foreach>
+        ) a GROUP BY a.columnName
     </select>
 
 </mapper>

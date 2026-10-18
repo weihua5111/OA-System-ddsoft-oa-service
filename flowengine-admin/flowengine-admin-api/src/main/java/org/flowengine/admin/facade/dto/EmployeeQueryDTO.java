@@ -56,4 +56,24 @@ public class EmployeeQueryDTO {
         this.pageSize = pageSize;
         if (pageSize == null) pageSize = 20;
     }
+
+    /**
+     * 分页偏移量，由 pageNo/pageSize 计算得出，供 Mapper 的 OFFSET 参数化绑定使用。
+     * 20261017-安全整改（F-05）：Mapper 不再用 ${} 做 OGNL 运算。
+     */
+    @Schema(description = "分页偏移量(内部计算)", hidden = true)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Integer offset;
+
+    public Integer getOffset() {
+        if (offset != null) {
+            return offset;
+        }
+        Integer no = getPageNo();
+        Integer size = getPageSize();
+        if (no == null || size == null) {
+            return 0;
+        }
+        return Math.max(0, (no - 1) * size);
+    }
 }

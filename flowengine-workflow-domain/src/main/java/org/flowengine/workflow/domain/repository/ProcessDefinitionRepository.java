@@ -37,7 +37,7 @@ public interface ProcessDefinitionRepository {
     /**
      * 根据分类查询流程定义列表
      */
-    List<ProcessDefinition> findByCategory(String categoryId);
+    List<ProcessDefinition> findByCategory(Long categoryId);
 
     /**
      * 获取最新版本的流程定义

@@ -218,6 +218,7 @@ public class AttendanceAdminController {
     /**
      * 获取用户考勤组列表
      */
+    @SaCheckPermission("attendance:admin:query")
     @GetMapping("/userGroups/{userId}")
     @Operation(summary = "获取用户考勤组", description = "获取指定用户的考勤组")
     public R<List<AttendanceGroup>> getUserGroups(@PathVariable Long userId) {

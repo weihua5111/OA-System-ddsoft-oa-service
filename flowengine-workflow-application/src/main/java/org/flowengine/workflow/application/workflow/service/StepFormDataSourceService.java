@@ -1,11 +1,15 @@
 package org.flowengine.workflow.application.workflow.service;
 
-import cn.hutool.http.HttpUtil;
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.flowengine.workflow.application.workflow.dto.StepFormDataSourceDTO;
+import org.flowengine.workflow.application.workflow.util.SqlSelectGuard;
 import org.flowengine.workflow.domain.gateway.StepFormSqlQueryGateway;
 import org.flowengine.workflow.domain.model.form.StepFormDataSource;
 import org.flowengine.workflow.domain.model.form.SysDictData;
@@ -15,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -22,6 +28,15 @@ import java.util.*;
 @RequiredArgsConstructor
 public class StepFormDataSourceService {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StepFormDataSourceService.class);
+
+    /** 单次数据源查询的最大返回行数（SQL 侧补 LIMIT，API 侧截断），防止下拉框一次拉全表。 */
+    private static final int MAX_QUERY_ROWS = 1000;
+
+    /** API 数据源单次请求超时（毫秒）。 */
+    private static final int API_TIMEOUT_MILLIS = 5000;
+
+    /** API 数据源响应体上限（1 MiB），避免把大响应整体读进内存并回显。 */
+    private static final int MAX_RESPONSE_BYTES = 1024 * 1024;
 
     private final StepFormDataSourceRepository dataSourceRepository;
     private final ObjectMapper objectMapper;
@@ -53,6 +68,10 @@ public class StepFormDataSourceService {
     @Transactional(rollbackFor = Exception.class)
     public void saveDataSource(StepFormDataSourceDTO dto) {
         log.info("保存数据源: stepId={}, name={}", dto.getStepId(), dto.getName());
+
+        // 安全加固（M-02）：设计期就把「非只读 SQL / 内网地址」挡在入库之前，
+        // 让设计者当场看到明确报错，而不是等到运行期静默返回空列表。
+        assertSourceConfigSafe(dto);
 
         StepFormDataSource entity = convertToEntity(dto);
 
@@ -119,6 +138,50 @@ public class StepFormDataSourceService {
         return entity;
     }
 
+    /**
+     * 保存前的配置安全校验（M-02）。
+     *
+     * <p>按 {@code sourceType} 分派到对应的校验器：
+     * <ul>
+     *   <li>1 / 4（自定义 SQL、SQL-字典混合）：必须单条只读 SELECT；</li>
+     *   <li>2（HTTP API）：目标地址必须通过 SSRF 守卫；</li>
+     *   <li>3（系统字典）：只引用字典类型，无外部输入，不校验。</li>
+     * </ul>
+     * 校验失败抛 {@link ServiceException}，由全局异常处理转成带原因的失败响应，
+     * 设计者能当场看到「为什么存不进去」，而不是运行期静默返回空列表。
+     */
+    private void assertSourceConfigSafe(StepFormDataSourceDTO dto) {
+        String sourceType = dto.getSourceType() != null ? String.valueOf(dto.getSourceType()) : "1";
+        String sourceValue = dto.getSourceValue();
+        if (sourceValue == null || sourceValue.isBlank()) {
+            // 空配置在运行期走兜底分支（返回空列表），不构成安全风险，放行以兼容草稿态
+            return;
+        }
+        try {
+            switch (sourceType) {
+                case "2" -> SsrfGuard.assertUrlAllowed(sourceValue);
+                case "3" -> {
+                    // 字典类型标识，无 SQL / URL
+                }
+                case "4" -> {
+                    JsonNode config = objectMapper.readTree(sourceValue);
+                    JsonNode sqlNode = config.get("sql");
+                    if (sqlNode == null || sqlNode.isNull() || sqlNode.asText().isBlank()) {
+                        throw new IllegalArgumentException("SQL-字典配置缺少 sql 字段");
+                    }
+                    SqlSelectGuard.assertReadOnlySelect(sqlNode.asText());
+                }
+                default -> SqlSelectGuard.assertReadOnlySelect(sourceValue);
+            }
+        } catch (ServiceException e) {
+            throw e;
+        } catch (IllegalArgumentException | SecurityException e) {
+            throw new ServiceException("数据源配置不合法：" + e.getMessage());
+        } catch (Exception e) {
+            throw new ServiceException("数据源配置无法解析：" + e.getMessage());
+        }
+    }
+
     public List<Map<String, Object>> queryDataSource(String dataSourceId, Map<String, Object> params) {
         log.info("查询数据源: dataSourceId={}", dataSourceId);
 
@@ -145,14 +208,19 @@ public class StepFormDataSourceService {
     }
 
     private List<Map<String, Object>> querySqlData(String sql, Map<String, Object> params) {
-        log.info("SQL数据源查询: sql={}", sql);
-
         try {
+            // 安全加固（M-02）：执行期兜底。存量数据源可能是在本加固之前入库的，
+            // 不能只靠保存时校验，因此每次执行都重新做「单条只读 SELECT」判定。
+            String guardedSql = SqlSelectGuard.toReadOnlySelect(sql, MAX_QUERY_ROWS);
+
             // 安全加固（Semgrep SQL_INJECTION）：占位符不再替换成字面量拼进 SQL，
             // 而是改写成 ? 并以参数绑定执行，表单里的运行时取值无法改变 SQL 结构。
             List<Object> args = new ArrayList<>();
-            String execSql = buildParameterizedSql(sql, params, args);
+            String execSql = buildParameterizedSql(guardedSql, params, args);
             return stepFormSqlQueryGateway.queryForList(execSql, args.toArray());
+        } catch (IllegalArgumentException e) {
+            log.warn("拒绝执行非只读 SQL 数据源: reason={}", e.getMessage());
+            return new ArrayList<>();
         } catch (Exception e) {
             log.error("SQL数据源查询失败: sql={}, error={}", sql, e.getMessage());
             return new ArrayList<>();
@@ -163,18 +231,68 @@ public class StepFormDataSourceService {
         log.info("API数据源查询: apiUrl={}", apiUrl);
 
         try {
-            String response = HttpUtil.get(apiUrl, params, 5000);
-            JsonNode arrayNode = objectMapper.readTree(response);
+            // 安全加固（M-02 / N-12）：目标地址由配置者决定，必须先过统一 SSRF 守卫
+            SsrfGuard.assertUrlAllowed(apiUrl);
+
+            // 关闭自动重定向：否则一次合法请求可以被 302 跳到内网地址，绕过上面的校验
+            HttpResponse response = HttpRequest.get(apiUrl)
+                    .form(params == null ? Map.of() : params)
+                    .timeout(API_TIMEOUT_MILLIS)
+                    .setFollowRedirects(false)
+                    .execute();
+
+            int status = response.getStatus();
+            if (status >= 300 && status < 400) {
+                log.warn("API数据源返回重定向，已拒绝跟随: apiUrl={}, status={}", apiUrl, status);
+                return new ArrayList<>();
+            }
+            if (status < 200 || status >= 300) {
+                log.warn("API数据源返回非成功状态: apiUrl={}, status={}", apiUrl, status);
+                return new ArrayList<>();
+            }
+
+            String body = readLimitedBody(response);
+            if (body == null) {
+                return new ArrayList<>();
+            }
+
+            JsonNode arrayNode = objectMapper.readTree(body);
             List<Map<String, Object>> result = new ArrayList<>();
             if (arrayNode.isArray()) {
                 for (JsonNode node : arrayNode) {
+                    if (result.size() >= MAX_QUERY_ROWS) {
+                        log.warn("API数据源返回行数超过上限，已截断: apiUrl={}, limit={}", apiUrl, MAX_QUERY_ROWS);
+                        break;
+                    }
                     result.add(objectMapper.convertValue(node, new TypeReference<Map<String, Object>>() {}));
                 }
             }
             return result;
+        } catch (SecurityException e) {
+            log.warn("拒绝访问的 API 数据源地址: apiUrl={}, reason={}", apiUrl, e.getMessage());
+            return new ArrayList<>();
         } catch (Exception e) {
             log.error("API数据源查询失败: apiUrl={}, error={}", apiUrl, e.getMessage());
             return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 读取响应体，最多 {@link #MAX_RESPONSE_BYTES} 字节。
+     * 超限时不返回半截 JSON（半截 JSON 解析必然失败，只会误导排障），直接判为不可用。
+     */
+    private String readLimitedBody(HttpResponse response) throws java.io.IOException {
+        InputStream stream = response.bodyStream();
+        if (stream == null) {
+            return null;
+        }
+        try (InputStream in = stream) {
+            byte[] bytes = in.readNBytes(MAX_RESPONSE_BYTES + 1);
+            if (bytes.length > MAX_RESPONSE_BYTES) {
+                log.warn("API数据源响应体超过 {} 字节，已丢弃", MAX_RESPONSE_BYTES);
+                return null;
+            }
+            return new String(bytes, StandardCharsets.UTF_8);
         }
     }
 

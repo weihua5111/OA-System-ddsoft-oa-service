@@ -1,5 +1,6 @@
 package org.flowengine.wiki.web.wiki;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,6 +45,7 @@ public class WikiArticleController {
         return R.ok(articleService.getArticleDetail(id, userId));
     }
 
+    @SaCheckPermission("wiki:article:edit")
     @PostMapping
     @Operation(summary = "创建词条", description = "创建新词条")
     public R<Long> create(@Valid @RequestBody WikiArticleCreateDTO dto) {
@@ -52,6 +54,7 @@ public class WikiArticleController {
         return R.ok(articleId);
     }
 
+    @SaCheckPermission("wiki:article:edit")
     @PutMapping
     @Operation(summary = "更新词条", description = "更新词条内容，同时生成版本历史")
     public R<Void> update(@Valid @RequestBody WikiArticleUpdateDTO dto) {
@@ -60,6 +63,7 @@ public class WikiArticleController {
         return success ? R.ok() : R.fail("更新失败");
     }
 
+    @SaCheckPermission("wiki:article:edit")
     @DeleteMapping("/{id}")
     @Operation(summary = "删除词条", description = "软删除词条")
     public R<Void> delete(@PathVariable Long id) {

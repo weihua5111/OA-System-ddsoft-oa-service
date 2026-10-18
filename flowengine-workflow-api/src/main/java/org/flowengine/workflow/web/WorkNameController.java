@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.WorkNameApplicationService;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -58,6 +59,8 @@ public class WorkNameController {
             @Parameter(description = "表达式") @RequestParam String expression,
             @Parameter(description = "表达式类型") @RequestParam(required = false, defaultValue = "template") String expressionType,
             @Parameter(description = "默认标题") @RequestParam(required = false) String defaultTitle) {
+        // 20261017-R2B(R2-057)：改写流程标题表达式属管理动作，flow:expression:edit 未注册，内联管理员守卫
+        assertExpressionAdmin();
         log.info("保存工作名称表达式: procId={}", procId);
         workNameApplicationService.saveWorkNameExpression(procId, expression, expressionType, defaultTitle);
         return R.ok();
@@ -96,6 +99,8 @@ public class WorkNameController {
     @Operation(summary = "批量保存表达式", description = "批量保存工作名称表达式配置")
     public R<Void> saveWorkNameExpressions(
             @RequestBody List<Map<String, Object>> expressions) {
+        // 20261017-R2B(R2-057)：批量改写表达式属管理动作，内联管理员守卫
+        assertExpressionAdmin();
         log.info("批量保存表达式: count={}", expressions.size());
         workNameApplicationService.saveWorkNameExpressions(expressions);
         return R.ok();
@@ -108,8 +113,19 @@ public class WorkNameController {
     @Operation(summary = "删除表达式", description = "删除指定流程的工作名称表达式")
     public R<Void> deleteWorkNameExpression(
             @Parameter(description = "流程ID") @RequestParam String procId) {
+        // 20261017-R2B(R2-057)：删除表达式属管理动作，内联管理员守卫
+        assertExpressionAdmin();
         log.info("删除表达式: procId={}", procId);
         workNameApplicationService.deleteWorkNameExpression(procId);
         return R.ok();
+    }
+
+    /**
+     * 20261017-R2B(R2-057)：标题表达式写操作，flow:expression:edit 未注册，内联管理员守卫。
+     */
+    private void assertExpressionAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限管理流程标题表达式，请联系管理员");
+        }
     }
 }

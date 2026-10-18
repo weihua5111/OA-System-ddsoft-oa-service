@@ -1,5 +1,6 @@
 package org.flowengine.api.market.product.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.excel.EasyExcel;
@@ -14,6 +15,7 @@ import org.flowengine.api.market.product.dto.*;
 import org.flowengine.market.admin.mapper.OaProductOrderMapper;
 import org.flowengine.api.market.product.service.IOrderAppService;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +58,20 @@ public class OrderAppServiceImpl implements IOrderAppService {
         OaProductOrder queryEntity = new OaProductOrder();
         BeanUtil.copyProperties(query, queryEntity);
 
+        // 非管理员仅可见本人订单（买家ID/创建人ID 与当前登录人一致）
+        if (!LoginHelper.isSuperAdmin()) {
+            String currentLoginId = StpUtil.getLoginIdAsString();
+            queryEntity.setBuyerId(currentLoginId);
+        }
+
         List<OaProductOrder> orderList = orderMapper.selectOrderPage(page, queryEntity);
+
+        if (!LoginHelper.isSuperAdmin()) {
+            String currentLoginId = StpUtil.getLoginIdAsString();
+            orderList = orderList.stream()
+                    .filter(o -> currentLoginId.equals(o.getBuyerId()) || currentLoginId.equals(o.getCreateById()))
+                    .collect(Collectors.toList());
+        }
 
         List<OrderDTO> dtoList = orderList.stream()
                 .map(this::toOrderDTO)
@@ -79,6 +94,7 @@ public class OrderAppServiceImpl implements IOrderAppService {
         if (order == null) {
             throw new ServiceException("订单不存在");
         }
+        checkOrderOwner(order);
 
         OrderDTO detail = toOrderDTO(order);
         detail.setCreateTime(order.getCreateTime() != null ? order.getCreateTime().format(DATE_FORMATTER) : null);
@@ -97,6 +113,7 @@ public class OrderAppServiceImpl implements IOrderAppService {
         if (order == null) {
             throw new ServiceException("订单不存在");
         }
+        checkOrderOwner(order);
 
         if (order.getStatus() != 0) {
             throw new ServiceException("订单状态不允许支付，当前状态：" + getOrderStatusName(order.getStatus()));
@@ -191,6 +208,7 @@ public class OrderAppServiceImpl implements IOrderAppService {
         if (order == null) {
             throw new ServiceException("订单不存在");
         }
+        checkOrderOwner(order);
 
         if (order.getStatus() != 0) {
             throw new ServiceException("订单状态不允许取消，当前状态：" + getOrderStatusName(order.getStatus()));
@@ -374,6 +392,20 @@ public class OrderAppServiceImpl implements IOrderAppService {
         dict.add(item5);
 
         return dict;
+    }
+
+    /**
+     * 订单归属校验：超级管理员放行；普通用户仅可操作本人订单（买家ID或创建人ID匹配当前登录人）
+     */
+    private void checkOrderOwner(OaProductOrder order) {
+        if (LoginHelper.isSuperAdmin()) {
+            return;
+        }
+        String currentLoginId = StpUtil.getLoginIdAsString();
+        if (currentLoginId.equals(order.getBuyerId()) || currentLoginId.equals(order.getCreateById())) {
+            return;
+        }
+        throw new ServiceException("无权操作他人订单");
     }
 
     private OrderDTO toOrderDTO(OaProductOrder order) {

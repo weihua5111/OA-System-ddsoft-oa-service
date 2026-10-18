@@ -1,12 +1,14 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckRole;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImMessageQueueService;
+import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.result.R;
 import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -70,6 +72,7 @@ public class ImQueueController {
     /**
      * 推送消息到用户
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @SaCheckLogin
     @PostMapping("/push")
     @Operation(summary = "推送消息到用户", description = "通过队列将消息推送给指定用户")
@@ -89,6 +92,7 @@ public class ImQueueController {
     /**
      * 存储离线消息
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @SaCheckLogin
     @PostMapping("/offline")
     @Operation(summary = "存储离线消息", description = "将消息存储为离线消息，用户下次登录时推送")
@@ -109,6 +113,7 @@ public class ImQueueController {
     /**
      * 批量推送消息
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @SaCheckLogin
     @PostMapping("/batchPush")
     @Operation(summary = "批量推送消息", description = "将消息批量推送给多个用户")
@@ -160,6 +165,7 @@ public class ImQueueController {
     /**
      * 清理队列
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @SaCheckLogin
     @DeleteMapping("/trim")
     @Operation(summary = "清理队列", description = "清理过期的消息，保留最近的maxLen条")

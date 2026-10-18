@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.business;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -92,7 +93,7 @@ public class ApplicationSettingController {
      * 保存个人信息（merge 写回）
      * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/application/savePersion")
     @Operation(summary = "保存个人信息")
     public R<Void> savePersion(@RequestBody Map<String, Object> data) {
@@ -137,7 +138,7 @@ public class ApplicationSettingController {
      * 保存首页设置（merge 写回，前端每次只传部分字段）
      * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/application/saveIndexSetting")
     @Operation(summary = "保存首页设置")
     public R<Void> saveIndexSetting(@RequestBody Map<String, Object> data) {
@@ -182,7 +183,7 @@ public class ApplicationSettingController {
      * 前端删列表项时传该项 id（可能为 Date.now() 临时值，可能尚未落库）。
      * 幂等：从 KV 中尝试移除 id 匹配项；不存在视为已删除返回成功（前端随后 saveIndexSetting 整体持久化）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/setSystem/dleAppUrlSettin")
     @Operation(summary = "删除应用URL设置")
     public R<Void> dleAppUrlSettin(@RequestParam("id") Long id) {

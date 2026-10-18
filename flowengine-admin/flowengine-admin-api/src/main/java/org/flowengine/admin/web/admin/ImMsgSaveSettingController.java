@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -71,7 +72,7 @@ public class ImMsgSaveSettingController {
     /**
      * 保存（新增/更新）消息存储时长配置。对应前端 fetchSaveMsgSaveTime。
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:im:edit")
     @PostMapping("/saveImMsgSaveSetting")
     @Operation(summary = "保存消息存储时长", description = "新增或更新一条消息存储时长配置")
     public R<Void> saveImMsgSaveSetting(@RequestBody ImMsgSaveSetting setting) {
@@ -94,7 +95,7 @@ public class ImMsgSaveSettingController {
     /**
      * 删除消息存储时长配置。对应前端 fetchDeleteMsgSaveTime（参数名 msgSaveId）。
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:im:remove")
     @GetMapping("/deleteImMsgSaveSettingById")
     @Operation(summary = "删除消息存储时长", description = "按 msgSaveId 逻辑删除一条配置")
     public R<Void> deleteImMsgSaveSettingById(

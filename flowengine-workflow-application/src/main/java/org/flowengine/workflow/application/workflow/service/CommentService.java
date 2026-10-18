@@ -1,6 +1,8 @@
 package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.application.workflow.converter.WorkflowPOConverter;
 import org.flowengine.workflow.application.workflow.vo.CommentVO;
 import org.flowengine.workflow.domain.model.instance.WorkflowComment;
@@ -80,10 +82,13 @@ public class CommentService {
      */
     @Transactional(rollbackFor = Exception.class)
     public CommentVO addCommentFromVO(CommentVO vo) {
+        // 20261017-R2B(R2-046)：登录名取登录态，作为后续归属校验依据，不采信前端
+        String loginName = currentLoginName();
         WorkflowComment comment = WorkflowComment.builder()
                 .instId(vo.getInstId())
                 .content(vo.getContent())
-                .userName(vo.getUserName())
+                .loginName(loginName)
+                .userName(vo.getUserName() != null && !vo.getUserName().isBlank() ? vo.getUserName() : loginName)
                 .build();
         return addComment(comment);
     }
@@ -118,6 +123,10 @@ public class CommentService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteComment(String commentId) {
         log.info("删除评论: commentId={}", commentId);
+        // 20261017-R2B(R2-046)：仅作者本人或管理员可删除，防遍历 commentId 删除他人评论
+        WorkflowComment comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new WorkflowBusinessException("评论不存在: " + commentId));
+        assertCommentOwner(comment);
         commentRepository.delete(commentId);
     }
 
@@ -129,6 +138,8 @@ public class CommentService {
         log.info("更新评论: commentId={}, content={}", commentId, content);
         WorkflowComment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new WorkflowBusinessException("评论不存在: " + commentId));
+        // 20261017-R2B(R2-046)：仅作者本人或管理员可更新，防篡改他人评论
+        assertCommentOwner(comment);
         comment.setContent(content);
         WorkflowComment updated = commentRepository.save(comment);
         return toCommentVO(updated);
@@ -144,6 +155,46 @@ public class CommentService {
                 .orElseThrow(() -> new WorkflowBusinessException("意见不存在: " + opinionId));
         comment.setScore(score);
         commentRepository.save(comment);
+    }
+
+    /**
+     * 20261017-R2B(R2-046)：评论归属校验——作者本人（登录名/用户名匹配）或管理员放行。
+     */
+    private void assertCommentOwner(WorkflowComment comment) {
+        if (SecurityUtils.isAdmin()) {
+            return;
+        }
+        String currentLoginName = currentLoginName();
+        String currentUserName = currentUserName();
+        boolean owner = (currentLoginName != null && currentLoginName.equals(comment.getLoginName()))
+                || (currentUserName != null && currentUserName.equals(comment.getUserName()));
+        if (!owner) {
+            throw new WorkflowBusinessException("无权操作他人评论");
+        }
+    }
+
+    private String currentLoginName() {
+        try {
+            return LoginHelper.getUsername();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String currentUserName() {
+        try {
+            var loginUser = LoginHelper.getLoginUser();
+            if (loginUser != null) {
+                String nick = loginUser.getNickname();
+                if (nick != null && !nick.isBlank()) {
+                    return nick;
+                }
+                return loginUser.getUsername();
+            }
+        } catch (Exception ignore) {
+            // 登录态不可用时返回 null，由归属比对判定
+        }
+        return null;
     }
 
     /**

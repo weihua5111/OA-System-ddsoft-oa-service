@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -62,6 +63,7 @@ public class SysContextMenuController {
      */
     @Operation(summary = "创建右键菜单", description = "创建新的右键菜单")
     @PostMapping
+    @SaCheckPermission("system:contextMenu:add")
     public Long createContextMenu(@Validated @RequestBody SysContextMenuSaveDTO dto) {
         
         log.info("创建右键菜单, name={}, code={}", dto.getName(), dto.getCode());
@@ -82,6 +84,7 @@ public class SysContextMenuController {
      */
     @Operation(summary = "更新右键菜单", description = "更新右键菜单信息")
     @PutMapping("/{id}")
+    @SaCheckPermission("system:contextMenu:edit")
     public Boolean updateContextMenu(
             @Parameter(description = "右键菜单ID") @PathVariable Long id,
             @Validated @RequestBody SysContextMenuSaveDTO dto) {
@@ -106,6 +109,7 @@ public class SysContextMenuController {
      */
     @Operation(summary = "删除右键菜单", description = "删除右键菜单")
     @DeleteMapping("/{id}")
+    @SaCheckPermission("system:contextMenu:remove")
     public Boolean deleteContextMenu(
             @Parameter(description = "右键菜单ID") @PathVariable Long id) {
         

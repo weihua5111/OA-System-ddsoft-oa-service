@@ -204,14 +204,16 @@ public class StudioProjectController {
      * 安全解析单个 String ID 为 Long
      *
      * @param id 字符串形式的 ID
-     * @return 解析成功返回 Long；格式异常返回 null（调用方需判空）
+     * @return 解析成功且为正数返回 Long；为空、非正数（0/负）或格式异常返回 null（调用方需判空）
      */
     private Long parseIdSafely(String id) {
         if (id == null || id.isBlank()) {
             return null;
         }
         try {
-            return Long.valueOf(id.trim());
+            long value = Long.valueOf(id.trim());
+            // N2-10：与 StudioIds.parse 对齐，雪花 ID 恒为正数，拒绝 0/负数
+            return value > 0 ? value : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -255,7 +257,9 @@ public class StudioProjectController {
                 .filter(s -> !s.isEmpty())
                 .map(s -> {
                     try {
-                        return Long.valueOf(s);
+                        long value = Long.valueOf(s);
+                        // N2-10：与 StudioIds.parseList 对齐，拒绝 0/负数
+                        return value > 0 ? value : null;
                     } catch (NumberFormatException e) {
                         log.warn("[StudioProject] 跳过无效ID: {}", s);
                         return null;

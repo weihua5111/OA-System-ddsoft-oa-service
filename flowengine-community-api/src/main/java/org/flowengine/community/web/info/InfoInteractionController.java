@@ -30,6 +30,14 @@ public class InfoInteractionController {
     }
 
     /**
+     * ✅ R2-C 审计 C-21：发布公告为管理操作。
+     * 模块内无已注册的 info:notice:* 权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 收藏列表（我的收藏，分页）
      */
     @GetMapping("/collections")
@@ -86,6 +94,9 @@ public class InfoInteractionController {
      */
     @PostMapping("/notice/publish")
     public R<Long> noticePublish(@RequestBody InfoNoticePO notice) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限发布公告");
+        }
         return R.ok(interactionService.publishNotice(notice));
     }
 

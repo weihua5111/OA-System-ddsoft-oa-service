@@ -124,6 +124,19 @@
             <version>6.0.0</version>
         </dependency>
 
+        <!--
+          20261018-chenweihua-安全整改（H-7）：GlobalSearchApplicationService 的 18 处
+          原生 SQL 走 JdbcTemplate，完全绕开 TenantLineInnerInterceptor，导致任意登录
+          用户可跨租户检索项目/会议/合同/用户等数据。补租户条件必须与拦截器取同一份
+          租户上下文（TenantHelper），换用 LoginHelper 会造成两者口径分叉。
+          common-tenant 是横切模块，不违反 R4「application 不得依赖 infrastructure」。
+        -->
+        <dependency>
+            <groupId>org.flowengine</groupId>
+            <artifactId>flowengine-common-tenant</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+
         <!-- RuoYi Common Redis -->
         <dependency>
             <groupId>org.flowengine</groupId>

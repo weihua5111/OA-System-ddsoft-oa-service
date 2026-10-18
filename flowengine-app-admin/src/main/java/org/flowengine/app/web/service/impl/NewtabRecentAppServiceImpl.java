@@ -47,6 +47,8 @@ public class NewtabRecentAppServiceImpl extends ServiceImpl<NewtabRecentAppMappe
         if (limit == null || limit <= 0) {
             limit = 20;
         }
+        // R3-033：补上界夹紧，避免超大 limit 拉全表最近记录
+        limit = Math.min(limit, 100);
 
         // 20260515-陈伟华-查询最近使用记录，按最后使用时间倒序
         LambdaQueryWrapper<NewtabRecentApp> wrapper = new LambdaQueryWrapper<>();

@@ -1,9 +1,11 @@
 package org.flowengine.reservation.application.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.api.vo.QueueTicketVO;
 import org.flowengine.reservation.api.vo.WaitingVO;
 import org.flowengine.reservation.application.cmd.CheckinCmd;
@@ -15,6 +17,7 @@ import org.flowengine.reservation.application.support.OrderNotifySupport;
 import org.springframework.dao.DuplicateKeyException;
 import org.flowengine.reservation.application.support.OrderTransitionSupport;
 import org.flowengine.reservation.domain.entity.FeRsvCheckin;
+import org.flowengine.reservation.domain.entity.FeRsvCredential;
 import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.entity.FeRsvQueueTicket;
 import org.flowengine.reservation.domain.entity.FeRsvWaiting;
@@ -27,6 +30,7 @@ import org.flowengine.reservation.domain.enums.QueueTicketStatusEnum;
 import org.flowengine.reservation.domain.enums.WaitingStatusEnum;
 import org.flowengine.reservation.domain.gateway.ServiceConfigGateway;
 import org.flowengine.reservation.domain.repository.FeRsvCheckinRepository;
+import org.flowengine.reservation.domain.repository.FeRsvCredentialRepository;
 import org.flowengine.reservation.domain.repository.FeRsvOrderRepository;
 import org.flowengine.reservation.domain.repository.FeRsvQueueTicketRepository;
 import org.flowengine.reservation.domain.repository.FeRsvWaitingRepository;
@@ -70,6 +74,7 @@ public class QueueApplicationService {
     private final BookingRuleValidator bookingRuleValidator;
     private final OrderNoGenerator orderNoGenerator;
     private final OrderTransitionSupport transitionSupport;
+    private final FeRsvCredentialRepository credentialRepository;
 
     // ================================================================== 签到
 
@@ -81,6 +86,7 @@ public class QueueApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void checkin(CheckinCmd cmd) {
         FeRsvOrder order = requireOrder(cmd.orderId());
+        assertCheckinAllowed(order, cmd.qrToken());
         ServiceBookingProfile profile = requireProfile(order.getServiceId());
         OrderStatusEnum status = transitionSupport.parseStatus(order.getStatus());
         if (!OrderStateMachineHolder.checkinable(status)) {
@@ -488,6 +494,31 @@ public class QueueApplicationService {
             throw new ServiceException("票号不存在：" + ticketNo);
         }
         return ticket;
+    }
+
+    /**
+     * 签到归属校验：申请人本人、持管理权限（查询/受理）的工作人员代签放行；
+     * 扫码模式下，qrToken 命中本单凭证静态令牌/动态令牌也视为持证人本人。
+     * 防止仅凭 orderId + 非空 qrToken 给他人预约单签到。
+     */
+    private void assertCheckinAllowed(FeRsvOrder order, String qrToken) {
+        Long userId = currentUserId();
+        boolean privileged = LoginHelper.isSuperAdmin()
+                || StpUtil.hasPermission("reservation:order:query")
+                || StpUtil.hasPermission("reservation:order:approval");
+        if (privileged) {
+            return;
+        }
+        if (userId != null && userId.equals(order.getApplicantUserId())) {
+            return;
+        }
+        if (StringUtils.isNotBlank(qrToken)) {
+            FeRsvCredential c = credentialRepository.selectByOrder(order.getId());
+            if (c != null && (qrToken.equals(c.getToken()) || qrToken.equals(c.getDynamicToken()))) {
+                return;
+            }
+        }
+        throw new ServiceException("只能为本人预约单签到");
     }
 
     private FeRsvOrder requireOrder(Long id) {

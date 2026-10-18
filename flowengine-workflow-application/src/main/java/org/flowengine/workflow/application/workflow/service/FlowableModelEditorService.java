@@ -246,7 +246,9 @@ public class FlowableModelEditorService {
             org.flowable.engine.repository.Deployment deployment = repositoryService.createDeployment()
                     .name(localModel.getName())
                     .key(localModel.getKey())
-                    .category(localModel.getCateid() != null ? localModel.getCateid() : "")
+                    // 20261017-chenweihua：category_id 已迁移为 bigint，
+                    // 而 Flowable 的 Deployment.category 是字符串，这里只做一次形态转换。
+                    .category(localModel.getCateid() != null ? String.valueOf(localModel.getCateid()) : "")
                     .addString(modelId + ".bpmn20.xml", editorJson)
                     .deploy();
 

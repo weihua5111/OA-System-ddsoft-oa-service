@@ -61,4 +61,12 @@ public interface NoteShareRepository {
      * @return 分享记录，不存在时返回空
      */
     Optional<NoteShare> findByShareCode(String shareCode);
+
+    /**
+     * 根据主键查询分享记录（用于禁用前的归属校验，不过滤 enabled）
+     *
+     * @param id 分享主键
+     * @return 分享记录，不存在时返回空
+     */
+    Optional<NoteShare> findById(Long id);
 }

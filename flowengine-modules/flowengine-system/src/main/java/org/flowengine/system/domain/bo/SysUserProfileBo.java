@@ -9,8 +9,6 @@ import lombok.NoArgsConstructor;
 import org.flowengine.common.core.constant.RegexConstants;
 import org.flowengine.common.core.xss.Xss;
 import org.flowengine.common.mybatis.core.domain.BaseEntity;
-import org.flowengine.common.sensitive.annotation.Sensitive;
-import org.flowengine.common.sensitive.core.SensitiveStrategy;
 
 /**
  * 个人信息业务处理
@@ -33,7 +31,6 @@ public class SysUserProfileBo extends BaseEntity {
     /**
      * 用户邮箱
      */
-    @Sensitive(strategy = SensitiveStrategy.EMAIL)
     @Email(message = "邮箱格式不正确")
     @Size(min = 0, max = 50, message = "邮箱长度不能超过{max}个字符")
     private String email;
@@ -42,7 +39,6 @@ public class SysUserProfileBo extends BaseEntity {
      * 手机号码
      */
     @Pattern(regexp = RegexConstants.MOBILE, message = "手机号格式不正确")
-    @Sensitive(strategy = SensitiveStrategy.PHONE)
     private String phonenumber;
 
     /**

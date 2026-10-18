@@ -1,5 +1,6 @@
 package org.flowengine.web.form;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -88,6 +89,8 @@ public class FormDataReportController {
     /**
      * 20260405-配置指标 (预警阈值等)
      */
+    // R2-F-02：指标配置属表单管理写操作，复用同模块已注册权限点 form:design:edit（服务层归属校验由 FX-1 批次补充）
+    @SaCheckPermission("form:design:edit")
     @PostMapping("/indicator/config")
     public R<Void> configIndicator(@RequestBody IndicatorConfigRequestDTO config) {
         try {
@@ -158,7 +161,14 @@ public class FormDataReportController {
             @RequestParam(required = false) String startTime,
             @RequestParam(required = false) String endTime) {
         try {
-            var report = formDataReportService.getIndicatorReport(formId, userId, deptId, startTime, endTime);
+            // R2-F-01：不信任前端 userId/deptId，普通用户强制按本人过滤，管理员可看全部
+            boolean admin = LoginHelper.isAdmin();
+            String effectiveUserId = admin ? userId : LoginHelper.getUserIdStr();
+            String effectiveDeptId = admin ? deptId : null;
+            if (!admin && !formDataReportService.checkDataAuthority(formId, LoginHelper.getUserIdStr())) {
+                return R.fail("无权查看该表单数据");
+            }
+            var report = formDataReportService.getIndicatorReport(formId, effectiveUserId, effectiveDeptId, startTime, endTime);
             return R.ok(report);
         } catch (Exception e) {
             log.error("获取指标数据报表失败", e);
@@ -208,7 +218,14 @@ public class FormDataReportController {
                                               @RequestParam(required = false) String startTime,
                                               @RequestParam(required = false) String endTime) {
         try {
-            FormDataReportVO result = formDataReportService.getFormDataReport(formId, userId, deptId, startTime, endTime);
+            // R2-F-01：不信任前端 userId/deptId，普通用户强制按本人过滤，管理员可看全部
+            boolean admin = LoginHelper.isAdmin();
+            String effectiveUserId = admin ? userId : LoginHelper.getUserIdStr();
+            String effectiveDeptId = admin ? deptId : null;
+            if (!admin && !formDataReportService.checkDataAuthority(formId, LoginHelper.getUserIdStr())) {
+                return R.fail("无权查看该表单数据");
+            }
+            FormDataReportVO result = formDataReportService.getFormDataReport(formId, effectiveUserId, effectiveDeptId, startTime, endTime);
             return R.ok(result);
         } catch (Exception e) {
             log.error("获取表单数据报表失败", e);
@@ -228,8 +245,15 @@ public class FormDataReportController {
             @RequestParam(required = false) String startTime,
             @RequestParam(required = false) String endTime) {
         try {
+            // R2-F-01：不信任前端 userId/deptId，普通用户强制按本人过滤，管理员可看全部
+            boolean admin = LoginHelper.isAdmin();
+            String effectiveUserId = admin ? userId : LoginHelper.getUserIdStr();
+            String effectiveDeptId = admin ? deptId : null;
+            if (!admin && !formDataReportService.checkDataAuthority(formId, LoginHelper.getUserIdStr())) {
+                return R.fail("无权查看该表单数据");
+            }
             List<List<CompositionAnalysisVO>> result = formDataReportService.formDataCompositionAnalysis(
-                    formId, userId, deptId, startTime, endTime);
+                    formId, effectiveUserId, effectiveDeptId, startTime, endTime);
             return R.ok(result);
         } catch (Exception e) {
             log.error("获取组成分析数据失败", e);
@@ -245,7 +269,14 @@ public class FormDataReportController {
                                                     @RequestParam(required = false) String userId,
                                                     @RequestParam(required = false) String deptId) {
         try {
-            FormDataReportVO result = formDataReportService.getFormDataReport(formId, userId, deptId, null, null);
+            // R2-F-01：不信任前端 userId/deptId，普通用户强制按本人过滤，管理员可看全部
+            boolean admin = LoginHelper.isAdmin();
+            String effectiveUserId = admin ? userId : LoginHelper.getUserIdStr();
+            String effectiveDeptId = admin ? deptId : null;
+            if (!admin && !formDataReportService.checkDataAuthority(formId, LoginHelper.getUserIdStr())) {
+                return R.fail("无权查看该表单数据");
+            }
+            FormDataReportVO result = formDataReportService.getFormDataReport(formId, effectiveUserId, effectiveDeptId, null, null);
             return R.ok(result);
         } catch (Exception e) {
             log.error("获取趋势分析数据失败", e);
@@ -313,7 +344,14 @@ public class FormDataReportController {
             @RequestParam(required = false) String startTime,
             @RequestParam(required = false) String endTime) {
         try {
-            var result = formDataReportService.getFormDetailData(formId, userId, deptId, startTime, endTime);
+            // R2-F-01：不信任前端 userId/deptId，普通用户强制按本人过滤，管理员可看全部
+            boolean admin = LoginHelper.isAdmin();
+            String effectiveUserId = admin ? userId : LoginHelper.getUserIdStr();
+            String effectiveDeptId = admin ? deptId : null;
+            if (!admin && !formDataReportService.checkDataAuthority(formId, LoginHelper.getUserIdStr())) {
+                return R.fail("无权查看该表单数据");
+            }
+            var result = formDataReportService.getFormDetailData(formId, effectiveUserId, effectiveDeptId, startTime, endTime);
             return R.ok(result);
         } catch (Exception e) {
             log.error("获取指标配置明细数据失败", e);
@@ -332,8 +370,15 @@ public class FormDataReportController {
                                      @RequestParam(required = false) String endTime,
                                      jakarta.servlet.http.HttpServletResponse response) {
         try {
+            // R2-F-01：导出同样强制本人范围；普通用户忽略前端 userId/deptId，管理员可看全部
             String currentUserId = LoginHelper.getUserIdStr();
-            formDataReportService.exportFormDetailData(formId, userId != null ? userId : currentUserId, deptId, startTime, endTime, response);
+            boolean admin = LoginHelper.isAdmin();
+            if (!admin && !formDataReportService.checkDataAuthority(formId, currentUserId)) {
+                throw new ServiceException("无权导出该表单数据");
+            }
+            String effectiveUserId = admin ? userId : currentUserId;
+            String effectiveDeptId = admin ? deptId : null;
+            formDataReportService.exportFormDetailData(formId, effectiveUserId, effectiveDeptId, startTime, endTime, response);
         } catch (Exception e) {
             log.error("导出明细数据失败", e);
             throw new ServiceException("导出失败");
@@ -376,6 +421,8 @@ public class FormDataReportController {
     /**
      * 20260328-陈伟华-保存预警设置
      */
+    // R2-F-02：预警设置属表单管理写操作，复用同模块已注册权限点 form:design:edit
+    @SaCheckPermission("form:design:edit")
     @PostMapping("/saveWarnings")
     public R<Void> saveWarnings(@RequestParam Integer formId,
                                  @RequestBody List<FormDesignWarningDTO> warnings) {
@@ -408,6 +455,8 @@ public class FormDataReportController {
     /**
      * 20260328-陈伟华-保存表单权限
      */
+    // R2-F-02：改写表单用户/部门/角色授权名单属高敏写操作，复用同模块已注册权限点 form:design:edit
+    @SaCheckPermission("form:design:edit")
     @PostMapping("/savePermission")
     public R<Void> savePermission(@RequestBody FormPermissionDTO dto) {
         try {

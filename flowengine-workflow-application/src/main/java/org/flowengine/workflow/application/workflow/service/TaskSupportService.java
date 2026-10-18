@@ -189,35 +189,37 @@ public class TaskSupportService {
     }
 
     /**
-     * 20260723-新增：从入参 userId / SaToken 安全上下文 / LoginHelper 三段兜底解析出当前登录用户 ID。
+     * 20260723-新增：解析当前登录用户 ID（<b>裸 userId，与业务列 starter/create_by/operator 一致</b>）。
      * <ul>
      *   <li>入参 userId 非空：直接返回入参</li>
-     *   <li>否则从 SaToken 上下文取，失败再退到 LoginHelper</li>
+     *   <li>否则优先 {@code LoginHelper.getUserId()}（它先读登录态 Extra，再从 loginId 解析）</li>
      *   <li>都拿不到 → 返回 null（调用方按业务需要返回空集）</li>
      * </ul>
+     *
+     * <p>20261017-chenweihua-修复：原实现把 {@code StpUtil.getLoginIdDefaultNull()} 排在
+     * {@code LoginHelper} 之前，而本项目的 loginId 是
+     * {@code LoginUser#getLoginId()} 拼出来的 {@code userType + ":" + userId}
+     * （形如 {@code sys_user:1001}）。只要处于登录态就先返回带前缀的值，
+     * 下游 {@code eq(starter, userId)} 永远匹配不上，
+     * 表现为「传空 userId 时待我审批 Tab 恒为 0 条」。
+     * 该分支仅在入参为空时触发（Controller 已改为直接传登录态 userId），
+     * 属潜伏问题，但会坑到后续新调用方，故一并修正：LoginHelper 优先。
      */
     String resolveCurrentUserId(String userId) {
         if (userId != null && !userId.isBlank()) {
             return userId;
         }
         try {
-            // SaToken 优先
-            Object loginId = cn.dev33.satoken.stp.StpUtil.getLoginIdDefaultNull();
-            if (loginId != null) {
-                return String.valueOf(loginId);
-            }
-        } catch (Exception ignore) {
-            // SaToken 上下文可能未初始化，继续尝试 LoginHelper
-        }
-        try {
-            // RuoYi 的 LoginHelper 兜底
+            // 优先 LoginHelper：它返回的是裸 userId，与业务表列口径一致
             Long uid = org.flowengine.common.satoken.utils.LoginHelper.getUserId();
             if (uid != null) {
                 return String.valueOf(uid);
             }
         } catch (Exception ignore) {
-            // 取不到也不抛，避免影响主流程
+            // 登录态上下文可能未初始化，继续尝试 Sa-Token
         }
+        // 兜底仍取不到时返回 null，不返回带 "userType:" 前缀的 loginId ——
+        // 那会让所有按 userId 精确匹配的查询恒空集，比返回 null 更难排查。
         return null;
     }
 

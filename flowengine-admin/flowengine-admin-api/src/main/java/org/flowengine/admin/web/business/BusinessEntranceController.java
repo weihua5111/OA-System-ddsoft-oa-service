@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.business;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +50,7 @@ public class BusinessEntranceController {
     /**
      * 新增业务入口（POST /system/business/entrance，id 为空走新增）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:business:add")
     @PostMapping("/entrance")
     @Operation(summary = "新增业务入口")
     public R<Void> add(@RequestBody BusinessEntranceEntity entity) {
@@ -72,7 +73,7 @@ public class BusinessEntranceController {
     /**
      * 更新业务入口（PUT /system/business/entrance，id 非空走更新）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:business:edit")
     @PutMapping("/entrance")
     @Operation(summary = "更新业务入口")
     public R<Void> update(@RequestBody BusinessEntranceEntity entity) {
@@ -92,7 +93,7 @@ public class BusinessEntranceController {
     /**
      * 删除业务入口（DELETE /system/business/entrance/{id}）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:business:remove")
     @DeleteMapping("/entrance/{id}")
     @Operation(summary = "删除业务入口")
     public R<Void> delete(@PathVariable Long id) {

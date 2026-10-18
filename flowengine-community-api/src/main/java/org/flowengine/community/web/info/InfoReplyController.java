@@ -28,6 +28,14 @@ public class InfoReplyController {
     }
 
     /**
+     * ✅ R2-C 审计 C-22：回复审核/置顶/加精为管理操作。
+     * 模块内无已注册的 info:reply:* 权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 文章回复分页（一级回复 + 二级子回复）
      */
     @GetMapping("/page/{articleId}")
@@ -80,6 +88,9 @@ public class InfoReplyController {
      */
     @PostMapping("/audit")
     public R<Void> audit(@Valid @RequestBody InfoAuditDTO dto) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限审核回复");
+        }
         replyService.audit(dto, LoginHelper.getUserIdStr());
         return R.ok();
     }
@@ -89,6 +100,9 @@ public class InfoReplyController {
      */
     @PostMapping("/top/{id}")
     public R<Void> top(@PathVariable Long id, @RequestParam String flag) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限置顶回复");
+        }
         replyService.setTop(id, flag);
         return R.ok();
     }
@@ -98,6 +112,9 @@ public class InfoReplyController {
      */
     @PostMapping("/elite/{id}")
     public R<Void> elite(@PathVariable Long id, @RequestParam String flag) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限加精回复");
+        }
         replyService.setElite(id, flag);
         return R.ok();
     }

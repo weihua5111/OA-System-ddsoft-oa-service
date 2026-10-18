@@ -17,6 +17,7 @@ import org.flowengine.workflow.domain.repository.NoteLabelRepository;
 import org.flowengine.workflow.domain.repository.NoteShareRepository;
 import org.flowengine.workflow.domain.repository.NoteRecordRepository;
 import org.flowengine.workflow.domain.repository.NoteAppendixRepository;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +45,16 @@ public class NoteApplicationService {
     private final NoteAppendixRepository appendixRepository;
 
     private static final int DEFAULT_PAGE_SIZE = 20;
+
+    /**
+     * 校验会话用户是指定笔记的属主，否则拒绝（F-07 纵深防御）
+     */
+    private void requireNoteOwner(Long noteId) {
+        Note note = noteRepository.findByIdAndUserId(noteId, LoginHelper.getUserIdStr()).orElse(null);
+        if (note == null) {
+            throw new IllegalArgumentException("笔记不存在或无权访问: " + noteId);
+        }
+    }
 
     // -------------------- 笔记 CRUD --------------------
 
@@ -134,7 +145,9 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateNote(Long id, NoteDTO dto, String operator) {
         log.info("更新笔记: id={}, operator={}", id, operator);
-        Note note = noteRepository.findByIdAndUserId(id, dto.getUserId()).orElse(null);
+        // 20261017-安全整改：归属校验一律使用会话用户，忽略 DTO 中的 userId（F-07）
+        String currentUserId = LoginHelper.getUserIdStr();
+        Note note = noteRepository.findByIdAndUserId(id, currentUserId).orElse(null);
         if (note == null) {
             throw new IllegalArgumentException("笔记不存在或无权修改: " + id);
         }
@@ -276,6 +289,7 @@ public class NoteApplicationService {
      */
     public List<NoteShareDTO> getShares(Long noteId) {
         log.info("获取笔记分享: noteId={}", noteId);
+        requireNoteOwner(noteId);
         return shareRepository.findByNoteId(noteId).stream()
             .map(this::toShareDTO)
             .collect(Collectors.toList());
@@ -287,6 +301,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public String createShare(Long noteId, NoteShareDTO dto, String operator) {
         log.info("创建分享: noteId={}, operator={}", noteId, operator);
+        requireNoteOwner(noteId);
         String shareCode = generateShareCode();
         NoteShare share = new NoteShare();
         share.setNoteId(noteId);
@@ -346,6 +361,9 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void disableShare(Long id) {
         log.info("禁用分享: id={}", id);
+        NoteShare share = shareRepository.findById(id).orElseThrow(
+            () -> new IllegalArgumentException("分享不存在: " + id));
+        requireNoteOwner(share.getNoteId());
         shareRepository.disable(id);
     }
 
@@ -356,6 +374,7 @@ public class NoteApplicationService {
      */
     public List<NoteRecordDTO> getNoteRecords(Long noteId, int limit) {
         log.info("获取笔记操作记录: noteId={}, limit={}", noteId, limit);
+        requireNoteOwner(noteId);
         int fetchLimit = (limit > 0 && limit <= 100) ? limit : 50;
         return recordRepository.findByNoteId(noteId, fetchLimit).stream()
             .map(this::toRecordDTO)
@@ -369,6 +388,7 @@ public class NoteApplicationService {
      */
     public List<NoteAppendixDTO> getAppendixList(Long noteId) {
         log.info("获取笔记附件列表: noteId={}", noteId);
+        requireNoteOwner(noteId);
         return appendixRepository.findByNoteId(noteId).stream()
             .map(this::toAppendixDTO)
             .collect(Collectors.toList());
@@ -379,6 +399,7 @@ public class NoteApplicationService {
      */
     public NoteAppendixDTO getAppendixById(Long noteId, Long appendixId) {
         log.info("获取附件详情: noteId={}, appendixId={}", noteId, appendixId);
+        requireNoteOwner(noteId);
         NoteAppendix appendix = appendixRepository.findByIdAndNoteId(appendixId, noteId).orElse(null);
         if (appendix == null) {
             return null;
@@ -393,15 +414,8 @@ public class NoteApplicationService {
     public Long addAppendix(Long noteId, NoteAppendixAddDTO dto, String operator) {
         log.info("添加笔记附件: noteId={}, fileId={}, operator={}", noteId, dto.getFileId(), operator);
 
-        // 检查笔记是否存在
-        Note note = noteRepository.findByIdAndUserId(noteId, operator).orElse(null);
-        if (note == null) {
-            // 笔记可能以其他方式存在，尝试直接检查
-            note = noteRepository.findById(noteId).orElse(null);
-            if (note == null) {
-                throw new IllegalArgumentException("笔记不存在: " + noteId);
-            }
-        }
+        // 检查笔记是否存在且属于当前用户（20261017-安全整改：不再回落到 findById 任意归属）
+        requireNoteOwner(noteId);
 
         // 检查附件是否已存在
         if (appendixRepository.existsByNoteIdAndFileId(noteId, dto.getFileId())) {
@@ -434,6 +448,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteAppendix(Long noteId, Long appendixId, String operator) {
         log.info("删除笔记附件: noteId={}, appendixId={}, operator={}", noteId, appendixId, operator);
+        requireNoteOwner(noteId);
         int deleted = appendixRepository.deleteByIdAndNoteId(appendixId, noteId);
         if (deleted == 0) {
             throw new IllegalArgumentException("附件不存在或无权删除");
@@ -447,6 +462,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteAppendixBatch(Long noteId, List<Long> appendixIds, String operator) {
         log.info("批量删除笔记附件: noteId={}, count={}, operator={}", noteId, appendixIds.size(), operator);
+        requireNoteOwner(noteId);
         for (Long appendixId : appendixIds) {
             appendixRepository.deleteByIdAndNoteId(appendixId, noteId);
         }
@@ -459,6 +475,7 @@ public class NoteApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateAppendixSortOrder(Long noteId, Long appendixId, Integer sortOrder, String operator) {
         log.info("更新附件排序: noteId={}, appendixId={}, sortOrder={}", noteId, appendixId, sortOrder);
+        requireNoteOwner(noteId);
         appendixRepository.updateSortOrder(appendixId, sortOrder, operator);
     }
 

@@ -90,11 +90,12 @@ public class ExternalUseService {
     public Map<String, Object> startProcess(ExternalStartDTO dto) {
         log.info("外部系统启动流程: procId={}, loginName={}", dto.getProcId(), dto.getLoginName());
 
-        // 1. 验证外部鉴权
-        if (dto.getApiKey() != null && !dto.getApiKey().isBlank()) {
-            ExternalConfigPO config = validateApiKey(dto.getApiKey());
-            validateProcAccess(config, dto.getProcId());
+        // 1. 验证外部鉴权（20261017-R2B R2-040/R2-041：apiKey 由可选改为必填，无有效 apiKey 拒绝，堵住可绕过入口）
+        if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
+            throw new WorkflowBusinessException("APIKey不能为空");
         }
+        ExternalConfigPO config = validateApiKey(dto.getApiKey());
+        validateProcAccess(config, dto.getProcId());
 
         // 2. 验证流程存在
         ProcInfoPO procInfo = procInfoMapper.selectByProcId(dto.getProcId());
@@ -402,10 +403,11 @@ public class ExternalUseService {
         log.info("外部提交表单: procId={}, loginName={}, businessKey={}",
                 dto.getProcId(), dto.getLoginName(), dto.getBusinessKey());
 
-        // 1. 验证外部鉴权
-        if (dto.getApiKey() != null && !dto.getApiKey().isBlank()) {
-            validateApiKey(dto.getApiKey());
+        // 1. 验证外部鉴权（20261017-R2B R2-040：apiKey 由可选改为必填，无有效 apiKey 拒绝，堵住可绕过入口）
+        if (dto.getApiKey() == null || dto.getApiKey().isBlank()) {
+            throw new WorkflowBusinessException("APIKey不能为空");
         }
+        validateApiKey(dto.getApiKey());
 
         // 2. 验证流程存在
         ProcInfoPO procInfo = procInfoMapper.selectByProcId(dto.getProcId());

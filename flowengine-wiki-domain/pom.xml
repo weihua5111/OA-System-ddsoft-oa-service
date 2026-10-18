@@ -26,12 +26,6 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- RuoYi Common -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- MyBatis Plus -->
         <dependency>
             <groupId>com.baomidou</groupId>

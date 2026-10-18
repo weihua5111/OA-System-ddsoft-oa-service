@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.business;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -68,7 +69,7 @@ public class ProcessSettingController {
      * 前端每次只传 {id, 某几个字段}：先读旧 KV，合并后整体写回，杜绝丢字段
      * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/system/process/saveConfig")
     @Operation(summary = "保存流程详情配置")
     public R<Void> saveConfig(@RequestBody Map<String, Object> data) {

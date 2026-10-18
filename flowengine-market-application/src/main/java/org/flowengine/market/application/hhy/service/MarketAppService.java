@@ -1,5 +1,6 @@
 package org.flowengine.market.application.hhy.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,6 +12,7 @@ import org.flowengine.market.config.MarketLockService;
 import org.flowengine.market.infrastructure.mapper.MarketAppMapper;
 import org.flowengine.market.infrastructure.persistence.MarketAppPO;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -104,6 +106,11 @@ public class MarketAppService {
      * 更新应用（缓存淘汰）
      */
     public void updateApp(String id, MarketAppPO app) {
+        MarketAppPO existing = appMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("应用不存在");
+        }
+        checkOwner(existing.getCreateUser());
         app.setId(id);
         appMapper.updateById(app);
         log.info("[Market] Update app, id={}", id);
@@ -114,9 +121,28 @@ public class MarketAppService {
      * 删除应用（缓存淘汰）
      */
     public void deleteApp(String id) {
+        MarketAppPO existing = appMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("应用不存在");
+        }
+        checkOwner(existing.getCreateUser());
         appMapper.deleteById(id);
         log.info("[Market] Delete app, id={}", id);
         cacheService.evictAppDetail(id);
+    }
+
+    /**
+     * 归属校验：超级管理员放行；否则仅创建本人可改/删
+     */
+    private void checkOwner(String createUser) {
+        if (LoginHelper.isSuperAdmin()) {
+            return;
+        }
+        String currentLoginId = StpUtil.getLoginIdAsString();
+        if (currentLoginId.equals(createUser)) {
+            return;
+        }
+        throw new ServiceException("无权操作他人发布的应用");
     }
 
     /**

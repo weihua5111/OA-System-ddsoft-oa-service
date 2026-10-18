@@ -58,7 +58,11 @@ public class DataBaseHelper {
      * @param var1 要查找的值（支持任意类型，内部会转换成字符串）
      * @param var2 存储逗号分隔值的数据库列名
      * @return 适用于当前数据库的 SQL 条件字符串，通常用于 where 或 apply 中拼接
+     * @deprecated 本方法把查找值以 {@code %s} 裸拼进 SQL 文本，无参数绑定，存在潜在注入面；
+     * 请改用 {@link #findInSetTemplate(String)} 配合 {@code Wrapper.apply(template, value)}
+     * 预编译绑定查找值。全仓调用点已迁移，保留仅为兼容外部依赖。
      */
+    @Deprecated
     public static String findInSet(Object var1, String var2) {
         String var = Convert.toStr(var1);
         return switch (getDataBaseType()) {
@@ -70,6 +74,30 @@ public class DataBaseHelper {
             case SQL_SERVER -> "charindex(',%s,' , ','+%s+',') <> 0".formatted(var, var2);
             // find_in_set(100 , '0,100,101')
             default -> "find_in_set('%s' , %s) <> 0".formatted(var, var2);
+        };
+    }
+
+    /**
+     * 生成带 MyBatis-Plus {@code {0}} 占位绑定的 FIND_IN_SET 条件模板（推荐使用）
+     * <p>
+     * 与 {@link #findInSet(Object, String)} 不同，本方法不把查找值拼进 SQL 文本，
+     * 而是返回含 {@code {0}} 占位符的方言模板，由 {@code Wrapper.apply(template, value)}
+     * 以预编译参数绑定查找值，杜绝文本拼接注入。
+     * 列名 {@code column} 为标识符，必须由调用方以硬编码字面量传入，禁止用户输入。
+     *
+     * @param column 存储逗号分隔值的数据库列名（硬编码标识符）
+     * @return 含 {@code {0}} 占位符的 SQL 条件模板，配合 {@code apply(template, value)} 使用
+     */
+    public static String findInSetTemplate(String column) {
+        return switch (getDataBaseType()) {
+            // instr(',0,100,101,' , ',100,') <> 0，{0} 以绑定参数拼接，不进字面量
+            case ORACLE -> "instr(','||%s||',' , ','||{0}||',') <> 0".formatted(column);
+            // (select strpos(',0,100,101,' , ',100,')) <> 0
+            case POSTGRE_SQL -> "(select strpos(','||%s||',' , ','||{0}||',')) <> 0".formatted(column);
+            // charindex(',100,' , ',0,100,101,') <> 0
+            case SQL_SERVER -> "charindex(','+{0}+',' , ','+%s+',') <> 0".formatted(column);
+            // find_in_set(100 , '0,100,101')，{0} 由预编译绑定
+            default -> "find_in_set({0} , %s) <> 0".formatted(column);
         };
     }
 

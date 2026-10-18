@@ -133,7 +133,7 @@ public class FlowModelApplicationService {
         int safePage = (page == null || page < 1) ? 1 : page;
         int safeSize = (size == null || size < 1) ? 10 : Math.min(size, 500);
         String keyword = (name != null && !name.isBlank()) ? name.trim() : null;
-        String catId = categoryId != null ? String.valueOf(categoryId) : null;
+        Long catId = categoryId;
         int offset = (safePage - 1) * safeSize;
 
         long total = workflowModelRepository.countByKeywordAndCategory(keyword, catId);
@@ -145,7 +145,7 @@ public class FlowModelApplicationService {
         for (WorkflowModel po : modelList) {
             FlowModelDTO dto = convertToDTO(po);
             if (po.getCategoryId() != null) {
-                Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
+                Category category = categoryRepository.findById(po.getCategoryId()).orElse(null);
                 if (category != null) {
                     dto.setCategoryName(category.getCategoryName());
                 }
@@ -174,9 +174,9 @@ public class FlowModelApplicationService {
 
         FlowModelDTO dto = convertToDTO(po);
 
-        // 获取分类名称（按业务ID categoryId 字符串查分类表）
+        // 获取分类名称（fe_wf_model.category_id 存的是 fe_wf_category.id 主键）
         if (po.getCategoryId() != null) {
-            Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
+            Category category = categoryRepository.findById(po.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -234,7 +234,7 @@ public class FlowModelApplicationService {
                 .modelName(request.getName())
                 .modelKey(request.getKey())
                 .description(request.getDescription())
-                .categoryId(request.getCategoryId() != null ? String.valueOf(request.getCategoryId()) : null)
+                .categoryId(request.getCategoryId())
                 .status("draft")
                 .delFlag(0)
                 .createTime(LocalDateTime.now())
@@ -263,7 +263,7 @@ public class FlowModelApplicationService {
             po.setDescription(request.getDescription());
         }
         if (request.getCategoryId() != null) {
-            po.setCategoryId(String.valueOf(request.getCategoryId()));
+            po.setCategoryId(request.getCategoryId());
         }
         if (request.getModelEditorJson() != null) {
             po.setModelEditorJson(request.getModelEditorJson());
@@ -880,9 +880,8 @@ public class FlowModelApplicationService {
                     .version(newFlowableVersion)
                     .procVersion(newProcVersion)
                     .name(po.getModelName())
-                    // cateid: String -> Long，兼容空值（业务上非空约束可能不合理，兜底给 0L）
-                    .cateid(po.getCategoryId() != null && !po.getCategoryId().isBlank()
-                            ? Long.parseLong(po.getCategoryId()) : 0L)
+                    // cateid 存 fe_wf_category.id；业务上允许模型不挂分类，兜底给 0L
+                    .cateid(po.getCategoryId() != null ? po.getCategoryId() : 0L)
                     .modelid(String.valueOf(newModelRow.getId()))
                     .deployid(deployment.getId())
                     // stepid 是 NOT NULL 字段：取 BPMN XML 中第一个 userTask 的 id 作为"启动步骤ID"
@@ -1129,7 +1128,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         FlowModelDTO dto = convertToDTO(po);
 
         if (po.getCategoryId() != null) {
-            Category category = categoryRepository.findByCategoryId(po.getCategoryId()).orElse(null);
+            Category category = categoryRepository.findById(po.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -1554,7 +1553,7 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
                     .modelName(name)
                     .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
                     .modelEditorJson(xml)
-                    .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
+                    .categoryId(categoryId)
                     .status("draft")
                     .delFlag(0)
                     .createTime(LocalDateTime.now())

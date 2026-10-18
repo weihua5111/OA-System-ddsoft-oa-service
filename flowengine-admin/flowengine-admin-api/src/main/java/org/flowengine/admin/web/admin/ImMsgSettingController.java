@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -59,7 +60,7 @@ public class ImMsgSettingController {
      * 保存（新增 / 更新）IM 设置配置项
      * <p>对应前端 {@code saveImMsgSetting}。id 为空视为新增，否则按 id 更新。</p>
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:im:edit")
     @PostMapping("/saveImMsgSetting")
     @Operation(summary = "保存IM设置", description = "新增或更新一条 IM 设置配置项")
     public R<Void> saveImMsgSetting(@RequestBody IMSettings settings) {
@@ -88,7 +89,7 @@ public class ImMsgSettingController {
      * 删除 IM 设置配置项（逻辑删除）
      * <p>对应前端 {@code fetchDeleteImMsgSetting(id)}。调用 {@link IMSettingsMapper#deleteById(Long)} 逻辑删除。</p>
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:im:remove")
     @GetMapping("/deleteById")
     @Operation(summary = "删除IM设置", description = "按 id 逻辑删除一条 IM 设置配置项")
     public R<Void> deleteById(

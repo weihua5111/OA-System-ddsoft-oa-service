@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.HighPerformanceCacheService;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -55,6 +56,8 @@ public class WorkflowCacheController {
     public R<Map<String, Object>> clearCache(
             @Parameter(description = "缓存类型") @RequestParam String type,
             @Parameter(description = "缓存Key") @RequestParam(required = false) String key) {
+        // 20261017-R2B(R2-049)：清缓存属运维管理操作，system:cache:manage 未注册，内联管理员守卫
+        assertCacheManageAdmin();
         log.info("清除缓存请求: type={}, key={}", type, key);
         return R.ok(cacheService.clearCache(type, key));
     }
@@ -66,6 +69,8 @@ public class WorkflowCacheController {
     @Operation(summary = "批量清除缓存", description = "批量清除多种类型的缓存")
     public R<Map<String, Object>> clearBatchCache(
             @Parameter(description = "缓存类型列表") @RequestParam List<String> types) {
+        // 20261017-R2B(R2-049)：批量清缓存属运维管理操作，内联管理员守卫
+        assertCacheManageAdmin();
         log.info("批量清除缓存请求: types={}", types);
 
         long totalCleared = 0;
@@ -91,6 +96,8 @@ public class WorkflowCacheController {
     @Operation(summary = "缓存预热", description = "异步预热缓存 - 不阻塞HTTP请求")
     public R<CompletableFuture<Map<String, Object>>> warmupCache(
             @Parameter(description = "预热的缓存类型") @RequestParam List<String> types) {
+        // 20261017-R2B(R2-049)：缓存预热属运维管理操作，内联管理员守卫
+        assertCacheManageAdmin();
         log.info("缓存预热请求: types={}", types);
         return R.ok(cacheService.warmupCache(types));
     }
@@ -101,8 +108,19 @@ public class WorkflowCacheController {
     @PostMapping("/reset")
     @Operation(summary = "重置统计", description = "重置缓存命中率统计")
     public R<String> resetStats() {
+        // 20261017-R2B(R2-049)：重置缓存统计属运维管理操作，内联管理员守卫
+        assertCacheManageAdmin();
         log.info("重置缓存统计");
         cacheService.resetStats();
         return new R<>(R.SUCCESS_CODE, "重置成功", "重置成功");
+    }
+
+    /**
+     * 20261017-R2B(R2-049)：缓存管理运维动作，system:cache:manage 未注册，内联管理员守卫。
+     */
+    private void assertCacheManageAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限执行缓存管理操作，请联系管理员");
+        }
     }
 }

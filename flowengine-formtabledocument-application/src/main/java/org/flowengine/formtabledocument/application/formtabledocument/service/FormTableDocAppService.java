@@ -36,9 +36,9 @@ public interface FormTableDocAppService {
     Long saveDocument(FormTableDocSaveDTO dto, String userId);
 
     /**
-     * 删除文档
+     * 删除文档（R2-F-19：需编辑权限/owner/管理员）
      */
-    boolean deleteDocument(Long docId);
+    boolean deleteDocument(Long docId, String userId);
 
     /**
      * 更新文档名称
@@ -71,12 +71,12 @@ public interface FormTableDocAppService {
     boolean hasReadPermission(Long docId, String userId);
 
     /**
-     * 导出文档
+     * 导出文档（R2-F-19：需只读权限/owner/管理员）
      */
-    byte[] exportDocument(Long docId);
+    byte[] exportDocument(Long docId, String userId);
 
     /**
-     * 分享文档
+     * 分享文档（R2-F-19：需编辑权限/owner/管理员）
      */
-    Map<String, Object> shareDocument(Long docId);
+    Map<String, Object> shareDocument(Long docId, String userId);
 }

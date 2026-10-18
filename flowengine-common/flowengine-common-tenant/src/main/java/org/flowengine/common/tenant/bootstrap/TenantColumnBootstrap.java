@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * 2026-10-09 启动时自动扫描并补齐 tenant_id 列。
@@ -43,6 +44,13 @@ public class TenantColumnBootstrap implements ApplicationRunner {
     private static final String TENANT_ID_COLUMN = "tenant_id";
     private static final String COLUMN_DEF = "VARCHAR(20) NOT NULL DEFAULT '000000'";
     private static final String COLUMN_COMMENT = "租户编号";
+
+    /**
+     * 标识符白名单：schema/表名/索引名只允许字母、数字、下划线，且不能以数字开头。
+     * DDL 用 String.format 拼接标识符，元数据来源虽不可控于请求，仍以此正则兜底，
+     * 避免库内异常表名（含引号/空格/特殊字符）进入拼接文本。
+     */
+    private static final Pattern IDENTIFIER = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]*$");
 
     /**
      * 固定排除的内部表（与 PlusTenantLineHandler 保持一致）。
@@ -148,8 +156,16 @@ public class TenantColumnBootstrap implements ApplicationRunner {
      * IF NOT EXISTS 天然幂等，重复启动不会重复加列。</p>
      */
     private void executeBatchAlter(Connection conn, String schema, List<String> tables) throws SQLException {
+        if (!IDENTIFIER.matcher(schema).matches()) {
+            log.warn("[TenantColumnBootstrap] schema 标识符 {} 未通过白名单校验，跳过本次补齐", schema);
+            return;
+        }
         // 为避免锁表过久，每张表单独执行；失败隔离
         for (String table : tables) {
+            if (!IDENTIFIER.matcher(table).matches()) {
+                log.warn("[TenantColumnBootstrap] 表名 {} 未通过标识符白名单校验，跳过 ALTER", table);
+                continue;
+            }
             String sql = String.format(
                 "ALTER TABLE \"%s\".\"%s\" ADD COLUMN IF NOT EXISTS %s %s",
                 schema, table, TENANT_ID_COLUMN, COLUMN_DEF
@@ -164,6 +180,9 @@ public class TenantColumnBootstrap implements ApplicationRunner {
 
         // 为所有本次补齐的表统一建索引（降低后续 WHERE tenant_id 查询成本）
         for (String table : tables) {
+            if (!IDENTIFIER.matcher(table).matches()) {
+                continue;
+            }
             String idxName = "idx_" + table + "_tenant_id";
             String idxSql = String.format(
                 "CREATE INDEX IF NOT EXISTS \"%s\" ON \"%s\".\"%s\" (%s)",

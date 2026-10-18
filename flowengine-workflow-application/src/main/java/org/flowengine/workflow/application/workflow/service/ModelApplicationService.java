@@ -314,7 +314,7 @@ public class ModelApplicationService {
     public List<WorkflowModelVO> getModels(String categoryId) {
         log.info("获取模型列表: categoryId={}", categoryId);
         List<WorkflowModelPO> poList = (categoryId != null && !categoryId.isBlank())
-                ? workflowModelMapper.selectByCategoryId(categoryId)
+                ? workflowModelMapper.selectByCategoryId(parseCategoryId(categoryId))
                 : workflowModelMapper.selectAllModels();
         return WorkflowPOConverter.INSTANCE.toWorkflowModelVOList(poList);
     }
@@ -325,8 +325,9 @@ public class ModelApplicationService {
     public org.flowengine.common.result.PageResult<WorkflowModelVO> getModelsPage(String name, String categoryId, int page, int size) {
         log.info("分页查询模型列表: name={}, categoryId={}, page={}, size={}", name, categoryId, page, size);
         int offset = (page - 1) * size;
-        List<WorkflowModelPO> poList = workflowModelMapper.selectModelsPage(name, categoryId, offset, size);
-        long total = workflowModelMapper.countModels(name, categoryId);
+        Long catId = parseCategoryId(categoryId);
+        List<WorkflowModelPO> poList = workflowModelMapper.selectModelsPage(name, catId, offset, size);
+        long total = workflowModelMapper.countModels(name, catId);
 
         // 转换后补充字段：分类名称、创建人名称、管理部门名称
         List<WorkflowModelVO> voList = new java.util.ArrayList<>();
@@ -355,27 +356,41 @@ public class ModelApplicationService {
     }
 
     /**
-     * 获取分类名称
+     * 获取分类名称。
+     * <p>
+     * 20261017-chenweihua：fe_wf_model.category_id 已迁移为 bigint，存的就是
+     * fe_wf_category.id 主键，不再兼容"先按业务 UUID 查、失败再按数字查"的二分兜底 ——
+     * 那段兜底是 varchar 时代留下的，两次查询里第一次必然落空，纯属多一次无用 IO。
      */
-    private String getCategoryName(String categoryId) {
+    private String getCategoryName(Long categoryId) {
+        if (categoryId == null) {
+            return "";
+        }
         try {
-            if (categoryId == null || categoryId.isBlank()) return "";
-            // 尝试用category_id(UUID)查
-            var categoryByCode = categoryMapper.selectByCategoryId(categoryId);
-            if (categoryByCode != null && categoryByCode.getCategoryName() != null) {
-                return categoryByCode.getCategoryName();
+            var category = categoryMapper.selectById(categoryId);
+            if (category != null && category.getCategoryName() != null) {
+                return category.getCategoryName();
             }
-            // 尝试用id(数字)查
-            try {
-                var category = categoryMapper.selectById(Long.parseLong(categoryId));
-                if (category != null && category.getCategoryName() != null) {
-                    return category.getCategoryName();
-                }
-            } catch (NumberFormatException ignored) {}
-            return categoryId; // 查不到就返回ID
+            return String.valueOf(categoryId); // 查不到就返回ID
         } catch (Exception e) {
             log.warn("查询分类名称失败: categoryId={}, error={}", categoryId, e.getMessage());
-            return categoryId;
+            return String.valueOf(categoryId);
+        }
+    }
+
+    /**
+     * 兼容入口传来的字符串分类ID（URL query 参数、历史 JSON）。
+     * 非纯数字视为"未按分类过滤"返回 null，不抛异常——分类过滤是可选条件，
+     * 为它让整个列表接口 400 不划算。
+     */
+    private Long parseCategoryId(String categoryId) {
+        if (categoryId == null || categoryId.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(categoryId.trim());
+        } catch (NumberFormatException ignored) {
+            return null;
         }
     }
 
@@ -503,6 +518,17 @@ public class ModelApplicationService {
         // 清空后保存无效，数据库里仍留着旧值。
         ModelBusinessFieldConverter.INSTANCE.applyUpdateFields(dto, po);
 
+        // 20261017-chenweihua：补记操作人与操作时间。
+        // 为什么必须显式赋值、不能指望自动填充：InjectionMetaObjectHandler 的
+        // insertFill/updateFill 都以 `instanceof BaseEntity` 为前提，而 WorkflowModelPO
+        // 是普通 PO、不继承 BaseEntity（见 WorkflowModelPO:18），填充器对这张表整体不生效；
+        // PO 上 updateBy/updateTime 也没有 @TableField(fill=...)，而 MP 默认的
+        // FieldStrategy.NOT_NULL 会把 null 字段从 UPDATE 语句里直接跳过。
+        // 结果：编辑流程定义后 fe_wf_model.update_by / update_time 永远停在创建时的值，
+        // 「谁在什么时候改了这条流程」无从追溯 —— 而这恰好是流程定义这种核心配置的审计刚需。
+        po.setUpdateBy(userId);
+        po.setUpdateTime(java.time.LocalDateTime.now());
+
         workflowModelMapper.updateById(po);
         return WorkflowPOConverter.INSTANCE.toWorkflowModelVO(po);
     }
@@ -619,7 +645,8 @@ public class ModelApplicationService {
         Map<String, Long> countMap = new HashMap<>();
 
         for (WorkflowModelPO model : models) {
-            String categoryId = model.getCategoryId() != null ? model.getCategoryId() : "default";
+            // 未挂分类的模型统一归到 "default" 桶，保持前端按 categoryId 分组的键仍是字符串
+            String categoryId = model.getCategoryId() != null ? String.valueOf(model.getCategoryId()) : "default";
             countMap.merge(categoryId, 1L, Long::sum);
         }
 
@@ -1202,6 +1229,23 @@ public class ModelApplicationService {
                 steps.addAll(parsedSteps);
 
             // 3. 为每个步骤创建 stepSet 条目（PR #5：v3 表已废弃，改走 legacy 表 fe_wf_step_setting）
+            // 2026-10-17 审计 R2：原先在循环里逐个 findLatest（每步一次 SELECT，即 N+1），
+            // 且用 try/catch 把异常吞掉塞回 "{}"，使"读路径不再吞异常"的整改在这条路径上完全失效。
+            // 改为一次批量查询，且口径与全链路统一为 model.getProcVersion()：
+            // findLatest 取的是该 step 在所有版本里 proc_version 最大的一行，本身也是跨版本读。
+            List<String> stepIds = parsedSteps.stream()
+                    .map(s -> s.get("key"))
+                    .filter(Objects::nonNull)
+                    .toList();
+            String legacyModelId = String.valueOf(model.getId());
+            Map<String, StepSetting> settingByStepId = new HashMap<>();
+            if (!stepIds.isEmpty() && model.getProcVersion() != null && model.getProcVersion() >= 1) {
+                for (StepSetting s : stepSettingLegacyRepository
+                        .listByModelVersionAndStepIds(legacyModelId, model.getProcVersion(), stepIds)) {
+                    settingByStepId.put(s.getStepId(), s);
+                }
+            }
+
             for (Map<String, String> step : parsedSteps) {
                 String stepId = step.get("key");
                 Map<String, Object> stepSet = new LinkedHashMap<>();
@@ -1213,22 +1257,16 @@ public class ModelApplicationService {
                 stepSet.put("procId", model.getId().toString());
                 stepSet.put("version", model.getVersion());
 
-                // PR #5: v3 表 selectByTuple 已废弃，改走 legacy 表（按 modelId 单维度）
-                try {
-                    String legacyModelId = String.valueOf(model.getId());
-                    java.util.Optional<StepSetting> legacyPoOpt =
-                            stepSettingLegacyRepository.findLatest(legacyModelId, stepId);
-                    if (legacyPoOpt.isPresent()) {
-                        // 复用 StepSettingPoAdapter 把 legacy PO 映射为 JsonNode，再序列化为字符串
-                        org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter adapter =
-                                new org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter(
-                                        legacyPoOpt.get(), objectMapper);
-                        stepSet.put("stepSet", objectMapper.writeValueAsString(adapter));
-                    } else {
-                        stepSet.put("stepSet", "{}");
-                    }
-                } catch (Exception e) {
-                    log.warn("读取 legacy stepSetting 失败，回退到默认值: stepId={}, error={}", stepId, e.getMessage());
+                // 不再逐步 try/catch：SQL 失败必须冒泡，否则前端只会看到 "{}"，
+                // 表现为"配了却读不出来"且日志无根因。
+                StepSetting legacyPo = settingByStepId.get(stepId);
+                if (legacyPo != null) {
+                    // 复用 StepSettingPoAdapter 把 legacy PO 映射为 JsonNode，再序列化为字符串
+                    org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter adapter =
+                            new org.flowengine.workflow.application.workflow.adapter.StepSettingPoAdapter(
+                                    legacyPo, objectMapper);
+                    stepSet.put("stepSet", objectMapper.writeValueAsString(adapter));
+                } else {
                     stepSet.put("stepSet", "{}");
                 }
                 stepSets.add(stepSet);
@@ -1236,8 +1274,16 @@ public class ModelApplicationService {
             }
 
             log.info("获取模型步骤完成: modelId={}, stepsCount={}", modelId, steps.size());
+        } catch (org.flowengine.workflow.domain.service.WorkflowBusinessException e) {
+            // 业务异常原样上抛，不要降级成"该模型没有步骤"
+            throw e;
         } catch (Exception e) {
+            // 2026-10-17 审计 R2：原实现 catch 后只记日志继续往下走，
+            // 返回 {"steps": [], "stepSets": []} + HTTP 200，前端会理解成"这个模型没有步骤"，
+            // 与"读取失败"无法区分。改为冒泡，由统一异常处理器给出真实错误。
             log.error("获取模型步骤失败: modelId={}, error={}", modelId, e.getMessage(), e);
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(
+                    "获取模型步骤失败: " + e.getMessage());
         }
 
         result.put("steps", steps);

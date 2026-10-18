@@ -48,9 +48,13 @@ public class TopicWorkSpecialController {
         }
     }
 
+    // R2-F-17：全局办事专题位配置无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody TopicWorkSpecial special) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护办事专题配置");
+            }
             String userId = LoginHelper.getUserIdStr();
             workSpecialService.save(special, userId);
             return R.ok();
@@ -63,6 +67,9 @@ public class TopicWorkSpecialController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护办事专题配置");
+            }
             if (!workSpecialService.delete(id)) {
                 return R.fail("记录不存在");
             }

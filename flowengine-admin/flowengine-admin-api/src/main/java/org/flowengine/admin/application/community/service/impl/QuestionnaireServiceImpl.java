@@ -223,6 +223,11 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
         var questionnaire = questionnaireRepository.findById(id)
             .orElseThrow(() -> new ServiceException("问卷不存在"));
 
+        Long userId = StpUtil.getLoginIdAsLong();
+        if (!questionnaire.getUserId().equals(userId)) {
+            throw new ServiceException("无权限发布他人问卷");
+        }
+
         if (!QuestionnaireEntity.STATUS_DRAFT.equals(questionnaire.getStatus())) {
             throw new ServiceException("问卷当前状态不支持发布");
         }
@@ -245,6 +250,11 @@ public class QuestionnaireServiceImpl implements IQuestionnaireService {
     public boolean close(Long id) {
         var questionnaire = questionnaireRepository.findById(id)
             .orElseThrow(() -> new ServiceException("问卷不存在"));
+
+        Long userId = StpUtil.getLoginIdAsLong();
+        if (!questionnaire.getUserId().equals(userId)) {
+            throw new ServiceException("无权限关闭他人问卷");
+        }
 
         if (!QuestionnaireEntity.STATUS_PUBLISHED.equals(questionnaire.getStatus())) {
             throw new ServiceException("问卷当前状态不支持关闭");

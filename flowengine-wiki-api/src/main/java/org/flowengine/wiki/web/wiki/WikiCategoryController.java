@@ -1,5 +1,6 @@
 package org.flowengine.wiki.web.wiki;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -7,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.wiki.application.wiki.dto.WikiCategoryCreateDTO;
 import org.flowengine.wiki.application.wiki.dto.WikiCategoryUpdateDTO;
 import org.flowengine.wiki.application.wiki.service.WikiCategoryService;
@@ -45,23 +47,36 @@ public class WikiCategoryController {
         return R.ok(categoryService.getCategoryDetail(id));
     }
 
+    // R2-F-18：共享词条分类树写操作无已注册权限点，按规范用管理员内联守卫
+    @SaCheckPermission("wiki:category:edit")
     @PostMapping
     @Operation(summary = "创建分类", description = "创建新分类")
     public R<Long> create(@Valid @RequestBody WikiCategoryCreateDTO dto) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可维护词条分类");
+        }
         Long categoryId = categoryService.createCategory(dto);
         return R.ok(categoryId);
     }
 
+    @SaCheckPermission("wiki:category:edit")
     @PutMapping
     @Operation(summary = "更新分类", description = "更新分类信息")
     public R<Void> update(@Valid @RequestBody WikiCategoryUpdateDTO dto) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可维护词条分类");
+        }
         boolean success = categoryService.updateCategory(dto);
         return success ? R.ok() : R.fail("更新失败");
     }
 
+    @SaCheckPermission("wiki:category:edit")
     @DeleteMapping("/{id}")
     @Operation(summary = "删除分类", description = "删除分类")
     public R<Void> delete(@PathVariable Long id) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可维护词条分类");
+        }
         boolean success = categoryService.deleteCategory(id);
         return success ? R.ok() : R.fail("删除失败");
     }

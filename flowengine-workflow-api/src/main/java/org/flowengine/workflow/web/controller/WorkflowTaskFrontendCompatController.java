@@ -646,7 +646,7 @@ public class WorkflowTaskFrontendCompatController {
     // 20261015-chenweihua：补幂等并归入 wf:complete 业务域。
     // 为什么：此前该兼容入口与 /wf/task/complete、/process/submit 各自独立，
     // 前端从不同入口重复提交同一 taskId 时互不感知，会被重复处理。
-    @Idempotent(key = "#data['taskId'] + ':' + #data['userId']",
+    @Idempotent(key = "#data['taskId'] + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
                 scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")
@@ -1179,7 +1179,7 @@ public class WorkflowTaskFrontendCompatController {
     @PostMapping("/complete")
     @Operation(summary = "完成任务")
     // 20261015-chenweihua：补幂等并归入 wf:complete 业务域，与主审批入口互斥。
-    @Idempotent(key = "#body.getTaskId() + ':' + #body.getUserId()",
+    @Idempotent(key = "#body.getTaskId() + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
                 scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")
@@ -1707,7 +1707,7 @@ public class WorkflowTaskFrontendCompatController {
     @PostMapping("/submit")
     @Operation(summary = "自由流程提交(兼容)")
     // 20261015-chenweihua：补幂等并归入 wf:complete 业务域，与主审批入口互斥。
-    @Idempotent(key = "#body.getTaskId() + ':' + #body.getUserId()",
+    @Idempotent(key = "#body.getTaskId() + ':' + T(org.flowengine.common.satoken.utils.LoginHelper).getUserId()",
                 scope = "wf:complete",
                 expireSeconds = 30,
                 message = "任务正在提交中，请勿重复提交")

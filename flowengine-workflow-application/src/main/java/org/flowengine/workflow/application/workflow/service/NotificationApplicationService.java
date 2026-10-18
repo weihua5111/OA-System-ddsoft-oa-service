@@ -407,6 +407,20 @@ public class NotificationApplicationService implements ApplicationContextAware {
         notifyRepository.markAsRead(notificationId);
     }
 
+    /**
+     * 20261017-R2B(R2-047)：标记已读带归属校验，仅本人通知可标记，防枚举 ID 改他人通知状态。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void markAsRead(String notificationId, String userId) {
+        if (notificationId == null || notificationId.isBlank() || userId == null || userId.isBlank()) {
+            return;
+        }
+        if (!notifyRepository.existsByNotifyIdAndUserId(notificationId, userId)) {
+            return;
+        }
+        notifyRepository.markAsRead(notificationId);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public void markAllAsRead(String userId) {
         if (userId == null || userId.isBlank()) {
@@ -418,6 +432,20 @@ public class NotificationApplicationService implements ApplicationContextAware {
     @Transactional(rollbackFor = Exception.class)
     public void deleteNotification(String notificationId) {
         if (notificationId == null || notificationId.isBlank()) {
+            return;
+        }
+        notifyRepository.deleteById(notificationId);
+    }
+
+    /**
+     * 20261017-R2B(R2-047)：删除通知带归属校验，仅本人通知可删，防枚举 ID 删他人通知。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteNotification(String notificationId, String userId) {
+        if (notificationId == null || notificationId.isBlank() || userId == null || userId.isBlank()) {
+            return;
+        }
+        if (!notifyRepository.existsByNotifyIdAndUserId(notificationId, userId)) {
             return;
         }
         notifyRepository.deleteById(notificationId);

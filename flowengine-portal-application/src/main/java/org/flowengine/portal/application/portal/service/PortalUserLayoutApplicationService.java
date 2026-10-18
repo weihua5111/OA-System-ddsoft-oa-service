@@ -7,6 +7,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.portal.domain.dto.PortalUserLayoutSaveDTO;
 import org.flowengine.portal.domain.model.entity.PortalUserLayout;
 import org.flowengine.portal.domain.vo.HomePanelDataVO;
@@ -114,7 +116,15 @@ public class PortalUserLayoutApplicationService {
      * 删除布局
      */
     @Transactional(rollbackFor = Exception.class)
-    public void delete(String id) {
+    public void delete(String id, Long currentUserId) {
+        // R2-F-15：个人布局删除校验归属，仅本人或管理员
+        PortalUserLayout layout = layoutMapper.selectById(id);
+        if (layout == null) {
+            throw new ServiceException("布局不存在");
+        }
+        if (!LoginHelper.isAdmin() && !currentUserId.equals(layout.getUserId())) {
+            throw new ServiceException("无权删除他人布局");
+        }
         layoutMapper.deleteById(id);
     }
 
@@ -127,6 +137,10 @@ public class PortalUserLayoutApplicationService {
 
         PortalUserLayout layout = layoutMapper.selectById(id);
         if (layout != null) {
+            // R2-F-15：仅本人布局可设为默认（userId 已由 Controller 强制为登录态）
+            if (!LoginHelper.isAdmin() && !userId.equals(layout.getUserId())) {
+                throw new ServiceException("无权设置他人布局为默认");
+            }
             layout.setIsDefault("1");
             layoutMapper.updateById(layout);
         }

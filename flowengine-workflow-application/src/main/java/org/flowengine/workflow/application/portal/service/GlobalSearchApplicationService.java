@@ -13,7 +13,10 @@ import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.repository.ProcInfoRepository;
 import org.flowengine.workflow.domain.repository.SearchFavoriteRepository;
 import org.flowengine.workflow.domain.repository.SearchHistoryRepository;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.tenant.helper.TenantHelper;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -294,7 +298,7 @@ public class GlobalSearchApplicationService {
             "(article_title ILIKE ? OR article_keyword ILIKE ? OR article_description ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.DocumentSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("article_title")),
@@ -316,7 +320,7 @@ public class GlobalSearchApplicationService {
             "(article_title ILIKE ? OR article_content ILIKE ? OR keywords ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.DocumentSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("article_title")),
@@ -350,7 +354,7 @@ public class GlobalSearchApplicationService {
             "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("task_no")),
@@ -374,7 +378,7 @@ public class GlobalSearchApplicationService {
             "(task_no ILIKE ? OR title ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.TaskSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("task_no")),
@@ -405,7 +409,7 @@ public class GlobalSearchApplicationService {
             "(meeting_no ILIKE ? OR meeting_title ILIKE ? OR content ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql,
+            result.addAll(tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("meeting_no")),
@@ -426,7 +430,7 @@ public class GlobalSearchApplicationService {
             "(meeting_title ILIKE ? OR content ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql2,
+            result.addAll(tenantQuery(sql2,
                 (rs, rowNum) -> new SearchResultDTO.MeetingSearchItem(
                     rs.getLong("id"),
                     "",
@@ -457,7 +461,7 @@ public class GlobalSearchApplicationService {
             "(project_no ILIKE ? OR project_name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.ProjectSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("project_no")),
@@ -488,7 +492,7 @@ public class GlobalSearchApplicationService {
             "(file_name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql,
+            result.addAll(tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.FileSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("file_name")),
@@ -509,7 +513,7 @@ public class GlobalSearchApplicationService {
             "(file_name ILIKE ? OR original_name ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql2,
+            result.addAll(tenantQuery(sql2,
                 (rs, rowNum) -> new SearchResultDTO.FileSearchItem(
                     rs.getLong("oss_id"),
                     safeText(rs.getString("original_name")),
@@ -540,7 +544,7 @@ public class GlobalSearchApplicationService {
             "(user_name ILIKE ? OR nick_name ILIKE ? OR email ILIKE ? OR phonenumber ILIKE ?) " +
             "ORDER BY user_id LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.UserSearchItem(
                     rs.getLong("user_id"),
                     safeText(rs.getString("user_name")),
@@ -568,7 +572,7 @@ public class GlobalSearchApplicationService {
             "(form_name ILIKE ? OR description ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.FormSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("form_id")),
@@ -597,7 +601,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR content ILIKE ? OR summary ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.NoteSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("title")),
@@ -625,7 +629,7 @@ public class GlobalSearchApplicationService {
             "(contract_no ILIKE ? OR contract_name ILIKE ? OR party_a ILIKE ? OR party_b ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            return jdbcTemplate.query(sql,
+            return tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.ContractSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("contract_no")),
@@ -655,7 +659,7 @@ public class GlobalSearchApplicationService {
             "FROM fe_oa_notice WHERE del_flag = '0' AND content ILIKE ? " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql,
+            result.addAll(tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.NoticeSearchItem(
                     rs.getLong("id"),
                     "通知消息",
@@ -675,7 +679,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR content ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql2,
+            result.addAll(tenantQuery(sql2,
                 (rs, rowNum) -> new SearchResultDTO.NoticeSearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("title")),
@@ -695,7 +699,7 @@ public class GlobalSearchApplicationService {
             "(notice_title ILIKE ? OR notice_content ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql3,
+            result.addAll(tenantQuery(sql3,
                 (rs, rowNum) -> new SearchResultDTO.NoticeSearchItem(
                     rs.getLong("notice_id"),
                     safeText(rs.getString("notice_title")),
@@ -726,7 +730,7 @@ public class GlobalSearchApplicationService {
             "(title ILIKE ? OR content ILIKE ?) " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql,
+            result.addAll(tenantQuery(sql,
                 (rs, rowNum) -> new SearchResultDTO.CommunitySearchItem(
                     rs.getLong("id"),
                     safeText(rs.getString("title")),
@@ -745,7 +749,7 @@ public class GlobalSearchApplicationService {
             "FROM community_weibo WHERE del_flag = '0' AND content ILIKE ? " +
             "ORDER BY create_time DESC LIMIT ?";
         try {
-            result.addAll(jdbcTemplate.query(sql2,
+            result.addAll(tenantQuery(sql2,
                 (rs, rowNum) -> new SearchResultDTO.CommunitySearchItem(
                     rs.getLong("id"),
                     truncate(safeText(rs.getString("content")), 100),
@@ -763,6 +767,31 @@ public class GlobalSearchApplicationService {
     }
 
     // ==================== 工具方法 ====================
+
+    /**
+     * 20261018-chenweihua-安全整改（H-7）：本类全部搜索查询走 JdbcTemplate，
+     * 而 TenantLineInnerInterceptor 只改写 SqlSession 语句，两者互不相干 —— 修复前
+     * 18 处查询全无租户谓词，任意登录用户可跨租户检索项目、会议纪要、合同、用户等。
+     *
+     * <p>在此统一前置 {@code tenant_id = ?} 并把租户值绑为首个参数，
+     * 参数与占位符的对齐由构造保证，不依赖各调用点手工维护顺序。
+     * 租户取自 TenantHelper，与 MP 拦截器同一份上下文，避免口径分叉。
+     * 被检索的 18 张表经 schema 基线核对均含 tenant_id 列。</p>
+     */
+    private static final Pattern WHERE_PATTERN = Pattern.compile("(?i)\\bWHERE\\b");
+
+    private <T> List<T> tenantQuery(String sql, RowMapper<T> rowMapper, Object... args) {
+        if (!WHERE_PATTERN.matcher(sql).find()) {
+            // 无 WHERE 时无法安全前置租户条件，宁可失败也不能退化成全表裸查
+            throw new ServiceException("搜索查询缺少 WHERE 条件，无法施加租户隔离");
+        }
+        String scopedSql = WHERE_PATTERN.matcher(sql)
+            .replaceFirst("WHERE tenant_id = ? AND ");
+        Object[] scopedArgs = new Object[args.length + 1];
+        scopedArgs[0] = TenantHelper.getTenantIdOrDefault();
+        System.arraycopy(args, 0, scopedArgs, 1, args.length);
+        return jdbcTemplate.query(scopedSql, rowMapper, scopedArgs);
+    }
 
     private String normalizeSearchType(String searchType) {
         if (searchType == null || searchType.isBlank()) {

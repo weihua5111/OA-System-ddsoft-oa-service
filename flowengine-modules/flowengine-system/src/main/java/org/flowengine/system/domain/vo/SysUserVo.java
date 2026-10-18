@@ -1,7 +1,6 @@
 package org.flowengine.system.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import org.flowengine.common.sensitive.annotation.Sensitive;
 import org.flowengine.common.sensitive.core.SensitiveStrategy;
 import org.flowengine.common.translation.annotation.Translation;
@@ -85,7 +84,6 @@ public class SysUserVo implements Serializable {
      * 密码
      */
     @JsonIgnore
-    @JsonProperty
     private String password;
 
     /**

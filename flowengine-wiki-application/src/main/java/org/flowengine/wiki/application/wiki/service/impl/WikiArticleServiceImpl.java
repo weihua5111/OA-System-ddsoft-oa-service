@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.wiki.application.wiki.dto.WikiArticleCreateDTO;
 import org.flowengine.wiki.application.wiki.dto.WikiArticleQueryDTO;
 import org.flowengine.wiki.application.wiki.dto.WikiArticleUpdateDTO;
@@ -93,6 +95,9 @@ public class WikiArticleServiceImpl implements WikiArticleService {
         }
 
         WikiArticle article = optional.get();
+        // R2-F-18：词条更新校验作者本人或管理员
+        assertAuthorOrAdmin(article, userId);
+
         String beforeContent = article.getEntryContent();
 
         article.setEntryTitle(dto.getEntryTitle());
@@ -136,6 +141,8 @@ public class WikiArticleServiceImpl implements WikiArticleService {
         }
 
         WikiArticle article = optional.get();
+        // R2-F-18：词条删除校验作者本人或管理员
+        assertAuthorOrAdmin(article, userId);
         article.setStatus(WikiArticle.STATUS_DELETED);
         article.setDelFlag("1");
         article.setUpdateTime(LocalDateTime.now());
@@ -148,6 +155,20 @@ public class WikiArticleServiceImpl implements WikiArticleService {
         cacheService.evictArticle(id);
         log.info("删除词条成功: id={}", id);
         return true;
+    }
+
+    /**
+     * R2-F-18：词条作者本人或管理员放行，否则拒绝（无已注册词条权限点，按规范用登录态比对 + isAdmin）
+     */
+    private void assertAuthorOrAdmin(WikiArticle article, String userId) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (article.getUserId() != null && userId != null
+                && article.getUserId().toString().equals(userId)) {
+            return;
+        }
+        throw new ServiceException("无权操作他人词条");
     }
 
     @Override

@@ -64,6 +64,8 @@ public class HomeCarouselController {
     @Operation(summary = "创建轮播图", description = "创建一个新的轮播图配置")
     public R<Long> createCarousel(
             @Parameter(description = "轮播图信息") @RequestBody HomeCarouselDTO dto) {
+        // 20261017-R2B(R2-058)：门户轮播内容发布属管理动作，portal:carousel:manage 未注册，内联管理员守卫
+        assertCarouselAdmin();
         Long id = carouselService.createCarousel(dto, currentOperator());
         return R.ok(id);
     }
@@ -76,6 +78,8 @@ public class HomeCarouselController {
     public R<Void> updateCarousel(
             @Parameter(description = "轮播图ID") @PathVariable Long id,
             @Parameter(description = "轮播图信息") @RequestBody HomeCarouselDTO dto) {
+        // 20261017-R2B(R2-058)：篡改轮播内容属管理动作，内联管理员守卫
+        assertCarouselAdmin();
         carouselService.updateCarousel(id, dto, currentOperator());
         return R.ok();
     }
@@ -87,6 +91,8 @@ public class HomeCarouselController {
     @Operation(summary = "删除轮播图", description = "删除指定轮播图（逻辑删除）")
     public R<Void> deleteCarousel(
             @Parameter(description = "轮播图ID") @PathVariable Long id) {
+        // 20261017-R2B(R2-058)：删除轮播内容属管理动作，内联管理员守卫
+        assertCarouselAdmin();
         carouselService.deleteCarousel(id, currentOperator());
         return R.ok();
     }
@@ -98,6 +104,8 @@ public class HomeCarouselController {
     @Operation(summary = "切换显示状态", description = "切换轮播图的显示/隐藏状态")
     public R<Void> toggleStatus(
             @Parameter(description = "轮播图ID") @PathVariable Long id) {
+        // 20261017-R2B(R2-058)：启停轮播内容属管理动作，内联管理员守卫
+        assertCarouselAdmin();
         carouselService.toggleStatus(id, currentOperator());
         return R.ok();
     }
@@ -114,5 +122,14 @@ public class HomeCarouselController {
         }
         Object loginId = SecurityUtils.getLoginId();
         return loginId != null ? loginId.toString() : "system";
+    }
+
+    /**
+     * 20261017-R2B(R2-058)：门户轮播内容管理，portal:carousel:manage 未注册，内联管理员守卫。
+     */
+    private void assertCarouselAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限管理首页轮播内容，请联系管理员");
+        }
     }
 }

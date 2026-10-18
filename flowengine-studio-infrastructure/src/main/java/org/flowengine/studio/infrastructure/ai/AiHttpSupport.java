@@ -1,11 +1,12 @@
 package org.flowengine.studio.infrastructure.ai;
 
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.flowengine.studio.domain.ai.AiProviderException;
 
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Arrays;
+import java.net.UnknownHostException;
 import java.util.Locale;
 
 /**
@@ -26,6 +27,10 @@ public final class AiHttpSupport {
     private static final String[] FORBIDDEN_HOSTS = {
             "metadata", "metadata.google.internal", "metadata.goog", "instance-data"
     };
+
+    /** 拒绝内网地址时统一附带的放行说明，让使用方知道该走哪个开关而不是以为配错了 */
+    private static final String PRIVATE_HOSTS_HINT =
+            "；如需访问内网网关请设置环境变量 " + ALLOW_PRIVATE_HOSTS_ENV + "=true";
 
     private AiHttpSupport() {
     }
@@ -101,29 +106,45 @@ public final class AiHttpSupport {
         InetAddress[] addresses;
         try {
             addresses = InetAddress.getAllByName(host);
-        } catch (Exception e) {
-            // 解析失败时交由后续真实请求失败，不在校验阶段误拒；
-            // 无法解析的域名本身也访问不到内网目标，风险可控
+        } catch (UnknownHostException e) {
+            // 20261018-chenweihua：解析失败必须拒绝，不能放行。
+            // 原实现是 warn 一句就 return，等于「校验不了就不校验」，
+            // 而 baseUrl 由用户在界面填写，放行就把 SSRF 的判断权交给了 DNS。
+            // 解析不出来的域名随后的真实请求同样连不上，提前拒绝不损失可用性。
             org.slf4j.LoggerFactory.getLogger(AiHttpSupport.class)
-                    .warn("[StudioAI] AI 服务地址解析失败，跳过主机校验: host={}", host);
-            return;
+                    .warn("[StudioAI] AI 服务地址解析失败，已拒绝: host={}", host);
+            throw new AiProviderException("AI 服务地址无法解析，已拒绝");
         }
         boolean allowPrivate = Boolean.parseBoolean(System.getenv(ALLOW_PRIVATE_HOSTS_ENV));
-        for (InetAddress address : Arrays.asList(addresses)) {
-            if (address.isLinkLocalAddress() || address.isAnyLocalAddress() || address.isMulticastAddress()) {
-                throw new AiProviderException("AI 服务地址指向链路本地/通配地址，已拒绝");
+        for (InetAddress address : addresses) {
+            assertAddressAllowed(address, scheme, allowPrivate);
+        }
+    }
+
+    /**
+     * 逐个地址判定是否放行。
+     *
+     * <p>20261018-chenweihua：地址分类统一交给 {@link SsrfGuard}，本类只额外表达
+     * 「本机地址在 http 下放行」这一条 AI 场景专属例外（Ollama 等本地模型服务只提供 http）。
+     *
+     * <p>原实现自己判网段，漏了两类地址：{@code ::ffff:169.254.169.254} 这类 IPv4 映射地址
+     * （真实 IP 在低 4 字节，而 {@code isSiteLocalAddress()} 只看已废弃的 {@code fec0::/10}，
+     * 恒返回 false），以及 {@code fc00::/7} 唯一本地地址（等价于 IPv4 的 10.0.0.0/8）。
+     * 两者都能把请求指到内网与云元数据。两处 IP 判定与 SsrfGuard 重复也是隐患本身 ——
+     * 两份网段清单迟早会各改各的，所以这里不再各自维护。</p>
+     */
+    private static void assertAddressAllowed(InetAddress address, String scheme, boolean allowPrivate) {
+        // 必须先归一化：::ffff:127.0.0.1 的 isLoopbackAddress() 为 false
+        InetAddress target = SsrfGuard.normalizeMapped(address);
+        if (target.isLoopbackAddress()) {
+            // 本机地址仅允许 http 访问：本地模型服务通常不提供 https
+            if (!"http".equals(scheme)) {
+                throw new AiProviderException("AI 服务地址指向本机，仅允许 http 协议");
             }
-            if (address.isLoopbackAddress()) {
-                // 本机地址仅允许 http 访问：本地模型服务通常不提供 https
-                if (!"http".equals(scheme)) {
-                    throw new AiProviderException("AI 服务地址指向本机，仅允许 http 协议");
-                }
-                continue;
-            }
-            if (!allowPrivate && address.isSiteLocalAddress()) {
-                throw new AiProviderException("AI 服务地址指向内网，已拒绝；如需访问内网网关请设置环境变量 "
-                        + ALLOW_PRIVATE_HOSTS_ENV + "=true");
-            }
+            return;
+        }
+        if (!allowPrivate && SsrfGuard.isBlockedAddress(target)) {
+            throw new AiProviderException("AI 服务地址指向内网，已拒绝" + PRIVATE_HOSTS_HINT);
         }
     }
 }

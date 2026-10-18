@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.form.application.formmarket.dto.FormCategoryVO;
 import org.flowengine.form.application.formmarket.dto.FormMarketPublishDTO;
 import org.flowengine.form.domain.model.aggregate.FormMarketCategoryCount;
@@ -116,6 +117,8 @@ public class FormMarketController {
     @Operation(summary = "发布表单到市场")
     public R<Long> publish(@RequestBody FormMarketPublishDTO dto) {
         try {
+            // R2-F-04：创建人以登录态为准，不信任前端传入 createBy；源表单归属由服务层校验（FX-1 批次）
+            dto.setCreateBy(LoginHelper.getUserIdStr());
             return R.ok(formMarketService.publishForm(dto));
         } catch (Exception e) {
             log.error("发布表单到市场失败", e);
@@ -130,6 +133,8 @@ public class FormMarketController {
     @Operation(summary = "同步表单到市场（表单设计器保存时调用）")
     public R<Long> sync(@RequestBody FormMarketPublishDTO dto) {
         try {
+            // R2-F-04：创建人以登录态为准，不信任前端传入 createBy
+            dto.setCreateBy(LoginHelper.getUserIdStr());
             return R.ok(formMarketService.syncFromFormDesign(dto));
         } catch (Exception e) {
             log.error("同步表单到市场失败", e);
@@ -141,6 +146,15 @@ public class FormMarketController {
     @Operation(summary = "下架表单")
     public R<Void> unpublish(@RequestParam Long id) {
         try {
+            // R2-F-04：仅市场记录创建人或管理员可下架他人表单
+            FormMarketVO detail = formMarketService.getMarketDetail(id);
+            if (detail == null) {
+                return R.fail("市场记录不存在");
+            }
+            String currentUser = LoginHelper.getUserIdStr();
+            if (!LoginHelper.isAdmin() && !currentUser.equals(detail.getCreateBy())) {
+                return R.fail("无权下架他人发布的表单");
+            }
             formMarketService.unpublishForm(id);
             return R.ok();
         } catch (Exception e) {

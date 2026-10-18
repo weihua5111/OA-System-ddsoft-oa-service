@@ -15,7 +15,6 @@
     <dependencies>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-carousel-domain</artifactId><version>6.0.0</version></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-common-core</artifactId></dependency>
-        <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-common-core</artifactId></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-common-mybatis</artifactId></dependency>
         <dependency><groupId>org.flowengine</groupId><artifactId>flowengine-common-redis</artifactId></dependency>
         <dependency><groupId>com.baomidou</groupId><artifactId>mybatis-plus-spring-boot4-starter</artifactId></dependency>

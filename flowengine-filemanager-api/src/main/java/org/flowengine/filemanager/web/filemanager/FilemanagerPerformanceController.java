@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.filemanager;
 
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.config.FilemanagerCacheConsistencyConfig;
 import org.flowengine.filemanager.config.FilemanagerHikariConfig;
 import org.flowengine.filemanager.config.FilemanagerPerformanceAnalysisConfig;
@@ -29,10 +30,21 @@ public class FilemanagerPerformanceController {
     private final FilemanagerPerformanceAnalysisConfig.FilemanagerPerformanceMonitor performanceMonitor;
 
     /**
+     * ✅ R2-C 审计 C-15：内部性能监控/诊断数据含连接池、缓存、慢查询等敏感运维信息，
+     * 仅超管/租户管理员可访问（沿用本模块 LoginHelper 管理员判定口径）。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 获取连接池健康状态
      */
     @GetMapping("/pool-health")
     public R<FilemanagerHikariConfig.HealthCheckResult> getPoolHealth() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限查看性能监控（仅管理员可用）");
+        }
         if (poolHealthIndicator == null) {
             return R.fail("连接池监控未启用");
         }
@@ -44,6 +56,9 @@ public class FilemanagerPerformanceController {
      */
     @GetMapping("/cache-stats")
     public R<Map<String, Object>> getCacheStats() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限查看性能监控（仅管理员可用）");
+        }
         if (cacheConsistencyManager == null) {
             return R.fail("缓存一致性管理未启用");
         }
@@ -55,6 +70,9 @@ public class FilemanagerPerformanceController {
      */
     @GetMapping("/sql-stats")
     public R<FilemanagerPerformanceAnalysisConfig.FilemanagerPerformanceMonitor.PerformanceStats> getSqlStats() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限查看性能监控（仅管理员可用）");
+        }
         if (performanceMonitor == null) {
             return R.fail("性能分析未启用");
         }
@@ -66,6 +84,9 @@ public class FilemanagerPerformanceController {
      */
     @GetMapping("/slow-queries")
     public R<java.util.List<FilemanagerPerformanceAnalysisConfig.FilemanagerPerformanceMonitor.SqlStats>> getSlowQueries() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限查看性能监控（仅管理员可用）");
+        }
         if (performanceMonitor == null) {
             return R.fail("性能分析未启用");
         }
@@ -77,6 +98,9 @@ public class FilemanagerPerformanceController {
      */
     @GetMapping("/reset-stats")
     public R<String> resetStats() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限重置性能统计（仅管理员可用）");
+        }
         if (performanceMonitor == null) {
             return R.fail("性能分析未启用");
         }
@@ -89,6 +113,9 @@ public class FilemanagerPerformanceController {
      */
     @GetMapping("/report")
     public R<Map<String, Object>> getPerformanceReport() {
+        if (!isAdminOperator()) {
+            return R.fail("无权限查看性能监控（仅管理员可用）");
+        }
         Map<String, Object> report = new java.util.HashMap<>();
 
         // 连接池状态

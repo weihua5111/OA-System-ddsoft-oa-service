@@ -88,6 +88,14 @@ public class ToolSuspensionController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            // R2-F-16：个人偏好记录删除校验归属（createBy = 登录人），管理员放行
+            ToolSuspension existing = suspensionService.getById(id);
+            if (existing == null) {
+                return R.fail("记录不存在");
+            }
+            if (!LoginHelper.isAdmin() && !LoginHelper.getUserIdStr().equals(existing.getCreateBy())) {
+                return R.fail("无权删除他人悬浮框配置");
+            }
             if (!suspensionService.delete(id)) {
                 return R.fail("记录不存在");
             }

@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -97,6 +98,14 @@ public class DesignFileController {
     @SaCheckLogin
     public R<Map<String, Object>> mattingFile(@RequestPart("image") MultipartFile file) {
         String originalFilename = file.getOriginalFilename();
+        // R2-E 修复：控制器层先做图片扩展名白名单 + 大小上限校验，避免非图片/超大文件进入 OSS
+        String ext = originalFilename == null ? "" : originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase();
+        if (!List.of("png", "jpg", "jpeg", "gif", "webp", "bmp").contains(ext)) {
+            return R.fail("仅支持上传图片文件（png/jpg/jpeg/gif/webp/bmp）");
+        }
+        if (file.getSize() > 10L * 1024 * 1024) {
+            return R.fail("图片大小不能超过 10MB");
+        }
         log.info("[mattingFile] Upload image: {}, size: {} bytes", originalFilename, file.getSize());
         try {
             var oss = ossService.upload(file);

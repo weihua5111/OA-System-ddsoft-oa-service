@@ -1,6 +1,7 @@
 package org.flowengine.workflow.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -84,6 +85,7 @@ public class FormDesignController {
      */
     @PostMapping("/save")
     @Operation(summary = "保存表单", description = "保存或更新表单设计")
+    @SaCheckPermission("workflow:form:edit")
     public R<Long> save(@Validated @RequestBody FormDesignSaveRequest request) {
         return R.ok(formDesignApplicationService.save(request));
     }
@@ -93,6 +95,7 @@ public class FormDesignController {
      */
     @PostMapping("/saveVersion")
     @Operation(summary = "保存新版本", description = "保存为新版本")
+    @SaCheckPermission("workflow:form:edit")
     public R<Long> saveVersion(@Validated @RequestBody FormDesignSaveRequest request) {
         return R.ok(formDesignApplicationService.saveVersion(request));
     }
@@ -102,6 +105,7 @@ public class FormDesignController {
      */
     @DeleteMapping("/{id}")
     @Operation(summary = "删除表单", description = "删除指定的表单")
+    @SaCheckPermission("workflow:form:edit")
     public R<Void> delete(
             @Parameter(description = "表单ID") @PathVariable Long id) {
         formDesignApplicationService.delete(id);
@@ -113,6 +117,7 @@ public class FormDesignController {
      */
     @PostMapping("/{id}/deploy")
     @Operation(summary = "部署表单", description = "部署表单使其可用于流程")
+    @SaCheckPermission("workflow:form:edit")
     public R<Void> deploy(
             @Parameter(description = "表单ID") @PathVariable Long id) {
         formDesignApplicationService.deploy(id);
@@ -134,6 +139,7 @@ public class FormDesignController {
      */
     @PostMapping("/import")
     @Operation(summary = "导入表单", description = "从JSON导入表单设计")
+    @SaCheckPermission("workflow:form:edit")
     public R<Long> importForm(@Validated @RequestBody FormImportRequest request) {
         return R.ok(formDesignApplicationService.importForm(request));
     }

@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.oaproject.task.application.converter.TaskConverter;
 import org.flowengine.oaproject.task.application.dto.*;
+import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.application.service.OaTaskService;
 import org.flowengine.oaproject.task.common.constant.OaTaskStatus;
 import org.flowengine.oaproject.task.infrastructure.entity.*;
@@ -41,17 +42,20 @@ public class OaTaskServiceImpl implements OaTaskService {
     private final CollabTaskDependencyMapper dependencyMapper;
     private final CollabTaskFavoriteMapper favoriteMapper;
     private final CollabTaskLogMapper logMapper;
+    private final OaTaskPermService taskPermService;
 
     public OaTaskServiceImpl(CollabTaskMapper taskMapper,
                              CollabTaskMemberMapper memberMapper,
                              CollabTaskDependencyMapper dependencyMapper,
                              CollabTaskFavoriteMapper favoriteMapper,
-                             CollabTaskLogMapper logMapper) {
+                             CollabTaskLogMapper logMapper,
+                             OaTaskPermService taskPermService) {
         this.taskMapper = taskMapper;
         this.memberMapper = memberMapper;
         this.dependencyMapper = dependencyMapper;
         this.favoriteMapper = favoriteMapper;
         this.logMapper = logMapper;
+        this.taskPermService = taskPermService;
     }
 
     // ==================== 基础 CRUD ====================
@@ -157,6 +161,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Transactional(rollbackFor = Exception.class)
     public void updateTask(OaTaskUpdateDTO dto, Long userId, String userName) {
         CollabTaskPO po = requireTask(dto.id(), "任务不存在: id=" + dto.id());
+        assertTaskCollaborator(po, userId);
         String before = describe(po);
         if (dto.title() != null) {
             po.setTitle(dto.title());
@@ -225,6 +230,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteTask(Long id, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        assertTaskCollaborator(po, userId);
         LocalDateTime now = LocalDateTime.now();
         // MP 逻辑删除仅置 del_flag=1，不填充删除人/删除时间；此处显式一并写入，
         // 保证回收站视图 delete_time 排序与 deleteBy/deleteTime 展示正常（B-P1-03）
@@ -305,6 +311,8 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void finishTask(Long id, Long userId, String userName) {
+        CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        assertTaskCollaborator(po, userId);
         updateTaskStatus(id, OaTaskStatus.COMPLETED, userId, userName);
     }
 
@@ -366,6 +374,7 @@ public class OaTaskServiceImpl implements OaTaskService {
     @Transactional(rollbackFor = Exception.class)
     public void assignExecutor(Long id, Long executorId, String executorName, Long userId, String userName) {
         CollabTaskPO po = requireTask(id, "任务不存在: id=" + id);
+        assertTaskCollaborator(po, userId);
         Long before = po.getOwnerId();
         po.setOwnerId(executorId);
         po.setUpdateBy(userId);
@@ -693,6 +702,42 @@ public class OaTaskServiceImpl implements OaTaskService {
             throw new ServiceException(msg);
         }
         return po;
+    }
+
+    /**
+     * 任务写操作归属校验：SYSTEM/LEADER 放行；否则需为创建人、负责人、参与者或任务成员，
+     * 防止仅持 task:task:edit 等全局权限点的任意登录用户跨任务改/删/完成/指派。
+     */
+    private void assertTaskCollaborator(CollabTaskPO po, Long userId) {
+        if (userId == null) {
+            throw new ServiceException("未登录或登录已过期");
+        }
+        String role = taskPermService.roleOf(userId);
+        if (OaTaskPermService.ROLE_SYSTEM.equals(role) || OaTaskPermService.ROLE_LEADER.equals(role)) {
+            return;
+        }
+        if (Objects.equals(po.getCreatorId(), userId)
+                || Objects.equals(po.getCreateBy(), userId)
+                || Objects.equals(po.getOwnerId(), userId)
+                || inIdCsv(po.getParticipantIds(), userId)
+                || memberMapper.selectCount(new LambdaQueryWrapper<CollabTaskMemberPO>()
+                        .eq(CollabTaskMemberPO::getTaskId, po.getId())
+                        .eq(CollabTaskMemberPO::getUserId, userId)) > 0) {
+            return;
+        }
+        throw new ServiceException("无权操作该任务：仅任务创建人、负责人或成员可操作");
+    }
+
+    private boolean inIdCsv(String csv, Long userId) {
+        if (csv == null || csv.isBlank() || userId == null) {
+            return false;
+        }
+        for (String s : csv.split(",")) {
+            if (String.valueOf(userId).equals(s.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<CollabTaskPO> loadAll(OaTaskQueryDTO query) {

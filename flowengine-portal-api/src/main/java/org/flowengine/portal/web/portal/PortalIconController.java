@@ -45,9 +45,13 @@ public class PortalIconController {
         }
     }
 
+    // R2-F-14：全局图标库写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody PortalIcon icon) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户图标库");
+            }
             String userId = LoginHelper.getUserIdStr();
             iconService.save(icon, userId);
             return R.ok();
@@ -60,6 +64,9 @@ public class PortalIconController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户图标库");
+            }
             if (!iconService.delete(id)) {
                 return R.fail("Record not found");
             }

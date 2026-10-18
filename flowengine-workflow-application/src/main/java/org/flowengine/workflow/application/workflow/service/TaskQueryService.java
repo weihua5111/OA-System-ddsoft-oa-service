@@ -352,20 +352,26 @@ public class TaskQueryService {
         userIds.addAll(starters);
 
         // 批量查 sys_user —— 兼容 String 和 Long 两种 userId 格式
+        // 20261018-QA(03)：原对去重后的 userIds 逐个 safeSelectUserById 查询形成 N+1，
+        // 改为一次 selectByUserIds 批量取回、内存按 String.valueOf(userId) 建索引后回填，
+        // 姓名取值规则（nickName 优先、空则回退 userName）与原循环保持一致。
         Map<String, String> userIdToName = new HashMap<>();
-        for (String userId : userIds) {
-            try {
-                SysUserPO user = safeSelectUserById(userId);
-                if (user != null) {
+        try {
+            List<SysUserPO> users = sysUserMapper.selectByUserIds(new ArrayList<>(userIds));
+            if (users != null) {
+                for (SysUserPO user : users) {
+                    if (user == null || user.getUserId() == null) {
+                        continue;
+                    }
                     String realName = user.getNickName();
                     if (realName == null || realName.isBlank()) realName = user.getUserName();
                     if (realName != null && !realName.isBlank()) {
-                        userIdToName.put(userId, realName);
+                        userIdToName.put(String.valueOf(user.getUserId()), realName);
                     }
                 }
-            } catch (Throwable t) {
-                log.debug("[任务列表] 查 sys_user 失败 userId={}, err={}", userId, t.getMessage());
             }
+        } catch (Throwable t) {
+            log.debug("[任务列表] 批量查 sys_user 失败 size={}, err={}", userIds.size(), t.getMessage());
         }
 
         // ============== 批量查当前办理人（inst_step.curhandler） ==============
@@ -506,35 +512,6 @@ public class TaskQueryService {
             }
         }
         return baseVOs;
-    }
-
-    /**
-     * 安全地查询 sys_user —— 兼容 String/Long userId，类型转换异常静默降级。
-     * 用于 enrichTasks 批量回填 userName/starterName。
-     */
-    private SysUserPO safeSelectUserById(String userId) {
-        if (userId == null || userId.isBlank()) {
-            return null;
-        }
-        try {
-            // 先尝试按 String userId 查（兼容 user_id VARCHAR）
-            SysUserPO user = sysUserMapper.selectUserDetailById(userId);
-            if (user != null) {
-                return user;
-            }
-        } catch (Throwable ignore) {
-            // 字符串转 BIGINT 列失败时静默降级
-        }
-        try {
-            // 再尝试按 Long userId 查（兼容 user_id BIGINT）
-            Long longId = Long.parseLong(userId);
-            if (longId > 0) {
-                return sysUserMapper.selectByLoginName(longId);
-            }
-        } catch (Throwable ignore) {
-            // 解析失败静默降级
-        }
-        return null;
     }
 
     /**

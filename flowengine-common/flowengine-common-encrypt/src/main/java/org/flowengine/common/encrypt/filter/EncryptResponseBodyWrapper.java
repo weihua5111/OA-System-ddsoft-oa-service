@@ -1,6 +1,5 @@
 package org.flowengine.common.encrypt.filter;
 
-import cn.hutool.core.util.RandomUtil;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpServletResponse;
@@ -9,6 +8,7 @@ import org.flowengine.common.encrypt.utils.EncryptUtils;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 
 /**
  * 加密响应参数包装类
@@ -71,8 +71,9 @@ public class EncryptResponseBodyWrapper extends HttpServletResponseWrapper {
      */
     public String getEncryptContent(HttpServletResponse servletResponse, String publicKey, String headerFlag,
                                     String allowedOrigin) throws IOException {
-        // 生成秘钥
-        String aesPassword = RandomUtil.randomString(32);
+        // 生成秘钥：使用 CSPRNG（SecureRandom）生成 32 位随机串，
+        // 不再用非密码学安全的 RandomUtil.randomString
+        String aesPassword = randomSecureString(32);
         // 秘钥使用 Base64 编码
         String encryptAes = EncryptUtils.encryptByBase64(aesPassword);
         // Rsa 公钥加密 Base64 编码
@@ -98,6 +99,22 @@ public class EncryptResponseBodyWrapper extends HttpServletResponseWrapper {
         String originalBody = this.getContent();
         // 对内容进行加密
         return EncryptUtils.encryptByAes(originalBody, aesPassword);
+    }
+
+    /** CSPRNG 字符表（字母+数字），用于生成会话 AES 密钥。 */
+    private static final char[] SECRET_CHARS =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".toCharArray();
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    /**
+     * 用 SecureRandom 生成指定长度的随机串（密码学安全）。
+     */
+    private static String randomSecureString(int length) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(SECRET_CHARS[SECURE_RANDOM.nextInt(SECRET_CHARS.length)]);
+        }
+        return sb.toString();
     }
 
     @Override

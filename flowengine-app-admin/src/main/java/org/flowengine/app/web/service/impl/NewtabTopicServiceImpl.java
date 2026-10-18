@@ -85,8 +85,11 @@ public class NewtabTopicServiceImpl extends ServiceImpl<NewtabTopicMapper, Newta
                 .orderByDesc(NewtabTopic::getSort, NewtabTopic::getCreateTime);
 
         if (bo.getPageNum() != null && bo.getPageSize() != null) {
-            int offset = (bo.getPageNum() - 1) * bo.getPageSize();
-            wrapper.last("LIMIT " + bo.getPageSize() + " OFFSET " + offset);
+            // R3-032：pageNum/pageSize 夹紧到 [1,100]，避免负值 SQL 错误或超大值拉大结果集
+            int pageNum = Math.max(1, bo.getPageNum());
+            int pageSize = Math.min(Math.max(bo.getPageSize(), 1), 100);
+            int offset = (pageNum - 1) * pageSize;
+            wrapper.last("LIMIT " + pageSize + " OFFSET " + offset);
         }
 
         List<NewtabTopic> list = baseMapper.selectList(wrapper);

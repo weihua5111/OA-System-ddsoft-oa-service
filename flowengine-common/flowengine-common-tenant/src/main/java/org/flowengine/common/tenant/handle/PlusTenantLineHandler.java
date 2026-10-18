@@ -105,7 +105,11 @@ public class PlusTenantLineHandler implements TenantLineHandler {
         // 存量数据却全未初始化租户号，一旦开始过滤，首页轮播与站点配置会直接查不到。
         // 因此这里只对显式列入 tenant.strict-tables 的表启用兜底过滤，
         // 该清单当前只含已回填租户号的 filemanager 业务表，其余表行为保持不变。
+        // 收敛口径：开放端点需要的全局共享表应显式登记在 tenant.excludes 白名单；
+        // 未登记且无登录态命中的业务表在此放行仅为兼容存量门户数据，命中时打 debug 便于排查，
+        // 新增业务表不得依赖此 fail-open 路径，必须先回填租户号再加入 strict-tables。
         if (!isStrictTable(tableName)) {
+            log.debug("[Tenant] 无登录态且表 {} 不在 strict-tables，跳过租户过滤（共享/门户表口径）", tableName);
             return true;
         }
         List<String> tables = ListUtil.toList("gen_table", "gen_table_column");

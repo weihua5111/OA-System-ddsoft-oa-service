@@ -1,5 +1,6 @@
 package org.flowengine.workflow.web.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -147,6 +148,7 @@ public class ModelController {
 
     @PostMapping("/create")
     @Operation(summary = "创建流程模型", description = "创建一个新的流程模型")
+    @SaCheckPermission("flow:model:add")
     public R<WorkflowModelVO> createModel(@Valid @RequestBody ModelCreateDTO dto) {
 
         String userId = StpUtil.getLoginIdAsString();
@@ -164,6 +166,7 @@ public class ModelController {
 
     @PutMapping("/update/{id}")
     @Operation(summary = "更新流程模型", description = "更新指定的流程模型")
+    @SaCheckPermission("flow:model:edit")
     public R<WorkflowModelVO> updateModel(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id,
             @Valid @RequestBody ModelUpdateDTO dto) {
@@ -189,6 +192,7 @@ public class ModelController {
 
     @PostMapping("/publish/{id}")
     @Operation(summary = "发布流程模型", description = "发布指定的流程模型到Flowable引擎")
+    @SaCheckPermission("flow:model:deploy")
     public R<String> publishModel(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id) {
         Long resolvedId = resolve(id);
@@ -267,6 +271,7 @@ public class ModelController {
 
     @DeleteMapping("/delete/{id}")
     @Operation(summary = "删除流程模型", description = "删除指定的流程模型(软删除)")
+    @SaCheckPermission("flow:model:remove")
     public R<Void> deleteModel(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id) {
         Long resolvedId = resolve(id);
@@ -280,6 +285,7 @@ public class ModelController {
 
     @PostMapping("/authenticDelModelInfo")
     @Operation(summary = "真实删除流程模型", description = "真实删除指定的流程模型(不可恢复)")
+    @SaCheckPermission("flow:model:remove")
     public R<Void> authenticDeleteModel(
             @Parameter(description = "模型ID") @RequestParam(required = true) String modelId) {
         logger.info("真实删除流程模型: modelId={}", modelId);
@@ -289,6 +295,7 @@ public class ModelController {
 
     @PostMapping("/{id}/external-use")
     @Operation(summary = "更新模型外部使用", description = "更新流程模型外部使用开关")
+    @SaCheckPermission("flow:model:edit")
     public R<Void> updateExternalUse(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id,
             @Parameter(description = "外部使用标识 0/1") @RequestParam Integer externalUse) {
@@ -334,6 +341,7 @@ public class ModelController {
 
     @PostMapping("/import")
     @Operation(summary = "导入流程模型", description = "从JSON文件导入流程模型")
+    @SaCheckPermission("flow:model:add")
     public R<WorkflowModelVO> importModel(
             @Parameter(description = "模型文件") @RequestParam("file") MultipartFile file) throws IOException {
         String userId = StpUtil.getLoginIdAsString();
@@ -344,6 +352,7 @@ public class ModelController {
 
     @PostMapping("/copy/{id}")
     @Operation(summary = "复制流程模型", description = "复制指定的流程模型")
+    @SaCheckPermission("flow:model:add")
     public R<WorkflowModelVO> copyModel(
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id) {
         Long resolvedId = resolve(id);
@@ -358,6 +367,7 @@ public class ModelController {
 
     @PostMapping("/updataProcInst")
     @Operation(summary = "更新流程实例配置", description = "更新流程实例的按钮、显示等配置")
+    @SaCheckPermission("flow:model:edit")
     public R<Void> updateProcInst(@RequestBody Map<String, Object> config) {
         logger.info("更新流程实例配置: {}", config);
         modelApplicationService.updateProcInstConfig(config);
@@ -470,6 +480,7 @@ public class ModelController {
 
     @PostMapping({"/save", "/saveModel", "/saveBpmn"})
     @Operation(summary = "保存BPMN模型(兼容)", description = "兼容BPMN设计器保存入口")
+    @SaCheckPermission("flow:model:edit")
     public R<WorkflowModelVO> saveBpmnModel(@RequestBody Map<String, Object> params) {
         Map<String, Object> validation = modelApplicationService.validateBpmnModel(params);
         if (!Boolean.TRUE.equals(validation.get("valid"))) {
@@ -480,7 +491,7 @@ public class ModelController {
             ModelCreateDTO dto = new ModelCreateDTO();
             dto.setModelKey(stringValue(params.get("modelKey"), stringValue(params.get("key"), null)));
             dto.setModelName(stringValue(params.get("modelName"), stringValue(params.get("name"), null)));
-            dto.setCategoryId(stringValue(params.get("categoryId"), stringValue(params.get("category"), null)));
+            dto.setCategoryId(parseLong(firstPresent(params, "categoryId", "category")));
             dto.setDescription(stringValue(params.get("description"), null));
             dto.setModelEditorJson(stringValue(params.get("modelEditorJson"), stringValue(params.get("bpmnXml"), null)));
             dto.setFormJson(stringValue(params.get("formJson"), null));
@@ -489,7 +500,7 @@ public class ModelController {
         }
         ModelUpdateDTO dto = new ModelUpdateDTO();
         dto.setModelName(stringValue(params.get("modelName"), stringValue(params.get("name"), null)));
-        dto.setCategoryId(stringValue(params.get("categoryId"), stringValue(params.get("category"), null)));
+        dto.setCategoryId(parseLong(firstPresent(params, "categoryId", "category")));
         dto.setDescription(stringValue(params.get("description"), null));
         dto.setModelEditorJson(stringValue(params.get("modelEditorJson"), stringValue(params.get("bpmnXml"), null)));
         dto.setFormJson(stringValue(params.get("formJson"), null));
@@ -499,6 +510,7 @@ public class ModelController {
 
     @PostMapping({"/deploy", "/publish", "/release"})
     @Operation(summary = "发布BPMN模型(兼容)", description = "兼容BPMN设计器发布入口")
+    @SaCheckPermission("flow:model:deploy")
     public R<String> deployBpmnModel(@RequestBody Map<String, Object> params) {
         Long id = parseLong(params.get("id"));
         if (id == null) {
@@ -534,6 +546,16 @@ public class ModelController {
 
     private String stringValue(Object value, String defaultValue) {
         return value == null ? defaultValue : value.toString();
+    }
+
+    /**
+     * 取第一个非 null 的 key 对应值。
+     * <p>分类ID 有 categoryId / category 两个历史别名，这里统一在入口收敛，
+     * 免得每个 setter 调用点各写一遍 stringValue 嵌套。
+     */
+    private Object firstPresent(Map<String, Object> params, String primaryKey, String aliasKey) {
+        Object value = params.get(primaryKey);
+        return value != null ? value : params.get(aliasKey);
     }
 
     // ==================== 兼容旧接口 /model/* ====================

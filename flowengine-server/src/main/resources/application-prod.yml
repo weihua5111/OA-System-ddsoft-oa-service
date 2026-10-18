@@ -177,6 +177,14 @@ kkfileview:
 # 未配置时 CorsSecurityConfig 会打 WARN 日志并关闭全部跨域授权，这是预期行为，
 # 不是故障：若生产日志出现该告警且前端确实跨域，只需补上环境变量即可。
 flowengine:
+  preview:
+    # 20261018-chenweihua-安全整改 F-06 配套：显式覆盖 application.yml 里的本地弱默认值。
+    # 原先这里刻意留空（fail-fast），但缺配置会让 FeFilePreviewService 的 @PostConstruct 抛
+    # IllegalStateException → 应用启动失败，且报错栈指向 fileManagerScheduledTask，
+    # 与真实原因（少一个配置项）对不上号，排查成本高。
+    # 现给兜底值保证开箱即用；正式部署建议用环境变量注入强随机值（openssl rand -hex 32），
+    # 环境变量优先级高于下面的默认值。
+    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   im:

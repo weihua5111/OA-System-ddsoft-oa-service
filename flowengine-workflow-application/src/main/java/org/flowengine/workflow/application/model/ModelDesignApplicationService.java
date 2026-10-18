@@ -69,7 +69,7 @@ public class ModelDesignApplicationService {
 
         List<WorkflowModel> modelList;
         if (categoryId != null) {
-            modelList = workflowModelRepository.findByCategoryId(String.valueOf(categoryId));
+            modelList = workflowModelRepository.findByCategoryId(categoryId);
         } else {
             modelList = workflowModelRepository.findAll();
         }
@@ -121,9 +121,9 @@ public class ModelDesignApplicationService {
         dto.setKey(model.getModelKey());
         dto.setCategoryId(model.getCategoryId());
 
-        // 获取分类名称（按业务ID categoryId 字符串查分类表）
+        // 获取分类名称（fe_wf_model.category_id 存的是 fe_wf_category.id 主键）
         if (model.getCategoryId() != null) {
-            Category category = categoryRepository.findByCategoryId(model.getCategoryId()).orElse(null);
+            Category category = categoryRepository.findById(model.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }
@@ -406,12 +406,11 @@ public class ModelDesignApplicationService {
                 throw new WorkflowBusinessException("模型KEY已存在 " + key);
             }
 
-            // 2026-09-04: categoryId 在领域模型中是 String，Long 入参需要转换
             WorkflowModel model = WorkflowModel.builder()
                     .modelName(name)
                     .modelKey(key != null ? key : "imported_" + System.currentTimeMillis())
                     .modelEditorJson(xml)
-                    .categoryId(categoryId != null ? String.valueOf(categoryId) : null)
+                    .categoryId(categoryId)
                     .status("draft")
                     .delFlag(0)
                     .createTime(LocalDateTime.now())
@@ -550,9 +549,9 @@ public class ModelDesignApplicationService {
         dto.setCreateBy(model.getCreateBy() != null ? parseLong(model.getCreateBy()) : null);
         dto.setCreateTime(model.getCreateTime());
 
-        // 获取分类名称（按业务ID categoryId 字符串查分类表）
+        // 获取分类名称（fe_wf_model.category_id 存的是 fe_wf_category.id 主键）
         if (model.getCategoryId() != null) {
-            Category category = categoryRepository.findByCategoryId(model.getCategoryId()).orElse(null);
+            Category category = categoryRepository.findById(model.getCategoryId()).orElse(null);
             if (category != null) {
                 dto.setCategoryName(category.getCategoryName());
             }

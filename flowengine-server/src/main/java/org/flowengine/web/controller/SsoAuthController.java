@@ -45,10 +45,13 @@ import java.util.Map;
  */
 @Tag(description = "SsoAuthController", name = "SSO统一认证管理")
 @Slf4j
-@SaIgnore
 @RequiredArgsConstructor
 @RestController("ssoAuthControllerV2")
 @RequestMapping("/sso")
+// 20261018-chenweihua-安全整改（M-4 / L-6）：类级 @SaIgnore 已删除，改为逐方法标注。
+// 本类 4 个端点全部以「SSO 票据」为凭据、由持有票据的调用方发起，业务上必须匿名；
+// 但把放行写在类上会让新增端点默认匿名且毫无提示。逐方法标注后，
+// 新增端点在没写 @SaIgnore 时会直接被全局 SaInterceptor 拦下。
 public class SsoAuthController {
 
     /**
@@ -75,6 +78,7 @@ public class SsoAuthController {
      * 接收用户名密码，返回 SSO Token
      */
     @Operation(summary = "SSO统一登录", description = "接收用户名密码，返回SSO Token")
+    @SaIgnore
     @PostMapping("/api/login")
     public R<Map<String, Object>> login(@RequestBody String body) {
         // 20261016-chenweihua：原实现把登录原始请求体打进 INFO 日志，body 含 password 明文，
@@ -184,6 +188,7 @@ public class SsoAuthController {
      * 20260324-陈伟华-验证 SSO Token 接口
      */
     @Operation(summary = "验证SSO Token", description = "验证Token有效性，返回用户信息")
+    @SaIgnore
     @PostMapping("/api/verify")
     public R<Map<String, Object>> verify(
             @Parameter(description = "Token") @RequestParam String token,
@@ -248,6 +253,7 @@ public class SsoAuthController {
      * 20260326-陈伟华-SSO 统一登出接口
      */
     @Operation(summary = "SSO统一登出", description = "清除Token，销毁会话")
+    @SaIgnore
     @PostMapping("/api/logout")
     public R<Void> logout(
             @Parameter(description = "Token") @RequestParam String token,
@@ -260,6 +266,16 @@ public class SsoAuthController {
         // 这里只保留 appId 作为关联维度，不再输出任何令牌片段（含掩码片段）。
         log.info("[SSO] 登出请求 - App: {}, 令牌长度: {}", appId, token == null ? 0 : token.length());
 
+        // 20261018-chenweihua-安全整改（M-2）：本类带类级 @SaIgnore，端点完全匿名可达。
+        // 原实现 token 形参与调用方无任何绑定，且 Redis 查不到票据时走 else 分支直接
+        // logoutByTokenValue(token)，等于允许匿名者吊销任意 Sa-Token 会话——令牌可从
+        // 网关访问日志、Referer、前端控制台泄露，命中即强制目标用户下线。
+        // 同项目 AdminSsoAuthController 的同语义端点已按「仅当前会话自身」收口，此处对齐。
+        if (!StpUtil.isLogin()) {
+            return R.fail("未登录，无法代为登出");
+        }
+        String currentToken = StpUtil.getTokenValue();
+
         try {
             String redisKey = SSO_TOKEN_PREFIX + token;
 
@@ -268,6 +284,12 @@ public class SsoAuthController {
             if (tokenData != null) {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> data = (Map<String, Object>) tokenData;
+                // 票据属主必须就是当前调用者，否则拒绝代登出
+                Object ticketOwner = data.get("userId");
+                if (ticketOwner == null || !String.valueOf(ticketOwner).equals(String.valueOf(LoginHelper.getUserId()))) {
+                    log.warn("[SSO] 登出被拒：票据属主与调用者不一致");
+                    return R.fail("无权登出该会话");
+                }
                 String saToken = (String) data.get("saToken");
                 if (StringUtils.isNotBlank(saToken)) {
                     try {
@@ -277,7 +299,11 @@ public class SsoAuthController {
                     }
                 }
             } else {
-                // 子应用仅保存 saToken 时，传参为 Sa-Token 值而非 Redis 票据，直接按令牌登出
+                // 非票据路径只认「当前会话自身」，不再按传入值吊销任意会话
+                if (!token.equals(currentToken)) {
+                    log.warn("[SSO] 登出被拒：传入令牌非当前会话");
+                    return R.fail("Token无效或无权登出");
+                }
                 try {
                     StpUtil.logoutByTokenValue(token);
                 } catch (Exception e) {
@@ -299,6 +325,7 @@ public class SsoAuthController {
      * 20260324-陈伟华-获取当前登录用户信息
      */
     @Operation(summary = "获取当前用户信息", description = "通过Token获取用户信息")
+    @SaIgnore
     @GetMapping("/api/user/info")
     public R<Map<String, Object>> getUserInfo(
             @Parameter(description = "Token") @RequestParam String token) {

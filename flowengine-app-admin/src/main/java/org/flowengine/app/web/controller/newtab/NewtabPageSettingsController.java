@@ -11,6 +11,7 @@ import org.flowengine.app.web.domain.vo.NewtabPageSettingsVo;
 import org.flowengine.app.web.service.INewtabPageSettingsService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,10 +32,20 @@ public class NewtabPageSettingsController {
 
     private final INewtabPageSettingsService pageSettingsService;
 
+    /**
+     * 全局配置写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建配置", description = "创建新的页面设置配置")
-    public R<Long> create(@RequestBody NewtabPageSettingsBo bo) {
+    public R<Long> create(@Validated @RequestBody NewtabPageSettingsBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护页面设置配置");
+        }
         Long id = pageSettingsService.create(bo);
         return R.ok("创建成功", id);
     }
@@ -42,7 +53,10 @@ public class NewtabPageSettingsController {
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新配置", description = "更新页面设置配置")
-    public R<Void> update(@RequestBody NewtabPageSettingsBo bo) {
+    public R<Void> update(@Validated @RequestBody NewtabPageSettingsBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护页面设置配置");
+        }
         boolean result = pageSettingsService.update(bo);
         return result ? R.ok() : R.fail("更新失败");
     }
@@ -51,6 +65,9 @@ public class NewtabPageSettingsController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除配置", description = "删除指定配置")
     public R<Void> delete(@Parameter(description = "配置ID") @RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护页面设置配置");
+        }
         boolean result = pageSettingsService.delete(id);
         return result ? R.ok() : R.fail("删除失败");
     }

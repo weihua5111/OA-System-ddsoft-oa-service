@@ -19,7 +19,6 @@ import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.excel.utils.ExcelUtil;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.flowengine.common.result.R;
-import org.flowengine.system.service.ISysOssService;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,7 +52,6 @@ public class FlowModelController {
     private final FlowModelApplicationService flowModelApplicationService;
     private final ModelIdResolver modelIdResolver;
     private final ObjectMapper objectMapper;
-    private final ISysOssService ossService;
 
     /**
      * 把前端传来的 id 解析成 fe_wf_model.id（Long）。
@@ -66,108 +64,23 @@ public class FlowModelController {
         return modelIdResolver.resolve(id);
     }
 
-    // ==================== 图片附件 ossId ↔ URL 转换工具 ====================
+    // ==================== 图片字段语义 ====================
 
     /**
-     * ossId 字段值可能是：
-     *   1. ossId 纯数字字符串 → 本身即 ossId
-     *   2. /resource/oss/download/{ossId} → 提取末尾数字
-     *   3. 包含 ossId=xxx 的 URL 参数 → 提取等号后数字
-     * 返回 null 表示无效值（非数字），直接用原始值
+     * 20261017-chenweihua：cover / preview / createImage 三个字段的契约是
+     * <b>相对路径</b>（形如 {@code workflow/2026-07/xxx.png}），不是 sys_oss 主键。
+     * 契约在 {@code WorkflowModelPO}、{@code ModelBusinessFields} 的字段注释和
+     * 前端 {@code ProcessDefAddModal.toRelPath()} 三处一致声明。
+     * <p>
+     * <b>为什么服务端不再做 ossId → URL 转换</b>：本类原先有 parseOssId/resolveOssUrl
+     * 把字段值当 ossId 解析（纯数字 / {@code /resource/oss/download/{id}} / {@code ossId=xxx}
+     * 三个分支）。对相对路径而言三个分支全部落空，只能靠"解析不出 → 原样返回"兜底，
+     * 属于对正确数据不生效的死逻辑；更糟的是「纯数字相对路径」（例如按日期命名的上传路径）
+     * 会被当成 ossId 去查 sys_oss，一旦 ID 恰好撞上就会<b>静默返回另一张图</b>。
+     * <p>
+     * <b>拼接 baseURL 是前端的事</b>：前端 {@code formatImageUrl()} 已按
+     * 「http 开头 → 原样；否则拼 imageBaseUrl」处理，服务端再解析一遍只会造成双重真相。
      */
-    private Long parseOssId(String fieldValue) {
-        if (fieldValue == null || fieldValue.isBlank()) {
-            return null;
-        }
-        String s = fieldValue.trim();
-
-        // 分支1: 纯数字 → 当作 ossId
-        if (s.matches("^[0-9]+$")) {
-            return Long.parseLong(s);
-        }
-
-        // 分支2: /resource/oss/download/{id} → 提取末尾数字
-        if (s.contains("/resource/oss/download/")) {
-            String numPart = s.substring(s.lastIndexOf('/') + 1);
-            if (numPart.matches("^[0-9]+$")) {
-                return Long.parseLong(numPart);
-            }
-        }
-
-        // 分支3: 包含 ossId=xxx → 提取等号后数字
-        if (s.contains("ossId=")) {
-            int eqIdx = s.indexOf("ossId=");
-            String numPart = s.substring(eqIdx + 6).split("[^0-9]")[0];
-            if (!numPart.isEmpty()) {
-                return Long.parseLong(numPart);
-            }
-        }
-
-        // 无法解析，返回 null（保留原值给业务逻辑判断）
-        return null;
-    }
-
-    /**
-     * 将 ossId 转为可访问的 URL（私有桶自动生成 120s 预签名）
-     */
-    private String resolveOssUrl(String fieldValue) {
-        Long ossId = parseOssId(fieldValue);
-        if (ossId == null) {
-            // 无法解析ossId时，尝试原样返回（可能是外部直链）
-            return fieldValue;
-        }
-        try {
-            // selectUrlByIds 内部会做 private 桶 120s 预签名处理
-            String url = ossService.selectUrlByIds(String.valueOf(ossId));
-            return (url != null && !url.isBlank()) ? url : fieldValue;
-        } catch (Exception e) {
-            log.warn("[resolveOssUrl] ossId={} 转URL失败: {}", ossId, e.getMessage());
-            return fieldValue;
-        }
-    }
-
-    /**
-     * 单个字段 ossId→URL 转换
-     */
-    private void enrichImageUrl(FlowModelDTO dto, java.util.function.Supplier<String> getter, java.util.function.Consumer<String> setter) {
-        String raw = getter.get();
-        if (raw == null || raw.isBlank()) return;
-        String resolved = resolveOssUrl(raw);
-        setter.accept(resolved);
-    }
-
-    /**
-     * 多图字段 ossId→URL 转换（逗号分隔多个 ossId）
-     */
-    private void enrichImageUrls(FlowModelDTO dto, java.util.function.Supplier<String> getter, java.util.function.Consumer<String> setter) {
-        String raw = getter.get();
-        if (raw == null || raw.isBlank()) return;
-        String[] parts = raw.split(",");
-        StringBuilder resolved = new StringBuilder();
-        for (int i = 0; i < parts.length; i++) {
-            String part = parts[i].trim();
-            if (i > 0) resolved.append(',');
-            resolved.append(resolveOssUrl(part));
-        }
-        setter.accept(resolved.toString());
-    }
-
-    /**
-     * 对 FlowModelDTO 的图片字段批量做 ossId→URL 转换（查询返回前调用）
-     */
-    private void enrichImageUrls(FlowModelDTO dto) {
-        enrichImageUrl(dto, () -> dto.getCover(), dto::setCover);
-        enrichImageUrl(dto, () -> dto.getCreateImage(), dto::setCreateImage);
-        enrichImageUrls(dto, () -> dto.getPreview(), dto::setPreview);
-    }
-
-    /**
-     * 对列表中每个 DTO 批量做图片字段转换
-     */
-    private void enrichImageUrls(PageResult<FlowModelDTO> pageResult) {
-        if (pageResult == null || pageResult.getList() == null) return;
-        pageResult.getList().forEach(this::enrichImageUrls);
-    }
 
     /**
      * 获取模型列表
@@ -181,7 +94,6 @@ public class FlowModelController {
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "10") Integer size) {
         PageResult<FlowModelDTO> result = flowModelApplicationService.list(name, categoryId, page, size);
-        enrichImageUrls(result);
         return R.ok(result);
     }
 
@@ -201,7 +113,6 @@ public class FlowModelController {
         if (dto == null) {
             return R.fail("模型不存在: " + id);
         }
-        enrichImageUrls(dto);
         return R.ok(dto);
     }
 
@@ -346,7 +257,6 @@ public class FlowModelController {
         String xml = body == null ? null : body.get("xml");
         String name = body == null ? null : body.get("name");
         FlowModelDTO dto = flowModelApplicationService.saveAsNewVersion(resolve(id), xml, name);
-        if (dto != null) enrichImageUrls(dto);
         return R.ok(dto);
     }
 
@@ -374,7 +284,6 @@ public class FlowModelController {
             @Parameter(description = "模型ID（兼容 Long/procdefId/deploymentId）") @PathVariable String id) {
         Long modelId = resolve(id);
         FlowModelDTO dto = flowModelApplicationService.restoreModel(modelId);
-        if (dto != null) enrichImageUrls(dto);
         return R.ok(dto);
     }
 

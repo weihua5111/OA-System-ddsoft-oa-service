@@ -1,5 +1,6 @@
 package org.flowengine.market.application.library.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,6 +12,7 @@ import org.flowengine.market.config.MarketLockService;
 import org.flowengine.market.infrastructure.mapper.MarketBookMapper;
 import org.flowengine.market.infrastructure.persistence.MarketBookPO;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 
@@ -117,6 +119,11 @@ public class MarketBookService {
      * 更新图书（分布式锁 + 缓存淘汰）
      */
     public void updateBook(String id, MarketBookPO book) {
+        MarketBookPO existing = bookMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("图书不存在");
+        }
+        checkOwner(existing.getCreateUser());
         if (!lockService.tryExecute(MarketConstants.LOCK_BOOK_FAVORITE + id, () -> {
             book.setId(id);
             bookMapper.updateById(book);
@@ -132,10 +139,29 @@ public class MarketBookService {
      * 删除图书（缓存淘汰）
      */
     public void deleteBook(String id) {
+        MarketBookPO existing = bookMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("图书不存在");
+        }
+        checkOwner(existing.getCreateUser());
         bookMapper.deleteById(id);
         log.info("[Market] Delete book, id={}", id);
         cacheService.evictBookDetail(id);
         cacheService.evictBookListCache();
+    }
+
+    /**
+     * 归属校验：超级管理员放行；否则仅创建本人可改/删
+     */
+    private void checkOwner(String createUser) {
+        if (LoginHelper.isSuperAdmin()) {
+            return;
+        }
+        String currentLoginId = StpUtil.getLoginIdAsString();
+        if (currentLoginId.equals(createUser)) {
+            return;
+        }
+        throw new ServiceException("无权操作他人发布的图书");
     }
 
     // ==================== 收藏/下载（分布式锁） ====================

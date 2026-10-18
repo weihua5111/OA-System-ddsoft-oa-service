@@ -95,4 +95,45 @@ public interface ProcessOperateLogMapper extends BaseMapper<ProcessOperateLogPO>
      */
     @Delete("DELETE FROM fe_wf_operate_log WHERE process_instance_id IN (SELECT inst_id FROM fe_wf_inst_info WHERE proc_key = #{procKey})")
     int deleteByProcKey(@Param("procKey") String procKey);
+
+    /**
+     * 20261018-chenweihua-新增：按「流程定义 + 操作时间区间」统计<b>各步骤</b>的办理次数。
+     *
+     * <p>背景：{@code ProcessMonitorController#countInstStepDealNum} 要的是
+     * 「某流程在指定日期区间内每个节点各办了多少件」。原实现没有任何查询能力，
+     * 只有 {@code countByInstIdAndStepIdAndOperator}（按实例+步骤+人）与
+     * {@code countByProcessInstanceId}（按实例），都表达不了这个口径。
+     *
+     * <p>为什么不按实例逐个再按步骤查：那正是 N+1 —— 区间内 500 个实例就是 500 次查询。
+     * 这里用一条 JOIN + GROUP BY 让数据库一次算完。
+     *
+     * <p>口径说明：
+     * <ul>
+     *   <li>关联键是 {@code fe_wf_operate_log.process_instance_id = fe_wf_inst_info.inst_id}，
+     *       与本类 {@link #deleteByProcKey} 的关联方式保持一致。</li>
+     *   <li>时间过滤用 {@code operate_time}（办理发生时间），不是 {@code create_time}（日志落库时间）——
+     *       「办理了多少件」按发生时间统计才有意义。</li>
+     *   <li>不按 operator 过滤：监控看板的语义是「这个流程整体办了多少件」，
+     *       按人过滤是「我的待办」，那是另一套接口的职责。</li>
+     * </ul>
+     *
+     * @param procKey  流程定义 key（{@code fe_wf_inst_info.proc_key}）
+     * @param timeFrom 区间起（含），格式 {@code yyyy-MM-dd HH:mm:ss}；为空则不限下界
+     * @param timeTo   区间止（含），格式 {@code yyyy-MM-dd HH:mm:ss}；为空则不限上界
+     * @return 每行 {@code {stepId, stepInstanceId, count}}，按 count 降序；无命中返回空列表
+     */
+    @Select("<script>"
+            + "SELECT l.step_instance_id AS \"stepId\", l.step_instance_id AS \"stepInstanceId\", COUNT(*) AS \"count\" "
+            + "FROM fe_wf_operate_log l "
+            + "JOIN fe_wf_inst_info i ON i.inst_id = l.process_instance_id "
+            + "WHERE i.proc_key = #{procKey} "
+            + "<if test='timeFrom != null and timeFrom != \"\"'>AND l.operate_time &gt;= #{timeFrom} </if>"
+            + "<if test='timeTo != null and timeTo != \"\"'>AND l.operate_time &lt;= #{timeTo} </if>"
+            + "GROUP BY l.step_instance_id "
+            + "ORDER BY COUNT(*) DESC"
+            + "</script>")
+    java.util.List<java.util.Map<String, Object>> countGroupByStepIdForProcKey(
+            @Param("procKey") String procKey,
+            @Param("timeFrom") String timeFrom,
+            @Param("timeTo") String timeTo);
 }

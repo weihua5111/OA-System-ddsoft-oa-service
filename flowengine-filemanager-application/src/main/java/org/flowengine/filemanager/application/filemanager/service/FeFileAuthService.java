@@ -488,7 +488,9 @@ public class FeFileAuthService {
      * 20260401-删除文件所有权限
      */
     @Transactional(rollbackFor = Exception.class)
-    public void deleteFileAuths(Long fileId) {
+    public void deleteFileAuths(Long fileId, String userId) {
+        // ✅ R2-C 审计 C-11：仅文件所有者（或持 owner 权限位者）可清空该文件全部授权
+        requireOwnerOrAdmin(fileId, userId);
         authRepository.deleteByFileId(fileId);
         log.info("删除文件权限: fileId={}", fileId);
     }

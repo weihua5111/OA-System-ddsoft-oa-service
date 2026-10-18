@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -128,6 +129,7 @@ public class SysMenuVerifyController {
      */
     @Operation(summary = "保存菜单扩展配置", description = "保存菜单的扩展配置信息")
     @PostMapping("/config")
+    @SaCheckPermission("system:menuVerify:edit")
     public Boolean saveMenuExtend(@Validated @RequestBody SysMenuExtendSaveDTO dto) {
         
         SysMenuExtend extend = new SysMenuExtend();

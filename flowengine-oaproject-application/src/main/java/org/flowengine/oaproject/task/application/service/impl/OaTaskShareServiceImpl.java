@@ -2,9 +2,12 @@ package org.flowengine.oaproject.task.application.service.impl;
 
 import com.baomidou.mybatisplus.core.exceptions.MybatisPlusException;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.oaproject.task.application.dto.OaTaskShareCreateDTO;
 import org.flowengine.oaproject.task.application.dto.OaTaskShareLogVO;
 import org.flowengine.oaproject.task.application.dto.OaTaskShareVO;
+import org.flowengine.oaproject.task.application.service.OaTaskPermService;
 import org.flowengine.oaproject.task.application.service.OaTaskShareService;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskPO;
 import org.flowengine.oaproject.task.infrastructure.entity.CollabTaskShareLogPO;
@@ -36,13 +39,16 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
     private final CollabTaskShareMapper shareMapper;
     private final CollabTaskShareLogMapper shareLogMapper;
     private final CollabTaskMapper taskMapper;
+    private final OaTaskPermService taskPermService;
 
     public OaTaskShareServiceImpl(CollabTaskShareMapper shareMapper,
                                   CollabTaskShareLogMapper shareLogMapper,
-                                  CollabTaskMapper taskMapper) {
+                                  CollabTaskMapper taskMapper,
+                                  OaTaskPermService taskPermService) {
         this.shareMapper = shareMapper;
         this.shareLogMapper = shareLogMapper;
         this.taskMapper = taskMapper;
+        this.taskPermService = taskPermService;
     }
 
     @Override
@@ -68,10 +74,14 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
 
     @Override
     public List<OaTaskShareVO> listByTask(Long taskId) {
+        Long currentUser = LoginHelper.getUserId();
+        boolean privileged = isPrivileged(currentUser);
         return shareMapper.selectList(Wrappers.<CollabTaskSharePO>lambdaQuery()
                         .eq(taskId != null, CollabTaskSharePO::getTaskId, taskId)
                         .orderByDesc(CollabTaskSharePO::getCreateTime))
-                .stream().map(this::toVO).collect(Collectors.toList());
+                .stream()
+                .filter(po -> privileged || java.util.Objects.equals(po.getCreatorId(), currentUser))
+                .map(this::toVO).collect(Collectors.toList());
     }
 
     @Override
@@ -121,12 +131,23 @@ public class OaTaskShareServiceImpl implements OaTaskShareService {
 
     @Override
     public List<OaTaskShareLogVO> listLog(Long shareId) {
+        CollabTaskSharePO po = getExisting(shareId);
+        Long currentUser = LoginHelper.getUserId();
+        if (!isPrivileged(currentUser) && !java.util.Objects.equals(po.getCreatorId(), currentUser)) {
+            // 不区分"不存在/无权"，避免枚举 shareId 探测他人分享访问日志
+            throw new ServiceException("分享不存在");
+        }
         return shareLogMapper.selectList(Wrappers.<CollabTaskShareLogPO>lambdaQuery()
                         .eq(CollabTaskShareLogPO::getShareId, shareId)
                         .orderByDesc(CollabTaskShareLogPO::getAccessTime))
                 .stream().map(l -> new OaTaskShareLogVO(l.getId(), l.getShareId(), l.getVisitorName(),
                         l.getVisitorIp(), l.getVisitorUa(), l.getAction(), l.getAccessTime()))
                 .collect(Collectors.toList());
+    }
+
+    private boolean isPrivileged(Long userId) {
+        String role = taskPermService.roleOf(userId);
+        return OaTaskPermService.ROLE_SYSTEM.equals(role) || OaTaskPermService.ROLE_LEADER.equals(role);
     }
 
     private CollabTaskSharePO getExisting(Long id) {

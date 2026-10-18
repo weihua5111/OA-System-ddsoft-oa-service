@@ -109,7 +109,7 @@ effective-*.xml
 # 被排除目录下（"It is not possible to re-include a file if a parent directory of
 # that file is excluded"），那样下面的 ! 规则会全部失效。
 # .sql 文件由下方 **/*.sql + 例外规则统一处理，这里只排除非迁移内容。
-/script/ddl/postgresql/migrations/backup/
+# （migrations/backup/ 的排除规则移到下方放行规则之后，见 N4-08）
 /script/*.sh
 /toos/
 /_check_cms.sql
@@ -132,6 +132,29 @@ effective-*.xml
 !/docs/**/*.sql
 !*/doc/**/*.sql
 !*/docs/**/*.sql
+
+# N4-08：显式排除 migrations/backup 子树。本条必须排在上面的
+# !/script/ddl/postgresql/migrations/**/*.sql 放行规则之后（gitignore 后匹配者胜）；
+# 放前面会被放行规则覆盖失效，且父目录先被排除会导致 ! 规则无法重新包含其中文件。
+/script/ddl/postgresql/migrations/backup/**
+
+# 20261018-chenweihua：禁止 db/ 根目录下的整库 dump 入库。
+# 本条必须排在上面的 !**/db/** 之后 —— .gitignore 是「后匹配者胜」，
+# 放前面会被 db/ 的放行规则覆盖掉，等于没写。
+#
+# 起因：db/public.fixed.sql（9.12 MB 整库 dump）在 2026-09-01 由 fc9f37b7 提交入库，
+# 实测含 19,518 条真实 INSERT，其中包括：
+#   - sys_user 的 BCrypt 口令哈希、手机号、邮箱
+#   - sys_client 的 client_id 与 client_secret 明文
+#   - act_ge_bytearray 里的 Flowable 已部署 BPMN 定义
+#   - act_ru_task / fe_wf_inst_info / sys_role_menu 等业务数据
+# 凭据已在 git 历史里，删除文件不能消除，只能轮换（client_secret 已于 2026-10-17 轮换）
+# 并阻断后续。需要分发这类 dump 请走 CI 制品库或对象存储，不要进仓库。
+#
+# 限定 db/*.sql（不含子目录）是为了保住 db/migration/ 与 db/baseline/：
+# gitignore 的 * 不匹配 /，所以 db/migration/*.sql 不会被这条命中。
+db/*.sql
+db/*.SQL
 
 ######################################################################
 # Backup & Temp Files

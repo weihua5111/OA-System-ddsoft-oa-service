@@ -1,5 +1,6 @@
 package org.flowengine.application.report.service;
 
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.domain.model.report.entity.ReportDesign;
 import org.flowengine.domain.model.report.valueobject.ReportStatusEnum;
 import org.flowengine.domain.service.report.ReportDomainService;
@@ -50,6 +51,11 @@ public class ReportDesignApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public ReportDesignResponseDTO updateReport(ReportDesignRequestDTO request, Long updateBy) {
         log.info("更新报表: id={}, name={}", request.getReportId(), request.getReportName());
+
+        // R2-F-12：写路径归属校验——仅报表创建人或管理员可修改（公开仅代表可读）
+        ReportDesign existing = reportDesignRepository.findById(request.getReportId())
+                .orElseThrow(() -> new IllegalArgumentException("报表不存在"));
+        assertWritable(existing, updateBy);
 
         ReportDesign reportDesign = toEntity(request);
         reportDesign.setReportId(request.getReportId());
@@ -106,6 +112,10 @@ public class ReportDesignApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public ReportDesignResponseDTO publishReport(Long reportId, Long publishBy) {
         log.info("发布报表: id={}", reportId);
+        // R2-F-12：仅创建人或管理员可发布
+        ReportDesign report = reportDesignRepository.findById(reportId)
+                .orElseThrow(() -> new IllegalArgumentException("报表不存在"));
+        assertWritable(report, publishBy);
         ReportDesign published = reportDomainService.publishReport(reportId, publishBy);
         return toResponseDTO(published);
     }
@@ -116,6 +126,10 @@ public class ReportDesignApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public ReportDesignResponseDTO archiveReport(Long reportId, Long archiveBy) {
         log.info("归档报表: id={}", reportId);
+        // R2-F-12：仅创建人或管理员可归档
+        ReportDesign report = reportDesignRepository.findById(reportId)
+                .orElseThrow(() -> new IllegalArgumentException("报表不存在"));
+        assertWritable(report, archiveBy);
         ReportDesign archived = reportDomainService.archiveReport(reportId, archiveBy);
         return toResponseDTO(archived);
     }
@@ -124,8 +138,12 @@ public class ReportDesignApplicationService {
      * 删除报表
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean deleteReport(Long reportId) {
+    public boolean deleteReport(Long reportId, Long currentUserId) {
         log.info("删除报表: id={}", reportId);
+        // R2-F-12：仅创建人或管理员可删除
+        ReportDesign report = reportDesignRepository.findById(reportId)
+                .orElseThrow(() -> new IllegalArgumentException("报表不存在"));
+        assertWritable(report, currentUserId);
         return reportDomainService.deleteReport(reportId);
     }
 
@@ -133,8 +151,14 @@ public class ReportDesignApplicationService {
      * 批量删除报表
      */
     @Transactional(rollbackFor = Exception.class)
-    public int deleteReports(List<Long> reportIds) {
+    public int deleteReports(List<Long> reportIds, Long currentUserId) {
         log.info("批量删除报表: ids={}", reportIds);
+        // R2-F-12：逐条归属校验，仅创建人或管理员可删除自己的报表
+        for (Long reportId : reportIds) {
+            ReportDesign report = reportDesignRepository.findById(reportId)
+                    .orElseThrow(() -> new IllegalArgumentException("报表不存在: " + reportId));
+            assertWritable(report, currentUserId);
+        }
         return reportDesignRepository.deleteByIds(reportIds);
     }
 
@@ -174,6 +198,19 @@ public class ReportDesignApplicationService {
      */
     public boolean hasAccessPermission(Long reportId, Long userId, boolean isAdmin) {
         return reportDomainService.hasAccessPermission(reportId, userId, isAdmin);
+    }
+
+    /**
+     * R2-F-12：报表写路径归属校验——创建人本人或管理员放行，否则拒绝（公开报表仅代表可读，不授予写权限）
+     */
+    private void assertWritable(ReportDesign report, Long currentUserId) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (currentUserId != null && currentUserId.equals(report.getCreateBy())) {
+            return;
+        }
+        throw new IllegalArgumentException("无权操作该报表");
     }
 
     /**

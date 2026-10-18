@@ -54,12 +54,6 @@
             <artifactId>flowengine-common-security</artifactId>
         </dependency>
 
-        <!-- RuoYi Common Core -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- Redis 缓存 -->
         <dependency>
             <groupId>org.flowengine</groupId>

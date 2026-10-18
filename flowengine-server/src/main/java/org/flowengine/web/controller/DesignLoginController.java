@@ -8,9 +8,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.constant.SystemConstants;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.enums.LoginType;
 import org.flowengine.common.core.exception.user.UserException;
 import org.flowengine.common.core.utils.StringUtils;
 import cn.hutool.core.util.ObjectUtil;
+import org.flowengine.common.ratelimiter.annotation.RateLimiter;
+import org.flowengine.common.ratelimiter.enums.LimitType;
 import org.flowengine.common.tenant.helper.TenantHelper;
 import org.flowengine.common.core.domain.dto.PostDTO;
 import org.flowengine.common.core.domain.dto.RoleDTO;
@@ -26,6 +29,7 @@ import org.flowengine.system.mapper.SysUserMapper;
 import org.flowengine.system.service.ISysPermissionService;
 import org.flowengine.system.service.ISysPostService;
 import org.flowengine.system.service.ISysRoleService;
+import org.flowengine.web.service.SysLoginService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -46,9 +50,10 @@ import java.util.Map;
  */
 @Slf4j
 @RequiredArgsConstructor
-@SaIgnore
 @RestController
 @RequestMapping("/api")
+// 20261018-chenweihua-安全整改（L-6）：类级 @SaIgnore 已删除，改为方法级。
+// 登录接口必须匿名，写在类上会让将来挂到 /api 下的新端点默认匿名且无提示。
 public class DesignLoginController {
 
     private final SysUserMapper userMapper;
@@ -56,6 +61,7 @@ public class DesignLoginController {
     private final ISysRoleService roleService;
     private final ISysPostService postService;
     private final ISysPermissionService permissionService;
+    private final SysLoginService loginService;
 
     /**
      * 20260326-陈伟华-设计器兼容登录接口
@@ -74,6 +80,8 @@ public class DesignLoginController {
      *   "msg": "登录成功"
      * }
      */
+    @RateLimiter(time = 60, count = 20, limitType = LimitType.IP)
+    @SaIgnore
     @PostMapping("/login")
     public R<Map<String, Object>> login(
             @RequestParam(required = false) String username,
@@ -129,9 +137,9 @@ public class DesignLoginController {
                 }
 
                 // 20260326-陈伟华-RuoYi 用 BCrypt，前端传明文密码，直接比对
-                if (!BCrypt.checkpw(password, dromaraUser.getPassword())) {
-                    throw new UserException("user.password.not.match", 0);
-                }
+                // R2-E 修复：复用 SysLoginService.checkLogin 的 Redis 失败计数 + 锁定机制，替代裸 BCrypt 比对
+                loginService.checkLogin(LoginType.PASSWORD, tenantId, username,
+                    () -> !BCrypt.checkpw(password, dromaraUser.getPassword()));
                 log.info("[DesignLogin /api/login] 密码校验通过，构建 ruoyi 版 LoginUser...");
 
                 // 20260508-陈伟华-构建完整 LoginUser（包含权限，供 LoginHelper.getLoginUser() 使用）
@@ -191,7 +199,8 @@ public class DesignLoginController {
         }
 
         String newToken = StpUtil.getTokenValue();
-        log.info("[DesignLogin /api/login] 登录成功: {}, token前缀={}", username, newToken.substring(0, Math.min(20, newToken.length())));
+        // R2-E 修复：日志不再打印 token 前缀，避免令牌片段写入日志
+        log.info("[DesignLogin /api/login] 登录成功: {}", username);
 
         // 20260326-陈伟华-构建前端期望的返回值
         Map<String, Object> data = new HashMap<>();

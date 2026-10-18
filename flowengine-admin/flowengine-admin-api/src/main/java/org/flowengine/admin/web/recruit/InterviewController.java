@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.recruit;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +21,8 @@ import java.util.List;
  * 招聘管理REST API - 面试安排
  *
  * @author 陈伟华
+ * <p>
+ * 20261017-安全整改（F-10）：补 recruit:interview:* 权限码，改为 HR 权限可控。
  */
 @Slf4j
 @RestController("feInterviewController")
@@ -30,6 +33,7 @@ public class InterviewController {
 
     private final InterviewService interviewService;
 
+    @SaCheckPermission("recruit:interview:query")
     @GetMapping("/list")
     @Operation(summary = "获取面试安排列表")
     public R<IPage<InterviewEntity>> list(InterviewQueryDTO query) {
@@ -37,6 +41,7 @@ public class InterviewController {
         return R.ok(page);
     }
 
+    @SaCheckPermission("recruit:interview:query")
     @GetMapping("/{id}")
     @Operation(summary = "获取面试安排详情")
     public R<InterviewEntity> detail(
@@ -45,6 +50,7 @@ public class InterviewController {
         return R.ok(interview);
     }
 
+    @SaCheckPermission("recruit:interview:add")
     @PostMapping
     @Operation(summary = "新增面试安排")
     public R<InterviewEntity> create(@Validated @RequestBody InterviewSaveDTO dto) {
@@ -52,6 +58,7 @@ public class InterviewController {
         return R.ok(interview);
     }
 
+    @SaCheckPermission("recruit:interview:edit")
     @PutMapping
     @Operation(summary = "更新面试安排")
     public R<InterviewEntity> update(@Validated @RequestBody InterviewSaveDTO dto) {
@@ -59,6 +66,7 @@ public class InterviewController {
         return R.ok(interview);
     }
 
+    @SaCheckPermission("recruit:interview:remove")
     @DeleteMapping("/{id}")
     @Operation(summary = "删除面试安排")
     public R<Void> delete(
@@ -67,6 +75,7 @@ public class InterviewController {
         return R.ok();
     }
 
+    @SaCheckPermission("recruit:interview:query")
     @GetMapping("/resume/{resumeId}")
     @Operation(summary = "根据简历ID获取面试安排")
     public R<List<InterviewEntity>> listByResumeId(
@@ -75,6 +84,7 @@ public class InterviewController {
         return R.ok(list);
     }
 
+    @SaCheckPermission("recruit:interview:query")
     @GetMapping("/interviewer/{interviewerId}")
     @Operation(summary = "根据面试官ID获取面试安排")
     public R<List<InterviewEntity>> listByInterviewerId(
@@ -83,6 +93,7 @@ public class InterviewController {
         return R.ok(list);
     }
 
+    @SaCheckPermission("recruit:interview:query")
     @GetMapping("/pending")
     @Operation(summary = "获取待面试安排")
     public R<List<InterviewEntity>> pendingList() {
@@ -90,6 +101,7 @@ public class InterviewController {
         return R.ok(list);
     }
 
+    @SaCheckPermission("recruit:interview:edit")
     @PutMapping("/{id}/result")
     @Operation(summary = "更新面试结果")
     public R<Void> updateResult(

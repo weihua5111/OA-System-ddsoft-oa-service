@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.formanalysis.application.dto.*;
 import org.flowengine.formanalysis.application.service.TrendAnalysisApplicationService;
 import org.flowengine.formanalysis.domain.model.aggregate.TrendAnalysis;
@@ -45,6 +46,8 @@ public class TrendAnalysisApplicationServiceImpl implements TrendAnalysisApplica
     public TrendAnalysisVO updateTrend(TrendAnalysisRequestDTO request, String userId) {
         TrendAnalysis trend = trendAnalysisRepository.findById(request.getId())
                 .orElseThrow(() -> new IllegalArgumentException("趋势分析不存在: " + request.getId()));
+        // R2-F-20：更新校验 owner/管理员
+        assertOwnerOrAdmin(trend.getCreateBy(), userId);
 
         BeanUtil.copyProperties(request, trend, "id", "createBy", "createTime");
         trend.setUpdateBy(userId);
@@ -56,7 +59,11 @@ public class TrendAnalysisApplicationServiceImpl implements TrendAnalysisApplica
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteTrend(Long id) {
+    public void deleteTrend(Long id, String userId) {
+        TrendAnalysis trend = trendAnalysisRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("趋势分析不存在: " + id));
+        // R2-F-20：删除校验 owner/管理员
+        assertOwnerOrAdmin(trend.getCreateBy(), userId);
         trendAnalysisRepository.deleteById(id);
     }
 
@@ -185,6 +192,19 @@ public class TrendAnalysisApplicationServiceImpl implements TrendAnalysisApplica
 
         trendAnalysisRepository.update(trend);
         return trend.getFollowUserIds() != null && trend.getFollowUserIds().contains(userId);
+    }
+
+    /**
+     * R2-F-20：owner(createBy) 本人或管理员放行，否则拒绝
+     */
+    private void assertOwnerOrAdmin(String owner, String userId) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (owner != null && owner.equals(userId)) {
+            return;
+        }
+        throw new IllegalArgumentException("无权操作该趋势分析");
     }
 
     private TrendAnalysisVO toVO(TrendAnalysis trend) {

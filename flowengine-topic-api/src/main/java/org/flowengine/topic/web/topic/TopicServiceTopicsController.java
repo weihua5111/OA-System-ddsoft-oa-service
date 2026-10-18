@@ -47,9 +47,13 @@ public class TopicServiceTopicsController {
         }
     }
 
+    // R2-F-17：全局服务专题位配置无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody TopicServiceTopics topics) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护服务专题配置");
+            }
             String userId = LoginHelper.getUserIdStr();
             serviceTopicsService.save(topics, userId);
             return R.ok();
@@ -62,6 +66,9 @@ public class TopicServiceTopicsController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护服务专题配置");
+            }
             if (!serviceTopicsService.delete(id)) {
                 return R.fail("记录不存在");
             }

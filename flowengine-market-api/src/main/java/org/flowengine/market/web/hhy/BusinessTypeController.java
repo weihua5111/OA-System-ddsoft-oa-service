@@ -1,8 +1,10 @@
 package org.flowengine.market.web.hhy;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.market.application.hhy.service.BusinessTypeService;
 import org.flowengine.market.common.MarketConstants;
@@ -49,6 +51,7 @@ public class BusinessTypeController {
     /**
      * 创建业务类型
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @PostMapping
     @RateLimiter(name = MarketConstants.RATE_LIMIT_DEFAULT)
     public R<Long> create(@RequestBody BusinessTypePO businessType) {
@@ -59,6 +62,7 @@ public class BusinessTypeController {
     /**
      * 更新业务类型
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @PutMapping("/{id}")
     @RateLimiter(name = MarketConstants.RATE_LIMIT_DEFAULT)
     public R<Void> update(@PathVariable Long id, @RequestBody BusinessTypePO businessType) {
@@ -70,6 +74,7 @@ public class BusinessTypeController {
     /**
      * 删除业务类型
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @DeleteMapping("/{id}")
     @RateLimiter(name = MarketConstants.RATE_LIMIT_DEFAULT)
     public R<Void> delete(@PathVariable Long id) {

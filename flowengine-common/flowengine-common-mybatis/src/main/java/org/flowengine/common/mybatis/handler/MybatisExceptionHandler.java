@@ -6,7 +6,10 @@ import com.baomidou.dynamic.datasource.exception.CannotFindDataSourceException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.spring.MyBatisSystemException;
+import org.springframework.core.annotation.Order;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * @author 陈伟华
  */
 @Slf4j
+@Order(100)
 @RestControllerAdvice
 public class MybatisExceptionHandler {
 
@@ -47,6 +51,26 @@ public class MybatisExceptionHandler {
         }
         log.error("请求地址'{}', Mybatis系统异常", requestURI, e);
         return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, e.getMessage());
+    }
+
+    /**
+     * 通用数据访问异常（SQL 语法错、连接池耗尽、statement_timeout、连接中断等）。
+     * <p>
+     * 2026-10-17：workflow 步骤配置读路径改为不再吞 SQL 异常后，BadSqlGrammarException /
+     * DataAccessResourceFailureException 这类会一路冒泡到 web 层。此前本类只处理
+     * DuplicateKeyException 与 MyBatisSystemException，二者都盖不住通用 DataAccessException，
+     * 于是它落到 {@code GlobalExceptionHandler#handleRuntimeException}，那里是
+     * {@code R.fail(e.getMessage())} —— 把数据库原始报错（表名、列名、SQL 片段）直接回给前端。
+     * <p>
+     * 这里补一个兜底：日志里保留完整堆栈便于排查，返回给前端的是固定文案。
+     * 同时给本类加 {@code @Order(100)}，让 DAO 层异常的处理不再依赖多个无序
+     * {@code @RestControllerAdvice} 的 bean 注册顺序（原先谁赢是不确定的）。
+     */
+    @ExceptionHandler({DataAccessException.class, PersistenceException.class})
+    public R<Void> handleDataAccessException(Exception e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}',数据访问异常", requestURI, e);
+        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "数据访问异常，请稍后重试");
     }
 
     /**

@@ -160,9 +160,13 @@ public class FormApplicationController {
     /**
      * 20260328-陈伟华-保存应用
      */
+    // R2-F-05：全局应用注册表写操作无已注册权限点，按规范用管理员内联守卫，不新增未注册权限点
     @PostMapping("/save")
     public R<String> save(@RequestBody Map<String, Object> appData) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权新增应用注册表项");
+            }
             org.flowengine.common.core.domain.R<String> result = formApplicationService.save(appData);
             if (result != null && result.getData() != null) {
                 return R.ok("保存成功", result.getData());
@@ -176,10 +180,16 @@ public class FormApplicationController {
 
     /**
      * 20260328-陈伟华-删除应用
+     * R2-F-05：删除误用 GET（CSRF 面），改为 DELETE；保留受管理员守卫的 GET 兼容旧前端。
+     * 全局注册表删除无已注册权限点，按规范用管理员内联守卫。
      */
+    @DeleteMapping("/delete")
     @GetMapping("/delete")
     public R<Void> delete(@RequestParam String... id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权删除应用注册表项");
+            }
             boolean result = formApplicationService.delete(id);
             if (result) {
                 return R.ok();
@@ -252,10 +262,14 @@ public class FormApplicationController {
     /**
      * 20260328-陈伟华-更新排序
      */
+    // R2-F-05：全局排序属注册表管理写操作，管理员内联守卫
     @PostMapping("/updateSortNo")
     public R<Void> updateSortNo(@RequestBody Map<String, Object> params) {
         try {
-            String[] ids = params.get("id") != null ? 
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权调整应用排序");
+            }
+            String[] ids = params.get("id") != null ?
                 ((List<String>) params.get("id")).toArray(new String[0]) : null;
             Integer[] sortNos = params.get("sortNo") != null ? 
                 ((List<Integer>) params.get("sortNo")).toArray(new Integer[0]) : null;

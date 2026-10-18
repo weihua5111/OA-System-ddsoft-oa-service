@@ -1,5 +1,6 @@
 package org.flowengine.api.market.product.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -53,6 +54,7 @@ public class PriceController {
     /**
      * 创建价格
      */
+    @SaCheckPermission("market:product:price:add")
     @PostMapping
     @Operation(summary = "创建价格")
     public R<String> create(@Valid @RequestBody PriceCreateDTO dto) {
@@ -63,6 +65,7 @@ public class PriceController {
     /**
      * 更新价格
      */
+    @SaCheckPermission("market:product:price:edit")
     @PutMapping
     @Operation(summary = "更新价格")
     public R<Void> update(@Valid @RequestBody PriceUpdateDTO dto) {
@@ -73,6 +76,7 @@ public class PriceController {
     /**
      * 删除价格
      */
+    @SaCheckPermission("market:product:price:remove")
     @DeleteMapping("/{id}")
     @Operation(summary = "删除价格")
     public R<Void> delete(
@@ -84,6 +88,7 @@ public class PriceController {
     /**
      * 批量删除价格
      */
+    @SaCheckPermission("market:product:price:remove")
     @DeleteMapping("/batch/{ids}")
     @Operation(summary = "批量删除价格")
     public R<Void> batchDelete(
@@ -95,6 +100,7 @@ public class PriceController {
     /**
      * 复制价格
      */
+    @SaCheckPermission("market:product:price:edit")
     @PostMapping("/{id}/copy")
     @Operation(summary = "复制价格")
     public R<String> copy(
@@ -106,6 +112,7 @@ public class PriceController {
     /**
      * 修改价格状态（上/下线）
      */
+    @SaCheckPermission("market:product:price:edit")
     @PostMapping("/{id}/status")
     @Operation(summary = "修改价格状态")
     public R<Void> changeStatus(

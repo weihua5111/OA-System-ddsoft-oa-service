@@ -23,6 +23,8 @@ import org.flowengine.common.mybatis.core.page.PageQuery;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.redis.utils.CacheUtils;
+import org.flowengine.common.sensitive.core.SensitiveService;
+import org.flowengine.common.sensitive.core.SensitiveStrategy;
 import org.flowengine.system.domain.SysUser;
 import org.flowengine.system.domain.SysUserPost;
 import org.flowengine.system.domain.SysUserRole;
@@ -60,6 +62,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     private final SysUserRoleMapper userRoleMapper;
     private final SysUserPostMapper userPostMapper;
     private final ISysMenuService menuService;
+    private final SensitiveService sensitiveService;
 
     @Override
     public TableDataInfo<SysUserVo> selectPageUserList(SysUserBo user, PageQuery pageQuery) {
@@ -92,7 +95,32 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 List<Long> deptIds = deptMapper.selectDeptAndChildById(user.getDeptId());
                 w.in("u.dept_id", deptIds);
             }).orderByAsc("u.user_id");
-        return baseMapper.selectUserExportList(wrapper);
+        List<SysUserExportVo> list = baseMapper.selectUserExportList(wrapper);
+        // R3-019：EasyExcel 导出不经过 Jackson @Sensitive 序列化器，
+        // 这里在出口按与 JSON 列表一致的角色口径显式脱敏，避免明文手机/邮箱/身份证/地址/微信落表
+        String[] editPerms = {"system:user:edit"};
+        list.forEach(vo -> {
+            if (sensitiveService.isSensitive(null, editPerms)) {
+                if (StringUtils.isNotBlank(vo.getEmail())) {
+                    vo.setEmail(SensitiveStrategy.EMAIL.desensitizer().apply(vo.getEmail()));
+                }
+                if (StringUtils.isNotBlank(vo.getPhonenumber())) {
+                    vo.setPhonenumber(SensitiveStrategy.PHONE.desensitizer().apply(vo.getPhonenumber()));
+                }
+            }
+            if (sensitiveService.isSensitive(null, null)) {
+                if (StringUtils.isNotBlank(vo.getIdCard())) {
+                    vo.setIdCard(SensitiveStrategy.ID_CARD.desensitizer().apply(vo.getIdCard()));
+                }
+                if (StringUtils.isNotBlank(vo.getAddress())) {
+                    vo.setAddress(SensitiveStrategy.ADDRESS.desensitizer().apply(vo.getAddress()));
+                }
+                if (StringUtils.isNotBlank(vo.getWechat())) {
+                    vo.setWechat(SensitiveStrategy.STRING_MASK.desensitizer().apply(vo.getWechat()));
+                }
+            }
+        });
+        return list;
     }
 
     private Wrapper<SysUser> buildQueryWrapper(SysUserBo user) {

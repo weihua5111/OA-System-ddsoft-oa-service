@@ -2,10 +2,12 @@ package org.flowengine.workflow.application.workflow.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.domain.gateway.FlowableEngineGateway;
 import org.flowengine.workflow.domain.model.instance.InstInfo;
 import org.flowengine.workflow.domain.repository.InstInfoRepository;
 import org.flowengine.workflow.domain.service.WorkflowBusinessException;
+import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,9 @@ public class FreeFlowApplicationService {
     private final InstInfoRepository instInfoRepository;
     // 20261016-chenweihua：自由流结束/取消时冻结运行时快照
     private final ProcessInstanceSnapshotService processInstanceSnapshotService;
+    // 20261017-R2B(R2-042)：办理人归属校验 / 登录态解析
+    private final TaskSupportService taskSupportService;
+    private final FlowableEngineService flowableEngineService;
 
     public List<Map<String, Object>> getFreeFlowList(String status) {
         log.info("获取自由流程列表: status={}", status);
@@ -154,6 +159,21 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("当前流程状态不允许审批");
         }
 
+        // 20261017-R2B(R2-042)：审批前校验当前登录人是否为该任务办理人，防越权审批他人自由流程
+        String operatorId = taskSupportService.resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank()) {
+            throw new WorkflowBusinessException("无法识别当前操作人，禁止审批");
+        }
+        org.flowable.task.api.Task task = flowableEngineService.getTaskById(taskId);
+        if (task == null) {
+            throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
+        }
+        if (!taskSupportService.isAuthorizedTaskHandler(taskId, operatorId, task.getAssignee())) {
+            log.warn("[FreeFlow] 越权审批拦截: operator={}, taskId={}, assignee={}",
+                    operatorId, taskId, task.getAssignee());
+            throw new WorkflowBusinessException("无权审批该任务：当前用户不是办理人");
+        }
+
         Map<String, Object> variables = new HashMap<>();
         variables.put("opinion", opinion);
         variables.put("approvalResult", approvalResult);
@@ -172,9 +192,12 @@ public class FreeFlowApplicationService {
     }
 
     public List<Map<String, Object>> getFreeFlowApplyList(String userId, int page, int size) {
-        if (userId == null || userId.isBlank()) {
-            throw new WorkflowBusinessException("用户ID不能为空");
+        // 20261017-R2B(R2-042)：忽略客户端传入 userId，统一取登录态，防读取他人申请记录
+        String currentUserId = taskSupportService.resolveLoginUserId();
+        if (currentUserId == null || currentUserId.isBlank()) {
+            throw new WorkflowBusinessException("无法识别当前用户");
         }
+        userId = currentUserId;
         int safePage = Math.max(1, page);
         int safeSize = Math.max(1, size);
         int offset = (safePage - 1) * safeSize;
@@ -233,6 +256,13 @@ public class FreeFlowApplicationService {
             throw new WorkflowBusinessException("当前流程状态不允许取消");
         }
 
+        // 20261017-R2B(R2-042)：仅发起人或管理员可取消，不信任客户端传入身份
+        String operatorId = taskSupportService.resolveLoginUserId();
+        boolean isStarter = operatorId != null && normalizedUserIdEquals(operatorId, po.getStarter());
+        if (!SecurityUtils.isAdmin() && !isStarter) {
+            throw new WorkflowBusinessException("仅流程发起人可取消");
+        }
+
         instInfoRepository.updateStatus(instId, 4);
         // 20261016-chenweihua：取消也是终态，同样冻结运行时快照。
         // 必须在 updateByInstId 之前调——那一步会把整个 po 回写，
@@ -244,8 +274,26 @@ public class FreeFlowApplicationService {
         flowableEngineGateway.deleteProcessInstance(instId, reason == null ? "cancel freeflow" : reason);
     }
 
-    private Map<String, Object> toApplyItem(InstInfo po) {
-        Map<String, Object> item = new LinkedHashMap<>();
+    /**
+     * 20261017-R2B(R2-042)：比较两个用户 ID，忽略 userType: 前缀差异。
+     */
+    private static boolean normalizedUserIdEquals(String a, String b) {
+        return stripUserId(a).equals(stripUserId(b));
+    }
+
+    private static String stripUserId(String value) {
+        if (value == null) {
+            return "";
+        }
+        String pure = value.trim();
+        int idx = pure.lastIndexOf(':');
+        if (idx >= 0 && idx < pure.length() - 1) {
+            pure = pure.substring(idx + 1);
+        }
+        return pure;
+    }
+
+    private Map<String, Object> toApplyItem(InstInfo po) {        Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", po.getId());
         item.put("instId", po.getInstId());
         item.put("definitionId", po.getProcId());

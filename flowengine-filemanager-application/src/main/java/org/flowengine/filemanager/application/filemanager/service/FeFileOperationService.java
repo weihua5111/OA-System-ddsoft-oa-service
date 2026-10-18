@@ -243,7 +243,12 @@ public class FeFileOperationService {
         if (fileIds == null || fileIds.isEmpty()) {
             return false;
         }
-        
+
+        // ✅ R2-C 审计 C-10：还原前逐个校验归属，非所有者的文件拒绝还原（与 permanentDelete 口径一致）
+        for (Long fileId : fileIds) {
+            requireFileOwner(fileId, userId);
+        }
+
         fileManagerRepository.batchUpdateRecycleFlag(fileIds, "0");
         
         for (Long fileId : fileIds) {
@@ -1024,6 +1029,9 @@ public class FeFileOperationService {
             throw new ServiceException("文件不存在");
         }
 
+        // ✅ R2-C 审计 C-05：置顶/取消置顶前校验文件归属，非所有者拒绝
+        requireFileOwner(fileId, userId);
+
         int rows = fileManagerRepository.updateFileTop(fileId, isTop, userId);
         log.info("[UpdateTop] 更新置顶状态: fileId={}, isTop={}, rows={}", fileId, isTop, rows);
         return rows > 0;
@@ -1066,6 +1074,9 @@ public class FeFileOperationService {
         if (file.isEmpty()) {
             throw new ServiceException("文件不存在");
         }
+
+        // ✅ R2-C 审计 C-06：迭代版本号前校验文件归属，非所有者拒绝
+        requireFileOwner(fileId, userId);
 
         var fileLibrary = file.get();
         int currentVersion = fileLibrary.getVersionNum() != null ? fileLibrary.getVersionNum() : 0;

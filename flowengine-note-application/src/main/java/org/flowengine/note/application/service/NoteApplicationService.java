@@ -59,8 +59,8 @@ public class NoteApplicationService {
      * Get note by ID
      */
     @Transactional(readOnly = true)
-    public NoteDTO getNote(Long noteId) {
-        NoteTotal entity = domainService.getNote(noteId);
+    public NoteDTO getNote(Long noteId, Long userId) {
+        NoteTotal entity = domainService.getNote(noteId, userId);
         return toNoteDTO(entity);
     }
 
@@ -91,9 +91,9 @@ public class NoteApplicationService {
      * Delete label
      */
     @Transactional
-    public void deleteLabel(Long labelId) {
-        log.info("Deleting label, id={}", labelId);
-        domainService.deleteLabel(labelId);
+    public void deleteLabel(Long labelId, Long userId) {
+        log.info("Deleting label, id={}, userId={}", labelId, userId);
+        domainService.deleteLabel(labelId, userId);
     }
 
     /**
@@ -156,8 +156,8 @@ public class NoteApplicationService {
      * Get note permissions
      */
     @Transactional(readOnly = true)
-    public List<NoteAuthResponseDTO> getNotePermissions(Long noteId) {
-        List<NoteAuth> auths = domainService.getNotePermissions(noteId);
+    public List<NoteAuthResponseDTO> getNotePermissions(Long noteId, Long userId) {
+        List<NoteAuth> auths = domainService.getNotePermissions(noteId, userId);
         return auths.stream().map(this::toAuthResponseDTO).toList();
     }
 
@@ -167,8 +167,8 @@ public class NoteApplicationService {
      * Get note records
      */
     @Transactional(readOnly = true)
-    public List<NoteRecordDTO> getNoteRecords(Long noteId) {
-        List<NoteRecord> records = domainService.getNoteRecords(noteId);
+    public List<NoteRecordDTO> getNoteRecords(Long noteId, Long userId) {
+        List<NoteRecord> records = domainService.getNoteRecords(noteId, userId);
         return records.stream().map(this::toRecordDTO).toList();
     }
 

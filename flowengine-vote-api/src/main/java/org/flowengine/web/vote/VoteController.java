@@ -1,5 +1,6 @@
 package org.flowengine.web.vote;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,6 +31,7 @@ public class VoteController {
     /**
      * 20260417-保存投票
      */
+    @SaCheckPermission("vote:manage")
     @PostMapping("/saveVote")
     @Operation(summary = "保存投票", description = "新增或更新投票")
     public R<Long> saveVote(@Validated @RequestBody VoteSaveDTO dto) {
@@ -55,12 +57,15 @@ public class VoteController {
     public R<VoteVO> editVoteData(@Parameter(description = "投票ID") @RequestParam Long id) {
         try {
             Long userId = LoginHelper.getUserId();
-            VoteVO result = voteService.getVoteForEdit(id);
+            VoteVO result = voteService.getVoteForEdit(id, userId);
             if (result != null) {
                 return R.ok(result);
             } else {
                 return R.fail("投票不存在");
             }
+        } catch (VoteApplicationService.VoteException e) {
+            log.warn("获取投票详情失败: {}", e.getMessage());
+            return R.fail(e.getMessage());
         } catch (Exception e) {
             log.error("获取投票详情失败", e);
             return R.fail("获取失败");
@@ -74,7 +79,8 @@ public class VoteController {
     @Operation(summary = "获取投票预览", description = "查看投票详细信息")
     public R<VoteVO> previewVoteData(@Parameter(description = "投票ID") @RequestParam Long id) {
         try {
-            VoteVO result = voteService.getVoteForPreview(id);
+            Long userId = LoginHelper.getUserId();
+            VoteVO result = voteService.getVoteForPreview(id, userId);
             if (result != null) {
                 return R.ok(result);
             } else {
@@ -89,6 +95,7 @@ public class VoteController {
     /**
      * 20260417-更新投票状态
      */
+    @SaCheckPermission("vote:manage")
     @GetMapping("/updateVoteState")
     @Operation(summary = "更新投票状态", description = "发布、开始、结束投票")
     public R<Void> updateVoteState(
@@ -130,11 +137,15 @@ public class VoteController {
      * 20260417-获取投票汇总（管理员）
      */
     @GetMapping("/getVoteSummary")
-    @Operation(summary = "获取投票汇总", description = "管理员查看投票统计结果")
+    @Operation(summary = "获取投票汇总", description = "发起人或管理员查看投票统计结果")
     public R<VoteSummaryVO> getVoteSummary(@Parameter(description = "投票ID") @RequestParam Long id) {
         try {
-            VoteSummaryVO result = voteService.getVoteSummary(id);
+            Long userId = LoginHelper.getUserId();
+            VoteSummaryVO result = voteService.getVoteSummary(id, userId);
             return R.ok(result);
+        } catch (VoteApplicationService.VoteException e) {
+            log.warn("获取投票汇总失败: {}", e.getMessage());
+            return R.fail(e.getMessage());
         } catch (Exception e) {
             log.error("获取投票汇总失败", e);
             return R.fail("获取失败");
@@ -255,12 +266,14 @@ public class VoteController {
     /**
      * 20260417-删除投票
      */
+    @SaCheckPermission("vote:manage")
     @GetMapping("/del")
     @Operation(summary = "删除投票", description = "删除投票及其相关数据")
     public R<Void> deleteVote(@Parameter(description = "投票ID") @RequestParam Long id) {
         try {
-            boolean result = voteService.deleteVote(id);
-            return result ? R.ok() : R.fail("删除失败");
+            Long userId = LoginHelper.getUserId();
+            boolean result = voteService.deleteVote(id, userId);
+            return result ? R.ok() : R.fail("删除失败：仅发起人或管理员可删除");
         } catch (Exception e) {
             log.error("删除投票失败", e);
             return R.fail("删除失败");

@@ -207,7 +207,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
             "bpmn_xml_hash " +
             "FROM fe_wf_model WHERE category_id = #{categoryId} " +
             "AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC")
-    List<WorkflowModelPO> selectByCategoryId(@Param("categoryId") String categoryId);
+    List<WorkflowModelPO> selectByCategoryId(@Param("categoryId") Long categoryId);
 
     @Select("SELECT id, model_key, model_name, version, category_id, description, " +
             "model_editor_json, bpmn_xml, model_svg_xml, form_json, form_type, tenant_id, " +
@@ -318,20 +318,20 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
      * 分页查询模型列表（支持关键字搜索，仅未删除）
      */
     List<WorkflowModelPO> selectModelsPage(@Param("keyword") String keyword,
-                                         @Param("categoryId") String categoryId,
+                                         @Param("categoryId") Long categoryId,
                                          @Param("offset") int offset,
                                          @Param("limit") int limit);
 
     /**
      * 统计模型总数（支持关键字搜索，仅未删除）
      */
-    long countModels(@Param("keyword") String keyword, @Param("categoryId") String categoryId);
+    long countModels(@Param("keyword") String keyword, @Param("categoryId") Long categoryId);
 
     /**
      * 草稿定义列表分页（排除已部署 model_key）
      */
     List<WorkflowModelPO> selectDraftModelsPage(@Param("keyword") String keyword,
-                                                @Param("categoryId") String categoryId,
+                                                @Param("categoryId") Long categoryId,
                                                 @Param("excludeKeys") java.util.Collection<String> excludeKeys,
                                                 @Param("offset") int offset,
                                                 @Param("limit") int limit);
@@ -340,7 +340,7 @@ public interface WorkflowModelMapper extends BaseMapper<WorkflowModelPO> {
      * 草稿定义列表计数（排除已部署 model_key）
      */
     long countDraftModels(@Param("keyword") String keyword,
-                          @Param("categoryId") String categoryId,
+                          @Param("categoryId") Long categoryId,
                           @Param("excludeKeys") java.util.Collection<String> excludeKeys);
 
     /**

@@ -170,16 +170,14 @@ public class AdminSsoAuthController {
     @PostMapping("/logout")
     public R<Void> logout(@RequestParam(required = false) String token) {
         try {
-            if (StringUtils.isNotBlank(token)) {
-                // 使用 disable 禁用 token，然后 logout
-                cn.dev33.satoken.session.SaSession session = StpUtil.getTokenSessionByToken(token);
-                if (session != null) {
-                    StpUtil.disable(token, -1); // 禁用 token
+            // 仅允许禁用当前登录会话自身的 token，禁止匿名或他人通过传入 token 禁用其他会话
+            if (StringUtils.isNotBlank(token) && StpUtil.isLogin()) {
+                String currentToken = StpUtil.getTokenValue();
+                if (token.equals(currentToken)) {
+                    StpUtil.disable(token, -1); // 禁用当前 token
                 }
-                StpUtil.logout();
-            } else {
-                StpUtil.logout();
             }
+            StpUtil.logout();
             log.info("[SSO] 登出成功");
             return R.ok();
         } catch (Exception e) {

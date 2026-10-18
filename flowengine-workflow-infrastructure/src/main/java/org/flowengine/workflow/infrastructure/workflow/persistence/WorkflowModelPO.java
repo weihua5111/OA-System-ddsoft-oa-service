@@ -77,8 +77,9 @@ public class WorkflowModelPO {
     @TableField("rev")
     private Integer rev;
 
+    /** 分类业务ID，指向 fe_wf_category.id（bigint） */
     @TableField(value = "category_id", updateStrategy = FieldStrategy.ALWAYS)
-    private String categoryId;
+    private Long categoryId;
 
     @TableField(value = "description", updateStrategy = FieldStrategy.ALWAYS)
     private String description;
@@ -237,9 +238,8 @@ public class WorkflowModelPO {
 
     public String getKey() { return this.modelKey; }
     public void setKey(String key) { this.modelKey = key; }
-    public String getCateid() { return this.categoryId; }
-    public void setCateid(Long cateid) { this.categoryId = cateid == null ? null : String.valueOf(cateid); }
-    public void setCateid(String cateid) { this.categoryId = cateid; }
+    public Long getCateid() { return this.categoryId; }
+    public void setCateid(Long cateid) { this.categoryId = cateid; }
     public String getModelId() { return this.id == null ? null : String.valueOf(this.id); }
     public void setModelId(String modelId) { /* no-op */ }
     public String getModelName() { return this.modelName; }

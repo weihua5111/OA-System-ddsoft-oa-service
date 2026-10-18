@@ -37,32 +37,28 @@ public class CategoryController {
 
     @GetMapping("/instTree")
     @Operation(summary = "获取实例分类树", description = "获取带待办/已办数量的实例分类树")
-    public R<List<Map<String, Object>>> getInstTree(
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
+    public R<List<Map<String, Object>>> getInstTree() {
         return R.ok(normalizeTreeData(categoryApplicationService.getInstCategoryTree()));
     }
 
     @GetMapping("/applyTree")
     @Operation(summary = "获取申请分类树", description = "获取申请场景的分类树")
-    public R<List<Map<String, Object>>> getApplyTree(
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
+    public R<List<Map<String, Object>>> getApplyTree() {
         return R.ok(normalizeTreeData(categoryApplicationService.getApplyCategoryTree()));
     }
 
     @GetMapping("/allTree")
     @Operation(summary = "获取所有流程分类树", description = "获取所有流程分类树（含已删除状态）")
     public R<List<Map<String, Object>>> getAllFlowTree(
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me,
             @Parameter(description = "是否包含已删除") @RequestParam(required = false, defaultValue = "0") Integer isDeleted) {
         return R.ok(normalizeTreeData(categoryApplicationService.getAllFlowCategoryTree()));
     }
 
     @GetMapping("/deployTree")
     @Operation(summary = "获取部署流程分类树", description = "获取已部署流程的分类树(含子分类合计的可发起流程数)")
-    public R<List<Map<String, Object>>> getDeployTree(
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
+    public R<List<Map<String, Object>>> getDeployTree() {
         // 20260719-分类树数字展示需要按当前用户做权限过滤,这里从 SecurityUtils 取真实登录用户。
-        //          前端即使不传 me,这里也能兜底取到。
+        //          前端即使不传任何用户标识,这里也能兜底取到。
         Long userId = null;
         Long deptId = null;
         boolean isAdmin = false;
@@ -78,8 +74,7 @@ public class CategoryController {
 
     @GetMapping("/monitorTree")
     @Operation(summary = "获取监控分类树", description = "获取流程监控场景的分类树")
-    public R<List<Map<String, Object>>> getMonitorTree(
-            @Parameter(description = "当前用户ID") @RequestParam(required = false) String me) {
+    public R<List<Map<String, Object>>> getMonitorTree() {
         return R.ok(normalizeTreeData(categoryApplicationService.getMonitorCategoryTree()));
     }
 
@@ -111,6 +106,8 @@ public class CategoryController {
     @PostMapping
     @Operation(summary = "保存流程分类", description = "创建或更新流程分类")
     public R<Void> saveCategory(@RequestBody Map<String, Object> data) {
+        // 20261017-R2B(R2-056)：分类增改属管理动作，flow:category:manage 未注册，内联管理员守卫
+        assertCategoryManageAdmin();
         Map<String, Object> normalized = new LinkedHashMap<>(data);
         if (normalized.containsKey("name") && !normalized.containsKey("categoryName")) {
             normalized.put("categoryName", normalized.get("name"));
@@ -125,6 +122,8 @@ public class CategoryController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除流程分类", description = "按ID删除流程分类")
     public R<Void> deleteCategory(@PathVariable String id) {
+        // 20261017-R2B(R2-056)：删除分类属管理动作，内联管理员守卫
+        assertCategoryManageAdmin();
         categoryApplicationService.deleteCategory(id);
         return R.ok();
     }
@@ -161,5 +160,14 @@ public class CategoryController {
             }
             return normalized;
         }).collect(Collectors.toList());
+    }
+
+    /**
+     * 20261017-R2B(R2-056)：流程分类增删改，flow:category:manage 未注册，内联管理员守卫。
+     */
+    private void assertCategoryManageAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限管理流程分类，请联系管理员");
+        }
     }
 }

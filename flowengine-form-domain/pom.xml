@@ -28,12 +28,6 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- FlowEngine Common Core（提供统一响应 R 类等） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- Lombok（简化代码，自动生成 getter/setter/builder） -->
         <dependency>
             <groupId>org.projectlombok</groupId>

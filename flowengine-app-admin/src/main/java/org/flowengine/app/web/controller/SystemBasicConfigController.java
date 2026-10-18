@@ -11,6 +11,8 @@ import org.flowengine.app.web.domain.vo.SystemBasicConfigVo;
 import org.flowengine.app.web.service.ISystemBasicConfigService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +24,7 @@ import java.util.List;
  */
 @Slf4j
 @Tag(name = "基础配置管理", description = "基础配置CRUD接口")
+@Validated
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/basic-config")
@@ -29,17 +32,30 @@ public class SystemBasicConfigController {
 
     private final ISystemBasicConfigService basicConfigService;
 
+    /**
+     * 全局配置写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建基础配置")
-    public R<Long> create(@RequestBody SystemBasicConfigBo bo) {
+    public R<Long> create(@Validated @RequestBody SystemBasicConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限创建全局配置");
+        }
         return R.ok("创建成功", basicConfigService.create(bo));
     }
 
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新基础配置")
-    public R<Void> update(@RequestBody SystemBasicConfigBo bo) {
+    public R<Void> update(@Validated @RequestBody SystemBasicConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限更新全局配置");
+        }
         return basicConfigService.update(bo) ? R.ok() : R.fail("更新失败");
     }
 
@@ -47,6 +63,9 @@ public class SystemBasicConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除基础配置")
     public R<Void> delete(@RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除全局配置");
+        }
         return basicConfigService.delete(id) ? R.ok() : R.fail("删除失败");
     }
 

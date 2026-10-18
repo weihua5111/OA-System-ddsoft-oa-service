@@ -348,6 +348,7 @@ public class SysUserController extends BaseController {
      * 按部门分组获取用户数据（兼容oa-jees…系统前端）
      * GET /system/user/deptUserData?type=$dept&name=xxx
      */
+    @SaCheckPermission("system:user:list")
     @GetMapping("/deptUserData")
     public R<List<SysUser>> deptUserData(
             @RequestParam(required = false, defaultValue = "$dept") String type,

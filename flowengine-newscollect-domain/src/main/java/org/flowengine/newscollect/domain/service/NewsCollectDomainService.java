@@ -55,6 +55,8 @@ public class NewsCollectDomainService {
         log.info("Updating news collect, id={}, name={}", id, name);
         NewsCollect collect = newsCollectRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("News collect not found, id=" + id));
+        // 归属校验：仅创建人可修改（R2-G 中危 IDOR）
+        requireCollectOwner(collect, userId, "无权修改他人收藏夹");
         collect.setName(name);
         collect.setUpdateBy(userId);
         collect.setUpdateTime(LocalDateTime.now());
@@ -64,8 +66,12 @@ public class NewsCollectDomainService {
     /**
      * Delete news collect (logical delete)
      */
-    public void deleteCollect(Long id) {
+    public void deleteCollect(Long id, Long userId) {
         log.info("Deleting news collect, id={}", id);
+        NewsCollect collect = newsCollectRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("News collect not found, id=" + id));
+        // 归属校验：仅创建人可删除（R2-G 中危 IDOR）
+        requireCollectOwner(collect, userId, "无权删除他人收藏夹");
         newsCollectRepository.logicalDeleteById(id);
     }
 
@@ -79,9 +85,11 @@ public class NewsCollectDomainService {
     /**
      * Toggle display status
      */
-    public NewsCollect toggleDisplay(Long id) {
+    public NewsCollect toggleDisplay(Long id, Long userId) {
         NewsCollect collect = newsCollectRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("News collect not found, id=" + id));
+        // 归属校验：仅创建人可切换显隐（R2-G 中危 IDOR）
+        requireCollectOwner(collect, userId, "无权修改他人收藏夹显隐");
         if (collect.isVisible()) {
             collect.hide();
         } else {
@@ -120,8 +128,12 @@ public class NewsCollectDomainService {
     /**
      * Delete node (logical delete)
      */
-    public void deleteNode(Long nodeId) {
+    public void deleteNode(Long nodeId, Long userId) {
         log.info("Deleting node, nodeId={}", nodeId);
+        NewsCollectNode node = newsCollectNodeRepository.findById(nodeId)
+                .orElseThrow(() -> new IllegalArgumentException("Node not found, id=" + nodeId));
+        // 归属校验：仅所属收藏夹创建人可删除节点（R2-G 中危 IDOR）
+        requireNodeOwner(node, userId, "无权删除他人收藏夹节点");
         newsCollectNodeRepository.logicalDeleteById(nodeId);
     }
 
@@ -133,12 +145,15 @@ public class NewsCollectDomainService {
      * @param targetNodeId The target node
      * @param mode Sort mode: inner, before, after
      */
-    public void changeSort(Long dragNodeId, Long targetNodeId, String mode) {
+    public void changeSort(Long dragNodeId, Long targetNodeId, String mode, Long userId) {
         log.info("Changing sort, dragNodeId={}, targetNodeId={}, mode={}", dragNodeId, targetNodeId, mode);
         NewsCollectNode dragNode = newsCollectNodeRepository.findById(dragNodeId)
                 .orElseThrow(() -> new IllegalArgumentException("Drag node not found, id=" + dragNodeId));
         NewsCollectNode targetNode = newsCollectNodeRepository.findById(targetNodeId)
                 .orElseThrow(() -> new IllegalArgumentException("Target node not found, id=" + targetNodeId));
+        // 归属校验：仅所属收藏夹创建人可拖拽排序（R2-G 中危 IDOR）
+        requireNodeOwner(dragNode, userId, "无权调整他人收藏夹排序");
+        requireNodeOwner(targetNode, userId, "无权调整他人收藏夹排序");
 
         int targetSort = targetNode.getSort();
         switch (mode.toLowerCase()) {
@@ -290,5 +305,25 @@ public class NewsCollectDomainService {
      */
     public List<NewsSolutionTheme> getAllThemes() {
         return newsSolutionThemeRepository.findAll();
+    }
+
+    // ==================== Helper methods ====================
+
+    /**
+     * 校验当前用户为收藏夹创建人，否则拒绝
+     */
+    private void requireCollectOwner(NewsCollect collect, Long userId, String message) {
+        if (collect.getCreateBy() == null || !collect.getCreateBy().equals(userId)) {
+            throw new SecurityException(message);
+        }
+    }
+
+    /**
+     * 校验当前用户为节点所属收藏夹的创建人，否则拒绝
+     */
+    private void requireNodeOwner(NewsCollectNode node, Long userId, String message) {
+        NewsCollect collect = newsCollectRepository.findById(node.getNewsCollectId())
+                .orElseThrow(() -> new IllegalArgumentException("News collect not found, id=" + node.getNewsCollectId()));
+        requireCollectOwner(collect, userId, message);
     }
 }

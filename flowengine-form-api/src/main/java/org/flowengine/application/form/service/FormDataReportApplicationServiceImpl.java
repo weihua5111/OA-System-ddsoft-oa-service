@@ -100,6 +100,14 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
+     * 20261017-安全整改（F-02，对应第1轮 M-14）：转义 LIKE 取值中的反斜杠、%、_，
+     * 使通配符按字面匹配；配合 XML 中 LIKE ... ESCAPE '\\' 使用。
+     */
+    private static String escapeLikeLiteral(String value) {
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
+    /**
      * 验证表名是否安全
      * 
      * @param tableName 表名
@@ -520,47 +528,22 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return result;
             }
 
-            // 构建用户过滤条件
-            String userCondition = "";
-            if (userId != null && !userId.isEmpty()) {
-                userCondition = " AND BEGINUSER = '" + userId + "'";
-            }
-
-            // 构建部门过滤条件
-            String deptCondition = "";
-            if (deptId != null && !deptId.isEmpty()) {
-                deptCondition = " AND BEGINUSER IN (SELECT user_id FROM sys_user WHERE dept_id = " + deptId + ")";
-            }
-
-            // 构建时间过滤条件
-            String timeCondition = "";
-            String periodCondition = "";
-
-            if (startTime != null && !startTime.isEmpty()) {
-                timeCondition = " AND BEGINTIME BETWEEN '" + startTime + "' AND '" + endTime + "'";
-            } else {
-                // 使用数据周期配置的默认条件
+            // 20261017-安全整改（F-02）：过滤值不再拼进 SQL，改为参数化查询的入参。
+            // 数据周期（year/season/month/week/day）作为 period 参数传给 Mapper。
+            String period = null;
+            if (startTime == null || startTime.isEmpty()) {
                 String dataPeriod = form.getDataPeriod();
                 if (dataPeriod != null && !dataPeriod.isEmpty()) {
-                    switch (dataPeriod) {
-                        case "year":
-                            periodCondition = " AND YEAR(BEGINTIME) = YEAR(CURDATE())";
-                            break;
-                        case "season":
-                            periodCondition = " AND QUARTER(BEGINTIME) = QUARTER(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                        case "month":
-                            periodCondition = " AND MONTH(BEGINTIME) = MONTH(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                        case "week":
-                            periodCondition = " AND WEEK(BEGINTIME) = WEEK(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                        case "day":
-                            periodCondition = " AND DAY(BEGINTIME) = DAY(CURDATE()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                    }
+                    period = switch (dataPeriod) {
+                        case "year", "season", "month", "week", "day" -> dataPeriod;
+                        default -> null;
+                    };
                 }
             }
+            String userIdParam = (userId != null && !userId.isEmpty()) ? userId : null;
+            String deptIdParam = (deptId != null && !deptId.isEmpty()) ? deptId : null;
+            String startTimeParam = (startTime != null && !startTime.isEmpty()) ? startTime : null;
+            String endTimeParam = (endTime != null && !endTime.isEmpty()) ? endTime : null;
 
             // 解析明细字段配置
             String[] fieldArray = detailedDataFields.replace("[", "").replace("]", "").split(",");
@@ -592,7 +575,9 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                     return result;
                 }
                 
-                selectFields.append(fieldName);
+                // 20261017-安全整改（F-02，对应第1轮 L-07）：字段名已过白名单，
+                // 包反引号作为标识符二次防护，避免与 MySQL 保留字冲突或被误解析为片段
+                selectFields.append("`").append(fieldName).append("`");
             }
 
             // 查询该表单对应的所有数据表
@@ -614,32 +599,10 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 }
             }
 
-            // 构建SQL查询 - UNION ALL 合并所有表的数据
-            StringBuilder sql = new StringBuilder();
-            for (int i = 0; i < tables.size(); i++) {
-                String tableName = tables.get(i);
-
-                if (i == 0) {
-                    sql.append("SELECT ").append(selectFields).append(" FROM ").append(tableName).append(" WHERE 1=1 ");
-                    sql.append(userCondition).append(deptCondition);
-                    if (startTime != null && !startTime.isEmpty()) {
-                        sql.append(timeCondition);
-                    } else {
-                        sql.append(periodCondition);
-                    }
-                } else {
-                    sql.append(" UNION ALL SELECT ").append(selectFields).append(" FROM ").append(tableName).append(" WHERE 1=1 ");
-                    sql.append(userCondition).append(deptCondition);
-                    if (startTime != null && !startTime.isEmpty()) {
-                        sql.append(timeCondition);
-                    } else {
-                        sql.append(periodCondition);
-                    }
-                }
-            }
-
-            // 执行查询获取明细数据
-            List<Map<String, Object>> dataList = executeDetailQuery(sql.toString());
+            // 20261017-安全整改（F-02）：改为参数化查询，多表 UNION ALL 由 Mapper XML 负责，
+            // 表名与字段名均已通过白名单校验，过滤值走 #{} 预编译，不再拼接 SQL 字符串。
+            List<Map<String, Object>> dataList = formDesignMapper.selectFormDetailData(
+                    tables, selectFields.toString(), userIdParam, deptIdParam, startTimeParam, endTimeParam, period);
             result.setData(dataList);
             result.setTotal((long) dataList.size());
 
@@ -776,41 +739,6 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
         }
     }
 
-    /**
-     * 20260605-陈伟华-执行明细数据SQL查询
-     * 
-     * 开发时间：2026-09-07
-     * 作者：chenweihua
-     * 安全加固：添加SQL执行前的验证
-     * 原因：防止SQL注入攻击，缓解SEC-C3风险
-     */
-    private List<Map<String, Object>> executeDetailQuery(String sql) {
-        // 开发时间：2026-09-07
-        // 作者：chenweihua
-        // 安全加固：验证SQL安全性
-        if (!isSqlInjectionSafe(sql)) {
-            log.error("[Security] SQL包含注入特征，拒绝执行: sql={}", sql);
-            return Collections.emptyList();
-        }
-        
-        // 验证SQL只包含安全操作
-        String upperSql = sql.toUpperCase();
-        if (upperSql.contains("DROP ") || upperSql.contains("DELETE ") || 
-            upperSql.contains("TRUNCATE ") || upperSql.contains("ALTER ") ||
-            upperSql.contains("CREATE ") || upperSql.contains("INSERT ") ||
-            upperSql.contains("UPDATE ") || upperSql.contains("EXEC ")) {
-            log.error("[Security] SQL包含危险操作，拒绝执行: sql={}", sql);
-            return Collections.emptyList();
-        }
-        
-        try {
-            return formDesignMapper.selectFormDataTablesBySql(sql);
-        } catch (Exception e) {
-            log.error("执行明细数据查询失败: {}", e.getMessage());
-        return Collections.emptyList();
-        }
-    }
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveWarnings(Integer formId, List<FormDesignWarningDTO> warnings, String userId) {
@@ -867,51 +795,21 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 return result;
             }
 
-            // 构建用户过滤条件
-            String userCondition = "";
-            if (userId != null && !userId.isEmpty()) {
-                userCondition = " AND BEGINUSER = '" + userId + "'";
-            }
-
-            // 构建部门过滤条件
-            String deptCondition = "";
-            if (deptId != null && !deptId.isEmpty()) {
-                // 部门需要转换为该部门及子部门的用户列表
-                // TODO: 需要调用用户服务获取部门下的所有用户
-                // 此处简化处理，实际使用时需要完善
-                deptCondition = " AND BEGINUSER IN (SELECT user_id FROM sys_user WHERE dept_id = " + deptId + ")";
-            }
-
-            // 构建时间过滤条件
-            String timeCondition = "";
-            String periodCondition = "";
-            
-            if (startTime != null && !startTime.isEmpty()) {
-                // 使用指定的时间范围
-                timeCondition = " AND BEGINTIME BETWEEN '" + startTime + "' AND '" + endTime + "'";
-            } else {
-                // 使用数据周期配置的默认条件
+            // 20261017-安全整改（F-02）：过滤值改为参数化入参，不再拼接 SQL 字符串
+            String period = null;
+            if (startTime == null || startTime.isEmpty()) {
                 String dataPeriod = design.getDataPeriod();
                 if (dataPeriod != null && !dataPeriod.isEmpty()) {
-                    switch (dataPeriod) {
-                        case "year":
-                            periodCondition = " AND YEAR(BEGINTIME) = YEAR(CURDATE())";
-                            break;
-                        case "season":
-                            periodCondition = " AND QUARTER(BEGINTIME) = QUARTER(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                        case "month":
-                            periodCondition = " AND MONTH(BEGINTIME) = MONTH(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                        case "week":
-                            periodCondition = " AND WEEK(BEGINTIME) = WEEK(NOW()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                        case "day":
-                            periodCondition = " AND DAY(BEGINTIME) = DAY(CURDATE()) AND YEAR(BEGINTIME) = YEAR(NOW())";
-                            break;
-                    }
+                    period = switch (dataPeriod) {
+                        case "year", "season", "month", "week", "day" -> dataPeriod;
+                        default -> null;
+                    };
                 }
             }
+            String userIdParam = (userId != null && !userId.isEmpty()) ? userId : null;
+            String deptIdParam = (deptId != null && !deptId.isEmpty()) ? deptId : null;
+            String startTimeParam = (startTime != null && !startTime.isEmpty()) ? startTime : null;
+            String endTimeParam = (endTime != null && !endTime.isEmpty()) ? endTime : null;
 
             // 获取表单内容(字段定义)
             String formContent = repository.getFormContent(formId, design.getFormVersion());
@@ -950,17 +848,19 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                 if (field == null || field.isEmpty()) {
                     continue;
                 }
-                // 安全加固：field 会拼进 SELECT 与 LIKE 条件，必须限定为合法标识符
-                if (!FIELD_NAME_PATTERN.matcher(field).matches()) {
+                // 安全加固：field 会拼进 SELECT 与 LIKE 条件，必须限定为合法标识符。
+                // 20261017-安全整改（F-02，对应第1轮 L-08/M-12）：改用 isFieldNameSafe，
+                // 在标识符正则之外再叠加注入特征/危险字符校验
+                if (!isFieldNameSafe(field)) {
                     log.warn("[Security] 组成分析字段非法，跳过该配置项: field={}", field);
                     continue;
                 }
 
-                // 构建筛选条件(如果配置了指定数据筛选)
-                String specifyCondition = "";
+                // 构建指定数据筛选值（20261017-安全整改 F-02：值改为 #{} 预编译，逐项白名单校验保留）
+                List<String> specifyDataList = null;
                 if ("1".equals(composeType) && specifyData != null && !specifyData.isEmpty()) {
                     String[] splitData = specifyData.split(",");
-                    // 安全加固：指定数据会被拼进 LIKE '%...%'，逐项校验，
+                    // 安全加固：指定数据原会被拼进 LIKE '%...%'，逐项校验，
                     // 发现引号等危险字符即跳过该配置项，防止闭合条件后追加 SQL
                     boolean literalSafe = true;
                     for (String dataItem : splitData) {
@@ -974,50 +874,41 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                         continue;
                     }
                     if (splitData.length > 0) {
-                        StringBuilder sb = new StringBuilder(" AND (");
-                        for (int i = 0; i < splitData.length; i++) {
-                            if (i > 0) sb.append(" OR ");
-                            sb.append(field).append(" LIKE '%").append(splitData[i].trim()).append("%'");
-                        }
-                        sb.append(")");
-                        specifyCondition = sb.toString();
+                        // 20261017-安全整改（F-02，对应第1轮 M-14）：取值走 #{} 预编译，
+                        // 并转义 %/_ 通配符，配合 XML 的 ESCAPE '\\' 按字面匹配
+                        specifyDataList = Arrays.stream(splitData)
+                                .map(String::trim)
+                                .filter(s -> !s.isEmpty())
+                                .map(FormDataReportApplicationServiceImpl::escapeLikeLiteral)
+                                .collect(Collectors.toList());
                     }
                 }
 
-                // 构建SQL查询 - UNION ALL 合并所有表的数据
-                StringBuilder sql = new StringBuilder();
-                for (int i = 0; i < tables.size(); i++) {
-                    String tableName = tables.get(i);
-                    
+                // 20261017-安全整改（F-02）：筛选出确实包含该字段的数据表，参数化一次查询
+                List<String> fieldTables = new ArrayList<>();
+                for (String tableName : tables) {
+                    // 安全加固：表名会拼进 ${tableName}，虽来自 information_schema，
+                    // 仍按标识符白名单再校验一次，避免上游模式变更后出现拼接面
+                    if (!isTableNameSafe(tableName)) {
+                        log.warn("[Security] 组成分析表名非法，跳过: tableName={}", tableName);
+                        continue;
+                    }
                     // 检查该表中是否存在该字段
                     List<String> columnExists = formDesignMapper.selectTableColumns(tableName, field);
                     if (columnExists == null || columnExists.isEmpty()) {
                         continue;
                     }
-
-                    if (i == 0) {
-                        sql.append("SELECT a.columnName, a.columnTime FROM ( ");
-                    } else {
-                        sql.append(" UNION ALL ");
-                    }
-                    sql.append("SELECT ").append(field).append(" as columnName, BEGINTIME as columnTime FROM ").append(tableName)
-                       .append(" WHERE 1=1 ")
-                       .append(userCondition)
-                       .append(deptCondition);
-                    
-                    if (startTime != null && !startTime.isEmpty()) {
-                        sql.append(timeCondition);
-                    } else {
-                        sql.append(periodCondition);
-                    }
-                    sql.append(specifyCondition);
+                    fieldTables.add(tableName);
                 }
 
-                if (sql.length() > 0) {
-                    sql.append(") a GROUP BY a.columnName");
-                    
-                    // 执行查询获取分组统计结果
-                    List<Map<String, Object>> queryResult = executeCompositionQuery(sql.toString());
+                if (fieldTables.isEmpty()) {
+                    continue;
+                }
+
+                // 执行查询获取分组统计结果
+                List<Map<String, Object>> queryResult = formDesignMapper.selectFormCompositionData(
+                        fieldTables, field, userIdParam, deptIdParam, startTimeParam, endTimeParam,
+                        period, specifyDataList);
                     
                     // 转换为VO并设置字段名称
                     List<CompositionAnalysisVO> itemList = new ArrayList<>();
@@ -1039,7 +930,6 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
                         itemList.add(vo);
                     }
                     result.add(itemList);
-                }
             }
             
             log.info("组成分析完成: formId={}, 分组数={}", formId, result.size());
@@ -1205,22 +1095,4 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
         return field;
     }
 
-    /**
-     * 20260605-陈伟华-执行组成分析SQL查询
-     */
-    private List<Map<String, Object>> executeCompositionQuery(String sql) {
-        // 安全加固：原生 SQL 入口最后一道兜底，语句分隔符与注释符一律拒绝，
-        // 避免上游拼接逻辑被改动后出现多语句执行
-        if (sql == null || sql.contains(";") || sql.contains("--") || sql.contains("/*")) {
-            log.error("[Security] 组成分析SQL包含危险片段，拒绝执行");
-            return Collections.emptyList();
-        }
-        try {
-            // 使用原生SQL查询
-            return formDesignMapper.selectFormDataTablesBySql(sql);
-        } catch (Exception e) {
-            log.error("执行组成分析查询失败: {}", sql, e);
-            return Collections.emptyList();
-        }
-    }
 }

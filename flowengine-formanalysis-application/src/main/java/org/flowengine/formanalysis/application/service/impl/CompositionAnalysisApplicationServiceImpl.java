@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.formanalysis.application.dto.*;
 import org.flowengine.formanalysis.application.service.CompositionAnalysisApplicationService;
 import org.flowengine.formanalysis.domain.model.aggregate.CompositionAnalysis;
@@ -48,6 +49,8 @@ public class CompositionAnalysisApplicationServiceImpl implements CompositionAna
     public CompositionAnalysisVO updateComposition(CompositionAnalysisRequestDTO request, String userId) {
         CompositionAnalysis composition = compositionAnalysisRepository.findById(request.getId())
                 .orElseThrow(() -> new IllegalArgumentException("组成分析不存在: " + request.getId()));
+        // R2-F-20：更新校验 owner/管理员
+        assertOwnerOrAdmin(composition.getCreateBy(), userId);
 
         BeanUtil.copyProperties(request, composition, "id", "createBy", "createTime");
         composition.setUpdateBy(userId);
@@ -59,7 +62,11 @@ public class CompositionAnalysisApplicationServiceImpl implements CompositionAna
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteComposition(Long id) {
+    public void deleteComposition(Long id, String userId) {
+        CompositionAnalysis composition = compositionAnalysisRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("组成分析不存在: " + id));
+        // R2-F-20：删除校验 owner/管理员
+        assertOwnerOrAdmin(composition.getCreateBy(), userId);
         compositionAnalysisRepository.deleteById(id);
     }
 
@@ -151,13 +158,28 @@ public class CompositionAnalysisApplicationServiceImpl implements CompositionAna
     }
 
     @Override
-    public CompositionAnalysisVO mergeSmallGroups(Long compositionId, double minPercentage) {
+    public CompositionAnalysisVO mergeSmallGroups(Long compositionId, double minPercentage, String userId) {
         CompositionAnalysis composition = compositionAnalysisRepository.findById(compositionId)
                 .orElseThrow(() -> new IllegalArgumentException("组成分析不存在: " + compositionId));
+        // R2-F-20：合并小分组属写操作，校验 owner/管理员
+        assertOwnerOrAdmin(composition.getCreateBy(), userId);
 
         CompositionAnalysis merged = compositionAnalysisDomainService.mergeSmallGroups(composition,
                 minPercentage);
         return toVO(merged);
+    }
+
+    /**
+     * R2-F-20：owner(createBy) 本人或管理员放行，否则拒绝
+     */
+    private void assertOwnerOrAdmin(String owner, String userId) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (owner != null && owner.equals(userId)) {
+            return;
+        }
+        throw new IllegalArgumentException("无权操作该组成分析");
     }
 
     private CompositionAnalysisVO toVO(CompositionAnalysis composition) {

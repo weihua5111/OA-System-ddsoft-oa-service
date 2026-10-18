@@ -366,13 +366,15 @@ public class HomeDashboardAppService {
         List<MessageDTO> messages = new ArrayList<>();
 
         try {
-            int offset = Math.max(0, (pageNo - 1) * pageSize);
+            // R3-030：pageSize 夹紧到 [1,100]，避免超大值拉大结果集
+            int safePageSize = Math.min(Math.max(pageSize, 1), 100);
+            int offset = Math.max(0, (pageNo - 1) * safePageSize);
             var query = com.baomidou.mybatisplus.core.toolkit.Wrappers
                     .<org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO>lambdaQuery()
                     .eq(org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO::getUserId, userId)
                     .eq(org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO::getDelFlag, 0)
                     .orderByDesc(org.flowengine.workflow.infrastructure.workflow.persistence.WfSubscribeNotifyPO::getCreateTime)
-                    .last("LIMIT " + pageSize + " OFFSET " + offset);
+                    .last("LIMIT " + safePageSize + " OFFSET " + offset);
 
             if (readFlag != null && !readFlag.isBlank()) {
                 String readStatus = "1".equals(readFlag) ? "READ" : "UNREAD";

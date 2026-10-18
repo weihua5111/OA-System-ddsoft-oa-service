@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -43,6 +44,7 @@ public class AdminMarketAppSettingsController {
     }
 
     @PostMapping
+    @SaCheckPermission("system:marketAppSettings:edit")
     public R<Void> save(@RequestBody AdminMarketAppSettings settings) {
         try {
             String userId = LoginHelper.getUserIdStr();
@@ -55,6 +57,7 @@ public class AdminMarketAppSettingsController {
     }
 
     @DeleteMapping("/{id}")
+    @SaCheckPermission("system:marketAppSettings:remove")
     public R<Void> delete(@PathVariable String id) {
         try {
             if (!marketAppSettingsService.delete(id)) {

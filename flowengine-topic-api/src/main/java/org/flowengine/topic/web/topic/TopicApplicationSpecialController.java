@@ -48,9 +48,13 @@ public class TopicApplicationSpecialController {
         }
     }
 
+    // R2-F-17：全局应用专题位配置无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody TopicApplicationSpecial special) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护应用专题配置");
+            }
             String userId = LoginHelper.getUserIdStr();
             applicationSpecialService.save(special, userId);
             return R.ok();
@@ -63,6 +67,9 @@ public class TopicApplicationSpecialController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护应用专题配置");
+            }
             if (!applicationSpecialService.delete(id)) {
                 return R.fail("记录不存在");
             }

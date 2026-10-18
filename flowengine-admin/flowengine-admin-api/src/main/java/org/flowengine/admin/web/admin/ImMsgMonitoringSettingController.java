@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +27,7 @@ public class ImMsgMonitoringSettingController {
 
     private final ImMsgMonitoringSettingMapper msgMonitoringSettingMapper;
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:edit")
     @PostMapping("/saveImMsgMonitoringSetting")
     @Operation(summary = "保存聊天监控设置", description = "新增或更新一条聊天监控配置")
     public R<Void> saveImMsgMonitoringSetting(@RequestBody ImMsgMonitoringSetting setting) {
@@ -46,7 +47,7 @@ public class ImMsgMonitoringSettingController {
         }
     }
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:remove")
     @GetMapping("/deleteImMsgMonitoringSettingById")
     @Operation(summary = "删除聊天监控设置", description = "按 msgMonitoringId 逻辑删除")
     public R<Void> deleteImMsgMonitoringSettingById(

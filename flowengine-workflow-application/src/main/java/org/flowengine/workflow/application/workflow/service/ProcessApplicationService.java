@@ -14,6 +14,8 @@ import org.flowengine.workflow.infrastructure.workflow.mapper.*;
 import org.flowengine.workflow.infrastructure.workflow.persistence.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -85,10 +87,34 @@ public class ProcessApplicationService {
         variables.put("starter", userId);
 
         flowableEngineService.startProcessInstance(dto.getProcKey(), instInfo.getInstId(), variables);
-        statsCounterService.onProcessStarted(userId);
+        // N3-03：Redis 申请计数挂到事务提交后，事务回滚不再泄漏 apply 计数。
+        runAfterCommit(() -> statsCounterService.onProcessStarted(userId));
 
         log.info("Process started: instId={}", instInfo.getInstId());
         return convertToVO(instInfo);
+    }
+
+    /**
+     * N3-03：把 Redis 统计计数变更挂到数据库事务提交之后执行。
+     * <p>Redis 操作不受 DB 事务管辖，提交前直接 incr，事务回滚后计数已变更且无反向补偿。
+     * 无活动事务（测试直调）时同步执行，行为不变。
+     */
+    private void runAfterCommit(Runnable task) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            task.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    task.run();
+                } catch (Exception e) {
+                    // 已提交事务不能被此处异常回滚，只留痕
+                    log.error("[统计计数] 事务提交后的计数更新失败: err={}", e.getMessage(), e);
+                }
+            }
+        });
     }
 
     public ProcessInstanceVO getProcessInstance(String instId) {

@@ -35,8 +35,16 @@ public class ModelBusinessFields {
     @Schema(description = "模型名称（前端 modelName）")
     private String modelName;
 
-    @Schema(description = "分类ID")
-    private String categoryId;
+    /**
+     * 分类ID，指向 fe_wf_category.id（bigint）。
+     * <p>
+     * 20261017-chenweihua：JSON 里以字符串下发（FlowModelDTO 上加了 ToStringSerializer），
+     * 入参两种形态都收——Jackson 对数字串到 Long 的强制转换默认开启，
+     * 前端保持传字符串即可，不要在前端做 Number() 转换：
+     * fe_wf_category.id 存在 19 位雪花 ID，Number() 会截断末位。
+     */
+    @Schema(description = "分类ID（对应 fe_wf_category.id，bigint；建议以字符串传输）")
+    private Long categoryId;
 
     @Schema(description = "描述/业务描述(富文本)")
     private String description;

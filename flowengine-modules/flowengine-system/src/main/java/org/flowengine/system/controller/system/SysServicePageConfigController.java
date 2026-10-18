@@ -7,6 +7,7 @@ import org.flowengine.common.log.annotation.Log;
 import org.flowengine.common.log.enums.BusinessType;
 import org.flowengine.common.mybatis.core.page.PageQuery;
 import org.flowengine.common.mybatis.core.page.TableDataInfo;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.common.web.core.BaseController;
 import org.flowengine.system.domain.bo.SysServicePageConfigBo;
 import org.flowengine.system.domain.vo.SysServicePageConfigVo;
@@ -50,12 +51,20 @@ public class SysServicePageConfigController extends BaseController {
     @RepeatSubmit
     @PostMapping("/save")
     public R<String> save(@Validated @RequestBody SysServicePageConfigBo bo) {
+        // R2-E 修复：模块内无已注册的权限点，写操作先过管理员守卫，避免任意登录用户改服务页配置
+        if (!LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
+            return R.fail("无权限维护服务页配置");
+        }
         return R.ok(service.saveConfig(bo));
     }
 
     @Log(title = "服务页配置", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
     public R<Void> remove(@PathVariable String id) {
+        // R2-E 修复：删除同样需要管理员守卫
+        if (!LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
+            return R.fail("无权限删除服务页配置");
+        }
         service.deleteById(id);
         return R.ok();
     }

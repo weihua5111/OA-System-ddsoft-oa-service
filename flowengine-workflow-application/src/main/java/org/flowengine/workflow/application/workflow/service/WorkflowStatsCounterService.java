@@ -130,15 +130,6 @@ public class WorkflowStatsCounterService {
         return PROC_STATS_PREFIX + procKey + ":total:todo";
     }
 
-    public void onTaskCreated(String userId, String procKey) {
-        RedisUtils.incrAtomicValue(USER_STATS_PREFIX + userId + ":todo");
-        if (procKey != null) {
-            RedisUtils.incrAtomicValue(PROC_STATS_PREFIX + procKey + ":user:" + userId + ":todo");
-            RedisUtils.incrAtomicValue(PROC_STATS_PREFIX + procKey + ":total:todo");
-        }
-        log.debug("任务创建，待办+1: userId={}, procKey={}", userId, procKey);
-    }
-
     public void onTaskCompleted(String userId, String procKey) {
         RedisUtils.incrAtomicValue(USER_STATS_PREFIX + userId + ":done");
         normalizeNonNegative(USER_STATS_PREFIX + userId + ":todo");
@@ -180,11 +171,6 @@ public class WorkflowStatsCounterService {
             RedisUtils.incrAtomicValue(PROC_STATS_PREFIX + procKey + ":total:todo");
         }
         log.debug("任务退回，待办+1: userId={}, procKey={}", starterUserId, procKey);
-    }
-
-    public void onCcAdded(String userId) {
-        RedisUtils.incrAtomicValue(USER_STATS_PREFIX + userId + ":cc");
-        log.debug("抄送增加，抄送+1: userId={}", userId);
     }
 
     public void initializeUserFromDb(String userId, long todoCount, long doneCount, long applyCount, long ccCount) {

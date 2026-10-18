@@ -36,9 +36,12 @@ import java.time.Duration;
 /**
  * Captcha controller
  *
+ * <p>20261018-chenweihua-安全整改（L-6）：类级 {@code @SaIgnore} 已删除，逐方法标注。
+ * 验证码必须在登录前获取，4 个端点业务上都必须匿名；写在类上会让将来新增的
+ * 端点默认匿名且无提示，改成方法级后新增端点需要显式声明。</p>
+ *
  * @author 陈伟华
  */
-@SaIgnore
 @Slf4j
 @Validated
 @RequiredArgsConstructor
@@ -54,6 +57,7 @@ public class CaptchaController {
      * @param phonenumber User phone number
      */
     @Operation(summary = "SMS captcha", description = "Not supported, please use email captcha")
+    @SaIgnore
     @GetMapping("/resource/sms/code")
     public R<Void> smsCode(@NotBlank(message = "{user.phonenumber.not.blank}") String phonenumber) {
         String maskedPhone = cn.hutool.core.util.DesensitizedUtil.mobilePhone(phonenumber);
@@ -66,6 +70,7 @@ public class CaptchaController {
      *
      * @param email Email address
      */
+    @SaIgnore
     @GetMapping("/resource/email/code")
     public R<Void> emailCode(@NotBlank(message = "{user.email.not.blank}") String email) {
         if (!mailProperties.getEnabled()) {
@@ -100,6 +105,7 @@ public class CaptchaController {
      * Note: Actual captcha is provided by /auth/code, this redirects to /auth/code
      */
     @Operation(summary = "Design captcha image", description = "Compatible with srjeeping, maps to /auth/code")
+    @SaIgnore
     @GetMapping("/api/oauth/captcha/image")
     public R<CaptchaVo> imageCaptcha() {
         return getCode();
@@ -108,6 +114,7 @@ public class CaptchaController {
     /**
      * Generate captcha
      */
+    @SaIgnore
     @GetMapping("/auth/code")
     public R<CaptchaVo> getCode() {
         boolean captchaEnabled = captchaProperties.isEnable();

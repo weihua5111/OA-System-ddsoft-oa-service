@@ -1,5 +1,6 @@
 package org.flowengine.api.market.product.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -64,6 +65,7 @@ public class OrderController {
     /**
      * 退款订单
      */
+    @SaCheckPermission("market:order:edit")
     @PostMapping("/refund")
     @Operation(summary = "退款订单")
     public R<Void> refund(@Valid @RequestBody OrderRefundDTO dto) {
@@ -74,6 +76,7 @@ public class OrderController {
     /**
      * 核销订单
      */
+    @SaCheckPermission("market:order:writeoff:add")
     @PostMapping("/writeoff")
     @Operation(summary = "核销订单")
     public R<Void> writeoff(@Valid @RequestBody OrderWriteoffDTO dto) {
@@ -96,6 +99,7 @@ public class OrderController {
     /**
      * 导出订单
      */
+    @SaCheckPermission("market:order:list")
     @PostMapping("/export")
     @Operation(summary = "导出订单")
     public void export(@Valid OrderQueryDTO query, HttpServletResponse response) {
@@ -105,6 +109,7 @@ public class OrderController {
     /**
      * 获取订单统计
      */
+    @SaCheckPermission("market:order:list")
     @GetMapping("/statistics")
     @Operation(summary = "获取订单统计")
     public R<OrderStatisticsDTO> statistics(

@@ -378,7 +378,9 @@ public class FileAuthController {
     @DeleteMapping("/delete")
     public R<?> deleteFileAuths(@RequestParam Long fileId) {
         try {
-            fileAuthService.deleteFileAuths(fileId);
+            // ✅ R2-C 审计 C-11：传登录态，Service 内校验所有者/owner 权限位
+            String userId = LoginHelper.getUserIdStr();
+            fileAuthService.deleteFileAuths(fileId, userId);
             return R.ok(0);
         } catch (Exception e) {
             log.error("删除权限失败", e);

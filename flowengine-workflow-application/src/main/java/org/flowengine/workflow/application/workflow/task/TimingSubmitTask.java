@@ -16,11 +16,14 @@ import java.util.List;
  *
  * <p>使用 @Scheduled 每分钟扫描待执行的定时提交记录并执行。
  *
- * <p>高并发设计:
+ * <p>执行模型（20261018-chenweihua 更正原「Virtual Threads 异步执行」的误导描述）:
  * <ul>
- *   <li>使用 Virtual Threads 处理异步执行</li>
- *   <li>批量处理，每次最多处理100条</li>
- *   <li>失败重试机制</li>
+ *   <li>单线程 @Scheduled 定时触发，扫描到的记录在同一线程内<b>同步串行</b>循环处理，
+ *       既不使用 Virtual Threads，也不做异步并发派发；</li>
+ *   <li>批量处理，每轮最多取 100 条（LIMIT 在 SQL 层）；</li>
+ *   <li>多实例部署下的并发安全由数据库 CAS（casPendingToExecuting）保证，
+ *       而非线程池或虚拟线程；</li>
+ *   <li>单条异常时计数失败，并把仍处于 executing 的记录 CAS 置为 failed。</li>
  * </ul>
  *
  * @author 陈伟华 Developer
@@ -33,7 +36,7 @@ public class TimingSubmitTask {
 
     private static final int BATCH_SIZE = 100;
 
-    private final TimingSubmitMapper instTimingSubmitMapper;
+    private final TimingSubmitMapper timingSubmitMapper;
     private final TimingSubmitApplicationService timingSubmitApplicationService;
 
     /**
@@ -48,7 +51,7 @@ public class TimingSubmitTask {
             // 原来这里用 selectList 只按 status=pending 过滤，没有 submit_time 条件，
             // 设定为「明天 9:00 自动提交」的记录会在保存后的下一次扫描（本任务 60 秒一轮）就被执行掉；
             // 而且 selectList 无 LIMIT，会把全部 pending 记录一次性拉进内存再在循环里截断。
-            List<TimingSubmitPO> expiredList = instTimingSubmitMapper.selectPendingSubmits(
+            List<TimingSubmitPO> expiredList = timingSubmitMapper.selectPendingSubmits(
                     LocalDateTime.now(), BATCH_SIZE);
 
             if (expiredList == null || expiredList.isEmpty()) {
@@ -97,15 +100,16 @@ public class TimingSubmitTask {
     }
 
     /**
-     * 标记为失败
+     * 标记为失败（N3-14：CAS，不再先 selectById 再 updateById 整行覆盖）。
+     * <p>仅当记录仍是 executing 时才置为 failed；若状态已被重试改回 pending、
+     * 或被其他节点推进为 completed，条件更新命中 0 行，直接放弃、不覆盖新状态。
      */
     private void markAsFailed(String id, String errorMessage) {
         try {
-            TimingSubmitPO submit = instTimingSubmitMapper.selectById(id);
-            if (submit != null) {
-                submit.setStatus("failed");
-                submit.setUpdateTime(java.time.LocalDateTime.now());
-                instTimingSubmitMapper.updateById(submit);
+            int rows = timingSubmitMapper.casExecutingToFailed(
+                    id, LocalDateTime.now(), errorMessage);
+            if (rows == 0) {
+                log.debug("定时提交失败标记跳过：记录已非 executing，不覆盖当前状态: id={}", id);
             }
             log.warn("定时提交失败: id={}, error={}", id, errorMessage);
         } catch (Exception e) {

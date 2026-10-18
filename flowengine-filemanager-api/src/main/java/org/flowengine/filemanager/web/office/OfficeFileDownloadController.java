@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.web.office;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -7,6 +8,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
 import org.flowengine.common.core.utils.SecurityPathUtils;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
+import org.flowengine.filemanager.infrastructure.filemanager.persistence.FeFileManagerPO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -15,14 +19,29 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.io.File;
-import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.Locale;
 
 /**
  * 20260405-Office 文件下载控制器
+ * <p>
+ * 20261017-安全整改（F-03）：原实现仅做路径穿越防护，无身份与归属校验，
+ * 任意登录用户可遍历路径下载任意文件（含他人附件）。现改为双通道：
+ * <ol>
+ *   <li><b>签名通道</b>（OnlyOffice Document Server 回源）：URL 携带 sign+expires，
+ *       HMAC-SHA256(filePath:expires) 验签通过且未过期即放行，服务端签发；</li>
+ *   <li><b>用户通道</b>：必须登录，且 filePath 能在 fe_file_manager 反查到记录，
+ *      记录创建者必须是当前用户，或持 {@code file:office:download} 权限（管理员）；</li>
+ * </ol>
+ * 反查不到记录的路径一律拒绝（文件中心之外的文件不出血）。
  */
 @Slf4j
 @RestController
@@ -30,8 +49,25 @@ import java.nio.file.Paths;
 @Tag(name = "Office文件下载", description = "Office相关文件下载接口")
 public class OfficeFileDownloadController {
 
+    /** 允许免登录下载的权限码（管理员/集成方按菜单授权） */
+    private static final String OFFICE_DOWNLOAD_PERM = "file:office:download";
+
     @Value("${flowengine.onlyoffice.file-base-path:}")
     private String fileBasePath;
+
+    /**
+     * 签名密钥。复用预览 token 的密钥配置（同域文件访问）。
+     * 兜底值与 FeFilePreviewService 保持一致：缺配置时验签通道整体不可用（只记 error 拒绝放行），
+     * 不会误放行；正常部署用 FLOWENGINE_PREVIEW_TOKEN_SECRET 注入强随机值。
+     */
+    @Value("${flowengine.preview.token-secret:flowengine-preview-local-dev-only}")
+    private String signSecret;
+
+    private final FeFileManagerMapper fileManagerMapper;
+
+    public OfficeFileDownloadController(FeFileManagerMapper fileManagerMapper) {
+        this.fileManagerMapper = fileManagerMapper;
+    }
 
     /**
      * 20260405-下载 Office 文件
@@ -41,17 +77,21 @@ public class OfficeFileDownloadController {
     public ResponseEntity<Resource> downloadFile(
             @Parameter(description = "文件路径") @RequestParam String filePath,
             @Parameter(description = "文件类型") @RequestParam(required = false) String fileType,
-            @Parameter(description = "权限类型: 1-读取, 2-编辑") @RequestParam(required = false, defaultValue = "1") Integer authType) {
+            @Parameter(description = "权限类型: 1-读取, 2-编辑") @RequestParam(required = false, defaultValue = "1") Integer authType,
+            @Parameter(description = "签名通道：HMAC 签名") @RequestParam(required = false) String sign,
+            @Parameter(description = "签名通道：过期时间戳(秒)") @RequestParam(required = false) Long expires) {
 
         try {
-            // 20261001-audit: 移除恒 null 死代码 —— isTokenEnabled() ? null : null 无任何校验语义。
-            // OnlyOffice Document Server 回源拉取文件时无用户登录态，此接口鉴权由网关/集成层负责；
-            // 若未来启用 JWT，应在网关层对 filePath 做签名校验后放行，而非在方法内硬编码占位。
-
             // 安全检查: 防止路径遍历
             String safePath = sanitizeFilePath(filePath);
             if (safePath == null) {
                 return ResponseEntity.badRequest().build();
+            }
+
+            // 鉴权：签名通道（OnlyOffice 回源）或 登录 + 归属校验
+            if (!checkAccess(safePath, sign, expires)) {
+                log.warn("Office文件下载被拒绝: path={}", safePath);
+                return ResponseEntity.status(403).build();
             }
 
             // 解析文件路径
@@ -101,6 +141,10 @@ public class OfficeFileDownloadController {
                 return R.fail("无效的文件路径");
             }
 
+            if (!StpUtil.isLogin() || !checkAccess(safePath, null, null)) {
+                return R.fail(403, "无权访问该文件");
+            }
+
             Path path;
             if (StrUtil.isNotBlank(fileBasePath)) {
                 path = Paths.get(fileBasePath, safePath);
@@ -124,6 +168,54 @@ public class OfficeFileDownloadController {
         } catch (Exception e) {
             log.error("获取文件信息异常: filePath={}", filePath, e);
             return R.fail("获取文件信息失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 访问判定：签名通道优先；否则要求登录 + 文件归属（创建者本人或持权限码）。
+     */
+    private boolean checkAccess(String safePath, String sign, Long expires) {
+        if (StrUtil.isNotBlank(sign) && expires != null) {
+            return verifySign(safePath, sign, expires);
+        }
+        if (!StpUtil.isLogin()) {
+            return false;
+        }
+        FeFileManagerPO record = fileManagerMapper.selectLatestByFilePath(safePath);
+        if (record == null) {
+            // 文件中心之外的路径（如历史遗留附件）不开放下载，防止任意文件读取
+            return false;
+        }
+        String me = LoginHelper.getUserIdStr();
+        if (me != null && me.equals(record.getCreateBy())) {
+            return true;
+        }
+        return StpUtil.hasPermission(OFFICE_DOWNLOAD_PERM) || LoginHelper.isSuperAdmin();
+    }
+
+    /**
+     * 验签：HMAC-SHA256(filePath + ":" + expires)，常量时间比较，附带过期校验。
+     */
+    private boolean verifySign(String safePath, String sign, Long expires) {
+        if (StrUtil.isBlank(signSecret)) {
+            log.error("flowengine.preview.token-secret 未配置，签名通道不可用");
+            return false;
+        }
+        if (expires != null && expires < System.currentTimeMillis() / 1000) {
+            log.warn("Office下载签名已过期: expires={}", expires);
+            return false;
+        }
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(signSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] digest = mac.doFinal((safePath + ":" + expires).getBytes(StandardCharsets.UTF_8));
+            String expected = HexFormat.of().formatHex(digest);
+            return MessageDigest.isEqual(
+                    expected.getBytes(StandardCharsets.UTF_8),
+                    sign.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            log.error("Office下载验签失败: {}", e.getMessage());
+            return false;
         }
     }
 

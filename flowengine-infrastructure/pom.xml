@@ -39,12 +39,6 @@
             </exclusions>
         </dependency>
 
-        <!-- 新增：flowengine-common（提供 R、ServiceException 等基础类） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- 修改：flowengine-infrastructure 直接依赖 flowengine-system 获取 ISysUserService 等服务 -->
         <!-- 新增：flowengine-common-result（提供 PageResult 等结果类） -->
         <dependency>

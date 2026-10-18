@@ -53,9 +53,9 @@ public class ModelPO {
     @TableField("version")
     private Integer version;
 
-    /** 分类业务ID（字符串） */
+    /** 分类业务ID，指向 fe_wf_category.id（bigint） */
     @TableField("category_id")
-    private String categoryId;
+    private Long categoryId;
 
     /** 描述 */
     @TableField("description")
@@ -137,20 +137,12 @@ public class ModelPO {
     }
 
     /** 兼容 getCateid() -> getCategoryId() */
-    public String getCateid() {
+    public Long getCateid() {
         return this.categoryId;
     }
 
-    /**
-     * 兼容 setCateid(Long) - 老代码传 Long 进来
-     * DB 列 category_id 是 varchar(64)，自动 toString 写入
-     */
+    /** 兼容 setCateid(Long) - 老代码传 Long 进来 */
     public void setCateid(Long cateid) {
-        this.categoryId = cateid == null ? null : String.valueOf(cateid);
-    }
-
-    /** 兼容 setCateid(String) - 接受字符串（DTO 直接传 String 也能用） */
-    public void setCateid(String cateid) {
         this.categoryId = cateid;
     }
 

@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -81,7 +82,7 @@ public class MenuNodeCompatController {
     }
 
     @PostMapping("/save")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
     public R<Map<String, Object>> saveMenu(@RequestBody Map<String, Object> params) {
         log.info("[CompatAPI] POST /menu/save called, params={}", params);
@@ -159,7 +160,7 @@ public class MenuNodeCompatController {
     }
 
     @PostMapping("/updateSort")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
     public R<Void> updateSort(@RequestParam("id") Long id, @RequestParam("sortOrder") Integer sortOrder) {
         log.info("[CompatAPI] POST /menu/updateSort called, id={}, sortOrder={}", id, sortOrder);

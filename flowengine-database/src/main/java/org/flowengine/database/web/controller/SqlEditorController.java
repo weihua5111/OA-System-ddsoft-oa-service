@@ -166,6 +166,14 @@ public class SqlEditorController {
     public R<SqlResultVo> executeQuery(@RequestParam Long connectionId,
                                        @RequestParam String sql,
                                        @RequestParam(defaultValue = "1000") Integer maxRows) {
+        // 20261018-chenweihua-安全整改：/query 与 /query/paged 同为只读端点，
+        // 必须走同一条校验。executeQueryPaged 内部不校验（它由 executeSql 之外的
+        // 前端分页链路直接调用），只靠 service 会让本端点退化成任意 SQL 执行口。
+        SqlValidator.ValidationResult validation = sqlValidator.validateReadOnly(sql);
+        if (!validation.passed()) {
+            return R.fail(validation.message());
+        }
+
         Long userId = getCurrentUserId();
         String userName = getCurrentUsername();
         String ipAddress = getClientIp();

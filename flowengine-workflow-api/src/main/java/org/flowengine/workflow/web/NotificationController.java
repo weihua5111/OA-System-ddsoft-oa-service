@@ -69,8 +69,10 @@ public class NotificationController {
     @Operation(summary = "标记已读", description = "将指定通知标记为已读")
     public R<Void> markAsRead(
             @Parameter(description = "通知ID") @RequestParam String notificationId) {
+        // 20261017-R2B(R2-047)：归属校验用登录态 userId，防枚举 ID 标记他人通知已读
+        String userId = StpUtil.getLoginIdAsString();
         log.info("标记通知为已读: notificationId={}", notificationId);
-        notificationApplicationService.markAsRead(notificationId);
+        notificationApplicationService.markAsRead(notificationId, userId);
         return R.ok();
     }
 
@@ -97,9 +99,10 @@ public class NotificationController {
             return R.fail("通知ID列表不能为空");
         }
         int count = 0;
+        String userId = StpUtil.getLoginIdAsString();
         for (Object id : (List<?>) ids) {
             if (id != null) {
-                notificationApplicationService.markAsRead(String.valueOf(id));
+                notificationApplicationService.markAsRead(String.valueOf(id), userId);
                 count++;
             }
         }
@@ -109,7 +112,8 @@ public class NotificationController {
     @PostMapping("/delete")
     @Operation(summary = "删除通知(兼容)")
     public R<Void> deleteNotification(@RequestParam String notificationId) {
-        notificationApplicationService.deleteNotification(notificationId);
+        // 20261017-R2B(R2-047)：归属校验用登录态 userId，防枚举 ID 删除他人通知
+        notificationApplicationService.deleteNotification(notificationId, StpUtil.getLoginIdAsString());
         return R.ok();
     }
 
@@ -124,9 +128,10 @@ public class NotificationController {
             return R.fail("通知ID列表不能为空");
         }
         int count = 0;
+        String userId = StpUtil.getLoginIdAsString();
         for (Object id : (List<?>) ids) {
             if (id != null) {
-                notificationApplicationService.deleteNotification(String.valueOf(id));
+                notificationApplicationService.deleteNotification(String.valueOf(id), userId);
                 count++;
             }
         }

@@ -22,9 +22,9 @@ public interface IndicatorConfigApplicationService {
     IndicatorConfigVO updateIndicator(IndicatorConfigRequestDTO request, String userId);
 
     /**
-     * 删除指标配置
+     * 删除指标配置（R2-F-20：owner/管理员校验）
      */
-    void deleteIndicator(Long id);
+    void deleteIndicator(Long id, String userId);
 
     /**
      * 根据ID获取指标配置
@@ -49,7 +49,7 @@ public interface IndicatorConfigApplicationService {
     /**
      * 配置预警规则
      */
-    IndicatorConfigVO configureWarning(Long id, Double threshold, String rule, String notifyTypes);
+    IndicatorConfigVO configureWarning(Long id, Double threshold, String rule, String notifyTypes, String userId);
 
     /**
      * 关注/取消关注指标
@@ -60,7 +60,7 @@ public interface IndicatorConfigApplicationService {
      * 配置权限
      */
     IndicatorConfigVO configurePermission(Long id, String permissionType,
-                                          List<Long> deptIds, List<String> userIds);
+                                          List<Long> deptIds, List<String> userIds, String userId);
 
     /**
      * 计算预警状态

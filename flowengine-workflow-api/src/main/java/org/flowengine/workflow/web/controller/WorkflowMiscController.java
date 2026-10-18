@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -100,9 +101,8 @@ public class WorkflowMiscController {
     /**
      * 版本信息
      * 返回Spring Boot版本、Java版本、项目版本等信息
-     * 20260507-修复：添加 @SaIgnore，允许未认证访问
+     * 20261017-R2B(R2-060)：移除 @SaIgnore，版本/profile 不再匿名暴露，需登录访问。
      */
-    @SaIgnore
     @GetMapping("/version")
     @Operation(summary = "版本信息", description = "获取系统版本信息，包括Spring Boot、Java、项目版本等")
     public R<Map<String, Object>> version() {
@@ -129,6 +129,8 @@ public class WorkflowMiscController {
     @GetMapping("/config")
     @Operation(summary = "系统配置", description = "获取系统配置信息")
     public R<Map<String, Object>> config() {
+        // 20261017-R2B(R2-059)：DB 用户名/URL/系统配置仅管理员可读，system:config:read 未注册，内联管理员守卫
+        assertConfigAdmin();
         log.debug("获取系统配置");
 
         Map<String, Object> config = new LinkedHashMap<>();
@@ -170,6 +172,8 @@ public class WorkflowMiscController {
     @GetMapping("/environment")
     @Operation(summary = "环境变量", description = "获取系统环境变量（敏感字段已脱敏）")
     public R<Map<String, Object>> environment() {
+        // 20261017-R2B(R2-059)：Java 系统属性/环境变量仅管理员可读，内联管理员守卫
+        assertConfigAdmin();
         log.debug("获取环境变量");
 
         Map<String, Object> envInfo = new LinkedHashMap<>();
@@ -213,6 +217,15 @@ public class WorkflowMiscController {
         envInfo.put("environmentVariables", envVars);
 
         return R.ok(envInfo);
+    }
+
+    /**
+     * 20261017-R2B(R2-059)：系统配置/环境变量读取，system:config:read 未注册，内联管理员守卫。
+     */
+    private void assertConfigAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限查看系统配置与环境信息，请联系管理员");
+        }
     }
 
     /**

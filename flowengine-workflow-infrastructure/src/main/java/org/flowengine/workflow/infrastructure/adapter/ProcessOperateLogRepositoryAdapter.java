@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -140,6 +141,20 @@ public class ProcessOperateLogRepositoryAdapter implements ProcessOperateLogRepo
     public long countByProcessInstanceId(String processInstanceId) {
         List<ProcessOperateLogPO> poList = processOperateLogMapper.selectByProcessInstanceId(processInstanceId);
         return poList == null ? 0L : poList.size();
+    }
+
+    /**
+     * 20261018-chenweihua-新增：按「流程定义 + 操作时间区间」聚合各步骤办理次数。
+     *
+     * <p>口径与性能都已固化在 Mapper 的 SQL 里（JOIN + GROUP BY，单次查询），
+     * 这里原样转发，不做二次加工，也不把结果转成领域对象 ——
+     * 调用方要的本来就是聚合行而非操作日志实体。
+     */
+    @Override
+    public List<Map<String, Object>> countGroupByStepIdForProcKey(String procKey, String timeFrom, String timeTo) {
+        List<Map<String, Object>> rows =
+                processOperateLogMapper.countGroupByStepIdForProcKey(procKey, timeFrom, timeTo);
+        return rows == null ? List.of() : rows;
     }
 
     /**

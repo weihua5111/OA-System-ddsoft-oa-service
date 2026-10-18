@@ -7,7 +7,9 @@ import org.flowengine.application.im.service.ImVoiceMessageService;
 import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.im.domain.model.aggregate.ImMessage;
+import org.flowengine.im.domain.repository.GroupRepository;
 import org.flowengine.im.domain.repository.ImMessageRepository;
+import org.flowengine.infrastructure.im.config.ImSecurityUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,6 +36,8 @@ public class ImVoiceMessageServiceImpl implements ImVoiceMessageService {
     );
 
     private final ImMessageRepository messageRepository;
+    private final GroupRepository groupRepository;
+    private final ImSecurityUtil securityUtil;
 
     @Override
     public JSONObject uploadVoice(MultipartFile file) {
@@ -99,7 +103,13 @@ public class ImVoiceMessageServiceImpl implements ImVoiceMessageService {
         if (msgId == null || msgId.isBlank()) {
             return Optional.empty();
         }
-        return messageRepository.findById(msgId.trim()).map(this::resolveVoiceUrl).filter(u -> u != null && !u.isBlank());
+        return messageRepository.findById(msgId.trim())
+                .map(m -> {
+                    assertCanAccess(m);
+                    return m;
+                })
+                .map(this::resolveVoiceUrl)
+                .filter(u -> u != null && !u.isBlank());
     }
 
     @Override
@@ -125,6 +135,26 @@ public class ImVoiceMessageServiceImpl implements ImVoiceMessageService {
             return normalize(content);
         }
         return null;
+    }
+
+    /**
+     * 媒体访问归属校验：单聊需为发送方或接收方；群聊需为群成员，否则拒绝。
+     */
+    private void assertCanAccess(ImMessage message) {
+        Long userId = securityUtil.getCurrentUserId();
+        if (userId == null) {
+            throw new IllegalArgumentException("未登录或登录已过期");
+        }
+        String uid = String.valueOf(userId);
+        boolean allowed = uid.equals(message.getFromUserId()) || uid.equals(message.getToUserId());
+        if (!allowed && ("group".equals(message.getType())
+                || (message.getChatType() != null && message.getChatType() == 1))) {
+            String groupId = message.getToGroupId() != null ? message.getToGroupId() : message.getToUserId();
+            allowed = groupId != null && groupRepository.isMember(groupId, uid);
+        }
+        if (!allowed) {
+            throw new IllegalArgumentException("无权访问该媒体");
+        }
     }
 
     private static String normalize(String value) {

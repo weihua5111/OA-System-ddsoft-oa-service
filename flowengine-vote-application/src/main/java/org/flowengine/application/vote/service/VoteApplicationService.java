@@ -25,14 +25,14 @@ public interface VoteApplicationService {
     Long saveVote(VoteSaveDTO dto, Long userId, String userName);
 
     /**
-     * 获取投票详情（编辑时）
+     * 获取投票详情（编辑时），仅发起人/编辑授权人/管理员可查看
      */
-    VoteVO getVoteForEdit(Long id);
+    VoteVO getVoteForEdit(Long id, Long userId);
 
     /**
-     * 获取投票预览
+     * 获取投票预览（仅公开字段，不下发授权用户名单）
      */
-    VoteVO getVoteForPreview(Long id);
+    VoteVO getVoteForPreview(Long id, Long userId);
 
     /**
      * 分页查询投票列表
@@ -40,9 +40,9 @@ public interface VoteApplicationService {
     Map<String, Object> queryVotePage(VoteQueryDTO query);
 
     /**
-     * 删除投票
+     * 删除投票，仅发起人/管理员可删除
      */
-    boolean deleteVote(Long id);
+    boolean deleteVote(Long id, Long userId);
 
     /**
      * 更新投票状态
@@ -55,9 +55,9 @@ public interface VoteApplicationService {
     boolean saveUserVote(Long voteId, String optionIds, String results, Long userId);
 
     /**
-     * 获取投票汇总（管理员查看）
+     * 获取投票汇总（仅发起人/管理员可查看）
      */
-    VoteSummaryVO getVoteSummary(Long voteId);
+    VoteSummaryVO getVoteSummary(Long voteId, Long userId);
 
     /**
      * 获取用户投票汇总

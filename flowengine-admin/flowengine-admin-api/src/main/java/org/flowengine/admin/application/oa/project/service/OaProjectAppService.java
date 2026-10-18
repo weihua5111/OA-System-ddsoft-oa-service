@@ -2,10 +2,12 @@ package org.flowengine.admin.application.oa.project.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.oa.project.dto.*;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMapper;
 import org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMemberMapper;
 import org.flowengine.community.infrastructure.oa.mapper.FeOaProjectMilestoneMapper;
@@ -132,6 +134,7 @@ public class OaProjectAppService {
         if (po == null) {
             throw new ServiceException("项目不存在");
         }
+        checkProjectManageAuth(id);
 
         if (StringUtils.hasText(dto.getName())) {
             po.setName(dto.getName());
@@ -167,6 +170,7 @@ public class OaProjectAppService {
 
     public void deleteProject(String id) {
         log.info("删除项目: id={}", id);
+        checkProjectManageAuth(id);
         projectMapper.deleteById(id);
         log.info("项目删除成功: id={}", id);
     }
@@ -177,6 +181,7 @@ public class OaProjectAppService {
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
+        checkProjectManageAuth(id);
         if (!STATUS_NOT_STARTED.equals(project.getStatus()) && !STATUS_SUSPENDED.equals(project.getStatus())) {
             throw new ServiceException("项目状态不允许启动");
         }
@@ -190,6 +195,7 @@ public class OaProjectAppService {
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
+        checkProjectManageAuth(id);
         if (!STATUS_ONGOING.equals(project.getStatus())) {
             throw new ServiceException("项目状态不允许暂停");
         }
@@ -203,6 +209,7 @@ public class OaProjectAppService {
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
+        checkProjectManageAuth(id);
         if (!STATUS_SUSPENDED.equals(project.getStatus())) {
             throw new ServiceException("项目状态不允许恢复");
         }
@@ -216,6 +223,7 @@ public class OaProjectAppService {
         if (project == null) {
             throw new ServiceException("项目不存在");
         }
+        checkProjectManageAuth(id);
         projectMapper.updateProjectStatus(id, STATUS_COMPLETED, "system");
         projectMapper.updateProjectProgress(id, 100, "system");
         log.info("项目已完成: id={}", id);
@@ -268,6 +276,9 @@ public class OaProjectAppService {
     public String addProjectMember(ProjectMemberCreateDTO dto) {
         log.info("添加项目成员: projectId={}, userId={}", dto.getProjectId(), dto.getUserId());
 
+        // 20261017-安全整改（F-09）：仅项目负责人或持 oa:project:member 权限者可变更成员
+        checkProjectManageAuth(dto.getProjectId());
+
         FeOaProjectMemberPO existMember = memberMapper.selectByProjectAndUser(
                 dto.getProjectId(), dto.getUserId());
         if (existMember != null) {
@@ -307,6 +318,10 @@ public class OaProjectAppService {
 
     public void removeProjectMember(String projectId, String userId) {
         log.info("移除项目成员: projectId={}, userId={}", projectId, userId);
+
+        // 20261017-安全整改（F-09）：仅项目负责人或持 oa:project:member 权限者可变更成员
+        checkProjectManageAuth(projectId);
+
         FeOaProjectMemberPO member = memberMapper.selectByProjectAndUser(projectId, userId);
         if (member == null) {
             throw new ServiceException("项目成员不存在");
@@ -354,6 +369,25 @@ public class OaProjectAppService {
 
     private String generateProjectNo() {
         return "PRJ" + System.currentTimeMillis();
+    }
+
+    /**
+     * 校验当前用户是否有权管理指定项目（更新/删除/状态流转/成员变更）：
+     * 项目负责人（leaderId == 当前用户）或持有 oa:project:member 权限（PMO/超管按菜单授权）。
+     */
+    private void checkProjectManageAuth(String projectId) {
+        FeOaProjectPO project = projectMapper.selectById(projectId);
+        if (project == null) {
+            throw new ServiceException("项目不存在");
+        }
+        String currentUserId = LoginHelper.getUserIdStr();
+        if (currentUserId != null && currentUserId.equals(project.getLeaderId())) {
+            return;
+        }
+        if (StpUtil.hasPermission("oa:project:member")) {
+            return;
+        }
+        throw new ServiceException("无权操作该项目");
     }
 
     private void addDictItem(List<Map<String, String>> dict, String label, String value) {

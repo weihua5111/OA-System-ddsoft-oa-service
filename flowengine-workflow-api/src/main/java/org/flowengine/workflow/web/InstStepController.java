@@ -509,6 +509,7 @@ public class InstStepController {
             @Parameter(description = "流程定义ID") @RequestParam(required = false) String procId) {
         log.info("统计申请办理数量: me={}, procId={}", me, procId);
         me = CurrentUser.id(me);
-        return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me, procId));
+        // 20261018-QA(10)：service 层 procId 已删除，调用同步去掉该实参
+        return R.ok(processMonitorApplicationService.countApplicationDoInstNum(me));
     }
 }

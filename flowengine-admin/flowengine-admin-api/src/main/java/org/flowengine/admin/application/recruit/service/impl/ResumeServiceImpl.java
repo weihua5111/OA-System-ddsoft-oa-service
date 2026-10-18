@@ -2,6 +2,7 @@ package org.flowengine.admin.application.recruit.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.dev33.satoken.stp.StpUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.recruit.dto.ResumeAuditDTO;
@@ -11,6 +12,7 @@ import org.flowengine.admin.application.recruit.service.ResumeService;
 import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
 import org.flowengine.admin.domain.model.recruit.repository.RecruitPostRepository;
 import org.flowengine.admin.domain.model.recruit.repository.ResumeRepository;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,6 +82,12 @@ public class ResumeServiceImpl implements ResumeService {
         ResumeEntity entity = resumeRepository.findById(dto.getId())
                 .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
+        // 20261017-安全整改（F-08）：仅本人或持 recruit:resume:edit 权限者可修改
+        if (!LoginHelper.getUserId().equals(entity.getUserId())
+                && !StpUtil.hasPermission("recruit:resume:edit")) {
+            throw new ServiceException("只能修改本人投递的简历");
+        }
+
         // 如果变更了目标岗位，需要更新投递人数
         Long oldPostId = entity.getTargetPostId();
         Long newPostId = dto.getTargetPostId();
@@ -106,6 +114,12 @@ public class ResumeServiceImpl implements ResumeService {
     public boolean delete(Long id) {
         ResumeEntity entity = resumeRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
+
+        // 20261017-安全整改（F-08）：仅本人或持 recruit:resume:remove 权限者可删除
+        if (!LoginHelper.getUserId().equals(entity.getUserId())
+                && !StpUtil.hasPermission("recruit:resume:remove")) {
+            throw new ServiceException("只能删除本人投递的简历");
+        }
 
         // 更新岗位投递人数
         if (entity.getTargetPostId() != null) {

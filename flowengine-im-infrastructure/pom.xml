@@ -45,12 +45,6 @@
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
 
-        <!-- FlowEngine Common MyBatis（提供 BaseEntity 等） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-mybatis</artifactId>
-        </dependency>
-
         <!-- ========== MyBatis-Plus ORM ========== -->
         <dependency>
             <groupId>com.baomidou</groupId>

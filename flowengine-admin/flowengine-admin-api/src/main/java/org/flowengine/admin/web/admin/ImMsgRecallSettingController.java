@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +27,7 @@ public class ImMsgRecallSettingController {
 
     private final ImMsgRecallSettingMapper msgRecallSettingMapper;
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:edit")
     @PostMapping("/saveImMsgRecallSetting")
     @Operation(summary = "保存可撤回设置", description = "新增或更新一条可撤回配置")
     public R<Void> saveImMsgRecallSetting(@RequestBody ImMsgRecallSetting setting) {
@@ -46,7 +47,7 @@ public class ImMsgRecallSettingController {
         }
     }
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:remove")
     @GetMapping("/daleteImMsgRecallSetting")
     @Operation(summary = "删除可撤回设置", description = "按 msgRecallId 逻辑删除（前端参数名 dalete 拼写沿用）")
     public R<Void> daleteImMsgRecallSetting(

@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +27,7 @@ public class ImMsgForbiddeSettingController {
 
     private final ImMsgForbiddeSettingMapper msgForbiddeSettingMapper;
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:edit")
     @PostMapping("/saveImMsgForbiddeSetting")
     @Operation(summary = "保存禁用IM设置", description = "新增或更新一条禁用IM配置")
     public R<Void> saveImMsgForbiddeSetting(@RequestBody ImMsgForbiddeSetting setting) {
@@ -46,7 +47,7 @@ public class ImMsgForbiddeSettingController {
         }
     }
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:remove")
     @GetMapping("/deleteImMsgForbiddeSettingAllById")
     @Operation(summary = "删除禁用IM设置", description = "按 msgForbiddenId 逻辑删除")
     public R<Void> deleteImMsgForbiddeSettingAllById(

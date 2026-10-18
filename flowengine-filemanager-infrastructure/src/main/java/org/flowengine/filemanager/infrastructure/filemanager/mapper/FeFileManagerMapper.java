@@ -29,6 +29,16 @@ public interface FeFileManagerMapper {
     FeFileManagerPO selectLatestByFileHref(@Param("fileHref") String fileHref);
 
     /**
+     * 20261017-安全整改（F-03）：按物理路径反查文件中心记录，用于 Office 下载的归属校验。
+     */
+    @org.apache.ibatis.annotations.Select("""
+        SELECT * FROM fe_file_manager
+        WHERE file_path = #{filePath} AND del_flag = '0'
+        ORDER BY id DESC LIMIT 1
+        """)
+    FeFileManagerPO selectLatestByFilePath(@Param("filePath") String filePath);
+
+    /**
      * 20260328-陈伟华-分页查询文件列表（使用 XML 定义）
      */
     List<Map<String, Object>> selectFileList(@Param("fileName") String fileName,

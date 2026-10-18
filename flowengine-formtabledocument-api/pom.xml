@@ -59,10 +59,6 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-exception</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
 
         <!-- Spring Boot AutoConfiguration -->
         <dependency>

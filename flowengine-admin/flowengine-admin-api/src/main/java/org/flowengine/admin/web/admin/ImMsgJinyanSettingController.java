@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +27,7 @@ public class ImMsgJinyanSettingController {
 
     private final ImMsgJinyanSettingMapper msgJinyanSettingMapper;
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:edit")
     @PostMapping("/saveImMsgJinyanSetting")
     @Operation(summary = "保存全局禁言设置", description = "新增或更新一条全局禁言配置")
     public R<Void> saveImMsgJinyanSetting(@RequestBody ImMsgJinyanSetting setting) {
@@ -46,7 +47,7 @@ public class ImMsgJinyanSettingController {
         }
     }
 
-    @SaCheckLogin
+    @SaCheckPermission("system:im:remove")
     @GetMapping("/deleteImMsgJinyanSettingAllById")
     @Operation(summary = "删除全局禁言设置", description = "按 msgJinyanId 逻辑删除")
     public R<Void> deleteImMsgJinyanSettingAllById(

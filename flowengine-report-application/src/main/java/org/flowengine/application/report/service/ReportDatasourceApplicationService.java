@@ -1,5 +1,6 @@
 package org.flowengine.application.report.service;
 
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.domain.model.report.entity.ReportDatasource;
 import org.flowengine.domain.repository.report.ReportDatasourceRepository;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +56,9 @@ public class ReportDatasourceApplicationService {
         ReportDatasource datasource = reportDatasourceRepository.findById(request.getDatasourceId())
                 .orElseThrow(() -> new IllegalArgumentException("数据源不存在"));
 
+        // R2-F-11：仅创建人或管理员可修改数据源
+        assertManageable(datasource, updateBy);
+
         datasource.setDatasourceName(request.getDatasourceName());
         datasource.setDatasourceCode(request.getDatasourceCode());
         datasource.setDatasourceType(request.getDatasourceType());
@@ -73,9 +77,11 @@ public class ReportDatasourceApplicationService {
     /**
      * 根据ID查询数据源
      */
-    public ReportDatasourceResponseDTO getById(Long datasourceId) {
+    public ReportDatasourceResponseDTO getById(Long datasourceId, Long currentUserId) {
         ReportDatasource datasource = reportDatasourceRepository.findById(datasourceId)
                 .orElseThrow(() -> new IllegalArgumentException("数据源不存在"));
+        // R2-F-11：连接配置详情仅创建人或管理员可查看
+        assertManageable(datasource, currentUserId);
         return toResponseDTO(datasource);
     }
 
@@ -115,11 +121,14 @@ public class ReportDatasourceApplicationService {
      * 删除数据源
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean deleteDatasource(Long datasourceId) {
+    public boolean deleteDatasource(Long datasourceId, Long currentUserId) {
         log.info("删除数据源: id={}", datasourceId);
 
         ReportDatasource datasource = reportDatasourceRepository.findById(datasourceId)
                 .orElseThrow(() -> new IllegalArgumentException("数据源不存在"));
+
+        // R2-F-11：仅创建人或管理员可删除数据源
+        assertManageable(datasource, currentUserId);
 
         // 检查是否被报表使用
         if (reportDatasourceRepository.isUsedByReports(datasourceId)) {
@@ -133,11 +142,14 @@ public class ReportDatasourceApplicationService {
      * 测试数据源连接
      */
     @Transactional(rollbackFor = Exception.class)
-    public ReportDatasourceResponseDTO testConnection(Long datasourceId) {
+    public ReportDatasourceResponseDTO testConnection(Long datasourceId, Long currentUserId) {
         log.info("测试数据源连接: id={}", datasourceId);
 
         ReportDatasource datasource = reportDatasourceRepository.findById(datasourceId)
                 .orElseThrow(() -> new IllegalArgumentException("数据源不存在"));
+
+        // R2-F-11：仅创建人或管理员可测试连接
+        assertManageable(datasource, currentUserId);
 
         boolean success = reportDatasourceRepository.testConnection(datasourceId);
         datasource.setTestResult(success ? "SUCCESS" : "FAILED");
@@ -152,6 +164,19 @@ public class ReportDatasourceApplicationService {
      */
     public boolean existsByName(String datasourceName, Long excludeId) {
         return reportDatasourceRepository.existsByName(datasourceName, excludeId);
+    }
+
+    /**
+     * R2-F-11：数据源归属校验——创建人本人或管理员放行，否则拒绝（无已注册数据源权限点，按规范用登录态比对 + isAdmin）
+     */
+    private void assertManageable(ReportDatasource datasource, Long currentUserId) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (currentUserId != null && currentUserId.equals(datasource.getCreateBy())) {
+            return;
+        }
+        throw new IllegalArgumentException("无权操作该数据源");
     }
 
     /**

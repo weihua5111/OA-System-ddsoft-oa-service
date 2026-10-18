@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -46,6 +47,7 @@ public class AdminPanelManagementController {
     }
 
     @PostMapping
+    @SaCheckPermission("system:panelManagement:edit")
     public R<Void> save(@RequestBody AdminPanelManagement panel) {
         try {
             String userId = LoginHelper.getUserIdStr();
@@ -58,6 +60,7 @@ public class AdminPanelManagementController {
     }
 
     @DeleteMapping("/{id}")
+    @SaCheckPermission("system:panelManagement:remove")
     public R<Void> delete(@PathVariable String id) {
         try {
             if (!panelManagementService.delete(id)) {

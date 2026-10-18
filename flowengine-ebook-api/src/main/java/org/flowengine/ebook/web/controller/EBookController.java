@@ -1,10 +1,12 @@
 package org.flowengine.ebook.web.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.ebook.application.dto.*;
 import org.flowengine.ebook.application.service.EBookApplicationService;
 import org.springframework.validation.annotation.Validated;
@@ -26,21 +28,33 @@ public class EBookController {
 
     private final EBookApplicationService applicationService;
 
-    @Operation(summary = "创建电子书", description = "创建新的电子书")
+    @Operation(summary = "创建电子书", description = "创建新的电子书（管理员）")
+    @SaCheckPermission("ebook:manage")
     @PostMapping("/create")
     public R<EBookDetailVO> create(@Validated @RequestBody EBookRequestDTO request) {
+        if (!SecurityUtils.isAdmin()) {
+            return R.fail("无权限：仅管理员可创建电子书");
+        }
         return applicationService.create(request);
     }
 
-    @Operation(summary = "更新电子书", description = "更新电子书信息")
+    @Operation(summary = "更新电子书", description = "更新电子书信息（管理员）")
+    @SaCheckPermission("ebook:manage")
     @PutMapping("/update")
     public R<EBookDetailVO> update(@Validated @RequestBody EBookRequestDTO request) {
+        if (!SecurityUtils.isAdmin()) {
+            return R.fail("无权限：仅管理员可更新电子书");
+        }
         return applicationService.update(request);
     }
 
-    @Operation(summary = "删除电子书", description = "删除电子书（逻辑删除）")
+    @Operation(summary = "删除电子书", description = "删除电子书（逻辑删除，管理员）")
+    @SaCheckPermission("ebook:manage")
     @DeleteMapping("/delete/{id}")
     public R<Void> delete(@PathVariable @Parameter(description = "电子书ID") String id) {
+        if (!SecurityUtils.isAdmin()) {
+            return R.fail("无权限：仅管理员可删除电子书");
+        }
         return applicationService.delete(id);
     }
 
@@ -56,15 +70,23 @@ public class EBookController {
         return applicationService.queryPage(query);
     }
 
-    @Operation(summary = "上架电子书", description = "将电子书公开")
+    @Operation(summary = "上架电子书", description = "将电子书公开（管理员）")
+    @SaCheckPermission("ebook:manage")
     @PostMapping("/publish/{id}")
     public R<Void> publish(@PathVariable @Parameter(description = "电子书ID") String id) {
+        if (!SecurityUtils.isAdmin()) {
+            return R.fail("无权限：仅管理员可上架电子书");
+        }
         return applicationService.publish(id);
     }
 
-    @Operation(summary = "下架电子书", description = "将电子书设为不公开")
+    @Operation(summary = "下架电子书", description = "将电子书设为不公开（管理员）")
+    @SaCheckPermission("ebook:manage")
     @PostMapping("/unpublish/{id}")
     public R<Void> unpublish(@PathVariable @Parameter(description = "电子书ID") String id) {
+        if (!SecurityUtils.isAdmin()) {
+            return R.fail("无权限：仅管理员可下架电子书");
+        }
         return applicationService.unpublish(id);
     }
 
@@ -80,10 +102,12 @@ public class EBookController {
         return applicationService.recordRead(bookId);
     }
 
-    @Operation(summary = "获取阅读历史", description = "获取用户的阅读历史")
+    @Operation(summary = "获取阅读历史", description = "获取当前登录用户的阅读历史")
     @GetMapping("/read/history")
-    public R<List<EBookDetailVO>> getReadHistory(@RequestParam @Parameter(description = "用户ID") String userId) {
-        return applicationService.getReadHistory(userId);
+    public R<List<EBookDetailVO>> getReadHistory(@RequestParam(required = false) @Parameter(description = "用户ID（已废弃，以登录态为准）") String userId) {
+        // R2-G 低危：忽略前端传入的 userId，一律以登录态为准，避免遍历 userId 读取他人阅读史
+        Long currentUserId = SecurityUtils.getUserId();
+        return applicationService.getReadHistory(String.valueOf(currentUserId));
     }
 
     @Operation(summary = "提交书评", description = "用户提交电子书书评")

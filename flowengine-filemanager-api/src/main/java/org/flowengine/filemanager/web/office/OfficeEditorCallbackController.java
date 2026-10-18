@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.HttpBodyUtils;
 import org.flowengine.common.core.utils.ServletUtils;
 import org.flowengine.filemanager.application.filemanager.dto.office.OfficeCallbackDTO;
 import org.flowengine.filemanager.application.filemanager.service.office.OnlyOfficeService;
@@ -14,8 +15,10 @@ import org.flowengine.filemanager.application.filemanager.service.office.OnlyOff
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileRecord;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileRecordRepository;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.ByteArrayInputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,15 +45,20 @@ public class OfficeEditorCallbackController {
     private final FileRecordRepository fileRecordRepository;
     /** 20261005-chenweihua：文件存储端口，统一落盘/删除入口 */
     private final FileStorage fileStorage;
+    /** 20261018-chenweihua-安全加固（M-11）：回调回源下载的字节上限 */
+    private final int maxDownloadSize;
 
     public OfficeEditorCallbackController(OnlyOfficeService onlyOfficeService,
                                        OnlyOfficeUtil onlyOfficeUtil,
                                        FileRecordRepository fileRecordRepository,
-                                       FileStorage fileStorage) {
+                                       FileStorage fileStorage,
+                                       @Value("${flowengine.onlyoffice.max-callback-download-size:52428800}")
+                                       int maxDownloadSize) {
         this.onlyOfficeService = onlyOfficeService;
         this.onlyOfficeUtil = onlyOfficeUtil;
         this.fileRecordRepository = fileRecordRepository;
         this.fileStorage = fileStorage;
+        this.maxDownloadSize = maxDownloadSize;
     }
 
     /**
@@ -77,10 +85,13 @@ public class OfficeEditorCallbackController {
         // 从未校验 —— OnlyOfficeUtil#verifyToken 全项目零调用点。于是任何登录用户都能
         // 伪造 status=2 + 任意 url 的回调，让服务端回源下载并落盘（SSRF → 任意文件写）。
         //
-        // 为什么这样写不会打断现有部署：本守卫只在 isTokenEnabled() 为真时生效。
-        // 未配置 jwtSecret 的部署（含仅 enabled=true 但 secret 为空）走原逻辑，行为完全不变；
-        // 已配置 secret 的部署本来就在签发 token，DS 也必然会回传，补校验是应有之义。
-        if (onlyOfficeUtil.isTokenEnabled()) {
+        // 20261018-chenweihua-改为由 require-callback-token 控制是否强制：
+        // 原写法「isTokenEnabled() 为真就校验」隐含假设「本端有密钥 ⇒ DS 一定会回传 token」，
+        // 但那只在 DS 侧也开了 token 时成立。DS 没开时回调体里没有 token 字段，
+        // 一旦强制校验会把所有保存回调拒掉，表现为「文档编辑后存不进去」。
+        // 因此这里：强制开关关闭时放行但**显式告警**，把「没在校验」这件事留在日志里，
+        // 而不是让它像现在这样静默失效。
+        if (onlyOfficeUtil.isCallbackTokenRequired()) {
             String callbackToken = extractCallbackToken(requestData);
             if (!onlyOfficeUtil.verifyToken(callbackToken)) {
                 log.warn("[OnlyOffice回调] JWT 校验失败，拒绝处理: key={}, fileId={}, 是否带token={}",
@@ -90,6 +101,15 @@ public class OfficeEditorCallbackController {
                 result.put("message", "回调鉴权失败");
                 return result;
             }
+        } else if (onlyOfficeUtil.isTokenEnabled()) {
+            // 出站能签名、入站没开强制：这是可用的集成配置，但入站确实没有签名保护。
+            // 首次命中时打一条醒目日志，便于排查时一眼看出回调链路缺了哪一环。
+            log.warn("[OnlyOffice回调] 本端已配置 jwtSecret（出站签名已启用），"
+                            + "但 require-callback-token=false，入站回调不做 JWT 校验。"
+                            + "此时已登录用户可伪造回调触发回源下载落盘。"
+                            + "若需关闭该风险，请在 Document Server 侧用同一密钥开启 token 后，"
+                            + "将 ONLYOFFICE_REQUIRE_CALLBACK_TOKEN 设为 true。key={}, fileId={}",
+                    key, fileId);
         }
 
         try {
@@ -234,11 +254,19 @@ public class OfficeEditorCallbackController {
         InputStream inputStream = null;
 
         try {
+            // 20261018-chenweihua-安全加固（M-11）：downloadUrl 来自回调请求体，是不可信输入。
+            // require-callback-token 默认为 false，此时任何登录用户都能伪造 status=2 +
+            // 任意 url 让服务端回源下载并落盘。不校验主机就是把内网与云元数据一并敞开。
+            onlyOfficeUtil.assertCallbackDownloadAllowed(downloadUrl);
+
             URL url = new URL(downloadUrl);
             connection = (HttpURLConnection) url.openConnection();
             connection.setConnectTimeout(30000);
             connection.setReadTimeout(30000);
             connection.setRequestMethod("GET");
+            // 20261018-chenweihua：HttpURLConnection 默认跟随重定向，
+            // 一次指向 DS 主机的合法请求可以被 302 带到 127.0.0.1，绕开上面的主机校验
+            connection.setInstanceFollowRedirects(false);
 
             int responseCode = connection.getResponseCode();
             if (responseCode != HttpURLConnection.HTTP_OK) {
@@ -248,10 +276,19 @@ public class OfficeEditorCallbackController {
 
             inputStream = connection.getInputStream();
 
-            // 20261005-chenweihua：落盘改走存储端口（自动创建父目录），下载流由本方法负责关闭
-            fileStorage.write(inputStream, fileUrl);
+            // 20261018-chenweihua-安全加固（M-11）：原先直接把响应流交给 fileStorage.write，
+            // 没有字节上限。伪造一个指向大文件的 url 就能把磁盘写满。
+            // 读到上限 +1 字节用于判定超限；超限直接放弃本次下载，不落半个文件。
+            byte[] content = HttpBodyUtils.readLimitedBytes(inputStream, maxDownloadSize);
+            if (content.length > maxDownloadSize) {
+                log.error("下载文件超过大小上限，已放弃: limit={} bytes, fileUrl={}", maxDownloadSize, fileUrl);
+                return false;
+            }
 
-            log.info("文件下载并保存成功: fileUrl={}", fileUrl);
+            // 20261005-chenweihua：落盘改走存储端口（自动创建父目录），下载流由本方法负责关闭
+            fileStorage.write(new ByteArrayInputStream(content), fileUrl);
+
+            log.info("文件下载并保存成功: fileUrl={}, bytes={}", fileUrl, content.length);
             return true;
 
         } catch (Exception e) {

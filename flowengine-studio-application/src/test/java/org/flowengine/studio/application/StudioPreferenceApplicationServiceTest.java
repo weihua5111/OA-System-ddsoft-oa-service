@@ -36,6 +36,8 @@ class StudioPreferenceApplicationServiceTest {
     private StudioUserPreferenceRepository userRepo;
     @Mock
     private StudioProjectPreferenceRepository projectRepo;
+    @Mock
+    private StudioAccessGuard studioAccessGuard;
 
     private StudioPreferenceApplicationService service;
     private MockedStatic<LoginHelper> loginHelper;
@@ -44,7 +46,7 @@ class StudioPreferenceApplicationServiceTest {
     void setUp() {
         loginHelper = mockStatic(LoginHelper.class);
         loginHelper.when(LoginHelper::getUserId).thenReturn(1001L);
-        service = new StudioPreferenceApplicationService(userRepo, projectRepo);
+        service = new StudioPreferenceApplicationService(userRepo, projectRepo, studioAccessGuard);
     }
 
     @AfterEach

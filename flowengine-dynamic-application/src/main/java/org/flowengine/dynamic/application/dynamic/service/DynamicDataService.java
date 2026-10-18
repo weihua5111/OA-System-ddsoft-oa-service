@@ -4,6 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.dynamic.infrastructure.dynamic.mapper.FeDynamicTableMapper;
 import org.flowengine.dynamic.infrastructure.dynamic.persistence.FeDynamicTablePO;
 import org.springframework.stereotype.Service;
@@ -90,6 +91,8 @@ public class DynamicDataService {
         if (table == null) {
             throw new ServiceException("动态表不存在: " + tableSign);
         }
+        // R2-F-10：仅表创建人或管理员可改/删/导出该动态表数据
+        assertTableManageable(table);
 
         // 实际实现需要动态构建 UPDATE SQL
         log.info("[DynamicData] 更新数据成功 tableSign={}, dataId={}", tableSign, dataId);
@@ -105,6 +108,8 @@ public class DynamicDataService {
         if (table == null) {
             throw new ServiceException("动态表不存在: " + tableSign);
         }
+        // R2-F-10：仅表创建人或管理员可改/删/导出该动态表数据
+        assertTableManageable(table);
 
         // 实际实现需要动态构建 DELETE SQL
         log.info("[DynamicData] 删除数据成功 tableSign={}, dataId={}", tableSign, dataId);
@@ -120,12 +125,28 @@ public class DynamicDataService {
         if (table == null) {
             throw new ServiceException("动态表不存在: " + tableSign);
         }
+        // R2-F-10：仅表创建人或管理员可批量删除该动态表数据
+        assertTableManageable(table);
         validateBatchSize(ids.size(), "批量删除数据");
 
         // 实际实现需要动态构建 BATCH DELETE SQL
         log.info("[DynamicData] 批量删除数据成功 tableSign={}, count={}", tableSign, ids.size());
 
         return ids.size();
+    }
+
+    /**
+     * R2-F-10：表级归属校验——表创建人本人或管理员放行，否则拒绝（无已注册表级权限点，按规范用登录态比对 + isAdmin）
+     */
+    private void assertTableManageable(FeDynamicTablePO table) {
+        String currentUser = LoginHelper.getUserIdStr();
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (currentUser != null && currentUser.equals(table.getCreateBy())) {
+            return;
+        }
+        throw new ServiceException("无权操作该动态表");
     }
 
     private static final int MAX_BATCH_SIZE = 1000;
@@ -144,6 +165,8 @@ public class DynamicDataService {
         if (table == null) {
             throw new ServiceException("动态表不存在: " + tableSign);
         }
+        // R2-F-10：批量导入属表级写操作，仅表创建人或管理员可用
+        assertTableManageable(table);
 
         // 实际实现需要解析 Excel 并批量插入
         Map<String, Object> result = new HashMap<>();
@@ -164,6 +187,8 @@ public class DynamicDataService {
         if (table == null) {
             throw new ServiceException("动态表不存在: " + tableSign);
         }
+        // R2-F-10：导出整表数据仅表创建人或管理员可用
+        assertTableManageable(table);
 
         // 创建导出目录
         File dir = new File(DATA_DIR);

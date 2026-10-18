@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,6 +32,7 @@ public class SysMenuTypeCopyController {
      */
     @Operation(summary = "复制菜单类型", description = "复制指定菜单类型及其所有菜单")
     @PostMapping("/copy/{typeId}")
+    @SaCheckPermission("system:menuTypeCopy:add")
     public Long copyMenuType(
             @Parameter(description = "源菜单类型ID") @PathVariable Long typeId,
             @Parameter(description = "新菜单类型名称") @RequestParam @NotBlank(message = "菜单类型名称不能为空") String newTypeName,

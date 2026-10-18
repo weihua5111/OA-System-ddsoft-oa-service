@@ -90,8 +90,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ServiceException.class)
     public R<Void> handleServiceException(ServiceException e, HttpServletRequest request) {
-        System.out.println("[GlobalExceptionHandler] ServiceException: " + e.getMessage());
-        e.printStackTrace();
+        // N2-12：移除调试残留的 System.out.println / printStackTrace，统一走 slf4j 日志
         log.error(e.getMessage(), e);
         Integer code = e.getCode();
         return ObjectUtil.isNotNull(code) ? R.fail(code, e.getMessage()) : R.fail(e.getMessage());

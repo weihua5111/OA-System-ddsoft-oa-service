@@ -19,6 +19,8 @@ import org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.StepSignUserPO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * 任务转发与转交记录。
@@ -83,8 +85,9 @@ public class TaskForwardService {
         opinionRecord.setCreateTime(java.time.LocalDateTime.now());
         opinionMapper.insert(opinionRecord);
 
-        // 更新统计计数器：转发任务，原用户待办-1，新用户待办+1
-        statsCounterService.onTaskTransferred(fromUserId, targetUserId, procKey);
+        // 更新统计计数器：转发任务，原用户待办-1，新用户待办+1。
+        // N3-03：Redis 计数挂到事务提交后，事务回滚不再泄漏计数。
+        runAfterCommit(() -> statsCounterService.onTaskTransferred(fromUserId, targetUserId, procKey));
 
         log.info("转发任务成功: taskId={}, targetUserId={}", taskId, targetUserId);
     }
@@ -180,13 +183,13 @@ public class TaskForwardService {
                 operatorUser != null ? operatorUser.getUserName() : userId,
                 "forward", "转发任务给: " + toUser.getUserName(), null);
 
-        // 更新统计
+        // 更新统计（N3-03：挂到事务提交后，回滚不泄漏计数）
         if (keepOriginalPermission) {
             // 保留权限时：目标用户待办+1，原用户不变
-            statsCounterService.onTaskAssigned(targetUserId, task.getProcKey());
+            runAfterCommit(() -> statsCounterService.onTaskAssigned(targetUserId, task.getProcKey()));
         } else {
             // 不保留权限时：目标用户待办+1，原用户待办-1
-            statsCounterService.onTaskTransferred(fromUserId, targetUserId, task.getProcKey());
+            runAfterCommit(() -> statsCounterService.onTaskTransferred(fromUserId, targetUserId, task.getProcKey()));
         }
 
         log.info("转发任务成功: forwardRecordId={}, targetUserId={}", forwardRecordId, targetUserId);
@@ -277,6 +280,29 @@ public class TaskForwardService {
         log.info("转派任务: taskId={}, targetUserId={}, userId={}", taskId, targetUserId, userId);
         // 转派: 将任务从当前办理人转移给其他人
         flowableEngineService.transferTask(taskId, targetUserId);
+    }
+
+    /**
+     * N3-03：把 Redis 统计计数变更挂到数据库事务提交之后执行。
+     * <p>Redis 操作不受 DB 事务管辖，提交前直接 incr/decr，事务回滚后计数已变更且无反向补偿，
+     * 会造成待办/已办计数永久偏差。无活动事务（批量自调用、测试直调）时同步执行，行为不变。
+     */
+    private void runAfterCommit(Runnable task) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            task.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    task.run();
+                } catch (Exception e) {
+                    // 已提交事务不能被此处异常回滚，只留痕
+                    log.error("[统计计数] 事务提交后的计数更新失败: err={}", e.getMessage(), e);
+                }
+            }
+        });
     }
 
 }

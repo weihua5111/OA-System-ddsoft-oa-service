@@ -33,14 +33,14 @@ public class TimingSubmitRuleController {
      * 获取流程定义的定时提交规则配置
      *
      * @param definitionId 流程定义ID
-     * @param procVersion 流程定义版本号(不传按 1 处理)
+     * @param procVersion 流程定义版本号(必填，缺失直接报错)
      * @return 定时提交规则配置
      */
     @GetMapping("/{definitionId}")
     @Operation(summary = "获取定时提交规则配置", description = "根据流程定义ID+版本号获取定时提交规则配置")
     public R<TimingSubmitRuleResponse> getTimingSubmitRule(
-            @Parameter(description = "流程定义ID") @PathVariable String definitionId,
-            @Parameter(description = "流程定义版本号，不传默认1") @RequestParam(required = false, defaultValue = "1") Integer procVersion) {
+            @Parameter(description = "流程定义版本号，必填") @RequestParam Integer procVersion,
+            @Parameter(description = "流程定义ID") @PathVariable String definitionId) {
         log.info("获取定时提交规则配置: definitionId={}, procVersion={}", definitionId, procVersion);
         TimingSubmitRuleResponse response = timingSubmitRuleApplicationService.getByDefinitionId(definitionId, procVersion);
         return R.ok(response);
@@ -68,14 +68,14 @@ public class TimingSubmitRuleController {
      * 删除定时提交规则配置
      *
      * @param definitionId 流程定义ID
-     * @param procVersion 流程定义版本号(不传按 1 处理)
+     * @param procVersion 流程定义版本号(必填，缺失直接报错)
      * @return 删除结果
      */
     @DeleteMapping("/{definitionId}")
     @Operation(summary = "删除定时提交规则配置", description = "根据流程定义ID+版本号删除定时提交规则配置")
     public R<Void> deleteTimingSubmitRule(
-            @Parameter(description = "流程定义ID") @PathVariable String definitionId,
-            @Parameter(description = "流程定义版本号，不传默认1") @RequestParam(required = false, defaultValue = "1") Integer procVersion) {
+            @Parameter(description = "流程定义版本号，必填") @RequestParam Integer procVersion,
+            @Parameter(description = "流程定义ID") @PathVariable String definitionId) {
         log.info("删除定时提交规则配置: definitionId={}, procVersion={}", definitionId, procVersion);
         timingSubmitRuleApplicationService.deleteByDefinitionId(definitionId, procVersion);
         return R.ok();
@@ -85,16 +85,16 @@ public class TimingSubmitRuleController {
      * 启用/禁用定时提交
      *
      * @param definitionId 流程定义ID
-     * @param procVersion 流程定义版本号(不传按 1 处理)
+     * @param procVersion 流程定义版本号(必填，缺失直接报错)
      * @param enabled 是否启用
      * @return 操作结果
      */
     @PutMapping("/{definitionId}/toggle")
     @Operation(summary = "启用/禁用定时提交", description = "切换定时提交的启用状态")
     public R<Void> toggleTimingSubmit(
-            @Parameter(description = "流程定义ID") @PathVariable String definitionId,
-            @Parameter(description = "流程定义版本号，不传默认1") @RequestParam(required = false, defaultValue = "1") Integer procVersion,
-            @Parameter(description = "是否启用") @RequestParam Integer enabled) {
+            @Parameter(description = "流程定义版本号，必填") @RequestParam Integer procVersion,
+            @Parameter(description = "是否启用") @RequestParam Integer enabled,
+            @Parameter(description = "流程定义ID") @PathVariable String definitionId) {
         log.info("切换定时提交状态: definitionId={}, procVersion={}, enabled={}", definitionId, procVersion, enabled);
         timingSubmitRuleApplicationService.toggleEnabled(definitionId, procVersion, enabled);
         return R.ok();

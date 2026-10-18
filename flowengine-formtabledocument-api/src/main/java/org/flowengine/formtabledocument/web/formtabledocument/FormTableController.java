@@ -105,7 +105,9 @@ public class FormTableController {
     @PostMapping("/document/delete/{docId}")
     public R<Void> deleteDocument(@PathVariable Long docId) {
         try {
-            boolean result = formTableAppService.deleteDocument(docId);
+            // R2-F-19：删除需编辑权限/owner/管理员（服务层判定）
+            String userId = LoginHelper.getUserId().toString();
+            boolean result = formTableAppService.deleteDocument(docId, userId);
             return result ? R.ok() : R.fail("删除失败");
         } catch (Exception e) {
             log.error("删除文档失败 docId={}", docId, e);

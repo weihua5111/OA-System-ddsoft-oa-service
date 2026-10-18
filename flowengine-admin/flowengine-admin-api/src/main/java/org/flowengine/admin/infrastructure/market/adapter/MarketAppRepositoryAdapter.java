@@ -78,21 +78,25 @@ public class MarketAppRepositoryAdapter implements MarketAppRepository {
 
     @Override
     public List<MarketAppEntity> findBoutiqueApps(Integer limit) {
+        // R3-034：limit 兜底并夹紧上界 50，避免超大值拉全量精品应用
+        int safeLimit = (limit == null || limit <= 0) ? 20 : Math.min(limit, 50);
         LambdaQueryWrapper<MarketAppEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MarketAppEntity::getBoutique, MarketAppEntity.YES);
         wrapper.eq(MarketAppEntity::getStatus, MarketAppEntity.STATUS_ENABLED);
         wrapper.orderByDesc(MarketAppEntity::getSort, MarketAppEntity::getCreateTime);
-        wrapper.last("LIMIT " + limit);
+        wrapper.last("LIMIT " + safeLimit);
         return marketAppMapper.selectList(wrapper);
     }
 
     @Override
     public List<MarketAppEntity> findRecommendApps(Integer limit) {
+        // R3-035：limit 兜底并夹紧上界 50，避免超大值拉全量推荐应用
+        int safeLimit = (limit == null || limit <= 0) ? 20 : Math.min(limit, 50);
         LambdaQueryWrapper<MarketAppEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(MarketAppEntity::getRecommend, MarketAppEntity.YES);
         wrapper.eq(MarketAppEntity::getStatus, MarketAppEntity.STATUS_ENABLED);
         wrapper.orderByDesc(MarketAppEntity::getSort, MarketAppEntity::getCreateTime);
-        wrapper.last("LIMIT " + limit);
+        wrapper.last("LIMIT " + safeLimit);
         return marketAppMapper.selectList(wrapper);
     }
 

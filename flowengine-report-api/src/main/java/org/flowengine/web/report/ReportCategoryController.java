@@ -1,6 +1,7 @@
 package org.flowengine.web.report;
 
 import cn.dev33.satoken.stp.StpUtil;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,9 +34,13 @@ public class ReportCategoryController {
     /**
      * 创建分类
      */
+    // R2-F-13：共享报表分类树写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     @Operation(summary = "创建分类", description = "创建一个新的报表分类")
     public R<ReportCategoryResponseDTO> createCategory(@Validated @RequestBody ReportCategoryRequestDTO request) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可维护报表分类");
+        }
         Long userId = getCurrentUserId();
         ReportCategoryResponseDTO result = reportCategoryApplicationService.createCategory(request, userId);
         return R.ok(result);
@@ -49,6 +54,9 @@ public class ReportCategoryController {
     public R<ReportCategoryResponseDTO> updateCategory(
             @Parameter(description = "分类ID") @PathVariable Long categoryId,
             @Validated @RequestBody ReportCategoryRequestDTO request) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可维护报表分类");
+        }
         request.setCategoryId(categoryId);
         Long userId = getCurrentUserId();
         ReportCategoryResponseDTO result = reportCategoryApplicationService.updateCategory(request, userId);
@@ -104,6 +112,9 @@ public class ReportCategoryController {
     @Operation(summary = "删除分类", description = "删除分类")
     public R<Boolean> deleteCategory(
             @Parameter(description = "分类ID") @PathVariable Long categoryId) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可删除报表分类");
+        }
         boolean result = reportCategoryApplicationService.deleteCategory(categoryId);
         return R.ok(result);
     }
@@ -116,6 +127,9 @@ public class ReportCategoryController {
     public R<ReportCategoryResponseDTO> moveCategory(
             @Parameter(description = "分类ID") @PathVariable Long categoryId,
             @Parameter(description = "新父分类ID") @RequestParam(required = false) Long newParentId) {
+        if (!LoginHelper.isAdmin()) {
+            return R.fail("仅管理员可移动报表分类");
+        }
         ReportCategoryResponseDTO result = reportCategoryApplicationService.moveCategory(categoryId, newParentId);
         return R.ok(result);
     }

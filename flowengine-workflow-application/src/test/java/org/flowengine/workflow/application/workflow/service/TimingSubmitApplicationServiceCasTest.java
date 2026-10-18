@@ -121,7 +121,7 @@ class TimingSubmitApplicationServiceCasTest {
                 "抢不到 CAS 必须返回 SKIPPED，否则调度器统计会把未执行计入成功");
         // 抢不到就绝不能往下走：不写意见、不推进流程、不回写状态
         verify(flowableEngineService, never()).completeTask(anyString(), any());
-        verify(opinionMapper, never()).insertOpinion(any());
+        verify(opinionMapper, never()).insert(any(org.flowengine.workflow.infrastructure.workflow.persistence.OpinionPO.class));
         verify(timingSubmitMapper, never()).updateById(any(TimingSubmitPO.class));
     }
 

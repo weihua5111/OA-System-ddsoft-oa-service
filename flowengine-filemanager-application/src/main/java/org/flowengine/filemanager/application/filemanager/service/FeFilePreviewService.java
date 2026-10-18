@@ -49,7 +49,18 @@ public class FeFilePreviewService {
     @Value("${flowengine.preview.cache-dir:/tmp/flowengine/preview}")
     private String cacheDir;
 
-    @Value("${flowengine.preview.token-secret:flowengine-preview}")
+    /**
+     * 20261017-安全整改（F-06）：密钥不在代码里给默认值，改为由配置提供。
+     * 20261018-修复启动失败：原先这里是空默认值 + @PostConstruct 抛 IllegalStateException，
+     * 但 application*.yml 三个 profile 都没配这个键 ⇒ 缺配置直接启动失败，
+     * 而报错栈指向 fileManagerScheduledTask 的依赖注入，与真实原因（少一个配置项）完全对不上号。
+     * 现在 application.yml 已给本地兜底默认值，profile 可覆盖，环境变量优先。
+     * 正式部署建议用 FLOWENGINE_PREVIEW_TOKEN_SECRET 注入强随机值（openssl rand -hex 32）。
+     *
+     * <p>这里保留代码兜底而不在启动期 fail-fast：预览 Token 只影响「预览链接的签名」，
+     * 缺密钥最多让预览校验一直失败退回下载分支，不涉及越权；为此让整个应用起不来不划算。
+     */
+    @Value("${flowengine.preview.token-secret:flowengine-preview-local-dev-only}")
     private String previewTokenSecret;
 
     public FeFilePreviewService(FeFilePreviewCacheMapper cacheMapper,

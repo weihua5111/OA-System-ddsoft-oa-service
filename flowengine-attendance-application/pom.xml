@@ -49,12 +49,6 @@
             <artifactId>flowengine-common-exception</artifactId>
         </dependency>
 
-        <!-- RuoYi Common -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- Spring Boot -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

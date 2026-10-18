@@ -1,10 +1,12 @@
 package org.flowengine.application.im.web;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckRole;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.im.service.ImSensitiveWordManagementService;
 import org.flowengine.application.im.service.ImSensitiveWordService;
+import org.flowengine.common.core.constant.TenantConstants;
 import org.flowengine.common.result.R;
 import org.flowengine.im.domain.model.entity.ImSensitiveWord;
 import org.springframework.web.bind.annotation.*;
@@ -62,6 +64,7 @@ public class ImSensitiveWordController {
      * <p>
      * 写操作也回 R.ok：void 返回体是空的，前端拿不到 code 同样会误判失败。
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @PostMapping("/add")
     public R<Map<String, Object>> addSensitiveWord(
             @RequestParam String category,
@@ -76,6 +79,7 @@ public class ImSensitiveWordController {
     /**
      * 删除敏感词
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @DeleteMapping("/remove")
     public R<Map<String, Object>> removeSensitiveWord(@RequestParam Long id) {
         managementService.removeSensitiveWord(id);
@@ -85,6 +89,7 @@ public class ImSensitiveWordController {
     /**
      * 启用/禁用敏感词
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @PutMapping("/status")
     public R<Map<String, Object>> updateSensitiveWordStatus(
             @RequestParam Long id,
@@ -97,6 +102,7 @@ public class ImSensitiveWordController {
     /**
      * 重新加载敏感词库
      */
+    @SaCheckRole(TenantConstants.SUPER_ADMIN_ROLE_KEY)
     @PostMapping("/reload")
     public R<Map<String, Object>> reloadSensitiveWords() {
         managementService.loadSensitiveWordsFromDatabase();

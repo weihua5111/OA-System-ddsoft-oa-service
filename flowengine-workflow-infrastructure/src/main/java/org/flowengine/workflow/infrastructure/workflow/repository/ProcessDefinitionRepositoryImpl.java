@@ -55,8 +55,12 @@ public class ProcessDefinitionRepositoryImpl implements ProcessDefinitionReposit
     }
 
     @Override
-    public List<ProcessDefinition> findByCategory(String categoryId) {
-        List<ProcessDefinitionPO> list = processDefinitionMapper.selectByCategoryId(categoryId);
+    public List<ProcessDefinition> findByCategory(Long categoryId) {
+        // 20261017-chenweihua：领域模型的 categoryId 已随 fe_wf_model.category_id 迁移为 Long，
+        // 但本类映射的 fe_wf_process_definition.category_id 列仍是 varchar，
+        // 因此在 mapper 边界做一次 Long -> String 转换（只序列化不解析，恒不抛异常）。
+        List<ProcessDefinitionPO> list = processDefinitionMapper.selectByCategoryId(
+                categoryId == null ? null : String.valueOf(categoryId));
         return list.stream().map(this::convertToModel).toList();
     }
 
@@ -79,7 +83,7 @@ public class ProcessDefinitionRepositoryImpl implements ProcessDefinitionReposit
                 .key(po.getDefinitionKey())
                 .name(po.getName())
                 .version(po.getVersion())
-                .categoryId(po.getCategoryId())
+                .categoryId(parseCategoryId(po.getCategoryId()))
                 .description(po.getDescription())
                 .deploymentId(po.getDeploymentId())
                 .bpmnResourceName(po.getBpmnResourceName())
@@ -99,7 +103,7 @@ public class ProcessDefinitionRepositoryImpl implements ProcessDefinitionReposit
         po.setDefinitionKey(definition.getKey());
         po.setName(definition.getName());
         po.setVersion(definition.getVersion());
-        po.setCategoryId(definition.getCategoryId());
+        po.setCategoryId(definition.getCategoryId() == null ? null : String.valueOf(definition.getCategoryId()));
         po.setDescription(definition.getDescription());
         po.setDeploymentId(definition.getDeploymentId());
         po.setBpmnResourceName(definition.getBpmnResourceName());
@@ -110,5 +114,22 @@ public class ProcessDefinitionRepositoryImpl implements ProcessDefinitionReposit
         po.setStartableInTaskList(definition.isStartableInTaskList() ? 1 : 0);
         po.setTenantId(definition.getTenantId());
         return po;
+    }
+
+    /**
+     * fe_wf_process_definition.category_id 仍是 varchar，领域模型已改为 Long。
+     * 遇到非纯数字的脏值返回 null 而不是抛异常——快照行的分类信息只用于展示，
+     * 不值得让整个流程定义查询失败。
+     */
+    private Long parseCategoryId(String categoryId) {
+        if (categoryId == null || categoryId.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(categoryId.trim());
+        } catch (NumberFormatException e) {
+            log.warn("fe_wf_process_definition.category_id 不是数字，按未分类处理: {}", categoryId);
+            return null;
+        }
     }
 }

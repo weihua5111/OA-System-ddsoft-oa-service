@@ -182,7 +182,11 @@ public class PlusDataPermissionHandler {
             String sql = StreamUtils.join(conditions, Function.identity(), "");
             return sql.substring(joinStr.length());
         }
-        return StringUtils.EMPTY;
+        // fail-closed：无角色 / 无任何可匹配数据范围时，追加恒假条件，
+        // 禁止返回空串退化为不过滤（全量可见）
+        log.warn("数据权限：用户无可用角色数据范围，追加 1=0 兜底 userId={}",
+            user == null ? null : user.getUserId());
+        return " 1 = 0 ";
     }
 
     /**

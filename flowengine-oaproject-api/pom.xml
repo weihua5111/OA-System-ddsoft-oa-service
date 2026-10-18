@@ -96,12 +96,6 @@
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- RuoYi 通用核心（BaseEntity、PageQuery 等基类） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- RuoYi 通用 Web（SpringUtils、ServletUtils 等工具类） -->
         <dependency>
             <groupId>org.flowengine</groupId>

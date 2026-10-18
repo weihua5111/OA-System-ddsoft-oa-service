@@ -2,6 +2,7 @@ package org.flowengine.app.web.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -155,8 +156,12 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        // 20260515-陈伟华-删除快捷应用
-        return baseMapper.deleteById(id) > 0;
+        // R2-E 修复：只能删除本人的快捷应用，按登录态 userId 过滤，禁止按 id 直删他人记录
+        Long userId = LoginHelper.getUserId();
+        LambdaQueryWrapper<NewtabQuickApp> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(NewtabQuickApp::getId, id)
+                .eq(NewtabQuickApp::getUserId, userId);
+        return baseMapper.delete(wrapper) > 0;
     }
 
     @Override
@@ -167,13 +172,16 @@ public class NewtabQuickAppServiceImpl extends ServiceImpl<NewtabQuickAppMapper,
             return false;
         }
 
+        // R2-E 修复：只能改本人记录的排序，update 条件强制带 userId，禁止按 id 改他人排序
+        Long userId = LoginHelper.getUserId();
         for (int i = 0; i < list.size(); i++) {
             NewtabQuickAppBo bo = list.get(i);
             if (bo.getId() != null) {
-                NewtabQuickApp entity = new NewtabQuickApp();
-                entity.setId(bo.getId());
-                entity.setSortNo(i);
-                baseMapper.updateById(entity);
+                LambdaUpdateWrapper<NewtabQuickApp> wrapper = new LambdaUpdateWrapper<>();
+                wrapper.set(NewtabQuickApp::getSortNo, i)
+                        .eq(NewtabQuickApp::getId, bo.getId())
+                        .eq(NewtabQuickApp::getUserId, userId);
+                baseMapper.update(null, wrapper);
             }
         }
 

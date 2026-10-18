@@ -34,6 +34,8 @@ public class ProcessDefineController {
     @PostMapping("/create")
     @Operation(summary = "创建流程定义", description = "创建一个新的流程定义")
     public R<Long> create(@Validated @RequestBody ProcessDefineCreateDTO dto) {
+        // 20261017-R2B(R2-034)：创建/发布/禁用/删除流程定义属管理动作，无已注册权限点，内联管理员守卫
+        assertDefineManageAdmin();
         String userId = getCurrentUserId();
         log.info("创建流程定义请求: procDefKey={}, userId={}", dto.getProcDefKey(), userId);
         Long id = processDefineApplicationService.create(dto, userId);
@@ -43,6 +45,7 @@ public class ProcessDefineController {
     @PutMapping("/update")
     @Operation(summary = "更新流程定义", description = "流程定义相关接口")
     public R<Void> update(@Validated @RequestBody ProcessDefineUpdateDTO dto) {
+        assertDefineManageAdmin();
         String userId = getCurrentUserId();
         log.info("更新流程定义请求: id={}, userId={}", dto.getId(), userId);
         processDefineApplicationService.update(dto, userId);
@@ -77,6 +80,7 @@ public class ProcessDefineController {
     @PutMapping("/{id}/publish")
     @Operation(summary = "发布流程定义", description = "发布流程定义到Flowable引擎")
     public R<Void> publish(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        assertDefineManageAdmin();
         String userId = getCurrentUserId();
         log.info("发布流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.publish(id, userId);
@@ -86,6 +90,7 @@ public class ProcessDefineController {
     @PutMapping("/{id}/disable")
     @Operation(summary = "禁用流程定义", description = "禁用流程定义")
     public R<Void> disable(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        assertDefineManageAdmin();
         String userId = getCurrentUserId();
         log.info("禁用流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.disable(id, userId);
@@ -95,6 +100,7 @@ public class ProcessDefineController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除流程定义", description = "删除流程定义")
     public R<Void> delete(@Parameter(description = "流程定义ID") @PathVariable Long id) {
+        assertDefineManageAdmin();
         String userId = getCurrentUserId();
         log.info("删除流程定义请求: id={}, userId={}", id, userId);
         processDefineApplicationService.delete(id, userId);
@@ -111,6 +117,17 @@ public class ProcessDefineController {
             return cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /**
+     * 20261017-R2B(R2-034)：流程定义创建/更新/发布/禁用/删除属管理动作。
+     * 模块内无已注册的流程定义权限点（新增需数据库菜单配置，否则全员 403），
+     * 按 fix-spec 权限点决策规则③内联管理员守卫。
+     */
+    private void assertDefineManageAdmin() {
+        if (!org.flowengine.common.security.utils.SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限执行流程定义管理操作，请联系管理员");
         }
     }
 }

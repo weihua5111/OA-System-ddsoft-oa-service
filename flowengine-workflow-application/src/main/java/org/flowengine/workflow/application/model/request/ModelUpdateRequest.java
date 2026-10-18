@@ -20,7 +20,7 @@ public class ModelUpdateRequest {
     private String description;
 
     @Schema(description = "分类ID")
-    private String categoryId;
+    private Long categoryId;
 
     @Schema(description = "模型编辑器JSON")
     private String modelEditorJson;

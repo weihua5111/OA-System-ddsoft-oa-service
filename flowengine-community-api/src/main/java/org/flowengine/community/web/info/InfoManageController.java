@@ -33,6 +33,15 @@ public class InfoManageController {
     }
 
     /**
+     * ✅ R2-C 审计 C-18：审核/置顶/加精/轮播为内容管理操作。
+     * 模块内无已注册的 info:article:* 权限点，沿用 LoginHelper 管理员判定口径，
+     * 避免新增未注册权限点导致全员 403（细粒度权限点待菜单注册后再切 @SaCheckPermission）。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 管理端文章分页（默认全部状态，可按审核状态筛选）
      */
     @GetMapping("/page")
@@ -59,6 +68,9 @@ public class InfoManageController {
      */
     @PostMapping("/audit")
     public R<Void> audit(@RequestBody InfoAuditDTO dto) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限审核文章");
+        }
         articleService.audit(dto, LoginHelper.getUserIdStr());
         return R.ok();
     }
@@ -68,6 +80,9 @@ public class InfoManageController {
      */
     @PostMapping("/top/{id}")
     public R<Void> top(@PathVariable Long id, @RequestParam(defaultValue = "0") String flag) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限置顶文章");
+        }
         articleService.setTop(id, flag);
         return R.ok();
     }
@@ -77,6 +92,9 @@ public class InfoManageController {
      */
     @PostMapping("/elite/{id}")
     public R<Void> elite(@PathVariable Long id, @RequestParam(defaultValue = "0") String flag) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限加精文章");
+        }
         articleService.setElite(id, flag);
         return R.ok();
     }
@@ -86,6 +104,9 @@ public class InfoManageController {
      */
     @PostMapping("/banner/{id}")
     public R<Void> banner(@PathVariable Long id, @RequestParam(defaultValue = "0") String flag) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限设置轮播");
+        }
         articleService.setBanner(id, flag);
         return R.ok();
     }

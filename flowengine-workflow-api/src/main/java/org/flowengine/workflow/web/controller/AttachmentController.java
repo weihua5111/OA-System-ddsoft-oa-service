@@ -10,6 +10,7 @@ import org.flowengine.workflow.application.workflow.service.AttachmentService;
 import org.flowengine.workflow.application.workflow.vo.AttachmentVO;
 import org.flowengine.common.result.R;
 import org.flowengine.workflow.application.workflow.vo.AttachmentPermissionVO;
+import org.flowengine.workflow.web.support.CurrentUser;
 import org.flowengine.common.core.utils.FlowEngineFileUploadUtils;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -91,6 +92,11 @@ public class AttachmentController {
         FlowEngineFileUploadUtils.FileUploadResult uploadResult =
             FlowEngineFileUploadUtils.upload(file, module);
 
+        // 20261018-chenweihua：上传人身份只认登录态（与 addattach 的 N-05 加固口径一致），
+        // 不再硬编码 "system"，否则审计链失真且上传者删除分支永远匹配不到本人。
+        String loginName = CurrentUser.id();
+        String userName = org.flowengine.common.satoken.utils.LoginHelper.getUsername();
+
         // 2. 元数据入库（如果失败，回滚 DB + 删除已写盘文件）
         try {
             return attachmentService.uploadAttachment(
@@ -98,7 +104,7 @@ public class AttachmentController {
                 file.getOriginalFilename(),
                 uploadResult.getRelativePath(), // 业务表存相对路径（前端展示拼上 fileAccessUrl）
                 file.getSize(),
-                "system", "system"
+                loginName, userName
             );
         } catch (RuntimeException ex) {
             log.error("[AttachmentController] 元数据入库失败，回滚物理文件: relPath={}", uploadResult.getRelativePath(), ex);

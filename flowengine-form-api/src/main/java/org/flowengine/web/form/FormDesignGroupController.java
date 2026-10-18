@@ -28,9 +28,13 @@ public class FormDesignGroupController {
     /**
      * 20260328-陈伟华-保存分类
      */
+    // R2-F-07：管理端全局表单分类写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping("/save")
     public R<Void> save(@RequestBody FormDesignGroupSaveDTO dto) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权维护表单分类");
+            }
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             boolean result = formDesignService.saveGroup(dto, userId, userName);
@@ -68,6 +72,9 @@ public class FormDesignGroupController {
     @DeleteMapping("/delete")
     public R<Void> delete(@RequestParam String... id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权删除表单分类");
+            }
             boolean result = formDesignService.deleteGroup(id);
             if (result) {
                 return R.ok();

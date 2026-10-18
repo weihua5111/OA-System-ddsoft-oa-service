@@ -77,7 +77,30 @@ public interface FormDesignMapper extends BaseMapper<FormDesignPO> {
     List<String> selectTableColumns(@Param("tableName") String tableName, @Param("columnName") String columnName);
 
     /**
-     * 20260605-执行原生SQL查询(用于组成分析)
+     * 20261017-安全整改（F-02）：表单明细数据参数化查询。
+     * 取代原 selectFormDataTablesBySql(${sql}) 原生 SQL 透传。
+     * tables/selectFields 必须是服务端白名单校验过的标识符（见 FormDataReportApplicationServiceImpl
+     * 的 TABLE_NAME_PATTERN / FIELD_NAME_PATTERN 校验）；
+     * userId/deptId/startTime/endTime 全部走 #{} 预编译；period 为数据周期（year/season/month/week/day）。
      */
-    List<Map<String, Object>> selectFormDataTablesBySql(@Param("sql") String sql);
+    List<Map<String, Object>> selectFormDetailData(@Param("tables") List<String> tables,
+                                                   @Param("selectFields") String selectFields,
+                                                   @Param("userId") String userId,
+                                                   @Param("deptId") String deptId,
+                                                   @Param("startTime") String startTime,
+                                                   @Param("endTime") String endTime,
+                                                   @Param("period") String period);
+
+    /**
+     * 20261017-安全整改（F-02）：组成分析参数化查询，取代原生 SQL 透传。
+     * field/tables 必须是服务端白名单校验过的标识符；specifyDataList 走 #{} 预编译。
+     */
+    List<Map<String, Object>> selectFormCompositionData(@Param("tables") List<String> tables,
+                                                        @Param("field") String field,
+                                                        @Param("userId") String userId,
+                                                        @Param("deptId") String deptId,
+                                                        @Param("startTime") String startTime,
+                                                        @Param("endTime") String endTime,
+                                                        @Param("period") String period,
+                                                        @Param("specifyDataList") List<String> specifyDataList);
 }

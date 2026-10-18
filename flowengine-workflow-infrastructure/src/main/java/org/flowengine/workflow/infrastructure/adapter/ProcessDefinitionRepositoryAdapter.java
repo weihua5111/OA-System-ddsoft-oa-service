@@ -66,7 +66,7 @@ public class ProcessDefinitionRepositoryAdapter implements ProcessDefinitionRepo
     }
 
     @Override
-    public List<ProcessDefinition> findByCategory(String categoryId) {
+    public List<ProcessDefinition> findByCategory(Long categoryId) {
         List<WorkflowModelPO> list = workflowModelMapper.selectByCategoryId(categoryId);
         return list.stream().map(this::toDomain).collect(Collectors.toList());
     }

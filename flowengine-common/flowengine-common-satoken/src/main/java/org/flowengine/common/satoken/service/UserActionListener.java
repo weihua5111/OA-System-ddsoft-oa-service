@@ -98,26 +98,51 @@ public class UserActionListener implements SaTokenListener {
 
     /**
      * 退出登录时触发
+     * <p>20261017-R3-006：同步删除 online_tokens 在线记录，否则监控界面要等 TTL 自然到期才消失。</p>
      */
     @Override
     public void doLogout(String loginType, Object loginId, String tokenValue) {
+        removeOnlineToken(tokenValue);
         log.debug("user doLogout, userId:{}", loginId);
     }
 
     /**
      * 被踢出时触发
+     * <p>20261017-R3-006：同步删除 online_tokens 在线记录。</p>
      */
     @Override
     public void doKickout(String loginType, Object loginId, String tokenValue) {
+        removeOnlineToken(tokenValue);
         log.debug("user doKickout, userId:{}", loginId);
     }
 
     /**
      * 被顶替时触发
+     * <p>20261017-R3-006：旧会话被顶替失效，同步删除其 online_tokens 在线记录。</p>
      */
     @Override
     public void doReplaced(String loginType, Object loginId, String tokenValue) {
+        removeOnlineToken(tokenValue);
         log.debug("user doReplaced, userId:{}", loginId);
+    }
+
+    /**
+     * 删除 Redis 中的在线用户记录；Redis 已关闭等关停时序冲突按 debug 降级，不打断事件本身。
+     */
+    private void removeOnlineToken(String tokenValue) {
+        if (tokenValue == null || tokenValue.isBlank()) {
+            return;
+        }
+        try {
+            RedisUtils.deleteObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue);
+        } catch (Exception e) {
+            String errName = e.getClass().getName();
+            if (errName.contains("RedissonShutdownException") || errName.contains("RedissonException")) {
+                log.debug("[UserActionListener] Redisson 已关闭，跳过清理在线用户记录: err={}", e.getMessage());
+            } else {
+                log.error("清理在线用户记录失败", e);
+            }
+        }
     }
 
     /**

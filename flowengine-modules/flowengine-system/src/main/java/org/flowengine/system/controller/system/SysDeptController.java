@@ -149,6 +149,7 @@ public class SysDeptController extends BaseController {
      * 懒加载部门树（兼容oa-jees…系统前端）
      * GET /system/dept/lazyTree?parentId=xxx
      */
+    @SaCheckPermission("system:dept:query")
     @GetMapping("/lazyTree")
     public R<List<Tree<Long>>> lazyTree(@RequestParam(required = false) Long parentId) {
         SysDeptBo bo = new SysDeptBo();

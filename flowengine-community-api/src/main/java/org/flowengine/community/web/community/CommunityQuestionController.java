@@ -112,6 +112,17 @@ public class CommunityQuestionController {
 
     @DeleteMapping(value={"/{id}"})
     public R<?> delete(@PathVariable Long id) {
+        // ✅ R2-C 审计 C-02（高危 IDOR 写）：先查问题记录，仅提问本人或管理员可删除
+        String userId = LoginHelper.getUserId().toString();
+        org.flowengine.community.infrastructure.community.persistence.QsQuestionPO question =
+                this.questionMapper.selectById(id);
+        if (question == null) {
+            return R.fail((String)"问题不存在");
+        }
+        boolean owner = userId.equals(question.getUserId());
+        if (!owner && !LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
+            return R.fail((String)"无权删除该问题");
+        }
         this.questionMapper.deleteById((Serializable)id);
         return R.ok();
     }
@@ -132,26 +143,55 @@ public class CommunityQuestionController {
         return R.ok(result);
     }
 
+    // ✅ R2-C 审计 C-26：进程内点赞/收藏幂等记录（按 userId 去重，防止重复点击刷计数）。
+    // 说明：当前无用户点赞记录表，此处为单实例进程内去重；多实例/重启后的持久化去重需建唯一记录表。
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.Set<Long>> likedQuestions =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.Set<Long>> collectedQuestions =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     @PostMapping(value={"/{id}/like"})
     public R<?> like(@PathVariable Long id) {
+        String userId = LoginHelper.getUserId().toString();
+        java.util.Set<Long> set = likedQuestions.computeIfAbsent(userId,
+                k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+        if (!set.add(id)) {
+            return R.fail((String)"已点赞，请勿重复操作");
+        }
         this.questionMapper.incrementLikeCount(id);
         return R.ok();
     }
 
     @DeleteMapping(value={"/{id}/like"})
     public R<?> unlike(@PathVariable Long id) {
+        String userId = LoginHelper.getUserId().toString();
+        java.util.Set<Long> set = likedQuestions.get(userId);
+        if (set != null) {
+            set.remove(id);
+        }
         this.questionMapper.decrementLikeCount(id);
         return R.ok();
     }
 
     @PostMapping(value={"/{id}/collect"})
     public R<?> collect(@PathVariable Long id) {
+        String userId = LoginHelper.getUserId().toString();
+        java.util.Set<Long> set = collectedQuestions.computeIfAbsent(userId,
+                k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+        if (!set.add(id)) {
+            return R.fail((String)"已收藏，请勿重复操作");
+        }
         this.questionMapper.incrementLikeCount(id);
         return R.ok();
     }
 
     @DeleteMapping(value={"/{id}/collect"})
     public R<?> uncollect(@PathVariable Long id) {
+        String userId = LoginHelper.getUserId().toString();
+        java.util.Set<Long> set = collectedQuestions.get(userId);
+        if (set != null) {
+            set.remove(id);
+        }
         this.questionMapper.decrementLikeCount(id);
         return R.ok();
     }
@@ -187,7 +227,9 @@ public class CommunityQuestionController {
 
     @PostMapping(value={"/{qid}/accept/{aid}"})
     public R<?> accept(@PathVariable(value="qid") Long qid, @PathVariable(value="aid") Long aid) {
-        boolean ok = this.communityService.acceptAnswer(qid, aid);
+        // ✅ R2-C 审计 C-17：传登录态，Service 内校验仅提问本人/管理员可采纳
+        String userId = LoginHelper.getUserId().toString();
+        boolean ok = this.communityService.acceptAnswer(qid, aid, userId);
         return ok ? R.ok() : R.fail((int)500, (String)"\u91c7\u7eb3\u5931\u8d25");
     }
 

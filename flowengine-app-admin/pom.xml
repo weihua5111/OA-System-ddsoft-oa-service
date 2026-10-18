@@ -50,23 +50,9 @@
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-web</artifactId>
         </dependency>
-
-        <!-- RuoYi 公共模块 (版本由父 pom 管理) -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-mybatis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-log</artifactId>
-        </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-security</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
@@ -75,10 +61,6 @@
         <dependency>
             <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-translation</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-web</artifactId>
         </dependency>
 
         <!-- MyBatis Plus -->

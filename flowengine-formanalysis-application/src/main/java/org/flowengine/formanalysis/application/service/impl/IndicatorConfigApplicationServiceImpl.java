@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.formanalysis.application.dto.*;
 import org.flowengine.formanalysis.application.service.IndicatorConfigApplicationService;
 import org.flowengine.formanalysis.domain.model.aggregate.IndicatorConfig;
@@ -54,6 +55,8 @@ public class IndicatorConfigApplicationServiceImpl implements IndicatorConfigApp
     public IndicatorConfigVO updateIndicator(IndicatorConfigRequestDTO request, String userId) {
         IndicatorConfig indicator = indicatorConfigRepository.findById(request.getId())
                 .orElseThrow(() -> new IllegalArgumentException("指标配置不存在: " + request.getId()));
+        // R2-F-20：更新校验 owner/管理员
+        assertOwnerOrAdmin(indicator.getCreateBy(), userId);
 
         BeanUtil.copyProperties(request, indicator, "id", "createBy", "createTime");
 
@@ -73,7 +76,11 @@ public class IndicatorConfigApplicationServiceImpl implements IndicatorConfigApp
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void deleteIndicator(Long id) {
+    public void deleteIndicator(Long id, String userId) {
+        IndicatorConfig indicator = indicatorConfigRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("指标配置不存在: " + id));
+        // R2-F-20：删除校验 owner/管理员
+        assertOwnerOrAdmin(indicator.getCreateBy(), userId);
         indicatorConfigRepository.deleteById(id);
     }
 
@@ -118,9 +125,11 @@ public class IndicatorConfigApplicationServiceImpl implements IndicatorConfigApp
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public IndicatorConfigVO configureWarning(Long id, Double threshold, String rule, String notifyTypes) {
+    public IndicatorConfigVO configureWarning(Long id, Double threshold, String rule, String notifyTypes, String userId) {
         IndicatorConfig indicator = indicatorConfigRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("指标配置不存在: " + id));
+        // R2-F-20：预警配置校验 owner/管理员
+        assertOwnerOrAdmin(indicator.getCreateBy(), userId);
 
         IndicatorConfig configured = indicatorConfigDomainService.configureWarning(indicator,
                 threshold, rule, notifyTypes);
@@ -135,9 +144,11 @@ public class IndicatorConfigApplicationServiceImpl implements IndicatorConfigApp
     @Override
     @Transactional(rollbackFor = Exception.class)
     public IndicatorConfigVO configurePermission(Long id, String permissionType,
-                                                 List<Long> deptIds, List<String> userIds) {
+                                                 List<Long> deptIds, List<String> userIds, String userId) {
         IndicatorConfig indicator = indicatorConfigRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("指标配置不存在: " + id));
+        // R2-F-20：改写可见范围校验 owner/管理员
+        assertOwnerOrAdmin(indicator.getCreateBy(), userId);
 
         String deptIdsStr = deptIds != null ? String.join(",",
                 deptIds.stream().map(String::valueOf).toList()) : null;
@@ -186,6 +197,19 @@ public class IndicatorConfigApplicationServiceImpl implements IndicatorConfigApp
                 .criticalCount(stats.criticalCount())
                 .followCount(stats.followCount())
                 .build();
+    }
+
+    /**
+     * R2-F-20：owner(createBy) 本人或管理员放行，否则拒绝（无已注册分析权限点，按规范用登录态比对 + isAdmin）
+     */
+    private void assertOwnerOrAdmin(String owner, String userId) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (owner != null && owner.equals(userId)) {
+            return;
+        }
+        throw new IllegalArgumentException("无权操作该指标配置");
     }
 
     private IndicatorConfigVO toVO(IndicatorConfig indicator) {

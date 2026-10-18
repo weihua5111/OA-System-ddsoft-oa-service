@@ -4,6 +4,7 @@ import org.flowengine.workflow.domain.model.instance.ProcessOperateLog;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 流程操作日志仓储接口（DDD 端口）
@@ -189,4 +190,21 @@ public interface ProcessOperateLogRepository {
      * @return 命中的操作日志条数
      */
     long countByProcessInstanceId(String processInstanceId);
+
+    /**
+     * 按「流程定义 + 操作时间区间」统计各步骤的办理次数。
+     *
+     * <p>20261018-chenweihua-新增：为 {@code ProcessMonitorController#countInstStepDealNum}
+     * 补齐查询能力。原有的 {@link #countByInstIdAndStepIdAndOperator} 是「按实例+步骤+人」，
+     * {@link #countByProcessInstanceId} 是「按实例」，两者都表达不了监控看板要的
+     * 「某流程在日期区间内每个节点各办了多少件」。
+     *
+     * <p>实现上是一条 JOIN + GROUP BY，而不是按实例逐个查 —— 后者是典型 N+1。
+     *
+     * @param procKey  流程定义 key
+     * @param timeFrom 区间起（含），可空表示不限下界
+     * @param timeTo   区间止（含），可空表示不限上界
+     * @return 每行 {@code {stepId, stepInstanceId, count}}，按 count 降序
+     */
+    List<Map<String, Object>> countGroupByStepIdForProcKey(String procKey, String timeFrom, String timeTo);
 }

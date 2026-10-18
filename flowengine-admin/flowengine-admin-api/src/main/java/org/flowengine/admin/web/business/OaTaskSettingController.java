@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.business;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -66,7 +67,7 @@ public class OaTaskSettingController {
      * 保存任务提醒选项（body 为完整数组）
      * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oatask/saveTaskNoticeOption")
     @Operation(summary = "保存任务提醒选项")
     public R<Void> saveTaskNoticeOption(@RequestBody List<Map<String, Object>> data) {
@@ -117,7 +118,7 @@ public class OaTaskSettingController {
      * 保存任务权限（body 为 {ckList, jkList}）
      * 20261002-整改：真实落库，写库失败返回 fail（杜绝假成功）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oatask/saveTaskAuth")
     @Operation(summary = "保存任务权限")
     public R<Void> saveTaskAuth(@RequestBody Map<String, Object> data) {

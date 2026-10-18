@@ -62,7 +62,8 @@ public class ReportDatasourceController {
     @Operation(summary = "查询数据源详情", description = "根据ID查询数据源详情")
     public R<ReportDatasourceResponseDTO> getById(
             @Parameter(description = "数据源ID") @PathVariable Long datasourceId) {
-        ReportDatasourceResponseDTO result = reportDatasourceApplicationService.getById(datasourceId);
+        // R2-F-11：详情读取带归属校验（服务层比对 createBy / 管理员）
+        ReportDatasourceResponseDTO result = reportDatasourceApplicationService.getById(datasourceId, getCurrentUserId());
         return R.ok(result);
     }
 
@@ -107,7 +108,8 @@ public class ReportDatasourceController {
     @Operation(summary = "删除数据源", description = "删除数据源")
     public R<Boolean> deleteDatasource(
             @Parameter(description = "数据源ID") @PathVariable Long datasourceId) {
-        boolean result = reportDatasourceApplicationService.deleteDatasource(datasourceId);
+        // R2-F-11：删除带归属校验（服务层比对 createBy / 管理员）
+        boolean result = reportDatasourceApplicationService.deleteDatasource(datasourceId, getCurrentUserId());
         return R.ok(result);
     }
 
@@ -118,7 +120,8 @@ public class ReportDatasourceController {
     @Operation(summary = "测试数据源连接", description = "测试数据源连接是否正常")
     public R<ReportDatasourceResponseDTO> testConnection(
             @Parameter(description = "数据源ID") @PathVariable Long datasourceId) {
-        ReportDatasourceResponseDTO result = reportDatasourceApplicationService.testConnection(datasourceId);
+        // R2-F-11：测试连接带归属校验（服务层比对 createBy / 管理员）
+        ReportDatasourceResponseDTO result = reportDatasourceApplicationService.testConnection(datasourceId, getCurrentUserId());
         return R.ok(result);
     }
 

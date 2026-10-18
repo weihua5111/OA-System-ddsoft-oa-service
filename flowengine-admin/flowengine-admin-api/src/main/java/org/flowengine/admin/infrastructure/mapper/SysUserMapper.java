@@ -8,7 +8,6 @@ import org.flowengine.admin.domain.entity.SysUserEntity;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 系统用户Mapper接口
@@ -121,34 +120,17 @@ public interface SysUserMapper extends BaseMapper<SysUserEntity> {
 
     /**
      * 批量删除用户（逻辑删除）
+     * 使用 <foreach> 参数绑定，避免把 id 直接拼进 SQL。
      */
-    @DeleteProvider(type = SysUserSqlProvider.class, method = "deleteByIds")
+    @Delete("""
+        <script>
+        UPDATE sys_user SET del_flag = '1' WHERE user_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        </script>
+        """)
     int deleteByIds(@Param("ids") List<Long> ids);
-
-    /**
-     * SQL Provider for batch delete operations
-     */
-    class SysUserSqlProvider {
-        /**
-         * 生成批量删除SQL
-         * 使用参数化查询防止SQL注入
-         */
-        public String deleteByIds(Map<String, Object> params) {
-            List<Long> ids = (List<Long>) params.get("ids");
-            if (ids == null || ids.isEmpty()) {
-                return "UPDATE sys_user SET del_flag = '1' WHERE 1=0";
-            }
-            StringBuilder sql = new StringBuilder("UPDATE sys_user SET del_flag = '1' WHERE user_id IN (");
-            for (int i = 0; i < ids.size(); i++) {
-                sql.append(ids.get(i));
-                if (i < ids.size() - 1) {
-                    sql.append(",");
-                }
-            }
-            sql.append(")");
-            return sql.toString();
-        }
-    }
 
     /**
      * 检查登录名是否存在

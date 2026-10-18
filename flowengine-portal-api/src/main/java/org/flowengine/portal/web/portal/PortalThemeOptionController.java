@@ -3,6 +3,7 @@ package org.flowengine.portal.web.portal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.portal.application.portal.service.PortalThemeOptionApplicationService;
 import org.flowengine.portal.domain.model.entity.PortalThemeOption;
 import org.springframework.web.bind.annotation.*;
@@ -41,9 +42,13 @@ public class PortalThemeOptionController {
         }
     }
 
+    // R2-F-14：全局门户主题写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody PortalThemeOption theme) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户主题配置");
+            }
             themeService.save(theme);
             return R.ok();
         } catch (Exception e) {
@@ -55,6 +60,9 @@ public class PortalThemeOptionController {
     @PutMapping
     public R<Void> update(@RequestBody PortalThemeOption theme) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户主题配置");
+            }
             themeService.update(theme);
             return R.ok();
         } catch (Exception e) {
@@ -66,6 +74,9 @@ public class PortalThemeOptionController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户主题配置");
+            }
             themeService.delete(id);
             return R.ok();
         } catch (Exception e) {

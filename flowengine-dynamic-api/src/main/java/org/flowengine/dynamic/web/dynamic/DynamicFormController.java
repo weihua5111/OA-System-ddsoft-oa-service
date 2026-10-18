@@ -61,9 +61,13 @@ public class DynamicFormController {
     /**
      * 20260328-陈伟华-创建动态表
      */
+    // R2-F-09：DDL 建表属管理端 Schema 操作，模块无已注册权限点，按规范用管理员内联守卫
     @PostMapping("/table/create")
     public R<Long> createTable(@RequestBody FeDynamicTablePO table) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可创建动态表");
+            }
             String userId = LoginHelper.getUserId().toString();
             var id = dynamicFormService.createTable(table, userId);
             return R.ok(id);
@@ -79,6 +83,9 @@ public class DynamicFormController {
     @PostMapping("/table/update")
     public R<Void> updateTable(@RequestBody FeDynamicTablePO table) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可修改动态表");
+            }
             String userId = LoginHelper.getUserId().toString();
             boolean result = dynamicFormService.updateTable(table, userId);
             return result ? R.ok() : R.fail("更新失败");
@@ -94,6 +101,9 @@ public class DynamicFormController {
     @PostMapping("/table/delete/{signName}")
     public R<Void> deleteTable(@PathVariable String signName) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可删除动态表");
+            }
             boolean result = dynamicFormService.deleteTable(signName);
             return result ? R.ok() : R.fail("删除失败");
         } catch (Exception e) {
@@ -110,6 +120,9 @@ public class DynamicFormController {
     @PostMapping("/attribute/add")
     public R<Long> addAttribute(@RequestBody FeDynamicAttributePO attr) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护动态表字段");
+            }
             String userId = LoginHelper.getUserId().toString();
             var id = dynamicFormService.addAttribute(attr, userId);
             return R.ok(id);
@@ -125,6 +138,9 @@ public class DynamicFormController {
     @PostMapping("/attribute/delete/{attrId}")
     public R<Void> deleteAttribute(@PathVariable Long attrId) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可删除动态表字段");
+            }
             boolean result = dynamicFormService.deleteAttribute(attrId);
             return result ? R.ok() : R.fail("删除失败");
         } catch (Exception e) {
@@ -175,6 +191,9 @@ public class DynamicFormController {
     @PostMapping("/button/add")
     public R<Long> addButton(@RequestBody FeDynamicButtonPO button) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护动态表按钮");
+            }
             String userId = LoginHelper.getUserId().toString();
             var id = dynamicFormService.addButton(button, userId);
             return R.ok(id);
@@ -190,6 +209,9 @@ public class DynamicFormController {
     @PostMapping("/button/delete/{buttonId}")
     public R<Void> deleteButton(@PathVariable Long buttonId) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可删除动态表按钮");
+            }
             boolean result = dynamicFormService.deleteButton(buttonId);
             return result ? R.ok() : R.fail("删除失败");
         } catch (Exception e) {

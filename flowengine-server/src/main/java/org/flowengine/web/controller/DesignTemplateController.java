@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.system.domain.bo.SysDesignTemplateBo;
 import org.flowengine.system.domain.bo.SysDesignTemplateCollectBo;
 import org.flowengine.system.domain.vo.SysDesignTemplateCategoryVo;
@@ -32,10 +33,28 @@ public class DesignTemplateController {
 
     private final ISysDesignTemplateService templateService;
 
+    /**
+     * R2-E 修复：模板写/删前校验归属——仅创建本人或管理员可改/删；读取仅放行本人或公开模板。
+     */
+    private boolean isOwnerOrAdmin(SysDesignTemplateVo vo) {
+        if (vo == null) {
+            return false;
+        }
+        return LoginHelper.isAdmin()
+            || (vo.getUserId() != null && vo.getUserId().equals(LoginHelper.getUserId()));
+    }
+
     @Operation(summary = "保存模板")
     @PostMapping
     @SaCheckLogin
     public R<SysDesignTemplateVo> save(@RequestBody SysDesignTemplateBo bo) {
+        // 更新已有模板前校验归属，禁止按 id 改他人私有模板
+        if (bo.getId() != null) {
+            R<SysDesignTemplateVo> existing = templateService.getById(bo.getId());
+            if (!isOwnerOrAdmin(existing.getData())) {
+                return R.fail("无权修改该模板");
+            }
+        }
         if (bo.getTemplateName() != null && bo.getName() == null) {
             bo.setName(bo.getTemplateName());
         }
@@ -52,13 +71,23 @@ public class DesignTemplateController {
     @GetMapping("/{id}")
     @SaCheckLogin
     public R<SysDesignTemplateVo> getById(@Parameter(description = "模板ID") @PathVariable String id) {
-        return templateService.getById(id);
+        R<SysDesignTemplateVo> resp = templateService.getById(id);
+        SysDesignTemplateVo vo = resp.getData();
+        boolean allowed = isOwnerOrAdmin(vo) || "1".equals(vo.getIsPublic());
+        if (!allowed) {
+            return R.fail("无权访问该模板");
+        }
+        return resp;
     }
 
     @Operation(summary = "删除模板")
     @DeleteMapping("/{id}")
     @SaCheckLogin
     public R<Void> delete(@Parameter(description = "模板ID") @PathVariable String id) {
+        R<SysDesignTemplateVo> existing = templateService.getById(id);
+        if (!isOwnerOrAdmin(existing.getData())) {
+            return R.fail("无权删除该模板");
+        }
         return templateService.deleteById(id);
     }
 

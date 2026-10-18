@@ -533,8 +533,19 @@ public class AdminFileManagerController {
     @GetMapping("/getFileInfoToById")
     public R<?> getFileInfoToById(@RequestParam String fileId) {
         try {
+            Long fileIdLong = Long.parseLong(fileId);
             String userId = LoginHelper.getUserIdStr();
-            Map<String, Object> detail = queryService.findById(Long.parseLong(fileId));
+            Map<String, Object> detail = queryService.findById(fileIdLong);
+            if (detail == null) {
+                return R.fail("文件不存在");
+            }
+            // ✅ R2-C 审计 C-04：补可见性校验（所有者 / 公开 / 显式读授权），杜绝凭 fileId 直读他人文件详情
+            boolean isOwner = userId.equals(String.valueOf(detail.get("createBy")));
+            boolean isPublic = "1".equals(String.valueOf(detail.get("isPublic")));
+            boolean hasRead = "1".equals(authShareService.checkFileAuth(fileIdLong, userId).get("read"));
+            if (!isOwner && !isPublic && !hasRead) {
+                return R.fail("无权查看该文件");
+            }
             return R.ok(detail);
         } catch (Exception e) {
             log.error("获取文件详情失败", e);
@@ -651,6 +662,15 @@ public class AdminFileManagerController {
         InputStream inputStream = null;
         try {
             Long fileIdLong = Long.parseLong(fileId);
+
+            // ✅ R2-C 审计 C-01（高危 IDOR 读）：预览前先校验当前用户对该文件有下载/预览权限
+            // （所有者 / 显式授权 / 有效分享），杜绝按 fileId 直打他人文件流
+            String userId = LoginHelper.getUserIdStr();
+            if (!authShareService.canDownload(fileIdLong, userId)) {
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
+                response.getWriter().write("无权预览该文件");
+                return;
+            }
 
             // 获取文件信息
             Map<String, Object> fileInfo = operationService.getFileForPreview(fileIdLong);

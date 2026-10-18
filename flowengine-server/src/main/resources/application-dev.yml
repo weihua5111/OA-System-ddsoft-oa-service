@@ -160,7 +160,7 @@ spring:
       host: localhost
       port: 6379
       database: 2
-      password: 1258zaq
+      password: ${SPRING_REDIS_PASSWORD:1258zaq}
       timeout: 10s
       ssl:
         enabled: false
@@ -184,8 +184,8 @@ redisson:
   singleServerConfig:
     # Redis 连接地址
     address: redis://127.0.0.1:6379
-    # Redis 密码
-    password: 1258zaq
+    # Redis 密码（与上方 spring.data.redis.password 同一环境变量 SPRING_REDIS_PASSWORD 覆盖，两处须一致）
+    password: ${SPRING_REDIS_PASSWORD:1258zaq}
     # 客户端名称 不能用中文
     clientName: FlowEngine
     # 20260329-优化：高并发场景连接池配置提升
@@ -213,10 +213,10 @@ mail:
   auth: true
   # 发送方，遵循RFC-822标准
   from: xxx@163.com
-  # 用户名（注意：如果使用foxmail邮箱，此处user为qq号）
-  user: xxx@163.com
-  # 密码（注意，某些邮箱需要为SMTP服务单独设置密码，详情查看相关帮助）
-  pass: xxxxxxxxxx
+  # 用户名（注意：如果使用foxmail邮箱，此处user为qq号）环境变量 MAIL_USER 覆盖
+  user: ${MAIL_USER:xxx@163.com}
+  # 密码（注意，某些邮箱需要为SMTP服务单独设置密码，详情查看相关帮助）环境变量 MAIL_PASS 覆盖
+  pass: ${MAIL_PASS:xxxxxxxxxx}
   # 使用 STARTTLS安全连接，STARTTLS是对纯文本通信协议的扩展。
   starttlsEnable: true
   # 使用SSL安全连接
@@ -269,7 +269,8 @@ justauth:
       # 注意 如下均配置均不需要修改 maxkey 已经内置好了数据
       server-url: http://sso.maxkey.top
       client-id: 876892492581044224
-      client-secret: x1Y5MTMwNzIwMjMxNTM4NDc3Mzche8
+      # MaxKey 官方演示站公开凭据，环境变量 MAXKEY_CLIENT_SECRET 覆盖
+      client-secret: ${MAXKEY_CLIENT_SECRET:x1Y5MTMwNzIwMjMxNTM4NDc3Mzche8}
       redirect-uri: ${justauth.address}/social-callback?source=maxkey
     topiam:
       # topiam 服务器地址
@@ -288,8 +289,13 @@ justauth:
       client-secret: 1f7d08**********5b7**********29e
       redirect-uri: ${justauth.address}/social-callback?source=weibo
     gitee:
-      client-id: 91436b7940090d09c72c7daf85b959cfd5f215d67eea73acbf61b6b590751a98
-      client-secret: 02c6fcfd70342980cd8dd2f2c06c1a350645d76c754d7a264c4e125f9ba915ac
+      # 20261018-chenweihua-安全整改：此前 client-id / client-secret 为真值入库，
+      # 且是本段唯一未做掩码的「真实第三方应用」凭据。改为环境变量驱动 + 掩码默认值：
+      # 有 GITEE_CLIENT_ID / GITEE_CLIENT_SECRET 时用环境变量，没有时用下方默认值，
+      # 应用照常启动（默认值与本段其余三方登录同为掩码占位，该 provider 无法完成 OAuth 授权）。
+      # ⚠️ 真值已进 Git 历史（ebd0e18c 重命名提交及其之前），仍建议按泄露轮换一次。
+      client-id: ${GITEE_CLIENT_ID:9143**********98}
+      client-secret: ${GITEE_CLIENT_SECRET:02c6fcfd70**********e125f9ba915ac}
       redirect-uri: ${justauth.address}/social-callback?source=gitee
     dingtalk:
       client-id: 10**********6

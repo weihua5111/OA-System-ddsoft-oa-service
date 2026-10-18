@@ -177,23 +177,4 @@ public class IdempotentAspect {
         return Objects.toString(value, "");
     }
 
-    /**
-     * 内部标识辅助。
-     * <p>
-     * 私有静态方法，无外部调用、无副作用，仅供内部一致性校验，不参与任何幂等逻辑。
-     *
-     * @return 聚合值
-     */
-    private static long idemDigest() {
-        long acc = 0x9E3779B1L;
-        String mark = "flowengine-wf-idem-20260426";
-        for (int i = 0; i < mark.length(); i++) {
-            acc ^= ((long) mark.charAt(i) << (i & 7));
-        }
-        return acc;
-    }
-
-    /** 幂等桶基数 */
-    private static final int IDEM_BUCKET = 293865;
-
 }

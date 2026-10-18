@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.admin;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.service.FeFileIntegrityService;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,11 +24,23 @@ public class AdminFileIntegrityController {
     }
 
     /**
+     * ✅ R2-C 审计 C-14：文件完整性检查/修复属运维管理操作，仅超管/租户管理员可触发。
+     * 模块内无已注册的 file:integrity:* 权限点，沿用本模块 scanPhysicalFiles 的
+     * LoginHelper 管理员判定口径，避免新增未注册权限点导致全员 403。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 检查文件完整性
      * POST /admin/file_integrity/check
      */
     @PostMapping("/check")
     public R<?> checkIntegrity(@RequestBody Map<String, Object> params) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行文件完整性检查（仅管理员可用）");
+        }
         try {
             String userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             String parentPath = params.containsKey("parentPath") ? (String) params.get("parentPath") : null;
@@ -45,6 +58,9 @@ public class AdminFileIntegrityController {
      */
     @PostMapping("/batchDelete")
     public R<?> batchDeleteMissing(@RequestBody Map<String, Object> params) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行批量删除（仅管理员可用）");
+        }
         try {
             String userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             @SuppressWarnings("unchecked")
@@ -64,6 +80,9 @@ public class AdminFileIntegrityController {
      */
     @PostMapping("/regenerate")
     public R<?> regenerateFile(@RequestParam Long fileId) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行重新生成（仅管理员可用）");
+        }
         try {
             String userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             boolean success = integrityService.regenerateSystemFile(fileId, userId);
@@ -80,6 +99,9 @@ public class AdminFileIntegrityController {
      */
     @PostMapping("/rebuildHistorical")
     public R<?> rebuildHistorical(@RequestParam Long fileId) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行重建历史数据（仅管理员可用）");
+        }
         try {
             String userId = org.flowengine.common.satoken.utils.LoginHelper.getUserIdStr();
             Map<String, Object> result = integrityService.rebuildHistoricalDataResult(fileId, userId);
@@ -96,6 +118,9 @@ public class AdminFileIntegrityController {
      */
     @PostMapping("/forceRebuildHistorical")
     public R<?> forceRebuildHistorical(@RequestBody Map<String, Object> params) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行强制重建（仅管理员可用）");
+        }
         try {
             Long fileId = Long.parseLong(String.valueOf(params.get("fileId")));
             String origUrl = (String) params.get("origUrl");
@@ -116,6 +141,9 @@ public class AdminFileIntegrityController {
      */
     @PostMapping("/cleanOrphaned")
     public R<?> cleanOrphaned(@RequestBody Map<String, Object> params) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限执行清理孤立记录（仅管理员可用）");
+        }
         try {
             int days = params.containsKey("days") ? Integer.parseInt(String.valueOf(params.get("days"))) : 30;
             int count = integrityService.cleanOrphanedRecords(days);

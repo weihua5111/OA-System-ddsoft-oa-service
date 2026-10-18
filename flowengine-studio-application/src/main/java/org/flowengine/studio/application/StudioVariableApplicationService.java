@@ -38,6 +38,7 @@ public class StudioVariableApplicationService {
     private final StudioVariableRepository studioVariableRepository;
     private final StudioProjectRepository studioProjectRepository;
     private final StudioPageRepository studioPageRepository;
+    private final StudioAccessGuard studioAccessGuard;
 
     private static final String SCOPE_GLOBAL = "global";
     private static final String SCOPE_PAGE = "page";
@@ -50,6 +51,8 @@ public class StudioVariableApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // N2-02：读取项目全局变量前经 StudioAccessGuard 校验项目归属（非本人且非管理员拒绝，匿名登录入口预览由守卫白名单放行）
+        studioAccessGuard.assertProjectAccessible(projectId);
         return studioVariableRepository.selectGlobalByProject(projectId);
     }
 
@@ -57,6 +60,12 @@ public class StudioVariableApplicationService {
         if (pageId == null) {
             throw new ServiceException("页面ID不能为空");
         }
+        // N2-02：先定位页面，再经 StudioAccessGuard 校验项目归属，禁止借 pageId 枚举读取他人项目变量
+        StudioPage page = studioPageRepository.selectById(pageId);
+        if (page == null || "1".equals(page.getDelFlag()) || page.getDeletedAt() != null) {
+            throw new ServiceException("页面不存在或已删除");
+        }
+        studioAccessGuard.assertProjectAccessible(page.getProjectId());
         return studioVariableRepository.selectByPageId(pageId);
     }
 
@@ -72,6 +81,8 @@ public class StudioVariableApplicationService {
         }
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
         assertProjectExists(projectId);
+        // N2-02：写/删变量前经 StudioAccessGuard 校验项目归属，禁止枚举 projectId 覆盖/删除他人变量
+        studioAccessGuard.assertProjectAccessible(projectId);
         Long pageId = parseOptionalId(req.getPageId(), "页面ID");
         List<VariableGuard> upserts = normalizeUpserts(req);
         boolean needPage = pageId != null

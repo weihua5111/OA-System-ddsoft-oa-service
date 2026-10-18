@@ -11,6 +11,7 @@ import org.flowengine.app.web.domain.vo.NewtabCategoryVo;
 import org.flowengine.app.web.service.INewtabCategoryService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,10 +32,20 @@ public class NewtabCategoryController {
 
     private final INewtabCategoryService categoryService;
 
+    /**
+     * 全局目录写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建分类", description = "创建新的分类")
-    public R<Long> create(@RequestBody NewtabCategoryBo bo) {
+    public R<Long> create(@Validated @RequestBody NewtabCategoryBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护分类目录");
+        }
         Long id = categoryService.createCategory(bo);
         return R.ok("创建成功", id);
     }
@@ -42,7 +53,10 @@ public class NewtabCategoryController {
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新分类", description = "更新分类信息")
-    public R<Void> update(@RequestBody NewtabCategoryBo bo) {
+    public R<Void> update(@Validated @RequestBody NewtabCategoryBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护分类目录");
+        }
         boolean result = categoryService.updateCategory(bo);
         return result ? R.ok() : R.fail("更新失败");
     }
@@ -51,6 +65,9 @@ public class NewtabCategoryController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除分类", description = "删除指定分类")
     public R<Void> delete(@Parameter(description = "分类ID") @RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护分类目录");
+        }
         try {
             boolean result = categoryService.deleteCategory(id);
             return result ? R.ok() : R.fail("删除失败");
@@ -102,6 +119,9 @@ public class NewtabCategoryController {
     @PutMapping("/update-sort")
     @Operation(summary = "更新分类排序", description = "更新分类排序")
     public R<Void> updateSort(@RequestBody List<Long> categoryIds) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护分类目录");
+        }
         boolean result = categoryService.updateSort(categoryIds);
         return result ? R.ok() : R.fail("更新排序失败");
     }

@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.market;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,6 +61,7 @@ public class MarketClassifyController {
 
     @PostMapping
     @Operation(summary = "创建分类", description = "创建新的应用分类")
+    @SaCheckPermission("market:classify:edit")
     public R<Long> create(@Validated @RequestBody MarketAppClassifyCreateDTO dto) {
         Long id = classifyService.create(dto);
         return R.ok(id);
@@ -67,6 +69,7 @@ public class MarketClassifyController {
 
     @PutMapping("/{id}")
     @Operation(summary = "更新分类", description = "更新分类信息")
+    @SaCheckPermission("market:classify:edit")
     public R<Boolean> update(
             @Parameter(description = "分类ID") @PathVariable Long id,
             @Validated @RequestBody MarketAppClassifyUpdateDTO dto) {
@@ -77,6 +80,7 @@ public class MarketClassifyController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除分类", description = "删除指定分类")
+    @SaCheckPermission("market:classify:edit")
     public R<Boolean> delete(
             @Parameter(description = "分类ID") @PathVariable Long id) {
         boolean result = classifyService.delete(id);

@@ -10,6 +10,7 @@ import org.flowengine.reservation.api.vo.QrRefreshVO;
 import org.flowengine.reservation.api.vo.QrVerifyResultVO;
 import org.flowengine.reservation.application.cmd.AccessVerifyCmd;
 import org.flowengine.reservation.application.service.CredentialApplicationService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccessController {
 
     private final CredentialApplicationService credentialService;
+    private final HttpServletRequest request;
 
     /** 扫码落地页（动态二维码 URL 指向这里，匿名可开） */
     @SaIgnore
@@ -59,8 +61,10 @@ public class AccessController {
     @SaIgnore
     @PostMapping("/access/checkout")
     public R<AccessVerifyResultVO> checkout(@RequestBody CheckoutCmd cmd) {
+        // 出场留痕：显式带上闸机/终端来源 IP，access_log 可还原「从哪个出口离开」
+        String deviceIp = request == null ? null : request.getRemoteAddr();
         return R.ok(credentialService.checkout(cmd == null ? null : cmd.getOrderId(),
-                cmd == null ? null : cmd.getGateId()));
+                cmd == null ? null : cmd.getGateId(), deviceIp));
     }
 
     /** checkout 专用入参（复用 AccessVerifyCmd 会把 orderId 误挂到 token 语义上，独立声明更清晰） */

@@ -62,7 +62,7 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
     }
 
     @Override
-    public List<WorkflowModel> findByCategoryId(String categoryId) {
+    public List<WorkflowModel> findByCategoryId(Long categoryId) {
         List<WorkflowModelPO> list = workflowModelMapper.selectByCategoryId(categoryId);
         return list.stream().map(this::toDomain).collect(Collectors.toList());
     }
@@ -74,13 +74,13 @@ public class WorkflowModelRepositoryAdapter implements WorkflowModelRepository {
     }
 
     @Override
-    public List<WorkflowModel> findPage(String keyword, String categoryId, int offset, int limit) {
+    public List<WorkflowModel> findPage(String keyword, Long categoryId, int offset, int limit) {
         List<WorkflowModelPO> list = workflowModelMapper.selectModelsPage(keyword, categoryId, offset, limit);
         return list.stream().map(this::toDomain).collect(Collectors.toList());
     }
 
     @Override
-    public long countByKeywordAndCategory(String keyword, String categoryId) {
+    public long countByKeywordAndCategory(String keyword, Long categoryId) {
         return workflowModelMapper.countModels(keyword, categoryId);
     }
 

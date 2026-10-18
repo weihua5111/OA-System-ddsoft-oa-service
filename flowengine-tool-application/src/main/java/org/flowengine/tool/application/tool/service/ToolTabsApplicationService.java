@@ -3,6 +3,8 @@ package org.flowengine.tool.application.tool.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.tool.domain.model.tool.entity.ToolTabs;
 import org.flowengine.tool.domain.model.tool.entity.ToolTabsChild;
 import org.flowengine.tool.infrastructure.tool.mapper.ToolTabsChildMapper;
@@ -96,6 +98,14 @@ public class ToolTabsApplicationService {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteChild(String id) {
+        // R2-F-16：子项删除校验归属（createBy = 登录人），管理员放行
+        ToolTabsChild child = tabsChildMapper.selectById(id);
+        if (child == null) {
+            return false;
+        }
+        if (!LoginHelper.isAdmin() && !LoginHelper.getUserIdStr().equals(child.getCreateBy())) {
+            throw new ServiceException("无权删除他人选项卡子项");
+        }
         return tabsChildMapper.deleteById(id) > 0;
     }
 }

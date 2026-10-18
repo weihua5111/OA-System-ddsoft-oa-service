@@ -50,6 +50,8 @@ public class NoteDomainService {
         log.info("Updating note, noteId={}, userId={}", noteId, userId);
         NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        // 归属校验：仅便签创建人可更新（R2-G 高危 IDOR）
+        requireOwner(note, userId, "无权修改他人便签");
         note.setNoteTitle(title);
         note.setNoteContent(content);
         note.setNoteDirectory(directory);
@@ -63,15 +65,23 @@ public class NoteDomainService {
      */
     public void deleteNote(Long noteId, Long userId) {
         log.info("Deleting note, noteId={}, userId={}", noteId, userId);
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        // 归属校验：仅便签创建人可删除（R2-G 高危 IDOR）
+        requireOwner(note, userId, "无权删除他人便签");
         noteTotalRepository.logicalDeleteById(noteId);
     }
 
     /**
-     * Get note by ID
+     * Get note by ID（仅创建本人或已被授权用户可读）
      */
-    public NoteTotal getNote(Long noteId) {
-        return noteTotalRepository.findById(noteId)
+    public NoteTotal getNote(Long noteId, Long userId) {
+        NoteTotal note = noteTotalRepository.findById(noteId)
                 .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        if (!canAccess(note, userId)) {
+            throw new SecurityException("无权查看该便签");
+        }
+        return note;
     }
 
     /**
@@ -114,8 +124,14 @@ public class NoteDomainService {
     /**
      * Delete label
      */
-    public void deleteLabel(Long labelId) {
-        log.info("Deleting label, labelId={}", labelId);
+    public void deleteLabel(Long labelId, Long userId) {
+        log.info("Deleting label, labelId={}, userId={}", labelId, userId);
+        NoteLabel label = noteLabelRepository.findById(labelId)
+                .orElseThrow(() -> new IllegalArgumentException("Label not found, id=" + labelId));
+        // 归属校验：仅标签创建人可删除（R2-G 中危 IDOR）
+        if (label.getUserId() == null || !label.getUserId().equals(userId)) {
+            throw new SecurityException("无权删除他人标签");
+        }
         noteLabelRepository.deleteById(labelId);
     }
 
@@ -131,9 +147,13 @@ public class NoteDomainService {
     /**
      * Share note
      */
-    public NoteShare shareNote(Long noteId, Long userId, String sharePeople, 
+    public NoteShare shareNote(Long noteId, Long userId, String sharePeople,
                               String shareAuth, String objType) {
         log.info("Sharing note, noteId={}, userId={}, shareAuth={}", noteId, userId, shareAuth);
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        // 归属校验：仅便签创建人可发起分享（R2-G 中危越权授权）
+        requireOwner(note, userId, "无权分享他人便签");
         NoteShare share = new NoteShare();
         share.setNoteId(noteId);
         share.setNoteSharePeople(sharePeople);
@@ -167,6 +187,10 @@ public class NoteDomainService {
      */
     public NoteAuth grantPermission(Long noteId, Long accUserId, String accType, Long authUserId) {
         log.info("Granting permission, noteId={}, accUserId={}, accType={}", noteId, accUserId, accType);
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        // 归属校验：仅便签创建人可为笔记授权（R2-G 中危越权授权）
+        requireOwner(note, authUserId, "无权为他人便签授权");
         NoteAuth auth = new NoteAuth();
         auth.setNoteId(noteId);
         auth.setAccUserId(accUserId);
@@ -188,7 +212,13 @@ public class NoteDomainService {
     /**
      * Get permissions by note
      */
-    public List<NoteAuth> getNotePermissions(Long noteId) {
+    public List<NoteAuth> getNotePermissions(Long noteId, Long userId) {
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        // 仅创建人或被授权人可查看授权名单（R2-G 中危 IDOR 读）
+        if (!canAccess(note, userId)) {
+            throw new SecurityException("无权查看该便签的授权名单");
+        }
         return noteAuthRepository.findByNoteId(noteId);
     }
 
@@ -197,7 +227,13 @@ public class NoteDomainService {
     /**
      * Get note records
      */
-    public List<NoteRecord> getNoteRecords(Long noteId) {
+    public List<NoteRecord> getNoteRecords(Long noteId, Long userId) {
+        NoteTotal note = noteTotalRepository.findById(noteId)
+                .orElseThrow(() -> new IllegalArgumentException("Note not found, id=" + noteId));
+        // 仅创建人或被授权人可查看操作记录（R2-G 中危 IDOR 读）
+        if (!canAccess(note, userId)) {
+            throw new SecurityException("无权查看该便签的操作记录");
+        }
         return noteRecordRepository.findByNoteIdOrderByCreateTimeDesc(noteId);
     }
 
@@ -218,6 +254,26 @@ public class NoteDomainService {
     }
 
     // ==================== Helper methods ====================
+
+    /**
+     * 校验当前用户为便签创建人，否则拒绝
+     */
+    private void requireOwner(NoteTotal note, Long userId, String message) {
+        if (note.getUserId() == null || !note.getUserId().equals(userId)) {
+            throw new SecurityException(message);
+        }
+    }
+
+    /**
+     * 当前用户是否可访问便签：创建本人或已被授权用户
+     */
+    private boolean canAccess(NoteTotal note, Long userId) {
+        if (note.getUserId() != null && note.getUserId().equals(userId)) {
+            return true;
+        }
+        return userId != null
+                && !noteAuthRepository.findByNoteIdAndAccUserId(note.getId(), userId).isEmpty();
+    }
 
     private String generateShareToken() {
         return UUID.randomUUID().toString().replace("-", "");

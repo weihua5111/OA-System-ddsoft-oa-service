@@ -35,6 +35,8 @@ public class ProcessOperationService {
     private final InstUrgeMapper instUrgeMapper;
     private final InstCCMapper instCCMapper;
     private final FlowableEngineService flowableEngineService;
+    // 20261017-R2B(R2-045/R2-061)：办理人归属校验 + 登录态解析
+    private final TaskSupportService taskSupportService;
     private final InstInfoMapper instInfoMapper;
     private final StepSignUserMapper stepSignUserMapper;
     private final InstFavoriteMapper instFavoriteMapper;
@@ -64,6 +66,21 @@ public class ProcessOperationService {
             throw new WorkflowBusinessException("当前没有进行中的任务");
         }
 
+        // 20261017-R2B(R2-045)：退回前校验当前登录人是否为当前任务办理人，防越权退回他人流程
+        String operatorId = taskSupportService.resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank()) {
+            throw new WorkflowBusinessException("无法识别当前操作人，禁止退回");
+        }
+        org.flowable.task.api.Task currentTask = flowableEngineService.getTaskById(currentTaskId);
+        if (currentTask == null) {
+            throw new WorkflowBusinessException("任务不存在或已完成: " + currentTaskId);
+        }
+        if (!taskSupportService.isAuthorizedTaskHandler(currentTaskId, operatorId, currentTask.getAssignee())) {
+            log.warn("[backProcess] 越权退回拦截: operator={}, taskId={}, assignee={}",
+                    operatorId, currentTaskId, currentTask.getAssignee());
+            throw new WorkflowBusinessException("无权退回：当前用户不是该任务办理人");
+        }
+
         // 3. 记录退回前的状态
         String fromStepId = dto.getFromStepId();
         if (fromStepId == null) {
@@ -79,11 +96,11 @@ public class ProcessOperationService {
             // 驳回失败，继续记录退回信息
         }
 
-        // 5. 保存退回记录
+        // 5. 保存退回记录（20261017-R2B R2-045：fromUserId 取登录态，不采信 DTO）
         InstBackPO back = new InstBackPO();
         back.setInstId(dto.getInstId());
         back.setFromStepId(fromStepId);
-        back.setFromUserId(dto.getFromUserId());
+        back.setFromUserId(operatorId);
         back.setToStepId(dto.getToStepId());
         back.setToUserId(dto.getToUserId());
         back.setBackTime(LocalDateTime.now());
@@ -170,13 +187,15 @@ public class ProcessOperationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void urgeProcess(ProcessUrgeDTO dto) {
+        // 20261017-R2B(R2-061)：催办发起人取登录态，不采信 DTO 的 fromUserId
+        String operatorId = taskSupportService.resolveLoginUserId();
         log.info("催办流程: instId={}, fromUser={}, toUser={}",
-                dto.getInstId(), dto.getFromUserId(), dto.getToUserId());
+                dto.getInstId(), operatorId, dto.getToUserId());
 
         InstUrgePO urge = new InstUrgePO();
         urge.setInstId(dto.getInstId());
         urge.setStepId(dto.getStepId());
-        urge.setFromUserId(dto.getFromUserId());
+        urge.setFromUserId(operatorId);
         urge.setToUserId(dto.getToUserId());
         urge.setTaskId(dto.getTaskId());
         urge.setUrgeTime(LocalDateTime.now());
@@ -211,13 +230,15 @@ public class ProcessOperationService {
         //          （规范 §4.3「批量写用 batch 接口，禁止逐条提交」）。
         //          改为收集后一次 MyBatis-Plus insert(Collection) 批量提交。
         //          注意 LocalDateTime.now() 保留在 map 内部，与原实现一致（每条各自取时间）。
+        // 20261017-R2B(R2-061)：抄送发起人取登录态，不采信 DTO 的 fromUserId
+        String operatorId = taskSupportService.resolveLoginUserId();
         List<InstCCPO> ccList = dto.getToUserIds().stream()
                 .map(toUserId -> {
                     InstCCPO cc = new InstCCPO();
                     cc.setInstId(dto.getInstId());
                     cc.setStepId(dto.getStepId());
                     cc.setTaskId(dto.getTaskId());
-                    cc.setCcFormUserId(dto.getFromUserId());
+                    cc.setCcFormUserId(operatorId);
                     cc.setCcToUserId(toUserId);
                     cc.setCcTime(LocalDateTime.now());
                     cc.setReadStatus(0);

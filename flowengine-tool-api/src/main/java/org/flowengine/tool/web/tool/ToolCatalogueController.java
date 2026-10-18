@@ -70,9 +70,13 @@ public class ToolCatalogueController {
     /**
      * 新增/更新目录
      */
+    // R2-F-16：共享工具箱目录写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody ToolCatalogue catalogue) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护工具箱共享目录");
+            }
             String userId = LoginHelper.getUserIdStr();
             catalogueService.save(catalogue, userId);
             return R.ok();
@@ -88,6 +92,9 @@ public class ToolCatalogueController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护工具箱共享目录");
+            }
             if (!catalogueService.delete(id)) {
                 return R.fail("记录不存在或存在子目录");
             }

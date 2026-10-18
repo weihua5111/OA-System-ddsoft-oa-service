@@ -228,9 +228,13 @@ public interface StepSignUserMapper extends BaseMapper<StepSignUserPO> {
     /**
      * 更新催办次数
      * 用于催办功能
+     * <p>20261018-chenweihua（N3-11）：原 WHERE 仅 inst_id + user_id，会把已办理（deal_status=1）、
+     * 软删除（del_flag=1）的历史行也一并 +1，催办次数被摊到错误的行上。
+     * 与 selectPendingByInstIdAndUserId 的待办口径对齐，只命中未办理且未软删的行。
      */
     @Update("UPDATE fe_wf_step_sign_user SET urge_num = COALESCE(urge_num, 0) + 1 " +
-            "WHERE inst_id = #{instId} AND user_id = #{userId}")
+            "WHERE inst_id = #{instId} AND user_id = #{userId} " +
+            "AND deal_status = 0 AND (del_flag = 0 OR del_flag IS NULL)")
     int incrementUrgeNum(@Param("instId") String instId, @Param("userId") String userId);
 
     /**

@@ -26,5 +26,5 @@ public class ModelCreateRequest {
     private String description;
 
     @Schema(description = "分类ID")
-    private String categoryId;
+    private Long categoryId;
 }

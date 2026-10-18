@@ -24,3 +24,24 @@
 -- =============================================================================
 
 DROP TABLE IF EXISTS fe_wf_step_config;
+
+-- =============================================================================
+-- 20261018-chenweihua-归档说明（本次把本文件从 db/migration 移入 Flyway 生效目录）
+--
+-- 为什么此前一直没执行：spring.flyway.locations 只覆盖
+-- filesystem:script/ddl/postgresql/migrations，而本文件此前位于
+-- flowengine-workflow-infrastructure/src/main/resources/db/migration/ 下，
+-- 从未被 Flyway 执行过。归档后才会随下次启动真正执行。
+--
+-- 执行前的核查（连 PostgreSQL 18.6 实测，20261018）：
+--   1. fe_wf_step_config 行数 = 0；
+--   2. 无任何外键指向该表；
+--   3. 全仓 XML 零引用；
+--   4. Java 中仅 3 处出现表名，且全部是「已废弃」的注释
+--      （ModelApplicationService、TaskNextStepService ×2），
+--      StepConfigService / StepConfigMapper / StepConfigPO 三个类均已不存在。
+--
+-- ⚠️ 上述核查针对的是当前开发库。其它环境若该表仍有数据，
+--    请先执行 SELECT * INTO fe_wf_step_config_bak FROM fe_wf_step_config;
+--    再跑本迁移。
+-- =============================================================================

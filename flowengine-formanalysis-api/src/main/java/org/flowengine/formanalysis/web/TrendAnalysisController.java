@@ -52,7 +52,8 @@ public class TrendAnalysisController {
     @DeleteMapping("/delete/{id}")
     public R<Void> deleteTrend(
             @Parameter(description = "趋势分析ID") @PathVariable Long id) {
-        trendAnalysisService.deleteTrend(id);
+        // R2-F-20：删除校验 owner/管理员（服务层）
+        trendAnalysisService.deleteTrend(id, LoginHelper.getUserIdStr());
         return R.ok();
     }
 

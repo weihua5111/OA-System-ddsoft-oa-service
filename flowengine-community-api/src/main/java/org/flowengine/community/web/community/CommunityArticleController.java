@@ -21,6 +21,7 @@
  */
 package org.flowengine.community.web.community;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -112,6 +113,8 @@ public class CommunityArticleController {
         return this.communityService.shareArticle(id) ? R.ok() : R.fail((String)"\u5206\u4eab\u5931\u8d25");
     }
 
+    // ✅ R2-C 审计 C-16：批量审核属管理操作，复用后台已注册的 community:article:audit 权限点
+    @SaCheckPermission("community:article:audit")
     @PostMapping(value={"/audit"})
     public R<?> audit(@RequestBody Map<String, Object> params) {
         List ids = (List)params.get("ids");

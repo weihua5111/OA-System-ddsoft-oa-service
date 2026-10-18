@@ -7,9 +7,11 @@ import org.flowengine.admin.application.meeting.dto.MinutesSaveDTO;
 import org.flowengine.admin.application.meeting.service.IMeetingMinutesService;
 import org.flowengine.admin.application.meeting.vo.MeetingMinutesVO;
 import org.flowengine.admin.domain.entity.SysUserEntity;
+import org.flowengine.admin.domain.model.meeting.entity.OaMeetingEntity;
 import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesAgendaEntity;
 import org.flowengine.admin.domain.model.meeting.entity.OaMeetingMinutesEntity;
 import org.flowengine.admin.domain.model.meeting.repository.OaMeetingMinutesAgendaRepository;
+import org.flowengine.admin.domain.model.meeting.repository.OaMeetingRepository;
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesAgendaMapper;
 import org.flowengine.admin.infrastructure.meeting.mapper.OaMeetingMinutesMapper;
 import org.flowengine.admin.infrastructure.mapper.SysUserMapper;
@@ -35,6 +37,7 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
     private final OaMeetingMinutesMapper minutesMapper;
     private final OaMeetingMinutesAgendaRepository agendaRepository;
     private final SysUserMapper sysUserMapper;
+    private final OaMeetingRepository meetingRepository;
 
     @Override
     public List<MeetingMinutesVO> getMeetingMinutesList(String meetingId) {
@@ -98,6 +101,16 @@ public class MeetingMinutesServiceImpl implements IMeetingMinutesService {
         SysUserEntity user = sysUserMapper.selectById(userId);
         if (user == null) {
             throw new ServiceException("用户不存在");
+        }
+
+        // 仅会议发起人/主持人/记录人可保存会议纪要
+        OaMeetingEntity meeting = meetingRepository.findById(dto.getMeetingId())
+                .orElseThrow(() -> new ServiceException("会议不存在"));
+        boolean authorized = (meeting.getConvenor() != null && meeting.getConvenor().equals(userId))
+                || (meeting.getHostUserId() != null && meeting.getHostUserId().equals(userId))
+                || (meeting.getLogUserId() != null && meeting.getLogUserId().equals(userId));
+        if (!authorized) {
+            throw new ServiceException("无权保存该会议的纪要");
         }
 
         OaMeetingMinutesEntity minutes = new OaMeetingMinutesEntity();

@@ -84,10 +84,11 @@ public class ExternalApplicationService {
             CODE_SEND_INTERVAL_SECONDS);
         String code = String.valueOf((int) ((Math.random() * 9 + 1) * 100000));
         SaManager.getSaTokenDao().set(CODE_KEY_PREFIX + normalized, code, CODE_TTL_SECONDS);
-        // 本期无短信通道：明文打日志便于联调。上线前替换为通知端口调用，
-        // 届时这条日志必须降级为脱敏输出，否则验证码会进日志系统
-        log.info("外部人员验证码已生成 mobile={} code={}（未接短信通道，联调期从日志获取）",
-            maskMobile(normalized), code);
+        // 20261018-chenweihua-安全整改：验证码属一次性凭据，此前明文入日志，
+        // 任何有日志读权限的人可直接拿去调 /reservation/external/login 冒用身份。
+        // 联调期确需取值时走 debug + 手机号脱敏，生产默认 info 不会落盘明文。
+        log.debug("外部人员验证码已生成 mobile={} codeLen={}（未接短信通道，接通后本行应删除）",
+            maskMobile(normalized), code.length());
     }
 
     /**

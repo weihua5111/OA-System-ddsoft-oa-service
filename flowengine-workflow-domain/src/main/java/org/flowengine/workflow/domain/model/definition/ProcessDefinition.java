@@ -15,7 +15,8 @@ public class ProcessDefinition {
     private String key;
     private String name;
     private Integer version;
-    private String categoryId;
+    /** 分类业务ID，指向 fe_wf_category.id（bigint） */
+    private Long categoryId;
     private String description;
     private String deploymentId;
     private String bpmnResourceName;

@@ -53,6 +53,7 @@ import org.flowengine.reservation.domain.repository.FeRsvWaitingRepository;
 import org.flowengine.reservation.domain.service.BookingRuleValidator;
 import org.flowengine.reservation.domain.service.OrderNoGenerator;
 import org.flowengine.reservation.domain.service.OrderStateMachine;
+import org.flowengine.reservation.domain.valueobject.DataScopeFilter;
 import org.flowengine.reservation.domain.valueobject.OrderPageQuery;
 import org.flowengine.reservation.domain.valueobject.ServiceBookingProfile;
 import org.flowengine.reservation.domain.valueobject.SlotReservation;
@@ -317,6 +318,7 @@ public class OrderApplicationService {
      */
     public OrderDetailVO detail(Long id) {
         FeRsvOrder order = requireOrder(id);
+        assertVisible(order);
         ServiceBookingProfile profile = serviceConfigGateway.load(order.getServiceId());
         OrderDetailVO detail = voAssembler.toDetail(order, profile);
         // 20261007-chenweihua：原实现是 detail.setDeptName(null)，等于把「申请人部门」这一栏
@@ -1230,6 +1232,27 @@ public class OrderApplicationService {
             throw new ServiceException("预约单不存在或已被删除");
         }
         return order;
+    }
+
+    /**
+     * 详情行级可见性校验（BOLA 防护）：列表走 dataScope 过滤，按 ID 直读的详情
+     * 必须复用同一套服务端解析的范围，申请人本人/受约人本人可见，或落在可见部门内。
+     */
+    private void assertVisible(FeRsvOrder order) {
+        Long me = currentUserId();
+        if (me != null && (me.equals(order.getApplicantUserId())
+            || me.equals(order.getAssigneeUserId()))) {
+            return;
+        }
+        DataScopeFilter filter = dataScopeResolver.resolveForAdminList();
+        if (LoginHelper.isSuperAdmin() || filter.isAll()) {
+            return;
+        }
+        List<Long> deptIds = filter.getDeptIds();
+        if (deptIds != null && deptIds.contains(order.getApplicantDeptId())) {
+            return;
+        }
+        throw new ServiceException("无权查看该预约单");
     }
 
     private String inferConfirmType(OrderStatusEnum status) {

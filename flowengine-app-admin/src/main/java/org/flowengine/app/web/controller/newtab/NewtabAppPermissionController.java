@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.app.web.service.INewtabAppPermissionService;
 import org.flowengine.app.web.service.INewtabAppPermissionService.PermissionConfig;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,6 +33,13 @@ public class NewtabAppPermissionController {
     private final INewtabAppPermissionService permissionService;
 
     /**
+     * 应用 ACL 写操作为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 保存应用权限
      * 20260515-陈伟华-保存应用的用户、部门、角色权限
      */
@@ -39,6 +47,9 @@ public class NewtabAppPermissionController {
     @PostMapping("/save")
     @Operation(summary = "保存应用权限", description = "保存应用的用户、部门、角色权限")
     public R<Void> save(@RequestBody PermissionSaveRequest request) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护应用可见性配置");
+        }
         boolean result = permissionService.savePermissions(
                 request.appId(),
                 request.userIds(),
@@ -57,6 +68,9 @@ public class NewtabAppPermissionController {
     @Operation(summary = "删除应用权限", description = "删除应用的所有权限配置")
     public R<Void> delete(
             @Parameter(description = "应用ID") @RequestParam Long appId) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护应用可见性配置");
+        }
         boolean result = permissionService.deletePermissions(appId);
         return result ? R.ok() : R.fail("删除失败");
     }

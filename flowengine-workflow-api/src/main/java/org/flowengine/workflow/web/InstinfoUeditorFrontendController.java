@@ -47,8 +47,7 @@ public class InstinfoUeditorFrontendController {
     public R<java.util.List<InstinfoUeditorVO>> getInstinfoUeditorAll(
             @Parameter(description = "实例ID") @RequestParam String instId,
             @Parameter(description = "对象ID") @RequestParam(required = false) String objectId,
-            @Parameter(description = "主键ID") @RequestParam(required = false) String mainKeyId,
-            @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
+            @Parameter(description = "主键ID") @RequestParam(required = false) String mainKeyId) {
         log.info("获取编辑器所有版本 instId={}, objectId={}, mainKeyId={}", instId, objectId, mainKeyId);
         var poList = instinfoUeditorService.getAllVersions(instId, objectId, mainKeyId);
         return R.ok(WorkflowPOConverter.INSTANCE.toInstinfoUeditorVOListFromDomain(poList));
@@ -200,8 +199,7 @@ public class InstinfoUeditorFrontendController {
     public R<StepsettingUeditorVO> getStepsettingUeditorByprocIdAndstepid(
             @Parameter(description = "流程ID") @RequestParam String procId,
             @Parameter(description = "步骤ID") @RequestParam String stepId,
-            @Parameter(description = "表单ID") @RequestParam(required = false) String formEditorId,
-            @Parameter(description = "用户ID") @RequestParam(required = false) String me) {
+            @Parameter(description = "表单ID") @RequestParam(required = false) String formEditorId) {
         log.info("查询编辑器设置 procId={}, stepId={}, formEditorId={}", procId, stepId, formEditorId);
         var po = instinfoUeditorService.getStepsettingUeditor(procId, stepId, formEditorId);
         return R.ok(WorkflowPOConverter.INSTANCE.toStepsettingUeditorVOFromDomain(po));

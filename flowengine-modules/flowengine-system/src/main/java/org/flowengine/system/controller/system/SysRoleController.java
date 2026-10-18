@@ -200,6 +200,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/authUser/cancel")
     public R<Void> cancelAuthUser(@RequestBody SysUserRole userRole) {
+        // R2-E 修复：取消授权前校验角色数据范围，禁止越权取消非管辖角色的用户授权
+        roleService.checkRoleDataScope(userRole.getRoleId());
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 
@@ -214,6 +216,8 @@ public class SysRoleController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/authUser/cancelAll")
     public R<Void> cancelAuthUserAll(Long roleId, Long[] userIds) {
+        // R2-E 修复：批量取消授权前校验角色数据范围
+        roleService.checkRoleDataScope(roleId);
         return toAjax(roleService.deleteAuthUsers(roleId, userIds));
     }
 

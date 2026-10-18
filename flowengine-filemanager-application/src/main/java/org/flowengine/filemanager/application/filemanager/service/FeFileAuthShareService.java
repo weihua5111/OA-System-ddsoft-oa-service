@@ -158,7 +158,9 @@ public class FeFileAuthShareService {
         // 2) 显式授权（user 授权 + owner 授权位）
         java.util.List<FileAuth> auths = authRepository.findByFileId(fileId);
         for (FileAuth auth : auths) {
-            if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType()) && "1".equals(auth.getOwnerAuth())) {
+            if (FileAuth.AUTH_TYPE_OWNER.equals(auth.getAuthType())
+                    && "1".equals(auth.getOwnerAuth())
+                    && userId.equals(auth.getAuthObjId())) {
                 return true;
             }
             if (FileAuth.AUTH_TYPE_USER.equals(auth.getAuthType())
@@ -412,10 +414,15 @@ public class FeFileAuthShareService {
      * 说明：先删分享用户关联，再逻辑删除分享主记录
      */
     @Transactional(rollbackFor = Exception.class)
-    public boolean deleteShare(String shareCode) {
+    public boolean deleteShare(String shareCode, String userId) {
         var share = shareRepository.findByShareCode(shareCode);
         if (share.isEmpty()) {
             return false;
+        }
+        // ✅ R2-C 审计 C-09：仅分享创建本人可删除分享，杜绝按 shareCode 删除他人分享
+        String owner = share.get().getCreateBy();
+        if (owner != null && !owner.equals(userId)) {
+            throw new ServiceException("无权删除该分享");
         }
         shareUserRepository.deleteByShareId(share.get().getId());
         return shareRepository.deleteByShareCode(shareCode) > 0;

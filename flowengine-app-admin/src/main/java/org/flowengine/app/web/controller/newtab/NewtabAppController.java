@@ -14,6 +14,7 @@ import org.flowengine.common.result.PageResult;
 import org.flowengine.common.core.validate.AddGroup;
 import org.flowengine.common.core.validate.EditGroup;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,12 +36,22 @@ public class NewtabAppController {
     private final INewtabAppService appService;
 
     /**
+     * 全局目录写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 创建应用
      */
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建应用", description = "创建新的应用")
     public R<Long> create(@Validated(AddGroup.class) @RequestBody NewtabAppBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护应用目录");
+        }
         Long id = appService.createApp(bo);
         return R.ok(id);
     }
@@ -52,6 +63,9 @@ public class NewtabAppController {
     @PutMapping("/update")
     @Operation(summary = "更新应用", description = "更新应用信息")
     public R<Void> update(@Validated(EditGroup.class) @RequestBody NewtabAppBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护应用目录");
+        }
         boolean result = appService.updateApp(bo);
         return result ? R.ok() : R.fail("更新失败");
     }
@@ -64,6 +78,9 @@ public class NewtabAppController {
     @Operation(summary = "删除应用", description = "删除指定应用")
     public R<Void> delete(
             @Parameter(description = "应用ID") @RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护应用目录");
+        }
         boolean result = appService.deleteApp(id);
         return result ? R.ok() : R.fail("删除失败");
     }
@@ -147,6 +164,9 @@ public class NewtabAppController {
     public R<Void> toggleStatus(
             @Parameter(description = "应用ID") @RequestParam Long id,
             @Parameter(description = "状态") @RequestParam Integer status) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护应用目录");
+        }
         boolean result = appService.toggleStatus(id, status);
         return result ? R.ok() : R.fail("操作失败");
     }

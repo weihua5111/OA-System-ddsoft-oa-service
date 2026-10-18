@@ -63,11 +63,22 @@ public class ReservationDataScopeResolver {
      * @return 数据权限过滤条件
      */
     public DataScopeFilter resolveForAdminList() {
+        // 真正的系统管理员显式放行，不靠 deptId==null 兜底（fail-open 会让任何
+        // 缺部门归属的登录身份都看到全量台账）
+        if (LoginHelper.isSuperAdmin()) {
+            return DataScopeFilter.all();
+        }
         Long deptId = currentDeptId();
         if (deptId == null) {
-            // 无部门归属的管理员（如系统管理员）按 SERVICE 处理会查不到任何单，
-            // 这与「系统管理员看不了任何台账」的预期不符，故退化为 ALL
-            return DataScopeFilter.all();
+            // fail-closed：取不到部门归属时给恒空条件（DEPT + 空 deptIds，
+            // OrderDataScopeSupport 落为 applicant_dept_id = -1 恒假），
+            // 而不是退化为 ALL 全量可见
+            log.warn("resolveForAdminList 取不到当前用户部门，按不可见处理 userId={}", currentUserId());
+            return DataScopeFilter.builder()
+                .scope(DataScopeEnum.DEPT)
+                .deptIds(List.of())
+                .userId(currentUserId())
+                .build();
         }
         return DataScopeFilter.builder()
             .scope(DataScopeEnum.DEPT)

@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
@@ -232,7 +233,7 @@ public class MenuCompatController {
     }
 
     @PostMapping("/menu/addMenuType")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:add")
     @Transactional(rollbackFor = Exception.class)
     // 20260816-性能优化-陈伟华：兼容写接口是前端"菜单类型增删改"的真实路径，绕过服务层 @CacheEvict，
     // 需在此显式失效 sysMenuType 缓存，保证 getDefaultMenuType 缓存随数据更新及时刷新。
@@ -309,7 +310,7 @@ public class MenuCompatController {
 
     // 20260527-陈伟华-删除菜单类型接口，使用JdbcTemplate原生SQL
     @PostMapping("/menu/delMenuType")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:remove")
     @Transactional(rollbackFor = Exception.class)
     // 20260816-性能优化-陈伟华：删除菜单类型可能删除的是默认类型，需失效 sysMenuType 缓存，保证默认菜单及时刷新。
     @CacheEvict(value = "sysMenuType", allEntries = true)
@@ -359,7 +360,7 @@ public class MenuCompatController {
 
     // 20260527-设置默认菜单：添加兼容接口，支持前端调用
     @PutMapping("/menu/setDefaultMenuType")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
     // 20260816-性能优化-陈伟华：切换默认菜单类型会改变 getDefaultMenuType 的结果，必须失效 sysMenuType 缓存，
     // 否则侧栏默认菜单会读到旧缓存，无法及时反映最新默认类型。
@@ -730,7 +731,7 @@ public class MenuCompatController {
     }
 
     @PostMapping("/menuTypeConfig/saveConfigs")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
     public R<Void> saveMenuTypeConfigs(@RequestBody List<Map<String, Object>> configs) {
         log.debug("[CompatAPI] POST /sys/menuTypeConfig/saveConfigs called, configs={}", configs);
@@ -987,7 +988,7 @@ public class MenuCompatController {
     }
 
     @PostMapping("/menu/save")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
     public R<Map<String, Object>> saveMenu(@RequestBody Map<String, Object> params) {
         log.debug("[CompatAPI] POST /menu/save called, params={}", params);
@@ -1190,7 +1191,7 @@ public class MenuCompatController {
     }
 
     @PostMapping("/menu/updateSort")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:edit")
     @Transactional(rollbackFor = Exception.class)
     public R<Void> updateSort(@RequestParam("id") Long id, @RequestParam("sortOrder") Integer sortOrder) {
         log.debug("[CompatAPI] POST /menu/updateSort called, id={}, sortOrder={}", id, sortOrder);
@@ -1214,7 +1215,7 @@ public class MenuCompatController {
 
     // 20260527-陈伟华-删除菜单节点接口，使用JdbcTemplate原生SQL
     @PostMapping("/menu/delMenu")
-    @SaCheckLogin
+    @SaCheckPermission("system:menu:remove")
     @Transactional(rollbackFor = Exception.class)
     public R<Void> delMenu(@RequestBody Map<String, Object> params) {
         log.debug("[CompatAPI] POST /sys/menu/delMenu called, params={}", params);
@@ -1503,21 +1504,22 @@ public class MenuCompatController {
 
     // ==================== Helper Methods ====================
 
-    private void applyTextEquals(QueryWrapper<?> wrapper, String column, Object value) {
-        if (wrapper == null || column == null || column.isBlank() || value == null) {
+    private void applyTypeTextEquals(QueryWrapper<?> wrapper, Object value) {
+        if (wrapper == null || value == null) {
             return;
         }
         String text = String.valueOf(value).trim();
         if (text.isBlank()) {
             return;
         }
-        wrapper.apply("CAST(" + column + " AS TEXT) = {0}", text);
+        // R3-D-04：列名固定为字面量 type，不再由变量拼接，消除动态列注入形态
+        wrapper.apply("CAST(type AS TEXT) = {0}", text);
     }
 
     private SysMenuType findMenuTypeByTypeColumn(Long id) {
         if (id == null) return null;
         QueryWrapper<SysMenuType> wrapper = new QueryWrapper<>();
-        applyTextEquals(wrapper, "type", id);
+        applyTypeTextEquals(wrapper, id);
         wrapper.last("LIMIT 1");
         return sysMenuTypeMapper.selectOne(wrapper);
     }
@@ -1568,9 +1570,9 @@ public class MenuCompatController {
         QueryWrapper<SysMenuEntity> wrapper = new QueryWrapper<>();
         wrapper.eq("del_flag", "0");
         if (sourceTypeId != null) {
-            applyTextEquals(wrapper, "type", sourceTypeId);
+            applyTypeTextEquals(wrapper, sourceTypeId);
         } else {
-            applyTextEquals(wrapper, "type", sourceTypeColumn);
+            applyTypeTextEquals(wrapper, sourceTypeColumn);
         }
         wrapper.orderByAsc("parent_id").orderByAsc("sort");
         List<SysMenuEntity> sourceMenus = sysMenuMapper.selectList(wrapper);

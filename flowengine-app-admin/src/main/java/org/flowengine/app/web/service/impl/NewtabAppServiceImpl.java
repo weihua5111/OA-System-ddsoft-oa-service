@@ -110,8 +110,11 @@ public class NewtabAppServiceImpl extends ServiceImpl<NewtabAppMapper, NewtabApp
         wrapper.orderByDesc(NewtabApp::getCreateTime);
 
         if (bo.getPageNum() != null && bo.getPageSize() != null) {
-            int offset = (bo.getPageNum() - 1) * bo.getPageSize();
-            wrapper.last("LIMIT " + bo.getPageSize() + " OFFSET " + offset);
+            // R3-031：pageNum/pageSize 夹紧到 [1,100]，避免负值 SQL 错误或超大值拉大结果集
+            int pageNum = Math.max(1, bo.getPageNum());
+            int pageSize = Math.min(Math.max(bo.getPageSize(), 1), 100);
+            int offset = (pageNum - 1) * pageSize;
+            wrapper.last("LIMIT " + pageSize + " OFFSET " + offset);
         } else {
             wrapper.last("LIMIT 20 OFFSET 0");
         }

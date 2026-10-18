@@ -6,6 +6,7 @@ import org.flowengine.common.core.security.FileSecurityValidator;
 import org.flowengine.common.core.utils.FileStorageUtils;
 import org.flowengine.common.core.utils.SecurityPathUtils;
 import org.flowengine.common.satoken.utils.LoginHelper;
+import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.application.filemanager.service.FeFileOperationService;
 import org.flowengine.filemanager.domain.service.filemanager.FileStorage;
 import org.flowengine.filemanager.infrastructure.filemanager.mapper.FeFileManagerMapper;
@@ -48,14 +49,17 @@ public class AdminFileUploadController {
 
     private final FeFileOperationService operationService;
     private final FeFileManagerMapper fileManagerMapper;
+    private final FeFileAuthShareService authShareService;
     // 20261005-chenweihua：文件存储端口，上传落盘/预览/下载读取统一走存储抽象
     private final FileStorage fileStorage;
 
     public AdminFileUploadController(FeFileOperationService operationService,
                                      FeFileManagerMapper fileManagerMapper,
+                                     FeFileAuthShareService authShareService,
                                      FileStorage fileStorage) {
         this.operationService = operationService;
         this.fileManagerMapper = fileManagerMapper;
+        this.authShareService = authShareService;
         this.fileStorage = fileStorage;
     }
 
@@ -89,6 +93,17 @@ public class AdminFileUploadController {
                 return R.fail(validation.getMessage());
             }
 
+            // 20261018-chenweihua-安全整改（H-8）：与 FeFileManagerController 同因同解，
+            // validate() 不拦 html/svg/xml，而落盘目录静态映射 + security.excludes 的
+            // /**/*.html 会让上传的脚本文件匿名可访问，构成同源存储型 XSS。
+            String originalFilename = uploadFile.getOriginalFilename();
+            String suffix = extractSuffix(originalFilename);
+            if (FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(suffix)) {
+                log.warn("[Security] 管理端上传命中可执行脚本后缀: filename={}, suffix={}",
+                    originalFilename, suffix);
+                return R.fail("不支持的文件类型: ." + suffix);
+            }
+
             // 按 type 路由模块目录。type 必须是 FileStorageUtils 中预定义的合法模块，
             // 防止恶意传参（如 ../../、绝对路径）造成目录穿越。
             String module = resolveModule(type);
@@ -100,8 +115,6 @@ public class AdminFileUploadController {
             // 安全加固（Semgrep CUSTOM_INJECTION-2）：落盘文件名与展示名解耦，物理文件名使用 UUID，
             // 阻止用户可控文件名携带 ../、绝对路径或特殊字符造成路径穿越/文件覆盖，前端展示仍用原名。
             String saveDir = fileStorage.ensureDirectory(module);
-            String originalFilename = uploadFile.getOriginalFilename();
-            String suffix = extractSuffix(originalFilename);
             String savedName = UUID.randomUUID() + (suffix.isEmpty() ? "" : "." + suffix);
             String savePath = Paths.get(saveDir, savedName).toString();
             try (InputStream uploadIn = uploadFile.getInputStream()) {
@@ -207,6 +220,14 @@ public class AdminFileUploadController {
             FeFileManagerPO fileRecord = fileManagerMapper.selectLatestByFileHref(decodedPath);
             if (fileRecord == null || fileRecord.getFilePath() == null) {
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            // ✅ R2-C 审计 C-03：按 fileHref 预览前校验归属/授权（所有者 / 显式授权 / 有效分享），
+            // 杜绝拿到他人 fileHref 即可在线预览原文
+            String userId = LoginHelper.getUserIdStr();
+            if (!authShareService.canDownload(fileRecord.getId(), userId)) {
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN);
                 return;
             }
 

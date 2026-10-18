@@ -30,10 +30,11 @@
     </select>
 
     <!-- 按主键查单个分组 -->
+    <!-- 20261018-QA(01)：接口形参为 @Param("groupId")，原误用 #{id} 导致 BindingException，修正为 #{groupId} -->
     <select id="selectById" resultMap="BaseResultMap">
         SELECT <include refid="Base_Column_List"/>
         FROM fe_user_group
-        WHERE id = #{id} AND del_flag = '0'
+        WHERE id = #{groupId} AND del_flag = '0'
     </select>
 
     <!-- 新增分组，回填主键 -->
@@ -71,12 +72,13 @@
     </update>
 
     <!-- 逻辑删除分组（限定 userId 防误删） -->
+    <!-- 20261018-QA(02)：接口形参为 @Param("groupId")，原误用 #{id} 导致 BindingException，修正为 #{groupId} -->
     <update id="deleteGroup">
         UPDATE fe_user_group SET
             del_flag = '1',
             update_by = #{userId},
             update_time = CURRENT_TIMESTAMP
-        WHERE id = #{id} AND user_id = #{userId} AND del_flag = '0'
+        WHERE id = #{groupId} AND user_id = #{userId} AND del_flag = '0'
     </update>
 
     <!-- 统计该用户有效分组数 -->

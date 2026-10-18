@@ -2,7 +2,9 @@ package org.flowengine.filemanager.application.filemanager.preview;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.filemanager.application.filemanager.config.KkFileViewProperties;
+import org.flowengine.filemanager.application.filemanager.service.FeFileAuthShareService;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileManagerRepository;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +27,7 @@ public class FilePreviewService {
     private final KkFileViewService kkFileViewService;
     private final PreviewFallbackService previewFallbackService;
     private final FileManagerRepository fileManagerRepository;
+    private final FeFileAuthShareService authShareService;
     private final KkFileViewProperties properties;
 
     /**
@@ -34,6 +37,13 @@ public class FilePreviewService {
      * @return 预览结果
      */
     public PreviewResult getPreviewUrl(Long fileId) {
+        // 0. 可见性校验：仅文件所有者、显式授权用户或有效分享对象可预览（R2-G 中危 IDOR）
+        String currentUserId = LoginHelper.getUserIdStr();
+        if (!authShareService.canDownload(fileId, currentUserId)) {
+            log.warn("无权预览文件: fileId={}, userId={}", fileId, currentUserId);
+            return PreviewResult.fail("无权预览该文件");
+        }
+
         // 1. 查询文件信息
         var file = fileManagerRepository.findById(fileId);
         if (file.isEmpty()) {

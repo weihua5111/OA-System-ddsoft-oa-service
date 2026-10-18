@@ -3,6 +3,7 @@ package org.flowengine.community.web.info;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.community.application.info.dto.InfoSpecialVO;
 import org.flowengine.community.application.info.service.InfoSpecialService;
 import org.flowengine.community.infrastructure.info.persistence.InfoSpecialPO;
@@ -26,6 +27,14 @@ public class InfoSpecialController {
 
     public InfoSpecialController(InfoSpecialService specialService) {
         this.specialService = specialService;
+    }
+
+    /**
+     * ✅ R2-C 审计 C-20：专题保存/删除/状态切换为管理操作。
+     * 模块内无已注册的 info:special:* 权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
     }
 
     /**
@@ -61,6 +70,9 @@ public class InfoSpecialController {
      */
     @PostMapping("/save")
     public R<Long> save(@Valid @RequestBody InfoSpecialPO po) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护专题");
+        }
         return R.ok(specialService.save(po));
     }
 
@@ -69,6 +81,9 @@ public class InfoSpecialController {
      */
     @PostMapping("/delete/{id}")
     public R<Void> delete(@PathVariable Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除专题");
+        }
         specialService.delete(id);
         return R.ok();
     }
@@ -78,6 +93,9 @@ public class InfoSpecialController {
      */
     @PostMapping("/status/{id}")
     public R<Void> status(@PathVariable Long id, @RequestParam(defaultValue = "0") String status) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限切换专题状态");
+        }
         specialService.setStatus(id, status);
         return R.ok();
     }

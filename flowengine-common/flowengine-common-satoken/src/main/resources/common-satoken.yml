@@ -8,8 +8,11 @@ sa-token:
   token-prefix: Bearer
   # 允许从 header 读取 token
   is-read-header: true
-  # 允许从 param 读取 token（兼容前端将 token 放在 query params 中的情况）
-  is-read-param: true
+  # 20261017-R3-003：关闭从 URL 查询参数读取 token。
+  # token 走 query（?Authorization=Bearer xxx）会落进浏览历史、Referer 与网关/代理访问日志，
+  # 长期凭据被间接公开；全仓已无任何 query 传 token 的用法（长连接统一改用 /auth/connection-ticket
+  # 签发的一次性短时效 ticket，参数名为 ticket，与本开关无关），故关闭。
+  is-read-param: false
   # 关闭 cookie 鉴权 从根源杜绝 csrf 漏洞风险
   is-read-cookie: false
   # 20260609-陈伟华-启用 Sa-Token 监听器，使 UserActionListener 能正常记录在线用户

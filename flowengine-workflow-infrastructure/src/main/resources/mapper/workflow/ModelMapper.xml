@@ -88,14 +88,14 @@
     </select>
 
     <!--
-        category_id 在 DB 里是 varchar(64)，但调用方可能传 Long。
-        用 CAST ::text 兼容两种类型。
+        category_id 已在 V20261017 迁移为 bigint，但调用方仍可能传 String，
+        用 CAST 兼容两种类型（String 非法数字会在 PG 侧直接报错，不做静默兜底）。
     -->
     <select id="selectByCateid" resultMap="BaseResultMap">
         SELECT
         <include refid="Base_Column_List" />
         FROM fe_wf_model
-        WHERE category_id = CAST(#{categoryId} AS text)
+        WHERE category_id = CAST(#{categoryId} AS bigint)
           AND (del_flag = 0 OR del_flag IS NULL)
         ORDER BY create_time DESC
     </select>

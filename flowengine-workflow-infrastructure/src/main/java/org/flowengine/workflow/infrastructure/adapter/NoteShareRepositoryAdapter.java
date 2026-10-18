@@ -63,6 +63,11 @@ public class NoteShareRepositoryAdapter implements NoteShareRepository {
         return Optional.ofNullable(convertToDomain(noteShareMapper.selectByShareCode(shareCode)));
     }
 
+    @Override
+    public Optional<NoteShare> findById(Long id) {
+        return Optional.ofNullable(convertToDomain(noteShareMapper.selectById(id)));
+    }
+
     /**
      * PO 转领域模型（逐字段手写，不用反射/BeanUtils，避免静默漏字段）
      */

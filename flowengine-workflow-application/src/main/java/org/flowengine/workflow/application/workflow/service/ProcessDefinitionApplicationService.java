@@ -353,7 +353,7 @@ import java.util.stream.Collectors;
         }
 
         String kw = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
-        String catId = categoryId != null ? String.valueOf(categoryId) : null;
+        Long catId = categoryId;
         boolean paged = page != null && size != null && page >= 1 && size >= 1;
         int safePage = paged ? page : 1;
         int safeSize = paged ? Math.min(size, 500) : 5000;
@@ -410,23 +410,23 @@ import java.util.stream.Collectors;
         }
 
         // === Phase 2: 批量查分类 ===
-        // 20260804-bug-fix：原代码用 Long.parseLong + selectBatchIds 默认按 @TableId 查，
-        //          fe_wf_category.categoryId 是 UUID 字符串，parseLong 直接抛异常被吞掉，
-        //          categoryByIdMap 为空 → 列表"业务分类"列始终空白。
-        //          改为保留原样字符串 + selectBatchIdsByCategoryId 按业务 ID 查。
-        java.util.Set<String> categoryIdSet = new java.util.LinkedHashSet<>();
+        // 20261017-chenweihua：fe_wf_model.category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键。
+        // 因此这里必须按主键批量查（BaseMapper.selectBatchIds），而不是 20260804 那次修的
+        // selectBatchIdsByCategoryId（那是按 fe_wf_category.category_id 业务 UUID 查的）——
+        // 两者键不同源，模型里的值永远匹配不上业务 UUID，列表"业务分类"列会一直是空的。
+        java.util.Set<Long> categoryIdSet = new java.util.LinkedHashSet<>();
         for (WorkflowModelPO m : filtered) {
-            if (m.getCategoryId() == null || m.getCategoryId().isBlank()) continue;
+            if (m.getCategoryId() == null) continue;
             categoryIdSet.add(m.getCategoryId());
         }
-        java.util.Map<String, CategoryPO> categoryByIdMap = new java.util.HashMap<>();
+        java.util.Map<Long, CategoryPO> categoryByIdMap = new java.util.HashMap<>();
         if (!categoryIdSet.isEmpty() && categoryMapper != null) {
             try {
-                List<CategoryPO> categoryList = categoryMapper.selectBatchIdsByCategoryId(categoryIdSet);
+                List<CategoryPO> categoryList = categoryMapper.selectBatchIds(categoryIdSet);
                 if (categoryList != null) {
                     for (CategoryPO c : categoryList) {
-                        if (c != null && c.getCategoryId() != null) {
-                            categoryByIdMap.put(c.getCategoryId(), c);
+                        if (c != null && c.getId() != null) {
+                            categoryByIdMap.put(c.getId(), c);
                         }
                     }
                 }
@@ -443,7 +443,7 @@ import java.util.stream.Collectors;
             dto.setName(model.getModelName());
             dto.setVersion(0);
             dto.setDescription(model.getDescription());
-            dto.setCategory(model.getCategoryId());
+            dto.setCategory(model.getCategoryId() == null ? null : String.valueOf(model.getCategoryId()));
             dto.setSuspended(false);
             dto.setIsDeleted(false);
 
@@ -475,7 +475,7 @@ import java.util.stream.Collectors;
                 } else if (categoryMapper != null) {
                     // 20260804-bug-fix：兜底现查一次（处理 categoryIdSet 收集遗漏的场景）
                     try {
-                        CategoryPO one = categoryMapper.selectByCategoryId(model.getCategoryId());
+                        CategoryPO one = categoryMapper.selectById(model.getCategoryId());
                         if (one != null && one.getCategoryName() != null) {
                             dto.setCategoryName(one.getCategoryName());
                         }
@@ -592,25 +592,23 @@ import java.util.stream.Collectors;
         }
 
         // 2.3) 收集所有 model 的 categoryId（用于批量查 fe_wf_category）
-        // 20260804-bug-fix：原代码用 Long.parseLong + selectBatchIds 默认按 @TableId 查，
-        //          fe_wf_category.categoryId 是 UUID 字符串，parseLong 直接抛异常被吞掉，
-        //          最终 categoryByIdMap 为空，列表"业务分类"列始终空白。
-        //          改为保留原样字符串 + selectBatchIdsByCategoryId 按业务 ID 查。
-        java.util.Set<String> categoryIdSet = new java.util.LinkedHashSet<>();
+        // 20261017-chenweihua：category_id 已迁移为 bigint，存的就是 fe_wf_category.id 主键，
+        // 因此按主键批量查；原 selectBatchIdsByCategoryId 走的是业务 UUID 列，键不同源永远匹配不上。
+        java.util.Set<Long> categoryIdSet = new java.util.LinkedHashSet<>();
         for (WorkflowModelPO m : modelByKeyMap.values()) {
-            if (m == null || m.getCategoryId() == null || m.getCategoryId().isBlank()) continue;
+            if (m == null || m.getCategoryId() == null) continue;
             categoryIdSet.add(m.getCategoryId());
         }
 
-        // 2.4) 批量查分类（fe_wf_category，按 categoryId 业务ID 查）
-        java.util.Map<String, CategoryPO> categoryByIdMap = new java.util.HashMap<>();
+        // 2.4) 批量查分类（fe_wf_category，按主键 id 查）
+        java.util.Map<Long, CategoryPO> categoryByIdMap = new java.util.HashMap<>();
         if (!categoryIdSet.isEmpty() && categoryMapper != null) {
             try {
-                List<CategoryPO> categoryList = categoryMapper.selectBatchIdsByCategoryId(categoryIdSet);
+                List<CategoryPO> categoryList = categoryMapper.selectBatchIds(categoryIdSet);
                 if (categoryList != null) {
                     for (CategoryPO c : categoryList) {
-                        if (c != null && c.getCategoryId() != null) {
-                            categoryByIdMap.put(c.getCategoryId(), c);
+                        if (c != null && c.getId() != null) {
+                            categoryByIdMap.put(c.getId(), c);
                         }
                     }
                 }
@@ -646,7 +644,7 @@ import java.util.stream.Collectors;
                     dto.setKey(sameModel.getModelKey());
                 }
                 if (sameModel.getCategoryId() != null) {
-                    dto.setCategory(sameModel.getCategoryId());
+                    dto.setCategory(String.valueOf(sameModel.getCategoryId()));
                 }
             }
             dto.setIsDeleted(isDeleted);
@@ -675,14 +673,12 @@ import java.util.stream.Collectors;
             // 20260801-bug-fix：分类名兜底用 model.categoryId（不是 BPMN targetNamespace）
             // 20260804-bug-fix：dto.getCategory() 在反查失败时仍是 http targetNamespace，
             //   会导致 categoryByIdMap 永远查不到。多个兜底源：
-            //   1) dto.getCategory()（已被 sameModel.getCategoryId() 覆盖为业务ID）
+            //   1) dto.getCategory()（已被 sameModel.getCategoryId() 覆盖为分类主键）
             //   2) 兜底：sameModel 自身直接取
             //   3) 兜底：def.getKey() 反查 modelByKeyMap（modelKey → categoryId）
-            //   4) 最终兜底：如果 categoryByIdMap 都没找到，直接现查一次 categoryMapper.selectByCategoryId
-            String lookupCatId = dto.getCategory();
-            if (lookupCatId != null && (lookupCatId.startsWith("http") || lookupCatId.isBlank())) {
-                lookupCatId = null;
-            }
+            // 20261017-chenweihua：category_id 已是 fe_wf_category.id 主键，因此按主键查分类；
+            //   dto.getCategory() 仍是 String（对外契约），进 map 前统一转回 Long。
+            Long lookupCatId = parseCategoryId(dto.getCategory());
             if (lookupCatId == null && sameModel != null) {
                 lookupCatId = sameModel.getCategoryId();
             }
@@ -695,9 +691,9 @@ import java.util.stream.Collectors;
                 if (category != null) {
                     dto.setCategoryName(category.getCategoryName());
                 } else if (categoryMapper != null) {
-                    // 20260804-bug-fix：最后一道兜底——直接按业务 ID 查一次
+                    // 最后一道兜底——直接按主键查一次
                     try {
-                        CategoryPO one = categoryMapper.selectByCategoryId(lookupCatId);
+                        CategoryPO one = categoryMapper.selectById(lookupCatId);
                         if (one != null && one.getCategoryName() != null) {
                             dto.setCategoryName(one.getCategoryName());
                         }
@@ -710,6 +706,25 @@ import java.util.stream.Collectors;
             out.add(dto);
         }
         return out;
+    }
+
+    /**
+     * 把对外的 String 形态分类标识解析成 fe_wf_category.id 主键。
+     * <p>
+     * 20261017-chenweihua：category_id 迁 bigint 之前，这里拿到的是「业务 UUID」或
+     * 「BPMN targetNamespace（http 开头）」两种脏值，靠前缀判断一律当 null 处理。
+     * 迁到 bigint 后只有主键形态是有效值，非纯数字（含 http:// 开头）直接返回 null，
+     * 前缀判断那套已经多余，一并去掉。
+     */
+    private Long parseCategoryId(String categoryId) {
+        if (categoryId == null || categoryId.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(categoryId.trim());
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.admin;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.alibaba.excel.EasyExcel;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -54,7 +55,7 @@ public class AppController {
     }
 
     @PostMapping("/sys/app")
-    @SaCheckLogin
+    @SaCheckPermission("system:app:add")
     @Operation(summary = "创建应用")
     public R<AppEntity> create(@Validated @RequestBody AppSaveDTO dto) {
         AppEntity entity = dto.toEntity();
@@ -66,7 +67,7 @@ public class AppController {
     }
 
     @PutMapping("/sys/app")
-    @SaCheckLogin
+    @SaCheckPermission("system:app:edit")
     @Operation(summary = "更新应用")
     public R<AppEntity> update(@Validated @RequestBody AppSaveDTO dto) {
         AppEntity entity = dto.toEntity();
@@ -78,7 +79,7 @@ public class AppController {
     }
 
     @DeleteMapping("/sys/app/{id}")
-    @SaCheckLogin
+    @SaCheckPermission("system:app:remove")
     @Operation(summary = "删除应用")
     public R<Void> delete(
             @Parameter(description = "应用ID") @PathVariable Long id) {
@@ -90,7 +91,7 @@ public class AppController {
     }
 
     @PostMapping("/sys/app/{id}/enable")
-    @SaCheckLogin
+    @SaCheckPermission("system:app:edit")
     @Operation(summary = "启用应用")
     public R<Void> enable(
             @Parameter(description = "应用ID") @PathVariable Long id) {
@@ -102,7 +103,7 @@ public class AppController {
     }
 
     @PostMapping("/sys/app/{id}/disable")
-    @SaCheckLogin
+    @SaCheckPermission("system:app:edit")
     @Operation(summary = "禁用应用")
     public R<Void> disable(
             @Parameter(description = "应用ID") @PathVariable Long id) {
@@ -122,7 +123,7 @@ public class AppController {
     }
 
     @PostMapping("/sys/app/export")
-    @SaCheckLogin
+    @SaCheckPermission("system:app:query")
     @Operation(summary = "导出应用配置")
     public void export(HttpServletResponse response) throws IOException {
         List<AppEntity> apps = appService.list();

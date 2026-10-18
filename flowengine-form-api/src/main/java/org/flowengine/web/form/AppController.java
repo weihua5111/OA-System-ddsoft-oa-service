@@ -108,6 +108,10 @@ public class AppController {
     @Operation(summary = "保存应用", description = "新增或编辑应用")
     public R<Void> save(@RequestBody Map<String, Object> params) {
         try {
+            // R2-F-08：全局应用目录写操作无已注册权限点，按规范用管理员内联守卫
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权维护应用目录");
+            }
             String userId = LoginHelper.getUserIdStr();
             String userName = LoginHelper.getUsername();
             R<String> result = appService.save(params, userId, userName);
@@ -129,6 +133,10 @@ public class AppController {
     @Operation(summary = "删除应用", description = "根据ID删除应用")
     public R<Void> delete(@RequestBody Map<String, Object> params) {
         try {
+            // R2-F-08：全局应用目录删除无已注册权限点，按规范用管理员内联守卫
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("无权删除应用目录");
+            }
             // 注意：JSON 反序列化后 ids 为 List 而非 String[]，需做类型兼容转换
             Object idsObj = params.get("ids");
             if (idsObj == null) {

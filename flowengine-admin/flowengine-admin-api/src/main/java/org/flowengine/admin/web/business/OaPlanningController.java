@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.business;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,7 +61,7 @@ public class OaPlanningController {
      * 保存时间计划（新增或更新，整条 item upsert）
      * 前端传整条对象：id 存在且库中有记录则更新；否则新增（忽略前端临时 id，用库自增）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oa/planning/saveTimePlanning")
     @Operation(summary = "保存时间计划")
     public R<Void> saveTimePlanning(@RequestBody Map<String, Object> item) {
@@ -70,7 +71,7 @@ public class OaPlanningController {
     /**
      * 保存文件计划（新增或更新）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oa/planning/saveFilePlanning")
     @Operation(summary = "保存文件计划")
     public R<Void> saveFilePlanning(@RequestBody Map<String, Object> item) {
@@ -80,7 +81,7 @@ public class OaPlanningController {
     /**
      * 保存用户存储计划（新增或更新）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @PostMapping("/admin/oa/planning/saveUserPlanning")
     @Operation(summary = "保存用户存储计划")
     public R<Void> saveUserPlanning(@RequestBody Map<String, Object> item) {
@@ -93,7 +94,7 @@ public class OaPlanningController {
      * 删除流程计划（逻辑删除，幂等：不存在也返回成功）
      * 前端 delPlanning 传列表项 id（可能是 Date.now() 临时值，未保存项不落库）
      */
-    @SaCheckLogin
+    @SaCheckPermission("system:config:edit")
     @GetMapping("/admin/oa/planning/delPlanning")
     @Operation(summary = "删除流程计划")
     public R<Void> delPlanning(@RequestParam("id") Long id) {

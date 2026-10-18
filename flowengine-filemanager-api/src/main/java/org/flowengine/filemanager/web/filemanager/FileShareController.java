@@ -78,7 +78,9 @@ public class FileShareController {
     @PostMapping("/delete")
     public R<?>  deleteShare(@RequestParam String shareCode) {
         try {
-            authShareService.deleteShare(shareCode);
+            // ✅ R2-C 审计 C-09：传登录态，Service 内校验仅分享创建本人可删除
+            String userId = LoginHelper.getUserIdStr();
+            authShareService.deleteShare(shareCode, userId);
             return R.ok(true);
         } catch (Exception e) {
             log.error("删除分享失败", e);

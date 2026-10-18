@@ -58,18 +58,18 @@ public class NewsCollectApplicationService {
      * Delete news collect
      */
     @Transactional
-    public void deleteCollect(Long id) {
-        log.info("Deleting news collect, id={}", id);
-        domainService.deleteCollect(id);
+    public void deleteCollect(Long id, Long userId) {
+        log.info("Deleting news collect, id={}, userId={}", id, userId);
+        domainService.deleteCollect(id, userId);
     }
 
     /**
      * Toggle display status
      */
     @Transactional
-    public NewsCollectDTO toggleDisplay(Long id) {
-        log.info("Toggling display, id={}", id);
-        NewsCollect entity = domainService.toggleDisplay(id);
+    public NewsCollectDTO toggleDisplay(Long id, Long userId) {
+        log.info("Toggling display, id={}, userId={}", id, userId);
+        NewsCollect entity = domainService.toggleDisplay(id, userId);
         return toCollectDTO(entity);
     }
 
@@ -77,10 +77,10 @@ public class NewsCollectApplicationService {
      * Change sort order with drag mode
      */
     @Transactional
-    public void changeSort(ChangeSortDTO dto) {
-        log.info("Changing sort, dragNodeId={}, targetNodeId={}, mode={}",
-            dto.dragNodeId(), dto.targetNodeId(), dto.mode());
-        domainService.changeSort(dto.dragNodeId(), dto.targetNodeId(), dto.mode());
+    public void changeSort(ChangeSortDTO dto, Long userId) {
+        log.info("Changing sort, dragNodeId={}, targetNodeId={}, mode={}, userId={}",
+            dto.dragNodeId(), dto.targetNodeId(), dto.mode(), userId);
+        domainService.changeSort(dto.dragNodeId(), dto.targetNodeId(), dto.mode(), userId);
     }
 
     // ==================== NewsCollectNode operations ====================
@@ -105,9 +105,9 @@ public class NewsCollectApplicationService {
      * Delete news collect node
      */
     @Transactional
-    public void deleteNode(Long id) {
-        log.info("Deleting node, id={}", id);
-        domainService.deleteNode(id);
+    public void deleteNode(Long id, Long userId) {
+        log.info("Deleting node, id={}, userId={}", id, userId);
+        domainService.deleteNode(id, userId);
     }
 
     /**

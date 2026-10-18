@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.flowengine.workflow.infrastructure.workflow.engine.SignalEventService;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,6 +28,8 @@ public class SignalEventController {
     @Operation(summary = "发送信号事件（指定执行实例）")
     @PostMapping("/send")
     public R sendSignal(@RequestBody SignalSendDTO dto) {
+        // 20261017-R2B(R2-054)：定向发信号属引擎管理动作，flow:signal:manage 未注册，内联管理员守卫
+        assertSignalAdmin();
         try {
             Map<String, Object> result = signalEventService.sendSignal(
                     dto.getSignalName(),
@@ -44,6 +47,8 @@ public class SignalEventController {
     @Operation(summary = "全局广播信号事件")
     @PostMapping("/broadcast")
     public R broadcastSignal(@RequestBody SignalBroadcastDTO dto) {
+        // 20261017-R2B(R2-054)：全局广播信号属引擎管理动作，内联管理员守卫
+        assertSignalAdmin();
         try {
             Map<String, Object> result = signalEventService.sendSignalGlobal(
                     dto.getSignalName(),
@@ -81,6 +86,12 @@ public class SignalEventController {
             return R.ok(signalEventService.countSignalSubscriptions(signalName));
         } catch (IllegalArgumentException e) {
             return R.fail(e.getMessage());
+        }
+    }
+
+    private void assertSignalAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限发送引擎信号，请联系管理员");
         }
     }
 

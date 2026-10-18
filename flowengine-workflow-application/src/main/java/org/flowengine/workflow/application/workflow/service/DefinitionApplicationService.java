@@ -38,10 +38,24 @@ public class DefinitionApplicationService {
      * 获取流程定义列表
      */
     public List<ProcessDefinition> getDefinitions(String categoryId) {
-        if (categoryId != null && !categoryId.isEmpty()) {
-            return processDefinitionRepository.findByCategory(categoryId);
+        Long catId = parseCategoryId(categoryId);
+        return processDefinitionRepository.findByCategory(catId);
+    }
+
+    /**
+     * 兼容入口传来的字符串分类ID（可能来自 URL query 或历史 JSON）。
+     * 非纯数字视为"未按分类过滤"，返回 null，而不是抛异常——
+     * 分类过滤是可选条件，为它让整个列表接口 400 不划算。
+     */
+    private Long parseCategoryId(String categoryId) {
+        if (categoryId == null || categoryId.isBlank()) {
+            return null;
         }
-        return processDefinitionRepository.findByCategory(null);
+        try {
+            return Long.parseLong(categoryId.trim());
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
     /**

@@ -50,7 +50,8 @@ public class NoteController {
     @Operation(summary = "Get note", description = "Get note by ID")
     public Result<NoteDTO> getNote(
             @Parameter(description = "Note ID") @PathVariable Long id) {
-        return Result.success(applicationService.getNote(id));
+        Long userId = SecurityUtils.getUserId();
+        return Result.success(applicationService.getNote(id, userId));
     }
 
     @DeleteMapping("/{id}")
@@ -70,7 +71,7 @@ public class NoteController {
             @RequestBody @Validated NoteLabelSaveDTO dto) {
         Long userId = SecurityUtils.getUserId();
         if (dto.id() != null) {
-            applicationService.deleteLabel(dto.id());
+            applicationService.deleteLabel(dto.id(), userId);
         } else {
             applicationService.createLabel(dto, userId);
         }
@@ -119,7 +120,8 @@ public class NoteController {
     @Operation(summary = "Get auth list", description = "Get note permissions")
     public Result<List<NoteAuthResponseDTO>> getAuthList(
             @RequestBody NoteAuthDTO dto) {
-        return Result.success(applicationService.getNotePermissions(dto.noteId()));
+        Long userId = SecurityUtils.getUserId();
+        return Result.success(applicationService.getNotePermissions(dto.noteId(), userId));
     }
 
     // ==================== Record operations ====================
@@ -128,6 +130,7 @@ public class NoteController {
     @Operation(summary = "Get record list", description = "Get note operation records")
     public Result<List<NoteRecordDTO>> getRecordList(
             @RequestBody NoteAuthDTO dto) {
-        return Result.success(applicationService.getNoteRecords(dto.noteId()));
+        Long userId = SecurityUtils.getUserId();
+        return Result.success(applicationService.getNoteRecords(dto.noteId(), userId));
     }
 }

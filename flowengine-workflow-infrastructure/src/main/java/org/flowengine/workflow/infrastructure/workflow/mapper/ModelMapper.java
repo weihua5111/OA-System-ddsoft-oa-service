@@ -41,7 +41,7 @@ public interface ModelMapper extends BaseMapper<ModelPO> {
 
     /**
      * 按 category_id 查询模型列表
-     * category_id 列是 varchar(64)；调用方常传 String / Long 都行
+     * category_id 列是 bigint（V20261017 迁移）；调用方常传 String / Long 都行，XML 里 CAST 统一
      */
     List<ModelPO> selectByCateid(@Param("categoryId") Object categoryId);
 

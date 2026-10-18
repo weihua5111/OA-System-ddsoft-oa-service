@@ -1,5 +1,7 @@
 package org.flowengine.admin.web.recruit;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,6 +14,8 @@ import org.flowengine.admin.application.recruit.dto.ResumeSaveDTO;
 import org.flowengine.admin.application.recruit.service.ResumeService;
 import org.flowengine.admin.domain.model.recruit.entity.ResumeEntity;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +26,9 @@ import java.util.Map;
  * 招聘管理REST API - 简历管理
  *
  * @author 陈伟华
+ * <p>
+ * 20261017-安全整改（F-08）：HR 侧接口补 recruit:resume:* 权限码；
+ * detail/update/delete 允许"本人投递"或持权限者访问，杜绝任意登录用户读写删他人简历。
  */
 @Slf4j
 @RestController("feResumeController")
@@ -32,6 +39,7 @@ public class ResumeController {
 
     private final ResumeService resumeService;
 
+    @SaCheckPermission("recruit:resume:query")
     @GetMapping("/list")
     @Operation(summary = "获取简历列表")
     public R<IPage<ResumeEntity>> list(ResumeQueryDTO query) {
@@ -51,6 +59,14 @@ public class ResumeController {
     public R<ResumeEntity> detail(
             @Parameter(description = "简历ID") @PathVariable Long id) {
         ResumeEntity resume = resumeService.getById(id);
+        if (resume == null) {
+            return R.ok(null);
+        }
+        Long me = LoginHelper.getUserId();
+        boolean owner = me != null && me.equals(resume.getUserId());
+        if (!owner && !StpUtil.hasPermission("recruit:resume:query")) {
+            throw new ServiceException("无权查看该简历");
+        }
         return R.ok(resume);
     }
 
@@ -76,6 +92,7 @@ public class ResumeController {
         return R.ok();
     }
 
+    @SaCheckPermission("recruit:resume:audit")
     @PutMapping("/{id}/audit")
     @Operation(summary = "审核简历")
     public R<Void> audit(
@@ -93,6 +110,7 @@ public class ResumeController {
         return R.ok();
     }
 
+    @SaCheckPermission("recruit:resume:query")
     @GetMapping("/statistics")
     @Operation(summary = "获取简历统计")
     public R<Map<String, Object>> statistics() {
@@ -100,6 +118,7 @@ public class ResumeController {
         return R.ok(stats);
     }
 
+    @SaCheckPermission("recruit:resume:query")
     @GetMapping("/post/{postId}")
     @Operation(summary = "根据岗位ID获取简历列表")
     public R<List<ResumeEntity>> listByPostId(

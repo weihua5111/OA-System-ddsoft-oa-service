@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.market;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,6 +50,7 @@ public class MarketAppController {
 
     @PostMapping
     @Operation(summary = "创建应用", description = "创建新的应用")
+    @SaCheckPermission("market:app:add")
     public R<Long> create(@Validated @RequestBody MarketAppCreateDTO dto) {
         Long id = appService.create(dto);
         return R.ok(id);
@@ -56,6 +58,7 @@ public class MarketAppController {
 
     @PutMapping("/{id}")
     @Operation(summary = "更新应用", description = "更新应用信息")
+    @SaCheckPermission("market:app:edit")
     public R<Boolean> update(
             @Parameter(description = "应用ID") @PathVariable Long id,
             @Validated @RequestBody MarketAppUpdateDTO dto) {
@@ -66,6 +69,7 @@ public class MarketAppController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "删除应用", description = "删除指定应用")
+    @SaCheckPermission("market:app:remove")
     public R<Boolean> delete(
             @Parameter(description = "应用ID") @PathVariable Long id) {
         boolean result = appService.delete(id);

@@ -21,7 +21,10 @@ import java.util.concurrent.TimeUnit;
  *   <li>有效期默认 60 秒 —— 足够完成一次握手，泄漏后的可利用窗口也极小；</li>
  *   <li>由已登录会话签发 —— 未登录拿不到票，票也不能兑换出超出原会话的权限；</li>
  *   <li>不删除、只过期 —— SSE / WebSocket 客户端断线重连时会复用同一个 URL，
- *       做成一次性会让所有自动重连都失败，故以短 TTL 代替一次性语义。</li>
+ *       做成一次性会让所有自动重连都失败，故以短 TTL 代替一次性语义。
+ *       20261017-R3-007：默认 TTL 由 60s 收紧到 30s，缩短截获后的重放窗口；
+ *       严格一次性消费（resolve 后删除）会打断 common-sse 的断线重连复用，
+ *       需前端重连时重新调 /auth/connection-ticket 换票后才能启用，故本次仅缩短时效。</li>
  * </ul>
  * 票据值本身不出现在任何响应体以外的位置，服务端换回的 access token 仅留在线程内，
  * 不会回传给客户端。</p>
@@ -40,9 +43,10 @@ public class ConnectionTicketService {
 
     /**
      * 票据有效期（秒）。
-     * 60 秒是权衡值：握手在签出后毫秒级完成，留出的余量仅供断线重连复用同一 URL。
+     * 30 秒是 R3-007 收紧后的值：握手在签出后毫秒级完成，余量只够断线即时重连复用同一 URL；
+     * 相比原 60s 把截获后的重放窗口砍半。
      */
-    @Value("${flowengine.auth.connection-ticket-timeout:60}")
+    @Value("${flowengine.auth.connection-ticket-timeout:30}")
     private long timeout;
 
     public long getTimeout() {
@@ -82,6 +86,8 @@ public class ConnectionTicketService {
             log.debug("[连接票据] 票据无效或已过期");
             return null;
         }
+        // R3-007：保留短 TTL 内的复用能力（断线重连复用同一 URL），这里仅留 debug 便于排查重放/复用
+        log.debug("[连接票据] 票据校验通过 ticket={}", ticket);
         return tokenValue;
     }
 }

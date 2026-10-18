@@ -24,9 +24,9 @@ public interface TrendAnalysisApplicationService {
     TrendAnalysisVO updateTrend(TrendAnalysisRequestDTO request, String userId);
 
     /**
-     * 删除趋势分析
+     * 删除趋势分析（R2-F-20：owner/管理员校验）
      */
-    void deleteTrend(Long id);
+    void deleteTrend(Long id, String userId);
 
     /**
      * 根据ID获取趋势分析

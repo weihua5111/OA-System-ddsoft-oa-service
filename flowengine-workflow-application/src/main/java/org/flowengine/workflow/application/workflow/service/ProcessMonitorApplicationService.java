@@ -20,7 +20,6 @@ import org.flowengine.workflow.domain.repository.InstStepQueryRepository;
 import org.flowengine.workflow.domain.repository.ProcessOperateLogRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,15 +63,15 @@ public class ProcessMonitorApplicationService {
     private final InstInfoRepository instInfoRepository;
     private final InstStepQueryRepository instStepQueryRepository;
     private final ProcessOperateLogRepository processOperateLogRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
     private final FlowMetrics flowMetrics;
     private final TraceContext traceContext;
 
-    private static final String CACHE_KEY_MONITOR_START = "flowengine:monitor:start:";
-    private static final String CACHE_KEY_ONESELF_PERCENT = "flowengine:monitor:oneself:";
-    private static final String CACHE_KEY_APPLICATION_DO = "flowengine:monitor:application:do:";
-    private static final String CACHE_KEY_STEP_DEAL = "flowengine:monitor:step:deal:";
-    private static final String CACHE_KEY_TYPE_DEAL = "flowengine:monitor:type:deal:";
+    // 20261017-chenweihua-清理：本类原有 redisTemplate 字段与 5 个 CACHE_KEY_* 常量，
+    // 全库检索确认均为「只有声明、没有使用」的死代码（监控看板全程不过 Redis）。
+    // 其中两处曾被 monitorStartProcess / countInstStepDealNum 用作缓存键，
+    // 而那两个方法的键里拼的是客户端可控的 me，已随签名错位一并删除。
+    // 保留它们只会让人误以为「监控结果有缓存」，故整体移除。
+    // 若后续真要做监控结果缓存，请基于 Spring Cache + 明确的失效策略实现，不要手拼 Redis key。
 
     // ==================== 监控统计查询（委托给ProcessMonitorStatService）====================
 
@@ -233,7 +232,8 @@ public class ProcessMonitorApplicationService {
     /**
      * 统计申请办理数量
      */
-    public Map<String, Object> countApplicationDoInstNum(String me, String procId) {
+    // 20261018-QA(10)：原 procId 形参被丢弃未使用（直接转发 dataService.countApplicationDoInstNum(me)），删除该形参
+    public Map<String, Object> countApplicationDoInstNum(String me) {
         return dataService.countApplicationDoInstNum(me);
     }
 
@@ -417,29 +417,102 @@ public class ProcessMonitorApplicationService {
      *       {@code me} 落进 {@code businessKey}。</li>
      *   <li><b>缓存键被客户端控制</b>：原实现用 {@code CACHE_KEY_MONITOR_START + businessKey} 作 Redis 键，
      *       而 {@code businessKey} 来自 {@code me}，等于让任意调用方决定往 Redis 写哪个键。</li>
-     *   <li><b>缓存是死写入</b>：全库检索确认 {@link #CACHE_KEY_MONITOR_START} 只有这一处写、没有读取方，
+     *   <li><b>缓存是死写入</b>：全库检索确认 {@code CACHE_KEY_MONITOR_START} 已删除 只有这一处写、没有读取方，
      *       监控看板也从不过 Redis，故整段缓存逻辑删除。</li>
      * </ol>
      *
-     * <p><b>仍未解决、需要产品口径决定</b>：本方法没有任何数据库查询，返回的 startTime 是
-     * {@link LocalDateTime#now()}、status 是硬编码 {@code "STARTED"}，即
-     * <b>接口宣称「统计流程启动情况，返回启动数量、趋势」但返回的是编造数据</b>。
-     * 真正实现它需要先确定「启动数量 / 趋势」的口径（按 procId + 日期范围统计实例数并按日聚合？）
-     * 并新增相应仓储查询，属新增业务功能，未擅自实现。
+     * <p>20261018-chenweihua-口径落地：签名已与调用方对齐为
+     * {@code (procKey, startDate, endDate, starter)}，并接上真实查询 ——
+     * 此前返回的 {@link LocalDateTime#now()} 与硬编码 {@code "STARTED"} 已删除。
+     * 聚合口径与返回字段见方法体注释。
      */
-    public Map<String, Object> monitorStartProcess(String procDefKey, String procDefName, String startUser, String businessKey) {
-        log.info("监控流程启动: procDefKey={}, procDefName={}, startUser={}, businessKey={}", 
-                procDefKey, procDefName, startUser, businessKey);
-        
+    public Map<String, Object> monitorStartProcess(String procKey, String startDate, String endDate, String starter) {
+        log.info("监控流程启动: procKey={}, startDate={}, endDate={}", procKey, startDate, endDate);
+
         Map<String, Object> result = new HashMap<>();
-        result.put("procDefKey", procDefKey);
-        result.put("procDefName", procDefName);
-        result.put("startUser", startUser);
-        result.put("businessKey", businessKey);
-        result.put("startTime", LocalDateTime.now());
-        result.put("status", "STARTED");
-        
+        result.put("procKey", procKey);
+        result.put("startDate", startDate);
+        result.put("endDate", endDate);
+
+        // 20261018-chenweihua-口径落地：原先此处没有任何查询，返回的是 now() + 硬编码 "STARTED"，
+        // 即接口宣称「统计启动数量、趋势」实为编造数据。现在改为真实聚合，口径如下：
+        //   total       —— 区间内启动的实例总数
+        //   trend       —— 按天聚合 [{date, count}]，即「启动趋势」
+        //   statusGroup —— 按流程状态聚合 [{status, count}]
+        //   starterGroup—— 按发起人聚合 [{starter, count}]，取前 20 名
+        // 关于 starter 入参：这是**全局监控看板**，不是「我的」列表，因此 starter 只在显式传值时
+        // 作为过滤条件；不传则统计全部。这里刻意不把登录态强制写进条件 ——
+        // 否则管理看板会退化成「只看我发起的」，与端点语义相反。
+        List<InstInfo> list = instInfoRepository.findByProcKeyAndStartimeOrderByStartimeDesc(
+                procKey, startDate, endDate);
+        if (list == null) {
+            list = List.of();
+        }
+        if (starter != null && !starter.isBlank()) {
+            list = list.stream().filter(i -> starter.equals(i.getStarter())).toList();
+        }
+
+        result.put("total", list.size());
+        result.put("trend", groupCountByDate(list));
+        result.put("statusGroup", groupCount(list, InstInfo::getStatus));
+        result.put("starterGroup", topN(groupCount(list, InstInfo::getStarter), 20));
+
         return result;
+    }
+
+    /**
+     * 按天聚合实例启动时间，用于「启动趋势」。
+     *
+     * <p>用 LinkedHashMap + TreeMap 保证输出按日期升序，前端直接画折线不用再排。
+     * {@code getStartime()} 为 null 的历史脏数据单独归到 "unknown" 而不是丢弃 ——
+     * 丢掉会让 total 与各分组之和对不上，排查时很难发现。
+     */
+    private List<Map<String, Object>> groupCountByDate(List<InstInfo> list) {
+        Map<String, Integer> byDate = new TreeMap<>();
+        for (InstInfo inst : list) {
+            LocalDateTime startTime = inst.getStartime();
+            String key = startTime == null ? "unknown" : startTime.toLocalDate().toString();
+            byDate.merge(key, 1, Integer::sum);
+        }
+        List<Map<String, Object>> rows = new ArrayList<>(byDate.size());
+        byDate.forEach((date, count) -> {
+            Map<String, Object> row = new HashMap<>(4);
+            row.put("date", date);
+            row.put("count", count);
+            rows.add(row);
+        });
+        return rows;
+    }
+
+    /**
+     * 按任意单值字段聚合计数，返回 [{key, count}]，按 count 降序。
+     * null 归到 "unknown"，避免与真实取值混淆。
+     */
+    private List<Map<String, Object>> groupCount(List<InstInfo> list,
+                                                  java.util.function.Function<InstInfo, Object> getter) {
+        Map<String, Integer> counter = new HashMap<>();
+        for (InstInfo inst : list) {
+            Object v = getter.apply(inst);
+            counter.merge(v == null ? "unknown" : String.valueOf(v), 1, Integer::sum);
+        }
+        return toRows(counter);
+    }
+
+    private List<Map<String, Object>> toRows(Map<String, Integer> counter) {
+        List<Map<String, Object>> rows = new ArrayList<>(counter.size());
+        counter.forEach((key, count) -> {
+            Map<String, Object> row = new HashMap<>(4);
+            row.put("key", key);
+            row.put("count", count);
+            rows.add(row);
+        });
+        rows.sort((a, b) -> Integer.compare((Integer) b.get("count"), (Integer) a.get("count")));
+        return rows;
+    }
+
+    /** 取前 n 条；监控看板只关心头部，长尾没有展示价值，全量返回反而拖慢响应。 */
+    private List<Map<String, Object>> topN(List<Map<String, Object>> rows, int n) {
+        return rows.size() <= n ? rows : new ArrayList<>(rows.subList(0, n));
     }
 
     /**
@@ -452,34 +525,81 @@ public class ProcessMonitorApplicationService {
      *       {@code (instId, stepId, userId, procDefKey)} —— 四个参数<b>全部错位</b>，
      *       导致下面的 {@code countByInstIdAndStepIdAndOperator(instId, stepId, userId)}
      *       实际拿到的是 {@code (procId, startDate, endDate)}，查询条件无意义。</li>
-     *   <li><b>缓存是死写入</b>：{@link #CACHE_KEY_STEP_DEAL} 全库只有这一处写、没有读取方，
+     *   <li><b>缓存是死写入</b>：{@code CACHE_KEY_STEP_DEAL} 已删除 全库只有这一处写、没有读取方，
      *       且键里拼的是被错位污染的 {@code instId/stepId}，故整段缓存逻辑删除。</li>
      * </ol>
      *
-     * <p><b>仍未解决、需要产品口径决定</b>：正确的统计口径应是「按 procId + 日期范围统计各步骤办理数，
-     * 可选按操作人过滤」，但 {@code ProcessOperateLogRepository} 只有
-     * {@code countByInstIdAndStepIdAndOperator} 与 {@code countByProcessInstanceId}，
-     * 没有「按 procDefKey + 操作时间区间」的查询。需要先定口径再补仓储方法，未擅自新增。
+     * <p>20261018-chenweihua-口径落地：签名已对齐为 {@code (procKey, startDate, endDate, starter)}，
+     * 并在 {@code ProcessOperateLogRepository} 补了
+     * {@code countGroupByStepIdForProcKey}（JOIN + GROUP BY 单次聚合，不是按实例逐个查的 N+1）。
+     * 此前那句「查询条件无意义」的取数已删除。
      *
      * <p>注：旧接口 {@code /process/countInstStepDealNum} 另有一条可用实现
      * {@code ProcessInfoApplicationService#countStepDealNum(instId, me)}，语义是「按实例 + 操作人」，
-     * 与本方法的「按 procId + 日期范围」不同，二者不可混用。
+     * 与本方法的「按流程 + 日期范围」不同，二者不可混用。
      */
-    public Map<String, Object> countInstStepDealNum(String instId, String stepId, String userId, String procDefKey) {
-        log.info("统计实例步骤办理数量: instId={}, stepId={}, userId={}, procDefKey={}", 
-                instId, stepId, userId, procDefKey);
-        
+    public Map<String, Object> countInstStepDealNum(String procKey, String startDate, String endDate, String starter) {
+        log.info("统计步骤办理数量: procKey={}, startDate={}, endDate={}", procKey, startDate, endDate);
+
         Map<String, Object> result = new HashMap<>();
-        
-        // 统计指定步骤的办理数量
-        long count = processOperateLogRepository.countByInstIdAndStepIdAndOperator(instId, stepId, userId);
-        result.put("count", count);
-        result.put("instId", instId);
-        result.put("stepId", stepId);
-        result.put("userId", userId);
-        result.put("procDefKey", procDefKey);
-        
+        result.put("procKey", procKey);
+        result.put("startDate", startDate);
+        result.put("endDate", endDate);
+
+        // 20261018-chenweihua-口径落地：原先这里把调用方的 (procId, startDate, endDate, me)
+        // 错位塞进 (instId, stepId, userId, procDefKey)，四个参数全错位后
+        // 又拿「实例ID」当 procKey 去查 —— 查出来的东西与调用方要的完全不是一回事。
+        // 现在按端点真正的语义重做：某流程在日期区间内，每个步骤各办了多少件。
+        //   steps —— [{stepId, stepInstanceId, count}]，按 count 降序
+        //   total —— 区间内办理总次数
+        if (procKey == null || procKey.isBlank()) {
+            // 缺流程定义就无法确定统计范围。这里显式返回空结果而不是抛异常：
+            // 该端点的前端在未选流程时也会直接调用，抛错会让看板整块报错。
+            result.put("steps", List.of());
+            result.put("total", 0);
+            result.put("message", "procKey 为空，未统计");
+            return result;
+        }
+
+        List<Map<String, Object>> steps = processOperateLogRepository.countGroupByStepIdForProcKey(
+                procKey, normalizeRangeStart(startDate), normalizeRangeEnd(endDate));
+
+        long total = steps.stream()
+                .map(row -> row.get("count"))
+                .filter(Objects::nonNull)
+                .mapToLong(v -> ((Number) v).longValue())
+                .sum();
+        result.put("steps", steps);
+        result.put("total", total);
         return result;
+    }
+
+    /**
+     * 区间起：{@code yyyy-MM-dd} 补成当日 00:00:00；已经是完整时间戳或为空则原样返回。
+     *
+     * <p>直接拿 {@code '2026-10-01'} 去比 timestamp 虽然 PG 能隐式转换，
+     * 但语义含糊（到底指 00:00 还是整天），显式补齐更可控。
+     */
+    private String normalizeRangeStart(String date) {
+        if (date == null || date.isBlank()) {
+            return null;
+        }
+        String v = date.trim();
+        return v.length() <= 10 ? v + " 00:00:00" : v;
+    }
+
+    /**
+     * 区间止：{@code yyyy-MM-dd} 补成当日 23:59:59。
+     *
+     * <p>这一步很关键：若只补成 {@code 00:00:00}，查询会把结束当天的数据整段漏掉，
+     * 表现为「选了 10-01~10-31 却查不到 10-31 的办理」这种很难自查的偏差。
+     */
+    private String normalizeRangeEnd(String date) {
+        if (date == null || date.isBlank()) {
+            return null;
+        }
+        String v = date.trim();
+        return v.length() <= 10 ? v + " 23:59:59" : v;
     }
 
     /**
@@ -490,13 +610,13 @@ public class ProcessMonitorApplicationService {
      * {@code (procDefKey, startTime, endTime)} 恰好一一对应，查询
      * {@code findByProcKeyAndStartimeOrderByStartimeDesc(procDefKey, startTime, endTime)} 口径正确。
      *
-     * <p>唯一遗留：第 4 个形参 {@code status} 在方法体内<b>从未被使用</b>，调用方传进来的 {@code me}
-     * 会被丢弃，因此不构成越权，但也说明这个形参是多余的。为避免调用方继续误以为它在按用户过滤，
-     * 已在此写明；删除该形参属于公开方法签名变更，未擅自执行。
+     * <p>已删除的形参：原第 4 个形参 {@code status} 在方法体内<b>从未被使用</b>，调用方传进来的 {@code me}
+     * 会被丢弃，因此不构成越权。这个多余形参已删除（方法为项目内部调用，全仓 3 处调用点同步改），
+     * 避免调用方继续误以为它在按用户过滤。
      */
-    public List<Map<String, Object>> getInstTypeDealList(String procDefKey, String startTime, String endTime, String status) {
-        log.info("获取实例类型办理列表: procDefKey={}, startTime={}, endTime={}, status={}", 
-                procDefKey, startTime, endTime, status);
+    public List<Map<String, Object>> getInstTypeDealList(String procDefKey, String startTime, String endTime) {
+        log.info("获取实例类型办理列表: procDefKey={}, startTime={}, endTime={}", 
+                procDefKey, startTime, endTime);
         
         List<InstInfo> instList = instInfoRepository.findByProcKeyAndStartimeOrderByStartimeDesc(
                 procDefKey, startTime, endTime);

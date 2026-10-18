@@ -1,5 +1,7 @@
 package org.flowengine.admin.web.recruit;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaIgnore;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +22,9 @@ import java.util.List;
  * 招聘管理REST API - 招聘信息
  *
  * @author 陈伟华
+ * <p>
+ * 20261017-安全整改（F-10）：写操作补 recruit:post:* 权限码；
+ * 公开招聘的只读端点用 @SaIgnore 显式放行（原注释声明的“无需登录”此前并未落地）。
  */
 @Slf4j
 @RestController("feRecruitPostController")
@@ -30,6 +35,7 @@ public class RecruitPostController {
 
     private final RecruitPostService recruitPostService;
 
+    @SaCheckPermission("recruit:post:query")
     @GetMapping("/list")
     @Operation(summary = "获取招聘信息列表")
     public R<IPage<RecruitPostEntity>> list(RecruitPostQueryDTO query) {
@@ -37,6 +43,7 @@ public class RecruitPostController {
         return R.ok(page);
     }
 
+    @SaIgnore
     @GetMapping("/public/list")
     @Operation(summary = "获取公开招聘信息列表（无需登录）")
     public R<IPage<RecruitPostEntity>> publicList(RecruitPostQueryDTO query) {
@@ -52,6 +59,7 @@ public class RecruitPostController {
         return R.ok(list);
     }
 
+    @SaCheckPermission("recruit:post:query")
     @GetMapping("/{id}")
     @Operation(summary = "获取招聘信息详情")
     public R<RecruitPostEntity> detail(
@@ -60,6 +68,7 @@ public class RecruitPostController {
         return R.ok(post);
     }
 
+    @SaIgnore
     @GetMapping("/public/{id}")
     @Operation(summary = "获取公开招聘信息详情（无需登录）")
     public R<RecruitPostEntity> publicDetail(
@@ -68,6 +77,7 @@ public class RecruitPostController {
         return R.ok(post);
     }
 
+    @SaCheckPermission("recruit:post:add")
     @PostMapping
     @Operation(summary = "新增招聘信息")
     public R<RecruitPostEntity> create(@Validated @RequestBody RecruitPostSaveDTO dto) {
@@ -75,6 +85,7 @@ public class RecruitPostController {
         return R.ok(post);
     }
 
+    @SaCheckPermission("recruit:post:edit")
     @PutMapping
     @Operation(summary = "更新招聘信息")
     public R<RecruitPostEntity> update(@Validated @RequestBody RecruitPostSaveDTO dto) {
@@ -82,6 +93,7 @@ public class RecruitPostController {
         return R.ok(post);
     }
 
+    @SaCheckPermission("recruit:post:remove")
     @DeleteMapping("/{id}")
     @Operation(summary = "删除招聘信息")
     public R<Void> delete(
@@ -90,6 +102,7 @@ public class RecruitPostController {
         return R.ok();
     }
 
+    @SaCheckPermission("recruit:post:remove")
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除招聘信息")
     public R<Integer> deleteBatch(
@@ -98,6 +111,7 @@ public class RecruitPostController {
         return R.ok(count);
     }
 
+    @SaCheckPermission("recruit:post:edit")
     @PutMapping("/{id}/status")
     @Operation(summary = "更新招聘信息状态")
     public R<Void> updateStatus(

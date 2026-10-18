@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -45,6 +46,7 @@ public class AdminTimingMsgController {
     }
 
     @PostMapping
+    @SaCheckPermission("system:timingMsg:edit")
     public R<Void> save(@RequestBody AdminTimingMsg msg) {
         try {
             String userId = LoginHelper.getUserIdStr();
@@ -57,6 +59,7 @@ public class AdminTimingMsgController {
     }
 
     @DeleteMapping("/{id}")
+    @SaCheckPermission("system:timingMsg:remove")
     public R<Void> delete(@PathVariable String id) {
         try {
             if (!timingMsgService.delete(id)) {

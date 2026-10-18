@@ -24,7 +24,7 @@
         <if test="keyword != null and keyword != ''">
             AND (model_name LIKE '%' || #{keyword} || '%' OR model_key LIKE '%' || #{keyword} || '%')
         </if>
-        <if test="categoryId != null and categoryId != ''">
+        <if test="categoryId != null">
             AND category_id = #{categoryId}
         </if>
         ORDER BY create_time DESC
@@ -39,7 +39,7 @@
         <if test="keyword != null and keyword != ''">
             AND (model_name LIKE '%' || #{keyword} || '%' OR model_key LIKE '%' || #{keyword} || '%')
         </if>
-        <if test="categoryId != null and categoryId != ''">
+        <if test="categoryId != null">
             AND category_id = #{categoryId}
         </if>
     </select>
@@ -58,7 +58,7 @@
         <if test="keyword != null and keyword != ''">
             AND model_name LIKE '%' || #{keyword} || '%'
         </if>
-        <if test="categoryId != null and categoryId != ''">
+        <if test="categoryId != null">
             AND category_id = #{categoryId}
         </if>
         <if test="excludeKeys != null and excludeKeys.size() &gt; 0">
@@ -79,7 +79,7 @@
         <if test="keyword != null and keyword != ''">
             AND model_name LIKE '%' || #{keyword} || '%'
         </if>
-        <if test="categoryId != null and categoryId != ''">
+        <if test="categoryId != null">
             AND category_id = #{categoryId}
         </if>
         <if test="excludeKeys != null and excludeKeys.size() &gt; 0">

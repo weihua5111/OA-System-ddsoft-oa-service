@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.application.vote.dto.*;
 import org.flowengine.application.vote.service.VoteApplicationService;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.domain.model.common.PageResult;
 import org.flowengine.domain.model.vote.aggregate.Vote;
 import org.flowengine.domain.model.vote.aggregate.VoteOption;
@@ -76,6 +77,14 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
             Long newId = voteRepository.insert(vote);
             log.info("新增投票: id={}, title={}", newId, dto.getTitle());
         } else {
+            // 归属校验：仅发起人本人或管理员可更新他人投票（R2-G 高危 IDOR）
+            Vote existing = voteRepository.selectById(dto.getId()).orElse(null);
+            if (existing == null) {
+                throw new VoteException("投票不存在");
+            }
+            if (!isOwnerOrAdmin(existing.getCreateUser(), userId)) {
+                throw new VoteException("无权修改他人投票");
+            }
             vote.setId(dto.getId());
             vote.setTitle(dto.getTitle());
             vote.setExplain(dto.getExplain());
@@ -132,22 +141,44 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
     }
 
     @Override
-    public VoteVO getVoteForEdit(Long id) {
+    public VoteVO getVoteForEdit(Long id, Long userId) {
         Optional<Vote> voteOpt = voteRepository.selectById(id);
         if (voteOpt.isEmpty()) {
             return null;
         }
         Vote vote = voteOpt.get();
+        // 归属/授权校验：仅发起人、编辑授权人或管理员可读取编辑态（含受限授权名单）
+        if (!isOwnerOrAdmin(vote.getCreateUser(), userId)
+                && voteUserAuthRepository.isUserAuthEdit(id, userId) == 0) {
+            throw new VoteException("无权查看该投票");
+        }
+        return buildVoteDetail(vote, true);
+    }
+
+    @Override
+    public VoteVO getVoteForPreview(Long id, Long userId) {
+        Optional<Vote> voteOpt = voteRepository.selectById(id);
+        if (voteOpt.isEmpty()) {
+            return null;
+        }
+        // 预览仅返回公开字段，不下发受限授权用户名单
+        return buildVoteDetail(voteOpt.get(), false);
+    }
+
+    /**
+     * 组装投票详情 VO；includeAuthList=false 时不返回授权用户名单（预览态）
+     */
+    private VoteVO buildVoteDetail(Vote vote, boolean includeAuthList) {
         VoteVO vo = convertToVO(vote);
 
         // 查询选项
-        List<VoteOption> options = voteOptionRepository.selectByParentId(id);
+        List<VoteOption> options = voteOptionRepository.selectByParentId(vote.getId());
         List<VoteOptionVO> optionVOList = options.stream().map(this::convertToOptionVO).collect(Collectors.toList());
         vo.setVoteList(optionVOList);
 
-        // 查询权限用户
-        if (vote.getAuthAllUser() != null && vote.getAuthAllUser() == 0) {
-            List<AuthUserVO> authUserVOList = voteUserAuthRepository.getAuthUserList(id).stream()
+        // 查询权限用户（仅编辑态、受限投票才下发）
+        if (includeAuthList && vote.getAuthAllUser() != null && vote.getAuthAllUser() == 0) {
+            List<AuthUserVO> authUserVOList = voteUserAuthRepository.getAuthUserList(vote.getId()).stream()
                     .map(au -> {
                         AuthUserVO authVO = new AuthUserVO();
                         authVO.setId(au.getId());
@@ -161,9 +192,14 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
         return vo;
     }
 
-    @Override
-    public VoteVO getVoteForPreview(Long id) {
-        return getVoteForEdit(id);
+    /**
+     * 判断当前用户是否为投票发起人或超级管理员
+     */
+    private boolean isOwnerOrAdmin(String createUser, Long userId) {
+        if (userId != null && LoginHelper.isAdmin()) {
+            return true;
+        }
+        return createUser != null && userId != null && createUser.equals(String.valueOf(userId));
     }
 
     @Override
@@ -186,20 +222,41 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean deleteVote(Long id) {
+    public boolean deleteVote(Long id, Long userId) {
+        Vote vote = voteRepository.selectById(id).orElse(null);
+        if (vote == null) {
+            return false;
+        }
+        // 归属校验：仅发起人本人或管理员可删除（R2-G 高危 IDOR）
+        if (!isOwnerOrAdmin(vote.getCreateUser(), userId)) {
+            return false;
+        }
+        doDeleteVote(id);
+        return true;
+    }
+
+    /**
+     * 内部删除（批量删除等系统上下文使用，不做归属校验）
+     */
+    private void doDeleteVote(Long id) {
         voteRepository.deleteById(id);
         voteUserAuthRepository.deleteAllVoteUser(id);
         voteOptionRepository.deleteByParentId(id);
         log.info("删除投票: id={}", id);
-        return true;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateVoteState(Long id, Integer state, Long userId) {
-        // 检查权限
-        int hasAuth = voteUserAuthRepository.isUserAuthEdit(id, userId);
-        if (hasAuth == 0) {
+        Vote vote = voteRepository.selectById(id).orElse(null);
+        if (vote == null) {
+            return false;
+        }
+        // 20261018-QA(23)：原仅查 isUserAuthEdit、未含 owner/admin。公开投票（authAllUser=1，
+        // sys_vote_user 无行）下发起人/管理员反而被阻断，而授权名单用户可改他人投票状态（IDOR 残留）。
+        // 对齐同文件 deleteVote(:231) 与 CommunityService.updateVoteState 的既有模式：
+        // 仅发起人本人或管理员可发布/开始/结束投票。
+        if (!isOwnerOrAdmin(vote.getCreateUser(), userId)) {
             return false;
         }
         voteRepository.updateVoteState(id, state);
@@ -239,7 +296,19 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
     }
 
     @Override
-    public VoteSummaryVO getVoteSummary(Long voteId) {
+    public VoteSummaryVO getVoteSummary(Long voteId, Long userId) {
+        Vote vote = voteRepository.selectById(voteId).orElse(null);
+        // 归属校验：仅发起人或管理员可查看汇总（R2-G 低危）
+        if (vote != null && !isOwnerOrAdmin(vote.getCreateUser(), userId)) {
+            throw new VoteException("无权查看该投票汇总");
+        }
+        return buildSummary(voteId);
+    }
+
+    /**
+     * 组装投票汇总（无归属校验，供本人查看自己作答等内部场景使用）
+     */
+    private VoteSummaryVO buildSummary(Long voteId) {
         Vote vote = voteRepository.selectById(voteId).orElse(null);
         VoteSummaryVO summary = new VoteSummaryVO();
         if (vote != null) {
@@ -279,7 +348,7 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
 
     @Override
     public VoteSummaryVO getUserVoteSummary(Long voteId, Long userId) {
-        VoteSummaryVO summary = getVoteSummary(voteId);
+        VoteSummaryVO summary = buildSummary(voteId);
 
         // 获取用户投票答案
         List<String> answers = voteUserAuthRepository.getVoteAnswerList(voteId, userId);
@@ -400,7 +469,7 @@ public class VoteApplicationServiceImpl implements VoteApplicationService {
             return false;
         }
         for (Long id : ids) {
-            deleteVote(id);
+            doDeleteVote(id);
         }
         return true;
     }

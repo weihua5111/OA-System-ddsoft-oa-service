@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.market;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +30,7 @@ public class MarketQuickController {
 
     @PostMapping
     @Operation(summary = "安装应用", description = "快速安装指定应用到当前租户")
+    @SaCheckPermission("market:quick:edit")
     public R<Boolean> install(@Validated @RequestBody MarketAppInstallDTO dto) {
         log.info("安装应用请求: appId={}", dto.getAppId());
         boolean result = appService.install(dto.getAppId());
@@ -37,6 +39,7 @@ public class MarketQuickController {
 
     @DeleteMapping
     @Operation(summary = "卸载应用", description = "从当前租户卸载指定应用")
+    @SaCheckPermission("market:quick:edit")
     public R<Boolean> uninstall(
             @Parameter(description = "应用ID") @RequestParam Long appId) {
         log.info("卸载应用请求: appId={}", appId);

@@ -116,12 +116,6 @@
             <artifactId>flowengine-library-infrastructure</artifactId>
         </dependency>
 
-        <!-- RuoYi Common Core -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- H2 Test Database -->
         <dependency>
             <groupId>com.h2database</groupId>

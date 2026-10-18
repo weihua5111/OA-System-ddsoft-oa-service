@@ -3,6 +3,7 @@ package org.flowengine.portal.web.portal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.portal.application.portal.service.PortalSystemConfigApplicationService;
 import org.flowengine.portal.domain.model.entity.PortalSystemConfig;
 import org.springframework.web.bind.annotation.*;
@@ -51,9 +52,13 @@ public class PortalSystemConfigController {
         }
     }
 
+    // R2-F-14：全局门户配置写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@RequestBody PortalSystemConfig config) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户系统配置");
+            }
             configService.save(config);
             return R.ok();
         } catch (Exception e) {
@@ -65,6 +70,9 @@ public class PortalSystemConfigController {
     @PutMapping
     public R<Void> update(@RequestBody PortalSystemConfig config) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户系统配置");
+            }
             configService.update(config);
             return R.ok();
         } catch (Exception e) {
@@ -76,6 +84,9 @@ public class PortalSystemConfigController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户系统配置");
+            }
             configService.delete(id);
             return R.ok();
         } catch (Exception e) {

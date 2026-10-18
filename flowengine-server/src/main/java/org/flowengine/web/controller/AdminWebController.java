@@ -54,10 +54,7 @@ public class AdminWebController {
             Map<String, Object> systemInfo = new LinkedHashMap<>();
             systemInfo.put("systemName", "FlowEngine");
             systemInfo.put("version", "6.0.0");
-            systemInfo.put("javaVersion", System.getProperty("java.version"));
-            systemInfo.put("osName", System.getProperty("os.name"));
-            systemInfo.put("osArch", System.getProperty("os.arch"));
-            systemInfo.put("osVersion", System.getProperty("os.version"));
+            // R2-E 修复：不再匿名暴露 javaVersion/osName/osArch/osVersion 等环境指纹
             systemInfo.put("serverInfo", "Spring Boot");
             systemInfo.put("uptime", "0");
             systemInfo.put("memoryUsed", 0);

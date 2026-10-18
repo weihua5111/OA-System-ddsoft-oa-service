@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.workflow.application.workflow.service.HighPerformanceOpsService;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,6 +33,8 @@ public class WorkflowOpsController {
     public R<String> setLogLevel(
             @Parameter(description = "Logger名称") @RequestParam String loggerName,
             @Parameter(description = "日志级别") @RequestParam String level) {
+        // 20261017-R2B(R2-050)：动态改日志级别属运维动作，system:ops:manage 未注册，内联管理员守卫
+        assertOpsAdmin();
         log.info("设置日志级别: logger={}, level={}", loggerName, level);
         opsService.setLogLevel(loggerName, level);
         return new R<>(R.SUCCESS_CODE, "设置成功", "设置成功");
@@ -41,6 +44,8 @@ public class WorkflowOpsController {
     @Operation(summary = "重置日志级别", description = "重置指定Logger的日志级别")
     public R<String> resetLogLevel(
             @Parameter(description = "Logger名称") @RequestParam String loggerName) {
+        // 20261017-R2B(R2-050)：重置日志级别属运维动作，内联管理员守卫
+        assertOpsAdmin();
         log.info("重置日志级别: logger={}", loggerName);
         opsService.resetLogLevel(loggerName);
         return new R<>(R.SUCCESS_CODE, "重置成功", "重置成功");
@@ -64,6 +69,8 @@ public class WorkflowOpsController {
     public R<String> setOptimizationFlag(
             @Parameter(description = "开关名称") @RequestParam String flagName,
             @Parameter(description = "是否启用") @RequestParam boolean enabled) {
+        // 20261017-R2B(R2-050)：开关性能优化属运维动作，内联管理员守卫
+        assertOpsAdmin();
         log.info("设置优化开关: flag={}, enabled={}", flagName, enabled);
         opsService.setOptimizationFlag(flagName, enabled);
         return new R<>(R.SUCCESS_CODE, "设置成功", "设置成功");
@@ -80,6 +87,8 @@ public class WorkflowOpsController {
     @Operation(summary = "应用优化配置", description = "应用预设的性能优化配置")
     public R<String> applyOptimizationProfile(
             @Parameter(description = "配置名称") @RequestParam String profile) {
+        // 20261017-R2B(R2-050)：应用优化配置属运维动作，内联管理员守卫
+        assertOpsAdmin();
         log.info("应用优化配置: profile={}", profile);
         opsService.applyOptimizationProfile(profile);
         return new R<>(R.SUCCESS_CODE, "应用成功", "应用成功");
@@ -99,6 +108,8 @@ public class WorkflowOpsController {
             @Parameter(description = "流程ID") @RequestParam String procId,
             @Parameter(description = "开始时间") @RequestParam String startTime,
             @Parameter(description = "结束时间") @RequestParam String endTime) {
+        // 20261017-R2B(R2-050)：发起历史数据重建属运维动作，内联管理员守卫
+        assertOpsAdmin();
         String taskId = opsService.createRebuildTask(procId,
                 java.time.LocalDateTime.parse(startTime),
                 java.time.LocalDateTime.parse(endTime));
@@ -109,6 +120,8 @@ public class WorkflowOpsController {
     @Operation(summary = "取消重建任务", description = "取消指定的历史数据重建任务")
     public R<String> cancelRebuildTask(
             @Parameter(description = "任务ID") @RequestParam String taskId) {
+        // 20261017-R2B(R2-050)：取消重建任务属运维动作，内联管理员守卫
+        assertOpsAdmin();
         log.info("取消重建任务: taskId={}", taskId);
         opsService.cancelRebuildTask(taskId);
         return new R<>(R.SUCCESS_CODE, "取消成功", "取消成功");
@@ -131,6 +144,8 @@ public class WorkflowOpsController {
     @Operation(summary = "测试模型部署", description = "测试模型的部署")
     public R<Map<String, Object>> testModelDeploy(
             @Parameter(description = "模型ID") @RequestParam String modelId) {
+        // 20261017-R2B(R2-050)：测试部署属运维动作，内联管理员守卫
+        assertOpsAdmin();
         return R.ok(opsService.testModelDeploy(modelId));
     }
 
@@ -139,5 +154,15 @@ public class WorkflowOpsController {
     public R<Map<String, Object>> validateModel(
             @Parameter(description = "模型JSON") @RequestParam String modelJson) {
         return R.ok(opsService.validateModel(modelJson));
+    }
+
+    /**
+     * 20261017-R2B(R2-050)：运维写操作（日志级别/优化开关/数据重建/测试部署），
+     * system:ops:manage 未注册，内联管理员守卫。
+     */
+    private void assertOpsAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限执行运维操作，请联系管理员");
+        }
     }
 }

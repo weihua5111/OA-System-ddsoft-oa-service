@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.portal.application.portal.service.PortalPanelApplicationService;
 import org.flowengine.portal.domain.dto.PortalPanelSaveDTO;
 import org.flowengine.portal.domain.vo.PortalPanelVO;
@@ -98,9 +99,13 @@ public class PortalPanelController {
     /**
      * 保存面板
      */
+    // R2-F-14：全局门户面板写操作无已注册权限点，按规范用管理员内联守卫
     @PostMapping
     public R<Void> save(@Valid @RequestBody PortalPanelSaveDTO dto) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户面板");
+            }
             panelService.save(dto);
             return R.ok();
         } catch (Exception e) {
@@ -115,6 +120,9 @@ public class PortalPanelController {
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable String id) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户面板");
+            }
             panelService.delete(id);
             return R.ok();
         } catch (Exception e) {
@@ -129,6 +137,9 @@ public class PortalPanelController {
     @PutMapping("/status/{id}")
     public R<Void> updateStatus(@PathVariable String id, @RequestParam String status) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护门户面板");
+            }
             panelService.updateStatus(id, status);
             return R.ok();
         } catch (Exception e) {
@@ -143,6 +154,9 @@ public class PortalPanelController {
     @PostMapping("/init")
     public R<Void> initDefaultPanels() {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可初始化门户面板");
+            }
             panelService.initDefaultPanels();
             return R.ok();
         } catch (Exception e) {

@@ -71,6 +71,19 @@ public class SecurityConfig implements WebMvcConfigurer {
     private LoginEntryWhitelist loginEntryWhitelist;
 
     /**
+     * R3-002：开关默认关闭时在启动期打一条 WARN，让部署方知道 clientid 绑定校验未启用。
+     * 不把默认值改成 true：未带 clientid 的存量服务端代调/旧协议调用方会全部 403，
+     * 需前端/网关同步改造后由部署方显式置 {@code flowengine.auth.enforce-clientid=true}。
+     */
+    @jakarta.annotation.PostConstruct
+    public void warnEnforceClientIdDisabled() {
+        if (!enforceClientId) {
+            log.warn("[SecurityConfig] flowengine.auth.enforce-clientid=false：请求 clientid 与 token 内 clientid 的一致性校验未启用（纵深防御项）；"
+                + "存量未携带 clientid 的调用方完成改造后，显式置 true 启用该校验。");
+        }
+    }
+
+    /**
      * 注册sa-token的拦截器
      */
     @Override

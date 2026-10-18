@@ -1,5 +1,6 @@
 package org.flowengine.reservation.api.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.domain.R;
@@ -37,7 +38,8 @@ public class CredentialController {
         return R.ok(credentialService.getByOrder(parseId(orderId)));
     }
 
-    /** 手动补发凭证（管理端，改约/补卡场景） */
+    /** 手动补发凭证（管理端，改约/补卡场景）：复用受理/审批管理权限，登录用户不得自行补发 */
+    @SaCheckPermission("reservation:order:approval")
     @PostMapping("/{orderId}")
     public R<CredentialVO> reissue(@PathVariable String orderId, @RequestBody(required = false) CredentialIssueCmd cmd) {
         if (cmd == null) {

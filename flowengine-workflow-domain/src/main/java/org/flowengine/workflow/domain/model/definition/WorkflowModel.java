@@ -49,8 +49,8 @@ public class WorkflowModel {
     /** 乐观锁版本号 */
     private Integer rev;
 
-    /** 分类业务ID */
-    private String categoryId;
+    /** 分类业务ID，指向 fe_wf_category.id（bigint） */
+    private Long categoryId;
 
     /** 描述 */
     private String description;

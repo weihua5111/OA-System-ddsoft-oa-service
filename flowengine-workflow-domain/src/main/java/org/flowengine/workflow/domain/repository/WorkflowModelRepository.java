@@ -62,7 +62,7 @@ public interface WorkflowModelRepository {
      * @param categoryId 分类业务ID
      * @return 模型列表
      */
-    List<WorkflowModel> findByCategoryId(String categoryId);
+    List<WorkflowModel> findByCategoryId(Long categoryId);
 
     /**
      * 查询所有未删除的模型，按创建时间倒序
@@ -78,7 +78,7 @@ public interface WorkflowModelRepository {
      * @param limit 条数
      * @return 当前页模型
      */
-    List<WorkflowModel> findPage(String keyword, String categoryId, int offset, int limit);
+    List<WorkflowModel> findPage(String keyword, Long categoryId, int offset, int limit);
 
     /**
      * 按关键字/分类统计未删除模型数
@@ -86,7 +86,7 @@ public interface WorkflowModelRepository {
      * @param categoryId 分类业务 ID，可空
      * @return 总数
      */
-    long countByKeywordAndCategory(String keyword, String categoryId);
+    long countByKeywordAndCategory(String keyword, Long categoryId);
 
     /**
      * 查询已删除的模型列表

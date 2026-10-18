@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.admin;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.dto.SysMenuSaveDTO;
 import org.flowengine.admin.application.service.SysMenuApplicationService;
 import org.flowengine.admin.domain.entity.SysMenuEntity;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.result.R;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +32,7 @@ public class SysMenuController {
 
     @GetMapping("/tree")
     @Operation(summary = "获取菜单树")
+    @SaCheckPermission("system:menu:list")
     public R<List<SysMenuEntity>> getTree() {
         List<SysMenuEntity> tree = menuService.findTree();
         return R.ok(tree);
@@ -37,6 +40,7 @@ public class SysMenuController {
 
     @GetMapping("/all")
     @Operation(summary = "获取所有菜单列表")
+    @SaCheckPermission("system:menu:list")
     public R<List<SysMenuEntity>> getAll() {
         List<SysMenuEntity> menus = menuService.findAll();
         return R.ok(menus);
@@ -44,6 +48,7 @@ public class SysMenuController {
 
     @GetMapping("/{menuId}")
     @Operation(summary = "获取菜单详情")
+    @SaCheckPermission("system:menu:query")
     public R<SysMenuEntity> getDetail(
             @Parameter(description = "菜单ID") @PathVariable Long menuId) {
         SysMenuEntity menu = menuService.getById(menuId);
@@ -52,6 +57,7 @@ public class SysMenuController {
 
     @GetMapping("/role/{roleId}")
     @Operation(summary = "获取角色拥有的菜单")
+    @SaCheckPermission("system:menu:query")
     public R<List<SysMenuEntity>> getByRoleId(
             @Parameter(description = "角色ID") @PathVariable Long roleId) {
         List<SysMenuEntity> menus = menuService.findByRoleId(roleId);
@@ -60,14 +66,19 @@ public class SysMenuController {
 
     @GetMapping("/user/{userId}")
     @Operation(summary = "获取用户拥有的菜单")
+    @SaCheckPermission("system:user:query")
     public R<List<SysMenuEntity>> getByUserId(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         List<SysMenuEntity> menus = menuService.findByUserId(userId);
         return R.ok(menus);
     }
 
+    // 20261018-chenweihua-安全整改：本端点按调用方给定的 userId 返回其按钮级权限码，
+    // 此前无权限注解，任意登录用户遍历 userId 即可拿到全租户的授权模型字典，
+    // 为定向提权提供精确侦察素材，属 H-4 的主要暴露面。
     @GetMapping("/user/{userId}/perms")
     @Operation(summary = "获取用户拥有的按钮权限")
+    @SaCheckPermission("system:user:query")
     public R<List<String>> getPermsByUserId(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         List<String> perms = menuService.findPermsByUserId(userId);
@@ -76,6 +87,7 @@ public class SysMenuController {
 
     @GetMapping("/parent/{parentId}")
     @Operation(summary = "获取父菜单下的子菜单")
+    @SaCheckPermission("system:menu:query")
     public R<List<SysMenuEntity>> getByParentId(
             @Parameter(description = "父菜单ID") @PathVariable Long parentId) {
         List<SysMenuEntity> menus = menuService.findByParentId(parentId);
@@ -84,6 +96,7 @@ public class SysMenuController {
 
     @PostMapping
     @Operation(summary = "创建菜单")
+    @SaCheckPermission("system:menu:add")
     public R<SysMenuEntity> create(@Validated @RequestBody SysMenuSaveDTO dto) {
         SysMenuEntity menu = menuService.create(dto);
         return R.ok(menu);
@@ -91,6 +104,7 @@ public class SysMenuController {
 
     @PutMapping("/{menuId}")
     @Operation(summary = "更新菜单")
+    @SaCheckPermission("system:menu:edit")
     public R<SysMenuEntity> update(
             @Parameter(description = "菜单ID") @PathVariable Long menuId,
             @Validated @RequestBody SysMenuSaveDTO dto) {
@@ -100,6 +114,7 @@ public class SysMenuController {
 
     @DeleteMapping("/{menuId}")
     @Operation(summary = "删除菜单")
+    @SaCheckPermission("system:menu:remove")
     public R<Void> delete(
             @Parameter(description = "菜单ID") @PathVariable Long menuId) {
         menuService.delete(menuId);
@@ -125,33 +140,24 @@ public class SysMenuController {
         return R.ok(isUnique);
     }
 
+    // 20261018-chenweihua-安全整改：原先取不到登录态时兜底返回 1L / "admin"，
+    // 即把「读不到」伪装成「你是超管」。此处改为 fail-closed，读不到就明确失败。
     @GetMapping("/current/userId")
     @Operation(summary = "获取当前登录用户ID")
     public R<Long> getCurrentUserId() {
-        try {
-            if (StpUtil.isLogin()) {
-                return R.ok(Long.valueOf(StpUtil.getLoginIdAsString()));
-            }
-        } catch (Exception e) {
-            log.debug("获取当前用户ID失败: {}", e.getMessage());
+        if (!StpUtil.isLogin()) {
+            throw new ServiceException("未获取到登录态");
         }
-        return R.ok(1L);
+        return R.ok(Long.valueOf(StpUtil.getLoginIdAsString()));
     }
 
     @GetMapping("/current/userName")
     @Operation(summary = "获取当前登录用户名")
     public R<String> getCurrentUserName() {
-        try {
-            if (StpUtil.isLogin()) {
-                Object loginName = StpUtil.getSession().get("loginName");
-                if (loginName != null) {
-                    return R.ok("获取成功", loginName.toString());
-                }
-                return R.ok("获取成功", StpUtil.getLoginIdAsString());
-            }
-        } catch (Exception e) {
-            log.debug("获取当前用户名失败: {}", e.getMessage());
+        if (!StpUtil.isLogin()) {
+            throw new ServiceException("未获取到登录态");
         }
-        return R.ok("获取成功", "admin");
+        Object loginName = StpUtil.getSession().get("loginName");
+        return R.ok("获取成功", loginName != null ? loginName.toString() : StpUtil.getLoginIdAsString());
     }
 }

@@ -163,6 +163,8 @@ public class ProcessInstanceController {
     public R<Void> updateWorkName(
             @PathVariable String instId,
             @RequestParam String workName) {
+        // 20261017-R2B(R2-033)：改写实例标题属管理动作，模块内无已注册实例管理权限点，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("更新工作名称: instId={}, workName={}", instId, workName);
         processInstanceApplicationService.updateWorkName(instId, workName);
         return R.ok();
@@ -200,6 +202,8 @@ public class ProcessInstanceController {
     @PostMapping("/delete")
     @Operation(summary = "删除流程实例（彻底删除）", description = "删除指定流程实例（兼容旧接口 /process/deleteProcessInst）")
     public R<Void> deleteProcessInst(@Valid @RequestBody DeleteProcessInstDTO dto) {
+        // 20261017-R2B(R2-033)：彻底删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("删除流程实例请求: instId={}, reason={}", dto.getInstId(), dto.getReason());
         processInstanceApplicationService.deleteProcessInst(dto.getInstId(), dto.getReason(), dto.getOperatorId());
         return R.ok();
@@ -210,6 +214,8 @@ public class ProcessInstanceController {
     @PostMapping("/restore")
     @Operation(summary = "恢复流程实例", description = "恢复已删除的流程实例（兼容旧接口 /process/restoreProcessInst）")
     public R<Void> restoreProcessInst(@Valid @RequestBody RestoreProcessInstDTO dto) {
+        // 20261017-R2B(R2-033)：恢复已删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("恢复流程实例请求: instId={}", dto.getInstId());
         processInstanceApplicationService.restoreProcessInst(dto.getInstId(), dto.getOperatorId());
         return R.ok();
@@ -220,6 +226,8 @@ public class ProcessInstanceController {
     @DeleteMapping("/{instId}/logic")
     @Operation(summary = "逻辑删除流程", description = "将流程实例标记为已删除（兼容旧接口 /process/deleteLogic）")
     public R<Void> deleteLogic(@PathVariable String instId) {
+        // 20261017-R2B(R2-033)：逻辑删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("逻辑删除流程请求: instId={}", instId);
         processInstanceApplicationService.deleteLogic(instId);
         return R.ok();
@@ -230,6 +238,8 @@ public class ProcessInstanceController {
     @PostMapping("/stop")
     @Operation(summary = "停止流程", description = "强制终止流程实例（兼容旧接口 /process/stopProcessInst）")
     public R<Void> stopProcessInst(@Valid @RequestBody StopProcessInstDTO dto) {
+        // 20261017-R2B(R2-033)：强制终止实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("停止流程请求: instId={}, reason={}", dto.getInstId(), dto.getReason());
         processInstanceApplicationService.stopProcessInst(dto.getInstId(), dto.getStepId(), dto.getReason(), dto.getOperatorId());
         return R.ok();
@@ -328,6 +338,8 @@ public class ProcessInstanceController {
     @PutMapping("/{instId}/suspend")
     @Operation(summary = "挂起流程", description = "挂起指定的流程实例")
     public R<Void> suspend(@Parameter(description = "流程实例ID") @PathVariable String instId) {
+        // 20261017-R2B(R2-033)：挂起实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("挂起流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.suspend(instId, userId);
@@ -339,6 +351,8 @@ public class ProcessInstanceController {
     @PutMapping("/{instId}/activate")
     @Operation(summary = "激活流程", description = "激活已挂起的流程实例")
     public R<Void> activate(@Parameter(description = "流程实例ID") @PathVariable String instId) {
+        // 20261017-R2B(R2-033)：激活实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("激活流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.activate(instId, userId);
@@ -350,6 +364,8 @@ public class ProcessInstanceController {
     @DeleteMapping("/{instId}")
     @Operation(summary = "删除流程", description = "删除指定的流程实例")
     public R<Void> delete(@Parameter(description = "流程实例ID") @PathVariable String instId) {
+        // 20261017-R2B(R2-033)：删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("删除流程请求: instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
@@ -362,6 +378,8 @@ public class ProcessInstanceController {
     @Operation(summary = "取消流程", description = "取消进行中的流程实例")
     public R<Void> cancel(@Parameter(description = "流程实例ID") @PathVariable String instId,
                            @Parameter(description = "取消原因") @RequestParam(required = false) String reason) {
+        // 20261017-R2B(R2-033)：取消进行中实例属管理动作（发起人撤回走 /withdraw 独立接口），内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("取消流程请求: instId={}, reason={}, userId={}", instId, reason, userId);
         processInstanceApplicationService.cancel(instId, reason, userId);
@@ -375,6 +393,8 @@ public class ProcessInstanceController {
     public R<Void> terminate(@PathVariable String instId,
                               @Parameter(description = "步骤ID") @RequestParam(required = false) String stepId,
                               @Parameter(description = "终止原因") @RequestParam(required = false) String reason) {
+        // 20261017-R2B(R2-033)：终止实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("终止流程请求: instId={}, stepId={}, reason={}, userId={}", instId, stepId, reason, userId);
         processInstanceApplicationService.terminate(instId, stepId);
@@ -386,6 +406,8 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/restore-legacy")
     @Operation(summary = "恢复流程", description = "恢复已删除的流程实例（兼容旧接口 /process/restoreProcessInst）")
     public R<Void> restoreLegacy(@PathVariable String instId) {
+        // 20261017-R2B(R2-033)：恢复已删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("恢复流程请求: instId={}", instId);
         processInstanceApplicationService.restore(instId);
         // 20260718-记录操作日志（操作人未知，留 null）
@@ -396,6 +418,8 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/restore")
     @Operation(summary = "恢复流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/restore 调用")
     public R<Void> restoreByPath(@PathVariable String instId) {
+        // 20261017-R2B(R2-033)：恢复实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("恢复流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.restore(instId);
@@ -407,6 +431,8 @@ public class ProcessInstanceController {
     @PostMapping("/{instId}/delete")
     @Operation(summary = "删除流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/delete 调用")
     public R<Void> deleteByPath(@PathVariable String instId) {
+        // 20261017-R2B(R2-033)：删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.delete(instId, userId);
@@ -418,6 +444,8 @@ public class ProcessInstanceController {
     @DeleteMapping("/{instId}/thorough-delete")
     @Operation(summary = "彻底删除流程实例(路径兼容)", description = "兼容前端 /workflow/process/instance/{instId}/thorough-delete 调用")
     public R<Void> thoroughDelete(@PathVariable String instId) {
+        // 20261017-R2B(R2-033)：彻底删除实例属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         String userId = currentLoginIdOrNull();
         log.info("彻底删除流程实例(路径兼容): instId={}, userId={}", instId, userId);
         processInstanceApplicationService.deleteProcessInst(instId, "thorough-delete", userId);
@@ -516,6 +544,8 @@ public class ProcessInstanceController {
     public R<Void> updateUrgency(
             @PathVariable String instId,
             @RequestParam String urgency) {
+        // 20261017-R2B(R2-033)：改写实例紧急程度属管理动作，内联管理员守卫
+        assertInstanceManageAdmin();
         log.info("更新紧急程度: instId={}, urgency={}", instId, urgency);
         processInstanceApplicationService.updateUrgency(instId, urgency);
         return R.ok();
@@ -632,6 +662,17 @@ public class ProcessInstanceController {
      */
     private String currentLoginIdOrNull() {
         return getCurrentUserId();
+    }
+
+    /**
+     * 20261017-R2B(R2-033)：流程实例生命周期管理写操作（挂起/激活/取消/终止/删除/恢复/改标题/改紧急程度）
+     * 属管理动作。模块内无已注册的实例管理权限点（新增需数据库菜单配置，否则全员 403），
+     * 按 fix-spec 权限点决策规则③内联管理员守卫：非管理员直接拒绝。
+     */
+    private void assertInstanceManageAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限执行流程实例管理操作，请联系管理员");
+        }
     }
 
     /**

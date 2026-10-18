@@ -3,6 +3,7 @@ package org.flowengine.formtabledocument.application.formtabledocument.service.i
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.exception.BusinessException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.formtabledocument.application.formtabledocument.dto.FormTableDocDetailVO;
 import org.flowengine.formtabledocument.application.formtabledocument.dto.FormTableDocSaveDTO;
 import org.flowengine.formtabledocument.application.formtabledocument.service.FormTableDocAppService;
@@ -155,7 +156,13 @@ public class FormTableDocAppServiceImpl implements FormTableDocAppService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean deleteDocument(Long docId) {
+    public boolean deleteDocument(Long docId, String userId) {
+        // R2-F-19：删除需编辑权限（owner/被授权编辑/管理员）
+        FeFormTableDocPO doc = docMapper.selectByDocId(docId);
+        if (doc == null) {
+            throw new BusinessException("文档不存在");
+        }
+        assertManageable(doc, userId, true);
         userMapper.deleteDocUsers(docId);
         contentMapper.deleteContent(docId);
         return docMapper.deleteDoc(docId) > 0;
@@ -243,11 +250,13 @@ public class FormTableDocAppServiceImpl implements FormTableDocAppService {
     }
 
     @Override
-    public byte[] exportDocument(Long docId) {
+    public byte[] exportDocument(Long docId, String userId) {
         FeFormTableDocPO doc = docMapper.selectByDocId(docId);
         if (doc == null) {
             throw new org.flowengine.common.exception.BusinessException("文档不存在");
         }
+        // R2-F-19：导出需只读权限（owner/被授权只读/管理员）
+        assertManageable(doc, userId, false);
         FeFormTableContentPO content = contentMapper.selectByDocId(docId);
         String json = "{}";
         if (content != null && content.getContent() != null) {
@@ -257,16 +266,34 @@ public class FormTableDocAppServiceImpl implements FormTableDocAppService {
     }
 
     @Override
-    public Map<String, Object> shareDocument(Long docId) {
+    public Map<String, Object> shareDocument(Long docId, String userId) {
         FeFormTableDocPO doc = docMapper.selectByDocId(docId);
         if (doc == null) {
             throw new org.flowengine.common.exception.BusinessException("文档不存在");
         }
+        // R2-F-19：分享需编辑权限（owner/被授权编辑/管理员）
+        assertManageable(doc, userId, true);
         String token = java.util.UUID.randomUUID().toString();
         return Map.of(
                 "shareToken", token,
                 "shareUrl", "http://example.com/share/" + token,
                 "expireTime", java.time.LocalDateTime.now().plusDays(7).toString()
         );
+    }
+
+    /**
+     * R2-F-19：文档操作权限判定——owner(createBy)、被授权编辑/只读、管理员放行；needEdit=true 要求编辑权限，否则只读即可
+     */
+    private void assertManageable(FeFormTableDocPO doc, String userId, boolean needEdit) {
+        if (LoginHelper.isAdmin()) {
+            return;
+        }
+        if (doc.getCreateBy() != null && doc.getCreateBy().equals(userId)) {
+            return;
+        }
+        if (needEdit ? hasEditPermission(doc.getId(), userId) : hasReadPermission(doc.getId(), userId)) {
+            return;
+        }
+        throw new BusinessException("无权操作该文档");
     }
 }

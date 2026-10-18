@@ -1,5 +1,6 @@
 package org.flowengine.market.application.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -8,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.market.common.MarketConstants;
 import org.flowengine.market.infrastructure.mapper.MarketCourseMapper;
 import org.flowengine.market.infrastructure.persistence.MarketCoursePO;
+import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -82,6 +85,11 @@ public class MarketCourseService {
      * 更新课程
      */
     public void updateCourse(String id, MarketCoursePO course) {
+        MarketCoursePO existing = courseMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("课程不存在");
+        }
+        checkOwner(existing.getCreateUser());
         course.setId(id);
         courseMapper.updateById(course);
         log.info("[Market] Update course, id={}", id);
@@ -91,8 +99,27 @@ public class MarketCourseService {
      * 删除课程
      */
     public void deleteCourse(String id) {
+        MarketCoursePO existing = courseMapper.selectById(id);
+        if (existing == null) {
+            throw new ServiceException("课程不存在");
+        }
+        checkOwner(existing.getCreateUser());
         courseMapper.deleteById(id);
         log.info("[Market] Delete course, id={}", id);
+    }
+
+    /**
+     * 归属校验：超级管理员放行；否则仅创建本人可改/删
+     */
+    private void checkOwner(String createUser) {
+        if (LoginHelper.isSuperAdmin()) {
+            return;
+        }
+        String currentLoginId = StpUtil.getLoginIdAsString();
+        if (currentLoginId.equals(createUser)) {
+            return;
+        }
+        throw new ServiceException("无权操作他人发布的课程");
     }
 
     // ==================== 查询方法（TODO 完善） ====================

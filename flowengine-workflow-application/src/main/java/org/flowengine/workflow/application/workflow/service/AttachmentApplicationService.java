@@ -81,15 +81,14 @@ public class AttachmentApplicationService {
             boolean deleted = ossUploadGateway.delete(relativePath);
             if (deleted) {
                 log.info("OSS文件删除成功: path={}", relativePath);
+
+                // 4. 仅在 OSS 对象确实删除成功后才软删附件记录；
+                //    OSS 删除失败（对象不存在/服务异常）时不再删记录，避免文件残留却失去记录关联。
+                attachmentRepository.delete(attachment.getFileId());
+                log.info("附件记录删除成功: id={}", attachment.getId());
             } else {
                 log.warn("OSS文件不存在或删除失败: path={}", relativePath);
             }
-
-            // 4. 附件记录软删除。
-            //    走到这里 attachment 必然非空（第 2 步已判空返回），原先的 `if (attachment != null)`
-            //    是永真分支，纯噪声，去掉。
-            attachmentRepository.delete(attachment.getFileId());
-            log.info("附件记录删除成功: id={}", attachment.getId());
 
             // 返回值以「OSS 对象是否真的被删除」为准。
             // 修复前无论 OSS 删除成功与否都返回 true：对象不存在时调用方会误以为文件已清掉，

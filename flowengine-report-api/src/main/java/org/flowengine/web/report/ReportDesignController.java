@@ -145,7 +145,8 @@ public class ReportDesignController {
     @Operation(summary = "删除报表", description = "删除报表")
     public R<Boolean> deleteReport(
             @Parameter(description = "报表ID") @PathVariable Long reportId) {
-        boolean result = reportDesignApplicationService.deleteReport(reportId);
+        // R2-F-12：删除带归属校验（服务层比对 createBy / 管理员）
+        boolean result = reportDesignApplicationService.deleteReport(reportId, getCurrentUserId());
         return R.ok(result);
     }
 
@@ -156,7 +157,8 @@ public class ReportDesignController {
     @Operation(summary = "批量删除报表", description = "批量删除报表")
     public R<Integer> deleteReports(
             @Parameter(description = "报表ID列表") @RequestBody List<Long> reportIds) {
-        int result = reportDesignApplicationService.deleteReports(reportIds);
+        // R2-F-12：批量删除逐条归属校验（服务层比对 createBy / 管理员）
+        int result = reportDesignApplicationService.deleteReports(reportIds, getCurrentUserId());
         return R.ok(result);
     }
 

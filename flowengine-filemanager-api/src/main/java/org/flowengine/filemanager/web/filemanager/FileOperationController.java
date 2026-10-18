@@ -48,6 +48,22 @@ public class FileOperationController {
         if (!result.isValid()) {
             log.warn("[文件上传] 安全验证失败: {}, filename={}",
                 result.getMessage(), result.getOriginalName());
+            return result;
+        }
+
+        // 20261018-chenweihua-安全整改（H-8）：validate() 的黑名单只覆盖可执行/脚本类，
+        // html/svg/xml 放行；本模块落盘目录静态映射 + security.excludes 的 /**/*.html
+        // 会让上传的脚本文件匿名可访问，构成同源存储型 XSS。
+        // 收敛在本方法内，返回类型不变，调用方无需改动。
+        String originalName = file.getOriginalFilename();
+        String suffix = originalName == null ? ""
+            : originalName.substring(originalName.lastIndexOf(".") + 1).toLowerCase(java.util.Locale.ROOT);
+        if (FileSecurityValidator.XSS_CAPABLE_EXTENSIONS.contains(suffix)) {
+            log.warn("[Security] 文件上传命中可执行脚本后缀: filename={}, suffix={}", originalName, suffix);
+            FileSecurityValidator.ValidationResult rejected = new FileSecurityValidator.ValidationResult();
+            rejected.setValid(false);
+            rejected.setMessage("不支持的文件类型: ." + suffix);
+            return rejected;
         }
         return result;
     }

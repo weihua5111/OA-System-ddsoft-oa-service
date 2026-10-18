@@ -29,18 +29,8 @@
             <artifactId>flowengine-common-result</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.dromara.sms4j</groupId>
             <artifactId>sms4j-spring-boot-starter</artifactId>
-        </dependency>
-
-        <!-- RuoYi Common Redis-->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-redis</artifactId>
         </dependency>
 
     </dependencies>

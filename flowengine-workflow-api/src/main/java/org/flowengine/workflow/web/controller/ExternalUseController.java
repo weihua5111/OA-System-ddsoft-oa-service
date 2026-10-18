@@ -11,6 +11,8 @@ import org.flowengine.workflow.application.workflow.service.ExternalUseService;
 import org.flowengine.workflow.application.workflow.vo.ExternalConfigVO;
 import org.flowengine.workflow.infrastructure.workflow.persistence.ExternalConfigPO;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -87,6 +89,8 @@ public class ExternalUseController {
     @PostMapping("/config")
     @Operation(summary = "保存外部配置", description = "保存外部系统配置")
     public R<String> saveConfig(@Validated @RequestBody ExternalConfigPO config) {
+        // 20261017-R2B(R2-040)：外部接入方配置管理属管理动作，无已注册权限点，内联管理员守卫
+        assertExternalConfigAdmin();
         log.info("保存外部系统配置: system={}", config.getExternalSystem());
         externalUseService.saveConfig(config);
         return new R<>(R.SUCCESS_CODE, "保存成功", null);
@@ -96,6 +100,7 @@ public class ExternalUseController {
     @Operation(summary = "删除外部配置", description = "删除外部系统配置")
     public R<String> deleteConfig(
             @Parameter(description = "配置ID") @PathVariable String configId) {
+        assertExternalConfigAdmin();
         log.info("删除外部系统配置: configId={}", configId);
         externalUseService.deleteConfig(configId);
         return new R<>(R.SUCCESS_CODE, "删除成功", null);
@@ -132,6 +137,7 @@ public class ExternalUseController {
     @Operation(summary = "启用外部流程(兼容)")
     public R<Void> enableExternal(@RequestParam(required = false) String configId,
                                   @RequestParam(required = false) String id) {
+        assertExternalConfigAdmin();
         String resolvedId = configId != null && !configId.isBlank() ? configId : id;
         try {
             externalUseService.updateExternalEnabled(resolvedId, true);
@@ -145,12 +151,24 @@ public class ExternalUseController {
     @Operation(summary = "停用外部流程(兼容)")
     public R<Void> disableExternal(@RequestParam(required = false) String configId,
                                    @RequestParam(required = false) String id) {
+        assertExternalConfigAdmin();
         String resolvedId = configId != null && !configId.isBlank() ? configId : id;
         try {
             externalUseService.updateExternalEnabled(resolvedId, false);
             return R.ok();
         } catch (Exception e) {
             return R.fail(e.getMessage());
+        }
+    }
+
+    /**
+     * 20261017-R2B(R2-040)：外部接入方配置（保存/删除/启用/停用）属管理动作。
+     * 模块内无已注册的 external:config:manage 权限点（新增需数据库菜单配置，否则全员 403），
+     * 按 fix-spec 权限点决策规则③内联管理员守卫。
+     */
+    private void assertExternalConfigAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new WorkflowBusinessException(403, "无权限管理外部接入配置，请联系管理员");
         }
     }
 }

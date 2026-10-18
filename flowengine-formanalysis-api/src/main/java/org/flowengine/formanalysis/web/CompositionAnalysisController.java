@@ -52,7 +52,8 @@ public class CompositionAnalysisController {
     @DeleteMapping("/delete/{id}")
     public R<Void> deleteComposition(
             @Parameter(description = "组成分析ID") @PathVariable Long id) {
-        compositionService.deleteComposition(id);
+        // R2-F-20：删除校验 owner/管理员（服务层）
+        compositionService.deleteComposition(id, LoginHelper.getUserIdStr());
         return R.ok();
     }
 
@@ -134,7 +135,8 @@ public class CompositionAnalysisController {
     public R<CompositionAnalysisVO> mergeSmallGroups(
             @Parameter(description = "组成分析ID") @PathVariable Long id,
             @Parameter(description = "最小占比(百分比)") @RequestParam(defaultValue = "5.0") Double minPercentage) {
-        CompositionAnalysisVO result = compositionService.mergeSmallGroups(id, minPercentage);
+        // R2-F-20：合并小分组写操作校验 owner/管理员（服务层）
+        CompositionAnalysisVO result = compositionService.mergeSmallGroups(id, minPercentage, LoginHelper.getUserIdStr());
         return R.ok(result);
     }
 }

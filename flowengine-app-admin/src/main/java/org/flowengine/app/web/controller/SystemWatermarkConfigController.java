@@ -12,6 +12,7 @@ import org.flowengine.app.web.domain.vo.SystemWatermarkConfigVo;
 import org.flowengine.app.web.service.ISystemWatermarkConfigService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,12 +34,22 @@ public class SystemWatermarkConfigController {
     private final ISystemWatermarkConfigService watermarkConfigService;
 
     /**
+     * 全局配置写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 创建水印配置
      */
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建水印配置", description = "创建新的水印配置")
     public R<Long> create(@Valid @RequestBody SystemWatermarkConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限创建全局配置");
+        }
         Long id = watermarkConfigService.create(bo);
         return R.ok("创建成功", id);
     }
@@ -50,6 +61,9 @@ public class SystemWatermarkConfigController {
     @PutMapping("/update")
     @Operation(summary = "更新水印配置", description = "更新水印配置信息")
     public R<Void> update(@Valid @RequestBody SystemWatermarkConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限更新全局配置");
+        }
         boolean result = watermarkConfigService.update(bo);
         return result ? R.ok() : R.fail("更新失败");
     }
@@ -61,6 +75,9 @@ public class SystemWatermarkConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除水印配置", description = "删除指定水印配置")
     public R<Void> delete(@Parameter(description = "配置ID") @RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除全局配置");
+        }
         boolean result = watermarkConfigService.delete(id);
         return result ? R.ok() : R.fail("删除失败");
     }

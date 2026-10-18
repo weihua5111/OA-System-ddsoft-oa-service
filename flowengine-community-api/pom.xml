@@ -81,12 +81,6 @@
             <artifactId>flowengine-common-security</artifactId>
         </dependency>
 
-        <!-- RuoYi 通用核心 -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-
         <!-- RuoYi 通用Web（提供 SpringUtils 等） -->
         <dependency>
             <groupId>org.flowengine</groupId>

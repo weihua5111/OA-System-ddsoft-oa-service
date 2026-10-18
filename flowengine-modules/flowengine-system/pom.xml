@@ -87,14 +87,6 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-redis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-redis</artifactId>
         </dependency>
     </dependencies>

@@ -74,6 +74,7 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
 
     @Override
     public List<AnnouncementDTO> list(String groupId) {
+        assertMember(groupId);
         return announcementRepository.findByGroupId(groupId).stream()
             .map(this::toDTO)
             .collect(Collectors.toList());
@@ -85,7 +86,17 @@ public class ImGroupAnnouncementServiceImpl implements ImGroupAnnouncementServic
         if (announcement == null || announcement.getDeleted()) {
             throw new IllegalArgumentException("公告不存在");
         }
+        assertMember(announcement.getGroupId());
         return toDTO(announcement);
+    }
+
+    /**
+     * 只读访问也需校验当前用户是该群成员，避免枚举 groupId/公告ID 读取他人群公告。
+     */
+    private void assertMember(String groupId) {
+        Long userId = getCurrentUserId();
+        memberRepository.findByGroupIdAndUserId(groupId, String.valueOf(userId))
+            .orElseThrow(() -> new IllegalArgumentException("您不在该群中，无权查看群公告"));
     }
 
     @Override

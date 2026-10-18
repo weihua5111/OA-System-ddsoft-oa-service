@@ -197,7 +197,11 @@ spring:
     baseline-description: "FlowEngine Reborn baseline - flyway_schema_history 初始化"
     validate-on-migrate: true
     clean-disabled: true  # 禁止 flyway clean, 防止误删库
-    out-of-order: false   # 严格按版本顺序执行, 防止跳过版本
+    # 20261018-chenweihua：归档 db/migration 下的历史迁移后，这些版本号（如 20260409、20260805）
+    # 低于本库已应用的 20260924。Flyway 默认 out-of-order=false，遇到「已应用版本之后又出现
+    # 更小版本」的未应用迁移会直接拒绝启动，因此这里开启按序补跑。
+    # 归档进来的迁移均已逐个做过「事务内试跑 + 回滚」验证，对现有库是幂等 no-op。
+    out-of-order: true
     placeholder-replacement: false  # PG 原生 SQL 里的 ${} 是 PG 变量, 不让 Flyway 替换
   threads:
     # 20260323-陈伟华-优化：开启虚拟线程（JDK 21+ 支持），大幅提升 IO 密集型任务吞吐量
@@ -316,8 +320,10 @@ sa-token:
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
   # Token 超时时间（秒），默认2小时
   timeout: 7200
-  # Token 活跃超时时间（秒），无操作后过期，-1 表示禁用（避免旧 token 被冻结导致登录失败）
-  active-timeout: -1
+  # Token 活跃超时时间（秒）：连续 30 分钟无任何请求视为空闲失效，-1 表示禁用。
+  # 20261017-R3-004：原先 -1 禁用空闲超时，窃取到的 token 在 2h 绝对有效期内始终可用；
+  # 长连接（SSE/WebSocket）握手走短时效连接票据，不依赖 token 的活跃续签，故收紧为 1800 不影响。
+  active-timeout: 1800
   # 20260908-陈伟华-启用JWT以支持extra扩展参数，now-timeout为0时启用JWT模式
   now-timeout: 0
   # 20261017-chenweihua（N-51，用户决策整段删除）：原此处有一整段 sa-token.excludes，
@@ -331,6 +337,11 @@ sa-token:
 # security配置
 security:
   # 排除路径（无需登录即可访问）
+  # 20261017-安全整改（F-01）：只保留"确实无法携带登录态"的基础路径与登录入口；
+  # 业务模块前缀一律不再整段排除，改为只放行其静态文件路径（见下方 /*/*.* 段）。
+  # 原因：前缀式排除会让整条 SaInterceptor 不执行，模块内所有 @SaCheckPermission 一并失效，
+  # 匿名即可增删改业务数据（详见 docs/20261017-后端安全审计报告.md F-01）。
+  # 如个别业务端点确需匿名访问，请逐方法标注 @SaIgnore 并说明理由，不要再加前缀排除。
   excludes:
     - /*.html
     - /**/*.html
@@ -340,16 +351,22 @@ security:
     - /error
     - /*/api-docs
     - /*/api-docs/**
-    - /api/performance
+    # 20261017-R3-009：删除死规则 /api/performance（全仓无对应控制器映射）；
+    # 真实租户下拉端点为 /auth/tenant/list（AuthController 类级 @SaIgnore 放行），
+    # 原 /api/tenant/list 全仓无映射，属失效白名单，一并删除。
     # 20261016-chenweihua-安全加固：删除 /ws-redis/** 排除（重复出现两次）。
     # 该端点是 Redis 命令终端，握手请求必须走 Sa-Token 登录校验。
     - /studio/collab
     - /auth/code
     - /auth/login
     - /api/login
-    - /api/tenant/list
     # IM 传输层接口（token 通过 query 参数传入，手动验证）
-    - /fe/im/transport/**
+    # 20261018-chenweihua-安全整改（M-3）：原为整段前缀 /fe/im/transport/**，
+    # 命中 excludePathPatterns 后 SaInterceptor 整条不执行，控制器上的类级
+    # @SaCheckLogin 一并成为死注解，8 个诊断端点匿名可达（已实测 200 满数据，
+    # 泄露 instanceId / JVM 版本 / WebTransport 端口 / token 传参位置）。
+    # 只保留确实无法携带登录态的 SSE 握手端点，其余回归全局登录校验。
+    - /fe/im/transport/sse/connect
     # 20261016-chenweihua-安全加固：删除此处的 /ws-redis/** 排除。
     # Redis WebSocket CLI 不再免认证，且默认不注册（flowengine.redis-console.enabled=false）。
     # 开发时间：2026-09-07
@@ -365,29 +382,47 @@ security:
     # 影响：所有工作流业务接口现在需要登录认证
     # 例外：流程图图片接口仍需排除（<img>标签无法携带token）
     # - /workflow/**
-    - /avatar/**
-    - /pdf/**
-    - /carousel/**
-    - /im/**
-    - /form/**
-    - /onlineform/**
-    - /community/**
-    - /personnel/**
-    - /app/**
-    - /wiki/**
-    - /meeting/**
-    - /oaproject/**
-    - /ebook/**
-    - /news/**
-    - /questionnaire/**
-    - /vote/**
+    # 20261017-安全整改（F-01）：静态资源目录改为「只放行文件路径」，不再放行整个前缀。
+    #
+    # 背景：WebMvcConfig#addResourceHandlers 把 27 个上传目录全部映射成 /{module}/**，
+    # 而这些前缀同时被业务控制器占用（如 /carousel/list、/wiki/article/1、/im/mail/inbox）。
+    # 原来写 /{module}/** 的排除会让整条 SaInterceptor 不执行，模块内所有 @SaCheckPermission
+    # 一并失效 —— 匿名即可增删改业务数据（审计报告 F-01）。
+    #
+    # 为什么不能直接删干净：这些目录里的图片由 <img src="/avatar/..."> 直接加载，
+    # 浏览器不会带 Authorization 头（本项目 token 只走 header，不走 cookie），删了会白图。
+    #
+    # 方案：上传文件固定落在 {module}/{yyyy-MM}/{filename}（FileStorageUtils），
+    # 用 /{module}/*/*.* 精确匹配「有扩展名的文件」，业务接口（路径无扩展名）一律要求登录。
+    # 好处：以后任何人在这 20 个前缀下新增控制器，都自动受登录保护，不会重蹈 F-01。
+    # 注意：excludePathPatterns 走 Spring 6 PathPattern，** 不能出现在中间，
+    # 所以只能写 /*/*.*，不能写 /**/*.*。
+    - /avatar/*/*.*
+    - /pdf/*/*.*
+    - /files/im/*/*.*
+    - /carousel/*/*.*
+    - /im/*/*.*
+    - /form/*/*.*
+    - /onlineform/*/*.*
+    - /community/*/*.*
+    - /personnel/*/*.*
+    - /app/*/*.*
+    - /wiki/*/*.*
+    - /meeting/*/*.*
+    - /oaproject/*/*.*
+    - /ebook/*/*.*
+    - /newscollect/*/*.*
+    - /questionnaire/*/*.*
+    - /vote/*/*.*
+    - /home/*/*.*
+    - /panel/*/*.*
+    - /report/*/*.*
+    - /library/*/*.*
+    - /cms/*/*.*
+    - /note/*/*.*
     # ✅ 20260909-新增：分片上传接口需要认证（不排除）
     # 原因：分片上传涉及文件上传操作，需要用户登录认证
     # - /admin/file_upload/**
-    - /home/**
-    - /panel/**
-    - /report/**
-    - /library/**
     # 20261017-chenweihua-安全加固（N-49，审计报告 P0）：删除 /attendance/** 排除。
     # 原因：该前缀把 /attendance/admin/** 的增删改一并放行 —— AttendanceAdminController
     # 的 @SaCheck 注解数为 0，且命中 excludes 后整条 SaInterceptor 不执行（补注解也无效），
@@ -396,8 +431,6 @@ security:
     # （见 AttendanceAdminController 的 attendance:admin:* 注解）。
     # 原规则（已删除）：
     # - /attendance/**
-    - /cms/**
-    - /note/**
     # 20261017-chenweihua-安全加固（N-48，审计报告 P0）：删除失效的 /flowable-api/** 僵尸规则。
     # 真实路径是 /process-api /cmmn-api /dmn-api /event-registry-api /idm-api（见本文件上方注释），
     # 该 pattern 与真实路径完全不匹配，既没排除也没鉴权，只会误导后续维护者。
@@ -449,6 +482,18 @@ tenant:
     - fe_file_filtering_rule
     - fe_file_reading_record
     - fe_file_record
+  # 写操作租户守卫（F-04，实现见 TenantWriteGuardFilter）
+  # 背景：无租户上下文时 PlusTenantLineHandler 会回落到 default-tenant-id，
+  #       等于「本该拒绝的写操作静默写进默认租户」。本开关只管 HTTP 写请求，
+  #       异步线程/定时任务不受影响。
+  #   off     —— 关闭
+  #   log     —— 只打 WARN（默认值，用于上线前摸底，不阻断业务）
+  #   enforce —— 直接返回 403，不再落库
+  # 推进：先跑 log 观察 [TenantWriteGuard] 日志 → 给合法调用方补租户上下文或加入
+  #       exclude-paths → 置 enforce 并写进生产配置基线。
+  write-guard:
+    mode: ${TENANT_WRITE_GUARD_MODE:log}
+    exclude-paths: ${TENANT_WRITE_GUARD_EXCLUDE_PATHS:/auth/**,/sso/**,/login,/register,/logout,/actuator/**,/files/**,/guest/**,/profile/**,/error}
   # 排除表
   excludes:
     - sys_menu
@@ -553,6 +598,40 @@ flowengine:
     # 通用段的白名单里没有它，于是该实例所有请求被判非法跨域（登录 403）。
     # 现改为按环境分置：开发端口在 application-dev.yml，生产靠环境变量注入。
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  onlyoffice:
+    # 20261018-chenweihua：此前 flowengine.onlyoffice 在**任何生效配置里都不存在**，
+    # 只有 src/main/resources/config/onlyoffice-example.yml 里有示例值，而 Spring Boot
+    # 不加载那个文件。结果 jwt-secret 恒为空 → OnlyOfficeUtil#isTokenEnabled() 恒 false →
+    # OfficeEditorCallbackController 的 N-02 JWT 守卫静默失效。
+    # 下面把默认值写进生效配置，各项都能用环境变量覆盖。
+    #
+    # 【jwt-secret 的作用边界，读之前先看这段】
+    #   出站：后端连 DS 时用它签发 config.token，DS 会校验。这一侧只要有值就生效，不依赖 DS。
+    #   入站：DS 回调后端时是否回传 token，取决于 **DS 侧自己的 token 开关**；
+    #         DS 没开的话回调里根本没有 token，后端无从校验。
+    #   所以入站校验由 require-callback-token 单独控制，默认 false —— 先让集成跑起来。
+    #
+    # 【残余风险，如实说明】
+    #   require-callback-token=false 时回调不做签名校验，任何已登录用户都能伪造 status=2 + url
+    #   让服务端回源下载并落盘（SSRF → 任意文件写）。/fe/file/office/callback 不在
+    #   security.excludes 内，所以匿名用户打不到，登录用户可以。
+    #   闭合这一条需要 Document Server 与后端配同一个密钥、并在 DS 侧打开 token，
+    #   然后把 require-callback-token 置为 true。
+    #
+    # 【默认值怎么用】
+    #   下面的默认值开箱即用，两端直接跑。是否换成长度更足、随机生成的密钥由你决定；
+    #   替换时 jwt 是 HMAC-SHA256，两端必须整对一致，只换一端会导致验签失败。
+    enabled: ${ONLYOFFICE_ENABLED:true}
+    api-url: ${ONLYOFFICE_API_URL:}
+    jwt-secret: ${ONLYOFFICE_JWT_SECRET:flowengine-onlyoffice-jwt-default-secret}
+    require-callback-token: ${ONLYOFFICE_REQUIRE_CALLBACK_TOKEN:false}
+    edition: ${ONLYOFFICE_EDITION:community}
+    callback-url: ${ONLYOFFICE_CALLBACK_URL:}
+    file-download-url: ${ONLYOFFICE_FILE_DOWNLOAD_URL:}
+    # 20261018-chenweihua-安全加固（M-11）：DS 保存回调里的 url 由服务端回源下载，
+    # 原先没有字节上限，伪造一个指向大文件的 url 就能把磁盘写满。
+    # 默认 50MB，与 kkfileview.preview.max-file-size 对齐；文档更大就调大这个值。
+    max-callback-download-size: ${ONLYOFFICE_MAX_CALLBACK_DOWNLOAD_SIZE:52428800}
   studio:
     # 20261001-chenweihua：协作免登录收窄——默认拒绝访客，握手必须携带有效 token
     collab:
@@ -571,6 +650,18 @@ flowengine:
     start-authority:
       # deny=无权限配置拒绝发起（代码默认）；allow=历史兼容放行。补齐权限数据后请改为 deny
       empty-policy: allow
+  # 文件预览（fe 文件中心在线预览）
+  preview:
+    # 20261018-chenweihua-修复启动失败：安全整改 F-06 把 @Value 的硬编码默认值去掉了，
+    # 并在 FeFilePreviewService 加了 @PostConstruct fail-fast，但三个 profile 都没配这个键。
+    # 缺配置时该 @PostConstruct 直接抛 IllegalStateException，
+    # 表现为启动期 UnsatisfiedDependencyException（feFilePreviewService → fileManagerScheduledTask），
+    # 报错信息与真实原因完全对不上号，排查成本很高。
+    #
+    # 这里给基线一个仅限本机的弱默认值，保证 dev/本地能起来；
+    # 生产 profile 必须覆盖（见 application-prod.yml，那里刻意不给默认值，保持 fail-fast）。
+    # 环境变量优先于本默认值。
+    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
   oa:
     enabled: true
   market:
@@ -589,8 +680,8 @@ flowengine:
     mqtt-enabled: false  # 默认关闭，部署EMQX后设为true
     mqtt:
       broker-url: tcp://localhost:1883  # MQTT Broker地址
-      username: admin  # EMQX默认用户名
-      password: public  # EMQX默认密码
+      username: ${IM_MQTT_USERNAME:admin}  # EMQX默认用户名，环境变量 IM_MQTT_USERNAME 覆盖
+      password: ${IM_MQTT_PASSWORD:public}  # EMQX默认密码，环境变量 IM_MQTT_PASSWORD 覆盖
       client-id-prefix: flowengine-im-server
       topic-prefix: im
       qos: 1  # 质量保证：0=最多一次, 1=至少一次, 2=恰好一次
@@ -729,6 +820,9 @@ mybatis-encryptor:
   # 是否开启加密
   enable: false
   # 默认加密算法
+  # ⚠️ R3-026：BASE64 只是可逆编码（Base64Encryptor 无密钥），不是加密；这里仅为框架兜底默认值。
+  # 当前 enable=false 且全仓无 @EncryptField 使用点，拦截器不生效，无实际风险；
+  # 未来若开启加密，必须把这里显式改为 AES/SM4 并配置 password，禁止仅切 enable 而沿用 BASE64。
   algorithm: BASE64
   # 编码方式 BASE64/HEX。默认BASE64
   encode: BASE64
@@ -869,6 +963,19 @@ management:
       show-details: never
     logfile:
       external-file: ./logs/sys-console.log
+
+--- # Actuator Basic 鉴权凭据（R3-005）
+# SecurityConfig 的 SaServletFilter 对 /actuator/** 做 BasicAuth，凭据取自下面两个属性。
+# 原先 dev/prod yml 中该段全部注释、从未配置，属性为 null，BasicAuth 校验目标退化为
+# 字面量 "null:null"（知道约定的请求方发 Basic base64("null:null") 即可通过）。
+# 按项目 ${ENV:默认} 惯例给本地兜底值，生产必须用环境变量覆盖为强口令：
+#   ACTUATOR_BASIC_USERNAME / ACTUATOR_BASIC_PASSWORD
+spring:
+  boot:
+    admin:
+      client:
+        username: ${ACTUATOR_BASIC_USERNAME:actuator}
+        password: ${ACTUATOR_BASIC_PASSWORD:flowengine-actuator-local-dev-only}
 
 --- # Sprint C优化：SSE推送配置
 sse:

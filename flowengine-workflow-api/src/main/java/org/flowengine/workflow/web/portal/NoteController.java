@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.workflow.application.portal.dto.NoteDTO;
 import org.flowengine.workflow.application.portal.dto.NoteLabelDTO;
 import org.flowengine.workflow.application.portal.dto.NoteShareDTO;
@@ -20,6 +21,9 @@ import org.springframework.validation.annotation.Validated;
 
 /**
  * 笔记控制器
+ * <p>
+ * 20261017-安全整改：userId 一律从 Sa-Token 会话获取（LoginHelper.getUserIdStr()），
+ * 不再接受客户端传入，杜绝越权读写/删除他人笔记（F-07）。
  */
 @Slf4j
 @RestController
@@ -38,9 +42,9 @@ public class NoteController {
     @GetMapping("/list")
     @Operation(summary = "获取笔记列表", description = "分页获取用户的笔记列表")
     public R<List<NoteDTO>> getNotes(
-            @Parameter(description = "当前用户ID") @RequestParam String userId,
             @Parameter(description = "页码") @RequestParam(required = false, defaultValue = "1") int page,
             @Parameter(description = "每页数量") @RequestParam(required = false, defaultValue = "20") int pageSize) {
+        String userId = LoginHelper.getUserIdStr();
         List<NoteDTO> notes = noteService.getNotes(userId, page, pageSize);
         return R.ok(notes);
     }
@@ -50,9 +54,8 @@ public class NoteController {
      */
     @GetMapping("/top")
     @Operation(summary = "获取置顶笔记", description = "获取当前用户的置顶笔记列表")
-    public R<List<NoteDTO>> getTopNotes(
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        return R.ok(noteService.getTopNotes(userId));
+    public R<List<NoteDTO>> getTopNotes() {
+        return R.ok(noteService.getTopNotes(LoginHelper.getUserIdStr()));
     }
 
     /**
@@ -60,9 +63,8 @@ public class NoteController {
      */
     @GetMapping("/star")
     @Operation(summary = "获取星标笔记", description = "获取当前用户的星标笔记列表")
-    public R<List<NoteDTO>> getStarNotes(
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        return R.ok(noteService.getStarNotes(userId));
+    public R<List<NoteDTO>> getStarNotes() {
+        return R.ok(noteService.getStarNotes(LoginHelper.getUserIdStr()));
     }
 
     /**
@@ -71,9 +73,8 @@ public class NoteController {
     @GetMapping("/{id}")
     @Operation(summary = "获取笔记详情", description = "根据ID获取笔记详细信息，自动增加阅读数")
     public R<NoteDTO> getNoteById(
-            @Parameter(description = "笔记ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        NoteDTO note = noteService.getNoteById(id, userId);
+            @Parameter(description = "笔记ID") @PathVariable Long id) {
+        NoteDTO note = noteService.getNoteById(id, LoginHelper.getUserIdStr());
         return R.ok(note);
     }
 
@@ -83,9 +84,8 @@ public class NoteController {
     @GetMapping("/search")
     @Operation(summary = "搜索笔记", description = "按关键词搜索笔记（标题和内容）")
     public R<List<NoteDTO>> searchNotes(
-            @Parameter(description = "当前用户ID") @RequestParam String userId,
             @Parameter(description = "搜索关键词") @RequestParam String keyword) {
-        return R.ok(noteService.searchNotes(userId, keyword));
+        return R.ok(noteService.searchNotes(LoginHelper.getUserIdStr(), keyword));
     }
 
     /**
@@ -95,7 +95,8 @@ public class NoteController {
     @Operation(summary = "创建笔记", description = "创建一个新的笔记")
     public R<Long> createNote(
             @Parameter(description = "笔记信息") @RequestBody NoteDTO dto) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
+        dto.setUserId(operator);
         Long id = noteService.createNote(dto, operator);
         return R.ok(id);
     }
@@ -108,7 +109,8 @@ public class NoteController {
     public R<Void> updateNote(
             @Parameter(description = "笔记ID") @PathVariable Long id,
             @Parameter(description = "笔记信息") @RequestBody NoteDTO dto) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
+        dto.setUserId(operator);
         noteService.updateNote(id, dto, operator);
         return R.ok();
     }
@@ -119,10 +121,9 @@ public class NoteController {
     @DeleteMapping("/{id}")
     @Operation(summary = "删除笔记", description = "删除指定笔记（逻辑删除）")
     public R<Void> deleteNote(
-            @Parameter(description = "笔记ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        String operator = "admin";
-        noteService.deleteNote(id, userId, operator);
+            @Parameter(description = "笔记ID") @PathVariable Long id) {
+        String userId = LoginHelper.getUserIdStr();
+        noteService.deleteNote(id, userId, userId);
         return R.ok();
     }
 
@@ -132,9 +133,8 @@ public class NoteController {
     @DeleteMapping("/{id}/permanent")
     @Operation(summary = "永久删除", description = "永久删除笔记（不可恢复）")
     public R<Void> permanentDeleteNote(
-            @Parameter(description = "笔记ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        noteService.permanentDeleteNote(id, userId);
+            @Parameter(description = "笔记ID") @PathVariable Long id) {
+        noteService.permanentDeleteNote(id, LoginHelper.getUserIdStr());
         return R.ok();
     }
 
@@ -144,10 +144,9 @@ public class NoteController {
     @PostMapping("/{id}/restore")
     @Operation(summary = "恢复笔记", description = "恢复已删除的笔记")
     public R<Void> restoreNote(
-            @Parameter(description = "笔记ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        String operator = "admin";
-        noteService.restoreNote(id, userId, operator);
+            @Parameter(description = "笔记ID") @PathVariable Long id) {
+        String userId = LoginHelper.getUserIdStr();
+        noteService.restoreNote(id, userId, userId);
         return R.ok();
     }
 
@@ -157,10 +156,9 @@ public class NoteController {
     @PutMapping("/{id}/top")
     @Operation(summary = "切换置顶", description = "切换笔记的置顶状态")
     public R<Void> toggleTop(
-            @Parameter(description = "笔记ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        String operator = "admin";
-        noteService.toggleTop(id, userId, operator);
+            @Parameter(description = "笔记ID") @PathVariable Long id) {
+        String userId = LoginHelper.getUserIdStr();
+        noteService.toggleTop(id, userId, userId);
         return R.ok();
     }
 
@@ -170,10 +168,9 @@ public class NoteController {
     @PutMapping("/{id}/star")
     @Operation(summary = "切换星标", description = "切换笔记的星标状态")
     public R<Void> toggleStar(
-            @Parameter(description = "笔记ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        String operator = "admin";
-        noteService.toggleStar(id, userId, operator);
+            @Parameter(description = "笔记ID") @PathVariable Long id) {
+        String userId = LoginHelper.getUserIdStr();
+        noteService.toggleStar(id, userId, userId);
         return R.ok();
     }
 
@@ -184,9 +181,8 @@ public class NoteController {
      */
     @GetMapping("/label/list")
     @Operation(summary = "获取标签列表", description = "获取当前用户的所有笔记标签")
-    public R<List<NoteLabelDTO>> getLabels(
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        return R.ok(noteService.getLabels(userId));
+    public R<List<NoteLabelDTO>> getLabels() {
+        return R.ok(noteService.getLabels(LoginHelper.getUserIdStr()));
     }
 
     /**
@@ -195,10 +191,8 @@ public class NoteController {
     @PostMapping("/label")
     @Operation(summary = "创建标签", description = "创建一个新的笔记标签")
     public R<Long> createLabel(
-            @Parameter(description = "当前用户ID") @RequestParam String userId,
             @Parameter(description = "标签信息") @RequestBody NoteLabelDTO dto) {
-        Long id = noteService.createLabel(dto, userId);
-        return R.ok(id);
+        return R.ok(noteService.createLabel(dto, LoginHelper.getUserIdStr()));
     }
 
     /**
@@ -207,9 +201,8 @@ public class NoteController {
     @DeleteMapping("/label/{id}")
     @Operation(summary = "删除标签", description = "删除指定的笔记标签")
     public R<Void> deleteLabel(
-            @Parameter(description = "标签ID") @PathVariable Long id,
-            @Parameter(description = "当前用户ID") @RequestParam String userId) {
-        noteService.deleteLabel(id, userId);
+            @Parameter(description = "标签ID") @PathVariable Long id) {
+        noteService.deleteLabel(id, LoginHelper.getUserIdStr());
         return R.ok();
     }
 
@@ -233,7 +226,7 @@ public class NoteController {
     public R<String> createShare(
             @Parameter(description = "笔记ID") @PathVariable Long id,
             @Parameter(description = "分享信息") @RequestBody NoteShareDTO dto) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
         String shareCode = noteService.createShare(id, dto, operator);
         return new R<>(R.SUCCESS_CODE, "success", shareCode);
     }
@@ -305,7 +298,7 @@ public class NoteController {
     public R<Long> addAppendix(
             @Parameter(description = "笔记ID") @PathVariable Long noteId,
             @Parameter(description = "附件信息") @Validated @RequestBody NoteAppendixAddDTO dto) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
         Long id = noteService.addAppendix(noteId, dto, operator);
         return R.ok(id);
     }
@@ -318,7 +311,7 @@ public class NoteController {
     public R<Void> deleteAppendix(
             @Parameter(description = "笔记ID") @PathVariable Long noteId,
             @Parameter(description = "附件ID") @PathVariable Long id) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
         noteService.deleteAppendix(noteId, id, operator);
         return R.ok();
     }
@@ -331,7 +324,7 @@ public class NoteController {
     public R<Void> deleteAppendixBatch(
             @Parameter(description = "笔记ID") @PathVariable Long noteId,
             @Parameter(description = "附件ID列表") @RequestParam List<Long> ids) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
         noteService.deleteAppendixBatch(noteId, ids, operator);
         return R.ok();
     }
@@ -345,7 +338,7 @@ public class NoteController {
             @Parameter(description = "笔记ID") @PathVariable Long noteId,
             @Parameter(description = "附件ID") @PathVariable Long id,
             @Parameter(description = "排序号") @RequestParam Integer sortOrder) {
-        String operator = "admin";
+        String operator = LoginHelper.getUserIdStr();
         noteService.updateAppendixSortOrder(noteId, id, sortOrder, operator);
         return R.ok();
     }

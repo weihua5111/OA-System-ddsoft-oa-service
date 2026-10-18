@@ -30,10 +30,6 @@
         </dependency>
         <dependency>
             <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flowengine</groupId>
             <artifactId>flowengine-common-mybatis</artifactId>
         </dependency>
         <dependency>

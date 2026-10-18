@@ -71,15 +71,38 @@ public class MybatisPlusConfig {
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        try {
-            TenantLineInnerInterceptor tenant = SpringUtils.getBean(TenantLineInnerInterceptor.class);
-            interceptor.addInnerInterceptor(tenant);
-        } catch (BeansException ignore) {
-        }
+        registerTenantLineInterceptor(interceptor);
         interceptor.addInnerInterceptor(dataPermissionInterceptor());
         interceptor.addInnerInterceptor(paginationInnerInterceptor());
         interceptor.addInnerInterceptor(optimisticLockerInnerInterceptor());
         return interceptor;
+    }
+
+    /**
+     * 把租户拦截器挂到插件链上
+     *
+     * <p>20261018-chenweihua：取不到拦截器时必须 fail-fast，不能吞掉。
+     * TenantConfig 上带 {@code @ConditionalOnProperty("tenant.enable", havingValue = "true")}，
+     * 配置写着启用多租户却没挂上插件时，若静默跳过，应用照常启动、全站功能照常可用，
+     * 唯独租户隔离整个不生效：所有跨租户的读写全部放行，且启动日志里没有任何线索。
+     * 这类故障在测试环境（单租户）永远看不出来，等到生产多租户才暴露。
+     * 因此这里按 {@code tenant.enable} 的实际取值分两种处置：声明启用就抛异常让启动失败。</p>
+     */
+    private void registerTenantLineInterceptor(MybatisPlusInterceptor interceptor) {
+        // 与 @ConditionalOnProperty 的判定口径保持一致：字面量 equalsIgnoreCase("true")
+        boolean tenantEnabled = "true".equalsIgnoreCase(SpringUtils.getProperty("tenant.enable"));
+        try {
+            TenantLineInnerInterceptor tenant = SpringUtils.getBean(TenantLineInnerInterceptor.class);
+            interceptor.addInnerInterceptor(tenant);
+            log.info("[MyBatis] 租户拦截器已注册（tenant.enable={}）", tenantEnabled);
+        } catch (BeansException e) {
+            if (tenantEnabled) {
+                log.error("[MyBatis] tenant.enable=true 但未取到 TenantLineInnerInterceptor，租户隔离未挂载", e);
+                throw new IllegalStateException(
+                    "tenant.enable=true 但 TenantLineInnerInterceptor 未注册，租户隔离未生效，拒绝启动", e);
+            }
+            log.info("[MyBatis] tenant.enable 未开启，跳过租户拦截器注册", e);
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package org.flowengine.web.form;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -50,6 +51,8 @@ public class FormTablePermissionController {
     /**
      * 20260328-陈伟华-保存表格可使用人员
      */
+    // R2-F-03：授权名单写操作收口到表单设计权限（复用已注册权限点 form:design:edit），防止普通用户自我授权
+    @SaCheckPermission("form:design:edit")
     @PostMapping("/saveUser")
     public R<Void> saveUser(@RequestParam Integer formId, @RequestParam String userId) {
         try {
@@ -64,6 +67,7 @@ public class FormTablePermissionController {
     /**
      * 20260328-陈伟华-批量保存表格可使用人员
      */
+    @SaCheckPermission("form:design:edit")
     @PostMapping("/batchSaveUsers")
     public R<Void> batchSaveUsers(@RequestParam Integer formId, @RequestBody List<String> userIds) {
         try {
@@ -78,6 +82,7 @@ public class FormTablePermissionController {
     /**
      * 20260328-陈伟华-删除表格可使用人员
      */
+    @SaCheckPermission("form:design:edit")
     @DeleteMapping("/deleteUser")
     public R<Void> deleteUser(@RequestParam Integer formId, @RequestParam String userId) {
         try {
@@ -92,6 +97,7 @@ public class FormTablePermissionController {
     /**
      * 20260328-陈伟华-删除表格所有可使用人员
      */
+    @SaCheckPermission("form:design:edit")
     @DeleteMapping("/deleteAllUser")
     public R<Void> deleteAllUser(@RequestParam Integer formId) {
         try {
@@ -135,6 +141,7 @@ public class FormTablePermissionController {
     /**
      * 20260328-陈伟华-保存表格设计权限
      */
+    @SaCheckPermission("form:design:edit")
     @PostMapping("/savePermission")
     public R<Void> savePermission(@RequestBody FormPermissionDTO dto) {
         try {

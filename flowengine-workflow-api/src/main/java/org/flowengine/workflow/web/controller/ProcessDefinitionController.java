@@ -3,6 +3,7 @@ package org.flowengine.workflow.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.result.PageResult;
@@ -12,6 +13,7 @@ import org.flowengine.workflow.application.model.FlowModelApplicationService;
 import org.flowengine.workflow.application.workflow.dto.ProcessDefinitionDTO;
 import org.flowengine.workflow.application.workflow.service.ProcessDefinitionApplicationService;
 import org.flowengine.workflow.application.workflow.vo.ProcessDefinitionVO;
+import org.flowengine.workflow.domain.service.WorkflowBusinessException;
 import org.flowengine.workflow.infrastructure.workflow.engine.FlowableEngineService;
 import org.flowengine.workflow.web.controller.util.ModelIdResolver;
 import org.flowable.engine.RepositoryService;
@@ -275,6 +277,8 @@ public class ProcessDefinitionController {
     @PutMapping("/{id}/suspend")
     @Operation(summary = "挂起流程定义")
     public R<Void> suspend(@PathVariable String id) {
+        // 20261017-R2B(R2-035)：引擎定义挂起/激活/删除无已注册权限点，内联管理员守卫
+        assertDefinitionManageAdmin();
         processDefinitionApplicationService.suspend(id);
         return R.ok();
     }
@@ -282,6 +286,7 @@ public class ProcessDefinitionController {
     @PutMapping("/{id}/activate")
     @Operation(summary = "激活流程定义")
     public R<Void> activate(@PathVariable String id) {
+        assertDefinitionManageAdmin();
         processDefinitionApplicationService.activate(id);
         return R.ok();
     }
@@ -291,12 +296,14 @@ public class ProcessDefinitionController {
     public R<Void> delete(
             @PathVariable String id,
             @RequestParam(required = false, defaultValue = "false") boolean cascade) {
+        assertDefinitionManageAdmin();
         processDefinitionApplicationService.delete(id, cascade);
         return R.ok();
     }
 
     @PostMapping("/deploy/{modelId}")
     @Operation(summary = "发布流程模型(兼容definition入口)")
+    @SaCheckPermission("flow:model:deploy")
     public R<?> deployByModelId(@PathVariable String modelId) {
         Long resolvedId = resolveModelId(modelId);
         if (resolvedId == null) {
@@ -315,6 +322,7 @@ public class ProcessDefinitionController {
 
     @PostMapping({"/undeploy/{modelId}", "/deleteDeployment/{modelId}"})
     @Operation(summary = "取消发布流程模型", description = "删除 Flowable 中已部署的流程定义，模型状态回退为草稿")
+    @SaCheckPermission("flow:model:remove")
     public R<Void> undeployByModelId(@PathVariable String modelId) {
         // modelId 可能是 fe_wf_model.id（Long，数字），
         // 也可能是 Flowable processDefinitionId（String，如 "Process_xxx:1:7506"），
@@ -337,6 +345,17 @@ public class ProcessDefinitionController {
         return modelIdResolver.resolve(modelId);
     }
 
+    /**
+     * 20261017-R2B(R2-035)：引擎定义挂起/激活/删除属管理动作。模块内无已注册的引擎定义
+     * 权限点（新增需数据库菜单配置，否则全员 403），按 fix-spec 权限点决策规则③内联管理员守卫；
+     * 部署/反部署/转换复用同模块已注册的 flow:model:deploy / flow:model:remove。
+     */
+    private void assertDefinitionManageAdmin() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new WorkflowBusinessException(403, "无权限执行流程定义管理操作，请联系管理员");
+        }
+    }
+
     @GetMapping("/{modelId:[a-zA-Z0-9_:\\-]+}/restore")
     @Operation(summary = "恢复流程模型(兼容definition入口)")
     public R<?> restoreModel(@PathVariable String modelId) {
@@ -349,6 +368,7 @@ public class ProcessDefinitionController {
 
     @PostMapping("/convert/{modelId}")
     @Operation(summary = "转换流程定义(兼容)")
+    @SaCheckPermission("flow:model:deploy")
     public R<Map<String, Object>> convertDefinition(@PathVariable String modelId) {
         Long resolvedId = resolveModelId(modelId);
         if (resolvedId == null) {
@@ -450,6 +470,10 @@ public class ProcessDefinitionController {
         return R.ok();
     }
 
+    /**
+     * 获取流程定义扩展详情（兼容占位接口，icon/color/defaultUrgency 恒为 null）。
+     * 与 {@link #saveDefinitionExt} 成对，同样不读写任何扩展字段，详见该方法注释。
+     */
     @GetMapping("/{id:[a-zA-Z0-9_:\\-]+}/ext")
     @Operation(summary = "获取流程定义扩展详情(兼容)")
     public R<Map<String, Object>> definitionExt(@PathVariable String id) {
@@ -463,8 +487,30 @@ public class ProcessDefinitionController {
         return R.ok(payload);
     }
 
+    /**
+     * 保存流程定义扩展信息（兼容占位接口，当前<b>不落库</b>）。
+     *
+     * <p>20261017-chenweihua 现状说明（改动前是纯空实现，此处补注释避免后来者误判为「已实现」）：
+     * <ul>
+     *   <li>方法体只校验 {@code definitionId} 非空，随后直接 {@code return R.ok()}，
+     *       请求里的 icon / color / defaultUrgency / formId / externalUse <b>全部丢弃</b>，
+     *       没有任何 UPDATE 语句，也不写 fe_wf_process_definition 或 fe_wf_model。</li>
+     *   <li>前端无调用点：{@code fetchSaveDefinitionExt} / {@code fetchDefinitionExtDetail}
+     *       在 oa-web 全仓未被引用，因此当前无人踩到这个「静默成功」。</li>
+     *   <li>对应的 GET {@code /ext}（{@link #definitionExt}）同样是占位：
+     *       icon/color/defaultUrgency 恒为 null，externalUse 恒 false。</li>
+     * </ul>
+     *
+     * <p><b>为什么保留而不是删除</b>：该路径是对齐旧版流程定义中心 REST 契约的一部分，
+     * 外部系统/旧版前端可能仍按契约调用。删除会让这些调用方拿到 404；
+     * 保留空壳 + 显式注释，调用方仍能拿到与旧版一致的响应结构。</p>
+     *
+     * <p><b>维护提示</b>：若将来要把 icon/color 等真正落库，必须同时改造 GET /ext
+     * （否则会出现「写得进、读不回来」）以及前端 {@code ProcessDefAddModal} 的回显逻辑，
+     * 不能只改这一侧。</p>
+     */
     @PutMapping("/ext")
-    @Operation(summary = "保存流程定义扩展信息(兼容)")
+    @Operation(summary = "保存流程定义扩展信息(兼容占位，不落库)", description = "当前为空实现：仅校验 definitionId 非空后返回成功，icon/color/defaultUrgency/formId/externalUse 不会写入数据库")
     public R<Void> saveDefinitionExt(@RequestBody Map<String, Object> data) {
         Object definitionId = data.get("definitionId");
         if (definitionId == null || String.valueOf(definitionId).isBlank()) {

@@ -50,6 +50,24 @@ public interface TimingSubmitMapper extends BaseMapper<TimingSubmitPO> {
     int casPendingToExecuting(@Param("id") String id, @Param("now") LocalDateTime now);
 
     /**
+     * 20261018-chenweihua（N3-14）：CAS 把 executing 原子地置为 failed。
+     * <p>原实现先 selectById、再 setStatus("failed")、updateById 整行覆盖：
+     * 异常抛出与标记之间，记录可能已被重试改回 pending，或被其他节点推进为 completed，
+     * 整行覆盖会把这些新状态抹掉。条件更新只在仍是 executing 时命中 1 行；
+     * 返回 0 说明状态已被改变，调用方应放弃、不覆盖当前状态。
+     *
+     * @param id         记录ID
+     * @param now        更新时间
+     * @param failReason 失败原因（可空）
+     * @return 命中行数（1=标记成功，0=状态已变更未覆盖）
+     */
+    @Update("UPDATE flow_timing_submit SET status = 'failed', update_time = #{now}, fail_reason = #{failReason} " +
+            "WHERE id = #{id} AND status = 'executing' AND del_flag = 0")
+    int casExecutingToFailed(@Param("id") String id,
+                             @Param("now") LocalDateTime now,
+                             @Param("failReason") String failReason);
+
+    /**
      * 根据任务ID和登录名查询
      *
      * @param taskId 任务ID

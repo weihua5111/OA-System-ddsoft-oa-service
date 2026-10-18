@@ -34,6 +34,7 @@ public class StudioEventApplicationService {
 
     private final StudioEventRepository studioEventRepository;
     private final StudioPageRepository studioPageRepository;
+    private final StudioAccessGuard studioAccessGuard;
 
     private static final int MAX_ACTIONS_CHARS = 512 * 1024;
     private static final String SCOPE_PAGE = "page";
@@ -46,6 +47,12 @@ public class StudioEventApplicationService {
         if (pageId == null) {
             throw new ServiceException("页面ID不能为空");
         }
+        // R2-F-21：读取事件前经 StudioAccessGuard 校验项目归属（匿名登录入口预览由守卫白名单放行）
+        StudioPage page = studioPageRepository.selectById(pageId);
+        if (page == null || "1".equals(page.getDelFlag()) || page.getDeletedAt() != null) {
+            throw new ServiceException("页面不存在或已删除");
+        }
+        studioAccessGuard.assertProjectAccessible(page.getProjectId());
         return studioEventRepository.selectByPageId(pageId);
     }
 
@@ -62,6 +69,8 @@ public class StudioEventApplicationService {
         Long pageId = parseRequiredId(req.getPageId(), "页面ID");
         Long projectId = parseRequiredId(req.getProjectId(), "项目ID");
         assertPageInProject(pageId, projectId);
+        // R2-F-21：页面属于项目之外，再经 StudioAccessGuard 校验当前用户对项目的归属
+        studioAccessGuard.assertProjectAccessible(projectId);
         List<StudioEventUpsertGuard> upserts = normalizeUpserts(req);
         List<Long> deleteIds = parseIdList(req.getDeleteIds(), "删除事件ID");
         if (deleteIds.isEmpty() && upserts.isEmpty()) {

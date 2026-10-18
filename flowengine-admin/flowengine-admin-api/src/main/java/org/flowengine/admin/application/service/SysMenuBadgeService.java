@@ -2,13 +2,17 @@ package org.flowengine.admin.application.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.core.utils.HttpBodyUtils;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +44,15 @@ public class SysMenuBadgeService {
     private static final String BADGE_CACHE_PREFIX = "menu:badge:";
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(3);
     private static final int BATCH_SIZE = 100;
+
+    /**
+     * 微标响应体的读取上限。
+     *
+     * <p>20261018-chenweihua：只需要从 JSON 里取一个 count 数字，
+     * 用 {@code BodyHandlers.ofString()} 会把整个响应体读进堆；
+     * 微标地址由管理员配置，配一个返回超大 body 的地址即可打满堆。</p>
+     */
+    private static final int MAX_BADGE_RESPONSE_BYTES = 4096;
     
     /**
      * 批量获取微标数量 - 高性能接口
@@ -118,23 +131,27 @@ public class SysMenuBadgeService {
         }
         
         try {
+            // 20261018-chenweihua：url 来自菜单上的微标配置、由服务端代为发起请求，
+            // 不校验就等于允许把请求打到内网与云元数据地址
+            SsrfGuard.assertUrlAllowed(url);
+
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
                     .timeout(DEFAULT_TIMEOUT)
                     .GET()
                     .build();
-            
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            
+
+            HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
+
             if (response.statusCode() == 200) {
-                String body = response.body();
+                String body = HttpBodyUtils.readLimited(response.body(), MAX_BADGE_RESPONSE_BYTES, StandardCharsets.UTF_8);
                 // 解析JSON获取数量
                 Integer count = parseBadgeCount(body);
-                
+
                 if (count != null) {
                     redisTemplate.opsForValue().set(BADGE_CACHE_PREFIX + menuId, count, Duration.ofMinutes(5));
                 }
-                
+
                 return count;
             }
         } catch (Exception e) {

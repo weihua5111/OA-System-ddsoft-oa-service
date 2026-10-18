@@ -1,6 +1,7 @@
 package org.flowengine.admin.web.meeting;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,14 +48,14 @@ public class MeetingRoomController {
     }
 
     @Operation(summary = "保存会议室", description = "创建或更新会议室")
-    @SaCheckLogin
+    @SaCheckPermission("oa:meeting:roomAdd")
     @PostMapping("/addMeetingRoom")
     public R<String> addMeetingRoom(@Valid @RequestBody MeetingRoomSaveDTO dto) {
         return R.ok("保存成功", meetingRoomService.saveMeetingRoom(dto));
     }
 
     @Operation(summary = "删除会议室", description = "根据ID删除会议室")
-    @SaCheckLogin
+    @SaCheckPermission("oa:meeting:roomRemove")
     @PostMapping("/delMeetingRoom")
     public R<Boolean> delMeetingRoom(@RequestBody MeetingRoomIdDTO dto) {
         return R.ok(meetingRoomService.deleteMeetingRoom(dto.getId()));

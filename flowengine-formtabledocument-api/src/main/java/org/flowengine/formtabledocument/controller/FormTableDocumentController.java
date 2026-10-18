@@ -118,7 +118,9 @@ public class FormTableDocumentController {
     @DeleteMapping("/{docId}")
     public R<Void> deleteDocument(@PathVariable Long docId) {
         try {
-            boolean result = formTableDocAppService.deleteDocument(docId);
+            // R2-F-19：删除需编辑权限/owner/管理员（服务层判定）
+            String userId = LoginHelper.getUserId().toString();
+            boolean result = formTableDocAppService.deleteDocument(docId, userId);
             return result ? R.ok() : R.fail("删除失败");
         } catch (Exception e) {
             log.error("删除文档失败 docId={}", docId, e);
@@ -132,7 +134,9 @@ public class FormTableDocumentController {
     @GetMapping("/export/{docId}")
     public R<byte[]> exportDocument(@PathVariable Long docId) {
         try {
-            var exportData = formTableDocAppService.exportDocument(docId);
+            // R2-F-19：导出需只读权限/owner/管理员（服务层判定）
+            String userId = LoginHelper.getUserId().toString();
+            var exportData = formTableDocAppService.exportDocument(docId, userId);
             return R.ok(exportData);
         } catch (Exception e) {
             log.error("导出文档失败 docId={}", docId, e);
@@ -146,7 +150,9 @@ public class FormTableDocumentController {
     @PostMapping("/{docId}/share")
     public R<Map<String, Object>> shareDocument(@PathVariable Long docId) {
         try {
-            var shareResult = formTableDocAppService.shareDocument(docId);
+            // R2-F-19：分享需编辑权限/owner/管理员（服务层判定）
+            String userId = LoginHelper.getUserId().toString();
+            var shareResult = formTableDocAppService.shareDocument(docId, userId);
             return R.ok(shareResult);
         } catch (Exception e) {
             log.error("分享文档失败 docId={}", docId, e);

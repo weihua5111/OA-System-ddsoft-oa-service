@@ -43,14 +43,18 @@ public class ImVoiceController {
     @GetMapping("/url/{msgId}")
     @Operation(summary = "获取语音文件URL")
     public R<JSONObject> getUrl(@PathVariable String msgId) {
-        return voiceMessageService.getVoiceUrl(msgId)
-                .map(url -> {
-                    JSONObject body = new JSONObject();
-                    body.put("msgId", msgId);
-                    body.put("url", url);
-                    return R.ok(body);
-                })
-                .orElseGet(() -> R.fail("语音消息不存在或无文件"));
+        try {
+            return voiceMessageService.getVoiceUrl(msgId)
+                    .map(url -> {
+                        JSONObject body = new JSONObject();
+                        body.put("msgId", msgId);
+                        body.put("url", url);
+                        return R.ok(body);
+                    })
+                    .orElseGet(() -> R.fail("语音消息不存在或无文件"));
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        }
     }
 
     @SaCheckLogin

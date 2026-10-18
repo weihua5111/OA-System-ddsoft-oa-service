@@ -1,11 +1,11 @@
 package org.flowengine.workflow.web.controller;
 
-import cn.dev33.satoken.stp.StpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.workflow.application.workflow.dto.*;
 import org.flowengine.workflow.application.workflow.service.ProcessSuspendApplicationService;
 import org.flowengine.common.result.R;
@@ -42,8 +42,11 @@ public class ProcessSuspendController {
     public R<SuspendResponse> suspendProcess(
             @Parameter(description = "流程实例ID") @PathVariable String instanceId,
             @Validated @RequestBody SuspendRequest request) {
-        log.info("挂起流程: instanceId={}, userId={}", instanceId, request.userId());
-        return R.ok(suspendService.suspendProcessInstance(instanceId, request));
+        // 20261017-R2B(R2-043)：忽略 body 中可伪造的 userId，权限比较基准改取登录态
+        Long currentUserId = LoginHelper.getUserId();
+        SuspendRequest safeRequest = new SuspendRequest(currentUserId, request.userName(), request.reason());
+        log.info("挂起流程: instanceId={}, userId={}", instanceId, currentUserId);
+        return R.ok(suspendService.suspendProcessInstance(instanceId, safeRequest));
     }
 
     /**
@@ -60,8 +63,11 @@ public class ProcessSuspendController {
     public R<ActivateResponse> activateProcess(
             @Parameter(description = "流程实例ID") @PathVariable String instanceId,
             @Validated @RequestBody ActivateRequest request) {
-        log.info("恢复流程: instanceId={}, userId={}", instanceId, request.userId());
-        return R.ok(suspendService.activateProcessInstance(instanceId, request));
+        // 20261017-R2B(R2-043)：忽略 body 中可伪造的 userId，权限比较基准改取登录态
+        Long currentUserId = LoginHelper.getUserId();
+        ActivateRequest safeRequest = new ActivateRequest(currentUserId, request.userName(), request.reason());
+        log.info("恢复流程: instanceId={}, userId={}", instanceId, currentUserId);
+        return R.ok(suspendService.activateProcessInstance(instanceId, safeRequest));
     }
 
     /**

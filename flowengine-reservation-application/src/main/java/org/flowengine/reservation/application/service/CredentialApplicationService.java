@@ -9,10 +9,14 @@ import org.flowengine.reservation.api.vo.AccessVerifyResultVO;
 import org.flowengine.reservation.api.vo.CredentialVO;
 import org.flowengine.reservation.api.vo.QrRefreshVO;
 import org.flowengine.reservation.api.vo.QrVerifyResultVO;
+import cn.dev33.satoken.stp.StpUtil;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.domain.entity.FeRsvAccessLog;
 import org.flowengine.reservation.domain.entity.FeRsvCredential;
+import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.repository.FeRsvAccessLogRepository;
 import org.flowengine.reservation.domain.repository.FeRsvCredentialRepository;
+import org.flowengine.reservation.domain.repository.FeRsvOrderRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +63,7 @@ public class CredentialApplicationService {
 
     private final FeRsvCredentialRepository credentialRepository;
     private final FeRsvAccessLogRepository accessLogRepository;
+    private final FeRsvOrderRepository orderRepository;
 
     /**
      * 静态码 HMAC 签名密钥。
@@ -146,10 +151,31 @@ public class CredentialApplicationService {
 
     // -------------------------------------------------------------- 查询/换码
 
-    /** 按订单取在用凭证（订单详情/凭证页展示） */
+    /** 按订单取在用凭证（订单详情/凭证页展示）：仅申请人本人或持查询权限的管理端可见 */
     public CredentialVO getByOrder(Long orderId) {
+        assertHolder(orderId);
         FeRsvCredential c = credentialRepository.selectByOrder(orderId);
         return c == null ? null : toVO(c);
+    }
+
+    /**
+     * 凭证归属校验：超管/持 reservation:order:query 的管理端放行，否则须为订单申请人本人。
+     * 防止按 orderId 枚举读取他人凭证（含二维码 URL/动态令牌）。
+     */
+    private void assertHolder(Long orderId) {
+        if (orderId == null) {
+            throw new ServiceException("订单ID不能为空");
+        }
+        FeRsvOrder order = orderRepository.selectById(orderId);
+        if (order == null) {
+            throw new ServiceException("预约单不存在");
+        }
+        Long currentUser = LoginHelper.getUserId();
+        if (LoginHelper.isSuperAdmin() || StpUtil.hasPermission("reservation:order:query")
+                || (currentUser != null && currentUser.equals(order.getApplicantUserId()))) {
+            return;
+        }
+        throw new ServiceException("无权查看该订单凭证");
     }
 
     /**
@@ -160,6 +186,7 @@ public class CredentialApplicationService {
      */
     @Transactional(rollbackFor = Exception.class)
     public QrRefreshVO refreshDynamicToken(Long orderId) {
+        assertHolder(orderId);
         for (int i = 0; i < 3; i++) {
             FeRsvCredential c = credentialRepository.selectByOrder(orderId);
             if (c == null) {
@@ -287,12 +314,19 @@ public class CredentialApplicationService {
      * 若走默认核销路径，used 状态会被判成 reused 而拒绝——访客进得去出不来。
      * 这里打开 traceOnly：写access_log 留痕、凭证状态不动。
      */
+    /** 兼容旧调用：不带终端 IP 的出场留痕。 */
     @Transactional(rollbackFor = Exception.class)
     public AccessVerifyResultVO checkout(Long orderId, Long gateId) {
+        return checkout(orderId, gateId, null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public AccessVerifyResultVO checkout(Long orderId, Long gateId, String deviceIp) {
         AccessVerifyCmd cmd = new AccessVerifyCmd();
         cmd.setGateId(gateId);
         cmd.setVerifyMode("qrcode");
         cmd.setTraceOnly(true);
+        cmd.setDeviceIp(deviceIp);
         FeRsvCredential c = credentialRepository.selectByOrder(orderId);
         if (c != null) {
             cmd.setToken(c.getToken());

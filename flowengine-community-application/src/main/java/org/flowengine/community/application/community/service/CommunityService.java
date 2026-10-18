@@ -1281,6 +1281,23 @@ public class CommunityService {
         return true;
     }
 
+    /**
+     * ✅ R2-C 审计 C-17：带操作者校验的采纳答案 —— 仅提问本人或管理员可采纳，
+     * 杜绝任意登录用户采纳他人问题下的回答。原 2 参方法保留给后台管理端调用。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean acceptAnswer(Long questionId, Long answerId, String operatorUserId) {
+        QsQuestionPO question = questionMapper.selectById(questionId);
+        if (question == null) {
+            throw CommunityBusinessException.questionNotFound();
+        }
+        boolean owner = operatorUserId != null && operatorUserId.equals(question.getUserId());
+        if (!owner && !LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
+            throw CommunityBusinessException.permissionDenied();
+        }
+        return acceptAnswer(questionId, answerId);
+    }
+
     /** 收藏问题 */
     public boolean favoriteQuestion(Long id, String userId) {
         // TODO: 实现收藏逻辑
@@ -1730,6 +1747,32 @@ public class CommunityService {
      * 获取问卷参与者列表
      */
     public Map<String, Object> getQuestionnaireParticipants(Long id, int pageNo, int pageSize) {
+        return getQuestionnaireParticipants(id, pageNo, pageSize, null, false);
+    }
+
+    /**
+     * ✅ R2-C 审计 C-25：公开端参与者名单含答题人个人信息，仅问卷创建本人或管理员可查看；
+     * 后台管理端（已持 community:questionnaire:query 权限）走无校验重载。
+     */
+    public Map<String, Object> getQuestionnaireParticipants(Long id, int pageNo, int pageSize, String operatorUserId) {
+        return getQuestionnaireParticipants(id, pageNo, pageSize, operatorUserId, true);
+    }
+
+    private Map<String, Object> getQuestionnaireParticipants(Long id, int pageNo, int pageSize,
+                                                            String operatorUserId, boolean checkOwner) {
+        if (checkOwner) {
+            QuestionnairePO questionnaire = questionnaireMapper.selectById(id);
+            if (questionnaire == null) {
+                throw CommunityBusinessException.questionnaireNotFound();
+            }
+            boolean owner = operatorUserId != null
+                    && (operatorUserId.equals(questionnaire.getUserId())
+                        || operatorUserId.equals(questionnaire.getCreateBy()));
+            if (!owner && !LoginHelper.isAdmin() && !LoginHelper.isTenantAdmin()) {
+                throw CommunityBusinessException.permissionDenied();
+            }
+        }
+
         pageSize = Math.min(pageSize, CommunityConstants.MAX_PAGE_SIZE);
         int offset = (pageNo - 1) * pageSize;
 

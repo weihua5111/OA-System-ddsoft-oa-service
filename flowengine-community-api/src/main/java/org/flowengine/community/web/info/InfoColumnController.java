@@ -2,6 +2,7 @@ package org.flowengine.community.web.info;
 
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.core.domain.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.community.application.info.service.InfoColumnService;
 import org.flowengine.community.infrastructure.info.persistence.InfoClassPO;
 import org.flowengine.community.infrastructure.info.persistence.InfoColumnPO;
@@ -27,6 +28,14 @@ public class InfoColumnController {
     }
 
     /**
+     * ✅ R2-C 审计 C-19：栏目/分类新增、编辑、删除为管理操作。
+     * 模块内无已注册的 info:column:* 权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
+    /**
      * 栏目树（栏目 + 分类，门户左侧导航用）
      */
     @GetMapping("/tree")
@@ -49,6 +58,9 @@ public class InfoColumnController {
      */
     @PostMapping("/save")
     public R<Long> saveColumn(@RequestBody InfoColumnPO po) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护栏目");
+        }
         return R.ok(columnService.saveColumn(po));
     }
 
@@ -57,6 +69,9 @@ public class InfoColumnController {
      */
     @PostMapping("/delete/{id}")
     public R<Void> deleteColumn(@PathVariable Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除栏目");
+        }
         columnService.deleteColumn(id);
         return R.ok();
     }
@@ -66,6 +81,9 @@ public class InfoColumnController {
      */
     @PostMapping("/class/save")
     public R<Long> saveClass(@RequestBody InfoClassPO po) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限维护分类");
+        }
         return R.ok(columnService.saveClass(po));
     }
 
@@ -74,6 +92,9 @@ public class InfoColumnController {
      */
     @PostMapping("/class/delete/{id}")
     public R<Void> deleteClass(@PathVariable Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除分类");
+        }
         columnService.deleteClass(id);
         return R.ok();
     }

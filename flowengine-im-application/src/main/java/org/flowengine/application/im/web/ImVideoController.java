@@ -43,13 +43,17 @@ public class ImVideoController {
     @GetMapping("/url/{msgId}")
     @Operation(summary = "获取视频文件URL")
     public R<JSONObject> getUrl(@PathVariable String msgId) {
-        return videoMessageService.getVideoUrl(msgId)
-                .map(url -> {
-                    JSONObject body = new JSONObject();
-                    body.put("msgId", msgId);
-                    body.put("url", url);
-                    return R.ok(body);
-                })
-                .orElseGet(() -> R.fail("视频消息不存在或无文件"));
+        try {
+            return videoMessageService.getVideoUrl(msgId)
+                    .map(url -> {
+                        JSONObject body = new JSONObject();
+                        body.put("msgId", msgId);
+                        body.put("url", url);
+                        return R.ok(body);
+                    })
+                    .orElseGet(() -> R.fail("视频消息不存在或无文件"));
+        } catch (IllegalArgumentException e) {
+            return R.fail(e.getMessage());
+        }
     }
 }

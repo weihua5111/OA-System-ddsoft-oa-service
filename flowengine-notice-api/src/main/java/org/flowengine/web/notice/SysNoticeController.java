@@ -30,9 +30,13 @@ public class SysNoticeController {
 
     // ==================== 模块管理 ====================
 
+    // R2-F-23：全局通知模块注册表写操作无已注册权限点（notice:module:manage 未注册），按规范用管理员内联守卫
     @PostMapping("/addModule")
     public R<Void> addModule(@RequestBody ModuleRequest req) {
         try {
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护通知模块");
+            }
             SysNoticeModule m = new SysNoticeModule();
             m.setCode(req.getCode());
             m.setName(req.getName());
@@ -60,6 +64,10 @@ public class SysNoticeController {
     @PostMapping("/delModule")
     public R<Void> delModule(@RequestBody ModuleRequest req) {
         try {
+            // R2-F-23：全局通知模块删除无已注册权限点，按规范用管理员内联守卫
+            if (!LoginHelper.isAdmin()) {
+                return R.fail("仅管理员可维护通知模块");
+            }
             if (req.getId() == null || req.getId().isBlank()) {
                 return R.fail("id不能为空");
             }

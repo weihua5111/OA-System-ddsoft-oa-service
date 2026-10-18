@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.parameter.ParameterHandler;
 import org.apache.ibatis.plugin.*;
+import org.flowengine.common.core.exception.ServiceException;
 import org.flowengine.common.core.utils.StringUtils;
 import org.flowengine.common.encrypt.annotation.EncryptField;
 import org.flowengine.common.encrypt.core.EncryptContext;
@@ -89,7 +90,9 @@ public class MybatisEncryptInterceptor implements Interceptor {
                 field.set(sourceObject, this.encryptField(Convert.toStr(field.get(sourceObject)), field));
             }
         } catch (Exception e) {
-            log.error("处理加密字段时出错", e);
+            // fail-closed：加密失败不得吞异常后以明文继续落库，上抛让语句失败、事务回滚
+            log.error("处理加密字段时出错，中止写入", e);
+            throw new ServiceException("处理加密字段时出错: " + e.getMessage());
         }
     }
 

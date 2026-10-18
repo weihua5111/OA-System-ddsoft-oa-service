@@ -58,6 +58,7 @@ public class StudioPreferenceApplicationService {
 
     private final StudioUserPreferenceRepository studioUserPreferenceRepository;
     private final StudioProjectPreferenceRepository studioProjectPreferenceRepository;
+    private final StudioAccessGuard studioAccessGuard;
 
     /** 读取当前用户全部偏好，返回 键 -> 值（JSON 文本）；优先命中 Redis 缓存（4.1） */
     public Map<String, String> listUserPreferences() {
@@ -113,6 +114,8 @@ public class StudioPreferenceApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // R2-F-22：项目偏好读取经 StudioAccessGuard 校验项目归属
+        studioAccessGuard.assertProjectAccessible(projectId);
         String cacheKey = PROJECT_PREF_CACHE_PREFIX + projectId;
         Map<String, String> cached = readCache(cacheKey);
         if (cached != null) {
@@ -133,6 +136,8 @@ public class StudioPreferenceApplicationService {
         if (projectId == null) {
             throw new ServiceException("项目ID不能为空");
         }
+        // R2-F-22：项目偏好写入经 StudioAccessGuard 校验项目归属，禁止枚举 projectId 覆盖他人偏好
+        studioAccessGuard.assertProjectAccessible(projectId);
         Long userId = currentUserId();
         String userIdStr = String.valueOf(userId);
         LocalDateTime now = LocalDateTime.now();

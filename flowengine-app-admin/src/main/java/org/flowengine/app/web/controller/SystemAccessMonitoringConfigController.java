@@ -10,6 +10,8 @@ import org.flowengine.app.web.domain.vo.SystemAccessMonitoringConfigVo;
 import org.flowengine.app.web.service.ISystemAccessMonitoringConfigService;
 import org.flowengine.common.result.PageResult;
 import org.flowengine.common.result.R;
+import org.flowengine.common.satoken.utils.LoginHelper;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.List;
  */
 @Slf4j
 @Tag(name = "访问监控配置管理", description = "访问监控配置CRUD接口")
+@Validated
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/access-monitoring-config")
@@ -26,17 +29,30 @@ public class SystemAccessMonitoringConfigController {
 
     private final ISystemAccessMonitoringConfigService accessMonitoringConfigService;
 
+    /**
+     * 全局配置写/删为管理操作：模块内无已注册的权限点，沿用 LoginHelper 管理员判定口径。
+     */
+    private boolean isAdminOperator() {
+        return LoginHelper.isAdmin() || LoginHelper.isTenantAdmin();
+    }
+
     @SaCheckLogin
     @PostMapping("/create")
     @Operation(summary = "创建访问监控配置")
-    public R<Long> create(@RequestBody SystemAccessMonitoringConfigBo bo) {
+    public R<Long> create(@Validated @RequestBody SystemAccessMonitoringConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限创建全局配置");
+        }
         return R.ok("创建成功", accessMonitoringConfigService.create(bo));
     }
 
     @SaCheckLogin
     @PutMapping("/update")
     @Operation(summary = "更新访问监控配置")
-    public R<Void> update(@RequestBody SystemAccessMonitoringConfigBo bo) {
+    public R<Void> update(@Validated @RequestBody SystemAccessMonitoringConfigBo bo) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限更新全局配置");
+        }
         return accessMonitoringConfigService.update(bo) ? R.ok() : R.fail("更新失败");
     }
 
@@ -44,6 +60,9 @@ public class SystemAccessMonitoringConfigController {
     @DeleteMapping("/delete")
     @Operation(summary = "删除访问监控配置")
     public R<Void> delete(@RequestParam Long id) {
+        if (!isAdminOperator()) {
+            return R.fail("无权限删除全局配置");
+        }
         return accessMonitoringConfigService.delete(id) ? R.ok() : R.fail("删除失败");
     }
 

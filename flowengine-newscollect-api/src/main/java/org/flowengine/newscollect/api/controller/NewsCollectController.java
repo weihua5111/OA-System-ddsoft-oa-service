@@ -61,7 +61,8 @@ public class NewsCollectController {
     @Operation(summary = "Delete news collect", description = "Delete a news collect")
     public Result<Void> delete(
             @Parameter(description = "Collect ID") @PathVariable Long id) {
-        applicationService.deleteCollect(id);
+        Long userId = SecurityUtils.getUserId();
+        applicationService.deleteCollect(id, userId);
         return Result.success();
     }
 
@@ -69,13 +70,15 @@ public class NewsCollectController {
     @Operation(summary = "Toggle display status", description = "Toggle news collect visibility")
     public Result<NewsCollectDTO> toggleDisplay(
             @Parameter(description = "Collect ID") @PathVariable Long id) {
-        return Result.success(applicationService.toggleDisplay(id));
+        Long userId = SecurityUtils.getUserId();
+        return Result.success(applicationService.toggleDisplay(id, userId));
     }
 
     @PostMapping("/changeSort")
     @Operation(summary = "Change sort order", description = "Change node sort order with drag mode")
     public Result<Void> changeSort(@RequestBody @Validated ChangeSortDTO dto) {
-        applicationService.changeSort(dto);
+        Long userId = SecurityUtils.getUserId();
+        applicationService.changeSort(dto, userId);
         return Result.success();
     }
 
@@ -91,7 +94,8 @@ public class NewsCollectController {
     @Operation(summary = "Delete node", description = "Delete a node from collection tree")
     public Result<Void> deleteNode(
             @Parameter(description = "Node ID") @PathVariable Long id) {
-        applicationService.deleteNode(id);
+        Long userId = SecurityUtils.getUserId();
+        applicationService.deleteNode(id, userId);
         return Result.success();
     }
 

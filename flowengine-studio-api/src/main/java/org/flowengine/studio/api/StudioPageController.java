@@ -218,19 +218,21 @@ public class StudioPageController {
 
     // ===================== 私有工具方法 =====================
 
-    /** 安全解析单个 String ID 为 Long，格式异常返回 null */
+    /** 安全解析单个 String ID 为 Long；为空、非正数（0/负）或格式异常返回 null */
     private Long parseIdSafely(String id) {
         if (id == null || id.isBlank()) {
             return null;
         }
         try {
-            return Long.valueOf(id.trim());
+            long value = Long.valueOf(id.trim());
+            // N2-10：与 StudioIds.parse 对齐，雪花 ID 恒为正数，拒绝 0/负数
+            return value > 0 ? value : null;
         } catch (NumberFormatException e) {
             return null;
         }
     }
 
-    /** 安全解析逗号分隔的 ID 列表，跳过空项与非法项 */
+    /** 安全解析逗号分隔的 ID 列表，跳过空项、非正数（0/负）与非法项 */
     private List<Long> parseIdListSafely(String ids) {
         if (ids == null || ids.isBlank()) {
             return List.of();
@@ -240,7 +242,9 @@ public class StudioPageController {
                 .filter(s -> !s.isEmpty())
                 .map(s -> {
                     try {
-                        return Long.valueOf(s);
+                        long value = Long.valueOf(s);
+                        // N2-10：与 StudioIds.parseList 对齐，拒绝 0/负数
+                        return value > 0 ? value : null;
                     } catch (NumberFormatException e) {
                         log.warn("[StudioPage] 跳过无效ID: {}", s);
                         return null;

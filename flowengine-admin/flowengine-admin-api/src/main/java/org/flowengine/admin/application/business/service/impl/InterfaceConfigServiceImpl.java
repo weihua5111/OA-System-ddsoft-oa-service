@@ -9,14 +9,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowengine.admin.application.business.service.InterfaceConfigService;
 import org.flowengine.admin.domain.model.business.entity.InterfaceConfig;
 import org.flowengine.admin.infrastructure.business.mapper.InterfaceConfigMapper;
+import org.flowengine.common.core.utils.HttpBodyUtils;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.time.Duration;
 import java.util.List;
@@ -33,6 +37,15 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
     private final ObjectMapper objectMapper;
 
     private static final int DEFAULT_TIMEOUT_SECONDS = 30;
+
+    /**
+     * 出站响应体的读取上限。
+     *
+     * <p>20261018-chenweihua：这里只需要截前 100 字符做回显，
+     * 用 {@code BodyHandlers.ofString()} 会先把整个响应体读进堆，
+     * 管理员把地址指向一个返回超大 body 的站点即可打满堆。</p>
+     */
+    private static final int MAX_RESPONSE_PREVIEW_BYTES = 8192;
 
     @Override
     public List<InterfaceConfig> list() {
@@ -133,6 +146,9 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
         if (StrUtil.isBlank(url)) {
             return "API地址不能为空";
         }
+        // 20261018-chenweihua：apiUrl 由管理员在界面填写、服务端照着发请求，
+        // 不校验就等于把内网探测与云元数据读取的口子直接交给配置界面。
+        SsrfGuard.assertUrlAllowed(url);
 
         String method = StrUtil.blankToDefault(entity.getApiMethod(), "GET").toUpperCase();
         int timeout = entity.getHttpTimeout() != null ? entity.getHttpTimeout() : DEFAULT_TIMEOUT_SECONDS;
@@ -165,12 +181,13 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
             requestBuilder.method(method, HttpRequest.BodyPublishers.noBody());
         }
 
-        HttpResponse<String> response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<InputStream> response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofInputStream());
+        String preview = HttpBodyUtils.readLimited(response.body(), MAX_RESPONSE_PREVIEW_BYTES, StandardCharsets.UTF_8);
 
         if (response.statusCode() >= 200 && response.statusCode() < 300) {
-            return String.format("API调用成功 [%d] - %s", response.statusCode(), truncate(response.body(), 100));
+            return String.format("API调用成功 [%d] - %s", response.statusCode(), truncate(preview, 100));
         } else {
-            return String.format("API调用失败 [%d] - %s", response.statusCode(), truncate(response.body(), 100));
+            return String.format("API调用失败 [%d] - %s", response.statusCode(), truncate(preview, 100));
         }
     }
 
@@ -221,6 +238,8 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
         if (StrUtil.isBlank(url)) {
             return "HTTP地址不能为空";
         }
+        // 20261018-chenweihua：同 testApiConnection，地址来自配置而非代码，必须过统一守卫
+        SsrfGuard.assertUrlAllowed(url);
 
         String method = StrUtil.blankToDefault(entity.getHttpMethod(), "GET").toUpperCase();
         int timeout = entity.getHttpTimeout() != null ? entity.getHttpTimeout() : DEFAULT_TIMEOUT_SECONDS;
@@ -242,12 +261,13 @@ public class InterfaceConfigServiceImpl implements InterfaceConfigService {
             requestBuilder.method(method, HttpRequest.BodyPublishers.noBody());
         }
 
-        HttpResponse<String> response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+        HttpResponse<InputStream> response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofInputStream());
+        String preview = HttpBodyUtils.readLimited(response.body(), MAX_RESPONSE_PREVIEW_BYTES, StandardCharsets.UTF_8);
 
         if (response.statusCode() >= 200 && response.statusCode() < 300) {
-            return String.format("HTTP请求成功 [%d] - %s", response.statusCode(), truncate(response.body(), 100));
+            return String.format("HTTP请求成功 [%d] - %s", response.statusCode(), truncate(preview, 100));
         } else {
-            return String.format("HTTP请求失败 [%d] - %s", response.statusCode(), truncate(response.body(), 100));
+            return String.format("HTTP请求失败 [%d] - %s", response.statusCode(), truncate(preview, 100));
         }
     }
 

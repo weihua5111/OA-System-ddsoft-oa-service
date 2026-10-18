@@ -1,5 +1,7 @@
 package org.flowengine.workflow.application.model.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -31,8 +33,10 @@ public class ModelListDTO implements Serializable {
     @Schema(description = "版本号")
     private Integer version;
 
-    @Schema(description = "分类ID")
-    private String categoryId;
+    /** 分类ID：序列化成字符串，避免 19 位雪花 ID 被 JS Number 截断（同 FlowModelDTO#categoryId） */
+    @JsonSerialize(using = ToStringSerializer.class)
+    @Schema(description = "分类ID（对应 fe_wf_category.id，bigint；JSON 中以字符串下发）")
+    private Long categoryId;
 
     @Schema(description = "分类名称")
     private String categoryName;

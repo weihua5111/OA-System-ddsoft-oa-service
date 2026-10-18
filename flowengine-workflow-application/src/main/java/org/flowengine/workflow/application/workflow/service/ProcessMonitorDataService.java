@@ -135,7 +135,7 @@ public class ProcessMonitorDataService {
 
         try {
             String procId = data != null ? (String) data.get("procId") : null;
-            Integer status = data != null ? (Integer) data.get("status") : null;
+            // 20261018-QA(11)：原 Integer status = (Integer) data.get("status") 声明后未使用，删除死局部变量
 
             // 总数
             InstInfoQueryCriteria totalCriteria = new InstInfoQueryCriteria();

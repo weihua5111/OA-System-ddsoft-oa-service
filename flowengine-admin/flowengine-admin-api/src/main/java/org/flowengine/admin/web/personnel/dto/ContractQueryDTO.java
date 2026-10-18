@@ -65,6 +65,24 @@ public class ContractQueryDTO implements Serializable {
     @Max(100)
     private Integer pageSize = 10;
 
+    /**
+     * 分页偏移量，由 pageNum/pageSize 计算得出，供 Mapper 的 OFFSET 参数化绑定使用。
+     * 20261017-安全整改（F-05）：Mapper 不再用 ${} 做 OGNL 运算，杜绝参数被当成 SQL 片段求值。
+     */
+    @Schema(description = "分页偏移量(内部计算)", hidden = true)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Integer offset;
+
+    public Integer getOffset() {
+        if (offset != null) {
+            return offset;
+        }
+        if (pageNum == null || pageSize == null) {
+            return 0;
+        }
+        return Math.max(0, (pageNum - 1) * pageSize);
+    }
+
     @Schema(description = "排序字段")
     private String orderBy = "createTime";
 

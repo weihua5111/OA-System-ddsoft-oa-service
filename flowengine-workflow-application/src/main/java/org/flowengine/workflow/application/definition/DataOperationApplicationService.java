@@ -2,6 +2,8 @@ package org.flowengine.workflow.application.definition;
 
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
+import org.flowengine.common.core.utils.HttpBodyUtils;
+import org.flowengine.common.core.utils.SsrfGuard;
 import org.flowengine.workflow.application.step.dto.DataOperationDTO;
 import org.flowengine.workflow.application.step.dto.DataOperationSaveRequest;
 import org.flowengine.workflow.domain.model.definition.DataOperation;
@@ -9,10 +11,12 @@ import org.flowengine.workflow.domain.repository.DataOperationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -30,6 +34,9 @@ public class DataOperationApplicationService {
     private static final String TRIGGER_TIMING_START = "START";
     private static final String TRIGGER_TIMING_END = "END";
     private static final Set<String> ALLOWED_SQL_PREFIX = Set.of("UPDATE", "INSERT", "DELETE");
+
+    /** CALL_API 响应体进入流程上下文的字节上限 */
+    private static final int MAX_API_RESPONSE_BYTES = 1024 * 1024;
 
     private final DataOperationRepository dataOperationRepository;
 
@@ -234,6 +241,10 @@ public class DataOperationApplicationService {
             body = value == null ? "{}" : String.valueOf(value);
         }
 
+        // 20261018-chenweihua：apiEndpoint 由流程设计者配置、服务端代为发起请求，
+        // 不校验就等于允许把请求打到内网服务与云元数据地址。与数据源查询共用同一个守卫。
+        SsrfGuard.assertUrlAllowed(endpoint);
+
         HttpClient client = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
@@ -249,12 +260,14 @@ public class DataOperationApplicationService {
         }
 
         try {
-            HttpResponse<String> response = client.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<InputStream> response = client.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofInputStream());
             int statusCode = response.statusCode();
             if (statusCode < 200 || statusCode >= 300) {
                 throw new IllegalStateException("CALL_API响应异常, status=" + statusCode);
             }
-            context.put("lastApiResponse", response.body());
+            // 20261018-chenweihua：lastApiResponse 会进流程上下文，响应体不设上限等于允许
+            // 上游往上下文里塞任意大小数据，有界读取避免把堆打满
+            context.put("lastApiResponse", HttpBodyUtils.readLimited(response.body(), MAX_API_RESPONSE_BYTES, StandardCharsets.UTF_8));
             context.put("lastApiStatus", statusCode);
             log.debug("执行CALL_API操作成功: endpoint={}, status={}", endpoint, statusCode);
         } catch (Exception e) {

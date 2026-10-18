@@ -345,7 +345,14 @@ public interface InstInfoMapper extends BaseMapper<InstInfoPO> {
     /**
      * 根据状态查询流程实例（分页）
      */
-    @Select("SELECT * FROM fe_wf_inst_info WHERE status = #{status} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
+    // 20261018-QA(14)：原 SELECT * 会把 bpmn_xml_snapshot 等大文本列一并取回，
+    // 改为与 selectByProcIdWithPage 一致的显式列清单（分页列表不需要快照大字段）
+    @Select("SELECT id, inst_id, name, sn, start_time, starter, urgency, num, work_name_expression, " +
+            "step_form_info, process_name, status, hold_up_status, time_out_status, delete_status, " +
+            "excel_total_address, excel_month_address, proc_id, proc_key, current_step_id, " +
+            "current_step_name, taskid, business_key, business_type, tenant_id, create_time, " +
+            "update_time, del_flag FROM fe_wf_inst_info " +
+            "WHERE status = #{status} AND (del_flag = 0 OR del_flag IS NULL) ORDER BY create_time DESC LIMIT #{limit} OFFSET #{offset}")
     List<InstInfoPO> selectByStatus(@Param("status") Integer status, @Param("offset") int offset, @Param("limit") int limit);
 
     /**

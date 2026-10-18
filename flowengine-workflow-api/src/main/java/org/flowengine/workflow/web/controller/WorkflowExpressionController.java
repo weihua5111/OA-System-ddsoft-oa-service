@@ -12,6 +12,7 @@ import org.flowengine.workflow.application.workflow.dto.SaveResult;
 import org.flowengine.workflow.application.workflow.dto.WorkNameExpressionDTO;
 import org.flowengine.workflow.application.workflow.service.WorkflowExpressionService;
 import org.flowengine.common.result.R;
+import org.flowengine.common.security.utils.SecurityUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,10 @@ public class WorkflowExpressionController {
     @PostMapping("/workname/save")
     @Operation(summary = "保存工作名称表达式", description = "保存或更新工作名称表达式；前端仅在 data.saved===true 时弹成功")
     public R<SaveResult> saveWorkNameExpression(@RequestBody WorkNameExpressionDTO dto) {
+        // 20261017-R2B(R2-057)：改写任意 procId 标题表达式属管理动作，flow:expression:edit 未注册，内联管理员守卫
+        if (!SecurityUtils.isAdmin()) {
+            throw new org.flowengine.workflow.domain.service.WorkflowBusinessException(403, "无权限管理流程标题表达式，请联系管理员");
+        }
         SaveResult result = expressionService.saveWorkNameExpression(dto);
         if (result.isSaved()) {
             return R.ok(result);

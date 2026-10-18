@@ -47,12 +47,6 @@
             <artifactId>flowengine-common-core</artifactId>
         </dependency>
 
-        <!-- RuoYi Common Redis（分布式锁实现） -->
-        <dependency>
-            <groupId>org.flowengine</groupId>
-            <artifactId>flowengine-common-redis</artifactId>
-        </dependency>
-
         <!-- MyBatis-Plus -->
         <dependency>
             <groupId>com.baomidou</groupId>
