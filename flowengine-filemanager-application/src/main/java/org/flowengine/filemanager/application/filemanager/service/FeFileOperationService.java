@@ -38,6 +38,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.security.SecureRandom;
 
 /**
  * 20260401-文件操作服务
@@ -50,6 +51,10 @@ import java.util.Set;
 @Slf4j
 @Service
 public class FeFileOperationService {
+
+    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private final FileManagerRepository fileManagerRepository;
     private final FileAuthRepository authRepository;
@@ -595,7 +600,7 @@ public class FeFileOperationService {
         fileStorage.ensureDir(saveDir);
 
         // 生成物理文件名（防止重名）
-        String physicalFileName = System.currentTimeMillis() + "_" + (int)(Math.random() * 10000) + "." + suffix;
+        String physicalFileName = System.currentTimeMillis() + "_" + ID_RANDOM.nextInt(10000) + "." + suffix;
         String savePath = saveDir + physicalFileName;
 
         // 复制模板文件
@@ -926,7 +931,7 @@ public class FeFileOperationService {
         if (dotIndex > 0) {
             extension = originalName.substring(dotIndex);
         }
-        String newFileName = System.currentTimeMillis() + "_" + (int)(Math.random() * 10000) + extension;
+        String newFileName = System.currentTimeMillis() + "_" + ID_RANDOM.nextInt(10000) + extension;
         String targetPath = saveDir + newFileName;
 
         // 复制文件

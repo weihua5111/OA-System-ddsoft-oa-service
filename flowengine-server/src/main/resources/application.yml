@@ -351,21 +351,26 @@ security:
     - /error
     - /*/api-docs
     - /*/api-docs/**
+    # 20261018-chenweihua-安全整改（L-5）：删除僵尸排除规则 /studio/collab。
+    # 它是 WebSocket 端点，全仓无对应 HTTP 控制器映射，excludePathPatterns 对它本就不生效，
+    # 留着只会让维护者误以为该端点免登录 —— 实际鉴权在 StudioCollabWebSocketConfig
+    # 的 HandshakeInterceptor 上（要求携带有效票据）。
     # 20261017-R3-009：删除死规则 /api/performance（全仓无对应控制器映射）；
     # 真实租户下拉端点为 /auth/tenant/list（AuthController 类级 @SaIgnore 放行），
     # 原 /api/tenant/list 全仓无映射，属失效白名单，一并删除。
     # 20261016-chenweihua-安全加固：删除 /ws-redis/** 排除（重复出现两次）。
     # 该端点是 Redis 命令终端，握手请求必须走 Sa-Token 登录校验。
-    - /studio/collab
-    - /auth/code
-    - /auth/login
-    - /api/login
-    # IM 传输层接口（token 通过 query 参数传入，手动验证）
-    # 20261018-chenweihua-安全整改（M-3）：原为整段前缀 /fe/im/transport/**，
+    # 20261018-chenweihua-安全加固（M-3）：原为整段前缀 /fe/im/transport/**，
     # 命中 excludePathPatterns 后 SaInterceptor 整条不执行，控制器上的类级
     # @SaCheckLogin 一并成为死注解，8 个诊断端点匿名可达（已实测 200 满数据，
     # 泄露 instanceId / JVM 版本 / WebTransport 端口 / token 传参位置）。
     # 只保留确实无法携带登录态的 SSE 握手端点，其余回归全局登录校验。
+    # 20261018-chenweihua（M-4/L-6）：以下三条与控制器上的方法级 @SaIgnore 重复，
+    # 保留作为双保险。登录入口一旦失效波及全部用户，而 @SaIgnore 能否让 SaInterceptor
+    # 短路取决于 Sa-Token 版本行为，这里不承担这个风险。
+    - /auth/code
+    - /auth/login
+    - /api/login
     - /fe/im/transport/sse/connect
     # 20261016-chenweihua-安全加固：删除此处的 /ws-redis/** 排除。
     # Redis WebSocket CLI 不再免认证，且默认不注册（flowengine.redis-console.enabled=false）。
@@ -467,21 +472,17 @@ tenant:
   # 兜底租户号：无登录态的请求（开放接口、异步线程）按此租户过滤与写入。
   # 默认 000000 与初始化数据的默认租户一致；多租户部署用环境变量覆盖为主租户号。
   default-tenant-id: ${TENANT_DEFAULT_TENANT_ID:000000}
-  # 严格隔离表：仅在「无登录态」场景下改变行为——清单内的表仍按租户过滤，
-  # 清单外的表维持既有放行。
-  # 前提：清单内的表必须已完成 tenant_code 回填，否则原本可见的数据会因
-  # 条件不匹配而消失。回填脚本见 db/migration/20261005_tenant_code_backfill.sql。
-  # 新增表时先回填数据，再加入本清单，顺序不能反。
-  strict-tables:
-    - fe_file_manager
-    - fe_file_manager_auth
-    - fe_file_manager_recycle
-    - fe_file_manager_share
-    - fe_file_manager_share_user
-    - fe_file_copy_rule
-    - fe_file_filtering_rule
-    - fe_file_reading_record
-    - fe_file_record
+  # strict-tables 已删除（20261018-chenweihua，M-8 安全整改）
+  # 原用途：无登录态时只对清单内的表做租户过滤，清单外整表放行。
+  # 取消 PlusTenantLineHandler 的 fail-open 之后，无登录态与有登录态走同一套
+  # tenant.excludes 判定，本配置不再被任何代码读取，属死配置。
+  #
+  # 删除依据（2026-10-18 在 dev 库逐表普查）：
+  #   带 tenant_id 列的表 693 张，其中有数据的 169 张，
+  #   其中 168 张的全部行 tenant_id 已是 '000000'（= default-tenant-id），
+  #   按默认租户过滤与原先整表放行对现存数据等价。
+  #   唯一例外 fe_form_market 已按其「表单模板市场」的全局共享语义登记进下方 excludes。
+  #
   # 写操作租户守卫（F-04，实现见 TenantWriteGuardFilter）
   # 背景：无租户上下文时 PlusTenantLineHandler 会回落到 default-tenant-id，
   #       等于「本该拒绝的写操作静默写进默认租户」。本开关只管 HTTP 写请求，
@@ -508,6 +509,11 @@ tenant:
     # 图标库为全局共享（不按租户隔离，与 sys_icon_collection 表无 tenant_id 列保持一致）
     - sys_icon
     - sys_icon_collection
+    # 20261018-chenweihua（M-8）：表单模板市场，按其业务语义（模板对所有租户公开上架、
+    # 带 market_status/review_status/recommend/price 等市场字段）属全局共享内容。
+    # 该表是全库普查中唯一 tenant_id 未回填的表（实测 4 行，tenant_id 全为空串），
+    # 取消无登录态 fail-open 之前必须在此登记，否则模板市场在匿名态会查不到内容。
+    - fe_form_market
     # 20261009-fix：预约模块 fe_rsv_* 全部 51 张表按 DDD schema 设计不含租户列
     # （20261007_reservation_schema.sql 无 tenant 字段），登录态租户拦截器强加
     # tenant_id 条件导致所有需登录的预约接口 500（首页门户走 @SaIgnore 无登录态

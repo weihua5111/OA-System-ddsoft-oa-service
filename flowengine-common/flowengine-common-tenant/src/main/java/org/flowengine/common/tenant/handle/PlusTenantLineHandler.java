@@ -84,53 +84,38 @@ public class PlusTenantLineHandler implements TenantLineHandler {
         if (isFormDataTable(tableName)) {
             return true;
         }
-        // 判断是否有租户
-        if (StringUtils.isNotBlank(TenantHelper.getTenantId())) {
-            // 不需要过滤租户的表
-            List<String> excludes = tenantProperties.getExcludes();
-            // 非业务表
-            List<String> tables = ListUtil.toList(
-                "gen_table",
-                "gen_table_column"
-            );
-            tables.addAll(excludes);
-            return StringUtils.equalsAnyIgnoreCase(tableName, tables.toArray(new String[0]));
-        }
-        // 开发时间：2026-10-05，作者：chenweihua
-        // 无登录态时不再一律放行。放行等于整表不过滤，跨租户数据互相可见；
-        // 而 getTenantId() 回落到 NullValue() 时，INSERT 又会把 tenant_code 写成 NULL，
-        // 导致数据写得进、查不出来。
+
+        // 20261018-chenweihua-安全整改（M-8）：取消「无登录态时按表逐个放行」的 fail-open。
         //
-        // 但不能对所有表都收紧：sys_carousel、sys_configuration 等门户表虽有 tenant_code 列，
-        // 存量数据却全未初始化租户号，一旦开始过滤，首页轮播与站点配置会直接查不到。
-        // 因此这里只对显式列入 tenant.strict-tables 的表启用兜底过滤，
-        // 该清单当前只含已回填租户号的 filemanager 业务表，其余表行为保持不变。
-        // 收敛口径：开放端点需要的全局共享表应显式登记在 tenant.excludes 白名单；
-        // 未登记且无登录态命中的业务表在此放行仅为兼容存量门户数据，命中时打 debug 便于排查，
-        // 新增业务表不得依赖此 fail-open 路径，必须先回填租户号再加入 strict-tables。
-        if (!isStrictTable(tableName)) {
-            log.debug("[Tenant] 无登录态且表 {} 不在 strict-tables，跳过租户过滤（共享/门户表口径）", tableName);
-            return true;
-        }
+        // 【原行为与它的代价】
+        // 原实现分两条路：有登录态走 tenant.excludes；无登录态则只对 tenant.strict-tables
+        // 里的 9 张表走 excludes，其余整表不过滤。也就是「没有登录态 = 看到所有租户的数据」。
+        // 而该分支的日志是 debug 级，生产环境默认不输出，等于这条放行既没有声音也没有闸门。
+        //
+        // 【为什么现在可以无条件收紧 —— 实测依据】
+        // 2026-10-18 在 dev 库逐表普查：带 tenant_id 列的表共 693 张，其中有数据的 169 张。
+        //   · 168 张的全部行 tenant_id 都已是 '000000'（与 default-tenant-id 一致）；
+        //   · 仅 fe_form_market 例外（4 行，且 tenant_id 未回填），它是表单模板市场，
+        //     属于全局共享内容，已在 application.yml 的 tenant.excludes 中显式登记。
+        // 换句话说，按 '000000' 过滤与原先的整表放行对现存数据是等价结果，
+        // 差别只体现在「别的租户写进来的新数据不再对匿名请求可见」——这正是收紧的目的。
+        //
+        // 【此后新增表的约定】
+        // 新表上线前先回填 tenant_id，再（如果确实需要匿名可见）登记进 tenant.excludes。
+        // 既没回填又没登记的表，匿名读将只能看到 default-tenant 的数据；
+        // 这个变化会在下面的 WARN 日志里显式点名，不会静默发生。
         List<String> tables = ListUtil.toList("gen_table", "gen_table_column");
         List<String> excludes = tenantProperties.getExcludes();
         if (excludes != null) {
             tables.addAll(excludes);
         }
-        return StringUtils.equalsAnyIgnoreCase(tableName, tables.toArray(new String[0]));
-    }
-
-    /**
-     * 判断表是否属于「必须严格按租户隔离」的清单。
-     *
-     * <p>开发时间：2026-10-05，作者：chenweihua</p>
-     *
-     * <p>只包含存量数据已完成租户号回填的表。未回填的表若开始过滤会立刻查不到数据，
-     * 属于改一处坏一处，故必须由配置显式开启而非默认全开。</p>
-     */
-    private boolean isStrictTable(String tableName) {
-        List<String> strictTables = tenantProperties.getStrictTables();
-        return strictTables != null && StringUtils.equalsAnyIgnoreCase(tableName, strictTables.toArray(new String[0]));
+        boolean ignored = StringUtils.equalsAnyIgnoreCase(tableName, tables.toArray(new String[0]));
+        if (!ignored && StringUtils.isBlank(TenantHelper.getTenantId())) {
+            // 提到 warn：生产默认会输出。表名直接写进日志，门户页查不到数据时能一眼定位。
+            log.warn("[Tenant] 无登录态访问表 {}，已按默认租户 {} 过滤；若该表本应全局共享，请回填 tenant_id 后登记到 tenant.excludes",
+                    tableName, tenantProperties.getDefaultTenantId());
+        }
+        return ignored;
     }
 
     /**

@@ -321,12 +321,12 @@ public final class AvueMigrationSql {
         return FormTableManagerService.quoteIdent(identifier);
     }
 
-    /** 字符串字面量：单引号转义，null 落 NULL */
+    /** 字符串字面量：null 落 NULL */
     private static String literal(String value) {
-        if (value == null) {
-            return "NULL";
-        }
-        return "'" + value.replace("'", "''") + "'";
+        // 20261018-chenweihua-安全整改（L-2）：收敛到 DDL 引擎的字面量构造，
+        // 由它统一拒绝反斜杠/NUL，把「standard_conforming_strings 保持 on」
+        // 这个隐式前提换成显式约束。与 quoted() 的复用同一份思路。
+        return FormTableManagerService.stringLiteral(value);
     }
 
     private static String numericOrNull(Integer value) {

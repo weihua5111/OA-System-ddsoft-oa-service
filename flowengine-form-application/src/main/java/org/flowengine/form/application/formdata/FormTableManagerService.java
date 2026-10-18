@@ -1094,24 +1094,21 @@ public class FormTableManagerService {
      */
     private String buildDefaultLiteral(String val, String dbType) {
         switch (dbType) {
-            case "VARCHAR":
-            case "TEXT":
-            case "JSONB":
-                return "'" + val.replace("'", "''") + "'";
             case "BIGINT":
             case "NUMERIC":
                 try { return new java.math.BigDecimal(val).toPlainString(); }
-                catch (Exception e) { return "'" + val.replace("'", "''") + "'"; }
+                catch (Exception e) { return stringLiteral(val); }
             case "SMALLINT":
                 if (val.equalsIgnoreCase("true")) return "1";
                 if (val.equalsIgnoreCase("false")) return "0";
                 try { return Short.toString(Short.parseShort(val)); }
                 catch (Exception e) { return "0"; }
-            case "DATE":
-            case "TIMESTAMP":
-                return "'" + val.replace("'", "''") + "'";
             default:
-                return "'" + val.replace("'", "''") + "'";
+                // 20261018-chenweihua-安全整改（L-2）：统一走 stringLiteral，
+                // 由它把「服务端 standard_conforming_strings 必须为 on」这个隐式
+                // 前提换成显式的反斜杠拒绝。VARCHAR/TEXT/JSONB/DATE/TIMESTAMP
+                // 以及未知类型都落到这里，语义与原先逐分支翻倍完全一致。
+                return stringLiteral(val);
         }
     }
 
@@ -1496,6 +1493,31 @@ public class FormTableManagerService {
     }
 
     /**
+     * 20261018-chenweihua-安全整改（L-2）：DDL 字符串字面量的唯一构造入口。
+     *
+     * <p><b>原实现的隐式前提</b>：把 {@code '} 翻倍成 {@code ''} 是否安全，取决于
+     * 服务端 {@code standard_conforming_strings}。该 GUC 在 PG 9.1 起默认为 on，
+     * 此时普通字符串里没有转义序列，翻倍就是完整答案；但一旦有人把它改成 off
+     * （部分 MySQL 兼容迁移会这么设），反斜杠重新变成转义符，翻倍不再充分。
+     * 也就是说这段代码的安全性建立在一句「没人动过服务端配置」上，而代码里看不出来。</p>
+     *
+     * <p><b>本方法怎么把它变成显式约束</b>：保留翻倍，同时直接拒绝含反斜杠与 NUL 的输入。
+     * 无论服务端 GUC 处于什么状态，能进到这里的值都不含反斜杠，翻倍即完备。
+     * 表单字段默认值、COMMENT 文案里出现反斜杠不是合法业务输入，
+     * 因此拒绝不会误伤正常表单。</p>
+     *
+     * @param value 原始值，null 落 NULL
+     * @return 完整的 SQL 字面量（含两侧单引号）
+     * @throws IllegalArgumentException 值含反斜杠或 NUL 时抛出（fail-closed）
+     */
+    public static String stringLiteral(String value) {
+        if (value == null) {
+            return "NULL";
+        }
+        return "'" + escapeSqlString(value) + "'";
+    }
+
+    /**
      * 20260724-新增：从 formKey 反推 formId
      *
      * formKey 约定：
@@ -1513,10 +1535,20 @@ public class FormTableManagerService {
     }
 
     /**
-     * 字符串值转义
+     * 字符串值转义（不含两侧引号，由调用方自行包裹）
+     *
+     * <p>20261018-chenweihua-安全整改（L-2）：在翻倍之外显式拒绝反斜杠与 NUL。
+     * 翻倍是否充分取决于服务端 {@code standard_conforming_strings}，把它关掉时
+     * 反斜杠会重新成为转义符；这里让含反斜杠的值直接进不来，该前提就不再成立。</p>
      */
     static String escapeSqlString(String s) {
-        return s == null ? "" : s.replace("'", "''");
+        if (s == null) {
+            return "";
+        }
+        if (s.indexOf('\\') >= 0 || s.indexOf('\0') >= 0) {
+            throw new IllegalArgumentException("DDL 字符串字面量不接受反斜杠或 NUL 字符");
+        }
+        return s.replace("'", "''");
     }
 
     /**

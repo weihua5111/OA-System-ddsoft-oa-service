@@ -44,11 +44,35 @@ import java.io.IOException;
 /**
  * 全局异常处理器
  *
+ * <p>20261018-chenweihua-安全整改（M-14）：把「回显异常原文」与「回显固定文案」分成两类，
+ * 只改后者。判据是**这条 message 是不是开发者写给使用者看的**：</p>
+ *
+ * <p>保持回显的：ServiceException / BaseException / UserException / BusinessException
+ * 以及各类校验异常 —— 它们的 message 是业务文案（BaseException 还会按 code 走 i18n），
+ * 本来就该给调用方看。</p>
+ *
+ * <p>改为固定文案的：Exception / RuntimeException / ServletException /
+ * HttpRequestMethodNotSupportedException / JsonParseException /
+ * HttpMessageNotReadableException / ExpressionException —— 它们的 message 由框架或
+ * 底层库拼装，内容可能包含 SQL 片段、表名列名、请求体原文、SpEL 表达式文本、
+ * 绝对路径与内部类名。原先原样回显等于把内部结构与未脱敏入参交给调用方。</p>
+ *
+ * <p>代价如实说明：线上排障不再能从响应体直接看到根因，须看服务端日志
+ * （本类所有分支都带请求 URI 与完整堆栈，日志侧信息不丢）。</p>
+ *
  * @author 陈伟华
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /**
+     * 框架/基础设施异常的对外统一文案。
+     *
+     * <p>只用于「message 由框架或底层库拼装」的分支；业务异常分支不共用它，
+     * 那些分支回显的是写给人看的业务提示。</p>
+     */
+    private static final String SYSTEM_ERROR_MESSAGE = "系统处理异常，请联系管理员";
 
     /**
      * 请求方式不支持
@@ -58,7 +82,7 @@ public class GlobalExceptionHandler {
                                                        HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
-        return R.fail(HttpStatus.HTTP_BAD_METHOD, e.getMessage());
+        return R.fail(HttpStatus.HTTP_BAD_METHOD, "请求方法不被支持");
     }
 
     /**
@@ -193,7 +217,7 @@ public class GlobalExceptionHandler {
     public R<Void> handleServletException(ServletException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
-        return R.fail(e.getMessage());
+        return R.fail(SYSTEM_ERROR_MESSAGE);
     }
 
     /**
@@ -272,7 +296,7 @@ public class GlobalExceptionHandler {
             return null;
         }
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
-        return R.fail(e.getMessage());
+        return R.fail(SYSTEM_ERROR_MESSAGE);
     }
 
     /**
@@ -286,7 +310,7 @@ public class GlobalExceptionHandler {
             return null;
         }
         log.error("请求地址'{}',发生系统异常.", requestURI, e);
-        return R.fail(e.getMessage());
+        return R.fail(SYSTEM_ERROR_MESSAGE);
     }
 
     /**
@@ -336,8 +360,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(JsonParseException.class)
     public R<Void> handleJsonParseException(JsonParseException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
-        log.error("请求地址'{}' 发生 JSON 解析异常: {}", requestURI, e.getMessage());
-        return R.fail(HttpStatus.HTTP_BAD_REQUEST, "请求数据格式错误（JSON 解析失败）：" + e.getMessage());
+        log.error("请求地址'{}' 发生 JSON 解析异常", requestURI, e);
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST, "请求数据格式错误（JSON 解析失败）");
     }
 
     /**
@@ -345,8 +369,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public R<Void> handleHttpMessageNotReadableException(HttpMessageNotReadableException e, HttpServletRequest request) {
-        log.error("请求地址'{}', 参数解析失败: {}", request.getRequestURI(), e.getMessage());
-        return R.fail(HttpStatus.HTTP_BAD_REQUEST, "请求参数格式错误：" + e.getMostSpecificCause().getMessage());
+        log.error("请求地址'{}', 参数解析失败", request.getRequestURI(), e);
+        return R.fail(HttpStatus.HTTP_BAD_REQUEST, "请求参数格式错误");
     }
 
     /**
@@ -354,8 +378,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ExpressionException.class)
     public R<Void> handleSpelException(ExpressionException e, HttpServletRequest request) {
-        log.error("请求地址'{}'，SpEL解析异常: {}", request.getRequestURI(), e.getMessage());
-        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "SpEL解析失败：" + e.getMessage());
+        log.error("请求地址'{}'，SpEL解析异常", request.getRequestURI(), e);
+        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "表达式解析失败");
     }
 
 }

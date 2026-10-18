@@ -1158,11 +1158,9 @@ public class FeFileManagerController {
 
     // ==================== 工具方法 ====================
 
+    /** 20261018-chenweihua-安全整改（L-4）：收敛到公共实现，原私有副本会返回带路径分隔符的「后缀」 */
     private String extractSuffix(String filename) {
-        if (filename != null && filename.contains(".")) {
-            return filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
-        }
-        return "";
+        return FileSecurityValidator.extractSuffix(filename);
     }
 
     private String guessFileType(String suffix) {

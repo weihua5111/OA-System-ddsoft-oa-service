@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Primary;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.security.SecureRandom;
 
 /**
  * OA 任务 Mapper Delegate 适配器（Infrastructure 层）。
@@ -31,6 +32,10 @@ import java.util.Map;
 @Configuration
 @RequiredArgsConstructor
 public class OaTaskMapperDelegateConfig {
+
+    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private final OaTaskMapper oaTaskMapper;
 
@@ -95,7 +100,7 @@ public class OaTaskMapperDelegateConfig {
                     log.warn("[OaTaskMapperDelegate] selectTaskSerialNo fallback: {}", e.getMessage());
                 }
                 // 兜底生成：TSK + yyyyMMddHHmmss + 3位随机
-                return "TSK" + System.currentTimeMillis() + String.format("%03d", (int) (Math.random() * 1000));
+                return "TSK" + System.currentTimeMillis() + String.format("%03d", ID_RANDOM.nextInt(1000));
             }
 
             @Override

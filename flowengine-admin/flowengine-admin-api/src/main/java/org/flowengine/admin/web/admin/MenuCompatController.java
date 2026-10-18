@@ -452,10 +452,11 @@ public class MenuCompatController {
             }
 
             // 20260527-陈伟华-复制菜单类型：完整复制所有字段
-            StringBuilder typeColumns = new StringBuilder();
-            StringBuilder typeValues = new StringBuilder();
-            boolean first = true;
-            for (String col : new String[]{
+            // 20261018-chenweihua-安全整改（L-1）：全部值改用 ? 占位符绑定。
+            // 原实现手工把单引号翻倍拼进 SQL，在 MySQL 反斜杠转义或多字节字符集下可被绕过，
+            // 且同方法里 :449/:493 已经是 ? 绑定，同一文件两套口径。列名仍取自下面的
+            // 硬编码数组（标识符位置无法参数化），值一律走绑定。
+            List<String> copyColumns = List.of(
                 "sub_name_one", "sub_name_two", "sub_name_tre", "sub_name_one_color",
                 "show_structure", "type", "layout", "structure", "level", "effect",
                 "background_url", "background_colour", "multi_select", "drag_sort",
@@ -466,26 +467,22 @@ public class MenuCompatController {
                 "push_type", "point_url", "window_width", "window_height", "color",
                 "font_size", "img_list", "display_type", "effect_page", "float_position",
                 "is_movable", "is_collapsed", "context_menu_id", "sort", "remark"
-            }) {
-                if (first) first = false;
-                else {
-                    typeColumns.append(", ");
-                    typeValues.append(", ");
-                }
-                typeColumns.append(col);
-                Object val = sourceType.get(col);
-                if (val != null) {
-                    typeValues.append("'").append(escapeSql(val.toString())).append("'");
-                } else {
-                    typeValues.append("NULL");
-                }
+            );
+
+            List<Object> insertArgs = new ArrayList<>(copyColumns.size() + 2);
+            insertArgs.add(finalName);
+            insertArgs.add(sourceType.get("create_by"));
+            StringBuilder valuePlaceholders = new StringBuilder();
+            for (String col : copyColumns) {
+                valuePlaceholders.append(valuePlaceholders.length() == 0 ? "?" : ", ?");
+                insertArgs.add(sourceType.get(col));
             }
 
             jdbcTemplate.update(
-                "INSERT INTO sys_menu_type (name, status, is_default, create_by, create_time, " + typeColumns + ") " +
-                "VALUES ('" + escapeSql(finalName) + "', '1', '0', " +
-                (sourceType.get("create_by") != null ? "'" + escapeSql(sourceType.get("create_by").toString()) + "'" : "NULL") +
-                ", CURRENT_TIMESTAMP, " + typeValues + ")");
+                "INSERT INTO sys_menu_type (name, status, is_default, create_by, create_time, "
+                        + String.join(", ", copyColumns) + ") "
+                        + "VALUES (?, '1', '0', ?, CURRENT_TIMESTAMP, " + valuePlaceholders + ")",
+                insertArgs.toArray());
 
             // 20260527-陈伟华-获取新插入的菜单类型ID
             // 安全加固（Semgrep SQL_INJECTION）：同上，名称走参数绑定而非手工转义拼接。

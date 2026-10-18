@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.security.SecureRandom;
 
 /**
  * 为 application 模块的 {@link org.flowengine.community.application.oa.service.impl.OaTaskServiceImpl}
@@ -29,6 +30,10 @@ import java.util.Map;
 @Configuration
 @RequiredArgsConstructor
 public class OaTaskServiceImplDelegateConfig {
+
+    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private final OaTaskMapper oaTaskMapper;
 
@@ -92,7 +97,7 @@ public class OaTaskServiceImplDelegateConfig {
                 } catch (Exception e) {
                     log.warn("[OaTaskServiceImplDelegate] selectTaskSerialNo fallback: {}", e.getMessage());
                 }
-                return "TSK" + System.currentTimeMillis() + String.format("%03d", (int) (Math.random() * 1000));
+                return "TSK" + System.currentTimeMillis() + String.format("%03d", ID_RANDOM.nextInt(1000));
             }
 
             @Override

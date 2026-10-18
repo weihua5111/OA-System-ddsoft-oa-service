@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.security.SecureRandom;
 
 /**
  * 价格应用服务
@@ -27,6 +28,10 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class PriceApplicationService {
+
+    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private final PriceMapper priceMapper;
     private final PriceAuditMapper priceAuditMapper;
@@ -292,6 +297,6 @@ public class PriceApplicationService {
      * 生成ID（简化实现，实际项目中应使用雪花ID服务）
      */
     private String generateId() {
-        return String.valueOf(System.currentTimeMillis()) + String.format("%04d", (int) (Math.random() * 10000));
+        return String.valueOf(System.currentTimeMillis()) + String.format("%04d", ID_RANDOM.nextInt(10000));
     }
 }

@@ -679,6 +679,45 @@ public final class FileSecurityValidator {
     }
 
     /**
+     * 20261018-chenweihua-安全整改（L-4）：统一的后缀提取，全仓只此一份。
+     *
+     * <p>原先 {@code FeFileManagerController} / {@code ChunkedUploadController} /
+     * {@code AdminFileUploadController} 各有一份私有 {@code extractSuffix}，
+     * 取最后一个 {@code .} 之后的全部字符且不校验字符集，于是文件名 {@code a.sh/p}
+     * 会得到后缀 {@code sh/p} —— 后缀里带上了路径分隔符。
+     * 它本身出不了存储根（{@code ..} 由文件名危险字符校验拦死），
+     * 但会让「后缀」不再是后缀：{@code XSS_CAPABLE_EXTENSIONS.contains(suffix)}
+     * 永远为 false，类型猜测也随之失真，而方法名看不出这里做过任何判定。</p>
+     *
+     * <p>判定口径：只接受字母、数字与连字符；出现任何其它字符（含 {@code /}、{@code \}）
+     * 一律视为无后缀返回空串。无后缀的文件名不会被任何后缀名单命中，各处按无后缀处理。</p>
+     *
+     * @param filename 原始文件名，可为 null
+     * @return 小写后缀；无有效后缀时返回空串
+     */
+    public static String extractSuffix(String filename) {
+        if (filename == null) {
+            return "";
+        }
+        int dot = filename.lastIndexOf('.');
+        if (dot < 0 || dot == filename.length() - 1) {
+            return "";
+        }
+        String suffix = filename.substring(dot + 1);
+        for (int i = 0; i < suffix.length(); i++) {
+            char c = suffix.charAt(i);
+            boolean allowed = (c >= 'a' && c <= 'z')
+                    || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9')
+                    || c == '-';
+            if (!allowed) {
+                return "";
+            }
+        }
+        return suffix.toLowerCase(Locale.ROOT);
+    }
+
+    /**
      * 获取所有禁止的扩展名
      */
     public static Set<String> getForbiddenExtensions() {

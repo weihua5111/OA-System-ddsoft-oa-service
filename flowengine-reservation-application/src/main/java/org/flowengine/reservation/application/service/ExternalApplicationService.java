@@ -18,6 +18,7 @@ import org.flowengine.reservation.domain.valueobject.OrderPageQuery;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +64,16 @@ public class ExternalApplicationService {
     /** 中国大陆手机号：1 开头 11 位。不做更细的号段校验，避免新号段上线后把真实用户挡在门外 */
     private static final Pattern MOBILE_PATTERN = Pattern.compile("^1\\d{10}$");
 
+    /**
+     * 20261018-chenweihua-安全整改（L-7）：验证码属一次性凭据，必须用密码学安全的随机源。
+     *
+     * <p>{@code Math.random()} 是线性同余发生器：拿到若干次输出即可推算后续值，
+     * 而发码接口 {@code /reservation/external/send-code} 是 {@code @SaIgnore} 匿名可达的，
+     * 攻击者可以自由采样自行生成的码，把输出序列凑成攻击者侧的观测样本。
+     * 用 {@link SecureRandom} 后不存在可推算性。</p>
+     */
+    private static final SecureRandom CODE_RANDOM = new SecureRandom();
+
     private final FeRsvExternalApplicantRepository applicantRepository;
     private final FeRsvOrderRepository orderRepository;
     private final OrderApplicationService orderApplicationService;
@@ -82,7 +93,7 @@ public class ExternalApplicationService {
         }
         SaManager.getSaTokenDao().set(CODE_SEND_LIMIT_PREFIX + normalized, "1",
             CODE_SEND_INTERVAL_SECONDS);
-        String code = String.valueOf((int) ((Math.random() * 9 + 1) * 100000));
+        String code = String.valueOf(CODE_RANDOM.nextInt(900_000) + 100_000);
         SaManager.getSaTokenDao().set(CODE_KEY_PREFIX + normalized, code, CODE_TTL_SECONDS);
         // 20261018-chenweihua-安全整改：验证码属一次性凭据，此前明文入日志，
         // 任何有日志读权限的人可直接拿去调 /reservation/external/login 冒用身份。

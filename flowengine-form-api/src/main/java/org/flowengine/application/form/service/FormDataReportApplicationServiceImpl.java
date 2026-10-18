@@ -154,29 +154,6 @@ public class FormDataReportApplicationServiceImpl implements FormDataReportAppli
     }
 
     /**
-     * 验证字段列表是否安全
-     * 
-     * @param selectFields 字段列表（逗号分隔）
-     * @return true表示安全，false表示包含非法字段
-     */
-    private boolean isSelectFieldsSafe(String selectFields) {
-        if (selectFields == null || selectFields.trim().isEmpty()) {
-            return false;
-        }
-        
-        String[] fields = selectFields.split(",");
-        for (String field : fields) {
-            String trimmedField = field.trim();
-            if (!isFieldNameSafe(trimmedField)) {
-                log.warn("[Security] 字段列表包含非法字段: field={}", trimmedField);
-                return false;
-            }
-        }
-        
-        return true;
-    }
-
-    /**
      * SQL注入基础检测
      * 
      * @param input 待验证的输入字符串

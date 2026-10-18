@@ -156,18 +156,15 @@
                     </compilerArgs>
                     <proc>full</proc>
                 </configuration>
-            </plugin>
-            <!--
-                【2026-08-08 新增】专门给 MapStruct processor 传参：
-                  - A unmappedTargetPolicy=ERROR: @Mapping(target=xxx, ignore=true) 缺失时直接报错
-                  - A failOnError=true: 跨模块引用 unresolved 时（如 UserReadModel 还没编译好），
-                    processor 直接抛异常、不再生成占位 .class，避免运行时 BeanCreationException
-                与上面 maven-compiler-plugin 的 annotationProcessorPaths 一起生效。
-            -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
                 <executions>
+                    <!--
+                        20261018-chenweihua：原为第二个独立的 maven-compiler-plugin 声明块，
+                        Maven 会告警 "'build.plugins.plugin.(groupId:artifactId)' must be unique"，
+                        且告警原文点名 line 167 —— 与维护者排查时看到的行号对不上，浪费时间。
+                        Maven 对重复声明的合并行为不保证，改为并入上面那一个插件块的
+                        executions：同一插件内按 execution id 覆盖 default-compile 的配置，
+                        annotationProcessorPaths 与 compilerArgs 保持共用，是 Maven 的正规用法。
+                    -->
                     <execution>
                         <id>default-compile</id>
                         <configuration>

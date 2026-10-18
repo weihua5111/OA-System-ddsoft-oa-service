@@ -3,7 +3,6 @@ package org.flowengine.common.tenant.properties;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,23 +41,5 @@ public class TenantProperties {
      * {@code TENANT_DEFAULT_TENANT_ID} 覆盖为各自的主租户号。</p>
      */
     private String defaultTenantId = "000000";
-
-    /**
-     * 严格隔离表清单
-     *
-     * <p>开发时间：2026-10-05，作者：chenweihua</p>
-     *
-     * <p>只影响「无登录态」这一个场景：清单内的表仍按租户过滤，
-     * 清单外的表维持既有的放行行为。</p>
-     *
-     * <p>为什么要有白名单而不是全部收紧：sys_carousel、sys_configuration
-     * 等门户表虽然有 tenant_code 列，但存量数据的租户号尚未初始化（全为空串）。
-     * 一旦对它们开始过滤，首页轮播与站点配置会立刻查不到。
-     * 等这些表完成租户号回填后，再逐张加进本清单即可。</p>
-     *
-     * <p>前置条件：清单内的表必须已完成 tenant_code 回填，
-     * 否则原本可见的数据会因条件不匹配而消失。</p>
-     */
-    private List<String> strictTables = new ArrayList<>();
 
 }

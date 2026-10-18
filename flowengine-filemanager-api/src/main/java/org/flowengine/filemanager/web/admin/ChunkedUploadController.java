@@ -309,12 +309,13 @@ public class ChunkedUploadController {
 
     /**
      * 提取文件后缀
+     *
+     * <p>20261018-chenweihua-安全整改（L-4）：收敛到公共实现，
+     * 原私有副本取最后一个 {@code .} 之后的全部字符且不校验字符集，
+     * {@code a.sh/p} 会得到后缀 {@code sh/p}。</p>
      */
     private String extractSuffix(String filename) {
-        if (filename != null && filename.contains(".")) {
-            return filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
-        }
-        return "";
+        return FileSecurityValidator.extractSuffix(filename);
     }
 
     /**

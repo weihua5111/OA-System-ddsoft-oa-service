@@ -1,5 +1,6 @@
 package org.flowengine.admin.web.oa.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,6 +18,12 @@ import java.util.Map;
 /**
  * OA任务管理REST API
  *
+ * <p>20261018-chenweihua-安全整改（M-6）：全类补齐权限码。
+ * 整改前 16 个端点零权限注解，任何登录用户都能调。当前 Service 仍是
+ * {@code log.info} 桩实现（返回空列表 / null / 随机 UUID，不碰数据），
+ * 所以补注解不会造成可观测的功能损失；但桩一旦补实，没有权限码就直接等于
+ * 一个「登录即可全量增删改工单」的接口 —— 因此在补实之前先把权限立住。</p>
+ *
  * @author 陈伟华
  * @since JDK 25
  */
@@ -29,6 +36,7 @@ public class OaTaskController {
 
     private final OaTaskAppService taskAppService;
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/list")
     @Operation(summary = "获取任务列表")
     public R<TaskListResp> list(TaskQueryDTO query) {
@@ -37,6 +45,7 @@ public class OaTaskController {
         return R.ok(resp);
     }
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/{id}")
     @Operation(summary = "获取任务详情")
     public R<TaskDetailDTO> getDetail(
@@ -46,6 +55,7 @@ public class OaTaskController {
         return R.ok(detail);
     }
 
+    @SaCheckPermission("oa:task:add")
     @PostMapping
     @Operation(summary = "创建任务")
     public R<String> create(@Validated @RequestBody TaskCreateDTO dto) {
@@ -54,6 +64,7 @@ public class OaTaskController {
         return R.ok("创建成功", id);
     }
 
+    @SaCheckPermission("oa:task:edit")
     @PutMapping("/{id}")
     @Operation(summary = "更新任务")
     public R<Void> update(
@@ -64,6 +75,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission("oa:task:remove")
     @DeleteMapping("/{id}")
     @Operation(summary = "删除任务")
     public R<Void> delete(
@@ -73,6 +85,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission("oa:task:edit")
     @PutMapping("/{id}/status")
     @Operation(summary = "更新任务状态")
     public R<Void> updateStatus(
@@ -83,6 +96,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission("oa:task:edit")
     @PostMapping("/{id}/finish")
     @Operation(summary = "完成任务")
     public R<Void> finish(
@@ -92,6 +106,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/count")
     @Operation(summary = "获取任务统计")
     public R<TaskCountDTO> getCount(
@@ -101,6 +116,7 @@ public class OaTaskController {
         return R.ok(count);
     }
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/statistics")
     @Operation(summary = "获取任务统计数据")
     public R<TaskStatisticsDTO> getStatistics(
@@ -110,6 +126,7 @@ public class OaTaskController {
         return R.ok(statistics);
     }
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/month")
     @Operation(summary = "获取任务月历数据")
     public R<List<TaskMonthDTO>> getMonthData(
@@ -119,6 +136,7 @@ public class OaTaskController {
         return R.ok(monthData);
     }
 
+    @SaCheckPermission("oa:task:query")
     @PostMapping("/listNum")
     @Operation(summary = "获取日历面板日期单元格数据")
     public R<Map<String, Integer>> getListNum(@RequestBody TaskListNumDTO dto) {
@@ -127,6 +145,7 @@ public class OaTaskController {
         return R.ok(data);
     }
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/view/tree")
     @Operation(summary = "获取甘特图树形数据")
     public R<List<GanttTaskDTO>> getGanttTreeData(
@@ -136,6 +155,7 @@ public class OaTaskController {
         return R.ok(treeData);
     }
 
+    @SaCheckPermission("oa:task:query")
     @GetMapping("/stages")
     @Operation(summary = "获取项目阶段列表")
     public R<List<ProjectStageDTO>> getStages(
@@ -145,6 +165,7 @@ public class OaTaskController {
         return R.ok(stages);
     }
 
+    @SaCheckPermission("oa:task:add")
     @PostMapping("/stages")
     @Operation(summary = "创建项目阶段")
     public R<String> createStage(@Validated @RequestBody ProjectStageCreateDTO dto) {
@@ -153,6 +174,7 @@ public class OaTaskController {
         return R.ok("创建成功", id);
     }
 
+    @SaCheckPermission("oa:task:edit")
     @PutMapping("/stages/{id}")
     @Operation(summary = "更新项目阶段")
     public R<Void> updateStage(
@@ -163,6 +185,7 @@ public class OaTaskController {
         return R.ok();
     }
 
+    @SaCheckPermission("oa:task:remove")
     @DeleteMapping("/stages/{id}")
     @Operation(summary = "删除项目阶段")
     public R<Void> deleteStage(

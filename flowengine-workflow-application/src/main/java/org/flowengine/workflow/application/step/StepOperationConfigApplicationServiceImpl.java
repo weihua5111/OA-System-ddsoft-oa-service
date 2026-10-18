@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.security.SecureRandom;
 
 /**
  * 步骤操作配置应用服务实现
@@ -28,6 +29,10 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class StepOperationConfigApplicationServiceImpl {
+
+    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StepOperationConfigApplicationServiceImpl.class);
 
@@ -235,6 +240,6 @@ public class StepOperationConfigApplicationServiceImpl {
     }
 
     private Long generateId() {
-        return System.currentTimeMillis() * 1000 + (long) (Math.random() * 1000);
+        return System.currentTimeMillis() * 1000 + ID_RANDOM.nextInt(1000);
     }
 }

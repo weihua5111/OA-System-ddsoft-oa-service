@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.security.SecureRandom;
 
 /**
  * ImCustomList - Custom List Aggregate Root
@@ -13,6 +14,10 @@ import java.util.Objects;
  * @author 陈伟华
  */
 public class ImCustomList {
+
+    /** 20261018-chenweihua-安全整改（L-7）：ID/物理文件名后缀改用密码学安全随机源。 */
+    /** Math.random() 是线性同余发生器，观测若干次输出即可推算后续值，文件名与业务 ID 可被预测。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
 
     private String customListId;
     private Long userId;
@@ -54,7 +59,7 @@ public class ImCustomList {
     }
 
     private static String generateId() {
-        return "cl-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 10000);
+        return "cl-" + System.currentTimeMillis() + "-" + ID_RANDOM.nextInt(10000);
     }
 
     public void updateName(String listName) {

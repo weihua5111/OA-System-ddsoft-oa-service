@@ -50,7 +50,11 @@ public class MybatisExceptionHandler {
             return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "未找到数据源，请联系管理员确认");
         }
         log.error("请求地址'{}', Mybatis系统异常", requestURI, e);
-        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, e.getMessage());
+        // 20261018-chenweihua-安全整改（M-14）：原先直接回显 e.getMessage()。
+        // MyBatisSystemException 的 message 由底层 SQL 层拼装，含 SQL 文本、
+        // 表名列名与约束名；把它交给前端等于开放一个可被反复试探的 schema 探针。
+        // 完整堆栈仍在日志里，对外只回固定文案。
+        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "数据访问异常，请稍后重试");
     }
 
     /**
