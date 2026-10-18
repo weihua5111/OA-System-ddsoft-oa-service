@@ -75,6 +75,7 @@ public class OaProjectAppService {
 
     public ProjectDetailDTO getProjectDetail(String id) {
         log.info("获取项目详情: id={}", id);
+        checkProjectViewAuth(id);
         FeOaProjectPO po = projectMapper.selectProjectDetailById(id);
         if (po == null) {
             log.warn("项目不存在: id={}", id);
@@ -265,6 +266,8 @@ public class OaProjectAppService {
 
     public List<ProjectMemberDTO> listProjectMembers(String projectId) {
         log.info("获取项目成员列表: projectId={}", projectId);
+        // 20261018-chenweihua-安全整改（M-5）：成员名单等同项目详情，一并纳入归属校验
+        checkProjectViewAuth(projectId);
         List<FeOaProjectMemberPO> members = memberMapper.selectByProjectId(projectId);
         List<ProjectMemberDTO> result = new ArrayList<>();
         for (FeOaProjectMemberPO po : members) {
@@ -388,6 +391,40 @@ public class OaProjectAppService {
             return;
         }
         throw new ServiceException("无权操作该项目");
+    }
+
+    /**
+     * 20261018-chenweihua-安全整改（M-5）：读路径的归属校验。
+     *
+     * <p><b>【原缺陷】</b>本类的 7 个写操作全部先调 {@code checkProjectManageAuth}，
+     * 唯独 {@code getProjectDetail} 与 {@code listProjectMembers} 不调 ——
+     * 任意登录用户改一下 URL 里的 id 就能读到他人的项目详情与完整成员名单。</p>
+     *
+     * <p><b>【为什么读权限不能直接套 manage 谓词】</b>管理者本来就有全部读权限，
+     * 但普通项目成员必须能读自己参与的项目。所以这里的放行集合是
+     * 「超管 ∪ 项目负责人 ∪ 项目成员 ∪ 持 oa:project:member」，
+     * 比 manage 多一档「成员」，其余一律拒绝（fail-closed）。</p>
+     */
+    private void checkProjectViewAuth(String projectId) {
+        FeOaProjectPO project = projectMapper.selectById(projectId);
+        if (project == null) {
+            throw new ServiceException("项目不存在");
+        }
+        if (LoginHelper.isSuperAdmin() || StpUtil.hasPermission("oa:project:member")) {
+            return;
+        }
+        String currentUserId = LoginHelper.getUserIdStr();
+        if (currentUserId == null) {
+            throw new ServiceException("无权查看该项目");
+        }
+        if (currentUserId.equals(project.getLeaderId())) {
+            return;
+        }
+        if (memberMapper.selectByProjectAndUser(projectId, currentUserId) != null) {
+            return;
+        }
+        log.warn("项目查看被拒：当前用户非该项目负责人/成员，projectId={}, userId={}", projectId, currentUserId);
+        throw new ServiceException("无权查看该项目");
     }
 
     private void addDictItem(List<Map<String, String>> dict, String label, String value) {
