@@ -85,6 +85,10 @@ public class SystemBasicConfig implements Serializable {
     @TableField("new_tab_default_name")
     private String newTabDefaultName;
 
+    /** 新标签页默认URL（20261019-chenweihua 新增：留空回退客户端内置默认页） */
+    @TableField("new_tab_default_url")
+    private String newTabDefaultUrl;
+
     /** 标题栏高度 */
     @TableField("title_bar_height")
     private Integer titleBarHeight;

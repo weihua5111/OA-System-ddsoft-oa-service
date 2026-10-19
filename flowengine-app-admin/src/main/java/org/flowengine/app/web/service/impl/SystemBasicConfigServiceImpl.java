@@ -68,13 +68,30 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
     public SystemBasicConfigVo getMatched(String userId, String deptId, String roleId) {
         LambdaQueryWrapper<SystemBasicConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemBasicConfig::getEnabled, 1);
-        wrapper.and(w -> w
-            .like(StringUtils.hasText(userId), SystemBasicConfig::getEffectiveUser, userId)
-            .or()
-            .like(StringUtils.hasText(deptId), SystemBasicConfig::getEffectiveDepartment, deptId)
-            .or()
-            .like(StringUtils.hasText(roleId), SystemBasicConfig::getEffectiveRole, roleId)
-        );
+        // 作用域条件按实传参数动态拼接：原实现三个 or() 为无条件调用，
+        // 任一参数缺省时拼出「AND (like ? OR )」悬空语法，SQL 直接报错
+        if (StringUtils.hasText(userId) || StringUtils.hasText(deptId) || StringUtils.hasText(roleId)) {
+            wrapper.and(w -> {
+                boolean first = true;
+                if (StringUtils.hasText(userId)) {
+                    w.nested(x -> x.like(SystemBasicConfig::getEffectiveUser, userId));
+                    first = false;
+                }
+                if (StringUtils.hasText(deptId)) {
+                    if (!first) w.or();
+                    w.nested(x -> x.like(SystemBasicConfig::getEffectiveDepartment, deptId));
+                    first = false;
+                }
+                if (StringUtils.hasText(roleId)) {
+                    if (!first) w.or();
+                    w.nested(x -> x.like(SystemBasicConfig::getEffectiveRole, roleId));
+                }
+            });
+        } else {
+            // 三参数全空：原实现会拼出空括号非法 SQL。语义上无任何作用域可匹配，
+            // 与前端约定一致返回 null（02 文档：接口失败返回 data=null 走前端兜底）
+            return null;
+        }
         wrapper.last("LIMIT 1");
         return convertToVo(baseMapper.selectOne(wrapper));
     }
@@ -89,6 +106,12 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
 
         if (existing != null) {
             copyBoToEntity(bo, existing);
+            // 20261019-chenweihua-effective_user 与 enabled 是上面 upsert 的查找键，
+            // 而 copyBoToEntity 会用客户端传值覆盖二者：客户端把 effectiveUser 发成空串时，
+            // 本行被改成 ''，下次保存就查不到而再插一条，表里会堆出成百上千条「实时保存配置」。
+            // 归属与启用位一律以登录用户为准，不接受客户端覆盖
+            existing.setEffectiveUser(String.valueOf(userId));
+            existing.setEnabled(1);
             return baseMapper.updateById(existing) > 0;
         } else {
             SystemBasicConfig entity = new SystemBasicConfig();
@@ -146,6 +169,8 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         if (bo.getMergeBarOrder() != null) entity.setMergeBarOrder(bo.getMergeBarOrder());
         if (bo.getVerticalTabMenu() != null) entity.setVerticalTabMenu(bo.getVerticalTabMenu());
         if (bo.getNewTabDefaultName() != null) entity.setNewTabDefaultName(bo.getNewTabDefaultName());
+        // 20261019-chenweihua 新增：新标签页默认URL随基础配置落库
+        if (bo.getNewTabDefaultUrl() != null) entity.setNewTabDefaultUrl(bo.getNewTabDefaultUrl());
         if (bo.getTitleBarHeight() != null) entity.setTitleBarHeight(bo.getTitleBarHeight());
         if (bo.getTabBarHeight() != null) entity.setTabBarHeight(bo.getTabBarHeight());
         if (bo.getButtonHeight() != null) entity.setButtonHeight(bo.getButtonHeight());
@@ -181,6 +206,41 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         vo.setEffectiveRole(entity.getEffectiveRole());
         vo.setEnabled(entity.getEnabled());
         vo.setIsDefault(entity.getIsDefault());
+        // 20261019-chenweihua 补齐数据字段拷贝：原实现只拷元字段，
+        // 导致所有查询接口返回体不含配置数据，前端回读链路整条为空
+        vo.setShowAddressBar(entity.getShowAddressBar());
+        vo.setAddressBarEditable(entity.getAddressBarEditable());
+        vo.setUrlOpenMethod(entity.getUrlOpenMethod());
+        vo.setTabPosition(entity.getTabPosition());
+        vo.setShowTitleBar(entity.getShowTitleBar());
+        vo.setShowTabBar(entity.getShowTabBar());
+        vo.setMergeTitleBarTabBar(entity.getMergeTitleBarTabBar());
+        vo.setMergeBarOrder(entity.getMergeBarOrder());
+        vo.setVerticalTabMenu(entity.getVerticalTabMenu());
+        vo.setNewTabDefaultName(entity.getNewTabDefaultName());
+        vo.setNewTabDefaultUrl(entity.getNewTabDefaultUrl());
+        vo.setTitleBarHeight(entity.getTitleBarHeight());
+        vo.setTabBarHeight(entity.getTabBarHeight());
+        vo.setButtonHeight(entity.getButtonHeight());
+        vo.setUserAvatarHeight(entity.getUserAvatarHeight());
+        vo.setTabTabHeight(entity.getTabTabHeight());
+        vo.setWindowControlButtonSize(entity.getWindowControlButtonSize());
+        vo.setWindowControlIconSize(entity.getWindowControlIconSize());
+        vo.setTitleBarBgColor(entity.getTitleBarBgColor());
+        vo.setTabBarBgColor(entity.getTabBarBgColor());
+        vo.setTabDefaultBg(entity.getTabDefaultBg());
+        vo.setTabDefaultTextColor(entity.getTabDefaultTextColor());
+        vo.setTabDefaultFontSize(entity.getTabDefaultFontSize());
+        vo.setTabActiveBg(entity.getTabActiveBg());
+        vo.setTabActiveTextColor(entity.getTabActiveTextColor());
+        vo.setTabActiveFontSize(entity.getTabActiveFontSize());
+        vo.setTabActiveBorderColor(entity.getTabActiveBorderColor());
+        vo.setTabDefaultCloseColor(entity.getTabDefaultCloseColor());
+        vo.setTabActiveCloseColor(entity.getTabActiveCloseColor());
+        vo.setTabBorderRadius(entity.getTabBorderRadius());
+        vo.setShowBookmarks(entity.getShowBookmarks());
+        vo.setLockScreenBackground(entity.getLockScreenBackground());
+        vo.setSelectedTabStyle(entity.getSelectedTabStyle());
         if (entity.getCreateUser() != null) {
             vo.setCreateUser(entity.getCreateUser());
             // 查询创建者用户名

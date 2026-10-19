@@ -29,6 +29,8 @@ public class SystemBasicConfigBo {
     private String mergeBarOrder;
     private Integer verticalTabMenu;
     private String newTabDefaultName;
+    /** 新标签页默认URL（20261019-chenweihua 新增，随基础配置整条存取） */
+    private String newTabDefaultUrl;
     private Integer titleBarHeight;
     private Integer tabBarHeight;
     private Integer buttonHeight;
