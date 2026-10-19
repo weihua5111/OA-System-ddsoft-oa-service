@@ -177,6 +177,124 @@ public class SystemBasicConfig implements Serializable {
     @TableField("selected_tab_style")
     private String selectedTabStyle;
 
+    // ========== 设置页全量生效配置（20261020-chenweihua 新增29列：数组类JSON文本、布尔类1/0、主题整包快照） ==========
+
+    /** 标签栏按钮组配置（JSON数组文本） */
+    @TableField("tab_bar_buttons")
+    private String tabBarButtons;
+
+    /** 自定义按钮总开关（1/0） */
+    @TableField("custom_button")
+    private Integer customButton;
+
+    /** 自定义按钮组（JSON数组文本） */
+    @TableField("custom_buttons")
+    private String customButtons;
+
+    /** 系统右键菜单项配置（JSON数组文本） */
+    @TableField("context_menu_items")
+    private String contextMenuItems;
+
+    /** 自定义右键菜单总开关（1/0） */
+    @TableField("custom_context_menu")
+    private Integer customContextMenu;
+
+    /** 自定义右键菜单项配置（JSON数组文本） */
+    @TableField("custom_context_menu_items")
+    private String customContextMenuItems;
+
+    /** 排除系统右键菜单页面名单（JSON数组文本） */
+    @TableField("excluded_pages")
+    private String excludedPages;
+
+    /** 启用悬浮球（1/0） */
+    @TableField("float_enabled")
+    private Integer floatEnabled;
+
+    /** 悬浮球允许拖动（1/0） */
+    @TableField("allow_drag")
+    private Integer allowDrag;
+
+    /** 悬浮球允许拖动2（1/0） */
+    @TableField("allow_drag2")
+    private Integer allowDrag2;
+
+    /** 悬浮球显示文字（1/0，对应客户端 settings.showText，列名加前缀防歧义） */
+    @TableField("float_show_text")
+    private Integer floatShowText;
+
+    /** 悬浮球背景色 */
+    @TableField("float_bg_color")
+    private String floatBgColor;
+
+    /** 悬浮球字体大小（文本含单位，对应客户端 settings.fontSize） */
+    @TableField("float_font_size")
+    private String floatFontSize;
+
+    /** 悬浮球圆角度（文本含单位，对应客户端 settings.borderRadius） */
+    @TableField("float_border_radius")
+    private String floatBorderRadius;
+
+    /** 悬浮球宽度（文本含单位） */
+    @TableField("float_width")
+    private String floatWidth;
+
+    /** 自定义悬浮应用总开关（1/0） */
+    @TableField("custom_float_app")
+    private Integer customFloatApp;
+
+    /** 自定义悬浮应用组（JSON数组文本） */
+    @TableField("custom_float_apps")
+    private String customFloatApps;
+
+    /** 当前生效URL黑名单（JSON数组文本） */
+    @TableField("current_blacklist")
+    private String currentBlacklist;
+
+    /** 当前生效URL白名单（JSON数组文本） */
+    @TableField("current_whitelist")
+    private String currentWhitelist;
+
+    /** 当前访问监控关键词 */
+    @TableField("current_monitoring_keywords")
+    private String currentMonitoringKeywords;
+
+    /** 内容过滤开关（1/0） */
+    @TableField("content_filtering")
+    private Integer contentFiltering;
+
+    /** 内容监控开关（1/0） */
+    @TableField("content_monitoring")
+    private Integer contentMonitoring;
+
+    /** 智能拦截开关（1/0） */
+    @TableField("smart_interception")
+    private Integer smartInterception;
+
+    /** 内容分析开关（1/0） */
+    @TableField("content_analysis")
+    private Integer contentAnalysis;
+
+    /** 主题快照（JSON文本：currentThemeId/customTheme/styleOverrides/manuallySetColors） */
+    @TableField("theme_snapshot")
+    private String themeSnapshot;
+
+    /** 用户姓名（可编辑，对应客户端 settings.name；载荷键 userName 避让行标题 name） */
+    @TableField("user_name")
+    private String userName;
+
+    /** 用户邮箱（可编辑，对应客户端 settings.email） */
+    @TableField("user_email")
+    private String userEmail;
+
+    /** 用户头像地址（对应客户端 settings.avatarUrl） */
+    @TableField("avatar_url")
+    private String avatarUrl;
+
+    /** 后台服务器地址（可编辑，对应客户端 settings.backendServer） */
+    @TableField("backend_server")
+    private String backendServer;
+
     // ========== 审计字段 ==========
 
     @TableField(fill = FieldFill.INSERT)

@@ -193,6 +193,37 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         if (bo.getShowBookmarks() != null) entity.setShowBookmarks(bo.getShowBookmarks());
         if (bo.getLockScreenBackground() != null) entity.setLockScreenBackground(bo.getLockScreenBackground());
         if (bo.getSelectedTabStyle() != null) entity.setSelectedTabStyle(bo.getSelectedTabStyle());
+        // 20261020-chenweihua 设置页全量生效配置29字段：判空才set（全局NOT_NULL更新策略下，
+        // null=本次未提交该配置项保留库中原值；空串/「[]」=用户主动清空，正常落库）
+        if (bo.getTabBarButtons() != null) entity.setTabBarButtons(bo.getTabBarButtons());
+        if (bo.getCustomButton() != null) entity.setCustomButton(bo.getCustomButton());
+        if (bo.getCustomButtons() != null) entity.setCustomButtons(bo.getCustomButtons());
+        if (bo.getContextMenuItems() != null) entity.setContextMenuItems(bo.getContextMenuItems());
+        if (bo.getCustomContextMenu() != null) entity.setCustomContextMenu(bo.getCustomContextMenu());
+        if (bo.getCustomContextMenuItems() != null) entity.setCustomContextMenuItems(bo.getCustomContextMenuItems());
+        if (bo.getExcludedPages() != null) entity.setExcludedPages(bo.getExcludedPages());
+        if (bo.getFloatEnabled() != null) entity.setFloatEnabled(bo.getFloatEnabled());
+        if (bo.getAllowDrag() != null) entity.setAllowDrag(bo.getAllowDrag());
+        if (bo.getAllowDrag2() != null) entity.setAllowDrag2(bo.getAllowDrag2());
+        if (bo.getFloatShowText() != null) entity.setFloatShowText(bo.getFloatShowText());
+        if (bo.getFloatBgColor() != null) entity.setFloatBgColor(bo.getFloatBgColor());
+        if (bo.getFloatFontSize() != null) entity.setFloatFontSize(bo.getFloatFontSize());
+        if (bo.getFloatBorderRadius() != null) entity.setFloatBorderRadius(bo.getFloatBorderRadius());
+        if (bo.getFloatWidth() != null) entity.setFloatWidth(bo.getFloatWidth());
+        if (bo.getCustomFloatApp() != null) entity.setCustomFloatApp(bo.getCustomFloatApp());
+        if (bo.getCustomFloatApps() != null) entity.setCustomFloatApps(bo.getCustomFloatApps());
+        if (bo.getCurrentBlacklist() != null) entity.setCurrentBlacklist(bo.getCurrentBlacklist());
+        if (bo.getCurrentWhitelist() != null) entity.setCurrentWhitelist(bo.getCurrentWhitelist());
+        if (bo.getCurrentMonitoringKeywords() != null) entity.setCurrentMonitoringKeywords(bo.getCurrentMonitoringKeywords());
+        if (bo.getContentFiltering() != null) entity.setContentFiltering(bo.getContentFiltering());
+        if (bo.getContentMonitoring() != null) entity.setContentMonitoring(bo.getContentMonitoring());
+        if (bo.getSmartInterception() != null) entity.setSmartInterception(bo.getSmartInterception());
+        if (bo.getContentAnalysis() != null) entity.setContentAnalysis(bo.getContentAnalysis());
+        if (bo.getThemeSnapshot() != null) entity.setThemeSnapshot(bo.getThemeSnapshot());
+        if (bo.getUserName() != null) entity.setUserName(bo.getUserName());
+        if (bo.getUserEmail() != null) entity.setUserEmail(bo.getUserEmail());
+        if (bo.getAvatarUrl() != null) entity.setAvatarUrl(bo.getAvatarUrl());
+        if (bo.getBackendServer() != null) entity.setBackendServer(bo.getBackendServer());
     }
 
     private SystemBasicConfigVo convertToVo(SystemBasicConfig entity) {
@@ -241,6 +272,37 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         vo.setShowBookmarks(entity.getShowBookmarks());
         vo.setLockScreenBackground(entity.getLockScreenBackground());
         vo.setSelectedTabStyle(entity.getSelectedTabStyle());
+        // 20261020-chenweihua 设置页全量生效配置29字段回读：无条件set，
+        // 未落库过的列为null，前端按键是否存在判据跳过、保留本地值
+        vo.setTabBarButtons(entity.getTabBarButtons());
+        vo.setCustomButton(entity.getCustomButton());
+        vo.setCustomButtons(entity.getCustomButtons());
+        vo.setContextMenuItems(entity.getContextMenuItems());
+        vo.setCustomContextMenu(entity.getCustomContextMenu());
+        vo.setCustomContextMenuItems(entity.getCustomContextMenuItems());
+        vo.setExcludedPages(entity.getExcludedPages());
+        vo.setFloatEnabled(entity.getFloatEnabled());
+        vo.setAllowDrag(entity.getAllowDrag());
+        vo.setAllowDrag2(entity.getAllowDrag2());
+        vo.setFloatShowText(entity.getFloatShowText());
+        vo.setFloatBgColor(entity.getFloatBgColor());
+        vo.setFloatFontSize(entity.getFloatFontSize());
+        vo.setFloatBorderRadius(entity.getFloatBorderRadius());
+        vo.setFloatWidth(entity.getFloatWidth());
+        vo.setCustomFloatApp(entity.getCustomFloatApp());
+        vo.setCustomFloatApps(entity.getCustomFloatApps());
+        vo.setCurrentBlacklist(entity.getCurrentBlacklist());
+        vo.setCurrentWhitelist(entity.getCurrentWhitelist());
+        vo.setCurrentMonitoringKeywords(entity.getCurrentMonitoringKeywords());
+        vo.setContentFiltering(entity.getContentFiltering());
+        vo.setContentMonitoring(entity.getContentMonitoring());
+        vo.setSmartInterception(entity.getSmartInterception());
+        vo.setContentAnalysis(entity.getContentAnalysis());
+        vo.setThemeSnapshot(entity.getThemeSnapshot());
+        vo.setUserName(entity.getUserName());
+        vo.setUserEmail(entity.getUserEmail());
+        vo.setAvatarUrl(entity.getAvatarUrl());
+        vo.setBackendServer(entity.getBackendServer());
         if (entity.getCreateUser() != null) {
             vo.setCreateUser(entity.getCreateUser());
             // 查询创建者用户名

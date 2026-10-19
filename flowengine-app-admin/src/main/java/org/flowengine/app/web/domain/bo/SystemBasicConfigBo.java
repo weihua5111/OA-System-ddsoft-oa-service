@@ -53,4 +53,35 @@ public class SystemBasicConfigBo {
     private Integer showBookmarks;
     private String lockScreenBackground;
     private String selectedTabStyle;
+
+    // ========== 设置页全量生效配置（20261020-chenweihua 与实体29新列一一对应；数组类为JSON文本，布尔类1/0） ==========
+    private String tabBarButtons;
+    private Integer customButton;
+    private String customButtons;
+    private String contextMenuItems;
+    private Integer customContextMenu;
+    private String customContextMenuItems;
+    private String excludedPages;
+    private Integer floatEnabled;
+    private Integer allowDrag;
+    private Integer allowDrag2;
+    private Integer floatShowText;
+    private String floatBgColor;
+    private String floatFontSize;
+    private String floatBorderRadius;
+    private String floatWidth;
+    private Integer customFloatApp;
+    private String customFloatApps;
+    private String currentBlacklist;
+    private String currentWhitelist;
+    private String currentMonitoringKeywords;
+    private Integer contentFiltering;
+    private Integer contentMonitoring;
+    private Integer smartInterception;
+    private Integer contentAnalysis;
+    private String themeSnapshot;
+    private String userName;
+    private String userEmail;
+    private String avatarUrl;
+    private String backendServer;
 }
