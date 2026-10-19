@@ -1,17 +1,24 @@
 package org.flowengine.reservation.application.service;
 
+import cn.dev33.satoken.stp.StpUtil;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.satoken.utils.LoginHelper;
 import org.flowengine.reservation.api.vo.AccessVerifyResultVO;
 import org.flowengine.reservation.application.cmd.AccessVerifyCmd;
 import org.flowengine.reservation.application.cmd.CredentialIssueCmd;
 import org.flowengine.reservation.domain.entity.FeRsvAccessLog;
 import org.flowengine.reservation.domain.entity.FeRsvCredential;
+import org.flowengine.reservation.domain.entity.FeRsvOrder;
 import org.flowengine.reservation.domain.repository.FeRsvAccessLogRepository;
 import org.flowengine.reservation.domain.repository.FeRsvCredentialRepository;
+import org.flowengine.reservation.domain.repository.FeRsvOrderRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
@@ -35,18 +42,48 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("凭证签发与门禁核验")
 class CredentialApplicationServiceTest {
 
+    /** 换码用例里的「当前登录人」，与 {@link #orderRepository} 造出的订单申请人保持一致 */
+    private static final long CURRENT_USER = 9001L;
+
     private CredentialApplicationService service;
     private StubCredentialRepository credentialRepository;
     private StubAccessLogRepository accessLogRepository;
+    private FeRsvOrderRepository orderRepository;
+    private MockedStatic<LoginHelper> loginHelper;
+    private MockedStatic<StpUtil> stpUtil;
 
     @BeforeEach
     void setUp() {
         credentialRepository = new StubCredentialRepository();
         accessLogRepository = new StubAccessLogRepository();
-        service = new CredentialApplicationService(credentialRepository, accessLogRepository);
+
+        // 20261018：换码与查询类接口统一先走 assertHolder 做凭证归属校验，它第一件事就是查订单。
+        // 这里必须给出订单，否则 refreshDynamicToken 会在断言前抛「预约单不存在」，
+        // 表现为待测的换码逻辑根本没被执行到。
+        orderRepository = Mockito.mock(FeRsvOrderRepository.class);
+        Mockito.when(orderRepository.selectById(100L))
+                .thenReturn(new FeRsvOrder().setId(100L).setApplicantUserId(CURRENT_USER));
+
+        // 单测没有 SaToken 会话，LoginHelper/StpUtil 的静态方法会抛 NotLoginException。
+        // 固定成「当前登录人就是订单申请人本人、无额外查询权限、非超管」，
+        // 让归属校验落在 assertHolder 的默认放行分支上（这是本类用例要守护的语义）。
+        loginHelper = Mockito.mockStatic(LoginHelper.class);
+        loginHelper.when(LoginHelper::getUserId).thenReturn(CURRENT_USER);
+        loginHelper.when(LoginHelper::isSuperAdmin).thenReturn(false);
+        stpUtil = Mockito.mockStatic(StpUtil.class);
+        stpUtil.when(() -> StpUtil.hasPermission("reservation:order:query")).thenReturn(false);
+
+        service = new CredentialApplicationService(credentialRepository, accessLogRepository, orderRepository);
         // 默认给一把测试密钥；缺密钥的用例单独覆盖
         ReflectionTestUtils.setField(service, "hmacKey", "unit-test-hmac-key");
         ReflectionTestUtils.setField(service, "qrBaseUrl", "http://test.local");
+    }
+
+    @AfterEach
+    void tearDown() {
+        // mockStatic 是线程级的，不关会污染同 JVM 内后续执行的其它单测
+        stpUtil.close();
+        loginHelper.close();
     }
 
     // ------------------------------------------------------------ 签发
