@@ -102,6 +102,11 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         LambdaQueryWrapper<SystemBasicConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemBasicConfig::getEffectiveUser, String.valueOf(userId));
         wrapper.eq(SystemBasicConfig::getEnabled, 1);
+        // 20261020-chenweihua 确定性选行：历史上同用户存在多行 enabled=1 重复行，
+        // selectOne 不带 LIMIT 时多行命中直接抛 TooManyResultsException，保存接口整体 500。
+        // 统一取 id 最大（最新）一行，并与 get-current 选行口径一致，保证读写必命中同一行
+        wrapper.orderByDesc(SystemBasicConfig::getId);
+        wrapper.last("LIMIT 1");
         SystemBasicConfig existing = baseMapper.selectOne(wrapper);
 
         if (existing != null) {
@@ -129,6 +134,9 @@ public class SystemBasicConfigServiceImpl extends ServiceImpl<SystemBasicConfigM
         LambdaQueryWrapper<SystemBasicConfig> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SystemBasicConfig::getEffectiveUser, String.valueOf(userId));
         wrapper.eq(SystemBasicConfig::getEnabled, 1);
+        // 20261020-chenweihua 与 save-or-update 完全同口径（effective_user+enabled=1+id 最大），
+        // 两端点必须命中同一行，否则「保存到 A 行、读取 B 行」跨设备不同步
+        wrapper.orderByDesc(SystemBasicConfig::getId);
         wrapper.last("LIMIT 1");
         return convertToVo(baseMapper.selectOne(wrapper));
     }
