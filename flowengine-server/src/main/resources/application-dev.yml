@@ -429,7 +429,13 @@ kkfileview:
 #   -d '{"username":"x","password":"y"}'   → 期望 200，403 即表示本机端口未列入
 flowengine:
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530}
+    # 20261019-chenweihua-白名单补字面量 null：oa-electron 桌面端打包态渲染层跑在
+    # file:// 下，浏览器对跨域 XHR 一律送 Origin: null（无法枚举进白名单的具体域名），
+    # 且 20261019 起 Electron 侧 webSecurity 已恢复 true，CORS 真实生效——不补这项
+    # 桌面端所有请求（含登录）都被判非法跨域 403，表现为「登录后后端服务不可用」。
+    # null 来源只能触达无 Bearer 的公开接口（Sa-Token 走请求头不依赖 Cookie），
+    # 放行它不等于开放匿名读写；主进程另有限定「自家渲染层→已配置后台」才补 CORS 头。
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost:5173,http://127.0.0.1:5173,http://localhost:9527,http://127.0.0.1:9527,http://localhost:9528,http://127.0.0.1:9528,http://localhost:9529,http://127.0.0.1:9529,http://localhost:9530,http://127.0.0.1:9530,null}
   im:
     webtransport:
       # 20261006-chenweihua-与 cors 同理按环境分置。WebTransport 握手由独立端口
