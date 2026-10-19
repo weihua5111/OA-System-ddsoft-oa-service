@@ -399,16 +399,12 @@ public class NotificationApplicationService implements ApplicationContextAware {
                 .toList();
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void markAsRead(String notificationId) {
-        if (notificationId == null || notificationId.isBlank()) {
-            return;
-        }
-        notifyRepository.markAsRead(notificationId);
-    }
-
     /**
      * 20261017-R2B(R2-047)：标记已读带归属校验，仅本人通知可标记，防枚举 ID 改他人通知状态。
+     * <p>
+     * 20261019-安全加固（SEC-02-03）：仓储签名补 userId，SQL 的 WHERE 带上 user_id 归属条件，
+     * 与 existsByNotifyIdAndUserId 预检形成双保险；原不带 userId 的重载（越权口子、且已无调用方）
+     * 随本次一并删除。
      */
     @Transactional(rollbackFor = Exception.class)
     public void markAsRead(String notificationId, String userId) {
@@ -418,7 +414,7 @@ public class NotificationApplicationService implements ApplicationContextAware {
         if (!notifyRepository.existsByNotifyIdAndUserId(notificationId, userId)) {
             return;
         }
-        notifyRepository.markAsRead(notificationId);
+        notifyRepository.markAsRead(notificationId, userId);
     }
 
     @Transactional(rollbackFor = Exception.class)

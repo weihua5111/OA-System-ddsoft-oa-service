@@ -1,5 +1,7 @@
 package org.flowengine.workflow.application.workflow.exception;
 
+import java.util.List;
+
 /**
  * v3.0 工作流业务异常 —— 携带 errorCode 用于 Controller 映射到 HTTP 状态码
  *
@@ -118,6 +120,28 @@ public class WorkflowBusinessException extends RuntimeException {
     public static WorkflowBusinessException stepHasNoApprover(String stepId) {
         return new WorkflowBusinessException("STEP_HAS_NO_APPROVER",
             "步骤未配置审批人：stepId=" + stepId + "。请在流程设计器配置主办人/经办人");
+    }
+
+    /**
+     * 403 请求指定的审批人不在该步骤配置的审批人范围内。
+     *
+     * <p>20261018-安全加固（SEC-23-01）：提交审批时 {@code participants} / {@code sponsor}
+     * 原本直接采信客户端传值，只要「是当前节点合法办理人」就能把下一节点待办指定给自己 → 任意节点自批。
+     * 现改为必须落在 {@code resolveNextStepUsersFromSetting} 解析出的集合内。</p>
+     *
+     * @param stepId     目标步骤
+     * @param violations 被判定越权的用户 ID 列表
+     */
+    public static WorkflowBusinessException approverNotInStepConfig(String stepId, List<String> violations) {
+        return new WorkflowBusinessException("APPROVER_NOT_IN_STEP_CONFIG",
+            "指定的审批人不属于该步骤配置的审批人范围：stepId=" + stepId
+                + "，越权用户=" + String.join(",", violations)
+                + "。请在流程设计器中为该步骤配置正确的主办人/经办人",
+            new StepApproverScopeInfo(stepId, violations));
+    }
+
+    /** 审批人越权诊断信息。 */
+    public record StepApproverScopeInfo(String stepId, List<String> violations) {
     }
 
     /** 400 BPMN 节点不存在（保存端点校验） */

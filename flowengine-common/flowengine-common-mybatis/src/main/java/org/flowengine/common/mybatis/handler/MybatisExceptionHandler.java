@@ -63,8 +63,14 @@ public class MybatisExceptionHandler {
      * 2026-10-17：workflow 步骤配置读路径改为不再吞 SQL 异常后，BadSqlGrammarException /
      * DataAccessResourceFailureException 这类会一路冒泡到 web 层。此前本类只处理
      * DuplicateKeyException 与 MyBatisSystemException，二者都盖不住通用 DataAccessException，
-     * 于是它落到 {@code GlobalExceptionHandler#handleRuntimeException}，那里是
-     * {@code R.fail(e.getMessage())} —— 把数据库原始报错（表名、列名、SQL 片段）直接回给前端。
+     * 于是它落到 {@code GlobalExceptionHandler} 的兜底分支。
+     * <p>
+     * 20261019-订正：上面这段注释写的是「落到 {@code GlobalExceptionHandler#handleRuntimeException}，
+     * 那里是 {@code R.fail(e.getMessage())}」——<b>该描述已过时</b>。
+     * {@code GlobalExceptionHandler#handleRuntimeException} 现在返回的是
+     * {@code R.fail(SYSTEM_ERROR_MESSAGE)}（固定文案「系统处理异常，请联系管理员」），
+     * 那里早已不外泄。本方法的兜底仍然要留着（{@code @Order(100)} 保证优先于无序的兜底分支，
+     * 且它对 DuplicateKey / MyBatisSystemException 之外的数据访问异常给出更准确的文案）。
      * <p>
      * 这里补一个兜底：日志里保留完整堆栈便于排查，返回给前端的是固定文案。
      * 同时给本类加 {@code @Order(100)}，让 DAO 层异常的处理不再依赖多个无序

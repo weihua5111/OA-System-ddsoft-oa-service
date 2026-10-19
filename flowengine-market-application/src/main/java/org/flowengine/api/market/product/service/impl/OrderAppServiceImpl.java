@@ -170,7 +170,13 @@ public class OrderAppServiceImpl implements IOrderAppService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void writeoffOrder(OrderWriteoffDTO dto) {
-        log.info("核销订单: orderId={}, verifyCode={}", dto.getOrderId(), dto.getVerifyCode());
+        // 20261019-安全整改：移除本行与下方「核销成功」处的 verifyCode 日志输出。
+        // 核销码与短信验证码同属「临时凭据」——它就是 selectByVerifyCode 的查询键，
+        // 谁拿到它就能替订单持有人完成核销。原写法在状态校验【之前】就打印了完整核销码，
+        // 因此连已核销/核销失败的码也会留在日志里，暴露窗口远大于实际可用期。
+        // 有日志读权限的人（运维、日志平台、备份文件）都能捞到尚未使用的核销码直接核销订单。
+        // 排障需要的关联信息已由 orderId 提供，核销码本身只作为查询条件使用，不落日志。
+        log.info("核销订单: orderId={}", dto.getOrderId());
 
         OaProductOrder order = orderMapper.selectByVerifyCode(dto.getVerifyCode());
         if (order == null) {
@@ -196,7 +202,7 @@ public class OrderAppServiceImpl implements IOrderAppService {
                 now
         );
 
-        log.info("核销成功: orderId={}, verifyCode={}", dto.getOrderId(), dto.getVerifyCode());
+        log.info("核销成功: orderId={}", dto.getOrderId());
     }
 
     @Override

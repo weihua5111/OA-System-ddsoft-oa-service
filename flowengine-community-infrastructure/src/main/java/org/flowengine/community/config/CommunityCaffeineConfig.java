@@ -136,9 +136,21 @@ public class CommunityCaffeineConfig {
 
     /**
      * 问答详情 L1 缓存
+     * <p>
+     * 20261019-安全整改（@Bean 跨类撞名）：原名 {@code questionDetailCache} 与
+     * {@code flowengine-market-api} 的 {@code MarketCaffeineConfig#questionDetailCache}
+     * 完全同名，而 application.yml 开了 {@code allow-bean-definition-overriding: true}，
+     * 两份定义会被静默覆盖、谁生效取决于 classpath 扫描顺序（不稳定）。
+     * 本方法的键类型是 {@code Long}，market 那份是 {@code String}，
+     * 全仓唯一消费者 {@code MarketCacheService} 用 {@code @Qualifier("questionDetailCache")}
+     * 注入并声明为 {@code Cache<String, Object>}，用的键也是 {@code String}。
+     * <p>
+     * 泛型会在运行时被擦除，所以今天即便本 bean 抢到名字也不会立刻抛 ClassCastException，
+     * 但它把一个「社区侧、Long 键、无人使用」的缓存挂到了 market 模块按名注入的入口上。
+     * 此处改为模块内唯一名，消除撞名；本 bean 全仓无消费者，重命名不影响任何调用点。
      */
-    @Bean("questionDetailCache")
-    public Cache<Long, Object> questionDetailCache() {
+    @Bean("communityQuestionDetailCache")
+    public Cache<Long, Object> communityQuestionDetailCache() {
         return Caffeine.newBuilder()
                 .maximumSize(2000)
                 .expireAfterWrite(2, TimeUnit.MINUTES)

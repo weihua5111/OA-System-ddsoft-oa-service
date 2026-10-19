@@ -90,7 +90,25 @@ spring:
         master:
           type: ${spring.datasource.type}
           driverClassName: org.postgresql.Driver
-          url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true}
+          # 20261019-安全加固（SEC-22-02）：去掉 MySQL 语义参数，并让 TLS 参数说真话。
+          #
+          # 原 URL 带 useUnicode / characterEncoding / useSSL / autoReconnect —— 这四个都是
+          # **MySQL Connector/J** 的参数名，PostgreSQL JDBC 驱动（pgjdbc）根本不识别。
+          # 其中 useSSL=true 尤其误导：它看上去像「生产强制 TLS」，实际是惰性的，
+          # pgjdbc 只认 sslmode。改动前 dev/prod 实际都跑在 pgjdbc 默认的 sslmode=prefer 上，
+          # 即「能加密就加密、不能就明文」，配置注释里写的「prod 开 SSL / dev 关 SSL」
+          # 从未生效过（SEC-22-02 的实质是"配置在说谎"，不是"缺加密"）。
+          #
+          # 现显式写出 sslmode，默认值仍是 pgjdbc 本来就在用的 prefer —— **行为零变化**，
+          # 不会因为改成 require 而在服务端未启用 SSL 时直接起不来。
+          # 需要强制 TLS 时用环境变量覆盖整条 URL 即可，无需改代码：
+          #   export SPRING_DATASOURCE_URL='jdbc:postgresql://<host>:5432/postgres?sslmode=require'
+          # 刻意不写成嵌套占位符 ${SPRING_DATASOURCE_URL:...?sslmode=${X:prefer}}：
+          # 嵌套默认值虽然 Spring 支持，但在无法启动应用验证的场景下不引入没必要的解析结构，
+          # 运维也已有 SPRING_DATASOURCE_URL 这一个主开关可用。
+          # ⚠️ 风险如实说明：默认 prefer 仍是「机会性」的，服务端不支持时会回落到明文。
+          # 本项不强制升级，由部署方按数据库侧是否已启用 TLS 自行决定。
+          url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres?sslmode=prefer}
           username: ${SPRING_DATASOURCE_USERNAME:postgres}
           password: ${SPRING_DATASOURCE_PASSWORD:prod-db-password-change-in-production}
       hikari:

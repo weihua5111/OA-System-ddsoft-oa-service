@@ -129,11 +129,14 @@ public class DesignLoginController {
                         .eq(SysUser::getUserName, username));
                 log.info("[DesignLogin /api/login] 查询到用户: {}", dromaraUser != null ? dromaraUser.getUserName() : "null");
 
+                // 20261018-安全加固（SEC-01-01，账户枚举）：设计器登录原把
+                // 「用户不存在」（并回显账号）与「已停用」分两种文案抛出，与密码错误响应形成枚举通道，
+                // 统一为 user.password.not.match。下方 checkLogin 的失败计数与锁定机制不受影响。
                 if (ObjectUtil.isNull(dromaraUser)) {
-                    throw new UserException("user.not.exists", username);
+                    throw new UserException("user.password.not.match", username);
                 }
                 if (SystemConstants.DISABLE.equals(dromaraUser.getStatus())) {
-                    throw new UserException("user.blocked", username);
+                    throw new UserException("user.password.not.match", username);
                 }
 
                 // 20260326-陈伟华-RuoYi 用 BCrypt，前端传明文密码，直接比对

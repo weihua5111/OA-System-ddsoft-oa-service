@@ -40,7 +40,8 @@ import org.springframework.context.annotation.Import;
     CommunityThreadPoolConfig.class,
     CommunityRateLimiterConfig.class,
     CommunityBloomFilterConfig.class,
-    CommunityVirtualThreadConfig.class,
+    // 20261019 安全整改：CommunityVirtualThreadConfig 已删除（与 infrastructure 侧同名 bean 跨类撞名，
+    // 实测从未产出 bean），此处 @Import 引用同步移除
     // ========== Service 基础服务类 ==========
     CommunityCacheService.class,
     CommunityDistributedLockService.class,

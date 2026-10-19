@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -24,7 +25,17 @@ import java.util.concurrent.atomic.AtomicLong;
  *       (例如新的字段、新加的 log)，通过肉眼比对就能确认新代码已生效。
  * <p>
  * 默认只对 /workflow/** 和 /admin/devtools/** 路径生效，避免控制台被噪音淹没。
- * 想关闭: application-dev.yml 加 flowengine.devtools.request-trace.enabled=false
+ *
+ * <p>20261019-安全加固（SEC-17-08）后<b>默认关闭</b>。需要时在 application-dev.yml 里显式打开
+ * <b>两个</b>开关（两个都要为 true，本过滤器才会输出）：
+ * <pre>
+ * flowengine:
+ *   devtools:
+ *     enabled: true
+ *     request-trace: true
+ * </pre>
+ * 注意键名是 {@code request-trace}，没有 {@code .enabled} 后缀。
+ * 仅需在目标环境配置一次，profile 不是 prod 时本过滤器才会被注册。
  *
  * <p>20261012-陈伟华：默认<b>只输出异常响应</b>（status >= 400）与处理链抛出的异常。
  * 原因：正常请求的「📥 入参 / 📤 出参」会把控制台刷满 —— 打开步骤设置页
@@ -38,6 +49,14 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author devtools-auto (20260801)
  */
 @Component
+// 20261019-安全加固（SEC-17-08）：此前无 @Profile，三份 application*.yml 均未配置
+// flowengine.devtools.*，两个开关的默认值（true）在 prod 同样生效 ——
+// 生产环境所有 /workflow/** 的 4xx 请求会把完整 query string（含 taskId / userId / instanceId）
+// 经 System.out 直写标准输出，随容器日志进采集系统后可被有日志读权限的人用于枚举业务对象，
+// 且 System.out 绕过了日志框架的级别与脱敏控制。
+// 现做两道防护：① profile 隔离，prod 不注册本过滤器；② 开关默认值改为 false，
+// 只靠部署方记得配等于下一个环境又会忘。
+@Profile("!prod")
 @Order(Ordered.HIGHEST_PRECEDENCE + 100)
 public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
 
@@ -50,12 +69,22 @@ public class DevToolsRequestTraceFilter extends OncePerRequestFilter {
 
     private static final AtomicLong REQ_ID_SEQ = new AtomicLong(0);
 
-    /** 总开关 (默认 true) */
-    @Value("${flowengine.devtools.enabled:true}")
+    /**
+     * 总开关。
+     *
+     * <p>20261019-安全加固（SEC-17-08）：默认值由 true 改为 false。
+     * 配合类上的 {@code @Profile("!prod")}，prod 环境不注册本过滤器；
+     * 非 prod 环境若需开启需显式配置 {@code flowengine.devtools.enabled=true}。</p>
+     */
+    @Value("${flowengine.devtools.enabled:false}")
     private boolean devtoolsEnabled;
 
-    /** 请求追踪子开关 (默认 true) */
-    @Value("${flowengine.devtools.request-trace:true}")
+    /**
+     * 请求追踪子开关。
+     *
+     * <p>20261019-安全加固（SEC-17-08）：默认值由 true 改为 false，理由同上。</p>
+     */
+    @Value("${flowengine.devtools.request-trace:false}")
     private boolean requestTraceEnabled;
 
     /**

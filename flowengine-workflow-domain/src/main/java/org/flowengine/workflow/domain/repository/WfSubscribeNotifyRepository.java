@@ -79,10 +79,16 @@ public interface WfSubscribeNotifyRepository {
     /**
      * 标记指定通知为已读
      *
+     * <p>20261019-安全加固（SEC-02-03）：新增 {@code userId} 归属条件。
+     * 原签名只有 notificationId，SQL 的 WHERE 仅 {@code notify_id + del_flag}，
+     * 任何登录用户拿他人 notifyId 即可把别人的消息改成已读。
+     * 归属不匹配时影响行数为 0，由调用方按「未命中」处理。
+     *
      * @param notificationId 通知ID
+     * @param userId         当前用户ID（归属条件，必传）
      * @return 受影响行数
      */
-    int markAsRead(String notificationId);
+    int markAsRead(String notificationId, String userId);
 
     /**
      * 标记用户全部通知为已读

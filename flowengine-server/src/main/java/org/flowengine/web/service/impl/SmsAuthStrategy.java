@@ -109,12 +109,15 @@ public class SmsAuthStrategy implements IAuthStrategy {
 
     private SysUserVo loadUserByPhonenumber(String phonenumber) {
         SysUserVo user = userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getPhonenumber, phonenumber));
+        // 20261018-安全加固（SEC-01-01，账户枚举）：与 PasswordAuthStrategy 同口径处理。
+        // 短信登录原会把「手机号不存在」原样回显，与「验证码错误」形成枚举通道；
+        // 日志侧已做脱敏（maskPhoneNumber），响应侧现在同样不再回显。
         if (ObjectUtil.isNull(user)) {
             log.info("Login user: {} not found", maskPhoneNumber(phonenumber));
-            throw new UserException("user.not.exists", phonenumber);
+            throw new UserException("user.password.not.match", phonenumber);
         } else if (SystemConstants.DISABLE.equals(user.getStatus())) {
             log.info("Login user: {} is disabled", maskPhoneNumber(phonenumber));
-            throw new UserException("user.blocked", phonenumber);
+            throw new UserException("user.password.not.match", phonenumber);
         }
         return user;
     }

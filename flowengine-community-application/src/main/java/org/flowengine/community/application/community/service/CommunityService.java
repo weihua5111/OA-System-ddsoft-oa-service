@@ -1,5 +1,6 @@
 package org.flowengine.community.application.community.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.community.application.community.dto.*;
 import org.flowengine.community.common.constant.CommunityConstants;
@@ -160,6 +161,39 @@ public class CommunityService {
         return result;
     }
 
+    /**
+     * 20261019-安全加固（SEC-02-05）：删除<b>本人</b>文章，强制归属校验。
+     *
+     * <p><b>为什么不能直接改 {@link #deleteArticle}</b>：该方法同时被管理端
+     * {@code CommunityArticleAdminController}（带 {@code community:article:remove} 权限码）
+     * 调用，管理员删除他人文章是正常业务。在共用方法里加归属过滤会直接废掉该能力。
+     * 故拆为两个入口：用户侧走本方法（强制归属），管理侧维持原方法（靠权限码把关）。
+     *
+     * <p><b>为什么原实现是越权</b>：原 {@code deleteArticle} 取到文章后直接把
+     * {@code delFlag} 置为已删除，{@code userId} 只写进 {@code updateBy}（审计字段），
+     * **从未参与归属判定** ⇒ 任意登录用户可传他人文章 id 完成删除。
+     *
+     * <p>领域层其实已有正确实现（{@code CommunityDomainService.deleteArticle} 调
+     * {@code article.canDelete(operatorId)}），但控制器走的是本条 application 路径，
+     * 领域层那段属于<b>未被调用的死代码</b>——典型的「逻辑写了但没接上」。
+     *
+     * <p>对外统一按「文章不存在」应答，避免用错误差异反查文章归属（与 SEC-01-01 同一口径），
+     * 真实原因只进日志。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteOwnArticle(Long id, String userId) {
+        ArticleInfoPO article = articleMapper.selectById(id);
+        if (article == null) {
+            throw CommunityBusinessException.articleNotFound();
+        }
+        if (!Objects.equals(article.getUserId(), userId)) {
+            log.warn("[Community] 越权删除文章被拦截: articleId={}, operator={}, owner={}",
+                    id, userId, article.getUserId());
+            throw CommunityBusinessException.articleNotFound();
+        }
+        return deleteArticle(id, userId);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public int batchDeleteArticles(List<Long> ids, String userId) {
         if (ids == null || ids.isEmpty()) return 0;
@@ -168,6 +202,46 @@ public class CommunityService {
         int count = articleMapper.batchDeleteArticles(ids, userId, LocalDateTime.now());
         if (count > 0) {
             ids.forEach(cacheService::evictArticleDetail);
+            cacheService.evictArticleListCache();
+        }
+        return count;
+    }
+
+    /**
+     * 20261019-安全加固（SEC-02-05）：批量删除<b>本人</b>文章。
+     *
+     * <p>与 {@link #batchDeleteArticles} 的区别：本方法先把待删集合收敛为
+     * 「id 在入参内 <b>且</b> user_id 等于当前操作人」的子集，再用该子集执行软删除。
+     * 非本人的 id 被静默剔除而不是整体失败——批量接口里一个越权 id 不应让
+     * 合法的那部分也一起失败；但剔除数量会进日志，便于事后发现越权尝试。
+     *
+     * <p>单条查询一次取回归属（不是逐 id 的 N+1），符合本类「批量操作优化」的约定。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int batchDeleteOwnArticles(List<Long> ids, String userId) {
+        if (ids == null || ids.isEmpty()) return 0;
+        org.flowengine.community.common.util.BatchValidationUtils.validateBatchSize(ids.size(), "批量删除文章");
+
+        List<Long> ownedIds = articleMapper.selectList(
+                        new LambdaQueryWrapper<ArticleInfoPO>()
+                                .select(ArticleInfoPO::getId)
+                                .in(ArticleInfoPO::getId, ids)
+                                .eq(ArticleInfoPO::getUserId, userId))
+                .stream()
+                .map(ArticleInfoPO::getId)
+                .toList();
+
+        if (ownedIds.size() != ids.size()) {
+            log.warn("[Community] 批量删除含非本人文章，已剔除: requested={}, owned={}, operator={}",
+                    ids.size(), ownedIds.size(), userId);
+        }
+        if (ownedIds.isEmpty()) {
+            return 0;
+        }
+
+        int count = articleMapper.batchDeleteArticles(ownedIds, userId, LocalDateTime.now());
+        if (count > 0) {
+            ownedIds.forEach(cacheService::evictArticleDetail);
             cacheService.evictArticleListCache();
         }
         return count;

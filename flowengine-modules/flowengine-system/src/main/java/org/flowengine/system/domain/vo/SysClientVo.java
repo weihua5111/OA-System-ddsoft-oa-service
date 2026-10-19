@@ -47,8 +47,21 @@ public class SysClientVo implements Serializable {
 
     /**
      * 客户端秘钥
+     *
+     * <p>20261019-安全审计整改项#37：此前这里带 {@code @ExcelProperty("客户端秘钥")}，
+     * 于是 {@code SysClientController#export}（POST /system/client/export，权限点
+     * {@code system:client:export}，非管理员专属）会把**全量客户端秘钥**导出成 xlsx。
+     * 导出文件会落到下载目录、经邮件/IM 转发、留在共享盘上 —— 一旦生成，
+     * 秘钥的生命周期就完全脱离系统的访问控制，轮转难度远高于库里的明文。</p>
+     *
+     * <p>这里只摘掉 Excel 注解、不动 JSON 序列化：类上有 {@code @ExcelIgnoreUnannotated}，
+     * 没有 {@code @ExcelProperty} 的字段会被 EasyExcel 直接跳过 ⇒ 导出结果少一列「客户端秘钥」，
+     * 不会有「空列」这种更迷惑的残留。JSON 侧暂未遮蔽，是因为编辑抽屉
+     * （{@code client-operate-drawer.vue}）用列表行回填表单、且
+     * {@code SysClientBo.clientSecret} 在 EditGroup 上 {@code @NotBlank}，
+     * 单方面置空会导致管理员每次编辑都被迫重输密钥 —— 需与前端配合做掩码占位，
+     * 已登记到待放行清单。</p>
      */
-    @ExcelProperty(value = "客户端秘钥")
     private String clientSecret;
 
     /**

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.security.SecureRandom;
 import java.util.*;
 
 /**
@@ -245,8 +246,13 @@ public class OaProductOrderServiceImpl implements IOaProductOrderService {
         return result;
     }
 
+    /** 20261019-安全整改（L-7 同类问题的遗漏项）：订单号属业务标识，随机源须为密码学安全。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
+
     private String generateOrderNo() {
-        return "ORD" + System.currentTimeMillis() + String.format("%04d", new Random().nextInt(10000));
+        // 20261019-安全整改：原用 new Random()（线性同余发生器），与本项目 L-7 口径不一致。
+        // 输出形状不变：'ORD' + 毫秒时间戳 + 4 位数字。
+        return "ORD" + System.currentTimeMillis() + String.format("%04d", ID_RANDOM.nextInt(10000));
     }
 
     private String getStatusName(Integer status) {

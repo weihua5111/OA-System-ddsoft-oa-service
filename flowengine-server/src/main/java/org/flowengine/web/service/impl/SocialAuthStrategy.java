@@ -115,12 +115,14 @@ public class SocialAuthStrategy implements IAuthStrategy {
 
     private SysUserVo loadUser(Long userId) {
         SysUserVo user = userMapper.selectVoById(userId);
+        // 20261018-安全加固（SEC-01-01，账户枚举）：与 PasswordAuthStrategy 同口径处理。
+        // 第三方登录的 userId 来自外部授权源，账号不存在与已停用同样合并为统一文案。
         if (ObjectUtil.isNull(user)) {
             log.info("Login user: {} not found", "");
-            throw new UserException("user.not.exists", "");
+            throw new UserException("user.password.not.match", "");
         } else if (SystemConstants.DISABLE.equals(user.getStatus())) {
             log.info("Login user: {} is disabled", "");
-            throw new UserException("user.blocked", "");
+            throw new UserException("user.password.not.match", "");
         }
         return user;
     }

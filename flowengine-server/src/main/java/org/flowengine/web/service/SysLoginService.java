@@ -213,17 +213,28 @@ public class SysLoginService {
 
     /**
      * 登录校验
+     *
+     * <p>20261018-安全加固（SEC-01-01，账户枚举）：本方法只在用户已加载成功后才会被调用，
+     * 因此 retryLimitCount / retryLimitExceed 两条消息天然是「该账号存在」的信号——
+     * 攻击者连发 maxRetryCount 次错密即可据「是否提示已锁定」反查账号是否存在，
+     * 绕过其余入口已做的文案统一。现统一抛出 user.password.not.match，
+     * 而 recordLogininfor 仍写入带次数/时长的原始文案，审计日志的排障能力不受影响。</p>
+     *
+     * <p>代价：真实用户被锁定后看到的是「用户不存在/密码错误」而非「已锁定 X 分钟」，
+     * 需联系管理员解锁。后续可优化为「密码校验通过后才披露锁定状态」，但那是行为改动更大的方案。</p>
      */
     public void checkLogin(LoginType loginType, String tenantId, String username, Supplier<Boolean> supplier) {
         String errorKey = CacheConstants.PWD_ERR_CNT_KEY + username;
         String loginFail = Constants.LOGIN_FAIL;
+        // 客户端统一文案；服务端审计日志保留带计数/时长的原始文案
+        String clientMessageKey = "user.password.not.match";
 
         // 获取用户登录错误次数，默认为0 (可自定义限制策略 例如: key + username + ip)
         int errorNumber = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject(errorKey), 0);
         // 锁定时间内登录 则踢出
         if (errorNumber >= maxRetryCount) {
             recordLogininfor(tenantId, username, loginFail, MessageUtils.message(String.valueOf(loginType.getRetryLimitExceed()), maxRetryCount, lockTime));
-            throw new UserException(String.valueOf(loginType.getRetryLimitExceed()), maxRetryCount, lockTime);
+            throw new UserException(clientMessageKey, username);
         }
 
         if (supplier.get()) {
@@ -233,11 +244,11 @@ public class SysLoginService {
             // 达到规定错误次数 则锁定登录
             if (errorNumber >= maxRetryCount) {
                 recordLogininfor(tenantId, username, loginFail, MessageUtils.message(String.valueOf(loginType.getRetryLimitExceed()), maxRetryCount, lockTime));
-                throw new UserException(String.valueOf(loginType.getRetryLimitExceed()), maxRetryCount, lockTime);
+                throw new UserException(clientMessageKey, username);
             } else {
                 // 未达到规定错误次数
                 recordLogininfor(tenantId, username, loginFail, MessageUtils.message(String.valueOf(loginType.getRetryLimitCount()), errorNumber));
-                throw new UserException(String.valueOf(loginType.getRetryLimitCount()), errorNumber);
+                throw new UserException(clientMessageKey, username);
             }
         }
 

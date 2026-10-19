@@ -2,10 +2,7 @@ package org.flowengine.web.controller;
 
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.hutool.captcha.generator.CodeGenerator;
-import cn.hutool.captcha.generator.MathGenerator;
-import cn.hutool.captcha.generator.RandomGenerator;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.RandomUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +18,7 @@ import org.flowengine.common.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.ratelimiter.enums.LimitType;
 import org.flowengine.common.redis.utils.RedisUtils;
 import org.flowengine.common.web.config.properties.CaptchaProperties;
+import org.flowengine.common.web.core.SecureCaptchaGenerator;
 import org.flowengine.common.web.core.WaveAndCircleCaptcha;
 import org.flowengine.web.domain.vo.CaptchaVo;
 import org.springframework.expression.Expression;
@@ -76,8 +74,15 @@ public class CaptchaController {
         if (!mailProperties.getEnabled()) {
             return R.fail("Email service is not enabled");
         }
-        // 20260506-陈伟华-直接调用实现方法，避免 AOP 代理问题
-        emailCodeImpl(email);
+        // 20260506-陈伟华：原为 emailCodeImpl(email) 直接自调用。
+        // 20261019-限流链路核查订正：原注释「直接调用实现方法，避免 AOP 代理问题」把因果说反了——
+        // 自调用恰恰会让 Spring AOP **完全跳过** @RateLimiter（代理不介入），
+        // 于是 emailCodeImpl 上的 `@RateLimiter(key="#email", time=60, count=5)` 永远不生效。
+        // 本类 46 行后的 getCode() 用 SpringUtils.getAopProxy(this).getCodeImpl() 才是正确写法
+        // （那里同样把实现方法拆出来，就是为了让限流注解能被代理拦截），这里对齐。
+        // 注意：本条注解当前仍不生效——切面 Bean 由 flowengine.ratelimiter.enabled 门控而该开关全仓无赋值，
+        // 详见 §12-D；本行只消除「开关打开后仍然不生效」这第二个独立缺陷。
+        SpringUtils.getAopProxy(this).emailCodeImpl(email);
         return R.ok();
     }
 
@@ -88,7 +93,10 @@ public class CaptchaController {
     @RateLimiter(key = "#email", time = 60, count = 5)
     public void emailCodeImpl(String email) {
         String key = GlobalConstants.CAPTCHA_CODE_KEY + email;
-        String code = RandomUtil.randomNumbers(4);
+        // 20261019-安全整改：验证码属于凭据，随机源必须是 SecureRandom。
+        // 原用 Hutool RandomUtil.randomNumbers(4)，而 RandomUtil.getRandom() 内部是
+        // ThreadLocalRandom（非密码学），与项目在 OaMenuAppService 里定下的 L-7 口径不一致。
+        String code = SecureCaptchaGenerator.randomNumbers(4);
         RedisUtils.setCacheObject(key, code, Duration.ofMinutes(Constants.CAPTCHA_EXPIRATION));
         try {
             MailUtils.sendText(email, "Login Captcha", "Your captcha code is: " + code + ", valid for " + Constants.CAPTCHA_EXPIRATION + " minutes. Please fill in as soon as possible.");
@@ -136,10 +144,13 @@ public class CaptchaController {
         String verifyKey = GlobalConstants.CAPTCHA_CODE_KEY + uuid;
         String captchaType = captchaProperties.getType();
         CodeGenerator codeGenerator;
+        // 20261019-安全整改：改用 SecureRandom 随机源，输出形状与原 Hutool
+        // MathGenerator/RandomGenerator 完全一致（字符集 62 个、算式形如 "8-1="），
+        // 下方 SpEL 求值与前端比对逻辑均无需改动。详见 SecureCaptchaGenerator。
         if ("math".equals(captchaType)) {
-            codeGenerator = new MathGenerator(captchaProperties.getNumberLength(), false);
+            codeGenerator = SecureCaptchaGenerator.mathGenerator(captchaProperties.getNumberLength());
         } else {
-            codeGenerator = new RandomGenerator(captchaProperties.getCharLength());
+            codeGenerator = SecureCaptchaGenerator.charGenerator(captchaProperties.getCharLength());
         }
         WaveAndCircleCaptcha captcha = new WaveAndCircleCaptcha(160, 60);
         captcha.setFont(new Font("Arial", Font.BOLD, 45));

@@ -74,6 +74,13 @@ public class SsoAuthController {
     private Integer maxRetryCount;
 
     /**
+     * 20261019-安全加固（SEC-01-03）：锁定时长，与 {@code SysLoginService} 读同一个配置键，
+     * 保证 SSO 与主登录两套失败计数口径一致。
+     */
+    @Value("${user.password.lockTime:10}")
+    private Integer lockTime;
+
+    /**
      * 20260324-陈伟华-SSO 统一登录接口
      * 接收用户名密码，返回 SSO Token
      */
@@ -115,13 +122,19 @@ public class SsoAuthController {
             org.flowengine.system.domain.vo.SysUserVo user = userMapper.selectVoOne(
                 new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
 
+            // 20261018-安全加固（SEC-01-01，账户枚举）：
+            // ① 「用户不存在」（回显账号）与「已停用」合并为统一文案；
+            // ② retry.limit.exceed 也必须合并——它只在密码校验分支内抛出，
+            //    而该分支要求用户已存在，若保留独立文案，攻击者连发 5 次错密即可
+            //    用「是否提示已锁定」反查账号是否存在，等于绕过前一项修复。
+            // server 侧日志仍记录真实原因与失败次数，可观测性不受影响。
             if (ObjectUtil.isNull(user)) {
                 log.info("SSO登录用户：{} 不存在.", username);
-                throw new UserException("user.not.exists", username);
+                throw new UserException("user.password.not.match", username);
             }
             if (SystemConstants.DISABLE.equals(user.getStatus())) {
                 log.info("SSO登录用户：{} 已被停用.", username);
-                throw new UserException("user.blocked", username);
+                throw new UserException("user.password.not.match", username);
             }
 
             // 20260325+陈伟华-密码校验
@@ -130,10 +143,17 @@ public class SsoAuthController {
                 RedisUtils.deleteObject("login_fail_cnt:" + username);
             } else {
                 // 登录失败，记录错误次数
-                int failCnt = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject("login_fail_cnt:" + username), 0) + 1;
-                RedisUtils.setCacheObject("login_fail_cnt:" + username, failCnt);
+                // 20261019-安全加固（SEC-01-03）：此前写入不带 TTL，且只在登录成功时清零。
+                // 含义是：连续错 maxRetryCount 次后该计数永不过期，账号被**永久**锁死，
+                // 且没有管理员手段解锁（主登录侧有 lockTime 自动过期，这里没有）。
+                // 攻击者无需知道密码，只要轮换用户名即可批量永久锁死任意已知账号（DoS）。
+                // 现补 TTL，与 SysLoginService 的账号级失败计数口径一致。
+                String failCntKey = "login_fail_cnt:" + username;
+                int failCnt = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject(failCntKey), 0) + 1;
+                RedisUtils.setCacheObject(failCntKey, failCnt, Duration.ofMinutes(lockTime));
                 if (failCnt >= maxRetryCount) {
-                    throw new UserException("user.password.retry.limit.exceed", maxRetryCount, 30);
+                    log.warn("[SSO /api/login] 账号已锁定: username={}, failCnt={}", username, failCnt);
+                    throw new UserException("user.password.not.match", failCnt);
                 }
                 throw new UserException("user.password.not.match", failCnt);
             }

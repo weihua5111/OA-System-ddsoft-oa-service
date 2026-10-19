@@ -369,6 +369,20 @@ public class FeFileAuthShareService {
     public Map<String, Object> findMyShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = shareRepository.selectMyShareList(userId, offset, pageSize);
+        // 20261019-安全整改：不向列表输出口令。
+        // 20261005 的同类修复（见 findMyShareListForOld / findToMeShareListForOld）
+        // 只覆盖了 *ForOld —— 那两个方法用显式字段白名单重建 Map，顺带就漏掉了口令；
+        // 而本方法与 findToMeShareList 是**直接返回 SQL 查出的原始 Map**，
+        // 而 SQL（FeFileManagerShareMapper.xml）里 SELECT 了 s.password，于是口令被原样吐出。
+        // 后果：findMyShareList 服务于「我创建的分享」（创建者本人，危害较低），
+        // 但 findToMeShareList 服务于「发给我的分享」——
+        // **接收方无需输入任何口令，调一次列表接口就能拿到所有发给他/她的分享的提取口令**，
+        // 提取口令形同虚设。影响端点：/fe/file/share-legacy/toMe、
+        // /admin/file_manager/private/getToMeShare、/admin/file_manager/private/getMeShareFile、
+        // /fe/file/...（FeFileShareToUserController）。
+        // 采用「保留键、置空值」而非删列：不改 SQL、不改签名，JSON 结构不变，UI 不受影响；
+        // 全仓无任何消费方读取该字段的值（唯一 get("password") 在 SSO 登录体，不在此链路）。
+        list.forEach(item -> item.put("password", null));
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);
         result.put("pageNo", pageNo);
@@ -388,6 +402,9 @@ public class FeFileAuthShareService {
     public Map<String, Object> findToMeShareList(String userId, int pageNo, int pageSize) {
         int offset = (pageNo - 1) * pageSize;
         List<Map<String, Object>> list = shareRepository.selectToMeShareList(userId, offset, pageSize);
+        // 20261019-安全整改：与 findMyShareList 同因同解，见该方法注释。
+        // 本方法危害更高——它是「发给我的分享」，接收方无需输入任何口令即可读到提取口令。
+        list.forEach(item -> item.put("password", null));
         long unReadCount = shareRepository.countUnReadToMeShare(userId);
         Map<String, Object> result = new HashMap<>();
         result.put("list", list);

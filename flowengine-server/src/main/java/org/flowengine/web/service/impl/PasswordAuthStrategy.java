@@ -153,12 +153,18 @@ public class PasswordAuthStrategy implements IAuthStrategy {
     private SysUserVo loadUserByUsername(String username) {
         SysUserVo user = userMapper
             .selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, username));
+        // 20261018-安全加固（SEC-01-01，账户枚举）：
+        // 原实现「用户不存在」抛 user.not.exists（文案还回显传入的账号），
+        // 「密码错误」走另一条文案，两条不同响应即可批量筛出有效用户名；
+        // 且 user.blocked 只对已存在的账号抛出，本身也是第三条枚举通道。
+        // 此处把 not-exists / blocked 统一为 user.password.not.match，
+        // 响应体不再回显账号；登录日志仍记录真实原因，server 侧可观测性不受影响。
         if (ObjectUtil.isNull(user)) {
             log.info("Login user: {} not found", username);
-            throw new UserException("user.not.exists", username);
+            throw new UserException("user.password.not.match", username);
         } else if (SystemConstants.DISABLE.equals(user.getStatus())) {
             log.info("Login user: {} is disabled", username);
-            throw new UserException("user.blocked", username);
+            throw new UserException("user.password.not.match", username);
         }
         return user;
     }

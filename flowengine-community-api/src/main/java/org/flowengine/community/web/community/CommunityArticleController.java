@@ -87,18 +87,31 @@ public class CommunityArticleController {
         return R.ok((Object)this.communityService.publishArticle(dto, userId, userName, this.currentUserPhoto()));
     }
 
+    /**
+     * 20261019-安全加固（SEC-02-05）：改走 deleteOwnArticle（强制归属校验）。
+     *
+     * <p>原实现调 deleteArticle，该方法把 userId 只写进 updateBy 审计字段、
+     * 完全不参与归属判定 ⇒ 任意登录用户传他人文章 id 即可删除。
+     *
+     * <p>管理端删除走 CommunityArticleAdminController，仍使用原 deleteArticle
+     * （管理员删他人文章是正常业务，由 community:article:remove 权限码把关）。
+     */
     @PostMapping(value={"/delete/{id}"})
     public R<?> delete(@PathVariable Long id) {
         String userId = LoginHelper.getUserId().toString();
         log.info("[Article] \u5220\u9664\u6587\u7ae0, id={}, userId={}", (Object)id, (Object)userId);
-        return this.communityService.deleteArticle(id, userId) ? R.ok() : R.fail((String)"\u5220\u9664\u5931\u8d25");
+        return this.communityService.deleteOwnArticle(id, userId) ? R.ok() : R.fail((String)"\u5220\u9664\u5931\u8d25");
     }
 
+    /**
+     * 20261019-安全加固（SEC-02-05）：改走 batchDeleteOwnArticles（先按归属收敛再删）。
+     * 管理端批量删除仍走 batchDeleteArticles，理由同 {@link #delete}。
+     */
     @PostMapping(value={"/batch/delete"})
     public R<?> batchDelete(@RequestBody List<Long> ids) {
         String userId = LoginHelper.getUserId().toString();
         log.info("[Article] \u6279\u91cf\u5220\u9664\u6587\u7ae0, userId={}, count={}", (Object)userId, (Object)ids.size());
-        return R.ok((Object)this.communityService.batchDeleteArticles(ids, userId));
+        return R.ok((Object)this.communityService.batchDeleteOwnArticles(ids, userId));
     }
 
     @PostMapping(value={"/like/{id}"})

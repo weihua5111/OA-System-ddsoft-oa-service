@@ -35,8 +35,14 @@ public interface WfSubscribeNotifyMapper extends BaseMapper<WfSubscribeNotifyPO>
 
     /**
      * 标记通知为已读
+     *
+     * <p>20261019-安全加固（SEC-02-03）：新增 {@code userId} 条件。
+     * 原签名只有 notifyId，SQL 的 WHERE 仅 {@code notify_id + del_flag}，
+     * 任何登录用户拿他人 notifyId 即可把别人的消息改成已读。
+     * 本表存在 {@code user_id} 列（见 {@code countUnreadByUserId} 同文件用法），
+     * 补条件零成本。归属不匹配时影响行数为 0，由调用方按「未命中」处理。
      */
-    int markAsRead(@Param("notifyId") String notifyId);
+    int markAsRead(@Param("notifyId") String notifyId, @Param("userId") String userId);
 
     /**
      * 标记用户所有通知为已读

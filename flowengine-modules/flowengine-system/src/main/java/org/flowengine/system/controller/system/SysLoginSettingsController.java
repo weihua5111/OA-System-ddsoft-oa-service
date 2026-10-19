@@ -1,6 +1,7 @@
 package org.flowengine.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaIgnore;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.flowengine.common.core.domain.R;
@@ -43,7 +44,13 @@ public class SysLoginSettingsController extends BaseController {
     /**
      * 获取当前登录页完整设置
      * <p>无需鉴权，登录页渲染时调用</p>
+     * <p>20261018-安全加固：原实现靠 application.yml 的 {@code security.excludes} 放行
+     * {@code /system/loginSettings}，而排除规则按路径前缀匹配、不区分 HTTP 方法，
+     * 连带把同前缀下的 PUT（{@link #saveSettings}）与 DELETE（{@link #resetToDefault}）
+     * 一起放行，使那两处的 {@code @SaCheckPermission} 成为死代码。
+     * 现改为在方法级精确放行：只有读取匿名，写入仍需 {@code system:loginSettings:edit} 权限。</p>
      */
+    @SaIgnore
     @GetMapping
     public R<LoginSettingsVo> getSettings() {
         return R.ok(loginSettingsService.getLoginSettings());
@@ -55,6 +62,7 @@ public class SysLoginSettingsController extends BaseController {
      *
      * @param templateId 模板 ID：system / default / feishu / modern / darktech / minimal / gradient / custom
      */
+    @SaIgnore
     @GetMapping("/template/{templateId}")
     public R<LoginTemplateConfigVo> getTemplate(@PathVariable String templateId) {
         LoginTemplateConfigVo config = loginSettingsService.getTemplateConfig(templateId);

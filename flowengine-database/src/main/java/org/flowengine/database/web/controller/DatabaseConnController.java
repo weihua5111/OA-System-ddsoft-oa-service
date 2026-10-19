@@ -49,11 +49,26 @@ public class DatabaseConnController {
 
     /**
      * 获取启用的连接列表
+     *
+     * <p>20261019-安全审计整改项#33：本接口直接返回实体，而 {@code selectEnabledList} 走的是
+     * {@code BaseResultMap}（含 password），此前**没有**像 {@link #getConnection} 那样置空，
+     * 于是 GET /database/conn/enabled 会把所有启用连接的密码密文整批下发。
+     * 调用方只有 SQL 执行页的连接下拉框，只需要 id/名称/类型，不需要密码。</p>
+     *
+     * <p>置空是否安全：{@code updateConnection} 走 MyBatis-Plus {@code updateById}，
+     * 而 {@code GlobalConfig$DbConfig} 的默认 {@code updateStrategy = NOT_NULL}
+     * （mybatis-plus-core 3.5.17 字节码实测，全仓无覆盖配置），
+     * 因此后续编辑回传空密码时该列会被跳过、库中密文保留，不会被抹成空。</p>
      */
     @SaCheckPermission("database:conn:list")
     @GetMapping("/enabled")
     public R<List<DatabaseConnection>> listEnabledConnections() {
-        return R.ok(databaseConnService.listEnabledConnections());
+        List<DatabaseConnection> connections = databaseConnService.listEnabledConnections();
+        // 隐藏密码（与 getConnection 保持同一口径）
+        if (connections != null) {
+            connections.forEach(connection -> connection.setPassword(null));
+        }
+        return R.ok(connections);
     }
 
     /**

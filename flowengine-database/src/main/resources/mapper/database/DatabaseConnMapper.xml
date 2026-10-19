@@ -28,7 +28,17 @@
         <result column="remark" property="remark"/>
     </resultMap>
 
-    <!-- 前端VO映射 -->
+    <!--
+      20261019-安全审计整改项#33：VoResultMap **刻意不映射 password**。
+      历史审计 N-13 要求「从 selectPage 的 SELECT 列表与 VoResultMap 中删除 password 字段」，
+      此前只写了「VO 注释说不返回给前端」而从未真正落实 ⇒ GET /database/conn/list
+      每行都把加密后的密码密文下发给前端（前端 index.vue 的 openEditModal 用 {...row}
+      直接回填编辑表单，等于把密文塞进密码输入框）。
+      本 VO 仅由 selectPage 产出、仅供列表展示，不参与任何写入，故直接删除映射。
+      同时 DatabaseConnectionVo.password 已加 @JsonIgnore 兜底。
+      注意：Base_Column_List 里的 password **必须保留** ——
+      selectDefault / selectEnabledList / selectByType 是服务端建数据源的真实来源。
+    -->
     <resultMap id="VoResultMap" type="org.flowengine.database.domain.vo.DatabaseConnectionVo">
         <id column="id" property="id"/>
         <result column="connection_name" property="name"/>
@@ -37,7 +47,6 @@
         <result column="port" property="port"/>
         <result column="database_name" property="database"/>
         <result column="username" property="username"/>
-        <result column="password" property="password"/>
         <result column="jdbc_url" property="url"/>
         <result column="connection_timeout" property="connectTimeout"/>
         <result column="socket_timeout" property="socketTimeout"/>
@@ -104,7 +113,7 @@
     <!-- 分页查询连接列表 -->
     <select id="selectPage" resultMap="VoResultMap">
         SELECT id, connection_name, connection_type, host, port, database_name, username,
-               password, jdbc_url, connection_timeout, status, description, create_by,
+               jdbc_url, connection_timeout, status, description, create_by,
                create_time, update_by, update_time
         FROM sys_database_connection
         WHERE del_flag = 0

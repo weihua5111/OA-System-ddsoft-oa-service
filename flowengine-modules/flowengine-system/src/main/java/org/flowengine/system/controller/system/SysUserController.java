@@ -347,6 +347,26 @@ public class SysUserController extends BaseController {
     /**
      * 按部门分组获取用户数据（兼容oa-jees…系统前端）
      * GET /system/user/deptUserData?type=$dept&name=xxx
+     *
+     * <p>20261019-安全审计整改项#35：本接口直接 {@code userMapper.selectList(wrapper)} 返回
+     * {@link SysUser} 领域实体，而 {@code SysUser.password} 上**只有** {@code @TableField}
+     * 的写入策略、没有 {@code @JsonIgnore}，于是每个用户的 BCrypt 密码哈希都会随响应下发。
+     * 凡是持有 {@code system:user:list} 权限的账号都能一次性拉走全量用户口令哈希，
+     * 拿到后可离线爆破（BCrypt 成本高，但不是不可行）。</p>
+     *
+     * <p>为什么置空是安全的：{@code SysUser.password} 自身声明了
+     * {@code updateStrategy = FieldStrategy.NOT_EMPTY}（见实体类第 73-78 行），
+     * 即后续任何更新请求回传空密码时该列都不会被写库，不存在「读出来再原样写回去」
+     * 把口令抹成空的风险。</p>
+     *
+     * <p>为什么不在 {@code SysUser.password} 上加 {@code @JsonIgnore}（那样更彻底）：
+     * {@code SysUser} 同时是 {@code LoginUser.user} 的载体，存在被 JSON 序列化后
+     * 回读、再拿其中的 password 做校验的路径（如登录态缓存）。加注解会连带让那条路径
+     * 拿不到密码而登录失败。控制器层置空把影响面锁死在本接口，代价最小、可证安全。</p>
+     *
+     * <p>顺带记录（未处理，留给拍板）：同一响应还带出 {@code idCard}（身份证号）、
+     * {@code email}、{@code phonenumber}、{@code loginIp} 等全量 PII，
+     * 而调用方只是「选人组件」。属产品口径问题，未擅自收敛。</p>
      */
     @SaCheckPermission("system:user:list")
     @GetMapping("/deptUserData")
@@ -361,6 +381,10 @@ public class SysUserController extends BaseController {
         }
         wrapper.orderByAsc(SysUser::getDeptId, SysUser::getUserId);
         List<SysUser> users = userMapper.selectList(wrapper);
+        // 隐藏密码哈希（与 DatabaseConnController 同一口径：保留键、置空值）
+        if (users != null) {
+            users.forEach(user -> user.setPassword(null));
+        }
         return R.ok(users);
     }
 

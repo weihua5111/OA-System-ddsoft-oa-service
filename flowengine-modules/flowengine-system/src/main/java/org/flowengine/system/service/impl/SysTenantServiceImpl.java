@@ -4,7 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.RandomUtil;
+import java.security.SecureRandom;
 import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -214,6 +214,9 @@ public class SysTenantServiceImpl implements ISysTenantService {
         return true;
     }
 
+    /** 20261019-安全整改（L-7 同类问题的遗漏项）：租户 ID 属业务标识，随机源须为密码学安全。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
+
     /**
      * 生成租户id
      *
@@ -221,8 +224,13 @@ public class SysTenantServiceImpl implements ISysTenantService {
      * @return 租户id
      */
     private String generateTenantId(List<String> tenantIds) {
-        // 随机生成6位
-        String numbers = RandomUtil.randomNumbers(6);
+        // 20261019-安全整改：原用 Hutool RandomUtil.randomNumbers(6)，而 RandomUtil.getRandom()
+        // 内部是 ThreadLocalRandom（非密码学）。输出形状不变，仍是 6 位纯数字。
+        StringBuilder sb = new StringBuilder(6);
+        for (int i = 0; i < 6; i++) {
+            sb.append((char) ('0' + ID_RANDOM.nextInt(10)));
+        }
+        String numbers = sb.toString();
         // 判断是否存在，如果存在则重新生成
         if (tenantIds.contains(numbers)) {
             return generateTenantId(tenantIds);

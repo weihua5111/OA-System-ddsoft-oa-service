@@ -1,7 +1,6 @@
 package org.flowengine.admin.application.service;
 
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +14,7 @@ import org.flowengine.admin.domain.entity.SysUserEntity;
 import org.flowengine.admin.infrastructure.mapper.*;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +34,24 @@ public class SysUserApplicationService {
     private final SysUserMapper userMapper;
     private final SysRoleMapper roleMapper;
     private final SysDeptMapper deptMapper;
+
+    /**
+     * 20261019-安全整改（SEC-01-10 同类问题）：本类原先自己用
+     * {@code DigestUtil.sha256Hex(password + salt)} 存密码，而**全站三条登录链**
+     * （PasswordAuthStrategy / SsoAuthController / DesignLoginController）
+     * 一律用 {@code BCrypt.checkpw} 校验。两边格式对不上，后果是双向的：
+     * <ul>
+     *   <li>经本类建号/改密的账号，库里存的是 SHA-256 十六进制，
+     *       {@code BCrypt.checkpw} 永远返回 false ⇒ <b>该账号无法登录</b>；</li>
+     *   <li>而 {@code changePassword} 用 SHA-256 重算去比对 RuoYi 正常写入的 BCrypt 值，
+     *       永远不相等 ⇒ <b>真实用户一调改密接口就报「原密码错误」</b>；</li>
+     *   <li>管理员调 {@code PUT /fe/admin/sys/user/{userId}/reset-password}
+     *       会把目标的 BCrypt 哈希<b>覆盖成弱哈希并锁死该账号</b>。</li>
+     * </ul>
+     * 且单轮 SHA-256 本身就不适合做口令哈希（盐只防彩虹表，不拖慢爆破）。
+     * 现统一改用容器里的 {@link PasswordEncoder}（BCrypt），与全站其它路径一致。
+     */
+    private final PasswordEncoder passwordEncoder;
 
     /**
      * 分页查询用户列表
@@ -139,13 +157,18 @@ public class SysUserApplicationService {
             }
         }
         
-        // 生成盐值和加密密码
-        String salt = RandomUtil.randomString(6);
         String password = dto.getPassword();
+        // 20261019-安全加固（SEC-01-06）：原先缺省时回落到硬编码的 "123456"。
+        // 该值是公开弱口令，一旦账号泄漏，攻击者可直接用默认口令登录；
+        // 而「管理员建号时没填密码」这种场景本身不该被默默兜底成一个可猜的口令。
+        // 改为 fail-closed：调用方必须显式给出密码。本控制器挂在 /fe/admin/sys/user，
+        // 与前端实际使用的 /system/user 不是同一套接口，收紧不影响既有 UI。
         if (password == null || password.isEmpty()) {
-            password = "123456"; // 默认密码
+            throw new IllegalArgumentException("密码不能为空，请显式指定初始密码");
         }
-        String encryptedPassword = encryptPassword(password, salt);
+        // 20261019-安全整改：原先此处生成 6 位盐再算单轮 SHA-256，
+        // 与全站登录使用的 BCrypt 格式不兼容（详见 passwordEncoder 字段注释）。
+        String encryptedPassword = passwordEncoder.encode(password);
         
         SysUserEntity user = new SysUserEntity();
         user.setUserId(IdUtil.getSnowflakeNextId());
@@ -176,7 +199,8 @@ public class SysUserApplicationService {
         user.setStatus(dto.getStatus() != null ? dto.getStatus() : "0");
         user.setLoginFlag("Y");
         user.setPassword(encryptedPassword);
-        user.setSalt(salt);
+        // 20261019-安全整改：BCrypt 的盐已内嵌在哈希串里，不再需要独立的 salt 列。
+        user.setSalt(null);
         user.setDelFlag("0");
         user.setCreateBy("admin");
         user.setCreateTime(LocalDateTime.now());
@@ -335,10 +359,11 @@ public class SysUserApplicationService {
             throw new IllegalArgumentException("用户不存在");
         }
         
-        String salt = RandomUtil.randomString(6);
-        String encryptedPassword = encryptPassword(newPassword, salt);
-        
-        userMapper.resetPassword(userId, encryptedPassword, salt);
+        // 20261019-安全整改：原先算单轮 SHA-256(password + 6位盐)，与全站登录的 BCrypt
+        // 格式不兼容 —— 调这个接口会把目标的 BCrypt 哈希覆盖成弱哈希并直接锁死该账号。
+        String encryptedPassword = passwordEncoder.encode(newPassword);
+
+        userMapper.resetPassword(userId, encryptedPassword, null);
         log.info("重置用户密码成功: userId={}", userId);
     }
 
@@ -352,16 +377,18 @@ public class SysUserApplicationService {
         }
         
         // 验证旧密码
-        String oldEncryptedPassword = encryptPassword(oldPassword, user.getSalt());
-        if (!oldEncryptedPassword.equals(user.getPassword())) {
+        // 20261019-安全整改：原先用 SHA-256 重算去比对，对 RuoYi 正常写入的 BCrypt 值
+        // 永远不相等 ⇒ 真实用户一调改密接口就报「原密码错误」。改用 BCrypt 自带的比对。
+        // 存量被本类旧逻辑写成 SHA-256 的行，matches 会返回 false（旧逻辑同样无法通过），
+        // 只能由管理员走 reset-password 修复；那条路现在也是通的。
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
             throw new IllegalArgumentException("原密码错误");
         }
-        
+
         // 设置新密码
-        String salt = RandomUtil.randomString(6);
-        String newEncryptedPassword = encryptPassword(newPassword, salt);
-        
-        userMapper.resetPassword(userId, newEncryptedPassword, salt);
+        String newEncryptedPassword = passwordEncoder.encode(newPassword);
+
+        userMapper.resetPassword(userId, newEncryptedPassword, null);
         log.info("修改用户密码成功: userId={}", userId);
     }
 
@@ -378,14 +405,6 @@ public class SysUserApplicationService {
     private void saveUserRoles(Long userId, List<Long> roleIds) {
         roleMapper.deleteUserRoles(userId);
         roleMapper.insertUserRoles(userId, roleIds);
-    }
-
-    /**
-     * 密码加密
-     */
-    private String encryptPassword(String password, String salt) {
-        // 使用SHA-256加密
-        return cn.hutool.crypto.digest.DigestUtil.sha256Hex(password + salt);
     }
 
     /**

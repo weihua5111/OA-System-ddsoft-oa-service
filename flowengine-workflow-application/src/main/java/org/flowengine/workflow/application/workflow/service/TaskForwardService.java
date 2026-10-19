@@ -66,6 +66,15 @@ public class TaskForwardService {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
 
+        // 20261018-安全加固：与 transferTask 同源问题——转发此前也只校验任务存在。
+        // 转发会把任务 delegate 给目标用户，是权限变更动作，必须确认调用者确实持有该任务的办理权。
+        String operatorId = resolveOperatorId(userId);
+        if (!hasTaskHandlePermission(taskId, operatorId)) {
+            log.warn("[TaskForwardService] 越权转发拦截: operator={}, taskId={}, target={}",
+                    operatorId, taskId, targetUserId);
+            throw new WorkflowBusinessException("无权转发该任务：当前用户不是办理人");
+        }
+
         // 获取原处理人和流程Key
         String fromUserId = task.getUserId();
         String procKey = task.getProcKey();
@@ -113,6 +122,16 @@ public class TaskForwardService {
         StepSignUserPO task = stepSignUserMapper.selectByTaskId(taskId);
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
+        }
+
+        // 20261018-安全加固：forwardTaskWithRecord 与 transferTask / forwardTask 同源，
+        // 同样只校验任务存在。此处会写 forward_record 并（后续）delegate 任务，
+        // 属于权限变更动作，必须确认调用者确实持有该任务的办理权。
+        String operatorId = resolveOperatorId(userId);
+        if (!hasTaskHandlePermission(taskId, operatorId)) {
+            log.warn("[TaskForwardService] 越权转发拦截(withRecord): operator={}, taskId={}, target={}",
+                    operatorId, taskId, targetUserId);
+            throw new WorkflowBusinessException("无权转发该任务：当前用户不是办理人");
         }
 
         // 获取原办理人信息
@@ -278,8 +297,42 @@ public class TaskForwardService {
     @Transactional(rollbackFor = Exception.class)
     public void transferTask(String taskId, String targetUserId, String userId) {
         log.info("转派任务: taskId={}, targetUserId={}, userId={}", taskId, targetUserId, userId);
+
+        // 20261018-安全加固：此前方法体只有上面这行日志 + 一行无校验的引擎调用，
+        // 任意登录用户可把他人 taskId 转派到自己名下再自批完成审批。
+        // 这里复用本类既有的 hasTaskHandlePermission（转发目标 / 原办理人保留权限 / 直接办理人），
+        // 不再新增第四套判定逻辑——该方法此前已定义但从未被转派/转发路径调用。
+        String operatorId = resolveOperatorId(userId);
+        if (!hasTaskHandlePermission(taskId, operatorId)) {
+            log.warn("[TaskForwardService] 越权转派拦截: operator={}, taskId={}, target={}",
+                    operatorId, taskId, targetUserId);
+            throw new WorkflowBusinessException("无权转派该任务：当前用户不是办理人");
+        }
+
         // 转派: 将任务从当前办理人转移给其他人
         flowableEngineService.transferTask(taskId, targetUserId);
+    }
+
+    /**
+     * 解析当前操作人：登录态优先，调用方传入值仅作无登录态时的兜底。
+     *
+     * <p>20261018-安全加固：控制层的 {@code userId} 是 {@code @RequestParam}，可被调用方任意伪造。
+     * 因此凡涉及「改变任务归属」的操作，一律以登录态为准，避免顶包。</p>
+     *
+     * @param passedUserId 调用方传入的操作人
+     * @return 操作人ID
+     * @throws WorkflowBusinessException 登录态与传入值都取不到时拒绝操作（fail-closed）
+     */
+    private String resolveOperatorId(String passedUserId) {
+        String operatorId = taskSupportService.resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank()) {
+            operatorId = passedUserId;
+        }
+        if (operatorId == null || operatorId.isBlank()) {
+            log.warn("[TaskForwardService] 操作拦截：无法识别当前操作人");
+            throw new WorkflowBusinessException("无法识别当前操作人，禁止操作");
+        }
+        return operatorId;
     }
 
     /**

@@ -887,6 +887,10 @@ public class FeFileManagerController {
             }
             List<Map<String, Object>> files = authShareService.findShareFiles(shareCode);
             Map<String, Object> result = new HashMap<>();
+            // 20261019-安全整改：隐藏口令，与 FileShareController#getShare 同因同解。
+            // 调用方已自行传入 password 并通过比对，响应回显没有任何用途，
+            // 却会把哈希（BCrypt）或兼容旧数据的明文口令带进浏览器历史、代理日志与埋点。
+            share.setPassword(null);
             result.put("share", share);
             result.put("files", files);
             return R.ok(result);

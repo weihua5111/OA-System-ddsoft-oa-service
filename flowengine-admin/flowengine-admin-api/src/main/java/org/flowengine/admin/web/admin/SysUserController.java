@@ -134,13 +134,27 @@ public class SysUserController {
         return R.ok();
     }
 
+    /**
+     * 20261019-安全加固（SEC-01-06）：newPassword 改为必填语义。
+     *
+     * <p>原先是 {@code @RequestParam(required = false)}，缺省时回落硬编码的 "123456"。
+     * 后果是：任何持有 {@code system:user:edit} 的调用方漏传密码，就会把目标账号
+     * 重置成一个**公开弱口令**——且返回 R.ok()，调用方无感知，事后极难发现。
+     * 「重置密码」本身是特权操作，不应存在「不传就给你个默认口令」这种分支。
+     *
+     * <p>本端点位于 /fe/admin/sys/user，与前端实际调用的 /system/user/resetPwd
+     * （那边本就必填密码且做了数据范围校验）不是同一个接口，收紧不影响既有 UI。
+     */
     @PutMapping("/{userId}/reset-password")
     @Operation(summary = "重置用户密码")
     @SaCheckPermission("system:user:edit")
     public R<Void> resetPassword(
             @Parameter(description = "用户ID") @PathVariable Long userId,
-            @Parameter(description = "新密码") @RequestParam(required = false) String newPassword) {
-        userService.resetPassword(userId, newPassword != null ? newPassword : "123456");
+            @Parameter(description = "新密码（必填）") @RequestParam String newPassword) {
+        if (newPassword == null || newPassword.isBlank()) {
+            return R.fail("新密码不能为空");
+        }
+        userService.resetPassword(userId, newPassword);
         return R.ok();
     }
 

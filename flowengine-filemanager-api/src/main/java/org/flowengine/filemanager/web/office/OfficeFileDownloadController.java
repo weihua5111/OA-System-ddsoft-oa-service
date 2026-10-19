@@ -2,6 +2,7 @@ package org.flowengine.filemanager.web.office;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.PostConstruct;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,11 +58,42 @@ public class OfficeFileDownloadController {
 
     /**
      * 签名密钥。复用预览 token 的密钥配置（同域文件访问）。
-     * 兜底值与 FeFilePreviewService 保持一致：缺配置时验签通道整体不可用（只记 error 拒绝放行），
-     * 不会误放行；正常部署用 FLOWENGINE_PREVIEW_TOKEN_SECRET 注入强随机值。
+     *
+     * <p>20261019-安全加固（SEC-06-01）：<b>订正上方原注释中一处不成立的描述</b>。
+     * 原注释称「缺配置时验签通道整体不可用（只记 error 拒绝放行）」——
+     * 那只在配置为<b>空值</b>时成立，而此处兜底值非空，
+     * {@link #verifySign} 里的 {@code StrUtil.isBlank} 分支<b>永远不会触发</b>。
+     * 实际生效的是源码里的公开常量：能读到本仓库的人都能用它算出任意 path 的合法下载签名。
+     *
+     * <p>与 {@code FeFilePreviewService.warnIfUsingPublicFallbackSecret()} 一并处理：
+     * 保留兜底默认值（开箱即用、不强制），但在启动时把「正在用公开密钥」这件事明确打进日志。
      */
     @Value("${flowengine.preview.token-secret:flowengine-preview-local-dev-only}")
     private String signSecret;
+
+    /**
+     * 20261019-安全加固（SEC-06-01）：兜底密钥字面量，仅用于判断当前是否仍在用公开默认值。
+     */
+    private static final String PUBLIC_FALLBACK_SECRET = "flowengine-preview-local-dev-only";
+
+    /**
+     * 20261019-安全加固（SEC-06-01）：仍在用公开兜底密钥时启动即告警。
+     *
+     * <p>该密钥直接参与本控制器的下载签名验签，是<b>已确认被鉴权链路消费</b>的凭据。
+     * 与预览侧共用同一配置键，因此同一份配置、同一处告警即可覆盖两个消费点。
+     */
+    @PostConstruct
+    public void warnIfUsingPublicFallbackSecret() {
+        if (PUBLIC_FALLBACK_SECRET.equals(signSecret)) {
+            log.warn("""
+                    [SEC-06-01] flowengine.preview.token-secret 仍在使用源码内的公开兜底值。
+                      该密钥参与 /fe/file/office-download 的下载签名验签，任何能读取本仓库的人都可
+                      据此伪造任意文件路径的合法签名，从而免登录下载受控文件。
+                      处置：部署时注入强随机值，例如
+                        export FLOWENGINE_PREVIEW_TOKEN_SECRET=$(openssl rand -hex 32)
+                      本应用不会强制要求该配置 —— 是否更换由部署方决定。""");
+        }
+    }
 
     private final FeFileManagerMapper fileManagerMapper;
 

@@ -80,8 +80,10 @@ public class WfSubscribeNotifyRepositoryAdapter implements WfSubscribeNotifyRepo
     }
 
     @Override
-    public int markAsRead(String notificationId) {
-        return wfSubscribeNotifyMapper.markAsRead(notificationId);
+    public int markAsRead(String notificationId, String userId) {
+        // userId 为归属条件，与 Mapper SQL 的 AND user_id = #{userId} 对应；
+        // 不传等于把越权改已读的口子重新打开（SEC-02-03）
+        return wfSubscribeNotifyMapper.markAsRead(notificationId, userId);
     }
 
     @Override

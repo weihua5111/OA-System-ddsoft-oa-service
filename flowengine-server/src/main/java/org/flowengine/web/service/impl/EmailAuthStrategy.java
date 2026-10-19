@@ -99,12 +99,14 @@ public class EmailAuthStrategy implements IAuthStrategy {
 
     private SysUserVo loadUserByEmail(String email) {
         SysUserVo user = userMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getEmail, email));
+        // 20261018-安全加固（SEC-01-01，账户枚举）：与 PasswordAuthStrategy 同口径处理。
+        // 邮箱登录原会把「邮箱不存在」原样回显，与「验证码错误」形成枚举通道。
         if (ObjectUtil.isNull(user)) {
             log.info("Login user: {} not found", email);
-            throw new UserException("user.not.exists", email);
+            throw new UserException("user.password.not.match", email);
         } else if (SystemConstants.DISABLE.equals(user.getStatus())) {
             log.info("Login user: {} is disabled", email);
-            throw new UserException("user.blocked", email);
+            throw new UserException("user.password.not.match", email);
         }
         return user;
     }

@@ -59,12 +59,16 @@
         ORDER BY create_time DESC
     </select>
 
-    <!-- 标记通知为已读 -->
+    <!-- 标记通知为已读
+         20261019-安全加固（SEC-02-03）：补 user_id 归属条件。
+         原 WHERE 只有 notify_id + del_flag，任意登录用户可把他人消息改成已读。
+         与同文件的 markAllAsReadByUserId 口径对齐（那条本来就带 user_id）。 -->
     <update id="markAsRead">
         UPDATE fe_wf_subscribe_notify
         SET read_status = 'READ',
             read_time = NOW()
         WHERE notify_id = #{notifyId}
+          AND user_id = #{userId}
           AND del_flag = 0
     </update>
 

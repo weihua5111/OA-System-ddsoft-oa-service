@@ -52,6 +52,10 @@ public class FileShareController {
             }
             List<Map<String, Object>> files = authShareService.findShareFiles(shareCode);
             Map<String, Object> result = new java.util.HashMap<>();
+            // 20261019-安全整改：隐藏口令。同库 DatabaseConnController#detail 已有「隐藏密码」的先例。
+            // 调用方在第 43 行已经自己传了 password 并通过了比对，响应里再回显一遍没有任何用途，
+            // 却会随响应体落进浏览器历史、代理日志与前端埋点。取出比对所需的值后立即置空。
+            share.setPassword(null);
             result.put("share", share);
             result.put("files", files);
             return R.ok(result);

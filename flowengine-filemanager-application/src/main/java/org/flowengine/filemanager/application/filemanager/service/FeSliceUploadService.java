@@ -20,6 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.io.*;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -498,8 +499,13 @@ public class FeSliceUploadService {
         return "file";
     }
 
+    /** 20261019-安全整改（L-7 同类问题的遗漏项）：分片文件编号属物理文件名，随机源须为密码学安全。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
+
     private String generateFileNum() {
-        return "F" + System.currentTimeMillis() + new Random().nextInt(1000);
+        // 20261019-安全整改：原用 new Random()（线性同余发生器），与本项目 L-7 口径不一致。
+        // 输出形状不变：'F' + 毫秒时间戳 + 3 位数字。
+        return "F" + System.currentTimeMillis() + String.format("%03d", ID_RANDOM.nextInt(1000));
     }
 
     private void cleanUpSlices(String sliceDir) {

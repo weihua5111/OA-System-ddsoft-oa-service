@@ -102,7 +102,11 @@ spring:
         master:
           type: ${spring.datasource.type}
           driverClassName: org.postgresql.Driver
-          url: jdbc:postgresql://localhost:5432/postgres?useUnicode=true&characterEncoding=utf8&useSSL=false&autoReconnect=true
+          # 20261019-安全加固（SEC-22-02）：去掉 MySQL 语义参数（useUnicode / characterEncoding /
+          # useSSL / autoReconnect 均属 MySQL Connector/J，pgjdbc 不识别），改用 pgjdbc 真正认的
+          # sslmode。本地库默认不开 TLS，故显式写 disable —— 这与原 useSSL=false 的**意图**一致，
+          # 只是原参数是惰性的、从未真正生效。生产环境请见 application-prod.yml 的同名说明。
+          url: jdbc:postgresql://localhost:5432/postgres?sslmode=disable
           username: postgres
           password: ${SPRING_DATASOURCE_PASSWORD:1258zaq}
 #        # 从库数据源

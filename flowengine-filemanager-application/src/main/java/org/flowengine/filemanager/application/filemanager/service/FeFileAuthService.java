@@ -2,6 +2,7 @@ package org.flowengine.filemanager.application.filemanager.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.common.core.exception.ServiceException;
+import org.flowengine.common.core.utils.BatchValidationUtils;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileAuth;
 import org.flowengine.filemanager.domain.model.filemanager.aggregate.FileLibrary;
 import org.flowengine.filemanager.domain.model.filemanager.repository.FileAuthRepository;
@@ -23,7 +24,16 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class FeFileAuthService {
-    
+
+    /**
+     * 20261019-安全加固（SEC-02-07）：批量授权的规模上限。
+     *
+     * <p>{@link #BATCH_GRANT_MAX_DIMENSION} 限制单个维度（授权类型 / 授权对象 / 权限位）的长度；
+     * {@link #BATCH_GRANT_MAX_COMBINATIONS} 限制三维笛卡尔积——后者才是真正决定写库次数的量。
+     */
+    private static final int BATCH_GRANT_MAX_DIMENSION = 1000;
+    private static final int BATCH_GRANT_MAX_COMBINATIONS = 1000;
+
     private final FileManagerRepository fileManagerRepository;
     private final FileAuthRepository authRepository;
 
@@ -134,10 +144,46 @@ public class FeFileAuthService {
 
     /**
      * 20260401-批量授权
+     *
+     * <p>20261019-安全加固（SEC-02-07）：补批量规模上限。
+     *
+     * <p><b>原缺陷</b>：三层 for 循环（authTypes × targetIds × permissions）无任何规模约束，
+     * 而每次 {@code grantPermission} 内部还会继续更新父目录权限并写库。
+     * 攻击者只要构造几个大数组，就能把单次请求放大成成千上万次写操作，
+     * 长时间占满数据库连接与事务锁——这是典型的<b>放大型 DoS</b>，
+     * 且不需要任何特殊权限，只要对某个文件有授权入口即可触发。
+     *
+     * <p><b>为什么上限要卡在「组合数」而不仅是单个列表长度</b>：
+     * 真正打库的次数是三维笛卡尔积。只给每个列表单独设限（如各 1000），
+     * 调用方仍可用 {@code 1000 × 1000 × 1} 拼出百万次调用，
+     * 限制形同虚设。因此这里既限制各维度，也限制乘积。
+     *
+     * <p>阈值取值对正常业务无影响：常规「一个对象类型 × 若干用户 × 若干权限位」
+     * 通常在个位数到几十量级，1000 的组合上限留了充足余量。
      */
     @Transactional(rollbackFor = Exception.class)
-    public void batchGrantPermission(Long fileId, List<String> authTypes, List<String> targetIds, 
+    public void batchGrantPermission(Long fileId, List<String> authTypes, List<String> targetIds,
                                      List<String> permissions, boolean granted, String userId) {
+        if (authTypes == null || authTypes.isEmpty()
+                || targetIds == null || targetIds.isEmpty()
+                || permissions == null || permissions.isEmpty()) {
+            throw new ServiceException("批量授权：授权类型、授权对象、权限位均不能为空");
+        }
+
+        // 各维度单独设限（复用公共工具，保持全项目口径一致）
+        BatchValidationUtils.validateBatchSize(authTypes.size(), BATCH_GRANT_MAX_DIMENSION, "批量授权-授权类型");
+        BatchValidationUtils.validateBatchSize(targetIds.size(), BATCH_GRANT_MAX_DIMENSION, "批量授权-授权对象");
+        BatchValidationUtils.validateBatchSize(permissions.size(), BATCH_GRANT_MAX_DIMENSION, "批量授权-权限位");
+
+        // 组合数设限：这才是真正决定写库次数的量，必须用 long 防溢出
+        long combinations = (long) authTypes.size() * targetIds.size() * permissions.size();
+        if (combinations > BATCH_GRANT_MAX_COMBINATIONS) {
+            log.warn("[批量授权] 组合数超限被拒绝: fileId={}, types={}, targets={}, permissions={}, combinations={}, operator={}",
+                    fileId, authTypes.size(), targetIds.size(), permissions.size(), combinations, userId);
+            throw new ServiceException("批量授权：授权组合数不能超过 " + BATCH_GRANT_MAX_COMBINATIONS
+                    + "，当前为 " + combinations + "（请分批提交）");
+        }
+
         for (String authType : authTypes) {
             for (String targetId : targetIds) {
                 for (String permission : permissions) {

@@ -5,7 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.RandomUtil;
+import java.security.SecureRandom;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -392,16 +392,26 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
         return result;
     }
 
+    /** 20261019-安全整改（L-7 同类问题的遗漏项）：机构编码属业务标识，随机源须为密码学安全。 */
+    private static final SecureRandom ID_RANDOM = new SecureRandom();
+
     /**
      * 生成全局唯一的 6-8 位机构编码
      */
     private String generateUniqueDeptCode() {
         for (int i = 0; i < 10; i++) {
-            int length = 6 + RandomUtil.randomInt(3); // 6-8 位
-            String code = RandomUtil.randomNumbers(length);
+            // 20261019-安全整改：原用 Hutool RandomUtil.randomInt/randomNumbers，
+            // 而 RandomUtil.getRandom() 内部是 ThreadLocalRandom（非密码学）。
+            // 取值范围与判定逻辑全部不变：6-8 位、首位非 0、冲突重试 10 次。
+            int length = 6 + ID_RANDOM.nextInt(3); // 6-8 位
+            StringBuilder sb = new StringBuilder(length);
+            for (int j = 0; j < length; j++) {
+                sb.append((char) ('0' + ID_RANDOM.nextInt(10)));
+            }
+            String code = sb.toString();
             // 避免以 0 开头：若首位是 0，替换为 1-9
             if (code.startsWith("0")) {
-                code = RandomUtil.randomInt(1, 10) + code.substring(1);
+                code = (1 + ID_RANDOM.nextInt(9)) + code.substring(1);
             }
             boolean exists = baseMapper.exists(new LambdaQueryWrapper<SysDept>()
                 .eq(SysDept::getDeptCode, code));

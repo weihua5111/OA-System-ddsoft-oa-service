@@ -460,6 +460,16 @@ public class HomeDashboardAppService {
      * 标记消息已读（与 /notification/read 共用同一个 mapper）。
      *
      * <p>20260723-改造：直接调 notifyMapper.markAsRead(String)，三渠道共用同一条记录。</p>
+     *
+     * <p>20261019-安全加固（SEC-02-03）：本方法原先取到了 {@code userId} 却<b>只传给了日志</b>，
+     * SQL 的 WHERE 里没有它 ⇒ 任意登录用户拿他人 notifyId 即可把别人的消息改成已读
+     * （「变量算了没消费」的典型形态：grep 得到 userId 就以为做了归属校验）。
+     * 现把 userId 真正传给 mapper，由 SQL 的 {@code AND user_id = #{userId}} 兜住归属。
+     *
+     * <p>同时修正 {@code return rows >= 0} —— 该表达式<b>恒为 true</b>
+     * （任何非负影响行数都满足，含 0），所以无论 id 是否存在、是否属于本人，
+     * 接口一律回「成功」。改为 {@code rows > 0} 后，
+     * 越权/不存在才会如实回失败，调用方也才能感知。
      */
     public boolean markMessageRead(Long messageId) {
         String userId = LoginHelper.getUserIdStr();
@@ -467,10 +477,17 @@ public class HomeDashboardAppService {
         if (messageId == null) {
             return false;
         }
+        if (userId == null || userId.isBlank()) {
+            log.warn("标记已读失败: 无法识别当前登录用户");
+            return false;
+        }
         try {
             // 三渠道共用一个 notifyId：站内列表 / 消息中心 / WebSocket 弹窗点开后都是同一条
-            int rows = subscribeNotifyMapper.markAsRead(String.valueOf(messageId));
-            return rows >= 0;
+            int rows = subscribeNotifyMapper.markAsRead(String.valueOf(messageId), userId);
+            if (rows == 0) {
+                log.warn("标记已读未命中（消息不存在或不属于当前用户）: userId={}, messageId={}", userId, messageId);
+            }
+            return rows > 0;
         } catch (Exception e) {
             log.error("标记已读失败: {}", e.getMessage(), e);
             return false;

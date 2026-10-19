@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -25,9 +26,24 @@ import java.util.concurrent.atomic.AtomicLong;
  *   flowengine.devtools.enabled    总开关
  *   flowengine.devtools.heartbeat  重启 banner\uff08默认 true\uff09
  *
+ * <p>20261019-安全加固（SEC-17-08）：本类与 {@code DevToolsRequestTraceFilter} 读的是
+ * <b>同一个</b> {@code flowengine.devtools.enabled} 键，此前两处声明的默认值并不一致
+ * （本类 true、过滤器 true→改为 false）。共用一个开关却给两个默认值，
+ * 会出现「以为关掉了 devtools、实际只关掉一半」的状态，排查时极易误判。
+ * 现统一为 false，并同样加 {@code @Profile("!prod")}：
+ * 两个 devtools 组件要么一起注册、要么一起不注册。
+ * <p>需要时在 application-dev.yml 显式打开（键名无 {@code .enabled} 后缀）：
+ * <pre>
+ * flowengine:
+ *   devtools:
+ *     enabled: true
+ *     heartbeat: true
+ * </pre>
+ *
  * @author devtools-auto (20260801)
  */
 @Component
+@Profile("!prod")
 public class DevToolsHeartbeatListener {
 
     private static final String COLOR_GREEN = "\033[32m";
@@ -39,7 +55,11 @@ public class DevToolsHeartbeatListener {
     private volatile long lastSpringStartTimeMs = System.currentTimeMillis();
     private volatile boolean readyFired = false;
 
-    @Value("${flowengine.devtools.enabled:true}")
+    /**
+     * 20261019-安全加固（SEC-17-08）：默认值 true → false，与
+     * {@code DevToolsRequestTraceFilter} 的同名键保持一致（共用一个开关只能有一个默认值）。
+     */
+    @Value("${flowengine.devtools.enabled:false}")
     private boolean devtoolsEnabled;
 
     @Value("${flowengine.devtools.heartbeat:true}")

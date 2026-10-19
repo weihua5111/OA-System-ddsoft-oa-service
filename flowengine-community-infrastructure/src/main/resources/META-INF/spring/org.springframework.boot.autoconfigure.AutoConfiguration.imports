@@ -1,5 +1,14 @@
 org.flowengine.community.config.CommunityAutoConfiguration
-org.flowengine.community.config.CommunityVirtualThreadConfig
+# 20261019-安全整改：删除 org.flowengine.community.config.CommunityVirtualThreadConfig（连同其类文件）。
+#   它声明的 4 个 @Bean("community*VirtualThreadPool") 与
+#   org.flowengine.community.infrastructure.config.FlowEngineCommunityInfrastructureAutoConfiguration
+#   的 4 个同名 bean 跨类撞名；application.yml 开了 allow-bean-definition-overriding: true，
+#   撞名不报错，谁生效取决于 classpath 顺序。实测（日志侧证）：
+#   sys-info.log / sys-console.log 中「[Community] ...虚拟线程池初始化完成」零命中，
+#   而 logging.level.org.flowengine=info、spring.autoconfigure.exclude 只排除了 lock4j，
+#   同为自动配置的 [MyBatis] bean 方法日志却能正常落盘 ⇒ 该类运行时从未产出任何 bean。
+#   两份实现功能等价（都是虚拟线程 per-task 池，仅线程命名计数器细节不同），
+#   故删除不改变任何行为，且在两种扫描顺序下都等价。
 org.flowengine.community.config.CommunityCaffeineConfig
 org.flowengine.community.config.CommunityRateLimiterConfig
 org.flowengine.community.config.CommunityRedisConfig

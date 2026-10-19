@@ -1159,6 +1159,13 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
         // 使用 XPath 匹配任意 namespace 下 local name 为 BPMNPlane 且含 bpmnElement 属性的元素。
         // getElementsByTagName 在 namespace-aware DOM 中按 local name 匹配，但 BPMN-DI namespace
         // 前缀可能在某些 JDK/parser 版本下匹配失效，改用 XPath 更可靠。
+        //
+        // 20261019-安全加固（SEC-03-09）：oldId 改为 XPath **变量绑定**，不再拼进表达式字符串。
+        // 原写法 "@bpmnElement='" + oldId + "'" 中 oldId 来自待保存 BPMN XML 的
+        // <process id="...">，即用户可控。构造 id="x' or '1'='1" 即可让表达式命中
+        // 全部 BPMNPlane 节点，把整份文档的引用改成新 modelKey。
+        // 变量绑定后 oldId 只作为**值**参与比较，永远不进入表达式文本，注入路径被彻底关闭。
+        // 影响面：正常 id 的匹配结果与原先完全一致。
         try {
             XPathFactory xpf = XPathFactory.newInstance();
             XPath xpath = xpf.newXPath();
@@ -1171,8 +1178,17 @@ private void copyStepSettingsToNewVersion(String sourceModelId, int sourceVersio
                 public String getPrefix(String ns) { return null; }
                 public java.util.Iterator<String> getPrefixes(String ns) { return java.util.Collections.emptyIterator(); }
             });
+            // 绑定 oldId 为 XPath 变量（$oldId），值不进入表达式文本 —— SEC-03-09
+            // ⚠️ JDK 25 起 javax.xml.xpath.XPathVariableResolver 的抽象方法已由
+            //    resolveXPathVariable(String namespaceURI, String localName)
+            //    改为 resolveVariable(javax.xml.namespace.QName)（单参数）。
+            //    照旧签名写两参数 lambda 会编译失败：
+            //    error: incompatible types: incompatible parameter types in lambda expression
+            final String bindOldId = oldId;
+            xpath.setXPathVariableResolver(qName ->
+                    "oldId".equals(qName.getLocalPart()) ? bindOldId : null);
             NodeList planes = (NodeList) xpath.evaluate(
-                    "//*[local-name()='BPMNPlane'][@bpmnElement='" + oldId + "']", doc, XPathConstants.NODESET);
+                    "//*[local-name()='BPMNPlane'][@bpmnElement=$oldId]", doc, XPathConstants.NODESET);
             for (int i = 0; i < planes.getLength(); i++) {
                 Element plane = (Element) planes.item(i);
                 plane.setAttribute("bpmnElement", newId);

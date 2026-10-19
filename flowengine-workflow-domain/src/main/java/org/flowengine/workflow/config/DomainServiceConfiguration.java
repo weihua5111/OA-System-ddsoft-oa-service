@@ -14,9 +14,32 @@ import org.springframework.context.annotation.Bean;
 /**
  * 领域服务配置
  *
- * <p>将纯Java领域服务注册为Spring Bean
+ * <p>将纯Java领域服务注册为Spring Bean。
+ *
+ * <p><b>20261019-本类是 {@code org.flowengine.workflow.config.DomainServiceConfiguration}
+ * 这个全限定类名的唯一一份实现。</b>
+ * 此前 {@code flowengine-workflow-api} 模块下存在同名同包的一份副本（71 行、{@code @Configuration}、
+ * 只定义 2 个 bean）。两个 jar 各带一份同名 class，**运行时由 classpath 顺序决定加载哪一份**，
+ * 而两份内容不等价：
+ * <ul>
+ *   <li>本文件：238 行、{@code @AutoConfiguration}、定义 <b>7 个</b> bean
+ *       （workflowOrchestrationDomainService、userResolveDomainService、
+ *       sysUserFacade、sysDeptFacade、sysRoleFacade、sysCcFacade、formDataFacade）</li>
+ *   <li>被删的副本：只定义 2 个，<b>不含任何 facade bean</b></li>
+ * </ul>
+ * 一旦加载到副本，`userResolveDomainService` 的 4 个 facade 构造参数就找不到对应 bean
+ * ⇒ {@code NoSuchBeanDefinitionException}，<b>启动直接失败</b>。
+ * 副本自己的注释还写着「门面接口的适配器实现（由外部模块注入）…由本配置类的
+ * {@code @ConditionalOnMissingBean} 控制」，但那个类里<b>一个 facade {@code @Bean} 都没有</b>——
+ * 注释与代码不符。
  * <p>
- * 配置开关：flowengine.workflow.domain.enabled（默认true）
+ * 删除副本后行为不变（当前运行实例本就加载的是本文件，否则早就启不来），且<b>不再依赖 classpath 顺序</b>。
+ * 保留 facade 定义在 domain 模块而非 api 模块：facade 是领域层的入站端口，
+ * 与 {@code UserResolveDomainService} 同属 domain，放在一起才自洽。
+ *
+ * <p>⚠️ 原 javadoc 还写着「配置开关：flowengine.workflow.domain.enabled（默认true）」——
+ * <b>本类从未声明过 {@code @ConditionalOnProperty}，该配置键全仓也不存在</b>，注释属失实，已删除。
+ * 本类无条件装配，所有 bean 各自带 {@code @ConditionalOnMissingBean}，靠「先到者生效」与外部实现共存。
  *
  * @author ChenWeihua
  */

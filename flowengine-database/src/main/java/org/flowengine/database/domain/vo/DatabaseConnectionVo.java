@@ -1,5 +1,6 @@
 package org.flowengine.database.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -57,7 +58,17 @@ public class DatabaseConnectionVo implements Serializable {
 
     /**
      * 密码（前端: password，不返回给前端）
+     *
+     * <p>20261019-安全审计整改项#33：本注释早就写着「不返回给前端」，但字段上没有任何强制手段，
+     * {@code selectPage} 的 {@code VoResultMap} 也照常映射了 {@code password}，
+     * 于是 GET /database/conn/list 的每一行都带着加密密文下发。
+     * 现在从 SQL 的 SELECT 列表与 resultMap 中一并删除该列，这里再加一道 @JsonIgnore 兜底：
+     * 后续任何人把列加回 SELECT，也只会得到一个恒为 null 的字段，不会再次泄露。</p>
+     *
+     * <p>保留字段本身（而非删掉）是为了不动前端 types.ts 的 {@code DatabaseConnection} 接口形状，
+     * 与 {@code DatabaseConnController#getConnection} 里「// 隐藏密码」的既有做法保持一致。</p>
      */
+    @JsonIgnore
     private String password;
 
     /**

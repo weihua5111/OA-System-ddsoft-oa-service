@@ -322,6 +322,52 @@ public class TaskExecutionService {
     }
 
     /**
+     * 操作人授权校验：确认「当前操作人」有权对该任务执行操作。
+     *
+     * <p>20261018-安全加固：驳回入口此前完全跳过 {@link #verifyBeforeSubmit(String, TaskActionDTO)}。
+     * 该方法位于 completeTask 的 actionType 分支之后，而 reject 分支在其之前就 return 了，
+     * 于是 {@code POST /workflow/task/reject}、{@code /reject/to-step} 以及 completeTask 的
+     * reject 分支三条路径都只校验「任务是否存在」，任意登录用户可把他人单据驳回到任意步骤。
+     *
+     * <p>本方法把「调用者是否为该任务办理人」抽成独立校验，供提交、驳回等所有改变任务流转方向的
+     * 入口共用，避免各入口各自实现、各自遗漏。</p>
+     *
+     * <p>操作人识别顺序：登录态 → 调用方传入值。登录态优先，避免调用方伪造 userId 顶包；
+     * 两者都取不到时拒绝操作（fail-closed），不做「放行以免打断业务」的降级。</p>
+     *
+     * @param taskId       目标任务
+     * @param passedUserId 调用方传入的操作人，仅在无登录态时作为兜底
+     * @throws WorkflowBusinessException 操作人无法识别，或无权办理该任务
+     */
+    private void verifyOperatorAuthorized(String taskId, String passedUserId) {
+        String operatorId = taskSupportService.resolveLoginUserId();
+        if (operatorId == null || operatorId.isBlank()) {
+            operatorId = passedUserId;
+        }
+        if (operatorId == null || operatorId.isBlank()) {
+            log.warn("[TaskExecutionService] 操作拦截：无法识别当前操作人，taskId={}", taskId);
+            throw new WorkflowBusinessException("无法识别当前操作人，禁止操作");
+        }
+        String realTaskId = taskSupportService.resolveRealTaskId(taskId, operatorId);
+        try {
+            org.flowable.task.api.Task t = flowableEngineService.getTaskById(realTaskId);
+            if (t == null) {
+                throw new WorkflowBusinessException("任务不存在或已完成: " + taskId);
+            }
+            if (!taskSupportService.isAuthorizedTaskHandler(realTaskId, operatorId, t.getAssignee())) {
+                log.warn("[TaskExecutionService] 越权操作拦截: operator={}, taskId={}, assignee={}",
+                        operatorId, taskId, t.getAssignee());
+                throw new WorkflowBusinessException("无权操作该任务：当前用户不是办理人");
+            }
+        } catch (WorkflowBusinessException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("[TaskExecutionService] 操作人授权校验异常: taskId={}, err={}", taskId, e.getMessage(), e);
+            throw new WorkflowBusinessException("操作权限校验失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 提交前校验。对齐旧流程 SubmitProcessComponent.submitProcessVerify。
      *
      * <p>校验项：
@@ -407,6 +453,10 @@ public class TaskExecutionService {
                 throw new WorkflowBusinessException("任务不存在: " + taskId);
             }
 
+            // 20261018-安全加固：校验当前操作人确实是该任务办理人。
+            // 此前本方法只校验任务存在，任意登录用户可对任意 taskId 发起驳回。
+            verifyOperatorAuthorized(taskId, userId);
+
             // 获取发起人ID和流程Key（用于更新计数器）
             String starterUserId = task.getUserId();
             String procKey = task.getProcKey();
@@ -475,6 +525,11 @@ public class TaskExecutionService {
         if (task == null) {
             throw new WorkflowBusinessException("任务不存在: " + taskId);
         }
+
+        // 20261018-安全加固：校验当前操作人确实是该任务办理人。
+        // targetStepId 完全由调用方控制，若不做人校验，等于把「把他人单据驳回到任意步骤」
+        // 的能力开放给了任意登录用户。
+        verifyOperatorAuthorized(taskId, userId);
 
         // 获取发起人ID和流程Key
         String starterUserId = task.getUserId();

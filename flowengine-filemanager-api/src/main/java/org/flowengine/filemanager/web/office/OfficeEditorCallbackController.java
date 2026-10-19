@@ -82,15 +82,27 @@ public class OfficeEditorCallbackController {
         // 20261017-chenweihua-安全加固（N-02，审计报告 P0）：补 OnlyOffice JWT 校验。
         // 根因：OnlyOfficeConfigBuilder#buildConfiguration 在 isTokenEnabled() 为真时
         // 已经用同一份 jwtSecret 给 DS 下发了 config.token（出站签名），但入站回调
-        // 从未校验 —— OnlyOfficeUtil#verifyToken 全项目零调用点。于是任何登录用户都能
+        // 从未被调用到 —— 当时 verifyToken 确实是零调用点。于是任何登录用户都能
         // 伪造 status=2 + 任意 url 的回调，让服务端回源下载并落盘（SSRF → 任意文件写）。
         //
-        // 20261018-chenweihua-改为由 require-callback-token 控制是否强制：
+        // 20261018-chenweihua-订正注释（本段此前仍写着「全项目零调用点」，而调用就在下方
+        // 若干行，是过时描述，会让后续维护者误判该守卫仍然失效而重复加固）：
+        // 现状是 verifyToken 有且仅有下面这一处调用点，由 require-callback-token 决定是否强制。
+        //
+        // 20261018-改为由 require-callback-token 控制是否强制：
         // 原写法「isTokenEnabled() 为真就校验」隐含假设「本端有密钥 ⇒ DS 一定会回传 token」，
         // 但那只在 DS 侧也开了 token 时成立。DS 没开时回调体里没有 token 字段，
         // 一旦强制校验会把所有保存回调拒掉，表现为「文档编辑后存不进去」。
         // 因此这里：强制开关关闭时放行但**显式告警**，把「没在校验」这件事留在日志里，
-        // 而不是让它像现在这样静默失效。
+        // 而不是让它静默失效。
+        //
+        // 【残留风险 P1 / SEC-14-01，如实说明，不静默降级】
+        //   require-callback-token 默认 false 时回调不做签名校验，任何已登录用户都能伪造
+        //   status=2 + url 触发回源下载落盘。该默认值写法合规（带默认值 + 环境变量覆盖），
+        //   但默认值本身选择的是「不校验」。因入站 token 取决于 DS 侧是否开启，
+        //   单改本端默认值会打断未配置 DS 密钥的集成，故不在代码层强制改默认值；
+        //   闭合该风险需 DS 与本端配同一密钥并在 DS 侧开启 token，
+        //   再设 ONLYOFFICE_REQUIRE_CALLBACK_TOKEN=true（改动方式见 application.yml 该段注释）。
         if (onlyOfficeUtil.isCallbackTokenRequired()) {
             String callbackToken = extractCallbackToken(requestData);
             if (!onlyOfficeUtil.verifyToken(callbackToken)) {

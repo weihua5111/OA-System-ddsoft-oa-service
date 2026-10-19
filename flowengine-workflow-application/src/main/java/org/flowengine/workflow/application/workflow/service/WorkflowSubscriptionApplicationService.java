@@ -370,6 +370,6 @@ public class WorkflowSubscriptionApplicationService {
         if (!wfSubscribeNotifyRepository.existsByNotifyIdAndUserId(messageId, userId)) {
             return false;
         }
-        return wfSubscribeNotifyRepository.markAsRead(messageId) > 0;
+        return wfSubscribeNotifyRepository.markAsRead(messageId, userId) > 0;
     }
 }

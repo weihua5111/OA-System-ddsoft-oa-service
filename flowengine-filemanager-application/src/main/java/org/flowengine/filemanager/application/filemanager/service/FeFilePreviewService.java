@@ -1,5 +1,6 @@
 package org.flowengine.filemanager.application.filemanager.service;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.flowengine.filemanager.application.filemanager.preview.FilePreviewService;
 import org.flowengine.filemanager.application.filemanager.preview.KkFileViewService;
@@ -57,11 +58,47 @@ public class FeFilePreviewService {
      * 现在 application.yml 已给本地兜底默认值，profile 可覆盖，环境变量优先。
      * 正式部署建议用 FLOWENGINE_PREVIEW_TOKEN_SECRET 注入强随机值（openssl rand -hex 32）。
      *
-     * <p>这里保留代码兜底而不在启动期 fail-fast：预览 Token 只影响「预览链接的签名」，
-     * 缺密钥最多让预览校验一直失败退回下载分支，不涉及越权；为此让整个应用起不来不划算。
+     * <p>20261019-安全加固（SEC-06-01）：<b>订正上方注释里一处不成立的描述</b>。
+     * 原注释称「缺密钥最多让预览校验一直失败退回下载分支」——那只在配置为<b>空值</b>时成立，
+     * 而此处兜底值非空，`verifySign` / `getPreviewFile` 里的 `isBlank` 分支<b>永远不会触发</b>。
+     * 实际情况是：兜底值是一个<b>写在源码里、人人可读</b>的固定字符串，
+     * 任何拿到本仓库的人都能用它 HMAC 出任意 fileId 的合法预览/下载签名。
+     *
+     * <p>因此本类的真实风险不是「默认值弱」，而是「用了默认值却没有任何人知道」。
+     * 按 F 节口径，<b>不强制</b>改默认值（保持开箱即用），改为在 {@link #warnIfUsingPublicFallbackSecret()}
+     * 启动时显式告警，把风险如实写进日志，由部署方自行决定是否注入强随机值。
      */
     @Value("${flowengine.preview.token-secret:flowengine-preview-local-dev-only}")
     private String previewTokenSecret;
+
+    /**
+     * 兜底密钥的字面量。仅用于「判断当前是否仍在用公开默认值」，不参与任何签名计算之外的逻辑。
+     */
+    private static final String PUBLIC_FALLBACK_SECRET = "flowengine-preview-local-dev-only";
+
+    /**
+     * 20261019-安全加固（SEC-06-01）：启动时若仍在用源码里的公开兜底密钥，打醒目 WARN。
+     *
+     * <p>为什么必须告警：这个密钥直接参与 HMAC 签名与验签（见 {@link #generatePreviewToken} /
+     * {@link #getPreviewFile}），是**已确认被鉴权链路消费**的凭据，不是摆设。
+     * 兜底值是仓库里的公开常量 ⇒ 能读到源码就能伪造任意 fileId 的合法签名，
+     * 从而以「免登录下载」路径取到本应受控的文件。
+     *
+     * <p>这里刻意<b>不抛异常、不拒绝启动</b>：预览/下载签名只是同域文件访问的一道附加校验，
+     * 为此让整个应用起不来不划算（这与 20261018 那次「空值 + fail-fast」的教训一致）。
+     */
+    @PostConstruct
+    public void warnIfUsingPublicFallbackSecret() {
+        if (PUBLIC_FALLBACK_SECRET.equals(previewTokenSecret)) {
+            log.warn("""
+                    [SEC-06-01] flowengine.preview.token-secret 仍在使用源码内的公开兜底值。
+                      该密钥直接参与预览/下载链接的 HMAC 签名，任何能读取本仓库的人都可据此伪造
+                      任意 fileId 的合法签名，从而走免登录下载路径取到受控文件。
+                      处置：部署时注入强随机值，例如
+                        export FLOWENGINE_PREVIEW_TOKEN_SECRET=$(openssl rand -hex 32)
+                      本应用不会强制要求该配置 —— 是否更换由部署方决定。""");
+        }
+    }
 
     public FeFilePreviewService(FeFilePreviewCacheMapper cacheMapper,
                                 FilePreviewService filePreviewService,
