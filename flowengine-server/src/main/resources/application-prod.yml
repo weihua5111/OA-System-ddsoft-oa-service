@@ -16,6 +16,29 @@ spring:
 sa-token:
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:prod-jwt-secret-key-change-in-production}
 
+--- # 接口文档暴露面（SEC-17-06 / SEC-08-02）
+# 通用段 application.yml 里是 `${API_DOCS_ENABLED:true}` —— 默认**开启**，
+# 而 application-dev.yml 与 application-prod.yml 此前**都没有**覆盖它。
+# 也就是说：生产只要没设环境变量，`/v3/api-docs` 与 Knife4j 的 `/doc.html`
+# 就是**匿名可读**的完整接口清单，可被无门槛枚举出全部端点、参数与所属模块，
+# 而 knife4j 还额外提供在线调试与全局搜索 —— 这是典型的低门槛侦察面。
+#
+# 现显式覆盖成 fail-closed：生产默认关闭，需要联调/排查时用环境变量打开：
+#   API_DOCS_ENABLED=true
+#   KNIFE4J_PRODUCTION=false
+# 开发环境不受影响（application-dev.yml 不覆盖，沿用通用段的 true）。
+#
+# ⚠️ 风险如实说明：默认关闭意味着**生产环境上看不到接口文档**。
+# 若你们的运维/联调流程依赖线上文档，请在部署环境显式设置上面两个变量，
+# 而不是把本文件的默认值改回去 —— 那样等于把匿名枚举面重新打开且不再有提示。
+# 本项不强制，是否在生产暴露文档完全由部署方通过环境变量决定。
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+knife4j:
+  # 正式模式：屏蔽 Knife4j 自身的文档 / 搜索 / 在线调试页面
+  production: ${KNIFE4J_PRODUCTION:true}
+
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
 # 作者：chenweihua
