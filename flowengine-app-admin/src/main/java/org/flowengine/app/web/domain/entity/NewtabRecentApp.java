@@ -28,6 +28,17 @@ public class NewtabRecentApp extends BaseEntity implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
+    // 表无 create_dept 列且 create_by 为 varchar，与 BaseEntity 的 Long 审计字段不符
+    // （SELECT 会拼出不存在的 create_dept 导致整查询 500），参照 NewtabPageSettings 屏蔽
+    @TableField(exist = false)
+    private Long createDept;
+
+    @TableField(exist = false)
+    private Long createBy;
+
+    @TableField(exist = false)
+    private Long updateBy;
+
     /**
      * 应用ID
      */

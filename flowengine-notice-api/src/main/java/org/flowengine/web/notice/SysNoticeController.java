@@ -157,6 +157,40 @@ public class SysNoticeController {
     }
 
     /**
+     * 标记已读（GET 版本，供 Electron 客户端调用）
+     * 与 POST /readNotice 同逻辑；ids 逗号分隔可批量，05 契约 §10
+     */
+    @GetMapping("/readNotice")
+    public R<Void> readNoticeGet(@RequestParam(required = false) Long id,
+                                 @RequestParam(required = false) String ids) {
+        try {
+            if (id != null) {
+                noticeService.readNotice(id);
+                return R.ok();
+            }
+            if (ids != null && !ids.isBlank()) {
+                for (String part : ids.split(",")) {
+                    if (part.isBlank()) {
+                        continue;
+                    }
+                    noticeService.readNotice(Long.parseLong(part.trim()));
+                }
+                return R.ok();
+            }
+            return R.fail("id或ids不能为空");
+        } catch (NumberFormatException e) {
+            log.error("[SysNotice] GET标记已读失败(参数格式错误): id={}, ids={}", id, ids, e);
+            return R.fail("ID格式错误");
+        } catch (ServiceException e) {
+            log.error("[SysNotice] GET标记已读失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("操作失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] GET标记已读失败(系统异常)", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 全部标记已读
      */
     @PostMapping("/markAllAsRead")
@@ -170,6 +204,25 @@ public class SysNoticeController {
             return R.fail("操作失败: " + e.getMessage());
         } catch (Exception e) {
             log.error("[SysNotice] 全部已读失败(系统异常)", e);
+            return R.fail("操作失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 全部标记已读（GET 版本，供 Electron 客户端调用）
+     * 与 POST /markAllAsRead 同逻辑；code 为模块编码占位参数，当前标记全模块已读
+     */
+    @GetMapping("/readAllNotice")
+    public R<Void> readAllNoticeGet(@RequestParam(required = false) String code) {
+        try {
+            String uid = LoginHelper.getUserIdStr();
+            noticeService.markAllAsRead(uid);
+            return R.ok();
+        } catch (ServiceException e) {
+            log.error("[SysNotice] GET全部已读失败(服务异常): code={}, msg={}", e.getCode(), e.getMessage());
+            return R.fail("操作失败: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("[SysNotice] GET全部已读失败(系统异常)", e);
             return R.fail("操作失败: " + e.getMessage());
         }
     }

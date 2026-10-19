@@ -117,7 +117,8 @@ public class MybatisPlusConfig {
      * @throws Exception 创建失败时抛出
      */
     @Bean
-    public SqlSessionFactory sqlSessionFactory(DataSource dataSource, IdentifierGenerator identifierGenerator) throws Exception {
+    public SqlSessionFactory sqlSessionFactory(DataSource dataSource, IdentifierGenerator identifierGenerator,
+            org.springframework.beans.factory.ObjectProvider<MetaObjectHandler> metaObjectHandlerProvider) throws Exception {
         SqlSessionFactoryBean factoryBean = new SqlSessionFactoryBean();
         factoryBean.setDataSource(dataSource);
 
@@ -193,6 +194,18 @@ public class MybatisPlusConfig {
             }
             // 只设 identifierGenerator，保留原有 dbConfig（关键修复！）
             globalConfig.setIdentifierGenerator(realIdentifierGenerator);
+            // 20261019 修复：本类排除了 MybatisPlusAutoConfiguration 手动装配 SqlSessionFactory，
+            // 但漏了把 MetaObjectHandler 挂进 GlobalConfig——Bean 在容器里却从未被 MP 调用，
+            // 全库 @TableField(fill=...) 审计字段（createTime/updateTime/createBy 等）
+            // 都以显式 NULL 写入，连列默认值都被跳过。此处补挂接。
+            MetaObjectHandler metaObjectHandler = metaObjectHandlerProvider.getIfAvailable();
+            if (metaObjectHandler != null) {
+                globalConfig.setMetaObjectHandler(metaObjectHandler);
+                log.info("[MyBatis] MetaObjectHandler 已挂载：{}（审计字段自动填充恢复）",
+                        metaObjectHandler.getClass().getSimpleName());
+            } else {
+                log.warn("[MyBatis] 容器中无 MetaObjectHandler Bean，审计字段自动填充不会生效");
+            }
             globalConfigMap.put(key, globalConfig);
         }
 
