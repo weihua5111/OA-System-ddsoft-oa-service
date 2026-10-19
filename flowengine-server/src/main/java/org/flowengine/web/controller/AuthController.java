@@ -251,6 +251,26 @@ public class AuthController {
     }
 
     /**
+     * 为已有会话补发刷新票据（20261020-chenweihua）
+     *
+     * <p>统一登录中心（SSO）走的是「直接把 access token 交给前端」，本服务的
+     * {@code /auth/login} 根本没被执行，于是 HttpOnly 的 {@code refresh_token} cookie
+     * 从未下发。前端的 access token 只存内存，刷新页面即丢失，冷启动探测
+     * {@code /auth/refresh} 必然 401。前端在登录成功后调用本接口补一张票据，
+     * 把后续的静默续期接回正常链路。</p>
+     *
+     * <p>刻意不标 {@code @SaIgnore}：补票据以「已有会话」为前提，未登录会被全局登录校验
+     * 直接拦下。{@link StpUtil#checkLogin()} 只是把「未登录」表达成类型正确的
+     * NotLoginException（真 401），与其它受保护接口一致。</p>
+     */
+    @PostMapping("/refresh/establish")
+    public R<Void> establishRefreshToken() {
+        StpUtil.checkLogin();
+        refreshTokenService.establish(LoginHelper.getLoginUser());
+        return R.ok();
+    }
+
+    /**
      * 签发长连接票据（WebSocket / SSE 握手用）
      *
      * <p>握手请求发不出自定义请求头，前端只能把凭据放进 URL；直接放 access token

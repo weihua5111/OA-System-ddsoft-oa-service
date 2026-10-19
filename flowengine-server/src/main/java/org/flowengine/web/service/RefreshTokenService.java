@@ -55,8 +55,16 @@ import java.util.concurrent.TimeUnit;
  *
  * <h3>可用性（硬约定）</h3>
  * <p>{@link #redeem()} 内部对解码异常做防御：任何反序列化失败一律按「票据已失效」处理
- * （清脏键 + 清 cookie + 返回 null），让调用方走「重新登录」的正常分支，
- * 而不是把脏数据升级成 500。</p>
+ * （清脏键 + 返回 null），让调用方走「重新登录」的正常分支，而不是把脏数据升级成 500。
+ * 注意「失效」时不清理浏览器里的 cookie —— 凭据的增删只跟随登录/登出，理由见
+ * {@link #redeem()}。</p>
+ *
+ * <h3>凭据补发（20261020-chenweihua）</h3>
+ * <p>本服务的 {@code /auth/login} 是唯一签发 cookie 的入口。统一登录中心（SSO）等
+ * 「直接把 access token 交给前端」的登录路径绕过了它，浏览器里因此从来没有
+ * {@code refresh_token} —— 页面一刷新 access token 就没了，冷启动探测 {@code /auth/refresh}
+ * 必然 401。{@link #establish(LoginUser)} 就是给这类会话补票的入口，由前端在登录成功后
+ * 调用。</p>
  */
 @Slf4j
 @Service
@@ -74,26 +82,6 @@ public class RefreshTokenService {
      * <p>见 {@link #redeem()} 里的并发说明。</p>
      */
     private static final String ALIAS_PREFIX = "auth:refresh:alias:";
-
-    /**
-     * 轮换宽限时长（秒）。
-     *
-     * <p>原始取值 10 秒只考虑了「同一浏览器并发 /auth/refresh 的到达间隔（毫秒级）」，
-     * 也就是只覆盖「赢家与输家几乎同时到达」这一种时序 —— 它治的是并发，治不了丢包。</p>
-     *
-     * <p><b>20261020-chenweihua：放宽到 60 秒。</b>原因：轮换响应一旦没送到客户端
-     * （请求超时、连接被浏览器掐断、标签页被后台挂起后延后处理、代理重传失败），
-     * 客户端手里留的就还是那张<b>旧令牌</b>，而旧令牌的快照已被 GETDEL 原子删除，
-     * 唯一的兑回通道就是这条 {@code 旧→新} 别名。10 秒一过别名自灭，旧令牌永远换不回来，
-     * 用户表现为「明明没登出，刷新一下却被要求重新登录」——一次性失配、且不可自愈，
-     * 只能靠人工重登。</p>
-     *
-     * <p>60 秒覆盖得住上面这些延迟量级（重传/节流通常在数十秒内），
-     * 而相对 refresh 令牌本身 7 天的有效期仍是极短窗口，重放面没有实质扩大：
-     * 别名只对「确实已经轮换过一次的旧令牌」生效，且兑回的永远是<b>同一张</b>新令牌，
-     * 不是无限续签。宽限期内旧令牌本身依旧不会被二次消费。</p>
-     */
-    private static final long ROTATION_GRACE_SECONDS = 60L;
 
     /** 输家等待赢家写「旧→新」别名的总预算（毫秒），见 readRotatedSnapshotWithRetry */
     private static final long ALIAS_WAIT_MS = 200L;
@@ -131,6 +119,32 @@ public class RefreshTokenService {
     }
 
     /**
+     * 为「已经建立会话、但没走过本服务登录」的场景补发刷新票据（20261020-chenweihua）。
+     *
+     * <p>背景：统一登录中心（SSO）直接把 access token 交给前端，本服务的 {@code /auth/login}
+     * 从未执行，{@code refresh_token} cookie 因此从未下发。前端的 access token 只活在内存里，
+     * 刷新页面即丢失，此时冷启动只能去探测 {@code /auth/refresh} —— 浏览器没有 cookie，
+     * 每次必然 401。本方法给这类会话补一张刷新票据，把冷启动续期接回正常链路。</p>
+     *
+     * <p>幂等：当前 cookie 已能对上 Redis 里的有效票据时直接返回，不重复轮换
+     * （普通 {@code /auth/login} 路径已经下发过，避免多签发一张把刚下发的作废）。</p>
+     *
+     * @param loginUser 当前会话的登录用户
+     * @return 最终生效的刷新令牌明文；{@code loginUser} 为空时返回 null
+     */
+    public String establish(LoginUser loginUser) {
+        if (loginUser == null) {
+            return null;
+        }
+        // 已有可用票据则不重复签发：readSnapshot 命中即说明浏览器手里这张仍然有效
+        String existing = readCookie();
+        if (existing != null && readSnapshot(existing) != null) {
+            return existing;
+        }
+        return issue(loginUser);
+    }
+
+    /**
      * 用当前请求的 refresh cookie 换取登录用户，并轮换令牌
      *
      * <p><b>一次性消费 + 轮换宽限（20261009-chenweihua）</b></p>
@@ -143,10 +157,10 @@ public class RefreshTokenService {
      * 前端于是拿到换发失败、判定会话失效、清掉登录态。用户侧表现是「已经登录了却
      * 偶尔被弹回登录页」，且刷新一下又好了 —— 典型的竞态特征。</p>
      *
-     * <p>修法：消费旧令牌时留一条 {@link #ROTATION_GRACE_SECONDS} 秒的别名
-     * {@code 旧令牌 → 新令牌}。重复请求落在宽限期内就换回<b>同一张</b>新令牌（并重新下发
-     * cookie），既不会作废对方，也仍然作废旧令牌本身 —— 重放防护没有被削弱，
-     * 因为别名只对「已经在宽限期内轮换过一次」的旧令牌生效，且过期即失效。</p>
+     * <p>修法：消费旧令牌时留一条 {@code 旧令牌 → 新令牌} 的别名（存活期与刷新票据相同，
+     * 见 {@link #writeAlias}）。重复请求命中别名就换回<b>同一张</b>新令牌（并重新下发
+     * cookie），既不会作废对方，也仍然作废旧令牌本身。别名活到票据有效期，是为了兜住
+     * 「换发响应丢包、浏览器始终攥着已被消费的旧令牌」这类必然掉登录的场景。</p>
      *
      * @return 登录用户；cookie 缺失或已失效（且不在宽限期内）时返回 null
      */
@@ -176,8 +190,12 @@ public class RefreshTokenService {
                 writeCookie(current, refreshTimeout);
                 return rotated.toLoginUser();
             }
-            // 真正失效（过期/吊销/解码失败），顺手清掉浏览器里的残留
-            clearCookie();
+            // 真正失效（过期/吊销/解码失败）。
+            // 20261020-chenweihua：这里刻意**不再** clearCookie()。刷新凭据是客户端的资产，
+            // 只该在「用户登出 / 重新登录」时被增删；后端在一次「查不到」上的单方面判定
+            // （可能只是 Redis 抖了一下、票据正在别处轮换、或碰到脏数据）不该直接把浏览器里
+            // 那份唯一凭据抹掉 —— 那会把一次本可自愈的探测变成必然失联。缺失的凭据由
+            // {@link #establish(LoginUser)} 在登录后补齐，失效的凭据交由 TTL 自然淘汰。
             return null;
         }
 
@@ -215,14 +233,27 @@ public class RefreshTokenService {
     // ==================== 存取（JSON，重启安全） ====================
 
     /**
-     * 记录「旧令牌已轮换为哪张新令牌」，仅在宽限期内有效。
+     * 记录「旧令牌已轮换为哪张新令牌」，存活期与刷新票据本身相同（20261020-chenweihua）。
+     *
+     * <p>为什么别名要和票据同寿命，而不是只留几十秒的宽限窗口：轮换是「消费旧 + 下发新」，
+     * 而浏览器的 {@code Set-Cookie} 只有在那次换发响应真正抵达时才会生效。一旦响应在
+     * 网络层丢掉（丢包、标签页在响应回来前被关、代理超时），浏览器手里仍攥着<b>旧</b>令牌，
+     * 而旧令牌在服务端已被原子消费 —— 这时唯一的补救就是这张别名。别名若只活几十秒，
+     * 用户过一会儿再回来，别名早过期，换发必然失败并强制重新登录；别名活到票据有效期，
+     * 这条链就一直在，冷启动总能找回同一张新票据。</p>
+     *
+     * <p>安全性说明：别名只把「服务端已经轮换过一次的旧令牌」映射到它的<b>继任者</b>，
+     * 也就是浏览器当时本来就该持有的那张 cookie，持有旧令牌者并未因此获得新的攻击面
+     * （cookie 是 HttpOnly + SameSite=Lax，要拿到旧值先得读到 cookie 本身）。代价是
+     * 「同一张旧令牌可被重放换取继任者」的窗口从几十秒拉长到票据有效期 —— 这是为
+     * 「绝不因换发竞态/丢包而掉登录」刻意接受的取舍。</p>
      *
      * <p>失败仅记日志：写不进去只是退回并发会失败的老行为，不会让正常单请求换发受影响。</p>
      */
     private void writeAlias(String oldToken, String newToken) {
         try {
             stringRedisTemplate.opsForValue().set(ALIAS_PREFIX + oldToken, newToken,
-                    Duration.ofSeconds(ROTATION_GRACE_SECONDS));
+                    Duration.ofSeconds(refreshTimeout));
         } catch (Exception e) {
             log.warn("[RefreshToken] 轮换别名写入失败（并发重复请求将失败）: {}", e.getMessage());
         }
