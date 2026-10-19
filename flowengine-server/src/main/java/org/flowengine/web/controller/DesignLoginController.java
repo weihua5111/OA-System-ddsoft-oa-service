@@ -41,10 +41,20 @@ import java.util.Map;
  * 目标：让 design 前端（LoginDialog）能够登录 RuoYi-Vue-Plus-5.X 后端
  *
  * 差异点（srjeeping vs RuoYi-Vue-Plus-5.X）：
- * 1. 路径：前端发 POST /api/login，参数为 Query Params（与 design 的 axios params 一致）
+ * 1. 路径：前端发 POST /api/login
  * 2. 成功码：前端期望 R.ok() -> {code:200}，RuoYi 默认就是 200
  * 3. Token 字段：前端期望 data.access_token，LoginVo 已有 @JsonProperty("access_token")
  * 4. clientId 校验：RuoYi 必须查 sys_client 表，前端未传 -> 改为可选/默认取
+ *
+ * 20261019-chenweihua-第 1 条原写作「参数为 Query Params（与 design 的 axios params 一致）」，
+ * 这句话会让后来的维护者以为凭据必须走查询串。实际不是：@RequestParam 取的是
+ * request.getParameter()，而 application/x-www-form-urlencoded 的请求体会被 Servlet 容器
+ * 并入参数表，因此查询串与表单体两种传法都绑定得到。桌面端 oa-electron 已改为把凭据放表单体，
+ * 让明文口令不再进 URL——查询串会被原样记录进访问日志、反向代理日志与抓包历史。
+ * 本接口的绑定方式因此无需改动，两种传法都仍然可用。
+ *
+ * 另注：本类只提供 POST /api/login。SSO 的同名端点在 SsoAuthController 上，类级
+ * @RequestMapping("/sso") 使其实际路径为 POST /sso/api/login，两者不冲突。
  *
  * 注意：本接口用于 design 前端，/auth/login 保持不变（供其他前端使用）
  */
@@ -66,7 +76,12 @@ public class DesignLoginController {
     /**
      * 20260326-陈伟华-设计器兼容登录接口
      * 前端调用：POST /api/login
-     * 前端参数（Query Params）：username, password, tenantId, clientId, grantType, code, uuid
+     * 前端参数：username, password, tenantId, clientId, grantType, code, uuid
+     *
+     * 20261019-chenweihua-参数来源不限查询串或表单体（依据见类注释）。请不要再要求前端把
+     * password 放回查询串：URL 会被原样记录进访问日志与反向代理日志，而密码的排查价值
+     * 不值得这个代价。本方法上方的 log.info 只输出 username / tenantId / clientId，
+     * 不含 password，保持现状。
      *
      * 返回格式（兼容 design 前端 LoginDialog 期望）：
      * {
