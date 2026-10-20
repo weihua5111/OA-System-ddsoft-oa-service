@@ -102,4 +102,32 @@ public class NewtabPageSettingsController {
         NewtabPageSettingsVo vo = pageSettingsService.getMatched();
         return R.ok(vo);
     }
+
+    /**
+     * 保存或更新当前用户的个人页面设置。
+     *
+     * 20261020-chenweihua-补齐本端点：此前页面设置只有「管理员维护的全局配置」一条路
+     * （create/update 带 isAdminOperator 门禁），get-matched 取的是 is_default 最大的一行。
+     * 普通用户在桌面端改页面设置只能改本机 localStorage，换台电脑就恢复成默认。
+     * 这里开一条按用户键控（config_key='user:'+userId）的个人覆盖通道。
+     * 不加管理员门禁——写的是自己的那一行，归属与行键都由服务端按登录用户强制。
+     */
+    @SaCheckLogin
+    @PostMapping("/save-or-update")
+    @Operation(summary = "保存或更新当前用户的个人页面设置", description = "按当前登录用户 upsert 个人页面设置")
+    public R<Void> saveOrUpdate(@RequestBody NewtabPageSettingsBo bo) {
+        return pageSettingsService.saveOrUpdateForCurrentUser(bo) ? R.ok() : R.fail("保存失败");
+    }
+
+    /**
+     * 获取当前用户的个人页面设置；没有保存过返回 null（客户端回退到全局默认）。
+     *
+     * 20261020-chenweihua-与 save-or-update 完全同口径选行，保证读写命中同一行。
+     */
+    @SaCheckLogin
+    @GetMapping("/get-current")
+    @Operation(summary = "获取当前用户的个人页面设置", description = "按当前登录用户读取个人页面设置")
+    public R<NewtabPageSettingsVo> getCurrent() {
+        return R.ok(pageSettingsService.getCurrent());
+    }
 }
