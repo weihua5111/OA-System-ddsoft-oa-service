@@ -42,6 +42,14 @@ import java.util.Date;
  * {@code @TableField(typeHandler = ...)} 局部挂载，
  * 并配合 {@code @TableName(autoResultMap = true)} 让 MyBatis-Plus 生效。</p>
  *
+ * <p>20261020-chenweihua-与 DDL 修正的关系：{@code newtab_recent_app.last_use_time}
+ * 的列型根因已由 {@code db/migration/20261020_newtab_last_use_time_timezone_fix.sql}
+ * 转成 {@code timestamp without time zone}，与全库其余表对齐。
+ * 本转换器保留，作用有两层：
+ * 一是给尚未执行该迁移的环境（老库、别人本地库）兜底，避免同一个 500；
+ * 二是给以后万一再出现带时区的业务时间列提供现成可用的字段级容错，
+ * 不必等到排查出转换矩阵才动手。</p>
+ *
  * @author 陈伟华
  * @since JDK 25
  */
