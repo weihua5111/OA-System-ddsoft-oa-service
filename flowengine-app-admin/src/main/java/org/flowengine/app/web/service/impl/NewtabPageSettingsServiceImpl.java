@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 页面设置配置Service实现
@@ -225,7 +226,26 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
         if (entity == null) {
             return null;
         }
-        NewtabPageSettingsVo vo = BeanUtil.copyProperties(entity, NewtabPageSettingsVo.class);
+        // 20261020-chenweihua-必须显式排除这 10 个字段，不能让 BeanUtil 自动拷贝。
+        //
+        // 实体里它们是 JSON 文本（String），VO 里是 Map / List<Long>，
+        // Hutool 的 BeanUtil.copyProperties 会尝试做类型转换，
+        // 而 String -> Map 的转换器直接抛：
+        //   java.lang.UnsupportedOperationException: Unsupported toMap value type: java.lang.String
+        //
+        // 后果（实测）：只要这一行的 7 个 JSON 配置列有任意一个非空，
+        // get-current / get-matched / page 三个读接口**全部 500**。
+        // 个人行（config_key='user:'+userId）的 7 列在客户端「保存页面设置」时必然被写满，
+        // 于是表现为：POST /newtab/page-settings/save-or-update 返回 200（数据确实落库了），
+        // 但 GET /newtab/page-settings/get-current 抛 500；
+        // 客户端 getCurrentPageSettingsConfig 又 .catch(() => null) 把它吞成 null，
+        // 最终表现就是「页面设置保存提示成功，但读回来永远是默认值，换电脑更是恢复默认」。
+        //
+        // 这 10 个字段在下面手工赋值（JSON 文本 -> Map/List），不走自动拷贝。
+        NewtabPageSettingsVo vo = BeanUtil.copyProperties(entity, NewtabPageSettingsVo.class,
+                "effectiveUser", "effectiveDept", "effectiveRole",
+                "appGridConfig", "dockConfig", "sidebarConfig",
+                "topbarLeftConfig", "topbarRightConfig", "folderConfig", "backgroundConfig");
 
         if (StrUtil.isNotBlank(entity.getEffectiveUser())) {
             try { vo.setEffectiveUser(JSON.parseArray(entity.getEffectiveUser(), Long.class)); } catch (Exception e) { vo.setEffectiveUser(Collections.emptyList()); }
@@ -236,19 +256,34 @@ public class NewtabPageSettingsServiceImpl extends ServiceImpl<NewtabPageSetting
         if (StrUtil.isNotBlank(entity.getEffectiveRole())) {
             try { vo.setEffectiveRole(JSON.parseArray(entity.getEffectiveRole(), Long.class)); } catch (Exception e) { vo.setEffectiveRole(Collections.emptyList()); }
         }
-        if (StrUtil.isNotBlank(entity.getAppGridConfig())) {
-            try { vo.setAppGridConfig(JSON.parseObject(entity.getAppGridConfig(), java.util.Map.class)); } catch (Exception e) { vo.setAppGridConfig(null); }
-        }
-        if (StrUtil.isNotBlank(entity.getDockConfig())) {
-            try { vo.setDockConfig(JSON.parseObject(entity.getDockConfig(), java.util.Map.class)); } catch (Exception e) { vo.setDockConfig(null); }
-        }
-        if (StrUtil.isNotBlank(entity.getSidebarConfig())) {
-            try { vo.setSidebarConfig(JSON.parseObject(entity.getSidebarConfig(), java.util.Map.class)); } catch (Exception e) { vo.setSidebarConfig(null); }
-        }
-        if (StrUtil.isNotBlank(entity.getBackgroundConfig())) {
-            try { vo.setBackgroundConfig(JSON.parseObject(entity.getBackgroundConfig(), java.util.Map.class)); } catch (Exception e) { vo.setBackgroundConfig(null); }
-        }
+        // 20261020-chenweihua-7 个配置列一个都不能漏：原来只解析了 4 个，
+        // topbarLeft / topbarRight / folder 三个在排除自动拷贝后会一直是 null。
+        vo.setAppGridConfig(parseJsonMap(entity.getAppGridConfig()));
+        vo.setDockConfig(parseJsonMap(entity.getDockConfig()));
+        vo.setSidebarConfig(parseJsonMap(entity.getSidebarConfig()));
+        vo.setTopbarLeftConfig(parseJsonMap(entity.getTopbarLeftConfig()));
+        vo.setTopbarRightConfig(parseJsonMap(entity.getTopbarRightConfig()));
+        vo.setFolderConfig(parseJsonMap(entity.getFolderConfig()));
+        vo.setBackgroundConfig(parseJsonMap(entity.getBackgroundConfig()));
 
         return vo;
+    }
+
+    /**
+     * 20261020-chenweihua-JSON 文本 -> Map 的统一解析。
+     *
+     * <p>空串 / 空白 / null 一律返回 null（VO 字段留空，前端按「没有这一段配置」处理）；
+     * 解析失败也返回 null 而不是抛异常——读路径上一次脏数据不该让整个接口 500。</p>
+     */
+    private Map<String, Object> parseJsonMap(String raw) {
+        if (StrUtil.isBlank(raw)) {
+            return null;
+        }
+        try {
+            return JSON.parseObject(raw, java.util.Map.class);
+        } catch (Exception e) {
+            log.warn("页面设置 JSON 列解析失败，按空处理: {}", e.getMessage());
+            return null;
+        }
     }
 }
