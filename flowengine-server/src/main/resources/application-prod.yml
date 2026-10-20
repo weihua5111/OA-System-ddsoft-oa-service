@@ -1,8 +1,9 @@
 --- # 生产环境配置
-spring:
-  # 优雅停机超时时间（生产环境可以设置更长一些）
-  lifecycle:
-    timeout-per-shutdown-phase: 30s
+# 20261020-chenweihua-配置瘦身：本文件只保留「与通用段 application.yml 取值不同」或
+# 「通用段根本没有」的项（原则与 application-dev.yml 一致）。
+# 原先本段的 spring.lifecycle.timeout-per-shutdown-phase: 30s 与通用段完全同值，
+# profile 覆盖是属性级的，删掉后生效值不变，故移除；
+# 优雅停机时长需要按生产差异化时，再在这里显式覆盖。
 
 --- # Sa-Token JWT 配置
 # 开发时间：2026-09-07
@@ -152,61 +153,28 @@ spring:
 --- # kkFileView文件预览配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
+# 20261020-chenweihua-配置瘦身：enabled / server-url / cache-enabled / cache-expire-days /
+# convert.* / load-control.* / supported-formats 与通用段 application.yml 完全同值，
+# 已从本文件删除（profile 覆盖是属性级的，生效值不变）。
+# 这里只保留生产真正不同的三项。
 kkfileview:
-  # 是否启用kkFileView
-  enabled: true
-  # 是否自动启动kkFileView进程
+  # 是否自动启动kkFileView进程（通用段默认 true，生产由运维独立部署，故覆盖为 false）
   # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
   # false: kkFileView需要手动启动
   auto-start: false
-  # kkFileView服务地址
-  server-url: http://localhost:8012
-  # 是否启用缓存
-  cache-enabled: true
-  # 缓存目录
+  # 缓存目录（通用段默认 /tmp/flowengine/kkfileview，/tmp 重启即清空，生产放应用目录下）
   cache-dir: /opt/flowengine/kkfileview
-  # 缓存过期天数
-  cache-expire-days: 7
-  # 转换配置
-  convert:
-    # 最大转换文件大小（字节）
-    max-file-size: 52428800
-    # PDF最大转换页数
-    max-pages: 20
-    # 转换超时时间（毫秒）
-    timeout: 60000
-  # 负载控制配置
-  load-control:
-    # 是否启用负载控制
-    enabled: true
-    # CPU使用率阈值（%）
-    cpu-threshold: 60
-    # 内存使用率阈值（%）
-    memory-threshold: 70
-    # 队列长度阈值
-    queue-threshold: 5
-    # 立即转换文件大小阈值（字节）
-    immediate-file-size: 10485760
   # 预览配置
   preview:
-    # 最大预览文件大小（字节）
+    # 最大预览文件大小（字节）：生产 100MB，通用段默认 50MB
     max-file-size: 104857600
-  # 支持的文件格式
-  supported-formats:
-    - pdf
-    - doc
-    - docx
-    - xls
-    - xlsx
-    - ppt
-    - pptx
-    - txt
-    - jpg
-    - jpeg
-    - png
-    - gif
-    - bmp
 # ── 跨域来源白名单（生产环境）──────────────────────────────────────
+# 20261020-chenweihua-配置瘦身：本段原先重复配置的两个键已删除——
+#   flowengine.cors.allowed-origins        = ${CORS_ALLOWED_ORIGINS:}
+#   flowengine.preview.token-secret        = ${FLOWENGINE_PREVIEW_TOKEN_SECRET:...}
+# 两者取值与通用段 application.yml 逐字符相同，属于「不会变的值」，删掉后生效值不变、
+# 环境变量注入方式也不变，生产行为完全不受影响。下面的运维说明仍然适用（键在通用段）。
+#
 # 刻意不写本地开发端口：通用段 application.yml 里是空的（不放行任何来源），
 # 同域部署（前后端同站）不需要 CORS，留空即可正常工作。
 #
@@ -217,17 +185,13 @@ kkfileview:
 #
 # 未配置时 CorsSecurityConfig 会打 WARN 日志并关闭全部跨域授权，这是预期行为，
 # 不是故障：若生产日志出现该告警且前端确实跨域，只需补上环境变量即可。
+#
+# 预览令牌同理：正式部署务必用环境变量注入强随机值（openssl rand -hex 32），
+# 不要沿用通用段的本地兜底值。20261018-安全整改 F-06 时这里给过兜底值是为了
+# 保证开箱即用（缺配置会让 FeFilePreviewService 的 @PostConstruct 抛
+# IllegalStateException → 启动失败，且报错栈指向 fileManagerScheduledTask，
+# 与真实原因对不上号），兜底值现由通用段统一提供。
 flowengine:
-  preview:
-    # 20261018-chenweihua-安全整改 F-06 配套：显式覆盖 application.yml 里的本地弱默认值。
-    # 原先这里刻意留空（fail-fast），但缺配置会让 FeFilePreviewService 的 @PostConstruct 抛
-    # IllegalStateException → 应用启动失败，且报错栈指向 fileManagerScheduledTask，
-    # 与真实原因（少一个配置项）对不上号，排查成本高。
-    # 现给兜底值保证开箱即用；正式部署建议用环境变量注入强随机值（openssl rand -hex 32），
-    # 环境变量优先级高于下面的默认值。
-    token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
-  cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   im:
     webtransport:
       # 与 cors 同理：生产不预置任何来源。前后端同域时用不到 WebTransport 跨域；

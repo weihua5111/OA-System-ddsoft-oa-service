@@ -327,12 +327,20 @@ sa-token:
   # 20260917-chenweihua：统一环境变量名为 SA_TOKEN_JWT_SECRET_KEY；
   # 若该变量被设成空串，Spring 不会回落 default（会得到空密钥），SaTokenConfig 会再兜底一次
   jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
-  # Token 超时时间（秒），默认2小时
-  timeout: 7200
-  # Token 活跃超时时间（秒）：连续 30 分钟无任何请求视为空闲失效，-1 表示禁用。
+  # Token 超时时间（秒）—— 登录态「绝对有效期」，默认 2 小时（7200）。
+  # 20261020-chenweihua：由写死数字改为环境变量优先，规则与仓库其它项一致：
+  #   设了 SA_TOKEN_TIMEOUT 就用它，没设就用冒号后面的默认值，本地开箱即用。
+  #   本项只放在通用段，application-dev.yml / application-prod.yml 都不重复配置，
+  #   要按环境差异化时再在对应 profile 里覆盖。
+  # 只影响「首次 /auth/login 签发的 access token」；静默续期签发的走
+  #   flowengine.auth.access-timeout（见下方 flowengine.auth 注释）。
+  timeout: ${SA_TOKEN_TIMEOUT:7200}
+  # Token 活跃超时时间（秒）—— 「空闲失效」：连续 30 分钟无任何请求即冻结，-1 表示禁用。
   # 20261017-R3-004：原先 -1 禁用空闲超时，窃取到的 token 在 2h 绝对有效期内始终可用；
   # 长连接（SSE/WebSocket）握手走短时效连接票据，不依赖 token 的活跃续签，故收紧为 1800 不影响。
-  active-timeout: 1800
+  # 20261020-chenweihua：同样改为环境变量优先（SA_TOKEN_ACTIVE_TIMEOUT）；
+  #   确需放开空闲失效时把环境变量设为 -1（Spring 对显式空串不回落默认值，-1 是合法取值）。
+  active-timeout: ${SA_TOKEN_ACTIVE_TIMEOUT:1800}
   # 20260908-陈伟华-启用JWT以支持extra扩展参数，now-timeout为0时启用JWT模式
   now-timeout: 0
   # 20261017-chenweihua（N-51，用户决策整段删除）：原此处有一整段 sa-token.excludes，
@@ -555,8 +563,40 @@ tenant:
     - sys_monitor_cleanup_history
     - sys_monitor_config
 
-# FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
 flowengine:
+  # ── 登录凭据有效期 ──────────────────────────────────────────────────
+  # 20261020-chenweihua：这两个键此前只存在于 Java 的 @Value 默认值里
+  #   （RefreshTokenService#refreshTimeout / #accessTimeout），三个 yml 里都搜不到，
+  #   想调登录时长只能改代码重新打包。现显式落到通用段，规则与其它项一致：
+  #   「有环境变量就用环境变量，没有就用这里的默认值」；
+  #   dev / prod 两个 profile 都不配置它，需要按环境差异化时再各自覆盖。
+  #
+  # 【refresh-timeout】刷新票据有效期，单位秒，默认 604800 = 7 天。
+  #   HttpOnly cookie `refresh_token` 的唯一时长来源，改一处三处同时对齐：
+  #     1) 后端下发 cookie 的 Max-Age（RefreshTokenService#writeCookie）；
+  #     2) Redis 中会话快照与轮换别名的 TTL；
+  #     3) 登录/续期响应里回传给前端的 refreshExpireIn。
+  #   桌面端 oa-electron 不写死这个时长，以响应 Set-Cookie 的 Max-Age 为准
+  #   （响应没带才退回内置的 7 天兜底值），所以服务端改这里客户端自动跟随。
+  #   业务含义：用户「多久必须重新输一次账号密码」。
+  #
+  # 【access-timeout】静默续期时签发的 access token 有效期，单位秒，默认 1800 = 30 分钟。
+  #   只用于 POST /auth/refresh 这条「凭刷新票据换发新 token」的路径
+  #   （AuthController#refresh 里 model.setTimeout(...)）；
+  #   首次登录签发的 token 时长由上面 sa-token.timeout 决定，两者互不影响。
+  #   它应显著短于 refresh-timeout：令牌即使被窃取，30 分钟内失效，
+  #   而持有刷新票据的正常用户无感知（前端到期前自动续期）。
+  #
+  # 【四个时长怎么配合】保持
+  #   flowengine.auth.refresh-timeout > sa-token.timeout > sa-token.active-timeout
+  #   且 flowengine.auth.access-timeout ≈ sa-token.active-timeout。
+  #   刷新票据一旦短于 sa-token.timeout，就会出现「token 还能用但续期凭据已失效」；
+  #   反过来刷新票据长于空闲冻结窗口是刻意的 —— 空闲超时后由刷新票据静默换回登录态，
+  #   用户不需要重新登录，这也是把 active-timeout 收紧到 30 分钟的安全前提。
+  # 使用方式：设置环境变量 FLOWENGINE_AUTH_REFRESH_TIMEOUT / FLOWENGINE_AUTH_ACCESS_TIMEOUT
+  auth:
+    refresh-timeout: ${FLOWENGINE_AUTH_REFRESH_TIMEOUT:604800}
+    access-timeout: ${FLOWENGINE_AUTH_ACCESS_TIMEOUT:1800}
   cors:
     # CORS 允许来源白名单，逗号分隔，四处共用：CorsSecurityConfig（MVC 全局 /**）、
     # WebMvcConfig（adapter 的 /** 映射）、ResourcesConfig.corsFilter（Servlet 层过滤器）、
@@ -667,9 +707,12 @@ flowengine:
     # 报错信息与真实原因完全对不上号，排查成本很高。
     #
     # 这里给基线一个仅限本机的弱默认值，保证 dev/本地能起来；
-    # 生产 profile 必须覆盖（见 application-prod.yml，那里刻意不给默认值，保持 fail-fast）。
+    # 20261020-chenweihua-配置瘦身：application-prod.yml 原先重复配置了逐字符相同的值，
+    # 属于「不会变的值」，已删除，生产同样回落到本行 —— 生效值与之前完全一致。
+    # 正式部署请用环境变量注入强随机值覆盖：FLOWENGINE_PREVIEW_TOKEN_SECRET=$(openssl rand -hex 32)
     # 环境变量优先于本默认值。
     token-secret: ${FLOWENGINE_PREVIEW_TOKEN_SECRET:flowengine-preview-local-dev-only}
+  # FlowEngine：OA 独立菜单 HTTP 接口（false 时不注册 /oa/menu/** 相关 Controller）
   oa:
     enabled: true
   market:

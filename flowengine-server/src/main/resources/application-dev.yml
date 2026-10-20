@@ -1,6 +1,11 @@
 --- # 开发环境配置
+# 20261020-chenweihua-配置瘦身：本文件只保留「与通用段 application.yml 取值不同」或
+# 「通用段根本没有」的项。此前重复抄写的 sa-token.jwt-secret-key、redis 密码/超时、
+# kkFileView 十余个与通用段完全同值的键都已删除 —— profile 覆盖是「属性级」的，
+# 同值项删掉后生效值不变（仍由 application.yml 提供），精简不带来任何行为变化。
+# 需要本地差异化时，在这里显式加键覆盖即可。
 spring:
-  # 优雅停机超时时间（开发环境可以设置短一些）
+  # 优雅停机超时时间（开发环境比通用段的 30s 短，方便本地反复重启）
   lifecycle:
     timeout-per-shutdown-phase: 15s
 
@@ -19,17 +24,6 @@ spring:
 database:
   encrypt:
     allow-default-key: true
-
---- # Sa-Token JWT 配置
-# 开发时间：2026-09-07
-# 作者：chenweihua
-# 20261017-chenweihua-安全审计补充（P0-01）：取值规则是「设了环境变量就用环境变量，
-# 没设就用下面的 dev 默认值」，本地开箱即用、无需额外配置。
-# 想要更强密钥时，自行设置 SA_TOKEN_JWT_SECRET_KEY 覆盖即可。
-# 需知悉：默认值随源码库公开分发，拿到代码的人可用它签发任意 loginId 的 JWT。
-# 使用方式：设置环境变量 SA_TOKEN_JWT_SECRET_KEY 覆盖默认值
-sa-token:
-  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:flowengine-dev-secret-key-2026-at-least-32-chars-long}
 
 --- # 监控中心配置 (Spring Boot 4 暂不兼容，已禁用)
 # 开发时间：2026-09-07
@@ -161,11 +155,13 @@ spring:
   # Spring Boot 4 使用 data 层级
   data:
     redis:
+      # 20261020-chenweihua-配置瘦身：password / timeout 与通用段完全同值，已删，由 application.yml 提供。
+      # host / port / database 刻意保留字面值：通用段这三项写成 ${SPRING_REDIS_HOST:localhost} 之类，
+      # 设了环境变量就会漂移；dev 固定连本机，避免别人残留的 SPRING_REDIS_* 把本地开发指到别处。
+      # 默认值与本文件一致，所以不设环境变量时两种写法生效值相同；要让 dev 也跟随环境变量，删掉这三行即可。
       host: localhost
       port: 6379
       database: 2
-      password: ${SPRING_REDIS_PASSWORD:1258zaq}
-      timeout: 10s
       ssl:
         enabled: false
       # Spring Boot 4 连接池配置
@@ -355,61 +351,15 @@ justauth:
 --- # kkFileView文件预览配置
 # 开发时间：2026-09-07
 # 作者：chenweihua
+# 20261020-chenweihua-配置瘦身：enabled / server-url / cache-enabled / cache-dir /
+# cache-expire-days / convert.* / load-control.* / preview.max-file-size /
+# supported-formats 与通用段 application.yml 完全同值，已从本文件删除（生效值不变）。
+# 这里只保留真正随环境变化的 auto-start。
 kkfileview:
-  # 是否启用kkFileView
-  enabled: true
-  # 是否自动启动kkFileView进程
+  # 是否自动启动kkFileView进程（通用段默认 true，本机需手动启动，故 dev 覆盖为 false）
   # true: 主项目启动时自动启动kkFileView，关闭时自动关闭
   # false: kkFileView需要手动启动
   auto-start: false
-  # kkFileView服务地址
-  server-url: http://localhost:8012
-  # 是否启用缓存
-  cache-enabled: true
-  # 缓存目录
-  cache-dir: /tmp/flowengine/kkfileview
-  # 缓存过期天数
-  cache-expire-days: 7
-  # 转换配置
-  convert:
-    # 最大转换文件大小（字节）
-    max-file-size: 52428800
-    # PDF最大转换页数
-    max-pages: 20
-    # 转换超时时间（毫秒）
-    timeout: 60000
-  # 负载控制配置
-  load-control:
-    # 是否启用负载控制
-    enabled: true
-    # CPU使用率阈值（%）
-    cpu-threshold: 60
-    # 内存使用率阈值（%）
-    memory-threshold: 70
-    # 队列长度阈值
-    queue-threshold: 5
-    # 立即转换文件大小阈值（字节）
-    immediate-file-size: 10485760
-  # 预览配置
-  preview:
-    # 在线预览最大文件大小（字节）。超过则只下载，不在线预览
-    # 50MB = 52428800
-    max-file-size: 52428800
-  # 支持的文件格式
-  supported-formats:
-    - pdf
-    - doc
-    - docx
-    - xls
-    - xlsx
-    - ppt
-    - pptx
-    - txt
-    - jpg
-    - jpeg
-    - png
-    - gif
-    - bmp
 
 # ── 跨域来源白名单（仅开发环境）────────────────────────────────────
 # 通用段 application.yml 里是空的（fail-closed，不放行任何来源），
