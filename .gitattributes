@@ -37,6 +37,13 @@
 *.bash           text eol=lf encoding=utf-8
 *.ps1            text eol=lf encoding=utf-8
 
+# 20261020-chenweihua：docs/env 的环境变量模板（*.env / *.env.example）强制 LF。
+# 它不是代码而是「脚本的输入数据」，一旦被 autocrlf 转成 CRLF，
+# 运维在 Linux 上直接 cp 模板去填值时，systemd EnvironmentFile 与 set-env.sh
+# 都会读到行尾 \r；脚本虽已做 \r 容错，但源头保持 LF 才能避免跨平台歧义。
+*.env            text eol=lf encoding=utf-8
+*.env.example    text eol=lf encoding=utf-8
+
 # SQL 文件强制 UTF-8 + LF
 *.sql            text eol=lf encoding=utf-8
 

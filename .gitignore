@@ -89,6 +89,13 @@ effective-*.xml
 /start-app.bat
 /start-spring-boot.bat
 
+# 20261020-chenweihua：docs/env 的一键配置脚本用「模板 + 填值文件」两段式，
+# 模板 flowengine.env.example 入库，运维真正填了值（含生产口令/密钥）的
+# flowengine.env 必须忽略 —— 它由脚本首次运行时自动从模板复制生成。
+# 同目录还可能落地 ~/.flowengine-env 之类的备份，一并挡住。
+docs/env/flowengine.env
+docs/env/*.env.bak-*
+
 ######################################################################
 # 项目内数据/工具目录（按要求不提交）
 #
