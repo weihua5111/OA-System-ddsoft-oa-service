@@ -1060,14 +1060,25 @@ public class MenuCompatController {
         menu.setIsCache(getString(params, "isCache", "0"));
         menu.setMenuType(getString(params, "menuType", "C"));
         menu.setVisible(getString(params, "visible", "0"));
-        menu.setCreateTime(java.time.LocalDateTime.now());
+        // 20261020-chenweihua-去掉无条件的 setCreateTime：SysMenuEntity.createTime 没有
+        // @TableField(fill=...)，MP 的 updateById 会把非 null 字段全部回写，
+        // 于是每次编辑菜单都把 create_time 刷成"此刻"（历史菜单的创建时间被静默篡改，
+        // 按 create_time 排序/审计的地方跟着失真）。新增分支里已经单独 set，这里不需要兜底。
 
         Map<String, Object> response = new LinkedHashMap<>();
 
         // 20260527-陈伟华-确保返回的ID是字符串，避免JS精度丢失
         boolean isUpdate = menu.getMenuId() != null;
+        // 20261020-chenweihua-修复缓存失效空转：oldTypeId 必须在 updateById **之前**读。
+        // 原实现在 update 之后才 selectById，取回来的已经是新 typeId，
+        // 于是 oldTypeId.equals(newTypeId) 恒成立，菜单从 typeA 迁到 typeB 时
+        // 旧 type 的列表缓存永不清理（前端一直看脏数据直到 TTL 到期）。
+        // 同类接口 updateSort 就是「先查 typeId 再更新」，此处与之对齐。
+        Long oldTypeId = null;
         if (isUpdate) {
             // 20260519-陈伟华-菜单管理100%对齐：更新仅回写前端传入字段，避免覆盖历史值
+            SysMenuEntity oldMenu = sysMenuMapper.selectById(menu.getMenuId());
+            oldTypeId = oldMenu != null ? oldMenu.getTypeId() : null;
             menu.setUpdateTime(java.time.LocalDateTime.now());
             sysMenuMapper.updateById(menu);
             response.put("id", String.valueOf(menu.getMenuId()));
@@ -1081,38 +1092,31 @@ public class MenuCompatController {
 
         // 20260730-陈伟华-性能优化：菜单变更后使缓存失效，避免前端读到脏数据
         // 注意：编辑场景下若菜单从 typeA 迁移到 typeB，需要同时清两个 type 的缓存
-        if (isUpdate) {
-            // 查旧记录拿到 oldTypeId
-            SysMenuEntity oldMenu = sysMenuMapper.selectById(menu.getMenuId());
-            Long oldTypeId = oldMenu != null ? oldMenu.getTypeId() : null;
-            Long newTypeId = menu.getTypeId();
-            // oldTypeId == null 时是新增路径（menu.setMenuId() != null 但库里没记录），按 newTypeId 清
-            if (oldTypeId != null && newTypeId != null && !oldTypeId.equals(newTypeId)) {
-                menuCompatCache.evictMenuList(oldTypeId);
-                log.debug("[MenuCompatCache] saveMenu evict oldTypeId={} (menu moved to newTypeId={})", oldTypeId, newTypeId);
-            }
-            if (newTypeId != null) {
-                menuCompatCache.evictMenuList(newTypeId);
-                menuCompatCache.evictAllMenus();
-                log.debug("[MenuCompatCache] saveMenu evict newTypeId={}", newTypeId);
-            } else {
-                menuCompatCache.evict(null);
-            }
+        // 20261020-chenweihua-入参没带 typeId 说明所属分组没动，按库里读到的原 type 精确失效即可，
+        // 不必再退化成 evict(null)（那会清掉全部 L1 并做一次 Redis KEYS 扫描）。
+        Long evictTypeId = menu.getTypeId() != null ? menu.getTypeId() : oldTypeId;
+        if (oldTypeId != null && menu.getTypeId() != null && !oldTypeId.equals(menu.getTypeId())) {
+            menuCompatCache.evictMenuList(oldTypeId);
+            log.debug("[MenuCompatCache] saveMenu evict oldTypeId={} (menu moved to newTypeId={})", oldTypeId, menu.getTypeId());
+        }
+        if (evictTypeId != null) {
+            // 不必再单独调 evictAllMenus()：evictMenuList 内部已连带失效全菜单缓存（见 MenuCompatCache#evictMenuList）
+            menuCompatCache.evictMenuList(evictTypeId);
+            log.debug("[MenuCompatCache] saveMenu evict typeId={}", evictTypeId);
         } else {
-            // 新增路径：只有 newTypeId（虽然实际上新建菜单时没传 typeId，但兜底一下）
-            if (menu.getTypeId() != null) {
-                menuCompatCache.evictMenuList(menu.getTypeId());
-                menuCompatCache.evictAllMenus();
-                log.debug("[MenuCompatCache] saveMenu insert evict typeId={}", menu.getTypeId());
-            } else {
-                menuCompatCache.evict(null);
-            }
+            // 兜底：拿不到任何 type 信息（库里无此记录且入参未传 type），只能全清
+            menuCompatCache.evict(null);
         }
 
         // 20260519-陈伟华-菜单管理100%对齐：扩展字段写入sys_menu_extend，补齐旧jees-系统新增表单字段落库
         Long savedMenuId = menu.getMenuId();
         if (savedMenuId != null) {
+            // 20261020-chenweihua-合并重复查询：sys_menu_extend 的主键就是 menu_id
+            // （SysMenuExtend.menuId 标了 @TableId，XML 里 selectByMenuId 也只按 menu_id 过滤），
+            // 所以它和 selectById(savedMenuId) 取的是同一行，原来一次保存要查两遍。
+            // 只查一次，用 extExists 记住「库里有没有这行」，末尾据此决定 update 还是 insert。
             SysMenuExtend ext = sysMenuExtendMapper.selectByMenuId(savedMenuId);
+            boolean extExists = ext != null;
             if (ext == null) {
                 ext = new SysMenuExtend();
                 ext.setMenuId(savedMenuId);
@@ -1177,10 +1181,10 @@ public class MenuCompatController {
 
             ext.setUpdateTime(java.time.LocalDateTime.now());
 
-            if (sysMenuExtendMapper.selectById(savedMenuId) == null) {
-                sysMenuExtendMapper.insert(ext);
-            } else {
+            if (extExists) {
                 sysMenuExtendMapper.updateById(ext);
+            } else {
+                sysMenuExtendMapper.insert(ext);
             }
         }
 
