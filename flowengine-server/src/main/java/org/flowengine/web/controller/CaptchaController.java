@@ -17,6 +17,7 @@ import org.flowengine.common.mail.utils.MailUtils;
 import org.flowengine.common.ratelimiter.annotation.RateLimiter;
 import org.flowengine.common.ratelimiter.enums.LimitType;
 import org.flowengine.common.redis.utils.RedisUtils;
+import org.flowengine.common.sms.core.SmsCaptchaSender;
 import org.flowengine.common.web.config.properties.CaptchaProperties;
 import org.flowengine.common.web.core.SecureCaptchaGenerator;
 import org.flowengine.common.web.core.WaveAndCircleCaptcha;
@@ -48,19 +49,63 @@ public class CaptchaController {
 
     private final CaptchaProperties captchaProperties;
     private final MailProperties mailProperties;
+    /**
+     * 20261020-chenweihua-短信验证码发送器
+     */
+    private final SmsCaptchaSender smsCaptchaSender;
 
     /**
-     * SMS captcha (not supported yet)
+     * SMS captcha
+     *
+     * <p>20261020-chenweihua-补齐实现。此前本端点直接返回
+     * {@code R.fail("SMS captcha not supported, please use email captcha")}，
+     * 而客户端的短信登录（{@code POST /auth/login} 的 {@code grantType=sms}）
+     * 与 {@code SmsAuthStrategy.validateSmsCode} 都已就绪、只差发码这一步，
+     * 结果整条短信登录链路是死的：客户端拿到验证码永远收不到。</p>
+     *
+     * <p>工程本来就引入了 SMS4J 且 server 模块已依赖 {@code flowengine-common-sms}，
+     * 这里补上发送通道即可。</p>
+     *
+     * <p>注意：真正的发送还需要部署侧配置好 {@code sms4j.configs.<configId>} 的
+     * accessKey / 短信签名 / 模板，并把 {@code captcha.sms.enabled} 打开；
+     * 未配置时本端点会明确返回「短信服务未启用/未配置」，而不是假装不支持。</p>
      *
      * @param phonenumber User phone number
      */
-    @Operation(summary = "SMS captcha", description = "Not supported, please use email captcha")
+    @Operation(summary = "SMS captcha", description = "发送短信验证码")
     @SaIgnore
     @GetMapping("/resource/sms/code")
     public R<Void> smsCode(@NotBlank(message = "{user.phonenumber.not.blank}") String phonenumber) {
-        String maskedPhone = cn.hutool.core.util.DesensitizedUtil.mobilePhone(phonenumber);
-        log.warn("[smsCode] SMS captcha not supported, phone={}", maskedPhone);
-        return R.fail("SMS captcha not supported, please use email captcha");
+        if (!smsCaptchaSender.isEnabled()) {
+            return R.fail("短信验证码服务未启用");
+        }
+        // 与 emailCodeImpl 同理：自调用会跳过 Spring AOP，@RateLimiter 根本不生效，
+        // 必须通过代理调用（见 emailCodeImpl 的注释）
+        SpringUtils.getAopProxy(this).smsCodeImpl(phonenumber);
+        return R.ok();
+    }
+
+    /**
+     * SMS captcha implementation
+     * <p>与 {@link #emailCodeImpl(String)} 同款结构：拆出实现方法，让限流注解能被代理拦截。</p>
+     */
+    @RateLimiter(key = "#phonenumber", time = 60, count = 5)
+    public void smsCodeImpl(String phonenumber) {
+        // 验证码 key 必须与 SmsAuthStrategy.validateSmsCode 的取值完全一致，
+        // 否则发出去的码登录时校验不到
+        String key = GlobalConstants.CAPTCHA_CODE_KEY + phonenumber;
+        String code = SecureCaptchaGenerator.randomNumbers(
+                Math.max(1, smsCaptchaSender.getCodeLength()));
+        RedisUtils.setCacheObject(key, code, Duration.ofMinutes(Constants.CAPTCHA_EXPIRATION));
+        try {
+            smsCaptchaSender.sendCaptcha(phonenumber, code);
+        } catch (Exception e) {
+            log.error("[smsCode] 短信验证码发送失败 => {}", e.getMessage());
+            // 发送失败必须把刚写入的验证码作废：留着的码用户在 TTL 内理论上可被拿去登录，
+            // 但用户根本没收到短信，只会造成「提示了验证码却登不进去」的假象
+            RedisUtils.deleteObject(key);
+            throw new ServiceException(e.getMessage());
+        }
     }
 
     /**

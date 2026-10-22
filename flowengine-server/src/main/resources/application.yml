@@ -69,6 +69,22 @@ captcha:
   numberLength: 1
   # 字符验证码长度
   charLength: 4
+  # 短信验证码配置（20261020-chenweihua）
+  # 与邮件验证码是两条独立通道：邮件用 MailUtils，短信走 SMS4J。
+  # 要真正发得出短信，需同时满足：
+  #   1) 下面 enabled 打开；
+  #   2) sms4j.configs.<configId> 里配好该供应商的 accessKey / 短信签名 / 模板；
+  #   3) 供应商侧已审核通过签名与模板。
+  # 未开启时 GET /resource/sms/code 会明确返回「短信验证码服务未启用」，
+  # 不会像以前那样直接谎称「不支持短信验证码」。
+  sms:
+    enabled: ${CAPTCHA_SMS_ENABLED:false}
+    # 对应 sms4j.configs 下的哪一套供应商配置（config1=阿里云，config2=腾讯云）
+    configId: ${CAPTCHA_SMS_CONFIG_ID:config1}
+    # 短信模板 ID；留空则走供应商的「通用短信」接口
+    templateId: ${CAPTCHA_SMS_TEMPLATE_ID:}
+    # 短信验证码位数
+    codeLength: 4
 
 # 日志配置
 logging:
