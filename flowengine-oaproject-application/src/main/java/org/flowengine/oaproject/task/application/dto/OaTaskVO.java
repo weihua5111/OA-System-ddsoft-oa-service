@@ -75,6 +75,10 @@ public record OaTaskVO(
         String acceptanceCriteria,
         List<String> tags,
         List<Long> watchers,
+        // 20261022-chenweihua：相关目标 / 相关项目 / 监控人（多选，CSV 列反解为列表）
+        List<Long> goalIds,
+        List<Long> projectIds,
+        List<Long> monitorIds,
         Integer readFlag,
         Integer sortOrder,
         Long createBy,

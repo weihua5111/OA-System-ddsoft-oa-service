@@ -70,14 +70,23 @@ public class CollabTaskPO implements Serializable {
     /** 抄送人ID(逗号分隔) */
     private String ccIds;
 
+    /** 监控人ID(逗号分隔)，20261022-chenweihua 新增；权限与选人逻辑以后定义 */
+    private String monitorIds;
+
     /** 分配方式 single/multi/role/claim */
     private String assigneeType;
 
     /** 所属部门ID */
     private Long deptId;
 
-    /** 所属项目ID */
+    /** 所属项目ID(主归属，单值) */
     private Long projectId;
+
+    /** 相关项目ID(逗号分隔)，20261022-chenweihua 新增；区别于 projectId 主归属 */
+    private String projectIds;
+
+    /** 相关OKR目标ID(逗号分隔)，20261022-chenweihua 新增 */
+    private String goalIds;
 
     /** 所属模块/分类ID */
     private Long moduleId;

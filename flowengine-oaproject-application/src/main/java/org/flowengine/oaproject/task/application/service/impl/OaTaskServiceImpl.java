@@ -125,12 +125,17 @@ public class OaTaskServiceImpl implements OaTaskService {
         po.setTags(TaskConverter.joinString(dto.tags()));
         po.setParticipantIds(TaskConverter.joinLong(dto.participantIds()));
         po.setCcIds(TaskConverter.joinLong(dto.ccIds()));
+        // 20261022-chenweihua：新增多选关联列（CSV）
+        po.setProjectIds(TaskConverter.joinLong(dto.projectIds()));
+        po.setGoalIds(TaskConverter.joinLong(dto.goalIds()));
         po.setAssigneeType("single");
         po.setLevel(1);
         po.setReadFlag(0);
         po.setProgress(0);
         po.setCreatorId(userId);
-        po.setOwnerId(userId);
+        // 20261022-chenweihua：负责人支持手选，未指定时回退为创建人（保持旧默认行为）
+        Long ownerId = dto.ownerId() == null ? userId : dto.ownerId();
+        po.setOwnerId(ownerId);
         po.setCreateBy(userId);
         po.setUpdateBy(userId);
         po.setCreateTime(LocalDateTime.now());
@@ -151,8 +156,10 @@ public class OaTaskServiceImpl implements OaTaskService {
             po.setLevel(childLevel);
         }
         taskMapper.insert(po);
-        // 负责人成员
-        saveMember(po.getId(), userId, userName, "owner");
+        // 负责人成员：手选负责人非创建人时姓名服务端不可知（前端展示走 CSV 映射，成员表存 null 名可接受，
+        // 与 addTeamWorker 同口径），仅创建人本人时写入其姓名。
+        // 20261022-chenweihua
+        saveMember(po.getId(), ownerId, Objects.equals(ownerId, userId) ? userName : null, "owner");
         writeLog(po.getId(), "create", "创建任务", null, po.getTitle(), userId, userName);
         return po.getId();
     }
@@ -219,6 +226,25 @@ public class OaTaskServiceImpl implements OaTaskService {
         }
         if (dto.ccIds() != null) {
             po.setCcIds(TaskConverter.joinLong(dto.ccIds()));
+        }
+        // 20261022-chenweihua：详情可输入项 + 负责人手选 + 多选关联；update_time 仍由服务端自动维护
+        if (dto.ownerId() != null) {
+            po.setOwnerId(dto.ownerId());
+        }
+        if (dto.actualStart() != null) {
+            po.setActualStart(dto.actualStart());
+        }
+        if (dto.actualEnd() != null) {
+            po.setActualEnd(dto.actualEnd());
+        }
+        if (dto.actualHours() != null) {
+            po.setActualHours(dto.actualHours());
+        }
+        if (dto.goalIds() != null) {
+            po.setGoalIds(TaskConverter.joinLong(dto.goalIds()));
+        }
+        if (dto.projectIds() != null) {
+            po.setProjectIds(TaskConverter.joinLong(dto.projectIds()));
         }
         po.setUpdateBy(userId);
         po.setUpdateTime(LocalDateTime.now());

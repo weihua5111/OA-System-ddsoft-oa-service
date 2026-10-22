@@ -30,6 +30,11 @@ public record OaTaskCreateDTO(
         List<String> tags,
         List<Long> participantIds,
         List<Long> ccIds,
-        Integer status
+        Integer status,
+        // 20261022-chenweihua：负责人支持手选（原 createTask 硬编码为当前登录人，导致前端选择无效）；
+        // 相关目标 / 相关项目为多选关联，落库走 CSV 列 goal_ids / project_ids。
+        Long ownerId,
+        List<Long> goalIds,
+        List<Long> projectIds
 ) {
 }
