@@ -225,6 +225,17 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         return vo;
     }
 
+    /**
+     * 文案字段合并：仅当「键不存在」（反序列化为 null）时补默认值。
+     * <p>20261019-chenweihua：登录页整改为「全内容可配置」后，空字符串不再是「没填」，
+     * 而是「刻意留空 = 该处不渲染」。若沿用 StrUtil.blankToDefault，
+     * 管理员清空【欢迎语】后读回来又会被补回「欢迎回来」，清空操作永远不生效。
+     * 区分办法：旧数据没有该键 → null；新数据保存的空串 → ""。</p>
+     */
+    private String mergeText(String stored, String defaults) {
+        return stored != null ? stored : StrUtil.trimToEmpty(defaults);
+    }
+
     private LoginTemplateConfigVo mergeTemplateVo(LoginTemplateConfigVo stored, LoginTemplateConfigVo defaults) {
         if (stored == null) {
             return defaults;
@@ -234,37 +245,58 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         }
 
         LoginTemplateConfigVo merged = new LoginTemplateConfigVo();
-        merged.setTemplateId(StrUtil.blankToDefault(stored.getTemplateId(), defaults.getTemplateId()));
-        merged.setLogoUrl(StrUtil.blankToDefault(stored.getLogoUrl(), defaults.getLogoUrl()));
-        merged.setLogoLink(StrUtil.blankToDefault(stored.getLogoLink(), defaults.getLogoLink()));
-        merged.setSystemName(StrUtil.blankToDefault(stored.getSystemName(), defaults.getSystemName()));
-        merged.setSystemNameLink(StrUtil.blankToDefault(stored.getSystemNameLink(), defaults.getSystemNameLink()));
-        merged.setBackgroundImageUrl(StrUtil.blankToDefault(stored.getBackgroundImageUrl(), defaults.getBackgroundImageUrl()));
-        merged.setIllustrationUrl(StrUtil.blankToDefault(stored.getIllustrationUrl(), defaults.getIllustrationUrl()));
-        merged.setWelcomeText(StrUtil.blankToDefault(stored.getWelcomeText(), defaults.getWelcomeText()));
-        merged.setUsernamePlaceholder(StrUtil.blankToDefault(stored.getUsernamePlaceholder(), defaults.getUsernamePlaceholder()));
-        merged.setPasswordPlaceholder(StrUtil.blankToDefault(stored.getPasswordPlaceholder(), defaults.getPasswordPlaceholder()));
-        merged.setLoginButtonText(StrUtil.blankToDefault(stored.getLoginButtonText(), defaults.getLoginButtonText()));
-        merged.setRememberMeText(StrUtil.blankToDefault(stored.getRememberMeText(), defaults.getRememberMeText()));
-        merged.setForgetPasswordText(StrUtil.blankToDefault(stored.getForgetPasswordText(), defaults.getForgetPasswordText()));
-        merged.setForgetPasswordLink(StrUtil.blankToDefault(stored.getForgetPasswordLink(), defaults.getForgetPasswordLink()));
-        merged.setRegisterText(StrUtil.blankToDefault(stored.getRegisterText(), defaults.getRegisterText()));
-        merged.setRegisterLink(StrUtil.blankToDefault(stored.getRegisterLink(), defaults.getRegisterLink()));
-        merged.setThirdPartyTitle(StrUtil.blankToDefault(stored.getThirdPartyTitle(), defaults.getThirdPartyTitle()));
+        merged.setTemplateId(mergeText(stored.getTemplateId(), defaults.getTemplateId()));
+        merged.setLogoUrl(mergeText(stored.getLogoUrl(), defaults.getLogoUrl()));
+        merged.setLogoLink(mergeText(stored.getLogoLink(), defaults.getLogoLink()));
+        merged.setSystemName(mergeText(stored.getSystemName(), defaults.getSystemName()));
+        merged.setSystemNameLink(mergeText(stored.getSystemNameLink(), defaults.getSystemNameLink()));
+        merged.setLogoText(mergeText(stored.getLogoText(), defaults.getLogoText()));
+        merged.setBackgroundImageUrl(mergeText(stored.getBackgroundImageUrl(), defaults.getBackgroundImageUrl()));
+        merged.setIllustrationUrl(mergeText(stored.getIllustrationUrl(), defaults.getIllustrationUrl()));
+        merged.setWelcomeText(mergeText(stored.getWelcomeText(), defaults.getWelcomeText()));
+        merged.setUsernamePlaceholder(mergeText(stored.getUsernamePlaceholder(), defaults.getUsernamePlaceholder()));
+        merged.setPasswordPlaceholder(mergeText(stored.getPasswordPlaceholder(), defaults.getPasswordPlaceholder()));
+        merged.setLoginButtonText(mergeText(stored.getLoginButtonText(), defaults.getLoginButtonText()));
+        merged.setRememberMeText(mergeText(stored.getRememberMeText(), defaults.getRememberMeText()));
+        merged.setForgetPasswordText(mergeText(stored.getForgetPasswordText(), defaults.getForgetPasswordText()));
+        merged.setForgetPasswordLink(mergeText(stored.getForgetPasswordLink(), defaults.getForgetPasswordLink()));
+        merged.setRegisterText(mergeText(stored.getRegisterText(), defaults.getRegisterText()));
+        merged.setRegisterLink(mergeText(stored.getRegisterLink(), defaults.getRegisterLink()));
+        merged.setFormTitle(mergeText(stored.getFormTitle(), defaults.getFormTitle()));
+        merged.setFormSubtitle(mergeText(stored.getFormSubtitle(), defaults.getFormSubtitle()));
+        merged.setBrandTagline(mergeText(stored.getBrandTagline(), defaults.getBrandTagline()));
+        merged.setHeroDesc(mergeText(stored.getHeroDesc(), defaults.getHeroDesc()));
+        // 空列表同样是「刻意清空」——管理员删光特性列表后不应被默认值长回来
+        merged.setFeatureItems(stored.getFeatureItems() != null ? stored.getFeatureItems() : defaults.getFeatureItems());
+        merged.setUsernameLabel(mergeText(stored.getUsernameLabel(), defaults.getUsernameLabel()));
+        merged.setPasswordLabel(mergeText(stored.getPasswordLabel(), defaults.getPasswordLabel()));
+        merged.setRegisterPrefix(mergeText(stored.getRegisterPrefix(), defaults.getRegisterPrefix()));
+        merged.setThirdPartyTitle(mergeText(stored.getThirdPartyTitle(), defaults.getThirdPartyTitle()));
         merged.setWechatEnabled(stored.getWechatEnabled() != null ? stored.getWechatEnabled() : defaults.getWechatEnabled());
-        merged.setWechatIcon(StrUtil.blankToDefault(stored.getWechatIcon(), defaults.getWechatIcon()));
-        merged.setWechatLink(StrUtil.blankToDefault(stored.getWechatLink(), defaults.getWechatLink()));
+        merged.setWechatIcon(mergeText(stored.getWechatIcon(), defaults.getWechatIcon()));
+        merged.setWechatLink(mergeText(stored.getWechatLink(), defaults.getWechatLink()));
+        merged.setWechatText(mergeText(stored.getWechatText(), defaults.getWechatText()));
         merged.setQqEnabled(stored.getQqEnabled() != null ? stored.getQqEnabled() : defaults.getQqEnabled());
-        merged.setQqIcon(StrUtil.blankToDefault(stored.getQqIcon(), defaults.getQqIcon()));
-        merged.setQqLink(StrUtil.blankToDefault(stored.getQqLink(), defaults.getQqLink()));
+        merged.setQqIcon(mergeText(stored.getQqIcon(), defaults.getQqIcon()));
+        merged.setQqLink(mergeText(stored.getQqLink(), defaults.getQqLink()));
+        merged.setQqText(mergeText(stored.getQqText(), defaults.getQqText()));
         merged.setWeiboEnabled(stored.getWeiboEnabled() != null ? stored.getWeiboEnabled() : defaults.getWeiboEnabled());
-        merged.setWeiboIcon(StrUtil.blankToDefault(stored.getWeiboIcon(), defaults.getWeiboIcon()));
-        merged.setWeiboLink(StrUtil.blankToDefault(stored.getWeiboLink(), defaults.getWeiboLink()));
-        merged.setFooterText(StrUtil.blankToDefault(stored.getFooterText(), defaults.getFooterText()));
-        merged.setFooterLinks(stored.getFooterLinks() != null && !stored.getFooterLinks().isEmpty()
-            ? stored.getFooterLinks() : defaults.getFooterLinks());
-        merged.setPrimaryColor(StrUtil.blankToDefault(stored.getPrimaryColor(), defaults.getPrimaryColor()));
-        // 20261013-chenweihua：customRoute 刻意**不**做 blankToDefault 兜底。
+        merged.setWeiboIcon(mergeText(stored.getWeiboIcon(), defaults.getWeiboIcon()));
+        merged.setWeiboLink(mergeText(stored.getWeiboLink(), defaults.getWeiboLink()));
+        merged.setWeiboText(mergeText(stored.getWeiboText(), defaults.getWeiboText()));
+        merged.setFooterText(mergeText(stored.getFooterText(), defaults.getFooterText()));
+        merged.setFooterLinks(stored.getFooterLinks() != null ? stored.getFooterLinks() : defaults.getFooterLinks());
+        merged.setTechSupportText(mergeText(stored.getTechSupportText(), defaults.getTechSupportText()));
+        merged.setTechSupportLink(mergeText(stored.getTechSupportLink(), defaults.getTechSupportLink()));
+        merged.setPrimaryColor(mergeText(stored.getPrimaryColor(), defaults.getPrimaryColor()));
+        merged.setHelpText(mergeText(stored.getHelpText(), defaults.getHelpText()));
+        merged.setTabPasswordText(mergeText(stored.getTabPasswordText(), defaults.getTabPasswordText()));
+        merged.setTabSmsText(mergeText(stored.getTabSmsText(), defaults.getTabSmsText()));
+        merged.setQrTitle(mergeText(stored.getQrTitle(), defaults.getQrTitle()));
+        merged.setQrDesc(mergeText(stored.getQrDesc(), defaults.getQrDesc()));
+        merged.setQrTip(mergeText(stored.getQrTip(), defaults.getQrTip()));
+        merged.setQrImageUrl(mergeText(stored.getQrImageUrl(), defaults.getQrImageUrl()));
+        // 20261013-chenweihua：customRoute 刻意**不**做默认值兜底。
         // 其余字段留空意味着「用默认值」，而自定义路由留空意味着「回退内置登录页」，
         // 语义不同：若把空值补成默认值，管理员清空路由想恢复内置登录页就会失效。
         merged.setCustomRoute(StrUtil.trimToEmpty(stored.getCustomRoute()));
@@ -309,6 +341,29 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         t.setForgetPasswordLink("/reset-pwd");
         t.setRegisterText("注册账号");
         t.setRegisterLink("/register");
+        // 20261019-chenweihua：登录页整改为全内容可配置，这批原先写死在模板里的文案统一进配置
+        t.setLogoText("SOFT");
+        t.setFormTitle("登录到您的账户");
+        t.setFormSubtitle("，请输入您的账户信息");
+        t.setBrandTagline("高效协同 · 智能办公");
+        t.setHeroDesc("");
+        t.setFeatureItems(List.of());
+        t.setUsernameLabel("用户名");
+        t.setPasswordLabel("密码");
+        t.setRegisterPrefix("还没有账号？");
+        t.setWechatText("微信登录");
+        t.setQqText("QQ登录");
+        t.setWeiboText("微博登录");
+        t.setTechSupportText("技术支持");
+        t.setTechSupportLink("https://github.com/llm52283");
+        // 京东风格版专属字段：其余模板留空（没有对应展示位）
+        t.setHelpText("");
+        t.setTabPasswordText("");
+        t.setTabSmsText("");
+        t.setQrTitle("");
+        t.setQrDesc("");
+        t.setQrTip("");
+        t.setQrImageUrl("");
         t.setThirdPartyTitle("其他登录方式");
         t.setWechatEnabled(true);
         t.setWechatIcon("");
@@ -345,6 +400,27 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
         t.setForgetPasswordLink("/reset-pwd");
         t.setRegisterText("注册账号");
         t.setRegisterLink("/register");
+        t.setLogoText("SOFT");
+        t.setFormTitle("登录到您的账户");
+        t.setFormSubtitle("，请输入您的账户信息");
+        t.setBrandTagline("高效协同 · 智能办公");
+        t.setHeroDesc("");
+        t.setFeatureItems(List.of());
+        t.setUsernameLabel("用户名");
+        t.setPasswordLabel("密码");
+        t.setRegisterPrefix("还没有账号？");
+        t.setWechatText("微信登录");
+        t.setQqText("QQ登录");
+        t.setWeiboText("微博登录");
+        t.setTechSupportText("技术支持");
+        t.setTechSupportLink("https://github.com/llm52283");
+        t.setHelpText("");
+        t.setTabPasswordText("");
+        t.setTabSmsText("");
+        t.setQrTitle("");
+        t.setQrDesc("");
+        t.setQrTip("");
+        t.setQrImageUrl("");
         t.setThirdPartyTitle("其他登录方式");
         t.setWechatEnabled(true);
         t.setWechatIcon("");
@@ -369,10 +445,45 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
             case "system"   -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("登 录"); }
             case "default"   -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
             case "feishu"    -> { t.setWelcomeText("登录思软账号"); t.setLoginButtonText("登 录"); }
-            case "modern"    -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("立即登录"); }
-            case "darktech"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("安全登录"); }
-            case "minimal"   -> { t.setWelcomeText("登录"); t.setLoginButtonText("继续登录"); }
-            case "gradient"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("立即登录"); }
+            case "modern"    -> {
+                t.setWelcomeText("欢迎回来");
+                t.setLoginButtonText("立即登录");
+                // 该模板的表单副标题拼在系统名之后，品牌区有描述与特性列表
+                t.setLogoText("S");
+                t.setFormSubtitle(" · 登录");
+                t.setUsernameLabel("账号");
+                t.setHeroDesc("高效协同 · 智能办公 · 安全可靠\n一站式企业数字化解决方案");
+                t.setFeatureItems(List.of("智能流程引擎", "多端协同办公", "企业级安全防护"));
+            }
+            case "darktech"  -> {
+                t.setWelcomeText("欢迎回来");
+                t.setLoginButtonText("安全登录");
+                t.setLogoText("S");
+                t.setHelpText("登录页，快速建议");
+                t.setTabPasswordText("密码登录");
+                t.setTabSmsText("短信登录");
+                // {systemName} 渲染时替换为系统名称，改系统名时扫码文案自动跟随
+                t.setQrTitle("{systemName}APP扫码登录");
+                t.setQrDesc("打开{systemName}APP，点击右上角扫一扫");
+                t.setQrTip("请使用APP扫码登录");
+            }
+            case "minimal"   -> {
+                t.setWelcomeText("登录");
+                t.setLoginButtonText("继续登录");
+                t.setLogoText("S");
+                t.setFormSubtitle("请输入您的账户信息继续");
+                t.setRegisterPrefix("还没有账户？");
+            }
+            case "gradient"  -> {
+                t.setWelcomeText("欢迎回来");
+                t.setLoginButtonText("立即登录");
+                t.setLogoText("S");
+                t.setFormTitle("欢迎登录");
+                t.setFormSubtitle("请输入您的账号信息");
+                t.setUsernameLabel("账号");
+                t.setHeroDesc("高效协同 · 智能办公 · 安全可靠\n一站式企业数字化解决方案");
+                t.setFeatureItems(List.of("智能流程引擎", "多端协同办公", "企业级安全防护"));
+            }
             case "custom"    -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
             default          -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
         }
@@ -384,10 +495,43 @@ public class SysLoginSettingsServiceImpl implements ISysLoginSettingsService {
             case "system"   -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("登 录"); }
             case "default"   -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
             case "feishu"    -> { t.setWelcomeText("登录思软账号"); t.setLoginButtonText("登 录"); }
-            case "modern"    -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("立即登录"); }
-            case "darktech"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("安全登录"); }
-            case "minimal"   -> { t.setWelcomeText("登录"); t.setLoginButtonText("继续登录"); }
-            case "gradient"  -> { t.setWelcomeText("欢迎回来"); t.setLoginButtonText("立即登录"); }
+            case "modern"    -> {
+                t.setWelcomeText("欢迎回来");
+                t.setLoginButtonText("立即登录");
+                t.setLogoText("S");
+                t.setFormSubtitle(" · 登录");
+                t.setUsernameLabel("账号");
+                t.setHeroDesc("高效协同 · 智能办公 · 安全可靠\n一站式企业数字化解决方案");
+                t.setFeatureItems(List.of("智能流程引擎", "多端协同办公", "企业级安全防护"));
+            }
+            case "darktech"  -> {
+                t.setWelcomeText("欢迎回来");
+                t.setLoginButtonText("安全登录");
+                t.setLogoText("S");
+                t.setHelpText("登录页，快速建议");
+                t.setTabPasswordText("密码登录");
+                t.setTabSmsText("短信登录");
+                t.setQrTitle("{systemName}APP扫码登录");
+                t.setQrDesc("打开{systemName}APP，点击右上角扫一扫");
+                t.setQrTip("请使用APP扫码登录");
+            }
+            case "minimal"   -> {
+                t.setWelcomeText("登录");
+                t.setLoginButtonText("继续登录");
+                t.setLogoText("S");
+                t.setFormSubtitle("请输入您的账户信息继续");
+                t.setRegisterPrefix("还没有账户？");
+            }
+            case "gradient"  -> {
+                t.setWelcomeText("欢迎回来");
+                t.setLoginButtonText("立即登录");
+                t.setLogoText("S");
+                t.setFormTitle("欢迎登录");
+                t.setFormSubtitle("请输入您的账号信息");
+                t.setUsernameLabel("账号");
+                t.setHeroDesc("高效协同 · 智能办公 · 安全可靠\n一站式企业数字化解决方案");
+                t.setFeatureItems(List.of("智能流程引擎", "多端协同办公", "企业级安全防护"));
+            }
             case "custom"    -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
             default          -> { t.setWelcomeText("欢迎登录"); t.setLoginButtonText("登 录"); }
         }

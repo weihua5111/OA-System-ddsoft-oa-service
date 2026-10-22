@@ -33,6 +33,8 @@ public class LoginTemplateConfigBo implements Serializable {
     private String systemName;
     /** 系统名称点击跳转 */
     private String systemNameLink;
+    /** 无 logo 图片时占位块显示的文字 */
+    private String logoText;
 
     // ── 背景与配图 ──
     /** 背景图 URL */
@@ -59,6 +61,22 @@ public class LoginTemplateConfigBo implements Serializable {
     private String registerText;
     /** 注册跳转链接 */
     private String registerLink;
+    /** 表单主标题，为空则不渲染该行 */
+    private String formTitle;
+    /** 表单副标题，为空则不渲染该行 */
+    private String formSubtitle;
+    /** 品牌区标语后缀 */
+    private String brandTagline;
+    /** 品牌区描述（\n 换行） */
+    private String heroDesc;
+    /** 品牌区特性列表，空列表表示不渲染该区块 */
+    private List<String> featureItems;
+    /** 用户名输入框上方标签文字 */
+    private String usernameLabel;
+    /** 密码输入框上方标签文字 */
+    private String passwordLabel;
+    /** 注册行前缀文字 */
+    private String registerPrefix;
 
     // ── 第三方登录 ──
     /** 「其他登录方式」标题 */
@@ -69,28 +87,54 @@ public class LoginTemplateConfigBo implements Serializable {
     private String wechatIcon;
     /** 微信登录跳转链接 */
     private String wechatLink;
+    /** 微信登录按钮文字 */
+    private String wechatText;
     /** QQ 登录启用 */
     private Boolean qqEnabled;
     /** QQ 图标 URL */
     private String qqIcon;
     /** QQ 登录跳转链接 */
     private String qqLink;
+    /** QQ 登录按钮文字 */
+    private String qqText;
     /** 微博登录启用 */
     private Boolean weiboEnabled;
     /** 微博图标 URL */
     private String weiboIcon;
     /** 微博登录跳转链接 */
     private String weiboLink;
+    /** 微博登录按钮文字 */
+    private String weiboText;
 
     // ── 页脚 ──
     /** 页脚文字 */
     private String footerText;
     /** 页脚链接数组 */
     private List<FooterLinkItem> footerLinks;
+    /** 页脚「技术支持」文字，为空则不渲染 */
+    private String techSupportText;
+    /** 页脚「技术支持」跳转链接 */
+    private String techSupportLink;
 
     // ── 主题色 ──
     /** 主题色（6 位 HEX，如 #165DFF），空字符串表示使用模板默认色 */
     private String primaryColor;
+
+    // ── 京东风格版专属文案（templateId = darktech 时生效）──
+    /** 页眉右侧帮助文字 */
+    private String helpText;
+    /** 「密码登录」页签文字 */
+    private String tabPasswordText;
+    /** 「短信登录」页签文字 */
+    private String tabSmsText;
+    /** 扫码区标题，支持 {systemName} 占位符 */
+    private String qrTitle;
+    /** 扫码区描述，支持 {systemName} 占位符 */
+    private String qrDesc;
+    /** 扫码区底部提示 */
+    private String qrTip;
+    /** 扫码区二维码图片 URL */
+    private String qrImageUrl;
 
     // ── 全自定义（templateId = custom 时生效，其余模板忽略）──
     /**
